@@ -27,8 +27,15 @@ namespace Evergrove.UnityClient
         /// <summary>A new board opens with the table's size and whoever starts it this time.</summary>
         private static int OpeningTurn() { return TakeTurns.StartingTurn(boardsTogether, tablePlayers); }
 
-        /// <summary>Setting the token to alone ends the table; the next table starts fresh.</summary>
-        private void RememberTable() { tablePlayers = players; boardsTogether = 0; }
+        /// <summary>
+        /// Setting the token keeps the rotation when the table changes size: the next starter stays the next
+        /// person round the table if their seat still exists. Going alone still ends the table (KeepRotation gives 0).
+        /// </summary>
+        private void RememberTable()
+        {
+            boardsTogether = TakeTurns.KeepRotation(boardsTogether, tablePlayers, players);
+            tablePlayers = players;
+        }
 
         /// <summary>A board solved while playing together counts toward the rotation of the next board.</summary>
         private void TableFinished() { if (together) boardsTogether++; }

@@ -261,3 +261,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Holding the take-turns token names whose turn it is ("Two at the table, Honey's turn. Tap for three.", `TakeTurns.TableCaption(players, turn)`). Tests: `TableCaptionTests`. Tour and device: not run.
 - Axle ring ink `MosseloraTheme.AxleMark` #515085: ≥ 3:1 on dry/wet/solved tiles (lowest 6.0:1) and ≥ 0.15 from every pipe ink and the hint ring under all four vision simulations (not wired). Tests: `ColourVisionTests`.
 - Axle end words: `AxleWords.Caption` ("Turns with the tile in row 2, column 3."; not wired). Tests: `AxleWordsTests`.
+
+## Vision run 20261129-0401 (outside the v1 checklist)
+
+- "Follow the water" measured on the axle chapter: a never-look-back player (`FollowTheWater`, not wired) stalls on all 12 `DrawByLevel(12, 240)` boards at 2× and 4× the fewest taps. It doesn't separate gentle from firm levels, so it is not evidence of depth by level. Tests: `FollowTheWaterTests`.
+- Truth gate reaches the journal: across 48 worlds (759 lines), the journal, memory, ending, consequence, prompt and every thing's story name only owned things, and say "together"/"puzzle" only when the save says so. No false line found; no production change. Tests: `JournalTruthTests`.
+- **Finding, fixed:** joining the take-turns table restarted the board rotation, so the first player started twice running and the next person was skipped. `TakeTurns.KeepRotation` keeps the next starter when their seat still exists (`TreePlay.RememberTable`). Tests: `KeepRotationTests`. Tour and device: not run.
+- The previewed choice card's edge `LeafAction` checked: ≥ 3:1 against its fill, Paper and an unselected edge in all four vision simulations (lowest 3.55:1, protanopia, against `CardEdge`). No colour change. Tests: `PreviewCardTests`. On-screen look: not checked.
+- Holding the previewed choice card adds "Shown below." in English (`ChoiceWords.Caption`). Tests: `ChoiceWordsTests`. Tour, VoiceOver/TalkBack: not run.

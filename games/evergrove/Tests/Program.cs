@@ -2055,6 +2055,11 @@ internal static class Program
             assertions += AxleWaterTests.Run();
             assertions += AllOfYouTests.Run();
             assertions += AxleWordsTests.Run();
+            assertions += FollowTheWaterTests.Run();
+            assertions += JournalTruthTests.Run();
+            assertions += KeepRotationTests.Run();
+            assertions += PreviewCardTests.Run();
+            assertions += ChoiceWordsTests.Run();
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");

@@ -48,6 +48,18 @@ namespace Evergrove.Core
         }
 
         /// <summary>
+        /// Vision run 20261129-0401, idea 3: the rotation to keep when the table changes size mid-session. The
+        /// next starter under the old size stays the next starter under the new size when that seat still exists;
+        /// otherwise the rotation restarts at the first player. Alone, or out of range, 0. Never throws.
+        /// </summary>
+        public static int KeepRotation(int boardsTogether, int oldPlayers, int newPlayers)
+        {
+            if (newPlayers <= 1 || newPlayers > MaxPlayers) return 0;
+            int next = StartingTurn(boardsTogether, oldPlayers);
+            return next < newPlayers ? next : 0;
+        }
+
+        /// <summary>
         /// Whose turn it is after the table changes size mid-board (someone joins or leaves). The turn
         /// stays with the same seat when it still exists; otherwise it goes back to the first player.
         /// Alone, or out of range, the first player. Never throws.
