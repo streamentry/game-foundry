@@ -106,7 +106,46 @@ internal static class ColourVisionTests
         }
         AssertPipeInksStandOff(theme);
         AssertHintRingStandsOut(theme);
+        AssertAxleMarkReads(theme);
         return assertions;
+    }
+
+    // Vision run 20261129-0001, idea 4: the shared axle ring reads for every eye. AxleMark #515085 (slate
+    // violet, not wired yet) measured lowest contrast 6.025:1 (protanopia, on DryTile) and lowest RGB distance
+    // 0.198 (deuteranopia, against SolvedPipe), both with margin over 3:1 and 0.15.
+    private static void AssertAxleMarkReads(Dictionary<string, double[]> theme)
+    {
+        double[] axle = theme["AxleMark"];
+        string[] tiles = { "DryTile", "WetTile", "SolvedTile" };
+        string[] inks = { "DryChannel", "WetPipe", "SolvedPipe", "HintRing" };
+
+        var failures = new List<string>();
+        double lowestContrast = double.MaxValue;
+        string lowestContrastAt = "";
+        double lowestDistance = double.MaxValue;
+        string lowestDistanceAt = "";
+        foreach (ColourVision.Vision v in AllVisions())
+        {
+            foreach (string name in tiles)
+            {
+                double contrast = ColourVision.ContrastUnder(v, axle, theme[name]);
+                if (contrast < lowestContrast) { lowestContrast = contrast; lowestContrastAt = v + " on " + name; }
+                if (contrast < 3.0) failures.Add("AxleMark on " + name + " " + v + " " + contrast.ToString("0.000", CultureInfo.InvariantCulture));
+            }
+
+            double[] simAxle = ColourVision.Simulate(axle[0], axle[1], axle[2], v);
+            foreach (string name in inks)
+            {
+                double[] other = theme[name];
+                double distance = Distance(simAxle, ColourVision.Simulate(other[0], other[1], other[2], v));
+                if (distance < lowestDistance) { lowestDistance = distance; lowestDistanceAt = v + " against " + name; }
+                if (distance < 0.15) failures.Add("AxleMark and " + name + " " + v + " " + distance.ToString("0.000", CultureInfo.InvariantCulture));
+            }
+        }
+        Expect(failures.Count == 0,
+            "AxleMark reads for every eye: lowest contrast " + lowestContrast.ToString("0.000", CultureInfo.InvariantCulture) +
+            " (" + lowestContrastAt + "), lowest distance " + lowestDistance.ToString("0.000", CultureInfo.InvariantCulture) +
+            " (" + lowestDistanceAt + "); failures: " + string.Join("; ", failures));
     }
 
     // Vision run 20261128-2101, idea 4: the honey hint ring stands out for every eye.

@@ -37,7 +37,8 @@ internal static class NextStarterTests
                 for (int nextTurn = -5; nextTurn <= 9; nextTurn++)
                 {
                     string line = TakeTurns.SpokenSolved(players, nextTurn, seats);
-                    string prefix = TakeTurns.SpokenSolved(players) + " ";
+                    // Vision run 20261129-0001, idea 2: fewer movers than seats never says "all".
+                    string prefix = (players >= seats ? TakeTurns.SpokenSolved(seats) : FewerSolved(players, seats)) + " ";
                     Expect(line.StartsWith(prefix, StringComparison.Ordinal), "line starts with the solved sentence");
                     Expect(line.EndsWith(" starts the next one.", StringComparison.Ordinal), "line ends with the starter sentence");
                     int count = seats;
@@ -61,6 +62,14 @@ internal static class NextStarterTests
             "TableSolved names the next starter with the table's size");
 
         return assertions;
+    }
+
+    private static string FewerSolved(int moved, int seats)
+    {
+        if (moved == 2 && seats == 3) return "Solved together, two of the three of you.";
+        if (moved == 2 && seats == 4) return "Solved together, two of the four of you.";
+        if (moved == 3 && seats == 4) return "Solved together, three of the four of you.";
+        throw new Exception("NextStarterTests: no fewer-than-all line for " + moved + " of " + seats);
     }
 
     private static string Script(string relative)

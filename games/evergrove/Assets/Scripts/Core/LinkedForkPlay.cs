@@ -30,6 +30,15 @@ namespace Evergrove.Core
         /// <summary>True when the current masks form the solved tree (see <see cref="ForkBoards.IsComplete"/>).</summary>
         public bool Solved => ForkBoards.IsComplete(board.Board, masks);
 
+        /// <summary>
+        /// Vision run 20261129-0001, idea 1: which cells the water reaches now (not wired into play).
+        /// A fresh array on each call.
+        /// </summary>
+        public bool[] Wet()
+        {
+            return ForkBoards.WetCells(masks, board.Board.Size);
+        }
+
         /// <summary>Turns the cell a quarter turn clockwise, and its axle partner too when it is linked. Always true.</summary>
         public bool Tap(int cell)
         {

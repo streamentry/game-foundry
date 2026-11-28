@@ -39,6 +39,45 @@ internal static class TableCaptionTests
                 "the caption for " + players + " names the next table (" + word + ")");
         }
 
+        // Vision run 20261129-0001, idea 3: the caption also says whose turn it is.
+        Expect(TakeTurns.TableCaption(2, 1) == "Two at the table, Honey's turn. Tap for three.", "two, Honey");
+        Expect(TakeTurns.TableCaption(2, 0) == "Two at the table, Sage's turn. Tap for three.", "two, Sage");
+        Expect(TakeTurns.TableCaption(3, 0) == "Three at the table, Sage's turn. Tap for four.", "three, Sage");
+        Expect(TakeTurns.TableCaption(3, 2) == "Three at the table, Sky's turn. Tap for four.", "three, last seat");
+        Expect(TakeTurns.TableCaption(4, 0) == "Four at the table, Sage's turn. Tap to play alone.", "four, Sage");
+        Expect(TakeTurns.TableCaption(4, 3) == "Four at the table, Rose's turn. Tap to play alone.", "four, last seat");
+
+        // Alone ignores the turn.
+        Expect(TakeTurns.TableCaption(1, 0) == TakeTurns.TableCaption(1), "alone ignores turn zero");
+        Expect(TakeTurns.TableCaption(1, 3) == TakeTurns.TableCaption(1), "alone ignores a later turn");
+        Expect(TakeTurns.TableCaption(0, 2) == TakeTurns.TableCaption(1), "zero players is alone whatever the turn");
+
+        // Negative and huge turns wrap into range and never throw.
+        Expect(TakeTurns.TableCaption(2, -1) == TakeTurns.TableCaption(2, 1), "minus one wraps to the last of two");
+        Expect(TakeTurns.TableCaption(4, -1) == TakeTurns.TableCaption(4, 3), "minus one wraps to the last of four");
+        Expect(TakeTurns.TableCaption(4, -4) == TakeTurns.TableCaption(4, 0), "minus four wraps to the first of four");
+        Expect(TakeTurns.TableCaption(4, int.MinValue) == TakeTurns.TableCaption(4, 0), "the smallest turn does not throw");
+        Expect(TakeTurns.TableCaption(3, int.MinValue) == TakeTurns.TableCaption(3, 1), "the smallest turn wraps for three");
+        Expect(TakeTurns.TableCaption(4, int.MaxValue) == TakeTurns.TableCaption(4, 3), "the largest turn wraps for four");
+        Expect(TakeTurns.TableCaption(3, int.MaxValue) == TakeTurns.TableCaption(3, 1), "the largest turn wraps for three");
+
+        // Counts above four read as four.
+        Expect(TakeTurns.TableCaption(9, 2) == TakeTurns.TableCaption(4, 2), "nine reads as four");
+        Expect(TakeTurns.TableCaption(5, 1) == TakeTurns.TableCaption(4, 1), "five reads as four");
+
+        // For every table of two to four and every seat, the caption names the colour Spoken names.
+        for (int players = 2; players <= TakeTurns.MaxPlayers; players++)
+        {
+            for (int turn = 0; turn <= 3; turn++)
+            {
+                string caption = TakeTurns.TableCaption(players, turn);
+                string spoken = TakeTurns.Spoken(turn, players);
+                string colour = spoken.Substring(0, spoken.IndexOf('\''));
+                Expect(caption.Contains(colour + "'s turn"),
+                    "caption for " + players + " at turn " + turn + " names " + colour);
+            }
+        }
+
         return assertions;
     }
 }

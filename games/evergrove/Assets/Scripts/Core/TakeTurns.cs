@@ -152,14 +152,35 @@ namespace Evergrove.Core
         /// "Solved together, both of you. Honey starts the next one." Alone, or with one seat, only the
         /// <see cref="SpokenSolved(int)"/> sentence. The starter wraps like Spoken; counts above four read
         /// as four. Never throws.
+        /// Vision run 20261129-0001, idea 2: "all of you" only when every seat moved. Seats clamp to four and
+        /// players to the seats; when fewer seats moved than the table holds, the line says how many, e.g.
+        /// "Solved together, two of the three of you. Honey starts the next one." Players below two say nothing.
         /// </summary>
         public static string SpokenSolved(int players, int nextTurn, int seats)
         {
-            string solved = SpokenSolved(players);
-            if (players <= 1 || seats <= 1) return solved;
+            if (players <= 1) return "";
+            if (seats <= 1) return SpokenSolved(players);
             int count = seats > MaxPlayers ? MaxPlayers : seats;
+            int moved = players > count ? count : players;
+            string solved = moved == count ? SpokenSolved(moved) : "Solved together, " + CountWord(moved) + " of the " + CountWord(count) + " of you.";
             int who = ((nextTurn % count) + count) % count;
             return solved + " " + Capitalised(TurnPalette.Name(who)) + " starts the next one.";
+        }
+
+        /// <summary>
+        /// Vision run 20261129-0001, idea 3: the long-press caption while the take-turns token is held at a
+        /// table, naming whose turn it is, e.g. "Two at the table, Honey's turn. Tap for three." Alone, exactly
+        /// <see cref="TableCaption(int)"/>(1). Counts above four read as four; the turn wraps like Spoken. Never throws.
+        /// </summary>
+        public static string TableCaption(int players, int turn)
+        {
+            if (players <= 1) return TableCaption(1);
+            int count = players > MaxPlayers ? MaxPlayers : players;
+            int who = ((turn % count) + count) % count;
+            string name = Capitalised(TurnPalette.Name(who));
+            if (count == 2) return "Two at the table, " + name + "'s turn. Tap for three.";
+            if (count == 3) return "Three at the table, " + name + "'s turn. Tap for four.";
+            return "Four at the table, " + name + "'s turn. Tap to play alone.";
         }
     }
 }
