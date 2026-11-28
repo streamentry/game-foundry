@@ -53,6 +53,9 @@ def apple(game: Game, app_id: str) -> str:
                 else:
                     asc.post("appInfoLocalizations", "/v1/appInfoLocalizations", {"locale": loc, **ia},
                              {"appInfo": asc.rel("appInfos", info)})
+                    # Creating an appInfo localization auto-creates the editable version's one.
+                    have_ver = {l["attributes"]["locale"]: l["id"] for l in
+                                asc.get(f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations?limit=200")["data"]}
                 va = {"description": t["description"], "keywords": t["keywords"],
                       "supportUrl": meta["apple"]["support_url"],
                       "marketingUrl": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/"}
