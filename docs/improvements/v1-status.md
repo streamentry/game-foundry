@@ -253,3 +253,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Solved together names who starts the next board ("Solved together, both of you. Honey starts the next one.", `TakeTurns.SpokenSolved(players, nextTurn, seats)`), screen-reader caption only. Tests: `NextStarterTests`. VoiceOver/TalkBack: not run.
 - Hint ring contrast: **finding, fixed**: the honey hint ring #E3A12E was 1.7–2.0:1 on every tile; now `MosseloraTheme.HintRing` #9A6410, ≥ 3:1 on every tile and Paper for all four vision simulations. Tests: `ColourVisionTests`. On-screen look: not checked.
 - The hint offer names its seat ("Hint offered to Honey.", `TakeTurns.SpokenHint`). Tests: `StarterTurnTests`. VoiceOver/TalkBack: not run.
+
+## Vision run 20261129-0001 (outside the v1 checklist)
+
+- Axle board water reach: `LinkedForkPlay.Wet()` / `ForkBoards.WetCells` (not wired). Spring always wet; every cell wet once solved on all 12 `DrawByLevel(12, 240)` boards; none fully wet at start. Tests: `AxleWaterTests`.
+- "Solved together" says "all of you" only when every seat moved ("two of the four of you", `TakeTurns.SpokenSolved(players, nextTurn, seats)`). Tests: `AllOfYouTests`, `NextStarterTests`. VoiceOver/TalkBack: not run.
+- Holding the take-turns token names whose turn it is ("Two at the table, Honey's turn. Tap for three.", `TakeTurns.TableCaption(players, turn)`). Tests: `TableCaptionTests`. Tour and device: not run.
+- Axle ring ink `MosseloraTheme.AxleMark` #515085: ≥ 3:1 on dry/wet/solved tiles (lowest 6.0:1) and ≥ 0.15 from every pipe ink and the hint ring under all four vision simulations (not wired). Tests: `ColourVisionTests`.
+- Axle end words: `AxleWords.Caption` ("Turns with the tile in row 2, column 3."; not wired). Tests: `AxleWordsTests`.

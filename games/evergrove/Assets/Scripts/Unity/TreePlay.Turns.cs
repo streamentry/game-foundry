@@ -43,7 +43,7 @@ namespace Evergrove.UnityClient
         private Transform TableRow(Transform top)
         {
             Transform row = top.GetChild(top.childCount - 1);
-            LongPressCaption.AttachLive(row.gameObject, "Take turns with someone", () => TakeTurns.TableCaption(players), LongPressCaption.DefaultFont);
+            LongPressCaption.AttachLive(row.gameObject, "Take turns with someone", () => TakeTurns.TableCaption(players, turn), LongPressCaption.DefaultFont);
             return row;
         }
 
