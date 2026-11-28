@@ -121,10 +121,17 @@ namespace Evergrove.Core
             return char.ToUpperInvariant(word[0]) + word.Substring(1);
         }
 
-        /// <summary>The line a screen reader says about the hint offer: said exactly when the offer glows.</summary>
+        /// <summary>
+        /// Vision run 20261128-2101, idea 5: the line a screen reader says about the hint offer, naming the
+        /// seat it is for, e.g. "Hint offered to Honey." Said exactly when the offer glows; otherwise "".
+        /// Same colour name and wrapping as Spoken. Never throws.
+        /// </summary>
         public static string SpokenHint(int turn, int players)
         {
-            return OfferHint(turn, players) ? "Hint offered." : "";
+            if (!OfferHint(turn, players)) return "";
+            int count = players > MaxPlayers ? MaxPlayers : players;
+            int who = ((turn % count) + count) % count;
+            return "Hint offered to " + Capitalised(TurnPalette.Name(who)) + ".";
         }
 
         /// <summary>
@@ -138,6 +145,21 @@ namespace Evergrove.Core
             if (players == 2) return "Solved together, both of you.";
             if (players == 3) return "Solved together, all three of you.";
             return "Solved together, all four of you.";
+        }
+
+        /// <summary>
+        /// Vision run 20261128-2101, idea 3: the solved line followed by who starts the next board, e.g.
+        /// "Solved together, both of you. Honey starts the next one." Alone, or with one seat, only the
+        /// <see cref="SpokenSolved(int)"/> sentence. The starter wraps like Spoken; counts above four read
+        /// as four. Never throws.
+        /// </summary>
+        public static string SpokenSolved(int players, int nextTurn, int seats)
+        {
+            string solved = SpokenSolved(players);
+            if (players <= 1 || seats <= 1) return solved;
+            int count = seats > MaxPlayers ? MaxPlayers : seats;
+            int who = ((nextTurn % count) + count) % count;
+            return solved + " " + Capitalised(TurnPalette.Name(who)) + " starts the next one.";
         }
     }
 }

@@ -4,7 +4,7 @@ using Evergrove.Core;
 
 /// <summary>
 /// Pins the starter announcement and the spoken hint offer: a board that opens on someone other than
-/// the first player says who starts (before any move), the hint offer says "Hint offered." exactly when
+/// the first player says who starts (before any move), the hint offer says "Hint offered to {Name}." exactly when
 /// it glows, nothing throws on odd input, and TreePlay.cs reuses one hint caption rather than a node per turn.
 /// </summary>
 internal static class StarterTurnTests
@@ -68,12 +68,13 @@ internal static class StarterTurnTests
             {
                 string words = TakeTurns.SpokenHint(turn, players);
                 bool offer = TakeTurns.OfferHint(turn, players);
-                Expect((words == "Hint offered.") == offer,
+                bool named = words.StartsWith("Hint offered to ", StringComparison.Ordinal) && words.EndsWith(".", StringComparison.Ordinal);
+                Expect(named == offer,
                     "hint line matches the offer for turn " + turn + " of " + players);
                 Expect(words == "" || offer, "no hint line without an offer");
             }
         }
-        Expect(TakeTurns.SpokenHint(1, 2) == "Hint offered.", "second player of two is offered a hint");
+        Expect(TakeTurns.SpokenHint(1, 2) == "Hint offered to Honey.", "second player of two is offered a hint, named");
         Expect(TakeTurns.SpokenHint(0, 2) == "", "the first player is not offered a hint");
         Expect(TakeTurns.SpokenHint(int.MinValue, int.MaxValue) == "", "odd input gives no hint line");
 

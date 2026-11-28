@@ -2049,6 +2049,9 @@ internal static class Program
             assertions += LinkedForkPlayTests.Run();
             assertions += NeighbourWordsTests.Run();
             assertions += PostcardTogetherTests.Run();
+            assertions += AxleHintTests.Run();
+            assertions += SpokenTruthTests.Run();
+            assertions += NextStarterTests.Run();
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");

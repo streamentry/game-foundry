@@ -43,6 +43,8 @@ namespace Evergrove.UnityClient
         public static readonly Color AnchoredTile = Hex("#F1DEB6");
         public static readonly Color HintRowTile = Hex("#F7E8BB");
         public static readonly Color HintFocusTile = Hex("#E8CB8C");
+        /// <summary>Honey hint ring (vision run 20261128-2101, idea 4): ≥3:1 on every tile state and on Paper, for every eye; was #E3A12E, 1.7–2.0:1.</summary>
+        public static readonly Color HintRing = Hex("#9A6410");
         /// <summary>Protected-landmark frame and badge ink: heavy bark brown, high contrast on AnchoredTile.</summary>
         public static readonly Color LandmarkFrame = Hex("#4A3524");
         public static readonly Color LandmarkPlate = Hex("#FFF9EC");
