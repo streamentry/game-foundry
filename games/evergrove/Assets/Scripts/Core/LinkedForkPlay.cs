@@ -73,12 +73,50 @@ namespace Evergrove.Core
         public static int FewestTaps(LinkedForkBoard b)
         {
             if (b == null) throw new ArgumentNullException(nameof(b));
-            ForkBoard board = b.Board;
-            int total = AxleTurns(b);
-            for (int cell = 0; cell < board.CellCount; cell++)
+            return TapsFrom(b.Board.Initial, b);
+        }
+
+        /// <summary>
+        /// Fewest taps that solve the board from its current masks. Before any tap it equals <see cref="FewestTaps"/>.
+        /// Vision run 20261128-2101, idea 1: not wired into play.
+        /// </summary>
+        public int TapsLeft()
+        {
+            return TapsFrom(masks, board);
+        }
+
+        /// <summary>
+        /// The cell to tap next, or -1 when solved or nothing is left to turn. Scans cells in row-major order for the
+        /// first that still needs a turn. The two axle ends are one target, placed at the earlier end and hinted as
+        /// end A, and only when the shared turn count is above zero. Vision run 20261128-2101, idea 1: not wired into play.
+        /// </summary>
+        public int HintCell()
+        {
+            if (Solved || TapsLeft() == 0) return -1;
+            ForkBoard fork = board.Board;
+            bool axleTurns = AxleTurns(masks, board) > 0;
+            int axleCell = Math.Min(board.A, board.B);
+            for (int cell = 0; cell < masks.Length; cell++)
+            {
+                if (cell == board.A || cell == board.B)
+                {
+                    if (cell == axleCell && axleTurns) return board.A;
+                    continue;
+                }
+                if (FewestTurns(masks[cell], fork.Solution[cell]) > 0) return cell;
+            }
+            return -1;
+        }
+
+        // Fewest taps from the given masks: the axle's shared turn count once, plus each unlinked cell's fewest turns.
+        private static int TapsFrom(int[] current, LinkedForkBoard b)
+        {
+            ForkBoard fork = b.Board;
+            int total = AxleTurns(current, b);
+            for (int cell = 0; cell < fork.CellCount; cell++)
             {
                 if (cell == b.A || cell == b.B) continue;
-                total += FewestTurns(board.Initial[cell], board.Solution[cell]);
+                total += FewestTurns(current[cell], fork.Solution[cell]);
             }
             return total;
         }
@@ -105,13 +143,13 @@ namespace Evergrove.Core
             throw new InvalidOperationException("No rotation turns the start mask into the solution mask.");
         }
 
-        // The smallest t in 0..3 that turns both axle ends into their solution masks at once.
-        private static int AxleTurns(LinkedForkBoard b)
+        // The smallest t in 0..3 that turns both axle ends of the given masks into their solution masks at once.
+        private static int AxleTurns(int[] current, LinkedForkBoard b)
         {
-            ForkBoard board = b.Board;
+            ForkBoard fork = b.Board;
             for (int t = 0; t < 4; t++)
-                if (ForkBoards.Rotate(board.Initial[b.A], t) == board.Solution[b.A] &&
-                    ForkBoards.Rotate(board.Initial[b.B], t) == board.Solution[b.B]) return t;
+                if (ForkBoards.Rotate(current[b.A], t) == fork.Solution[b.A] &&
+                    ForkBoards.Rotate(current[b.B], t) == fork.Solution[b.B]) return t;
             throw new InvalidOperationException("The axle ends share no turn count that solves them.");
         }
     }

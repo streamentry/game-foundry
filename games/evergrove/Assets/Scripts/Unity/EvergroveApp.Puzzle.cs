@@ -243,7 +243,7 @@ namespace Evergrove.UnityClient
                     rowRing.sprite = MosseloraArt.Ring(15);
                     rowRing.type = Image.Type.Sliced;
                     rowRing.pixelsPerUnitMultiplier = 1.25f; // still thinner than the step-2 ring
-                    rowRing.color = new Color(0.89f, 0.63f, 0.18f, 1f); // a cold-read missed the 75% rings (I92)
+                    rowRing.color = MosseloraTheme.HintRing; // a cold-read missed the 75% rings (I92); ≥3:1 since vision run 20261128-2101
                     rowRing.raycastTarget = false;
                     hintMarkers.Add(rowNode);
                 }
@@ -267,7 +267,7 @@ namespace Evergrove.UnityClient
                     glow.sprite = MosseloraArt.Ring(15);
                     glow.type = Image.Type.Sliced;
                     glow.pixelsPerUnitMultiplier = 0.9f; // bolder than the step-1 row rings
-                    glow.color = new Color(0.89f, 0.63f, 0.18f, 1f);
+                    glow.color = MosseloraTheme.HintRing; // ≥3:1 since vision run 20261128-2101
                     glow.raycastTarget = false;
                     if (gentleMotion) Breathe.Add(glow);
                 }

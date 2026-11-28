@@ -186,10 +186,10 @@ namespace Evergrove.UnityClient
                 caption.name = "Turn caption";
             }
             Text text = caption.GetComponent<Text>();
-            if (text != null) text.text = TakeTurns.SpokenSolved(Players);
+            if (text != null) text.text = TakeTurns.SpokenSolved(Players, OpeningTurn(), tablePlayers);
         }
 
-        /// <summary>Idea 5: the hint token says "Hint offered." while its offer glows. One hidden caption, reused.</summary>
+        /// <summary>Idea 5: the hint token says "Hint offered to {Name}." while its offer glows (vision run 20261128-2101, idea 5). One hidden caption, reused.</summary>
         private void SpeakHint(Transform token)
         {
             Transform caption = token.Find("Hint offer caption");

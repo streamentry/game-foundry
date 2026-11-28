@@ -105,7 +105,34 @@ internal static class ColourVisionTests
             }
         }
         AssertPipeInksStandOff(theme);
+        AssertHintRingStandsOut(theme);
         return assertions;
+    }
+
+    // Vision run 20261128-2101, idea 4: the honey hint ring stands out for every eye.
+    // Was #E3A12E, 1.7 to 2.0:1 on the tile states (below WCAG 3:1 non-text). It is now
+    // MosseloraTheme.HintRing and is used by EvergroveApp.Puzzle.cs in both hint rings.
+    private static void AssertHintRingStandsOut(Dictionary<string, double[]> theme)
+    {
+        double[] ring = theme["HintRing"];
+        string[] backgrounds = { "DryTile", "WetTile", "SolvedTile", "AnchoredTile", "Paper" };
+        foreach (string name in backgrounds)
+        {
+            double[] background = theme[name];
+            foreach (ColourVision.Vision v in AllVisions())
+            {
+                double contrast = ColourVision.ContrastUnder(v, ring, background);
+                Expect(contrast >= 3.0,
+                    "HintRing on " + name + " is at least 3:1 under " + v + ", was " +
+                    contrast.ToString("0.000", CultureInfo.InvariantCulture));
+            }
+        }
+
+        string puzzle = File.ReadAllText(UnityPath("EvergroveApp.Puzzle.cs"));
+        Expect(!puzzle.Contains("0.89f, 0.63f, 0.18f"),
+            "EvergroveApp.Puzzle.cs has no honey literal 0.89f, 0.63f, 0.18f (vision run 20261128-2101)");
+        int uses = Regex.Matches(puzzle, Regex.Escape("MosseloraTheme.HintRing")).Count;
+        Expect(uses >= 2, "EvergroveApp.Puzzle.cs uses MosseloraTheme.HintRing at least twice, found " + uses);
     }
 
     // Vision run 20261128-2001 idea 4: every pipe ink stands off the tile it is drawn on, for every eye.
@@ -192,6 +219,11 @@ internal static class ColourVisionTests
 
     private static string ThemePath()
     {
+        return UnityPath("MosseloraTheme.cs");
+    }
+
+    private static string UnityPath(string fileName)
+    {
         foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         {
             string dir = Path.GetFullPath(start);
@@ -199,12 +231,12 @@ internal static class ColourVisionTests
             {
                 foreach (string rel in new[] { "games/evergrove/Assets/Scripts/Unity", "Assets/Scripts/Unity" })
                 {
-                    string candidate = Path.Combine(dir, rel, "MosseloraTheme.cs");
+                    string candidate = Path.Combine(dir, rel, fileName);
                     if (File.Exists(candidate)) return candidate;
                 }
                 dir = Path.GetDirectoryName(dir);
             }
         }
-        throw new Exception("ColourVisionTests could not locate MosseloraTheme.cs.");
+        throw new Exception("ColourVisionTests could not locate " + fileName + ".");
     }
 }
