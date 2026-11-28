@@ -1,5 +1,11 @@
 # Store metadata drafts
 
+> **Moved 2026-11-28:** the 33 Godot puzzle games keep their store copy beside their code in
+> `games/<slug>/docs/store/`: `en-US.json` (English master, IDs), `i18n/<lang>.json`
+> (76 languages) and a generated `STORE.md`. This folder keeps shared files
+> (`store-locales.json`, `locale-map.csv`, `descriptions-draft.tsv`) and Mosselora
+> (`evergrove/`). The history below describes the earlier eight-game drafts.
+
 This folder contains draft English masters for the eight requested games and Mosselora (internal project slug Evergrove), the top-30 roster locale map, and full-description drafts for the mapped locale groups.
 
 - Each game folder's en-US.json holds the Apple and Google English fields plus unresolved release decisions.

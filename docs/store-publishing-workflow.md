@@ -34,7 +34,7 @@ The eight games are distinct prototypes, not eight approved products. Check Appl
 
 ## 2. Build truthful English master listings
 
-Keep one versioned source per game, for example `store/metadata/<game-slug>/en-US.json`, with:
+Keep one versioned source per game beside its code: `games/<game-slug>/docs/store/en-US.json` (Mosselora: `store/metadata/evergrove/en-US.json`), with translations in `docs/store/i18n/<lang>.json` and a generated `docs/store/STORE.md`, with:
 
 - App name, subtitle (Apple), short description (Google Play), full description, keywords and support URL.
 - Feature claims tied to a current build. No health, memory or cognition claims without suitable evidence.

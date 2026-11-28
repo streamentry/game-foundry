@@ -12,7 +12,7 @@ LIMITS = {"subtitle": 30, "keywords": 100, "short_description": 80, "description
 def main(argv):
     langs = set(argv)
     bad, n = [], 0
-    for p in sorted(glob.glob("store/metadata/*/i18n/*.json")):
+    for p in sorted(glob.glob("games/*/docs/store/i18n/*.json")):
         lang = p.rsplit("/", 1)[1][:-5]
         if langs and lang not in langs:
             continue

@@ -16,13 +16,20 @@ Derived from `icon.png` (slate field, cream tiles, coral and dark-slate tokens).
 | Token | Hex | Use |
 |---|---|---|
 | `bg` | #2F4858 | Full-screen slate field (sampled from icon mid-tone) |
-| `surface` | #EFEADF | Board panel, editable cell tile (icon cream) |
-| `surface_alt` | #E2DACA | Fixed-clue tile (slightly darker cream) |
+| `surface` | #EFEADF | Board panel (icon cream) |
+| `surface_alt` | #E2DACA | Editable cell tile; secondary button fill |
+| `surface_hover` | #F7F3EA | Editable cell hover |
+| `surface_pressed` | #CFC4AE | Cell / button pressed; board panel border |
+| `button_hover` | #F3EEE3 | Secondary button hover |
+| `given_tile` | #D5CBB8 | Fixed-clue tile (darker cream, ink 8.79 : 1) |
+| `tile_border` | #BFB39A | 1 px tile outline |
 | `ink` | #1C2D3A | Text on cream; dark-slate token value 0 fill is `bg` |
 | `ink_muted` | #4A5B66 | Captions and helper text on cream |
 | `ink_on_bg` | #EFEADF | Title and helper text on slate |
+| `bg_muted` | #B7C3CB | Footnote text on slate |
 | `accent` | #EA6854 | Token value 1 (coral); primary button fill |
 | `accent_ink` | #14212B | Digit and label on `accent` |
+| `accent_soft` | #F6B8A6 | Completed row/column sweep glow (ink 8.30 : 1) |
 | `success` | #2E6B57 | Solved status text (paired with the word "Complete") |
 | `error` | #A33A2C | Contradiction status text (paired with the word "Contradiction") |
 | `focus` | #EFEADF | 3 px focus ring on slate; 3 px `ink` ring on cream |
@@ -32,6 +39,7 @@ Contrast (WCAG 2.x, computed):
 - `ink` on `surface`: **11.78 : 1**
 - `ink_muted` on `surface`: **5.88 : 1**
 - `ink` on `surface_alt`: **10.17 : 1**
+- `ink` on `given_tile`: **8.79 : 1**
 - `accent_ink` on `accent`: **5.15 : 1**
 - `error` on `surface`: **5.47 : 1**
 - `success` on `surface`: **5.21 : 1**

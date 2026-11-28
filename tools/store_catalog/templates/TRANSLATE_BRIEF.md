@@ -1,9 +1,9 @@
 # Store listing translation brief
 
 Repo: `/Volumes/SANDISK-Data/game-foundry/.claude/worktrees/store-catalog`. No git commands.
-Only create `store/metadata/<slug>/i18n/<lang>.json` for the languages you are given.
+Only create `games/<slug>/docs/store/i18n/<lang>.json` for the languages you are given.
 
-Sources: every `store/metadata/<slug>/i18n/en.json` (33 games) with keys `subtitle`,
+Sources: every `games/<slug>/docs/store/i18n/en.json` (33 games) with keys `subtitle`,
 `keywords`, `short_description`, `description`.
 
 Write one Python script per language that holds your translations in a dict and writes

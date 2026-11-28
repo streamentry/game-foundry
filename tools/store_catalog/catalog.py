@@ -29,8 +29,13 @@ class Game:
     def profile_name(self) -> str:
         return f"{self.name} App Store"
 
+    @property
+    def store_dir(self) -> Path:
+        """Store copy lives with the game: en-US.json master, i18n/<lang>.json, STORE.md."""
+        return self.path / "docs" / "store"
+
     def metadata(self) -> dict:
-        return json.loads((ROOT / "store" / "metadata" / self.slug / "en-US.json").read_text())
+        return json.loads((self.store_dir / "en-US.json").read_text())
 
 
 def games() -> list[Game]:

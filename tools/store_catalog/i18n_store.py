@@ -1,6 +1,6 @@
 """Localized store listings: load translations and push them via the store APIs.
 
-Translations live in store/metadata/<slug>/i18n/<lang>.json; the language ->
+Translations live in games/<slug>/docs/store/i18n/<lang>.json; the language ->
 store-locale map is store/metadata/store-locales.json. Product names stay in
 English on every locale.
 
@@ -24,7 +24,7 @@ LOCALES.pop("_note", None)
 def translations(game: Game) -> dict[str, dict]:
     out = {}
     for lang in LOCALES:
-        p = game.path.parent.parent / "store" / "metadata" / game.slug / "i18n" / f"{lang}.json"
+        p = game.store_dir / "i18n" / f"{lang}.json"
         if p.exists():
             out[lang] = json.loads(p.read_text(encoding="utf-8"))
     return out
