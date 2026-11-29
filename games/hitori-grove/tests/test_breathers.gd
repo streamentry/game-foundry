@@ -1,11 +1,11 @@
 extends SceneTree
-## Breather rule for the 60-board order. The score is the solver effort of the
+## Breather rule for the 84-board order. The score is the solver effort of the
 ## uniqueness proof, the same number as tools/levelgen/hitori-grove.py difficulty():
 ## the search node count of a row-major backtracking solver that stops after 2
 ## answers. It is recomputed here from each board's numbers only.
 ## A breather is a board whose score is below the average of up to 4 earlier boards
 ## of the same size band and below the board right after it (same band).
-## Each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 needs one breather.
+## Each window 8-10, 17-19, ..., 80-82 needs one breather (breathers at 9, 18, ..., 81).
 
 const Factory = preload("res://scripts/level_factory.gd")
 
@@ -109,7 +109,7 @@ func _initialize() -> void:
         var board: Dictionary = Factory.FIXTURES[i]
         scores.append(_effort(board["numbers"]))
         sizes.append(_side(board["numbers"]))
-    expect(scores.size() == 60, "60 boards are scored")
+    expect(scores.size() == Factory.COUNT, "%d boards are scored" % Factory.COUNT)
 
     for i in range(scores.size()):
         print("board %2d  %-16s side %d  effort %6d" % [i + 1, str(Factory.FIXTURES[i]["name"]), sizes[i], scores[i]])
@@ -120,7 +120,7 @@ func _initialize() -> void:
             easier += 1
     expect(easier <= 2, "board 1 is among the 3 easiest boards (%d boards are easier)" % easier)
 
-    var windows: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+    var windows: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73], [80, 82]]
     for window in windows:
         var found: Array = []
         for board in range(window[0], window[1] + 1):

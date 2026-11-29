@@ -176,18 +176,32 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd` (each has one shade set, proven by the solver in the repository's `tools/levelgen/hitori-grove.py`). The rules never change, and `tests/test_levels.gd` and `tests/test_level_symmetry.gd` check each board.
+Eighty-four authored boards, read from `scripts/level_factory.gd`. Each has one shade set, proven to be the only answer by the exhaustive solver in the repository's `tools/levelgen/hitori-grove.py`, and each is decided by the deduction rules in `scripts/level_plan.gd`. The rules never change. `tests/test_levels.gd` and `tests/test_level_symmetry.gd` check each board, and `tests/test_level_plan.gd` checks the schedule.
 
-| Boards | Size | Shaded squares in the answer | Distinct numbers | What is new |
-| --- | --- | --- | --- | --- |
-| 1–16 | 4×4 | 4–5 | 3–4 | All three rules at once from board 1. |
-| 17–30 | 5×5 | 7–8 | 5 | 5×5 first appears at board 17. |
-| 31–46 | 6×6 | 9–11 | 6 | 6×6 first appears at board 31. |
-| 47–60 | 7×7 | 13–15 | 7 | 7×7 first appears at board 47 (the largest boards). |
+**Ideas are solving techniques.** A board's ideas are the techniques its deduction solver needs: remove one technique and the solver no longer decides every square. The techniques, all sound:
 
-- **Introduce → test → combine:** not met. The three rules (no repeat in a row or column among white squares, no touching shades, connected white path) are all in play on board 1, so no rule is taught alone first. The only step up is board size. Each band's first board is its introduction to that size.
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 are breathers, one in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. Difficulty is the solver effort of each board's uniqueness proof: the search-node count of the row-major backtracking solver in `tools/levelgen/hitori-grove.py` (`difficulty()`, stopping after 2 answers). It is computed from the numbers alone, and `tests/test_breathers.gd` recounts it in GDScript. A breather is below the average of up to 4 earlier boards of its size band and below the board after it (same band only, so the 4×4 to 5×5 step is not compared). Breathers are at board 9 (37 nodes), 18 (345), 27 (344), 36 (614), 45 (552) and 54 (581). The order is fixed in `level_factory.gd`, written by `python3 tools/levelgen/hitori-grove.py --reorder`, which permutes the board lines without changing any board. Board 1 is now Oak Well (67 nodes, second easiest overall); Simple Shade moved to board 14. Effort is a proxy: it has not been measured in play.
-- **Names:** 60 names, all distinct, 8 to 14 characters, drawn from grove, orchard, harbor and winter words (Simple Shade, Plum Gate, Winter Ridge, Juniper Hedge).
+- **core:** a shaded square has no shaded neighbour, a white number shades its other copies in its row and column, and an unshaded square whose shading would cut the white squares apart stays white. Connectivity is part of the basic rules.
+- **sandwich:** a number between two matching numbers in a line stays white.
+- **pair:** two matching numbers side by side in a line leave one of them white, so every other copy of that number in the line is shaded.
+
+Plus two board properties: the size (5×5, 6×6 or 7×7 each have a tag) and **dense** (the answer shades at least 33% of the squares, computed from the solution).
+
+A triple (three matching numbers in a line) was tried as a fourth technique and dropped: pair and core already derive everything it would add, so removing it never stops a board from being solved. Triples appear in many boards but never as a needed idea.
+
+| Board | Idea introduced | Notes |
+| --- | --- | --- |
+| 1 | core | 4×4 only, decided by core alone. |
+| 12 | 5×5 | First 5×5 board. |
+| 24 | 6×6 | First 6×6 board. |
+| 36 | sandwich | |
+| 48 | dense | First board whose answer shades at least a third of the squares. The 7×7 candidates in the pool had none, so dense sits in the 6×6 band. |
+| 60 | 7×7 | First 7×7 board. |
+| 72 | pair | |
+
+Gaps between introductions: 11, then 12 each time. The last idea arrives at board 72, which is at least N − 12 = 72. Each board adds at most one new idea, and the two boards after each introduction use it again.
+
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72 and 81 are breathers, one in each window 8–10, 17–19, … 80–82. Difficulty is the solver effort of each board's uniqueness proof (the search-node count of the row-major backtracking solver in `tools/levelgen/hitori-grove.py`, `difficulty()`, stopping after 2 answers). It is computed from the numbers alone, and `tests/test_breathers.gd` recounts it in GDScript. A breather is below the average of up to 4 earlier boards of its size band and below the board after it (same band only). Efforts: board 9 (89 nodes, next 176), 18 (122 / 427), 27 (133 / 509), 36 (128 / 859), 45 (354 / 1465), 54 (698 / 2520), 63 (229 / 1492), 72 (922 / 4114), 81 (1989 / 9859). Effort is a proxy: it has not been measured in play.
+- **Names:** 84 names, all distinct, 8 to 14 characters, drawn from grove, orchard, harbor and winter words.
 
 ## Content runway
 
@@ -195,19 +209,19 @@ Estimates only; no solve time has been measured in play.
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 4×4 | 16 | 2 | 32 min |
-| 5×5 | 14 | 4 | 56 min |
-| 6×6 | 16 | 7 | 112 min |
-| 7×7 | 14 | 10 | 140 min |
-| **Total** | **60** | | **340 min ≈ 5.7 hours** |
+| 4×4 | 11 | 2 | 22 min |
+| 5×5 | 12 | 4 | 48 min |
+| 6×6 | 36 | 7 | 252 min |
+| 7×7 | 25 | 10 | 250 min |
+| **Total** | **84** | | **572 min ≈ 9.5 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 260 minutes (4.3 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. Matching the target at this mix (about 5.7 minutes a board) would need about 106 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 600 minutes. **The runway falls 28 minutes short** of it at this mix (about 5%). Matching the target would need roughly three more 7×7 boards or a longer per-board estimate. Today's board draws from the same 84, so it adds no new content.
 
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board. A shaded square that the answer keeps white, or a keep note on a square the answer shades, is pointed out first. Otherwise a repeated number whose other copies are already white is named as the next shade; failing that, the row or column with the most repeats still undecided is named with how many squares remain. The second press on the same board shades that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board's index (0 to 59) as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board index, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board. A shaded square that the answer keeps white, or a keep note on a square the answer shades, is pointed out first. Otherwise a repeated number whose other copies are already white is named as the next shade; failing that, the row or column with the most repeats still undecided is named with how many squares remain. The second press on the same board shades that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board's index (0 to 83) as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 84)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board index, 84)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 84 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most (answer shades − 2) correct shades, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
 
 ## Events

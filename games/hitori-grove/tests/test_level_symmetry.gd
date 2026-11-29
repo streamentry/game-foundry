@@ -4,7 +4,7 @@ extends SceneTree
 ## renaming the numbers. Numbers are interchangeable labels here: a Hitori rule only
 ## asks whether two cells hold the same number, so 1 and 3 may swap. Each board gets a
 ## canonical key: the smallest relabelled key over all eight symmetries. Relabelling
-## counts numbers by order of first appearance. All 60 keys must be distinct.
+## counts numbers by order of first appearance. Every board's key must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0
