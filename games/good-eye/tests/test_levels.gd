@@ -32,7 +32,7 @@ func cleanup() -> void:
 func _initialize() -> void:
     cleanup()
     expect(Factory.COUNT >= 50, "at least 50 levels")
-    expect(Factory.COUNT == 60, "exactly 60 levels")
+    expect(Factory.COUNT == 200, "exactly 200 levels")
     expect(Factory.control_cuts().size() == 18 * 53, "button-reachable cut grid is 18 angles by 53 offsets")
 
     var names := {}

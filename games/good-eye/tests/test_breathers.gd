@@ -2,11 +2,10 @@ extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a level is its corner count
 ## plus 2 points for each point its target is tighter than 4.0, the same formula as
 ## tools/levelgen/good-eye.py `difficulty()`. Board 1 must be among the 3 easiest, and each
-## window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a breather: a board scoring
-## below the mean of the four boards before it and below the board after it.
+## window 8-10, 17-19, ..., 197-199 (one per breather at 9, 18, ..., 198) must hold a breather:
+## a board scoring below the mean of the four boards before it and below the board after it.
 const Factory = preload("res://scripts/shape_factory.gd")
-
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const BREATHER_EVERY: int = 9
 
 var count: int = 0
 var errors: int = 0
@@ -41,6 +40,14 @@ func _is_breather(scores: Array, b: int) -> bool:
     return 4.0 * float(scores[b]) < before and float(scores[b]) < float(scores[b + 1])
 
 
+## Windows around each breather: [9k - 1, 9k + 1] for k = 1 .. boards / 9.
+func _windows() -> Array:
+    var out: Array = []
+    for k in range(1, int(floor(Factory.COUNT / float(BREATHER_EVERY))) + 1):
+        out.append([BREATHER_EVERY * k - 1, BREATHER_EVERY * k + 1])
+    return out
+
+
 func _initialize() -> void:
     var scores: Array = _scores()
     var parts: PackedStringArray = []
@@ -54,7 +61,7 @@ func _initialize() -> void:
         "board 1 is among the 3 easiest (score %.2f)" % float(scores[0]))
 
     var found: Array = []
-    for window in WINDOWS:
+    for window in _windows():
         var hit: int = -1
         for number in range(window[0], window[1] + 1):
             if _is_breather(scores, number - 1):
