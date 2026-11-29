@@ -4,6 +4,8 @@
 
 A calm top-down ridge where pain is unavoidable and suffering is optional. The game is about what you add after something happens: the fighting, blaming and spiralling are what multiply, and they can be let go one at a time. It is a recognition and tapping game, not a reflex test.
 
+Audience: adults aged 40 and older (age band not validated). Research prototype; not validated with players.
+
 ## Three adjectives
 
 Still. Deliberate. Honest.
@@ -20,9 +22,9 @@ Still. Deliberate. Honest.
 | First Arrow | #E8C872 | Warm sand, telegraph triangle |
 | Second Arrow | #D98C6A | Clay circles and squares by label |
 | Hot Second Arrow | #E0533D | Vermilion diamond, shape plus colour |
-| Ink | #F4F1E8 | Text on dark; ratio not yet measured |
-| Button fill (accent) | #8FB8A8 with ink #13191B | Ratio not yet measured |
-| Button fill (panel) | #2A3A3E with ink #F4F1E8 | Ratio not yet measured |
+| Ink | #F4F1E8 | Text on dark; measured in tests/test_contrast.gd |
+| Button fill (accent) | #8FB8A8 with ink #13191B | Measured in tests/test_contrast.gd (at least 4.5:1) |
+| Button fill (panel) | #2A3A3E with ink #F4F1E8 | Measured in tests/test_contrast.gd (at least 4.5:1) |
 
 Colour is never the only cue: First Arrows are triangles, hot arrows are diamonds, and every label is written out.
 
@@ -44,5 +46,5 @@ Seeds vary the timing and load within stated ranges: First Arrow gaps (close pai
 - Motion is limited to arrows drifting, some with a slight curve or sway, and a steadiness arc; there is no flashing.
 - Curving and wobbling second arrows keep the same tap reach as straight ones, and the telegraph window does not change with the seed.
 - Copy avoids health, mood and cognition claims. The on-screen line is: "Some things just happen. What you add afterwards is up to you."
-- Contrast ratios still need a measured check (WCAG tool), not estimates.
+- Contrast is checked by tests/test_contrast.gd: every text pair in scripts/palette.gd is at least 4.5:1.
 - Not yet verified on devices or with adults 40+; age fit not validated.
