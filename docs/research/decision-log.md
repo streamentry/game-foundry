@@ -1265,6 +1265,33 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 - **Still unknown:** on-screen rendering of the new UI states, device behaviour and 40+ player response; no game here has been played by a person.
 - **2026-11-29 Kakuro Compass (game-improve 20261129-2003):** shipped hint (correct on 60 boards; forced steps alone finish 17/60, so G8 is partial), on-board conflict marks, undoable restart with 1,000-op undo stress test, Larger text setting, six chapters with milestones, level plan and event list in DESIGN.md. Headless tests only; no device, rendering or 40+ player evidence. Log: `docs/game-improve-runs/20261129-2003-kakuro-compass.md`.
 
+## 2026-11-29 — Ten merge-grid games finished to the per-game launch-quality bar (GF-101–GF-110)
+
+**Decision:** prototype → ready for owner review. Each game has its own PR; nothing is merged, submitted or signed. Haiku subagents built each game against one shared finishing spec. The lead session reviewed every diff, re-ran every test, checked every contact sheet and simulator screenshot, and sent defects back.
+
+**What every game now has:** characters only from Godot's built-in font, enforced by a test, with no system-font fallback. Board gestures are consumed so the page never scrolls. A 100/125/150% text-size setting. A layout that fits the safe area at 100% text, audited by `tools/qa_capture.gd` with 20 screenshots per game. An iOS 18.5 simulator run of 20 moves via `tools/godot_ios_sim_check.sh`. Accessibility names on every control and cell. A per-game QA checklist, draft store copy (not submitted, null IDs), a CI workflow, and `docs/.gdignore` so screenshots never ship.
+
+| Game | PR | Random median | Greedy median | Notable finding |
+| --- | --- | --- | --- | --- |
+| Heat Run | #192 | 108 | 192 | Tier 1 renamed "Petty Theft" so it fits at 16 px |
+| Twin Frames | #190 | 29 | 61 | Random play still sits at the 30-move line |
+| Made by Hand | #193 | 37 | 64 | Screen-reader names cannot reveal fakes unless "Labeled": visual by design |
+| Stomplands | #194 | 164.5 | 197 | Board frame was clipped; 3/200 greedy runs hit the 2000-move cap |
+| Cutting Room | #195 | 23 | 32 | Hand-hyphenated tile names; no mid-word breaks at any size |
+| Spark & Ore | #200 | 39 | 60 | Element symbols drawn; a "Lodestone" overflow found by the new fit test |
+| Orbit Decay | #196 | 74 | 424 | Free rotation on a full board made it endless; fixed with a fuel tank of 2 (see the balance entry in #196) |
+| Right of Way | #201 | 51 | 95 | Axis arrows were clipped; tier now kept on blocked tiles |
+| Attention Span | #202 | 25 / 31 (Std/Gentle) | 34 / 54 | Device-only mid-word break fixed with hand-split lines |
+| Monsoon Arcology | #197 | 64 | 106 | Simulator showed the arrow row cut off below the home bar; fixed |
+
+**What the simulator caught that desktop tests did not:** controls cut off by safe-area insets (Monsoon), and engine word wrap breaking mid-word with device font metrics (Attention Span). The audit now checks safe-area fit, and tile text is rendered as explicit lines.
+
+**Tooling facts:** Godot 4.7.2's iOS simulator slice is x86_64-only. It runs on an iOS 18.5 simulator under Rosetta; iOS 26.5 refuses it. Godot's `print()` does not reach the simulator log, so the autoplay hook writes `user://qa_autoplay_done.txt`. Builds made on the SANDISK volume installed but were refused at launch. The SSD build root needs about 0.9 GB.
+
+**Not validated (unchanged):** search demand, fit for adults 40+ in any age band, retention, VoiceOver/TalkBack, real-device touch scrolling (headless Godot cannot drive ScrollContainer touch), and trademark clearance of every working title. Every checklist verdict is **not ready**.
+
+**Owner decisions needed:** (1) random spawns mean some boards end by luck (checklist D1). (2) How an endless game meets the 60-level gate (L1). (3) ~~Orbit Decay balance~~ resolved in #196 (fuel tank of 2). (4) Whether Twin Frames' random-play median of 29 triggers the park rule when greedy play reaches 61. (5) `tools/store_catalog/catalog.py` automatically includes every `games/*/project.godot`, so catalog release scripts will see these games once merged.
+
 ## 2026-11-29 — Ten mindful-mechanics games brought to the playtest-ready bar
 
 The founder set a goal to finish MM-001–MM-010 to the bar in [the goal prompt](../ideas/mindful-mechanics-goal-prompt.md), with Opus reviewing and Haiku subagents building one game each. Each game is its own PR from `main`: Second Arrow #191, Note & Dissolve #198, Pneuma #199, Dust & Gold #203, Empty Boat #204, Difficult Guest #205, Stillness Detective #206, Slowstep #207, Gateless Gate #208, Ripples #209. None is merged.
@@ -1273,7 +1300,7 @@ The founder set a goal to finish MM-001–MM-010 to the bar in [the goal prompt]
 - **Content and twist (tested per level).** Second Arrow 60 stages, Note & Dissolve 60 sessions, Dust & Gold 60 gardens, Pneuma 60 courses, Empty Boat 60 stretches (Normal and Slow), Ripples 63 scenes: letting go wins and grasping loses on every level. Gateless Gate 24 rooms, each BFS-checked so no goal-seeking sequence solves it. Difficult Guest 15 guests over 3 nights: listening reveals every guest in every memory state, reactive and tea-then-reactive paths never do. Stillness Detective 5 cases: still input reveals every clue on both settings, restless input none. Slowstep three walk lengths and a 60-walk gallery: steady steps never smudge, hurrying after a slip smudges far more than settling back.
 - **Gaps closed from the first slice.** Empty Boat: keep-everything now loses on Slow on every stretch, and the drifter's Slow margin is never below Normal. Second Arrow: a careful-but-imperfect policy now loses 33 of 41 Normal stages from stage 20 while Slow stays winnable on every stage. Review also removed UI tells: highlighted ABSORB (Second Arrow), "Listen:"/"Witty:" labels and fixed reply order (Difficult Guest), a player-visible "App switched" test button (Slowstep, now real focus-loss detection).
 - **Observed.** All game test scripts pass headless with Godot 4.7.2 (exit 0, no script errors), and CI was green on the nine PRs checked, including each game's Web export and smoke test.
-- **Blocked.** iOS Simulator runs: the Godot 4.7.2 simulator library is x86_64-only (checked with `lipo`), and no physical device is attached; each game's Web export in CI stands in for now.
+- **iOS Simulator.** The Godot 4.7.2 simulator library is x86_64-only (checked with `lipo`). The merge-grid entry above shows it runs on an iOS 18.5 simulator under Rosetta, so simulator runs for these ten games are a follow-up, not a block; until they are done, each game's Web export in CI is the only non-desktop check. No physical device is attached.
 - **Open design items.** Ripples: "Hold back the insult" fully solves 56 of 63 scenes; fixing it likely needs a snap-rule change. Empty Boat's drifter is rarely near losing (difficulty rises through bumps). Note & Dissolve's grab still needs a hold. Slowstep's painting reads as line art over wash. Second Arrow's smallest-phone board is cramped.
 - **Unknown.** Whether adults 40+ find each hidden rule unaided, what words they use for it, and whether it feels like relief or punishment; demand; device behaviour. Age fit not validated.
 - **Next test and stop rule.** Five-minute unguided sessions with adults 40+ (record age band) on Second Arrow, Note & Dissolve and Dust & Gold first. If fewer than three of five players find the counter-intuitive rule unaided, or most describe it as punishment or confusion, redesign or drop that concept before adding content.

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "cutting-room",
+  "source_commit": "b846ec99",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts; describes only implemented behavior. Working title: trademark clearance not done.",
+  "status": "draft — not submitted; owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Cutting Room",
+    "subtitle": "Merge story beats into a film",
+    "description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network. Your progress and text size save on this device. Works offline.",
+    "keywords": "merge,puzzle,film,story,recipe,slide,swipe,offline,logic,quiet",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Cutting Room",
+    "short_description": "Slide story beats together to cut a film, one swipe at a time.",
+    "full_description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network. Your progress and text size save on this device. Works offline.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.cuttingroom",
+    "package_id": "com.streamentry.cuttingroom",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

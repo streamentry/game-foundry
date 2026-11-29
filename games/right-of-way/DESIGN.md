@@ -6,13 +6,15 @@ Research prototype for the merge-grid variant GF-108 (`docs/ideas/merge-grid-var
 
 A turn-based sliding merge puzzle for adults who already know the swipe-to-merge loop and want one new rule they can explain in a sentence: every vehicle has an axis, so half the board refuses each swipe. Nothing moves unless the player moves. There is no timer, account, ad or network call.
 
+Audience: adults 40+. No age band (40–49, 50–64, 65+) has been chosen or tested, so no band is claimed.
+
 ## Three adjectives
 
 Calm. Legible. Deliberate.
 
 ## Type scale
 
-All text is 16 px or larger. Sizes in Godot theme overrides (canvas units):
+All text is 16 px or larger at 100%. The Text size control (100%, 125%, 150%, saved in `user://settings.json`) scales every size from its base, and the layout scrolls rather than clips at 150%. Sizes in Godot theme overrides (canvas units, at 100%):
 
 | Role | Size |
 | --- | --- |
@@ -23,6 +25,8 @@ All text is 16 px or larger. Sizes in Godot theme overrides (canvas units):
 | Kicker, body, tile name and tier, status, best and moves | 16 |
 
 One family: the engine default sans-serif. Tile names use weight by color, not by a second font. No custom font files are shipped.
+
+Above 100% text the tile names are not drawn: a seven-letter name does not fit the 84 px cell at 150%. The tier number, the glyph and the full name (in the spoken name) remain.
 
 ## Colors (hex)
 
@@ -65,8 +69,8 @@ Computed with the WCAG relative-luminance formula. Tests in `tests/test_scene.gd
 ## Spacing
 
 - Screen gutter 16 px on each side; top margin 12; column gap 10.
-- Board: 4 by 4 cells of 88 px with 4 px gaps, inside an 8 px frame. Width 380 px at the 414 px design width.
-- Arrow pad: 112 by 48 px buttons with 6 px gaps. Action row and checkbox: 48 to 52 px tall, so every touch target is at least 48 px.
+- Board: 4 by 4 cells of 84 px with 4 px gaps, inside an 8 px frame. Width 364 px at the 414 px design width.
+- Arrows: one row of four buttons (Left, Up, Down, Right), 48 px tall, so the whole screen fits a 414 by 896 phone without scrolling at 100%. Action row (Undo, Restart, How to play), Reduce motion and the Text size row are each 48 px tall, so every touch target is at least 48 px.
 - Tile: 4 px inset inside its cell, 12 px corner radius.
 
 ## Motion
@@ -86,7 +90,8 @@ None. The prototype is silent and has no vibration. Sound would be a later decis
 ## Puzzle feedback
 
 - Arrivals pop. Merged tiles pop with their new tier number, so a merge is visible even with motion reduced.
-- A refused tile gets three cues at once: a thick alert outline, a red band reading "BLOCKED", and the status line naming the direction ("Nothing can move right. Try another way.").
+- A refused tile gets three cues at once: a thick alert outline, a red band reading "BLOCKED" (reading "Stuck" above 100% text, where the band is taller), and the status line naming the direction ("Nothing can move right. Try another way."). The spoken name says "blocked". The band replaces the "Tier N" line, so the tier number moves to the top-left corner while the cue is on; nothing is lost. Outline, band and word are the cue; none of it relies on color.
+- Axis and override glyphs sit inside the tile with at least 4 px to spare at every text size (`CellView.glyph_fits`, checked in tests/test_access.gd). Above 100% text the glyph is larger, since the tile has no names to make room for.
 - A changed swipe reports how many tiles stayed put.
 - The roundabout is a teal ring under the tile. It is drawn before the tile, so the tile covers the center and the ring shows at the edges.
 - Override is a dark wall with an amber octagon glyph and the word "Override" on it.
@@ -98,7 +103,7 @@ A light tile with a double-headed horizontal arrow (the H glyph) sits on a dark 
 
 ## Screenshots
 
-No store screenshots exist yet. Windowed renders of the 414 by 896 layout were checked during build: a full board with a refused cue, and the How-to-play panel. Both were checked on the desktop renderer. They have not been checked on a physical phone.
+No store screenshots exist yet. `docs/screenshots/` holds the 20 QA captures from `tools/qa_capture.gd` (not store frames). They were checked on the desktop renderer and have not been checked on a physical phone.
 
 ## Glyph set
 
@@ -117,11 +122,11 @@ Glyphs are drawn with `draw_line` and `draw_colored_polygon`, not font character
 - Reduce motion is available from the main screen and saved.
 - Unlimited Undo. Restart asks first.
 - Input: swipe (40 px minimum, dominant axis), four arrow buttons, arrow keys, WASD. A swipe is never the only route.
-- Every control has an accessibility name. Board cells are named by row, column, tile, tier, axis and roundabout.
+- Every control has an accessibility name (arrows read "Swipe left" and so on). Board cells are named by row, column, tile, tier, axis in words ("moves left-right", "moves up-down", "moves any way") and roundabout; a refused tile adds "blocked" while its cue is on.
 - Safe-area insets come from the vendored `safe_area.gd`. The root scroll takes the inset, so a notch or home indicator shrinks the view rather than covering it.
-- Not yet checked: VoiceOver reading order, Dynamic Type, and touch on a real iPhone.
+- Not yet checked: VoiceOver reading order, and touch on a real iPhone. The Text size control replaces Dynamic Type.
 
 ## Known limits
 
 - Undo history lives in memory. It survives while the app runs, but not a relaunch; the saved state is the current board only.
-- On small phones with a notch and home indicator, the content is taller than the usable height, so the root scroll is needed. Swipes that start on the board may fight the scroll on touch screens. This is unverified on a device.
+- At 150% text the content is taller than the usable height on phones, so the root scroll is needed to reach the last row. Board swipes are consumed before the scroll sees them (tests/test_touch.gd); the scroll itself is unverified on a device.

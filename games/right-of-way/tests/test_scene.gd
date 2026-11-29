@@ -4,6 +4,7 @@ extends SceneTree
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Settings = preload("res://scripts/settings.gd")
 const MAIN_SOURCE = "res://scripts/main.gd"
 const SETTINGS_PATH: String = "user://settings.json"
 var checks: int = 0
@@ -97,6 +98,7 @@ func _run() -> void:
 	_contrast_pairs()
 	var source: String = FileAccess.get_file_as_string(MAIN_SOURCE)
 	expect(source.contains("SafeArea.attach(scroll)"), "main.gd insets its root scroll")
+	expect(not source.contains("_on_board_input"), "board gestures are handled in _input, not a GUI handler")
 
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	expect(packed != null, "main scene loads")
@@ -136,15 +138,19 @@ func _run() -> void:
 	expect(app.cells[0].blocked and app.cells[1].blocked, "refused tiles get the blocked cue")
 	expect(app.cells[1].tile["axis"] == "V", "the off-axis tile is the one outlined")
 
-	# Swipe through the board's mouse path: press then release 60 px to the left.
+	# Swipe through the board's mouse path: press then release 60 px to the left, on the board.
 	app.game = Rules.state_from(Rules.parse_board(tokens_of({3: "H1"})), 5, 9)
 	app._refresh()
-	app._on_board_input(mouse(Vector2(200, 100), true))
-	app._on_board_input(mouse(Vector2(140, 104), false))
-	expect(int(app.game["moves"]) == 1, "60 px leftward drag is a left swipe")
-	app._on_board_input(mouse(Vector2(200, 100), true))
-	app._on_board_input(mouse(Vector2(210, 105), false))
+	var centre: Vector2 = app.board_panel.get_global_rect().get_center()
+	app._input(mouse(centre, true))
+	app._input(mouse(centre + Vector2(-60, 4), false))
+	expect(int(app.game["moves"]) == 1, "60 px leftward drag on the board is a left swipe")
+	app._input(mouse(centre, true))
+	app._input(mouse(centre + Vector2(10, 5), false))
 	expect(int(app.game["moves"]) == 1, "a short tap is not a swipe")
+	app._input(mouse(Vector2(-50, -50), true))
+	app._input(mouse(Vector2(-110, -50), false))
+	expect(int(app.game["moves"]) == 1, "a drag that starts off the board does not move tiles")
 
 	# Buttons route through the same move function.
 	app._move("down")
@@ -179,9 +185,13 @@ func _run() -> void:
 	expect(int(app.game["moves"]) == 0 and app.history.is_empty(), "restart clears the board and history")
 	expect(int(app.data["best"]) >= best_before, "restart keeps the best score")
 
-	# Reduce motion is saved.
+	# Reduce motion and text size are saved together.
 	app._on_reduce_toggled(true)
+	app._set_text_scale(1.25)
+	var prefs: Dictionary = Settings.load_saved()
 	expect(app.reduce_motion and FileAccess.file_exists(SETTINGS_PATH), "reduce motion persists")
+	expect(bool(prefs["reduce_motion"]) and is_equal_approx(float(prefs["text_scale"]), 1.25), "text size persists with reduce motion")
+	app._set_text_scale(1.0)
 
 	app.queue_free()
 	await process_frame

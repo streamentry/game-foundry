@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "game_slug": "second-arrow",
+  "source_note": "Mindful-mechanics prototype MM-002; research prototype, age fit not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "The Second Arrow",
+    "subtitle": "Clear arrows before the centre",
+    "description": "Tap the Second Arrows before they reach the centre of the ridge. First Arrows always arrive on their own schedule, so press ABSORB or DODGE during the countdown if you like, or let them land. Sixty original offline stages open one after another and get longer and faster. Choose Slow or Normal pace, text size up to 150 percent and reduce motion in Settings. No account, no ads, no network, no data collected.",
+    "keywords": "arrows,tap game,stages,offline,puzzle,slow pace,ridge,one button",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/second-arrow/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "The Second Arrow",
+    "short_description": "Tap arrows before they reach the centre. Sixty offline stages.",
+    "full_description": "Tap the Second Arrows before they reach the centre of the ridge. First Arrows always arrive on their own schedule, so press ABSORB or DODGE during the countdown if you like, or let them land. Sixty original offline stages open one after another and get longer and faster. Choose Slow or Normal pace, text size up to 150 percent and reduce motion in Settings. No account, no ads, no network, no data collected.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/second-arrow/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.secondarrow",
+    "package_id": "com.streamentry.secondarrow",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "apple_id": null,
+    "play_app_id": null,
+    "audience_fit_45_plus": "unknown",
+    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

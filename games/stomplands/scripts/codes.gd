@@ -34,10 +34,3 @@ static func is_building(code: int) -> bool:
 ## Points for a building of this tier (the default 2^tier rule).
 static func tile_value(tier: int) -> int:
 	return 1 << tier
-
-
-## Short text lines for a cell label. Long names are split so 16 px fits a 5-wide board.
-static func label_lines(code: int) -> PackedStringArray:
-	if code == SKYSCRAPER:
-		return PackedStringArray(["Sky", "scraper"])
-	return PackedStringArray([String(NAMES[code])])

@@ -9,14 +9,66 @@ Open `games/attention-span/project.godot` in Godot 4.7.2 and press F5, or from t
 ```bash
 G=/path/to/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/attention-span --editor --import --quit
-$G --headless --path games/attention-span --script res://tests/test_rules.gd
-$G --headless --path games/attention-span --script res://tests/test_progress.gd
-$G --headless --path games/attention-span --script res://tests/test_scene.gd
-$G --headless --path games/attention-span --script res://tests/test_safe_area.gd
-$G --headless --path games/attention-span --script res://tests/test_sim.gd
+for t in test_rules test_progress test_scene test_safe_area test_sim test_greedy_sim test_glyphs test_touch test_access test_fit; do
+  $G --headless --path games/attention-span --script res://tests/$t.gd || echo "FAILED $t"
+done
 ```
 
+Each file exits 0 when every check passes. Output lines: `Rules:`, `Progress:`, `Scene:`, `safe area checks=`, `Sim:` (with the per-pace medians), `GreedySim:` (with the greedy and random medians), `Glyphs:` (with the glyph set checked), `Touch:`, `Access:`, `Fit:`.
+
+| File | What it checks |
+| --- | --- |
+| `tests/test_rules.gd` | Every rule, immutability, determinism, the PRNG and validation |
+| `tests/test_progress.gd` | Save and load, atomic write, tamper reset, text size (missing or bad values fall back to 100%) |
+| `tests/test_scene.gd` | The scene builds, keys, arrow buttons, drags, Undo, restart, pace, relaunch |
+| `tests/test_safe_area.gd` | Safe-area inset math and that the root scroll is wired to it |
+| `tests/test_sim.gd` | 200 seeded random-policy games per pace; every state stays valid |
+| `tests/test_greedy_sim.gd` | Measurement only: 200 seeds per pace under a greedy and a random policy |
+| `tests/test_glyphs.gd` | Every displayed character exists in the bundled fallback font (no system fallback) |
+| `tests/test_touch.gd` | Real touch and emulated-mouse swipes move the board and never reach the page; a drag from outside does not move it; autoplay is inert without `QA_AUTOPLAY` |
+| `tests/test_fit.gd` | Every tile line at 100/125/150% text is measured with `Font.get_string_size` and fits its label with at least 6 px spare; cells keep their width; tile text is at least 16 px |
+| `tests/test_access.gd` | Every visible control has a spoken name; every cell names its row, column and state; reduce motion; text size rebuilds the screen without losing the run |
+
+Layout capture (windowed, not headless). It writes the 20 committed PNGs to `docs/screenshots/` and must print `QA_LAYOUT_DONE shots=20 issues=0`:
+
+```bash
+$G --path games/attention-span --script res://tools/qa_capture.gd -- --out=$PWD/games/attention-span/docs/screenshots
+```
+
+Contact sheets (from the repo root, shared script `tools/qa_contact_sheet.py`): `python3 tools/qa_contact_sheet.py games/attention-span/docs/screenshots /path/to/attention-span_t100.png t100`, and the same with `t150`.
+
+`tools/qa_capture.gd` is the shared merge-grid copy, unchanged.
+
+iOS Simulator smoke check (builds the iOS debug export on the SSD, launches with `QA_AUTOPLAY=20`, and saves `docs/screenshots/ios-sim.png`). Not run yet for this build:
+
+```bash
+tools/godot_ios_sim_check.sh attention-span 20
+```
+
+Debug autoplay: with `QA_AUTOPLAY=N` in a debug build, the game makes N changing moves through real touch events and prints `QA_AUTOPLAY_DONE moves=N`, also writing `user://qa_autoplay_done.txt`. A run that ends early starts the next seed (`20261129 + runs`). It is never active in release builds or without the variable.
+
 Icon regeneration: `python3 games/attention-span/tools/make_icon.py` (PIL). Contrast figures: `python3 games/attention-span/tools/contrast.py`.
+
+Store listing draft: `docs/store/en-US.json` (master) and the generated `docs/store/STORE.md` (`python3 tools/store_catalog/store_docs.py attention-span`). It is not submitted.
+
+QA checklist with a status and evidence for every item: `docs/game-qa-master-checklist.md`.
+
+## Measured medians (200 seeds per pace, changing moves)
+
+| Policy | Standard (4 moves) | Gentle (6 moves, default) |
+| --- | --- | --- |
+| Random (`test_sim.gd`, seeded random swipes) | 25 | 31 |
+| Greedy (`test_greedy_sim.gd`, optimistic one-ply look-ahead) | 34 | 54 |
+
+Greedy is a measurement, not a player. Its look-ahead sees the seeded spawn, so it is optimistic.
+
+## Controls and accessibility
+
+- Swipe (40 px minimum), four labelled arrow buttons (Left, Up, Down, Right), or arrow keys and W A S D.
+- Text size 100%, 125%, 150% (saved). Layout wraps at larger sizes and scrolls rather than clipping.
+- Reduce motion stops the cell pulse. Nothing else moves on its own.
+- Tiles show a drawn shape, the name and the tier number. Paused tiles have a heavy outline and the word "paused". Doomscroll has a cross and the words "dead block".
+- Spoken names: "Row 2, column 3: Clip, tier 1, rots in 3 moves, paused by focus", "Row 1, column 1: Doomscroll, blocked", "Row 1, column 2: empty".
 
 ## Rules in one paragraph
 
@@ -24,7 +76,8 @@ Icon regeneration: `python3 games/attention-span/tools/make_icon.py` (PIL). Cont
 
 ## Not verified
 
-- No physical phone, no accessibility tooling run, no screen-reader pass.
+- No physical phone and no iOS simulator run for this build. Notched-device screenshots not taken.
+- No VoiceOver or TalkBack pass. Names are tested in code (`tests/test_access.gd`) only.
 - No real-player playtest with adults 40+ (the falsification test in the merge-grid spec is still to be run).
 - Trademark clearance of "Attention Span" not run. Name is a working title.
 
@@ -43,4 +96,4 @@ Icon regeneration: `python3 games/attention-span/tools/make_icon.py` (PIL). Cont
 
 ## Persistence
 
-`user://attention-span_v1.json`: best score, pace, reduce-motion, and the current run. Atomic temp-and-rename write. Any invalid or tampered data resets the whole file to a fresh document.
+`user://attention-span_v1.json`: best score, pace, reduce-motion, text size and the current run. Atomic temp-and-rename write. Any invalid or tampered run or setting resets to a fresh document; a save without a text size loads at 100%.

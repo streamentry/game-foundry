@@ -1,15 +1,26 @@
 extends Control
 ## Attention Span (GF-109) touch-first prototype. Rules live in rules.gd, saving in
-## progress.gd and the board drawing in board_view.gd. This file only wires input,
-## layout and dialogs to those pure pieces.
+## progress.gd and the board drawing in board_view.gd. This file wires input, layout,
+## dialogs and the QA hooks used by tools/qa_capture.gd and the iOS simulator check.
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 const TITLE: String = "Attention Span"
 const SWIPE_MIN: float = 40.0
-const ARROW_SIZE: Vector2 = Vector2(72, 56)
+const SWIPE_LENGTH: float = 140.0
+const SWIPE_STEPS: int = 7
+const AUTOPLAY_CAP: int = 200
+const AUTOPLAY_STEP: float = 0.3
+const AUTOPLAY_MARKER: String = "user://qa_autoplay_done.txt"
+const QA_SEED: int = 20261129
+## Four arrows and three action buttons share the 390 px column in one row at 100%.
+const BOARD_PAD: int = 4
+const ARROW_WIDTH: float = 88.0
+const ACTION_WIDTH: float = 118.0
 const PACE_KEYS: Array = ["standard", "gentle"]
+const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
+const ARROW_WORDS: Dictionary = {"left": "Left", "up": "Up", "down": "Down", "right": "Right"}
 const KEY_MOVES: Dictionary = {KEY_LEFT: "left", KEY_A: "left", KEY_RIGHT: "right",
 	KEY_D: "right", KEY_UP: "up", KEY_W: "up", KEY_DOWN: "down", KEY_S: "down"}
 const BG: Color = Color("#F4F1E9")
@@ -25,7 +36,9 @@ const HOW_TO: String = "Slide every tile with a swipe, an arrow button, or the a
 	+ "A focus tile (Essay and above) pauses the countdown on the noise tiles beside it, and " \
 	+ "making one clears the Doomscroll next to it for points. " \
 	+ "The run ends when no swipe changes the board. Undo is unlimited. " \
-	+ "Gentle pace (the default) gives noise 6 moves; Standard gives 4."
+	+ "Gentle pace (the default) gives noise 6 moves; Standard gives 4. " \
+	+ "Text size scales every label. No timer, no account, no ads, no network. " \
+	+ "Progress stays on this device."
 
 var state: Dictionary = {}
 var history: Array = []
@@ -33,7 +46,13 @@ var doc: Dictionary = {}
 var best: int = 0
 var pace: String = Rules.DEFAULT_PACE
 var reduced_motion: bool = false
+var text_scale: float = 1.0
 var pending_pace: String = Rules.DEFAULT_PACE
+var cursor: int = 0
+var autoplay_made: int = -1
+var ui: Control
+var scroll: ScrollContainer
+var page: MarginContainer
 var board_view: BoardView
 var board_frame: PanelContainer
 var score_label: Label
@@ -44,6 +63,7 @@ var over_panel: PanelContainer
 var over_label: Label
 var undo_button: Button
 var pace_option: OptionButton
+var text_option: OptionButton
 var reduce_check: CheckButton
 var how_panel: PanelContainer
 var restart_dialog: ConfirmationDialog
@@ -64,16 +84,89 @@ static func swipe_direction(delta: Vector2) -> String:
 	return "down" if delta.y > 0.0 else "up"
 
 
+## Debug-only autoplay length from QA_AUTOPLAY. Zero when unset, invalid or not positive.
+static func autoplay_moves() -> int:
+	var raw: String = OS.get_environment("QA_AUTOPLAY").strip_edges()
+	if not raw.is_valid_int():
+		return 0
+	return clampi(raw.to_int(), 0, AUTOPLAY_CAP)
+
+
+## Events for one swipe of SWIPE_LENGTH px starting at a window position: a touch
+## press, drags and release. With emulate_mouse the same gesture is sent as the mouse
+## events a device emulates from touch instead.
+static func swipe_events(start: Vector2, dir: String, emulate_mouse: bool = false) -> Array:
+	var delta: Vector2 = Vector2.ZERO
+	match dir:
+		"left":
+			delta = Vector2(-SWIPE_LENGTH, 0)
+		"right":
+			delta = Vector2(SWIPE_LENGTH, 0)
+		"up":
+			delta = Vector2(0, -SWIPE_LENGTH)
+		_:
+			delta = Vector2(0, SWIPE_LENGTH)
+	var out: Array = []
+	var down := InputEventScreenTouch.new()
+	down.index = 0
+	down.pressed = true
+	down.position = start
+	out.append(down)
+	var previous: Vector2 = start
+	for i in range(1, SWIPE_STEPS + 1):
+		var at: Vector2 = start + delta * float(i) / float(SWIPE_STEPS)
+		var drag := InputEventScreenDrag.new()
+		drag.index = 0
+		drag.position = at
+		drag.relative = at - previous
+		previous = at
+		out.append(drag)
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.pressed = false
+	up.position = previous
+	out.append(up)
+	if emulate_mouse:
+		out = _with_mouse(out, start, previous)
+	return out
+
+
+static func _with_mouse(touch_events: Array, start: Vector2, end: Vector2) -> Array:
+	var out: Array = []
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = start
+	out.append(press)
+	for ev in touch_events:
+		if ev is InputEventScreenDrag:
+			var motion := InputEventMouseMotion.new()
+			motion.position = (ev as InputEventScreenDrag).position
+			motion.relative = (ev as InputEventScreenDrag).relative
+			motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+			out.append(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = end
+	out.append(release)
+	return out
+
+
 func _ready() -> void:
 	doc = Progress.load_saved()
 	best = int(doc["best"])
 	pace = str(doc["pace"])
 	reduced_motion = bool(doc["reduced_motion"])
+	text_scale = float(doc["text_scale"])
 	var saved: Variant = doc["game"]
 	state = _new_run_state(pace) if saved == null else saved
 	_build_ui()
 	_render()
 	_persist()
+	var moves: int = autoplay_moves()
+	if OS.is_debug_build() and moves > 0:
+		_run_autoplay(moves)
 
 
 func _new_run_state(run_pace: String) -> Dictionary:
@@ -87,22 +180,25 @@ func load_state(next: Dictionary) -> void:
 	_render()
 
 
+func _px(base: int) -> int:
+	return roundi(base * text_scale)
+
+
 func _label(value: String, px: int = 16, color: Color = INK) -> Label:
 	var item := Label.new()
 	item.text = value
 	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	item.add_theme_font_size_override("font_size", px)
+	item.add_theme_font_size_override("font_size", _px(px))
 	item.add_theme_color_override("font_color", color)
 	return item
 
 
-func _button(title: String, cb: Callable, primary: bool = false) -> Button:
+func _button(title: String, cb: Callable, primary: bool = false, spoken: String = "") -> Button:
 	var button := Button.new()
 	button.text = title
-	button.accessibility_name = title
-	button.custom_minimum_size = Vector2(0, 54)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 17)
+	button.accessibility_name = spoken if spoken != "" else title
+	button.custom_minimum_size = Vector2(ACTION_WIDTH, 54)
+	button.add_theme_font_size_override("font_size", _px(17))
 	_style_button(button, ACCENT if primary else SURFACE_ALT, WHITE if primary else INK)
 	button.pressed.connect(cb)
 	return button
@@ -136,6 +232,15 @@ func _style_button(item: Button, bg: Color, ink: Color) -> void:
 		item.add_theme_color_override(mode, ink)
 
 
+func _select(bg_color: Color, width: int = 0) -> OptionButton:
+	var option := OptionButton.new()
+	option.custom_minimum_size = Vector2(0, 48)
+	option.add_theme_font_size_override("font_size", _px(17))
+	option.get_popup().add_theme_font_size_override("font_size", _px(17))
+	_style_button(option, bg_color, INK)
+	return option
+
+
 func _panel(bg: Color, radius: int = 16, pad: int = 12) -> StyleBoxFlat:
 	var shape := StyleBoxFlat.new()
 	shape.bg_color = bg
@@ -144,34 +249,38 @@ func _panel(bg: Color, radius: int = 16, pad: int = 12) -> StyleBoxFlat:
 	return shape
 
 
-func _row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+func _row() -> HFlowContainer:
+	## Wraps to a second line instead of overflowing when text scale grows.
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
 	return row
 
 
 func _build_ui() -> void:
+	ui = Control.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(ui)
 	var background := ColorRect.new()
 	background.color = BG
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	ui.add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll := ScrollContainer.new()
-	add_child(scroll)
+	scroll = ScrollContainer.new()
+	ui.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	SafeArea.attach(scroll)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var margin := MarginContainer.new()
-	scroll.add_child(margin)
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for kv in [["margin_left", 12], ["margin_right", 12], ["margin_top", 20], ["margin_bottom", 24]]:
-		margin.add_theme_constant_override(kv[0], kv[1])
+	page = MarginContainer.new()
+	scroll.add_child(page)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for kv in [["margin_left", 12], ["margin_right", 12], ["margin_top", 8], ["margin_bottom", 8]]:
+		page.add_theme_constant_override(kv[0], kv[1])
 	var column := VBoxContainer.new()
-	margin.add_child(column)
-	column.add_theme_constant_override("separation", 12)
-	column.add_child(_label("ATTENTION SPAN  /  A SLIDING MERGE PUZZLE", 16, ACCENT))
-	column.add_child(_label("Turn noise into something that lasts.", 28))
-	column.add_child(_label("Merge fleeting clips into longer work. Anything left to rot becomes a dead Doomscroll block.", 16))
+	page.add_child(column)
+	column.add_theme_constant_override("separation", 5)
+	column.add_child(_label("Attention Span", 28))
+	column.add_child(_label("Turn noise into lasting work.", 16, ACCENT))
 	var stats := _row()
 	score_label = _label("", 16)
 	best_label = _label("", 16)
@@ -186,34 +295,33 @@ func _build_ui() -> void:
 	column.add_child(board_frame)
 	over_panel = _build_over_panel()
 	column.add_child(over_panel)
-	column.add_child(_build_arrow_pad())
-	var actions := _row()
-	undo_button = _button("Undo", _undo)
-	actions.add_child(undo_button)
-	actions.add_child(_button("Restart", _ask_restart))
-	column.add_child(actions)
-	column.add_child(_build_pace_row())
+	column.add_child(_build_arrow_row())
+	column.add_child(_build_action_row())
+	column.add_child(_build_settings_row())
 	reduce_check = CheckButton.new()
 	reduce_check.text = "Reduce motion"
 	reduce_check.accessibility_name = "Reduce motion"
 	reduce_check.custom_minimum_size = Vector2(0, 48)
-	reduce_check.add_theme_font_size_override("font_size", 17)
+	reduce_check.add_theme_font_size_override("font_size", _px(17))
 	for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		reduce_check.add_theme_color_override(mode, INK)
 	reduce_check.button_pressed = reduced_motion
 	reduce_check.toggled.connect(_on_reduce_toggled)
 	column.add_child(reduce_check)
-	column.add_child(_build_how_to())
-	column.add_child(_label("No timer, no account, no ads, no network. Progress stays on this device.", 16, INK))
+	how_panel = _build_how_to()
+	column.add_child(how_panel)
 	_build_dialogs()
 
 
 func _build_board_frame() -> PanelContainer:
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", _panel(SURFACE, 16, 0))
+	## Equal inner padding on all four sides, so no tile touches the frame edge.
+	frame.add_theme_stylebox_override("panel", _panel(SURFACE, 16, BOARD_PAD))
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	frame.gui_input.connect(_on_board_input)
 	board_view = BoardView.new()
+	board_view.font_scale = text_scale
 	board_view.build()
 	frame.add_child(board_view)
 	return frame
@@ -227,66 +335,60 @@ func _build_over_panel() -> PanelContainer:
 	panel.add_child(box)
 	over_label = _label("", 17)
 	box.add_child(over_label)
-	box.add_child(_button("New run", _new_run_now, true))
+	box.add_child(_button("New run", _new_run_now, true, "Start a new run"))
 	panel.visible = false
 	return panel
 
 
-func _build_arrow_pad() -> CenterContainer:
-	var center := CenterContainer.new()
-	var pad := GridContainer.new()
-	pad.columns = 3
-	pad.add_theme_constant_override("h_separation", 6)
-	pad.add_theme_constant_override("v_separation", 6)
-	center.add_child(pad)
-	var layout: Array = [["", ""], ["up", "↑"], ["", ""], ["left", "←"], ["", ""], ["right", "→"],
-		["", ""], ["down", "↓"], ["", ""]]
-	for slot in layout:
-		if str(slot[0]) == "":
-			var gap := Control.new()
-			gap.custom_minimum_size = ARROW_SIZE
-			pad.add_child(gap)
-			continue
-		var dir: String = str(slot[0])
+func _build_arrow_row() -> HFlowContainer:
+	var row := _row()
+	for dir in ["left", "up", "down", "right"]:
 		var button := Button.new()
-		button.text = str(slot[1])
+		button.text = str(ARROW_WORDS[dir])
 		button.accessibility_name = "Swipe " + dir
-		button.custom_minimum_size = ARROW_SIZE
+		button.custom_minimum_size = Vector2(ARROW_WIDTH, 54)
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size", 24)
+		button.add_theme_font_size_override("font_size", _px(17))
 		_style_button(button, SURFACE_ALT, INK)
 		button.pressed.connect(_move.bind(dir))
-		pad.add_child(button)
+		row.add_child(button)
 		arrow_buttons.append(button)
-	return center
-
-
-func _build_pace_row() -> HBoxContainer:
-	var row := _row()
-	row.add_child(_label("Pace", 16))
-	pace_option = OptionButton.new()
-	pace_option.accessibility_name = "Pace"
-	pace_option.custom_minimum_size = Vector2(0, 48)
-	pace_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pace_option.add_theme_font_size_override("font_size", 17)
-	pace_option.add_item("Standard: 4 moves", 0)
-	pace_option.add_item("Gentle: 6 moves (default)", 1)
-	pace_option.item_selected.connect(_on_pace_selected)
-	row.add_child(pace_option)
 	return row
 
 
-func _build_how_to() -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	var toggle := _button("How to play", _toggle_how_to)
-	box.add_child(toggle)
-	how_panel = PanelContainer.new()
-	how_panel.add_theme_stylebox_override("panel", _panel(SURFACE, 16))
-	how_panel.add_child(_label(HOW_TO, 16))
-	how_panel.visible = false
-	box.add_child(how_panel)
-	return box
+func _build_action_row() -> HFlowContainer:
+	var actions := _row()
+	undo_button = _button("Undo", _undo, false, "Undo last move")
+	actions.add_child(undo_button)
+	actions.add_child(_button("Restart", _ask_restart, false, "Restart run"))
+	actions.add_child(_button("How to play", _toggle_how_to, false, "How to play"))
+	return actions
+
+
+func _build_settings_row() -> HFlowContainer:
+	var row := _row()
+	pace_option = _select(SURFACE_ALT)
+	pace_option.accessibility_name = "Pace"
+	pace_option.add_item("Standard: 4 moves", 0)
+	pace_option.add_item("Gentle: 6 moves", 1)
+	pace_option.item_selected.connect(_on_pace_selected)
+	row.add_child(pace_option)
+	text_option = _select(SURFACE_ALT)
+	text_option.accessibility_name = "Text size"
+	text_option.add_item("Text 100%", 0)
+	text_option.add_item("Text 125%", 1)
+	text_option.add_item("Text 150%", 2)
+	text_option.item_selected.connect(_on_text_selected)
+	row.add_child(text_option)
+	return row
+
+
+func _build_how_to() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel(SURFACE, 16))
+	panel.add_child(_label(HOW_TO, 16))
+	panel.visible = false
+	return panel
 
 
 func _build_dialogs() -> void:
@@ -295,14 +397,24 @@ func _build_dialogs() -> void:
 	restart_dialog.dialog_text = "This run ends now. Your best score is kept."
 	restart_dialog.ok_button_text = "New run"
 	restart_dialog.confirmed.connect(_confirm_restart)
-	add_child(restart_dialog)
+	ui.add_child(restart_dialog)
 	pace_dialog = ConfirmationDialog.new()
 	pace_dialog.title = "Change pace?"
 	pace_dialog.dialog_text = "This ends the current run and starts a new one at the new pace."
 	pace_dialog.ok_button_text = "Change pace"
 	pace_dialog.confirmed.connect(_confirm_pace)
 	pace_dialog.canceled.connect(_cancel_pace)
-	add_child(pace_dialog)
+	ui.add_child(pace_dialog)
+
+
+## Rebuilds the whole screen so every font size and tile size follows the text scale.
+func _rebuild_ui() -> void:
+	if ui != null:
+		remove_child(ui)
+		ui.queue_free()
+	arrow_buttons.clear()
+	_build_ui()
+	_render()
 
 
 func _input(event: InputEvent) -> void:
@@ -318,21 +430,42 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Board touch and mouse input. Every touch or drag that reaches the board is handled
+## here, so the root ScrollContainer never scrolls from a board gesture.
 func _on_board_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			_begin_drag(touch.position)
+		else:
+			_end_drag(touch.position)
+	elif event is InputEventScreenDrag:
+		pass
+	elif event is InputEventMouseButton:
+		var click := event as InputEventMouseButton
+		if click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if click.pressed:
+			_begin_drag(click.position)
+		else:
+			_end_drag(click.position)
+	else:
 		return
-	var click := event as InputEventMouseButton
-	if click.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if click.pressed:
-		dragging = true
-		drag_from = click.position
-	elif dragging:
-		dragging = false
-		var dir: String = swipe_direction(click.position - drag_from)
-		if dir != "":
-			_move(dir)
 	get_viewport().set_input_as_handled()
+
+
+func _begin_drag(at: Vector2) -> void:
+	dragging = true
+	drag_from = at
+
+
+func _end_drag(at: Vector2) -> void:
+	if not dragging:
+		return
+	dragging = false
+	var dir: String = swipe_direction(at - drag_from)
+	if dir != "":
+		_move(dir)
 
 
 func _move(dir: String) -> void:
@@ -397,6 +530,17 @@ func _cancel_pace() -> void:
 	_sync_pace_option()
 
 
+func _on_text_selected(index: int) -> void:
+	_apply_text_scale(float(TEXT_SCALES[index]))
+
+
+## Shared by the Text size control and qa_set_text_scale. Unknown values become 100%.
+func _apply_text_scale(value: float) -> void:
+	text_scale = Progress.text_scale_from(value)
+	_persist()
+	_rebuild_ui()
+
+
 func _on_reduce_toggled(on: bool) -> void:
 	reduced_motion = on
 	board_view.reduced_motion = on
@@ -409,17 +553,20 @@ func _toggle_how_to() -> void:
 
 func _sync_pace_option() -> void:
 	pace_option.select(PACE_KEYS.find(pace))
+	text_option.select(TEXT_SCALES.find(text_scale))
 
 
 func _status_text(over: bool) -> String:
 	if over:
-		return "No swipe changes the board. Undo, or start a new run."
+		return "No swipe changes the board. Undo or restart."
 	if not Rules.aura_cells(state["board"]).is_empty():
-		return "Focus tiles pause the countdown on the noise tiles beside them."
-	return "Merge equal noise tiles. Unmerged noise rots into Doomscroll."
+		return "Focus tiles pause the noise beside them."
+	return "Merge equal noise. Unmerged noise rots."
 
 
 func _render() -> void:
+	if ui == null:
+		return
 	var over: bool = bool(state["over"])
 	board_view.show_board(state["board"], str(state["pace"]))
 	score_label.text = "Score %d" % int(state["score"])
@@ -436,6 +583,81 @@ func _render() -> void:
 
 func _persist() -> void:
 	doc = {"version": Progress.VERSION, "best": best, "pace": pace,
-		"reduced_motion": reduced_motion, "game": state}
+		"reduced_motion": reduced_motion, "text_scale": text_scale, "game": state}
 	if not Progress.save(doc):
 		push_warning(TITLE + " failed to save local progress.")
+
+
+## QA hook: a fresh deterministic run with this seed at the current pace. Like New run,
+## it keeps the saved best score and settings.
+func qa_reset(seed_value: int) -> void:
+	history.clear()
+	cursor = 0
+	state = Rules.new_game(seed_value, {"pace": pace})
+	_persist()
+	_render()
+
+
+## QA hook: same path as the Text size control.
+func qa_set_text_scale(value: float) -> void:
+	_apply_text_scale(value)
+
+
+## QA hook: n changing moves through the normal move path, stopping at game over.
+func qa_play_moves(n: int) -> void:
+	var made: int = 0
+	while made < n:
+		var dir: String = _next_changing_direction()
+		if dir == "":
+			break
+		_move(dir)
+		made += 1
+
+
+## First direction, from the rotating cursor, that changes the board. Empty when none does.
+func _next_changing_direction() -> String:
+	var count: int = Rules.DIRECTIONS.size()
+	for k in count:
+		var index: int = (cursor + k) % count
+		if bool(Rules.apply_move(state, Rules.DIRECTIONS[index])["changed"]):
+			cursor = (index + 1) % count
+			return str(Rules.DIRECTIONS[index])
+	return ""
+
+
+## Debug-only autoplay: real touch events over the board, one changing swipe at a time.
+## When a run ends early it starts the next seed, so exactly n changing moves are made.
+func _run_autoplay(n: int) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var runs: int = 0
+	qa_reset(QA_SEED)
+	var made: int = 0
+	while made < n:
+		await get_tree().create_timer(AUTOPLAY_STEP).timeout
+		if bool(state["over"]):
+			runs += 1
+			qa_reset(QA_SEED + runs)
+		var dir: String = _next_changing_direction()
+		if dir == "":
+			break
+		var before: int = int(state["moves"])
+		_inject_swipe(dir)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if int(state["moves"]) != before + 1:
+			break
+		made += 1
+	autoplay_made = made
+	print("QA_AUTOPLAY_DONE moves=%d" % made)
+	var file := FileAccess.open(AUTOPLAY_MARKER, FileAccess.WRITE)
+	if file != null:
+		file.store_string("moves=%d" % made)
+		file.close()
+
+
+func _inject_swipe(dir: String) -> void:
+	var xf: Transform2D = get_viewport().get_final_transform()
+	var start: Vector2 = xf * board_frame.get_global_rect().get_center()
+	for ev in swipe_events(start, dir):
+		Input.parse_input_event(ev)

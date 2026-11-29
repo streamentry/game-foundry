@@ -4,6 +4,12 @@
 
 A quiet, tactile puzzle about cutting story beats into a film. Players merge beats only when a recipe makes a scene. The end-of-run "wrap" turns the leftover board into a poster.
 
+Audience: adults 40+. The age band (40-49, 50-64 or 65+) is not chosen and has not been tested.
+
+## Core loop
+
+Read the board, swipe (or tap an arrow), read the status line, watch the changed cells fade in, repeat. When no swipe changes the board, the film wraps into a poster. Undo and New film stay on the screen.
+
 ## Three adjectives
 
 Deliberate. Projected. Tidy.
@@ -18,6 +24,8 @@ Deliberate. Projected. Tidy.
 | Stats, section headings | 18-20 px | default |
 | Body, labels, tiles | 16 px (minimum) | default |
 | Buttons | 17 px | default |
+
+Text size (100%, 125%, 150%) scales every size above; the design sizes are the 100% values. Tile names use the line breaks in `scripts/tile_labels.gd` (normal at 100%, large at 125% and 150%).
 
 No text is smaller than 16 px (checked in `tests/test_scene.gd`).
 
@@ -55,11 +63,13 @@ No text is smaller than 16 px (checked in `tests/test_scene.gd`).
 
 ## Spacing
 
-Page gutter 12 px, page top 16 px, section gap 12 px. Board cells 96 px minimum height, 4 px gaps. Arrow buttons 96 x 56 px. Button minimum height 56 px (48 px required).
+Page gutter 8 px, page top and bottom 8 px, section gap 5 px. Board cells 72 px minimum height, 4 px gaps, a fixed 48 px label column for the acts. Arrow buttons 80 x 48 px in one row. Every button is at least 48 px tall.
+
+The layout must fit 100% text without scrolling on a 375 x 812 or 414 x 896 phone with notch insets (checked by tools/qa_capture.gd).
 
 ## Motion
 
-A changed cell fades in from 35% opacity over 0.18 s. Reduce motion turns this off. No timers, no idle animation.
+A changed cell fades in from 35% opacity over 0.18 s with an ease-out curve, and ends at exactly full opacity. Reduce motion turns this off. No timers, no idle animation.
 
 ## Sound and haptics
 
@@ -83,6 +93,9 @@ Not captured. Visual QA on real phones is still required (portrait 414 x 896 bas
 - Name + glyph + tier on every tile; no colour-only cues.
 - Swipe, arrow buttons and keyboard all work; Undo is unlimited.
 - Restart asks for confirmation.
-- Reduce-motion toggle.
+- Reduce-motion toggle, a button whose label says "on" or "off".
+- Text size control (100%, 125%, 150%), saved on this device.
+- Board swipes never scroll the page; a swipe that starts outside the board scrolls normally.
+- Every button and board cell has a screen-reader name, for example "Act II, Beat 3: Plot Twist, tier 2".
+- Tile names are split by hand (`scripts/tile_labels.gd`): hyphens only inside a word, spaces between words, never an engine break. Normal text uses two lines at most; 125% and 150% use up to three, and the cells grow.
 - No timers, accounts, ads or network.
-- Long names wrap; mid-word wrap at 16 px is a known layout risk.

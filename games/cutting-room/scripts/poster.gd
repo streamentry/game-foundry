@@ -19,8 +19,6 @@ const TITLE_LAST: Array = [
 	"Rooftop", "Dossier", "Ledger", "Lighthouse", "Cliffside",
 ]
 const FALLBACK_GENRE: String = "Experimental"
-const STAR_FULL: String = "★"
-const STAR_EMPTY: String = "☆"
 const FNV_OFFSET: int = 2166136261
 const FNV_PRIME: int = 16777619
 
@@ -75,9 +73,9 @@ static func stars_for(rating: float) -> int:
 	return clampi(roundi(rating), 1, 5)
 
 
+## Plain text only: the on-screen stars are drawn shapes (see star_row.gd).
 static func star_text(stars: int) -> String:
-	var n: int = clampi(stars, 1, 5)
-	return STAR_FULL.repeat(n) + STAR_EMPTY.repeat(5 - n) + " (%d/5)" % n
+	return "%d/5 stars" % clampi(stars, 1, 5)
 
 
 static func tagline_for(loose_threads: int) -> String:

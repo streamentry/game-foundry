@@ -4,6 +4,7 @@ const Codes = preload("res://scripts/codes.gd")
 const Palette = preload("res://scripts/palette.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Settings = preload("res://scripts/settings.gd")
 const SETTINGS_PATH: String = "user://stomplands_settings.json"
 var checks: int = 0
 var failures: int = 0
@@ -61,6 +62,7 @@ func _run() -> void:
 	_check_layout(app)
 	_check_palette()
 	_check_moves(app)
+	await _check_text_size(app)
 	_check_panels(app)
 	app.queue_free()
 	await process_frame
@@ -130,6 +132,27 @@ func _check_moves(app) -> void:
 	app._on_reduce_toggled(true)
 	expect(app.reduce_motion and FileAccess.file_exists(SETTINGS_PATH), "Reduce motion is remembered")
 	app._on_reduce_toggled(false)
+
+
+func _check_text_size(app) -> void:
+	expect(app.text_scale_option.item_count == 3, "the Text size control offers 100%, 125% and 150%")
+	expect(app.text_scale_option.custom_minimum_size.y >= 48.0, "the Text size control is at least 48 px tall")
+	var board_before: Dictionary = app.state.duplicate(true)
+	app.text_scale_option.item_selected.emit(2)
+	await process_frame
+	await process_frame
+	expect(is_equal_approx(app.text_scale, 1.5), "choosing 150% sets the text scale")
+	expect(app.score_label.get_theme_font_size("font_size") == 39, "the score scales with the text size (39 px at 150%)")
+	expect(is_equal_approx(float(Settings.load_settings()["text_scale"]), 1.5), "the chosen text size is saved")
+	expect(app.state == board_before, "the game state survives a text size change")
+	app.qa_set_text_scale(1.25)
+	expect(is_equal_approx(app.text_scale, 1.25), "qa_set_text_scale applies 125%")
+	expect(is_equal_approx(float(Settings.load_settings()["text_scale"]), 1.5), "qa_set_text_scale does not change the saved choice")
+	app.text_scale_option.item_selected.emit(0)
+	await process_frame
+	await process_frame
+	expect(is_equal_approx(app.text_scale, 1.0) and app.score_label.get_theme_font_size("font_size") == 26,
+		"back at 100% the score is 26 px")
 
 
 func at_index(st: Dictionary, index: int) -> int:

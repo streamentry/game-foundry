@@ -2,11 +2,11 @@
 
 ## Positioning
 
-A turn-based merge puzzle for adults who like a familiar swipe-to-merge loop, with one new rule to read: some tiles are fakes. You merge by ability to notice, not by swiping fast. Nothing claims to train memory or health. The product idea is a hypothesis; age fit is not validated.
+A turn-based merge puzzle for adults who like a familiar swipe-to-merge loop, with one new rule to read: some tiles are fakes. The working audience is adults 40+; no age band has been chosen. You merge by ability to notice, not by swiping fast. Nothing claims to train memory or health. The product idea is a hypothesis; age fit is not validated.
 
 **Three adjectives:** tactile · candid · unhurried.
 
-**Signature interaction:** every tile shows a tell (a tilted name and stroke marks) only if it is a Slop. A tap-free swipe still lets you spot it before you commit. The board never animates a slide; each changed tile pops once, and nothing hurries the player.
+**Signature interaction:** every tile shows a tell (a tilted glyph and stroke marks) only if it is a Slop. A tap-free swipe still lets you spot it before you commit. The board never animates a slide; each changed tile pops once, and nothing hurries the player.
 
 ## Colour tokens
 
@@ -49,20 +49,22 @@ A turn-based merge puzzle for adults who like a familiar swipe-to-merge loop, wi
 
 ## Type scale
 
-Godot's default font, one family. Sizes: kicker 16 px (caps), title 28 px, score row 18 px, body and status 17 px, labels and tile text 16 px, arrow glyphs 26 px, tile glyph 34 px. **No text is below 16 px.** Buttons are at least 52 px tall.
+Godot's default font, one family. Sizes at 100%: title 28 px, score row 18 px, body, status and buttons 17 px, labels, forecast and tile text 16 px, tile glyph 34 px. **No text is below 16 px at 100%.** Text size 125% and 150% scale every size (`Ui.scaled`). A long tile name shrinks only when it must, to 12 px at the smallest. Buttons and dropdowns are 52 px tall.
+
+Glyphs are ASCII only, or drawn shapes. `tests/test_glyphs.gd` checks every displayed character against the built-in font, so no system font fallback is needed.
 
 ## Spacing
 
-Base 4 px. Page gutter 12 px left and right, 16 px top, 28 px bottom. Column rhythm 12 px. Tiles are 96 px squares with 2 px gaps: the 4×4 board is exactly 390 px wide on a 414 px screen. Arrow pad: 96 × 56 px keys, 6 px gaps. Settings rows are 48 to 52 px tall.
+Base 4 px. Page gutter 12 px left and right, 8 px top, 16 px bottom. Column rhythm 8 px. Tiles are 88 px squares with 2 px gaps: the 4×4 board is 358 px wide. The arrow row is four 52 px buttons. Settings rows are 52 px tall. The page fits 375×812 and 414×896 portrait at 100% text without scrolling.
 
 ## Components
 
-- **Tile:** 12 px corner radius, 2 px `edge` outline, tier label top-left ("T3"), glyph centred, name bottom-centre at 16 px. Bait and Bloat use the names `BAIT` and `BLOAT` and the glyphs `!` and `%`.
+- **Tile:** 12 px corner radius, 2 px `edge` outline, tier label top-left ("T3"), glyph centred, name bottom-centre at 16 px. A long name wraps at a hyphen (tier 7 shows as "Master-piece"). Bait and Bloat use the names `BAIT` and `BLOAT` and the glyphs `!` and `%`.
 - **Slop tell (Subtle):** glyph tilted about 3° and offset 1 px, one extra stroke at the glyph's right side, slightly shifted fill.
 - **Slop tell (Clear):** tilt about 7°, offset 2 px, three strokes, stronger fill shift.
 - **Slop tell (Labeled):** Subtle cues plus a dark `AI?` pill at top-right.
 - **Buttons:** `card` fill, 2 px `edge`, hover lightens 6 %, pressed darkens 8 %. Primary is `accent` fill.
-- **Arrow pad:** four keys at 96 × 56 px, labelled with arrow glyphs and named "Move left" and so on for screen readers.
+- **Arrow row:** four buttons labelled Left, Up, Down and Right, named "Move left" and so on for screen readers. Dropdowns and the Reduce motion switch use the same ink and button style.
 
 ## States
 
@@ -77,7 +79,7 @@ Base 4 px. Page gutter 12 px left and right, 16 px top, 28 px bottom. Column rhy
 | Name | Trigger | Duration | Easing | Property |
 | --- | --- | --- | --- | --- |
 | pulse | changed tile | 160 ms | back out | `scale` 0.92 → 1 |
-| bump | no-op move | 140 ms | linear | `modulate` to 0.9 grey and back |
+| bump | no-op move | 140 ms | sine out | `modulate` to 0.9 grey and back |
 
 No slide tween ships in this prototype: tiles update in place. Reduce motion disables both effects. The setting persists in the save file.
 
@@ -99,14 +101,14 @@ A hand-drawn yellow pencil crossing out a tile with a fake tier-glyph inside, on
 
 ## Screenshots
 
-Not captured. The intended set: the opening board; one legal merge with the status line; a Slop tile at Subtle and at Clear (the same board, side by side); a Bait and a Bloat; the game-over panel. Capture on a real iPhone before any store work.
+Layout captures: `docs/screenshots/` (20 PNGs from `tools/qa_capture.gd`, portrait and landscape at 100% and 150% on phone and tablet widths). Not yet captured: a real iPhone or simulator frame, the game-over panel, and the Clear and Labeled tells side by side. Capture those on a real device before any store work.
 
 ## Accessibility
 
-- Text is 16 px or larger; tiles use tier number, name and glyph, never colour alone.
+- Text is 16 px or larger at 100%, and Text size goes to 125% and 150%. Tiles use tier number, name and glyph, never colour alone.
 - Every arrow, the tell selector, reduce motion and the help toggle have accessibility names. Tiles expose a label of name, tier number, and "Engagement bait" or "Bloat" when relevant.
-- **Open problem:** a Slop's tells are visual only. The label gives a screen-reader user the same mimic name and tier as a real tile, so the fake cannot be found without sight. See README for the strongest criticism.
+- **Known limitation:** a Slop's tells are visual only. Its screen-reader name matches a real tile's, so a screen-reader user cannot find the fake. Only the Labeled setting adds ", marked AI?" to the name. The fake is not findable by sound or touch. See README for the strongest criticism.
 - Keyboard: arrow keys and WASD move; Tab reaches the buttons.
-- Touch targets: arrows 96 × 56 px, buttons 52 px, switches 48 px.
+- Touch targets: arrow buttons, dropdowns and buttons 52 px tall, the Reduce motion switch 52 px tall. Tiles are not targets; a swipe starts on the board.
 - No timer. Undo is unlimited. Restart asks first.
 - Contrast is checked for every text pairing above.

@@ -114,10 +114,10 @@ static func name_of(tier: int) -> String:
 static func axis_word(axis: String) -> String:
 	match axis:
 		"H":
-			return "moves left and right"
+			return "moves left-right"
 		"V":
-			return "moves up and down"
-	return "moves in all four directions"
+			return "moves up-down"
+	return "moves any way"
 
 
 ## xorshift32 step. Zero is never a valid state, so it maps to the default seed.

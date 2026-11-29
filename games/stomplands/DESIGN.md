@@ -71,7 +71,7 @@ An original 1024 px icon drawn by `tools/make_icon.py`: a daylight city of five 
 
 ## Screenshots
 
-Not captured in this pass. Headless tests cover layout fit, glyph coverage and contrast. Real-device screenshots (compact iPhone and a large iPhone, portrait) are still required before any playtest.
+`docs/screenshots/` holds 20 layout captures from `tools/qa_capture.gd` (five widths, portrait and landscape, at 100% and 150% text). They show real play after 12 seeded moves. Real-device screenshots (compact iPhone and a large iPhone, portrait) are still required before any playtest.
 
 ## Accessibility
 
@@ -79,8 +79,10 @@ Not captured in this pass. Headless tests cover layout fit, glyph coverage and c
 - Unlimited Undo; Restart asks for confirmation first.
 - How-to-play panel explains the rules in plain words.
 - Reduce-motion toggle.
+- Text size control: 100%, 125% or 150%. It scales every font size; cell names shrink only to fit their cell and never go below 16 px.
+- Each board cell is a screen reader item (for example "Row 2, column 3: Suburb, tier 2"). A Giant is described once, on its top-left cell.
 - No timer, no account, no ads, no network.
-- Labels at 16 px or larger; contrast at least 4.5:1.
+- Labels at 16 px or larger at 100%; contrast at least 4.5:1.
 
 ## Originality notes
 

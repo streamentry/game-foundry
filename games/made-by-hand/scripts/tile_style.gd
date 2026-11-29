@@ -2,7 +2,9 @@ extends RefCounted
 ## Presentation rules for tiles. Turns a tile dictionary plus the tell setting
 ## into the look the view draws. Pure data, so tests can check tells without a scene.
 ## Every tell uses at least two non-color cues (tilt and extra stroke marks);
-## the hue shift is a third, supporting cue.
+## the hue shift is a third, supporting cue. Glyphs are ASCII, so no system font
+## fallback is needed. A Slop's accessible label matches a real tile's label
+## unless the tell is Labeled, so a screen reader cannot find the fake.
 const Rules = preload("res://scripts/rules.gd")
 
 const TELLS: Array = ["subtle", "clear", "labeled"]
@@ -15,11 +17,12 @@ const SLOP_FILL_SUBTLE: String = "#F3F7E8"
 const SLOP_FILL_CLEAR: String = "#E4F1CC"
 const BAIT_FILL: String = "#E7E0D5"
 const BLOAT_FILL: String = "#E2DDEF"
+const EMPTY_LABEL: String = "empty"
 
 
 static func describe(tile: Variant, tell: String) -> Dictionary:
 	if typeof(tile) != TYPE_DICTIONARY:
-		return _look("empty", "", "", 0, SLOT_FILL, "Empty cell")
+		return _look("empty", "", "", 0, SLOT_FILL, EMPTY_LABEL)
 	var t: Dictionary = tile
 	var tier: int = int(t["tier"])
 	var kind: String = t["kind"]
@@ -79,4 +82,6 @@ static func _apply_tell(look: Dictionary, tell: String) -> Dictionary:
 		look["strokes"] = 1
 	if tell == "labeled":
 		look["badge"] = "AI?"
+		# Only the Labeled setting may reveal a fake to a screen reader.
+		look["label"] = str(look["label"]) + ", marked AI?"
 	return look

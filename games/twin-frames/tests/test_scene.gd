@@ -38,6 +38,7 @@ func _run() -> void:
         return
     var scene: Control = packed.instantiate()
     root.add_child(scene)
+    await process_frame
     expect(scene.get("board") != null, "board is built")
     var board: Node = scene.get("board")
     expect(board.get("frame_cells").size() == 2, "two frames exist")

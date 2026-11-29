@@ -4,6 +4,8 @@
 
 A quiet merge puzzle about the difference between noise that rots and work that lasts. Playful satire of feed culture; it makes no claim to train attention, memory or health. The board never hurries the player: nothing moves unless they move.
 
+**Audience:** adults aged 40+ (age band not validated; no playtest yet). Demand unmeasured.
+
 **Three adjectives:** calm · legible · slightly wry.
 
 **Signature interaction:** a swipe that slides every tile at once, then the countdowns on noise tiles tick down together. A focus tile visibly "pauses" its neighbours with a heavy amber outline and the word *paused*.
@@ -53,11 +55,13 @@ A quiet merge puzzle about the difference between noise that rots and work that 
 | `accent` on `bg` (kicker) | 6.74 : 1 | ≥ 4.5 pass |
 | `aura` on `surface` (outline) | 4.75 : 1 | ≥ 3 : 1 non-text pass |
 
-**State is never colour-only.** Tile identity uses name + glyph + tier (`■ ◆ ▲ ∞ ¶ § ≡ ☀`, `×` for Doomscroll). Countdown uses drawn pips and the number. Focus uses a heavy outline and the word *paused*. Doomscroll is a grey block with the words "Doomscroll" and "dead block".
+**State is never colour-only.** Tile identity uses a drawn shape + name + tier number. Shapes are drawn, not typed (`board_view.gd` `TierMark`): square, diamond, triangle, ring, two bars, book, three bars, sun; a cross for Doomscroll. No displayed character depends on the font (`tests/test_glyphs.gd`). Countdown uses drawn pips and the number. Focus uses a heavy outline and the word *paused*. Doomscroll is a grey block with the words "Doomscroll" and "dead block".
 
 ## 3. Typography scale
 
-Godot default face. Every text line is at least 16 px.
+Godot default face (the fallback font, Open Sans). Every text line is at least 16 px at 100%.
+
+**Text size control:** 100%, 125% or 150% (a 48 px selector, "Text size"). Every size above is multiplied by the chosen scale. Saved as `text_scale`; a save without it loads at 100%. Tiles keep their 90 px width so the board stays four columns wide. Tile lines are hand-split strings (no engine word wrap), and tile text stops growing at 22 px so "paused" fits with spare width; every other label scales in full. `tests/test_fit.gd` checks each line with 6 px spare. The mark beside "tier N" stays 16 px so "block" still fits.
 
 | Role | Size | Notes |
 | --- | --- | --- |
@@ -71,20 +75,21 @@ Godot default face. Every text line is at least 16 px.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Page gutter 12 px sides, 20 px top, 24 px bottom.
-- Board: 4 × 4 cells, 94 × 112 px each, 4 px gap. Frame has no padding; the grid is 388 px wide on a 390 px column.
-- Arrow pad: 72 × 56 px buttons, 6 px gap, centred.
+- Board: 4 × 4 cells, 90 × 94 px each at 100% (height grows with text size), 4 px gap. The frame has 4 px inner padding on all sides, so no tile touches the frame edge; the grid is 372 px wide, the frame 380 px.
+- Arrow row: four 88 px buttons (Left, Up, Down, Right) in one row. Action row: Undo, Restart, How to play. Settings row: Pace and Text size. Rows wrap (flow layout) instead of overflowing at 150%.
+- Vertical budget at 100%: the whole column fits 375 × 812 and 414 × 896 with notch insets (`qa_capture.gd` audit). Page gutter 12 px sides, 8 px top and bottom.
 - Touch targets: every button ≥ 48 px tall; arrow buttons ≥ 48 px in both axes.
 - No horizontal scroll at 414 × 896. The column scrolls vertically on short screens.
 
 ## 5. Components
 
-- **Noise tile:** pale fill, 1 px `edge`, name, glyph and tier, 6 pips and a count ("3 left").
+- **Noise tile:** pale fill, 1 px `edge`, name, drawn mark and tier, 6 pips and a count ("3 left").
 - **Thread:** pale teal fill, "no countdown".
 - **Focus tile:** deep teal fill, white text from tier 7, "focus: pauses neighbours".
-- **Paused noise tile:** 4 px `aura` outline, count reads "… paused".
-- **Doomscroll:** grey fill, "Doomscroll" and "× dead block".
+- **Paused noise tile:** 4 px `aura` outline, count reads "3 left, paused".
+- **Doomscroll:** grey fill, "Doom-scroll" (breaks at the hyphen when needed) and a drawn cross with "dead block".
 - **Empty square:** `empty` fill, "empty".
-- **Arrow buttons:** `surface_alt` fill, `ink` glyphs, focus ring off so arrow keys reach the board.
+- **Arrow buttons:** `surface_alt` fill, word labels (Left, Up, Down, Right), focus ring off so arrow keys reach the board.
 - **Secondary buttons (Undo, Restart, How to play):** `surface_alt`, 1 px `edge`, 3 px amber focus ring.
 - **Primary button (New run):** `accent` fill, `accent_ink` text.
 - **Dialogs:** Godot `ConfirmationDialog` for restart and pace change.
@@ -129,6 +134,6 @@ The switch is saved in `user://attention-span_v1.json` as `reduced_motion`. When
 1. A swipe that changes the board moves tiles, decrements only eligible countdowns, rots zeros to Doomscroll and spawns one tile.
 2. A swipe that changes nothing leaves the state identical.
 3. Focus tiles pause the neighbours and clear Doomscroll beside them on creation.
-4. Headless tests pass: `test_rules`, `test_progress`, `test_scene`, `test_safe_area`, `test_sim`.
-5. Layout holds at 414 × 896 with no clipped tile names and no horizontal scroll.
+4. Headless tests pass: `test_rules`, `test_progress`, `test_scene`, `test_safe_area`, `test_sim`, `test_greedy_sim`, `test_glyphs`, `test_touch`, `test_access`.
+5. Layout holds at every size in `tools/qa_capture.gd` with `issues=0` (100% text); 150% text scrolls (allowed) with no horizontal overflow.
 6. Still to do on real devices: touch swipe feel, Dynamic Island safe-area inset, 150% text.

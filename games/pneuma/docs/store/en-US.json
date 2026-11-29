@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "game_slug": "pneuma",
+  "source_note": "Kite-flying prototype (MM-003); demand and adults 40+ fit not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Pneuma: Paper Kite",
+    "subtitle": "Hold to lift, let go to glide",
+    "description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.",
+    "keywords": "kite,glide,gap,one button,offline,skill game,wind,hold,arcade",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pneuma/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Pneuma",
+    "short_description": "Hold to lift a paper kite through narrowing gaps. 60 offline courses.",
+    "full_description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pneuma/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.pneuma",
+    "package_id": "com.streamentry.pneuma",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "unknown",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

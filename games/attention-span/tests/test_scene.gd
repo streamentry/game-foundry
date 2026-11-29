@@ -86,8 +86,7 @@ func _run() -> void:
 	expect(app.board_view.cells.size() == 16, "board shows 16 cells")
 	expect(app.arrow_buttons.size() == 4, "four on-screen arrow buttons exist")
 	for b in app.arrow_buttons:
-		expect(b.custom_minimum_size.x >= 48 and b.custom_minimum_size.y >= 48,
-			"arrow button meets the 48 px minimum")
+		expect(b.size.x >= 48 and b.size.y >= 48, "arrow button is at least 48 px in both directions (%s)" % str(b.size))
 	expect(app.undo_button.disabled, "Undo is disabled with no history")
 	expect(app.board_frame.get_combined_minimum_size().x <= 390.0,
 		"board fits a 414 px screen with 12 px gutters")

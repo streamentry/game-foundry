@@ -1,16 +1,25 @@
 # Dust & Gold
 
-Godot 4.7.2 prototype for research, not a release; demand and 40+ age fit not validated.
+Godot 4.7.2 prototype for research, not a release. Demand, 40+ age fit and player sessions are **not validated**.
 
-Concept MM-001 from `docs/ideas/mindful-mechanics-2026-11-29.md`: a small garden where every placed tile ages, turns to grey dust, and eventually locks the board. The Sweep clears the garden and banks points.
+Concept MM-001 from `docs/ideas/mindful-mechanics-2026-11-29.md`: a garden where every tile ages, fades to grey dust, and locks the garden when enough squares hold dust. A Sweep clears the garden and banks points; the points unlock palettes.
+
+## Status
+
+- Playable web build from the Web Playtest preset (`export_presets.cfg`). Not submitted to any store.
+- 60 gardens in six stages; each has a banking target and a placement budget. Progress, settings and the attempt in progress are saved on the device.
+- Store draft in `docs/store/` (not release approved). Five-minute playtest script in `docs/playtest.md` (not run).
+- QA status for every checklist item: `docs/game-qa-master-checklist.md`. Verdict: not ready.
 
 ## How to play
 
-- Choose Stone, Reed or Pool, then tap an empty square to place it. Each placement is one turn.
-- Every turn, every tile ages. Tiles fade after a few turns and turn to grey dust after six.
-- Dust blocks its square. When 18 squares hold dust, the garden locks.
-- Sweep clears the whole garden. Tap it twice to confirm. The points banked depend on how beautiful the garden is at that moment.
-- Banked points unlock palettes. Pace sets how fast fading looks; it does not change the rules.
+- Choose Stone, Reed or Pool, then tap an empty square to place it. Each placement is one turn, and every tile ages one turn.
+- Tiles show their age in words: new, aging, then dust. Dust blocks its square.
+- The chips above the board show the garden, beauty now, the best beauty so far, banked points against the target, placements left, and dust against the lock count.
+- Tap Sweep once, then again to confirm. The Sweep clears every tile and all dust and banks points.
+- Each garden has a target and a limited number of placements. Reach the target to pass it. When placements run out the garden is taken as it stands.
+- A short how-to overlay opens on the first launch and can be reopened from the Menu.
+- Menu: gardens list, How to play, Restart this garden (two taps), Pace (Slow or Normal; only the fade speed), text size 100/125/150%, reduce motion, and palette.
 
 ## Verify
 
@@ -18,20 +27,48 @@ Run from this folder (`G` is the Godot 4.7.2 binary):
 
 ```
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
-cd /Volumes/SANDISK-Data/game-foundry/games/dust-and-gold
 timeout 180 $G --headless --path . --editor --import --quit
-timeout 180 $G --headless --path . --script res://tests/test_rules.gd
-timeout 180 $G --headless --path . --script res://tests/test_progress.gd
-timeout 180 $G --headless --path . --script res://tests/test_scene.gd
+for t in tests/test_*.gd; do timeout 400 $G --headless --path . --script res://$t; echo "exit $?"; done
 ```
 
-Last run: rules 65 checks, 0 failures; progress 20 checks, 0 failures; scene 20 checks, 0 failures.
+Screenshots (needs a window, about two minutes):
 
-## Not built yet
+```
+timeout 500 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- $PWD/docs/screenshots
+```
 
-- Visual check on a real phone and on 320/768/1024 widths; the layout has only been run headless.
-- Adult 40+ playtest (5-minute unguided session, age band recorded) to see whether players find the sweep rule unprompted.
-- Sound, haptics and screen-reader labels for the board squares.
-- Keyboard or switch control for placing tiles (touch and mouse only).
-- Tuning of the scoring constants against playtest data.
-- Store listing, privacy notes and any export preset.
+Test files:
+
+- `test_rules.gd`: board, placement, ageing, beauty, lock, banking, sweep, validation, hints, garden attempts.
+- `test_levels.gd`: for every garden, sweeping near the peak passes and clinging fails; prints the difficulty ramp and checks that it rises.
+- `test_progress.gd`: round trip, resume, corrupt and wrong-typed data, version 1 migration, pass and fail bookkeeping.
+- `test_copy.gd`: how-to text has no hidden-rule phrase, no benefit claims; hints wait for two failures; Slow pace never stricter than Normal.
+- `test_scene.gd`: controls, text scale, touch (tap places one tile, drags never scroll), two-tap Sweep, reduce motion, hints, pass and fail flows.
+- `test_pages.gd`: all three pages fit at 320 to 1366 px, portrait and landscape, at 100% and 150%.
+- `test_fold.gd`: board and controls fully on the first screen at 100% on all ten viewports; 40% of the board visible at 150%.
+- `test_layout.gd`, `test_contrast.gd`: shared audits, unchanged from the kit.
+
+
+## Difficulty ramp
+
+Measured by scripted players (`tests/sim_policies.gd`), not people. "Sweep margin" is the sweep-near-peak result with the full budget divided by the target. "Sweep late" sweeps once the garden has fallen to 75% of its peak; it passes when it reaches the target.
+
+| Gardens | Target share | Sweep margin (mean) | Sweep-late passes | Cling max banked |
+| --- | --- | --- | --- | --- |
+| 1–10 | 0.30 | 3.36× | 8 of 10 | 12 |
+| 11–20 | 0.33 | 3.06× | 6 of 10 | 20 |
+| 21–30 | 0.37 | 2.72× | 5 of 10 | 11 |
+| 31–40 | 0.38 | 2.65× | 2 of 10 | 12 |
+| 41–50 | 0.40 | 2.50× | 1 of 10 | 5 |
+| 51–60 | 0.42 | 2.39× | 0 of 10 | 12 |
+
+Clinging (never sweeping until locked or out of placements) never reaches a target. The margin and the late-policy pass count both fall from stage to stage.
+
+## Not validated or not built
+
+- Adult 40+ playtest (five-minute unguided session, age band recorded): not run.
+- Real phone check, notched-device screenshots, frame timing, airplane mode: not run; no device or iOS Simulator available for this build.
+- Sound, haptics, a 7:1 high-contrast option, screen-reader testing with VoiceOver or TalkBack.
+- Undo for placements; solve feedback beyond the status line; gardens named beyond their numbers; a daily garden.
+- Store listing: draft only; no keyword-demand evidence; not reviewed by the account owner.
+- Targets are a calibrated table; if the rules change, rerun `tests/sim_policies.gd` and update `TARGETS` in `scripts/gardens.gd`.

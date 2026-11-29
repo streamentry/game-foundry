@@ -6,6 +6,11 @@ extends SceneTree
 const Content = preload("res://scripts/case_content.gd")
 const Rules = preload("res://scripts/case_rules.gd")
 
+## The teahouse case (case 1) is the one these rule traces are written against.
+const CLUE_IDS: Array = ["floor_ring", "ticking", "draft", "latch_thread", "ledger"]
+const OPTION_IDS: Array = ["latched_inside", "blue_thread", "steam_warped"]
+const CORRECT_OPTION: String = "blue_thread"
+
 const IDLE_FOCUS: Vector2 = Vector2(190.0, 200.0)
 const CLOCK: Vector2 = Vector2(300.0, 110.0)
 const STEAM: Vector2 = Vector2(110.0, 270.0)
@@ -191,11 +196,11 @@ func _check_dim() -> void:
 	expect(not has_clue(gentle_near, "ticking"), "3 seconds at the clock is not yet enough on Gentle")
 	gentle_near = Rules.step(gentle_near, 0.5, make_input(false, CLOCK, true))["state"]
 	expect(has_clue(gentle_near, "ticking"), "3.5 seconds at the clock reveals ticking on Gentle")
-	expect(Rules.focus_strength(CLOCK, "clock") == 1.0, "focus strength is full at the clock")
-	expect(Rules.focus_strength(IDLE_FOCUS, "clock") == 0.0, "focus strength is zero far away")
-	var half: float = Rules.focus_strength(CLOCK + Vector2(35.0, 0.0), "clock")
+	expect(Rules.focus_strength(Rules.new_case(11), CLOCK, "clock") == 1.0, "focus strength is full at the clock")
+	expect(Rules.focus_strength(Rules.new_case(11), IDLE_FOCUS, "clock") == 0.0, "focus strength is zero far away")
+	var half: float = Rules.focus_strength(Rules.new_case(11), CLOCK + Vector2(35.0, 0.0), "clock")
 	expect(half > 0.5 and half < 1.0, "focus strength falls off between centre and edge")
-	expect(Rules.focus_strength(CLOCK, "nowhere") == 0.0, "unknown target has no strength")
+	expect(Rules.focus_strength(Rules.new_case(11), CLOCK, "nowhere") == 0.0, "unknown target has no strength")
 
 
 func _check_watch_and_lean() -> void:
@@ -266,7 +271,7 @@ func _check_standard_and_gentle() -> void:
 	var gen: Dictionary = Rules.new_case(11, "gentle")
 	expect(absf(Rules.required_seconds(std, "floor_ring") - 8.0) < 0.001, "Standard settle needs 8 seconds")
 	expect(absf(Rules.required_seconds(gen, "floor_ring") - 6.4) < 0.001, "Gentle settle needs 6.4 seconds")
-	for id in Content.CLUE_IDS:
+	for id in CLUE_IDS:
 		expect(Rules.required_seconds(gen, String(id)) <= Rules.required_seconds(std, String(id)),
 			"Gentle never needs longer than Standard for %s" % String(id))
 	expect(float(Rules.PACE_RULES["gentle"]["jitter"]) > float(Rules.PACE_RULES["standard"]["jitter"]),
@@ -395,7 +400,7 @@ func _check_answers() -> void:
 
 	var full: Dictionary = full_case(11)
 	expect(Rules.is_complete(full), "the intended route finds all five clues")
-	expect(Rules.revealed_clues(full).size() == Content.CLUE_IDS.size(), "all five are notebook entries")
+	expect(Rules.revealed_clues(full).size() == CLUE_IDS.size(), "all five are notebook entries")
 	var options: Array = full["options"]
 	var wrong: int = options.find("latched_inside")
 	var wrong_result: Dictionary = Rules.answer(full, wrong)
@@ -404,7 +409,7 @@ func _check_answers() -> void:
 	expect(wrong_result["state"] == full, "a wrong answer costs nothing and changes no state")
 	expect(not Rules.answer(full, 9)["ok"], "an option beyond the list is rejected")
 	expect(not Rules.answer(full, -1)["ok"], "a negative option is rejected")
-	var right: int = options.find(Content.CORRECT_OPTION)
+	var right: int = options.find(CORRECT_OPTION)
 	var solved_result: Dictionary = Rules.answer(full, right)
 	expect(solved_result["ok"] and solved_result["correct"], "the blue thread answer is correct")
 	expect(solved_result["state"]["solved"], "a correct answer solves the case")
@@ -419,7 +424,7 @@ func _check_determinism() -> void:
 		orders[str(Rules.new_case(seed_value)["options"])] = true
 	expect(orders.size() >= 2, "different seeds shuffle the answer options")
 	var options: Array = Rules.new_case(7)["options"]
-	expect(options.size() == Content.OPTION_IDS.size() and options.has(Content.CORRECT_OPTION),
+	expect(options.size() == OPTION_IDS.size() and options.has(CORRECT_OPTION),
 		"shuffled options keep every answer")
 
 
@@ -451,11 +456,11 @@ func _check_invalid_input() -> void:
 
 
 func _check_restore() -> void:
-	var all_ids: Array = Content.CLUE_IDS.duplicate()
-	var solved: Dictionary = Rules.restore_case(3, "standard", all_ids, true)
+	var all_ids: Array = CLUE_IDS.duplicate()
+	var solved: Dictionary = Rules.restore_case(3, "standard", "teahouse", all_ids, true)
 	expect(solved["solved"] and Rules.is_complete(solved), "a full solved case restores as solved")
-	var partial: Dictionary = Rules.restore_case(3, "standard", ["floor_ring"], true)
+	var partial: Dictionary = Rules.restore_case(3, "standard", "teahouse", ["floor_ring"], true)
 	expect(not partial["solved"], "solved without all clues restores as unsolved")
-	var junk: Dictionary = Rules.restore_case(3, "gentle", ["nope", "floor_ring"], false)
+	var junk: Dictionary = Rules.restore_case(3, "gentle", "teahouse", ["nope", "floor_ring"], false)
 	expect(Rules.revealed_clues(junk) == ["floor_ring"] and String(junk["pace"]) == "gentle",
 		"unknown clue ids are ignored when restoring")

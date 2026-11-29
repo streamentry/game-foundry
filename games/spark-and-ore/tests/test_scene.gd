@@ -5,6 +5,7 @@ const Rules=preload("res://scripts/rules.gd")
 const Reactions=preload("res://scripts/reactions.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Main=preload("res://scripts/main.gd")
+const Settings=preload("res://scripts/settings.gd")
 
 var checks:int=0
 var failures:int=0
@@ -47,7 +48,7 @@ func _vector(d:int)->Vector2:
 
 func _all_nodes(node:Node)->Array:
 	var out:Array=[node]
-	for child in node.get_children():
+	for child in node.get_children(true):
 		out.append_array(_all_nodes(child))
 	return out
 
@@ -89,14 +90,14 @@ func _run()->void:
 	expect(int(app.game["moves"])==1,"a long swipe makes a changing move")
 	var stale:String=var_to_str(app.game)
 	app._handle_swipe(Vector2(10,4))
-	expect(var_to_str(app.game)==stale and app.status_label.text!="","a short swipe changes nothing and explains why")
+	expect(var_to_str(app.game)==stale and app.message!="","a short swipe changes nothing and explains why")
 
 	var named:int=0
 	var filled:int=0
 	for i in range(16):
 		if not (app.game["cells"][i] as Dictionary).is_empty():
 			filled+=1
-		if (app.cell_parts[i]["name"] as Label).text!="":
+		if Main.box_text(app.cell_parts[i]["name"])!="":
 			named+=1
 	expect(filled==named and filled>=2,"every filled cell shows an element name")
 	var small:int=0
@@ -121,6 +122,75 @@ func _run()->void:
 	app._on_reduce_toggled(false)
 
 	expect(FileAccess.file_exists(Progress.FILE_PATH),"progress written to user storage")
+
+	# Accessibility: every visible button and every board cell has a name, and a cell's name follows its tile.
+	var unnamed:int=0
+	for node in _all_nodes(app):
+		if node is BaseButton and (node as Control).is_visible_in_tree() and (node as Control).accessibility_name=="":
+			unnamed+=1
+	for parts in app.cell_parts:
+		if (parts["panel"] as Control).accessibility_name=="":
+			unnamed+=1
+	expect(unnamed==0,"every visible button and board cell has an accessible name")
+	var names_before:Array=[]
+	for parts in app.cell_parts:
+		names_before.append((parts["panel"] as Control).accessibility_name)
+	app._try_move(_changing_dir(app.game))
+	var renamed:int=0
+	for i in range(16):
+		if (app.cell_parts[i]["panel"] as Control).accessibility_name!=names_before[i]:
+			renamed+=1
+	expect(renamed>=1,"a board cell's accessible name changes after a move that changes it")
+	expect((app.cell_parts[0]["panel"] as Control).accessibility_name.begins_with("Row 1, column 1"),"cell names give row and column")
+
+	# Reduce motion: changed cells do not pop. Let the earlier pops finish first.
+	await create_timer(0.3).timeout
+	app._on_reduce_toggled(true)
+	app._try_move(_changing_dir(app.game))
+	var popped:int=0
+	for parts in app.cell_parts:
+		if (parts["panel"] as Control).scale.x<1.0:
+			popped+=1
+	expect(popped==0,"reduce motion: no cell pops")
+	app._on_reduce_toggled(false)
+	await create_timer(0.3).timeout
+	app._try_move(_changing_dir(app.game))
+	popped=0
+	for parts in app.cell_parts:
+		if (parts["panel"] as Control).scale.x<1.0:
+			popped+=1
+	expect(popped>=1,"without reduce motion a changed cell pops")
+	await create_timer(0.3).timeout
+	var at_rest:bool=true
+	for parts in app.cell_parts:
+		at_rest=at_rest and (parts["panel"] as Control).scale==Vector2.ONE
+	expect(at_rest,"every pop tween ends at exactly scale 1")
+
+	# Undo: 1,000 moves, each undone, must restore the whole state exactly.
+	var undo_ok:int=0
+	for i in range(1000):
+		var before_state:String=var_to_str(app.game)
+		var undo_dir:int=_changing_dir(app.game)
+		app._try_move(undo_dir)
+		app._undo()
+		if var_to_str(app.game)==before_state:
+			undo_ok+=1
+	expect(undo_ok==1000,"move then undo restores the full state 1,000 times out of 1,000 (got %d)" % undo_ok)
+
+	# Text size: cycles 100 -> 125 -> 150 -> 100, rebuilds the screen, saves and keeps every control.
+	app._cycle_text_scale()
+	expect(is_equal_approx(app.text_scale,1.25) and app.cell_parts.size()==16,"text size goes to 125% and rebuilds the board")
+	expect(app.scale_button.text=="Text size 125%","the text size button shows its setting")
+	expect(Settings.load_settings(Main.SETTINGS_PATH)["text_scale"]==1.25,"text size is saved")
+	var big_ok:bool=true
+	for node in _all_nodes(app):
+		if node is Label and (node as Label).get_theme_font_size("font_size")<20:
+			big_ok=false
+	expect(big_ok,"labels scale with text size (no 16 px label left at 125%)")
+	app._cycle_text_scale()
+	app._cycle_text_scale()
+	expect(is_equal_approx(app.text_scale,1.0),"text size cycles back to 100%")
+
 	app.queue_free()
 	await process_frame
 	_wipe()
