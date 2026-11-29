@@ -15,72 +15,115 @@ Puzzle model (matches games/loop-lantern/scripts/rules.gd):
 Uniqueness is proven with an exhaustive pruned edge search (the same algorithm
 as Rules.count_solutions in GDScript). The search stops after two solutions.
 A level is accepted only when exactly one loop satisfies every visible clue.
-The stored reference solution is that loop.
 
-New levels are built from random hole-free, pinch-free regions: the boundary
-of such a region is a single loop. Clues are hidden greedily in a seeded
-random order, keeping a hide only when the search still reports exactly one
-solution.
+Level plan (DESIGN.md § Level plan, checked by tests/test_level_plan.gd):
+  - Boards come in size bands (SIZE_BANDS), board 1 is the first 3 x 3 board.
+  - Ideas are tags computed from the visible clues (tags_of). IDEA_INTRO lists
+    the board where each tag first appears. Board k may use only tags that
+    arrived at or before k, and an intro board must show its new tag.
+  - Breather boards (BREATHER_POSITIONS) are the solver-easiest boards of their
+    window, judged within their size band; the board after a breather is harder.
+  - Every board is produced in its slot by seeded rejection sampling, so the
+    output is deterministic and the plan holds by construction. --write writes
+    the boards in planned order; --check verifies the stored file against a
+    fresh build.
 
 Usage:
-  python3 tools/levelgen/loop-lantern.py            # verify and print the report
+  python3 tools/levelgen/loop-lantern.py            # build, verify, print the report
   python3 tools/levelgen/loop-lantern.py --write    # also rewrite COUNT and FIXTURES
                                                     # in scripts/level_factory.gd
   python3 tools/levelgen/loop-lantern.py --selftest # cross-check solver vs brute force
-  python3 tools/levelgen/loop-lantern.py --reorder  # reorder the 60 stored boards for
-                                                    # breathers (no board content changes)
-
---write regenerates board contents from the seed in file order, so it does not
-apply the breather order. Run --reorder after any --write.
 """
 import random
 import re
 import sys
+import time
 from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games" / "loop-lantern" / "scripts" / "level_factory.gd"
 SEED = 20261129
-TARGET_COUNT = 60
-EXISTING_COUNT = 6
 SEARCH_BUDGET = 3_000_000
+ATTEMPTS = 400
 
-# Breather boards (1-based board numbers). Windows per the QA L6 brief.
-BREATHER_POSITIONS = (9, 18, 26, 36, 45, 55)
-WINDOWS = ((8, 10), (17, 19), (26, 28), (35, 37), (44, 46), (53, 55))
-# The six stored boards that predate generation (kept as data, found by name).
-ORIGINAL_NAMES = ("Warming Up", "Copper Window", "Paper Trail", "Roundabout",
-                  "Garden Ring", "Last Light")
+# Board-size bands in board order: (side, number of boards). Sizes ascend.
+SIZE_BANDS = [(3, 40), (4, 30), (5, 12), (6, 12), (7, 6)]
+TARGET_COUNT = sum(count for _, count in SIZE_BANDS)
+MINUTES = {3: 3, 4: 5, 5: 8, 6: 12, 7: 18}
 
-# Board size per level index, low to high. Indexes below EXISTING_COUNT keep
-# their stored data; everything after that is generated.
-SIZE_BANDS = [(3, 8), (4, 12), (5, 14), (6, 12), (7, 8)]
-# Visible-clue fraction at the start and end of each band (fewer clues = harder).
-VISIBLE_RANGE = {3: (0.75, 0.6), 4: (0.62, 0.5), 5: (0.55, 0.45),
-                 6: (0.5, 0.4), 7: (0.48, 0.38)}
+# Ideas: (tag, first board). Board 1 uses none of them. Size tags arrive at the
+# first board of their band.
+IDEA_INTRO = [
+    ("corner", 1), ("zero", 2), ("three", 10), ("three_zero", 16), ("sparse", 22),
+    ("three_pair", 28), ("very_sparse", 34), ("corner2", 40), ("size4", 41),
+    ("zero_pair", 48), ("corner3", 56), ("corner0", 64), ("size5", 71),
+    ("size6", 83), ("size7", 95),
+]
+TAG_ORDER = [tag for tag, _ in IDEA_INTRO]
+SIZE_TAG = {4: "size4", 5: "size5", 6: "size6", 7: "size7"}
+SPARSE_PCT = 40
+VERY_SPARSE_PCT = 30
+DENSITY_TAGS = ("sparse", "very_sparse")
+WITNESS_FREE = ("sparse", "very_sparse", "size4", "size5", "size6", "size7")
+IDEA_NAMES = {
+    "zero": "a clue of 0 (no side of that square is in the loop)",
+    "corner": "a clue in a corner square",
+    "three": "a clue of 3",
+    "three_zero": "a 3 and a 0 side by side",
+    "sparse": "few clues (40% or fewer of the squares)",
+    "three_pair": "two 3s side by side",
+    "very_sparse": "very few clues (30% or fewer of the squares)",
+    "corner2": "a 2 in a corner",
+    "size4": "the 4 by 4 board",
+    "zero_pair": "two 0s side by side",
+    "corner3": "a 3 in a corner",
+    "corner0": "a 0 in a corner",
+    "size5": "the 5 by 5 board",
+    "size6": "the 6 by 6 board",
+    "size7": "the 7 by 7 board",
+}
+
+# Breathers at boards 9, 18, ... 99 with a one-board window each side.
+BREATHER_POSITIONS = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99]
+WINDOWS = [(p - 1, p + 1) for p in BREATHER_POSITIONS]
+
+# Share of squares showing a clue, from the first to the last board of a band.
+VISIBLE_FRACTION = {3: (0.70, 0.50), 4: (0.60, 0.45), 5: (0.55, 0.42),
+                    6: (0.50, 0.40), 7: (0.48, 0.38)}
 
 NAMES = [
-    # size 3
+    # 3 x 3 (40)
     "Morning Hook", "Little Lantern", "Tin Pathway", "Hedge Turn",
     "Lamp Post", "Quiet Corner", "Brass Ring", "Dusk Path",
-    # size 4
+    "Warming Up", "Copper Window", "Paper Trail", "Roundabout",
+    "Garden Ring", "Last Light", "Pocket Watch", "Lantern Hook",
+    "Tea Kettle", "Milk Path", "Soft Bend", "Wicker Gate",
+    "Bluebell Way", "Candle Stub", "Apple Lane", "Stone Step",
+    "Plum Bridge", "Hollow Oak", "Wool Loop", "Sugar Lane",
+    "Pine Ring", "Bell Rope", "Rowan Gate", "Field Post",
+    "Ferry Knot", "Orchard Bend", "Lilac Path", "Cider Turn",
+    "Mill Stream", "Hazel Ring", "Pebble Loop", "Sunny Corner",
+    # 4 x 4 (30)
     "Orchard Lane", "River Bend", "Mossy Stile", "Cedar Gate",
     "Foxglove", "Kettle Loop", "Pebble Ford", "Ivy Arch",
     "Harbor Knot", "Clover Ring", "Willow Walk", "Thistle Way",
-    "Garden Latch", "Bramble Gate",
-    # size 5
+    "Garden Latch", "Bramble Gate", "Juniper Lane", "Acorn Hill",
+    "Meadow Run", "Barley Yard", "Fennel Gate", "Lark Field",
+    "Quince Walk", "Heath Loop", "Sorrel Ford", "Tansy Path",
+    "Wisteria Arch", "Basil Court", "Gentian Ring", "Pansy Knot",
+    "Yarrow Mill", "Hawthorn Way",
+    # 5 x 5 (12)
     "Stone Circle", "Night Market", "Lantern Row", "Wren Hollow",
     "Silver Thread", "Attic Stairs", "Bell Tower", "Juniper Court",
     "Kiln Yard", "Marsh Lights", "Old Mill", "Sparrow Bridge",
-    "Tallow Road", "Copper Harbor",
-    # size 6
+    # 6 x 6 (12)
     "Long Shadow", "Windmill Ridge", "Cobble Maze", "Pearl Causeway",
     "Hearth Ring", "Owl Meadow", "Fern Crossing", "Ember Court",
     "Velvet Moat", "Candle Fold", "Heron Reach", "Gilt Orchard",
-    # size 7
+    # 7 x 7 (6)
     "Starlit Quay", "Crown Garden", "Midnight Loom", "Rosewater Bend",
-    "Beacon Keep", "Great Circuit", "Lantern Crown", "Final Lantern",
+    "Beacon Keep", "Great Circuit",
 ]
 
 
@@ -293,7 +336,7 @@ def selftest():
     return True
 
 
-# --------------------------------------------------------------- generator
+# --------------------------------------------------------------- regions
 
 def region_is_valid(n, region):
     # No pinch: a 2x2 block with a diagonal pattern would make a degree-4 vertex.
@@ -324,6 +367,19 @@ def region_is_valid(n, region):
                 seen.add(nxt)
                 queue.append(nxt)
     return len(seen) == len(outside)
+
+
+def region_is_connected(n, region):
+    start = next(iter(region))
+    seen = {start}
+    queue = deque([start])
+    while queue:
+        here = queue.popleft()
+        for nxt in cell_neighbors(n, here):
+            if nxt in region and nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return len(seen) == len(region)
 
 
 def random_region(n, rng):
@@ -361,39 +417,289 @@ def symmetries(clues, n):
     return [tuple(x for row in g for x in row) for g in out]
 
 
-def visible_target(size, index_in_band, band_len):
-    start, end = VISIBLE_RANGE[size]
-    t = index_in_band / max(1, band_len - 1)
-    return round((start + (end - start) * t) * size * size)
+# ----------------------------------------------------------------- ideas
+
+def corner_cells(n):
+    return {0, n - 1, n * (n - 1), n * n - 1}
 
 
-def generate_level(n, target_visible, rng):
-    for _ in range(200):
-        region = random_region(n, rng)
-        clues, loop = region_clues(n, region)
-        solutions, _ = count_loops(n, clues, limit=2)
-        if solutions != 1:
+def tags_of(n, clues):
+    """Idea tags a board shows, from its visible clues (mirrors level_plan.gd)."""
+    tags = set()
+    if n in SIZE_TAG:
+        tags.add(SIZE_TAG[n])
+    corners = corner_cells(n)
+    shown = 0
+    for i, v in enumerate(clues):
+        if v < 0:
             continue
-        order = list(range(n * n))
-        rng.shuffle(order)
-        visible = n * n
-        for c in order:
-            if visible <= target_visible:
-                break
-            trial = clues[:]
-            trial[c] = -1
-            try:
-                count, _ = count_loops(n, trial, limit=2)
-            except BudgetExceeded:
+        shown += 1
+        if v == 0:
+            tags.add("zero")
+        if v == 3:
+            tags.add("three")
+        if i in corners:
+            tags.add("corner")
+            if v == 0:
+                tags.add("corner0")
+            if v == 2:
+                tags.add("corner2")
+            if v == 3:
+                tags.add("corner3")
+        r, c = divmod(i, n)
+        for j in ([i + 1] if c < n - 1 else []) + ([i + n] if r < n - 1 else []):
+            w = clues[j]
+            if w < 0:
                 continue
-            if count == 1:
-                clues = trial
-                visible -= 1
-        final, nodes = count_loops(n, clues, limit=2)
-        assert final == 1
-        solution = sorted(loop)
-        return clues, solution
-    raise RuntimeError("could not generate a unique level for n=%d" % n)
+            pair = {v, w}
+            if pair == {0, 3}:
+                tags.add("three_zero")
+            elif pair == {3}:
+                tags.add("three_pair")
+            elif pair == {0}:
+                tags.add("zero_pair")
+    if shown * 100 <= SPARSE_PCT * n * n:
+        tags.add("sparse")
+    if shown * 100 <= VERY_SPARSE_PCT * n * n:
+        tags.add("very_sparse")
+    return tags
+
+
+def witnesses(n, clues, tag):
+    """Groups of visible cells that show a tag. A group is one cell or a pair."""
+    corners = corner_cells(n)
+    out = []
+    for i, v in enumerate(clues):
+        if v < 0:
+            continue
+        if tag == "zero" and v == 0:
+            out.append((i,))
+        elif tag == "three" and v == 3:
+            out.append((i,))
+        elif tag == "corner" and i in corners:
+            out.append((i,))
+        elif tag == "corner0" and i in corners and v == 0:
+            out.append((i,))
+        elif tag == "corner2" and i in corners and v == 2:
+            out.append((i,))
+        elif tag == "corner3" and i in corners and v == 3:
+            out.append((i,))
+        r, c = divmod(i, n)
+        for j in ([i + 1] if c < n - 1 else []) + ([i + n] if r < n - 1 else []):
+            w = clues[j]
+            if w < 0:
+                continue
+            pair = {v, w}
+            if tag == "three_zero" and pair == {0, 3}:
+                out.append((i, j))
+            elif tag == "three_pair" and pair == {3}:
+                out.append((i, j))
+            elif tag == "zero_pair" and pair == {0}:
+                out.append((i, j))
+    return out
+
+
+def unique(n, clues):
+    try:
+        count, _ = count_loops(n, clues, limit=2)
+    except BudgetExceeded:
+        return False
+    return count == 1
+
+
+# ------------------------------------------------------------- generator
+
+def want_visible(k, n, band_lo, band_len, intro):
+    if intro == "sparse":
+        return SPARSE_PCT * n * n // 100
+    if intro == "very_sparse":
+        return VERY_SPARSE_PCT * n * n // 100
+    start, end = VISIBLE_FRACTION[n]
+    t = (k - band_lo) / max(1, band_len - 1)
+    return round((start + (end - start) * t) * n * n)
+
+
+def propose(n, allowed, intro, want, rng):
+    """One candidate (clues, solution), or None. Every clue set is checked."""
+    try:
+        region = random_region(n, rng)
+    except RuntimeError:
+        return None
+    clues, loop = region_clues(n, region)
+    if not unique(n, clues):
+        return None
+    clues = list(clues)
+    # Forced hides: drop clues whose tags are not allowed yet.
+    for _ in range(n * n):
+        bad = sorted(tags_of(n, clues) - allowed)
+        if not bad:
+            break
+        groups = witnesses(n, clues, bad[0])
+        if not groups:
+            return None
+        clues[rng.choice(rng.choice(groups))] = -1
+    else:
+        return None
+    if not unique(n, clues):
+        return None
+    protected = set()
+    if intro is not None and intro not in WITNESS_FREE:
+        groups = witnesses(n, clues, intro)
+        if not groups:
+            return None
+        protected = set(rng.choice(groups))
+    order = [i for i in range(n * n) if clues[i] >= 0 and i not in protected]
+    rng.shuffle(order)
+    shown = sum(1 for v in clues if v >= 0)
+    for cell in order:
+        if shown <= want:
+            break
+        trial = clues[:]
+        trial[cell] = -1
+        if not tags_of(n, trial) <= allowed:
+            continue
+        try:
+            count, _ = count_loops(n, trial, limit=2)
+        except BudgetExceeded:
+            continue
+        if count == 1:
+            clues = trial
+            shown -= 1
+    if not tags_of(n, clues) <= allowed:
+        return None
+    if intro is not None and intro not in tags_of(n, clues):
+        return None
+    if not unique(n, clues):
+        return None
+    return clues, sorted(loop)
+
+
+def difficulty(clues):
+    """Solver effort: DFS nodes of the uniqueness search (count_loops, limit 2, no budget).
+
+    Each call of the edge search counts one node, including the root and the leaf.
+    tests/test_breathers.gd counts the same nodes.
+    """
+    n = size_of(clues)
+    _, nodes = count_loops(n, clues, limit=2, budget=None)
+    return nodes
+
+
+def sizes_by_slot():
+    out = []
+    for side, count in SIZE_BANDS:
+        out += [side] * count
+    return out
+
+
+def band_of(sizes, k):
+    """(first, length) of the size band holding 0-based board k."""
+    lo = k
+    while lo > 0 and sizes[lo - 1] == sizes[k]:
+        lo -= 1
+    hi = k
+    while hi + 1 < len(sizes) and sizes[hi + 1] == sizes[k]:
+        hi += 1
+    return lo, hi - lo + 1
+
+
+_POOL3 = None
+
+
+def pool_3x3():
+    """Every unique 3 x 3 board: each valid region with each subset of its clues.
+    A unique board always comes from its own region, so this is the whole space.
+    Computed once; 3 x 3 boards with no tags are too rare for random regions."""
+    global _POOL3
+    if _POOL3 is None:
+        pool = []
+        for mask in range(1, 2 ** 9 - 1):
+            region = {i for i in range(9) if mask >> i & 1}
+            if not region_is_valid(3, region) or not region_is_connected(3, region):
+                continue
+            full, loop = region_clues(3, region)
+            for hidden in range(2 ** 9):
+                clues = [-1 if hidden >> i & 1 else full[i] for i in range(9)]
+                if unique(3, clues):
+                    pool.append((clues, sorted(loop)))
+        _POOL3 = pool
+    return _POOL3
+
+
+def candidates(n, allowed, intro, want, rng):
+    """Candidate (clues, solution) pairs for one slot, in a seeded order.
+    3 x 3 comes from the exhaustive pool, closest to the wanted clue count first."""
+    if n == 3:
+        pool = [c for c in pool_3x3()
+                if tags_of(3, c[0]) <= allowed and (intro is None or intro in tags_of(3, c[0]))]
+        rng.shuffle(pool)
+        pool.sort(key=lambda c: abs(sum(1 for v in c[0] if v >= 0) - want))
+        yield from pool
+        return
+    for _ in range(ATTEMPTS):
+        cand = propose(n, allowed, intro, want, rng)
+        if cand is not None:
+            yield cand
+
+
+def build_all():
+    sizes = sizes_by_slot()
+    fixtures = []
+    scores = []
+    seen = set()
+    breather_slots = set(BREATHER_POSITIONS)
+    intro_at = {board: tag for tag, board in IDEA_INTRO}
+    for k in range(1, TARGET_COUNT + 1):
+        b = k - 1
+        n = sizes[b]
+        band_lo, band_len = band_of(sizes, b)
+        allowed = {tag for tag, at in IDEA_INTRO if at <= k}
+        intro = intro_at.get(k)
+        if intro is not None and intro.startswith("size"):
+            assert int(intro[4:]) == n, "size idea %s must start its band" % intro
+        want = want_visible(k, n, band_lo, band_len, intro)
+        is_breather = k in breather_slots
+        must_exceed = None
+        if b > 0 and (b - 1) + 1 < len(sizes) and (k - 1) in breather_slots:
+            must_exceed = scores[b - 1]
+        rng = random.Random(SEED * 1000 + k)
+        chosen = None
+        best_first = None
+        for cand in candidates(n, allowed, intro, want, rng):
+            clues, solution = cand
+            key = min(symmetries(clues, n))
+            if (n, key) in seen:
+                continue
+            score = difficulty(clues)
+            if k == 1:
+                # Board 1 must be among the three easiest boards: take the easiest
+                # candidate that meets the plan, not the first one drawn.
+                if best_first is None or score < best_first[3]:
+                    best_first = (clues, solution, key, score)
+                continue
+            if must_exceed is not None and score <= must_exceed:
+                continue
+            # Board 1 is the easiest board: later boards may not undercut it, and
+            # every later board shows at least one idea (board 1 has the fewest).
+            if score < scores[0] or not tags_of(n, clues):
+                continue
+            if is_breather:
+                prior = scores[max(band_lo, b - 4):b]
+                if not prior or len(prior) * score >= sum(prior):
+                    continue
+            chosen = (clues, solution, key, score)
+            break
+        if k == 1:
+            chosen = best_first
+        if chosen is None:
+            raise RuntimeError("could not build board %d (%dx%d)" % (k, n, n))
+        clues, solution, key, score = chosen
+        seen.add((n, key))
+        scores.append(score)
+        fixtures.append({"name": NAMES[b], "clues": clues, "solution": solution})
+        sys.stderr.write("board %3d %dx%d score %7d tags %s\n" % (
+            k, n, n, score, ",".join(sorted(tags_of(n, clues)))))
+    return fixtures, scores
 
 
 # -------------------------------------------------------------- file I/O
@@ -414,38 +720,6 @@ def read_existing():
     return entries
 
 
-def size_for_index(index):
-    if index < EXISTING_COUNT:
-        return 3
-    i = EXISTING_COUNT
-    for size, count in SIZE_BANDS:
-        if index < i + count:
-            return size
-        i += count
-    raise IndexError(index)
-
-
-def band_position(index):
-    i = EXISTING_COUNT
-    for size, count in SIZE_BANDS:
-        if index < i + count:
-            return size, index - i, count
-        i += count
-    raise IndexError(index)
-
-
-def build_all(existing):
-    fixtures = list(existing)
-    for index in range(len(existing), TARGET_COUNT):
-        n = size_for_index(index)
-        size, pos, band_len = band_position(index)
-        rng = random.Random(SEED * 1000 + index)
-        clues, solution = generate_level(n, visible_target(size, pos, band_len), rng)
-        fixtures.append({"name": NAMES[index - EXISTING_COUNT],
-                         "clues": clues, "solution": solution})
-    return fixtures
-
-
 def format_fixtures(fixtures):
     lines = ["const FIXTURES: Array = ["]
     for i, f in enumerate(fixtures):
@@ -461,32 +735,6 @@ def size_of(clues):
     n = int(round(len(clues) ** 0.5))
     assert n * n == len(clues)
     return n
-
-
-def verify(fixtures):
-    seen_names = set()
-    canonical = {}
-    report = []
-    for index, f in enumerate(fixtures):
-        n = size_of(f["clues"])
-        assert 3 <= n <= 7, index
-        assert f["name"] not in seen_names, "duplicate name %s" % f["name"]
-        seen_names.add(f["name"])
-        solutions, nodes = count_loops(n, f["clues"], limit=2, budget=None)
-        assert solutions == 1, "level %d has %d solutions" % (index + 1, solutions)
-        geo = Geometry(n)
-        loop = set(f["solution"])
-        for c in range(n * n):
-            count = sum(1 for e in geo.cell_edges[c] if e in loop)
-            if f["clues"][c] >= 0:
-                assert count == f["clues"][c], "level %d clue mismatch" % (index + 1)
-        assert loop_is_one_cycle(n, loop), "level %d solution is not one loop" % (index + 1)
-        sym_key = min(symmetries(f["clues"], n))
-        assert sym_key not in canonical, "level %d duplicates level %d" % (index + 1, canonical[sym_key] + 1)
-        canonical[sym_key] = index
-        visible = sum(1 for x in f["clues"] if x >= 0)
-        report.append((index + 1, n, visible, nodes))
-    return report
 
 
 def loop_is_one_cycle(n, loop):
@@ -515,39 +763,66 @@ def loop_is_one_cycle(n, loop):
     return len(seen) == len(deg)
 
 
-def write_factory(fixtures):
-    text = FACTORY.read_text(encoding="utf-8")
-    text = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % len(fixtures), text)
-    start = text.index("const FIXTURES")
-    line_end = text.index("\n", start)
-    if text[start:line_end].rstrip().endswith("]"):
-        end = line_end
-    else:
-        end = text.index("\n]", start) + 2
-    text = text[:start] + format_fixtures(fixtures) + text[end:]
-    FACTORY.write_text(text, encoding="utf-8")
+def verify(fixtures):
+    seen_names = set()
+    canonical = {}
+    report = []
+    for index, f in enumerate(fixtures):
+        n = size_of(f["clues"])
+        assert 3 <= n <= 7, index
+        assert f["name"] not in seen_names, "duplicate name %s" % f["name"]
+        seen_names.add(f["name"])
+        solutions, nodes = count_loops(n, f["clues"], limit=2, budget=None)
+        assert solutions == 1, "board %d has %d solutions" % (index + 1, solutions)
+        geo = Geometry(n)
+        loop = set(f["solution"])
+        for c in range(n * n):
+            count = sum(1 for e in geo.cell_edges[c] if e in loop)
+            if f["clues"][c] >= 0:
+                assert count == f["clues"][c], "board %d clue mismatch" % (index + 1)
+        assert loop_is_one_cycle(n, loop), "board %d solution is not one loop" % (index + 1)
+        sym_key = (n, min(symmetries(f["clues"], n)))
+        assert sym_key not in canonical, "board %d duplicates board %d" % (index + 1, canonical[sym_key] + 1)
+        canonical[sym_key] = index
+        visible = sum(1 for x in f["clues"] if x >= 0)
+        report.append((index + 1, n, visible, nodes))
+    return report
 
 
-def difficulty(clues):
-    """Solver effort: DFS nodes of the uniqueness search (count_loops, limit 2, no budget).
+def check_plan(fixtures):
+    """Same rules as tests/test_level_plan.gd. Returns {board: new tag}."""
+    count = len(fixtures)
+    tags = [tags_of(size_of(f["clues"]), f["clues"]) for f in fixtures]
+    fewest = min(len(t) for t in tags)
+    assert len(tags[0]) == fewest, "board 1 must have the fewest ideas"
+    seen = set()
+    intro = {}
+    for i, t in enumerate(tags, 1):
+        fresh = sorted(t - seen, key=TAG_ORDER.index)
+        assert len(fresh) <= 1, "board %d adds %s" % (i, fresh)
+        if fresh:
+            intro[i] = fresh[0]
+        seen |= t
+    boards = sorted(intro)
+    gaps = [b - a for a, b in zip(boards, boards[1:])]
+    assert max(gaps + [boards[0] - 1]) <= 12, "gap longer than 12 boards"
+    assert boards[-1] >= count - 12, "ideas stop early"
+    assert {v: k for k, v in intro.items()} == {t: b for t, b in IDEA_INTRO}, \
+        "schedule differs from IDEA_INTRO"
+    for t in tags:
+        assert all(x in IDEA_NAMES for x in t)
+    return intro
 
-    Each call of the edge search counts one node, including the root and the leaf.
-    games/loop-lantern/tests/test_breathers.gd counts the same nodes.
-    """
-    n = size_of(clues)
-    _, nodes = count_loops(n, clues, limit=2, budget=None)
-    return nodes
 
-
-def bands(sizes):
-    """(start, end) index ranges of equal board size, end exclusive, in board order."""
-    out = []
-    start = 0
-    for i in range(1, len(sizes) + 1):
-        if i == len(sizes) or sizes[i] != sizes[start]:
-            out.append((start, i))
-            start = i
-    return out
+def check_breathers(fixtures):
+    """Same rules as tests/test_breathers.gd. Returns scores."""
+    sizes = [size_of(f["clues"]) for f in fixtures]
+    scores = [difficulty(f["clues"]) for f in fixtures]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for lo, hi in WINDOWS:
+        assert any(is_breather(scores, sizes, b - 1) for b in range(lo, hi + 1)), \
+            "no breather in boards %d-%d" % (lo, hi)
+    return scores
 
 
 def is_breather(scores, sizes, b):
@@ -570,95 +845,45 @@ def is_breather(scores, sizes, b):
     return True
 
 
-def breather_order(levels):
-    """Fixed permutation of the boards; contents and names are unchanged.
-
-    Per board-size band (kept in ascending order): board 1 stays first when it is among
-    the three easiest of its band, otherwise the easiest board goes first. The next
-    easiest boards fill the breather slots of that band, and the rest keep ascending
-    score order.
-    """
-    sizes = [size_of(f["clues"]) for f in levels]
-    assert sizes == sorted(sizes), "board-size bands must ascend"
-    scores = [difficulty(f["clues"]) for f in levels]
-    ordered = [None] * len(levels)
-    for start, end in bands(sizes):
-        # Ties break by name, so the result does not depend on the input order.
-        rank = sorted(range(start, end), key=lambda i: (scores[i], levels[i]["name"]))
-        free = list(rank)
-        slots = list(range(start, end))
-        if start == 0:
-            first = 0 if 0 in rank[:3] else rank[0]
-            ordered[0] = levels[first]
-            free.remove(first)
-            slots.remove(0)
-        for p in BREATHER_POSITIONS:
-            slot = p - 1
-            if start <= slot < end:
-                ordered[slot] = levels[free.pop(0)]
-                slots.remove(slot)
-        for slot, idx in zip(slots, free):
-            ordered[slot] = levels[idx]
-    assert all(f is not None for f in ordered), "every slot filled"
-    return ordered
-
-
-def check_breathers(levels):
-    """Same rules as games/loop-lantern/tests/test_breathers.gd. Returns scores."""
-    sizes = [size_of(f["clues"]) for f in levels]
-    scores = [difficulty(f["clues"]) for f in levels]
-    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
-    for lo, hi in WINDOWS:
-        assert any(is_breather(scores, sizes, b - 1) for b in range(lo, hi + 1)), \
-            "no breather in boards %d-%d" % (lo, hi)
-    return scores
-
-
-def reorder_file():
-    stored = read_existing()
-    assert len(stored) == TARGET_COUNT, "factory file must hold %d boards" % TARGET_COUNT
-    verify(stored)
-    old_number = {f["name"]: i + 1 for i, f in enumerate(stored)}
-    ordered = breather_order(stored)
-    scores = check_breathers(ordered)
-    verify(ordered)
-    write_factory(ordered)
-    sizes = [size_of(f["clues"]) for f in ordered]
-    for new, f in enumerate(ordered, 1):
-        flag = " breather" if is_breather(scores, sizes, new - 1) else ""
-        print("board %2d  was %2d  %dx%d  score %6d%s  %s" % (
-            new, old_number[f["name"]], sizes[new - 1], sizes[new - 1],
-            scores[new - 1], flag, f["name"]))
-    print("wrote %s" % FACTORY)
-    return 0
+def write_factory(fixtures):
+    text = FACTORY.read_text(encoding="utf-8")
+    text = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % len(fixtures), text)
+    start = text.index("const FIXTURES")
+    line_end = text.index("\n", start)
+    if text[start:line_end].rstrip().endswith("]"):
+        end = line_end
+    else:
+        end = text.index("\n]", start) + 2
+    text = text[:start] + format_fixtures(fixtures) + text[end:]
+    FACTORY.write_text(text, encoding="utf-8")
 
 
 def main(argv):
     if "--selftest" in argv:
         return 0 if selftest() else 1
-    if "--reorder" in argv:
-        return reorder_file()
-    stored = read_existing()
-    assert len(stored) >= EXISTING_COUNT, "factory data not found"
-    # The original six boards are kept by name, so the order of the stored file
-    # (which --reorder may change) does not affect regeneration.
-    existing = [f for f in stored if f["name"] in ORIGINAL_NAMES]
-    assert len(existing) == EXISTING_COUNT, "original boards not found by name"
-    existing.sort(key=lambda f: ORIGINAL_NAMES.index(f["name"]))
-    fixtures = build_all(existing)
+    started = time.time()
+    fixtures, _ = build_all()
     report = verify(fixtures)
-    if len(stored) == TARGET_COUNT:
-        verify(stored)
-        print("factory file: %d boards in file order verified" % TARGET_COUNT)
+    intro = check_plan(fixtures)
+    scores = check_breathers(fixtures)
+    sizes = [size_of(f["clues"]) for f in fixtures]
+    print("boards: %d" % len(fixtures))
+    print("idea schedule (board: new idea):")
+    for board in sorted(intro):
+        print("  %3d  %-12s %s" % (board, intro[board], IDEA_NAMES[intro[board]]))
+    print("breathers (board: score): " + ", ".join(
+        "%d: %d" % (p, scores[p - 1]) for p in BREATHER_POSITIONS))
+    minutes = sum(MINUTES[n] for n in sizes)
+    print("runway estimate: %d min" % minutes)
+    for num, n, visible, nodes in report:
+        print("board %3d  size %dx%d  visible clues %2d  search nodes %d" % (num, n, n, visible, nodes))
     if "--write" in argv:
-        if len(stored) == TARGET_COUNT and stored != fixtures:
-            raise SystemExit("refusing --write: the factory file is breather-ordered and "
-                             "--write would regenerate boards unordered; use --reorder")
         write_factory(fixtures)
         print("wrote %s" % FACTORY)
-    print("levels: %d" % len(fixtures))
-    for num, n, visible, nodes in report:
-        print("level %2d  size %dx%d  visible clues %2d  search nodes %d" % (num, n, n, visible, nodes))
+    else:
+        same = read_existing() == fixtures
+        print("factory file matches this build: %s" % same)
+    print("done in %.1f s" % (time.time() - started))
     return 0
 
 

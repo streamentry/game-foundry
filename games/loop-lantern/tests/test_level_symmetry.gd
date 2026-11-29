@@ -3,7 +3,7 @@ extends SceneTree
 ## levels are the same puzzle when one clue grid is a rotation or reflection of the
 ## other. Each level gets a canonical key: the smallest clue string over all eight
 ## symmetries of the square. Clue digits are counts, not labels, so they are never
-## renamed. All 60 keys must be distinct.
+## renamed. All keys must be distinct, one per board.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

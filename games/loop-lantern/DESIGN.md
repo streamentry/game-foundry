@@ -55,7 +55,7 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 | Kicker | 12 | regular, gold | "LOOP LANTERN / FIND THE WAY AROUND" |
 | Title | 27 | regular | "One line. One complete loop." |
 | Body | 15 | regular | Instructions, status |
-| Heading | 16 | regular | "LOOP n OF 60 • name", progress count |
+| Heading | 16 | regular | "LOOP n OF 100 • name", progress count |
 | Button | 16 | regular | All buttons (min 54 px tall) |
 | Caption | 13 | regular, ink_muted | Helper notes |
 | Cell digit | 31 | regular | Clue numbers on the board |
@@ -148,7 +148,7 @@ Signature moment: the solve sparks, which are the only large motion in the game.
 
 ## Promise
 
-Adults 40+ get one calm, untimed Slitherlink-style loop puzzle with sixty verified boards that works offline with no account; the primary age band to test is 50–64, unverified.
+Adults 40+ get one calm, untimed Slitherlink-style loop puzzle with one hundred verified boards that works offline with no account; the primary age band to test is 50–64, unverified.
 
 ## Core loop
 
@@ -176,41 +176,62 @@ Next loop (journey)  or  Back to my boards (today's board)
 
 ## Level plan
 
-Read from `scripts/level_factory.gd` (60 boards; sizes are square grids, clues 0 to 3 on the board; the `4` clue is never used).
+Read from `scripts/level_factory.gd` (100 boards; square grids 3 × 3 to 7 × 7; clues 0 to 3; the `4` clue is never used). Generated and checked by `tools/levelgen/loop-lantern.py` (`--write` writes boards in planned order; there is no reorder step, because breathers are built in).
 
-| Boards | Grid | Count | Unclued squares | Notes |
-| --- | --- | --- | --- | --- |
-| 1–14 | 3 × 3 | 14 | 2–5 | Board 1 has clue 3 and 3 unclued squares; a 0 clue first at board 3 |
-| 15–26 | 4 × 4 | 12 | 6–8 | First 4 × 4 at board 15 |
-| 27–40 | 5 × 5 | 14 | 11–14 | First 5 × 5 at board 27 |
-| 41–52 | 6 × 6 | 12 | 18–21 | First 6 × 6 at board 41 |
-| 53–60 | 7 × 7 | 8 | 25–30 | First 7 × 7 at board 53 |
+| Boards | Grid | Count | Notes |
+| --- | --- | --- | --- |
+| 1–40 | 3 × 3 | 40 | Board 1 is the easiest 3 × 3 board with a single idea (a corner clue) |
+| 41–70 | 4 × 4 | 30 | First 4 × 4 at board 41 |
+| 71–82 | 5 × 5 | 12 | First 5 × 5 at board 71 |
+| 83–94 | 6 × 6 | 12 | First 6 × 6 at board 83 |
+| 95–100 | 7 × 7 | 6 | First 7 × 7 at board 95 |
 
-- **Introduce, test, combine: not followed.** Each band is a size step; the rules that make a board harder (unclued squares, 0 and 3 clues) are already present on board 1 or appear at board 3 alongside existing features. No board isolates one new rule.
-- **Breathers (L6): designed.** Difficulty is solver effort: the number of nodes of the uniqueness search (`difficulty()` in `tools/levelgen/loop-lantern.py`, the same DFS over sides in row-major order as the generator's `count_loops`, stopping after two loops, root and leaf counted). `tests/test_breathers.gd` counts the same nodes. Scores are in the test output; the 3 × 3 band runs from about 30 to 380 nodes and the 7 × 7 band from about 500 to 34,600.
-  - Order: `--reorder` (no board content changes; names travel with boards). Within each size band, which stays ascending, board 1 is the band's easiest board (kept at 1 only if it is among the three easiest). The next easiest boards fill that band's breather slots and the rest keep ascending score order. Ties break by name.
-  - Breathers at boards **9, 18, 26, 36, 45, 55** (scores 35, 59, 63, 170, 364, 522). Gaps are 8 to 10 boards, one per window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
-  - Band rule: a breather is below the mean of up to four earlier boards in its own band (at least one) and below the next board in its band. Two windows cannot meet the four-board rule inside their band: board 18 has three earlier 4 × 4 boards, board 26 is the last 4 × 4 board (no next board in its band), and board 55 has two earlier 7 × 7 boards. Those breathers use the shorter comparison.
-  - Board order changed (old → new; boards not listed kept their number: 8, 17, 38, 40, 43, 55, 57, 60): 9→1, 10→2, 7→3, 6→4, 11→5, 2→6, 4→7, 14→9, 13→10, 12→11, 3→12, 1→13, 5→14, 19→15, 15→16, 21→18, 25→19, 16→20, 23→21, 18→22, 24→23, 26→24, 22→25, 20→26, 37→27, 29→28, 33→29, 31→30, 28→31, 36→32, 34→33, 27→34, 39→35, 30→36, 32→37, 35→39, 48→41, 47→42, 45→44, 42→45, 51→46, 41→47, 46→48, 50→49, 44→50, 52→51, 49→52, 54→53, 58→54, 53→56, 59→58, 56→59. Tests that pinned board 1's content were updated: `tests/test_motion.gd` now uses cell 3 (clue 3) for the normal-motion place, since cell 0 (clue 1) would conflict.
+Ideas are tags computed from the board's size and visible clues (`ideas_in` in `scripts/level_plan.gd`, `tags_of` in the generator). Board 1 has one idea, which is the core one. Each board after it adds at most one new idea, and a new idea appears every 12 boards or sooner.
+
+**Idea schedule (board → new idea):**
+
+| Board | Idea | Meaning |
+| --- | --- | --- |
+| 1 | corner | a clue in a corner square (core) |
+| 2 | zero | a clue of 0 |
+| 10 | three | a clue of 3 |
+| 16 | three_zero | a 3 and a 0 side by side |
+| 22 | sparse | 40% or fewer squares show a clue |
+| 28 | three_pair | two 3s side by side |
+| 34 | very_sparse | 30% or fewer squares show a clue |
+| 40 | corner2 | a 2 in a corner |
+| 41 | size4 | the 4 × 4 board |
+| 48 | zero_pair | two 0s side by side |
+| 56 | corner3 | a 3 in a corner |
+| 64 | corner0 | a 0 in a corner |
+| 71 | size5 | the 5 × 5 board |
+| 83 | size6 | the 6 × 6 board |
+| 95 | size7 | the 7 × 7 board |
+
+- **Ideas one at a time (L5): followed by construction.** Every board's ideas are a subset of the ideas introduced up to it, and each intro board shows its new idea. Introduction, use and combination are not separated by a test; boards after an intro may or may not use it.
+- **Gaps (G6):** the largest gap between new ideas is 12 boards (71 → 83 and 83 → 95). The last new idea is at board 95, which is inside the last 12 boards.
+- **Ideas are clue features, not required solving techniques.** A full technique solver was not built for this round, so the ideas do not prove that a board needs them. Tests check the schedule, not solving technique.
+- **Breathers (L6):** boards **9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99** (one window each: 8–10, 17–19, …, 98–100). Scores (search nodes): 39, 51, 76, 96, 75, 174, 179, 109, 160, 416, 4051. Each is below the mean of up to four earlier boards in its own band and below the next board. Board 1 (score 28) is the easiest board overall; no later board is lower.
+- **Difficulty** is solver effort: the number of nodes of the uniqueness search (`difficulty()` in `tools/levelgen/loop-lantern.py`, the same DFS as `tests/test_breathers.gd`).
 - **Breathers are a proxy.** Solver effort is not measured play time; confirm with median solve times from real play before relying on the sawtooth.
-- **Milestones (P4):** badges at 10, 25, 50 and all 60 boards (see the badges section).
-- **Names:** 60 names, all distinct, the longest 14 characters and at most two words (for example "Copper Window", "Great Circuit").
-- **Distinct boards:** all 60 clue grids differ under the eight rotations and reflections (`tests/test_level_symmetry.gd`); no duplicate pairs were found.
+- **Milestones (P4):** badges at 10, 25, 50 and all 100 boards (see the badges section).
+- **Names:** 100 names, all distinct, the longest 14 characters and at most two words (for example "Copper Window", "Great Circuit").
+- **Distinct boards:** all 100 clue grids differ under the eight rotations and reflections (`tests/test_level_symmetry.gd`).
+- **Dropped from the previous round:** the six original named boards (Warming Up, Copper Window, Paper Trail, Roundabout, Garden Ring, Last Light) and the 54 generated boards of the old list are replaced. Old progress saved by board number maps to different boards now.
 
 ## Content runway
 
 Estimates are **unmeasured**, set by grid size for planning only: 3 × 3 about 3 min, 4 × 4 about 5 min, 5 × 5 about 8 min, 6 × 6 about 12 min, 7 × 7 about 18 min.
 
-- 14 × 3 + 12 × 5 + 14 × 8 + 12 × 12 + 8 × 18 = 502 min, about **8.4 hours** of play for the 60 journey boards.
-- Target (checklist L7): 10 hours at 15 minutes a day, which is 600 min.
-- **Falls short by about 100 minutes** (roughly five or six more 7 × 7 boards at the estimate). Today's board draws from the same 60 boards, so it adds days of variety but no new runway.
+- 40 × 3 + 30 × 5 + 12 × 8 + 12 × 12 + 6 × 18 = 618 min, about **10.3 hours** of play for the 100 journey boards.
+- Target (checklist L7): 10 hours at 15 minutes a day, which is 600 min. The plan meets it within about 20 minutes.
 - Replace these estimates with the median solve time from real play before relying on them.
 
 ## Hints, daily board and badges
 
 - **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.
-- **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 60)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
-- **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 60)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(60)` and `Milestones.next_text(60)` with "  •  ".
+- **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 100)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
+- **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 100)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(100)` and `Milestones.next_text(100)` with "  •  ".
 
 ## Events
 

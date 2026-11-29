@@ -3,14 +3,15 @@ extends SceneTree
 ## of the uniqueness search (tools/levelgen/loop-lantern.py `difficulty()`): a DFS over
 ## edges in row-major order, one node per call (root and leaf included), stopping after
 ## two loops. Each band of equal board size is judged alone. Board 1 must be among the 3
-## easiest boards. Each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a
-## breather: a board below the mean of up to four earlier boards of its band (at least
-## one), and below the next board of its band when there is one.
+## easiest boards. Each window 8-10, 17-19, ..., 98-100 (one board either side of 9, 18, ...,
+## 99) must hold a breather: a board below the mean of up to four earlier boards of its band
+## (at least one), and below the next board of its band when there is one.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 
 const LIMIT: int = 2
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55],
+	[62, 64], [71, 73], [80, 82], [89, 91], [98, 100]]
 
 var count: int = 0
 var errors: int = 0
