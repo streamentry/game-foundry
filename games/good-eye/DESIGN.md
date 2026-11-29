@@ -162,19 +162,31 @@ Source: `scripts/level_data.gd` (60 levels, generated; counts below come from th
 
 There is one rule: cut the shape as near to half as you can. The order does not add a new rule. The two levers are the number of corners and the target (the allowed error in points, which only tightens). They rise together from level 1, so there is no separate introduce, test and combine stage for each.
 
-| Levels | Corners | Target (points) | Notes |
+| Boards | Corners | Target (points) | Notes |
 | --- | --- | --- | --- |
-| 1–7 | 4 | 4.0 → 3.7 | Simple outlines; first cuts |
-| 8–14 | 5 | 3.7 → 3.4 | |
-| 15–20 | 6 | 3.4 → 3.2 | |
-| 21–27 | 7 | 3.2 → 2.9 | |
-| 28–34 | 8 | 2.9 → 2.6 | |
-| 35–40 | 9 | 2.6 → 2.3 | |
-| 41–47 | 10 | 2.3 → 2.1 | |
-| 48–54 | 11 | 2.0 → 1.8 | |
+| 1–6 | 4 | 4.0 → 3.7 | Board 1 (First Glance) is the easiest, score 4.00 |
+| 7–8 | 5 | 3.7 | |
+| 9 | 4 | 4.0 | Breather |
+| 10–13 | 5 | 3.6 → 3.4 | |
+| 14–17 | 6 | 3.4 → 3.3 | |
+| 18 | 5 | 3.6 | Breather |
+| 19 | 6 | 3.2 | |
+| 20–26 | 7 | 3.2 → 2.9 | |
+| 27 | 6 | 3.2 | Breather |
+| 28–33 | 8 | 2.8 → 2.6 | |
+| 34–35 | 9 | 2.6 → 2.5 | |
+| 36 | 8 | 2.9 | Breather |
+| 37–39 | 9 | 2.4 → 2.3 | |
+| 40–44 | 10 | 2.3 → 2.1 | |
+| 45 | 9 | 2.5 | Breather |
+| 46 | 10 | 2.1 | |
+| 47–53 | 11 | 2.0 → 1.8 | |
+| 54 | 10 | 2.1 | Breather |
 | 55–60 | 12 | 1.7 → 1.5 | Tightest target is 1.5 |
 
-- **Breathers:** none. The target never loosens and the corner count never drops, so no board in the order is easier than the one before it. If a breather is wanted later, it would need a board with fewer corners or a looser target placed between two harder ones; that is a level-data change, not made in this pass.
+- **Difficulty score:** `corners + 2 × (4.0 − target)`, from `difficulty()` in `tools/levelgen/good-eye.py`. Corners are the outline's vertex count; each point the target is tighter than 4.0 adds 2. A proxy, not a measured difficulty.
+- **Breathers:** six, at boards 9, 18, 27, 36, 45 and 54 (checked by `tests/test_breathers.gd`). `breather_order()` ranks the levels by score, cuts them into groups of nine, plays each group's other eight in ascending order and ends it with its easiest board. Board 1 stays the easiest. Each breather scores below the mean of the four boards before it and below the board after it (score, mean of the four before, next board): 9 Warm Stone 4.00, 5.05, 5.80; 18 River Pebble 5.80, 7.30, 7.60; 27 Fern Frond 7.60, 9.10, 10.40; 36 Trail Map 10.20, 11.35, 12.20; 45 Oak Shield 12.00, 13.60, 13.80; 54 Salt Flat 13.80, 15.35, 16.60.
+- **Targets at breathers:** a breather may have a looser target than the board before it. `tests/test_levels.gd` checks that no other board loosens its target.
 - **Names:** 60 level names, all distinct (checked by `test_levels.gd`), 13 characters at most.
 - **Duplicates:** none. Under the eight square symmetries (four quarter turns, each with or without a mirror), every outline gives its own key (`test_level_symmetry.gd`, 60 of 60 distinct). Good Eye has no symbols to relabel.
 - **Gap to watch:** the corner count is a proxy for difficulty, not a measured one. Real difficulty per level is unmeasured until players reach it.

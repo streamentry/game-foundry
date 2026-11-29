@@ -13,6 +13,10 @@ The search covers exactly the cuts the buttons can reach from a fresh round:
   * Move buttons add or subtract 0.03, clamped to [-0.26, 0.26].
 The reachable offsets are found by a breadth-first search, not assumed. Every
 level must beat its target by MARGIN, so float noise cannot flip a verdict.
+
+Breathers: `breather_order` reorders the built levels so that every 9th board
+(positions 9, 18, 27, 36, 45, 54, 1-based) is an easier "breather". Difficulty is
+`difficulty()`: corners + 2 * (TARGET_START - target). Board 1 stays the easiest.
 """
 
 import math
@@ -30,6 +34,7 @@ ANGLE_STEP = 10
 MOVE_STEP = 3          # hundredths of a shape unit (0.03)
 OFFSET_LIMIT = 26      # hundredths of a shape unit (0.26)
 RADIUS_MAX = 0.45      # keeps every outline inside the board
+BREATHER_EVERY = 9        # board 9, 18, ... 54 (1-based) is a breather
 OUT_PATH = pathlib.Path(__file__).resolve().parents[2] / "games" / "good-eye" / "scripts" / "level_data.gd"
 
 NAMES = [
@@ -289,7 +294,37 @@ def build():
             "best": best,
             "symmetric": symmetric,
         })
-    return levels
+    return breather_order(levels)
+
+
+def difficulty(level):
+    """Corners plus a tightness term: a tighter target than TARGET_START adds 2 per point."""
+    return len(level["points"]) + 2.0 * (TARGET_START - level["target"])
+
+
+def breather_order(levels):
+    """Fixed permutation of the levels with a breather every BREATHER_EVERY boards.
+
+    Ranked by difficulty (ties by build index), the boards are cut into groups of
+    BREATHER_EVERY. Each group plays its non-breathers in ascending order and ends
+    with its easiest board as the breather, so a breather is below the four boards
+    before it and below the board after it. The first group is the exception:
+    board 1 is the easiest board and stays first, so its breather is the easiest of
+    the rest. The last group has no breather at the end of the list.
+    """
+    ranked = sorted(range(len(levels)), key=lambda i: (difficulty(levels[i]), i))
+    order = []
+    full_groups = len(levels) // BREATHER_EVERY
+    for group in range(full_groups):
+        members = ranked[group * BREATHER_EVERY:(group + 1) * BREATHER_EVERY]
+        if group == 0:
+            breather = members[1]
+            order += [members[0]] + members[2:] + [breather]
+        else:
+            order += members[1:] + [members[0]]
+    order += ranked[full_groups * BREATHER_EVERY:]
+    assert sorted(order) == list(range(len(levels)))
+    return [levels[i] for i in order]
 
 
 def render(levels):
@@ -327,11 +362,13 @@ def main():
 
     print("wrote %s" % OUT_PATH)
     print("levels=%d control angles=%d offsets=%d" % (len(levels), len(angles), len(offsets)))
-    print("%-3s %-16s %2s %6s %7s  %s" % ("#", "name", "n", "target", "best", "cut(angle, offset)"))
+    print("%-3s %-16s %2s %6s %6s %7s  %s" % ("#", "name", "n", "target", "score", "best", "cut(angle, offset)"))
     for index, level in enumerate(levels, 1):
         error, angle, offset = level["best"]
-        print("%-3d %-16s %2d %6.1f %7.3f  (%g, %g)" % (
-            index, level["name"], len(level["points"]), level["target"], error, angle, offset))
+        mark = " breather" if index % BREATHER_EVERY == 0 and index < COUNT else ""
+        print("%-3d %-16s %2d %6.1f %6.2f %7.3f  (%g, %g)%s" % (
+            index, level["name"], len(level["points"]), level["target"], difficulty(level),
+            error, angle, offset, mark))
 
 
 if __name__ == "__main__":
