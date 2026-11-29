@@ -14,9 +14,13 @@ level is accepted only when exactly one of them satisfies every cage. Each level
 is also checked against the topology rules above and for duplicates (the eight
 grid symmetries are compared for both clue layout and solution grid).
 
-Difficulty ramp: the cage count is the single dial. Fewer, larger cages mean
-fewer direct clues and more arithmetic to hold in mind. The first six levels are
-kept as authored; levels 7..60 step the cage count down from 9 to 6 in order.
+Difficulty ramp: the first six levels are kept as authored; levels 7..60 are
+generated with the cage count stepping down from 9 to 6. The generated order is
+then reordered by `breather_order()` (QA checklist L6): board 1 is the easiest
+board, and boards 9, 18, 27, 36, 45, 54 are breathers. Difficulty is the solver
+effort from `difficulty()`: the number of legal partial placements a row-major
+backtracking search makes over the whole board (no early stop). The order is a
+fixed permutation, so the output is deterministic.
 
 Usage:
   python3 tools/levelgen/cage-hearth.py            # verify and print report
@@ -52,6 +56,16 @@ NAMES = [
     "Thimble Glow", "Hayloft Warmth", "Mulled Cider", "Hearth Tally", "Kiln Window",
     "Ember Path", "Oat Porridge", "Lanterns Home", "Last Coal",
 ]
+
+# The six authored levels, in their original order. Found by name when the file is
+# re-read, so the generator stays the same after the file has been reordered.
+ORIGINAL_NAMES = [
+    "First Ember", "Warm Numbers", "The Little Fire", "Evening Cages",
+    "Brick Mosaic", "Hearthlight",
+]
+
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
 
 
 def neighbours(cell):
@@ -251,7 +265,83 @@ def parse_originals(text):
     marker = "const FIXTURES: Array = "
     start = text.index(marker) + len(marker)
     entries, _ = json.JSONDecoder().raw_decode(text, start)
-    return entries[:KEEP_ORIGINALS]
+    by_name = {entry["name"]: entry for entry in entries}
+    return [by_name[name] for name in ORIGINAL_NAMES]
+
+
+def difficulty(level):
+    """Solver effort: legal partial placements in a row-major backtracking search.
+
+    Cells are filled 0..15 in order and values 1..4 are tried ascending. A value is
+    legal when it repeats no value in its row or column and, if it completes a cage,
+    the cage is satisfied. Every legal placement counts one node. The search runs
+    over the whole board (no early stop). games/cage-hearth/tests/test_breathers.gd
+    counts the same nodes.
+    """
+    cage_done_at = {}
+    for cage in level["cages"]:
+        cage_done_at.setdefault(max(cage["cells"]), []).append(cage)
+    grid = [0] * (N * N)
+    nodes = 0
+
+    def place(i):
+        nonlocal nodes
+        if i == N * N:
+            return
+        r, c = divmod(i, N)
+        for v in range(1, N + 1):
+            if any(grid[r * N + k] == v for k in range(c)):
+                continue
+            if any(grid[k * N + c] == v for k in range(r)):
+                continue
+            grid[i] = v
+            if not all(cage_satisfied(cage, grid) for cage in cage_done_at.get(i, [])):
+                grid[i] = 0
+                continue
+            nodes += 1
+            place(i + 1)
+            grid[i] = 0
+
+    place(0)
+    return nodes
+
+
+def breather_order(levels):
+    """Fixed permutation: board 1 is the easiest, breathers take the next easiest.
+
+    The remaining boards keep their score order, so each breather drops below the
+    boards before and after it. Board 1 keeps its place only when it is already among
+    the three easiest boards.
+    """
+    count = len(levels)
+    scores = [difficulty(lv) for lv in levels]
+    rank = sorted(range(count), key=lambda i: (scores[i], i))
+    first = 0 if 0 in rank[:3] else rank[0]
+    rest = [i for i in rank if i != first]
+    breather_slots = [p - 1 for p in BREATHERS]
+    slot_of = {first: 0}
+    for slot, idx in zip(breather_slots, rest):
+        slot_of[idx] = slot
+    free = [s for s in range(1, count) if s not in breather_slots]
+    remaining = [i for i in rest if i not in slot_of]
+    for slot, idx in zip(free, remaining):
+        slot_of[idx] = slot
+    ordered = [None] * count
+    for idx, slot in slot_of.items():
+        ordered[slot] = levels[idx]
+    assert all(lv is not None for lv in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(levels):
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(lv) for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
 
 
 def generate(originals):
@@ -354,8 +444,9 @@ def main():
     args = parser.parse_args()
     text = FACTORY.read_text(encoding="utf-8")
     originals = parse_originals(text)
-    levels = generate(originals)
+    levels = breather_order(generate(originals))
     verify(levels)
+    check_breathers(levels)
     report(levels)
     if args.text:
         print(factory_text(levels))
