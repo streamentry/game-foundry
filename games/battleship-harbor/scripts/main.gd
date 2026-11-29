@@ -240,7 +240,7 @@ func _clue() -> Label:
 func _add_cell(index: int) -> void:
     var item := Button.new()
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
-    item.add_theme_font_size_override("font_size", 14 if MODE == "battleship-harbor" else (17 if MODE in ["kropki-pairs", "ripple-rooms"] else 21))
+    item.add_theme_font_size_override("font_size", 16 if MODE == "battleship-harbor" else (17 if MODE in ["kropki-pairs", "ripple-rooms"] else 21))
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
     grid.add_child(item)

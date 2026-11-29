@@ -99,7 +99,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
 | U1 | SHIP | Safe area respected | Nothing important under the notch, Dynamic Island, rounded corners or home indicator; background may bleed. | `test_safe_area.gd` + screenshots on a notched device. |
-| U2 | SHIP | Text ≥ 16 px (canvas units at 414 px width) everywhere | All labels, clues and digits are 16 px or larger; key text 18 px+. | Font-size grep; screenshots. |
+| U2 | SHIP | Text ≥ 16 px (canvas units at 414 px width) everywhere | All labels, clues and digits are 16 px or larger; key text 18 px+. | `tests/test_text_size.gd` in every game walks the real scene at 390 pt and fails on any text control under 16 px or any horizontal scroll; screenshots. |
 | U3 | SHIP | Touch targets ≥ 44 pt | Every interactive element is at least 44 × 44 pt, with spacing so neighbors are not hit by mistake. | Layout test; cell size printed per board size. |
 | U4 | SHIP | Contrast | Text and key symbols ≥ 4.5:1 against their background (3:1 for large text and icons). | Contrast script on the palette. |
 | U5 | SHIP | Works at every size we ship | No clipping or overlap at 375×667, 414×896, largest iPhone, and (if supported) iPad and landscape; 150% system text if supported. | Size-sweep screenshots. |
@@ -238,7 +238,7 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 
 Honest snapshot so the checklist is used, not admired:
 
-- **Passing today:** 60 verified levels per game with no duplicates (L1–L4); original per-game sound sets and haptics with separate Sound and Vibration switches (S1–S3, in code and tests; not yet heard or felt on a real device); safe-area insets in code (U1, code half); text ≥ 16 px (U2); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
+- **Passing today:** 60 verified levels per game with no duplicates (L1–L4); original per-game sound sets and haptics with separate Sound and Vibration switches (S1–S3, in code and tests; not yet heard or felt on a real device); safe-area insets in code (U1, code half); text ≥ 16 px (U2, enforced by a scene test in all 33 games since 2026-11-29: the earlier grep missed sizes passed through label helpers in Battleship Harbor, Numberlink Paths, Star Atlas and Word Ladder Lane); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
 - **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
 
 ## Sources

@@ -137,7 +137,7 @@ func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
 func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
-    var tag:=_label(caption,13,SURFACE_ALT,true)
+    var tag:=_label(caption,16,SURFACE_ALT,true)
     tag.custom_minimum_size=Vector2(56,0)
     tag.autowrap_mode=TextServer.AUTOWRAP_OFF
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER

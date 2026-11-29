@@ -147,9 +147,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("NUMBERLINK PATHS / CONNECTION", 12, ACCENT))
+    column.add_child(_label("NUMBERLINK PATHS / CONNECTION", 16, ACCENT))
     column.add_child(_label("Join every pair.", 28))
-    column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 15))
+    column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     palette_row = _row()
@@ -161,11 +161,11 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     grid.add_theme_constant_override("v_separation", 4)
     centered.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    status_label = _label("", 15)
+    status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 14, INK)
+    info_label = _label("", 16, INK)
     column.add_child(info_label)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         var keypad := GridContainer.new()
@@ -176,7 +176,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed.", 14))
+    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -200,7 +200,7 @@ func _build_ui() -> void:
     reduce_check.toggled.connect(set_reduced_motion)
     column.add_child(reduce_check)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 ## Pen chips: one per pair, each labelled with its number so colour is never the only cue.
 func _build_palette() -> void:
@@ -228,7 +228,7 @@ func _select_pen(colour: int) -> void:
     _refresh()
 
 func _clue() -> Label:
-    var item := _label("", 14, INK, true)
+    var item := _label("", 16, INK, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 

@@ -1200,3 +1200,12 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - **Tests:** all test files in all 33 games pass headless (193/193 before the Star Atlas finish; Star Atlas 6/6 after).
 - **Release:** version 1.0.1 build 5. Version 1.0 (build 4) stays in Apple review at the founder's choice and will release automatically if approved; 1.0.1 follows as an update. Apple's daily upload limit stopped build 5 after 18 of 33 uploads; a background retry uploads the rest. Google Play: 14 apps stay in review on build 3 (changing them would restart review); 19 apps still await the weekly new-app limit and will launch on build 5.
 - **Not established:** difficulty curves are solver-based, not playtested with adults 40+; translations are machine output pending native review; no device QA.
+
+### 2026-11-29 update — catalog audit: four text-size regressions fixed, live listings checked
+
+- **Trigger:** the Godot catalog audit (`docs/qa/godot-catalog-audit-2026-11-29.md` in the main checkout) failed U2 for Battleship Harbor, Numberlink Paths, Star Atlas and Word Ladder Lane.
+- **Cause:** the earlier 16 px pass grepped `font_size` overrides only; sizes 12–15 passed through `_label()`/`_text()` helpers, the Battleship cell font (14) and the Star Atlas motion switch (15, copied by the new Sound and Vibration switches) were missed.
+- **Fix:** all raised to 16. New `tests/test_text_size.gd` in all 33 games loads the real main scene at 390×844 and fails on any Label, button, text field or rich text under 16 px or a horizontal scroll bar. It fails on the old Star Atlas source (seven controls at 12–15 px) and passes 33/33 now; the four games' full suites pass.
+- **Build 6:** the four games were rebuilt before any build-6 upload landed (Apple daily cap), so the uploaded build 6 carries the fix.
+- **Live listings vs binaries (App Store API, 2026-11-29):** 33/33 apps are 1.0.0 WAITING_FOR_REVIEW on build 4. No live listing mentions 60 levels; the only counts (Kakuro Compass and Quiet Camp, 8 boards) match build 4 (`COUNT = 8` at 11cc092a). The 60-level copy goes live only with 1.0.1 and build 6.
+- **Still open from the audit:** physical-iPhone recording for Apple, VoiceOver/TalkBack, save under interruption, native translation review, title-level launch metrics and a reporting dry run, playtests with adults 40+ (start with Kakuro Compass and Good Eye).

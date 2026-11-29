@@ -189,9 +189,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_text("STAR ATLAS / QUIET CONSTELLATIONS", 12, ACCENT))
+    column.add_child(_text("STAR ATLAS / QUIET CONSTELLATIONS", 16, ACCENT))
     column.add_child(_headline("Stars. A little order."))
-    column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 15))
+    column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 16))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -209,7 +209,7 @@ func _build_ui() -> void:
     grid.resized.connect(outline.queue_redraw)
     progress_label = _text("", 16)
     column.add_child(progress_label)
-    status_label = _text("", 15)
+    status_label = _text("", 16)
     column.add_child(status_label)
     var buttons := _row()
     undo_button = _button("Undo", _undo)
@@ -227,13 +227,13 @@ func _build_ui() -> void:
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
-    reduce_toggle.add_theme_font_size_override("font_size", 15)
+    reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 13, INK_MUTED))
+    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 16, INK_MUTED))
 
 
 func _style_cell(cell: Button, tint: Color) -> void:
