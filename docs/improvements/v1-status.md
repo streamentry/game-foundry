@@ -285,3 +285,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Nobody wins at the table: a scan of 5,177 runtime literals and 88 take-turns captions finds no ranking or "faster than" line (3 allow-listed non-player hits). Tests: `NoContestTests`.
 - **Finding, fixed:** take-turns pip inks fell below 3:1 under colour-blindness simulations (sky 2.89:1 under protanopia, honey 2.98:1 under deuteranopia); `TurnPalette.PipInk` now reaches 3:1 under all four. Sage/rose seats 0.145 apart under deuteranopia stays pinned. Tests: `SeatColourVisionTests`. On-screen look: not checked.
 - A frozen garden file from 2026-11-29 must import with the same facts and re-export byte for byte in every later build. Tests: `GoldenGardenFileTests`. Restore on device: not run.
+
+## Vision run 20261129-1601 (outside the v1 checklist)
+
+- A pin that always saves a turn: `ReactiveWatercourses.CandidateAnchor` (not wired) moves only the 11 no-op protected tiles; every board then saves 1–3 taps (average 1.39) and the three choices stay distinct. Wiring needs a founder decision (saves, matched control). Tests: `PinThatMattersTests`.
+- A visitor says what brought it: the almanac adds "They came for the four flowers you grow." and similar lines, counted from the save as `Welcomes` counts (`Visitors.CameFor`), English only. Tests: `VisitorCameForTests`. Tour and device: not run.
+- **Finding, fixed:** sage and rose seats were 0.145 apart under deuteranopia; rose is now #8E5D66 (was #8F5E66), 0.152 apart, so every seat pair clears 0.15. Tests: `SeatColourVisionTests`. On-screen look: not checked.
+- **Finding, fixed:** the almanac's not-yet text used a faded ink at 3.10:1 and 2.56:1 on Paper; it now uses the solid `MosseloraTheme.PencilInk` #78695B, at least 4.69:1 under all four colour-vision simulations. Tests: `PencilInkTests`. On-screen look: not checked.
+- An unseen visitor's almanac row starts "Not seen yet." (`Visitors.Row`), so seen and unseen differ in words, not only ink. Tests: `VisitorRowTests`. VoiceOver/TalkBack: not run.

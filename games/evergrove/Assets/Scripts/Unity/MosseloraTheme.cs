@@ -13,6 +13,10 @@ namespace Evergrove.UnityClient
         public static readonly Color Paper = Hex("#F9F2E3");
         public static readonly Color Ink = Hex("#183E34");
         public static readonly Color SecondaryInk = Hex("#49645A");
+        // Vision run 20261129-1601 idea 4: graphite on watercolour paper. Solid, no alpha, so it reads
+        // the same for every eye; >= 4.5:1 on Paper under normal, protanopia, deuteranopia and tritanopia.
+        // Lighter than Ink, so found rows (Ink) still read darker than not-yet rows (PencilInk).
+        public static readonly Color PencilInk = Hex("#78695B");
         public static readonly Color LeafAction = Hex("#276D54");
         public static readonly Color LeafSoft = Hex("#DFEBDD");
         public static readonly Color Sand = Hex("#F2E7D4");

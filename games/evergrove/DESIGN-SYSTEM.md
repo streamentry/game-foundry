@@ -17,6 +17,7 @@ The visual identity is **tender, grounded, alive**, without exaggeration, gamifi
 | Paper | `#F9F2E3` | Page, matched to the painted strip's sky |
 | Ink | `#183E34` | Primary text (10.4:1 on Paper) |
 | SecondaryInk | `#49645A` | Secondary text |
+| PencilInk | `#78695B` | Not-yet text in the almanac (unfound, unseen); ≥4.69:1 on Paper under all four colour-vision simulations, solid (no alpha) |
 | DryChannel | `#9C5A38` | Copper pipe, dashed stripe (≥3.39:1 on every tile state) |
 | WaterChannel | `#18717F` | Spring-connected teal pipe, solid stripe (≥3.6:1) |
 | DryTile / WetTile / SolvedTile | `#F4ECDA` / `#E1F0EC` / `#E0EDD9` | Rounded tile fills, `#D5C6A4` edge |
