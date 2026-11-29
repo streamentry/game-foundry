@@ -172,15 +172,15 @@ Sixty authored boards, read from `scripts/level_factory.gd`. Each board has exac
 
 | Boards | Size | Open squares | Numbered walls | Lamps | What is new |
 | --- | --- | --- | --- | --- | --- |
-| 1–12 | 4×4 | 7–12 | 4–9 | 3–6 | Every rule and every clue from 0 to 3 appears on board 1 (First Light), together. |
-| 13–22 | 5×5 | 15–20 | 5–10 | 5–7 | Board size steps up at 13 (Tallow Lane). Clues stay 0 to 3. |
-| 23–36 | 6×6 | 24–30 | 6–12 | 5–9 | Board size steps up at 23 (Night Stair). |
-| 37–60 | 7×7 | 32–40 | 9–17 | 8–13 | Board size steps up at 37 (Slate Roof). The clue 4 returns at 40 (Tin Teapot). |
+| 1–12 | 4×4 | 7–12 | 4–9 | 3–6 | Board 1 (Teacup Hour) uses clues 0 to 2 only. Clue 3 first appears at board 2 (Reading Nook). Breather at 9 (Paper Moon). |
+| 13–22 | 5×5 | 15–20 | 5–10 | 5–7 | Board size steps up at 13 (Hearth Stones). Clues stay 0 to 3. Breather at 18 (Tallow Lane). |
+| 23–36 | 6×6 | 24–30 | 6–12 | 5–9 | Board size steps up at 23 (Blue Hour Market). Breathers at 27 (Brass Clock) and 36 (Ember Gate). |
+| 37–60 | 7×7 | 32–40 | 9–17 | 8–13 | Board size steps up at 37 (Thistle Path). The clue 4 returns at 39 (Tin Teapot). Breathers at 45 (Cobble Glow) and 54 (Maple Lane). |
 
-- **Clue 4 first appears** at board 14 (Harbor Lamp), then at 19 (Fireside Quilt) and 40 (Tin Teapot). Boards 1 to 13 never use it.
-- **Introduce → test → combine:** not met. Board 1 introduces the rules, all four clue values (0 to 3) and the lamp rule together, so no idea is taught alone. Each size step arrives with a fresh layout, not a separate teaching board.
-- **Breathers:** none designated. The order has no easier board every 8–10 levels. The nearest candidates are 10 (Teacup Hour) and 11 (Reading Nook), which are dense with numbered walls on a 4×4; that is a guess from clue count, not a playtested difficulty.
-- **Depth (one new idea every 8–12 levels):** new ideas arrive at 13 (5×5), 14 (clue 4), 23 (6×6) and 37 (7×7). The gap from 14 to 23 is 9 boards, which fits; from 23 to 37 it is 14, which is one board too long. After 37 nothing new arrives: boards 37 to 60 change only the layout.
+- **Clue 4 first appears** at board 17 (Fireside Quilt), then at 21 (Window Seat) and 39 (Tin Teapot). Boards 1 to 16 never use it.
+- **Introduce → test → combine:** not met. Board 1 uses the rules, clues 0 to 2 and the lamp rule together; clue 3 arrives at board 2. Each size step arrives with a fresh layout, not a separate teaching board. First Light, the old board 1 that carried all four clue values, is now board 3: by the difficulty score below it was not among the three easiest, so the rule moved the easiest board to the front. This removes the one-board tutorial that taught every clue at once.
+- **Difficulty score and breathers** (`tests/test_breathers.gd`): score = open squares (size × size minus numbered walls) + lamps in the solution. Lower is easier. Inside each size band the boards are sorted by score, ascending, except six breathers, which are the easiest boards of their band. Breathers at 9 (Paper Moon, score 13; the four boards before it average 14.75), 18 (Tallow Lane, 22; average 22.75), 27 (Brass Clock, 30; average 33.25), 36 (Ember Gate, 31; average 36.50), 45 (Cobble Glow, 42; average 45.75) and 54 (Maple Lane, 43; average 47.50). Each breather scores below the average of the four boards before it and below the board after it. The margin at 18 is 0.75 points, so that breather is marginal. The score is a count from the data, not a playtested difficulty.
+- **Depth (one new idea every 8–12 levels):** new ideas arrive at 13 (5×5), 17 (clue 4), 23 (6×6) and 37 (7×7). The gap from 17 to 23 is 6 boards, from 23 to 37 it is 14, which is one board too long. After 37 nothing new arrives: boards 37 to 60 change only the layout.
 - **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 17 characters, drawn from evening, household and seasonal things (lantern, candle, kettle, orchard, harbor). The data has no named packs, so there is no chapter structure yet.
 - **No duplicate boards (L3):** `tests/test_level_symmetry.gd` finds no pair equal under the 8 rotations and reflections, with the wall numbers compared as they are. All 60 keys are distinct.
 
@@ -216,3 +216,5 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
 | Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+
+- **Source of the order:** the breather order lives in `scripts/level_factory.gd`; `tools/levelgen/akari-evening.py --gdscript` still prints the original order, so reapply the order (see `tests/test_breathers.gd`) after any regeneration.
