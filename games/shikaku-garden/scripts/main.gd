@@ -7,6 +7,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rectangle_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#F7F7EF")
@@ -39,6 +41,7 @@ var progress_label: Label
 var next_button: Button
 var prev_button: Button
 var undo_button: Button
+var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
 var motion := Motion.new()
@@ -176,8 +179,11 @@ func _build_view() -> void:
 
     var actions := _row()
     undo_button = _button("Undo", _undo)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to place one rectangle."
     restart_button = _button("Restart", _restart)
     actions.add_child(undo_button)
+    actions.add_child(hint_button)
     actions.add_child(restart_button)
     column.add_child(actions)
 
@@ -206,6 +212,7 @@ func _build_view() -> void:
 func _load_puzzle() -> void:
     puzzle = Factory.make(int(state["level"]))
     starting_cell = -1
+    HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
@@ -270,21 +277,54 @@ func _tap_cell(r: int, c: int) -> void:
     var start: Vector2i = Vector2i(starting_cell % n, starting_cell / n)
     var ending: Vector2i = Vector2i(c, r)
     var rect: Array = Rules.rect_from_corners(start, ending)
+    var outcome: Dictionary = _place(rect)
+    if outcome["ok"]:
+        _show_placed(rect, str(outcome["message"]))
+        return
+    _refresh(str(outcome["message"]))
+    status.add_theme_color_override("font_color", ERROR)
+    motion.shake(cell)
+
+
+## The one placement path: a corner tap pair and a Hint reveal both go through here.
+func _place(rect: Array) -> Dictionary:
     var outcome: Dictionary = Rules.place(puzzle, state["rectangles"], rect)
     if outcome["ok"]:
         starting_cell = -1
         Progress.mark_complete(state, puzzle)
         _save()
-        _refresh(str(outcome["message"]))
-        if Rules.complete(puzzle, state["rectangles"]):
-            motion.sweep(cell_buttons, GLOW)
-            motion.celebrate(self, board_box.get_global_rect().get_center(), [GREEN, SUCCESS, PAPER])
-        else:
-            motion.sweep(_cells_in(rect), GLOW)
+    return outcome
+
+
+func _show_placed(rect: Array, message: String) -> void:
+    _refresh(message)
+    if Rules.complete(puzzle, state["rectangles"]):
+        motion.sweep(cell_buttons, GLOW)
+        motion.celebrate(self, board_box.get_global_rect().get_center(), [GREEN, SUCCESS, PAPER])
+    else:
+        motion.sweep(_cells_in(rect), GLOW)
+
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(puzzle, state["rectangles"], Factory.solution(index))
+    var action: String = HintLog.step(str(index), str(state["rectangles"]), hint)
+    if action == "reveal":
+        var outcome: Dictionary = _place(hint["rect"])
+        if not outcome["ok"]:
+            status.text = str(outcome["message"])
+            return
+        _show_placed(hint["rect"], str(hint["reveal_text"]))
+        (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
         return
-    _refresh(str(outcome["message"]))
-    status.add_theme_color_override("font_color", ERROR)
-    motion.shake(cell)
+    status.add_theme_color_override("font_color", INK)
+    status.text = str(hint["text"])
+    if action == "none":
+        return
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cell_buttons[int(i)], 0.08)
+    (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
 
 
 func _undo() -> void:
@@ -305,6 +345,7 @@ func _undo() -> void:
 func _restart() -> void:
     starting_cell = -1
     state["rectangles"] = []
+    HintLog.reset_pending()
     _save()
     _refresh("Starting again. Try your first rectangle.")
     motion.stagger_in(cell_buttons)
@@ -368,11 +409,16 @@ func _refresh(message: String = "") -> void:
             cell.add_theme_color_override("font_pressed_color", WHITE if selected else INK)
     undo_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
     restart_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
+    var solved: bool = Rules.complete(puzzle, state["rectangles"])
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
     status.add_theme_color_override("font_color", MUTED)
-    if Rules.complete(puzzle, state["rectangles"]):
+    if solved:
         status.text = "Beautifully done. Every square is covered."
+        var note: String = HintLog.solved_note(str(int(state["level"])))
+        if not note.is_empty():
+            status.text += " " + note
         status.add_theme_color_override("font_color", SUCCESS)
     elif not message.is_empty():
         status.text = message
