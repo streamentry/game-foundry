@@ -13,11 +13,15 @@ const DIRECTIONS: Array = ["left", "right", "up", "down"]
 const BASE_IDS: Array = ["setup", "payoff", "hero", "flaw", "chase", "explosion", "romance", "rival", "mystery", "clue"]
 ## Score for a merge, indexed by the tier of the new tile.
 const MERGE_SCORE: Array = [0, 0, 10, 40, 160, 640]
+## Two identical base beats make a Montage; two Montages cut to black. Both score this.
+const MONTAGE: String = "montage"
+const MONTAGE_SCORE: int = 5
 
 const NAMES: Dictionary = {
 	"setup": "Setup", "payoff": "Payoff", "hero": "Hero", "flaw": "Flaw",
 	"chase": "Chase", "explosion": "Explosion", "romance": "Romance",
 	"rival": "Rival", "mystery": "Mystery", "clue": "Clue",
+	"montage": "Montage",
 	"plot_twist": "Plot Twist", "character_arc": "Character Arc",
 	"set_piece": "Set Piece", "love_triangle": "Love Triangle", "reveal": "Reveal",
 	"mind_bender": "Mind-Bender", "heartbreaker": "Heartbreaker",
@@ -29,6 +33,7 @@ const NAMES: Dictionary = {
 const TIERS: Dictionary = {
 	"setup": 1, "payoff": 1, "hero": 1, "flaw": 1, "chase": 1,
 	"explosion": 1, "romance": 1, "rival": 1, "mystery": 1, "clue": 1,
+	"montage": 1,
 	"plot_twist": 2, "character_arc": 2, "set_piece": 2, "love_triangle": 2, "reveal": 2,
 	"mind_bender": 3, "heartbreaker": 3, "showdown": 3, "cliffhanger": 3,
 	"cult_classic": 4, "blockbuster": 4,
@@ -91,6 +96,18 @@ static func pair_key(a: String, b: String) -> String:
 ## Result tile for two tiles meeting in a slide, or "" when they bump.
 static func recipe(a: String, b: String) -> String:
 	return str(RECIPES.get(pair_key(a, b), ""))
+
+
+## What two tiles become when they meet: a recipe result, MONTAGE for two
+## identical base beats, or "" when they bump. Two Montages are handled by the
+## line merge itself, because they leave the board instead of making a tile.
+static func combine(a: String, b: String) -> String:
+	var made: String = recipe(a, b)
+	if made != "":
+		return made
+	if a == b and BASE_IDS.has(a):
+		return MONTAGE
+	return ""
 
 
 ## Every recipe as {a, b, result}, ordered by result tier then name.
@@ -176,34 +193,50 @@ static func _line(direction: String, k: int) -> Array:
 
 
 ## Tiles in leading-edge order. Each result tile may merge at most once.
+## A cut to black removes both Montages, so the line compacts past them and the
+## next tile may meet the one before them in the same move.
 static func _merge_line(tiles: Array) -> Dictionary:
 	var out: Array = []
 	var merged: Array = []
 	var gained: int = 0
 	var merges: int = 0
+	var montages: int = 0
+	var blackouts: int = 0
 	for tile in tiles:
 		var last: int = out.size() - 1
-		var made: String = ""
-		if last >= 0 and not bool(merged[last]):
-			made = recipe(str(out[last]), str(tile))
+		var free: bool = last >= 0 and not bool(merged[last])
+		var lead: String = str(out[last]) if free else ""
+		if free and lead == MONTAGE and str(tile) == MONTAGE:
+			out.pop_back()
+			merged.pop_back()
+			gained += MONTAGE_SCORE
+			merges += 1
+			blackouts += 1
+			continue
+		var made: String = combine(lead, str(tile)) if free else ""
 		if made != "":
 			out[last] = made
 			merged[last] = true
-			gained += MERGE_SCORE[tier_of(made)]
+			gained += MONTAGE_SCORE if made == MONTAGE else MERGE_SCORE[tier_of(made)]
 			merges += 1
+			if made == MONTAGE:
+				montages += 1
 		else:
 			out.append(tile)
 			merged.append(false)
-	return {"out": out, "gained": gained, "merges": merges}
+	return {"out": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts}
 
 
-## Slide the whole board one step. Returns {board, gained, merges}.
+## Slide the whole board one step. Returns {board, gained, merges, montages, blackouts}.
+## merges counts every scoring event: recipe merges, Montages made and cuts to black.
 static func slide_board(board: Array, direction: String) -> Dictionary:
 	var out: Array = board.duplicate()
 	var gained: int = 0
 	var merges: int = 0
+	var montages: int = 0
+	var blackouts: int = 0
 	if not DIRECTIONS.has(direction):
-		return {"board": out, "gained": 0, "merges": 0}
+		return {"board": out, "gained": 0, "merges": 0, "montages": 0, "blackouts": 0}
 	for k in range(SIZE):
 		var seq: Array = _line(direction, k)
 		var tiles: Array = []
@@ -213,10 +246,12 @@ static func slide_board(board: Array, direction: String) -> Dictionary:
 		var res: Dictionary = _merge_line(tiles)
 		gained += int(res["gained"])
 		merges += int(res["merges"])
+		montages += int(res["montages"])
+		blackouts += int(res["blackouts"])
 		var packed: Array = res["out"]
 		for j in range(SIZE):
 			out[seq[j]] = packed[j] if j < packed.size() else ""
-	return {"board": out, "gained": gained, "merges": merges}
+	return {"board": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts}
 
 
 # ---------------------------------------------------------------- spawns

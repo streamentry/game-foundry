@@ -83,6 +83,16 @@ func _check_stars() -> void:
 	var made: Dictionary = Poster.make({"board": lonely, "score": 0})
 	expect(int(made["stars"]) == 1, "loose threads drop the rating to one star")
 	expect(int(made["loose_threads"]) == 4, "poster reports loose threads")
+	var with_montage: Array = board_of(["montage", "setup", "payoff", "montage"])
+	expect(Rules.loose_threads(with_montage) == 0, "Montage tiles are never loose threads")
+	expect(Poster.genre_list(board_of(["montage", "montage"])).is_empty(), "Montage tiles add no genre")
+	var cut_only: Dictionary = Poster.make({"board": board_of(["montage", "montage"]), "score": 0})
+	expect(str(cut_only["genre"]) == "Experimental" and int(cut_only["loose_threads"]) == 0, "a board of Montages has no genre and no loose threads")
+	var plain: Dictionary = Poster.make({"board": board_of(["plot_twist", "setup", "payoff"]), "score": 300})
+	var montaged: Dictionary = Poster.make({"board": board_of(["montage", "plot_twist", "setup", "payoff"]), "score": 300})
+	expect(int(montaged["stars"]) == int(plain["stars"]) and is_equal_approx(Poster.rating_for(300, 0), 3.0),
+		"a Montage does not change the star formula")
+	expect(int(montaged["loose_threads"]) == int(plain["loose_threads"]), "a Montage adds no loose thread to the rating")
 
 
 func _check_titles() -> void:

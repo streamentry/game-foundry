@@ -1,6 +1,6 @@
 # Cutting Room (GF-105)
 
-Turn-based merge puzzle prototype. Story beats sit on a 4x4 film timeline (rows = Acts I-IV, columns = Beats 1-4). Swipe to slide beats; two neighbouring beats merge only when the recipe book pairs them. When no swipe changes the board, the run is wrapped into a poster: genre, title and a star rating.
+Turn-based merge puzzle prototype. Story beats sit on a 4x4 film timeline (rows = Acts I-IV, columns = Beats 1-4). Swipe to slide beats; two neighbouring beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage (+5). Two Montages cut to black and both leave the board (+5). When no swipe changes the board, the run is wrapped into a poster: genre, title and a star rating.
 
 Spec: `docs/ideas/merge-grid-variants-2026-11-29.md` section 3.5. Shared contract: section 2.
 
@@ -29,7 +29,20 @@ Swipe (at least 40 px, dominant axis) on the board, the four arrow buttons, or k
 
 ## Strongest criticism
 
-The new rule is only interesting if players read the recipe book. The random-policy simulation (200 seeded games) ends at a median of **20 moves**, below the spec's 30-move stop threshold, and ends with mostly 1-2 stars. Either the game is too punishing or the spec's "craft = run score" reading of the star formula is wrong. Both need human playtests before the rules are tuned.
+The new rule is only interesting if players read the recipe book. The random-policy simulation (200 seeded games) ends at a median of **23 moves**, still below the spec's 30-move stop threshold, and ends with mostly 1-2 stars. Either the game is too punishing or the spec's "craft = run score" reading of the star formula is wrong. Both need human playtests before the rules are tuned.
+
+## Montage simulation numbers (200 seeded games, same seeds as before)
+
+The Montage rule was added after the board clogged in simulation. Before it, the greedy median was 29 moves.
+
+| Policy | Version | Median moves (min-max) | Median score | Highest tier (games reaching 3 / 4 / 5) | Stars 1..5 | Merges per game |
+| --- | --- | --- | --- | --- | --- | --- |
+| Random | before | 20 (14-33) | 90 | 4 (128 / 8 / 0) | 113 / 78 / 5 / 4 / 0 | 6.5 |
+| Random | Montage | 23 (16-39) | 105 | 4 (139 / 15 / 0) | 103 / 80 / 11 / 6 / 0 | 9.2 |
+| Greedy (optimistic) | before | 29 (19-48) | 250 | 5 (189 / 80 / 6) | 32 / 71 / 39 / 35 / 23 | 15.6 |
+| Greedy (optimistic) | Montage | 32 (19-69) | 375 | 5 (192 / 104 / 9) | 20 / 58 / 44 / 48 / 30 | 19.1 |
+
+The greedy heuristic (`tests/test_greedy_sim.gd`) still values recipe pairs only, so it does not favour Montage pairs. Its numbers are a floor for the Montage rule, not a tuned result.
 
 ## Interpretation choices (spec ambiguities)
 
