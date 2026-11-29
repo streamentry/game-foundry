@@ -166,41 +166,52 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored 6 × 6 boards, read from `scripts/level_factory.gd`, generated and verified by `tools/levelgen/word-search-shores.py`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data.
+180 authored 6 × 6 boards, read from `scripts/level_factory.gd`, generated and verified by `tools/levelgen/word-search-shores.py`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data.
+
+**Ideas.** An idea is one thing a board can add to the core rule. Board 1 uses only `across` (3-letter words in straight rows, no crossings). Every later idea first appears on its intro board, and no board introduces more than one. `scripts/level_plan.gd` reads each board's idea tags from its data, and `tests/test_level_plan.gd` checks the schedule (one new idea per board, gaps of at most 12, the last new idea at board 168 or later, every idea named). The generator uses the same rules. Seventeen ideas are in use.
+
+**Not used:** four target words (the rule and the UI fix three words per board) and a 7 × 7 grid (at 375 pt wide the cells would be 43 pt, under the 44 pt minimum).
+
+| Board | Idea introduced | Board | Idea introduced |
+| --- | --- | --- | --- |
+| 1 | across (core rule) | 90 | a word through the centre |
+| 2 | down | 101 | diagonal up-right |
+| 13 | four-letter words | 112 | a word in a corner |
+| 24 | words read right to left | 123 | six-letter words |
+| 35 | two words cross | 134 | diagonal down-left |
+| 46 | words read bottom to top | 145 | a crossing at a word's end |
+| 57 | diagonal down-right | 156 | diagonal up-left |
+| 68 | five-letter words | 168 | two crossings on one board |
+| 79 | a word on the outer edge | | |
+
+Intro boards are 1 apart at the start (boards 1 and 2), then 11 or 12 apart, so the gap never exceeds 12. Each idea then appears again on the next boards and is mixed with earlier ideas. Board 90 is both a breather and the centre intro (its breather rule still holds).
 
 **Difficulty score** (`board_score()` in the generator, `_score()` in `tests/test_breathers.gd`). For each of the three words: direction (across 1, down 2, diagonal 3), plus 2 if the word reads backwards (leftwards or upwards), plus 6 minus its length. Then one point for each cell that two words share. The score is read from the reference paths, so it needs no search. It is a counting score, not a measure taken in play.
 
-**Order.** The boards keep three tier bands (1–20, 21–40, 41–60). Inside a band the boards are sorted by score (ties by name) and cut into blocks that end at a breather slot. In each block the easiest board opens it, the second-easiest is the breather at the slot, and the rest rise in order. `breather_order()` in the generator does this; board contents are unchanged.
+**Order and breathers.** Boards are drawn in order with a fixed seed. Non-breather boards 2 to 90 score at least 13 (each needs a direction word beyond across), and non-breather boards 91 to 180 score at least 6. Breathers sit at 9, 18, …, 180 (20 boards). They use the longest allowed words, or three-letter words when the longer ones would break an earlier idea rule. Each breather scores below the mean of the four boards before it and below the board after it (the last breather has no board after). Breather scores: 12 for boards 9 to 99, 6 for 108 and 117, and 3 for 126 to 180. `tests/test_breathers.gd` checks this and that board 1 is among the three easiest of boards 1–20 (score 12).
 
-| Boards | Word lengths | Mean length | Directions in use | What is new |
-| --- | --- | --- | --- | --- |
-| 1–20 | 3–4 | 3.7 | across, down and diagonal | Easiest band. It holds the six original boards; diagonals first appear at board 11. |
-| 21–40 | 4–5 | 4.5 | all three | 5-letter words; diagonals first appear at board 21. |
-| 41–60 | 5–6 | 5.5 | all three | 6-letter words; diagonals first appear at board 48. |
-
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (scores 13, 15, 10, 13, 5 and 10). Each scores below the mean of the four boards before it and below the board after it. `tests/test_breathers.gd` checks this and that board 1 is among the three easiest of band 1 (score 13, tied with board 9).
-- **Scores are not monotonic across bands.** Short words add more to the score (the 6 minus length term), so band 1 scores 13–19, band 2 scores 9–18 and band 3 scores 5–14. Board 1 is therefore not the easiest board overall. The tier bands are kept as the design's ramp.
-- **Introduce → test → combine:** word length steps up by band (3–4, then 4–5, then 5–6 letters), and diagonals mix in from board 11 onward.
-- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 8 to 16 characters, drawn from shore, weather, household and nature words (Sunny Coast, Tide Pool, Harbor Light).
+- **Scores are not monotonic.** Short words add more to the score (the 6 minus length term), so the proxy rates short words as harder. Across-only boards score 12 at the start and the longer words lower the score later on. This is the score the breather rule was written against, so it is kept.
+- **Names:** 180 names (20 per theme, nine themes), all distinct (checked by `tests/test_levels.gd`), drawn from kitchen, garden, weather, travel, music, sea, home, animals and stars (Pantry Shelf, Tide Pool, Night Sky).
+- **Vocabulary:** every target word is everyday English, 3 to 6 letters, used on at most three boards, and no straight reading on any board is on the blocklist (`tests/test_word_content.gd`).
 
 ## Content runway
 
-Estimates only; no solve time has been measured in play. Estimates are set by word length: 3–4 letters about 2.5 minutes a board, 4–5 letters about 3.5 minutes, 5–6 letters about 4.5 minutes.
+Estimates only; no solve time has been measured in play. Estimates are set by the longest word on a board: 3–4 letters about 2.5 minutes a board, 5 letters about 3.5 minutes, 6 letters about 4.5 minutes.
 
-| Boards | Word lengths | Estimated minutes per board (unmeasured) | Subtotal |
-| --- | --- | --- | --- |
-| 1–20 | 3–4 | 2.5 | 50 min |
-| 21–40 | 4–5 | 3.5 | 70 min |
-| 41–60 | 5–6 | 4.5 | 90 min |
-| **Total** | **60** | | **210 min = 3.5 hours** |
+| Boards by longest word | Boards | Subtotal |
+| --- | --- | --- |
+| 3–4 letters (2.5 min) | 84 | 210 min |
+| 5 letters (3.5 min) | 61 | 213.5 min |
+| 6 letters (4.5 min) | 35 | 157.5 min |
+| **Total** | **180** | **581 min = 9.7 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 390 minutes (6.5 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 14 days. Matching the target at this estimate would need about 171 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is about 600 minutes (10 hours) for a player who plays 15 minutes a day. **The runway is about 19 minutes short** on these estimates (3%). At 15 minutes a day, the 180 boards last about 39 days. Today's board draws from the same 180, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hint:** two presses on the same board (`scripts/hints.gd`, `scripts/hint_log.gd`). The first press shows where to look: the straight line through the shortest word still to find, or a pointer at a first letter that starts no remaining word. The second press, with the board unchanged, marks that one word found through the normal undoable move. Hints are unlimited and not scored. Reveals are counted per board on the device and shown in the solve message ("Solved with N hints."). Known gap: Undo after the completing move leaves the next board unlocked.
-- **Today's board:** `Daily.index_for(Daily.today(), 60)` picks one of the 60 boards for the local date (`scripts/daily.gd`). Pressing the button copies the journey state, plays the daily board in that copy, and saves only the journey. The button then reads "Back to my boards". A daily solve calls `Daily.record_solve`, which counts a streak that forgives one missed day; `Daily.status_text` shows the solved state and any streak of two or more days. A daily board never unlocks journey boards, and its hints use the key `Daily.level_key(today)`.
-- **Badges:** a journey solve calls `Milestones.record(level index, 60)` (`scripts/milestones.gd`). Badges are First Ten (10 boards), Quarter Hundred (25), Half Hundred (50) and Every Board (60). A daily solve is never counted toward badges. The badge line and next-goal line sit under the shore heading (for example "9 more boards to the First Ten badge.").
+- **Today's board:** `Daily.index_for(Daily.today(), 180)` picks one of the 180 boards for the local date (`scripts/daily.gd`). Pressing the button copies the journey state, plays the daily board in that copy, and saves only the journey. The button then reads "Back to my boards". A daily solve calls `Daily.record_solve`, which counts a streak that forgives one missed day; `Daily.status_text` shows the solved state and any streak of two or more days. A daily board never unlocks journey boards, and its hints use the key `Daily.level_key(today)`.
+- **Badges:** a journey solve calls `Milestones.record(level index, 180)` (`scripts/milestones.gd`). Badges are First Ten (10 boards), Quarter Hundred (25), Half Hundred (50) and Every Board (all 180). A daily solve is never counted toward badges. The badge line and next-goal line sit under the shore heading (for example "9 more boards to the First Ten badge.").
 
 ## Events
 

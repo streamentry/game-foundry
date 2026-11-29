@@ -4,13 +4,14 @@ extends SceneTree
 ## `board_score()`: per word, direction (across 1, down 2, diagonal 3), +2 when the
 ## word reads backwards (leftwards or upwards), and 6 minus its length; plus one per
 ## cell shared by two words. Board 1 must be among the 3 easiest of band 1 (boards
-## 1-20, the tier bands stay in order). Each breather slot (boards 9, 18, 27, 36, 45,
-## 54) must score below the mean of the four boards before it and below the board
-## after it. Compared as 4 * score < sum.
+## 1-20). Each breather slot (every 9th board: 9, 18, ..., 180 for 180 boards) must
+## score below the mean of the four boards before it and below the board after it
+## (the last board has no board after, so only the first check applies there).
+## Compared as 4 * score < sum.
 const Factory = preload("res://scripts/level_factory.gd")
 
 const SIZE: int = 6
-const BREATHER_AT: Array = [9, 18, 27, 36, 45, 54]
+const BREATHER_STEP: int = 9
 const BAND_ONE_END: int = 20
 
 var checks: int = 0
@@ -51,7 +52,9 @@ func _score(index: int) -> int:
 func _is_breather(scores: Array, number: int) -> bool:
     var b: int = number - 1
     var before: int = int(scores[b - 4]) + int(scores[b - 3]) + int(scores[b - 2]) + int(scores[b - 1])
-    return 4 * int(scores[b]) < before and int(scores[b]) < int(scores[b + 1])
+    if 4 * int(scores[b]) >= before:
+        return false
+    return b + 1 >= scores.size() or int(scores[b]) < int(scores[b + 1])
 
 
 func _initialize() -> void:
@@ -65,10 +68,13 @@ func _initialize() -> void:
     band_one.sort()
     expect(int(scores[0]) <= int(band_one[2]),
         "board 1 is among the 3 easiest of band 1 (score %d)" % int(scores[0]))
-    expect(Factory.COUNT == 60, "60 boards are scored")
+    expect(Factory.COUNT == 180, "180 boards are scored")
 
+    var breathers: Array = []
+    for number in range(BREATHER_STEP, Factory.COUNT + 1, BREATHER_STEP):
+        breathers.append(number)
     var found: Array = []
-    for number in BREATHER_AT:
+    for number in breathers:
         var is_breather: bool = _is_breather(scores, number)
         expect(is_breather, "board %d is a breather (score %d)" % [number, int(scores[number - 1])])
         if is_breather:

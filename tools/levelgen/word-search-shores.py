@@ -1,38 +1,37 @@
 #!/usr/bin/env python3
-"""Generate and verify the Word Search Shores boards (levels 1..60).
+"""Generate and verify the Word Search Shores boards (levels 1..180).
 
-Stdlib only and deterministic (fixed seed). Levels 1..6 are the original
-boards already in games/word-search-shores/scripts/level_factory.gd and are
-kept verbatim. Levels 7..60 are generated from hand-curated, everyday English
-word themes (kitchen, garden, weather, ...). Outputs:
+Stdlib only and deterministic (fixed seed). Boards are drawn in order, so each
+board's idea tags (ideas_of, mirrored in scripts/level_plan.gd) follow INTRO:
+an idea first appears on its intro board and never before. Board 1 uses only
+the core rule (across). Breathers sit at 9, 18, ..., 180 (board_score() is the
+difficulty proxy used by tests/test_breathers.gd). Outputs:
 
   python3 tools/levelgen/word-search-shores.py          -> summary + constant
   python3 tools/levelgen/word-search-shores.py --write  -> also rewrites the factory
 
 Model (matches games/word-search-shores/scripts/rules.gd):
   * the board is a 6x6 grid; a target word is found by tapping the two ends
-    of a straight horizontal, vertical or diagonal segment, in either order;
+    of a straight segment (any of the eight directions), in either order;
   * match_paths(word) counts ordered cell pairs (a, b) whose straight reading
     from a to b equals the word. Each target must have exactly one.
 
-Breathers (QA L6): breather_order() reorders the sixty boards after they are
-built. Board contents never change; only positions do. Tier bands stay in
-order (1-20, 21-40, 41-60) and breathers sit at boards 9, 18, 27, 36, 45, 54.
-board_score() defines difficulty; see breather_order() for the placement rule.
-
 Checks (fatal on failure):
-  * every level has 36 letters A-Z and three distinct words of 3..6 letters;
-  * each word has exactly one ordered straight-line match in the grid (this
-    also rules out a second copy of the word written backwards);
-  * no straight reading of 3..6 letters, in any direction, is on the blocklist
-    of offensive words (filler letters included);
-  * the stored reference path for each word starts and ends on its match;
-  * no two boards are the same under the eight grid symmetries with the same
-    word set, and level names are unique.
+  * every board has 36 letters A-Z and three distinct words of 3..6 letters;
+  * each word has exactly one ordered straight-line match in the grid;
+  * no straight reading of 3..6 letters, in any direction, is on the blocklist;
+  * the reference path for each word starts and ends on its match;
+  * no word is used on more than three boards;
+  * no two boards are the same under the eight grid symmetries, or share the
+    same three words; level names are unique;
+  * the idea schedule: each idea first appears on its intro board, the gap
+    between intro boards is at most 12, and the last intro is at board >= N-12;
+  * breather boards score below the mean of the four boards before them and
+    below the board after (the last board has no successor); board 1 is among
+    the three easiest of boards 1-20 by board_score().
 """
 import json
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -42,105 +41,151 @@ FACTORY = ROOT / "games" / "word-search-shores" / "scripts" / "level_factory.gd"
 SEED = 20261129
 SIZE = 6
 CELLS = SIZE * SIZE
-TOTAL = 60
-ORIGINAL = 6  # boards already shipped; their content is kept verbatim
-BREATHER_AT = (9, 18, 27, 36, 45, 54)  # 1-based breather boards (QA L6)
+TOTAL = 180
+MAX_USES = 3
+GAP_LIMIT = 12
+BREATHER_AT = tuple(range(9, TOTAL + 1, 9))
+BREATHERS = set(BREATHER_AT)
+BAND_ONE = 20
+ATTEMPTS = 20000
 ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+CORNERS = {0, SIZE - 1, CELLS - SIZE, CELLS - 1}
+CENTRE = {14, 15, 20, 21}
 
-ORTHOGONAL = [(0, 1), (1, 0), (0, -1), (-1, 0)]
-ALL_DIRECTIONS = ORTHOGONAL + [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+# Idea schedule (L5 introduce, G6 keep arriving). Board number -> the idea it
+# introduces. Gaps are 1, then 11 each, and the last intro is board 168 (>= N - 12).
+# Down comes at board 2 so that boards 2-8 can score above the breathers (see
+# draw_board); the breathers themselves use only ideas already introduced.
+INTRO = {
+    1: "across", 2: "down", 13: "len4", 24: "left", 35: "cross", 46: "up",
+    57: "diag_se", 68: "len5", 79: "edge", 90: "centre", 101: "diag_ne",
+    112: "corner", 123: "len6", 134: "diag_sw", 145: "cross_end", 156: "diag_nw",
+    168: "cross2",
+}
+IDEA_ORDER = ["across", "down", "diag_se", "left", "up", "diag_ne", "diag_sw",
+              "diag_nw", "len4", "len5", "len6", "cross", "cross_end", "cross2",
+              "edge", "centre", "corner"]
 
-# Difficulty ramp over the new boards: tier 1 short words in straight lines
-# only; tier 2 adds diagonals and longer words; tier 3 longer words, all
-# directions, and words may cross.
-def tier_of(index: int) -> int:
-    return 1 if index < 20 else (2 if index < 40 else 3)
-
-TIER_LENGTHS = {1: (3, 4), 2: (4, 5), 3: (5, 6)}
-TIER_DIRECTIONS = {1: ORTHOGONAL, 2: ALL_DIRECTIONS, 3: ALL_DIRECTIONS}
-TIER_CROSSING = {1: False, 2: True, 3: True}
+DIRECTION_TAGS = {(0, 1): "across", (1, 0): "down", (1, 1): "diag_se",
+                  (0, -1): "left", (-1, 0): "up", (-1, 1): "diag_ne",
+                  (1, -1): "diag_sw", (-1, -1): "diag_nw"}
+TAG_DIRECTION = {tag: vec for vec, tag in DIRECTION_TAGS.items()}
+LENGTH_TAGS = {4: "len4", 5: "len5", 6: "len6"}
 
 THEME_ORDER = ["kitchen", "garden", "weather", "travel", "music",
                "sea", "home", "animals", "stars"]
 
-# Curated common words only. Every word is 3..6 letters, A-Z, and everyday.
+# Curated common words only, grouped by length. Each word is A-Z and everyday.
 THEMES = {
     "kitchen": {
-        "titles": ["Pantry Shelf", "Warm Oven", "Supper Table",
-                   "Kettle Corner", "Saucepan Row", "Bread Basket"],
-        "words": ["BREAD", "BUTTER", "SPOON", "PLATE", "KNIFE", "OVEN", "SUGAR",
-                  "PEPPER", "CHEESE", "APPLE", "LEMON", "PEACH", "PEAR", "GRAPE",
-                  "MELON", "CREAM", "SOUP", "RICE", "PASTA", "TOAST", "FORK",
-                  "BOWL", "CAKE", "PIE", "JAM", "EGG", "MILK", "HONEY",
-                  "KETTLE", "SAUCE", "MUFFIN"],
+        "titles": ["Pantry Shelf", "Warm Oven", "Supper Table", "Kettle Corner",
+                   "Saucepan Row", "Bread Basket", "Spice Drawer", "Morning Toast",
+                   "Lemon Grove", "Flour Dust", "Copper Pot", "Tea Towel",
+                   "Jam Jar Lane", "Cutting Board", "Honey Dish", "Dinner Bell",
+                   "Pepper Mill", "Milk Round", "Apple Crate", "Rolling Pin"],
+        3: ["EGG", "JAM", "PIE", "POT", "PAN", "OIL", "RYE", "BUN", "MUG", "TEA"],
+        4: ["SOUP", "RICE", "CAKE", "PEAR", "PLUM", "LIME", "KALE", "DILL", "MILK", "BEAN"],
+        5: ["BREAD", "SPOON", "PLATE", "KNIFE", "GRAPE", "PEACH", "LEMON", "MELON",
+            "APPLE", "HONEY"],
+        6: ["BUTTER", "PEPPER", "CHEESE", "KETTLE", "MUFFIN", "PASTRY", "BASKET"],
     },
     "garden": {
-        "titles": ["Potting Bench", "Clover Patch", "Hedge Lane",
-                   "Honey Hive", "Tulip Border", "Spade and Hose"],
-        "words": ["GRASS", "HOSE", "ROSE", "BEE", "FERN", "PETAL", "SOIL",
-                  "BENCH", "FENCE", "HIVE", "TULIP", "DAISY", "LILY", "CLOVER",
-                  "BERRY", "HOE", "PATIO", "POND", "BUSH", "SPADE", "BLOOM",
-                  "BASIL", "MINT", "THYME", "STEM", "LEAVES", "ORCHID", "PLANT"],
+        "titles": ["Potting Bench", "Clover Patch", "Hedge Lane", "Honey Hive",
+                   "Tulip Border", "Spade and Hose", "Rose Arbor", "Fern Gully",
+                   "Mint Row", "Seed Tray", "Rain Barrel", "Compost Heap",
+                   "Garden Gate", "Herb Garden", "Pond Edge", "Orchard Path",
+                   "Blossom Walk", "Lawn Edge", "Daisy Field", "Ivy Wall"],
+        3: ["BEE", "HOE", "BUD", "OAK", "FIR", "IVY", "ELM"],
+        4: ["ROSE", "FERN", "SOIL", "HIVE", "HOSE", "RAKE", "MINT", "BUSH", "SEED"],
+        5: ["GRASS", "FENCE", "TULIP", "DAISY", "BERRY", "SPADE", "BLOOM", "BASIL",
+            "THYME", "PATIO"],
+        6: ["CLOVER", "ORCHID", "PETALS", "BORDER", "FLOWER", "GARDEN"],
     },
     "weather": {
-        "titles": ["Cloud Watch", "Frost Morning", "Breezy Hill",
-                   "Storm Front", "Foggy Pier", "Thaw Week"],
-        "words": ["CLOUD", "STORM", "SNOW", "FROST", "FOG", "HAIL", "BREEZE",
-                  "SLEET", "MIST", "SHOWER", "FLOOD", "HEAT", "SUNNY", "THAW",
-                  "GUST", "CHILL", "FREEZE", "RAINY", "WINDY"],
+        "titles": ["Cloud Watch", "Frost Morning", "Breezy Hill", "Storm Front",
+                   "Foggy Pier", "Thaw Week", "Sunny Spell", "Hail Shower",
+                   "Mist Valley", "Warm Front", "Gusty Noon", "Chill Factor",
+                   "Freezing Dawn", "Rainy Lane", "Windy Cliff", "Summer Heat",
+                   "Snow Globe", "Sleet Street", "Flood Plain", "Clear Sky"],
+        3: ["FOG", "ICE", "SUN", "WET", "DEW", "RAY"],
+        4: ["SNOW", "HAIL", "MIST", "GUST", "THAW", "HEAT", "COLD", "RAIN"],
+        5: ["CLOUD", "STORM", "SLEET", "FLOOD", "CHILL", "SUNNY", "WINDY", "RAINY"],
+        6: ["BREEZE", "SHOWER", "FREEZE", "FLURRY", "SUNSET"],
     },
     "travel": {
-        "titles": ["Station Platform", "Ticket Gate", "Road Trip",
-                   "Hotel Lobby", "Tram Stop", "Harbor Ferry"],
-        "words": ["TRAIN", "BUS", "CAR", "PLANE", "MAP", "TRIP", "HOTEL", "RIDE",
-                  "TOUR", "BAG", "TICKET", "ROUTE", "GATE", "ROAD", "BRIDGE",
-                  "FERRY", "TAXI", "CAMP", "VIEW", "TRAVEL", "TRAM", "COACH",
-                  "CABIN", "STOP", "PORT", "SIGN"],
+        "titles": ["Station Platform", "Ticket Gate", "Road Trip", "Hotel Lobby",
+                   "Tram Stop", "Harbor Ferry", "Coach Park", "Map Corner",
+                   "Bridge Walk", "Cabin Berth", "Taxi Rank", "Bus Shelter",
+                   "Airport Hall", "Passport Desk", "Scenic Route", "Camp Site",
+                   "Trail Head", "Holiday Bag", "Pier Ticket", "Tour Guide"],
+        3: ["CAR", "BUS", "MAP", "BAG", "CAB", "RUN"],
+        4: ["TRIP", "TOUR", "GATE", "ROAD", "PORT", "STOP", "RIDE", "CAMP", "VIEW", "TRAM"],
+        5: ["TRAIN", "PLANE", "HOTEL", "FERRY", "ROUTE", "COACH"],
+        6: ["TICKET", "BRIDGE", "TRAVEL", "HARBOR", "CABINS"],
     },
     "music": {
-        "titles": ["Drum Circle", "Piano Room", "Choir Loft",
-                   "Brass Band", "Violin Hall", "Sound Check"],
-        "words": ["DRUM", "PIANO", "SONG", "FLUTE", "HARP", "TUNE", "CHORD",
-                  "VOICE", "BAND", "BEAT", "NOTE", "STRING", "MUSIC", "SING",
-                  "CELLO", "OBOE", "MELODY", "CHOIR", "RHYTHM", "TEMPO",
-                  "VIOLIN", "BASS", "HORN", "LYRIC", "STAGE"],
+        "titles": ["Drum Circle", "Piano Room", "Choir Loft", "Brass Band",
+                   "Violin Hall", "Sound Check", "Tune Up", "Concert Night",
+                   "Harp Corner", "Song Sheet", "Flute Hall", "Bass Line",
+                   "Melody Lane", "Rhythm Club", "Stage Left", "Opera House",
+                   "Cello Room", "Music Box", "Band Practice", "Note Pad"],
+        3: ["SAX", "BOW", "KEY", "BAR"],
+        4: ["DRUM", "SONG", "HARP", "TUNE", "BAND", "BEAT", "NOTE", "SING", "HORN", "BASS"],
+        5: ["FLUTE", "CHORD", "VOICE", "CELLO", "LYRIC", "STAGE", "TEMPO", "CHOIR",
+            "PIANO", "MUSIC"],
+        6: ["STRING", "VIOLIN", "MELODY", "RHYTHM"],
     },
     "sea": {
-        "titles": ["Coral Cove", "Tide Pool", "Lagoon Walk",
-                   "Harbor Light", "Pier End", "Sailing Day"],
-        "words": ["TIDE", "REEF", "SHELL", "CORAL", "WHALE", "SEAL", "CRAB",
-                  "BAY", "DUNE", "PIER", "FISH", "OCEAN", "SURF", "KELP", "OAR",
-                  "SHORE", "SAIL", "MAST", "HARBOR", "ANCHOR", "LAGOON",
-                  "OYSTER", "SQUID", "BOAT", "SHARK", "MARSH", "BEACH"],
+        "titles": ["Coral Cove", "Tide Pool", "Lagoon Walk", "Harbor Light",
+                   "Pier End", "Sailing Day", "Reef Edge", "Shell Beach",
+                   "Oyster Bay", "Kelp Forest", "Dune Path", "Surf Line",
+                   "Anchor Watch", "Marsh Trail", "Whale Watch", "Shark Bay",
+                   "Sail Away", "Crab Shore", "Fishing Dock", "Sea Breeze"],
+        3: ["BAY", "SEA", "OAR", "EEL"],
+        4: ["TIDE", "REEF", "SEAL", "CRAB", "DUNE", "PIER", "FISH", "KELP", "SAIL",
+            "MAST", "SURF", "BOAT"],
+        5: ["SHELL", "CORAL", "WHALE", "SHARK", "OCEAN", "BEACH", "MARSH", "SQUID"],
+        6: ["HARBOR", "ANCHOR", "LAGOON", "OYSTER", "SAILOR"],
     },
     "home": {
-        "titles": ["Front Porch", "Reading Chair", "Lamp Light",
-                   "Hall Mirror", "Quiet Hearth", "Key Drawer"],
-        "words": ["DOOR", "WINDOW", "ROOF", "STAIRS", "CHAIR", "TABLE", "LAMP",
-                  "RUG", "BED", "SOFA", "DESK", "CLOCK", "SHELF", "PORCH",
-                  "HALL", "COUCH", "PILLOW", "CANDLE", "MIRROR", "HEARTH",
-                  "FRAME", "CARPET", "KEY", "HOUSE"],
+        "titles": ["Front Porch", "Reading Chair", "Lamp Light", "Hall Mirror",
+                   "Quiet Hearth", "Key Drawer", "Sofa Corner", "Bed Linen",
+                   "Shelf Top", "Clock Room", "Rug Day", "Desk Lamp", "Stairway",
+                   "Pillow Talk", "Candle Shelf", "Carpet Hour", "Roof Garden",
+                   "Door Chime", "Window Seat", "Table Set"],
+        3: ["BED", "RUG", "KEY", "DEN"],
+        4: ["DOOR", "ROOF", "LAMP", "SOFA", "DESK", "HALL", "BATH"],
+        5: ["CHAIR", "TABLE", "SHELF", "CLOCK", "PORCH", "COUCH"],
+        6: ["WINDOW", "PILLOW", "CANDLE", "MIRROR", "CARPET", "STAIRS", "HEARTH"],
     },
     "animals": {
-        "titles": ["Barnyard", "Otter Bend", "Owl Tree",
-                   "Meadow Friends", "Hare Path", "Zoo Morning"],
-        "words": ["FOX", "OWL", "DEER", "HARE", "BEAR", "FROG", "MOTH", "ANT",
-                  "SWAN", "DUCK", "GOOSE", "HORSE", "SHEEP", "GOAT", "LION",
-                  "TIGER", "ZEBRA", "CAT", "DOG", "COW", "PIG", "HEN", "MOUSE",
-                  "WOLF", "OTTER", "RABBIT", "TURTLE", "PANDA", "KOALA",
-                  "CAMEL", "EAGLE"],
+        "titles": ["Barnyard", "Otter Bend", "Owl Tree", "Meadow Friends",
+                   "Hare Path", "Zoo Morning", "Fox Trail", "Duck Pond", "Goat Hill",
+                   "Wolf Ridge", "Tiger Walk", "Panda Grove", "Koala Bough",
+                   "Camel Dune", "Eagle Rock", "Sheep Field", "Turtle Bay",
+                   "Badger Lane", "Salmon Run", "Lion Plain"],
+        3: ["FOX", "OWL", "ANT", "COW", "PIG", "HEN", "CAT", "DOG"],
+        4: ["DEER", "HARE", "BEAR", "FROG", "MOTH", "SWAN", "DUCK", "GOAT", "LION", "WOLF"],
+        5: ["HORSE", "SHEEP", "TIGER", "ZEBRA", "OTTER", "PANDA", "KOALA", "CAMEL",
+            "EAGLE", "MOUSE"],
+        6: ["RABBIT", "TURTLE", "PARROT", "WALRUS", "SALMON", "BADGER"],
     },
     "stars": {
-        "titles": ["Comet Trail", "Rocket Night", "Orbit Dawn",
-                   "Galaxy Shelf", "Planet Hour", "Dusk Watch"],
-        "words": ["COMET", "PLANET", "ORBIT", "SPACE", "NIGHT", "DAWN", "DUSK",
-                  "GALAXY", "ROCKET", "SKY", "MARS", "NOVA"],
+        "titles": ["Comet Trail", "Rocket Night", "Orbit Dawn", "Galaxy Shelf",
+                   "Planet Hour", "Dusk Watch", "Nova Glow", "Solar Night",
+                   "Moon Walk", "Star Field", "Space Cove", "Mars Base",
+                   "Nebula Drift", "Lunar Path", "Sky Lamp", "Dawn Ring",
+                   "Night Sky", "Orbit Lane", "Sun Dial", "Star Map"],
+        3: ["SKY", "SUN", "ORB", "ARC"],
+        4: ["MARS", "NOVA", "DUSK", "DAWN", "MOON", "STAR"],
+        5: ["COMET", "ORBIT", "NIGHT", "SPACE", "SOLAR", "LUNAR"],
+        6: ["PLANET", "ROCKET", "GALAXY", "NEBULA"],
     },
 }
+ALL_WORDS = {n: sorted({w for data in THEMES.values() for w in data.get(n, [])})
+             for n in (3, 4, 5, 6)}
 
 # Offensive terms that must never appear as a straight reading on any board.
-# Matching is exact per reading, which covers every substring of length 3..6
-# in all eight directions. Kept deliberately broad.
 BLOCKED = {
     "ASS", "ARSE", "BUTT", "BITCH", "BOOB", "COCK", "CUNT", "CUM", "DAMN",
     "DICK", "DYKE", "FAG", "FUCK", "GAY", "HELL", "JEW", "KIKE", "NAZI",
@@ -149,11 +194,7 @@ BLOCKED = {
     "CHINK", "RETARD",
 }
 
-# The words already used by the six original boards (kept out of new boards
-# to keep the set varied).
-ORIGINAL_WORDS = {"SUN", "SAND", "WAVE", "MOON", "STAR", "GLOW", "TREE", "LEAF",
-                  "MOSS", "TEA", "CUP", "WARM", "SEED", "ROOT", "BIRD", "PATH",
-                  "RAIN", "WIND"}
+USED_SETS: set = set()
 
 
 def straight(a: int, b: int) -> list:
@@ -170,156 +211,99 @@ def straight(a: int, b: int) -> list:
     return [(ra + k * dr) * SIZE + (ca + k * dc) for k in range(steps + 1)]
 
 
+SEGMENTS: dict = {}
+for _a in range(CELLS):
+    for _b in range(CELLS):
+        _path = straight(_a, _b)
+        if 3 <= len(_path) <= 6:
+            SEGMENTS.setdefault(len(_path), []).append((_a, _b, _path))
+ALL_SEGMENTS = [seg for group in SEGMENTS.values() for seg in group]
+
+
 def reading(letters: str, path: list) -> str:
     return "".join(letters[p] for p in path)
 
 
 def matches(letters: str, word: str) -> list:
     """Ordered (a, b) pairs whose straight reading equals word (rules.match_paths)."""
-    out = []
-    for a in range(CELLS):
-        for b in range(CELLS):
-            path = straight(a, b)
-            if path and reading(letters, path) == word:
-                out.append((a, b))
-    return out
+    return [(a, b) for a, b, path in SEGMENTS.get(len(word), [])
+            if reading(letters, path) == word]
 
 
 def blocked_reading(letters: str):
-    for a in range(CELLS):
-        for b in range(CELLS):
-            path = straight(a, b)
-            if 3 <= len(path) <= 6 and reading(letters, path) in BLOCKED:
-                return reading(letters, path)
+    for _, _, path in ALL_SEGMENTS:
+        text = reading(letters, path)
+        if text in BLOCKED:
+            return text
     return None
 
 
-def place(grid: list, word: str, directions: list, crossing: bool, rng: random.Random):
+def ideas_of(letters: str, words: list) -> set:
+    """Idea tags a board uses, read from its board data (mirrors level_plan.gd)."""
+    tags: set = set()
+    paths = []
+    for word in words:
+        found = matches(letters, word)
+        if len(found) != 1:
+            raise ValueError("%s matches %d times" % (word, len(found)))
+        a, b = found[0]
+        path = straight(a, b)
+        paths.append(path)
+        ra, ca = divmod(a, SIZE)
+        rb, cb = divmod(b, SIZE)
+        tags.add(DIRECTION_TAGS[((rb > ra) - (rb < ra), (cb > ca) - (cb < ca))])
+        if len(word) in LENGTH_TAGS:
+            tags.add(LENGTH_TAGS[len(word)])
+        if all(p // SIZE in (0, SIZE - 1) or p % SIZE in (0, SIZE - 1) for p in path):
+            tags.add("edge")
+        if path[0] in CORNERS or path[-1] in CORNERS:
+            tags.add("corner")
+        if CENTRE.intersection(path):
+            tags.add("centre")
+    crossings = 0
+    for i, first in enumerate(paths):
+        for second in paths[i + 1:]:
+            shared = set(first) & set(second)
+            if shared:
+                crossings += 1
+                tags.add("cross")
+                if shared & {first[0], first[-1], second[0], second[-1]}:
+                    tags.add("cross_end")
+    if crossings >= 2:
+        tags.add("cross2")
+    return tags
+
+
+def introduced_by(number: int) -> set:
+    return {"across"} | {tag for board, tag in INTRO.items() if board <= number}
+
+
+def place_word(grid: list, word: str, vec: tuple, crossing: bool, rng: random.Random):
+    dr, dc = vec
     options = []
     for start in range(CELLS):
         r, c = divmod(start, SIZE)
-        for dr, dc in directions:
-            cells = []
-            ok = True
-            for k, ch in enumerate(word):
-                rr, cc = r + k * dr, c + k * dc
-                if not (0 <= rr < SIZE and 0 <= cc < SIZE):
-                    ok = False
-                    break
-                idx = rr * SIZE + cc
-                if grid[idx] is not None and not (crossing and grid[idx] == ch):
-                    ok = False
-                    break
-                cells.append(idx)
-            if ok:
-                options.append(cells)
+        cells = []
+        for k, ch in enumerate(word):
+            rr, cc = r + k * dr, c + k * dc
+            if not (0 <= rr < SIZE and 0 <= cc < SIZE):
+                break
+            idx = rr * SIZE + cc
+            if grid[idx] is not None and not (crossing and grid[idx] == ch):
+                break
+            cells.append(idx)
+        else:
+            options.append(cells)
     return rng.choice(options) if options else None
 
 
-# Word sets already on a board: two boards never share the same three words (QA L3).
-USED_SETS: set = set()
-
-
-def build(index: int, rng: random.Random, usage: dict) -> dict:
-    tier = tier_of(index)
-    k = index - ORIGINAL
-    theme = THEME_ORDER[k % len(THEME_ORDER)]
-    name = THEMES[theme]["titles"][k // len(THEME_ORDER)]
-    pool = THEMES[theme]["words"]
-    for attempt in range(6000):
-        limit = 2 if attempt < 3000 else 3  # QA L10: a word is on at most 3 boards
-        chosen = []
-        for _ in range(3):
-            length = rng.choice(TIER_LENGTHS[tier])
-            options = [w for w in pool if len(w) == length and w not in chosen
-                       and w not in ORIGINAL_WORDS and usage.get(w, 0) < limit]
-            if not options:
-                break
-            chosen.append(rng.choice(options))
-        if len(chosen) < 3 or frozenset(chosen) in USED_SETS:
-            continue
-        grid = [None] * CELLS
-        placed = True
-        for word in chosen:
-            cells = place(grid, word, TIER_DIRECTIONS[tier], TIER_CROSSING[tier], rng)
-            if cells is None:
-                placed = False
-                break
-            for idx, ch in zip(cells, word):
-                grid[idx] = ch
-        if not placed:
-            continue
-        letters = "".join(ch if ch is not None else rng.choice(ALPHA) for ch in grid)
-        if any(len(matches(letters, w)) != 1 for w in chosen):
-            continue
-        if blocked_reading(letters) is not None:
-            continue
-        for w in chosen:
-            usage[w] = usage.get(w, 0) + 1
-        USED_SETS.add(frozenset(chosen))
-        return {"name": name, "theme": theme, "letters": letters, "words": chosen}
-    raise SystemExit("could not build board %d (%s)" % (index + 1, theme))
-
-
-def grid_variants(letters: str) -> list:
-    g = [[letters[r * SIZE + c] for c in range(SIZE)] for r in range(SIZE)]
-    out = []
-    for _ in range(4):
-        out.append(g)
-        out.append([row[::-1] for row in g])
-        g = [list(row) for row in zip(*g[::-1])]
-    return ["".join("".join(row) for row in v) for v in out]
-
-
-def canonical(letters: str, words: list) -> tuple:
-    return (min(grid_variants(letters)), tuple(sorted(words)))
-
-
-def repair_filler(fx: dict) -> dict:
-    """Changes one filler letter (never a target cell) per offensive reading.
-
-    Only the original boards need this: their filler letters were written
-    before the blocklist existed. Words and reference paths stay unchanged.
-    """
-    letters = fx["letters"]
-    target_cells = {p for path in fx["paths"] for p in path}
-    while True:
-        bad = None
-        for a in range(CELLS):
-            for b in range(CELLS):
-                path = straight(a, b)
-                if 3 <= len(path) <= 6 and reading(letters, path) in BLOCKED:
-                    bad = path
-                    break
-            if bad:
-                break
-        if bad is None:
-            break
-        cell = next(p for p in bad if p not in target_cells)
-        for ch in ALPHA:
-            trial = letters[:cell] + ch + letters[cell + 1:]
-            if blocked_reading(trial) is None and all(
-                    len(matches(trial, w)) == 1 for w in fx["words"]):
-                letters = trial
-                break
-        else:
-            raise SystemExit("cannot repair filler in " + fx["name"])
-    return dict(fx, letters=letters)
-
-
-def read_original() -> list:
-    text = FACTORY.read_text(encoding="utf-8")
-    # Reads both the original one-line array and the generated one-entry-per-line form,
-    # so the generator can be re-run on its own output. Originals are found by their
-    # words, not by position, because the breather order moves boards around.
-    match = re.search(r"^const FIXTURES:Array=(\[.*?^\])", text, re.M | re.S)
-    if not match:
-        raise SystemExit("FIXTURES constant not found in " + str(FACTORY))
-    fixtures = json.loads(match.group(1))
-    originals = [fx for fx in fixtures if set(fx["words"]) <= ORIGINAL_WORDS]
-    if len(originals) != ORIGINAL:
-        raise SystemExit("expected %d original boards in the factory" % ORIGINAL)
-    return [repair_filler(fx) for fx in originals]
+def word_pool(theme: str, length: int, chosen: list, usage: dict) -> list:
+    def open_words(words):
+        return [w for w in words if w not in chosen and usage.get(w, 0) < MAX_USES]
+    options = open_words(THEMES[theme].get(length, []))
+    if not options:
+        options = open_words(ALL_WORDS.get(length, []))
+    return options
 
 
 def board_score(fx: dict) -> int:
@@ -347,70 +331,109 @@ def board_score(fx: dict) -> int:
     return total
 
 
-def breather_order(fixtures: list) -> list:
-    """Pure reorder of the sixty boards into a sawtooth with a breather every nine.
-
-    Tier bands keep their boards and their order (1-20, 21-40, 41-60, see tier_of).
-    Inside a band the boards are sorted by (score, name) and cut into segments,
-    each ending at a breather slot. In a segment the easiest board opens it, the
-    second-easiest sits at the slot (the breather), and the rest rise in order.
-    The breather is therefore below the boards before it and the board after it.
-    """
-    if len(fixtures) != TOTAL:
-        raise ValueError("breather_order needs %d boards" % TOTAL)
-    out = [None] * TOTAL
-    for tier in (1, 2, 3):
-        positions = [i for i in range(TOTAL) if tier_of(i) == tier]
-        pool = sorted((fixtures[i] for i in positions),
-                      key=lambda fx: (board_score(fx), fx["name"]))
-        segments, current = [], []
-        for p in positions:
-            current.append(p)
-            if p + 1 in BREATHER_AT:
-                segments.append(current)
-                current = []
-        if current:
-            segments.append(current)
-        taken = 0
-        for seg in segments:
-            boards = pool[taken:taken + len(seg)]
-            taken += len(seg)
-            if seg[-1] + 1 in BREATHER_AT and len(seg) >= 3:
-                out[seg[0]] = boards[0]
-                out[seg[-1]] = boards[1]
-                for p, fx in zip(seg[1:-1], boards[2:]):
-                    out[p] = fx
-            else:
-                for p, fx in zip(seg, boards):
-                    out[p] = fx
-    return out
-
-
-def breather_problems(fixtures: list) -> list:
-    """Checks the ordered boards: board 1 is among the 3 easiest of its tier band
-    (the bands stay in order, so the comparison is within band 1), and each
-    breather slot scores below the mean of the four boards before it and below
-    the board after it (compared as 4 * score < sum)."""
-    scores = [board_score(fx) for fx in fixtures]
-    problems = []
-    band_one = scores[:20]
-    if band_one[0] > sorted(band_one)[2]:
-        problems.append("board 1 is not among the 3 easiest of band 1 (score %d)" % scores[0])
-    for number in BREATHER_AT:
-        b = number - 1
-        before = sum(scores[b - 4:b])
-        if not (4 * scores[b] < before and scores[b] < scores[b + 1]):
-            problems.append("board %d is not a breather (score %d)" % (number, scores[b]))
-    return problems
-
-
-def to_fixture(board: dict) -> dict:
+def to_fixture(name: str, letters: str, words: list) -> dict:
     paths = []
-    for word in board["words"]:
-        a, b = matches(board["letters"], word)[0]
+    for word in words:
+        a, b = matches(letters, word)[0]
         paths.append(straight(a, b))
-    return {"name": board["name"], "size": SIZE, "letters": board["letters"],
-            "words": list(board["words"]), "paths": paths}
+    return {"name": name, "size": SIZE, "letters": letters,
+            "words": list(words), "paths": paths}
+
+
+def score_floor(number: int) -> int:
+    """Minimum board_score() for a non-breather board (the breather rule's lift).
+
+    Boards 2-90 need a direction word beyond across (score 13 or more), so the
+    across-only breathers (score 12) sit below the boards around them.
+    """
+    if number == 1:
+        return 0
+    return 13 if number <= 90 else 6
+
+
+def draw_board(number: int, rng: random.Random, usage: dict, seen: set,
+               prev_scores: list, must_exceed):
+    """Draws board `number` that fits its idea set and difficulty rules."""
+    allowed = introduced_by(number)
+    required = {INTRO[number]} if number in INTRO else set()
+    breather = number in BREATHERS
+    lengths = [3] + [n for n, tag in LENGTH_TAGS.items() if tag in allowed]
+    dir_tags = [tag for tag in DIRECTION_TAGS.values() if tag in allowed]
+    crossing = "cross" in allowed and not breather
+    theme = THEME_ORDER[(number - 1) % len(THEME_ORDER)]
+    name = THEMES[theme]["titles"][(number - 1) // len(THEME_ORDER)]
+    for attempt in range(ATTEMPTS):
+        if breather:
+            top = max(lengths)
+            # Mostly the longest allowed words (easiest); some attempts use
+            # three-letter words, which always fit the no-edge, no-centre rule.
+            word_lengths = [top] * 3 if attempt % 4 else [3, 3, 3]
+            word_dirs = [TAG_DIRECTION["across"]] * 3
+            for tag in required:
+                if tag in TAG_DIRECTION:
+                    word_dirs[0] = TAG_DIRECTION[tag]
+        else:
+            # Three-letter words are scarce (each may be used on three boards), so
+            # from board 13 on words are drawn from the longer allowed lengths more
+            # often (half the time to board 90, then four times in five).
+            longer = lengths[1:]
+            bias = 0.8 if number > 90 else 0.5
+            word_lengths = [rng.choice(longer) if longer and number > 12 and rng.random() < bias
+                            else rng.choice(lengths) for _ in range(3)]
+            word_dirs = [TAG_DIRECTION[rng.choice(dir_tags)] for _ in range(3)]
+        chosen: list = []
+        for length in word_lengths:
+            options = word_pool(theme, length, chosen, usage)
+            if not options:
+                break
+            chosen.append(rng.choice(options))
+        if len(chosen) < 3 or frozenset(chosen) in USED_SETS:
+            continue
+        grid: list = [None] * CELLS
+        placed = True
+        for word, vec in zip(chosen, word_dirs):
+            cells = place_word(grid, word, vec, crossing, rng)
+            if cells is None:
+                placed = False
+                break
+            for idx, ch in zip(cells, word):
+                grid[idx] = ch
+        if not placed:
+            continue
+        letters = "".join(ch if ch is not None else rng.choice(ALPHA) for ch in grid)
+        if any(len(matches(letters, w)) != 1 for w in chosen):
+            continue
+        if blocked_reading(letters) is not None:
+            continue
+        tags = ideas_of(letters, chosen)
+        if not tags <= allowed or tags - seen != required:
+            continue
+        fx = to_fixture(name, letters, chosen)
+        score = board_score(fx)
+        if breather:
+            if len(prev_scores) >= 4 and 4 * score >= sum(prev_scores[-4:]):
+                continue
+        else:
+            if score < score_floor(number):
+                continue
+            if must_exceed is not None and score <= must_exceed:
+                continue
+        return fx, tags, score
+    raise SystemExit("could not draw board %d (%s)" % (number, theme))
+
+
+def grid_variants(letters: str) -> list:
+    g = [[letters[r * SIZE + c] for c in range(SIZE)] for r in range(SIZE)]
+    out = []
+    for _ in range(4):
+        out.append(g)
+        out.append([row[::-1] for row in g])
+        g = [list(row) for row in zip(*g[::-1])]
+    return ["".join("".join(row) for row in v) for v in out]
+
+
+def canonical(letters: str, words: list) -> tuple:
+    return (min(grid_variants(letters)), tuple(sorted(words)))
 
 
 def verify(fixtures: list) -> list:
@@ -418,8 +441,16 @@ def verify(fixtures: list) -> list:
     names = set()
     seen = {}
     word_sets = {}
+    uses: dict = {}
+    for n, data in THEMES.items():
+        if len(data["titles"]) * len(THEME_ORDER) < TOTAL:
+            problems.append("theme %s has too few titles" % n)
+        for length in (3, 4, 5, 6):
+            for w in data.get(length, []):
+                if len(w) != length or not w.isalpha() or not w.isupper():
+                    problems.append("pool word %s is not an upper-case %d-letter word" % (w, length))
     for index, fx in enumerate(fixtures):
-        label = "level %d %s" % (index + 1, fx["name"])
+        label = "board %d %s" % (index + 1, fx["name"])
         letters, words = fx["letters"], fx["words"]
         if len(letters) != CELLS or not set(letters) <= set(ALPHA):
             problems.append(label + ": letters must be 36 A-Z")
@@ -435,6 +466,7 @@ def verify(fixtures: list) -> list:
                 problems.append(label + ": blocked target " + w)
             if not path or reading(letters, path) != w:
                 problems.append("%s: reference path does not spell %s" % (label, w))
+            uses[w] = uses.get(w, 0) + 1
         bad = blocked_reading(letters)
         if bad:
             problems.append("%s: offensive straight reading %s" % (label, bad))
@@ -443,13 +475,67 @@ def verify(fixtures: list) -> list:
         names.add(fx["name"])
         word_key = frozenset(words)
         if word_key in word_sets:
-            problems.append("%s: same three words as level %d" % (label, word_sets[word_key] + 1))
+            problems.append("%s: same three words as board %d" % (label, word_sets[word_key] + 1))
         word_sets[word_key] = index
         key = canonical(letters, words)
         if key in seen:
-            problems.append("%s: same board as level %d" % (label, seen[key] + 1))
+            problems.append("%s: same board as board %d" % (label, seen[key] + 1))
         seen[key] = index
+    for w, count in uses.items():
+        if count > MAX_USES:
+            problems.append("%s is used on %d boards (limit %d)" % (w, count, MAX_USES))
     return problems
+
+
+def breather_problems(fixtures: list) -> list:
+    """Band-one and breather checks, on board_score() (see the module docstring)."""
+    scores = [board_score(fx) for fx in fixtures]
+    problems = []
+    band_one = sorted(scores[:BAND_ONE])
+    if scores[0] > band_one[2]:
+        problems.append("board 1 is not among the 3 easiest of boards 1-%d (score %d)"
+                        % (BAND_ONE, scores[0]))
+    for number in BREATHER_AT:
+        b = number - 1
+        before = sum(scores[b - 4:b])
+        if not (4 * scores[b] < before):
+            problems.append("board %d is not below the mean of the four before it (score %d)"
+                            % (number, scores[b]))
+        if b + 1 < len(scores) and not scores[b] < scores[b + 1]:
+            problems.append("board %d is not below the board after it" % number)
+    return problems
+
+
+def plan_problems(fixtures: list) -> list:
+    """The idea schedule: each idea first appears on its intro board (checks L5, G6)."""
+    problems = []
+    seen: set = set()
+    intro_boards = []
+    for number, fx in enumerate(fixtures, start=1):
+        tags = ideas_of(fx["letters"], fx["words"])
+        fresh = tags - seen
+        expected = {INTRO[number]} if number in INTRO else set()
+        if fresh != expected:
+            problems.append("board %d introduces %s, schedule says %s"
+                            % (number, sorted(fresh), sorted(expected)))
+        if fresh:
+            intro_boards.append(number)
+        seen |= tags
+    if set(seen) != set(IDEA_ORDER):
+        problems.append("ideas used %s differ from IDEA_ORDER" % sorted(set(seen) ^ set(IDEA_ORDER)))
+    previous = 0
+    for number in intro_boards:
+        if number - previous > GAP_LIMIT:
+            problems.append("gap of %d boards before board %d" % (number - previous, number))
+        previous = number
+    if TOTAL - previous > GAP_LIMIT:
+        problems.append("last idea at board %d is before board %d" % (previous, TOTAL - GAP_LIMIT))
+    return problems
+
+
+def minutes(fx: dict) -> float:
+    longest = max(len(w) for w in fx["words"])
+    return 2.5 if longest <= 4 else (3.5 if longest == 5 else 4.5)
 
 
 def render(fixtures: list) -> str:
@@ -464,10 +550,11 @@ def render(fixtures: list) -> str:
 def factory_source(fixtures: list) -> str:
     return (
         "extends RefCounted\n"
-        "## Sixty original filled 6x6 letter search grids with three independently\n"
-        "## placed words apiece. Coordinates only assist deterministic tests.\n"
+        "## %d filled 6x6 letter search grids with three independently placed\n"
+        "## words apiece. Coordinates only assist deterministic tests.\n"
         "## Generated and verified by tools/levelgen/word-search-shores.py.\n"
-        "const COUNT:int=%d\n" % len(fixtures)
+        % len(fixtures)
+        + "const COUNT:int=%d\n" % len(fixtures)
         + render(fixtures) + "\n"
         "static func make(index:int)->Dictionary:\n"
         "    var x:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]\n"
@@ -482,20 +569,33 @@ def factory_source(fixtures: list) -> str:
 def main() -> int:
     rng = random.Random(SEED)
     usage: dict = {}
-    fixtures = read_original()
-    for fx in fixtures:
+    seen: set = set()
+    scores: list = []
+    fixtures: list = []
+    must_exceed = None
+    for number in range(1, TOTAL + 1):
+        fx, tags, score = draw_board(number, rng, usage, seen, scores, must_exceed)
+        for w in fx["words"]:
+            usage[w] = usage.get(w, 0) + 1
         USED_SETS.add(frozenset(fx["words"]))
-    if len(fixtures) != ORIGINAL:
-        raise SystemExit("expected %d original boards" % ORIGINAL)
-    for index in range(ORIGINAL, TOTAL):
-        board = build(index, rng, usage)
-        fixtures.append(to_fixture(board))
-    fixtures = breather_order(fixtures)
-    problems = verify(fixtures) + breather_problems(fixtures)
+        seen |= tags
+        scores.append(score)
+        fixtures.append(fx)
+        must_exceed = score if number in BREATHERS else None
+    problems = verify(fixtures) + breather_problems(fixtures) + plan_problems(fixtures)
+    total_minutes = 0.0
     for index, fx in enumerate(fixtures):
-        print("%2d %-18s score %3d  %s" % (index + 1, fx["name"], board_score(fx),
-                                           " ".join(fx["words"])))
+        total_minutes += minutes(fx)
+        tags = sorted(ideas_of(fx["letters"], fx["words"]), key=IDEA_ORDER.index)
+        print("%3d %-18s score %3d  %-22s %s%s" % (
+            index + 1, fx["name"], board_score(fx), " ".join(fx["words"]),
+            ",".join(tags), "  [breather]" if index + 1 in BREATHERS else ""))
     print("")
+    print("idea schedule:")
+    for number in sorted(INTRO):
+        print("  board %3d: %s" % (number, INTRO[number]))
+    print("boards=%d ideas=%d breathers=%d" % (len(fixtures), len(INTRO), len(BREATHER_AT)))
+    print("runway estimate: %.0f minutes (%.1f hours)" % (total_minutes, total_minutes / 60))
     print("levels=%d problems=%d" % (len(fixtures), len(problems)))
     for problem in problems:
         print("PROBLEM: " + problem)
@@ -504,8 +604,6 @@ def main() -> int:
     if "--write" in sys.argv:
         FACTORY.write_text(factory_source(fixtures), encoding="utf-8")
         print("wrote " + str(FACTORY))
-    else:
-        print(render(fixtures))
     return 0
 
 
