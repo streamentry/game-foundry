@@ -99,3 +99,13 @@ GF-097,audience,family cooperative puzzle,Co-play logic challenges,Conversation-
 GF-098,audience,accessible logic puzzle,Accessible grid games,Screen reader labels and non-color feedback,low_to_medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-099,audience,printable logic puzzle app,Digital-plus-print puzzle,Print-friendly layouts and QR resume,low_to_medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-100,audience,daily five minute puzzle,Daily short game,Small guaranteed solvable puzzles without compulsive pressure,low_to_medium,explore,hypothesis_only,,,,,,,,unvalidated
+GF-101,spatial,merge puzzle with police chase,Sliding merge with counter-moving blockers,Turn-based patrols that walk against your swipe break the corner strategy,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-102,spatial,two board merge puzzle,Paired-grid sliding merge,Merges only by aligning the same coordinate across two boards,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-103,spatial,spot the fake merge game,Sliding merge with lookalike tiles,Observation layer: fakes with multi-cue tells and adjustable tell strength,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-104,spatial,giant monster merge puzzle,Mixed-size sliding merge,A 2x2 giant you steer trades your own city for power,high,explore,hypothesis_only,,,,,,,,prototype
+GF-105,word,movie story merge game,Recipe-pair sliding merge,Narrative pair recipes and a shareable text poster at run end,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-106,spatial,element reaction merge puzzle,Reaction sliding merge,Element reactions and a magnet that overrides swipe direction,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-107,spatial,circular merge puzzle,Polar wrap-around merge,Ring orbits with no corners and a collision-debris hazard,high,explore,hypothesis_only,,,,,,,,prototype
+GF-108,logic,one way traffic merge puzzle,Axis-locked sliding merge,Each tile moves on one axis; a roundabout cell flips axis,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-109,spatial,merge puzzle with decay,Countdown-decay sliding merge,Turn-based decay with focus auras; gentle pace option,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-110,spatial,garden merge puzzle weather,Season-modified sliding merge,Forecast seasons change merge rules every 15 moves,medium,explore,hypothesis_only,,,,,,,,prototype
