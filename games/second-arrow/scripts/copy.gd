@@ -8,13 +8,10 @@ const CALM_LINE: String = "Some things just happen. What you add afterwards is u
 const RULE_LINE: String = "First Arrows always land. Tap a Second Arrow, or press DISSOLVE NEAREST, before it reaches the centre."
 const RESEARCH_NOTE: String = "Research prototype. Not validated with adults aged 40+."
 
-const HOW_TO_PLAY: String = "- A First Arrow shows at the top with a countdown. It always lands.\n" \
-	+ "- During the countdown you can press ABSORB or DODGE (brace). If you press neither, it still lands.\n" \
-	+ "- Second Arrows drift toward the centre. Tap one to clear it, or press DISSOLVE NEAREST to clear the one closest to the centre.\n" \
-	+ "- Press Start to run the clock. Press Pause to stop it. Nothing moves while paused.\n" \
-	+ "- Steadiness is shown as the arc in the centre and as a number. Clear every wave to finish the stage.\n" \
-	+ "- The Menu button restarts the stage, opens the stage list, shows this page again, or opens Settings.\n" \
-	+ "- Choose Slow or Normal pace in Settings. Slow moves arrows more gently."
+const HOW_TO_PLAY: String = "How to play\n" \
+	+ "- ABSORB or DODGE the First Arrow during its countdown, or do neither.\n" \
+	+ "- Tap a Second Arrow, or press DISSOLVE NEAREST, before it reaches the centre.\n" \
+	+ "- Start runs the clock. Pause stops it."
 
 const HIDDEN_RULE_WORDS: PackedStringArray = [
 	"dodging makes", "dodge makes", "dodge spawns", "dodging spawns", "dodge brings", "dodging brings",

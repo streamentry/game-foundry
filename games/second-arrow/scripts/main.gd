@@ -62,6 +62,13 @@ func apply_text_scale(scale_value: float) -> void:
 		(_pages[key] as Control).on_text_scale(text_scale)
 
 
+## Screenshot hook (tests/capture_screens.gd): the first screen with overlays
+## dismissed and a few seconds of real play, so the board shows game objects.
+func capture_play_state() -> void:
+	open_stage(1)
+	(_pages["play"] as PlayPage).capture_advance()
+
+
 func page(page_name: String) -> Control:
 	return _pages.get(page_name)
 

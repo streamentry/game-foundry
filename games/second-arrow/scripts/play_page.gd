@@ -21,6 +21,9 @@ const CLEARED_TEXT: String = "Cleared."
 const LOST_TEXT: String = "Steadiness ran out."
 const PAUSED_TEXT: String = "Press Start first."
 const OVERLAY_DIM_ALPHA: float = 0.96
+const CARD_INSET: float = 0.05
+const CAPTURE_STEPS: int = 100000
+const CAPTURE_STEP: float = 0.25
 const HEADER_SEPARATION: int = 10
 const WIDE_MARGIN: int = 8
 
@@ -47,6 +50,9 @@ var _clear: Button
 var _start: Button
 var _next: Button
 var _overlay: Control
+var _card: PanelContainer
+var _how_scroll: ScrollContainer
+var _got_it: Button
 var _how_panel: VBoxContainer
 var _menu_panel: VBoxContainer
 var _wide: bool = false
@@ -307,7 +313,10 @@ func _show(text: String) -> void:
 		_message.text = text
 
 
-## Builds the How to play and Menu panels once; they share the overlay layer.
+## Builds the How to play card and the Menu card once; both share the overlay layer.
+## The card is centred and at most 90% of the screen in each direction. Its text
+## scrolls inside only when it does not fit (150% text); the dismiss button sits
+## outside that scroll box so it is always on screen.
 func _build_overlays() -> void:
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -318,42 +327,54 @@ func _build_overlays() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(dim)
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_overlay.add_child(scroll)
-	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, MARGIN)
-	scroll.add_child(margin)
-	var holder := VBoxContainer.new()
-	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	holder.add_theme_constant_override("separation", 12)
-	margin.add_child(holder)
+	_card = PanelContainer.new()
+	_card.add_theme_stylebox_override("panel", Palette.card_style())
+	_card.anchor_left = CARD_INSET
+	_card.anchor_top = CARD_INSET
+	_card.anchor_right = 1.0 - CARD_INSET
+	_card.anchor_bottom = 1.0 - CARD_INSET
+	_overlay.add_child(_card)
+	var card_col := VBoxContainer.new()
+	card_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card_col.add_theme_constant_override("separation", 10)
+	_card.add_child(card_col)
 
 	_how_panel = VBoxContainer.new()
-	_how_panel.add_theme_constant_override("separation", 12)
-	_how_panel.add_child(_overlay_text("How to play", "TitleLabel"))
-	_how_panel.add_child(_overlay_text(Copy.HOW_TO_PLAY, ""))
-	_how_panel.add_child(_overlay_text(Copy.RULE_LINE, ""))
-	_how_panel.add_child(make_button("Got it, start the run", _on_got_it,
-		"Got it. Start the run.", true))
-	holder.add_child(_how_panel)
+	_how_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_how_panel.add_theme_constant_override("separation", 10)
+	_how_scroll = ScrollContainer.new()
+	_how_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_how_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_how_scroll.add_child(_overlay_text(Copy.HOW_TO_PLAY, ""))
+	_how_panel.add_child(_how_scroll)
+	_got_it = make_button("Got it, start the run", _on_got_it, "Got it. Start the run.", true)
+	_got_it.add_to_group("primary")
+	_how_panel.add_child(_got_it)
+	card_col.add_child(_how_panel)
 
 	_menu_panel = VBoxContainer.new()
-	_menu_panel.add_theme_constant_override("separation", 12)
+	_menu_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_menu_panel.add_theme_constant_override("separation", 10)
 	_menu_panel.add_child(_overlay_text("Menu", "TitleLabel"))
-	_menu_panel.add_child(make_button("Back to the stage", _hide_overlay, "Close the menu"))
-	_menu_panel.add_child(make_button("Restart this stage", _on_restart_stage,
+	var menu_scroll := ScrollContainer.new()
+	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var menu_list := VBoxContainer.new()
+	menu_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_list.add_theme_constant_override("separation", 10)
+	menu_list.add_child(make_button("Restart this stage", _on_restart_stage,
 		"Start this stage again from the beginning"))
-	_menu_panel.add_child(make_button("Choose a stage", _on_choose_stage,
+	menu_list.add_child(make_button("Choose a stage", _on_choose_stage,
 		"Open the stage list. The current run is saved."))
-	_menu_panel.add_child(make_button("How to play", func() -> void: _show_overlay("how"),
+	menu_list.add_child(make_button("How to play", func() -> void: _show_overlay("how"),
 		"Read how to play again"))
-	_menu_panel.add_child(make_button("Settings", _on_settings,
+	menu_list.add_child(make_button("Settings", _on_settings,
 		"Open settings. Pace, text size and reduce motion."))
-	holder.add_child(_menu_panel)
+	menu_scroll.add_child(menu_list)
+	_menu_panel.add_child(menu_scroll)
+	_menu_panel.add_child(make_button("Back to the stage", _hide_overlay, "Close the menu"))
+	card_col.add_child(_menu_panel)
 	app.overlay_host().add_child(_overlay)
 	_how_panel.visible = false
 	_menu_panel.visible = false
@@ -385,6 +406,27 @@ func _show_menu() -> void:
 func _hide_overlay() -> void:
 	if _overlay != null:
 		_overlay.visible = false
+
+
+## Capture helper: dismisses overlays and plays the rules, absorbing each First
+## Arrow, until a First Arrow is counting down and at least two Second Arrows are
+## on the ridge. The clock is left paused so the frame is stable.
+func capture_advance() -> void:
+	start(1, app.current_pace())
+	var clock: float = 0.0
+	var guard: int = 0
+	while guard < CAPTURE_STEPS and Rules.is_playing(state):
+		guard += 1
+		if state["incoming"] and state["stance"] == Rules.STANCE_NONE:
+			state = Rules.absorb(state)["state"]
+		state = Rules.step(state, CAPTURE_STEP)["state"]
+		clock += CAPTURE_STEP
+		if state["incoming"] and (state["arrows"] as Array).size() >= 2:
+			break
+	running = false
+	_show("Paused. Press Start to continue.")
+	_store()
+	_refresh()
 
 
 func _on_got_it() -> void:

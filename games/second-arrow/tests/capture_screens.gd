@@ -2,7 +2,10 @@ extends SceneTree
 ## Renders the real main scene at every audit viewport and text scale and
 ## saves PNGs (logical 1x pixels). Needs a GPU, so NOT headless. From the game dir:
 ##   $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- <abs_out_dir>
-## Optional 2nd arg "play" taps the board centre a few times before the shot.
+## For each size/scale it saves <w>x<h>_t<pct>.png (first run, as a new player
+## sees it) and, when the main scene implements capture_play_state(), also
+## <w>x<h>_t<pct>_play.png after that call (overlays dismissed, a few seconds of
+## play simulated so the board shows real game objects).
 ## Shared mindful-mechanics kit; copy unchanged into games/<slug>/tests/.
 
 const SIZES: Array = [
@@ -54,8 +57,11 @@ func _run() -> void:
 			if app.has_method("apply_text_scale"):
 				app.call("apply_text_scale", scale)
 			await _shot(vp, out.path_join("%dx%d_t%d.png" % [size.x, size.y, int(scale * 100.0)]))
+			if app.has_method("capture_play_state"):
+				app.call("capture_play_state")
+				await _shot(vp, out.path_join("%dx%d_t%d_play.png" % [size.x, size.y, int(scale * 100.0)]))
 			vp.queue_free()
 			await process_frame
 			_wipe_saves()
-	print("Captured %d screenshots to %s" % [SIZES.size() * SCALES.size(), out])
+	print("Captured screenshots to %s" % out)
 	quit(0)

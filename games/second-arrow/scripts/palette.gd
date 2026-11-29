@@ -86,6 +86,17 @@ static func apply_scale(theme: Theme, scale_value: float) -> void:
 	theme.set_font_size("font_size", "SmallLabel", roundi(SMALL_PX * scale_value))
 
 
+## The centred card for overlays: panel fill, rounded, with inner padding.
+static func card_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(10)
+	style.set_border_width_all(2)
+	style.border_color = ACCENT
+	return style
+
+
 static func _box(fill: Color, focus: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill

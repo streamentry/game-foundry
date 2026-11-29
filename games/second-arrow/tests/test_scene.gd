@@ -9,6 +9,12 @@ const Stages = preload("res://scripts/stages.gd")
 const Copy = preload("res://scripts/copy.gd")
 const Palette = preload("res://scripts/palette.gd")
 
+const OVERLAY_SIZES: Array = [
+	Vector2i(320, 568), Vector2i(375, 812), Vector2i(414, 896), Vector2i(768, 1024), Vector2i(1024, 1366),
+	Vector2i(568, 320), Vector2i(812, 375), Vector2i(896, 414), Vector2i(1024, 768), Vector2i(1366, 1024),
+]
+const PANEL_MAX: float = 0.9
+const TARGET_MIN: float = 48.0
 const PHONE_WIDTH: int = 414
 const PHONE_HEIGHT: int = 896
 const TOUCH_SPACER: float = 1400.0
@@ -58,6 +64,7 @@ func _run() -> void:
 	_check_buttons_are_neutral()
 	_check_start_and_settings()
 	_check_reduce_motion()
+	await _check_overlay_geometry()
 	_check_buttons_and_names()
 	_check_hints()
 	await _check_touch()
@@ -357,6 +364,49 @@ func _seeded_run(reduce: bool) -> Dictionary:
 		play._process(STEP)
 		clock += STEP
 	return play.state
+
+
+## The How to play card: centred, at most 90% of the screen each way, its text
+## readable without an inner scroll at 100% text, and its dismiss button (group
+## "primary", at least 48 px) fully on screen at every viewport and text size.
+func _check_overlay_geometry() -> void:
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	for size in OVERLAY_SIZES:
+		for scale in [1.0, 1.5]:
+			var tag: String = "%dx%d @%d%%" % [size.x, size.y, int(scale * 100.0)]
+			var vp := SubViewport.new()
+			vp.size = size
+			vp.gui_embed_subwindows = true
+			root.add_child(vp)
+			var host: Node = scene.instantiate()
+			vp.add_child(host)
+			for i in 3:
+				await process_frame
+			host.call("apply_text_scale", scale)
+			host.call("open_stage", 1)
+			var play: Control = host.page("play")
+			play.call("_show_overlay", "how")
+			for i in 4:
+				await process_frame
+			var card: Control = play.get("_card")
+			var got_it: Button = play.get("_got_it")
+			var how_scroll: ScrollContainer = play.get("_how_scroll")
+			var card_rect: Rect2 = card.get_global_rect()
+			var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(size))
+			expect(card_rect.size.x <= size.x * PANEL_MAX + 0.5 and card_rect.size.y <= size.y * PANEL_MAX + 0.5,
+				"%s: the How to play card is at most 90%% of the screen" % tag)
+			expect(card_rect.get_center().distance_to(screen.get_center()) < 1.0,
+				"%s: the How to play card is centred" % tag)
+			var button_rect: Rect2 = got_it.get_global_rect()
+			expect(got_it.is_in_group("primary") and button_rect.size.y >= TARGET_MIN and screen.encloses(button_rect),
+				"%s: the dismiss button is in group primary, at least 48 px, fully on screen" % tag)
+			if scale == 1.0:
+				var text: Control = how_scroll.get_child(0)
+				expect(text.get_combined_minimum_size().y <= how_scroll.size.y + 0.5,
+					"%s: the how-to text fits without an inner scroll (needs %.0f, has %.0f)" % [
+						tag, text.get_combined_minimum_size().y, how_scroll.size.y])
+			vp.queue_free()
+			await process_frame
 
 
 func _check_palette_theme() -> void:
