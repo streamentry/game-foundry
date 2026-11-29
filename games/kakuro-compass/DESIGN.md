@@ -200,30 +200,33 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd` (the only rules are the sums and "no repeated digit within one run", both on from board 1). The order changes board size and run length, not the rules.
+120 authored boards, read from `scripts/level_factory.gd`. The rules are the sums and "no repeated digit within one run", both on from board 1. The order changes board size, run length and layout, not the rules. `python3 tools/levelgen/kakuro-compass.py --write` builds the list from a fixed seed (about 30 minutes, mostly the 7×7 pool), checks every board (unique solution, distinct under the 8 symmetries) and checks the plan. `tests/test_level_plan.gd` walks the list again and prints the schedule.
 
-| Boards | Size | Open squares | Longest run | What is new |
-| --- | --- | --- | --- | --- |
-| 1–8 | 5×5 | 7–8 | 3 | Teaching range. 3-square runs first appear at board 1 (Pale harbor). |
-| 9–14 | 6×6 | 8 | 4 | 6×6 board and 4-square runs first appear at board 9 (Gilded gate), together. Board 9 is a breather. |
-| 15–17 | 6×6 | 9–10 | 4 | The largest 6×6 boards, 9 and 10 squares (Copper bell, Wide meadow, River knot). |
-| 18 | 6×6 | 8 | 2 | Pair-only (Tin roof): every run is two squares. Breather. |
-| 19–26 | 6×6 | 8–10 | 3–4 | Mixed run lengths. |
-| 27 | 6×6 | 8 | 2 | Pair-only (Long shadow). Breather. |
-| 28–32 | 6×6 | 8–9 | 3–4 | Mixed run lengths. |
-| 33–35 | 7×7 | 12 | 4–5 | 7×7 first appears at board 33 (Clover field); 5-square runs first appear at board 35 (Ember road). |
-| 36 | 7×7 | 12 | 2 | Pair-only (Field of sums). Breather. |
-| 37–44 | 7×7 | 12–16 | 3–5 | Board 44 (Compass rose) has 16 squares. |
-| 45 | 7×7 | 12 | 2 | Pair-only (Owl hollow). Breather. |
-| 46–53 | 7×7 | 12–18 | 4–5 | Board 53 (Dawn crossing) is the largest at 18 squares. |
-| 54–60 | 7×7 | 12–14 | 4–5 | Board 54 (Deep forest) is a breather. |
+**Ideas.** `scripts/level_plan.gd` (`ideas_in`, mirrored by `idea_tags()` in the generator) tags each board from its mask and runs. Two-square and three-square runs are one idea: a 5×5 board never has only two-square runs, so the two cannot arrive apart.
 
-- **Difficulty score** (`tools/levelgen/kakuro-compass.py`, `difficulty()`; checked in `tests/test_breathers.gd`): `1000 × (open squares + links) + 10 × longest run + total of clue targets`, where links = the sum over runs of (run length − 1). The first term is the main one. Open squares alone would rank every 6×6 board above every 5×5 board, so the links term keeps the size bands apart. The longest run and the target total break ties.
-- **Order:** the 60 boards are a fixed permutation, written by `python3 tools/levelgen/kakuro-compass.py --reorder`. Board content and names are unchanged. Board 1 is the easiest board (score 15074, Pale harbor); First crossing moved to board 5. Size bands stay ascending (5×5, then 6×6, then 7×7).
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54, each with a score below the average of the four boards before it and below the board after it. Their scores are 17096, 16116, 16088, 24154, 24178 and 25158. Four of the six are pair-only boards (18, 27, 36, 45). Each window (8–10, 17–19, 26–28, 35–37, 44–46, 53–55) holds one.
-- **Introduce → test → combine:** not met as the checklist describes. The new run length and the new board size arrive with other changes in the same board, never alone. Pair-only boards come after their size is already in use.
-- **Depth (one new idea every 8–12 levels):** met for 1–9 (run length 3 at board 1; 6×6 and run length 4 at board 9). Not met from board 10 to 32 (23 boards with no new size or run length) or from board 36 to 60 (no new run length after board 35, and no new size after board 33).
-- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 8–14 characters, drawn from everyday places and seasons (harbor, orchard, meadow, lantern, winter). The data has no named packs, so there is no chapter structure yet.
+| Board | New idea | What it means |
+| --- | --- | --- |
+| 1 | short | Two- and three-square runs. The core rule on the smallest board. |
+| 2 | forced_pair | A two-square run whose sum fixes both digits (3 is 1 and 2). |
+| 4 | forced_long | A run of three or more squares whose sum fixes its digits (6 is 1, 2 and 3). |
+| 11 | cross_force | A square whose across and down runs leave it only one digit. |
+| 22 | size6 | 6×6 boards. |
+| 33 | run4 | Four-square runs. |
+| 44 | sparse | At most half the inner squares open. |
+| 55 | big_sum | A run sum of 30 or more. |
+| 66 | dense | At least 60 percent of the inner squares open. |
+| 77 | size7 | 7×7 boards. |
+| 88 | run5 | Five-square runs. |
+| 98 | crowded | 11 or more clue runs. |
+| 108 | double_cross | Two squares whose across and down runs each leave one digit. |
+
+- **Introduce → test → combine (L5):** board 1 uses the core idea only. Each board adds at most one idea. Every introduced idea is used again within the next three boards (checked on the built list), and later boards combine them.
+- **Gaps (G6):** introductions come 1, 2, 7, then 11 boards apart, then 10. No gap exceeds 12. The last one is board 108 (N − 12).
+- **Sizes:** 5×5 for 27 boards (boards 1–21, 27, 36, 54, 63, 108, 117; 7–8 open squares, longest run 3); 6×6 for 53 boards (8–12 open squares, longest run 2–4); 7×7 for 40 boards (12–18 open squares, longest run 2–5). Board 1 (Amber gate) has the lowest score (15086); no board is easier than it.
+- **Difficulty score** (`tools/levelgen/kakuro-compass.py`, `difficulty()`; checked in `tests/test_breathers.gd`): `1000 × (open squares + links) + 10 × longest run + total of clue targets`, where links = the sum over runs of (run length − 1). The first term is the main one.
+- **Breathers (L6):** boards 9, 18, 27, …, 117 (every ninth board, 13 in all). Each has a score below the average of the four boards before it and below the board after it. Board: own score < average of the four before. 9: 15086 < 16612; 18: 15088 < 17362; 27: 15090 < 19142; 36: 15094 < 19902; 45: 16074 < 19646; 54: 15096 < 20134; 63: 15100 < 20125; 72: 16078 < 26647; 81: 16094 < 32174; 90: 16110 < 32172; 99: 24154 < 34717; 108: 15096 < 36466; 117: 15100 < 34470. Eight breathers are 5×5 boards, four are 6×6 and one (99) is 7×7. The score trends upward across the list, with small local dips between breathers where a layout of the same size is easier than the one before it.
+- **Order:** the list is built by `tools/levelgen/kakuro-compass.py`. A greedy pass picks each board from a seeded pool of unique layouts; a seeded retry is used only if a check fails.
+- **Names:** 120 names, each distinct (checked in `tests/test_levels.gd`), drawn from everyday places and seasons.
 
 ## Content runway
 
@@ -231,18 +234,18 @@ Estimates only; no solve time has been measured in play.
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 5×5 | 8 | 3 | 24 min |
-| 6×6 | 24 | 5 | 120 min |
-| 7×7 | 28 | 7 | 196 min |
-| **Total** | **60** | | **340 min ≈ 5.7 hours** |
+| 5×5 | 27 | 3 | 81 min |
+| 6×6 | 53 | 5 | 265 min |
+| 7×7 | 40 | 7 | 280 min |
+| **Total** | **120** | | **626 min ≈ 10.4 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 4.3 hours (roughly 260 minutes) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. Matching the target at this mix would need about 106 boards, or about 10 minutes on average per board. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets the target** with 26 minutes to spare on these estimates. At 15 minutes a day, the 120 boards last about 42 days. Today's board draws from the same 120, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one shows a mistake (a wrong digit is named, the board does not change), or else the run to look at (its target and row or column), or, on a second press of the same board, fills one correct square through the normal move path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; the saved journey, its position and its unlocked boards are never written while the daily board is open. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not reachable with 60 boards, so Every Board stands in for it.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 120)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; the saved journey, its position and its unlocked boards are never written while the daily board is open. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 120)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not a badge in this build; Every Board is at 120.
 
 ## Events
 

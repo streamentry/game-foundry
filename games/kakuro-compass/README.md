@@ -7,7 +7,7 @@
 1. Open `games/kakuro-compass/project.godot` in Godot 4.7.2 stable and press **F5**.
 2. Tap a light square. Enter digits **1–9** from the large keypad (or a physical keyboard). Each arrow sum must match its adjacent uninterrupted run; numbers **cannot repeat within that run**.
 3. The **Compass inspector** stays visible below the grid: the selected cell's **across** target and possible digits; its **down** target and possible digits; and the local intersection of both. These are **locally feasible values**, not a solved puzzle or a claim of global logical necessity.
-4. **Undo**, **Erase**, and **Restart** recover mistakes. A conflict is explained; a mistaken digit isn't silently overwritten. Finish all crossing sums to unlock the next of **sixty authored puzzles**, from 5×5 up to 7×7.
+4. **Undo**, **Erase**, and **Restart** recover mistakes. A conflict is explained; a mistaken digit isn't silently overwritten. Finish all crossing sums to unlock the next of **120 authored puzzles**, from 5×5 up to 7×7.
 5. Current entries and unlocked progress save locally in versioned, validated `user://` JSON.
 
 If the exported game is hosted over HTTP(S), `?level=4` opens that specific board and **Copy this challenge** prepares its URL. A downloadable ZIP and a localhost URL are **not** a public playable site.

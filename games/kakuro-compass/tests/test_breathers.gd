@@ -1,5 +1,5 @@
 extends SceneTree
-## Breather rule for the 60-board order. The score is the same formula as
+## Breather rule for the board order (boards 9, 18, ..., 108). The score is the same formula as
 ## tools/levelgen/kakuro-compass.py difficulty():
 ##   score = 1000 * (open squares + links) + 10 * longest run + total of clue targets
 ## where links = sum over runs of (run length - 1).
@@ -52,7 +52,7 @@ func _initialize() -> void:
     var scores: Array = []
     for i in range(Factory.COUNT):
         scores.append(_score(Factory.FIXTURES[i]))
-    expect(scores.size() == 60, "60 boards are scored")
+    expect(scores.size() == Factory.COUNT, "%d boards are scored" % Factory.COUNT)
 
     for i in range(scores.size()):
         print("board %2d  %-16s score %d" % [i + 1, str(Factory.FIXTURES[i]["name"]), scores[i]])
@@ -63,7 +63,9 @@ func _initialize() -> void:
             easier += 1
     expect(easier <= 2, "board 1 is among the 3 easiest boards (%d boards are easier)" % easier)
 
-    var windows: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+    var windows: Array = []
+    for board in range(9, Factory.COUNT, 9):
+        windows.append([board - 1, board + 1])
     for window in windows:
         var found: Array = []
         for board in range(window[0], window[1] + 1):

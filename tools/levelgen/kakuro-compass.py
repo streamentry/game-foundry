@@ -17,17 +17,20 @@ open cells, stopping at 2. It prunes only with sound checks (exact sum, no
 repeats, subset-sum feasibility per run), so no solution can be skipped. A level
 is accepted only when exactly one filling exists.
 
-Ramp: the new levels use progressively larger boards and denser grids. Within a
-tier, candidates are sorted by open-cell count, then by solver search nodes, and
-picked at evenly spaced positions from easiest to hardest.
+Pool and plan: unique layouts are generated per size (5x5, 6x6, 7x7) and each one
+is tagged with its ideas (idea_tags, mirrored by scripts/level_plan.gd). plan()
+then orders TARGET_COUNT boards: each idea enters on its scheduled board, no board
+uses an idea before its introduction, and each breather sits below the difficulty
+ramp. Nothing is random after the seed.
 
 Usage:
   python3 tools/levelgen/kakuro-compass.py            # report to stderr, GDScript text to stdout
-  python3 tools/levelgen/kakuro-compass.py --write    # also set COUNT and append the new
-                                                      # FIXTURES to scripts/level_factory.gd
+  python3 tools/levelgen/kakuro-compass.py --write    # also set COUNT and replace FIXTURES in
+                                                      # scripts/level_factory.gd
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import random
@@ -39,37 +42,40 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games" / "kakuro-compass" / "scripts" / "level_factory.gd"
 SEED = 20261129
-TARGET_COUNT = 60
-KEEP_EXISTING = 5  # levels 1-5 are kept verbatim; levels 6-60 are regenerated
+TARGET_COUNT = 120
 DIGITS = frozenset(range(1, 10))
-POOL_FACTOR = 4
-
-# Each tier: board size, number of new levels, black-cell ratio range for the
-# interior, and the open-cell range accepted for that tier.
-TIERS = [
-    {"size": 5, "levels": 3, "black": (0.3, 0.5), "open": (7, 8)},
-    {"size": 6, "levels": 24, "black": (0.25, 0.45), "open": (8, 16)},
-    {"size": 7, "levels": 28, "black": (0.25, 0.50), "open": (12, 22)},
+# Unique layouts generated per size. The pool comes from SEED alone, so the output does not
+# depend on the factory file it replaces.
+POOL_TIERS = [
+    {"size": 5, "want": 160, "black": (0.3, 0.5), "open": (6, 10)},
+    {"size": 6, "want": 420, "black": (0.25, 0.45), "open": (8, 20)},
+    {"size": 7, "want": 420, "black": (0.25, 0.50), "open": (12, 26)},
 ]
-
-# Names for levels 9..60, short and original, in the game's existing tone.
-NEW_NAMES = [
-    # 5x5 tier, levels 6-8
-    "Dusk ferry", "Pale harbor", "Willow yard",
-    # 6x6 tier, levels 9-32
-    "Quiet sums", "Brass fence", "Tall reeds", "Paper lanterns", "Plum orchard",
-    "Harbor lamps", "Tin roof", "Long shadow", "Maple sum", "Shell path",
-    "Lantern row", "Hazel ridge", "Cedar steps", "Ivory wall", "Gilded gate",
-    "Still water", "Autumn mill", "Sparrow lane", "Thread garden", "Copper bell",
-    "Wide meadow", "River knot", "Velvet gate", "Night orchard",
-    # 7x7 tier, levels 33-60
-    "Open ledger", "Stone lantern", "Harvest road", "Clover field", "Granite steps",
-    "Owl hollow", "Pearl crossing", "Morning ferry", "Glass garden", "Ember road",
-    "Field of sums", "Deep forest", "Winter arch", "Golden hour", "Tidy square",
-    "Far meadow", "Ashen tower", "Quiet harbor", "Cobalt market", "Wren landing",
-    "Silver ferry", "Kiln yard", "Old lighthouse", "Marigold path", "Twilight arch",
-    "Juniper hill", "Compass rose", "Dawn crossing",
+# Estimated minutes per board (unmeasured), used for the runway in DESIGN.md.
+MINUTES = {5: 3, 6: 5, 7: 7}
+# 1-based board numbers that must be breathers: 9, 18, ..., 108.
+BREATHERS = tuple(range(9, TARGET_COUNT, 9))
+# plan() retries with seeded noise on the candidate costs if the first order fails a check.
+# plan() retries with seeded noise on the candidate costs if the first order fails a check.
+PLAN_TRIES = 300
+PLAN_NOISE = 0.02
+# Cost added to a board that does not reuse the idea introduced just before it (the test step).
+TEST_PENALTY = 1.0
+# Idea schedule: board that introduces the idea -> idea tag. Board 1 uses only the core idea.
+# Gaps between introductions are at most 12 (MAX_IDEA_GAP) and the last one is board 108 or later.
+# 5x5 boards can only use the core and the forced and cross ideas, so those come first.
+# sparse comes before big_sum because nearly every big-sum layout is also sparse; otherwise
+# big_sum could not be used again on the boards right after its introduction.
+IDEA_SCHEDULE = [
+    (1, "short"), (2, "forced_pair"), (4, "forced_long"), (11, "cross_force"),
+    (22, "size6"), (33, "run4"), (44, "sparse"), (55, "big_sum"), (66, "dense"),
+    (77, "size7"), (88, "run5"), (98, "crowded"), (108, "double_cross"),
 ]
+MAX_IDEA_GAP = 12
+NAME_HEADS = ["Amber", "Birch", "Coral", "Dune", "Fern", "Gale", "Heath", "Indigo", "Jade", "Kelp",
+              "Larch", "Moss", "Opal", "Pine", "Quill", "Reed", "Sage", "Thistle", "Umber", "Violet"]
+NAME_TAILS = ["gate", "lane", "path", "ridge", "hollow", "field", "lantern", "ferry", "orchard",
+              "shore", "garden", "bridge", "mill", "yard", "arch", "steps", "pond", "wood", "brook", "bank"]
 
 
 def open_cell_set(mask: list[str]) -> set[tuple[int, int]]:
@@ -362,12 +368,81 @@ def build_candidate(size: int, mask: list[str], rng: random.Random) -> dict[str,
             "open": len(fill)}
 
 
-def generate_tier(size: int, rng: random.Random, tier: dict[str, Any],
-                  seen: set[tuple]) -> tuple[list[dict[str, Any]], int, int]:
-    want = tier["levels"]
-    pool = []
+@functools.lru_cache(maxsize=None)
+def subset_masks(k: int, total: int) -> tuple[int, ...]:
+    """Bitmasks (bit d-1 set for digit d) of every k-set of distinct digits 1-9 summing to total."""
+    found = []
+    for m in range(1, 512):
+        bits = [d for d in range(1, 10) if (m >> (d - 1)) & 1]
+        if len(bits) == k and sum(bits) == total:
+            found.append(m)
+    return tuple(found)
+
+
+def idea_tags(entry: dict[str, Any]) -> set[str]:
+    """Ideas a board uses, from its mask and clue list only (mirror of level_plan.gd ideas_in).
+
+    Two- and three-square runs are one idea (short): a 5x5 board can never use one without
+    the other, so they cannot arrive one at a time.
+    """
+    mask = entry["mask"]
+    n = len(mask)
+    open_n = sum(row.count(".") for row in mask)
+    runs = runs_from_clues(mask, entry["clues"])
+    lengths = [len(cells) for _, cells, _ in runs]
+    longest = max(lengths)
+    interior = (n - 2) * (n - 2)
+    tags: set[str] = set()
+    if any(length in (2, 3) for length in lengths):
+        tags.add("short")
+    if longest >= 4:
+        tags.add("run4")
+    if longest >= 5:
+        tags.add("run5")
+    unions = []
+    for _, cells, target in runs:
+        found = subset_masks(len(cells), target)
+        union = 0
+        for m in found:
+            union |= m
+        unions.append(union)
+        if len(found) == 1 and len(cells) == 2:
+            tags.add("forced_pair")
+        if len(found) == 1 and len(cells) >= 3:
+            tags.add("forced_long")
+    if any(target >= 30 for _, _, target in runs):
+        tags.add("big_sum")
+    if n == 6:
+        tags.add("size6")
+    if n == 7:
+        tags.add("size7")
+    if n >= 6 and open_n * 5 >= 3 * interior:
+        tags.add("dense")
+    if n >= 6 and open_n * 2 <= interior:
+        tags.add("sparse")
+    if len(runs) >= 11:
+        tags.add("crowded")
+    across: dict[tuple[int, int], int] = {}
+    down: dict[tuple[int, int], int] = {}
+    for k, (direction, cells, _) in enumerate(runs):
+        for cell in cells:
+            (across if direction == "A" else down)[cell] = k
+    forced_cells = sum(
+        1 for cell, a in across.items()
+        if cell in down and bin(unions[a] & unions[down[cell]]).count("1") == 1)
+    if forced_cells >= 1:
+        tags.add("cross_force")
+    if forced_cells >= 2:
+        tags.add("double_cross")
+    return tags
+
+
+def gen_pool(size: int, want: int, rng: random.Random, tier: dict[str, Any],
+             seen: set[tuple]) -> tuple[list[dict[str, Any]], int]:
+    """Unique, uniquely solvable layouts of one size. Names are assigned later."""
+    pool: list[dict[str, Any]] = []
     attempts = 0
-    while len(pool) < want * POOL_FACTOR and attempts < 400000:
+    while len(pool) < want and attempts < 2000000:
         attempts += 1
         mask = random_mask(size, rng, *tier["black"])
         if not valid_mask(mask):
@@ -378,24 +453,116 @@ def generate_tier(size: int, rng: random.Random, tier: dict[str, Any],
         candidate = build_candidate(size, mask, rng)
         if candidate is None:
             continue
-        runs = runs_from_clues(mask, candidate["clues"])
-        key = signature(mask, runs)
+        key = signature(mask, runs_from_clues(mask, candidate["clues"]))
         if key in seen:
             continue
         seen.add(key)
         pool.append(candidate)
-    if len(pool) < want:
-        raise SystemExit("tier size %d: only %d unique levels found, need %d"
-                         % (size, len(pool), want))
-    pool.sort(key=lambda p: (p["open"], p["nodes"]))
-    picks = [pool[round(i * (len(pool) - 1) / (want - 1))] for i in range(want)]
-    return picks, attempts, len(pool)
+    return pool, attempts
 
 
-def parse_existing(text: str) -> list[dict[str, Any]]:
-    start = text.index("const FIXTURES: Array = [") + len("const FIXTURES: Array = ")
-    end = text.index("\n]\n\n\nstatic func make")
-    return json.loads(text[start:end + 2])
+def _try_plan(pool: list[dict[str, Any]], tags: list[set[str]], scores: list[int],
+              intro: dict[int, str], jitter: random.Random, noise: float) -> list[int] | None:
+    """Greedy order. Every board uses only ideas introduced so far, and no board after board 1
+    scores below board 1 (so board 1 stays among the 3 easiest).
+
+    A normal board is the unused layout closest to a ramp that climbs from the board-1 score
+    to the hardest pool score. A breather is the easiest unused layout that is still allowed,
+    so it dips below its neighbours. An introduction board must use its new idea; the board
+    after one should use it too (test) when a layout allows it. Ties and noise come from the
+    seeded jitter, so retries explore nearby orders.
+    """
+    floor = min(scores[i] for i in range(len(pool)) if tags[i] == {"short"})
+    span = max(scores) - floor
+    used: set[int] = set()
+    introduced: set[str] = set()
+    order: list[int] = []
+    for p in range(1, TARGET_COUNT + 1):
+        new = intro.get(p)
+        if new is not None:
+            introduced.add(new)
+        previous = intro.get(p - 1)
+        breather = p in BREATHERS
+        target = floor + span * (p - 1) / (TARGET_COUNT - 1)
+        best: int | None = None
+        best_cost: tuple[float, int] | None = None
+        for i in range(len(pool)):
+            if i in used:
+                continue
+            t = tags[i]
+            if not t or not t <= introduced:
+                continue
+            if new is not None and new not in t:
+                continue
+            if p > 1 and scores[i] < floor:
+                continue
+            if breather:
+                cost = (scores[i] - floor) / span
+            else:
+                cost = abs(scores[i] - target) / span
+            cost += noise * jitter.random()
+            if previous is not None and previous not in t:
+                cost += TEST_PENALTY
+            if best_cost is None or (cost, i) < best_cost:
+                best, best_cost = i, (cost, i)
+        if best is None:
+            return None
+        used.add(best)
+        order.append(best)
+    return order
+
+
+def plan(pool: list[dict[str, Any]]) -> list[int]:
+    """Pick and order TARGET_COUNT boards from the pool. Returns pool indices in play order."""
+    tags = [idea_tags(e) for e in pool]
+    scores = [difficulty(e) for e in pool]
+    intro = dict(IDEA_SCHEDULE)
+    for attempt in range(PLAN_TRIES):
+        jitter = random.Random(SEED + attempt)
+        noise = 0.0 if attempt == 0 else PLAN_NOISE
+        order = _try_plan(pool, tags, scores, intro, jitter, noise)
+        if order is None:
+            continue
+        entries = [pool[i] for i in order]
+        if check_plan(entries)[0] or breather_report(entries)[0]:
+            continue
+        print("plan: attempt %d" % attempt, file=sys.stderr)
+        return order
+    raise SystemExit("no board order meets the idea schedule and the breather rule")
+
+
+def check_plan(entries: list[dict[str, Any]]) -> tuple[list[str], list[int]]:
+    """Mirror of tests/test_level_plan.gd. Returns (failures, board numbers that add an idea)."""
+    failures: list[str] = []
+    tags = [idea_tags(e) for e in entries]
+    seen: set[str] = set()
+    new_at: list[int] = []
+    for p, t in enumerate(tags, start=1):
+        new = t - seen
+        if len(new) > 1:
+            failures.append("board %d adds %d ideas" % (p, len(new)))
+        if new:
+            new_at.append(p)
+        seen |= t
+    if len(tags[0]) > min(len(t) for t in tags):
+        failures.append("board 1 does not have the fewest ideas")
+    for a, b in zip(new_at, new_at[1:]):
+        if b - a > MAX_IDEA_GAP:
+            failures.append("ideas arrive %d boards apart (boards %d and %d)" % (b - a, a, b))
+    if new_at[-1] < TARGET_COUNT - MAX_IDEA_GAP:
+        failures.append("last new idea at board %d, needs board %d or later"
+                        % (new_at[-1], TARGET_COUNT - MAX_IDEA_GAP))
+    return failures, new_at
+
+
+def assign_names(entries: list[dict[str, Any]], used: set[str]) -> list[dict[str, Any]]:
+    free = [h + " " + t for h in NAME_HEADS for t in NAME_TAILS]
+    free = [name for name in free if len(name) <= 14 and name not in used]
+    names = iter(free)
+    named = []
+    for e in entries:
+        named.append(e if "name" in e else dict(e, name=next(names)))
+    return named
 
 
 def entry_text(name: str, mask: list[str], clues: list[list[Any]], answer: list[list[int]]) -> str:
@@ -408,9 +575,6 @@ def entry_text(name: str, mask: list[str], clues: list[list[Any]], answer: list[
 
 def canonical_key(mask: list[str], runs: list[tuple[str, list[tuple[int, int]], int]]) -> tuple:
     return signature(mask, runs)
-
-
-BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers that must be breathers
 
 
 def difficulty(entry: dict[str, Any]) -> int:
@@ -434,68 +598,11 @@ def difficulty(entry: dict[str, Any]) -> int:
     return 1000 * (open_n + links) + 10 * longest + total
 
 
-def _deal(members: list[int], caps: list[int], offset: int, flip: bool,
-          scores: list[int]) -> list[list[int]]:
-    """Snake-deal one size band into its blocks, then sort each block ascending by score."""
-    count = len(caps)
-    fwd = [(offset + j) % count for j in range(count)]
-    bwd = list(reversed(fwd))
-    snake: list[int] = []
-    for p in range(len(members)):
-        snake.extend(bwd if ((p % 2 == 0) != flip) else fwd)
-    blocks: list[list[int]] = [[] for _ in caps]
-    pos = 0
-    for i in members:
-        while len(blocks[snake[pos]]) >= caps[snake[pos]]:
-            pos += 1
-        blocks[snake[pos]].append(i)
-        pos += 1
-    for block in blocks:
-        block.sort(key=lambda i: (scores[i], i))
-    return blocks
-
-
-def breather_order(entries: list[dict[str, Any]]) -> list[int]:
-    """Fixed permutation: new position i holds entries[order[i]].
-
-    Size bands stay in ascending order (5x5, then 6x6, then 7x7). Each band is cut into
-    blocks that start at a breather position. Each block is filled by snake-dealing the
-    band's boards in score order, then sorted ascending, so each block starts low and
-    climbs, and the next block starts low again: a sawtooth.
-    For each band the deal offset and direction are tried in a fixed order; the first
-    combination that meets the breather rule (breather_report) is used. No randomness.
-    """
-    if len(entries) != TARGET_COUNT:
-        raise SystemExit("breather_order needs %d boards, got %d" % (TARGET_COUNT, len(entries)))
-    scores = [difficulty(e) for e in entries]
-    bands: list[tuple[list[int], list[int]]] = []
-    lo = 1
-    for size in sorted({len(e["mask"]) for e in entries}):
-        members = [i for i, e in enumerate(entries) if len(e["mask"]) == size]
-        members.sort(key=lambda i: (scores[i], i))
-        hi = lo + len(members) - 1
-        starts = [lo] + [b for b in BREATHERS if lo < b <= hi]
-        ends = [s - 1 for s in starts[1:]] + [hi]
-        caps = [e - s + 1 for s, e in zip(starts, ends)]
-        bands.append((members, caps))
-        lo = hi + 1
-    options = [[(off, flip) for off in range(len(caps)) for flip in (False, True)]
-               for _, caps in bands]
-    for combo in itertools.product(*options):
-        order: list[int] = []
-        for (members, caps), (off, flip) in zip(bands, combo):
-            for block in _deal(members, caps, off, flip, scores):
-                order.extend(block)
-        if not breather_report([entries[i] for i in order])[0]:
-            return order
-    raise SystemExit("no block layout meets the breather rule")
-
-
 def breather_report(entries: list[dict[str, Any]]) -> tuple[list[str], list[tuple[int, int, float, int]]]:
     """Check the breather rule on an ordered list. Returns (failures, rows of breather checks)."""
     scores = [difficulty(e) for e in entries]
     failures = []
-    if scores[0] != min(scores) or sorted(scores)[2] < scores[0]:
+    if sum(1 for s in scores if s < scores[0]) > 2:
         failures.append("board 1 is not among the 3 easiest")
     rows = []
     for b in BREATHERS:
@@ -508,107 +615,68 @@ def breather_report(entries: list[dict[str, Any]]) -> tuple[list[str], list[tupl
     return failures, rows
 
 
-def reorder_existing() -> None:
-    """Permute the 60 committed boards into breather order. Content is not changed."""
-    text = FACTORY.read_text()
-    entries = parse_existing(text)
-    for idx, entry in enumerate(entries):
-        errors, _, _ = verify_entry(entry)
-        if errors:
-            raise SystemExit("board %d (%s) fails verification: %s"
-                             % (idx + 1, entry["name"], "; ".join(errors)))
-    order = breather_order(entries)
-    ordered = [entries[i] for i in order]
-    failures, _ = breather_report(ordered)
-    if failures:
-        raise SystemExit("breather rule not met: " + "; ".join(failures))
-    for new_no, old_idx in enumerate(order, start=1):
-        print("new %2d <- old %2d  score %2d  %s"
-              % (new_no, old_idx + 1, difficulty(entries[old_idx]), entries[old_idx]["name"]),
-              file=sys.stderr)
-    start_marker = "const FIXTURES: Array = ["
-    end_marker = "\n]\n\n\nstatic func make"
-    block = ",\n".join(entry_text(e["name"], e["mask"], e["clues"], e["answer"]) for e in ordered)
-    head = text[:text.index(start_marker) + len(start_marker)]
-    tail = text[text.index(end_marker):]
-    FACTORY.write_text(head + "\n" + block + tail)
-    print("reordered %s" % FACTORY, file=sys.stderr)
-
-
 def main() -> None:
-    if "--reorder" in sys.argv:
-        reorder_existing()
-        return
     write = "--write" in sys.argv
     text = FACTORY.read_text()
-    existing = parse_existing(text)
-    if len(existing) < KEEP_EXISTING:
-        raise SystemExit("factory has fewer than %d levels to keep" % KEEP_EXISTING)
-    kept = existing[:KEEP_EXISTING]
     failures: list[str] = []
-    report: list[tuple] = []
-
-    for idx, entry in enumerate(kept):
-        errors, count, nodes = verify_entry(entry)
-        if errors:
-            failures.append("level %d (%s): %s" % (idx + 1, entry["name"], "; ".join(errors)))
-        report.append((idx + 1, entry["name"], len(entry["mask"]),
-                       sum(row.count(".") for row in entry["mask"]), len(entry["clues"]), nodes))
-
-    if len(kept) + sum(t["levels"] for t in TIERS) != TARGET_COUNT:
-        raise SystemExit("tier plan does not add up to %d levels" % TARGET_COUNT)
-    if len(NEW_NAMES) != TARGET_COUNT - KEEP_EXISTING:
-        raise SystemExit("need %d new names, have %d" % (TARGET_COUNT - KEEP_EXISTING, len(NEW_NAMES)))
-
     rng = random.Random(SEED)
-    seen = {signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) for e in kept}
-    emitted: list[dict] = []
-    for tier in TIERS:
-        picks, attempts, pool_size = generate_tier(tier["size"], rng, tier, seen)
-        print("tier %dx%d: %d attempts, %d unique candidates, %d picked"
-              % (tier["size"], tier["size"], attempts, pool_size, len(picks)), file=sys.stderr)
-        for pick in picks:
-            k = KEEP_EXISTING + len(emitted)
-            emitted.append({"name": NEW_NAMES[k - KEEP_EXISTING], "mask": pick["mask"],
-                            "clues": pick["clues"], "answer": pick["answer"]})
+    seen: set[tuple] = set()
+    pool: list[dict[str, Any]] = []
+    for tier in POOL_TIERS:
+        made, attempts = gen_pool(tier["size"], tier["want"], rng, tier, seen)
+        print("pool %dx%d: %d attempts, %d unique layouts"
+              % (tier["size"], tier["size"], attempts, len(made)), file=sys.stderr)
+        pool.extend(made)
 
-    all_entries = kept + emitted
-    for entry in emitted:
-        errors, count, nodes = verify_entry(entry)
-        level_no = len(report) + 1
-        if errors:
-            failures.append("level %d (%s): %s" % (level_no, entry["name"], "; ".join(errors)))
-        report.append((level_no, entry["name"], len(entry["mask"]),
-                       sum(row.count(".") for row in entry["mask"]), len(entry["clues"]), nodes))
+    order = plan(pool)
+    entries = assign_names([pool[i] for i in order], set())
+    if len(entries) != TARGET_COUNT:
+        raise SystemExit("plan built %d boards, need %d" % (len(entries), TARGET_COUNT))
 
-    if len(all_entries) != TARGET_COUNT:
-        failures.append("expected %d levels, built %d" % (TARGET_COUNT, len(all_entries)))
-    names = [e["name"] for e in all_entries]
-    if len(set(names)) != len(names):
-        failures.append("duplicate level names")
-    sigs = [signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) for e in all_entries]
-    if len(set(sigs)) != len(sigs):
-        failures.append("duplicate level layouts (up to rotation and reflection)")
+    plan_failures, new_at = check_plan(entries)
+    breather_failures, rows = breather_report(entries)
+    failures += plan_failures + breather_failures
+    tags = [idea_tags(e) for e in entries]
 
-    print("%-6s %-18s %-5s %-5s %-6s %s" % ("level", "name", "size", "open", "runs", "nodes"),
-          file=sys.stderr)
-    for level_no, name, size, open_n, runs_n, nodes in report:
-        print("%-6d %-18s %-5s %-5d %-6d %d" % (level_no, name, "%dx%d" % (size, size),
-                                              open_n, runs_n, nodes), file=sys.stderr)
+    print("%-6s %-18s %-5s %-5s %-6s %-7s %s" % ("board", "name", "size", "open", "runs",
+          "score", "new idea"), file=sys.stderr)
+    seen_tags: set[str] = set()
+    for p, e in enumerate(entries, start=1):
+        new = sorted(tags[p - 1] - seen_tags)
+        seen_tags |= tags[p - 1]
+        print("%-6d %-18s %-5s %-5d %-6d %-7d %s" % (
+            p, e["name"], "%dx%d" % (len(e["mask"]), len(e["mask"])),
+            sum(row.count(".") for row in e["mask"]), len(e["clues"]), difficulty(e),
+            ", ".join(new)), file=sys.stderr)
+
+    minutes = sum(MINUTES[len(e["mask"])] for e in entries)
     by_size: dict[int, int] = {}
-    for _, _, size, _, _, _ in report:
-        by_size[size] = by_size.get(size, 0) + 1
-    print("levels: %d  sizes: %s" % (len(all_entries),
-          ", ".join("%dx%d=%d" % (s_, s_, c) for s_, c in sorted(by_size.items()))), file=sys.stderr)
+    for e in entries:
+        by_size[len(e["mask"])] = by_size.get(len(e["mask"]), 0) + 1
+    print("breathers: " + ", ".join("%d (%d < %.0f)" % (b, score, avg)
+          for b, score, avg, _ in [(r[0], r[1], r[2], r[3]) for r in rows]), file=sys.stderr)
+    print("runway: %s = %d min (%.1f h)" % (
+        " + ".join("%d x %dx%d at %d min" % (c, s, s, MINUTES[s]) for s, c in sorted(by_size.items())),
+        minutes, minutes / 60), file=sys.stderr)
 
+    for idx, entry in enumerate(entries, start=1):
+        errors, _, _ = verify_entry(entry)
+        if errors:
+            failures.append("board %d (%s): %s" % (idx, entry["name"], "; ".join(errors)))
+    names = [e["name"] for e in entries]
+    if len(set(names)) != len(names):
+        failures.append("duplicate board names")
+    sigs = [signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) for e in entries]
+    if len(set(sigs)) != len(sigs):
+        failures.append("duplicate board layouts (up to rotation and reflection)")
     if failures:
         for line in failures:
             print("FAIL: " + line, file=sys.stderr)
         raise SystemExit(1)
-    print("all %d levels verified: unique solution, distinct names and layouts "
-          "under the 8 symmetries" % len(all_entries), file=sys.stderr)
+    print("all %d boards verified: unique solution, plan and breather checks, distinct names and "
+          "layouts under the 8 symmetries" % len(entries), file=sys.stderr)
 
-    block = ",\n".join(entry_text(e["name"], e["mask"], e["clues"], e["answer"]) for e in all_entries)
+    block = ",\n".join(entry_text(e["name"], e["mask"], e["clues"], e["answer"]) for e in entries)
     print(block)
     if write:
         new_text = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % TARGET_COUNT, text, count=1)

@@ -42,14 +42,26 @@ func _initialize() -> void:
 
     var simple: Dictionary = Factory.make(0)
     var entries: Array = Rules.empty_entries(simple)
-    expect(Rules.open_cell(simple, 7), "first playable cell is index 7")
+    # The first board changed with the board list, so the cell is found from its data: an
+    # open square in an across run whose sum is 9 or less. A 9 there leaves no room for the rest.
+    var probe := -1
+    for index in range(int(simple["size"]) * int(simple["size"])):
+        if not Rules.open_cell(simple, index):
+            continue
+        var across: Dictionary = Rules.intersecting(simple, index)["across"]
+        var short_run: bool = (across["cells"] as Array).size() >= 2 and int(across["target"]) < 9
+        if short_run:
+            probe = index
+            break
+    expect(probe >= 0, "board 1 has an across run of two or more squares with a sum under 9")
+    expect(Rules.open_cell(simple, probe), "probe square is playable")
     expect(not Rules.open_cell(simple, 0), "black cell cannot be edited")
     expect(not Rules.valid_entries(simple, [0, 1]), "wrong-length saved board rejected")
     expect(not Rules.valid_entries(simple, entries + ["bad"]), "invalid saved board rejected")
-    expect(Rules.candidates(simple, entries, 7)["both"].size() > 0,
+    expect(Rules.candidates(simple, entries, probe)["both"].size() > 0,
         "initial blank grid has candidate combinations")
-    entries[7] = 9
-    expect(not Rules.run_possible(Rules.intersecting(simple, 7)["across"], entries),
+    entries[probe] = 9
+    expect(not Rules.run_possible(Rules.intersecting(simple, probe)["across"], entries),
         "too-large digit invalidates across sum")
     expect(Rules.status(simple, entries).contains("conflicts"), "invalid run shows explanation")
     print("Kakuro rules: %d checks, %d failures" % [checks, failures])
