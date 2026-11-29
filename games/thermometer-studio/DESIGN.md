@@ -160,3 +160,67 @@ Reduced motion is a visible toggle, "Reduce motion", in the controls area, saved
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Calm, exact lab puzzles for adults 40+: fill each glass from its bulb so every row and column total matches, with one fair answer on each of 60 boards (adults 40+; primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next board
+(row and      (which        (tap bulb: fill      (liquid rises,  (status "All
+ column        bulb or       first segment;       "2/3" becomes   thermometers...",
+ totals,       tip to        tap tip: fill        "3/3 OK",       badge line,
+ bulbs,        fill next)    both; tap again      status line)    Next unlocks)
+ tips)                       empties)
+                 ^                                                  |
+                 |_________ Undo, Restart, Hint (nudge, then reveal) _|
+                 Today's board runs the same loop on the shared daily board.
+```
+
+## Level plan
+
+All 60 boards are 4 × 4 with eight thermometers (16 cells), so difficulty comes from the clues, not the grid. Figures below are counted from `scripts/level_factory.gd`; they are not solver timings.
+
+| Levels | Mean total liquid | Mean full (two-segment) tubes | Mean zero-total lines | Mean full-total lines |
+| --- | --- | --- | --- | --- |
+| 1–10 | 6.4 | 1.8 | 1.8 | 0.5 |
+| 11–20 | 5.8 | 1.8 | 1.8 | 0.4 |
+| 21–30 | 6.9 | 2.2 | 1.2 | 0.3 |
+| 31–40 | 8.6 | 3.2 | 0.6 | 0.8 |
+| 41–50 | 9.5 | 3.5 | 0.2 | 1.5 |
+| 51–60 | 11.6 | 4.6 | 0.0 | 2.5 |
+
+**Rules and where they first appear.** Bulb-first fill is in every board. A zero-total line (forced empties) first appears at level 2, mixed in with other rules. A full-total line (forced fills) and a full two-segment tube both first appear at level 1, mixed in. Levels 7–10 are the only run where a rule is taught alone: empties are the whole deduction on level 7 (one thermometer to fill, six zero totals) and on levels 8–10 (three thermometers). Full-total lines are never isolated. Combined rules appear from level 2 on, and the mix grows steadily toward level 60. The order is therefore not an introduce, test, combine ladder; see the gap noted below.
+
+**Breathers (L6).** Level 7, North Chamber, is the clear breather: one thermometer to fill. Levels 8–10 are also easy (three thermometers each). After level 10 no board is clearly easier than its neighbours; levels 11 and 17 (total liquid 4) are the lightest after that, and they are mild dips. The checklist target of a breather every 8–10 levels is met for levels 1–10 only and is not met from level 11 to level 60.
+
+**Names (L9).** 60 level names, all distinct, each two words (for example "Copper Glass", "Winter Workshop", "North Chamber"). The names carry loose themes (metals, weather, river and garden words), but the data has no pack structure, so the journey does not yet feel like chapters.
+
+**Gaps to resolve, not changed in this pass:** no isolated introduction for full-total lines, no breather after level 10, and no themed packs. Reordering or re-authoring levels is a level-design change and needs its own review.
+
+## Content runway
+
+Estimate, not measured: a first solve takes about 4 to 6 minutes, so the 60 boards hold about 4 to 6 hours of new play (60 × 4 to 60 × 6 minutes). The checklist target is 10 hours at 15 minutes a day, which is 600 minutes. **The game falls short:** it reaches roughly 40 to 60 percent of the target. Today's board does not add to this, because it draws from the same 60 boards (stride 37, so the daily cycle repeats every 60 days). A measured median solve time from playtests is needed before the runway is trusted.
+
+## Hints, daily board and badges
+
+**Hints (G8).** The Hint button works in two presses on the same board, managed by `scripts/hint_log.gd`. The first press is a nudge: it points at an overfilled thermometer (a "mistake"), the row or column whose open squares must all fill or all stay empty, a thermometer whose totals leave one fill level, or else the thermometer with the fewest options (`scripts/hints.gd`). Nothing on the board changes. A second press on an unchanged board is a reveal: one thermometer is set to its answer through the normal, undoable move path. Hints are free and unlimited. The count of reveals per level is kept on the device and shown in the solve message ("Solved with 2 hints."); it is never scored. In Today's board the hint key is `Daily.level_key(today)`.
+
+**Today's board (P3).** The button "Today's board" plays `Daily.index_for(Daily.today(), 60)`. Entering it stores the journey level, its progress and the unlocked count in memory, then loads the daily board with blank entries. While it is on screen the saved file keeps the journey position, Previous and Next are off, and a daily move never changes unlocks. The button then reads "Back to my boards" and returns to the saved journey level and its progress. A daily solve calls `Daily.record_solve(today)` and the label under the button shows `Daily.status_text(today)`, for example "Today's board is solved." The daily board's own progress is not saved, so closing the app during it returns the player to the journey; the solve itself is kept.
+
+**Badges and the visible journey (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 60)`. A newly reached badge (10, 25, 50, or every board) is appended to the solve message. A line under the heading shows `Milestones.badges_text(60)` and `Milestones.next_text(60)` joined by "  •  ", for example "9 more boards to the First Ten badge." A daily solve does not count toward badges.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: with no save file, `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` once per solve (journey: `Milestones.record`; daily: `Daily.record_solve`). |
+| Level quit | No hook. The app has no quit handler; Previous, Next, Today's board and Back to my boards replace the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve). |

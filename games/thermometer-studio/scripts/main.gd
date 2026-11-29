@@ -10,14 +10,21 @@ const Palette = preload("res://scripts/palette.gd")
 const TubeView = preload("res://scripts/tube_view.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const CELL: float = 65.0
 const GAP: float = 4.0
 const FILL_SECONDS: float = 0.16
+const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
+const DAILY_BACK_HELP: String = "Returns to your journey board. Your progress there is unchanged."
 
 var state: Dictionary = {}
 var level: Dictionary = {}
+## Undo snapshots: {"entries": [...], "unlocked": int}, newest last.
 var history: Array = []
+## Journey position while Today's board is on screen; empty when playing the journey.
+var journey: Dictionary = {}
 var cells: Array = []
 var tube_views: Array = []
 var counter_ok: Array = []
@@ -29,12 +36,15 @@ var board_grid: GridContainer
 var row_labels: Array = []
 var col_labels: Array = []
 var heading: Label
+var badges_label: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
 var hint_button: Button
+var daily_button: Button
+var daily_label: Label
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
@@ -159,6 +169,8 @@ func _build_ui() -> void:
     column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    badges_label = _label("", 16)
+    column.add_child(badges_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     var side: float = CELL * 5.0 + GAP * 4.0
@@ -202,6 +214,11 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = DAILY_HELP
+    column.add_child(daily_button)
+    daily_label = _label("", 16)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
@@ -288,18 +305,21 @@ func _set_entry(tube: int, value: int) -> void:
     var was_solved: bool = Rules.complete(level, state["entries"])
     var tube_view: Control = tube_views[tube]
     motion.press(tube_view)
-    history.append(state["entries"].duplicate())
+    history.append({"entries": state["entries"].duplicate(), "unlocked": int(state["unlocked"])})
     if history.size() > 50:
         history.pop_front()
     if not Progress.update(state, tube, value):
         history.pop_back()
         return
+    if not journey.is_empty():
+        state["unlocked"] = journey["unlocked"]   # a daily board never unlocks journey boards
     _save()
     _refresh()
     motion.pop(tube_view)
     if Rules.status(level, state["entries"]).begins_with("Too much"):
         motion.shake(tube_view)
     if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
         motion.sweep(tube_views, Palette.FOCUS)
         motion.celebrate(self, board.get_global_rect().get_center(),
             [Palette.ACCENT, Palette.SUCCESS, Palette.SURFACE])
@@ -333,7 +353,46 @@ func _hint() -> void:
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", Palette.INK)
 
+## Solve bookkeeping. A journey board feeds the badges; Today's board feeds the streak.
+## Runs after _refresh(), so it adds to the solve message and refreshes its labels.
+func _on_solved() -> void:
+    if journey.is_empty():
+        var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        _refresh_milestones()
+        if not line.is_empty():
+            feedback.text += " " + line
+        return
+    Daily.record_solve(Daily.today())
+    daily_label.text = Daily.status_text(Daily.today())
+
+func _toggle_daily() -> void:
+    if journey.is_empty():
+        _enter_daily()
+    else:
+        _leave_daily()
+
+## Puts today's shared board on screen. The journey level, its progress and the
+## unlocked count are kept aside in `journey` and saved unchanged until we return.
+func _enter_daily() -> void:
+    journey = {"level": int(state["level"]), "entries": state["entries"].duplicate(),
+        "unlocked": int(state["unlocked"])}
+    state["level"] = Daily.index_for(Daily.today(), Factory.COUNT)
+    state["entries"] = Rules.blank(Factory.make(int(state["level"])))
+    _load_level()
+    motion.slide_swap(board, 1)
+
+func _leave_daily() -> void:
+    state["level"] = journey["level"]
+    state["entries"] = journey["entries"]
+    state["unlocked"] = journey["unlocked"]
+    journey = {}
+    _save()
+    _load_level()
+    motion.slide_swap(board, -1)
+
 func _level_key() -> String:
+    if not journey.is_empty():
+        return Daily.level_key(Daily.today())
     return str(int(state["level"]))
 
 func _tube_cell_ids(tube: int) -> Array:
@@ -345,7 +404,9 @@ func _tube_cell_ids(tube: int) -> Array:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var snapshot: Dictionary = history.pop_back()
+    state["entries"] = snapshot["entries"]
+    state["unlocked"] = snapshot["unlocked"]
     _save()
     _refresh()
 
@@ -358,7 +419,7 @@ func _restart() -> void:
     _stagger()
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if not journey.is_empty() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -366,7 +427,7 @@ func _next() -> void:
     motion.slide_swap(board, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if not journey.is_empty() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -381,8 +442,12 @@ func _set_counter(item: Label, actual: int, target: int) -> bool:
     return ok
 
 func _refresh(animate: bool = true) -> void:
-    heading.text = "EXPERIMENT %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if journey.is_empty():
+        heading.text = "EXPERIMENT %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    else:
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    _refresh_milestones()
     var instant: bool = reduced_motion or not animate
     for i in range(tube_views.size()):
         tube_views[i].animate_fill(float(state["entries"][i]), FILL_SECONDS, instant)
@@ -432,8 +497,7 @@ func _refresh(animate: bool = true) -> void:
     feedback.add_theme_color_override("font_color", color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    _update_daily_controls()
 
 func _on_reduce_toggled(on: bool) -> void:
     reduced_motion = on
@@ -461,9 +525,34 @@ func _save_reduced_motion(on: bool) -> bool:
     file.close()
     return true
 
+## While Today's board is on screen, the saved file holds the journey position.
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = state
+    if not journey.is_empty():
+        saved = state.duplicate()
+        saved["level"] = journey["level"]
+        saved["entries"] = journey["entries"]
+        saved["unlocked"] = journey["unlocked"]
+    if not Progress.save(saved):
         push_warning("Thermometer Studio could not save locally.")
+
+func _refresh_milestones() -> void:
+    var parts := PackedStringArray()
+    for text in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if not str(text).is_empty():
+            parts.append(str(text))
+    badges_label.text = "  •  ".join(parts)
+
+## Button text, its accessibility text, the status line and the level controls for
+## the current mode. Previous and Next are off during Today's board.
+func _update_daily_controls() -> void:
+    var in_daily: bool = not journey.is_empty()
+    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_description = DAILY_BACK_HELP if in_daily else DAILY_HELP
+    daily_label.text = Daily.status_text(Daily.today())
+    next_button.disabled = in_daily or not Progress.can_advance(state)
+    prev_button.disabled = in_daily or int(state["level"]) == 0
 
 func _share() -> void:
     var message: String = "Thermometer Studio: can you balance experiment %d?" % (int(state["level"]) + 1)
