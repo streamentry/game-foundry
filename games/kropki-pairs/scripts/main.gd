@@ -9,6 +9,8 @@ const Motion = preload("res://scripts/motion.gd")
 const DotOverlay = preload("res://scripts/dot_overlay.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const MODE: String = "kropki-pairs"
 const TITLE: String = "Kropki Pairs"
@@ -45,6 +47,18 @@ var undo_button: Button
 var next_button: Button
 var prev_button: Button
 var hint_button: Button
+var journey_label: Label
+var daily_button: Button
+var daily_label: Label
+## Today's board session. While open, the journey (state["level"], state["entries"],
+## state["unlocked"]) is untouched; the daily board keeps its own entries.
+var daily_session: bool = false
+var daily_date: String = ""
+var daily_index: int = -1
+var daily_entries: Array = []
+var daily_entries_date: String = ""
+## Extra line for the solve message (a newly earned badge), shown while solved.
+var solve_message: String = ""
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -185,6 +199,8 @@ func _build_ui() -> void:
     column.add_child(_label("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    journey_label = _label("", 16, INK_MUTED)
+    column.add_child(journey_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -235,6 +251,11 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16, INK_MUTED))
     dot_overlay = DotOverlay.new()
@@ -252,7 +273,7 @@ func _update_overlay() -> void:
         return
     dot_overlay.cells = cells
     dot_overlay.dots = level["dots"]
-    dot_overlay.entries = state["entries"]
+    dot_overlay.entries = _entries()
     dot_overlay.queue_redraw()
 
 ## Plain-words relation for one cell, used for tooltip and screen readers.
@@ -293,8 +314,9 @@ func _add_cell(index: int) -> void:
         selected = index
 
 func _load_level() -> void:
-    level = Factory.make(int(state["level"]))
+    level = Factory.make(_board_index())
     selected = -1
+    solve_message = ""
     history.clear()
     HintLog.reset_pending()
     for old in grid.get_children():
@@ -333,11 +355,11 @@ func _tap(index: int) -> void:
         motion.press(cells[index])
         _refresh()
         return
-    history.append(state["entries"].duplicate())
+    history.append(_entries().duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = (int(state["entries"][index]) + 1) % 3
-    if not Progress.update(state, index, next_value):
+    var next_value: int = (int(_entries()[index]) + 1) % 3
+    if not _place(index, next_value):
         history.pop_back()
         return
     _save()
@@ -352,23 +374,28 @@ func _enter(value: int) -> void:
 
 ## The one move path for typed numbers, the keypad and Hint reveals (undoable).
 func _set_entry(index: int, value: int) -> void:
-    if int(state["entries"][index]) == value:
+    if int(_entries()[index]) == value:
         return
-    history.append(state["entries"].duplicate())
+    history.append(_entries().duplicate())
     if history.size() > 60:
         history.pop_front()
-    if not Progress.update(state, index, value):
+    if not _place(index, value):
         history.pop_back()
         return
     var before: Array = history.back()
     var placed: Control = cells[index]
+    var solved_now: bool = Rules.complete(level, _entries()) and not Rules.complete(level, before)
+    if solved_now:
+        var line: String = _on_solved()
+        if line != "":
+            solve_message = line
     _save()
     _refresh()
     motion.pop(placed)
-    if value != 0 and _conflicted(state["entries"]) and not _conflicted(before):
+    if value != 0 and _conflicted(_entries()) and not _conflicted(before):
         motion.shake(placed)
-    _sweep_new_seals(before, state["entries"])
-    if Rules.complete(level, state["entries"]) and not Rules.complete(level, before):
+    _sweep_new_seals(before, _entries())
+    if solved_now:
         _celebrate()
 
 func _conflicted(entries: Array) -> bool:
@@ -414,14 +441,13 @@ func _celebrate() -> void:
 ## Hint: the first press points at a wrong number or at the square to look at; the
 ## second press (same board) fills in one square through _set_entry, so Undo works.
 func _hint() -> void:
-    var index: int = int(state["level"])
-    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
-    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    var hint: Dictionary = Hints.next_hint(level, _entries(), Factory.reference_solution(_board_index()))
+    var action: String = HintLog.step(_hint_key(), str(_entries()), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         selected = cell_index
         _set_entry(cell_index, int(hint["value"]))
-        if not Rules.complete(level, state["entries"]):
+        if not Rules.complete(level, _entries()):
             status_label.text = str(hint["reveal_text"])
         cells[cell_index].grab_focus()
         return
@@ -440,7 +466,7 @@ func _hint() -> void:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    _store_entries(history.pop_back())
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -448,13 +474,65 @@ func _undo() -> void:
 func _restart() -> void:
     history.clear()
     HintLog.reset_pending()
-    state["entries"] = Rules.blank(level)
+    _store_entries(Rules.blank(level))
     _save()
     _refresh()
     motion.stagger_in(cells)
 
+## Today's board. Opening it keeps the journey level; "Back to my boards" returns to it.
+## Today's entries are kept in memory for the day (not saved between launches).
+func _toggle_daily() -> void:
+    if daily_session:
+        daily_session = false
+    else:
+        var today: String = Daily.today()
+        if daily_entries_date != today:
+            daily_entries = []
+            daily_entries_date = today
+        daily_session = true
+        daily_date = today
+        daily_index = Daily.index_for(today, Factory.COUNT)
+        if daily_entries.is_empty():
+            daily_entries = Rules.blank(Factory.make(daily_index))
+    _load_level()
+
+func _board_index() -> int:
+    return daily_index if daily_session else int(state["level"])
+
+func _hint_key() -> String:
+    return Daily.level_key(daily_date) if daily_session else str(int(state["level"]))
+
+func _entries() -> Array:
+    return daily_entries if daily_session else state["entries"]
+
+func _store_entries(entries: Array) -> void:
+    if daily_session:
+        daily_entries = entries
+    else:
+        state["entries"] = entries
+
+func _place(index: int, value: int) -> bool:
+    if daily_session:
+        return Progress.place(daily_entries, level, index, value)
+    return Progress.update(state, index, value)
+
+## Solve bookkeeping for the board just completed. Returns a line for the solve message.
+func _on_solved() -> String:
+    if daily_session:
+        Daily.record_solve(daily_date)
+        return ""
+    return Milestones.record(str(int(state["level"])), Factory.COUNT)
+
+## "Badges: ...  •  N more boards to the ... badge." for the level heading.
+func _journey_text() -> String:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    return "  •  ".join(parts)
+
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if daily_session or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -462,7 +540,7 @@ func _next() -> void:
     motion.slide_swap(grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if daily_session or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -476,6 +554,8 @@ func _cell_caption(index: int, value: int) -> String:
     if MODE == "numberlink-paths":
         return ("A" if value == 1 else ("B" if value == 2 else "·")) + ("\n● END" if _lookup_fixed(index) else "")
     if MODE == "kropki-pairs":
+        if value > 0 and _lookup_fixed(index):
+            return str(value) + "\nfixed"
         return str(value) if value > 0 else "·"
     if MODE == "ripple-rooms":
         var region: int = 0
@@ -523,14 +603,18 @@ func _cell_colors(index: int, value: int) -> Array:
 
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if daily_session:
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "PUZZLE %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    journey_label.text = _journey_text()
     var filled: int = 0
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
     var current_cols: Array = [0,0,0,0,0]
     for index in range(cells.size()):
-        var value: int = int(state["entries"][index])
+        var value: int = int(_entries()[index])
         if value != 0:
             filled += 1
         if MODE == "battleship-harbor" and value == 1:
@@ -583,19 +667,26 @@ func _refresh() -> void:
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
     _update_overlay()
-    var status_text: String = Rules.status(level, state["entries"])
-    var sealed_count: int = _sealed_lines(state["entries"]).size()
-    if sealed_count > 0 and not Rules.complete(level, state["entries"]):
+    var solved: bool = Rules.complete(level, _entries())
+    var status_text: String = Rules.status(level, _entries())
+    var sealed_count: int = _sealed_lines(_entries()).size()
+    if sealed_count > 0 and not solved:
         status_text += " %d row or column sealed." % sealed_count
-    if Rules.complete(level, state["entries"]) and HintLog.used(str(int(state["level"]))) > 0:
-        status_text += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved:
+        if solve_message != "":
+            status_text += " " + solve_message
+        if HintLog.used(_hint_key()) > 0:
+            status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
+    daily_button.text = "Back to my boards" if daily_session else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_label.text = Daily.status_text(Daily.today())
     undo_button.disabled = history.is_empty()
-    hint_button.disabled = Rules.complete(level, state["entries"])
+    hint_button.disabled = solved
     undo_button.modulate.a = 0.5 if undo_button.disabled else 1.0
-    next_button.disabled = not Progress.can_advance(state)
+    next_button.disabled = daily_session or not Progress.can_advance(state)
     next_button.modulate.a = 0.5 if next_button.disabled else 1.0
-    prev_button.disabled = int(state["level"]) == 0
+    prev_button.disabled = daily_session or int(state["level"]) == 0
     prev_button.modulate.a = 0.5 if prev_button.disabled else 1.0
 
 func _save() -> void:

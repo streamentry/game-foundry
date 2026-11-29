@@ -1,10 +1,17 @@
 # Kropki Pairs — design spec (v0.2, upgrade)
 
+## Promise
+
+Kropki Pairs gives a calm 4×4 logic board to a player who likes exact rules: every dot is one
+checkable sentence about two neighbouring squares, and the game shows where to look before it
+fills anything in. Audience: adults 40+; primary band to test: 50–64, unverified.
+
 ## 1. Positioning and emotional promise
 
 Kropki Pairs is a quiet logic board for a player who likes exact rules. Each dot is a small
 sentence about two neighbouring squares, and a solved row feels like a sentence that finally
-reads right. It makes no health, memory or cognitive claims, has no timer and no streak.
+reads right. It makes no health, memory or cognitive claims and has no timer. Its only streak is the forgiving
+streak for today's board (see Hints, daily board and badges).
 
 **Three adjectives:** exact · calm · legible.
 
@@ -40,7 +47,8 @@ The gold is too light for text on paper, so the focus ring uses a deepened gold.
 
 **State is never color-only.** Conflict = red text "Repeated number..." + shake + outline.
 Sealed = gold glow + the word "sealed" in the status line. Given = `surface_alt` fill,
-the digit is never editable (disabled) and the caption says "fixed".
+the digit is never editable (disabled) and the caption says "fixed". A dot's ring is solid green
+when its rule holds and dashed red when the rule is broken.
 
 ## 3. Typography scale (system font, px)
 
@@ -146,3 +154,96 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Core loop
+
+```
+ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
+ (W/B dots,      (tap a      (keypad 1-4,       (status line,   (sealed rows,   (Next puzzle,
+  givens,         square;     Erase, Undo,       dot ring:       "Solved!",      or Today's
+  inspector)      inspector   Hint twice)        solid green ok, badge line)     board)
+                  names dots)                    dashed red bad,
+                                                 shake, pop)
+   ^                                                                              |
+   '------------------------------------------------------------------------------'
+```
+
+## Level plan
+
+All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so difficulty is set by
+clue count (givens + dots), not by board size. Clue counts are a rough proxy; no board has
+been timed.
+
+| Levels | Givens | Clues per board | Notes |
+| --- | --- | --- | --- |
+| 1 | 4 | 18 | Most clues in the catalogue; both dot kinds at once |
+| 2–6 | 0 | 7–12 | Dots only; 2 is the nearest to a single rule (7 white, 1 black) |
+| 7–12 | 3 | 9 | Givens return |
+| 13–24 | 2 | 7–8 | |
+| 25–36 | 1 | 5–6 | |
+| 37–60 | 0 | 4–6 | 37–42: 6 clues; 43–54: 5; 55–60: 4 |
+
+**Rules and twists, first appearance.** No rule is taught alone before it is combined:
+- White dot (differs by 1): first on board 1, mixed with black dots. Board 2 is the nearest to
+  a white-only lesson (7 white, 1 black).
+- Black dot (one number doubles the other): first on board 1 with 9 black dots. It never
+  appears alone; seven boards (2, 7, 8, 12, 21, 23, 35) have a single black dot.
+- Givens: first on board 1, combined with dots. They are removed in steps at levels 7, 13,
+  25 and 37, which is the only "new twist" rhythm the order has.
+
+**Gap against introduce → test → combine.** Both dot kinds and the first givens arrive together
+on board 1. A black-only lesson is not in the catalogue. A fix would add one or two boards with
+black dots alone before level 7, but a board with only black dots may not have a unique
+solution, so each candidate must pass `test_levels.gd` first. Not done in this pass.
+
+**Breathers.** None named. The order has no board that is clearly easier than the one before it
+after level 7: the clue count rises only at levels 3, 5, 6 and 37 (level 37 drops to zero
+givens, so it is harder). The closest is level 7, Harbor Lamp: the first board with givens after
+six give-free boards, with 9 clues against 12 on level 6. The 8–10 level breather rhythm (L6) is
+not met.
+
+**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 1–3 words each (average 2.0).
+
+## Content runway
+
+- Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
+- 60 boards × 5 min ≈ **5 hours** of first solves.
+- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 5 hours**, or
+  about 60 more boards at the same length.
+- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
+  content to the runway.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a
+  board either points at a wrong number ("mistake") or highlights the square with the fewest
+  possible numbers and says why (row, column, dot neighbours). The second press on the same board
+  fills that one square through the normal move path, so Undo takes it back. Reveals are counted
+  per board and shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
+- **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Next /
+  Previous. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local
+  date. Opening it does not change the journey level, the unlocked boards or the journey
+  entries; Next and Previous are off while it is open; `Back to my boards` returns to the
+  journey board. Today's entries are kept in memory for the app session only. A solve calls
+  `Daily.record_solve`, and the label under the button reads "Today's board is solved." (with
+  the streak once it is two or more). Hints on today's board use `Daily.level_key(today)`.
+- **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
+  streak are saved in `user://daily.json`.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record`
+  with the board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and
+  Every Board (all 60). Checklist P4 lists 100; the 60-board catalogue cannot reach it, so Every
+  Board stands in. The line under the heading shows earned badges and the next goal, joined by
+  "  •  ". A badge is never removed, even if a solve is undone.
+
+## Events
+
+The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
+makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: `Progress.load_saved()` returns a fresh state when `user://kropki_pairs_v1.json` does not exist |
+| Level start | `main.gd` `_load_level()` (journey boards, Today's board, Next, Previous, `?level=` links) |
+| Level solve | `main.gd` `_set_entry()` when the board first becomes complete (also reached by a Hint reveal); `_on_solved()` records the badge or the daily solve |
+| Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
+| Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
+| Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
