@@ -410,7 +410,135 @@ def canonical_key(mask: list[str], runs: list[tuple[str, list[tuple[int, int]], 
     return signature(mask, runs)
 
 
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers that must be breathers
+
+
+def difficulty(entry: dict[str, Any]) -> int:
+    """Deterministic score from the level data only.
+
+    links  = sum over runs of (run length - 1): the cell pairs that share a run, i.e. the
+             constraints that have to be satisfied together. Pair-only boards have few.
+    score  = 1000 * (open squares + links) + 10 * longest run + total of clue targets.
+    Open squares alone would rank every 6x6 board above every 5x5 board, so no 6x6 board
+    could ever be a breather after 5x5 boards; the links term separates the two sizes.
+    The longest run and the target total break ties, so "lower than the next board" is strict.
+    Every term is countable in GDScript from the mask and the clue list, so
+    tests/test_breathers.gd computes the same number.
+    """
+    runs = runs_from_clues(entry["mask"], entry["clues"])
+    open_n = sum(row.count(".") for row in entry["mask"])
+    links = sum(len(cells) - 1 for _, cells, _ in runs)
+    longest = max(len(cells) for _, cells, _ in runs)
+    total = sum(target for _, _, target in runs)
+    # 10*longest + total is below 1000 for every board here, so the first term decides.
+    return 1000 * (open_n + links) + 10 * longest + total
+
+
+def _deal(members: list[int], caps: list[int], offset: int, flip: bool,
+          scores: list[int]) -> list[list[int]]:
+    """Snake-deal one size band into its blocks, then sort each block ascending by score."""
+    count = len(caps)
+    fwd = [(offset + j) % count for j in range(count)]
+    bwd = list(reversed(fwd))
+    snake: list[int] = []
+    for p in range(len(members)):
+        snake.extend(bwd if ((p % 2 == 0) != flip) else fwd)
+    blocks: list[list[int]] = [[] for _ in caps]
+    pos = 0
+    for i in members:
+        while len(blocks[snake[pos]]) >= caps[snake[pos]]:
+            pos += 1
+        blocks[snake[pos]].append(i)
+        pos += 1
+    for block in blocks:
+        block.sort(key=lambda i: (scores[i], i))
+    return blocks
+
+
+def breather_order(entries: list[dict[str, Any]]) -> list[int]:
+    """Fixed permutation: new position i holds entries[order[i]].
+
+    Size bands stay in ascending order (5x5, then 6x6, then 7x7). Each band is cut into
+    blocks that start at a breather position. Each block is filled by snake-dealing the
+    band's boards in score order, then sorted ascending, so each block starts low and
+    climbs, and the next block starts low again: a sawtooth.
+    For each band the deal offset and direction are tried in a fixed order; the first
+    combination that meets the breather rule (breather_report) is used. No randomness.
+    """
+    if len(entries) != TARGET_COUNT:
+        raise SystemExit("breather_order needs %d boards, got %d" % (TARGET_COUNT, len(entries)))
+    scores = [difficulty(e) for e in entries]
+    bands: list[tuple[list[int], list[int]]] = []
+    lo = 1
+    for size in sorted({len(e["mask"]) for e in entries}):
+        members = [i for i, e in enumerate(entries) if len(e["mask"]) == size]
+        members.sort(key=lambda i: (scores[i], i))
+        hi = lo + len(members) - 1
+        starts = [lo] + [b for b in BREATHERS if lo < b <= hi]
+        ends = [s - 1 for s in starts[1:]] + [hi]
+        caps = [e - s + 1 for s, e in zip(starts, ends)]
+        bands.append((members, caps))
+        lo = hi + 1
+    options = [[(off, flip) for off in range(len(caps)) for flip in (False, True)]
+               for _, caps in bands]
+    for combo in itertools.product(*options):
+        order: list[int] = []
+        for (members, caps), (off, flip) in zip(bands, combo):
+            for block in _deal(members, caps, off, flip, scores):
+                order.extend(block)
+        if not breather_report([entries[i] for i in order])[0]:
+            return order
+    raise SystemExit("no block layout meets the breather rule")
+
+
+def breather_report(entries: list[dict[str, Any]]) -> tuple[list[str], list[tuple[int, int, float, int]]]:
+    """Check the breather rule on an ordered list. Returns (failures, rows of breather checks)."""
+    scores = [difficulty(e) for e in entries]
+    failures = []
+    if scores[0] != min(scores) or sorted(scores)[2] < scores[0]:
+        failures.append("board 1 is not among the 3 easiest")
+    rows = []
+    for b in BREATHERS:
+        prev_avg = sum(scores[b - 5:b - 1]) / 4
+        rows.append((b, scores[b - 1], prev_avg, scores[b]))
+        if not scores[b - 1] < prev_avg:
+            failures.append("board %d is not below the average of the 4 boards before it" % b)
+        if not scores[b - 1] < scores[b]:
+            failures.append("board %d is not below board %d" % (b, b + 1))
+    return failures, rows
+
+
+def reorder_existing() -> None:
+    """Permute the 60 committed boards into breather order. Content is not changed."""
+    text = FACTORY.read_text()
+    entries = parse_existing(text)
+    for idx, entry in enumerate(entries):
+        errors, _, _ = verify_entry(entry)
+        if errors:
+            raise SystemExit("board %d (%s) fails verification: %s"
+                             % (idx + 1, entry["name"], "; ".join(errors)))
+    order = breather_order(entries)
+    ordered = [entries[i] for i in order]
+    failures, _ = breather_report(ordered)
+    if failures:
+        raise SystemExit("breather rule not met: " + "; ".join(failures))
+    for new_no, old_idx in enumerate(order, start=1):
+        print("new %2d <- old %2d  score %2d  %s"
+              % (new_no, old_idx + 1, difficulty(entries[old_idx]), entries[old_idx]["name"]),
+              file=sys.stderr)
+    start_marker = "const FIXTURES: Array = ["
+    end_marker = "\n]\n\n\nstatic func make"
+    block = ",\n".join(entry_text(e["name"], e["mask"], e["clues"], e["answer"]) for e in ordered)
+    head = text[:text.index(start_marker) + len(start_marker)]
+    tail = text[text.index(end_marker):]
+    FACTORY.write_text(head + "\n" + block + tail)
+    print("reordered %s" % FACTORY, file=sys.stderr)
+
+
 def main() -> None:
+    if "--reorder" in sys.argv:
+        reorder_existing()
+        return
     write = "--write" in sys.argv
     text = FACTORY.read_text()
     existing = parse_existing(text)

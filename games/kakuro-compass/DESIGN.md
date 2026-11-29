@@ -204,17 +204,25 @@ Sixty authored boards, read from `scripts/level_factory.gd` (the only rules are 
 
 | Boards | Size | Open squares | Longest run | What is new |
 | --- | --- | --- | --- | --- |
-| 1–8 | 5×5 | 7–8 | 3 | Teaching range. 3-square runs first appear at board 1 (First crossing). |
-| 9–14 | 6×6 | 8–9 | 4 | 6×6 board and 4-square runs first appear at board 9 (Quiet sums), together. |
-| 15–16 | 6×6 | 8 | 2 | Pair-only boards (Tin roof, Long shadow): every run is two squares. |
-| 17–32 | 6×6 | 8–10 | 3–4 | Mixed run lengths; the largest 6×6 board is 10 squares (Wide meadow onward). |
-| 33–37 | 7×7 | 12 | 3–4 | 7×7 first appears at board 33 (Open ledger). |
-| 38 | 7×7 | 12 | 2 | Pair-only (Owl hollow). |
-| 39–60 | 7×7 | 12–18 | 3–5 | 5-square runs first appear at board 39 (Pearl crossing); pair-only again at 43 (Field of sums); board 60 (Dawn crossing) is the largest at 18 squares. |
+| 1–8 | 5×5 | 7–8 | 3 | Teaching range. 3-square runs first appear at board 1 (Pale harbor). |
+| 9–14 | 6×6 | 8 | 4 | 6×6 board and 4-square runs first appear at board 9 (Gilded gate), together. Board 9 is a breather. |
+| 15–17 | 6×6 | 9–10 | 4 | The largest 6×6 boards, 9 and 10 squares (Copper bell, Wide meadow, River knot). |
+| 18 | 6×6 | 8 | 2 | Pair-only (Tin roof): every run is two squares. Breather. |
+| 19–26 | 6×6 | 8–10 | 3–4 | Mixed run lengths. |
+| 27 | 6×6 | 8 | 2 | Pair-only (Long shadow). Breather. |
+| 28–32 | 6×6 | 8–9 | 3–4 | Mixed run lengths. |
+| 33–35 | 7×7 | 12 | 4–5 | 7×7 first appears at board 33 (Clover field); 5-square runs first appear at board 35 (Ember road). |
+| 36 | 7×7 | 12 | 2 | Pair-only (Field of sums). Breather. |
+| 37–44 | 7×7 | 12–16 | 3–5 | Board 44 (Compass rose) has 16 squares. |
+| 45 | 7×7 | 12 | 2 | Pair-only (Owl hollow). Breather. |
+| 46–53 | 7×7 | 12–18 | 4–5 | Board 53 (Dawn crossing) is the largest at 18 squares. |
+| 54–60 | 7×7 | 12–14 | 4–5 | Board 54 (Deep forest) is a breather. |
 
-- **Introduce → test → combine:** not met as the checklist describes. The new run length and the new board size arrive with other changes in the same board, never alone. Pair-only boards come after the size is already in use; they are not a lone first teach.
-- **Breathers:** none are designated, so the order has no easier board every 8–10 levels. The pair-only boards (15, 16, 38, 43) are the nearest candidates, but they cluster (16 to 38 is 22 boards apart, 38 to 43 is 5), not on a steady rhythm.
-- **Depth (one new idea every 8–12 levels):** met for 1–9 (size, then run length). Not met from board 10 to 32 (24 boards with no new size) or from board 40 to 60 (no new run length after board 39).
+- **Difficulty score** (`tools/levelgen/kakuro-compass.py`, `difficulty()`; checked in `tests/test_breathers.gd`): `1000 × (open squares + links) + 10 × longest run + total of clue targets`, where links = the sum over runs of (run length − 1). The first term is the main one. Open squares alone would rank every 6×6 board above every 5×5 board, so the links term keeps the size bands apart. The longest run and the target total break ties.
+- **Order:** the 60 boards are a fixed permutation, written by `python3 tools/levelgen/kakuro-compass.py --reorder`. Board content and names are unchanged. Board 1 is the easiest board (score 15074, Pale harbor); First crossing moved to board 5. Size bands stay ascending (5×5, then 6×6, then 7×7).
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54, each with a score below the average of the four boards before it and below the board after it. Their scores are 17096, 16116, 16088, 24154, 24178 and 25158. Four of the six are pair-only boards (18, 27, 36, 45). Each window (8–10, 17–19, 26–28, 35–37, 44–46, 53–55) holds one.
+- **Introduce → test → combine:** not met as the checklist describes. The new run length and the new board size arrive with other changes in the same board, never alone. Pair-only boards come after their size is already in use.
+- **Depth (one new idea every 8–12 levels):** met for 1–9 (run length 3 at board 1; 6×6 and run length 4 at board 9). Not met from board 10 to 32 (23 boards with no new size or run length) or from board 36 to 60 (no new run length after board 35, and no new size after board 33).
 - **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 8–14 characters, drawn from everyday places and seasons (harbor, orchard, meadow, lantern, winter). The data has no named packs, so there is no chapter structure yet.
 
 ## Content runway
