@@ -24,7 +24,7 @@ func _initialize() -> void:
 		var state: Dictionary = Rules.new_game(1000 + g)
 		var steps: int = 0
 		while not bool(state["over"]) and steps < 2000:
-			var legal: Array = Rules.legal_moves(state["cells"])
+			var legal: Array = Rules.legal_moves(state["cells"], int(state["fuel"]))
 			if legal.is_empty():
 				break
 			var pick: String = String(legal[rng.randi() % legal.size()])
