@@ -9,6 +9,8 @@ const Motion = preload("res://scripts/motion.gd")
 const StarMark = preload("res://scripts/star_mark.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Night-sky tokens (see DESIGN.md section 2).
@@ -32,6 +34,12 @@ const OUTLINE_WIDTH: float = 4.0
 const BOARD_MAX: int = 380
 
 var state: Dictionary = {}
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+var daily_index: int = -1
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 var level: Dictionary = {}
 var gap: int = 6
 var cell_px: int = CELL_SIZE
@@ -44,6 +52,9 @@ var board: Control
 var grid: GridContainer
 var outline: Control
 var heading: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var status_label: Label
 var progress_label: Label
 var prev_button: Button
@@ -197,6 +208,8 @@ func _build_ui() -> void:
     column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 16))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
+    badge_label = _text("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board = Control.new()
@@ -228,6 +241,11 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _text("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _share))
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
@@ -252,6 +270,7 @@ func _style_cell(cell: Button, tint: Color) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    solve_note = ""
     var n: int = int(level["size"])
     gap = 6 if n <= 6 else 4
     cell_px = mini(CELL_SIZE, int((BOARD_MAX - (n - 1) * gap) / float(n)))
@@ -300,12 +319,17 @@ func _tap(index: int) -> void:
 
 
 func _set_entry(index: int, next: int) -> void:
+    var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
     if not Progress.update(state, index, next):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     var cell: Button = cells[index]
     motion.press(cell)
     motion.pop(cell)
@@ -321,6 +345,16 @@ func _set_entry(index: int, next: int) -> void:
             var region: int = int(level["regions"][index])
             if _stars_in_region(region) == 1:
                 motion.sweep(_cells_in_region(region))
+
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
 
 
 func _clashes(index: int) -> bool:
@@ -378,9 +412,8 @@ func _draw_regions(canvas: Control) -> void:
 
 func _hint() -> void:
     var index: int = int(state["level"])
-    var key: String = str(index)
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_stars(index))
-    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         _set_entry(cell_index, int(hint["value"]))
@@ -415,7 +448,7 @@ func _restart() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -424,12 +457,47 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
     motion.slide_swap(board, -1)
+
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
+    state = state.duplicate(true)
+    Progress.set_level(state, daily_index)
+    _load_level()
+
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    daily_index = -1
+    _load_level()
 
 
 func _on_reduce_toggled(on: bool) -> void:
@@ -439,8 +507,13 @@ func _on_reduce_toggled(on: bool) -> void:
 
 
 func _refresh() -> void:
-    heading.text = "ROUND %d OF %d   •   %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if _in_daily():
+        heading.text = "TODAY'S BOARD   •   %s" % str(level["name"])
+    else:
+        heading.text = "ROUND %d OF %d   •   %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    _refresh_badges()
+    _refresh_daily()
     var n: int = int(level["size"])
     for index in range(cells.size()):
         var cell: Button = cells[index]
@@ -456,17 +529,37 @@ func _refresh() -> void:
     progress_label.text = "%d of %d stars placed" % [selected, n]
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key()) > 0:
+        status_label.text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        status_label.text += " " + solve_note
     var clash: bool = not Rules._valid_set(level, Rules.stars(state["entries"]))
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
+
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Star Atlas could not save locally.")
 
 func _share() -> void:

@@ -135,3 +135,78 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Star Atlas gives an adult who likes quiet logic a calm, honest constellation to map, with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 5 to 8 squares a side, letters mark the regions
+        |
+        v
+decide: which row, column and region can take a star without touching one?
+        |
+        v
+act: tap a square (Star -> Dot -> Blank), or Hint, Undo, Restart
+        |
+        v
+feedback: a clashing star shakes and the status line names the clash;
+          a region that gets its star sweeps gold; a placed star twinkles
+        |
+        v
+solve: one star per row, column and region, none touching  --> sweep, celebration
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd`. The only rules are one star per row, column and region, and no touching, and they never change. Each board has exactly one solution (checked by `tests/test_levels.gd`).
+
+| Boards | Size | Smallest region (cells) | Largest region (cells) | What is new |
+| --- | --- | --- | --- | --- |
+| 1–10 | 5×5 | 2–5 | 5–12 | Teaching range. 5×5 is the only size here. |
+| 11–25 | 6×6 | 2–3 | 10–14 | 6×6 first appears at board 11. |
+| 26–42 | 7×7 | 3–4 | 12–20 | 7×7 first appears at board 26; no region is smaller than 3 cells from here. |
+| 43–60 | 8×8 | 3–4 | 14–25 | 8×8 first appears at board 43 (the largest board). |
+
+- **Introduce → test → combine:** not met as the checklist describes. The rules are constant, so no twist is introduced alone and then combined. Board size is the only step, and each new size starts at its band's first board, with its region layouts already new.
+- **Breathers:** none are designated. Boards 1–10 are the easy band, and after board 10 no board is easier by size, so the order has no easier board every 8–10 levels. Difficulty has not been measured beyond size and region size.
+- **Names:** 60 names, all distinct (checked by counting from `scripts/level_factory.gd`), 8 to 13 characters, drawn from sky, water and weather words (North Lights, Quiet Orbit, Blue Hour).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 5×5 | 10 | 3 | 30 min |
+| 6×6 | 15 | 5 | 75 min |
+| 7×7 | 17 | 7 | 119 min |
+| 8×8 | 18 | 9 | 162 min |
+| **Total** | **60** | | **386 min ≈ 6.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 214 minutes (3.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 26 days. Matching the target at this mix would need about 93 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first, otherwise the region with the fewest squares that can still hold its star is highlighted and named. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` once per solve; the solved branch of `_refresh()` shows it. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
