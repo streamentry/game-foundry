@@ -85,6 +85,21 @@ func _initialize() -> void:
 	var good: Dictionary = Progress.load_saved(42)
 	expect(int(good["game"]["moves"]) == int(game["moves"]), "a valid save still loads after rejections")
 
+	# Text size: saves from before the setting default to 100%, valid sizes round trip,
+	# and an unknown size resets to 100% without discarding the run.
+	Progress.save(data)
+	expect(absf(float(Progress.load_saved(42)["text_scale"]) - 1.0) < 0.001, "a save without a text size loads at 100%")
+	data["text_scale"] = 1.5
+	Progress.save(data)
+	expect(absf(float(Progress.load_saved(42)["text_scale"]) - 1.5) < 0.001, "a 150% text size survives a reload")
+	write_raw(tampered(func(d: Dictionary) -> void: d["text_scale"] = 2.0))
+	var odd: Dictionary = Progress.load_saved(42)
+	expect(absf(float(odd["text_scale"]) - 1.0) < 0.001, "an unknown text size resets to 100%")
+	expect(int(odd["game"]["moves"]) == int(game["moves"]), "an unknown text size keeps the run")
+	write_raw(tampered(func(d: Dictionary) -> void: d["text_scale"] = "big"))
+	expect(absf(float(Progress.load_saved(42)["text_scale"]) - 1.0) < 0.001, "a text size that is not a number resets to 100%")
+	data.erase("text_scale")
+
 	Progress.delete_saved()
 	expect(not FileAccess.file_exists(Progress.FILE_PATH), "cleanup removes the save")
 	print("Progress: %d checks, %d failures" % [checks, failures])
