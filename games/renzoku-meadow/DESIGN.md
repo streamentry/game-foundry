@@ -186,23 +186,34 @@ broken rule instead of punishing it. Audience: adults 40+; primary band to test:
 ## Level plan
 
 All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so board size never changes.
-Difficulty is set only by how many edges carry a dot (the clue count is the one given plus the
-dots; more clues usually means easier). Clue counts are a proxy; no board has been timed or
-solved by a player.
+Difficulty is solver effort (QA checklist L6). `tools/levelgen/renzoku-meadow.py` `difficulty()`
+counts the legal partial placements a row-major backtracking search makes over the whole board
+(no early stop), checking the givens, the Latin rows and columns, and the edge rule against
+already-filled neighbours (left and up). `games/renzoku-meadow/tests/test_breathers.gd` counts the
+same nodes and asserts the breather rule. Clue counts (one given plus dots) are a proxy only; no
+board has been timed or solved by a player.
 
-| Levels | Clues per board (givens + dots) | Notes |
-| --- | --- | --- |
-| 1–5 | 13–19 | Dense: 1 (19), 2 (16), 4 (17) |
-| 6 | 7 | Sparse right after the dense opening |
-| 7–10 | 16–21 | 7 ties with 21 for the most clues in the catalogue (21) |
-| 11–20 | 13–17 | Mostly 13 |
-| 21–30 | 13–21 | 21 (21) is the second dense board |
-| 31–40 | 7–13 | 32 (10), 36 (11), 38 (11), 39 (9), 40 (7) |
-| 41–50 | 7–16 | 41 (16); 49 (7) and 43, 50 (10) |
-| 51–60 | 7–13 | 52–55 and 58 at 7 clues |
+**Order.** `breather_order()` is a fixed permutation of the 60 boards. Board 1 is the easiest board
+(kept where it is if already among the three easiest). Boards 9, 18, 27, 36, 45 and 54 are the next
+easiest scores, which makes them breathers. The other boards keep ascending score order. Ties break
+on the board name. Names travel with their boards. `--reorder` reorders the file in place; a plain
+run of the generator prints the same order.
+
+**Breathers.** Board 9 scores 17, 18 scores 17, 27 scores 17, 36 scores 18, 45 scores 19 and 54
+scores 20. Each is below the mean of the four boards before it and below the board after it
+(`test_breathers.gd`). Board 1 is Gentle Terrace (16, 13 clues), the easiest board in the catalogue.
+
+| Levels | Scores (node count) | Clues per board (givens + dots) | Notes |
+| --- | --- | --- | --- |
+| 1–10 | 16–25 | 10–17 | 1 (16); 9 breather (17) |
+| 11–20 | 17–28 | 13–21 | 18 breather (17) |
+| 21–30 | 17–30 | 7–17 | 21 has 7 clues; 27 breather (17) |
+| 31–40 | 18–37 | 7–21 | 36 breather (18); 31, 37, 40 at 7 clues |
+| 41–50 | 19–44 | 10–19 | 45 breather (19) |
+| 51–60 | 20–74 | 7–16 | 54 breather (20); 56–59 at 7 clues; 60 is the hardest (74) |
 
 Every board has exactly one given. The givens never change, so the only twist the order has is
-dot density. Levels with 8 dots or fewer: 6, 39, 40, 49, 52, 53, 54, 55, 58.
+dot density and solver effort. Levels with 8 dots or fewer: 21, 31, 37, 40, 52, 56, 57, 58, 59.
 
 **Rules and twists, first appearance.** Both edge rules arrive together on board 1: a dot means
 "differs by exactly one" and an undotted edge means "not consecutive". No board teaches one of
@@ -212,10 +223,6 @@ them alone. Every board has a dot pattern, so the not-consecutive rule is always
 board whose dots are all present and whose undotted edges are the only constraint, but such a
 board may not have a unique solution, so each candidate must pass `test_levels.gd` first. Not
 done in this pass.
-
-**Breathers.** None fits the 8–10 level rhythm (L6). The clearest easy boards are 7 (21 clues)
-and 21 (21 clues), 14 levels apart. Levels 40, 49 and 52–55 are the sparsest, so they are the
-hardest by this proxy, not breathers.
 
 **Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 words each (average 2.0). Examples:
 Meadow Gate, Four Winds, Final Field.

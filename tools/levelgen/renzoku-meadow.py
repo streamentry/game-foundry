@@ -21,22 +21,40 @@ are dropped as duplicates. The rest are ranked by a constraint-propagation depth
 (easier = solved by propagation in fewer rounds; search-only = hardest), and 54 are
 picked evenly across that ranking so the ramp rises from gentle to demanding.
 
+Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather" boards.
+Difficulty is solver effort from `difficulty()`: the number of legal partial placements
+a row-major backtracking search makes over the whole board (no early stop), checking
+givens, Latin rows/columns and edge rules against already-filled neighbours as each cell
+is filled. `breather_order()` is a fixed permutation of the 60 boards; names travel with
+their boards. Board 1 stays first when it is among the three easiest.
+
 Usage:
   python3 tools/levelgen/renzoku-meadow.py > games/renzoku-meadow/scripts/level_factory.gd
-  Report to stderr; stdout is the complete level_factory.gd.
+  Report to stderr; stdout is the complete level_factory.gd (breather order applied).
+  python3 tools/levelgen/renzoku-meadow.py --reorder
+      Only reorder the 60 FIXTURES already in scripts/level_factory.gd (no regeneration);
+      contents are unchanged, the file is rewritten in place.
 """
 from __future__ import annotations
 
 import itertools
 import json
 import random
+import re
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FACTORY = ROOT / "games" / "renzoku-meadow" / "scripts" / "level_factory.gd"
 
 SEED = 20261129
 COUNT = 60
 SIZE = 4
 CELLS = SIZE * SIZE
 DIGITS = (1, 2, 3, 4)
+
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
 
 # Same edge order as rules.gd _edges(): each pair is [a, b] with a < b.
 EDGES = []
@@ -245,6 +263,121 @@ def make_candidates() -> dict[tuple, tuple]:
     return out
 
 
+def difficulty(dots: list[list[int]], givens: list[list[int]]) -> int:
+    """Solver effort: legal partial placements in a row-major backtracking search.
+
+    Cells are filled 0..15 in order and digits 1..4 are tried ascending. A digit is
+    legal when it repeats no digit in its row or column, matches a given on its cell,
+    and satisfies the edge rule with each already-filled neighbour (left and up).
+    Every legal placement counts one node. The search runs over the whole board.
+    games/renzoku-meadow/tests/test_breathers.gd counts the same nodes.
+    """
+    dotset = {(min(a, b), max(a, b)) for a, b in dots}
+    fixed = {int(c): int(v) for c, v in givens}
+    grid = [0] * CELLS
+    nodes = 0
+
+    def place(i: int) -> None:
+        nonlocal nodes
+        if i == CELLS:
+            return
+        r, c = divmod(i, SIZE)
+        neighbours = ([i - 1] if c > 0 else []) + ([i - SIZE] if r > 0 else [])
+        for v in DIGITS:
+            if any(grid[r * SIZE + k] == v for k in range(c)):
+                continue
+            if any(grid[k * SIZE + c] == v for k in range(r)):
+                continue
+            if i in fixed and fixed[i] != v:
+                continue
+            grid[i] = v
+            if not all((abs(grid[a] - v) == 1) == ((a, i) in dotset) for a in neighbours):
+                grid[i] = 0
+                continue
+            nodes += 1
+            place(i + 1)
+            grid[i] = 0
+
+    place(0)
+    return nodes
+
+
+def breather_order(levels: list[tuple]) -> list[tuple]:
+    """Fixed permutation of (name, dots, givens, solution) tuples.
+
+    Board 1 is the easiest, breathers take the next easiest boards, and the remaining
+    boards keep their score order in ascending runs. Board 1 keeps its place only when
+    it is already among the three easiest boards.
+    """
+    count = len(levels)
+    scores = [difficulty(lv[1], lv[2]) for lv in levels]
+    # Ties break on the board name (unique), so the order does not depend on input order.
+    rank = sorted(range(count), key=lambda i: (scores[i], levels[i][0]))
+    first = 0 if 0 in rank[:3] else rank[0]
+    rest = [i for i in rank if i != first]
+    breather_slots = [p - 1 for p in BREATHERS]
+    slot_of = {first: 0}
+    for slot, idx in zip(breather_slots, rest):
+        slot_of[idx] = slot
+    free = [s for s in range(1, count) if s not in breather_slots]
+    remaining = [i for i in rest if i not in slot_of]
+    for slot, idx in zip(free, remaining):
+        slot_of[idx] = slot
+    ordered: list = [None] * count
+    for idx, slot in slot_of.items():
+        ordered[slot] = levels[idx]
+    assert all(e is not None for e in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(levels: list[tuple]) -> list[int]:
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(lv[1], lv[2]) for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+    return scores
+
+
+FIXTURES_RE = r"const FIXTURES:Array=\[\n(.*?)\n\]\n(?=static func)"
+
+
+def reorder_only() -> int:
+    """Reorder the FIXTURES already in the factory file. Contents must not change."""
+    text = FACTORY.read_text()
+    arr = re.search(FIXTURES_RE, text, re.S)
+    if not arr:
+        raise SystemExit("FIXTURES block not found")
+    entries = [json.loads(line.rstrip(",")) for line in arr.group(1).split("\n")]
+    if len(entries) != COUNT:
+        raise SystemExit(f"expected {COUNT} boards, found {len(entries)}")
+    levels = [(e["name"], e["dots"], e["givens"], e["solution"]) for e in entries]
+    for index, (name, dots, givens, solution) in enumerate(levels, start=1):
+        count, first = solve(dots, givens)
+        if count != 1 or first != solution:
+            raise SystemExit(f"level {index} ({name}): solver count={count}")
+    before = sorted(json.dumps(lv, sort_keys=True) for lv in levels)
+    ordered = breather_order(levels)
+    if before != sorted(json.dumps(lv, sort_keys=True) for lv in ordered):
+        raise SystemExit("contents changed")
+    scores = check_breathers(ordered)
+    print("difficulty (board: nodes): " + ", ".join(f"{i + 1}: {s}" for i, s in enumerate(scores)),
+          file=sys.stderr)
+    print("breathers at: " + ", ".join(f"{p}({scores[p - 1]})" for p in BREATHERS), file=sys.stderr)
+    body = "\n".join(
+        json.dumps({"name": n, "dots": d, "givens": g, "solution": s}, separators=(",", ":")) + ","
+        for n, d, g, s in ordered
+    )
+    new_text = re.sub(FIXTURES_RE, lambda _: "const FIXTURES:Array=[\n" + body + "\n]\n",
+                      text, count=1, flags=re.S)
+    FACTORY.write_text(new_text)
+    print(f"reordered {FACTORY}", file=sys.stderr)
+    return 0
+
+
 def pick_names(count: int, taken: set[str]) -> list[str]:
     rng = random.Random(SEED)
     pool = [f"{a} {b}" for a in FIRST_WORDS for b in SECOND_WORDS]
@@ -260,6 +393,8 @@ def pick_names(count: int, taken: set[str]) -> list[str]:
 
 
 def main() -> int:
+    if "--reorder" in sys.argv:
+        return reorder_only()
     needed = COUNT - len(EXISTING)
     existing_levels = []
     for name, dots, givens, solution in EXISTING:
@@ -289,6 +424,10 @@ def main() -> int:
         (names[i], dots, givens, solution)
         for i, (dots, givens, solution, _) in enumerate(picks)
     ]
+    levels = breather_order(levels)
+    scores = check_breathers(levels)
+    print("difficulty (board: nodes): " + ", ".join(f"{i + 1}: {s}" for i, s in enumerate(scores)),
+          file=sys.stderr)
 
     seen_raw: set[str] = set()
     seen_canon: set[tuple] = set()
