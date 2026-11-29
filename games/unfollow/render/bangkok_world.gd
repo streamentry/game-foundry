@@ -1,5 +1,5 @@
 extends Node3D
-## Original modular geometry, generated once; three static instanced batches.
+## Original modular geometry, generated once; four static instanced batches.
 const P = preload("res://render/projection.gd")
 const B = preload("res://render/mesh_batches.gd")
 const ROAD = preload("res://render/road.gdshader")
@@ -16,7 +16,6 @@ var light_t: Array[Transform3D] = []
 var light_c: Array[Color] = []
 var road_mat: ShaderMaterial
 var gathering: Array[MeshInstance3D] = []
-var lamps: Array[StandardMaterial3D] = []
 var road: MeshInstance3D
 var key: DirectionalLight3D
 var env: Environment
@@ -97,7 +96,7 @@ func build() -> void:
 	for i in 24:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var z := -13.0 + float((i * 17) % 53) * 0.49
-		cube(Vector3(side * (5.2 + float(i % 3) * 0.12), 0.009, z), Vector3(0.10 + float(i % 4) * 0.07, 0.012, 0.4 + float(i % 5) * 0.24), Color("#415a6b") if i % 3 else Color("#765568"))
+		cube(Vector3(side * (5.2 + float(i % 3) * 0.12), 0.009, z), Vector3(0.10 + float(i % 4) * 0.07, 0.012, 0.4 + float(i % 5) * 0.24), Color("#415a6b") if i % 3 != 0 else Color("#765568"))
 	for p in [Vector2(83, 410), Vector2(637, 390), Vector2(82, 885), Vector2(638, 910)]:
 		community(P.ground(p))
 	B.fill(B.batch(self, "Architecture", B.box(), B.material(), box_t.size()), box_t, box_c)
@@ -127,7 +126,7 @@ func shophouse(side: float, z: float, index: int) -> void:
 		for j in 3:
 			var zz := z - 1.25 + float(j) * 1.25
 			cube(Vector3(front, y, zz), Vector3(0.15, 0.74, 0.75), INK)
-			cube(Vector3(front - side * 0.10, y + 0.04, zz), Vector3(0.05, 0.52, 0.58), Color("#9ab4b6") if (j + index) % 2 else Color("#d2bd90"))
+			cube(Vector3(front - side * 0.10, y + 0.04, zz), Vector3(0.05, 0.52, 0.58), Color("#9ab4b6") if (j + index) % 2 != 0 else Color("#d2bd90"))
 			cube(Vector3(front - side * 0.13, y, zz), Vector3(0.04, 0.58, 0.045), INK)
 		cube(Vector3(front - side * 0.22, y - 0.43, z), Vector3(0.55, 0.12, 3.8), color.darkened(0.3))
 	# Corrugated awning with independent muted stripes.
@@ -150,7 +149,7 @@ func stall(side: float, z: float, index: int) -> void:
 		for dz in [-0.75, 0.75]:
 			post(Vector3(x + dx, 0.99, z + dz), Vector3(0.07, 1.98, 0.07), INK)
 	for i in 6:
-		var stripe := canopy if i % 2 else canopy.lightened(0.24)
+		var stripe := canopy if i % 2 != 0 else canopy.lightened(0.24)
 		cube(Vector3(x, 2.05, z - 0.78 + float(i) * 0.31), Vector3(1.66, 0.09, 0.31), stripe)
 	for i in 6:
 		ball(Vector3(x + float(i % 2) * 0.30 - 0.15, 1.26, z + float(i / 2) * 0.39 - 0.60), Vector3(0.18, 0.13, 0.18), Color("#c6c77c") if i % 2 else Color("#d9a56c"))
