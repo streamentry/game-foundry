@@ -203,11 +203,15 @@ Each board has one odd flower that differs from the others in exactly one featur
 | --- | --- | --- | --- |
 | 1–3 | 6 | 3 | Petal count, rings, leaves; the first board differs by 4 vs 5 petals |
 | 4–6 | 9 | 3 | Petal shape (4), petal count again (5), centre mark (6) |
-| 7–9 | 12 | 4 | Leaves, rings, petal shape again |
+| 7–9 | 12 | 4 | Petal shape (7), leaves (8), rings as the breather (9) |
 | 10–60 | 16 | 4 | Petal count, rings, leaves, shape and mark, with the odd feature varying |
 
 - **Introduce, test, combine.** Each feature first appears alone: petal count on board 1, rings on board 2, leaves on board 3, petal shape on board 4, centre mark on board 6. From board 13 on, the surrounding flowers carry non-default values for every feature (a base motif), so several features vary at once while only one is odd. No board asks for two odd features.
-- **Breathers:** none in the checklist sense. After board 9 no board has fewer than 16 flowers, and the order does not loosen. The boards with the widest gap in their odd feature (a difference of 2 or 3 in the count) are 10, 31–36 and 43–48. They sit inside harder runs, so they are not breathers. If one is wanted, it needs a board with fewer flowers or a wider gap placed between two harder ones; that is a level-data change, not made in this pass.
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54 are breathers (one in each window 8–10, 17–19, 26–28, 35–37, 44–46, 53–55). Each is easier than the mean of up to four earlier boards of its size and than the next board of the same size. Boards 1–6 (teaching) never move.
+  - **Score** (higher is harder): `count × 1000 + subtle × 10 + variety`. `subtle = 100 − gap × 100 ÷ span`, where `gap` is the odd flower's change and `span` is the range the field can draw (petals 5, leaves 3, rings 1, petal shape 1, centre mark 1). So a 7-vs-8 petal count is subtler than a 1-vs-2 ring. `variety` counts fields where the distractor flowers differ from the default motif. Distractors on one board are identical, so this measures how many features the surrounding flowers carry, not variation among them.
+  - **Order rule:** inside each size run, the easiest boards become the breathers and the rest rise by score. Boards 7–9: petal shape (score 12001), leaves (12671), rings (12001, breather). The 16-flower boards: breathers 18, 27, 36, 45, 54 score 16001–16004; the rest rise from 16004 to 16805.
+  - **Generator:** `tools/levelgen/odd-bloom.py --reorder` writes this order into `LEVELS`; the default run checks it. `tests/test_breathers.gd` recomputes the score in GDScript and asserts the windows.
+  - **Caveat:** no solver-effort measure exists for Odd Bloom; the score is a proxy for how much to scan. A breather is easier by this score, not by measured play.
 - **Hardest reads:** a one-step petal count or a binary centre mark or petal shape on 16 flowers. Difficulty per board is a proxy (flower count and gap), not a measurement.
 - **Names:** 60 level names, all distinct (checked by `test_levels.gd`), 16 characters at most.
 - **Duplicates:** none. A round's key is its multiset of flower patterns plus the odd flower's pattern (`test_level_symmetry.gd`, 60 of 60 distinct). Flowers have no geometry a turn or mirror could change, so the order of cards is the symmetry that applies. Digits are real values (petal and leaf counts), not labels, so they are not relabelled.

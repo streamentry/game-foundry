@@ -42,6 +42,8 @@ DRAWN_VALUES = {
     "mark": [0, 1],
 }
 BOARD_SIZES = (6, 9, 12, 16)
+TEACHING_COUNT = 6  # boards 1-6 introduce one feature each and never move
+BREATHER_POSITIONS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
 
 # Four tiers, twelve levels each, ordered from salient to subtle differences.
 # Board size stays at 16 for every new level: the 4-column grid is the widest
@@ -183,6 +185,89 @@ def read_factory(text: str) -> tuple[list[str], int, int, list[Level]]:
     return lines, start, end, levels
 
 
+def span(field: str) -> int:
+    values = DRAWN_VALUES[field]
+    return max(values) - min(values)
+
+
+def difficulty(level: Level) -> int:
+    """Higher is harder. Board size dominates, then subtlety, then distractor load.
+
+    subtle  = 100 - gap * 100 // span, where gap is the odd flower's change and span
+              is the range the field can draw. A 7-vs-8 petal count is subtler than a
+              1-vs-2 ring, so the score is relative to what the field can show.
+    variety = fields where the distractor flowers differ from DEFAULT_MOTIF. All
+              distractors on one board are identical, so this counts how many
+              features the surrounding flowers carry, not variation among them.
+    score   = count * 1000 + subtle * 10 + variety
+    """
+    typical = typical_of(level)
+    gap = abs(int(level["usual"]) - int(level["different"]))  # type: ignore[arg-type]
+    subtle = 100 - gap * 100 // span(str(level["field"]))
+    variety = sum(1 for f in FIELDS if typical[f] != DEFAULT_MOTIF[f])
+    return int(level["count"]) * 1000 + subtle * 10 + variety  # type: ignore[arg-type]
+
+
+def _runs(levels: list[Level], start: int) -> list[tuple[int, int, int]]:
+    """Consecutive runs of equal board size from index start: (count, first, last), 0-based."""
+    runs: list[tuple[int, int, int]] = []
+    for i in range(start, len(levels)):
+        count = int(levels[i]["count"])  # type: ignore[arg-type]
+        if runs and runs[-1][0] == count:
+            runs[-1] = (count, runs[-1][1], i)
+        else:
+            runs.append((count, i, i))
+    return runs
+
+
+def breather_order(levels: list[Level]) -> list[int]:
+    """Fixed permutation (old 0-based index per new position).
+
+    Teaching boards stay in place. Inside each board-size run, the easiest boards
+    become the breathers at the breather positions in that run; the rest keep
+    ascending difficulty, so the sequence rises between breathers.
+    """
+    order: list[int] = list(range(TEACHING_COUNT))
+    for count, first, last in _runs(levels, TEACHING_COUNT):
+        pool = list(range(first, last + 1))
+        by_score = sorted(pool, key=lambda i: (difficulty(levels[i]), i))
+        run_breathers = [p - 1 for p in BREATHER_POSITIONS if first + 1 <= p <= last + 1]
+        chosen = by_score[:len(run_breathers)]
+        rest = [i for i in by_score if i not in chosen]
+        slots = iter(chosen)
+        fill = iter(rest)
+        for position in range(first, last + 1):
+            order.append(next(slots) if position in run_breathers else next(fill))
+    return order
+
+
+def breather_problems(levels: list[Level]) -> list[str]:
+    """Checks a list already in its final board order (1-based numbers in messages)."""
+    problems: list[str] = []
+    scores = [difficulty(level) for level in levels]
+    counts = [int(level["count"]) for level in levels]  # type: ignore[arg-type]
+    if len(levels) > 0:
+        easiest = sorted(range(len(levels)), key=lambda i: (scores[i], i))
+        if 0 not in easiest[:3]:
+            problems.append("board 1 is not among the 3 easiest")
+    for p in BREATHER_POSITIONS:
+        i = p - 1
+        if i >= len(levels):
+            continue
+        prior = [q for q in range(max(0, i - 4), i) if counts[q] == counts[i]]
+        if not prior:
+            problems.append("board %d: no same-size boards before it" % p)
+            continue
+        mean_prior = sum(scores[q] for q in prior) / len(prior)
+        if not scores[i] < mean_prior:
+            problems.append("board %d: score %d not below mean of boards before (%.1f)"
+                            % (p, scores[i], mean_prior))
+        if i + 1 < len(levels) and counts[i + 1] == counts[i] and not scores[i] < scores[i + 1]:
+            problems.append("board %d: score %d not below board %d (%d)"
+                            % (p, scores[i], p + 1, scores[i + 1]))
+    return problems
+
+
 def random_base(rng: random.Random, field: str, usual: int) -> Motif:
     base: Motif = {}
     for f in FIELDS:
@@ -231,6 +316,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true",
                         help="splice new levels and COUNT into pattern_factory.gd")
+    parser.add_argument("--reorder", action="store_true",
+                        help="reorder existing boards for breathers in pattern_factory.gd")
     args = parser.parse_args()
 
     text = FACTORY.read_text(encoding="utf-8")
@@ -278,6 +365,28 @@ def main() -> int:
     print("solutions per level at answer 0: %s" % set(solutions))
     for level in new_levels:
         print(format_entry(level))
+
+    if args.reorder:
+        order = breather_order(existing)
+        reordered = [existing[i] for i in order]
+        problems = breather_problems(reordered)
+        if problems:
+            print("\n".join(problems))
+            raise SystemExit("breather order failed; nothing written")
+        for new_no, old_no in enumerate(order, start=1):
+            if new_no != old_no + 1:
+                print("board %2d -> %2d  %s  (score %d)" % (old_no + 1, new_no,
+                      existing[old_no]["title"], difficulty(existing[old_no])))
+        raw = lines[start + 1:end]
+        updated = lines[:start + 1] + [raw[i] for i in order] + lines[end:]
+        FACTORY.write_text("\n".join(updated), encoding="utf-8")
+        print("reordered %s; breather positions %s" % (FACTORY, ", ".join(map(str, BREATHER_POSITIONS))))
+        return 0
+
+    breathers = breather_problems(existing)
+    print("breathers: %s" % ("ok" if not breathers else "; ".join(breathers)))
+    if breathers:
+        return 1
 
     if args.write and new_levels:
         entries = [line for line in lines[start + 1:end]]
