@@ -179,3 +179,115 @@ multi-element motion and is drawn in `accent`, `success` and `coral`, with no li
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Quiet Shot gives you one calm ricochet puzzle at a time: read the board, take one considered shot,
+and see exactly where it went. It is for adults 40+; primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+ read board (targets, mirrors, launch dot)
+      |
+      v
+ decide: drag/tap the board, or use Turn −5° / +5° / Fine −1° / +1°, or Hint
+      |
+      v
+ act: Fire once (one shot; the board settles once)
+      |
+      v
+ feedback: "N of M targets cleared", the amber trail, and the direction readout
+      |
+      v
+ adjust: Adjust & retry, then decide again (Hint can move the aim one step)
+      |
+      v
+ solve: "All M targets cleared!", the celebration burst, the badge line
+      |
+      v
+ next: Next board, or Today's board for the shared daily board
+```
+
+## Level plan
+
+There are 60 boards. Each is a unit square with a fixed launch point, 0–4 blue mirrors and 3 or 4
+targets. The table is from the authored data (`scripts/board_factory.gd`); reflections are the
+bounces on the authored winning path, and the aim window is the approximate width of the angles
+that clear every target (0.05° sweep).
+
+| Boards | Mirrors | Targets | Reflections | Aim window |
+| --- | --- | --- | --- | --- |
+| 1–2 | 0 | 3 | 0 | 7.8–8.5° |
+| 3–4 | 1 | 3 | 1 | 5.7–6.4° |
+| 5–8 | 2 | 4 | 1–2 | 4.2–5.2° |
+| 9–21 | 1 | 3 | 1 (Wide Sky, 20: 0) | 5.0–7.8° |
+| 22–34 | 2 | 3–4 | 1–2 | 3.9–5.8° |
+| 35–47 | 3 | 4 | 1–3 | 2.3–5.2° |
+| 48–60 | 4 | 4 | 1–4 | 2.1–4.5° |
+
+**Introduce, test, combine.**
+- *Aim alone (1–2):* a straight shot with no mirror, to learn the guide, the aim buttons and Fire.
+- *One reflection (3–4):* a single mirror and one bounce, alone.
+- *Two bounces (5–8):* two mirrors and four targets at once, the first combination.
+- *A mirror you can ignore (9–21):* one mirror again, with 3 targets; Wide Sky (20) is the only
+  board after the opening whose winning path has no bounce.
+- *Combined (22–34, 35–47, 48–60):* two, then three, then four mirrors, with 3–4 targets and
+  narrower aim windows (from about 8° at the start to about 2° at the end).
+
+**Breathers (checklist L6: not met).** The order has no easier board every 8–10 levels after the
+opening. The only easing steps are board 9 (from 2 mirrors and 4 targets to 1 mirror and 3 targets)
+and board 20 (no bounce, widest window after board 2). After board 21 no aim window is wider than
+5.8°, so the late game has no breather. A later content pass should add or move an easier board
+into each 8–10 level stretch after 21; no level is changed in this pass.
+
+**Names (checklist L9: partly met).** All 60 names are distinct (case-insensitive), 15 characters
+at most, and almost all two words (for example "Morning Glass", "Keel Line", "Sleeping Pond").
+Themed packs (garden, harbor, winter) are not built, so the journey has no themes yet.
+
+## Content runway
+
+- **Estimate, unmeasured:** about 3 minutes per board (one to four aim presses, then a fire and a
+  look at the trail).
+- **Runway:** 60 boards × 3 minutes = **180 minutes, about 3 hours**.
+- **Target (checklist L7):** 10 hours at 15 minutes a day. At 3 minutes a board that is about 12
+  days of play, not 40. **Falls short by about 7 hours.**
+- The daily board draws from the same 60 boards, so it adds a daily habit but no new content.
+- Next step: measure median solve time from real playtests (Q2), then add boards.
+
+## Hints, daily board and badges
+
+- **Hints.** The Hint button is unlimited and free. The first press says which way to turn the aim
+  ("Aim a little further left: about 12° from where you are") and moves nothing. The second press
+  moves the aim one step toward the authored working angle: 5° while the gap is 5° or more, then
+  1°, and the exact angle once it is within one fine step. An aim that already clears every target
+  says "Fire once to finish". Reveals are counted per board on the device and shown in the solve
+  message ("Solved with 2 hints."); they are never scored. Logic: `scripts/hints.gd`; contract and
+  counting: `scripts/hint_log.gd`.
+- **Today's board.** The button "Today's board" plays `Daily.index_for(Daily.today(), 60)`, the same
+  board for everyone on the same local date. While it is open the button reads "Back to my boards",
+  Previous and Next are paused, and the journey copy is kept aside (`journey_state` in
+  `scripts/main.gd`) so saving the daily play never overwrites the journey level, aim or unlocked
+  boards. A daily solve calls `Daily.record_solve(Daily.today())`; the label under the button shows
+  `Daily.status_text(Daily.today())`, for example "Today's board is solved. 3-day streak." The
+  streak forgives one missed day (`scripts/daily.gd`). A daily solve does not count toward badges.
+  Hints during the daily board use the key `Daily.level_key(Daily.today())`.
+- **Badges.** Each journey board solved on the device calls `Milestones.record(str(level), 60)`
+  once. Badges are First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board (60).
+  The badge line and the next-goal line sit under the board heading and refresh on every solve and
+  level change; a new badge also appears in the solve message. Logic: `scripts/milestones.gd`.
+
+## Events
+
+No analytics SDK or event sender is in the game. Quiet Shot collects no analytics; measurement
+uses App Store Connect and Play Console reports. The six checklist events are defined here with
+where each would occur in code:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `_ready()` in `scripts/main.gd`, when `Progress.load_saved()` finds no `user://quiet_shot_v1.json` and returns `Progress.fresh()`. |
+| Level start | `_load_level()` in `scripts/main.gd` (journey boards, and today's board through `_enter_daily()`). |
+| Level solve | `_fire()` in `scripts/main.gd` when `result["won"]` is true; the journey solve also calls `Milestones.record`. |
+| Level quit | Not implemented. There is no quit or background handler. Progress is written by `_save()` on the aim buttons, Fire, Hint and navigation; a drag on the board updates the aim in memory and is saved at the next of those actions. |
+| Hint | `_hint()` in `scripts/main.gd`, with `HintLog.step()` returning "nudge" or "reveal". |
+| Daily play | `_enter_daily()` in `scripts/main.gd` (start) and `_fire()` → `Daily.record_solve()` (solve). |

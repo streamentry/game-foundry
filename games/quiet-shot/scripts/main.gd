@@ -11,6 +11,8 @@ const Motion = preload("res://scripts/motion.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 # DESIGN.md section 2 tokens.
 const PAPER = Color("#F7F2E8")        # bg
@@ -35,6 +37,7 @@ var motion := Motion.new()
 var aim_buttons: Array = []
 var board
 var heading: Label
+var badge_label: Label
 var status: Label
 var detail: Label
 var aim_label: Label
@@ -43,6 +46,11 @@ var again_button: Button
 var next_button: Button
 var back_button: Button
 var hint_button: Button
+var daily_button: Button
+var daily_label: Label
+## Copy of the journey state while Today's board is open; empty otherwise.
+var journey_state: Dictionary = {}
+var milestone_line: String = ""
 
 
 func _ready() -> void:
@@ -196,6 +204,8 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    badge_label = _text("", 16, INK)
+    column.add_child(badge_label)
     board = ShotBoard.new()
     board.custom_minimum_size = Vector2(0, 352)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -246,6 +256,11 @@ func _build_ui() -> void:
     travel.add_child(back_button)
     travel.add_child(next_button)
     column.add_child(travel)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _text("", 16, MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _copy_challenge))
     column.add_child(_motion_toggle())
     column.add_child(_text("Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.", 16, MUTED))
@@ -254,6 +269,7 @@ func _build_ui() -> void:
 func _load_level() -> void:
     current = Factory.make(state["level"])
     result = {}
+    milestone_line = ""
     HintLog.reset_pending()
     board.set_board(current, state["angle"])
     _refresh()
@@ -285,6 +301,38 @@ func _aim_button(delta: float) -> Button:
     return null
 
 
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Hint and solve-note key: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+## Plays today's shared board. The journey state is kept aside and never saved over.
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = Progress.fresh()
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_level()
+
+
+func _leave_daily() -> void:
+    state = journey_state.duplicate(true)
+    journey_state = {}
+    _load_level()
+
+
 func _hint() -> void:
     if bool(result.get("won", false)):
         return
@@ -292,7 +340,7 @@ func _hint() -> void:
         _retry()
     var index: int = int(state["level"])
     var hint: Dictionary = Hints.next_hint(current, float(state["angle"]), Factory.authored_angle(index))
-    var action: String = HintLog.step(str(index), str(state["angle"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["angle"]), hint)
     if action == "reveal":
         _set_angle(float(hint["value"]))
         status.text = str(hint["reveal_text"])
@@ -311,6 +359,12 @@ func _fire() -> void:
         return
     result = Rules.simulate(current, float(state["angle"]))
     Progress.register_shot(state, bool(result["won"]))
+    milestone_line = ""
+    if bool(result["won"]):
+        if _in_daily():
+            Daily.record_solve(Daily.today())
+        else:
+            milestone_line = Milestones.record(str(int(state["level"])), Factory.COUNT)
     board.show_result(result)
     # Result is already final; motion only settles the board visually.
     motion.pop(board, 0.35)
@@ -329,7 +383,7 @@ func _retry() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state, bool(result.get("won", false))):
+    if _in_daily() or not Progress.can_advance(state, bool(result.get("won", false))):
         return
     Progress.set_level(state, state["level"] + 1)
     _save()
@@ -338,7 +392,7 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if state["level"] <= 0:
+    if _in_daily() or state["level"] <= 0:
         return
     Progress.set_level(state, state["level"] - 1)
     _save()
@@ -347,12 +401,25 @@ func _previous() -> void:
 
 
 func _refresh() -> void:
+    var daily: bool = _in_daily()
     heading.text = "BOARD %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, current["name"]]
+    if daily:
+        heading.text = "TODAY'S BOARD  •  %s" % current["name"]
+    var badges: Array[String] = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if not str(line).is_empty():
+            badges.append(str(line))
+    badge_label.text = "  •  ".join(badges)
+    daily_button.text = "Back to my boards" if daily else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_description = "Returns to your place in the journey. Does not change your progress." \
+        if daily else "Plays the same board as everyone today. Does not change your progress."
+    daily_label.text = Daily.status_text(Daily.today())
     aim_label.text = "Direction: %.0f°" % float(state["angle"])
     fire_button.disabled = not result.is_empty()
     again_button.disabled = result.is_empty()
-    next_button.disabled = not Progress.can_advance(state, bool(result.get("won", false)))
-    back_button.disabled = state["level"] <= 0
+    next_button.disabled = daily or not Progress.can_advance(state, bool(result.get("won", false)))
+    back_button.disabled = daily or state["level"] <= 0
     hint_button.disabled = bool(result.get("won", false))
 
     if result.is_empty():
@@ -363,9 +430,11 @@ func _refresh() -> void:
     var total: int = int(result["total"])
     if result["won"]:
         status.text = "All %d targets cleared!" % total
-        var note: String = HintLog.solved_note(str(int(state["level"])))
+        var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status.text += " " + note
+        if not milestone_line.is_empty():
+            status.text += " " + milestone_line
         detail.text = "Solved in %d attempts. %d reflections. Nice judgment." % [
             state["attempts"], result["reflections"]]
     else:
@@ -374,7 +443,8 @@ func _refresh() -> void:
 
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Quiet Shot could not save its progress; play remains possible.")
 
 
