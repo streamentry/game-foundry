@@ -30,12 +30,18 @@ var restart_button: Button
 var pace_button: Button
 var motion_button: Button
 var sound_button: Button
+var finish_button: Button
+var last_positions := PackedVector2Array()
+var walking := false
+var visual_time := 0.0
 
 func _ready() -> void:
 	add_child(audio)
-	var title := make_label(Vector2(24, 13), Vector2(500, 58), 43, "UNFOLLOW")
+	var title := make_label(Vector2(24, 8), Vector2(500, 52), 41, "UNFOLLOW")
 	title.add_theme_color_override("font_color", PAPER)
-	hud = make_label(Vector2(26, 72), Vector2(500, 55), 27, "")
+	var location_label := make_label(Vector2(26, 60), Vector2(500, 30), 19, "BANGKOK  /  AFTER THE RAIN")
+	location_label.add_theme_color_override("font_color", SAGE)
+	hud = make_label(Vector2(26, 87), Vector2(500, 34), 24, "")
 	prompt = make_label(Vector2(26, 1120), Vector2(668, 44), 25, "")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button = make_button(Vector2(548, 21), Vector2(146, 92), "Pause", toggle_pause)
@@ -49,6 +55,7 @@ func _ready() -> void:
 	motion_button = make_button(Vector2(74, 718), Vector2(572, 86), "Effects: full", toggle_motion)
 	sound_button = make_button(Vector2(74, 816), Vector2(572, 86), "Sound: on", toggle_sound)
 	restart_button = make_button(Vector2(74, 914), Vector2(572, 86), "Walk again", restart)
+	finish_button = make_button(Vector2(74, 1012), Vector2(572, 78), "End walk", finish_walk)
 	restart()
 
 func make_label(pos: Vector2, dimensions: Vector2, font_size: int, value: String) -> Label:
@@ -91,6 +98,9 @@ func restart() -> void:
 	model.reset(42 + run_number)
 	run_number += 1
 	model.populate()
+	last_positions = model.positions.duplicate()
+	walking = false
+	visual_time = 0.0
 	started = false
 	paused = false
 	wave_time = 0.0
@@ -99,6 +109,16 @@ func restart() -> void:
 	audio.suspend()
 	audio.started = false
 	cancel_input()
+	update_ui()
+
+func finish_walk() -> void:
+	if model.finished():
+		return
+	model.finish_walk()
+	paused = false
+	cancel_input()
+	audio.suspend()
+	audio.started = false
 	update_ui()
 
 func cancel_input() -> void:
@@ -148,7 +168,7 @@ func release_group() -> void:
 	wave_extent = old_radius + minf(185.0, float(count) * 4.0)
 	wave_time = 0.85
 	audio.release_sound()
-	notice = "They go their own way."
+	notice = "The street opens up."
 	notice_time = 2.4
 	update_ui()
 
@@ -206,7 +226,11 @@ func _physics_process(delta: float) -> void:
 		if started:
 			var old_conversions: int = model.conversions
 			var old_overloads: int = model.overloads
+			var old_player: Vector2 = model.player
+			last_positions = model.positions.duplicate()
 			model.step(delta, direction)
+			walking = model.player.distance_squared_to(old_player) > 0.01
+			visual_time += delta
 			if model.conversions > old_conversions:
 				conversion_flash = 0.32
 				audio.conversion()
@@ -230,43 +254,46 @@ func update_ui() -> void:
 	hud.text = "%02ds   ·   With you: %d" % [seconds, model.followers]
 	pause_button.text = "Resume" if paused else "Pause"
 	pause_button.disabled = ended
-	release_button.disabled = not started or paused or ended or model.followers == 0
-	release_button.text = "Let go  ·  %d" % model.followers if model.followers > 0 else "Let go"
+	release_button.disabled = not started or paused or ended or model.followers == 0 or model.recovery > 0.0
+	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 else "Let go")
 	if not started:
-		prompt.text = "Touch the street to walk"
+		prompt.text = "Hold the street to walk"
 	elif ended:
 		prompt.text = "The street goes on."
 	elif paused:
 		prompt.text = "Take your time."
+	elif model.recovery > 0.0:
+		prompt.text = "People are finding their own way"
 	elif notice_time > 0.0:
 		prompt.text = notice
 	elif model.pressure >= 72.0:
 		prompt.text = "Attention is high · Let go"
 	elif model.followers > 0:
-		prompt.text = "Let go whenever you choose"
+		prompt.text = "Grow the circle, or let go"
 	else:
 		prompt.text = "Keep walking"
 	var show_modal := paused or ended
 	modal_title.visible = show_modal
 	modal_body.visible = show_modal
 	restart_button.visible = show_modal
+	finish_button.visible = paused and started
 	pace_button.visible = paused
 	motion_button.visible = paused
 	sound_button.visible = paused
 	restart_button.text = "Walk again" if ended else "Start over"
 	if ended:
 		modal_title.text = "The street goes on."
-		modal_body.text = "%d people went their own way.\nWalk again, or leave it here." % model.freed
+		modal_body.text = "%d people went their own way.\nNothing to collect. Nothing to lose." % model.freed
 	elif paused:
 		modal_title.text = "A moment of your own"
-		modal_body.text = "Resume when you like."
+		modal_body.text = "Resume or end your walk.\nYour time is yours."
 	pace_button.text = "Pace: gentle" if model.gentle else "Pace: normal"
 	motion_button.text = "Effects: reduced" if reduced_motion else "Effects: full"
 	sound_button.text = "Sound: on" if audio.enabled else "Sound: off"
 
 func _draw() -> void:
 	var warmth := minf(1.0, float(model.freed) / 65.0)
-	Street.ground(self, warmth)
+	Street.ground(self, warmth, model.arrived, visual_time if not reduced_motion else 0.0)
 	var radius: float = model.radius()
 	draw_circle(model.player, radius, Color(0.72, 0.85, 0.66, 0.12))
 	draw_arc(model.player, radius, 0.0, TAU, 64, Color(0.72, 0.85, 0.66, 0.65), 2.0, true)
@@ -287,16 +314,17 @@ func _draw() -> void:
 	)
 	for i in order:
 		if i == -1:
-			Street.person(self, model.player, Crowd.FREE, 0, true)
+			Street.person(self, model.player, Crowd.FREE, 0, true, visual_time if walking and not reduced_motion else 0.0)
 		else:
-			Street.person(self, model.positions[i], model.states[i], i)
+			var moving: bool = i >= last_positions.size() or model.positions[i].distance_squared_to(last_positions[i]) > 0.01
+			Street.person(self, model.positions[i], model.states[i], i, false, visual_time if moving and not reduced_motion else 0.0)
 	# HUD stays still, even in a noisy street.
 	draw_rect(Rect2(0, 0, 720, 168), Street.INK)
-	draw_rect(Rect2(24, 136, 672, 12), Color("#415052"))
-	draw_rect(Rect2(24, 136, 672.0 * model.pressure / 100.0, 12), SAGE.lerp(CORAL, model.pressure / 100.0))
+	draw_rect(Rect2(24, 145, 672, 10), Color("#415052"))
+	draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(26, 132), "Attention", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
+	draw_string(font, Vector2(26, 138), "Attention", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
 	draw_rect(Rect2(0, 1106, 720, 174), Street.INK)
 	if paused or model.finished():
 		draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
-		draw_rect(Rect2(42, 386, 636, 640), Color("#293e40"))
+		draw_rect(Rect2(42, 386, 636, 716), Color("#293e40"))
