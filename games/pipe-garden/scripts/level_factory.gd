@@ -1,6 +1,6 @@
 extends RefCounted
 ## Pipe Garden boards: 60 levels generated and verified by tools/levelgen/pipe-garden.py.
-## Levels 1, 3, 4 are 3x3; levels 2, 5, 6 and 7-30 are 4x4; levels 31-60 are 5x5. Each board has exactly one solution.
+## Levels 1-3 are 3x3; levels 4-30 are 4x4; levels 31-60 are 5x5. Breathers: 9, 18, 27, 36, 45, 54. Each board has exactly one solution.
 const Data=preload("res://scripts/level_data.gd")
 const COUNT:int=60
 static func make(index:int)->Dictionary:

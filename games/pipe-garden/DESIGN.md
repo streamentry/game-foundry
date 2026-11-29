@@ -188,12 +188,14 @@ Sixty authored boards, read from `scripts/level_data.gd`. The only rule is one o
 
 | Boards | Size | Straights (I) per board | Corners (L) per board | What is new |
 | --- | --- | --- | --- | --- |
-| 1, 3, 4 | 3×3 | 2–3 | 4–5 | 3×3 first appears at board 1. |
-| 2, 5–30 | 4×4 | 8 falling to 2 | 6 rising to 12 | 4×4 first appears at board 2. Corners equal straights at boards 8–12 and outnumber them from board 13. |
-| 31–60 | 5×5 | 15 falling to 4 | 8 rising to 19 | 5×5 first appears at board 31. Corners first outnumber straights at board 40. |
+| 1–3 | 3×3 | 2–3 | 4–5 | 3×3 first appears at board 1. |
+| 4–30 | 4×4 | 2–8 | 6–12 | 4×4 first appears at board 4. |
+| 31–60 | 5×5 | 4–15 | 8–19 | 5×5 first appears at board 31. |
 
-- **Introduce → test → combine:** not met. Board 1 already has the source, the end, straights and corners together, so no piece type is introduced alone. The size steps (3, 4, 5) are the only staged change.
-- **Breathers:** none designated, and the order has none. Within the 4×4 and 5×5 bands the corner count never falls from one board to the next, and each size step adds tiles. Corner count is a proxy for difficulty only; difficulty has not been measured.
+- **Introduce → test → combine:** not met. Board 1 (First Bend) already has the source, the end, straights and corners together, so no piece type is introduced alone. The size steps (3, 4, 5) are the only staged change.
+- **Difficulty score** (`difficulty()` in `tools/levelgen/pipe-garden.py`, mirrored in `tests/test_breathers.gd`): rotations to solve from the start orientations (fewest turns per tile, summed) + corner (L) tiles on the route + ambiguous tiles (tiles with two or more orientations that keep every port on the board). Route length in tiles is always the board's tile count, so the corner count stands in for route complexity.
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (QA checklist L6). Order is fixed by `breather_order()` in the generator: bands 3×3, then 4×4, then 5×5. Each band is cut into segments that end at a breather. Inside a segment the boards rise by score, and the segment's easiest board is placed last as the breather. Scores: 9 is 20 (the four before it average 24.75; board 10 scores 27), 18 is 27, 27 is 31, 36 is 38, 45 is 42, 54 is 47. Board 1 scores 13, the lowest of the 60.
+- **Board numbers moved:** the reorder changed which board sits at each number, and names and content moved with their boards. Saved progress and per-board hint counts are keyed by number, so an existing save now points at a different board.
 - **Names:** 60 names, all distinct (checked by counting `scripts/level_data.gd`), 9 to 18 characters, drawn from garden and water words (First Bend, Rain Barrel, Still Pond).
 
 ## Content runway

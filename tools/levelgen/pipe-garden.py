@@ -22,6 +22,11 @@ symmetry-distinct. Levels 7-30 are 4x4 and levels 31-60 are 5x5. Within a size, 
 evenly spaced positions from gentlest to densest. Layouts that match another
 layout under the eight square symmetries are dropped.
 
+Published order (QA checklist L6): breather_order() reorders the finished boards
+into bands 3x3, 4x4, 5x5 (boards 1-3, 4-30, 31-60). Breathers are boards 9, 18, 27,
+36, 45 and 54, the easiest board of each segment of its band. Names and content travel
+with their boards. difficulty() is the score; test_breathers.gd computes the same score.
+
 Usage:
   python3 tools/levelgen/pipe-garden.py > games/pipe-garden/scripts/level_data.gd
   Report, including solution counts per level, is printed to stderr.
@@ -302,6 +307,74 @@ def fresh_pool(n: int, used: set[str]) -> list[tuple[int, str, str, list[int]]]:
     return pool
 
 
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = (9, 18, 27, 36, 45, 54)
+
+
+def difficulty(types: str, initial: list[int], solution: list[int]) -> int:
+    """Difficulty score: rotations + route corners + ambiguous tiles.
+
+    Rotations: sum over tiles of the fewest quarter/half turns from the starting
+    orientation to the solution orientation. Route: corner (L) tiles, the turns the
+    route must make (every tile is on the route, so its length is fixed by size).
+    Ambiguous: tiles with two or more orientations that keep every port on the board.
+    Mirrored in games/pipe-garden/tests/test_breathers.gd.
+    """
+    n = side(types)
+    score = types.count("L")
+    for p, kind in enumerate(types):
+        k = orientation_count(kind)
+        turns = abs(initial[p] - solution[p]) % k
+        score += min(turns, k - turns)
+        legal = sum(1 for o in range(1, k + 1)
+                    if all(neighbor(n, p, d) >= 0 for d in ports(kind, o)))
+        if legal >= 2:
+            score += 1
+    return score
+
+
+def breather_order(levels: list[dict]) -> list[dict]:
+    """Pure reorder: bands 3x3, 4x4, 5x5. Each band is cut into segments that end at a
+    breather. Inside a segment the boards rise by difficulty(); the segment's easiest
+    board is moved to the end as the breather, so it sits below the four boards before
+    it and below the first board of the next segment."""
+    scores = [difficulty(lv["types"], lv["initial"], lv["solution"]) for lv in levels]
+    ordered: list[dict] = []
+    for size in sorted({lv["size"] for lv in levels}):
+        members = sorted((i for i, lv in enumerate(levels) if lv["size"] == size),
+                         key=lambda i: (scores[i], i))
+        start = len(ordered)
+        end = start + len(members)
+        cuts = sorted(p - 1 - start for p in BREATHERS if start <= p - 1 < end)
+        pos = 0
+        for k, last in enumerate(cuts + [len(members) - 1]):
+            seg = members[pos:last + 1]
+            pos = last + 1
+            if k < len(cuts):
+                seg = seg[1:] + seg[:1]
+            ordered.extend(levels[i] for i in seg)
+    return ordered
+
+
+def check_breathers(levels: list[dict]) -> list[int]:
+    """Board 1 is among the three easiest. Each breather scores below the mean of the up
+    to four same-band boards before it, and below the board after it. Returns scores."""
+    scores = [difficulty(lv["types"], lv["initial"], lv["solution"]) for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 is not among the three easiest"
+    for p in BREATHERS:
+        b = p - 1
+        assert b + 1 < len(levels) and levels[b + 1]["size"] == levels[b]["size"], \
+            "breather %d needs a same-band board after it" % p
+        before: list[int] = []
+        k = b - 1
+        while k >= 0 and len(before) < 4 and levels[k]["size"] == levels[b]["size"]:
+            before.append(scores[k])
+            k -= 1
+        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+    return scores
+
+
 def main() -> None:
     rng = random.Random(SEED)
     used: set[str] = set()
@@ -345,6 +418,8 @@ def main() -> None:
 
     assert all(lv is not None for lv in levels)
     assert len(levels) == COUNT, len(levels)
+    levels = breather_order(levels)
+    scores = check_breathers(levels)
     assert len({lv["name"] for lv in levels}) == COUNT, "names must be unique"
     assert len({canonical(lv["types"]) for lv in levels}) == COUNT, \
         "layouts must be symmetry-distinct"
@@ -359,14 +434,16 @@ def main() -> None:
         assert initial != solution
         for k, v in enumerate(initial):
             assert 1 <= v <= orientation_count(types[k])
-        print("level %2d  %-20s size %d  corners %2d  solutions %d"
-              % (i + 1, lv["name"], lv["size"], types.count("L"), count_solutions(types, 2)),
+        print("level %2d  %-20s size %d  corners %2d  score %3d  solutions %d%s"
+              % (i + 1, lv["name"], lv["size"], types.count("L"), scores[i],
+                 count_solutions(types, 2), "  breather" if i + 1 in BREATHERS else ""),
               file=sys.stderr)
 
     out = [
         "extends RefCounted",
         "## Authored Pipe Garden boards: %d levels. Generated by tools/levelgen/pipe-garden.py." % COUNT,
-        "## Levels 1, 3, 4 are 3x3; 2, 5, 6 and 7-30 are 4x4; 31-60 are 5x5. No two boards match under rotation or reflection.",
+        "## Levels 1-3 are 3x3; 4-30 are 4x4; 31-60 are 5x5. Breathers (easier boards): 9, 18, 27, 36, 45, 54.",
+        "## No two boards match under rotation or reflection.",
         "## Each entry: name, optional size (default 3), types (E end, I straight, L corner),",
         "## initial orientations and the unique reference solution (1-based orientations).",
         "const FIXTURES:Array=[",
