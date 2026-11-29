@@ -25,25 +25,30 @@ Source: `scripts/level_factory.gd` (60 fixtures, checked by `tests/test_levels.g
 
 | Levels | Square | Cards shown | Decoy cards | Role |
 | --- | --- | --- | --- | --- |
-| 1–11 | 3×3 | 3 | none | Learn the rule: each card is needed once |
-| 12–20 | 3×3 | 4 | one | The decoy appears alone, on the small square |
-| 21–30 | 4×4 | 4 | none | The bigger square appears alone, no decoy |
-| 31–45 | 4×4 | 5 | one | Decoy and bigger square combined |
-| 46–60 | 4×4 | 6 | two | Most cards to choose from, two decoys |
+| 1–20 | 3×3 | 3 or 4 | 0 or 1 | Learn the rule; the decoy appears on some small boards |
+| 21–60 | 4×4 | 4 to 6 | 0 to 2 | The bigger square; more cards and decoys as the order rises |
 
-- Introduce → test → combine: the rule (1–11), the decoy on the small square (12–20), the
-  bigger square (21–30), then both together (31–45) and more decoys (46–60).
-- **Breathers:** none. The order has no designed easier board every 8–10 levels, and no
-  reward moment at those points. The first eleven boards are the easiest band, but they are
-  not marked as rest boards. Checklist L6 is not met.
+- **Order (checklist L6):** boards are reordered, never edited. `tools/levelgen/word-square-studio.py`
+  (`breather_order()`, applied on `--write`) sets the order.
+- **Difficulty score:** decoy cards + alternative valid squares among the shown cards + rare
+  letters (Q, X, Z, J, K, V count 1 each over all shown cards). Alternative squares are
+  counted by exhaustive search; uniqueness makes this 0 on every board. Within each square-size
+  band the boards rise by score, ties broken by name, so the 3×3 boards come first.
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (scores 0, 0, 0, 1, 2 and 3 on the current
+  order). Each scores below the mean of the four boards before it and below the board after it,
+  within its band. `tests/test_breathers.gd` checks one breather in each window 8–10, 17–19,
+  26–28, 35–37, 44–46 and 53–55, and that board 1 is among the three easiest (score 0).
+- Card counts interleave inside each band now, because the score mixes decoys with rare
+  letters. The old curve (3 cards to 6 cards by level block) no longer holds by level number.
+- Board 1 is Cat in the Corner (unchanged). The first place a breather can sit is board 9, so
+  boards 1–8 are the opening run.
 - **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`). 58 are two words;
   "A Little Bat" and "Cat in the Corner" are longer. Themes repeat: "Garden" in four names
   (Garden Gate, Tea Garden, Garden Bench, Hidden Garden), "Harbor" in two (Sleepy Harbor,
   Blue Harbor), "Copper" in two (Copper Kettle, Copper Coin).
 - **Word reuse:** `tests/test_level_symmetry.gd` counts how many boards' reference squares
-  hold each word. The cap is three boards per word (checklist L10). ARE is in five (levels
-  1, 2, 3, 4 and 16), so that test currently fails. The boards are generated data and were not
-  changed here.
+  hold each word. The cap is three boards per word (checklist L10), enforced by the generator
+  (`REUSE_CAP`) and by that test, which passes.
 
 ## Content runway
 
@@ -179,7 +184,7 @@ Godot's default face is used for all text. No second family is needed for this p
     later rows read "___" with no cue; the active row is named in words, not only in colour.
 - **Word cards (choice buttons):** primary style, gold, `accent_ink` text. Up to six, one per
   card on the level, shown only while that card is still unplaced. Tap to place it in the next
-  empty row. A decoy card (levels 12 on, one or two per level) is never needed and stays unused;
+  empty row. A decoy card (on some levels, one or two per level) is never needed and stays unused;
   the board is solved by any symmetric square made from placed cards.
 - **Primary button (Next):** gold. Normal / hover `#F4C863` / pressed `#D39B33` / disabled
   `surface` with `ink_muted` text. Focus: 3 px `focus` ring.

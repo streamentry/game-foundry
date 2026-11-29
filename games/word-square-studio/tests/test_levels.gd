@@ -10,14 +10,12 @@ func expect(ok:bool,what:String)->void:
         failures+=1
         push_error("FAIL: "+what)
 
-## Challenge curve: [square size, card count] for a 0-based level index.
+## Size band and card range for a 0-based level index. Boards are ordered by difficulty
+## score with breathers (test_breathers.gd), so card counts interleave inside each band:
+## 3x3 boards show 3 or 4 cards, 4x4 boards show 4 to 6 cards.
 func _expected(index:int)->Array:
-    var number:int=index+1
-    if number<=11:return [3,3]
-    if number<=20:return [3,4]
-    if number<=30:return [4,4]
-    if number<=45:return [4,5]
-    return [4,6]
+    if index<20:return [3,3,4]
+    return [4,4,6]
 
 func _initialize()->void:
     expect(Factory.COUNT==60,"target is 60 levels (found %d)"%Factory.COUNT)
@@ -28,7 +26,7 @@ func _initialize()->void:
         var spec:Array=_expected(index)
         expect(Rules.valid_level(puzzle),"level %d has valid structure"%index)
         expect(int(puzzle["size"])==spec[0],"level %d is %dx%d"%[index+1,spec[0],spec[0]])
-        expect(puzzle["words"].size()==spec[1],"level %d shows %d cards"%[index+1,spec[1]])
+        expect(puzzle["words"].size()>=spec[1] and puzzle["words"].size()<=spec[2],"level %d shows %d to %d cards (found %d)"%[index+1,spec[1],spec[2],puzzle["words"].size()])
         expect(str(puzzle["name"]).length()>0,"level %d has a name"%index)
         expect(not names.has(puzzle["name"]),"level %d name is unique"%index)
         names[puzzle["name"]]=true
