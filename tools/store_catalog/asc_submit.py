@@ -52,6 +52,8 @@ def submit(app_id: str) -> str:
     else:
         sub_id = asc.post("reviewSubmissions", "/v1/reviewSubmissions", {"platform": "IOS"},
                           {"app": asc.rel("apps", app_id)})["data"]["id"]
+    # A submission left over from a failed attempt can be empty; make sure it carries the version.
+    if not asc.get(f"/v1/reviewSubmissions/{sub_id}/items")["data"]:
         asc.post("reviewSubmissionItems", "/v1/reviewSubmissionItems", {},
                  {"reviewSubmission": asc.rel("reviewSubmissions", sub_id),
                   "appStoreVersion": asc.rel("appStoreVersions", vid)})
