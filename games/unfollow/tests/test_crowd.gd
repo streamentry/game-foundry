@@ -8,7 +8,7 @@ func check(condition: bool, label: String) -> void:
 		failures += 1
 		push_error(label)
 
-func tick(m: RefCounted, steps: int, dir := Vector2.ZERO) -> void:
+func tick(m: Crowd, steps: int, dir: Vector2 = Vector2.ZERO) -> void:
 	for i in steps:
 		m.step(DT, dir)
 
