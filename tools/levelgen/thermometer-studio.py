@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Thermometer Studio level generator and verifier (Python 3 stdlib only, fixed seed).
 
-Keeps the six shipped boards as levels 1..6, verbatim. A shipped board that
-repeats an earlier board under the eight symmetries of the square is replaced in
-place by a new board. New boards are appended as levels 7..60, ordered from
-gentle to demanding by solver effort.
+Writes 100 boards as levels 1..100 of games/thermometer-studio/scripts/level_factory.gd.
+The 4x4 grid, eight two-cell tubes and entries 0..2 are fixed by rules.gd, so the
+ideas a board can add are layout, density and total patterns (see IDEA_ORDER and
+ideas_of()), not new rules.
 
 Board model (matches games/thermometer-studio/scripts/rules.gd): a 4x4 grid split
 into eight disjoint two-cell tubes. Each tube is stored bulb-first. An entry of
@@ -17,33 +17,42 @@ search that mirrors count_solutions() in rules.gd. Each board is checked for
 topology, row/column sum agreement, that it is not already solved at launch,
 that no two boards match under the eight symmetries, and that names are unique.
 
-Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather"
-boards. Difficulty is solver effort: nodes visited by solver_effort() (see
-difficulty()). breather_order() is a fixed permutation of the 60 boards.
+Idea schedule (LEVEL_ROUND_BRIEF L5, G6): board 1 has no idea tags. Ideas arrive at
+boards 10, 19, ..., 100 (every 9 boards); each such board adds exactly one new tag,
+and no other board adds one. ideas_of() mirrors games/thermometer-studio/scripts/
+level_plan.gd ideas_in(), computed from the board data.
+
+Breathers (QA checklist L6): boards 9, 18, ..., 99 are easier "breather" boards.
+Difficulty is solver effort: nodes visited by solver_effort() (see difficulty()).
 
 Default: print the complete FIXTURES block to stdout.
 --write: regenerate and rewrite games/thermometer-studio/scripts/level_factory.gd.
---reorder: only reorder the 60 FIXTURES already in that file (no regeneration);
-contents are unchanged.
-The summary goes to stderr.
+The summary (schedule, breathers, runway) goes to stderr.
 
-Run from anywhere:  python3 tools/levelgen/thermometer-studio.py [--write | --reorder]
+Run from anywhere:  python3 tools/levelgen/thermometer-studio.py [--write]
 """
 import itertools
+import math
 import random
 import sys
 from pathlib import Path
 
 SEED = 20261129
-COUNT = 60
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
+COUNT = 100
+PER_LAYOUT = 12                                    # cap boards per tube layout (varied openings)
 SIZE = 4
 CELLS = SIZE * SIZE
 TUBES = CELLS // 2
+BREATHERS = [9 * k for k in range(1, 12)]          # 9, 18, ..., 99
+INTRO = [3 + 9 * j for j in range(11)]             # 3, 12, ..., 93
+MINUTES_PER_BOARD = 6                              # upper per-board estimate (DESIGN.md)
 FACTORY = Path(__file__).resolve().parents[2] / "games/thermometer-studio/scripts/level_factory.gd"
 
-# Shipped boards, verbatim from the factory before this expansion.
+# Idea tags in introduction order. Each tag is defined on board data in ideas_of().
+IDEA_ORDER = ["zero_line", "full_line", "sparse", "half_full", "many_right", "many_up",
+              "dense", "spread", "many_left", "double_zero", "double_full"]
+
+# Shipped boards kept as candidates (verified; they are only used if the schedule picks them).
 BASE = [
     {"name": "Copper Glass", "tubes": [[0, 4], [5, 1], [3, 2], [7, 6], [8, 9], [10, 14], [15, 11], [13, 12]],
      "rows": [3, 2, 2, 3], "cols": [4, 2, 2, 2], "solution": [2, 1, 2, 0, 1, 1, 1, 2]},
@@ -211,7 +220,7 @@ def verify(board):
     return True, "ok"
 
 
-def build_pool(rng, excluded, target):
+def build_pool(rng, target):
     """Random sample of tubings and orientations, keeping unique and distinct boards."""
     pool = {}
     all_tilings = tilings()
@@ -227,20 +236,61 @@ def build_pool(rng, excluded, target):
         if layout in seen_layouts:
             continue
         seen_layouts.add(layout)
-        for (rows, cols), solution in enumerate_unique(tubes).items():
-            if sum(rows) == 0:
-                continue
+        found = [(rows, cols, solution) for (rows, cols), solution in enumerate_unique(tubes).items()
+                 if sum(rows) != 0]
+        rng.shuffle(found)
+        added = 0
+        for rows, cols, solution in found:
+            if added == PER_LAYOUT:
+                break
             board = {"tubes": tubes, "rows": list(rows), "cols": list(cols), "solution": list(solution)}
             key = canonical(tubes, rows, cols, solution)
-            if key in excluded or key in pool:
-                continue
-            ok, _ = verify(board)
-            if not ok:
+            if key in pool:
                 continue
             _, nodes = solver_effort(tubes, list(rows), list(cols))
             board["effort"] = nodes
             pool[key] = board
+            added += 1
     return list(pool.values())
+
+
+def ideas_of(board):
+    """Idea tags of a board, from its tubes, rows and columns (mirrors level_plan.gd)."""
+    tubes, rows, cols = board["tubes"], board["rows"], board["cols"]
+    lines = list(rows) + list(cols)
+    tags = set()
+    if 0 in lines:
+        tags.add("zero_line")
+    if SIZE in lines:
+        tags.add("full_line")
+    if lines.count(0) >= 2:
+        tags.add("double_zero")
+    if lines.count(SIZE) >= 2:
+        tags.add("double_full")
+    if sum(rows) <= 5:
+        tags.add("sparse")
+    if sum(rows) == 8:
+        tags.add("half_full")
+    if sum(rows) >= 11:
+        tags.add("dense")
+    if max(lines) - min(lines) >= 4:
+        tags.add("spread")
+    direction = {"up": 0, "left": 0, "right": 0}
+    for a, b in tubes:
+        dr = b // SIZE - a // SIZE
+        dc = b % SIZE - a % SIZE
+        if dr < 0:
+            direction["up"] += 1
+        elif dr > 0:
+            pass
+        elif dc < 0:
+            direction["left"] += 1
+        elif dc > 0:
+            direction["right"] += 1
+    for name, n in direction.items():
+        if n >= 4:
+            tags.add("many_" + name)
+    return frozenset(tags)
 
 
 def make_names(rng, count, taken):
@@ -276,33 +326,87 @@ def difficulty(board):
     return solver_effort(board["tubes"], list(board["rows"]), list(board["cols"]))[1]
 
 
-def breather_order(entries):
-    """Fixed permutation of the boards (QA checklist L6). Names travel with boards.
+def same_picture(a, b):
+    return a is not None and (a["tubes"] == b["tubes"] or (a["rows"] == b["rows"] and a["cols"] == b["cols"]))
 
-    Board 1 keeps its place when it is among the three easiest, else the easiest board
-    moves to slot 1. The six breathers take the next six easiest boards at the breather
-    slots BREATHERS; the rest fill the free slots in ascending score order. Ties break
-    by board name, so rerunning on an ordered list is a no-op.
+
+def schedule(pool):
+    """Greedy, deterministic board order that meets the idea and breather schedule.
+
+    Board 1 is the easiest board without idea tags, and no later board is easier than
+    it, so board 1 is among the three easiest (L6).
     """
-    count = len(entries)
-    scores = [difficulty(e) for e in entries]
-    key = lambda i: (scores[i], entries[i]["name"])
-    rank = sorted(range(count), key=key)
-    first = 0 if 0 in rank[:3] else rank[0]
-    rest = [i for i in rank if i != first]
-    breather_slots = [p - 1 for p in BREATHERS]
-    slot_of = {first: 0}
-    for slot, idx in zip(breather_slots, rest):
-        slot_of[idx] = slot
-    free = [s for s in range(1, count) if s not in breather_slots]
-    remaining = [i for i in rest if i not in slot_of]
-    for slot, idx in zip(free, remaining):
-        slot_of[idx] = slot
-    ordered = [None] * count
-    for idx, slot in slot_of.items():
-        ordered[slot] = entries[idx]
-    assert all(e is not None for e in ordered), "every slot filled"
-    return ordered
+    first_effort = min(b["effort"] for b in pool if not b["tags"])
+    pool = [b for b in pool if b["effort"] >= first_effort]
+    efforts = sorted(b["effort"] for b in pool)
+
+    def ramp(slot):
+        q = 0.05 + 0.85 * (slot - 1) / (COUNT - 1)
+        return efforts[int(q * (len(efforts) - 1))]
+
+    def dist(b, target):
+        return abs(math.log(b["effort"]) - math.log(target))
+
+    left = list(pool)
+    chosen = []
+    introduced = []
+    last_intro = 1
+    for slot in range(1, COUNT + 1):
+        seen = set(introduced)
+        prev = chosen[-1] if chosen else None
+        target = ramp(slot)
+        if slot == 1:
+            cands = [b for b in left if not b["tags"]]
+            key = lambda b: b["effort"]
+        elif slot in INTRO:
+            pick_tag, cands = None, []
+            for tag in IDEA_ORDER:
+                if tag in seen:
+                    continue
+                cands = [b for b in left if tag in b["tags"] and b["tags"] <= seen | {tag}]
+                if cands:
+                    pick_tag = tag
+                    break
+            if pick_tag is None:
+                raise SystemExit("no candidate introduces an idea at board %d" % slot)
+            introduced.append(pick_tag)
+            last_intro = slot
+            key = lambda b: (same_picture(prev, b), dist(b, target))
+        elif slot in BREATHERS:
+            target = 0.8 * sum(b["effort"] for b in chosen[-4:]) / 4.0
+            cands = [b for b in left if b["tags"] <= seen]
+            key = lambda b: (same_picture(prev, b), dist(b, target))
+        else:
+            cands = [b for b in left if b["tags"] <= seen]
+            recent = introduced[-1] if introduced else None
+            fresh = slot - last_intro <= 2
+            key = lambda b: (same_picture(prev, b), not (fresh and recent is not None and recent in b["tags"]), dist(b, target))
+        if not cands:
+            raise SystemExit("no candidate left at board %d" % slot)
+        pick = min(cands, key=key)
+        left.remove(pick)
+        chosen.append(pick)
+    return chosen
+
+
+def check_plan(final):
+    """Idea and breather schedule (mirrors tests/test_level_plan.gd)."""
+    tag_counts = [len(b["tags"]) for b in final]
+    assert tag_counts[0] == min(tag_counts), "board 1 must have the fewest tags"
+    seen = set()
+    new_slots = []
+    for i, b in enumerate(final, 1):
+        new = set(b["tags"]) - seen
+        assert len(new) <= 1, "board %d adds %d new tags" % (i, len(new))
+        if new:
+            new_slots.append((i, new.pop()))
+            seen.add(new_slots[-1][1])
+    prev = 1
+    for i, _ in new_slots[:-1]:
+        assert i - prev <= 12, "gap before board %d is %d" % (i, i - prev)
+        prev = i
+    assert new_slots[-1][0] >= COUNT - 12, "last idea at board %d" % new_slots[-1][0]
+    return new_slots
 
 
 def check_breathers(entries):
@@ -312,91 +416,9 @@ def check_breathers(entries):
     assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
     for p in BREATHERS:
         b = p - 1
-        before = sum(scores[b - 4:b]) / 4
-        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+        assert 4 * scores[b] < sum(scores[b - 4:b]), "breather %d not below the mean of the four before" % p
+        assert scores[b] < scores[b + 1], "breather %d not below the next board" % p
     return scores
-
-
-FIXTURES_RE = r"const FIXTURES: Array = (\[.*?\])\s*\n(?=static func)"
-
-
-def reorder_only():
-    """Reorder the 60 FIXTURES already in level_factory.gd. Contents are not changed."""
-    import json
-    import re
-    text = FACTORY.read_text()
-    arr = re.search(FIXTURES_RE, text, re.S)
-    if not arr:
-        raise SystemExit("FIXTURES block not found")
-    entries = json.loads(arr.group(1))
-    assert len(entries) == COUNT, "expected %d boards" % COUNT
-    for entry in entries:
-        ok, reason = verify(entry)
-        if not ok:
-            raise SystemExit("level %s fails: %s" % (entry["name"], reason))
-    before = sorted(json.dumps(e, sort_keys=True) for e in entries)
-    ordered = breather_order(entries)
-    assert before == sorted(json.dumps(e, sort_keys=True) for e in ordered), "contents changed"
-    scores = check_breathers(ordered)
-    print("difficulty (board: nodes): " + ", ".join("%d: %d" % (i + 1, s) for i, s in enumerate(scores)),
-          file=sys.stderr)
-    print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS), file=sys.stderr)
-    block = "const FIXTURES: Array = [" + ",\n".join(gdscript_entry(e) for e in ordered) + "]"
-    new_text = re.sub(FIXTURES_RE, lambda _: block + "\n", text, count=1, flags=re.S)
-    FACTORY.write_text(new_text)
-    print("reordered %s" % FACTORY, file=sys.stderr)
-
-
-def build():
-    rng = random.Random(SEED)
-    summary = []
-    base_keys = {}
-    kept = []
-    for board in BASE:
-        ok, reason = verify(board)
-        if not ok:
-            raise SystemExit("shipped board %s fails: %s" % (board["name"], reason))
-        key = canonical(board["tubes"], board["rows"], board["cols"], board["solution"])
-        if key in base_keys:
-            summary.append("replaced duplicate of %s" % base_keys[key])
-            board = None
-            kept.append(None)
-            continue
-        base_keys[key] = board["name"]
-        board["effort"] = solver_effort(board["tubes"], board["rows"], board["cols"])[1]
-        kept.append(board)
-
-    need = COUNT - sum(1 for b in kept if b is not None)
-    # Replacement for any duplicate shipped slot, kept in place.
-    pool = build_pool(rng, set(base_keys), need + 200)
-    pool.sort(key=lambda b: (b["effort"], b["tubes"]))
-    # Choose evenly across the sorted effort range so the ramp rises steadily.
-    replacements = [b for b in pool]
-    picks = []
-    stride = len(pool) / float(need)
-    for k in range(need):
-        picks.append(pool[min(len(pool) - 1, int(k * stride))])
-    taken_names = {b["name"] for b in BASE}
-    names = make_names(rng, need + sum(1 for b in kept if b is None), taken_names)
-    final = []
-    name_iter = iter(names)
-    pick_iter = iter(picks)
-    for slot in kept:
-        if slot is None:
-            board = next(pick_iter)
-            board["name"] = next(name_iter)
-            final.append(board)
-        else:
-            final.append(slot)
-    for board in picks:
-        pass
-    # Remaining new boards (after the shipped slots) are the rest of the picks.
-    for board in picks:
-        if board in final:
-            continue
-        board["name"] = next(name_iter)
-        final.append(board)
-    return final, summary, replacements
 
 
 def check_final(final):
@@ -438,19 +460,49 @@ def factory_text(final):
     return "\n".join(lines) + "\n"
 
 
+def build():
+    rng = random.Random(SEED)
+    pool = []
+    seen = set()
+    for board in BASE:
+        ok, reason = verify(board)
+        if not ok:
+            raise SystemExit("shipped board %s fails: %s" % (board["name"], reason))
+        key = canonical(board["tubes"], board["rows"], board["cols"], board["solution"])
+        if key in seen:
+            continue
+        seen.add(key)
+        board = dict(board, effort=difficulty(board))
+        pool.append(board)
+    extra = build_pool(rng, 2500)
+    for board in extra:
+        key = canonical(board["tubes"], board["rows"], board["cols"], board["solution"])
+        if key not in seen:
+            seen.add(key)
+            pool.append(board)
+    for board in pool:
+        board["tags"] = ideas_of(board)
+    chosen = schedule(pool)
+    taken = {b["name"] for b in BASE}
+    names = iter(make_names(rng, COUNT, taken))
+    final = []
+    for board in chosen:
+        if "name" not in board:
+            board = dict(board, name=next(names))
+        final.append(board)
+    return final
+
+
 def main():
-    if "--reorder" in sys.argv:
-        return reorder_only()
-    final, summary, _ = build()
+    final = build()
     check_final(final)
-    final = breather_order(final)
+    slots = check_plan(final)
     scores = check_breathers(final)
+    print("idea schedule (board: new tag): " + ", ".join("%d: %s" % s for s in slots), file=sys.stderr)
     print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS), file=sys.stderr)
-    efforts = [b["effort"] for b in final]
-    print("levels=%d" % len(final), file=sys.stderr)
-    print("solver nodes min=%d max=%d" % (min(efforts), max(efforts)), file=sys.stderr)
-    for line in summary:
-        print(line, file=sys.stderr)
+    print("difficulty (nodes) min=%d max=%d" % (min(scores), max(scores)), file=sys.stderr)
+    print("levels=%d, runway %d-%d minutes at 4-%d min per board" % (
+        COUNT, COUNT * 4, COUNT * MINUTES_PER_BOARD, MINUTES_PER_BOARD), file=sys.stderr)
     text = factory_text(final)
     if "--write" in sys.argv:
         FACTORY.write_text(text)

@@ -4,7 +4,7 @@ extends SceneTree
 ## another board's tubes and carries its row and column totals along with them. Tubes
 ## are interchangeable, so their order is sorted away; each tube keeps its bulb end,
 ## because the bulb is where liquid starts. Each board gets the smallest key over the
-## eight symmetries. All 60 keys must be distinct.
+## eight symmetries. All COUNT keys must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

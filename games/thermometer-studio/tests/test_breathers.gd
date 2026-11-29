@@ -2,13 +2,14 @@ extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is the number of
 ## nodes a backtracking search visits over the whole tube space (one node per call, no
 ## early stop), the same count as tools/levelgen/thermometer-studio.py `difficulty()`.
-## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, 26-28, 35-37,
-## 44-46, 53-55 must hold a breather: a board scoring below the mean of the four
+## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, ..., 98-100 (around
+## boards 9, 18, ..., 99) must hold a breather: a board scoring below the mean of the four
 ## boards before it and below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
 const SIZE: int = 4
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55],
+	[62, 64], [71, 73], [80, 82], [89, 91], [98, 100]]
 
 var count: int = 0
 var errors: int = 0
