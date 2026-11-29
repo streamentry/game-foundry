@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "heat-run",
+  "source_commit": "b846ec99",
+  "source_note": "Listing draft written from the build's README, DESIGN.md and scripts; describes only implemented behavior. Not submitted.",
+  "status": "draft, not submitted — owner review pending; name clearance not done",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Heat Run",
+    "subtitle": "Merge jobs. Dodge Patrols.",
+    "description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account, no data collection.",
+    "keywords": "merge,sliding,number,puzzle,swipe,tiles,offline,calm,logic,board",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Heat Run",
+    "short_description": "Swipe to merge jobs. Patrol cars walk against your swipe.",
+    "full_description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account, no data collection.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.heatrun",
+    "package_id": "com.streamentry.heatrun",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "not decided",
+    "territories": "not decided",
+    "age_rating": "not answered — owner to complete the questionnaire",
+    "privacy_and_data_safety": "build collects no data (offline, no SDKs, no network code) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated (adults 40+; no age-specific evidence yet)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

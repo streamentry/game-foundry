@@ -11,9 +11,13 @@ const DRIVER: int = 22
 const PLANNER: int = 23
 const CREW: int = 24
 
-const TIER_NAMES: Array = ["", "Pickpocket", "Smash & Grab", "Joyride", "Boost Car",
+const TIER_NAMES: Array = ["", "Petty Theft", "Smash & Grab", "Joyride", "Boost Car",
 	"Jewel Job", "Armored Van", "Vault Heist", "Big Score"]
-const TIER_GLYPHS: Array = ["", "●", "■", "▲", "◆", "★", "●", "■", "▲"]
+# Drawn shapes instead of text glyphs: the built-in font has no geometric symbols.
+const TIER_SHAPES: Array = ["", "circle", "square", "up", "diamond", "star", "circle", "square", "up"]
+const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
+## Smallest font size the game ever uses (the 100% base size for body text).
+const BASE_PX: int = 16
 
 # Palette. Every text pair is documented with its contrast ratio in DESIGN.md.
 const BG: Color = Color("#1D2A38")
@@ -34,8 +38,15 @@ const SPECIAL_FILLS: Dictionary = {
 const SPECIAL_NAMES: Dictionary = {
 	PATROL: "Patrol", GETAWAY: "Getaway Car", DRIVER: "Driver", PLANNER: "Planner", CREW: "Crew",
 }
-const SPECIAL_GLYPHS: Dictionary = {
-	PATROL: "▼", GETAWAY: "►", DRIVER: "◀", PLANNER: "✚", CREW: "✦",
+const SPECIAL_SHAPES: Dictionary = {
+	PATROL: "down", GETAWAY: "right", DRIVER: "left", PLANNER: "plus", CREW: "sparkle",
+}
+const SPECIAL_RULES: Dictionary = {
+	PATROL: "Patrol car, moves against your swipe",
+	GETAWAY: "Getaway Car, removes a Patrol it drives into",
+	DRIVER: "Driver, forms a Crew with a Planner",
+	PLANNER: "Planner, forms a Crew with a Driver",
+	CREW: "Crew, clears every Patrol in its row",
 }
 
 
@@ -49,10 +60,32 @@ static func name_of(code: int) -> String:
 	return str(SPECIAL_NAMES.get(code, ""))
 
 
-static func glyph_of(code: int) -> String:
+## Shape name drawn by glyph_shape.gd: circle, square, up, diamond, star, down, right, left, plus, sparkle.
+static func shape_of(code: int) -> String:
 	if is_tier(code):
-		return str(TIER_GLYPHS[code])
-	return str(SPECIAL_GLYPHS.get(code, ""))
+		return str(TIER_SHAPES[code])
+	return str(SPECIAL_SHAPES.get(code, ""))
+
+
+## Plain-language description used for screen readers.
+static func access_text(code: int) -> String:
+	if code == EMPTY:
+		return "empty"
+	if is_tier(code):
+		return "%s, tier %d" % [name_of(code), code]
+	return str(SPECIAL_RULES.get(code, ""))
+
+
+## Font size in px for a base size at a text scale. Never below the base.
+static func px(base: int, scale: float) -> int:
+	return maxi(base, roundi(float(base) * scale))
+
+
+static func valid_scale(value: float) -> bool:
+	for s in TEXT_SCALES:
+		if absf(float(s) - value) < 0.001:
+			return true
+	return false
 
 
 static func tier_text(code: int) -> String:

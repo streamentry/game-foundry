@@ -59,12 +59,12 @@ Tiers are 1-based. Unless a game says otherwise, a tile's value is `2^tier` and 
 
 A comic caper set in the fictional harbour town of **Port Saltmere**. The tone is light: nobody gets hurt, and getting caught only knocks a job down a level.
 
-- **Board** 4×4. **Crime tiers:** 1 Pickpocket, 2 Smash & Grab, 3 Joyride, 4 Boost Car, 5 Jewel Job, 6 Armored Van, 7 Vault Heist, 8 Big Score (no merge beyond 8).
+- **Board** 4×4. **Crime tiers:** 1 Petty Theft (renamed from Pickpocket so it fits a tile at 16 px), 2 Smash & Grab, 3 Joyride, 4 Boost Car, 5 Jewel Job, 6 Armored Van, 7 Vault Heist, 8 Big Score (no merge beyond 8).
 - **Heat:** a merge that creates tier ≥ 4 adds `tier − 3` heat. When heat ≥ 5, subtract 5 and spawn one **Patrol** in a random empty cell. Heat drops by 1 after every 8 moves in a row without a tier ≥ 4 merge. Show heat as a 0–5 meter with a number.
 - **Patrol** (no tier) does not slide with the swipe and blocks like a wall. After the slide, each Patrol (in reading order) takes **one step opposite to the swipe direction**. If the target is empty, it moves there. If the target is a crime tile, it **busts** that tile: the tile drops 2 tiers (tier ≤ 2 is removed) and the Patrol stays put. A wall, another Patrol or a special tile blocks it.
 - **Getaway Car** (special, spawns at 8% while any Patrol exists): when a slide drives it into a Patrol, both are removed and the player scores 50.
 - **Driver** and **Planner** (specials, 4% each while heat ≥ 3): when they collide in a slide they form a **Crew**, which immediately removes every Patrol in its row, scores 100 per Patrol, then leaves the board.
-- **Spawns** otherwise: Pickpocket 90%, Smash & Grab 10%.
+- **Spawns** otherwise: Petty Theft 90%, Smash & Grab 10%.
 - **Breaks the corner:** Patrols walk against your swipe, so the two-direction corner habit feeds your best tile to them.
 
 ### 3.2 Twin Frames (`GF-102`): two exposures, one coordinate
