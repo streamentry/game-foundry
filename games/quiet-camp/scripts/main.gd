@@ -11,6 +11,8 @@ const Progress = preload("res://scripts/progress.gd")
 const CampCell = preload("res://scripts/camp_cell.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const PAPER = Color("#F4F8EF")
 const INK = Color("#273F37")
@@ -37,6 +39,7 @@ var heading: Label
 var status_label: Label
 var progress_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 var reduce_toggle: CheckButton
@@ -187,6 +190,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to place one tent."
+    actions.add_child(hint_button)
     column.add_child(actions)
 
     reduce_toggle = CheckButton.new()
@@ -223,6 +229,7 @@ func _count_cell(value: String, side: int) -> Label:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
@@ -278,6 +285,13 @@ func _cell_style(item: Button, mark: int) -> void:
 func _tap(index: int) -> void:
     if level["trees"].has(index):
         return
+    _set_mark(index, (int(state["marks"][index]) + 1) % 3)
+
+
+## One square changes through this path for taps and hints alike, so Undo covers both.
+func _set_mark(index: int, next: int) -> void:
+    if level["trees"].has(index):
+        return
     var cell: Button = cells[index]
     motion.press(cell)
     var was_solved: bool = Rules.complete(level, state["marks"])
@@ -285,7 +299,7 @@ func _tap(index: int) -> void:
     history.append(state["marks"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.cycle(state, index):
+    if not Progress.update(state, index, next):
         history.pop_back()
         return
     _save()
@@ -341,6 +355,27 @@ func _has_conflict() -> bool:
         or message.begins_with("Those tents")
 
 
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["marks"], Factory.reference_tents(index))
+    var action: String = HintLog.step(str(index), str(state["marks"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_mark(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["marks"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+
+
 func _undo() -> void:
     if history.is_empty():
         return
@@ -351,6 +386,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["marks"] = Rules.blank_marks(level)
     _save()
     _refresh()
@@ -422,8 +458,11 @@ func _refresh() -> void:
         tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
+    if completed and HintLog.used(str(int(state["level"]))) > 0:
+        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = completed
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

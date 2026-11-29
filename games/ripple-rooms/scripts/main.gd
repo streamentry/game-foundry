@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const MODE: String = "ripple-rooms"
 const TITLE: String = "Ripple Rooms"
@@ -40,6 +42,7 @@ var status_label: Label
 var progress_label: Label
 var info_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 
@@ -183,6 +186,9 @@ func _build_ui() -> void:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one number."
+    column.add_child(hint_button)
     var nav := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
@@ -219,6 +225,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -268,18 +275,21 @@ func _enter(value: int) -> void:
         return
     if selected < 0 or int(state["entries"][selected]) == value:
         return
+    _set_entry(selected, value)
+
+## The one move path for typed digits, the keypad and Hint reveals (undoable).
+func _set_entry(index: int, value: int) -> void:
     var rooms_before: Array = _completed_rooms(state["entries"])
     var conflict_before: bool = Rules.conflicts(level, state["entries"])
-    var entered: int = selected
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    if not Progress.update(state, entered, value):
+    if not Progress.update(state, index, value):
         history.pop_back()
         return
     _save()
     _refresh()
-    _react_to_entry(entered, rooms_before, conflict_before)
+    _react_to_entry(index, rooms_before, conflict_before)
 
 func _react_to_entry(index: int, rooms_before: Array, conflict_before: bool) -> void:
     var cell: Control = cells[index]
@@ -314,15 +324,48 @@ func _room_cells(room: int) -> Array:
         out.append(cells[int(p)])
     return out
 
+## Hint: the first press points at a wrong digit or at the room to look at; the
+## second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            _say(str(hint["reveal_text"]))
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    _say(str(hint["text"]))
+
+## Hint text is ordinary ink, never the error colour.
+func _say(text: String) -> void:
+    status_label.text = text
+    status_label.add_theme_color_override("font_color", INK)
+
 func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -457,10 +500,14 @@ func _refresh() -> void:
             int(selected / 4) + 1, selected % 4 + 1, room_name]
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
-    status_label.text = Rules.status(level, state["entries"])
+    var status_text: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     var clash: bool = Rules.conflicts(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        status_text += " " + HintLog.solved_note(str(int(state["level"])))
+    status_label.text = status_text
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
+    hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0

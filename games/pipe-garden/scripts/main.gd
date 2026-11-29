@@ -7,6 +7,8 @@ const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const PipeTile=preload("res://scripts/pipe_tile.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="pipe"
 const TITLE:String="Pipe Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -32,6 +34,7 @@ var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -154,6 +157,9 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to turn one pipe into place."
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     reduce_toggle=CheckButton.new()
@@ -192,6 +198,7 @@ func _load_level()->void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    HintLog.reset_pending()
     var n:int=int(level["size"])
     grid.columns=n+1 if MODE=="nonogram" else n
     if MODE=="nonogram":
@@ -216,12 +223,17 @@ func _load_level()->void:
 
 func _tap(index:int)->void:
     if MODE=="akari" and int(Rules.blank(level)[index])==3:return
+    _turn(index,1)
+
+## Turns one tile `presses` times as a single undo step (a hint may need several).
+func _turn(index:int,presses:int)->void:
     history.append(state["entries"].duplicate())
     if history.size()>60:history.pop_front()
     var success:bool=false
     var was_solved:bool=Rules.complete(level,state["entries"])
     if MODE=="pipe":
-        success=Progress.rotate(state,index)
+        for _press in range(presses):
+            success=Progress.rotate(state,index)
     elif MODE=="sliding":
         success=false
     else:
@@ -230,6 +242,7 @@ func _tap(index:int)->void:
     if not success:
         history.pop_back()
         return
+    HintLog.reset_pending()
     _save()
     _refresh()
     if MODE=="pipe":
@@ -240,14 +253,34 @@ func _tap(index:int)->void:
         motion.sweep(cells,GLOW)
         motion.celebrate(self,grid.get_global_rect().get_center(),[ACCENT,SUCCESS,SOFT])
 
+func _hint()->void:
+    var index:int=int(state["level"])
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
+    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    if action=="reveal":
+        var cell:int=int(hint["cells"][0])
+        var presses:int=Hints.turns_needed(str(level["types"][cell]),int(state["entries"][cell]),int(hint["value"]))
+        _turn(cell,presses)
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+        cells[cell].grab_focus()
+        return
+    if action=="nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)],0.08)
+        Feedback.play("tap",self)
+    status_label.text=str(hint["text"])
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
@@ -328,6 +361,10 @@ func _refresh()->void:
     else:
         progress_label.text="Orient all %d tiles into one route."%(int(level["size"])*int(level["size"]))
     status_label.text=Rules.status(level,state["entries"])
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved and HintLog.used(str(int(state["level"])))>0:
+        status_label.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    hint_button.disabled=solved
     undo_button.disabled=history.is_empty()
     prev_button.disabled=int(state["level"])==0
     next_button.disabled=not Progress.can_advance(state)
