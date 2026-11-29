@@ -11,6 +11,15 @@ Puzzle model (matches games/futoshiki-terrace/scripts/rules.gd):
 Uniqueness is proven exhaustively: all 576 4x4 Latin squares are enumerated and
 the puzzle is accepted only when exactly one of them satisfies every clue.
 
+Round rules (LEVEL_ROUND_BRIEF, N = 100):
+  - Ideas are tags computed from board data by ideas_of(); IDEA_NAMES describes
+    them. INTRO maps a board number to the one idea it introduces. Every board
+    uses only ideas already introduced plus, at most, its own intro idea.
+  - Breathers at 9, 18, ..., 99 are easier than the mean of the 4 boards before
+    and easier than the board after. Board 1 is among the 3 easiest.
+  - Boards are generated in play order directly (no reordering), so the idea
+    schedule and the difficulty curve both follow the board numbers.
+
 Usage:
   python3 tools/levelgen/futoshiki-terrace.py            # print report + constant text
   python3 tools/levelgen/futoshiki-terrace.py --write    # also rewrite COUNT and FIXTURES
@@ -18,6 +27,7 @@ Usage:
 """
 import itertools
 import json
+import math
 import random
 import re
 import sys
@@ -26,8 +36,40 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games" / "futoshiki-terrace" / "scripts" / "level_factory.gd"
 SEED = 20261129
-TARGET_COUNT = 60
+TARGET_COUNT = 100
 N = 4
+CORNERS = (0, 3, 12, 15)
+INTERIOR = (5, 6, 9, 10)
+BREATHERS = tuple(range(9, TARGET_COUNT + 1, 9))  # 1-based: 9, 18, ..., 99
+MINUTES = {0: 10, 1: 8, 2: 6, 3: 4, 4: 3}  # brief estimates per board, by givens
+
+IDEA_NAMES = {
+    "chevron_h": "a horizontal chevron (a < or > sign between two cells in a row)",
+    "chevron_v": "a vertical chevron (a < or > sign between two cells in a column)",
+    "corner_given": "a fixed number in a corner square",
+    "few_chevrons": "five or fewer chevrons on the board",
+    "chain": "two chevrons in a chain (x < m < z, or x > m > z)",
+    "more_givens": "three or more fixed numbers",
+    "forced_end": "a chevron that forces a 1 or a 4 from a neighbouring fixed number",
+    "no_givens": "no fixed numbers at all",
+    "boxed_cell": "a middle square with a chevron on all four sides",
+    "many_chevrons": "ten or more chevrons on the board",
+}
+
+# Board number (1-based) -> the idea it introduces. Gaps are at most 12, and the
+# last idea arrives at board 88 (N - 12), so ideas keep arriving to the end.
+INTRO = {
+    1: "chevron_h",
+    8: "chevron_v",
+    16: "corner_given",
+    24: "few_chevrons",
+    32: "chain",
+    40: "more_givens",
+    52: "forced_end",
+    64: "no_givens",
+    76: "boxed_cell",
+    88: "many_chevrons",
+}
 
 NAMES = [
     "Copper Arch", "Hollow Wren", "Saffron Lane", "Brook Gate", "Velvet Step",
@@ -41,7 +83,17 @@ NAMES = [
     "Harvest Arch", "Stillwater Court", "Thistle Gate", "Kestrel Walk", "Ochre Bridge",
     "Sundial Row", "Quarry Stair", "Plover Hall", "Cedar Quay", "Lantern Glade",
     "Nettle Terrace", "Pebble Lane", "Amber Ridge", "Orchard Crown", "Willow Court",
+    "First Steps", "Mint Terrace", "The Courtyard", "Last Lantern", "Stone Riddle",
+    "Alder Row", "Briar Hall", "Cask Yard", "Dapple Lane", "Elm Quay",
+    "Frost Terrace", "Gable Walk", "Heath Stair", "Inlet Court", "Jasper Gate",
+    "Kiln Path", "Lilac Steps", "Marsh Hall", "Nutmeg Row", "Oriel Yard",
+    "Pippin Lane", "Quill Walk", "Rush Court", "Shingle Quay", "Tern Terrace",
+    "Umber Stair", "Vale Gate", "Wheat Hall", "Yew Path", "Clover Bank",
+    "Dove Loft", "Fennel Way", "Hazel Rise", "Juniper Bend", "Kettle Green",
+    "Sparrow Mill", "Heather Quay", "Tallow Lane", "Rook Terrace", "Lichen Walk",
+    "Driftwood Hall", "Blossom Gate", "Copse Path", "Wagtail Steps", "Feather Court",
 ]
+assert len(NAMES) >= TARGET_COUNT and len(set(NAMES)) == len(NAMES), "name pool"
 
 
 def latin_squares():
@@ -132,61 +184,49 @@ def canon(givens, ineqs):
     return best
 
 
-def fixture_from_source():
-    text = FACTORY.read_text()
-    count_match = re.search(r"const COUNT: int = (\d+)", text)
-    arr_match = re.search(r"const FIXTURES: Array = (\[.*?^\])\n", text, re.S | re.M)
-    return json.loads(arr_match.group(1)), int(count_match.group(1))
-
-
 def to_directed_ineq(square, a, b):
     return [a, b, "<" if square[a] < square[b] else ">"]
 
 
-def build_candidate(rng, n_givens, n_ineqs):
-    """Return a uniquely solvable candidate level, or None.
+def ideas_of(level):
+    """Idea tags a board uses, computed from its givens and chevrons only.
 
-    Randomly picks a Latin square, reveals n_givens cells and n_ineqs true
-    inequalities, then adds true inequalities until the puzzle has one solution.
+    Mirrored in games/futoshiki-terrace/scripts/level_plan.gd (ideas_in).
     """
-    square = rng.choice(SQUARES)
-    cells = list(range(16))
-    rng.shuffle(cells)
-    givens = [[c, square[c]] for c in sorted(cells[:n_givens])]
-    slots = PAIRS[:]
-    rng.shuffle(slots)
-    ineqs = [to_directed_ineq(square, a, b) for a, b in sorted(slots[:n_ineqs])]
-    remaining = slots[n_ineqs:]
-    while solution_count(
-        [tuple(g) for g in givens], [tuple(q) for q in ineqs]) != 1:
-        if not remaining:
-            return None
-        a, b = remaining.pop()
-        ineqs.append(to_directed_ineq(square, a, b))
-    ineqs.sort()
-    return {"givens": givens, "inequalities": ineqs, "solution": square}
-
-
-def build_level(rng, n_givens, n_ineqs, seen, tries=40):
-    """Best of several unique candidates: fewest total clues, not seen before."""
-    best = None
-    for _ in range(tries):
-        cand = build_candidate(rng, n_givens, n_ineqs)
-        if cand is None:
-            continue
-        key = canon([tuple(g) for g in cand["givens"]], [tuple(q) for q in cand["inequalities"]])
-        if key in seen:
-            continue
-        size = len(cand["givens"]) * 2 + len(cand["inequalities"])
-        if best is None or size < best[0]:
-            best = (size, key, cand)
-    if best is None:
-        return None
-    seen.add(best[1])
-    return best[2]
-
-
-BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
+    givens = {int(c): int(d) for c, d in level["givens"]}
+    ineqs = [(int(a), int(b), str(s)) for a, b, s in level["inequalities"]]
+    tags = set()
+    if not givens:
+        tags.add("no_givens")
+    if len(givens) >= 3:
+        tags.add("more_givens")
+    if any(cell in CORNERS for cell in givens):
+        tags.add("corner_given")
+    if any(b == a + 1 for a, b, _ in ineqs):
+        tags.add("chevron_h")
+    if any(b == a + N for a, b, _ in ineqs):
+        tags.add("chevron_v")
+    if len(ineqs) <= 5:
+        tags.add("few_chevrons")
+    if len(ineqs) >= 10:
+        tags.add("many_chevrons")
+    succ, pred = {}, {}
+    for a, b, s in ineqs:
+        lo, hi = (a, b) if s == "<" else (b, a)
+        succ.setdefault(lo, set()).add(hi)
+        pred.setdefault(hi, set()).add(lo)
+    if any(m in succ and m in pred for m in range(N * N)):
+        tags.add("chain")
+    for a, b, s in ineqs:
+        lo, hi = (a, b) if s == "<" else (b, a)
+        if givens.get(hi) == 2 or givens.get(lo) == 3:
+            tags.add("forced_end")
+    pairs = {(a, b) for a, b, _ in ineqs}
+    for m in INTERIOR:
+        sides = [(m - 1, m), (m, m + 1), (m - N, m), (m, m + N)]
+        if all(p in pairs for p in sides):
+            tags.add("boxed_cell")
+    return tags
 
 
 def effort(level):
@@ -233,116 +273,208 @@ def effort(level):
     return count
 
 
-def breather_order(levels):
-    """Fixed permutation: easiest board first, breathers at BREATHERS, rest rising.
+def base_effort(j):
+    """Difficulty curve for 1-based board j: 200 at the start, about 3000 at the end."""
+    return 200.0 * 15.0 ** ((j - 1) / (TARGET_COUNT - 1))
 
-    Score ties break by name, so the order depends only on the set of boards.
-    Board 1 keeps its current board if that board is among the 3 easiest.
+
+def target_effort(j):
+    if j == 1:
+        return 115.0  # the easiest of all boards: "board 1 is among the 3 easiest"
+    if j in BREATHERS:
+        return 0.65 * base_effort(j)
+    return base_effort(j)
+
+
+def givens_plan(j):
+    """Allowed givens counts for board j (1-based). Keeps each intro idea in order."""
+    if j == 1:
+        return (2,)
+    if j < 40:
+        return (1, 2, 2) if j not in BREATHERS else (2,)  # more_givens comes at 40
+    if j < 64:
+        return (1, 2, 2, 3) if j not in BREATHERS else (2, 3)
+    return (0, 1, 2, 2, 3) if j not in BREATHERS else (2, 3)
+
+
+def chevron_range(j):
+    """Allowed chevron counts for board j, before tags are checked."""
+    if j < 24:
+        return (6, 9)
+    if j < 88:
+        return (4, 9)
+    return (4, 12)
+
+
+def allowed_ideas(j, seen):
+    """Ideas board j may use, and the ideas it must use.
+
+    The intro board must use its new idea (introduce), and the next two boards must
+    use it again (test). Later boards may use any idea already introduced.
     """
-    scores = {lv["name"]: effort(lv) for lv in levels}
-    rank = sorted(range(len(levels)), key=lambda i: (scores[levels[i]["name"]], levels[i]["name"]))
-    easiest = rank[:3]
-    first = 0 if 0 in easiest else rank[0]
-    queue = [i for i in rank if i != first]
-    slots = [None] * len(levels)
-    slots[0] = first
-    # breathers take the easiest remaining boards first, then the rest rise
-    breather_slots = [p - 1 for p in BREATHERS if p - 1 < len(levels)]
-    queue_iter = iter(queue)
-    for s in breather_slots:
-        slots[s] = next(queue_iter)
-    rest = [i for i in queue if i not in {slots[s] for s in breather_slots}]
-    free = [s for s in range(len(levels)) if slots[s] is None]
-    for s, i in zip(free, rest):
-        slots[s] = i
-    ordered = [levels[i] for i in slots]
-    assert len(ordered) == len(levels) and len(set(slots)) == len(levels)
-    scored = [scores[lv["name"]] for lv in ordered]
-    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
+    intro = INTRO.get(j)
+    allowed = set(seen) | ({intro} if intro else set())
+    need = {INTRO[n] for n in INTRO if 0 <= j - n <= 2}
+    return allowed, need
+
+
+def propose(rng, j, givens_count, k_lo, k_hi, allowed, need):
+    """One random unique board with the requested shape, or None."""
+    square = rng.choice(SQUARES)
+    cells = list(range(16))
+    rng.shuffle(cells)
+    givens = [[c, square[c]] for c in sorted(cells[:givens_count])]
+    pool = []
+    for a, b in PAIRS:
+        if b == a + 1 and "chevron_h" in allowed:
+            pool.append((a, b))
+        elif b == a + N and "chevron_v" in allowed:
+            pool.append((a, b))
+    rng.shuffle(pool)
+    k = rng.randint(k_lo, k_hi)
+    sols = [s for s in SQUARES if all(s[c] == d for c, d in givens)]
+    ineqs = []
+    for a, b in pool:
+        if len(sols) == 1:
+            break
+        if len(ineqs) >= k:
+            return None
+        sign = "<" if square[a] < square[b] else ">"
+        cut = [s for s in sols if (s[a] < s[b]) == (sign == "<")]
+        if len(cut) == len(sols):
+            continue
+        sols = cut
+        ineqs.append([a, b, sign])
+    if len(sols) != 1 or len(ineqs) > k:
+        return None
+    used = {(a, b) for a, b, _ in ineqs}
+    spare = [p for p in pool if p not in used]
+    rng.shuffle(spare)
+    while len(ineqs) < k and spare:
+        a, b = spare.pop()
+        ineqs.append(to_directed_ineq(square, a, b))
+    ineqs.sort()
+    level = {"givens": givens, "inequalities": ineqs, "solution": square}
+    tags = ideas_of(level)
+    if not tags <= allowed or not need <= tags:
+        return None
+    return level
+
+
+def choose(rng, j, seen_keys, allowed, need, tries):
+    """Among candidates for board j, the unseen one whose effort is nearest the target."""
+    target = target_effort(j)
+    k_lo, k_hi = chevron_range(j)
+    if "many_chevrons" in need:
+        k_lo = 10
+    if "few_chevrons" in need:
+        k_hi = 5
+    best = None
+    for t in range(tries):
+        g = rng.choice(givens_plan(j))
+        if "more_givens" in need:
+            g = max(g, 3)
+        if "no_givens" in need:
+            g = 0
+        if "corner_given" in need and g == 0:
+            continue
+        cand = propose(rng, j, g, k_lo, k_hi, allowed, need)
+        if cand is None:
+            continue
+        key = canon([tuple(x) for x in cand["givens"]], [tuple(q) for q in cand["inequalities"]])
+        if key in seen_keys:
+            continue
+        e = effort(cand)
+        score = abs(math.log(e / target))
+        if best is None or score < best[0]:
+            best = (score, cand, key, e)
+        if score < 0.04:
+            break
+    return best
+
+
+def generate(log=sys.stderr):
+    rng = random.Random(SEED)
+    levels = []
+    keys = set()
+    seen = set()
+    for j in range(1, TARGET_COUNT + 1):
+        allowed, need = allowed_ideas(j, seen)
+        best = None
+        for attempt in range(6):
+            best = choose(rng, j, keys, allowed, need, tries=1500)
+            if best is not None:
+                break
+        assert best is not None, "could not build board %d" % j
+        _, cand, key, e = best
+        cand["name"] = NAMES[j - 1]
+        cand["effort"] = e
+        levels.append(cand)
+        keys.add(key)
+        seen |= ideas_of(cand)
+        print("board %3d %-18s givens=%d ineq=%2d effort=%5d target=%6.0f ideas=%s" % (
+            j, cand["name"], len(cand["givens"]), len(cand["inequalities"]), e,
+            target_effort(j), ",".join(sorted(ideas_of(cand)))), file=log)
+    return levels
+
+
+def verify(levels):
+    """Independent checks over the whole set. Raises AssertionError on failure."""
+    assert len(levels) == TARGET_COUNT
+    names = [lv["name"] for lv in levels]
+    assert len(set(names)) == len(names), "duplicate names"
+    keys = set()
+    seen = set()
+    for j, lv in enumerate(levels, start=1):
+        givens = [tuple(g) for g in lv["givens"]]
+        ineqs = [tuple(q) for q in lv["inequalities"]]
+        assert solution_count(givens, ineqs) == 1, "board %d is not unique" % j
+        assert satisfies(lv["solution"], givens, ineqs), "board %d solution wrong" % j
+        key = canon(givens, ineqs)
+        assert key not in keys, "board %d duplicates an earlier board" % j
+        keys.add(key)
+        tags = ideas_of(lv)
+        new = tags - seen
+        assert len(new) <= 1, "board %d adds more than one idea: %s" % (j, sorted(new))
+        intro = INTRO.get(j)
+        assert (new == {intro}) if intro else (not new), "board %d idea schedule: %s" % (j, sorted(new))
+        seen |= tags
+    intro_boards = sorted(INTRO)
+    assert intro_boards[0] == 1 and intro_boards[-1] >= TARGET_COUNT - 12, "last idea too early"
+    for a, b in zip(intro_boards, intro_boards[1:]):
+        assert b - a <= 12, "gap %d to %d is over 12" % (a, b)
+    assert set(INTRO.values()) == set(IDEA_NAMES), "every idea needs a name and an intro"
+    scores = [effort(lv) for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
     for p in BREATHERS:
-        before = scored[p - 5:p - 1]
-        assert scored[p - 1] < sum(before) / 4 and scored[p - 1] < scored[p], "no breather at %d" % p
-    return ordered
+        i = p - 1
+        assert i + 1 < TARGET_COUNT, "breather %d needs a following board" % p
+        before = scores[i - 4:i]
+        assert scores[i] < sum(before) / 4 and scores[i] < scores[i + 1], "no breather at %d" % p
 
 
-def schedule(j, total):
-    """Clue targets for generated level j (0-based) of total. Fewer givens later."""
-    f = j / max(1, total - 1)
-    if f < 0.15:
-        g = 3
-    elif f < 0.35:
-        g = 2
-    elif f < 0.65:
-        g = 1
-    else:
-        g = 0
-    k = round(11 - 4 * f)  # 11 easing toward 7 inequalities
-    return g, k
+def runway(levels):
+    return sum(MINUTES[len(lv["givens"])] for lv in levels)
 
 
 def main():
     write = "--write" in sys.argv
-    existing, old_count = fixture_from_source()
-    assert old_count == len(existing), (old_count, len(existing))
+    levels = generate()
+    verify(levels)
 
-    seen = set()
-    rows = []
-    for idx, fx in enumerate(existing):
-        givens = [tuple(g) for g in fx["givens"]]
-        ineqs = [tuple(q) for q in fx["inequalities"]]
-        n = solution_count(givens, ineqs)
-        assert n == 1, "existing level %d has %d solutions" % (idx + 1, n)
-        assert satisfies(fx["solution"], givens, ineqs), "existing level %d solution wrong" % (idx + 1)
-        seen.add(canon(givens, ineqs))
-        rows.append((idx + 1, fx["name"], len(givens), len(ineqs), "kept"))
+    print("ideas (board: idea)", file=sys.stderr)
+    for n in sorted(INTRO):
+        print("  %3d %-14s %s" % (n, INTRO[n], IDEA_NAMES[INTRO[n]]), file=sys.stderr)
+    counts = {g: sum(1 for lv in levels if len(lv["givens"]) == g) for g in range(5)}
+    print("givens counts %s, runway %d min" % (counts, runway(levels)), file=sys.stderr)
 
-    rng = random.Random(SEED)
-    new_levels = []
-    generated = TARGET_COUNT - len(existing)
-    names = [n for n in NAMES if n not in {f["name"] for f in existing}]
-    assert len(names) >= generated and len(set(names)) == len(names), "name pool too small"
-    for j in range(generated):
-        g, k = schedule(j, generated)
-        level = None
-        attempts = 0
-        while level is None:
-            attempts += 1
-            assert attempts < 5000, "could not build level %d" % (len(existing) + j + 1)
-            level = build_level(rng, g, k, seen)
-        name = names[j]
-        new_levels.append({"name": name, **level})
-        rows.append((len(existing) + j + 1, name, len(level["givens"]),
-                     len(level["inequalities"]), "generated"))
-
-    fixtures = breather_order(existing + new_levels)
-    assert len(fixtures) == TARGET_COUNT
-
-    # Final independent checks over the whole set.
-    names_all = [f["name"] for f in fixtures]
-    assert len(set(names_all)) == len(names_all), "duplicate names"
-    keys = set()
-    for f in fixtures:
-        givens = [tuple(g) for g in f["givens"]]
-        ineqs = [tuple(q) for q in f["inequalities"]]
-        assert solution_count(givens, ineqs) == 1
-        assert satisfies(f["solution"], givens, ineqs)
-        keys.add(canon(givens, ineqs))
-    assert len(keys) == TARGET_COUNT, "duplicate level under symmetry"
-
-    print("levels: %d -> %d" % (len(existing), TARGET_COUNT), file=sys.stderr)
-    for n, name, g, k, src in rows:
-        print("  %2d %-18s givens=%d ineq=%2d %s" % (n, name, g, k, src), file=sys.stderr)
-
-    const_lines = ["const FIXTURES: Array = ["]
     entries = []
-    for f in fixtures:
+    for f in levels:
         entries.append("    " + json.dumps(
             {"name": f["name"], "givens": f["givens"],
              "inequalities": f["inequalities"], "solution": f["solution"]},
             separators=(",", ":")))
-    const_lines.append(",\n".join(entries))
-    const_lines.append("]")
-    fixtures_text = "\n".join(const_lines)
+    fixtures_text = "\n".join(["const FIXTURES: Array = ["] + [",\n".join(entries), "]"])
 
     if write:
         text = FACTORY.read_text()

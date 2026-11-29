@@ -4,7 +4,7 @@ extends SceneTree
 ## interchangeable here: they are ordered by the inequalities, so they are never
 ## renamed. Each board gets a canonical key: the smallest key over all eight
 ## symmetries, built from the sorted givens and the sorted directed inequalities
-## (smaller square -> larger square). All 60 keys must be distinct.
+## (smaller square -> larger square). Every board's key must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

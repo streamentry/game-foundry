@@ -2,10 +2,10 @@ extends SceneTree
 ## Breather guard: the journey order must match tools/levelgen/futoshiki-terrace.py.
 ## Difficulty = backtracking search nodes over the whole board (row-major cells,
 ## digits 1..4 in order, every node counted). Board 1 must be among the 3 easiest,
-## and each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 needs a breather: a board
-## whose score is below the average of the 4 boards before it and below the next board.
+## and each window 8-10, 17-19, ..., 98-100 needs a breather: a board whose score is
+## below the average of the 4 boards before it and below the next board.
 const Factory = preload("res://scripts/level_factory.gd")
-const BREATHER_BOARDS: Array = [9, 18, 27, 36, 45, 54]  # 1-based
+const BREATHER_BOARDS: Array = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99]  # 1-based
 const N: int = 4
 var count: int = 0
 var errors: int = 0

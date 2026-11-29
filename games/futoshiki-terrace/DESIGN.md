@@ -189,50 +189,66 @@ next: Next (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd`. Every board is 4 × 4. The rules never change: each row and column uses 1–4 once, and every inequality holds. Each board has one solution (checked by `tests/test_levels.gd`). The order comes from `tools/levelgen/futoshiki-terrace.py` (`breather_order`, run by `--write`), so the generator stays the source of truth. Board contents and names are unchanged; only the order moved.
+One hundred authored boards, read from `scripts/level_factory.gd`. Every board is 4 × 4. The rules never change: each row and column uses 1–4 once, and every inequality holds. Each board has one solution (checked by `tests/test_levels.gd`). The boards are generated in play order by `tools/levelgen/futoshiki-terrace.py` (`--write`), so the generator stays the source of truth: the idea schedule and the difficulty curve both follow the board numbers, with no reordering step. The 5 × 5 size is not offered: the rules and the board are fixed at 4 × 4.
 
-**Difficulty score (solver effort).** `effort(level)` counts the search nodes of a backtracking solver over the whole board: cells in row-major order, digits 1 to 4 tried in order, every try counted (including tries rejected by a given, a repeated digit in the row or column, or an inequality whose other end is already filled). It stops only when the search ends, so it measures effort, not a clue count. `tests/test_breathers.gd` computes the same score in GDScript and prints it. Ties break by board name, so the order depends only on the set of boards.
+**Ideas (one at a time).** `scripts/level_plan.gd` computes the ideas a board uses (`ideas_in`) from its own givens and chevrons; `IDEA_NAMES` describes each. Board 1 uses one idea, a horizontal chevron, with 1–2 fixed numbers and no other clue type. After that, each board adds at most one idea not met before. Each introduced idea is used again on the next two boards (checked by the generator), then combined with earlier ideas.
 
-**Order rules.** Board 1 is among the 3 easiest boards (the current board 1 is kept only if it already is; otherwise the easiest board goes first). Boards 9, 18, 27, 36, 45 and 54 are breathers: the easiest boards still unplaced take those slots, so each breather scores below the average of the 4 boards before it and below the board after it. The other boards rise by score within each block. Old board 1 (First Steps, score 224) is now board 3.
+| Board | New idea | Used again on | What it adds |
+| --- | --- | --- | --- |
+| 1 (Copper Arch) | `chevron_h` | 2, 3 | a horizontal chevron (a < or > sign between two cells in a row) |
+| 8 (Gull Harbor) | `chevron_v` | 9, 10 | a vertical chevron (a < or > sign between two cells in a column) |
+| 16 (Larkspur Row) | `corner_given` | 17, 18 | a fixed number in a corner square |
+| 24 (Crow Bridge) | `few_chevrons` | 25, 26 | five or fewer chevrons on the board |
+| 32 (Maple Crossing) | `chain` | 33, 34 | two chevrons in a chain (x < m < z, or x > m > z) |
+| 40 (Garnet Yard) | `more_givens` | 41, 42 | three or more fixed numbers |
+| 52 (Pebble Lane) | `forced_end` | 53, 54 | a chevron that forces a 1 or a 4 from a neighbouring fixed number |
+| 64 (Dapple Lane) | `no_givens` | 65, 66 | no fixed numbers at all |
+| 76 (Pippin Lane) | `boxed_cell` | 77, 78 | a middle square with a chevron on all four sides |
+| 88 (Hazel Rise) | `many_chevrons` | 89, 90 | ten or more chevrons on the board |
+
+The ten ideas are a horizontal and a vertical chevron, a fixed number in a corner, fewer or more chevrons, a chain of two chevrons, three or more fixed numbers, a chevron that forces a 1 or a 4 from a neighbouring fixed number, no fixed numbers, and a middle square with chevrons on all four sides. Each new idea arrives within 12 boards of the last (gaps of 7 to 12), and the last one arrives at board 88, so ideas keep coming to the end. Rules and the solver are unchanged; no new rule was added.
+
+**Difficulty score (solver effort).** `effort(level)` counts the search nodes of a backtracking solver over the whole board: cells in row-major order, digits 1 to 4 tried in order, every try counted (including tries rejected by a given, a repeated digit in the row or column, or an inequality whose other end is already filled). It stops only when the search ends, so it measures effort, not a clue count. `tests/test_breathers.gd` computes the same score in GDScript and prints it. The generator picks, for each board, the unseen candidate whose score is nearest a smooth curve from about 200 (board 1 near 115) to about 3,000 (board 100), so the scores rise with the board number.
+
+**Order rules.** Board 1 is among the 3 easiest: its score is 140, and the other two of the three easiest are boards 18 and 9 (scores 208 and 212). Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers: each scores below the average of the 4 boards before it and below the board after it, so each window (8–10, 17–19, …, 98–100) holds one.
 
 **Breathers** (scores from `effort`):
 
 | Breather board | Score | Average of 4 before | Next board (score) |
 | --- | --- | --- | --- |
-| 9 (Gull Harbor) | 172 | 254 | 264 (The Courtyard) |
-| 18 (Tulip Stair) | 172 | 349 | 368 (Wicker Court) |
-| 27 (Brook Gate) | 176 | 490 | 568 (Cinder Garden) |
-| 36 (Pine Terrace) | 176 | 682 | 720 (Marble Quay) |
-| 45 (Velvet Step) | 192 | 936 | 1052 (Bramble Path) |
-| 54 (Plum Garden) | 196 | 1463 | 2028 (Dune Terrace) |
+| 9 (Thimble Yard) | 212 | 235 | 10 (Moss Stair, 272) |
+| 18 (Plum Garden) | 208 | 289 | 19 (Marble Quay, 340) |
+| 27 (Bell Tower) | 256 | 393 | 28 (Juniper Lane, 432) |
+| 36 (Iris Terrace) | 344 | 489 | 37 (Ferry Steps, 520) |
+| 45 (Ochre Bridge) | 428 | 619 | 46 (Sundial Row, 680) |
+| 54 (Orchard Crown) | 552 | 784 | 55 (Willow Court, 900) |
+| 63 (Cask Yard) | 700 | 1010 | 64 (Dapple Lane, 1140) |
+| 72 (Lilac Steps) | 916 | 1286 | 73 (Marsh Hall, 1416) |
+| 81 (Umber Stair) | 1180 | 1499 | 82 (Vale Gate, 1804) |
+| 90 (Kettle Green) | 1540 | 2155 | 91 (Sparrow Mill, 2312) |
+| 99 (Wagtail Steps) | 1920 | 2740 | 100 (Feather Court, 2960) |
 
-Each window (8–10, 17–19, 26–28, 35–37, 44–46, 53–55) holds its breather. `tests/test_breathers.gd` asserts this.
-
-**Givens and inequalities are no longer grouped by board range.** The 60 boards hold 19 boards with 0 givens, 16 with 1, 11 with 2, 9 with 3 and 5 with 4 (the same counts as before the reorder). Inequalities range from 7 to 12. Because the order follows effort, not givens, a board with no givens can sit before one with givens, and the later blocks (boards 47–60) have the highest scores, from about 1,100 to 3,300.
-
-- **Introduce → test → combine:** not met as the checklist describes. Inequalities appear on board 1, so no rule is introduced alone and then combined.
-- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 9 to 16 characters, for example "First Steps", "Mint Terrace" and "Stillwater Court". Names are plain and short but not all short.
+The 100 boards hold 10 boards with 0 givens, 7 with 1, 64 with 2 and 19 with 3. Chevrons range from 4 to 12 per board. Names: 100 names, all distinct (checked by `tests/test_levels.gd`).
 
 ## Content runway
 
-Estimates only; no solve time has been measured in play. Minutes per board are assumed from the number of givens: 4 givens 3 min, 3 givens 4 min, 2 givens 6 min, 1 given 8 min, 0 givens 10 min.
+Estimates only; no solve time has been measured in play. Minutes per board are assumed from the number of givens: 4 givens 3 min, 3 givens 4 min, 2 givens 6 min, 1 given 8 min, 0 givens 10 min. No board has 4 givens.
 
 | Givens | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 4 | 5 | 3 | 15 min |
-| 3 | 9 | 4 | 36 min |
-| 2 | 11 | 6 | 66 min |
-| 1 | 16 | 8 | 128 min |
-| 0 | 19 | 10 | 190 min |
-| **Total** | **60** | | **435 min ≈ 7.25 hours** |
+| 3 | 19 | 4 | 76 min |
+| 2 | 64 | 6 | 384 min |
+| 1 | 7 | 8 | 56 min |
+| 0 | 10 | 10 | 100 min |
+| **Total** | **100** | | **616 min ≈ 10.3 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 165 minutes (2.75 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 29 days. At this mix, reaching the target would need about 83 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it: 616 minutes is about 3 % over. At 15 minutes a day, the 100 boards last about 41 days. Today's board draws from the same 100, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names one step without changing the board: a number that differs from the solution is pointed out first; otherwise the empty square with the fewest numbers that still fit is named, with the reason in plain words (its row and column already use some numbers, and how many neighbours it must be smaller or larger than). The second press on the same board fills that one number through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state and plays the daily board in that copy; Previous and Next are disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. The label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state and plays the daily board in that copy; Previous and Next are disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. The label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 100 boards (Every Board). On the 100th board the solve message shows only Every Board; the badge line lists both. Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that completes a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` makes each random move on a board that keeps at least three squares open, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
 
 ## Events
@@ -251,5 +267,6 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 ## Test coverage for this QA pass
 
 - `tests/test_daily_flow.gd`: the daily button, the journey and unlocked counts during a daily board, the daily solve, Back to my boards, and the first badge goal.
-- `tests/test_level_symmetry.gd`: all 60 boards have distinct keys under the eight rotations and reflections. Digits are not renamed, because the inequalities order them. No duplicates were found.
+- `tests/test_level_symmetry.gd`: all 100 boards have distinct keys under the eight rotations and reflections. Digits are not renamed, because the inequalities order them. No duplicates were found.
+- `tests/test_level_plan.gd`: the idea schedule. Board 1 has the fewest ideas, each board adds at most one new idea, new ideas arrive at most 12 boards apart, and the last one is at or after board 88. It prints the schedule.
 - `tests/test_undo_fuzz.gd`: 1,000 random moves on the real scene, each undone, with the full state compared after every undo.
