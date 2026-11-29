@@ -7,7 +7,7 @@
 # for the simulator with signing disabled, installs on a dedicated simulator,
 # launches with QA_AUTOPLAY=<moves> (the game's debug-only autoplay hook makes
 # that many changing moves through its touch path and prints
-# "QA_AUTOPLAY_DONE moves=N"), then saves a screenshot to
+# "QA_AUTOPLAY_DONE moves=N" and writes user://qa_autoplay_done.txt), then saves a screenshot to
 # games/<slug>/docs/screenshots/ios-sim.png. Build files stay on the SSD and are
 # deleted afterwards. The copied preset gets a placeholder team ID only so the
 # exporter runs; nothing is signed and the repo's presets are not modified.
@@ -55,15 +55,20 @@ xcrun simctl uninstall $udid $bundle 2>/dev/null || true
 xcrun simctl install $udid $app
 log=$work/app.log
 SIMCTL_CHILD_QA_AUTOPLAY=$moves xcrun simctl launch --terminate-running-process --stdout=$log --stderr=$log $udid $bundle > /dev/null
-for i in {1..90}; do
-  grep -q "QA_AUTOPLAY_DONE" $log 2>/dev/null && break
+# Godot's print() does not reach the simulator's stdout or unified log, so the
+# autoplay hook also writes user://qa_autoplay_done.txt (the app's Documents).
+container=$(xcrun simctl get_app_container $udid $bundle data)
+marker=$container/Documents/qa_autoplay_done.txt
+rm -f $marker
+for i in {1..120}; do
+  [[ -s $marker ]] && break
   sleep 1
 done
 sleep 1
 out=$repo/games/$slug/docs/screenshots
 mkdir -p $out
 xcrun simctl io $udid screenshot --type=png $out/ios-sim.png > /dev/null 2>&1
-done_line=$(grep -m1 "QA_AUTOPLAY_DONE" $log || true)
+done_line=$( [[ -s $marker ]] && print -r -- "QA_AUTOPLAY_DONE $(cat $marker)" || true )
 xcrun simctl terminate $udid $bundle 2>/dev/null || true
 cp $log $out/ios-sim.log 2>/dev/null || true
 rm -rf $work/xc $work/dd $work/project
