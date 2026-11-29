@@ -169,8 +169,37 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 
 ## Level plan
 
-All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so board size does not
-separate difficulty. The order is set by **solver effort**, not by clue count.
+All 120 boards are 4×4 with one unique solution (`test_levels.gd`). `rules.gd` accepts only 4×4
+boards, so board size is not an idea. The ideas are clue kinds, clue counts and clue positions.
+
+**Ideas (QA L5, G6).** An idea is a board feature computed from the board data by `ideas_in()` in
+`scripts/level_plan.gd` (mirrored by `tags_of()` in `tools/levelgen/kropki-pairs.py`). Givens are
+the baseline and carry no idea tag, so "bare" (no givens) is the idea for a board without them.
+Twelve ideas, one per 10 boards:
+
+| Board | Idea | Plain description |
+| --- | --- | --- |
+| 1 | white | white dots: neighbouring digits differ by one |
+| 11 | black | black dots: one digit is double the other |
+| 21 | border | a dot running along the outer edge |
+| 31 | dense | ten or more dots |
+| 41 | center | a dot joining two central squares |
+| 51 | junction | a square touched by three dots |
+| 61 | meet | a square where a white and a black dot meet |
+| 71 | corner | a given digit in a corner square |
+| 81 | three_givens | three or more given digits |
+| 91 | very_dense | thirteen or more dots |
+| 101 | sparse | five or fewer dots |
+| 111 | bare | no givens: the board starts from dots alone |
+
+Rules checked by `tests/test_level_plan.gd`: board 1 has the fewest ideas (only white); no board
+adds more than one new idea; each new idea is used again on the next two boards (test) and is
+then mixed with earlier ideas (combine); the gap between new ideas is 10 boards (limit 12); the
+last idea falls on board 111, inside the last 12 boards.
+
+Board 1 has givens: with white dots only and no givens, the puzzle can never be unique, because
+replacing every digit v with 5 − v keeps every white dot. So "no givens" is introduced late.
+The game has no "no dot means neither" rule and no board sizes other than 4×4; neither was added.
 
 **Difficulty score.** `difficulty()` in `tools/levelgen/kropki-pairs.py`, mirrored in
 `tests/test_breathers.gd`: the number of legal partial placements a row-major backtracking
@@ -178,39 +207,40 @@ search makes over the whole board, with no early stop. Cells fill 0..15 in order
 ascending. A digit is legal when it repeats nothing in its row or column, matches a given on its
 cell, and satisfies every dot whose later cell it fills. Each legal placement counts one node.
 
-**Breathers (QA L6).** Boards 9, 18, 27, 36, 45 and 54 are breathers. Each scores below the mean of
-the four boards before it and below the board after it:
+**Breathers (QA L6).** Boards 9, 18, 27, …, 117 (every ninth board, 13 in all). Each scores below
+the mean of the four boards before it and below the board after it:
 
 | Board | Name | Solver nodes | Givens | Dots (W / B) |
 | --- | --- | --- | --- | --- |
-| 9 | Wheat Field | 48 | 0 | 5 (2 / 3) |
-| 18 | Sparrow Row | 57 | 3 | 6 (5 / 1) |
-| 27 | Harvest Moon | 64 | 2 | 5 (3 / 2) |
-| 36 | Clover Step | 72 | 3 | 6 (5 / 1) |
-| 45 | Bramble Hill | 76 | 2 | 6 (2 / 4) |
-| 54 | Rosehip Gate | 79 | 0 | 5 (3 / 2) |
+| 9 | Quiet Brook | 49 | 2 | 6 (6 / 0) |
+| 18 | North Orchard | 55 | 2 | 6 (3 / 3) |
+| 27 | Velvet Ferry | 62 | 2 | 9 (5 / 4) |
+| 36 | Cedar Hollow | 69 | 1 | 8 (5 / 3) |
+| 45 | Wheat Field | 77 | 2 | 8 (7 / 1) |
+| 54 | Birch Terrace | 86 | 1 | 9 (7 / 2) |
+| 63 | Cricket Lane | 97 | 1 | 8 (4 / 4) |
+| 72 | Marigold Row | 108 | 2 | 9 (4 / 5) |
+| 81 | Violet Glen | 121 | 3 | 12 (10 / 2) |
+| 90 | Gull Point | 135 | 1 | 6 (2 / 4) |
+| 99 | Pebble Cove | 151 | 1 | 13 (8 / 5) |
+| 108 | Brook Corner | 168 | 3 | 7 (4 / 3) |
+| 117 | Kelp Cove | 188 | 0 | 8 (3 / 5) |
 
-**Order.** Board 1 is Pebble Dots (32 nodes), the lowest score in the set. The six breathers take
-the next six easiest boards, in score order. The other 53 boards keep ascending score order, so the
-board count rises between breathers. Names travel with their boards. The fixed order is written
-into `FIXTURES` by `python3 tools/levelgen/kropki-pairs.py --reorder`; `--write` regenerates the
-same order.
+**Order.** Boards are generated in order (`python3 tools/levelgen/kropki-pairs.py --write`, seed
+fixed). Each board is the candidate closest to a difficulty target on a ramp from 60 to 260 nodes,
+dipped to 0.75 of the ramp on breathers and 0.8 on idea-introduction boards. Board 1 is the
+easiest candidate (34 nodes). A candidate may use only the ideas introduced so far, and each
+board is unique under the 8 grid symmetries. Board 1 is Pebble Dots.
 
-**Clue count no longer tracks difficulty.** Board 1 has 4 givens and 14 dots, board 2 has no givens
-and 12 dots, and board 60 has no givens and 5 dots. The old clue-count table and the
-"first appearance" notes were written for the previous order and no longer apply. Board 1 still
-combines both dot kinds with givens.
-
-**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 1–3 words each (average 2.0).
+**Names.** 120 names, all distinct (asserted in `test_levels.gd`), 1–3 words each (average 2.0).
 
 ## Content runway
 
 - Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
-- 60 boards × 5 min ≈ **5 hours** of first solves.
-- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 5 hours**, or
-  about 60 more boards at the same length.
-- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
-  content to the runway.
+- 120 boards × 5 min = 600 minutes = **10 hours** of first solves.
+- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Met.**
+- Today's board cycles through the same 120 boards (`Daily.index_for` with the board count), so it
+  adds no new content to the runway.
 
 ## Hints, daily board and badges
 
@@ -220,7 +250,7 @@ combines both dot kinds with givens.
   fills that one square through the normal move path, so Undo takes it back. Reveals are counted
   per board and shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
 - **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Next /
-  Previous. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local
+  Previous. It opens the board `Daily.index_for(today, 120)`, the same for everyone on that local
   date. Opening it does not change the journey level, the unlocked boards or the journey
   entries; Next and Previous are off while it is open; `Back to my boards` returns to the
   journey board. Today's entries are kept in memory for the app session only. A solve calls
@@ -229,9 +259,9 @@ combines both dot kinds with givens.
 - **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
   streak are saved in `user://daily.json`.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record`
-  with the board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and
-  Every Board (all 60). Checklist P4 lists 100; the 60-board catalogue cannot reach it, so Every
-  Board stands in. The line under the heading shows earned badges and the next goal, joined by
+  with the board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50),
+  Full Hundred (100) and Every Board (all 120). Checklist P4 lists 100, which the 120-board
+  catalogue now reaches. The line under the heading shows earned badges and the next goal, joined by
   "  •  ". A badge is never removed, even if a solve is undone.
 
 ## Events

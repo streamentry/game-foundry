@@ -61,6 +61,21 @@ func _initialize() -> void:
 	expect(Milestones.next_text(60) == "", "no goal left after every board")
 	Milestones._loaded = false
 	expect(Milestones.solved_count() == 60, "milestones survive a restart")
+	# A longer game earns the 100, 150 and 200 badges too.
+	Milestones.clear_all()
+	var long_lines: Array[String] = []
+	for i in range(200):
+		var line := Milestones.record(str(i), 200)
+		if line != "":
+			long_lines.append(line)
+	expect(long_lines.size() == 6, "badges at 10, 25, 50, 100, 150 and all 200 (%d)" % long_lines.size())
+	expect(long_lines[3].contains("Full Hundred") and long_lines[4].contains("Hundred and Fifty"), "100 and 150 badges named")
+	expect(Milestones.badges_text(200).ends_with("Two Hundred, Every Board"), "200 badge listed with Every Board")
+	Milestones.clear_all()
+	for i in range(120):
+		Milestones.record(str(i), 120)
+	expect(Milestones.next_text(120) == "", "no goal left after every board of 120")
+	expect(Milestones.badges_text(120) == "Badges: First Ten, Quarter Hundred, Half Hundred, Full Hundred, Every Board", "badges for a 120-board game")
 	Daily.clear_all()
 	Milestones.clear_all()
 	print("daily and milestones checks=%d failures=%d" % [checks, failures])

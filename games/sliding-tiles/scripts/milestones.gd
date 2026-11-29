@@ -2,11 +2,12 @@ extends RefCounted
 ## Milestones and badges (QA checklist P2, P4), shared by every game.
 ##
 ## Counts distinct boards solved on this device and awards a named badge at
-## 10, 25, 50 and every board. Badges are never lost and never sold.
+## 10, 25, 50, 100, 150 and 200 boards (those within the game) and every board. Badges are never lost and never sold.
 
 const PATH := "user://milestones.json"
-const STEPS := [10, 25, 50]
-const NAMES := {10: "First Ten", 25: "Quarter Hundred", 50: "Half Hundred"}
+const STEPS := [10, 25, 50, 100, 150, 200]
+const NAMES := {10: "First Ten", 25: "Quarter Hundred", 50: "Half Hundred",
+	100: "Full Hundred", 150: "Hundred and Fifty", 200: "Two Hundred"}
 
 static var _solved := {}
 static var _loaded := false
@@ -53,7 +54,7 @@ static func record(level_key: String, total: int) -> String:
 	var n := _solved.size()
 	if total > 0 and n == total:
 		return "Every board solved. You earned the Every Board badge."
-	if NAMES.has(n):
+	if NAMES.has(n) and n <= total:
 		return "%d boards solved. You earned the %s badge." % [n, NAMES[n]]
 	return ""
 
@@ -63,7 +64,7 @@ static func badges_text(total: int) -> String:
 	var n := solved_count()
 	var earned: Array[String] = []
 	for step in STEPS:
-		if n >= step:
+		if n >= step and (total <= 0 or step <= total):
 			earned.append(NAMES[step])
 	if total > 0 and n >= total:
 		earned.append("Every Board")
