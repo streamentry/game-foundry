@@ -4,8 +4,10 @@
 Keeps the eight shipped boards as levels 1..8. A shipped board that repeats an
 earlier board under rotation or reflection is replaced in place by a new board
 of the same size. New boards are appended: 5x5 for levels 9..16, 6x6 for levels
-17..30, 7x7 for levels 31..60. Within each size band, boards are ordered by clue
-count, so the denser boards come later.
+17..30, 7x7 for levels 31..60. Board sizes then ascend in bands (4, 5, 6, 7), and
+breather boards are the easiest of each band by solver effort (breather_order()).
+--reorder rewrites the shipped factory in place with that order, without regenerating
+any board (names, clues and solutions travel with their boards).
 
 Every board is proven to have exactly one solution by an exhaustive search that
 mirrors count_solutions() in games/shikaku-garden/scripts/rectangle_rules.gd.
@@ -18,6 +20,7 @@ Default: print the complete games/shikaku-garden/scripts/level_factory.gd to std
 
 Run from anywhere:  python3 tools/levelgen/shikaku-garden.py [--write]
 """
+import json
 import random
 import sys
 from pathlib import Path
@@ -322,9 +325,132 @@ static func solution(index: int) -> Array:
 """ % (COUNT, entries)
 
 
+# Breather order (QA checklist L6). Board sizes ascend in bands (4, 5, 6, 7); each
+# band's breather boards (BREATHERS, 1-based) are its easiest boards by solver effort.
+BREATHERS = [9, 18, 27, 36, 45, 54]
+FACTORY_MARKER = "const LEVELS: Array = "
+
+
+def difficulty(n, clues):
+    """Solver effort: rectangle placements tried by a full exact-cover search (no early
+    stop). At each node the open clue with the fewest legal rectangles is chosen, ties
+    to the lower clue index, and every legal rectangle tried counts once. Mirrors
+    count_solutions() in rectangle_rules.gd; tests/test_breathers.gd counts the same."""
+    options = clue_options(n, clues)
+    masks = [[rect_mask(n, rect) for rect in opts] for opts in options]
+    tries = [0]
+
+    def search(assigned, used):
+        if len(assigned) == len(clues):
+            return
+        best = None
+        for i in range(len(clues)):
+            if i in assigned:
+                continue
+            legal = [m for m in masks[i] if not m & used]
+            if not legal:
+                return
+            if best is None or len(legal) < len(best[1]):
+                best = (i, legal)
+        i, legal = best
+        tries[0] += len(legal)
+        for m in legal:
+            search(assigned | {i}, used | m)
+
+    search(frozenset(), 0)
+    return tries[0]
+
+
+def breather_order(levels):
+    """Fixed permutation (no randomness). Board sizes ascend, one band per size. Board 1
+    stays first when it is among the three easiest boards; otherwise the easiest board of
+    the first band becomes board 1. In each band the easiest boards fill its breather
+    slots; the remaining boards keep ascending score order. Ties break by original index.
+    """
+    scores = [difficulty(lv["n"], lv["clues"]) for lv in levels]
+    bands = []
+    start = 0
+    for n in sorted({lv["n"] for lv in levels}):
+        members = [i for i, lv in enumerate(levels) if lv["n"] == n]
+        bands.append((start, start + len(members), members))
+        start += len(members)
+    first = 0
+    if scores[0] > sorted(scores)[2]:
+        first = min(bands[0][2], key=lambda i: (scores[i], i))
+    ordered = [None] * len(levels)
+    ordered[0] = levels[first]
+    for s, e, members in bands:
+        pool = sorted((i for i in members if i != first), key=lambda i: (scores[i], i))
+        breather_slots = [p - 1 for p in BREATHERS if s <= p - 1 < e]
+        for slot, idx in zip(breather_slots, pool):
+            ordered[slot] = levels[idx]
+        slots = [p for p in range(s, e) if p != 0 and p not in breather_slots]
+        for slot, idx in zip(slots, pool[len(breather_slots):]):
+            ordered[slot] = levels[idx]
+    assert all(lv is not None for lv in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(levels):
+    """Board 1 is among the three easiest. Each breather is below the mean of the up to
+    four same-band boards before it (fewer when the band is shorter) and below the board
+    right after it. Returns one row per breather for the report."""
+    scores = [difficulty(lv["n"], lv["clues"]) for lv in levels]
+    sizes = [lv["n"] for lv in levels]
+    assert sizes == sorted(sizes), "board sizes must ascend"
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    rows = []
+    for p in BREATHERS:
+        b = p - 1
+        s = b
+        while s > 0 and sizes[s - 1] == sizes[b]:
+            s -= 1
+        e = b + 1
+        while e < len(levels) and sizes[e] == sizes[b]:
+            e += 1
+        assert b + 1 < e, "breather %d needs a same-band board after it" % p
+        before = scores[max(s, b - 4):b]
+        assert before, "breather %d needs a same-band board before it" % p
+        assert scores[b] * len(before) < sum(before), "breather %d is not below its average" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+        rows.append((p, scores[b], len(before), sum(before) / len(before), scores[b + 1]))
+    return rows
+
+
+def report_breathers(rows):
+    for p, score, count, mean, following in rows:
+        sys.stderr.write("breather board %2d  score %d  mean of %d same-band before %.2f  "
+                         "next board's score %d\n" % (p, score, count, mean, following))
+
+
+def reorder_factory():
+    """Reorder the boards already in level_factory.gd without regenerating them. Names,
+    clues and solutions travel with their boards: the multiset of boards is compared
+    before and after, and every board is verified again."""
+    text = FACTORY.read_text(encoding="utf-8")
+    start = text.index(FACTORY_MARKER) + len(FACTORY_MARKER)
+    levels, _ = json.JSONDecoder().raw_decode(text, start)
+    before = sorted(json.dumps(lv, sort_keys=True) for lv in levels)
+    ordered = breather_order(levels)
+    assert sorted(json.dumps(lv, sort_keys=True) for lv in ordered) == before, \
+        "reorder changed contents"
+    verify(ordered)
+    rows = check_breathers(ordered)
+    FACTORY.write_text(factory_text(ordered), encoding="utf-8")
+    for index, lv in enumerate(ordered, start=1):
+        sys.stderr.write("%2d %-18s %dx%d\n" % (index, lv["name"], lv["n"], lv["n"]))
+    report_breathers(rows)
+    sys.stderr.write("wrote %s\n" % FACTORY)
+
+
 def main():
+    if "--reorder" in sys.argv[1:]:
+        reorder_factory()
+        return
     levels, replaced = build()
+    levels = breather_order(levels)
     verify(levels)
+    report_breathers(check_breathers(levels))
     text = factory_text(levels)
     sys.stderr.write("levels: %d (was %d)\n" % (COUNT, len(BASE)))
     sys.stderr.write("replaced symmetry duplicates at levels: %s\n"

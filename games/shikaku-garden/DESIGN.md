@@ -187,21 +187,29 @@ Source: `scripts/level_factory.gd`, 60 gardens, 60 distinct names (9–15 charac
 | Gardens | Board | Numbers | Largest number | Role |
 | --- | --- | --- | --- | --- |
 | 1–2 | 4×4 | 4–5 | 4–6 | Learn the two-corner tap |
-| 3–6 | 5×5 | 5–7 | 8–12 | First ramp |
-| 7–8 | 6×6 | 7–8 | 12–15 | Step up |
-| 9–13 | 5×5 | 5 | 8–9 | Breather |
-| 14–16 | 5×5 | 6 | 6–8 | Middle |
-| 17–30 | 6×6 | 6–9 | 8–12 | Middle to hard |
-| 31–60 | 7×7 | 8–12 | 9–14 | Final band |
+| 3–14 | 5×5 | 5–7 | 6–12 | First ramp; breather at garden 9 |
+| 15–30 | 6×6 | 6–9 | 8–15 | Middle to hard; breathers at 18 and 27 |
+| 31–60 | 7×7 | 8–12 | 6–14 | Final band; breathers at 36, 45 and 54 |
 
 - **Rules.** There is one rule set and no separate mechanic is introduced alone and then combined.
   Every garden uses the same rules; the progression is board size, the number of numbers, and the
-  size of the largest number. Large numbers (12 and up) first appear at garden 3, and 15 at garden 8.
-- **Breathers.** Garden 9–13 is the only easier block after the opening: five numbers on a 5×5 board,
-  after two 6×6 gardens. After garden 13 the order has no breather every 8–10 gardens. Garden 31
-  steps up to 7×7 with 8 numbers, which is fewer numbers than garden 30 but a larger board.
-- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17–30 band too steep, add a
-  6×6 breather near garden 22 with 6 numbers rather than changing these levels.
+  size of the largest number. Numbers of 12 and up first appear at garden 9, and 15 at garden 19.
+- **Order.** Board sizes ascend in bands: 4×4 (gardens 1–2), 5×5 (3–14), 6×6 (15–30), 7×7 (31–60).
+  Before this order the 6×6 gardens 7–8 came before the 5×5 block 9–16; they now come after it.
+  The 60 boards are the same; only their positions changed (names and contents travel with them).
+- **Breathers.** Gardens 9, 18, 27, 36, 45 and 54 are breathers, one in every size band window
+  8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. A breather is the easiest board in its size band by
+  solver effort, so it is below the mean of the up to four same-band gardens before it and below the
+  next garden. Garden 18 compares with three gardens (the 6×6 band has three before it in its window),
+  and the other breathers compare with four. Difficulty score: the number of rectangle placements a
+  full exact-cover search tries, choosing the open number with the fewest legal rectangles, ties to
+  the lower number (`difficulty()` in `tools/levelgen/shikaku-garden.py`, counted again in
+  `tests/test_breathers.gd`). Scores run from 4 to 28 across the 60 gardens. Breathers (score, then the
+  mean of the same-band gardens before it, then the next garden's score): garden 9 (5, 5.25, 6),
+  18 (6, 7.00, 8), 27 (7, 9.25, 10), 36 (8, 9.50, 10), 45 (9, 11.25, 12), 54 (9, 14.00, 15).
+- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17–30 band too steep, check
+  the breathers at garden 18 and 27 first. Add a breather with fewer numbers rather than changing these
+  levels.
 
 ## Content runway
 
