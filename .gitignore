@@ -76,3 +76,4 @@ docs/improvements/*.jpg
 
 # Godot Android build template (installed at export time)
 /games/*/android/
+.scratch/

@@ -145,3 +145,80 @@ celebration, no shake, no slide. Nothing flashes. The setting persists in
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Hitori Grove gives an adult who likes quiet logic one fair grid to settle, with one answer per board, no timer and no score penalty, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 4 to 7 squares a side, each square a number
+        |
+        v
+decide: which repeated number must be shaded, so that no two shaded squares touch
+        and the white squares still form one connected path?
+        |
+        v
+act: tap a square (Shade -> Keep note -> Plain), or Hint, Undo, Restart
+        |
+        v
+feedback: a tap that breaks a rule shakes and the status line names the rule;
+          a Hint press points at a row or column first, then shades one square
+        |
+        v
+solve: no repeated white number in any row or column, shades never touch,
+       white path connected  -->  lime sweep, celebration
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd` (each has one shade set, proven by the solver in the repository's `tools/levelgen/hitori-grove.py`). The rules never change, and `tests/test_levels.gd` and `tests/test_level_symmetry.gd` check each board.
+
+| Boards | Size | Shaded squares in the answer | Distinct numbers | What is new |
+| --- | --- | --- | --- | --- |
+| 1–16 | 4×4 | 4–5 | 3–4 | All three rules at once from board 1. |
+| 17–30 | 5×5 | 7–8 | 5 | 5×5 first appears at board 17. |
+| 31–46 | 6×6 | 9–11 | 6 | 6×6 first appears at board 31. |
+| 47–60 | 7×7 | 13–15 | 7 | 7×7 first appears at board 47 (the largest boards). |
+
+- **Introduce → test → combine:** not met. The three rules (no repeat in a row or column among white squares, no touching shades, connected white path) are all in play on board 1, so no rule is taught alone first. The only step up is board size. Each band's first board is its introduction to that size.
+- **Breathers:** none are designated, and the order has no easier board every 8–10 boards. Boards 1, 4, 5 and 6 have the fewest shades (4 each), and board 37 has the fewest in the 6×6 band (9), but these are not placed as rewards. Difficulty has not been measured beyond size and shade count.
+- **Names:** 60 names, all distinct, 8 to 14 characters, drawn from grove, orchard, harbor and winter words (Simple Shade, Plum Gate, Winter Ridge, Juniper Hedge).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 16 | 2 | 32 min |
+| 5×5 | 14 | 4 | 56 min |
+| 6×6 | 16 | 7 | 112 min |
+| 7×7 | 14 | 10 | 140 min |
+| **Total** | **60** | | **340 min ≈ 5.7 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 260 minutes (4.3 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. Matching the target at this mix (about 5.7 minutes a board) would need about 106 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board. A shaded square that the answer keeps white, or a keep note on a square the answer shades, is pointed out first. Otherwise a repeated number whose other copies are already white is named as the next shade; failing that, the row or column with the most repeats still undecided is named with how many squares remain. The second press on the same board shades that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board's index (0 to 59) as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board index, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most (answer shades − 2) correct shades, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the first solve of a board; the solved branch of `_refresh()` shows it. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and `_on_solved()` in daily mode (solve, `Daily.record_solve`). |
