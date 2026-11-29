@@ -4,5 +4,5 @@
  "subtitle": "Leia erinev õis",
  "keywords": "lill,muster,visuaalne,loogika,erinevused",
  "short_description": "Leia lill, mille struktuur on erinev.",
- "description": "Leia üks algupärane lill, mille struktuur erineb teistest. Mängulauad kasvavad 200 deterministliku ringi jooksul 6-st 16 lillele. Puuduta valimiseks, mine tagasi varasematesse ringidesse, mängi muster uuesti ja salvesta edenemine sellesse seadmesse. Taimerit, punktikaotust ega sundvoogu ei ole."
+ "description": "Leia üks algupärane lill, mille struktuur erineb teistest. Mängulauad kasvavad 200 deterministliku ringi jooksul 6-st 25 lillele. Puuduta valimiseks, mine tagasi varasematesse ringidesse, mängi muster uuesti ja salvesta edenemine sellesse seadmesse. Taimerit, punktikaotust ega sundvoogu ei ole."
 }

@@ -4,5 +4,5 @@
  "subtitle": "Encontre a flor diferente",
  "keywords": "flor,padrão,visual,lógica,encontrar diferença,puzzle",
  "short_description": "Encontre a flor com uma estrutura diferente.",
- "description": "Encontre a única flor original cuja estrutura difere das restantes. Os tabuleiros crescem de 6 a 16 flores ao longo de 200 rondas determinísticas. Toque para escolher, reveja rondas anteriores, repita um padrão e guarde o progresso neste dispositivo. Não há temporizador, penalização de pontuação nem sequência obrigatória."
+ "description": "Encontre a única flor original cuja estrutura difere das restantes. Os tabuleiros crescem de 6 a 25 flores ao longo de 200 rondas determinísticas. Toque para escolher, reveja rondas anteriores, repita um padrão e guarde o progresso neste dispositivo. Não há temporizador, penalização de pontuação nem sequência obrigatória."
 }
