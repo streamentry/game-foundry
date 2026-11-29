@@ -42,8 +42,10 @@ Derived from the icon: olive field, cream number tiles, gold bridges, dark charc
   primary buttons. Re-measure on device before claiming 3:1.
 
 **State is never colour-only:** selection uses a 3 px `accent` border plus the "Selected row …,
-column …" sentence; conflict uses the word "Check …"; solved uses "Solved!"; given clues are
-disabled and announced as such; an entered value is the digit itself, with no colour code.
+column …" sentence; conflict uses the word "Check …"; solved uses "Solved!"; a given clue shows the
+word "clue" on its tile, is disabled and is announced as "clue, locked"; a player's digit is plain
+digit text on a `surface` tile. Edge bars differ by shape as well as colour: open is one solid bar,
+satisfied is solid with a white centre dot, broken is split into two pieces (see § 5).
 
 ## 3. Typography scale
 
@@ -57,7 +59,7 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 | Body / instruction | 16 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |
-| Cell digit | 21 px | regular | Board tiles (digit only) |
+| Cell digit | 21 px | regular | Board tiles (digit; a clue tile adds the word "clue" under it) |
 | Hint | 16 px | regular, `ink_muted` | Edge-bar legend |
 
 ## 4. Spacing and layout
@@ -71,13 +73,15 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 ## 5. Components
 
 - **Board cell:** `surface` fill, 1 px `EDGE` (`#BFC4A2`) border, 11 px corner radius, shadow
-  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `surface_alt` fill, disabled.
-  The tile shows only its digit; no glyphs.
+  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `surface_alt` fill, disabled, and
+  its tile reads "N" over "clue". A player digit is the digit alone.
 - **Edge bars (overlay):** a 12 px gap separates tiles. Each dotted edge draws a rounded bar
   (7 px thick, 21 px long, 1 px darker outline) centred in its gap: a vertical bar between
-  horizontal neighbours, a horizontal bar between vertical neighbours. Bar colour: `gold` while
-  either tile is empty, `success` when both are filled and consecutive, `error` when both are
-  filled and inconsistent. An undotted pair that is consecutive is drawn as an `error` bar.
+  horizontal neighbours, a horizontal bar between vertical neighbours. Bar states, each with its
+  own shape: `gold` solid bar while either tile is empty (open); `success` solid bar with a 2 px
+  white centre dot when both are filled and consecutive (satisfied); `error` bar split into two
+  pieces with a 5 px gap when both are filled and inconsistent (broken). An undotted pair that is
+  consecutive is drawn as a broken `error` bar.
 - **Keypad (digits 1–4):** primary style (`accent` fill, `accent_ink` text), 54 px high.
 - **Secondary buttons** (Undo, Erase, Restart, Previous, Copy challenge): `surface_alt` fill.
 - **Primary Next:** `accent` fill.
@@ -160,6 +164,107 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
 with positive-dot Kropki, which is another studio prototype. Real demand, age fit, replay,
 competitor advantage, acquisition and monetisation are unmeasured. No automatic App Store
 release.
+
+## Promise
+
+Renzoku Meadow gives a calm 4×4 number puzzle to a player who likes exact rules: every neighbouring
+pair is answered by a dot (consecutive) or by no dot (not consecutive), and the game explains a
+broken rule instead of punishing it. Audience: adults 40+; primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
+ (dots, one      (tap a square;  (keypad 1-4,       (status line,   (row/column        (Next, or
+  clue per        read the        Erase, Undo,       bar shape:      sweep, "Solved!", Today's
+  board)          preview line)   Hint twice)        open/ok/broken; badge line)       board)
+                                                     shake, pop)
+   ^                                                                              |
+   '------------------------------------------------------------------------------'
+```
+
+## Level plan
+
+All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so board size never changes.
+Difficulty is set only by how many edges carry a dot (the clue count is the one given plus the
+dots; more clues usually means easier). Clue counts are a proxy; no board has been timed or
+solved by a player.
+
+| Levels | Clues per board (givens + dots) | Notes |
+| --- | --- | --- |
+| 1–5 | 13–19 | Dense: 1 (19), 2 (16), 4 (17) |
+| 6 | 7 | Sparse right after the dense opening |
+| 7–10 | 16–21 | 7 ties with 21 for the most clues in the catalogue (21) |
+| 11–20 | 13–17 | Mostly 13 |
+| 21–30 | 13–21 | 21 (21) is the second dense board |
+| 31–40 | 7–13 | 32 (10), 36 (11), 38 (11), 39 (9), 40 (7) |
+| 41–50 | 7–16 | 41 (16); 49 (7) and 43, 50 (10) |
+| 51–60 | 7–13 | 52–55 and 58 at 7 clues |
+
+Every board has exactly one given. The givens never change, so the only twist the order has is
+dot density. Levels with 8 dots or fewer: 6, 39, 40, 49, 52, 53, 54, 55, 58.
+
+**Rules and twists, first appearance.** Both edge rules arrive together on board 1: a dot means
+"differs by exactly one" and an undotted edge means "not consecutive". No board teaches one of
+them alone. Every board has a dot pattern, so the not-consecutive rule is always present as well.
+
+**Gap against introduce → test → combine.** The order has no lone-rule lesson. A fix would add a
+board whose dots are all present and whose undotted edges are the only constraint, but such a
+board may not have a unique solution, so each candidate must pass `test_levels.gd` first. Not
+done in this pass.
+
+**Breathers.** None fits the 8–10 level rhythm (L6). The clearest easy boards are 7 (21 clues)
+and 21 (21 clues), 14 levels apart. Levels 40, 49 and 52–55 are the sparsest, so they are the
+hardest by this proxy, not breathers.
+
+**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 words each (average 2.0). Examples:
+Meadow Gate, Four Winds, Final Field.
+
+## Content runway
+
+- Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
+- 60 boards × 5 min ≈ **5 hours** of first solves.
+- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 5 hours**, or
+  about 60 more boards at the same length.
+- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
+  content to the runway.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a
+  board either points at a wrong digit ("mistake", the cell pulses and takes focus) or names the
+  empty square with the fewest possible digits and highlights its row and column ("nudge", with
+  the count of digits that can still go there). The second press on the same board fills that one
+  square through the normal move path, so Undo takes it back. Reveals are counted per board and
+  shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
+- **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Previous /
+  Next. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local date.
+  Opening it does not change the journey level, the unlocked boards or the journey entries; Next
+  and Previous are off while it is open; `Back to my boards` returns to the journey board.
+  Today's entries are kept in memory for the app session only. A solve calls `Daily.record_solve`,
+  and the label under the button reads "Today's board is solved." (with the streak once it is two
+  or more). Hints on today's board use `Daily.level_key(today)`.
+- **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
+  streak are saved in `user://daily.json`.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
+  board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board
+  (all 60). Checklist P4 lists 100; the 60-board catalogue cannot reach it, so Every Board stands in.
+  The line under the heading shows earned badges and the next goal, joined by "  •  ". A badge is
+  never removed, even if a solve is undone.
+
+## Events
+
+The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
+makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: `Progress.load_saved()` returns a fresh state when `user://renzoku_meadow_v1.json` does not exist |
+| Level start | `main.gd` `_load_level()` (journey boards, Today's board, Next, Previous) |
+| Level solve | `main.gd` `_set_entry()` when the board first becomes complete (also reached by a Hint reveal); `_on_solved()` records the badge or the daily solve |
+| Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
+| Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
+| Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
 
 ## Sound and haptics
 

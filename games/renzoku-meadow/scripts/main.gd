@@ -8,6 +8,8 @@ const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
 const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
@@ -45,6 +47,18 @@ var next_button:Button
 var prev_button:Button
 var undo_button:Button
 var hint_button:Button
+var journey_label:Label
+var daily_button:Button
+var daily_label:Label
+## Today's board session. While open, the journey (state["level"], state["entries"],
+## state["unlocked"]) is untouched; the daily board keeps its own entries.
+var daily_session:bool=false
+var daily_date:String=""
+var daily_index:int=-1
+var daily_entries:Array=[]
+var daily_entries_date:String=""
+## Extra line for the solve message (a newly earned badge), shown while solved.
+var solve_message:String=""
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -153,6 +167,8 @@ func _build_ui()->void:
     column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",16))
     heading=_label("",16)
     column.add_child(heading)
+    journey_label=_label("",16,INK_MUTED)
+    column.add_child(journey_label)
     var centered:=CenterContainer.new()
     column.add_child(centered)
     holder=VBoxContainer.new()
@@ -204,6 +220,11 @@ func _build_ui()->void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label=_label("",16,INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
@@ -215,10 +236,62 @@ func _cell(label:String,size_px:int,action:Callable)->Button:
     if action.is_valid():item.pressed.connect(action)
     return item
 
+## Today's board. Opening it keeps the journey level; "Back to my boards" returns to it.
+## Today's entries are kept in memory for the day (not saved between launches).
+func _toggle_daily()->void:
+    if daily_session:
+        daily_session=false
+    else:
+        var today:String=Daily.today()
+        if daily_entries_date!=today:
+            daily_entries=[]
+            daily_entries_date=today
+        daily_session=true
+        daily_date=today
+        daily_index=Daily.index_for(today,Factory.COUNT)
+        if daily_entries.is_empty():
+            daily_entries=Rules.blank(Factory.make(daily_index))
+    _load_level()
+
+func _board_index()->int:
+    return daily_index if daily_session else int(state["level"])
+
+func _hint_key()->String:
+    return Daily.level_key(daily_date) if daily_session else str(int(state["level"]))
+
+func _entries()->Array:
+    return daily_entries if daily_session else state["entries"]
+
+func _store_entries(entries:Array)->void:
+    if daily_session:
+        daily_entries=entries
+    else:
+        state["entries"]=entries
+
+func _place(index:int,value:int)->bool:
+    if daily_session:
+        return Progress.place(daily_entries,level,index,value)
+    return Progress.update(state,index,value)
+
+## Solve bookkeeping for the board just completed. Returns a line for the solve message.
+func _on_solved()->String:
+    if daily_session:
+        Daily.record_solve(daily_date)
+        return ""
+    return Milestones.record(str(int(state["level"])),Factory.COUNT)
+
+## "Badges: ...  •  N more boards to the ... badge." for the level heading.
+func _journey_text()->String:
+    var parts:PackedStringArray=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    return "  •  ".join(parts)
+
 func _load_level(direction:int=0)->void:
-    level=Factory.make(int(state["level"]))
+    level=Factory.make(_board_index())
     history.clear()
     HintLog.reset_pending()
+    solve_message=""
     selected=-1
     for child in holder.get_children():
         holder.remove_child(child)
@@ -299,21 +372,23 @@ func _select(index:int)->void:
     _refresh()
 
 func _enter(value:int)->void:
-    if selected<0 or selected>=state["entries"].size():return
+    if selected<0 or selected>=_entries().size():return
     _set_entry(selected,value)
 
 ## The one move path for typed digits, the keypad and Hint reveals (undoable).
 func _set_entry(index:int,value:int)->void:
-    if index<0 or index>=state["entries"].size():return
-    if int(state["entries"][index])==value:return
+    if index<0 or index>=_entries().size():return
+    if int(_entries()[index])==value:return
     selected=index
-    var before:Array=state["entries"].duplicate()
+    var before:Array=_entries().duplicate()
     history.append(before.duplicate())
     if history.size()>60:history.pop_front()
-    if not Progress.update(state,index,value):
+    if not _place(index,value):
         history.pop_back()
         if index<cells.size():motion.shake(cells[index])
         return
+    var solved_now:bool=Rules.complete(level,_entries()) and not Rules.complete(level,before)
+    if solved_now:solve_message=_on_solved()
     _save()
     _animate_entry(before,value)
     _refresh()
@@ -323,7 +398,7 @@ func _set_entry(index:int,value:int)->void:
 func _animate_entry(before:Array,value:int)->void:
     if selected>=cells.size():return
     if value>0:motion.pop(cells[selected])
-    var after:Array=state["entries"]
+    var after:Array=_entries()
     var board:Dictionary=level
     if Rules.complete(board,after) and not Rules.complete(board,before):
         motion.sweep(cells,GOLD)
@@ -349,13 +424,13 @@ static func _full(entries:Array,group:Array)->bool:
 ## Hint: the first press points at a wrong digit or at the row and column to look at;
 ## the second press (same board) fills in one digit through _set_entry.
 func _hint()->void:
-    var index:int=int(state["level"])
-    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
-    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    var index:int=_board_index()
+    var hint:Dictionary=Hints.next_hint(level,_entries(),Factory.reference_solution(index))
+    var action:String=HintLog.step(_hint_key(),str(_entries()),hint)
     if action=="reveal":
         var cell_index:int=int(hint["cells"][0])
         _set_entry(cell_index,int(hint["value"]))
-        if not Rules.complete(level,state["entries"]):_say(str(hint["reveal_text"]))
+        if not Rules.complete(level,_entries()):_say(str(hint["reveal_text"]))
         cells[cell_index].grab_focus()
         return
     if action=="mistake":
@@ -376,7 +451,7 @@ func _say(text:String)->void:
 
 func _undo()->void:
     if history.is_empty():return
-    state["entries"]=history.pop_back()
+    _store_entries(history.pop_back())
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -384,30 +459,35 @@ func _undo()->void:
 func _restart()->void:
     history.clear()
     HintLog.reset_pending()
-    state["entries"]=Rules.blank(level)
+    _store_entries(Rules.blank(level))
     _save()
     _refresh()
     motion.stagger_in(cells)
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if daily_session or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level(1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if daily_session or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level(-1)
 
 func _refresh()->void:
-    heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if daily_session:
+        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+    else:
+        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    journey_label.text=_journey_text()
     var filled:int=0
-    for value in state["entries"]:
+    for value in _entries():
         if int(value)>0:filled+=1
     if MODE=="renzoku":
         var dots:Dictionary={}
+        var clues:Dictionary=Rules.givens(level)
         for pair in level["dots"]:
             dots["%d-%d"%[int(pair[0]),int(pair[1])]]=true
         for i in range(16):
@@ -415,11 +495,13 @@ func _refresh()->void:
             var marks:PackedStringArray=[]
             if i%4<3 and dots.has("%d-%d"%[i,i+1]):marks.append("right")
             if i<12 and dots.has("%d-%d"%[i,i+4]):marks.append("below")
-            var val:int=int(state["entries"][i])
-            # Markers are drawn by the overlay in the gaps; the tile shows only its digit.
-            item.text=str(val) if val>0 else ""
-            item.accessibility_name="Row %d column %d, %s%s"%[
-                int(i/4)+1,i%4+1,str(val) if val>0 else "empty",", difference-one bars to "+(", ".join(marks) if not marks.is_empty() else "none")]
+            var val:int=int(_entries()[i])
+            var clue:bool=clues.has(i)
+            # Markers are drawn by the overlay in the gaps; the tile shows its digit.
+            # A clue also says "clue" on the tile, so it differs from a player digit by more than colour.
+            item.text=(str(val)+"\nclue" if clue else str(val)) if val>0 else ""
+            item.accessibility_name="Row %d column %d, %s%s%s"%[
+                int(i/4)+1,i%4+1,str(val) if val>0 else "empty",", clue, locked" if clue else "",", difference-one bars to "+(", ".join(marks) if not marks.is_empty() else "none")]
             item.tooltip_text=item.accessibility_name
             _style(item,SOFT if item.disabled else SURFACE,INK,i==selected)
         progress_label.text="%d/16 numbers entered"%filled
@@ -454,22 +536,27 @@ func _refresh()->void:
             _style(item,SOFT if known.has(i) else WHITE,INK,i==selected)
         progress_label.text="%d/4 bottom stones filled"%filled
         preview.text="The pyramid uses adjacent sums; numbers above update as you build."
-    var status_text:String=Rules.status(level,state["entries"])
-    if Rules.complete(level,state["entries"]) and HintLog.used(str(int(state["level"])))>0:
-        status_text+=" "+HintLog.solved_note(str(int(state["level"])))
+    var solved:bool=Rules.complete(level,_entries())
+    var status_text:String=Rules.status(level,_entries())
+    if solved:
+        if solve_message!="":status_text+=" "+solve_message
+        if HintLog.used(_hint_key())>0:status_text+=" "+HintLog.solved_note(_hint_key())
     feedback.text=status_text
     # Colour supports the text cue; the words alone already carry the meaning.
     var tone:Color=INK
-    if Rules.complete(level,state["entries"]):tone=SUCCESS
+    if solved:tone=SUCCESS
     elif feedback.text.begins_with("Check"):tone=ERROR
     feedback.add_theme_color_override("font_color",tone)
     if overlay!=null:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()
+    daily_button.text="Back to my boards" if daily_session else "Today's board"
+    daily_button.accessibility_name=daily_button.text
+    daily_label.text=Daily.status_text(Daily.today())
     undo_button.disabled=history.is_empty()
-    hint_button.disabled=Rules.complete(level,state["entries"])
-    next_button.disabled=not Progress.can_advance(state)
-    prev_button.disabled=int(state["level"])==0
+    hint_button.disabled=solved
+    next_button.disabled=daily_session or not Progress.can_advance(state)
+    prev_button.disabled=daily_session or int(state["level"])==0
 
 ## Draws one gold bar per dotted edge in the gap between its two tiles (see DESIGN.md §5).
 ## Satisfied bars are success green, broken ones error red; an undotted pair that is
@@ -481,7 +568,7 @@ func _draw_markers()->void:
         var a:int=int(edge[0])
         var b:int=int(edge[1])
         var marked:bool=Rules.marked(level,a,b)
-        var status:String=Rules.edge_state(level,state["entries"],a,b)
+        var status:String=Rules.edge_state(level,_entries(),a,b)
         # Dotted edges always show a bar (gold while open); undotted edges show only a broken rule.
         if not marked and status!="bad":continue
         var fill:Color=GOLD
@@ -498,12 +585,29 @@ func _draw_markers()->void:
             # Vertical neighbours: a horizontal bar centred in the horizontal gap.
             var gap_y:float=(ra.end.y+rb.position.y)*0.5
             rect=Rect2(ra.get_center().x-BAR_LEN*0.5,gap_y-BAR_THICK*0.5,BAR_LEN,BAR_THICK)
-        var shape:=StyleBoxFlat.new()
-        shape.bg_color=fill
-        shape.set_corner_radius_all(4)
-        shape.border_color=fill.darkened(0.45)
-        shape.set_border_width_all(1)
-        overlay.draw_style_box(shape,rect)
+        # The shape carries the state as well as the colour: open = one solid bar, satisfied = solid
+        # with a white centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
+        var pieces:Array=[rect]
+        if status=="bad":pieces=_broken_pieces(rect,b==a+1)
+        for piece in pieces:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=fill
+            shape.set_corner_radius_all(4)
+            shape.border_color=fill.darkened(0.45)
+            shape.set_border_width_all(1)
+            overlay.draw_style_box(shape,piece)
+        if status=="ok":overlay.draw_circle(rect.get_center(),2.0,WHITE)
+
+## A broken bar: the bar split into two pieces with a small gap in the middle.
+static func _broken_pieces(rect:Rect2,vertical:bool)->Array:
+    var gap:float=5.0
+    if vertical:
+        var half_y:float=(rect.size.y-gap)*0.5
+        return [Rect2(rect.position,Vector2(rect.size.x,half_y)),
+            Rect2(rect.position+Vector2(0.0,half_y+gap),Vector2(rect.size.x,half_y))]
+    var half_x:float=(rect.size.x-gap)*0.5
+    return [Rect2(rect.position,Vector2(half_x,rect.size.y)),
+        Rect2(rect.position+Vector2(half_x+gap,0.0),Vector2(half_x,rect.size.y))]
 
 func _save()->void:
     if not Progress.save(state):push_warning(TITLE+" could not save its offline progress.")
