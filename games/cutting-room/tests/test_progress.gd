@@ -40,6 +40,7 @@ func _initialize() -> void:
 	_check_tampering()
 	_check_montage_save()
 	_check_posters_and_best()
+	_check_text_scale()
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -156,4 +157,27 @@ func _check_posters_and_best() -> void:
 	expect(Progress.save(data), "posters save")
 	var restored: Dictionary = Progress.load_saved(3)
 	expect((restored["posters"] as Array).size() == 5 and int(restored["best"]) == 700, "posters and best survive a reload")
+	_cleanup()
+
+
+## Text size: old saves without the key read as 100%; only the three choices
+## survive; anything else falls back to 100% without losing the rest of the save.
+func _check_text_scale() -> void:
+	expect(float(Progress.fresh(1)["text_scale"]) == 1.0, "fresh saves use 100% text")
+	expect(Progress.valid_text_scale(1.25) == 1.25 and Progress.valid_text_scale(1.5) == 1.5, "125% and 150% are kept")
+	expect(Progress.valid_text_scale(1) == 1.0, "an integer 1 means 100%")
+	expect(Progress.valid_text_scale(2.0) == 1.0 and Progress.valid_text_scale(-1.0) == 1.0, "unknown sizes fall back to 100%")
+	expect(Progress.valid_text_scale("1.5") == 1.0 and Progress.valid_text_scale(null) == 1.0, "wrong types fall back to 100%")
+	var data: Dictionary = Progress.fresh(4)
+	data["text_scale"] = 1.5
+	expect(Progress.save(data), "a 150% save writes")
+	expect(Progress.load_saved(4)["text_scale"] == 1.5, "150% survives a reload")
+	var raw: Dictionary = read_json()
+	raw.erase("text_scale")
+	write_raw(JSON.stringify(raw))
+	var old: Dictionary = Progress.load_saved(4)
+	expect(float(old["text_scale"]) == 1.0 and int(old["game"]["moves"]) == 0, "an old save without text size loads at 100%")
+	raw["text_scale"] = 3.0
+	write_raw(JSON.stringify(raw))
+	expect(float(Progress.load_saved(4)["text_scale"]) == 1.0, "a tampered text size loads at 100%")
 	_cleanup()

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Scene checks: the main scene builds, moves through the real controls change
-## the board, undo and restart work, and the poster appears at game over.
+## the board, undo and restart work, the poster appears at game over, the text
+## size control scales the UI and reduce motion stops the flash.
 const Rules = preload("res://scripts/rules.gd")
 const Poster = preload("res://scripts/poster.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -53,26 +54,24 @@ func _run() -> void:
 	root.add_child(app)
 	await process_frame
 	expect(app.cell_panels.size() == Rules.CELLS, "sixteen board cells are built")
-	expect(app.name_labels.size() == Rules.CELLS, "every cell has a name label")
-	expect(_labels_at_least(app, 16), "all text is at least 16 px")
+	expect(app.name_rows.size() == Rules.CELLS and app.mark_rows.size() == Rules.CELLS, "every cell has name and mark lines")
+	expect(_labels_at_least(app, 16), "all text is at least 16 px at 100%")
 	expect(app.pad_buttons.size() == 4, "four arrow buttons")
 	for direction in app.pad_buttons.keys():
 		var pad: Button = app.pad_buttons[direction]
 		expect(pad.custom_minimum_size.x >= 48 and pad.custom_minimum_size.y >= 48, "arrow %s is at least 48 px" % direction)
+	expect(app.scale_buttons.size() == 3, "text size offers 100, 125 and 150 percent")
+	for choice in app.scale_buttons.keys():
+		var option: Button = app.scale_buttons[choice]
+		expect(option.custom_minimum_size.y >= 48, "text size button %s is at least 48 px tall" % str(choice))
 	expect(app.undo_button.disabled, "undo is disabled before any move")
 	expect(not app.poster_panel.visible, "poster hidden during play")
 	expect(not app.howto_panel.visible, "how-to panel starts closed")
 	expect(app.howto_panel.find_children("*", "Label", true, false).size() >= 12 * 2, "recipe book lists every recipe")
-	var font: Font = ThemeDB.fallback_font
-	for glyph in app.GLYPHS.slice(1) + [app.MONTAGE_GLYPH]:
-		expect(font.has_char(str(glyph).unicode_at(0)), "default font has tile glyph %s" % glyph)
+	expect(app.tray.get_global_rect().size.x > 300.0, "board tray is wide enough to swipe on")
 
 	var before: Array = app.game["board"].duplicate()
-	var direction: String = ""
-	for candidate in Rules.DIRECTIONS:
-		if bool(Rules.apply_move(app.game, str(candidate))["changed"]):
-			direction = str(candidate)
-			break
+	var direction: String = _legal_direction(app.game)
 	expect(direction != "", "the opening board has a legal move")
 	app.pad_buttons[direction].pressed.emit()
 	expect(int(app.game["moves"]) == 1, "an arrow button press makes a move")
@@ -88,11 +87,10 @@ func _run() -> void:
 	expect(int(app.game["moves"]) == 1 or app.status_label.text.contains("Nothing moves"), "keyboard arrows are routed")
 	app.undo_button.pressed.emit()
 
-	app._on_board_input(_mouse(true, Vector2(200, 300)))
-	app._on_board_input(_mouse(false, Vector2(220, 302)))
+	var centre: Vector2 = app.tray.size * 0.5
+	_swipe_mouse(app, centre, Vector2(20, 2))
 	expect(int(app.game["moves"]) == 0, "a 20 px drag is not a swipe")
-	app._on_board_input(_mouse(true, Vector2(200, 300)))
-	app._on_board_input(_mouse(false, Vector2(200 + 60, 304)))
+	_swipe_mouse(app, centre, Vector2(60, 4))
 	expect(int(app.game["moves"]) == 1 or app.status_label.text.contains("Nothing moves"), "a 60 px horizontal drag swipes")
 	app.undo_button.pressed.emit()
 
@@ -103,12 +101,17 @@ func _run() -> void:
 	app._refresh()
 	expect(app.poster_panel.visible, "poster panel appears at game over")
 	expect(app.poster_title.text != "", "poster has a title")
-	expect(app.poster_stars.text.contains("/5)"), "poster shows the star text")
+	expect(app.poster_stars.text.contains("/5 stars"), "poster shows the star text")
+	expect(app.star_row.stars == int(Poster.make(app.game)["stars"]), "drawn stars match the rating")
 	app._on_share()
 	expect(app.copied_label.text == "Copied", "share confirms with Copied")
 	expect(Poster.share_text(Poster.make(app.game)).contains(app.poster_title.text), "share text carries the poster title")
-	app._on_direction("left")
-	expect(app.status_label.text.contains("wrapped"), "a wrapped film refuses further moves")
+	expect(not app._on_direction("left") and app.status_label.text.contains("wrapped"), "a wrapped film refuses further moves")
+	app.game = Rules.new_game(31337)
+	app._refresh()
+
+	_check_text_size(app)
+	await _check_reduce_motion(app)
 
 	app._on_toggle_howto()
 	expect(app.howto_panel.visible, "how-to toggles open")
@@ -117,6 +120,64 @@ func _run() -> void:
 	_cleanup()
 	print("Scene: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _check_text_size(app) -> void:
+	var score_px: int = app.score_label.get_theme_font_size("font_size")
+	expect(score_px == 18, "stats are 18 px at 100%%, got %d" % score_px)
+	app.qa_set_text_scale(1.5)
+	expect(app.score_label.get_theme_font_size("font_size") == 27, "150% scales stats to 27 px")
+	expect(app.status_label.get_theme_font_size("font_size") == 24, "150% scales body text to 24 px")
+	expect(app.scale_buttons[1.5].button_pressed and not app.scale_buttons[1.0].button_pressed, "the 150% option shows as selected")
+	expect(Progress.load_saved(0)["text_scale"] == 1.5, "text size is saved on this device")
+	app.qa_set_text_scale(1.25)
+	expect(app.score_label.get_theme_font_size("font_size") == 23, "125% scales stats to 23 px (18 x 1.25 rounded)")
+	app.qa_set_text_scale(1.0)
+	expect(app.score_label.get_theme_font_size("font_size") == 18, "100% restores 18 px")
+	app.qa_set_text_scale(1.0)
+
+
+func _check_reduce_motion(app) -> void:
+	# Let the fades from the earlier swipes finish before reading cell opacity.
+	await create_timer(0.5).timeout
+	app.reduce_motion_toggle.button_pressed = true
+	expect(bool(app.data["reduce_motion"]) and app.reduce_motion_toggle.text == "Reduce motion: on", "the reduce motion button saves and states on")
+	app.reduce_motion_toggle.button_pressed = false
+	expect(not bool(app.data["reduce_motion"]) and app.reduce_motion_toggle.text == "Reduce motion: off", "the reduce motion button saves and states off")
+	var step: String = _legal_direction(app.game)
+	app.data["reduce_motion"] = true
+	app._on_direction(step)
+	var still: bool = true
+	for panel in app.cell_panels:
+		still = still and (panel as Control).modulate == Color.WHITE
+	expect(still, "reduce motion leaves every cell at full opacity")
+	app.undo_button.pressed.emit()
+	app.data["reduce_motion"] = false
+	app._on_direction(step)
+	var flashed: bool = false
+	for panel in app.cell_panels:
+		flashed = flashed or (panel as Control).modulate.a < 1.0
+	expect(flashed, "without reduce motion a changed cell fades in")
+	await create_timer(0.5).timeout
+	var rested: bool = true
+	for panel in app.cell_panels:
+		rested = rested and (panel as Control).modulate == Color.WHITE
+	expect(rested, "every fade ends at exactly full white")
+	app.undo_button.pressed.emit()
+
+
+func _legal_direction(state: Dictionary) -> String:
+	for candidate in Rules.DIRECTIONS:
+		if bool(Rules.apply_move(state, str(candidate))["changed"]):
+			return str(candidate)
+	return ""
+
+
+## Mouse press at `from` and release at `from + delta`, in board-local pixels,
+## delivered to the board handler the tray calls for each GUI event.
+func _swipe_mouse(app, from: Vector2, delta: Vector2) -> void:
+	app._on_board_input(_mouse(true, from))
+	app._on_board_input(_mouse(false, from + delta))
 
 
 func _mouse(pressed: bool, at: Vector2) -> InputEventMouseButton:
