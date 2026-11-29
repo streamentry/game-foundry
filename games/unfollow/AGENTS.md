@@ -6,3 +6,6 @@ Read VISION.md, MECHANICS.md, ART_DIRECTION.md, DISTRIBUTION.md, ROADMAP.md and 
 ## Founder-approved north star
 **The goal is not to build the biggest game AI can produce. It is to build the smallest game that creates an unmistakably original feeling — and then scale what players actually love.**
 Treat this as a product invariant. Delete mechanics, polish work, infrastructure or content that cannot improve the core feeling or test a load-bearing hypothesis. Do not infer a passed playtest from AI review or passing CI.
+
+## Bangkok art direction
+Bangkok is the first-city setting. Use ART_DIRECTION.md and art/README.md as the visual source of truth. Saigon is a possible future city, not the current setting. Do not claim concept art is rendered gameplay. Review Thai text, cultural accuracy, asset provenance and mobile readability before release.
