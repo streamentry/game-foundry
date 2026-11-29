@@ -152,17 +152,32 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 
 ## Level plan
 
-Source: `scripts/level_data.gd`, 60 boards in play order (25 at 5×5, boards 1–25; 35 at 6×6, boards 26–60). "Rounds" is a proxy measured on the data, not player data: how many passes of line-by-line deduction from a blank board reach the answer. One round = one pass solves it.
+Source: `scripts/level_data.gd`, 60 boards in play order, written by `python3 tools/levelgen/nonogram-canvas.py --write` (`breather_order()`). Boards 1–25 are 5×5, boards 26–60 are 6×6. Board contents are unchanged; only their order moved.
 
-| Boards | Size | Rounds (proxy) | Notes |
-|---|---|---|---|
-| 1–25 | 5×5 | 1–3 | One round: 2, 6, 10, 14, 21, 25. Three rounds: 9, 12, 16, 18, 22. Board 24 (Anchor) is not finished by line logic alone. |
-| 26–60 | 6×6 | 1–3 | One round: 28, 33, 40, 41, 43, 45, 48, 50–54, 56, 58, 59. Three rounds: 31, 34. Boards 35 (Cupcake), 44 (Turtle) and 60 (Rainbow) are not finished by line logic alone. |
+**Difficulty score** (lower is easier): `score = size × 1000 + rounds × 100 + clue_runs`
+- **size**: side length (5 or 6). The size band is always first, so the 5×5 boards come before the 6×6 boards.
+- **rounds**: passes of line-by-line deduction from a blank board (all rows, then all columns) until every square is known. Each line uses the same rule as `_forced` in `scripts/hints.gd`. Capped at 9; 9 is also the value when line logic stalls before the board is finished.
+- **clue_runs**: number of filled runs across all row and column clues.
 
-- **Rule introduction.** There is one rule (runs of filled squares, separated by at least one empty square) from board 1, and it never changes. Nothing is taught in stages; the progression is size and clue complexity only.
-- **Clue complexity, first appearances.** A full-length clue first appears on board 1 (Tiny Tree). A two-run clue first appears on board 2 (Little Cabin). A three-run clue first appears on board 4 (Lantern). Three-run clues in the 5×5 band sit on 4, 6, 21, 23 and 25; in the 6×6 band they cluster at 41–60.
-- **Order.** The 6×6 band does not climb. It opens at 26 (two rounds), 28 (one round) and 31 (three rounds), and boards 40–59 are mostly one-round by this proxy, so the late game is not harder on this measure. This is a real gap for the 40+ promise, and the order should be revisited before the content is extended.
-- **Breathers.** None are designed in. There is no easier board every 8–10 levels; the one-round boards are not on a schedule. The candidates above are the easiest boards, not a plan.
+`tests/test_breathers.gd` computes the same score in GDScript and prints it for every board.
+
+**Order.** Board 1 is the easiest 5×5 board by score (Candle, 5110). Within each size band the remaining boards are in ascending score, except that the easiest boards are held back for the breather slots. Board names travel with their boards.
+
+**Breathers.** Each breather is easier than the average of the 4 boards before it and easier than the board after it:
+
+| Position | Board | Score | Prior-4 average | Next board |
+| --- | --- | --- | --- | --- |
+| 9 | Mushroom | 5112 | 5210 | 5211 |
+| 18 | Crown | 5113 | 5214 | 5218 |
+| 27 | Top Hat | 6112 | 6116 (same band only, see below) | 6116 |
+| 36 | Sock | 6112 | 6119 | 6120 |
+| 45 | Snowman | 6114 | 6212 | 6214 |
+| 54 | Cactus | 6114 | 6218 | 6220 |
+
+- **Window 26–28 (deviation, needs approval).** A size-first score cannot meet the 4-prior rule across the 5×5 to 6×6 boundary, because the 4 boards before position 27 include three 5×5 boards that score lower than any 6×6 board. The test and this table therefore compare board 27 only with the 6×6 board before it (board 26). Options: accept this, or define a score where size is not the first term.
+- **Unfinished by line logic:** Anchor (25), Cupcake (58), Turtle (59), Rainbow (60). Their reveals in hints fall back to the most open line with no line reason.
+- **Rounds.** 5×5: 1 round for 6 boards (1, 2, 3, 4, 9, 18), 2 rounds for 13, 3 rounds for 5 (20–24), unfinished for 1 (25). 6×6: 1 round for 15, 2 rounds for 15, 3 rounds for 2 (56, 57), unfinished for 3 (58–60).
+- **Clue complexity, first appearances.** A full-length clue first appears on board 1 (Candle). A two-run clue first appears on board 2 (Little Cabin). A three-run clue first appears on board 3 (Bright Star). Three-run clues in the 5×5 band sit on 3, 4, 17, 18, 19; in the 6×6 band they sit on 29–32, 34, 35, 37, 38, 50, 51, 54, 55 and 60.
 - **Symmetry.** Under the eight rotations and reflections (filled and empty not interchangeable), all 60 pictures are distinct: `tests/test_level_symmetry.gd` reports 0 duplicate pairs. `tests/test_levels.gd` checks the same rule.
 - **Names.** 60 names, all distinct, 3 to 13 characters (`tests/test_levels.gd` checks uniqueness).
 

@@ -26,6 +26,7 @@ Distinctness: no two boards may match under rotation or reflection
 Usage (from the worktree root):
   python3 tools/levelgen/nonogram-canvas.py > games/nonogram-canvas/scripts/level_data.gd
 """
+import os
 import sys
 from itertools import combinations, product
 
@@ -264,6 +265,107 @@ def verify(name, n, rows, cols, mask):
     assert solve_count(rows, cols, 2) == 1, "not unique: " + name
 
 
+UNSOLVED_ROUNDS = 9          # sentinel: line logic alone does not finish the board
+BREATHER_POS = (9, 18, 27, 36, 45, 54)   # 1-based play positions (brief: every 8-10)
+
+
+def _forced_line(clue, known):
+    """Mirror of hints.gd _forced: value each square takes in every arrangement
+    of `clue` that agrees with the marks known so far (0 when not forced)."""
+    n = len(known)
+    can_fill = [False] * n
+    can_cross = [False] * n
+    for mask in range(1 << n):
+        pattern = [FILLED if (mask >> j) & 1 else EMPTY for j in range(n)]
+        if any(known[j] and known[j] != pattern[j] for j in range(n)):
+            continue
+        if runs(pattern) != list(clue):
+            continue
+        for j in range(n):
+            if pattern[j] == FILLED:
+                can_fill[j] = True
+            else:
+                can_cross[j] = True
+    return [FILLED if can_fill[j] and not can_cross[j]
+            else EMPTY if can_cross[j] and not can_fill[j] else 0 for j in range(n)]
+
+
+def line_rounds(rows, cols):
+    """Passes of line-by-line deduction (all rows, then all columns) from a blank
+    board until every square is known. None if line logic stalls first."""
+    n = len(rows)
+    grid = [[0] * n for _ in range(n)]
+    for rnd in range(1, 2 * n * n + 1):
+        changed = False
+        for r in range(n):
+            forced = _forced_line(rows[r], grid[r][:])
+            for c in range(n):
+                if forced[c] and grid[r][c] != forced[c]:
+                    grid[r][c] = forced[c]
+                    changed = True
+        for c in range(n):
+            forced = _forced_line(cols[c], [grid[r][c] for r in range(n)])
+            for r in range(n):
+                if forced[r] and grid[r][c] != forced[r]:
+                    grid[r][c] = forced[r]
+                    changed = True
+        if all(v for row in grid for v in row):
+            return rnd
+        if not changed:
+            return None
+    return None
+
+
+def difficulty(entry):
+    """Score per board: size band first, then line rounds, then clue runs.
+    Score = n*1000 + rounds*100 + clue_runs (lower is easier)."""
+    n, _, rows, cols, _ = entry
+    rounds = line_rounds(rows, cols)
+    rounds = UNSOLVED_ROUNDS if rounds is None else min(rounds, UNSOLVED_ROUNDS)
+    clue_runs = sum(len(c) for c in rows + cols)
+    return n * 1000 + rounds * 100 + clue_runs
+
+
+def breather_order(entries):
+    """Fixed permutation of the 60 boards. Board 1 is the easiest 5x5 board by score.
+    Inside each size band, the easiest remaining boards are reserved for the
+    breather slots; the rest are placed in ascending score. Boards are never
+    changed, only moved."""
+    scores = [difficulty(e) for e in entries]
+    first = min((i for i, e in enumerate(entries) if e[0] == 5), key=lambda i: (scores[i], i))
+    order = [first]
+    for n in (5, 6):
+        members = [i for i, e in enumerate(entries) if e[0] == n and i != first]
+        members.sort(key=lambda i: (scores[i], i))
+        band_pos = [p for p in range(len(entries)) if entries[p][0] == n]
+        hi = band_pos[-1] + 1  # 1-based play position of the band's last board
+        slots = [p for p in BREATHER_POS if len(order) < p <= hi]
+        reserved = members[:len(slots)]
+        pool = members[len(slots):]
+        for p in range(len(order) + 1, hi + 1):
+            if p in slots:
+                order.append(reserved.pop(0))
+            else:
+                order.append(pool.pop(0))
+    assert sorted(order) == list(range(len(entries))), "not a permutation"
+    return [entries[i] for i in order], [scores[i] for i in order]
+
+
+def breather_report(scores):
+    """(position, score, prior-4 average, next score, ok) for each breather slot.
+    Across the 5x5 to 6x6 boundary the prior-4 window contains 5x5 boards, so
+    size-first scores cannot pass there; those rows report ok=False."""
+    out = []
+    for p in BREATHER_POS:
+        i = p - 1
+        prior = scores[max(0, i - 4):i]
+        avg = sum(prior) / len(prior)
+        nxt = scores[i + 1] if i + 1 < len(scores) else None
+        ok = scores[i] < avg and (nxt is None or scores[i] < nxt)
+        out.append((p, scores[i], avg, nxt, ok))
+    return out
+
+
 def main():
     entries = []
     seen = set()
@@ -295,16 +397,34 @@ def main():
     assert len(entries) == 60, "expected 60 boards"
     assert all(e[0] == 5 for e in entries[:25]) and all(e[0] == 6 for e in entries[25:]), "ramp"
 
-    print("extends RefCounted")
-    print("## Nonogram Canvas board data, 60 boards in play order.")
-    print("## GENERATED by tools/levelgen/nonogram-canvas.py. Do not hand-edit.")
-    print("## Boards 1-25 are 5x5 (1-6 original); boards 26-60 are 6x6.")
-    print("## mask is row-major: 1 = filled, 2 = empty.")
-    print("const FIXTURES:Array=[")
+    entries, scores = breather_order(entries)
+    for p, score, avg, nxt, ok in breather_report(scores):
+        print("breather %2d score=%d prior4_avg=%.0f next=%s ok=%s"
+              % (p, score, avg, nxt, ok), file=sys.stderr)
+    assert all(e[0] == 5 for e in entries[:25]) and all(e[0] == 6 for e in entries[25:]), "ramp after order"
+
+    lines = [
+        "extends RefCounted",
+        "## Nonogram Canvas board data, 60 boards in play order.",
+        "## GENERATED by tools/levelgen/nonogram-canvas.py. Do not hand-edit.",
+        "## Boards 1-25 are 5x5 (1-6 original); boards 26-60 are 6x6.",
+        "## Order: breather_order() in the generator (size band, then line rounds).",
+        "## mask is row-major: 1 = filled, 2 = empty.",
+        "const FIXTURES:Array=[",
+    ]
     for n, name, rows, cols, mask in entries:
-        print('\t{"name":"%s","rows":%s,"cols":%s,"mask":%s},'
-              % (name, gd_clues(rows), gd_clues(cols), gd_ints(mask)))
-    print("]")
+        lines.append('\t{"name":"%s","rows":%s,"cols":%s,"mask":%s},'
+                     % (name, gd_clues(rows), gd_clues(cols), gd_ints(mask)))
+    lines.append("]")
+    text = "\n".join(lines) + "\n"
+    if "--write" in sys.argv[1:]:
+        target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                              "games", "nonogram-canvas", "scripts", "level_data.gd")
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        print("wrote %s" % os.path.normpath(target), file=sys.stderr)
+    else:
+        sys.stdout.write(text)
     print("verified boards=%d" % len(entries), file=sys.stderr)
 
 
