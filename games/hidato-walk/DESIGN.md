@@ -1,5 +1,99 @@
 # Hidato Walk — design system (v0.2, icon-harmonized)
 
+## Promise
+
+Hidato Walk gives adults 40+ a calm number-path puzzle: every step is checked against one
+visible rule, there is no timer, and a board ends with a clear "Complete!". Primary band to
+test: 50–64, unverified.
+
+## Core loop
+
+```
+READ the board: numbers, given squares, "PUZZLE 4 OF 60"
+  |
+  v
+DECIDE which square and which number (Hint, first press: where to look)
+  |
+  v
+ACT: tap an empty square, tap a number on the pad; Erase, Undo, Restart
+  |
+  v
+FEEDBACK: "x of y squares filled"; a clash names the pair ("5 and 6 must touch")
+  |
+  v
+SOLVE: the path lights 1 to N, "One continuous path ... Complete!", badge line updates
+  |
+  v
+NEXT: Next puzzle on the journey, or Today's board; back to READ
+```
+
+## Level plan
+
+Counted from `scripts/level_factory.gd` (60 boards; the script's own sizes, givens and blanks):
+
+| Band | Levels | Board | Givens (clues) | Blank squares |
+| --- | --- | --- | --- | --- |
+| 1 | 1–15 | 4 × 4 | 5–13 | 3–11 |
+| 2 | 16–35 | 5 × 5 | 7–11 | 14–18 |
+| 3 | 36–60 | 6 × 6 | 9–14 | 22–27 |
+
+- **Rule and twists.** The game has one rule: each number touches the next, including
+  diagonally. No second rule or twist is introduced. The only progression levers are board
+  size and clue count.
+- **Introduce → test → combine.** Not met. The rule is the same from level 1. What changes is
+  board size (levels 16 and 36) and the clue count, which falls inside each band. No mechanic
+  is introduced alone and then combined.
+- **Breathers (L6).** None is placed. The boards with the fewest blank squares in each band
+  are levels 2, 3 and 6 (4 × 4), 16–18 (5 × 5) and 36–38 (6 × 6). They sit at
+  the start of each band, not every 8–10 levels, and none has a reward feel. Gap to close.
+- **Names.** 60 names, all distinct (checked by `test_levels.gd`), 1–3 words, 8–17 characters.
+  No themed packs are grouped yet.
+
+Difficulty is measured only by blank squares here, not by solve time or player data.
+
+## Content runway
+
+Estimates below are **unmeasured** (no playtest or store timing exists yet):
+
+| Band | Boards | Estimated minutes per board | Estimated minutes |
+| --- | --- | --- | --- |
+| 4 × 4 | 15 | about 2 | 30 |
+| 5 × 5 | 20 | about 4 | 80 |
+| 6 × 6 | 25 | about 7 | 175 |
+| **Total** | **60** | | **285 ≈ 4.8 hours** |
+
+The checklist target (L7) is 10 hours at 15 minutes a day. **This falls short by about 5
+hours.** Today's board draws from the same 60 boards, so it adds no new runway. Closing the
+gap needs more boards; that is not done here.
+
+## Hints, daily board and badges
+
+- **Hint (G8).** The Hint button calls `Hints.next_hint` (`scripts/hints.gd`, pure) and
+  `HintLog.step` (`scripts/hint_log.gd`). The first press on a board is a nudge: a wrong number
+  is named and its square focused ("This number does not belong here"), or the square where
+  the next number belongs is pulsed with a sentence such as "Look around the 7: 2 free
+  squares touch both 6 and 8." Nothing on the board changes. A second press, with the board
+  unchanged, reveals that one number through `_set_entry`, so it can be undone. Hints are free
+  and unlimited. Reveals are counted per board on this device and shown in the solve message
+  ("Solved with 2 hints."); they are never scored.
+- **Today's board (P3).** The button sits under the level navigation (54 pt tall). It plays
+  `Daily.index_for(Daily.today(), 60)`, the same board for everyone on the same local date.
+  While it is open, the game plays a copy of the state and keeps the journey in
+  `journey_state`; `_save()` writes only the journey, and a daily solve restores `unlocked`, so
+  the daily board never moves the journey or unlocks boards. Pressing the button again
+  ("Back to my boards") returns to the journey board. A solve calls `Daily.record_solve` in
+  `_on_solved()`. Below the button, `Daily.status_text` reads "A new board is ready today." or
+  "Today's board is solved.", with a streak line from two days. One missed day is forgiven
+  (`GRACE_DAYS`). Hints on the daily board use `Daily.level_key(today)`.
+  **Limit:** a partly solved daily board is not saved across app restarts; a completed solve is
+  recorded.
+- **Badges (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 60)`. The
+  returned line ("10 boards solved. You earned the First Ten badge.") is appended to the solve
+  message. Badges come at 10 ("First Ten"), 25 ("Quarter Hundred") and 50 ("Half Hundred"),
+  and "Every Board" at 60. The checklist names 100, which this 60-board game does not reach.
+  A label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined
+  by "  •  ", refreshed on every solve and level change. Daily solves never count toward badges.
+
 ## 1. Positioning and emotional promise
 
 A quiet walk along a path of numbers. Every step you place has to touch the next one, so the
@@ -102,7 +196,7 @@ screen scrolls rather than shrinking type.
 | Related / peer highlight | **not shipped**: the status sentence names the conflicting pair instead | text |
 | Conflict | status text in `error`; the entered cell shakes once | sentence naming the numbers |
 | Completed group | not used. Completion is judged on the whole path | — |
-| Solved | non-given cells `trail_soft`, status "Complete!" in `success`; solve sweep plays once | text |
+| Solved | non-given cells `trail_soft`, status "Complete!" in `success`; solve sweep plays once | text (the sentence "Complete!") |
 | Given | `surface_alt`, 2 px border, disabled | border + disabled |
 
 ## 7. Motion system
@@ -132,7 +226,7 @@ and "Complete!" text. Nothing flashes at any setting.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped, no intent to add in this version.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility:** every cell has an accessibility name ("Row r, column c, n or empty");
   every control is focusable; text is 13 px or larger; all touch targets ≥ 48 px; conflict and
   completion are announced as text. Real VoiceOver, Dynamic Type and 200 % scaling are **not
@@ -169,3 +263,19 @@ and "Complete!" text. Nothing flashes at any setting.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Events (E2)
+
+The game collects no analytics and sends nothing. Measurement uses App Store Connect and
+Play Console reports only. The events the checklist names, and where each one happens in code:
+
+| Event | Where in code | Recorded |
+| --- | --- | --- |
+| First launch | `main.gd _ready()`, first run with no `user://hidato_walk_v1.json` (`Progress.load_saved()` returns a fresh state) | nothing (no event call) |
+| Level start | `main.gd _load_level()`: journey boards, Next, Previous, Today's board | nothing |
+| Level solve | `main.gd _set_entry()`, when a move completes the path, via `_on_solved()` | nothing |
+| Level quit | not implemented: the game has no quit or background hook | nothing |
+| Hint | `main.gd _hint()`, actions `nudge`, `reveal`, `mistake`, `none` (`HintLog.step`) | nothing |
+| Daily play | `main.gd _enter_daily()`; daily solve in `_on_solved()` | nothing |
+
+Level quit is the gap: without a hook, drop-off per board cannot be seen in the app. Add one
+only if the measurement plan needs it.
