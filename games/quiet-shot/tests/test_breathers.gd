@@ -2,11 +2,12 @@ extends SceneTree
 ## Breathers (QA checklist L6). Same difficulty score as tools/levelgen/quiet-shot.py:
 ## score = 8.0 / window + reflections + (targets - 3), window = total width (deg) of
 ## winning aims in the 0.05 deg sweep from -85 to -10. Board 1 must be among the 3
-## easiest. Breather windows: 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 (1-based).
+## easiest. Breathers are boards 9, 18, ..., 198 (every 9th board, 1-based); each window is
+## the breather and the board either side of it.
 
 const Rules = preload("res://scripts/ray_rules.gd")
 const Factory = preload("res://scripts/board_factory.gd")
-const BREATHERS: Array = [9, 18, 27, 36, 45, 54]
+const BREATHERS: Array = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189, 198]
 
 var checks: int = 0
 var failures: int = 0

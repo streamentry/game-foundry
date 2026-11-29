@@ -83,7 +83,7 @@ func _run() -> void:
 
     expect(keys.size() == Factory.COUNT, "all %d level keys are distinct (%d distinct); duplicates: %s"
         % [Factory.COUNT, keys.size(), ", ".join(duplicates)])
-    expect(keys.size() == 60, "the catalogue has 60 distinct levels")
+    expect(keys.size() == 200, "the catalogue has 200 distinct levels")
     print("level keys: %d distinct of %d" % [keys.size(), Factory.COUNT])
     if near.is_empty():
         print("geometry-only mirror pairs (same mirrors and targets, launch ignored): none")
