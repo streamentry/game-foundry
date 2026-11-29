@@ -8,6 +8,8 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Palette = preload("res://scripts/palette.gd")
 const TubeView = preload("res://scripts/tube_view.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const CELL: float = 65.0
 const GAP: float = 4.0
@@ -32,6 +34,7 @@ var progress_label: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
@@ -188,6 +191,9 @@ func _build_ui() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one thermometer."
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     var navigation := _row()
@@ -222,6 +228,7 @@ func _cell_rect(id: int) -> Rect2:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     counter_ok = [false, false, false, false, false, false, false, false]
     for child in board_grid.get_children():
         board_grid.remove_child(child)
@@ -274,13 +281,17 @@ func _tap(id: int) -> void:
     var position: int = int(info[1])
     var intended: int = position + 1
     var next_value: int = 0 if int(state["entries"][tube]) == intended else intended
+    _set_entry(tube, next_value)
+
+## The one move path for taps and Hint reveals (undoable, saved, celebrated).
+func _set_entry(tube: int, value: int) -> void:
     var was_solved: bool = Rules.complete(level, state["entries"])
     var tube_view: Control = tube_views[tube]
     motion.press(tube_view)
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.update(state, tube, next_value):
+    if not Progress.update(state, tube, value):
         history.pop_back()
         return
     _save()
@@ -293,6 +304,44 @@ func _tap(id: int) -> void:
         motion.celebrate(self, board.get_global_rect().get_center(),
             [Palette.ACCENT, Palette.SUCCESS, Palette.SURFACE])
 
+## Hint: the first press points at an overfilled thermometer or at the row or
+## column to look at; the second press (same board) sets one thermometer to its
+## answer through _set_entry, so Undo works.
+func _hint() -> void:
+    var solution: Array = Factory.reference_solution(int(state["level"]))
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action == "reveal":
+        var tube: int = int(hint["tube"])
+        _set_entry(tube, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", Palette.INK)
+        for id in _tube_cell_ids(tube):
+            motion.pulse(cells[id], 0.08)
+        cells[int(hint["cells"][0])].grab_focus()
+        return
+    if action == "mistake":
+        _refresh()
+        motion.pulse(cells[int(hint["cells"][0])], 0.08)
+        cells[int(hint["cells"][0])].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for id in hint["area"]:
+            motion.pulse(cells[int(id)], 0.08)
+        Feedback.play("tap", self)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", Palette.INK)
+
+func _level_key() -> String:
+    return str(int(state["level"]))
+
+func _tube_cell_ids(tube: int) -> Array:
+    var ids: Array = []
+    for cell in level["tubes"][tube]:
+        ids.append(int(cell))
+    return ids
+
 func _undo() -> void:
     if history.is_empty():
         return
@@ -302,6 +351,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh(false)
@@ -368,14 +418,20 @@ func _refresh(animate: bool = true) -> void:
             motion.sweep([label], Palette.FOCUS)
     progress_label.text = "%d of 4 rows · %d of 4 columns matched" % [matched_rows, matched_cols]
     var message: String = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved:
+        var note: String = HintLog.solved_note(_level_key())
+        if not note.is_empty():
+            message += " " + note
     feedback.text = message
     var color: Color = Palette.INK
-    if Rules.complete(level, state["entries"]):
+    if solved:
         color = Palette.SUCCESS
     elif message.begins_with("Too much"):
         color = Palette.ERROR
     feedback.add_theme_color_override("font_color", color)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 
