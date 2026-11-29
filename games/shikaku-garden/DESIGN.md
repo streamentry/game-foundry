@@ -181,45 +181,55 @@ undo history. A rejected second tap changes nothing.
 
 ## Level plan
 
-Source: `scripts/level_factory.gd`, 60 gardens, 60 distinct names (9–15 characters each), sides
-4 to 7. No two gardens are the same under rotation or reflection (`tests/test_level_symmetry.gd`).
+Source: `scripts/level_factory.gd`, 100 gardens with 100 distinct names (9 to 15 characters), sides
+4 to 7, written by `tools/levelgen/shikaku-garden.py --write`. No two gardens are the same under
+rotation or reflection (`tests/test_level_symmetry.gd`). Each garden's ideas are computed from its
+size and clues by `ideas_in()` in `scripts/level_plan.gd` (mirrored by `tags_of()` in the generator)
+and checked by `tests/test_level_plan.gd`.
 
-| Gardens | Board | Numbers | Largest number | Role |
-| --- | --- | --- | --- | --- |
-| 1–2 | 4×4 | 4–5 | 4–6 | Learn the two-corner tap |
-| 3–14 | 5×5 | 5–7 | 6–12 | First ramp; breather at garden 9 |
-| 15–30 | 6×6 | 6–9 | 8–15 | Middle to hard; breathers at 18 and 27 |
-| 31–60 | 7×7 | 8–12 | 6–14 | Final band; breathers at 36, 45 and 54 |
+- **Core (garden 1).** Each rectangle holds one number, and its area equals that number. Garden 1 is
+  4x4 with numbers 2 and 6 only, and uses no other idea.
+- **Idea schedule.** A garden uses only the ideas introduced so far; each new idea is introduced
+  once, then reused on the next boards, then mixed with earlier ideas.
 
-- **Rules.** There is one rule set and no separate mechanic is introduced alone and then combined.
-  Every garden uses the same rules; the progression is board size, the number of numbers, and the
-  size of the largest number. Numbers of 12 and up first appear at garden 9, and 15 at garden 19.
-- **Order.** Board sizes ascend in bands: 4×4 (gardens 1–2), 5×5 (3–14), 6×6 (15–30), 7×7 (31–60).
-  Before this order the 6×6 gardens 7–8 came before the 5×5 block 9–16; they now come after it.
-  The 60 boards are the same; only their positions changed (names and contents travel with them).
-- **Breathers.** Gardens 9, 18, 27, 36, 45 and 54 are breathers, one in every size band window
-  8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. A breather is the easiest board in its size band by
-  solver effort, so it is below the mean of the up to four same-band gardens before it and below the
-  next garden. Garden 18 compares with three gardens (the 6×6 band has three before it in its window),
-  and the other breathers compare with four. Difficulty score: the number of rectangle placements a
-  full exact-cover search tries, choosing the open number with the fewest legal rectangles, ties to
-  the lower number (`difficulty()` in `tools/levelgen/shikaku-garden.py`, counted again in
-  `tests/test_breathers.gd`). Scores run from 4 to 28 across the 60 gardens. Breathers (score, then the
-  mean of the same-band gardens before it, then the next garden's score): garden 9 (5, 5.25, 6),
-  18 (6, 7.00, 8), 27 (7, 9.25, 10), 36 (8, 9.50, 10), 45 (9, 11.25, 12), 54 (9, 14.00, 15).
-- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17–30 band too steep, check
-  the breathers at garden 18 and 27 first. Add a breather with fewer numbers rather than changing these
-  levels.
+| Garden | Idea introduced | What the player meets |
+| --- | --- | --- |
+| 1 | core | 4x4 with numbers 2 and 6 |
+| 4 | strip | a number of 3, 5 or 7: only a straight strip covers it |
+| 10 | 5x5 | the first 5x5 garden |
+| 19 | 6x6 | the first 6x6 garden |
+| 28 | square | a square number: 4, 9, 16, 25, 36 or 49 |
+| 37 | large | a number of 8 or more |
+| 46 | 7x7 | the first 7x7 garden |
+| 55 | corner | a number on a corner square |
+| 66 | only one | a number with exactly one rectangle it can take |
+| 77 | elimination | a rectangle forced once other numbers' rectangles are ruled out |
+| 88 | many | ten or more numbers on one garden |
+
+  The gaps between introductions are 6, 9, 9, 9, 9, 9, 9, 11, 11 and 11 gardens; the last idea
+  arrives at garden 88 (at or after N - 12 = 88). The strip idea comes before 5x5 because every
+  5x5 and 7x7 garden needs an odd area, which is a strip, square or large number. The size ideas
+  come early so that most gardens are 6x6 or 7x7 (the runway below).
+- **Breathers.** Gardens 8, 17, 27, 36, 44, 54, 63, 72, 81, 90 and 99 (one in each window 9k-1 to
+  9k+1; a breather is never the last garden of its band, so 18 and 45 are not used). Each is below the mean of the up to four same-band gardens before it and below the next
+  garden. Difficulty score: the number of rectangle placements a full exact-cover search tries,
+  choosing the open number with the fewest legal rectangles, ties to the lower number (`difficulty()`
+  in `tools/levelgen/shikaku-garden.py`, counted again in `tests/test_breathers.gd`). Breathers score
+  5 to 9; the mean of the four same-band gardens before them runs from 6.25 to 15.5.
+- **Band order.** Sizes ascend: 4x4 gardens 1 to 9, 5x5 gardens 10 to 18, 6x6 gardens 19 to 45,
+  7x7 gardens 46 to 100. A breather is never the last garden of its band.
+- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17 to 30 band too steep, check
+  the breathers at gardens 17 and 27 first, then add a breather with fewer numbers rather than changing
+  these levels.
 
 ## Content runway
 
-Estimates are **unmeasured**; they are a planning guess per board size: 4×4 about 3 min, 5×5 about
-3 min, 6×6 about 5 min, 7×7 about 8 min.
+Estimates are **unmeasured**; they are a planning guess per board size: 4x4 about 3 min, 5x5 about
+3 min, 6x6 about 5 min, 7x7 about 8 min.
 
-- 2 × 3 + 12 × 3 + 16 × 5 + 30 × 8 = 362 min, about **6.0 hours** for 60 gardens.
-- The checklist target is 10 hours at 15 min per day. At the current average of about 6 min per
-  garden, 10 hours needs about 100 gardens, so **the runway falls short by about 4 hours (40 more
-  gardens)**. Solving and playtesting will show whether the estimates hold.
+- 9 x 3 + 9 x 3 + 27 x 5 + 55 x 8 = 629 min, about **10.5 hours** for 100 gardens. This meets
+  the target of about 600 min.
+  Solving and playtesting will show whether the estimates hold.
 
 ## Hints, daily board and badges
 
@@ -228,14 +238,14 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4×4 abo
   that can still fit is named and its area highlighted. The second press reveals that one bed through
   the same placement path as a tap, so Undo takes it back. Hints are free and unlimited. Reveals are
   counted per garden and shown as "Solved with N hints." Nothing is scored or penalised.
-- **Today's board.** `Daily.index_for(today, 60)` picks one garden for everyone on that date. Pressing
+- **Today's board.** `Daily.index_for(today, COUNT)` (100) picks one garden for everyone on that date. Pressing
   **Today's board** saves the journey in `journey_state` and plays a copy of the state. Nothing is
   written to the journey while the daily board is open, and placing rectangles does not unlock
   gardens. **Back to my boards** returns to the journey garden. A daily solve calls
   `Daily.record_solve`, which feeds the streak (one missed day is forgiven). The label shows
   `Daily.status_text`. Hints on the daily board use the key `daily-YYYY-MM-DD`.
 - **Badges.** Each journey solve calls `Milestones.record` with the garden index. Badges come at 10,
-  25 and 50 solved gardens and at all 60 ("Every Board"). The line under the heading joins
+  25 and 50 solved gardens and at all 100 ("Every Board"). The line under the heading joins
   `badges_text` and `next_text` with "  •  ", and refreshes on every solve and garden change. A new
   badge adds one line to the solve message.
 

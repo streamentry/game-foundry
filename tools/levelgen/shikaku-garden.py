@@ -1,64 +1,54 @@
 #!/usr/bin/env python3
 """Shikaku Garden level generator and verifier (Python 3 stdlib only, fixed seed).
 
-Keeps the eight shipped boards as levels 1..8. A shipped board that repeats an
-earlier board under rotation or reflection is replaced in place by a new board
-of the same size. New boards are appended: 5x5 for levels 9..16, 6x6 for levels
-17..30, 7x7 for levels 31..60. Board sizes then ascend in bands (4, 5, 6, 7), and
-breather boards are the easiest of each band by solver effort (breather_order()).
---reorder rewrites the shipped factory in place with that order, without regenerating
-any board (names, clues and solutions travel with their boards).
+Writes 100 boards, 4x4 to 7x7, in ascending size bands. Each board is proven to have
+exactly one solution by an exhaustive search that mirrors count_solutions() in
+games/shikaku-garden/scripts/rectangle_rules.gd. No two boards match under the eight
+symmetries of the square, and names are unique.
 
-Every board is proven to have exactly one solution by an exhaustive search that
-mirrors count_solutions() in games/shikaku-garden/scripts/rectangle_rules.gd.
-Each rectangle holds exactly one clue, covers at least two squares (a single tap
-cannot select one cell), and no two boards match under the eight symmetries of
-the square. Names must be unique.
+Ideas (the level plan, checked by tests/test_level_plan.gd) are properties of a board
+computed from its size and clues by tags_of(); keep it in step with ideas_in() in
+games/shikaku-garden/scripts/level_plan.gd. Board 1 has no idea tags. INTRO gives the
+board where each idea first appears; a board may use only ideas introduced so far.
 
 Default: print the complete games/shikaku-garden/scripts/level_factory.gd to stdout.
 --write: rewrite that factory file in place. The summary goes to stderr.
+--probe: print candidate counts per size and tag set (no file written).
 
 Run from anywhere:  python3 tools/levelgen/shikaku-garden.py [--write]
 """
-import json
 import random
 import sys
+from collections import Counter
 from pathlib import Path
 
 SEED = 20261129
-COUNT = 60
+COUNT = 100
 MAX_SIDE = 7
+TILINGS = {4: 20000, 5: 60000, 6: 300000, 7: 60000}
 FACTORY = Path(__file__).resolve().parents[2] / "games/shikaku-garden/scripts/level_factory.gd"
 
-# Shipped boards, verbatim from the factory before this expansion.
-BASE = [
-    {"name": "Small beds", "n": 4,
-     "clues": [[1, 0, 4], [1, 1, 6], [2, 1, 2], [2, 3, 4]],
-     "solution": [[0, 0, 4, 1], [0, 1, 2, 3], [2, 1, 2, 1], [2, 2, 2, 2]]},
-    {"name": "Along the wall", "n": 4,
-     "clues": [[0, 1, 3], [1, 0, 3], [1, 2, 2], [3, 2, 4], [0, 3, 4]],
-     "solution": [[0, 0, 1, 3], [1, 0, 3, 1], [1, 1, 1, 2], [2, 1, 2, 2], [0, 3, 4, 1]]},
-    {"name": "Quiet courtyard", "n": 5,
-     "clues": [[0, 1, 2], [0, 2, 3], [2, 3, 12], [2, 4, 3], [4, 2, 5]],
-     "solution": [[0, 0, 1, 2], [0, 2, 1, 3], [1, 0, 3, 4], [1, 4, 3, 1], [4, 0, 1, 5]]},
-    {"name": "Tall leaves", "n": 5,
-     "clues": [[1, 0, 2], [3, 0, 3], [3, 1, 5], [1, 2, 3], [3, 2, 2], [4, 4, 10]],
-     "solution": [[0, 0, 2, 1], [2, 0, 3, 1], [0, 1, 5, 1], [0, 2, 3, 1], [3, 2, 2, 1], [0, 3, 5, 2]]},
-    {"name": "Sunlit patch", "n": 5,
-     "clues": [[4, 0, 5], [0, 1, 2], [1, 2, 8], [0, 4, 2], [2, 4, 6], [4, 3, 2]],
-     "solution": [[0, 0, 5, 1], [0, 1, 1, 2], [1, 1, 4, 2], [0, 3, 1, 2], [1, 3, 3, 2], [4, 3, 1, 2]]},
-    {"name": "Garden paths", "n": 5,
-     "clues": [[0, 1, 3], [0, 3, 2], [1, 1, 2], [1, 3, 2], [2, 3, 4], [1, 4, 2], [3, 1, 10]],
-     "solution": [[0, 0, 1, 3], [0, 3, 1, 2], [1, 0, 1, 2], [1, 2, 1, 2], [2, 0, 1, 4], [1, 4, 2, 1], [3, 0, 2, 5]]},
-    {"name": "Open meadow", "n": 6,
-     "clues": [[0, 3, 6], [1, 3, 12], [3, 0, 2], [3, 2, 2], [3, 5, 2], [4, 2, 10], [4, 5, 2]],
-     "solution": [[0, 0, 1, 6], [1, 0, 2, 6], [3, 0, 1, 2], [3, 2, 1, 2], [3, 4, 1, 2], [4, 0, 2, 5], [4, 5, 2, 1]]},
-    {"name": "Last light", "n": 6,
-     "clues": [[2, 2, 15], [2, 5, 3], [3, 1, 2], [3, 3, 2], [3, 5, 2], [4, 2, 6], [5, 2, 4], [5, 5, 2]],
-     "solution": [[0, 0, 3, 5], [0, 5, 3, 1], [3, 0, 1, 2], [3, 2, 1, 2], [3, 4, 1, 2], [4, 0, 1, 6], [5, 0, 1, 4], [5, 4, 1, 2]]},
-]
+SQUARE_AREAS = {4, 9, 16, 25, 36, 49}
+STRIP_AREAS = {3, 5, 7}
+IDEAS = ["strip", "square", "large", "corner", "only_one", "elimination", "many",
+         "size5", "size6", "size7"]
 
-# Original names in the game's tone. Used in order for new and replaced boards.
+# Board (1-based) where each idea first appears. Sizes ascend: a board's size is 4 until
+# the size5 idea, 5 until size6, 6 until size7, then 7.
+INTRO = {
+    4: "strip",
+    10: "size5",
+    19: "size6",
+    28: "square",
+    37: "large",
+    46: "size7",
+    55: "corner",
+    66: "only_one",
+    77: "elimination",
+    88: "many",
+}
+
+# Name pool in the game's tone, 9 to 15 characters each. Used in board order.
 NAME_POOL = [
     "Hedge corner", "Pond edge", "Rose bench", "Clover patch", "Willow gate",
     "Ivy trellis", "Stone steps", "Honey lawn", "Fern nook", "Maple border",
@@ -70,9 +60,20 @@ NAME_POOL = [
     "Morning border", "Evening trellis", "Paper lantern", "Garden bench", "Still water",
     "Sunny step", "Warm stone", "Gentle bloom", "Tea garden", "Sundial lawn",
     "Winter bed", "Spring shade", "Autumn row", "Summer hedge", "Harvest plot",
-    "Quiet pergola", "Wild meadow", "Old well", "Grove edge", "Rain garden",
+    "Quiet pergola", "Wild meadow", "Old well house", "Grove edge", "Rain garden",
     "Hollow lane", "Fen corner", "Teasel patch", "Acorn walk", "Cherry path",
     "Foxglove bed", "Thyme bench", "Violet gate", "Marigold row", "Birch shelter",
+    "Dove cote", "Clay path", "Ferry gate", "Nettle row", "Larch hedge",
+    "Salt marsh", "Crane pond", "Cobble yard", "Spruce lane", "Hazel copse",
+    "Tulip bank", "Marsh light", "Iron bench", "Oak hollow", "Ember walk",
+    "Pear terrace", "Apple shade", "Ribbon bed", "Bell heather", "Wren corner",
+    "Kingfisher", "Lark meadow", "Plover reach", "Myrtle court", "Juniper bend",
+    "Chalk ridge", "Ash crossing", "Gorse path", "Sedge margin", "Pine terrace",
+    "Tansy border", "Mallow nook", "Lupin bed", "Bluebell wood", "Fennel row",
+    "Aspen glade", "Dune grass", "Rowan gate", "Sorrel patch", "Dahlia row",
+    "Holly bower", "Snowdrop bed", "Gentian lawn", "Hawthorn walk", "Camellia pond",
+    "Yarrow bank", "Mint terrace", "Cress stream", "Moss garden", "Nutmeg row",
+    "Thrift edge", "Heather knoll",
 ]
 
 
@@ -151,7 +152,7 @@ def count_solutions(n, clues, limit=2):
     return found
 
 
-def symmetric_images(n, clues):
+def canonical(n, clues):
     maps = [
         lambda r, c: (r, c),
         lambda r, c: (c, n - 1 - r),
@@ -162,12 +163,7 @@ def symmetric_images(n, clues):
         lambda r, c: (c, r),
         lambda r, c: (n - 1 - c, n - 1 - r),
     ]
-    for f in maps:
-        yield (n,) + tuple(sorted((*f(r, c), a) for r, c, a in clues))
-
-
-def canonical(n, clues):
-    return min(symmetric_images(n, clues))
+    return min((n,) + tuple(sorted((*f(r, c), a) for r, c, a in clues)) for f in maps)
 
 
 def random_tiling(n, rng, max_area):
@@ -195,23 +191,118 @@ def random_tiling(n, rng, max_area):
     return rects
 
 
-def generate(n, rng, taken):
-    """A new board of side n with exactly one solution, not seen before."""
+def propagate(n, options):
+    """Naked-single propagation, as in ideas_in() in level_plan.gd. Returns True when a clue
+    with more than one rectangle is left with exactly one once rectangles of the clues that
+    are already decided are ruled out (an elimination). Clues are visited in board order."""
+    placed = 0
+    decided = [False] * len(options)
+    elimination = False
+    changed = True
+    while changed:
+        changed = False
+        for i, opts in enumerate(options):
+            if decided[i]:
+                continue
+            legal = [rect for rect in opts if not rect_mask(n, rect) & placed]
+            if len(legal) == 1:
+                if len(opts) > 1:
+                    elimination = True
+                placed |= rect_mask(n, legal[0])
+                decided[i] = True
+                changed = True
+    return elimination
+
+
+def tags_of(level):
+    """Ideas a board uses, from its size and clues only (mirrors ideas_in() in level_plan.gd)."""
+    n = level["n"]
+    clues = [tuple(c) for c in level["clues"]]
+    options = clue_options(n, clues)
+    areas = [a for _, _, a in clues]
+    tags = set()
+    if any(a in STRIP_AREAS for a in areas):
+        tags.add("strip")
+    if any(a in SQUARE_AREAS for a in areas):
+        tags.add("square")
+    if any(a >= 8 for a in areas):
+        tags.add("large")
+    if any(r in (0, n - 1) and c in (0, n - 1) for r, c, _ in clues):
+        tags.add("corner")
+    if any(len(opts) == 1 for opts in options):
+        tags.add("only_one")
+    if propagate(n, options):
+        tags.add("elimination")
+    if len(clues) >= 10:
+        tags.add("many")
+    if n >= 5:
+        tags.add("size%d" % n)
+    return tags
+
+
+def difficulty(n, clues):
+    """Solver effort: rectangle placements tried by a full exact-cover search (no early
+    stop). At each node the open clue with the fewest legal rectangles is chosen, ties
+    to the lower clue index, and every legal rectangle tried counts once. Mirrors
+    count_solutions() in rectangle_rules.gd; tests/test_breathers.gd counts the same."""
+    options = clue_options(n, clues)
+    masks = [[rect_mask(n, rect) for rect in opts] for opts in options]
+    tries = [0]
+
+    def search(assigned, used):
+        if len(assigned) == len(clues):
+            return
+        best = None
+        for i in range(len(clues)):
+            if i in assigned:
+                continue
+            legal = [m for m in masks[i] if not m & used]
+            if not legal:
+                return
+            if best is None or len(legal) < len(best[1]):
+                best = (i, legal)
+        i, legal = best
+        tries[0] += len(legal)
+        for m in legal:
+            search(assigned | {i}, used | m)
+
+    search(frozenset(), 0)
+    return tries[0]
+
+
+def pool_for(n, rng, tilings):
+    """Unique boards of side n (exactly one solution, not symmetric to another in the pool),
+    each with its ideas, difficulty and percentile rank within the pool. Each random tiling
+    gives up to three clue placements."""
     (lo, hi), max_area = rules_for(n)
-    for _ in range(400000):
+    seen = set()
+    out = []
+    for _ in range(tilings):
         rects = random_tiling(n, rng, max_area)
         if rects is None or not lo <= len(rects) <= hi:
             continue
-        for _ in range(30):
+        for _ in range(3):
             clues = sorted((top + rng.randrange(h), left + rng.randrange(w), h * w)
                            for top, left, h, w in rects)
             key = canonical(n, clues)
-            if key in taken:
+            if key in seen:
                 continue
-            if count_solutions(n, clues, 2) == 1:
-                taken.add(key)
-                return {"n": n, "clues": [list(c) for c in clues], "solution": [list(r) for r in sorted(rects)]}
-    raise RuntimeError("no unique board found for side %d" % n)
+            seen.add(key)
+            if count_solutions(n, clues, 2) != 1:
+                continue
+            level = {"n": n, "clues": [list(c) for c in clues],
+                     "solution": [list(r) for r in sorted(rects)]}
+            out.append({
+                "level": level,
+                "key": key,
+                "tags": frozenset(tags_of(level)),
+                "score": difficulty(n, clues),
+                "areas": tuple(sorted(a for _, _, a in clues)),
+            })
+    ranked = sorted(range(len(out)), key=lambda k: (out[k]["score"], out[k]["key"]))
+    for rank, k in enumerate(ranked):
+        out[k]["pct"] = rank / max(1, len(out) - 1)
+    return out
 
 
 def check_solution(level):
@@ -245,63 +336,195 @@ def gd_level(level):
             '        "solution": [%s]\n    }') % (level["name"], level["n"], clues, solution)
 
 
-def build():
-    rng = random.Random(SEED)
-    levels = [dict(level) for level in BASE]
-    taken = set()
-    replaced = []
-    for i, level in enumerate(levels):
-        key = canonical(level["n"], [tuple(c) for c in level["clues"]])
-        if key in taken:
-            replaced.append(i)
-        else:
-            taken.add(key)
-    for i in replaced:
-        levels[i] = {"name": None, "n": BASE[i]["n"]}
-    for i in range(len(BASE), COUNT):
-        levels.append(None)
+def size_of(index, starts):
+    """Board side for 1-based index: sizes ascend at the first board of each idea size."""
+    n = 4
+    for side in (5, 6, 7):
+        if index >= starts[side]:
+            n = side
+    return n
 
-    # Bands of new boards, in the order they appear in the list.
-    bands = [(5, 8, 15), (6, 16, 29), (7, 30, 59)]
-    for n, first, last in bands:
-        fresh = [generate(n, rng, taken) for _ in range(first, last + 1)]
-        fresh.sort(key=lambda lv: (len(lv["clues"]), max(a for _, _, a in lv["clues"])))
-        for offset, level in enumerate(fresh):
-            levels[first + offset] = level
-    for i in replaced:
-        levels[i] = generate(levels[i]["n"], rng, taken)
 
-    used_names = {BASE[i]["name"] for i in range(len(BASE)) if i not in replaced}
-    pool = iter(name for name in NAME_POOL if name not in used_names)
-    for i, level in enumerate(levels):
-        if i < len(BASE) and i not in replaced:
-            level["name"] = BASE[i]["name"]
+def band_bounds(levels, n):
+    members = [i + 1 for i, lv in enumerate(levels) if lv["n"] == n]
+    return members[0], members[-1]
+
+
+def breather_boards(starts):
+    """One breather per window 9k-1..9k+1 (k = 1..11): the window's board 9k when it is not
+    the first or last board of its size band, otherwise a neighbour that is."""
+    sizes = [size_of(i, starts) for i in range(1, COUNT + 1)]
+    picks = []
+    for k in range(1, 12):
+        for b in (9 * k, 9 * k - 1, 9 * k + 1):
+            if not 2 <= b <= COUNT - 1:
+                continue
+            same = sizes[b - 1]
+            if sizes[b - 2] == same and sizes[b] == same and b not in INTRO:
+                picks.append(b)
+                break
         else:
-            level["name"] = next(pool)
-    return levels, replaced
+            raise RuntimeError("no breather slot in window %d" % k)
+    return picks
+
+
+def build(rng):
+    starts = {}
+    for board, tag in INTRO.items():
+        if tag.startswith("size"):
+            starts[int(tag[4:])] = board
+    starts.setdefault(5, 1 + COUNT)
+    starts.setdefault(6, 1 + COUNT)
+    starts.setdefault(7, 1 + COUNT)
+    pools = {n: pool_for(n, rng, TILINGS[n]) for n in (4, 5, 6, 7)}
+    breathers = set(breather_boards(starts))
+    sizes = {i: size_of(i, starts) for i in range(1, COUNT + 1)}
+    ends = {}
+    for i in range(1, COUNT + 1):
+        ends.setdefault(sizes[i], [i, i])[1] = i
+
+    ranked = {n: sorted(c["score"] for c in pools[n]) for n in pools}
+
+    def score_at(n, p):
+        values = ranked[n]
+        return values[int(round(p * (len(values) - 1)))]
+
+    def eligible(i, cand, introduced, used):
+        intro = INTRO.get(i)
+        return (cand["key"] not in used and cand["tags"] <= introduced
+                and (not intro or intro in cand["tags"]))
+
+    def introduced_by(i):
+        return {tag for at, tag in INTRO.items() if at <= i}
+
+    # Pass 1: reserve each breather as the easiest eligible board of its size, so the
+    # ordinary boards before it cannot use up the easy boards.
+    reserved = {}
+    used = set()
+    for i in sorted(breathers):
+        n = sizes[i]
+        options = [c for c in pools[n] if eligible(i, c, introduced_by(i), used)]
+        if not options:
+            raise RuntimeError("no breather board of side %d for board %d" % (n, i))
+        cand = min(options, key=lambda c: (c["score"], c["key"]))
+        reserved[i] = cand
+        used.add(cand["key"])
+
+    # Pass 2: every other board in order, on a gentle rise within its size band.
+    chosen = []
+    introduced = set()
+    recent = []
+    prev = None
+    for i in range(1, COUNT + 1):
+        intro = INTRO.get(i)
+        if intro:
+            introduced.add(intro)
+            recent.append((i, intro))
+        if i in reserved:
+            cand = reserved[i]
+        else:
+            n = sizes[i]
+            first, last = ends[n]
+            t = (i - first) / max(1, last - first)
+            quantile = 0.3 + 0.5 * t
+            if intro:
+                quantile = max(0.0, quantile - 0.1)
+            target = score_at(n, quantile)
+            newest = [tag for at, tag in recent if i - at <= 2]
+            best = None
+            for cand_option in pools[n]:
+                if not eligible(i, cand_option, introduced, used):
+                    continue
+                if i - 1 in reserved and cand_option["score"] <= reserved[i - 1]["score"]:
+                    continue
+                cost = abs(cand_option["score"] - target)
+                if prev is not None and cand_option["areas"] == prev["areas"]:
+                    cost += 0.5
+                if newest and not intro and not any(tag in cand_option["tags"] for tag in newest):
+                    cost += 0.2
+                if best is None or cost < best[0]:
+                    best = (cost, cand_option)
+            if best is None:
+                raise RuntimeError("no board of side %d fits board %d" % (n, i))
+            cand = best[1]
+            used.add(cand["key"])
+        chosen.append(cand)
+        prev = cand
+
+    levels = [dict(c["level"]) for c in chosen]
+    names = iter(NAME_POOL)
+    for lv in levels:
+        lv["name"] = next(names)
+    return levels, chosen
 
 
 def verify(levels):
     names = [lv["name"] for lv in levels]
     assert len(levels) == COUNT, "level count"
     assert len(set(names)) == COUNT, "names must be unique"
+    assert all(9 <= len(name) <= 15 for name in names), "names are 9 to 15 characters"
     keys = set()
     for i, level in enumerate(levels):
         n = level["n"]
         clues = [tuple(c) for c in level["clues"]]
         assert 4 <= n <= MAX_SIDE, "side %d" % i
-        assert check_solution(level), "reference solution invalid at level %d" % (i + 1)
-        assert all(a >= 2 for _, _, a in clues), "single-square rectangle at level %d" % (i + 1)
-        assert count_solutions(n, clues, 2) == 1, "not exactly one solution at level %d" % (i + 1)
+        assert check_solution(level), "reference solution invalid at board %d" % (i + 1)
+        assert all(a >= 2 for _, _, a in clues), "single-square rectangle at board %d" % (i + 1)
+        assert count_solutions(n, clues, 2) == 1, "not exactly one solution at board %d" % (i + 1)
         key = canonical(n, clues)
-        assert key not in keys, "symmetry duplicate at level %d" % (i + 1)
+        assert key not in keys, "symmetry duplicate at board %d" % (i + 1)
         keys.add(key)
+
+
+def check_plan(levels):
+    """Idea plan: board 1 has the fewest ideas, each board uses only ideas introduced so far,
+    each introduction board uses its idea, and sizes ascend. Returns the list of tag sets."""
+    tag_sets = [tags_of(lv) for lv in levels]
+    assert len(tag_sets[0]) == min(len(t) for t in tag_sets), "board 1 has the fewest ideas"
+    assert not tag_sets[0], "board 1 uses no ideas beyond the core rule"
+    introduced = set()
+    for i, tags in enumerate(tag_sets, start=1):
+        if i in INTRO:
+            introduced.add(INTRO[i])
+            assert INTRO[i] in tags, "board %d lacks its introduced idea %s" % (i, INTRO[i])
+        assert tags <= introduced, "board %d uses an idea not yet introduced: %s" % (
+            i, sorted(tags - introduced))
+    sizes = [lv["n"] for lv in levels]
+    assert sizes == sorted(sizes), "board sizes must ascend"
+    return tag_sets
+
+
+def check_breathers(levels):
+    """Each window's breather is below the mean of the up to four same-band boards before it
+    (fewer when the band is shorter) and below the board after it. Returns one row per breather."""
+    scores = [difficulty(lv["n"], lv["clues"]) for lv in levels]
+    sizes = [lv["n"] for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    rows = []
+    for k in range(1, 12):
+        window = [p for p in (9 * k - 1, 9 * k, 9 * k + 1) if 1 <= p <= COUNT]
+        hits = []
+        for p in window:
+            b = p - 1
+            if b + 1 >= len(levels) or sizes[b + 1] != sizes[b]:
+                continue
+            s = b
+            while s > 0 and sizes[s - 1] == sizes[b] and b - s < 4:
+                s -= 1
+            before = scores[s:b]
+            if not before:
+                continue
+            if scores[b] * len(before) < sum(before) and scores[b] < scores[b + 1]:
+                hits.append((p, scores[b], len(before), sum(before) / len(before), scores[b + 1]))
+        assert hits, "no breather in boards %d-%d" % (window[0], window[-1])
+        rows.append(hits[0])
+    return rows
 
 
 def factory_text(levels):
     entries = ",\n".join(gd_level(level) for level in levels)
     return """extends RefCounted
-## Sixty independently authored, exact-cover-verified number/rectangle boards,
+## One hundred independently authored, exact-cover-verified number/rectangle boards,
 ## 4x4 to 7x7, generated and verified by tools/levelgen/shikaku-garden.py.
 ## All dimensions in row, column, height, width order; 0-based coordinates.
 
@@ -325,148 +548,42 @@ static func solution(index: int) -> Array:
 """ % (COUNT, entries)
 
 
-# Breather order (QA checklist L6). Board sizes ascend in bands (4, 5, 6, 7); each
-# band's breather boards (BREATHERS, 1-based) are its easiest boards by solver effort.
-BREATHERS = [9, 18, 27, 36, 45, 54]
-FACTORY_MARKER = "const LEVELS: Array = "
-
-
-def difficulty(n, clues):
-    """Solver effort: rectangle placements tried by a full exact-cover search (no early
-    stop). At each node the open clue with the fewest legal rectangles is chosen, ties
-    to the lower clue index, and every legal rectangle tried counts once. Mirrors
-    count_solutions() in rectangle_rules.gd; tests/test_breathers.gd counts the same."""
-    options = clue_options(n, clues)
-    masks = [[rect_mask(n, rect) for rect in opts] for opts in options]
-    tries = [0]
-
-    def search(assigned, used):
-        if len(assigned) == len(clues):
-            return
-        best = None
-        for i in range(len(clues)):
-            if i in assigned:
-                continue
-            legal = [m for m in masks[i] if not m & used]
-            if not legal:
-                return
-            if best is None or len(legal) < len(best[1]):
-                best = (i, legal)
-        i, legal = best
-        tries[0] += len(legal)
-        for m in legal:
-            search(assigned | {i}, used | m)
-
-    search(frozenset(), 0)
-    return tries[0]
-
-
-def breather_order(levels):
-    """Fixed permutation (no randomness). Board sizes ascend, one band per size. Board 1
-    stays first when it is among the three easiest boards; otherwise the easiest board of
-    the first band becomes board 1. In each band the easiest boards fill its breather
-    slots; the remaining boards keep ascending score order. Ties break by original index.
-    """
-    scores = [difficulty(lv["n"], lv["clues"]) for lv in levels]
-    bands = []
-    start = 0
-    for n in sorted({lv["n"] for lv in levels}):
-        members = [i for i, lv in enumerate(levels) if lv["n"] == n]
-        bands.append((start, start + len(members), members))
-        start += len(members)
-    first = 0
-    if scores[0] > sorted(scores)[2]:
-        first = min(bands[0][2], key=lambda i: (scores[i], i))
-    ordered = [None] * len(levels)
-    ordered[0] = levels[first]
-    for s, e, members in bands:
-        pool = sorted((i for i in members if i != first), key=lambda i: (scores[i], i))
-        breather_slots = [p - 1 for p in BREATHERS if s <= p - 1 < e]
-        for slot, idx in zip(breather_slots, pool):
-            ordered[slot] = levels[idx]
-        slots = [p for p in range(s, e) if p != 0 and p not in breather_slots]
-        for slot, idx in zip(slots, pool[len(breather_slots):]):
-            ordered[slot] = levels[idx]
-    assert all(lv is not None for lv in ordered), "every slot filled"
-    return ordered
-
-
-def check_breathers(levels):
-    """Board 1 is among the three easiest. Each breather is below the mean of the up to
-    four same-band boards before it (fewer when the band is shorter) and below the board
-    right after it. Returns one row per breather for the report."""
-    scores = [difficulty(lv["n"], lv["clues"]) for lv in levels]
-    sizes = [lv["n"] for lv in levels]
-    assert sizes == sorted(sizes), "board sizes must ascend"
-    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
-    rows = []
-    for p in BREATHERS:
-        b = p - 1
-        s = b
-        while s > 0 and sizes[s - 1] == sizes[b]:
-            s -= 1
-        e = b + 1
-        while e < len(levels) and sizes[e] == sizes[b]:
-            e += 1
-        assert b + 1 < e, "breather %d needs a same-band board after it" % p
-        before = scores[max(s, b - 4):b]
-        assert before, "breather %d needs a same-band board before it" % p
-        assert scores[b] * len(before) < sum(before), "breather %d is not below its average" % p
-        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
-        rows.append((p, scores[b], len(before), sum(before) / len(before), scores[b + 1]))
-    return rows
-
-
-def report_breathers(rows):
-    for p, score, count, mean, following in rows:
-        sys.stderr.write("breather board %2d  score %d  mean of %d same-band before %.2f  "
-                         "next board's score %d\n" % (p, score, count, mean, following))
-
-
-def reorder_factory():
-    """Reorder the boards already in level_factory.gd without regenerating them. Names,
-    clues and solutions travel with their boards: the multiset of boards is compared
-    before and after, and every board is verified again."""
-    text = FACTORY.read_text(encoding="utf-8")
-    start = text.index(FACTORY_MARKER) + len(FACTORY_MARKER)
-    levels, _ = json.JSONDecoder().raw_decode(text, start)
-    before = sorted(json.dumps(lv, sort_keys=True) for lv in levels)
-    ordered = breather_order(levels)
-    assert sorted(json.dumps(lv, sort_keys=True) for lv in ordered) == before, \
-        "reorder changed contents"
-    verify(ordered)
-    rows = check_breathers(ordered)
-    FACTORY.write_text(factory_text(ordered), encoding="utf-8")
-    for index, lv in enumerate(ordered, start=1):
-        sys.stderr.write("%2d %-18s %dx%d\n" % (index, lv["name"], lv["n"], lv["n"]))
-    report_breathers(rows)
-    sys.stderr.write("wrote %s\n" % FACTORY)
+def probe(rng):
+    for n in (4, 5, 6, 7):
+        pool = pool_for(n, rng, TILINGS[n])
+        counts = Counter(frozenset(p["tags"]) for p in pool)
+        sys.stderr.write("side %d: %d unique boards, %d distinct idea sets\n" % (n, len(pool), len(counts)))
+        for tags, k in counts.most_common(8):
+            sys.stderr.write("   %4d  %s\n" % (k, ",".join(sorted(tags)) or "(none)"))
 
 
 def main():
-    if "--reorder" in sys.argv[1:]:
-        reorder_factory()
+    rng = random.Random(SEED)
+    if "--probe" in sys.argv[1:]:
+        probe(rng)
         return
-    levels, replaced = build()
-    levels = breather_order(levels)
+    levels, chosen = build(rng)
     verify(levels)
-    report_breathers(check_breathers(levels))
+    tag_sets = check_plan(levels)
+    for i, cand in enumerate(chosen, start=1):
+        sys.stderr.write("board %3d side %d score %5d pct %.2f tags %s\n" % (
+            i, cand["level"]["n"], cand["score"], cand["pct"], ",".join(sorted(cand["tags"])) or "-"))
+    rows = check_breathers(levels)
     text = factory_text(levels)
-    sys.stderr.write("levels: %d (was %d)\n" % (COUNT, len(BASE)))
-    sys.stderr.write("replaced symmetry duplicates at levels: %s\n"
-                     % (", ".join(str(i + 1) for i in replaced) or "none"))
-    for i, level in enumerate(levels):
-        clues = level["clues"]
-        areas = sorted(a for _, _, a in clues)
-        sys.stderr.write("%2d %-18s %dx%d clues=%2d max_area=%2d\n" % (
-            i + 1, level["name"], level["n"], level["n"], len(clues), areas[-1]))
-    sizes = {}
-    for level in levels:
-        sizes[level["n"]] = sizes.get(level["n"], 0) + 1
+    sys.stderr.write("levels: %d\n" % COUNT)
+    introduced = set()
+    for i, tags in enumerate(tag_sets, start=1):
+        if i in INTRO:
+            introduced.add(INTRO[i])
+            sys.stderr.write("idea %-12s board %3d\n" % (INTRO[i], i))
+    for p, score, count, mean, following in rows:
+        sys.stderr.write("breather board %3d  score %d  mean of %d same-band before %.2f  "
+                         "next board's score %d\n" % (p, score, count, mean, following))
+    sizes = Counter(lv["n"] for lv in levels)
     sys.stderr.write("boards per size: %s\n" % ", ".join(
         "%dx%d=%d" % (n, n, sizes[n]) for n in sorted(sizes)))
     sys.stderr.write("verified: every board has exactly one solution (exhaustive), "
-                     "no symmetry duplicates, unique names\n")
+                     "no symmetry duplicates, unique names, plan checks pass\n")
     if "--write" in sys.argv[1:]:
         FACTORY.write_text(text)
         sys.stderr.write("wrote %s\n" % FACTORY)
