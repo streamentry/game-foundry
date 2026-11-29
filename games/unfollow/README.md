@@ -1,24 +1,36 @@
 # UNFOLLOW (working title)
-In a world that wants your attention, walk away.
+**In a world that wants your attention, walk away.**
 
-Reverse horde-survivor: walk through an overwhelmed city, interrupt attention loops, then release the crowd. Fictional protagonist; no depiction of a real monk. Independent exploratory project, not an approved production title. Demand, name clearance, 40+ fit and retention unknown.
+A nonviolent reverse horde-survivor. Walk through a restless, fictional Saigon-inspired street. Put phones away through proximity, travel briefly with people, and let them go their own way. This is the smallest complete playtest of the idea, not a production release.
 
-Open project.godot in the Foundry-pinned Godot 4.7.2 standard editor, F5. Keyboard arrows or WASD; drag/hold pointer or touch to move, release to stop; Space or Release button dissolves followers; R or Restart resets. This is a top-down 2D graybox of the core mechanic, not final 2.5D art. No external assets, network, purchases or accounts.
+## Play locally
+Open `project.godot` in the Foundry-pinned Godot 4.7.2 standard editor and press F5.
+- Drag/hold one finger or mouse on the street to walk. Release pointer to stop. Desktop: arrows or WASD.
+- Walk toward new groups. People nearby pursue and gradually turn their phones off.
+- A larger group expands the quiet field, but attention pressure makes movement slower. At full pressure the temporary crowd disperses and may later pursue again.
+- Tap **Let go** (Space) before overload. People move to independent destinations and the street becomes warmer. Released people never rejoin during that run.
+- Each walk is 60 seconds, starting on first input. Pause (P/Escape) offers gentle pace, reduced effects and sound off. At the end choose Walk again, or leave. R restarts.
+- No network, account, ads, purchases, copied assets or personal data collection. Settings persist within the running app, not across launches.
 
-Validation:
+The street and characters use original layered 2D art, shadows and y-depth sorting to suggest a 2.5D view; actual orthographic 3D, character animation polish, real-world locations and multiple districts are not implemented. Generated audio is a minimal tone-based prototype.
+
+## Validation
 ```sh
 godot --headless --path games/unfollow --editor --import --quit
 godot --headless --path games/unfollow --script res://tests/test_crowd.gd
+godot --headless --path games/unfollow --script res://tests/test_scene.gd
 godot --headless --path games/unfollow --quit-after 120
 ```
-All commands are pending execution; no device or player test yet. See [design](DESIGN.md), [architecture](TECH.md), [experiment](VALIDATION.md) and [agent rules](AGENTS.md).
+A dedicated [UNFOLLOW Web Playtest workflow](../../.github/workflows/unfollow-preview.yml) runs these checks and attempts a single-threaded WebGL2 export. If successful, download its artifact, extract everything and run `python3 serve.py` in the extracted folder. Open the displayed localhost URL, not index.html via file://. This is not a public hosted game.
 
-## Documentation map
-- [Vision and product charter](VISION.md)
-- [Core design](DESIGN.md) and [mechanics contract](MECHANICS.md)
-- [Art and audio bible](ART_DIRECTION.md)
-- [Technical decision](TECH.md)
-- [Validation protocol](VALIDATION.md) and [distribution](DISTRIBUTION.md)
-- [Evidence-gated roadmap](ROADMAP.md) and [decision record](DECISIONS.md)
-- [AI agent contract](AGENTS.md)
-ROADMAP.md governs milestone ordering; README and actual source govern implemented scope. Proposed features are not shipped.
+**Evidence status:** source and tests committed; local Godot execution unavailable (no executable and network DNS unavailable in authoring container). CI, actual browser rendering, mobile performance and player replay remain unverified until actual results are recorded. No store build or release. Name clearance, demand and audience fit unknown.
+
+## Documentation
+- [Vision and founder-approved north star](VISION.md)
+- [Core design](DESIGN.md), [mechanics](MECHANICS.md), [art/audio](ART_DIRECTION.md)
+- [Technical architecture](TECH.md)
+- [Validation](VALIDATION.md), [distribution](DISTRIBUTION.md)
+- [Evidence-gated roadmap](ROADMAP.md), [decision record](DECISIONS.md), [AI agent rules](AGENTS.md)
+- [Implementation and test status](IMPLEMENTATION.md)
+
+README, actual source and IMPLEMENTATION.md describe current behavior; design documents contain proposals. ROADMAP.md governs gates.
