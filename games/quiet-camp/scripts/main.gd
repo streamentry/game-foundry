@@ -13,6 +13,8 @@ const Motion = preload("res://scripts/motion.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const PAPER = Color("#F4F8EF")
 const INK = Color("#273F37")
@@ -36,6 +38,14 @@ var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var heading: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
+## While today's board is open, `state` is a working copy of it and `journey_state`
+## holds the saved journey exactly as it was; saves always write the journey copy.
+var in_daily: bool = false
+var journey_state: Dictionary = {}
+var daily_date: String = ""
 var status_label: Label
 var progress_label: Label
 var undo_button: Button
@@ -171,6 +181,8 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    badge_label = _text("", 16, MUTED)
+    column.add_child(badge_label)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,6 +227,12 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
 
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _text("", 16, MUTED)
+    column.add_child(daily_label)
+
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
@@ -258,6 +276,10 @@ func _load_level() -> void:
         grid.add_child(count_label)
         right_counts.append(count_label)
     _refresh()
+    # A journey board saved as solved (for example before badges existed) still counts once.
+    if not in_daily and Rules.complete(level, state["marks"]):
+        Milestones.record(str(int(state["level"])), Factory.COUNT)
+        _refresh_badges()
     motion.stagger_in(cells)
 
 
@@ -302,6 +324,9 @@ func _set_mark(index: int, next: int) -> void:
     if not Progress.update(state, index, next):
         history.pop_back()
         return
+    if in_daily:
+        # Today's board never unlocks journey boards.
+        state["unlocked"] = journey_state["unlocked"]
     _save()
     _refresh()
     motion.pop(cell)
@@ -309,9 +334,39 @@ func _set_mark(index: int, next: int) -> void:
         motion.shake(cell)
     if Rules.complete(level, state["marks"]):
         if not was_solved:
+            _on_solved()
             _celebrate()
     else:
         _sweep_new_lines(was_lines)
+
+
+## Runs once when a board is first solved in this move: a daily solve is recorded for
+## today, a journey solve counts toward badges and any new badge line joins the message.
+func _on_solved() -> void:
+    if in_daily:
+        Daily.record_solve(daily_date)
+        daily_label.text = Daily.status_text(daily_date)
+        return
+    var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    _refresh_badges()
+    if line != "":
+        status_label.text += " " + line
+
+
+## Badges earned and the next goal, joined on one line under the level heading.
+func _refresh_badges() -> void:
+    var parts: Array[String] = []
+    for part in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if part != "":
+            parts.append(part)
+    badge_label.text = "  •  ".join(parts)
+
+
+## Key for hint and reveal counts: today's board has its own key, each journey board its index.
+func _level_key() -> String:
+    if in_daily:
+        return Daily.level_key(daily_date)
+    return str(int(state["level"]))
 
 
 ## Rows and columns whose tent count has just reached its target get a light sweep.
@@ -358,7 +413,7 @@ func _has_conflict() -> bool:
 func _hint() -> void:
     var index: int = int(state["level"])
     var hint: Dictionary = Hints.next_hint(level, state["marks"], Factory.reference_tents(index))
-    var action: String = HintLog.step(str(index), str(state["marks"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["marks"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         _set_mark(cell_index, int(hint["value"]))
@@ -394,7 +449,7 @@ func _restart() -> void:
 
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if in_daily or int(state["level"]) <= 0:
         return
     Progress.change_level(state, int(state["level"]) - 1)
     _save()
@@ -403,7 +458,7 @@ func _previous() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if in_daily or not Progress.can_advance(state):
         return
     Progress.change_level(state, int(state["level"]) + 1)
     _save()
@@ -419,10 +474,44 @@ func set_reduced_motion(on: bool) -> void:
         push_warning("Quiet Camp could not save the motion setting locally.")
 
 
+## Today's board starts a session that is not saved as the journey: enter and leave
+## restore the journey copy exactly. Daily play never unlocks or moves journey boards.
+func _toggle_daily() -> void:
+    if in_daily:
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_date = Daily.today()
+    in_daily = true
+    state = journey_state.duplicate(true)
+    state["level"] = Daily.index_for(daily_date, Factory.COUNT)
+    state["marks"] = Rules.blank_marks(Factory.make(int(state["level"])))
+    _load_level()
+
+
+func _leave_daily() -> void:
+    in_daily = false
+    state = journey_state
+    journey_state = {}
+    _load_level()
+    _save()
+
+
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "CLEARING %d OF %d  •  %s  •  %d × %d" % [
-        int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
+    if in_daily:
+        heading.text = "TODAY'S BOARD  •  %s  •  %d × %d" % [level["name"], n, n]
+    else:
+        heading.text = "CLEARING %d OF %d  •  %s  •  %d × %d" % [
+            int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
+    _refresh_badges()
+    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_label.text = Daily.status_text(Daily.today())
     for index in range(cells.size()):
         var mark: int = int(state["marks"][index])
         var item = cells[index]
@@ -444,39 +533,52 @@ func _refresh() -> void:
         var row_match: bool = counts["rows"][r] == level["rows"][r]
         if row_match:
             matched_rows += 1
-        right.text = "%d" % int(level["rows"][r])
+        right.text = _count_text(int(level["rows"][r]), row_match)
+        right.accessibility_name = "Row %d: %d tents, %s" % [
+            r + 1, int(level["rows"][r]), "target met" if row_match else "not met yet"]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
         var col_match: bool = counts["cols"][c] == level["cols"][c]
         if col_match:
             matched_cols += 1
-        top.text = "%d" % int(level["cols"][c])
+        top.text = _count_text(int(level["cols"][c]), col_match)
+        top.accessibility_name = "Column %d: %d tents, %s" % [
+            c + 1, int(level["cols"][c]), "target met" if col_match else "not met yet"]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
 
     progress_label.text = "Tents %d / %d  •  rows %d/%d  •  columns %d/%d" % [
         tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
-    if completed and HintLog.used(str(int(state["level"]))) > 0:
-        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
+    if completed and HintLog.used(_level_key()) > 0:
+        status_label.text += " " + HintLog.solved_note(_level_key())
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = completed
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = in_daily or not Progress.can_advance(state)
+    prev_button.disabled = in_daily or int(state["level"]) == 0
 
 
+## A count shows "ok" once met, so the state is not carried by colour alone.
+func _count_text(value: int, met: bool) -> String:
+    return "%d ok" % value if met else "%d" % value
+
+
+## Always the journey copy while today's board is open, so the journey is never overwritten.
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if in_daily else state
+    if not Progress.save(saved):
         push_warning("Quiet Camp could not save progress locally.")
 
 
 func _share() -> void:
-    var message: String = "Quiet Camp: can you find the tents on clearing %d?" % (int(state["level"]) + 1)
+    # Today's board is shared as the journey clearing it is on, never as a daily index.
+    var shown: int = int((journey_state if in_daily else state)["level"]) + 1
+    var message: String = "Quiet Camp: can you find the tents on clearing %d?" % shown
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
-            message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
+            message += "\n" + str(base) + "?level=" + str(shown)
     DisplayServer.clipboard_set(message)
     status_label.text = "Challenge text prepared. Clipboard access depends on browser permissions."
