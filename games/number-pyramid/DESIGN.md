@@ -166,7 +166,13 @@ next: Next unlocks the following board; today's board is recorded     Progress.u
 
 ## Level plan
 
-All 60 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Difficulty is set only by the printed clues. Solver effort has not been measured, so the proxy below is the count of printed clues, especially the bottom-row clues, which give the most information. Each board has exactly one base answer (checked by brute force over 9^4 bases).
+All 60 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Difficulty is set only by the printed clues. Each board has exactly one base answer (checked by brute force over 9^4 bases).
+
+**Difficulty score (solver effort).** A bottom-up backtracking search tries the four bottom digits in order x0..x3, values 1..9 ascending. A digit is legal when every printed clue whose stone is now fully determined holds; the digit each stone waits for is `DEPTH_OF` in `tools/levelgen/number-pyramid.py`. Every legal placement counts one node; the search runs over the whole tree with no early stop. The score is that node count, computed by `difficulty()` in the generator and by `games/number-pyramid/tests/test_breathers.gd`. Fewer bottom clues mean more nodes, so a breather is a board with fewer nodes, not one blank fewer.
+
+**Order.** The file lists boards in breather order, a fixed permutation set by `tools/levelgen/number-pyramid.py --reorder`. Board 1 is the easiest board. Breathers sit at boards 9, 18, 27, 36, 45 and 54; each is below the mean of the four boards before it and below the board after it. Non-breather boards rise in score order.
+
+The table and bullets below describe the **generation order** (the order the generator built the boards), not the file order. Use the score to find a board's position in the file.
 
 | Levels | Printed clues | Bottom clues | What is new in the range |
 | --- | --- | --- | --- |
@@ -181,7 +187,7 @@ All 60 boards share one shape: four editable bottom stones (digits 1–9), six c
 | 55–60 | 4 | 0 | Twist: no bottom digit is printed. All four must come from the sums above. |
 
 - **Ramp:** not a smooth ramp. The printed-clue count goes 4 → 5 → 6 → 5 → 4 at levels 1, 5, 7, 23 and 39, so levels 7–22 are the easiest stretch by clue count. The bottom-clue count falls in steps, 3 → 2 → 1 → 0 at levels 7, 15, 31 and 55, which is the cleaner difficulty proxy. A "no level much harder than the next five" check needs measured solver effort, which is not in place.
-- **Breathers:** none is marked. The nearest candidates are level 8 (Mortar Lines) and level 16 (Stacked Light), both with six printed clues. Neither has a reward or theme change, so L6 is not met as designed.
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54 score 4 nodes, against 12 to 172 for the boards around them (the breather positions are checked by `test_breathers.gd`, and the scores are printed when it runs). Breather boards carry no reward or theme change. Board scores have many ties at the low end, so the breather rule is met by position order rather than by a wide score gap.
 - **Names:** 60 distinct names, 59 of them two words and one (Foundations) a single word. No repeats, checked by `test_levels.gd`.
 - **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Levels 19 (Lantern Steps) and 49 (Compass Tiers) share a base answer, 3-5-7-3, with different clues, so they are not duplicate boards.
 

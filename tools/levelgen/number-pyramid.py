@@ -20,6 +20,10 @@ Usage:
   python3 tools/levelgen/number-pyramid.py          # verify and print the report
   python3 tools/levelgen/number-pyramid.py --write  # also rewrite COUNT and FIXTURES
                                                     # in scripts/level_factory.gd
+  python3 tools/levelgen/number-pyramid.py --reorder  # reorder FIXTURES to breather
+                                                    # order (QA L6); contents unchanged.
+                                                    # --write restores generation order:
+                                                    # run --reorder again afterwards.
 """
 import itertools
 import json
@@ -135,6 +139,97 @@ def build_level(rng, total, bottom_count, seen, tries=400000):
     return None
 
 
+#: Last bottom stone (index 0..3) a stone's value depends on. A clue is checked as soon
+#: as that digit is placed in the backtracking search below.
+DEPTH_OF = [0, 1, 2, 3, 1, 2, 3, 2, 3, 3]
+#: 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
+
+
+def difficulty(clues):
+    """Solver effort: legal partial placements in a bottom-up backtracking search.
+
+    The four bottom digits are tried in order x0..x3, values 1..9 ascending. A digit is
+    legal when every printed clue whose stone is now fully determined holds. Each legal
+    placement counts one node. The search runs over the whole tree (no early stop).
+    games/number-pyramid/tests/test_breathers.gd counts the same nodes.
+    """
+    by_depth = [[] for _ in range(4)]
+    for p, v in clues:
+        by_depth[DEPTH_OF[p]].append((p, v))
+    x = [0, 0, 0, 0]
+    nodes = 0
+
+    def place(i):
+        nonlocal nodes
+        if i == 4:
+            return
+        for v in range(1, 10):
+            x[i] = v
+            row = stones(x)
+            if all(row[p] == w for p, w in by_depth[i]):
+                nodes += 1
+                place(i + 1)
+        x[i] = 0
+
+    place(0)
+    return nodes
+
+
+def breather_order(levels):
+    """Fixed permutation: board 1 is the easiest, breathers take the next easiest.
+
+    The remaining boards keep their score order, so each breather drops below the
+    boards before and after it. Board 1 keeps its place only when it is already among
+    the three easiest boards. Ties break by original position.
+    """
+    count = len(levels)
+    scores = [difficulty(lv["clues"]) for lv in levels]
+    rank = sorted(range(count), key=lambda i: (scores[i], i))
+    first = 0 if 0 in rank[:3] else rank[0]
+    rest = [i for i in rank if i != first]
+    breather_slots = [p - 1 for p in BREATHERS]
+    slot_of = {first: 0}
+    for slot, idx in zip(breather_slots, rest):
+        slot_of[idx] = slot
+    free = [s for s in range(1, count) if s not in breather_slots]
+    remaining = [i for i in rest if i not in slot_of]
+    for slot, idx in zip(free, remaining):
+        slot_of[idx] = slot
+    ordered = [None] * count
+    for idx, slot in slot_of.items():
+        ordered[slot] = levels[idx]
+    assert all(lv is not None for lv in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(levels):
+    """Board 1 is among the three easiest; each breather scores below the mean of the four
+    boards before it and below the board after it (compared as 4*s < sum)."""
+    scores = [difficulty(lv["clues"]) for lv in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        assert 4 * scores[b] < sum(scores[b - 4:b]) and scores[b] < scores[b + 1], (
+            "no breather at board %d" % p)
+    return scores
+
+
+def verify_file(entries):
+    """Every stored board is unique, has exactly one solution and matches the rules."""
+    assert len(entries) == TARGET_COUNT, "expected %d boards" % TARGET_COUNT
+    names = [fx["name"] for fx in entries]
+    assert len(set(names)) == len(names), "duplicate names in file"
+    keys = set()
+    for num, fx in enumerate(entries, start=1):
+        clues = [tuple(c) for c in fx["clues"]]
+        assert brute_force_count(clues) == 1, f"board {num} {fx['name']} not unique"
+        assert satisfies_rules(fx["solution"], clues), f"board {num} reference fails"
+        key = canonical(clues)
+        assert key not in keys, f"board {num} duplicates an earlier one"
+        keys.add(key)
+
+
 def fixture_text(name, cand):
     entry = {"name": name, "clues": cand["clues"], "solution": cand["solution"]}
     return json.dumps(entry, separators=(",", ":"), ensure_ascii=False)
@@ -151,12 +246,37 @@ def read_existing():
     return json.loads(match.group(1)), text
 
 
+def reorder_file(entries, text):
+    """--reorder: permute the stored boards to breather order; board contents are untouched."""
+    verify_file(entries)
+    ordered = breather_order(entries)
+    scores = check_breathers(ordered)
+    old_of = {fx["name"]: n for n, fx in enumerate(entries, start=1)}
+    print("new order (old -> new board, score):")
+    print(", ".join(f"{old_of[fx['name']]}->{n}:{difficulty(fx['clues'])}"
+                    for n, fx in enumerate(ordered, start=1)))
+    print("breathers at boards %s with scores %s" % (
+        BREATHERS, [scores[p - 1] for p in BREATHERS]))
+    block = "[\n" + ",\n".join(
+        json.dumps(fx, separators=(",", ":"), ensure_ascii=False) for fx in ordered) + "\n]"
+    new_text = re.sub(FIXTURES_RE, lambda _m: "const FIXTURES:Array=" + block + "\n",
+                      text, count=1, flags=re.S)
+    FACTORY.write_text(new_text)
+    print(f"reordered {FACTORY}")
+
+
 def main():
     write = "--write" in sys.argv
     existing_all, text = read_existing()
+    if "--reorder" in sys.argv:
+        reorder_file(existing_all, text)
+        return
     assert len(existing_all) >= EXISTING_COUNT, len(existing_all)
-    existing = existing_all[:EXISTING_COUNT]  # the original six; generated levels are rebuilt
-    assert [fx["name"] for fx in existing] == EXISTING_NAMES, "existing names changed"
+    # The six original boards are matched by name: --reorder moves them within the list.
+    existing = [fx for fx in existing_all if fx["name"] in EXISTING_NAMES]
+    assert len(existing) == EXISTING_COUNT, "original six levels missing"
+    verify_file(existing_all)
+    check_breathers(existing_all)
     assert len(NAMES) == len(set(NAMES)) == TARGET_COUNT - EXISTING_COUNT
     assert not set(NAMES) & set(EXISTING_NAMES)
     assert len(SCHEDULE) == TARGET_COUNT - EXISTING_COUNT
