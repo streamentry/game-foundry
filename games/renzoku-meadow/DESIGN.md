@@ -160,3 +160,20 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
 with positive-dot Kropki, which is another studio prototype. Real demand, age fit, replay,
 competitor advantage, acquisition and monetisation are unmeasured. No automatic App Store
 release.
+
+## Sound and haptics
+
+- **Voice:** wooden marimba in G major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

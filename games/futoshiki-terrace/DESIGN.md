@@ -142,3 +142,20 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 6. Focus ring visible on every button and on the reduce-motion switch when reached by keyboard or gamepad.
 7. Conflict and solved states identifiable from text alone (turn colour off mentally).
 8. Solving a board still unlocks the next level, and progress still saves.
+
+## Sound and haptics
+
+- **Voice:** kalimba in F major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

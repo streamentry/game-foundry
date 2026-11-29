@@ -121,3 +121,20 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 6. Undo removes the last capsule and its word state; Restart clears every capsule.
 7. Each rules, progress and scene test still passes headless with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
 8. On a real iPhone and Android device: confirm the capsule reads clearly outdoors and at 200% system text.
+
+## Sound and haptics
+
+- **Voice:** kalimba in D♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

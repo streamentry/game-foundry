@@ -37,7 +37,8 @@ func _run() -> void:
     await create_timer(0.6).timeout
 
     expect(not app.motion.reduced_motion, "reduced motion defaults to off")
-    var toggles: Array = app.find_children("*", "CheckButton", true, false)
+    var toggles: Array = app.find_children("*", "CheckButton", true, false).filter(
+        func(b: CheckButton) -> bool: return b.text.to_lower().contains("motion"))
     expect(toggles.size() == 1, "one Reduce motion toggle exists")
     if toggles.is_empty():
         quit(1)

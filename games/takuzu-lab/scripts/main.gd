@@ -4,6 +4,7 @@ extends Control
 ## market opportunity.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Rules = preload("res://scripts/binary_rules.gd")
 const Factory = preload("res://scripts/puzzle_factory.gd")
 const Store = preload("res://scripts/progress_store.gd")
@@ -129,6 +130,7 @@ func _build_view() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 

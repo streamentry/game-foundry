@@ -2,6 +2,7 @@ extends Control
 ## Independent, offline-friendly One Path Euler trail puzzle.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/graph_factory.gd")
 const Rules = preload("res://scripts/trail_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -137,6 +138,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
