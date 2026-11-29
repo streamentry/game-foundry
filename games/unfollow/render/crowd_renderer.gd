@@ -106,9 +106,6 @@ func person(i: int, p: Vector3, yaw: float, state: int, variant: int, moving: bo
 		put(shoes, i * 2 + k, local(p, Vector3(side * 0.09, 0.055, side * stride + 0.04) * s, yaw), Vector3(0.13, 0.09, 0.21) * s, INK, yaw)
 		var arm_z := 0.09 if state == Crowd.SEEK and not walker else -side * stride
 		put(arms, i * 2 + k, local(base, Vector3(side * 0.20, 0.45, arm_z) * s, yaw), Vector3(0.085, 0.28, 0.09) * s, skin.lerp(cloth, 0.35), yaw)
-	if walker:
-		# The pale walker remains recognizable without a color-only state cue.
-		pass
 
 func phone(_actor: int, i: int, p: Vector3, yaw: float, variant: int) -> void:
 	var s := 0.89 + float(variant % 7) * 0.024
