@@ -79,6 +79,8 @@ Fallback Godot font; no custom font shipped.
 - **Related / peer highlight:** every lit square (the lamp's reach) is pale gold, the same signal lamps use.
 - **Conflict:** the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
 - **Completed group:** not used; Akari has no row or column completion rule.
+- **Hint:** the Hint button (disabled once solved) outlines one square with the 3 px accent border and writes the reason in the status line. It never places a lamp. Any move clears it. Two rules only: a numbered wall that needs every open neighbour that can still take a lamp (that square must hold a lamp), and a numbered wall already at its count (its other open neighbours must stay dark). Cross notes are ignored by the rules, so hints stay sound whatever the player noted. If neither rule applies, the status says so.
+- **Progress line:** "x of y white squares lit • n lamp(s)". Each cell's screen-reader name says its state: lamp, cross note, lit, empty, or wall needing n.
 - **Solved:** all white squares lit and no lamps see each other; the status reads "All white squares lit…" with ✓; one wave and a celebration burst.
 
 ## 7. Motion system
@@ -120,3 +122,6 @@ Timings come from the shared `motion.gd` module (unchanged).
 6. Reduce motion persists across relaunch via `user://settings.json`.
 7. Layout fits 414×896 with no clipped text; the board stays centred.
 8. All three test files and `test_motion.gd` exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` output.
+9. Restart is undoable: Restart followed by Undo returns the exact pre-restart entries (`test_scene.gd`). A 300-step seeded tap/undo fuzz returns to the exact prior state each time (about 1.5 s locally; the QA G4 target of 1,000 is not met in the headless scene test because each step rebuilds the board UI).
+10. Hint soundness: following hints from a blank board on every one of the 60 boards never contradicts the authored unique solution (`test_rules.gd`). Coverage (boards with at least one hinted deduction) is printed, not promised.
+11. After a solve on a board that can advance, Next reads "Next puzzle"; the status line says Tap Next. Unsolved boards keep "Next".

@@ -56,10 +56,37 @@ func _run()->void:
     expect(Rules.complete(app.level,app.state["entries"]),
         "first board solved through actual player controls")
     expect(not app.next_button.disabled,"correct solution unlocks next")
+    expect(app.next_button.text=="Next puzzle","solved board names the next step")
+    var solved_entries:Array=app.state["entries"].duplicate()
+    app._restart()
+    expect(app.state["entries"]==Rules.blank(app.level),"Restart clears the board")
+    app._undo()
+    expect(app.state["entries"]==solved_entries,"Undo reverts Restart")
     expect(FileAccess.file_exists(Progress.FILE_PATH),"successful input saved locally")
     app._next()
     await process_frame
     expect(app.state["level"]==1,"second original puzzle loads")
+    expect(app.next_button.text=="Next","unsolved board keeps the plain Next label")
+    app.motion.reduced_motion=true
+    var rng:=RandomNumberGenerator.new()
+    rng.seed=20261130
+    var walls_now:Dictionary=Rules.wall_map(app.level)
+    var open_cells:Array=[]
+    for i in range(app.cells.size()):
+        if not walls_now.has(i):open_cells.append(i)
+    var undo_failures:int=0
+    for step in range(300):
+        var prior:Array=app.state["entries"].duplicate()
+        app._tap(open_cells[rng.randi_range(0,open_cells.size()-1)])
+        if app.state["entries"]!=prior:
+            app._undo()
+            if app.state["entries"]!=prior:undo_failures+=1
+    expect(undo_failures==0,"300 random taps each undo back to the exact prior state")
+    app._show_hint()
+    expect(not app.hint_text.is_empty(),"Hint explains a deduction or says none is visible")
+    app._tap(open_cells[0])
+    expect(app.hint_text.is_empty() and app.hint_cell==-1,"any move clears the hint")
+    app.motion.reduced_motion=false
     app._previous()
     await process_frame
     expect(app.state["level"]==0,"Previous returns to first level")

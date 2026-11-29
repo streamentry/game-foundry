@@ -1,11 +1,10 @@
 extends Control
-## Independent touch-first original grid/movement research prototype.
+## Akari Evening: an original, touch-first Light Up puzzle. Pure rules live in rules.gd.
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
-const MODE:String="akari"
 ## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
 const BOARD_WIDTH:float=343.0
 const TITLE:String="Akari Evening"
@@ -23,6 +22,7 @@ const SUCCESS:Color=Color("#1F6B45")
 const ERROR:Color=Color("#A3262E")
 const FOCUS:Color=Color("#15034C")
 const DISABLED_BG:Color=Color("#E4DCC7")
+const HISTORY_LIMIT:int=60
 
 var state:Dictionary={}
 var level:Dictionary={}
@@ -35,7 +35,11 @@ var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var reduce_check:CheckButton
+## Hint state is display-only: it highlights one square and is cleared by any move.
+var hint_cell:int=-1
+var hint_text:String=""
 var motion:=Motion.new()
 
 func _ready()->void:
@@ -153,7 +157,7 @@ func _build_ui()->void:
     column.add_child(progress_label)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.",16))
+    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.",16))
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
     reduce_check.accessibility_name="Reduce motion"
@@ -166,6 +170,8 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
+    hint_button=_button("Hint",_show_hint)
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     var nav:=_row()
@@ -177,41 +183,25 @@ func _build_ui()->void:
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
-func _new_clue(text_value:String)->Button:
-    var button:=Button.new()
-    button.text=text_value
-    button.disabled=true
-    button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",16)
-    _style(button,SURFACE_ALT,INK)
-    return button
-
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    _clear_hint()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
     var n:int=int(level["size"])
-    grid.columns=n+1 if MODE=="nonogram" else n
-    if MODE=="nonogram":
-        grid.add_child(_new_clue("↘"))
-        for col in range(5):
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["cols"][col].map(func(k):return str(k))))))
-    for row in range(n):
-        if MODE=="nonogram":
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["rows"][row].map(func(k):return str(k))))))
-        for col in range(n):
-            var id:int=row*n+col
-            var item:=Button.new()
-            var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else Vector2(side,side)
-            item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
-            item.focus_mode=Control.FOCUS_ALL
-            item.pressed.connect(_tap.bind(id))
-            grid.add_child(item)
-            cells.append(item)
+    grid.columns=n
+    var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
+    for id in range(n*n):
+        var item:=Button.new()
+        item.custom_minimum_size=Vector2(side,side)
+        item.add_theme_font_size_override("font_size",19)
+        item.focus_mode=Control.FOCUS_ALL
+        item.pressed.connect(_tap.bind(id))
+        grid.add_child(item)
+        cells.append(item)
     _refresh()
     motion.stagger_in(cells)
 
@@ -227,23 +217,20 @@ func _newly_lit(before:Array)->Array:
         if not before.has(p):out.append(cells[p])
     return out
 
+func _push_history(snapshot:Array)->void:
+    history.append(snapshot)
+    if history.size()>HISTORY_LIMIT:history.pop_front()
+
 func _tap(index:int)->void:
-    if MODE=="akari" and int(Rules.blank(level)[index])==3:return
+    if Rules.wall_map(level).has(index):return
+    _clear_hint()
     var cell:Button=cells[index]
     motion.press(cell)
-    history.append(state["entries"].duplicate())
-    if history.size()>60:history.pop_front()
+    _push_history(state["entries"].duplicate())
     var was_complete:bool=Rules.complete(level,state["entries"])
     var lit_before:Array=_lit_cells()
-    var success:bool=false
-    if MODE=="pipe":
-        success=false
-    elif MODE=="sliding":
-        success=false
-    else:
-        var next:int=(int(state["entries"][index])+1)%3
-        success=Progress.update(state,index,next)
-    if not success:
+    var next:int=(int(state["entries"][index])+1)%3
+    if not Progress.update(state,index,next):
         history.pop_back()
         motion.shake(cell)
         return
@@ -258,16 +245,36 @@ func _tap(index:int)->void:
 
 func _undo()->void:
     if history.is_empty():return
+    _clear_hint()
     state["entries"]=history.pop_back()
     _save()
     _refresh()
 
+## Restart is itself undoable: the board before the restart goes on the history stack.
 func _restart()->void:
-    history.clear()
-    state["entries"]=Rules.blank(level)
-    _save()
+    _clear_hint()
+    var blank:Array=Rules.blank(level)
+    if state["entries"]!=blank:
+        _push_history(state["entries"].duplicate())
+        state["entries"]=blank
+        _save()
     _refresh()
     motion.stagger_in(cells)
+
+func _show_hint()->void:
+    if Rules.complete(level,state["entries"]):return
+    var found:Dictionary=Rules.hint(level,state["entries"])
+    if found.is_empty():
+        hint_cell=-1
+        hint_text="No single forced square is visible from the wall numbers yet. Try a lamp and use Undo if it leads nowhere."
+    else:
+        hint_cell=int(found["cell"])
+        hint_text=str(found["text"])
+    _refresh()
+
+func _clear_hint()->void:
+    hint_cell=-1
+    hint_text=""
 
 func _next()->void:
     if not Progress.can_advance(state):return
@@ -283,77 +290,57 @@ func _previous()->void:
     _load_level()
     motion.slide_swap(grid,-1)
 
-func _pipe_mark(kind:String,orientation:int)->String:
-    if kind=="E":return ["↑","→","↓","←"][orientation-1]
-    if kind=="I":return ["│","─"][orientation-1]
-    if kind=="L":return ["└","┌","┐","┘"][orientation-1]
-    return "?"
+## Describes one square for screen readers: its content plus whether it is lit.
+func _cell_state(value:int,lit:bool)->String:
+    var base:String="lamp" if value==1 else ("cross note" if value==2 else "empty")
+    if value!=1 and lit:
+        base="lit" if value==0 else base+", lit"
+    return base
 
 func _refresh()->void:
     heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    var filled:int=0
+    var walls:Dictionary=Rules.wall_map(level)
+    var n:int=int(level["size"])
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
         var tile:String=""
         var background:Color=SURFACE
         var foreground:Color=INK
-        var fixed:bool=false
-        var highlighted:bool=false
-        if MODE=="nonogram":
-            tile="■" if value==1 else ("×" if value==2 else "·")
-            if value==1:
-                background=ACCENT
-                foreground=SURFACE
-        elif MODE=="akari":
-            fixed=value==3
-            if fixed:
-                for pair in level["walls"]:
-                    if int(pair[0])==i:
-                        tile="▣ "+str(pair[1])
-                background=INK
-                foreground=SURFACE
-            else:
-                tile="☀" if value==1 else ("×" if value==2 else "·")
-                if value==1:
-                    background=LAMP
-                elif Rules.illuminated(level,state["entries"],i):
-                    background=SURFACE_ALT
-        elif MODE=="pipe":
-            var kind:String=str(level["types"][i])
-            tile=_pipe_mark(kind,value)+"\n"+("END" if kind=="E" else ("LINE" if kind=="I" else "BEND"))
-            background=SURFACE_ALT if kind=="E" else SURFACE
-        elif MODE=="sliding":
-            tile=" " if value==0 else str(value)
-            if value==0:
-                background=SURFACE_ALT
-                fixed=true
-            else:
-                highlighted=false
-                background=SURFACE if highlighted else SURFACE_ALT
-                fixed=not highlighted
-        if value>0 and not fixed:filled+=1
+        var lit:bool=value!=1 and Rules.illuminated(level,state["entries"],i)
+        var word:String=""
+        if walls.has(i):
+            tile="▣ "+str(walls[i])
+            background=INK
+            foreground=SURFACE
+            word="wall, needs %d"%int(walls[i])
+        else:
+            tile="☀" if value==1 else ("×" if value==2 else "·")
+            if value==1:background=LAMP
+            elif lit:background=SURFACE_ALT
+            word=_cell_state(value,lit)
+        if i==hint_cell:word+=", hint"
         item.text=tile
-        item.disabled=fixed
-        item.accessibility_name="Row %d, column %d, %s"%[
-            int(i/int(level["size"]))+1,i%int(level["size"])+1,tile.replace("\n"," ")]
-        _style(item,background,foreground,highlighted,false,background)
-    if MODE=="nonogram":
-        progress_label.text="%d/25 squares marked"%filled
-    elif MODE=="akari":
-        progress_label.text="%d lamps currently placed"%Rules.lamps(state["entries"]).size()
-    elif MODE=="sliding":
-        progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
-    else:
-        progress_label.text="Orient all nine tiles into one route."
-    var status:String=Rules.status(level,state["entries"])
+        item.disabled=walls.has(i)
+        item.accessibility_name="Row %d, column %d, %s"%[int(i/n)+1,i%n+1,word]
+        _style(item,background,foreground,i==hint_cell,false,background)
+    var lit_counts:Array=Rules.lit_count(level,state["entries"])
+    progress_label.text="%d of %d white squares lit  •  %d lamp(s)"%[int(lit_counts[0]),int(lit_counts[1]),Rules.lamps(state["entries"]).size()]
     var done:bool=Rules.complete(level,state["entries"])
+    var status:String=Rules.status(level,state["entries"])
     var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with("A numbered")
+    if done and Progress.can_advance(state):
+        status+=" Tap Next for the next board."
+    elif hint_text!="" and not broken:
+        status=hint_text
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
     status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else INK))
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=done
     prev_button.disabled=int(state["level"])==0
     next_button.disabled=not Progress.can_advance(state)
+    next_button.text="Next puzzle" if done and not next_button.disabled else "Next"
+    next_button.accessibility_name=next_button.text
 
 func _save()->void:
     if not Progress.save(state):push_warning(TITLE+" failed to save local progress.")
