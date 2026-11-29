@@ -204,17 +204,19 @@ Sixty authored boards, read from `scripts/level_factory.gd`. Every board is on t
 
 | Boards | Islands | Pairs (edges) | Total bridges | Doubles / singles / empty pairs in the answer |
 | --- | --- | --- | --- | --- |
-| 1–10 | 5–7 | 4–6 | 4–9 | 15 / 31 / 1 |
-| 11–20 | 5 | 4 | 5–8 | 21 / 19 / 0 |
-| 21–30 | 6 | 5–6 | 5–7 | 10 / 40 / 3 |
-| 31–40 | 6–7 | 5–7 | 6–9 | 19 / 37 / 2 |
-| 41–50 | 7–8 | 6–8 | 7–11 | 29 / 33 / 3 |
-| 51–60 | 8 | 7–9 | 8–13 | 25 / 46 / 9 |
+| 1–17 | 5 | 4–5 | 4–8 | 30 / 38 / 1 |
+| 18–31 | 6 | 5–6 | 5–9 | 23 / 47 / 4 |
+| 32–48 | 7 | 6–7 | 6–11 | 40 / 62 / 3 |
+| 49–60 | 8 | 7–9 | 7–13 | 26 / 59 / 10 |
 
-- **Introduce, then test, then combine:** not met as the checklist describes. Board 1 already has 7 islands and both single and double bridges. The first board that uses only singles is board 7 (Gull Reach) and only doubles is board 20 (Fennel Shallows). The first empty pair in an answer (a visible neighbour that must stay unbridged) is board 8 (Tern Steps). Only boards 58 and 59 contain two visible pairs that cross, so the no-crossing rule can matter there. The island count rises in steps (5 islands from board 3, 6 from 21, 7 from 35, 8 from 49), but board 6 jumps back to 7 islands and board 7 returns to 5.
-- **Breathers:** none are designated. Using a proxy of at most 5 islands and at most 5 total bridges, boards 7 to 12 are the only easy boards in the order. From board 13 to 60 no board meets that proxy, so the checklist's "easier board every 8–10 levels" is not met after board 12. Difficulty has not been measured beyond these counts.
+Bands are island counts in ascending order (5, 6, 7, 8 islands). The order was set in QA L6 by `breather_order()` in `tools/levelgen/bridge-isles.py`, which the generator runs before it writes `scripts/level_factory.gd`. Boards keep their content and names; only their positions changed. Board 1 is now Gull Reach (formerly board 7), and Harbor Entry moved to board 43.
+
+- **Introduce, then test, then combine:** not met as the checklist describes. Board 1 (Gull Reach) uses only single bridges. The first board with a double bridge is board 2 (Kelp Point), and the first board whose answer is only doubles is board 13 (Fennel Shallows). The first empty pair in an answer (a visible neighbour that must stay unbridged) is board 17 (Tern Steps). Only boards 56 and 59 contain two visible pairs that cross, so the no-crossing rule can matter there.
+- **Difficulty score:** `breather_score()` in the generator, mirrored in `tests/test_breathers.gd`. Score = 100 × solver search nodes on the whole board + total bridges in the reference answer (tie-break). Solver search nodes are the calls the exhaustive solver makes on each pair with 0, 1 or 2 bridges, pruned as in `Rules._search`, with no early stop. Board 1 scores 1304, the easiest on the board; board 60 scores 7307.
+- **Breathers:** positions 9, 18, 27, 36, 45 and 54 (1-based). Each breather is the easiest unplaced board in its band and scores below the mean of the four boards before it and below the next board. Scores (score; mean of the four before; next board): 9 Reed Walk 1305; 1306.00; 1306. 18 Heron Passage 1605; 2130.50; 1606. 27 Anchor Lane 1606; 1832.50; 2206. 36 Rowan Inlet 1906; 1908.25; 1909. 45 Still Waters 1907; 2509.75; 3107. 54 Ivy Steps 2208; 3185.00; 3409. The dips at 9 and at 36 are small, because search effort is flat within bands (9 is one tie-break step below its neighbours); the solver measure is a proxy and is not measured play time. `tests/test_breathers.gd` asserts a breather in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
+- Because the order moved, the two boards that need a plain (not forced) nudge are now 17 (Tern Steps) and 57 (Nightjar Reach); `tests/test_hints.gd` pins those indices.
 - **Names:** 60 names, all distinct, 9 to 16 characters long (counted from `scripts/level_factory.gd`). The names are short place-names (Harbor Entry, Still Waters, Heath Passage).
-- **Level 1 teaching:** board 1 (Harbor Entry) has 7 islands, 6 pairs and both bridge strengths, so it does not teach one rule alone. Changing it is a level change and is not part of this pass.
+- **Level 1 teaching:** board 1 (Gull Reach) has 5 islands, 4 pairs and single bridges only, so it teaches the connect-and-total rules without doubles. Harbor Entry, the former board 1 (7 islands, both strengths), is now board 43.
 
 ## Content runway
 

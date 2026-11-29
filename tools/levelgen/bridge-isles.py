@@ -7,6 +7,15 @@ mirrors games/bridge-isles/scripts/rules.gd, checks that no two boards are the
 same under rotation or reflection, then rewrites
 games/bridge-isles/scripts/level_factory.gd with the full FIXTURES constant.
 
+Breathers (QA checklist L6): main() reorders the sixty boards with breather_order().
+Boards keep their content and names. Bands are island counts in ascending order
+(5, 6, 7, 8 islands). Difficulty is breather_score(): the number of search nodes the
+exhaustive solver visits on the whole board (solver_effort), times 100, plus the total
+bridges in the reference answer as a tie-break. Breathers sit at positions 9, 18, 27,
+36, 45 and 54 (1-based); each is the easiest unplaced board of its band and scores below
+the mean of the four boards before it and below the board after it. Board 1 is the
+easiest board overall. tests/test_breathers.gd recomputes the same score in GDScript.
+
 Run from anywhere:  python3 tools/levelgen/bridge-isles.py
 """
 import json
@@ -22,6 +31,7 @@ POOL_PER_TIER = 40
 # (islands, new levels). Levels 1..6 are the shipped boards.
 TIERS = [(5, 14), (6, 14), (7, 14), (8, 12)]
 TOTAL = 60
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based positions
 
 FACTORY = Path(__file__).resolve().parents[2] / "games/bridge-isles/scripts/level_factory.gd"
 
@@ -233,6 +243,76 @@ def difficulty(vis, strengths):
     return total + doubles + 0.5 * len(vis)
 
 
+def solver_effort(nodes, clues, edges):
+    """Search nodes the exhaustive solver visits on the whole board, with no early stop.
+
+    Same recursion as count_solutions(), mirrored by Rules._search in rules.gd: one node
+    per call, pruned before the edge index is checked.
+    """
+    n, m = len(nodes), len(edges)
+    entries = [0] * m
+    visited = [0]
+
+    def search(k):
+        visited[0] += 1
+        deg = degrees(n, edges, entries)
+        for node in range(n):
+            if deg[node] > clues[node]:
+                return
+            remaining = sum(2 for j in range(k, m) if node in edges[j])
+            if deg[node] + remaining < clues[node]:
+                return
+        if k == m:
+            return
+        for s in range(3):
+            entries[k] = s
+            if s == 0 or no_crossing(nodes, edges, entries):
+                search(k + 1)
+        entries[k] = 0
+
+    search(0)
+    return visited[0]
+
+
+def breather_score(level):
+    """Difficulty for ordering: 100 * solver nodes + total bridges in the reference answer."""
+    return 100 * solver_effort(level["nodes"], level["clues"], level["edges"]) + sum(level["bridges"])
+
+
+def breather_order(levels):
+    """Reorder boards: island-count bands ascending; breathers take the easiest unplaced
+    board of their band, the other slots rise by score; board 1 is the easiest overall."""
+    scores = [breather_score(lv) for lv in levels]
+    rank = sorted(range(len(levels)), key=lambda i: (scores[i], i))
+    band_sizes = sorted({len(lv["nodes"]) for lv in levels})
+    assert len(band_sizes) and len(levels[rank[0]]["nodes"]) == band_sizes[0], "board 1 must be in the first band"
+    slot_of = {rank[0]: 0}
+    start = 0
+    for n in band_sizes:
+        members = [i for i in range(len(levels)) if len(levels[i]["nodes"]) == n]
+        end = start + len(members)
+        taken = set(slot_of.values())
+        free = [s for s in range(start, end) if s not in taken]
+        queue = [i for i in rank if len(levels[i]["nodes"]) == n and i not in slot_of]
+        assert len(queue) == len(free), "band %d slots do not match its boards" % n
+        for s in free:
+            if s + 1 in BREATHERS:
+                slot_of[queue.pop(0)] = s
+        for s in free:
+            if s + 1 not in BREATHERS:
+                slot_of[queue.pop(0)] = s
+        start = end
+    ordered = [levels[i] for i in sorted(slot_of, key=lambda i: slot_of[i])]
+    assert len(ordered) == len(levels)
+    scored = [breather_score(lv) for lv in ordered]
+    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        before = scored[p - 5:p - 1]
+        assert 4 * scored[p - 1] < sum(before), "breather %d is not below the four before it" % p
+        assert scored[p - 1] < scored[p], "breather %d is not below the board after it" % p
+    return ordered
+
+
 def generate_tier(rng, islands, need, seen_keys):
     pool = []
     attempts = 0
@@ -323,12 +403,14 @@ def main():
             levels.append(level)
     assert len(levels) == TOTAL, len(levels)
     assert len(list(names)) == 0, "unused names"
+    levels = breather_order(levels)
     verify(levels)
     FACTORY.write_text(factory_text(levels))
     for index, level in enumerate(levels, 1):
         total, doubles = stats(None, level["edges"], level["bridges"])
-        print("%2d %-18s islands=%d edges=%2d bridge_total=%2d doubles=%d solutions=1"
-              % (index, level["name"], len(level["nodes"]), len(level["edges"]), total, doubles))
+        print("%2d %-18s islands=%d edges=%2d bridge_total=%2d doubles=%d solutions=1 score=%d"
+              % (index, level["name"], len(level["nodes"]), len(level["edges"]), total, doubles,
+                 breather_score(level)))
     print("wrote %s with COUNT = %d" % (FACTORY, len(levels)))
     return 0
 
