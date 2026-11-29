@@ -46,7 +46,7 @@ a dot, clues show their number, and violations show a sentence in the status lin
 | Role | Size | Weight |
 | --- | --- | --- |
 | Title (puzzle line "See around the corners.") | 28 | 700 |
-| Heading (PUZZLE n OF 6 • name) | 16 | 600 |
+| Heading (PUZZLE n OF 60 • name) | 16 | 600 |
 | Body and rules | 15 | 400 |
 | Status line | 15 | 600 |
 | Button label | 16 | 600 |

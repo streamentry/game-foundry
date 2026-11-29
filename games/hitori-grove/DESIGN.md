@@ -53,7 +53,7 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 ## 4. Spacing and layout
 
 - Base unit 4 px. Side margin 18 px, top/bottom 24 px. Column rhythm 12 px.
-- Cell grid: 4 columns, 77 px cells, 4 px gap (320 px wide, fits 414 px with margin).
+- Cell grid: n columns (n = 4 to 7 by level), 4 px gap. Cells are 77 px on 4×4 and shrink to fit a 360 px content width on larger boards (68 px on 5×5, 56 px on 6×6, 48 px on 7×7), never below 44 px.
 - Minimum touch target 48 px (cells 77 px, buttons 54 px, check toggle 48 px high).
 - Layout scrolls vertically on short screens; nothing shrinks below 48 px.
 

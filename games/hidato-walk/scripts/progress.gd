@@ -4,7 +4,6 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://hidato_walk_v1.json"
-const MAX_VALUE: int = 16
 
 static func fresh() -> Dictionary:
     return {"version": VERSION, "level": 0, "unlocked": 1,
@@ -65,7 +64,7 @@ static func set_level(state: Dictionary, index: int) -> void:
 static func update(state: Dictionary, index: int, new_value: int) -> bool:
     var board: Dictionary = Factory.make(int(state["level"]))
     var fixed: Array = Rules.blank(board)
-    if index < 0 or index >= fixed.size() or new_value < 0 or new_value > MAX_VALUE:
+    if index < 0 or index >= fixed.size() or new_value < 0 or new_value > fixed.size():
         return false
     if int(fixed[index]) != 0:
         return false

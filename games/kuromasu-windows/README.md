@@ -6,7 +6,7 @@
 
 Shade black cells so black cells never share an edge, all white cells stay connected, and each numbered white square sees exactly its indicated white squares in its row and column.
 
-**Controls:** Tap a blank square black → white → unknown. Numbered clues remain fixed white; text reports sight-line and connectivity violations. Includes **6 original uniquely determined 4×4 visibility boards**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Controls:** Tap a blank square black → white → unknown. Numbered clues remain fixed white; text reports sight-line and connectivity violations. Includes **60 original uniquely determined visibility boards, 4×4 through 7×7**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 
@@ -19,7 +19,7 @@ godot --headless --path games/kuromasu-windows --script res://tests/test_progres
 godot --headless --path games/kuromasu-windows --script res://tests/test_scene.gd
 ```
 
-**Correctness:** independent exact-rule backtracking/brute-force solution-count tests verify one distinct legal solution per original board. UI smoke tests enter a full first-level solution via the player input route; save tests reject malformed local state. This does **not** establish human difficulty calibration.
+**Correctness:** an exhaustive offline solver (`tools/levelgen/kuromasu-windows.py`) proves one solution per original board, and tests re-check every board against the exact rules. UI smoke tests enter a full first-level solution via the player input route; save tests reject malformed local state. This does **not** establish human difficulty calibration.
 
 The [Kuromasu Windows Web Playtest workflow](../../.github/workflows/kuromasu-windows-preview.yml) exports one **downloadable** WebGL2 ZIP per successful run—not public hosting. Fully extract it, run `python3 serve.py`, then open **http://127.0.0.1:8000/** on that computer. Run `python3 serve.py --smoke` to verify assets load over HTTP. Direct `file://` opening may cause NetworkError. A hosted build can interpret `?level=4` challenge URLs; no public HTTPS deployment is included.
 

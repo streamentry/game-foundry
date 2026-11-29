@@ -190,7 +190,7 @@ func _load_level() -> void:
     _refresh()
 
 func _select_cell(index: int) -> void:
-    selected = clampi(index, 0, 8)
+    selected = clampi(index, 0, Rules.cell_count(level) - 1)
     _refresh()
     motion.press(board.cursor)
 
@@ -292,8 +292,9 @@ func _refresh() -> void:
     var total: int = 0
     for entry in state["entries"]:
         total += int(entry)
+    var n: int = Rules.size_of(level)
     progress_label.text = "%d line segments  •  selected square r%dc%d" % [
-        total, int(selected / 3) + 1, selected % 3 + 1]
+        total, int(selected / n) + 1, selected % n + 1]
     feedback.text = Rules.status(level, state["entries"])
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)

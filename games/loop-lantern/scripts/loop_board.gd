@@ -1,5 +1,5 @@
 extends Control
-## Original vector square-and-edge board; tap a square to select it.
+## Original vector square-and-edge board for 3x3 to 7x7 squares; tap a square to select it.
 signal cell_chosen(index: int)
 
 ## Palette harmonised with icon.png: plum ground, gold line, lavender guides.
@@ -10,10 +10,12 @@ const LOOP = Color("#FDD241")
 const DOTS = Color("#C9B3DE")
 const CURSOR_FILL = Color(1.0, 0.82, 0.26, 0.22)
 const CURSOR_EDGE = Color("#FDD241")
+const Rules = preload("res://scripts/rules.gd")
 
 var level: Dictionary = {}
 var entries: Array = []
 var selected: int = 0
+var edges: Array = []
 ## Visual-only selection square; a child Control so motion.gd can press/pop it.
 var cursor: Control
 
@@ -27,17 +29,25 @@ func _ready() -> void:
 func show_level(board: Dictionary, marks: Array, chosen: int) -> void:
     level = board
     entries = marks.duplicate()
+    edges = Rules.edge_vertices(level)
     selected = chosen
     queue_redraw()
     _place_cursor()
 
+func _n() -> int:
+    return Rules.size_of(level)
+
 func _place_cursor() -> void:
     if cursor == null:
         return
-    var cell: float = _side() / 3.0
-    cursor.position = _origin() + Vector2(selected % 3, int(selected / 3)) * cell
+    var n: int = _n()
+    if n == 0:
+        cursor.visible = false
+        return
+    var cell: float = _side() / float(n)
+    cursor.position = _origin() + Vector2(selected % n, int(selected / n)) * cell
     cursor.size = Vector2.ONE * cell
-    cursor.visible = not level.is_empty()
+    cursor.visible = true
     cursor.queue_redraw()
 
 func _draw_cursor() -> void:
@@ -51,52 +61,43 @@ func _origin() -> Vector2:
     return (size - Vector2.ONE * _side()) * 0.5
 
 func _vertex(index: int) -> Vector2:
-    return _origin() + Vector2(float(index % 4), float(int(index / 4))) * (_side() / 3.0)
+    var stride: int = _n() + 1
+    return _origin() + Vector2(float(index % stride), float(int(index / stride))) * (_side() / float(_n()))
 
 func _draw() -> void:
-    if level.is_empty():
+    if level.is_empty() or _n() == 0:
         return
+    var n: int = _n()
     draw_rect(Rect2(_origin(), Vector2.ONE * _side()), PAPER)
-    var cell: float = _side() / 3.0
+    var cell: float = _side() / float(n)
     var font: Font = ThemeDB.fallback_font
-    for id in range(9):
+    var font_px: int = clampi(int(cell * 0.62), 18, 31)
+    for id in range(n * n):
         var clue: int = int(level["clues"][id])
         if clue < 0:
             continue
-        var row: int = int(id / 3)
-        var col: int = id % 3
+        var row: int = int(id / n)
+        var col: int = id % n
         var center: Vector2 = _origin() + (Vector2(col, row) + Vector2(0.5, 0.5)) * cell
         var label: String = str(clue)
-        var dimensions: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 31)
+        var dimensions: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px)
         draw_string(font, center + Vector2(-dimensions.x * 0.5, dimensions.y * 0.35),
-            label, HORIZONTAL_ALIGNMENT_LEFT, -1, 31, INK)
+            label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, INK)
     for edge_id in range(entries.size()):
-        var a: Array = _edge_endpoints(edge_id)
+        var a: Array = edges[edge_id]
         draw_line(_vertex(int(a[0])), _vertex(int(a[1])),
             LOOP if int(entries[edge_id]) == 1 else GUIDES,
             7.0 if int(entries[edge_id]) == 1 else 2.0, true)
-    for point in range(16):
+    for point in range((n + 1) * (n + 1)):
         draw_circle(_vertex(point), 3.5, DOTS)
 
-func _edge_endpoints(id: int) -> Array:
-    var i: int = 0
-    for row in range(4):
-        for col in range(4):
-            var v: int = row * 4 + col
-            if col < 3:
-                if i == id:
-                    return [v, v + 1]
-                i += 1
-            if row < 3:
-                if i == id:
-                    return [v, v + 4]
-                i += 1
-    return []
-
 func _select_at(position: Vector2) -> void:
+    var n: int = _n()
+    if n == 0:
+        return
     var p: Vector2 = (position - _origin()) / _side()
     if p.x >= 0.0 and p.x < 1.0 and p.y >= 0.0 and p.y < 1.0:
-        cell_chosen.emit(clampi(int(p.y * 3.0), 0, 2) * 3 + clampi(int(p.x * 3.0), 0, 2))
+        cell_chosen.emit(clampi(int(p.y * n), 0, n - 1) * n + clampi(int(p.x * n), 0, n - 1))
 
 func _gui_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:

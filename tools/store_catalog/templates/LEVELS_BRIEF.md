@@ -16,6 +16,9 @@ The founder's rule: every game needs at least 50 levels; players currently run o
 - **Words:** word games use only common, everyday, inoffensive English words that a general adult audience knows. Hand-curate the word list inside the generator; never pull obscure words from `/usr/share/dict`.
 - **Names:** each level keeps a short, original, distinct name in the game's existing tone (look at the current names).
 - **No duplicates:** no two levels identical (including rotations/reflections where cheap to check).
+- **Keep in-game verification:** if the tests already count solutions with the game's own solver, keep that check for every level. If it becomes too slow on bigger boards, make the solver smarter (backtracking with pruning); never delete the check.
+- **Readable text:** all on-board text (clues, numbers, letters) stays at **16 px or larger**. If a bigger board would force smaller text, use a smaller board.
+- **No leftovers:** do not leave background processes running when you finish. You may update the level-count wording in the game's own README.md and DESIGN.md.
 
 ## Method
 1. Read `games/<slug>/scripts/*factory*.gd`, the rules script, `progress.gd`, `main.gd`, and every test in `games/<slug>/tests/`. Understand the exact data format and how `reference_solution` is checked.

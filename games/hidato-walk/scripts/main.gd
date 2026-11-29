@@ -1,5 +1,6 @@
 extends Control
 ## Hidato Walk: standalone Godot 4.7.2 player scene; no account or timer.
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -26,6 +27,10 @@ var selected: int = -1
 var history: Array = []
 var cells: Array = []
 var grid: GridContainer
+var pad: GridContainer
+var intro: Label
+var footnote: Label
+var cell_px: int = 71
 var heading: Label
 var progress_label: Label
 var feedback: Label
@@ -158,6 +163,7 @@ func _build_ui() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     scroll.add_child(margin)
@@ -170,14 +176,14 @@ func _build_ui() -> void:
     margin.add_child(column)
     column.add_child(_label("HIDATO WALK / NUMBER TRAILS", 12, ACCENT))
     column.add_child(_label("Every step touches the next.", 27))
-    column.add_child(_label("Fill 1 through 16. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.", 15))
+    intro = _label("", 15)
+    column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
     grid = GridContainer.new()
-    grid.columns = 4
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
     centered.add_child(grid)
@@ -185,14 +191,11 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 15)
     column.add_child(feedback)
-    var pad := GridContainer.new()
-    pad.columns = 4
+    pad = GridContainer.new()
     pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     pad.add_theme_constant_override("h_separation", 7)
     pad.add_theme_constant_override("v_separation", 7)
     column.add_child(pad)
-    for digit in range(1, 17):
-        pad.add_child(_button(str(digit), _enter.bind(digit), true))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -218,7 +221,8 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("A diagonal corner counts as touching. Every number from 1 through 16 belongs exactly once. No timer or forced assistance.", 13))
+    footnote = _label("", 13)
+    column.add_child(footnote)
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)
@@ -227,7 +231,7 @@ func _clue(label: String) -> Label:
 
 func _add_cell(index: int) -> void:
     var cell := Button.new()
-    cell.custom_minimum_size = Vector2(71, 71)
+    cell.custom_minimum_size = Vector2(cell_px, cell_px)
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 23)
     cell.pressed.connect(_select.bind(index))
@@ -244,7 +248,20 @@ func _load_level() -> void:
         grid.remove_child(child)
         child.queue_free()
     cells.clear()
-    for index in range(16):
+    var side: int = Rules.side(level)
+    var total: int = side * side
+    # 6x6 boards use smaller squares; every square stays at least 44 px.
+    cell_px = 71 if side <= 5 else 60
+    grid.columns = side
+    pad.columns = side
+    for child in pad.get_children():
+        pad.remove_child(child)
+        child.queue_free()
+    for digit in range(1, total + 1):
+        pad.add_child(_button(str(digit), _enter.bind(digit), true))
+    intro.text = "Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number." % total
+    footnote.text = "A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance." % total
+    for index in range(total):
         _add_cell(index)
 
     _refresh()
@@ -282,8 +299,9 @@ func _is_conflict(message: String) -> bool:
 ## Cells in path order (the cell holding 1, then 2, ... 16) for the solve sweep.
 func _trail_order() -> Array:
     var ordered: Array = []
-    for n in range(1, 17):
-        for id in range(16):
+    var total: int = Rules.cell_count(level)
+    for n in range(1, total + 1):
+        for id in range(total):
             if int(state["entries"][id]) == n:
                 ordered.append(cells[id])
     return ordered
@@ -328,8 +346,10 @@ func _refresh() -> void:
     heading.text = "PUZZLE %d OF %d  •  %s" % [
         int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     var solved: bool = Rules.complete(level, state["entries"])
+    var side: int = Rules.side(level)
+    var total: int = side * side
     var filled: int = 0
-    for id in range(16):
+    for id in range(total):
         var cell: Button = cells[id]
         var digit: int = int(state["entries"][id])
         var fixed: bool = int(Rules.blank(level)[id]) != 0
@@ -344,11 +364,11 @@ func _refresh() -> void:
             border_width = 3
         cell.text = str(digit) if digit > 0 else "·"
         cell.accessibility_name = "Row %d, column %d, %s%s" % [
-            int(id / 4) + 1, id % 4 + 1,
+            int(id / side) + 1, id % side + 1,
             str(digit) if digit > 0 else "empty",
             ", given" if fixed else ""]
         _style_button(cell, background, INK, border_width)
-    progress_label.text = "%d of 16 squares filled" % filled
+    progress_label.text = "%d of %d squares filled" % [filled, total]
     var message: String = Rules.status(level, state["entries"])
     feedback.text = message
     var message_color: Color = INK

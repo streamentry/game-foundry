@@ -37,7 +37,7 @@ func _run() -> void:
     app._restart()
     for id in Factory.reference_edges(0):
         var found: bool = false
-        for cell in range(9):
+        for cell in range(Rules.cell_count(app.level)):
             var border: Array = Rules.cell_edges(app.level, cell)
             for side in range(4):
                 if int(border[side]) == int(id):

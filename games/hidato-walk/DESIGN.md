@@ -56,7 +56,7 @@ numbers. Solved = "Complete!" text, not just the colour change.
 | --- | --- | --- | --- |
 | Eyebrow | 12 | regular | accent colour, uppercase label |
 | Headline | 27 | regular | "Every step touches the next." |
-| Heading (puzzle name) | 16 | regular | "PUZZLE n OF 6 • name" |
+| Heading (puzzle name) | 16 | regular | "PUZZLE n OF 60 • name" |
 | Body / status | 15 | regular | instructions, progress, status |
 | Button label | 17 | regular | keypad, actions |
 | Cell digit | 23 | regular | number inside a 71 px square |
@@ -81,7 +81,7 @@ screen scrolls rather than shrinking type.
   `focus` ring, transparent fill. Empty shows a middle dot `·`.
 - **Given / clue cell:** `surface_alt` fill, 2 px `ink` border, radius 12, always disabled
   (not tappable), same disabled look in all states.
-- **Keypad (1–16) buttons:** primary style: `accent` fill, `accent_ink` text, radius 10.
+- **Keypad (1 to the board's last number, 16/25/36) buttons:** primary style: `accent` fill, `accent_ink` text, radius 10.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill,
   1 px `border`, `ink` text, radius 10.
 - **Primary navigation (Next puzzle):** primary style when available; `disabled_bg`/

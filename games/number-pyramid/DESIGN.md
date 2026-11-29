@@ -44,10 +44,10 @@ Godot fallback sans-serif, bold for headings.
 | --- | --- | --- |
 | Title (headline) | 27 | bold |
 | Heading (puzzle line) | 16 | bold |
-| Body / instructions | 15 | bold/regular |
+| Body / instructions | 16 | bold/regular |
 | Button label | 17 | bold |
-| Caption / kicker | 12 | bold |
-| Helper note | 13 | regular |
+| Caption / kicker | 16 | bold |
+| Helper note | 16 | regular |
 | Stone digits (pyramid) | 19 | bold |
 
 ## 4. Spacing and layout

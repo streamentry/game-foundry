@@ -3,14 +3,15 @@ extends Control
 ## Every number preview is derived from the same exact-run rules as CI.
 ## Motion is visual only (scripts/motion.gd); game state updates before any animation.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/kakuro_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
-const GRID_SIZE: int = 5
-const CELL_PX: int = 69
+## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
+const CELL_PX_BY_SIZE: Dictionary = {5: 69, 6: 58, 7: 50}
 
 # Navy, cream and gold, drawn from the icon. Tokens are documented in DESIGN.md section 2.
 const PAPER := Color("#F2E9D2")
@@ -221,6 +222,7 @@ func _build_ui() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -248,7 +250,6 @@ func _build_ui() -> void:
     board_frame.add_theme_stylebox_override("panel", _box(CLUE, CLEAR, 0, 14, 6))
     center.add_child(board_frame)
     board_grid = GridContainer.new()
-    board_grid.columns = GRID_SIZE
     board_grid.add_theme_constant_override("h_separation", 3)
     board_grid.add_theme_constant_override("v_separation", 3)
     board_frame.add_child(board_grid)
@@ -326,9 +327,12 @@ func _load_level(slide_direction: int = 0) -> void:
         board_grid.remove_child(child)
         child.queue_free()
     cells.clear()
-    for index in range(int(level["size"]) * int(level["size"])):
+    var board_size: int = int(level["size"])
+    var cell_px: int = int(CELL_PX_BY_SIZE.get(board_size, 50))
+    board_grid.columns = board_size
+    for index in range(board_size * board_size):
         var item := Button.new()
-        item.custom_minimum_size = Vector2(CELL_PX, CELL_PX)
+        item.custom_minimum_size = Vector2(cell_px, cell_px)
         item.focus_mode = Control.FOCUS_ALL
         item.add_theme_font_override("font", serif)
         item.add_theme_font_size_override("font_size", 24)
@@ -496,6 +500,7 @@ func _refresh() -> void:
     heading.text = "BOARD %d OF %d  •  %s" % [
         int(state["level"]) + 1, Factory.COUNT, level["name"]]
     var peers: Dictionary = _peer_indices()
+    var board_size: int = int(level["size"])
     var filled: int = 0
     var total: int = 0
     for index in range(cells.size()):
@@ -511,7 +516,7 @@ func _refresh() -> void:
             item.text = str(number) if number > 0 else ""
             item.add_theme_font_size_override("font_size", 24)
             item.accessibility_name = "Row %d, column %d, %s" % [
-                int(index / GRID_SIZE) + 1, index % GRID_SIZE + 1, ("digit %d" % number if number > 0 else "empty")]
+                int(index / board_size) + 1, index % board_size + 1, ("digit %d" % number if number > 0 else "empty")]
             item.accessibility_description = "Select this cell; the two crossing clues appear beneath the grid."
         else:
             var sums: Dictionary = _clue_description(index)
@@ -523,7 +528,7 @@ func _refresh() -> void:
             item.text = "\n".join(mark)
             item.add_theme_font_size_override("font_size", 15)
             item.accessibility_name = "Clue row %d, col %d: down %d, across %d" % [
-                int(index / GRID_SIZE) + 1, index % GRID_SIZE + 1, sums["D"], sums["A"]]
+                int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]]
 
     progress_label.text = "%d of %d digits placed" % [filled, total]
     undo_button.disabled = history.is_empty()
@@ -534,7 +539,7 @@ func _refresh() -> void:
         var info: Dictionary = Rules.candidates(level, state["entries"], selected)
         var crossing: Dictionary = Rules.intersecting(level, selected)
         inspector_title.text = "Compass  •  row %d, column %d" % [
-            int(selected / GRID_SIZE) + 1, selected % GRID_SIZE + 1]
+            int(selected / board_size) + 1, selected % board_size + 1]
         inspector_across.text = "→ Across %d: possible %s" % [
             crossing["across"]["target"], _format_candidates(info["across"])]
         inspector_down.text = "↓ Down %d: possible %s" % [

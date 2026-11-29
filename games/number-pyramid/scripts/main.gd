@@ -144,9 +144,9 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("NUMBER PYRAMID / STONES OF SUM",12,INK_MUTED))
+    column.add_child(_label("NUMBER PYRAMID / STONES OF SUM",16,INK_MUTED))
     column.add_child(_label("Build from the foundation.",27))
-    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).",15))
+    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).",16))
     heading=_label("",16)
     column.add_child(heading)
     var centered:=CenterContainer.new()
@@ -161,9 +161,9 @@ func _build_ui()->void:
     holder.add_child(grid)
     preview=_label("",16,INK_MUTED)
     column.add_child(preview)
-    progress_label=_label("",15)
+    progress_label=_label("",16)
     column.add_child(progress_label)
-    feedback=_label("",15)
+    feedback=_label("",16)
     column.add_child(feedback)
     var keypad:=GridContainer.new()
     keypad.columns=5 if MODE=="vowel" else (3 if MODE=="pyramid" else 4)
@@ -175,7 +175,7 @@ func _build_ui()->void:
     for i in range(labels.size()):
         keypad.add_child(_button(str(labels[i]),_enter.bind(i+1),true))
     column.add_child(keypad)
-    column.add_child(_label("The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.",13))
+    column.add_child(_label("The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.",16))
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.accessibility_name="Reduce motion"

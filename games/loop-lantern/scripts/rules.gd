@@ -1,16 +1,37 @@
 extends RefCounted
-## Slitherlink: each clue counts selected cell edges, every used vertex has
-## degree exactly two, and all selected edges form ONE nonempty closed loop.
+## Slitherlink on an N x N grid of squares (N = 3..7): each clue counts selected
+## square sides, every used corner has degree exactly two, and all selected
+## sides form ONE nonempty closed loop.
 
-static func edge_vertices(_level: Dictionary) -> Array:
+const MIN_SIZE: int = 3
+const MAX_SIZE: int = 7
+
+static func size_of(level: Dictionary) -> int:
+    var n: int = int(level.get("size", 0))
+    return n if n >= MIN_SIZE and n <= MAX_SIZE else 0
+
+static func cell_count(level: Dictionary) -> int:
+    var n: int = size_of(level)
+    return n * n
+
+static func vertex_count(level: Dictionary) -> int:
+    var n: int = size_of(level)
+    return (n + 1) * (n + 1)
+
+## Edges are listed per corner in row-major order: the right side (when not on
+## the last column), then the down side (when not on the last row).
+static func edge_vertices(level: Dictionary) -> Array:
     var edges: Array = []
-    for row in range(4):
-        for col in range(4):
-            var vertex: int = row * 4 + col
-            if col < 3:
+    var n: int = size_of(level)
+    if n == 0:
+        return edges
+    for row in range(n + 1):
+        for col in range(n + 1):
+            var vertex: int = row * (n + 1) + col
+            if col < n:
                 edges.append([vertex, vertex + 1])
-            if row < 3:
-                edges.append([vertex, vertex + 4])
+            if row < n:
+                edges.append([vertex, vertex + n + 1])
     return edges
 
 static func blank(level: Dictionary) -> Array:
@@ -31,10 +52,11 @@ static func valid_entries(level: Dictionary, raw: Variant) -> bool:
     return true
 
 static func valid_level(level: Dictionary) -> bool:
-    if int(level.get("size", -1)) != 3 or typeof(level.get("clues")) != TYPE_ARRAY or level["clues"].size() != 9:
+    var cells: int = cell_count(level)
+    if cells == 0 or typeof(level.get("clues")) != TYPE_ARRAY or level["clues"].size() != cells:
         return false
     for clue in level["clues"]:
-        if int(clue) < -1 or int(clue) > 3:
+        if int(clue) < -1 or int(clue) > 4:
             return false
     return true
 
@@ -47,16 +69,18 @@ static func _find_edge(level: Dictionary, a: int, b: int) -> int:
     return -1
 
 static func cell_edges(level: Dictionary, cell: int) -> Array:
-    if cell < 0 or cell >= 9:
+    var n: int = size_of(level)
+    if cell < 0 or cell >= n * n:
         return []
-    var row: int = int(cell / 3)
-    var col: int = cell % 3
-    var v: int = row * 4 + col
+    var stride: int = n + 1
+    var row: int = int(cell / n)
+    var col: int = cell % n
+    var v: int = row * stride + col
     # Top, right, bottom, left
     return [_find_edge(level, v, v + 1),
-        _find_edge(level, v + 1, v + 5),
-        _find_edge(level, v + 4, v + 5),
-        _find_edge(level, v, v + 4)]
+        _find_edge(level, v + 1, v + stride + 1),
+        _find_edge(level, v + stride, v + stride + 1),
+        _find_edge(level, v, v + stride)]
 
 static func degree(entries: Array, vertex: int, graph: Array) -> int:
     var count: int = 0
@@ -66,7 +90,7 @@ static func degree(entries: Array, vertex: int, graph: Array) -> int:
     return count
 
 static func clues_respected(level: Dictionary, entries: Array) -> bool:
-    for cell in range(9):
+    for cell in range(cell_count(level)):
         var clue: int = int(level["clues"][cell])
         if clue < 0:
             continue
@@ -87,7 +111,7 @@ static func complete(level: Dictionary, entries: Array) -> bool:
             used.append(i)
     if used.size() < 4:
         return false
-    for vertex in range(16):
+    for vertex in range(vertex_count(level)):
         var d: int = degree(entries, vertex, graph)
         if d != 0 and d != 2:
             return false
@@ -114,7 +138,8 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
         return "One closed loop, every visible clue satisfied."
-    for cell in range(9):
+    var graph: Array = edge_vertices(level)
+    for cell in range(cell_count(level)):
         var clue: int = int(level["clues"][cell])
         if clue < 0:
             continue
@@ -123,61 +148,130 @@ static func status(level: Dictionary, entries: Array) -> String:
             count += int(entries[edge])
         if count > clue:
             return "A square has more sides than its clue allows."
-    for vertex in range(16):
-        if degree(entries, vertex, edge_vertices(level)) > 2:
+    for vertex in range(vertex_count(level)):
+        if degree(entries, vertex, graph) > 2:
             return "The line branches. A loop cannot branch."
     return "Select a square, then tap a side to draw or erase it."
 
+## Counts loops that satisfy every visible clue, stopping at `limit`. Sides are
+## decided in graph order; each square's count and each corner's degree prune
+## the search, then a finished set must form one connected loop.
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
         return 0
     var graph: Array = edge_vertices(level)
-    var unique: Dictionary = {}
-    var result: Dictionary = {"count": 0}
-    # Count all simple cycles without treating reverse traversal as distinct.
-    for start in range(16):
-        var visited: Dictionary = {start: true}
-        _cycles(level, graph, start, start, visited, [], unique, result, limit)
-        if int(result["count"]) >= limit:
-            break
-    return int(result["count"])
+    var edge_total: int = graph.size()
+    var cells: int = cell_count(level)
+    var cells_of_edge: Array = []
+    cells_of_edge.resize(edge_total)
+    for e in range(edge_total):
+        cells_of_edge[e] = []
+    for cell in range(cells):
+        for e in cell_edges(level, cell):
+            cells_of_edge[int(e)].append(cell)
+    var last_edge: Array = []
+    last_edge.resize(vertex_count(level))
+    last_edge.fill(-1)
+    for e in range(edge_total):
+        for v in graph[e]:
+            last_edge[int(v)] = e
+    var closing: Array = []
+    closing.resize(edge_total)
+    for e in range(edge_total):
+        closing[e] = []
+    for v in range(vertex_count(level)):
+        if last_edge[v] >= 0:
+            closing[last_edge[v]].append(v)
+    var search: Dictionary = {
+        "graph": graph, "edge_count": edge_total, "clues": level["clues"],
+        "cells_of_edge": cells_of_edge, "closing": closing,
+        "marked": _zeros(cells), "unknown": _fours(cells),
+        "deg": _zeros(vertex_count(level)), "val": _zeros(edge_total),
+    }
+    var state: Dictionary = {"found": 0, "limit": limit}
+    _search(search, state, 0)
+    return int(state["found"])
 
-static func _cycles(level: Dictionary, graph: Array, start: int, at: int,
-        seen_vertices: Dictionary, path: Array, seen_cycles: Dictionary,
-        result: Dictionary, limit: int) -> void:
-    if int(result["count"]) >= limit:
+static func _zeros(count: int) -> Array:
+    var values: Array = []
+    values.resize(count)
+    values.fill(0)
+    return values
+
+static func _fours(count: int) -> Array:
+    var values: Array = []
+    values.resize(count)
+    values.fill(4)
+    return values
+
+static func _search(s: Dictionary, state: Dictionary, e: int) -> void:
+    if int(state["found"]) >= int(state["limit"]):
         return
-    for edge_id in range(graph.size()):
-        var e: Array = graph[edge_id]
-        var other: int = -1
-        if int(e[0]) == at:
-            other = int(e[1])
-        elif int(e[1]) == at:
-            other = int(e[0])
-        if other < 0:
+    if e == int(s["edge_count"]):
+        if _single_loop(s):
+            state["found"] = int(state["found"]) + 1
+        return
+    var graph: Array = s["graph"]
+    var a: int = int(graph[e][0])
+    var b: int = int(graph[e][1])
+    var touching: Array = s["cells_of_edge"][e]
+    for x in [0, 1]:
+        s["val"][e] = x
+        for c in touching:
+            s["unknown"][c] -= 1
+            s["marked"][c] += x
+        if x == 1:
+            s["deg"][a] += 1
+            s["deg"][b] += 1
+        if _consistent(s, e, touching):
+            _search(s, state, e + 1)
+        if x == 1:
+            s["deg"][a] -= 1
+            s["deg"][b] -= 1
+        for c in touching:
+            s["unknown"][c] += 1
+            s["marked"][c] -= x
+        s["val"][e] = 0
+        if int(state["found"]) >= int(state["limit"]):
+            return
+
+static func _consistent(s: Dictionary, e: int, touching: Array) -> bool:
+    for c in touching:
+        var clue: int = int(s["clues"][c])
+        if clue >= 0 and (int(s["marked"][c]) > clue or int(s["marked"][c]) + int(s["unknown"][c]) < clue):
+            return false
+    var graph: Array = s["graph"]
+    for v in graph[e]:
+        if int(s["deg"][v]) > 2:
+            return false
+    for v in s["closing"][e]:
+        var d: int = int(s["deg"][v])
+        if d != 0 and d != 2:
+            return false
+    return true
+
+static func _single_loop(s: Dictionary) -> bool:
+    var graph: Array = s["graph"]
+    var used: Array = []
+    for i in range(int(s["edge_count"])):
+        if int(s["val"][i]) == 1:
+            used.append(i)
+    if used.is_empty():
+        return false
+    var reached: Dictionary = {}
+    var stack: Array = [int(graph[used[0]][0])]
+    while not stack.is_empty():
+        var here: int = stack.pop_back()
+        if reached.has(here):
             continue
-        if other == start:
-            if path.size() < 3:
-                continue
-            var cycle: Array = path.duplicate()
-            cycle.append(edge_id)
-            cycle.sort()
-            var key: String = str(cycle)
-            if seen_cycles.has(key):
-                continue
-            seen_cycles[key] = true
-            var entries: Array = blank(level)
-            for marked in cycle:
-                entries[int(marked)] = 1
-            if complete(level, entries):
-                result["count"] = int(result["count"]) + 1
-                if int(result["count"]) >= limit:
-                    return
-        elif other > start and not seen_vertices.has(other):
-            seen_vertices[other] = true
-            path.append(edge_id)
-            _cycles(level, graph, start, other, seen_vertices, path, seen_cycles, result, limit)
-            path.pop_back()
-            seen_vertices.erase(other)
-            if int(result["count"]) >= limit:
-                return
+        reached[here] = true
+        for id in used:
+            var edge: Array = graph[id]
+            if int(edge[0]) == here and not reached.has(edge[1]):
+                stack.append(edge[1])
+            if int(edge[1]) == here and not reached.has(edge[0]):
+                stack.append(edge[0])
+    for id in used:
+        if not reached.has(graph[id][0]) or not reached.has(graph[id][1]):
+            return false
+    return true

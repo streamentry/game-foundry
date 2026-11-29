@@ -1,5 +1,6 @@
 extends Control
 ## Original independent offline-first mobile puzzle experiment.
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -23,6 +24,9 @@ const SUCCESS: Color = Color("#9BE7C4")
 const ERROR: Color = Color("#FF9E8C")
 const WHITE: Color = Color("#FFFFFF")        # legacy modes only
 const CELL_SIDE: int = 76
+## 414-px portrait screen minus 16 px gutters on each side; boards up to 7x7 keep
+## every cell at or above 48 px (7 * 48 + 6 * 4 gaps fits).
+const BOARD_WIDTH: int = 382
 
 var state: Dictionary = {}
 var level: Dictionary = {}
@@ -163,6 +167,7 @@ func _build_ui() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -233,10 +238,26 @@ func _clue() -> Label:
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 
+func _cell_side(n: int) -> int:
+    return mini(CELL_SIDE, (BOARD_WIDTH - (n - 1) * 4) / n)
+
+## Caption size shrinks with the board so "WHITE" still fits its cell.
+func _cell_font(n: int) -> int:
+    if MODE in ["kropki-pairs", "ripple-rooms", "battleship-harbor"]:
+        return 17
+    if n <= 4:
+        return 21
+    if n == 5:
+        return 17
+    if n == 6:
+        return 15
+    return 13
+
 func _add_cell(index: int) -> void:
+    var n: int = int(level["size"])
     var item := Button.new()
-    item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
-    item.add_theme_font_size_override("font_size", 17 if MODE in ["kropki-pairs", "ripple-rooms", "battleship-harbor"] else 21)
+    item.custom_minimum_size = Vector2(_cell_side(n), _cell_side(n))
+    item.add_theme_font_size_override("font_size", _cell_font(n))
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
     grid.add_child(item)
@@ -302,7 +323,7 @@ func _animate_tap(index: int, value: int, was_done: bool) -> void:
         motion.celebrate(self, board_holder.get_global_rect().get_center(), [ACCENT, SUCCESS, SECONDARY])
 
 func _touches_black(index: int) -> bool:
-    for q in Rules.neighbors(index):
+    for q in Rules.neighbors(index, int(level["size"])):
         if int(state["entries"][q]) == 1:
             return true
     return false
@@ -445,7 +466,7 @@ func _refresh() -> void:
             right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
         progress_label.text = "%d of 6 ship squares marked" % ships
     else:
-        progress_label.text = "%d of 16 cells decided" % filled
+        progress_label.text = "%d of %d cells decided" % [filled, cells.size()]
     if MODE == "kropki-pairs":
         var details: PackedStringArray = []
         for dot in level["dots"]:

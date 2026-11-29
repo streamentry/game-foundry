@@ -17,7 +17,7 @@ func _initialize() -> void:
         expect(Rules.valid_level(level), "board %d has well-defined crossing runs" % i)
         var answer: Array = Rules.empty_entries(level)
         for record in Factory.reference_answer(i):
-            answer[int(record[0]) * 5 + int(record[1])] = int(record[2])
+            answer[int(record[0]) * int(level["size"]) + int(record[1])] = int(record[2])
         expect(Rules.complete(level, answer), "board %d reference solves every sum" % i)
         expect(Rules.count_solutions(level, 2) == 1, "board %d has exactly one answer" % i)
         var fingerprint: String = str(level["mask"]) + str(level["runs"])

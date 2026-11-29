@@ -66,7 +66,7 @@ printed-puzzle, not as default UI.
 ## 4. Spacing and layout
 
 - Base unit 4 px; section rhythm 10 px; page gutters 16 px horizontal, 17 px top, 25 px bottom.
-- Board gap 3 px; cell 69 × 69 logical px on a 414 × 896 base (scroll on short screens).
+- Board gap 3 px; cell 69 × 69 logical px on 5×5, 58 × 58 on 6×6 and 50 × 50 on 7×7 boards, on a 414 × 896 base (scroll on short screens).
 - Keypad gap 7 px; action row gap 8 px.
 - Minimum touch target 48 px; all buttons are 52 px tall.
 - Corner radius: 12 px for buttons and panels, 7 px for board cells (cells stay flatter than

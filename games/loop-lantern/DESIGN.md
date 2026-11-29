@@ -55,7 +55,7 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 | Kicker | 12 | regular, gold | "LOOP LANTERN / FIND THE WAY AROUND" |
 | Title | 27 | regular | "One line. One complete loop." |
 | Body | 15 | regular | Instructions, status |
-| Heading | 16 | regular | "LOOP n OF 6 • name", progress count |
+| Heading | 16 | regular | "LOOP n OF 60 • name", progress count |
 | Button | 16 | regular | All buttons (min 54 px tall) |
 | Caption | 13 | regular, ink_muted | Helper notes |
 | Cell digit | 31 | regular | Clue numbers on the board |

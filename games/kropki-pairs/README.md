@@ -6,7 +6,7 @@
 
 Fill 1–4 once per row and column; white dots mean consecutive digits, black dots exact 2:1 ratios. Undotted edges are unconstrained.
 
-**Controls:** Tap an editable square, then a digit on the large four-key pad. In-square →W and ↓B labels plus an inspector identify dot relations. Includes **6 unique original 4×4 positive-dot Latin boards**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Controls:** Tap an editable square, then a digit on the large four-key pad. In-square →W and ↓B labels plus an inspector identify dot relations. Includes **60 unique original 4×4 positive-dot Latin boards**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 

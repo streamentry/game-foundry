@@ -1,5 +1,6 @@
 extends Control
 ## Independently branded and controlled GDScript Hitori Grove research prototype.
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -134,6 +135,7 @@ func _build_ui() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     scroll.add_child(margin)
@@ -154,6 +156,7 @@ func _build_ui() -> void:
     grid = GridContainer.new()
     grid.columns = 4
     grid.add_theme_constant_override("h_separation", 4)
+    # Columns and cell sides are set per level in _load_level().
     grid.add_theme_constant_override("v_separation", 4)
     centered.add_child(grid)
     progress_label = _text("", 16)
@@ -209,6 +212,13 @@ func _style_cell(cell: Button, mark: int) -> void:
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
         cell.add_theme_color_override(mode, INK)
 
+## Cell side for an n x n board. Sized so the grid fits a 360-px content width
+## (414-px phone minus margins) and no cell drops below 44 px; 4x4 keeps 77 px.
+func _cell_side(side: int) -> float:
+    var gap: float = 4.0
+    var fit: float = floorf((360.0 - gap * float(side - 1)) / float(side))
+    return clampf(fit, 44.0, 77.0)
+
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
@@ -216,11 +226,14 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
-    for index in range(level["size"] * level["size"]):
+    var side: int = int(level["size"])
+    grid.columns = side
+    var cell_px: float = _cell_side(side)
+    for index in range(side * side):
         var cell := Button.new()
-        cell.custom_minimum_size = Vector2(77, 77)
+        cell.custom_minimum_size = Vector2(cell_px, cell_px)
         cell.focus_mode = Control.FOCUS_ALL
-        cell.add_theme_font_size_override("font_size", 24)
+        cell.add_theme_font_size_override("font_size", mini(24, floori(cell_px * 0.36)))
         cell.pressed.connect(_tap.bind(index))
         grid.add_child(cell)
         cells.append(cell)
@@ -293,8 +306,9 @@ func _refresh() -> void:
         var value: int = int(level["numbers"][index])
         var mark: int = int(state["entries"][index])
         cell.text = str(value) + ("\n×" if mark == 1 else ("\nKEEP" if mark == 2 else ""))
+        var side: int = int(level["size"])
         cell.accessibility_name = "Row %d, column %d, number %d, %s" % [
-            int(index / 4) + 1, index % 4 + 1, value,
+            int(index / side) + 1, index % side + 1, value,
             "shaded" if mark == 1 else ("marked keep" if mark == 2 else "unmarked")]
         _style_cell(cell, mark)
     var shades: int = 0
