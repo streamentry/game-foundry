@@ -19,9 +19,20 @@ Method (constructive repair, always makes progress):
   4. Verify exactly one solution, reject duplicates under the 8 grid symmetries
      (with region relabelling), and order each size band by solver effort.
 
-Ramp: levels 1-2 are original 5x5 boards, kept exactly (the third original,
-Lantern Lake, was a reflection of Driftwood and is dropped); 3-10 5x5,
-11-25 6x6, 26-42 7x7, 43-60 8x8.
+Ramp: 5x5 boards at 1-10, 6x6 at 11-25, 7x7 at 26-42, 8x8 at 43-60. The two
+original 5x5 boards are kept exactly (the third original, Lantern Lake, was a
+reflection of Driftwood and is dropped); breather_order() reorders boards within
+each size band, so they may sit at other positions in the band.
+
+Difficulty score: the number of search nodes the row-by-row solver visits on the
+whole board (every legal star placement it tries, no early stop). It is a pure
+function of the board, and tests/test_breathers.gd recomputes it in GDScript.
+
+Breathers: positions 9, 18, 27, 36, 45, 54 (1-based). Board 1 is the easiest
+board. Within each size band, each breather is the easiest board not yet placed
+in that band, and the other boards fill the remaining slots in ascending score.
+Every breather scores below the mean of the four boards before it and below
+the board after it; this is asserted when the order is built.
 
 Usage (from the worktree root):
   python3 tools/levelgen/star-atlas.py --write   # rewrites the game's level_factory.gd
@@ -214,6 +225,46 @@ def relabel(regions: list[int], stars: list[int]) -> list[int]:
     return [order[r] for r in regions]
 
 
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
+
+
+def difficulty(level: dict) -> int:
+    """Solver search nodes over the whole board (no early stop)."""
+    return solve(level["regions"], level["size"], 10**9)[1]
+
+
+def breather_order(levels: list[dict]) -> list[dict]:
+    """Reorder boards inside their size bands so the BREATHERS positions dip."""
+    scores = [difficulty(lv) for lv in levels]
+    rank = sorted(range(len(levels)), key=lambda i: (scores[i], i))
+    slot_of: dict[int, int] = {rank[0]: 0}  # board 1 is the easiest board overall
+    start = 0
+    while start < len(levels):
+        n = levels[start]["size"]
+        end = start
+        while end < len(levels) and levels[end]["size"] == n:
+            end += 1
+        taken = set(slot_of.values())
+        free = [s for s in range(start, end) if s not in taken]
+        queue = [i for i in rank if levels[i]["size"] == n and i not in slot_of]
+        for s in free:  # breathers take the easiest boards of the band first
+            if s + 1 in BREATHERS:
+                slot_of[queue.pop(0)] = s
+        for s in free:  # the rest rise in score order
+            if s + 1 not in BREATHERS:
+                slot_of[queue.pop(0)] = s
+        assert not queue, "band slots do not match band boards"
+        start = end
+    ordered = [levels[i] for i in sorted(slot_of, key=lambda i: slot_of[i])]
+    assert len(ordered) == len(levels)
+    scored = [difficulty(lv) for lv in ordered]
+    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        before = scored[p - 5:p - 1]
+        assert scored[p - 1] < sum(before) / 4 and scored[p - 1] < scored[p], f"no breather at {p}"
+    return ordered
+
+
 def generate() -> list[dict]:
     rng = random.Random(SEED)
     seen = {canonical(o["regions"], o["size"]) for o in ORIGINALS}
@@ -256,7 +307,7 @@ def verify(levels: list[dict]) -> None:
                         seen.add(y)
                         stack.append(y)
             assert len(seen) == len(cells), f"level {k} region {rid} not connected"
-        if k > len(ORIGINALS):  # originals predate the region-size floor
+        if lv["title"] not in {o["title"] for o in ORIGINALS}:  # originals predate the region-size floor
             assert min(regions.count(r) for r in range(n)) >= min_region(n), f"level {k} has a tiny region"
         sols, _ = solve(regions, n, 3)
         assert len(sols) == 1 and sorted(sols[0]) == sorted(lv["stars"]), f"level {k} not unique"
@@ -286,7 +337,7 @@ def render(levels: list[dict]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    levels = generate()
+    levels = breather_order(generate())
     verify(levels)
     text = render(levels)
     if "--write" in argv:
