@@ -17,7 +17,7 @@ func expect(ok:bool,message:String)->void:
         push_error("FAIL: "+message)
 
 func _initialize()->void:
-    var watchdog:SceneTreeTimer=create_timer(60.0)
+    var watchdog:SceneTreeTimer=create_timer(180.0)
     watchdog.timeout.connect(_watchdog)
     call_deferred("_run")
 

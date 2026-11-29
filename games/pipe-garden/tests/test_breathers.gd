@@ -8,7 +8,8 @@ extends SceneTree
 ## four boards before it in the same size band, and below the board after it.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55],
+	[62, 64], [71, 73], [80, 82], [89, 91], [98, 100]]
 const DIRS: Array = [[-1, 0], [0, 1], [1, 0], [0, -1]]
 
 var count: int = 0

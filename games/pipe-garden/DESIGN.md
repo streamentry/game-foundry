@@ -184,19 +184,35 @@ next: Next (journey board), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_data.gd`. The only rule is one open route through every tile, and it never changes. Each board is square and has one source and one end. The tile mix (straight I, corner L) is the only thing that varies besides size. Counts below are read from the data; the generator header says each board has one solution, and `tests/test_levels.gd` checks only that the reference solution is accepted.
+One hundred authored boards, read from `scripts/level_data.gd`. The only rule is one open route through every tile, and it never changes. Each board is square and has one source and one end; the ends may sit on the edge or inside. Board 1 is the core rule on the smallest board: 3×3 with no idea tag. Counts below are read from the data. `tests/test_levels.gd` checks that the reference solution is accepted; the generator checks that every board has exactly one solution.
 
 | Boards | Size | Straights (I) per board | Corners (L) per board | What is new |
 | --- | --- | --- | --- | --- |
-| 1–3 | 3×3 | 2–3 | 4–5 | 3×3 first appears at board 1. |
-| 4–30 | 4×4 | 2–8 | 6–12 | 4×4 first appears at board 4. |
-| 31–60 | 5×5 | 4–15 | 8–19 | 5×5 first appears at board 31. |
+| 1 | 3×3 | 3 | 4 | The core rule on the smallest board. |
+| 2–11 | 4×4 | 4–8 | 6–10 | 4×4 arrives at board 2. |
+| 12–100 | 5×5 | 6–15 | 8–17 | 5×5 arrives at board 12. |
 
-- **Introduce → test → combine:** not met. Board 1 (First Bend) already has the source, the end, straights and corners together, so no piece type is introduced alone. The size steps (3, 4, 5) are the only staged change.
+- **Idea schedule.** Each idea is a tag computed from the board data by `ideas_in()` in `scripts/level_plan.gd`. `static_tags()` and `dynamic_tags()` in `tools/levelgen/pipe-garden.py` mirror it. Board 1 has no tag.
+
+| Board | Idea introduced | Plain description |
+| --- | --- | --- |
+| 2 | `size4` | 4×4 boards |
+| 12 | `size5` | 5×5 boards |
+| 23 | `ends_across` | the two ends sit at least a board side apart |
+| 34 | `dense_corners` | corner pieces make up two thirds of the board |
+| 45 | `both_ends_inside` | both ends sit away from the edge |
+| 56 | `corners_all_wrong` | every corner piece starts in the wrong orientation |
+| 67 | `straights_all_wrong` | every straight piece starts in the wrong orientation |
+| 78 | `one_tile_right` | exactly one piece starts in its answer orientation |
+| 89 | `ends_same_edge` | both ends sit on the same edge of the board |
+
+- **Spacing.** Board 1 to board 2 is 1; every later gap is 10 or 11, so the last idea (board 89) falls inside the final 12 boards. Each board adds at most one tag not seen earlier; the boards between introductions use only ideas already introduced.
+- **Introduce → test → combine:** partly met. Each idea is introduced on the board that adds it, reused by later boards, and mixed with earlier ideas (the start ideas interleave with the layout ideas). The schedule does not check each introduction for easiness; the difficulty ramp is checked by the breather rule only.
+- **Ideas considered and not shipped.** Dense straights: no 4×4 or 5×5 layout has two thirds straight pieces, so the idea cannot appear. Spiral and doubling-back routes: they need a definition the tag code can test, and none is written. Decoy tiles, T or cross pieces: `rules.gd` requires every tile on the route and has no T or cross piece. 6×6 boards: not built, since the 44 pt tile fit on device is not verified.
 - **Difficulty score** (`difficulty()` in `tools/levelgen/pipe-garden.py`, mirrored in `tests/test_breathers.gd`): rotations to solve from the start orientations (fewest turns per tile, summed) + corner (L) tiles on the route + ambiguous tiles (tiles with two or more orientations that keep every port on the board). Route length in tiles is always the board's tile count, so the corner count stands in for route complexity.
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (QA checklist L6). Order is fixed by `breather_order()` in the generator: bands 3×3, then 4×4, then 5×5. Each band is cut into segments that end at a breather. Inside a segment the boards rise by score, and the segment's easiest board is placed last as the breather. Scores: 9 is 20 (the four before it average 24.75; board 10 scores 27), 18 is 27, 27 is 31, 36 is 38, 45 is 42, 54 is 47. Board 1 scores 13, the lowest of the 60.
-- **Board numbers moved:** the reorder changed which board sits at each number, and names and content moved with their boards. Saved progress and per-board hint counts are keyed by number, so an existing save now points at a different board.
-- **Names:** 60 names, all distinct (checked by counting `scripts/level_data.gd`), 9 to 18 characters, drawn from garden and water words (First Bend, Rain Barrel, Still Pond).
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 (every ninth board; the last one is board 99, next to the final board). Each breather scores below the mean of the up to four same-size boards before it and below the board after it. Scores: 9 is 30 (the four before average 32, board 10 scores 37), 18 is 38, 27 is 40, 36 is 42, 45 is 44, 54 is 46, 63 is 47, 72 is 49, 81 is 51, 90 is 53, 99 is 55. Board 1 scores 14, the lowest of the 100.
+- **Board numbers moved:** the whole list was regenerated, so every number now points at a different board. Saved progress and per-board hint counts are keyed by number, so a save from the 60-board build points at different boards.
+- **Names:** 100 names, all distinct (checked by counting `scripts/level_data.gd`), 8 to 18 characters, drawn from garden and water words (First Bend, Rain Barrel, Still Pond).
 
 ## Content runway
 
@@ -204,18 +220,18 @@ Estimates only; no solve time has been measured in play. Estimated minutes per b
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 3×3 | 3 | 3 | 9 min |
-| 4×4 | 27 | 5 | 135 min |
-| 5×5 | 30 | 8 | 240 min |
-| **Total** | **60** | | **384 min ≈ 6.4 hours** |
+| 3×3 | 1 | 3 | 3 min |
+| 4×4 | 10 | 5 | 50 min |
+| 5×5 | 89 | 8 | 712 min |
+| **Total** | **100** | | **765 min ≈ 12.75 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 216 minutes (3.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 26 days. Matching the target at this mix would need about 94 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is about 600 minutes, so the runway overshoots it by about 165 minutes on these estimates. The target would need about 65 4×4 boards, but only 38 symmetry-distinct, uniquely solvable 4×4 layouts exist; with all 38 the lowest possible total is 681 minutes. At 15 minutes a day, the 100 boards last about 51 days. Today's board draws from the same 100, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/main.gd` `_hint()`): a two-press hint. The first press names the next pipe on the reference route from the source that does not yet match its solution, and pulses that tile; the status line says which way it must face. The second press on the same board turns that pipe into place through `_turn()`, so Undo removes it. Pipes are never marks, so there is no "mistake" hint. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open, and `_turn()` restores the journey's unlocked count after every daily move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every refresh. A solve calls `Daily.record_solve`; the streak forgives one missed day. Daily progress is kept in memory only: a daily board that is quit before it is solved starts again next time.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)` from `_on_solved()`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open, and `_turn()` restores the journey's unlocked count after every daily move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every refresh. A solve calls `Daily.record_solve`; the streak forgives one missed day. Daily progress is kept in memory only: a daily board that is quit before it is solved starts again next time.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)` from `_on_solved()`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the pipes, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` never picks a tap that would finish the board, so its 1,000 taps do not reach this case. Not changed here.
 
 ## Events

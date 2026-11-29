@@ -4,7 +4,7 @@ extends SceneTree
 ## boards are the same puzzle when one can be turned into the other by a rotation or a
 ## reflection of the square. Each board gets a canonical key: the smallest kinds string
 ## over all eight symmetries. Kinds are fixed labels (a straight stays straight when it
-## turns), so no relabelling is needed. All 60 keys must be distinct.
+## turns), so no relabelling is needed. All COUNT keys must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0
