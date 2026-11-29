@@ -1265,7 +1265,6 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 - **Still unknown:** on-screen rendering of the new UI states, device behaviour and 40+ player response; no game here has been played by a person.
 - **2026-11-29 Kakuro Compass (game-improve 20261129-2003):** shipped hint (correct on 60 boards; forced steps alone finish 17/60, so G8 is partial), on-board conflict marks, undoable restart with 1,000-op undo stress test, Larger text setting, six chapters with milestones, level plan and event list in DESIGN.md. Headless tests only; no device, rendering or 40+ player evidence. Log: `docs/game-improve-runs/20261129-2003-kakuro-compass.md`.
 
-<<<<<<< HEAD
 ## 2026-11-29 — Orbit Decay balance: fuel tank on a full board (GF-107)
 
 **Decision:** rule change, owner-approved after simulation showed a defect. A one-ply greedy player almost never lost: 194 of 200 games reached the 500-move cap, while random play had a median of 114.
@@ -1279,7 +1278,7 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 **Result (200 seeds, cap 2000):** greedy median 424 (min 84, max 1011, 0 capped); random median 74. The fuel sweep showed tank 1 → 135, tank 2 → 410, tank 3 → 521 (5/60 capped).
 
 **Not validated:** whether the fuel idea reads clearly to adults 40+, and whether 424 moves of skilled play feels right. These are rules-health numbers from simulated policies, not playtest evidence.
-=======
+
 ## 2026-11-29 — Ten merge-grid games finished to the per-game launch-quality bar (GF-101–GF-110)
 
 **Decision:** prototype → ready for owner review. Each game has its own PR; nothing is merged, submitted or signed. Haiku subagents built each game against one shared finishing spec. The lead session reviewed every diff, re-ran every test, checked every contact sheet and simulator screenshot, and sent defects back.
@@ -1306,4 +1305,3 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 **Not validated (unchanged):** search demand, fit for adults 40+ in any age band, retention, VoiceOver/TalkBack, real-device touch scrolling (headless Godot cannot drive ScrollContainer touch), and trademark clearance of every working title. Every checklist verdict is **not ready**.
 
 **Owner decisions needed:** (1) random spawns mean some boards end by luck (checklist D1). (2) How an endless game meets the 60-level gate (L1). (3) ~~Orbit Decay balance~~ resolved in #196 (fuel tank of 2). (4) Whether Twin Frames' random-play median of 29 triggers the park rule when greedy play reaches 61. (5) `tools/store_catalog/catalog.py` automatically includes every `games/*/project.godot`, so catalog release scripts will see these games once merged.
->>>>>>> origin/main
