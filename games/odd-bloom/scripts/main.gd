@@ -9,6 +9,8 @@ const Card = preload("res://scripts/bloom_card.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Tokens from games/odd-bloom/DESIGN.md section 2.
@@ -36,6 +38,12 @@ var next_button: Button
 var prev_button: Button
 var retry_button: Button
 var hint_button: Button
+var journey_label: Label
+var daily_button: Button
+var daily_status: Label
+## True while today's board is on screen. `state` (the journey) is never changed by it.
+var in_daily: bool = false
+var daily_state: Dictionary = {}
 ## Board fingerprint at the time a wrong choice was pointed out; "" when none.
 var _mistake_pointed: String = ""
 var reduce_toggle: CheckButton
@@ -191,6 +199,8 @@ func _build_view() -> void:
     column.add_child(_label("Look closely. Tap the flower that doesn't quite match the others. No timer.", 16, MUTED))
     heading = _label("", 16)
     column.add_child(heading)
+    journey_label = _label("", 16, MUTED)
+    column.add_child(journey_label)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,6 +226,11 @@ func _build_view() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_status = _label("", 16, MUTED)
+    column.add_child(daily_status)
 
     retry_button = _button("Try this pattern again", _restart)
     column.add_child(retry_button)
@@ -252,8 +267,18 @@ func _card_style(button: Button) -> void:
 
 
 ## direction 0 = fresh pattern or replay (board intro); +1 / -1 = next / previous slide.
+## The session on screen: the journey (`state`) or today's board (`daily_state`).
+func _play() -> Dictionary:
+    return daily_state if in_daily else state
+
+
+## Key for hints and solve notes: one per journey board, one per local date for today's board.
+func _play_key() -> String:
+    return Daily.level_key(Daily.today()) if in_daily else str(state["round"])
+
+
 func _load_round(direction: int = 0) -> void:
-    board = Factory.make(state["round"])
+    board = Factory.make(_play()["round"])
     HintLog.reset_pending()
     _mistake_pointed = ""
     for child in card_grid.get_children():
@@ -283,13 +308,18 @@ func _choose(index: int) -> void:
     if index < 0 or index >= cards.size():
         return
     motion.press(cards[index])
-    var choice: Dictionary = Progress.choose(state, index)
+    var play: Dictionary = _play()
+    var choice: Dictionary = Progress.choose(play, index)
     if not choice["accepted"]:
         return
     _save()
     if choice["correct"]:
-        _refresh("You found it in %d %s!%s" % [
-            state["tried"].size(), "tap" if state["tried"].size() == 1 else "taps", _solve_note()])
+        var message: String = "You found it in %d %s!%s" % [
+            play["tried"].size(), "tap" if play["tried"].size() == 1 else "taps", _solve_note()]
+        var milestone: String = _record_solve()
+        if not milestone.is_empty():
+            message += " " + milestone
+        _refresh(message)
         motion.pop(cards[index])
         motion.sweep(cards, PETAL_PALE)
         motion.celebrate(self, card_grid.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
@@ -298,14 +328,34 @@ func _choose(index: int) -> void:
         motion.shake(cards[index])
 
 
+## A journey board counts toward the badges once. Today's board counts toward the streak.
+func _record_solve() -> String:
+    if in_daily:
+        Daily.record_solve(Daily.today())
+        return ""
+    return Milestones.record(str(state["round"]), Factory.COUNT)
+
+
+## Today's board is a side trip: entering it leaves the journey position and unlocks alone.
+func _toggle_daily() -> void:
+    if in_daily:
+        in_daily = false
+    else:
+        in_daily = true
+        daily_state = Progress.fresh()
+        Progress.set_round(daily_state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_round()
+
+
 func _restart() -> void:
-    Progress.set_round(state, int(state["round"]))
+    var play: Dictionary = _play()
+    Progress.set_round(play, int(play["round"]))
     _save()
     _load_round()
 
 
 func _next() -> void:
-    if not Progress.can_next(state):
+    if in_daily or not Progress.can_next(state):
         return
     Progress.set_round(state, int(state["round"]) + 1)
     _save()
@@ -313,7 +363,7 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if int(state["round"]) == 0:
+    if in_daily or int(state["round"]) == 0:
         return
     Progress.set_round(state, int(state["round"]) - 1)
     _save()
@@ -321,43 +371,55 @@ func _previous() -> void:
 
 
 func _refresh(message: String = "") -> void:
-    heading.text = "PATTERN %d OF %d   •   %s" % [
-        int(state["round"]) + 1, Factory.COUNT, board["name"]]
+    var play: Dictionary = _play()
+    heading.text = "%sPATTERN %d OF %d   •   %s" % [
+        "TODAY'S BOARD   •   " if in_daily else "", int(play["round"]) + 1, Factory.COUNT, board["name"]]
     progress_label.text = "%d blooms  •  %d %s" % [
-        board["count"], state["tried"].size(),
-        "attempt" if state["tried"].size() == 1 else "attempts"]
+        board["count"], play["tried"].size(),
+        "attempt" if play["tried"].size() == 1 else "attempts"]
     for i in range(cards.size()):
         var card = cards[i]
-        var incorrect: bool = state["tried"].has(i) and i != board["answer"]
-        var correct: bool = state["solved"] and i == board["answer"]
+        var incorrect: bool = play["tried"].has(i) and i != board["answer"]
+        var correct: bool = play["solved"] and i == board["answer"]
         card.show_bloom(board["cards"][i], i, incorrect, correct)
-        card.disabled = state["solved"] or incorrect
-    prev_button.disabled = int(state["round"]) == 0
-    next_button.disabled = not Progress.can_next(state)
-    retry_button.disabled = state["tried"].is_empty()
-    hint_button.disabled = state["solved"]
+        card.disabled = play["solved"] or incorrect
+        var cue: String = ", matches the others" if incorrect else (", the odd one, found" if correct else "")
+        card.accessibility_name = "Flower card %d of %d%s" % [i + 1, board["count"], cue]
+    prev_button.disabled = in_daily or int(state["round"]) == 0
+    next_button.disabled = in_daily or not Progress.can_next(state)
+    retry_button.disabled = play["tried"].is_empty()
+    hint_button.disabled = play["solved"]
+    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_status.text = Daily.status_text(Daily.today())
+    var goals: String = ""
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if not line.is_empty():
+            goals = line if goals.is_empty() else goals + "  •  " + line
+    journey_label.text = goals
     if not message.is_empty():
         status.text = message
-    elif state["solved"]:
+    elif play["solved"]:
         status.text = "Found. Choose Next blooms, or replay this pattern." + _solve_note()
     else:
         status.text = "Take your time. Look for one small difference."
 
 
 func _solve_note() -> String:
-    var note := HintLog.solved_note(str(state["round"]))
+    var note := HintLog.solved_note(_play_key())
     return "" if note.is_empty() else " " + note
 
 
 ## First press: point at a wrong choice, or narrow to the half that holds the odd flower.
 ## Second press: choose the odd flower through the normal tap handler (_choose).
 func _hint() -> void:
-    if state["solved"]:
+    var play: Dictionary = _play()
+    if play["solved"]:
         return
-    var fingerprint: String = "%s|%s" % [str(state["tried"]), str(state["solved"])]
-    var hint: Dictionary = Hints.next_hint(board, state["tried"], state["solved"],
+    var fingerprint: String = "%s|%s" % [str(play["tried"]), str(play["solved"])]
+    var hint: Dictionary = Hints.next_hint(board, play["tried"], play["solved"],
         _mistake_pointed == fingerprint)
-    var action: String = HintLog.step(str(state["round"]), fingerprint, hint)
+    var action: String = HintLog.step(_play_key(), fingerprint, hint)
     if action == "reveal":
         _choose(int(hint["cells"][0]))
         status.text = "%s %s" % [hint["reveal_text"], status.text]
@@ -378,10 +440,11 @@ func _save() -> void:
 
 
 func _share() -> void:
-    var message: String = "Odd Bloom: can you find the different flower in pattern %d?" % (int(state["round"]) + 1)
+    var round_number: int = int(_play()["round"]) + 1
+    var message: String = "Odd Bloom: can you find the different flower in pattern %d?" % round_number
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
-            message += "\n" + str(base) + "?round=" + str(int(state["round"]) + 1)
+            message += "\n" + str(base) + "?round=" + str(round_number)
     DisplayServer.clipboard_set(message)
     status.text = "Challenge text prepared. Clipboard permission depends on the browser."

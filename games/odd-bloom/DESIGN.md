@@ -129,7 +129,7 @@ starts, and input is never blocked by a tween.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Intent: none unless players ask for them.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:**
   - every tile is a `Button` ≥ 76 px with a `accessibility_name` ("Flower card n of N");
@@ -176,3 +176,63 @@ starts, and input is never blocked by a tween.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Odd Bloom gives you a calm, untimed test of noticing: one flower in a bed differs from the rest, and you find it. It is for adults 40+ (primary band to test: 50–64, unverified; the 40–49 and 65+ bands have no evidence yet).
+
+## Core loop
+
+```
+read the board (the heading names the pattern; flowers are numbered 1 to n)
+  -> decide which flower differs in petals, rings, leaves, petal shape or centre mark
+  -> act: tap one flower (a tapped flower locks), or press Hint
+  -> feedback: a wrong flower gets a cross and "matches the others"; the count of taps updates
+  -> solve: the odd flower gets a check and "You found it in N taps!", the others sweep once
+  -> next: Next blooms (unlocks by solving), Previous, or Try this pattern again
+  -> loop; Today's board runs the same loop as a side trip and returns to the journey
+```
+
+## Level plan
+
+Source: `scripts/pattern_factory.gd` (60 boards, data in `LEVELS`; counts below come from that data and were checked by a script, not by eye).
+
+Each board has one odd flower that differs from the others in exactly one feature: petal count, rings, leaves, petal shape or centre mark. Board sizes:
+
+| Boards | Flowers | Columns | Notes |
+| --- | --- | --- | --- |
+| 1–3 | 6 | 3 | Petal count, rings, leaves; the first board differs by 4 vs 5 petals |
+| 4–6 | 9 | 3 | Petal shape (4), petal count again (5), centre mark (6) |
+| 7–9 | 12 | 4 | Leaves, rings, petal shape again |
+| 10–60 | 16 | 4 | Petal count, rings, leaves, shape and mark, with the odd feature varying |
+
+- **Introduce, test, combine.** Each feature first appears alone: petal count on board 1, rings on board 2, leaves on board 3, petal shape on board 4, centre mark on board 6. From board 13 on, the surrounding flowers carry non-default values for every feature (a base motif), so several features vary at once while only one is odd. No board asks for two odd features.
+- **Breathers:** none in the checklist sense. After board 9 no board has fewer than 16 flowers, and the order does not loosen. The boards with the widest gap in their odd feature (a difference of 2 or 3 in the count) are 10, 31–36 and 43–48. They sit inside harder runs, so they are not breathers. If one is wanted, it needs a board with fewer flowers or a wider gap placed between two harder ones; that is a level-data change, not made in this pass.
+- **Hardest reads:** a one-step petal count or a binary centre mark or petal shape on 16 flowers. Difficulty per board is a proxy (flower count and gap), not a measurement.
+- **Names:** 60 level names, all distinct (checked by `test_levels.gd`), 16 characters at most.
+- **Duplicates:** none. A round's key is its multiset of flower patterns plus the odd flower's pattern (`test_level_symmetry.gd`, 60 of 60 distinct). Flowers have no geometry a turn or mirror could change, so the order of cards is the symmetry that applies. Digits are real values (petal and leaf counts), not labels, so they are not relabelled.
+
+## Content runway
+
+- Journey: 60 boards. Estimate (unmeasured): about 1 minute per board, including the look, the tap and any hint, so about 1 hour in total.
+- Today's board: one of the same 60 boards, chosen by date (`scripts/daily.gd`, stride 37, so the 60 boards come round in 60 days). It adds no new content.
+- Checklist target: 10 hours at 15 minutes a day. The journey falls well short of that (about 1 hour at the estimate). Nothing else in the game adds boards, so this gap is open. Estimates are not measured on players.
+
+## Hints, daily board and badges
+
+- **Hints:** one Hint button. The first press on a board is a nudge, and changes nothing on the board. If a wrong flower is marked, it is pointed out first (once per board). Otherwise the nudge names the feature that differs and the half of the board that holds the odd flower. A second press on the unchanged board reveals the odd flower through the normal tap handler (`_choose`). Hints are free and unlimited; each reveal is counted per board key on this device and noted in the solve message ("Solved with 1 hint."). Logic: `scripts/hints.gd`; counts and nudge pairing: `scripts/hint_log.gd`.
+- **Today's board:** the button "Today's board" (54 pt tall, under Previous and Next blooms) plays the board `Daily.index_for(Daily.today(), 60)` in a separate session. Entering it starts a fresh session copy and never changes the journey state, the saved round or the unlocks. While it is on screen the same button reads "Back to my boards" and returns to the journey level; Previous and Next are off. Its hints use the key `Daily.level_key(Daily.today())`. A solve calls `Daily.record_solve(Daily.today())`, refreshes the label and plays the normal solve celebration. The label under the button shows `Daily.status_text`: "A new board is ready today." until it is solved, then "Today's board is solved." (with the streak once it is 2 days or more). Today's board does not count as a journey board.
+- **Journey badges:** a journey board solved calls `Milestones.record(str(round), 60)`. The first solve of each board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Every Board at 60) is appended to the solve message. The line under the pattern heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and board change.
+
+## Events
+
+Odd Bloom collects no analytics: no network calls, no identifiers, no tracking. Launch, level and daily counts come from App Store Connect and Play Console reports, not from in-game events. The points where each event happens in code are:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()` when no save file exists (`progress.gd` `load_saved()` returns `fresh()`). |
+| Level start | `main.gd` `_load_round()`, for the journey and for today's board (also after Next, Previous and Retry). |
+| Level solve | `main.gd` `_choose()` when the answer is accepted, then `_record_solve()`: `Milestones.record` for a journey board, `Daily.record_solve` for today's board. |
+| Level quit | No hook. The game saves on each accepted tap, Next, Previous and Retry (`_save()`), so an unfinished board is kept, but leaving the app is not recorded. |
+| Hint | `main.gd` `_hint()` through `HintLog.step()`; a reveal adds to the per-board count in `HintLog.add()`. |
+| Daily play | `main.gd` `_toggle_daily()` (entry and exit) and `_record_solve()` on a daily solve. |
