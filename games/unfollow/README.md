@@ -1,7 +1,7 @@
 # UNFOLLOW (working title)
 **In a world that wants your attention, walk away.**
 
-A nonviolent reverse horde-survivor. Walk through a restless, fictional Saigon-inspired street. Put phones away through proximity, travel briefly with people, and let them go their own way. This is the smallest complete playtest of the idea, not a production release.
+A nonviolent reverse horde-survivor. Walk through a restless, fictional city street (Bangkok-inspired setting is the approved art direction; current renderer is generic). Put phones away through proximity, travel briefly with people, and let them go their own way. This is the smallest complete playtest of the idea, not a production release.
 
 ## Play locally
 Open `project.godot` in the Foundry-pinned Godot 4.7.2 standard editor and press F5.
@@ -34,3 +34,6 @@ A dedicated [UNFOLLOW Web Playtest workflow](../../.github/workflows/unfollow-pr
 - [Implementation and test status](IMPLEMENTATION.md)
 
 README, actual source and IMPLEMENTATION.md describe current behavior; design documents contain proposals. ROADMAP.md governs gates.
+
+## Bangkok key art
+See [the asset record](art/README.md). The generated poster is a visual reference, not a gameplay screenshot or a production sprite sheet. The source PNG still needs to be added to Git; see the manifest for filename and checksum.
