@@ -81,6 +81,7 @@ for this research build, not a brand face.
 
 - **Idle:** surface fill, neutral border.
 - **Selected (last tapped):** 3 px `accent` border; the same tile carries the pop motion.
+- **Carries water (connected):** a cream ring round the hub, in addition to the green body, so the route is not shown by colour alone. Idle pipes have no ring.
 - **Related / peer:** none in pipe mode (no peer highlighting is shipped).
 - **Conflict:** none in pipe mode. Rotation always succeeds, so there is no rejected input to shake.
 - **Completed group:** the route is one group; it sweeps as one wave on completion.
@@ -154,3 +155,76 @@ Sound and light haptics ship with separate Sound and Vibration switches (see § 
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Promise
+
+Pipe Garden gives an adult who likes quiet logic a calm greenhouse route to find, one fair answer, no timer and no account, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 3 to 5 tiles a side, one source and one end, no other clue
+        |
+        v
+decide: which way must this pipe face to join the route from the source?
+        |
+        v
+act: tap a tile (turns it 90 degrees), or Hint, Undo, Restart
+        |
+        v
+feedback: the tile settles; connected pipes turn green and get a ring;
+          the status line counts matching tiles
+        |
+        v
+solve: every tile joins one route from source to end  --> sweep, celebration,
+          solve message (hints used, badge line)
+        |
+        v
+next: Next (journey board), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_data.gd`. The only rule is one open route through every tile, and it never changes. Each board is square and has one source and one end. The tile mix (straight I, corner L) is the only thing that varies besides size. Counts below are read from the data; the generator header says each board has one solution, and `tests/test_levels.gd` checks only that the reference solution is accepted.
+
+| Boards | Size | Straights (I) per board | Corners (L) per board | What is new |
+| --- | --- | --- | --- | --- |
+| 1, 3, 4 | 3×3 | 2–3 | 4–5 | 3×3 first appears at board 1. |
+| 2, 5–30 | 4×4 | 8 falling to 2 | 6 rising to 12 | 4×4 first appears at board 2. Corners equal straights at boards 8–12 and outnumber them from board 13. |
+| 31–60 | 5×5 | 15 falling to 4 | 8 rising to 19 | 5×5 first appears at board 31. Corners first outnumber straights at board 40. |
+
+- **Introduce → test → combine:** not met. Board 1 already has the source, the end, straights and corners together, so no piece type is introduced alone. The size steps (3, 4, 5) are the only staged change.
+- **Breathers:** none designated, and the order has none. Within the 4×4 and 5×5 bands the corner count never falls from one board to the next, and each size step adds tiles. Corner count is a proxy for difficulty only; difficulty has not been measured.
+- **Names:** 60 names, all distinct (checked by counting `scripts/level_data.gd`), 9 to 18 characters, drawn from garden and water words (First Bend, Rain Barrel, Still Pond).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Estimated minutes per board: 3 for 3×3, 5 for 4×4, 8 for 5×5.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 3×3 | 3 | 3 | 9 min |
+| 4×4 | 27 | 5 | 135 min |
+| 5×5 | 30 | 8 | 240 min |
+| **Total** | **60** | | **384 min ≈ 6.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 216 minutes (3.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 26 days. Matching the target at this mix would need about 94 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/main.gd` `_hint()`): a two-press hint. The first press names the next pipe on the reference route from the source that does not yet match its solution, and pulses that tile; the status line says which way it must face. The second press on the same board turns that pipe into place through `_turn()`, so Undo removes it. Pipes are never marks, so there is no "mistake" hint. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open, and `_turn()` restores the journey's unlocked count after every daily move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every refresh. A solve calls `Daily.record_solve`; the streak forgives one missed day. Daily progress is kept in memory only: a daily board that is quit before it is solved starts again next time.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)` from `_on_solved()`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the pipes, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` never picks a tap that would finish the board, so its 1,000 taps do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_turn()` calls `_on_solved()` once, when the board first becomes complete; the solved branch of `_refresh()` shows the message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge or reveal. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

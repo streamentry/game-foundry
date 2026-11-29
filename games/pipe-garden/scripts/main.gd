@@ -9,6 +9,8 @@ const Motion=preload("res://scripts/motion.gd")
 const PipeTile=preload("res://scripts/pipe_tile.gd")
 const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
 const MODE:String="pipe"
 const TITLE:String="Pipe Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -24,11 +26,19 @@ const GLOW:Color=Color("#F2C9A0")
 var motion:=Motion.new()
 var reduce_toggle:CheckButton
 var state:Dictionary={}
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state:Dictionary={}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note:String=""
 var level:Dictionary={}
 var history:Array=[]
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
+var badge_label:Label
+var daily_button:Button
+var daily_label:Label
 var status_label:Label
 var progress_label:Label
 var next_button:Button
@@ -143,6 +153,8 @@ func _build_ui()->void:
     column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",16))
     heading=_label("",16)
     column.add_child(heading)
+    badge_label=_label("",16)
+    column.add_child(badge_label)
     var center:=CenterContainer.new()
     column.add_child(center)
     grid=GridContainer.new()
@@ -179,6 +191,11 @@ func _build_ui()->void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label=_label("",16)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
@@ -194,6 +211,7 @@ func _new_clue(text_value:String)->Button:
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    solve_note=""
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -242,6 +260,12 @@ func _turn(index:int,presses:int)->void:
     if not success:
         history.pop_back()
         return
+    # A daily board never unlocks journey boards; restore the journey's count.
+    if _in_daily():
+        state["unlocked"]=journey_state["unlocked"]
+    var newly_solved:bool=not was_solved and Rules.complete(level,state["entries"])
+    if newly_solved:
+        _on_solved()
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -249,14 +273,23 @@ func _turn(index:int,presses:int)->void:
         (cells[index] as PipeTile).turn(motion.reduced_motion)
     motion.press(cells[index])
     motion.pop(cells[index])
-    if not was_solved and Rules.complete(level,state["entries"]):
+    if newly_solved:
         motion.sweep(cells,GLOW)
         motion.celebrate(self,grid.get_global_rect().get_center(),[ACCENT,SUCCESS,SOFT])
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved()->void:
+    solve_note=""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
 
 func _hint()->void:
     var index:int=int(state["level"])
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
-    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    var action:String=HintLog.step(_level_key(),str(state["entries"]),hint)
     if action=="reveal":
         var cell:int=int(hint["cells"][0])
         var presses:int=Hints.turns_needed(str(level["types"][cell]),int(state["entries"][cell]),int(hint["value"]))
@@ -278,6 +311,34 @@ func _undo()->void:
     _save()
     _refresh()
 
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key()->String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+func _in_daily()->bool:
+    return not journey_state.is_empty()
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily()->void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily()->void:
+    journey_state=state.duplicate(true)
+    state=state.duplicate(true)
+    Progress.set_level(state,Daily.index_for(Daily.today(),Factory.COUNT))
+    _load_level()
+
+func _leave_daily()->void:
+    state=journey_state
+    journey_state={}
+    _load_level()
+
 func _restart()->void:
     history.clear()
     HintLog.reset_pending()
@@ -287,21 +348,26 @@ func _restart()->void:
     motion.stagger_in(cells)
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if _in_daily() or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level()
     motion.slide_swap(grid,1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if _in_daily() or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level()
     motion.slide_swap(grid,-1)
 
 func _refresh()->void:
-    heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if _in_daily():
+        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+    else:
+        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    _refresh_badges()
+    _refresh_daily()
     var filled:int=0
     var water:Array=Rules.connected(level,state["entries"]) if MODE=="pipe" else []
     for i in range(cells.size()):
@@ -362,15 +428,32 @@ func _refresh()->void:
         progress_label.text="Orient all %d tiles into one route."%(int(level["size"])*int(level["size"]))
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
-    if solved and HintLog.used(str(int(state["level"])))>0:
-        status_label.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key())>0:
+        status_label.text+=" "+HintLog.solved_note(_level_key())
+    if solved and solve_note!="":
+        status_label.text+=" "+solve_note
     hint_button.disabled=solved
     undo_button.disabled=history.is_empty()
-    prev_button.disabled=int(state["level"])==0
-    next_button.disabled=not Progress.can_advance(state)
+    prev_button.disabled=_in_daily() or int(state["level"])==0
+    next_button.disabled=_in_daily() or not Progress.can_advance(state)
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges()->void:
+    var parts:PackedStringArray=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":
+            parts.append(line)
+    badge_label.text="  •  ".join(parts)
+
+func _refresh_daily()->void:
+    var caption:String="Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text=caption
+    daily_button.accessibility_name=caption
+    daily_label.text=Daily.status_text(Daily.today())
 
 func _save()->void:
-    if not Progress.save(state):push_warning(TITLE+" failed to save local progress.")
+    var saved:Dictionary=journey_state if _in_daily() else state
+    if not Progress.save(saved):push_warning(TITLE+" failed to save local progress.")
 
 func _share()->void:
     var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
