@@ -131,8 +131,12 @@ static func chain_lines(state: Dictionary) -> Array:
 		if cause < 0 or cause >= events.size():
 			continue
 		var source: Dictionary = events[cause]
-		lines.append("%s  ->  %s" % [source["text"], e["text"]])
+		lines.append("%s leads to %s" % [source["text"], e["text"]])
 	return lines
+
+
+static func index_of_cell(state: Dictionary, cell: Vector2i) -> int:
+	return Grid.index_at(state, cell)
 
 
 static func index_of(state: Dictionary, villager_id: String) -> int:

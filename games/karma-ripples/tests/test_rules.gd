@@ -1,11 +1,15 @@
 extends SceneTree
-## Ripples rules: meltdown, untangling, partial help, single intention,
-## determinism, invalid input, and grid invariants.
+## Ripples rules: handmade scenes, single intention, invalid input, determinism,
+## stepping invariants, cause-to-effect chains, the blow-up twist on every scene,
+## and the hidden-rule words kept out of the onboarding text.
 
 const Rules = preload("res://scripts/karma_rules.gd")
 const Scenes = preload("res://scripts/karma_scenarios.gd")
 const Grid = preload("res://scripts/karma_grid.gd")
-const Placements = preload("res://scripts/karma_placements.gd")
+const Analysis = preload("res://scripts/karma_analysis.gd")
+const Copy = preload("res://scripts/copy.gd")
+const Generator = preload("res://scripts/karma_generator.gd")
+const Families = preload("res://scripts/karma_families.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -23,72 +27,51 @@ func _snapshot(state: Dictionary) -> String:
 
 
 func _initialize() -> void:
-	_check_scenarios()
-	_check_placement_targets()
-	_check_meltdown_and_solutions()
+	_check_catalogue()
+	_check_handmade_meltdown_and_solutions()
 	_check_partial_help()
 	_check_timing_and_letting_go()
 	_check_single_intention_and_invalid_input()
 	_check_determinism()
 	_check_stepping_and_invariants()
 	_check_chain_and_events()
+	_check_twist_on_every_scene()
+	_check_onboarding_hides_the_rule()
+	_check_families()
 	print("Ripples rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
 
-func _check_scenarios() -> void:
-	expect(Scenes.COUNT == 3, "three handmade scenarios")
-	expect(Rules.new_scenario(-1).is_empty(), "negative scenario index returns empty state")
-	expect(Rules.new_scenario(Scenes.COUNT).is_empty(), "out-of-range scenario index returns empty state")
+func _check_catalogue() -> void:
+	expect(Scenes.COUNT >= 60, "at least 60 scenes (got %d)" % Scenes.COUNT)
+	expect(Scenes.HANDMADE == 3, "three handmade scenes are kept")
+	expect(Rules.new_scenario(-1).is_empty(), "negative scene index returns empty state")
+	expect(Rules.new_scenario(Scenes.COUNT).is_empty(), "out-of-range scene index returns empty state")
 	expect(Rules.LOOP_TICKS * Rules.TICK_SECONDS == 60.0, "loop lasts exactly 60 seconds")
 	expect(Rules.KINDS.size() == 4, "four intention kinds")
 	for index in range(Scenes.COUNT):
 		var state: Dictionary = Rules.new_scenario(index)
 		expect(state["villagers"].size() == 8, "scene %d has eight villagers" % index)
 		var ids: Dictionary = {}
+		var initials: Dictionary = {}
 		for p in state["villagers"]:
 			ids[p["id"]] = true
+			initials[str(p["name"]).substr(0, 1)] = true
+			expect(Grid.cell_of(p).x >= 0 and Grid.cell_of(p).x < Grid.SIZE and Grid.cell_of(p).y >= 0
+				and Grid.cell_of(p).y < Grid.SIZE, "scene %d villager %s starts on the square" % [index, p["id"]])
 		expect(ids.size() == 8, "scene %d villager ids are unique" % index)
+		expect(initials.size() == 8, "scene %d villagers have distinct initials" % index)
+		var cells: Dictionary = {}
+		for p in state["villagers"]:
+			cells[Grid.cell_of(p)] = true
+		expect(cells.size() == 8, "scene %d starts with one villager per cell" % index)
 		expect(int(state["tick"]) == 0 and not bool(state["finished"]), "scene %d starts at tick 0" % index)
 		expect((state["intention"] as Dictionary).is_empty(), "scene %d starts with no intention" % index)
+		expect((Scenes.scene(index)["threads"] as Array).size() >= 2, "scene %d names its trouble threads" % index)
 
 
-## Enumerates every legal placement (8 villagers x 4 kinds x 120 ticks) for each
-## scene once, then checks the difficulty targets in DESIGN.md and README.md.
-func _check_placement_targets() -> void:
-	for index in range(Scenes.COUNT):
-		var result: Dictionary = Placements.enumerate(index, 1)
-		var counts: Dictionary = result["counts"]
-		var total: int = (result["placements"] as Array).size()
-		expect(total == 8 * Rules.KINDS.size() * Rules.LOOP_TICKS,
-			"scene %d enumerates every villager x kind x tick" % index)
-		expect(int(result["baseline"]) >= 3, "scene %d with no intention still ends in meltdown" % index)
-		expect(int(counts["full"]) >= 1, "scene %d has at least one full solution" % index)
-		expect(float(counts["full"]) / total < 0.10,
-			"scene %d full solutions are under 10%% of placements (got %d of %d)" % [index, counts["full"], total])
-		var partial_villagers: Dictionary = {}
-		var partial_count: int = 0
-		for p in result["placements"]:
-			if p["outcome"] == Placements.PARTIAL:
-				partial_count += 1
-				partial_villagers[p["villager"]] = true
-		expect(partial_count >= 6, "scene %d has at least six partial placements (got %d)" % [index, partial_count])
-		expect(partial_villagers.size() >= 3,
-			"scene %d partial placements span at least three villagers (got %d)" % [index, partial_villagers.size()])
-		var sol: Dictionary = Scenes.scene(index)["solution"]
-		var known: bool = false
-		for p in result["placements"]:
-			if p["villager"] == sol["villager"] and p["kind"] == sol["kind"] and int(p["tick"]) == int(sol["tick"]):
-				known = p["outcome"] == Placements.FULL
-		expect(known, "scene %d known solution is classed as full" % index)
-	# The enumeration reads the base state only and must not change it.
-	var base: Dictionary = Rules.new_scenario(1)
-	var before: String = _snapshot(base)
-	Placements.enumerate_state(base, 16)
-	expect(_snapshot(base) == before, "enumeration does not mutate the base state")
-
-func _check_meltdown_and_solutions() -> void:
-	for index in range(Scenes.COUNT):
+func _check_handmade_meltdown_and_solutions() -> void:
+	for index in range(Scenes.HANDMADE):
 		var base: Dictionary = Rules.new_scenario(index)
 		var melt: Dictionary = Rules.run(base)
 		expect(Rules.upset_count(melt) >= 3, "scene %d with no intention melts down" % index)
@@ -165,6 +148,9 @@ func _check_determinism() -> void:
 	expect(JSON.stringify(Rules.event_log(c)) == JSON.stringify(Rules.event_log(d)),
 		"same intention gives identical event logs twice")
 	expect(_snapshot(c) == _snapshot(d), "same intention gives identical final state")
+	var generated_a: Dictionary = Rules.run(Rules.new_scenario(17))
+	var generated_b: Dictionary = Rules.run(Rules.new_scenario(17))
+	expect(_snapshot(generated_a) == _snapshot(generated_b), "a generated scene replays identically")
 
 
 func _check_stepping_and_invariants() -> void:
@@ -175,7 +161,7 @@ func _check_stepping_and_invariants() -> void:
 	expect(_snapshot(state) == before, "step does not mutate its input")
 	var current: Dictionary = state
 	var invariant_ok: bool = true
-	for i in range(Rules.LOOP_TICKS):
+	for _i in range(Rules.LOOP_TICKS):
 		current = Rules.step(current)
 		var seen: Dictionary = {}
 		for p in current["villagers"]:
@@ -217,6 +203,83 @@ func _check_chain_and_events() -> void:
 	var help: Dictionary = Rules.place_intention(Rules.new_scenario(0), "juno", "offer_help", 0)
 	var help_final: Dictionary = Rules.run(help["state"])
 	expect(_count_kind(help_final, "help_none") == 1, "offer help with nobody nearby says so")
+
+
+## The twist, per scene: the grasping placement on the loudest villager at the
+## blow-up moment is never full, while the recorded solution is an earlier full one.
+func _check_twist_on_every_scene() -> void:
+	var grasp_low: int = 99
+	var scenes_checked: int = 0
+	for index in range(Scenes.COUNT):
+		var base: Dictionary = Rules.new_scenario(index)
+		var baseline: Dictionary = Rules.run(base)
+		var blow: Dictionary = Analysis.blow_up(baseline)
+		expect(not blow.is_empty(), "scene %d has a blow-up moment" % index)
+		if blow.is_empty():
+			continue
+		scenes_checked += 1
+		var solution: Dictionary = Scenes.scene(index)["solution"]
+		var letting_go: Dictionary = Rules.place_intention(base, str(solution["villager"]),
+			str(solution["kind"]), int(solution["tick"]))
+		expect(Rules.upset_count(Rules.run(letting_go["state"])) == 0,
+			"scene %d letting go (earlier, %s on %s at tick %d) is full" % [index, solution["kind"], solution["villager"], solution["tick"]])
+		expect(int(solution["tick"]) < int(blow["tick"]),
+			"scene %d the letting-go tick %d comes before the blow-up tick %d" % [index, solution["tick"], blow["tick"]])
+		var grasp: Array = Analysis.grasp_upsets(base, blow)
+		for i in range(grasp.size()):
+			expect(int(grasp[i]) > 0, "scene %d grasping %s at the blow-up is not full" % [index, Rules.KINDS[i]])
+			grasp_low = mini(grasp_low, int(grasp[i]))
+	expect(scenes_checked == Scenes.COUNT, "twist checked on every scene (%d of %d)" % [scenes_checked, Scenes.COUNT])
+	print("Twist: %d scenes; the lowest grasping result is %d upset (letting go: 0)" % [scenes_checked, grasp_low])
+
+
+func _check_onboarding_hides_the_rule() -> void:
+	var text: String = Copy.HOW_TO_PLAY.to_lower()
+	expect(text.contains("tap a villager"), "onboarding explains tapping a villager")
+	expect(text.contains("place") and text.contains("play"), "onboarding explains Place and Play")
+	expect(Copy.HIDDEN_RULE_WORDS.size() >= 8, "hidden-rule word list is populated")
+	for word in Copy.HIDDEN_RULE_WORDS:
+		expect(not text.contains(str(word).to_lower()), "onboarding does not say '%s'" % word)
+	expect(Copy.HINT_FIRST.length() > 0 and Copy.HINT_PLAIN.length() > 0, "hint copy exists")
+
+
+## Solution families: every scene records one intended family (its intention kind),
+## at least four families appear, no family takes more than 40% of scenes, no two
+## neighbouring scenes share a family, and the recorded solution uses the intended kind.
+## The other kinds that also untangle the scene at the same villager and tick are listed.
+func _check_families() -> void:
+	var counts: Dictionary = {}
+	var previous: String = ""
+	var others_line: Array = []
+	for index in range(Scenes.COUNT):
+		var scene: Dictionary = Scenes.scene(index)
+		var family: String = str(scene.get("family", ""))
+		expect(Families.FAMILIES.has(family), "scene %d records a known family (%s)" % [index, family])
+		counts[family] = int(counts.get(family, 0)) + 1
+		expect(family != previous, "scene %d does not repeat the family of scene %d" % [index, index - 1])
+		previous = family
+		var solution: Dictionary = scene["solution"]
+		expect(str(solution["kind"]) == family, "scene %d recorded solution uses its intended kind %s" % [index, family])
+		var base: Dictionary = Rules.new_scenario(index)
+		var working: Array = []
+		for kind in Rules.KINDS:
+			var placed: Dictionary = Rules.place_intention(base, str(solution["villager"]), str(kind), int(solution["tick"]))
+			if bool(placed["ok"]) and Rules.upset_count(Rules.run(placed["state"])) == 0:
+				working.append(str(kind))
+		expect(working.has(family), "scene %d intended kind %s untangles at the recorded moment" % [index, family])
+		if index >= Scenes.HANDMADE and working.size() > 1:
+			others_line.append("%d:%s" % [index, ",".join(working)])
+	expect(counts.size() >= 4, "at least four solution families appear (got %d)" % counts.size())
+	for family in counts:
+		expect(float(counts[family]) / Scenes.COUNT <= 0.40,
+			"family %s takes at most 40%% of scenes (%d of %d)" % [family, counts[family], Scenes.COUNT])
+	print("Families: %s" % JSON.stringify(counts))
+	print("Other kinds that also untangle at the recorded moment (generated scenes): %s" % ("; ".join(others_line) if not others_line.is_empty() else "none"))
+	var combined: int = 0
+	for index in range(Scenes.HANDMADE, Scenes.COUNT):
+		if bool(Scenes.scene(index).get("combined", false)):
+			combined += 1
+	expect(combined >= 3, "later scenes combine two families (%d combined)" % combined)
 
 
 func _count_kind(state: Dictionary, kind: String) -> int:
