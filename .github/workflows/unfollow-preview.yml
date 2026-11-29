@@ -44,7 +44,24 @@ jobs:
           godot --headless --path games/unfollow --editor --import --quit
           godot --headless --path games/unfollow --script res://tests/test_crowd.gd
           godot --headless --path games/unfollow --script res://tests/test_scene.gd
+          godot --headless --path games/unfollow --script res://tests/test_render.gd
           godot --headless --path games/unfollow --quit-after 120
+      - name: Render actual OpenGL frames and verify nonblank 3D viewport
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p build/unfollow-screenshots
+          export UNFOLLOW_SCREENSHOTS="$GITHUB_WORKSPACE/build/unfollow-screenshots"
+          xvfb-run -a -s "-screen 0 800x1400x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path games/unfollow --rendering-method gl_compatibility --audio-driver Dummy --resolution 720x1280 --script res://tests/test_render.gd
+          for file in 01-bangkok-arrival 02-release-wave 03-crowd-capacity; do test -s "$UNFOLLOW_SCREENSHOTS/$file.png"; done
+      - name: Upload rendered gameplay frames
+        uses: actions/upload-artifact@v6
+        with:
+          name: unfollow-3d-screenshots
+          path: build/unfollow-screenshots/
+          if-no-files-found: error
+          retention-days: 7
       - name: Export independent single-threaded WebGL2 build
         run: |
           set -euo pipefail
