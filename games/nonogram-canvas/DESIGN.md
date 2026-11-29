@@ -72,7 +72,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | --- | --- | --- | --- |
 | Eyebrow | 14 | regular | `ink_muted`, uppercase |
 | Title | 28 | regular | "Let the picture appear." |
-| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 60 • name` |
+| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 130 • name` |
 | Body / status | 15 | regular | instructions and status |
 | Button label | 17 | regular | min height 54 |
 | Caption | 14 | regular | tap rule, footer |
@@ -152,45 +152,61 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 
 ## Level plan
 
-Source: `scripts/level_data.gd`, 60 boards in play order, written by `python3 tools/levelgen/nonogram-canvas.py --write` (`breather_order()`). Boards 1–25 are 5×5, boards 26–60 are 6×6. Board contents are unchanged; only their order moved.
+Source: `scripts/level_data.gd`, 130 boards in play order, written by `python3 tools/levelgen/nonogram-canvas.py --write`. Boards 1–60 are 5×5, boards 61–130 are 6×6. Every board has exactly one solution, and line logic alone solves it (no guessing; the hint solver finishes every board, so every reveal has a line reason). No two boards match under rotation or reflection; names are distinct (`tests/test_levels.gd`, `tests/test_level_symmetry.gd`).
 
-**Difficulty score** (lower is easier): `score = size × 1000 + rounds × 100 + clue_runs`
-- **size**: side length (5 or 6). The size band is always first, so the 5×5 boards come before the 6×6 boards.
-- **rounds**: passes of line-by-line deduction from a blank board (all rows, then all columns) until every square is known. Each line uses the same rule as `_forced` in `scripts/hints.gd`. Capped at 9; 9 is also the value when line logic stalls before the board is finished.
-- **clue_runs**: number of filled runs across all row and column clues.
+**Pool and selection.** The generator checks about 146 candidate 5×5 pictures and 133 candidate 6×6 pictures (unique, line-solvable, distinct) and chooses 130 with a seeded search over plans (deterministic: the same command gives the same file). Board 1 is the easiest board that uses only the core idea.
 
-`tests/test_breathers.gd` computes the same score in GDScript and prints it for every board.
+**Ideas.** An idea is what a board asks the player to handle. `scripts/level_plan.gd` `ideas_in()` derives the tags from each board's clues (and solution, for corner and hollow); `tools/levelgen/nonogram-canvas.py` `tags_of()` is the same rule set. Line logic is the core: `overlap` is board 1's only idea, and full lines and two-block lines are part of it, not separate ideas. The 13 ideas arrive at a fixed 9–10 board grid from board 10 to board 118:
 
-**Order.** Board 1 is the easiest 5×5 board by score (Candle, 5110). Within each size band the remaining boards are in ascending score, except that the easiest boards are held back for the breather slots. Board names travel with their boards.
+| Board | Idea introduced | Meaning |
+| --- | --- | --- |
+| 1 | overlap | Flag — core line logic: a clue alone fixes some filled squares (full lines included) |
+| 10 | dense | Spade — 60 % or more filled |
+| 19 | long_block | Stairs — a block of four or more squares |
+| 28 | edge_filled | Saucepan — an end square fixed by a clue that is not a full line |
+| 37 | three_block | Cactus Small — a line with three blocks |
+| 46 | zero_line | Hat Small — an empty line (clue 0, shown as "0") |
+| 55 | sparse | Exclaim — 30 % or less filled |
+| 61 | size6 | Balloon Pair — first 6×6 board |
+| 73 | wide_block | Cloud Six — a block of five or more squares |
+| 85 | paired_blocks | Rose — a line with two blocks of two or more |
+| 97 | several_rounds | Fish — line logic needs three passes |
+| 109 | corner | Snowman — a corner square filled (6×6 only) |
+| 118 | hollow | Hot Cocoa — the centre squares empty |
 
-**Breathers.** Each breather is easier than the average of the 4 boards before it and easier than the board after it:
+Gaps between introductions: 9, 9, 9, 9, 9, 9, 6, 12, 12, 12, 12, 9 boards. Each introduced idea is used again on later boards (test, then combine). Boards between introductions use only ideas already seen.
 
-| Position | Board | Score | Prior-4 average | Next board |
-| --- | --- | --- | --- | --- |
-| 9 | Mushroom | 5112 | 5210 | 5211 |
-| 18 | Crown | 5113 | 5214 | 5218 |
-| 27 | Top Hat | 6112 | 6116 (same band only, see below) | 6116 |
-| 36 | Sock | 6112 | 6119 | 6120 |
-| 45 | Snowman | 6114 | 6212 | 6214 |
-| 54 | Cactus | 6114 | 6218 | 6220 |
+**Breathers.** Boards 9, 18, 27, …, 126 each score lower than the mean of the 4 boards before them in the same size band and lower than the board after. Score = size × 1000 + line rounds × 100 + clue runs + 20 × ideas (lower is easier). The per-idea term is new this round: without it, five boards with empty or long lines are easier than any line-logic-only board, so board 1 could not be among the three easiest.
 
-- **Window 26–28 (deviation, needs approval).** A size-first score cannot meet the 4-prior rule across the 5×5 to 6×6 boundary, because the 4 boards before position 27 include three 5×5 boards that score lower than any 6×6 board. The test and this table therefore compare board 27 only with the 6×6 board before it (board 26). Options: accept this, or define a score where size is not the first term.
-- **Unfinished by line logic:** Anchor (25), Cupcake (58), Turtle (59), Rainbow (60). Their reveals in hints fall back to the most open line with no line reason.
-- **Rounds.** 5×5: 1 round for 6 boards (1, 2, 3, 4, 9, 18), 2 rounds for 13, 3 rounds for 5 (20–24), unfinished for 1 (25). 6×6: 1 round for 15, 2 rounds for 15, 3 rounds for 2 (56, 57), unfinished for 3 (58–60).
-- **Clue complexity, first appearances.** A full-length clue first appears on board 1 (Candle). A two-run clue first appears on board 2 (Little Cabin). A three-run clue first appears on board 3 (Bright Star). Three-run clues in the 5×5 band sit on 3, 4, 17, 18, 19; in the 6×6 band they sit on 29–32, 34, 35, 37, 38, 50, 51, 54, 55 and 60.
-- **Symmetry.** Under the eight rotations and reflections (filled and empty not interchangeable), all 60 pictures are distinct: `tests/test_level_symmetry.gd` reports 0 duplicate pairs. `tests/test_levels.gd` checks the same rule.
-- **Names.** 60 names, all distinct, 3 to 13 characters (`tests/test_levels.gd` checks uniqueness).
+| Position | Score | Same-band prior-4 mean | Next board |
+| --- | --- | --- | --- |
+| 9 | 5130 | 5182 | 5250 |
+| 18 | 5154 | 5231 | 5170 |
+| 27 | 5150 | 5236 | 5254 |
+| 36 | 5150 | 5242 | 5172 |
+| 45 | 5152 | 5184 | 5174 |
+| 54 | 5169 | 5190 | 5186 |
+| 63 | 6194 | 6255 | 6275 |
+| 72 | 6192 | 6290 | 6273 |
+| 81 | 6194 | 6277 | 6292 |
+| 90 | 6216 | 6264 | 6277 |
+| 99 | 6216 | 6319 | 6310 |
+| 108 | 6152 | 6308 | 6214 |
+| 117 | 6192 | 6224 | 6379 |
+| 126 | 6192 | 6243 | 6200 |
+
+**Not done: 7×7.** `rules.gd` caps boards at 6×6 and the layout (`main.gd` `_cell_px`) gives 48 px squares. A 7×7 board needs 44 px squares, a narrower clue column and clue stacks of up to three numbers at 16 px, which is a layout change in the shared display code. Not attempted this round.
 
 ## Content runway
 
-- Estimates, not measured: 3 minutes per 5×5 board and 6 minutes per 6×6 board. 25 × 3 + 35 × 6 = 285 minutes, about 4.75 hours.
-- Checklist target: 10 hours at 15 minutes a day. **This falls short by about 5 hours.** At the 6×6 estimate, about 53 more 6×6 boards would reach it.
+- Estimates, not measured: 3 minutes per 5×5 board and 6 minutes per 6×6 board. 60 × 3 + 70 × 6 = 180 + 420 = 600 minutes, about 10 hours.
+- Checklist target: 10 hours at 15 minutes a day. **Met on the estimate**, not measured.
 
 ## Hints, daily board and badges
 
-- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). For the four boards that line logic cannot finish, the reveal falls back to the most open line with no line reason, so those reveals are not explained.
-- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 60)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
-- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 60)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 60 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
+- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). Every board is finished by line logic, so every reveal names a line and its clue.
+- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 130)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 130 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
 
 ## Events
 

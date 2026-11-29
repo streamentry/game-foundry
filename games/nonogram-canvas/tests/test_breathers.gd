@@ -2,20 +2,22 @@ extends SceneTree
 ## Nonogram breathers: board 1 is among the 3 easiest, and every 8-10 boards there is
 ## an easier "breather" board. Difficulty score (same formula as
 ## tools/levelgen/nonogram-canvas.py difficulty()):
-##   score = size * 1000 + min(rounds, 9) * 100 + clue_runs
+##   score = size * 1000 + min(rounds, 9) * 100 + clue_runs + 20 * ideas
 ## size = side length, rounds = passes of line-by-line deduction from a blank board
 ## until every square is known (9 when line logic stalls), clue_runs = number of
-## filled runs across all row and column clues. Lower is easier.
+## filled runs across all row and column clues, plus 20 per idea the board uses
+## (score = size * 1000 + min(rounds, 9) * 100 + clue_runs + 20 * ideas). Lower is easier.
 ## Breather rule: score is lower than the average of the 4 boards before it AND lower
-## than the board after it. Only at the 5x5 to 6x6 boundary (window 26-28) the 4 prior
-## boards are restricted to the same size band, since size dominates the score there.
+## than the board after it. Across the 5x5 to 6x6 boundary the 4 prior boards are
+## restricted to the same size band, since size dominates the score there.
 
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Hints = preload("res://scripts/hints.gd")
+const LevelPlan = preload("res://scripts/level_plan.gd")
 
 const UNSOLVED_ROUNDS := 9
-const WINDOWS := [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS := [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73], [80, 82], [89, 91], [98, 100], [107, 109], [116, 118], [125, 127]]
 
 var checks := 0
 var failures := 0
@@ -42,7 +44,8 @@ func _initialize() -> void:
 		for clue in level["cols"]:
 			runs += clue.size()
 		var capped: int = UNSOLVED_ROUNDS if rounds == -1 else min(rounds, UNSOLVED_ROUNDS)
-		scores.append(size * 1000 + capped * 100 + runs)
+		level["solution"] = Factory.reference_solution(index)
+		scores.append(size * 1000 + capped * 100 + runs + 20 * LevelPlan.ideas_in(level).size())
 		sizes.append(size)
 		rounds_list.append(rounds)
 

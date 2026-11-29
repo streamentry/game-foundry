@@ -190,6 +190,7 @@ func _build_ui()->void:
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _format_clue(values:Array)->String:
+    if values.is_empty():return "0"
     var parts:PackedStringArray=[]
     for value in values:
         parts.append(str(int(value)))

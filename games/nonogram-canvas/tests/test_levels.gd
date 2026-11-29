@@ -46,7 +46,7 @@ func _canonical(mask:Array,n:int)->String:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"COUNT is at least 50")
-    expect(Factory.COUNT==60,"COUNT is 60")
+    expect(Factory.COUNT==130,"COUNT is 130")
     expect(LevelData.FIXTURES.size()==Factory.COUNT,"level data size matches COUNT")
     var names:Dictionary={}
     var signatures:Dictionary={}
@@ -54,7 +54,7 @@ func _initialize()->void:
     for index in range(Factory.COUNT):
         var board:Dictionary=Factory.make(index)
         expect(Rules.valid_level(board),"level %d structure valid"%(index+1))
-        var wanted_side:int=5 if index<25 else 6
+        var wanted_side:int=5 if index<60 else 6
         expect(int(board["size"])==wanted_side,"level %d uses the %dx%d ramp band"%[index+1,wanted_side,wanted_side])
         var answer:Array=Factory.reference_solution(index)
         expect(Rules.valid_entries(board,answer),"level %d reference solution is a valid state"%(index+1))

@@ -165,6 +165,8 @@ static func _line_name(n: int, k: int) -> String:
 
 
 static func _clue_text(clue: Array) -> String:
+    if clue.is_empty():
+        return "0"
     var text := ""
     for value in clue:
         text += (" " if not text.is_empty() else "") + str(int(value))

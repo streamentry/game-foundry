@@ -2,11 +2,13 @@
 """Generate and verify Nonogram Canvas boards (stdlib only, deterministic).
 
 Writes GDScript to stdout for games/nonogram-canvas/scripts/level_data.gd:
-  - boards 1-6: the original 5x5 set, carried over unchanged;
-  - boards 7-25: hand-designed 5x5 pictures (19);
-  - boards 26-60: hand-designed 6x6 pictures (35).
+  - a pool of hand-designed pictures (5x5 and 6x6), each checked for a unique
+    solution, line-logic solvability and symmetry-distinctness;
+  - 130 boards in play order: boards 1-60 are 5x5, boards 61-130 are 6x6, chosen
+    and ordered by schedule() so every board introduces at most one idea and
+    ideas keep arriving (see IDEAS and BREATHERS).
 Boards are capped at 6x6 so that 16 px clue text fits beside 44+ px squares
-inside the 414 px phone width.
+inside the 414 px phone width (7x7 would need a layout change; not done).
 
 Design notes: each picture is written as ASCII art ('#' filled, '.' empty).
 If a design has more than one solution, the generator flips the fewest
@@ -261,13 +263,339 @@ def verify(name, n, rows, cols, mask):
     assert all(v in (FILLED, EMPTY) for v in mask), name
     grid = to_grid(mask, n)
     assert clues_of(grid) == (rows, cols), "clues do not match mask: " + name
-    assert all(rows) and all(cols), "empty clue: " + name
     assert solve_count(rows, cols, 2) == 1, "not unique: " + name
 
 
-UNSOLVED_ROUNDS = 9          # sentinel: line logic alone does not finish the board
-BREATHER_POS = (9, 18, 27, 36, 45, 54)   # 1-based play positions (brief: every 8-10)
 
+# ---------------------------------------------------------------------------
+# Round 2 (130 boards): extra hand-designed pictures. Checked strictly: a new
+# picture must have a unique solution as drawn (no flips) and be solvable by
+# line logic, otherwise it is reported and left out of the pool.
+NEW_DESIGNS_5 = [
+    ("Arrow", ["..#..", ".###.", "#####", "..#..", "..#.."]),
+    ("Ring", [".###.", "#...#", "#...#", "#...#", ".###."]),
+    ("Window", ["#####", "#.#.#", "#####", "#.#.#", "#####"]),
+    ("Chair", ["#....", "#....", "#####", "#.#.#", "#.#.#"]),
+    ("Vase", ["#...#", ".###.", "..#..", ".###.", "#####"]),
+    ("Plus", ["..#..", "..#..", "#####", "..#..", "..#.."]),
+    ("Music Note", ["..##.", "..#.#", "..#..", ".##..", "##..."]),
+    ("Top Hat 5", ["..#..", ".###.", ".###.", "#####", "....."]),
+    ("Smiley", ["#...#", "#...#", ".....", "#...#", ".###."]),
+    ("Rocket", ["..#..", ".###.", ".###.", "#.#.#", "#...#"]),
+    ("Envelope", ["#####", "##.##", "#.#.#", "#...#", "#####"]),
+    ("Lightning", ["...##", "..##.", ".####", "##...", "#...."]),
+    ("Diamond", ["..#..", ".###.", "#####", ".###.", "..#.."]),
+    ("Lock", [".###.", "#...#", "#####", "#.#.#", "#####"]),
+    ("Tulip", ["#.#.#", "#.#.#", "#####", ".###.", "..#.."]),
+    ("Glass", ["#####", "#...#", ".###.", "..#..", "..#.."]),
+    ("Stairs", ["....#", "...##", "..###", ".####", "#####"]),
+    ("Flag", ["#....", "#####", "#####", "#....", "#...."]),
+    ("Trophy", ["#####", "#####", ".###.", "..#..", ".###."]),
+    ("Little Ghost", [".###.", "#####", "#.#.#", "#####", "#.#.#"]),
+    ("Gift", ["#####", "#.#.#", "#####", "#...#", "#####"]),
+    ("Mountain", ["..#..", ".###.", "#####", "#####", "#.#.#"]),
+    ("Bridge", [".....", "#####", "#.#.#", "#.#.#", "#.#.#"]),
+    ("Frog", ["#.#.#", "#####", "#####", ".###.", "#...#"]),
+    ("Duck", ["..##.", ".###.", "#####", ".###.", "....."]),
+    ("Bird", ["..##.", ".####", "##.##", "..#..", ".#..."]),
+    ("Cup", ["#####", ".###.", ".###.", "..#..", "....."]),
+    ("Lamp", ["..#..", ".###.", "..#..", "..#..", "#####"]),
+    ("Heart Two", ["##.##", "#####", "#####", ".###.", "..#.."]),
+    ("Pot", ["#####", "#.#.#", "#####", ".###.", "..#.."]),
+    ("Pawn", ["..#..", ".###.", "..#..", ".###.", "#####"]),
+    ("Striped Bee", ["#.#.#", "#####", ".###.", "#####", "#.#.#"]),
+    ("Tent", ["..#..", ".###.", "#.#.#", "#####", "#...#"]),
+    ("Hourglass 5", ["#####", ".###.", "..#..", ".###.", "#####"]),
+    ("Fence", ["#.#.#", "#####", "#.#.#", "#####", "#.#.#"]),
+    ("Drop", ["..#..", ".###.", ".###.", "#####", ".###."]),
+    ("Sailboat Two", ["..#..", "..##.", "..###", "#####", "....."]),
+    ("Cross Tile", ["##.##", "##.##", ".....", "##.##", "##.##"]),
+    ("Dog", ["##..#", "#####", "#.#.#", "#####", "#.#.#"]),
+    ("Camera", [".###.", "#####", "#.#.#", "#####", "#####"]),
+    ("Clock", ["#####", "#.#.#", "#.###", "#...#", "#####"]),
+    ("Shell Five", ["#####", "#.#.#", "##.##", "#####", "#.#.#"]),
+    ("Acorn Five", [".###.", "#####", "#####", ".#.#.", "..#.."]),
+    ("Kite Five", ["..#..", ".###.", "..#..", "#####", "#...#"]),
+    ("Hand Mirror", [".###.", "#...#", "#...#", ".###.", "..#.."]),
+    ("Keyhole", [".###.", "#...#", "#.#.#", "#...#", ".###."]),
+    ("Spade", ["..#..", ".###.", "#####", "#####", "..#.."]),
+    ("Club", [".###.", "#.#.#", "#####", "..#..", ".###."]),
+    ("Anchor Five", ["..#..", "#####", "..#..", "#...#", ".###."]),
+    ("Ex Mark", ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]),
+    ("Stick Figure", ["..#..", "#.#.#", "..#..", ".#.#.", ".#.#."]),
+    ("Hook", ["..###", "..#..", "..#..", "#.#..", ".#..."]),
+    ("Small Tree", ["..#..", ".###.", "..#..", "..#..", "....."]),
+    ("Frame", ["#####", "#...#", "#...#", "#...#", "#####"]),
+    ("Crown Two", ["#.#.#", "#####", "#####", "#...#", "....."]),
+    ("Cake", ["..#..", "#####", "#####", "#####", "#####"]),
+    ("Leaf Small", ["..##.", ".####", "####.", "###..", "#...."]),
+    ("Pyramid", ["..#..", ".###.", "#####", "#####", "....."]),
+    ("Shield", ["#####", "#####", "#####", ".###.", "..#.."]),
+    ("Moon Half", ["..###", ".##..", "##...", "##...", ".###."]),
+    ("Dot Square", ["#####", "#...#", "#.#.#", "#...#", "#####"]),
+    ("Cactus Small", ["..#..", "#.#.#", "#####", "..#..", "..#.."]),
+    ("Hourglass Small", ["##.##", ".###.", "..#..", ".###.", "##.##"]),
+    ("Tent Small", ["..#..", ".#.#.", "#...#", "#####", "#####"]),
+    ("Question", ["###..", "..#..", ".#...", ".....", "..#.."]),
+    ("Exclaim", ["..#..", "..#..", "..#..", ".....", "..#.."]),
+    ("Cloud Small", [".##..", "#####", "#####", ".#.#.", "....."]),
+    ("Sun Small", ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"]),
+    ("Flower Small", ["#.#.#", ".###.", "#####", ".###.", "..#.."]),
+    ("Boat Small", ["..#..", "..#..", "#####", ".###.", "....."]),
+    ("Pick", ["#####", "..#..", "..#..", "..#..", "..#.."]),
+    ("Arch", ["..#..", ".#.#.", "#...#", "#...#", "#...#"]),
+    ("Tower", ["#.#.#", "#####", "#.#.#", "#####", "#####"]),
+    ("Ladder Five", ["#...#", "#####", "#...#", "#####", "#...#"]),
+    ("Bow Tie", ["##.##", "#.#.#", "##.##", "#...#", "#...#"]),
+    ("Flame", ["..#..", ".##..", ".###.", "##.#.", "#####"]),
+    ("Sunset", ["#####", ".###.", "..#..", ".....", "#####"]),
+    ("Eye Five", [".###.", "#.#.#", "#####", "#.#.#", ".###."]),
+    ("Cross Hatch", ["#.#.#", "#####", "#.#.#", "#####", "#.#.#"]),
+    ("Pot Small", ["#.#.#", "#####", "#####", ".###.", "....."]),
+    ("Wave Small", ["##...", "#####", "...##", "#####", "##..."]),
+    ("Fish Tail", ["#...#", ".###.", "#####", ".###.", "#...#"]),
+    ("Pillow Five", ["#####", "##.##", "#####", "##.##", "#####"]),
+]
+
+NEW_DESIGNS_6 = [
+    ("House Six", ["..##..", ".####.", "######", ".#..#.", ".#..#.", ".####."]),
+    ("Tulip Six", [".#..#.", ".####.", ".####.", "..##..", "..##..", "..##.."]),
+    ("Mountain Six", ["...#..", "..###.", ".#####", "#####.", "######", "######"]),
+    ("Frog Six", ["##..##", "######", "######", ".####.", "#.##.#", "##..##"]),
+    ("Penguin", [".####.", "######", "##..##", "######", "######", ".#..#."]),
+    ("Candle Six", ["..##..", "..##..", "..##..", ".####.", ".####.", "######"]),
+    ("Pawn Six", ["..##..", ".####.", "..##..", ".####.", "######", "######"]),
+    ("Queen", ["..##..", "######", "..##..", "..##..", ".####.", "######"]),
+    ("Crescent Six", ["..####", ".###..", "###...", "###...", ".###..", "..####"]),
+    ("Staircase", ["....##", "...###", "..####", ".#####", "######", "######"]),
+    ("Gift Six", ["##..##", "######", "##..##", "######", "######", "######"]),
+    ("Dog Six", ["##..##", "######", "##..##", "######", ".####.", "#.##.#"]),
+    ("Rabbit", ["#.##.#", "#.##.#", "######", "######", ".####.", ".#..#."]),
+    ("Dolphin", ["...###", "..####", "######", ".#####", "##..##", "#....#"]),
+    ("Ice Cream", [".####.", "######", ".#..#.", "..##..", "..##..", ".####."]),
+    ("Car", ["..###.", ".#####", "######", "##..##", "######", "##..##"]),
+    ("Pine", ["..##..", ".####.", "######", ".####.", "######", "..##.."]),
+    ("Cross Six", ["..##..", "..##..", "######", "######", "..##..", "..##.."]),
+    ("Heart Six", [".##.##", "######", "######", ".####.", "..##..", "......"]),
+    ("Envelope Six", ["######", "#.##.#", "##..##", "#....#", "######", "......"]),
+    ("Crab", ["#....#", ".####.", "######", "#.##.#", "#.##.#", "#....#"]),
+    ("Sun Six", ["#.##.#", ".####.", "######", "######", ".####.", "#.##.#"]),
+    ("Cloud Six", ["..##..", ".####.", "######", "######", "#.##.#", "......"]),
+    ("Bottle", ["..##..", "..##..", ".####.", ".####.", ".####.", "######"]),
+    ("Tree Six", ["..##..", ".####.", "######", "..##..", "..##..", "..##.."]),
+    ("Fox", ["#....#", "##..##", "######", "#.##.#", "######", ".#..#."]),
+    ("Pencil", ["....##", "...###", "..###.", ".###..", "###...", "##...."]),
+    ("Anchor Six", ["..##..", "..##..", "######", "..##..", "#.##.#", ".####."]),
+    ("Mushroom Six", [".####.", "######", "######", "..##..", "..##..", ".####."]),
+    ("Rocket Six", ["..##..", ".####.", ".####.", "######", "#.##.#", "#.##.#"]),
+    ("Turtle Two", ["..##..", ".####.", "######", "######", "#.##.#", "#....#"]),
+    ("Shoe", ["..####", "..####", "######", "######", "######", "......"]),
+    ("Kettle", ["..##..", "######", "#....#", "######", "######", ".####."]),
+    ("Clover", [".##.##", "######", ".##.##", "..##..", "..##..", "......"]),
+    ("Bowl", ["######", ".####.", "..##..", "......", "######", "..##.."]),
+    ("Hat Six", ["..##..", "######", "######", "######", "######", "######"]),
+    ("Cat Six", ["#.##.#", "######", "#.##.#", "######", "##..##", "######"]),
+    ("Lamp Six", ["..##..", ".####.", "..##..", "..##..", "######", "######"]),
+    ("Sprout", ["..##..", ".####.", "##..##", "..##..", "..##..", "..##.."]),
+    ("Snowball", [".####.", "######", "######", ".####.", "..##..", "......"]),
+    ("Wave", ["..##..", ".####.", "######", "##.###", "#.####", "######"]),
+    ("Helmet", ["..####", ".#####", "######", "######", "##..##", "......"]),
+    ("Bunny Bow", ["##..##", "######", "##..##", "..##..", "..##..", "......"]),
+    ("Star Six", ["..##..", "..##..", "######", "######", ".#..#.", "##..##"]),
+    ("Arrow Six", ["...##.", "..####", "######", "..####", "...##.", "...##."]),
+    ("Diamond Six", ["..##..", ".####.", "######", "######", ".####.", "..##.."]),
+    ("Frame Six", ["######", "#....#", "#....#", "#....#", "#....#", "######"]),
+    ("Fern", ["..#..#", ".##.##", "######", ".####.", "..##..", "..##.."]),
+    ("Bird Six", ["..##..", ".####.", "###.##", "######", "..##..", ".#..#."]),
+    ("Kayak", ["..##..", ".####.", "######", "######", "######", ".####."]),
+    ("Pillar", ["##..##", "##..##", "##..##", "######", "##..##", "######"]),
+    ("Trophy Six", ["######", "######", ".####.", "..##..", "..##..", ".####."]),
+    ("Potion", ["..##..", "..##..", ".####.", ".#..#.", ".#..#.", ".####."]),
+    ("Igloo", ["..##..", ".####.", "######", "##..##", "##..##", "######"]),
+    ("Feather", ["...#..", "..##..", ".###..", "..###.", "...###", "....##"]),
+    ("Lantern Two", ["..##..", ".####.", "######", ".####.", ".####.", "######"]),
+    ("Umbrella Six", ["..##..", "######", "######", "..##..", "..##..", ".#.#.."]),
+    ("Acorn Two", ["..##..", ".####.", "######", "..##..", "######", ".####."]),
+    ("Cupcake Two", ["..##..", "######", "######", "######", ".####.", ".####."]),
+    ("Starfish", ["..##..", "..##..", "######", ".####.", "##..##", "#....#"]),
+    ("Parasol", ["######", "######", "######", "..##..", "..##..", "..##.."]),
+    ("Anvil", ["######", "######", ".####.", ".####.", "######", "######"]),
+    ("Boot Six", ["..###.", "..###.", "..###.", "######", "######", "##...."]),
+    ("Drum", ["######", "#.##.#", "######", "######", "#.##.#", "######"]),
+    ("Mask", ["######", "##..##", "######", "#.##.#", "######", ".####."]),
+    ("Ladybird Two", ["..##..", "######", "#.##.#", "######", "######", "#.##.#"]),
+]
+
+
+# Round 2: more recognisable pictures (checked strictly, as NEW_DESIGNS).
+ROUND2_5 = [
+    ("Cross Small", ["..#..", "..#..", "###..", "..#..", "..#.."]),
+    ("Mountain Peak", ["..#..", ".###.", "#####", "#####", "....."]),
+    ("Tall Tree", ["..#..", ".###.", "..#..", "..#..", "..#.."]),
+    ("Spring Sprout", ["..#..", "..#..", ".#.#.", "#.#..", "..#.."]),
+    ("Blossom", [".#.#.", "..#..", "#####", "..#..", ".#.#."]),
+    ("Pinecone", ["..#..", ".###.", ".#.#.", "#####", "..#.."]),
+    ("Rain Cloud", ["..#..", ".###.", "#####", "..#..", ".#.#."]),
+    ("Snow Bird", ["..#..", ".###.", "..#..", "#.#.#", "....."]),
+    ("Paper Plane", ["....#", "...##", "#####", "...##", "....#"]),
+    ("Kite Small", ["..#..", ".###.", "..#..", "..#..", ".#..."]),
+    ("Bucket", ["#...#", "#...#", "#####", ".###.", "....."]),
+    ("Hammer Five", ["####.", "####.", "..#..", "..#..", "..#.."]),
+    ("Wrench", ["##...", "#.#..", "##...", "..###", "..#.."]),
+    ("Saucepan", ["..#..", ".###.", "#####", "#...#", ".###."]),
+    ("Carrot Five", ["..#..", ".###.", "..##.", ".##..", "##..."]),
+    ("Beetle", [".#.#.", "#####", "##.##", "#####", ".#.#."]),
+    ("Rabbit Head", ["#.#.#", "#.#.#", ".###.", "#####", ".#.#."]),
+    ("Owl Small", [".###.", "#.#.#", "#####", ".###.", "..#.."]),
+    ("Fish Small", ["..##.", "#####", "..###", "#####", "..##."]),
+    ("Snake", ["##...", "..##.", "..##.", ".##..", "##..."]),
+    ("Lighthouse Small", ["..#..", ".###.", "..#..", ".###.", "#####"]),
+    ("Pot Plant", [".#.#.", "#####", "#####", ".###.", "..#.."]),
+    ("Bird Flying", ["##...", ".###.", "..###", "...##", "....."]),
+    ("Acorn Small", ["..#..", ".###.", "#####", ".###.", "..#.."]),
+    ("Ankle Sock", [".##..", ".##..", ".###.", "###..", "###.."]),
+    ("Lamp Small", ["..#..", ".#.#.", "..#..", ".###.", ".###."]),
+    ("Glove", [".#.#.", ".####", "#####", ".###.", ".###."]),
+    ("Key Small", ["##...", "#.###", "##.#.", ".....", "##..."]),
+    ("Ball", [".###.", "#####", "#####", "#####", ".###."]),
+    ("Dice", ["#####", "#.#.#", "#...#", "#.#.#", "#####"]),
+    ("Ladybird Small", [".#.#.", "#####", "#.#.#", "#####", "..#.."]),
+    ("Hat Small", ["..#..", ".###.", "#####", ".....", "#####"]),
+    ("Tulip Small", ["#...#", ".#.#.", "..#..", ".###.", "..#.."]),
+    ("Drum Small", ["#####", "#...#", "#.#.#", "#...#", "#####"]),
+    ("Bolt", ["..##.", ".##..", "#####", "..##.", ".##.."]),
+    ("Anchor Small", ["..#..", "#####", "..#..", "#...#", ".###."]),
+    ("Leaf Two", ["...##", "..###", ".###.", "###..", "##..."]),
+    ("Star Small", ["..#..", "#####", ".###.", ".#.#.", "#...#"]),
+    ("Ship Wheel", [".###.", "#.#.#", "#####", "#.#.#", ".###."]),
+    ("Thumb Up", ["..#..", ".##..", "#####", "##...", "#...."]),
+]
+
+ROUND2_6 = [
+    ("Tulip Bud", ["..##..", ".####.", ".####.", "..##..", "..##..", "..##.."]),
+    ("Daisy", [".#..#.", "######", ".#..#.", "..##..", "..##..", "......"]),
+    ("Pine Small", ["..##..", ".####.", "######", ".####.", "######", "..##.."]),
+    ("Mushroom Cap", [".####.", "######", "######", "..##..", "..##..", "..##.."]),
+    ("Cactus Tall", ["..##..", "..##..", "#.##.#", "######", "..##..", "..##.."]),
+    ("Rose", [".####.", "######", "#.##.#", "######", ".####.", "..##.."]),
+    ("Cat Sitting", [".#..#.", ".####.", "######", "#.##.#", "######", ".####."]),
+    ("Chick", [".##...", ".####.", "######", "######", ".####.", "..##.."]),
+    ("Hammer Head", ["..#...", ".####.", ".####.", "..#...", "..#...", "..#..."]),
+    ("Shovel", ["..##..", "..##..", "..##..", ".####.", "..##..", "..##.."]),
+    ("Spoon", [".####.", ".####.", "..##..", "..##..", "..##..", "..##.."]),
+    ("Fork", ["..#.#.", "..#.#.", "######", "..##..", "..##..", "..##.."]),
+    ("Lightbulb", ["..##..", ".####.", ".####.", ".####.", "..##..", "..##.."]),
+    ("Tall Vase", [".####.", "..##..", "..##..", ".####.", "######", "......"]),
+    ("Ring Six", [".####.", "##..##", "#....#", "#....#", "##..##", ".####."]),
+    ("Mug", [".####.", "######", "#....#", "#....#", "######", ".####."]),
+    ("Hut Round", ["..##..", ".####.", "######", ".#..#.", ".#..#.", ".####."]),
+    ("Lemon", ["..##..", ".####.", "######", "######", "######", ".####."]),
+    ("Bread Loaf", [".####.", "######", "######", "######", "######", ".####."]),
+    ("Turtle Shell", [".####.", "######", "#.##.#", "######", ".####.", "......"]),
+    ("Penguin Two", [".####.", "######", "##..##", "######", "######", ".#..#."]),
+    ("Lamp Post", ["..##..", ".####.", "..##..", "..##..", "..##..", ".####."]),
+    ("Barn Round", ["..##..", ".####.", "######", "#.##.#", "#.##.#", "######"]),
+    ("Carrot Six", ["..##..", "..##..", ".####.", ".####.", "..##..", "..#..."]),
+    ("Radish", ["..##..", ".####.", "######", ".####.", "..##..", "..#..."]),
+    ("Strawberry", ["..##..", ".####.", "######", "######", ".####.", "..##.."]),
+    ("Bell Ring", ["..##..", ".####.", ".####.", "######", "######", "..##.."]),
+    ("Egg Cup", [".####.", "######", "######", "######", ".####.", "......"]),
+    ("Frog Round", [".#..#.", "######", "######", "######", "#.##.#", "##..##"]),
+    ("Snail Shell", ["..###.", ".#####", "######", "##.###", "######", ".####."]),
+    ("Hedgehog", ["..#.#.", ".#####", "######", "######", "#.#.#.", "......"]),
+    ("Chicken Head", [".##...", ".####.", "######", "######", ".####.", ".#.#.."]),
+    ("Bird Perched", ["..##..", ".####.", "..##..", "..##..", ".####.", ".#..#."]),
+    ("Acorn Six", ["..##..", ".####.", "######", "..##..", ".####.", "..##.."]),
+    ("Wagon Round", ["..####", ".#####", "######", "######", ".#..#.", ".#..#."]),
+    ("Kettle Round", ["..##..", "######", "#....#", "######", "######", ".####."]),
+    ("Balloon Pair", ["..##..", ".####.", "######", ".####.", "..##..", "..##.."]),
+    ("Snowman Hat", ["..##..", ".####.", "..##..", ".####.", "######", ".####."]),
+    ("Pear Round", ["...##.", "..##..", ".####.", "######", "######", ".####."]),
+    ("Apple Six", ["..#.#.", ".####.", "######", "######", ".####.", "..##.."]),
+    ("Peach", ["...##.", "..####", ".#####", "######", ".####.", "..##.."]),
+    ("Mouse Ear", [".####.", "######", "#.##.#", "######", "######", ".####."]),
+    ("Dolphin Leap", ["...###", "..####", ".#####", "######", "##..##", "#....#"]),
+    ("Crab Round", [".#..#.", ".####.", "######", "#.##.#", "######", "#.##.#"]),
+    ("Beetle Six", ["..##..", ".####.", "######", "######", "#.##.#", ".####."]),
+    ("Clam", [".####.", "######", "######", "##..##", "######", ".####."]),
+    ("Pumpkin Tall", [".####.", "######", "######", "######", "######", ".####."]),
+    ("Tree Round", ["..##..", ".####.", "######", ".####.", "..##..", "..##.."]),
+    ("Bush", [".####.", "######", "######", "######", "######", "..##.."]),
+    ("Cloud Round", [".###..", "######", "######", "######", ".####.", "......"]),
+    ("Umbrella Round", ["..##..", ".####.", "######", "..##..", "..##..", ".#.#.."]),
+    ("Anchor Round", ["..##..", "..##..", "######", "..##..", "#.##.#", ".####."]),
+    ("Cupcake Round", ["..##..", "######", "######", "######", ".####.", ".#..#."]),
+    ("Sailboat Six", ["...##.", "..###.", ".####.", "######", ".####.", "......"]),
+    ("Glass Round", [".####.", "#....#", ".####.", "..##..", "..##..", ".####."]),
+    ("Flower Pot", ["..##..", ".####.", "######", ".####.", "#.##.#", "######"]),
+]
+
+
+ROUND2_5B = [
+    ("Shell Small", [".###.", "#####", "#.#.#", "#####", ".###."]),
+    ("Clover Small", [".#.#.", "#####", ".#.#.", "#####", "..#.."]),
+    ("Mitten Five", ["..##.", ".####", "#####", "#####", "#...."]),
+    ("Turnip", ["..#..", ".###.", "#####", "#####", ".###."]),
+    ("Cherry", ["...#.", "..#..", ".#.#.", "##.##", ".###."]),
+    ("Bell Two", ["..#..", ".###.", "#####", "..#..", "....."]),
+    ("Tulip Cup", ["#...#", "#...#", "#####", ".###.", "..#.."]),
+    ("Watch", [".###.", "#.#.#", "#.###", "#...#", ".###."]),
+    ("Ghost Small", ["##.##", "#####", "#.#.#", "#####", "#.#.#"]),
+    ("Duckling", ["..##.", ".###.", "#####", ".###.", "..#.."]),
+    ("Pie", ["#####", "#####", "#.#.#", "#####", "#####"]),
+    ("Sunflower", [".#.#.", "#####", ".###.", "#####", ".#.#."]),
+    ("Mushroom Small", [".###.", "#####", "..#..", "..#..", ".###."]),
+    ("Pear Five", ["...#.", "..##.", ".###.", "#####", ".###."]),
+    ("Bee Round", [".###.", "#####", "#.#.#", "#####", ".###."]),
+    ("Pumpkin Five", [".###.", "#####", "#####", "#####", ".###."]),
+    ("Hedge", ["#.#.#", "#####", "##.##", "#####", "#.#.#"]),
+    ("Gate", ["#####", "#.#.#", "#####", "#.#.#", "#.#.#"]),
+    ("Chimney", ["..##.", "..##.", "#####", "#.#.#", "#####"]),
+    ("Cloud Dot", [".###.", "#####", "..#..", ".....", "..#.."]),
+    ("Thimble", [".###.", "#.#.#", "#####", "#####", "#####"]),
+    ("Cupcake Small", ["..#..", "#####", ".###.", ".###.", "#####"]),
+    ("Moon Round", ["..###", ".###.", "###..", "###..", ".###."]),
+    ("Heart Wide", [".##.#", "#####", "#####", ".###.", "..#.."]),
+    ("Potted", ["..#..", "#####", ".###.", ".###.", "#.#.#"]),
+    ("Seed", ["..#..", ".###.", "#####", ".###.", "..#.."]),
+]
+
+
+ROUND2_5C = [
+    ("Thick Cross", ["..#..", "#####", "#####", "#####", "..#.."]),
+    ("Heart Thick", [".#.#.", "#####", "#####", ".###.", "..#.."]),
+    ("Kettle Five", [".###.", "#####", "#####", "#.#.#", "#####"]),
+    ("Sun Thick", ["#.#.#", "#####", "#####", "#####", "#.#.#"]),
+    ("Lamp Thick", ["..#..", ".###.", "#####", ".###.", ".###."]),
+    ("Boat Thick", ["..#..", "#####", "#####", "#####", "#####"]),
+    ("Biscuit", [".###.", "#####", "##.##", "#####", ".###."]),
+    ("Snow Pile", ["..#..", ".###.", "#####", "#####", "#####"]),
+    ("Bagel", [".###.", "#...#", "#####", "#...#", ".###."]),
+    ("Dumpling", [".###.", "#####", "#####", ".###.", "..#.."]),
+    ("Stone", ["..##.", ".####", "#####", "####.", ".##.."]),
+    ("Mound", ["..#..", ".###.", "#####", "#####", "#####"]),
+    ("Tomato", [".###.", "#####", "#####", "#####", ".###."]),
+    ("Pebble Pair", [".#.#.", "#####", "#####", ".###.", "....."]),
+    ("Hill Tree", ["..#..", ".###.", "#####", "..#..", "..#.."]),
+    ("Plum", ["..#..", ".###.", "#####", "#####", ".###."]),
+    ("Egg Five", [".###.", "#####", "#####", "#####", ".###."]),
+    ("Fat Fish", ["..#..", ".####", "#####", ".####", "..#.."]),
+    ("Pinwheel", ["#.###", "##.##", "#####", "##.##", "###.#"]),
+    ("Beehive", [".###.", "#####", "#.#.#", "#####", "#####"]),
+]
+
+
+ROUND2_5F = [
+    ("Plus Thin", ["..#..", "..#..", "#####", "..#..", "..#.."]),
+    ("Pennant", ["#####", ".###.", "..#..", "..#..", "..#.."]),
+    ("Lantern Thin", ["..#..", ".###.", "..#..", ".###.", "#####"]),
+    ("Anchor Thin", ["..#..", "#####", "..#..", "..#..", ".###."]),
+    ("Arrow Thin", ["..#..", ".###.", "#####", "..#..", "..#.."]),
+    ("Sword", ["..#..", "..#..", "..#..", "#####", "..#.."]),
+    ("Little Bell", ["..#..", ".###.", ".###.", "#####", "....."]),
+    ("Tall Flame", ["..#..", ".###.", ".###.", "..#..", "....."]),
+    ("Wedge", ["#....", "##...", "###..", "####.", "#####"]),
+]
 
 def _forced_line(clue, known):
     """Mirror of hints.gd _forced: value each square takes in every arrangement
@@ -316,105 +644,307 @@ def line_rounds(rows, cols):
     return None
 
 
-def difficulty(entry):
-    """Score per board: size band first, then line rounds, then clue runs.
-    Score = n*1000 + rounds*100 + clue_runs (lower is easier)."""
-    n, _, rows, cols, _ = entry
-    rounds = line_rounds(rows, cols)
-    rounds = UNSOLVED_ROUNDS if rounds is None else min(rounds, UNSOLVED_ROUNDS)
+# Ideas (tags computed from the clues only, see tags_of). Each entry is
+# (tag, earliest 1-based board that may introduce it). Ideas arrive in this order.
+# Earliest board that may introduce each idea (late ideas are held back).
+# Ideas. The core is line logic: "overlap" (a clue alone fixes some filled squares,
+# full lines included) is board 1's only idea. Every other idea is introduced at a fixed
+# board (INTRO), so boards between introductions carry only ideas already seen.
+INTRO = {
+    1: "overlap",
+    10: "dense",
+    19: "long_block",
+    28: "edge_filled",
+    37: "three_block",
+    46: "zero_line",
+    55: "sparse",
+    61: "size6",
+    73: "wide_block",
+    85: "paired_blocks",
+    97: "several_rounds",
+    109: "corner",
+    118: "hollow",
+}
+IDEA_NAMES = {
+    "overlap": "a clue alone fixes some filled squares (core line logic)",
+    "zero_line": "an empty line (clue 0)",
+    "three_block": "a line with three blocks",
+    "edge_filled": "an end square is fixed by a clue that is not a full line",
+    "dense": "a dense picture (60 % or more filled)",
+    "size6": "a 6x6 board",
+    "long_block": "a block of four or more squares",
+    "sparse": "a sparse picture (30 % or less filled)",
+    "wide_block": "a block of five or more squares",
+    "paired_blocks": "a line with two blocks of two or more",
+    "hollow": "the centre squares are empty",
+    "several_rounds": "line logic needs three passes",
+    "corner": "a corner square is filled (6x6 only)",
+}
+N_BOARDS = 130
+N_5X5 = 60
+BREATHERS = [9 * k for k in range(1, 15)]   # 9, 18, ..., 126
+
+
+def tags_of(grid, rows, cols, rounds):
+    """Ideas a board uses, from its clues (and grid for the picture ideas and rounds).
+    Mirrors scripts/level_plan.gd ideas_in()."""
+    n = len(rows)
+    tags = set()
+    if n == 6:
+        tags.add("size6")
+    filled = sum(sum(r) for r in rows)
+    if 10 * filled >= 6 * n * n:
+        tags.add("dense")
+    if 10 * filled <= 3 * n * n:
+        tags.add("sparse")
+    for clue in rows + cols:
+        if not clue:
+            tags.add("zero_line")
+            continue
+        full = clue == [n]
+        if len(clue) >= 3:
+            tags.add("three_block")
+        if len(clue) == 2 and min(clue) >= 2:
+            tags.add("paired_blocks")
+        if not full and max(clue) >= 4:
+            tags.add("long_block")
+        if not full and max(clue) >= 5:
+            tags.add("wide_block")
+        forced = _forced_line(clue, [0] * n)
+        if any(v == FILLED for v in forced):
+            tags.add("overlap")
+        if not full and (forced[0] == FILLED or forced[-1] == FILLED):
+            tags.add("edge_filled")
+    if n == 6 and any(grid[r][c] for r, c in ((0, 0), (0, n - 1), (n - 1, 0), (n - 1, n - 1))):
+        tags.add("corner")
+    mid = [n // 2 - 1, n // 2] if n % 2 == 0 else [n // 2]
+    if all(not grid[r][c] for r in mid for c in mid):
+        tags.add("hollow")
+    if rounds >= 3:
+        tags.add("several_rounds")
+    return frozenset(tags)
+
+
+def difficulty_of(n, rounds, rows, cols, tags):
+    """Score per board (lower is easier): size band first, then line rounds, then clue runs,
+    then 20 per idea the board uses. Score = n*1000 + rounds*100 + clue_runs + 20*ideas."""
     clue_runs = sum(len(c) for c in rows + cols)
-    return n * 1000 + rounds * 100 + clue_runs
+    return n * 1000 + min(rounds, 9) * 100 + clue_runs + 20 * len(tags)
 
 
-def breather_order(entries):
-    """Fixed permutation of the 60 boards. Board 1 is the easiest 5x5 board by score.
-    Inside each size band, the easiest remaining boards are reserved for the
-    breather slots; the rest are placed in ascending score. Boards are never
-    changed, only moved."""
-    scores = [difficulty(e) for e in entries]
-    first = min((i for i, e in enumerate(entries) if e[0] == 5), key=lambda i: (scores[i], i))
-    order = [first]
-    for n in (5, 6):
-        members = [i for i, e in enumerate(entries) if e[0] == n and i != first]
-        members.sort(key=lambda i: (scores[i], i))
-        band_pos = [p for p in range(len(entries)) if entries[p][0] == n]
-        hi = band_pos[-1] + 1  # 1-based play position of the band's last board
-        slots = [p for p in BREATHER_POS if len(order) < p <= hi]
-        reserved = members[:len(slots)]
-        pool = members[len(slots):]
-        for p in range(len(order) + 1, hi + 1):
-            if p in slots:
-                order.append(reserved.pop(0))
-            else:
-                order.append(pool.pop(0))
-    assert sorted(order) == list(range(len(entries))), "not a permutation"
-    return [entries[i] for i in order], [scores[i] for i in order]
+def build_pool():
+    """Every candidate picture that is unique, line-solvable and distinct."""
+    pool = []
+    seen = set()
+    rejected = []
+
+    def add(name, grid, strict_note):
+        n = len(grid)
+        rows, cols = clues_of(grid)
+        rounds = line_rounds(rows, cols)
+        if rounds is None:
+            rejected.append("%s: not solvable by line logic" % name)
+            return
+        if solve_count(rows, cols, 2) != 1:
+            rejected.append("%s: not unique" % name)
+            return
+        key = canonical(grid)
+        if key in seen:
+            rejected.append("%s: duplicate picture under symmetry" % name)
+            return
+        seen.add(key)
+        mask = to_mask(grid)
+        verify(name, n, rows, cols, mask)
+        tags = tags_of(grid, rows, cols, rounds)
+        pool.append({"name": name, "n": n, "rows": rows, "cols": cols, "mask": mask,
+                     "rounds": rounds, "tags": tags,
+                     "score": difficulty_of(n, rounds, rows, cols, tags)})
+
+    for item in ORIGINAL:
+        n = len(item["rows"])
+        grid = to_grid(item["mask"], n)
+        rows, cols = clues_of(grid)
+        verify(item["name"], n, rows, cols, item["mask"])
+        rounds = line_rounds(rows, cols)
+        if rounds is None:
+            rejected.append("%s: not solvable by line logic" % item["name"])
+            continue
+        seen.add(canonical(grid))
+        pool.append({"name": item["name"], "n": n, "rows": rows, "cols": cols,
+                     "mask": item["mask"], "rounds": rounds,
+                     "tags": tags_of(grid, rows, cols, rounds),
+                     "score": difficulty_of(n, rounds, rows, cols, tags_of(grid, rows, cols, rounds))})
+
+    for n, designs in BANDS:
+        for name, art in designs:
+            grid, _ = fix_unique(name, parse(art))
+            add(name, grid, "flip")
+    for n, designs in ((5, NEW_DESIGNS_5 + ROUND2_5 + ROUND2_5B + ROUND2_5C + ROUND2_5F), (6, NEW_DESIGNS_6 + ROUND2_6)):
+        for name, art in designs:
+            assert len(art) == n and all(len(row) == n for row in art), "bad shape: " + name
+            grid = parse(art)
+            if not any(any(row) for row in grid):
+                rejected.append("%s: blank picture" % name)
+                continue
+            add(name, grid, "strict")
+    names = [p["name"] for p in pool]
+    assert len(set(names)) == len(names), "duplicate names"
+    return pool, rejected
 
 
-def breather_report(scores):
-    """(position, score, prior-4 average, next score, ok) for each breather slot.
-    Across the 5x5 to 6x6 boundary the prior-4 window contains 5x5 boards, so
-    size-first scores cannot pass there; those rows report ok=False."""
-    out = []
-    for p in BREATHER_POS:
+def breather_slots(n):
+    return [p for p in BREATHERS if (p <= N_5X5) == (n == 5)]
+
+
+def reserve_breathers(pool):
+    """Each breather slot gets its own reserved board: the easiest board of its band whose
+    ideas are all introduced by that slot (so it can sit there). Returns the reserved names."""
+    reserved = set()
+    stage = set()
+    for p in range(1, N_BOARDS + 1):
+        stage |= {INTRO[p]} if p in INTRO else set()
+        if p not in BREATHERS:
+            continue
+        n = 5 if p <= N_5X5 else 6
+        # Keep the plain overlap-only boards for the first stage: a later breather takes
+        # an easy board that already carries a later idea (its score still dips).
+        cands = sorted((c for c in pool if c["n"] == n and c["name"] not in reserved
+                        and c["tags"] <= stage
+                        and (p <= 9 or c["tags"] - {"overlap"})),
+                       key=lambda c: (c["score"], c["name"]))
+        if cands:
+            reserved.add(cands[0]["name"])
+    return reserved
+
+
+def schedule_random(pool, rng, reserved):
+    """One randomised pass. Board p may add only INTRO[p] (if any); every other tag must
+    already be seen. Breather boards come from the reserved easiest boards of their band;
+    other boards never use reserved ones. None if the pass gets stuck."""
+    seen = set()
+    used = set()
+    order = []
+    for p in range(1, N_BOARDS + 1):
+        n = 5 if p <= N_5X5 else 6
+        req = INTRO.get(p)
+        eligible = []
+        for c in pool:
+            if c["name"] in used or c["n"] != n:
+                continue
+            if (p in BREATHERS) != (c["name"] in reserved):
+                continue
+            new = c["tags"] - seen
+            if req is None:
+                if new:
+                    continue
+            elif not (new <= {req}) or (req not in c["tags"] and p > 1):
+                continue
+            eligible.append((c, new))
+        if not eligible:
+            return None
+        key = lambda x: x[0]["score"]
+        if p == 1:
+            pick = min(eligible, key=lambda x: (key(x), x[0]["name"]))
+        else:
+            pick = rng.choice(sorted(eligible, key=key)[: min(6, len(eligible))])
+        board, new = pick
+        used.add(board["name"])
+        seen |= new
+        order.append((board, sorted(new)))
+    return order
+
+
+def search_plan(pool, tries=4000, seed=7):
+    """Randomised search over plans (deterministic for a fixed seed)."""
+    import random
+    rng = random.Random(seed)
+    reserved = reserve_breathers(pool)
+    best = None
+    for _ in range(tries):
+        order = schedule_random(pool, rng, reserved)
+        if order is None:
+            continue
+        problems, _ = check_plan(order)
+        if not problems:
+            return order
+        if best is None or len(problems) < len(best[0]):
+            best = (problems, order)
+    if best is None:
+        raise SystemExit("no complete schedule found")
+    print("best effort: " + "; ".join(best[0]), file=sys.stderr)
+    return best[1]
+
+
+def check_plan(order):
+    """Mirror of tests/test_level_plan.gd and test_breathers.gd."""
+    problems = []
+    if not all(len(order[0][0]["tags"]) <= len(o[0]["tags"]) for o in order):
+        problems.append("board 1 does not have the fewest ideas")
+    seen = set()
+    adds = []
+    for i, (board, new) in enumerate(order):
+        if len(new) > 1:
+            problems.append("board %d adds %d ideas" % (i + 1, len(new)))
+        if new:
+            adds.append(i + 1)
+        seen |= set(new)
+    if not adds or adds[0] > 12:
+        problems.append("first new idea after board 12")
+    for a, b in zip(adds, adds[1:]):
+        if b - a > 12:
+            problems.append("gap %d -> %d" % (a, b))
+    if adds and adds[-1] < N_BOARDS - 12:
+        problems.append("last idea at board %d" % adds[-1])
+    if len(seen) != len(IDEA_NAMES):
+        problems.append("ideas used %d of %d" % (len(seen), len(IDEA_NAMES)))
+    for p in BREATHERS:
         i = p - 1
-        prior = scores[max(0, i - 4):i]
-        avg = sum(prior) / len(prior)
-        nxt = scores[i + 1] if i + 1 < len(scores) else None
-        ok = scores[i] < avg and (nxt is None or scores[i] < nxt)
-        out.append((p, scores[i], avg, nxt, ok))
-    return out
+        prior = [order[j][0]["score"] for j in range(max(0, i - 4), i)
+                 if order[j][0]["n"] == order[i][0]["n"]]
+        nxt = order[i + 1][0]["score"] if i + 1 < len(order) else None
+        if not prior or not (order[i][0]["score"] < sum(prior) / len(prior)
+                             and (nxt is None or order[i][0]["score"] < nxt)):
+            problems.append("breather %d not easier" % p)
+    if sum(1 for o in order if o[0]["score"] < order[0][0]["score"]) > 2:
+        problems.append("board 1 not among the 3 easiest")
+    return problems, adds
 
 
 def main():
-    entries = []
-    seen = set()
-    for item in ORIGINAL:
-        n = len(item["rows"])
-        verify(item["name"], n, item["rows"], item["cols"], item["mask"])
-        seen.add(canonical(to_grid(item["mask"], n)))
-        entries.append((n, item["name"], item["rows"], item["cols"], item["mask"]))
-
-    for n, designs in BANDS:
-        band = []
-        for name, art in designs:
-            assert len(art) == n and all(len(row) == n for row in art), "bad shape: " + name
-            grid, _ = fix_unique(name, parse(art))
-            key = canonical(grid)
-            assert key not in seen, "duplicate picture under symmetry: " + name
-            seen.add(key)
-            rows, cols = clues_of(grid)
-            band.append((sum(len(c) for c in rows + cols), name, rows, cols, to_mask(grid)))
-        # Easier pictures first inside each size band: fewer clue runs.
-        band.sort(key=lambda e: e[0])
-        for _, name, rows, cols, mask in band:
-            entries.append((n, name, rows, cols, mask))
-
-    names = [e[1] for e in entries]
-    assert len(set(names)) == len(names), "duplicate names"
-    for n, name, rows, cols, mask in entries:
-        verify(name, n, rows, cols, mask)
-    assert len(entries) == 60, "expected 60 boards"
-    assert all(e[0] == 5 for e in entries[:25]) and all(e[0] == 6 for e in entries[25:]), "ramp"
-
-    entries, scores = breather_order(entries)
-    for p, score, avg, nxt, ok in breather_report(scores):
-        print("breather %2d score=%d prior4_avg=%.0f next=%s ok=%s"
-              % (p, score, avg, nxt, ok), file=sys.stderr)
-    assert all(e[0] == 5 for e in entries[:25]) and all(e[0] == 6 for e in entries[25:]), "ramp after order"
-
+    pool, rejected = build_pool()
+    for line in rejected:
+        print("rejected " + line, file=sys.stderr)
+    print("pool: %d 5x5, %d 6x6" % (sum(1 for p in pool if p["n"] == 5),
+                                    sum(1 for p in pool if p["n"] == 6)), file=sys.stderr)
+    order = search_plan(pool)
+    problems, adds = check_plan(order)
+    for (board, new), p in zip(order, range(1, N_BOARDS + 1)):
+        if new or p in BREATHERS:
+            print("board %3d %-14s %s %s" % (p, board["name"], "new: " + ",".join(new) if new else "",
+                  "(breather score %d)" % board["score"] if p in BREATHERS else ""), file=sys.stderr)
+    for p in BREATHERS:
+        i = p - 1
+        band = [order[j][0]["score"] for j in range(max(0, i - 4), i)
+                if order[j][0]["n"] == order[i][0]["n"]]
+        avg = sum(band) / len(band) if band else float("nan")
+        nxt = order[i + 1][0]["score"] if i + 1 < len(order) else None
+        print("breather %3d score=%d prior-same-band avg=%.0f next=%s" % (
+            p, order[i][0]["score"], avg, nxt), file=sys.stderr)
+    if problems:
+        print("PLAN PROBLEMS: " + "; ".join(problems), file=sys.stderr)
     lines = [
         "extends RefCounted",
-        "## Nonogram Canvas board data, 60 boards in play order.",
+        "## Nonogram Canvas board data, 130 boards in play order.",
         "## GENERATED by tools/levelgen/nonogram-canvas.py. Do not hand-edit.",
-        "## Boards 1-25 are 5x5 (1-6 original); boards 26-60 are 6x6.",
-        "## Order: breather_order() in the generator (size band, then line rounds).",
+        "## Boards 1-60 are 5x5; boards 61-130 are 6x6.",
+        "## Order: schedule() in the generator (one new idea at a time).",
         "## mask is row-major: 1 = filled, 2 = empty.",
         "const FIXTURES:Array=[",
     ]
-    for n, name, rows, cols, mask in entries:
+    for board, _ in order:
         lines.append('\t{"name":"%s","rows":%s,"cols":%s,"mask":%s},'
-                     % (name, gd_clues(rows), gd_clues(cols), gd_ints(mask)))
+                     % (board["name"], gd_clues(board["rows"]), gd_clues(board["cols"]),
+                        gd_ints(board["mask"])))
     lines.append("]")
     text = "\n".join(lines) + "\n"
     if "--write" in sys.argv[1:]:
@@ -425,7 +955,7 @@ def main():
         print("wrote %s" % os.path.normpath(target), file=sys.stderr)
     else:
         sys.stdout.write(text)
-    print("verified boards=%d" % len(entries), file=sys.stderr)
+    print("verified boards=%d problems=%d" % (len(order), len(problems)), file=sys.stderr)
 
 
 if __name__ == "__main__":

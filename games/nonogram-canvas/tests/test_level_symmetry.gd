@@ -2,7 +2,7 @@ extends SceneTree
 ## No duplicate levels (QA checklist L3). Each board's solution picture is reduced to
 ## one key under the eight rotations and reflections of the square. Filled and empty
 ## are not interchangeable, so an inverted picture is a different level. The test
-## lists every duplicate pair and expects all 60 keys to be distinct.
+## lists every duplicate pair and expects every key to be distinct (one per board).
 const Factory = preload("res://scripts/level_factory.gd")
 var checks: int = 0
 var failures: int = 0
