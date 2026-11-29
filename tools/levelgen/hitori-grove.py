@@ -18,13 +18,29 @@ the generated shade set.
 
 Usage:
   python3 tools/levelgen/hitori-grove.py > games/hitori-grove/scripts/level_factory.gd
-The summary (sizes, solution counts, solver effort) goes to stderr.
+      Regenerates every board (slow) and prints the GDScript; summary to stderr.
+  python3 tools/levelgen/hitori-grove.py --reorder
+      Keeps every board's text unchanged and only permutes the 60 FIXTURES lines
+      of games/hitori-grove/scripts/level_factory.gd into breather order.
+
+Difficulty for breathers is the solver effort of the uniqueness proof (search
+nodes of solve(n, numbers, 2)), computed from the board alone, so
+tests/test_breathers.gd recounts the same number in GDScript.
 """
+import itertools
 import random
+import re
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FACTORY = ROOT / "games" / "hitori-grove" / "scripts" / "level_factory.gd"
 
 SEED = 20261129
 TOTAL_LEVELS = 60
+# Breather positions (1-based). Each sits inside a window 8-10, 17-19, 26-28,
+# 35-37, 44-46 or 53-55, and may shift by one board when a size band needs it.
+BREATHERS = (9, 18, 27, 36, 45, 54)
 
 # Levels 1..6: original boards, kept exactly as they were in level_factory.gd.
 EXISTING = [
@@ -264,7 +280,155 @@ def gd_list(values):
     return "[" + ",".join(str(v) for v in values) + "]"
 
 
+def difficulty(numbers):
+    """Solver effort: search nodes of the uniqueness proof, from the board only."""
+    n = int(round(len(numbers) ** 0.5))
+    _, _, nodes = solve(n, numbers, 2)
+    return nodes
+
+
+def _size(numbers):
+    return int(round(len(numbers) ** 0.5))
+
+
+def _deal(members, caps, offset, flip, scores):
+    """Snake-deal one size band into blocks of the given capacities, then sort each
+    block ascending by score, so every block climbs from its easiest board."""
+    count = len(caps)
+    fwd = [(offset + j) % count for j in range(count)]
+    bwd = list(reversed(fwd))
+    snake = []
+    for p in range(len(members)):
+        snake.extend(bwd if ((p % 2 == 0) != flip) else fwd)
+    blocks = [[] for _ in caps]
+    pos = 0
+    for i in members:
+        while len(blocks[snake[pos]]) >= caps[snake[pos]]:
+            pos += 1
+        blocks[snake[pos]].append(i)
+        pos += 1
+    for block in blocks:
+        block.sort(key=lambda i: (scores[i], i))
+    return blocks
+
+
+def _band_layouts(lo, hi, members, scores):
+    """Candidate block layouts for one size band, in a fixed order. Each layout is a
+    flat list of the band's board indices plus the breather positions it uses."""
+    inner = [b for b in BREATHERS if lo < b <= hi]
+    for shifts in itertools.product((0, -1, 1), repeat=len(inner)):
+        starts = [b + s for b, s in zip(inner, shifts)]
+        if any(not (lo < x <= hi) for x in starts) or len(set(starts)) != len(starts):
+            continue
+        all_starts = [lo] + starts
+        ends = [s - 1 for s in all_starts[1:]] + [hi]
+        caps = [e - s + 1 for s, e in zip(all_starts, ends)]
+        for off in range(len(caps)):
+            for flip in (False, True):
+                blocks = _deal(members, caps, off, flip, scores)
+                yield [i for block in blocks for i in block], starts
+
+
+def _band_ok(band_scores, lo, starts):
+    """Breather rule inside one size band. band_scores lists the band in its new order,
+    position lo first. A breather at board b must be below the average of up to 4 earlier
+    boards of the same band and below the board right after it."""
+    for b in starts:
+        local = b - lo
+        if local <= 0 or local + 1 >= len(band_scores):
+            return False
+        prior = band_scores[max(0, local - 4):local]
+        if band_scores[local] * len(prior) >= sum(prior):
+            return False
+        if band_scores[local] >= band_scores[local + 1]:
+            return False
+    return True
+
+
+def breather_order(entries):
+    """Fixed permutation: new position i holds entries[order[i]].
+
+    Size bands stay ascending (4x4, 5x5, 6x6, 7x7). Each band is cut into blocks that
+    start at a breather position; the band's boards are snake-dealt into the blocks in
+    score order, then each block is sorted ascending, so every block starts low and climbs
+    and the next block starts low again: a sawtooth. Layouts are tried in a fixed order
+    (breather shift, deal offset, deal direction) and the first that meets the breather
+    rule in its band is used. Board 1 must be among the 3 easiest boards overall.
+    """
+    if len(entries) != TOTAL_LEVELS:
+        raise SystemExit("breather_order needs %d boards, got %d" % (TOTAL_LEVELS, len(entries)))
+    scores = [difficulty(e[1]) for e in entries]
+    order = []
+    lo = 1
+    for size in sorted({_size(e[1]) for e in entries}):
+        members = [i for i, e in enumerate(entries) if _size(e[1]) == size]
+        members.sort(key=lambda i: (scores[i], i))
+        hi = lo + len(members) - 1
+        chosen = None
+        easiest3 = sorted(scores)[:3]
+        for layout, starts in _band_layouts(lo, hi, members, scores):
+            if lo == 1 and scores[layout[0]] not in easiest3:
+                continue
+            if _band_ok([scores[i] for i in layout], lo, starts):
+                chosen = layout
+                break
+        if chosen is None:
+            raise SystemExit("no layout meets the breather rule in the %dx%d band" % (size, size))
+        order.extend(chosen)
+        lo = hi + 1
+    if sorted(order) != list(range(TOTAL_LEVELS)):
+        raise SystemExit("breather_order did not produce a permutation")
+    return order
+
+
+def breather_report(ordered_scores):
+    """Rows (board, nodes, average of up to 4 earlier same-band boards, next board)."""
+    rows = []
+    for b in BREATHERS:
+        rows.append((b, ordered_scores[b - 1], ordered_scores[b] if b < len(ordered_scores) else -1))
+    return rows
+
+
+def reorder_factory():
+    """Permute the committed FIXTURES lines into breather order. Board text is kept."""
+    text = FACTORY.read_text()
+    head_marker = "const FIXTURES: Array = [\n"
+    tail_marker = "\n]\nstatic func make"
+    start = text.index(head_marker) + len(head_marker)
+    end = text.index(tail_marker)
+    lines = text[start:end].split(",\n")
+    entries = []
+    for line in lines:
+        m = re.match(r'^\t\{"name":"([^"]+)","numbers":\[([^\]]*)\],"shades":\[([^\]]*)\]\}$', line)
+        if not m:
+            raise SystemExit("unparsed fixture line: %r" % line)
+        nums = [int(x) for x in m.group(2).split(",")]
+        shades = [int(x) for x in m.group(3).split(",")]
+        entries.append((m.group(1), nums, shades, line))
+    for idx, (name, nums, shades, _) in enumerate(entries, start=1):
+        n = _size(nums)
+        count, answer, _ = solve(n, nums, 2)
+        marks = [0] * (n * n)
+        for p in shades:
+            marks[p] = 1
+        if count != 1 or answer != marks:
+            raise SystemExit("board %d (%s) is not uniquely solved by its shades" % (idx, name))
+    order = breather_order(entries)
+    scores = [difficulty(e[1]) for e in entries]
+    for new_no, old in enumerate(order, start=1):
+        sys.stderr.write("new %2d <- old %2d  nodes %6d  %s\n"
+                         % (new_no, old + 1, scores[old], entries[old][0]))
+    for b, own, nxt in breather_report([scores[i] for i in order]):
+        sys.stderr.write("breather %2d: nodes %6d  next board %6d\n" % (b, own, nxt))
+    block = ",\n".join(entries[i][3] for i in order)
+    FACTORY.write_text(text[:start] + block + text[end:])
+    sys.stderr.write("reordered %s\n" % FACTORY)
+
+
 def main():
+    if "--reorder" in sys.argv:
+        reorder_factory()
+        return
     report = []
     seen_canon = set()
     names_taken = set()
@@ -306,6 +470,10 @@ def main():
         raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(rows)))
     if len({r[0] for r in rows}) != len(rows):
         raise SystemExit("duplicate level names")
+
+    # Breather order is the published order, so regenerating keeps it.
+    order = breather_order([(r[0], r[1], r[2], None) for r in rows])
+    rows = [rows[i] for i in order]
 
     # Re-verify every final level from scratch, independent of the generator path.
     for index, (name, nums, shades, n) in enumerate(rows, start=1):
