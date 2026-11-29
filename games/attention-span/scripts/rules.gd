@@ -25,7 +25,6 @@ const COUNTDOWN: Dictionary = {"standard": 4, "gentle": 6}
 ## Index is the tier. Index 0 is the dead block.
 const TIER_NAMES: Array = ["Doomscroll", "Clip", "Meme", "Hot Take", "Thread",
 	"Essay", "Book", "Long Read", "Deep Focus"]
-const TIER_GLYPHS: Array = ["×", "■", "◆", "▲", "∞", "¶", "§", "≡", "☀"]
 
 
 static func countdown(pace: String) -> int:
@@ -34,10 +33,6 @@ static func countdown(pace: String) -> int:
 
 static func tier_name(tier: int) -> String:
 	return str(TIER_NAMES[clampi(tier, 0, CAP)])
-
-
-static func tier_glyph(tier: int) -> String:
-	return str(TIER_GLYPHS[clampi(tier, 0, CAP)])
 
 
 static func is_focus(cell: Variant) -> bool:
