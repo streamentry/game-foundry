@@ -21,13 +21,30 @@ whose possible island is too small, a land component with two clues or too
 many cells, or a closed component with the wrong size). It never discards a
 valid answer.
 
+Breather order (QA checklist L6): board sizes stay in ascending bands (4x4, 5x5,
+6x6); each band gets its breather boards (BREATHERS, 1-based) from its easiest
+boards by solver effort, see difficulty() and breather_order().
+
 Usage (from the worktree root):
   python3 tools/levelgen/nurikabe-bay.py > games/nurikabe-bay/scripts/level_factory.gd
+  python3 tools/levelgen/nurikabe-bay.py --reorder
+      rewrites only the FIXTURES list of scripts/level_factory.gd in place with the
+      breather order, keeping every board's contents (checked before writing).
 The summary (sizes, clue counts, solver effort) goes to stderr.
 """
+import json
 import random
 import sys
 import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FACTORY = ROOT / "games" / "nurikabe-bay" / "scripts" / "level_factory.gd"
+FIXTURE_MARKER = "const FIXTURES: Array = ["
+FIXTURE_END = "\n]\nstatic func make("
+
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
 
 SEED = 20261129
 TOTAL_LEVELS = 60
@@ -320,7 +337,148 @@ def mask_of(land):
     return sum(1 << p for p, is_land in enumerate(land) if is_land)
 
 
+def side_of(entry):
+    return int(entry.get("size", 4))
+
+
+def difficulty(n, clue_list):
+    """Solver effort: search nodes of the full exhaustive search (no early stop).
+
+    Same search as count_solutions(): row-major, land tried before sea, with the
+    rules pruning each partial board. games/nurikabe-bay/tests/test_breathers.gd
+    counts the same nodes in GDScript.
+    """
+    clues = {p: v for p, v in clue_list}
+    return count_solutions(n, clues, sys.maxsize)[1]
+
+
+def bands(entries):
+    """Contiguous (start, end) slot ranges of equal board size. Sizes must ascend."""
+    spans = []
+    start = 0
+    for i in range(1, len(entries) + 1):
+        if i == len(entries) or side_of(entries[i]) != side_of(entries[start]):
+            spans.append((start, i))
+            start = i
+    sizes = [side_of(entries[s]) for s, _ in spans]
+    assert sizes == sorted(set(sizes)), "board sizes must ascend, one band per size"
+    return spans
+
+
+def breather_order(entries):
+    """Fixed permutation that keeps every size band in place (ascending sizes).
+
+    Board 1 stays first when it is among the three easiest boards; otherwise the
+    easiest board of the first band becomes board 1. Inside each band the easiest
+    remaining boards fill that band's breather slots, and the rest keep ascending
+    score order in the free slots. Ties break by original index.
+    """
+    scores = [difficulty(side_of(e), e["clues"]) for e in entries]
+    ordered = [None] * len(entries)
+    spans = bands(entries)
+    first = 0
+    if scores[0] > sorted(scores)[2]:
+        start, end = spans[0]
+        first = min(range(start, end), key=lambda i: (scores[i], i))
+    ordered[0] = entries[first]
+    for start, end in spans:
+        members = [i for i in range(start, end) if i != first]
+        slots = [s for s in range(start, end) if s != 0]
+        breather_slots = [p - 1 for p in BREATHERS if start <= p - 1 < end]
+        members.sort(key=lambda i: (scores[i], i))
+        for slot, idx in zip(breather_slots, members):
+            ordered[slot] = entries[idx]
+        free = [s for s in slots if s not in breather_slots]
+        for slot, idx in zip(free, members[len(breather_slots):]):
+            ordered[slot] = entries[idx]
+    assert all(e is not None for e in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(entries):
+    """Board 1 is among the three easiest. Each breather scores below the mean of the
+    up to four same-band boards before it and below the board after it."""
+    scores = [difficulty(side_of(e), e["clues"]) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    spans = bands(entries)
+    for p in BREATHERS:
+        b = p - 1
+        start, end = next(s for s in spans if s[0] <= b < s[1])
+        assert b + 1 < end, "breather %d needs a same-band board after it" % p
+        before = scores[max(start, b - 4):b]
+        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+    return scores
+
+
+def parse_fixtures(text):
+    start = text.index(FIXTURE_MARKER) + len(FIXTURE_MARKER) - 1
+    entries, _ = json.JSONDecoder().raw_decode(text, start)
+    for entry in entries:
+        entry["clues"] = sorted([p, v] for p, v in entry["clues"])
+    return entries
+
+
+def canonical_entry(entry):
+    return json.dumps({k: entry[k] for k in sorted(entry)}, sort_keys=True)
+
+
+def verify_entry(entry):
+    n = side_of(entry)
+    clues = {p: v for p, v in entry["clues"]}
+    land = [bool((entry["solution"] >> p) & 1) for p in range(n * n)]
+    found, _ = count_solutions(n, clues, 3)
+    truth = [2 if b else 1 for b in land]
+    return len(found) == 1 and found[0] == truth and valid_solution(n, clues, land)
+
+
+def fixture_lines(entries):
+    """One GDScript line per board, in the same format the generator has always written."""
+    body = []
+    for e in entries:
+        clue_text = "[" + ",".join("[%d,%d]" % (p, v) for p, v in e["clues"]) + "]"
+        if "size" in e:
+            body.append('\t{"name":"%s","size":%d,"clues":%s,"solution":%d}' % (
+                e["name"], e["size"], clue_text, e["solution"]))
+        else:
+            body.append('\t{"name":"%s","clues":%s,"solution":%d}' % (
+                e["name"], clue_text, e["solution"]))
+    return body
+
+
+def splice_fixtures(text, entries):
+    """Replace only the FIXTURES list; the header and static functions stay as they are."""
+    start = text.index(FIXTURE_MARKER)
+    end = text.index(FIXTURE_END)
+    return text[:start] + FIXTURE_MARKER + "\n" + ",\n".join(fixture_lines(entries)) + text[end:]
+
+
+def reorder_factory():
+    """Reorder the boards already in level_factory.gd. Board contents are not changed:
+    the multiset of entries is compared before and after, and every board is re-solved."""
+    text = FACTORY.read_text(encoding="utf-8")
+    entries = parse_fixtures(text)
+    if splice_fixtures(text, entries) != text:
+        raise SystemExit("could not reproduce the current factory file byte for byte")
+    before = sorted(canonical_entry(e) for e in entries)
+    ordered = breather_order(entries)
+    if sorted(canonical_entry(e) for e in ordered) != before:
+        raise SystemExit("reorder changed board contents")
+    for index, e in enumerate(ordered, start=1):
+        if not verify_entry(e):
+            raise SystemExit("board %d failed verification" % index)
+    scores = check_breathers(ordered)
+    FACTORY.write_text(splice_fixtures(text, ordered), encoding="utf-8")
+    for index, (e, score) in enumerate(zip(ordered, scores), start=1):
+        sys.stderr.write("board %2d  %dx%d  clues %2d  score %8d  %s\n" % (
+            index, side_of(e), side_of(e), len(e["clues"]), score, e["name"]))
+    sys.stderr.write("wrote %s\n" % FACTORY)
+    return 0
+
+
 def main():
+    if "--reorder" in sys.argv[1:]:
+        return reorder_factory()
     started = time.time()
     rows = []
     seen = set()
@@ -401,14 +559,19 @@ def main():
                          ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())),
                          time.time() - started))
 
-    body = []
-    for name, n, clues, mask, _ in rows:
-        clue_text = "[" + ",".join("[%d,%d]" % (p, v) for p, v in sorted(clues.items())) + "]"
-        if n == 4 and name in [e[0] for e in EXISTING]:
-            body.append('\t{"name":"%s","clues":%s,"solution":%d}' % (name, clue_text, mask))
-        else:
-            body.append('\t{"name":"%s","size":%d,"clues":%s,"solution":%d}' % (
-                name, n, clue_text, mask))
+    entries = []
+    for index, (name, n, clues, mask, _) in enumerate(rows):
+        entry = {"name": name, "clues": [[p, v] for p, v in sorted(clues.items())],
+                 "solution": mask}
+        if index >= len(EXISTING):
+            entry["size"] = n
+        entries.append(entry)
+    entries = breather_order(entries)
+    scores = check_breathers(entries)
+    for index, (e, score) in enumerate(zip(entries, scores), start=1):
+        sys.stderr.write("board %2d  %dx%d  clues %2d  score %8d  %s\n" % (
+            index, side_of(e), side_of(e), len(e["clues"]), score, e["name"]))
+    body = fixture_lines(entries)
 
     print("extends RefCounted")
     print("## Original Nurikabe Bay boards, 4x4 through 7x7, in ramp order. Each board's")

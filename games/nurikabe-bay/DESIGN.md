@@ -168,9 +168,17 @@ Source: `scripts/level_factory.gd` (60 fixtures; every board is proven to have o
 | 15–48 | 5×5 | 3–4 | 9–11 | 3–7 |
 | 49–60 | 6×6 | 4–6 | 12–15 | 3–6 |
 
-- **Introduce, test, combine: not met.** The order is set by board size and then by a solver check, not by rule. All four rules (island size, one number per island, connected sea, no 2×2 all-sea block) apply from bay 1, and none is taught on its own first. A rule-by-rule order is a follow-up, not something this pass changes.
-- **Breathers: none placed.** The order has no easier board every 8–10 bays. As an unmeasured proxy (fewest clues and island squares), the easiest boards are bays 10 and 11 (4×4), and bays 22, 35 and 48 (5×5 with three clues). No 6×6 board is a breather. Nothing here has been playtested.
-- **Names:** 60 distinct names, all two words except "Fern Hollow Bay" (bay 35) and "Sea Lantern Cove" (bay 38). `tests/test_levels.gd` checks that names are unique.
+- **Introduce, test, combine: not met.** The order is set by board size (ascending bands) and then by solver effort with breathers, not by rule. All four rules (island size, one number per island, connected sea, no 2×2 all-sea block) apply from bay 1, and none is taught on its own first. A rule-by-rule order is a follow-up, not something this pass changes.
+- **Breathers: placed at bays 9, 18, 27, 36, 45 and 54** (QA checklist L6). Difficulty score = solver effort: the search nodes of the full exhaustive solver search (row-major, land before sea, each partial board checked by the rules, no early stop). It is the same count as `difficulty()` in `tools/levelgen/nurikabe-bay.py`, and `tests/test_breathers.gd` recomputes it in GDScript. Size bands stay ascending: bays 1–14 are 4×4, 15–48 are 5×5, 49–60 are 6×6. Within each band the easiest boards fill the breather slots, and the rest rise by score. Bay 1 is the easiest board of the first band (Quiet Inlet, 25 nodes), because the old bay 1 (Shell Cove, 46 nodes) was not among the three easiest. Each breather scores below the mean of up to four earlier boards in its band and below the next board:
+  - bay 9 Moss Shore 29 (earlier 46, 53, 89, 95; next 108)
+  - bay 18 Lantern Inlet 35 (earlier 75, 76, 90; next 90)
+  - bay 27 Salt Meadow 63 (earlier 148, 151, 158, 163; next 173)
+  - bay 36 Heron Bank 69 (earlier 205, 237, 278, 302; next 321)
+  - bay 45 Calm Lagoon 72 (earlier 475, 529, 533, 535; next 675)
+  - bay 54 Long Lagoon 88 (earlier 212, 438, 455, 493; next 832)
+  
+  The score is a solver-effort proxy, not playtest data. Nothing here has been playtested. The order was applied with `python3 tools/levelgen/nurikabe-bay.py --reorder`, which changes only the order of the 60 fixtures (contents checked before writing). No board was renamed, and no test pins a board's index to its content.
+- **Names:** 60 distinct names, all two words except "Fern Hollow Bay" (bay 33) and "Sea Lantern Cove" (bay 37). `tests/test_levels.gd` checks that names are unique.
 - **Duplicates:** `tests/test_level_symmetry.gd` checks the 60 boards under the 8 rotations and reflections. All 60 are distinct. Clue numbers are island sizes and are never relabelled.
 
 ## Content runway
