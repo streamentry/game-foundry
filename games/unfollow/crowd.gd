@@ -77,7 +77,7 @@ func speed() -> float:
 	return (145.0 if gentle else 195.0) * lerpf(1.0, 0.48, pressure / 100.0)
 
 func release() -> int:
-	if followers == 0:
+	if followers == 0 or finished():
 		return 0
 	var count := followers
 	for i in states.size():
@@ -125,6 +125,13 @@ func step(dt: float, direction: Vector2) -> void:
 					if away.is_zero_approx():
 						away = Vector2.from_angle(float(i) * 2.399963)
 					positions[i] = (positions[i] + away * 95.0 * dt).clamp(MIN_POS, MAX_POS)
+					continue
+				# Distant people mind their own business. Walking discovers new groups;
+				# waiting in one place is not an unlimited conversion strategy.
+				if dist > 285.0 + pressure * 2.0:
+					var drift := Vector2(0.0, sin(elapsed * 0.5 + float(i)) * 10.0)
+					positions[i] = (positions[i] + drift * dt).clamp(MIN_POS, MAX_POS)
+					exposure[i] = maxf(0.0, exposure[i] - dt)
 					continue
 				var pursue_speed := (43.0 if gentle else 58.0) + float(i % 4) * 6.0
 				positions[i] += offset.normalized() * minf(dist, pursue_speed * dt)
