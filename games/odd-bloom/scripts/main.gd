@@ -7,6 +7,8 @@ const Factory = preload("res://scripts/pattern_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Card = preload("res://scripts/bloom_card.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Tokens from games/odd-bloom/DESIGN.md section 2.
@@ -33,6 +35,9 @@ var progress_label: Label
 var next_button: Button
 var prev_button: Button
 var retry_button: Button
+var hint_button: Button
+## Board fingerprint at the time a wrong choice was pointed out; "" when none.
+var _mistake_pointed: String = ""
 var reduce_toggle: CheckButton
 var motion := Motion.new()
 var reduced_motion: bool = false
@@ -201,6 +206,10 @@ func _build_view() -> void:
     status = _label("", 16, MUTED, true)
     column.add_child(status)
 
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look, or the wrong choice. Press again to choose the odd flower."
+    column.add_child(hint_button)
+
     var navigation := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next blooms", _next, true)
@@ -245,6 +254,8 @@ func _card_style(button: Button) -> void:
 ## direction 0 = fresh pattern or replay (board intro); +1 / -1 = next / previous slide.
 func _load_round(direction: int = 0) -> void:
     board = Factory.make(state["round"])
+    HintLog.reset_pending()
+    _mistake_pointed = ""
     for child in card_grid.get_children():
         card_grid.remove_child(child)
         child.queue_free()
@@ -277,8 +288,8 @@ func _choose(index: int) -> void:
         return
     _save()
     if choice["correct"]:
-        _refresh("You found it in %d %s!" % [
-            state["tried"].size(), "tap" if state["tried"].size() == 1 else "taps"])
+        _refresh("You found it in %d %s!%s" % [
+            state["tried"].size(), "tap" if state["tried"].size() == 1 else "taps", _solve_note()])
         motion.pop(cards[index])
         motion.sweep(cards, PETAL_PALE)
         motion.celebrate(self, card_grid.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
@@ -324,12 +335,41 @@ func _refresh(message: String = "") -> void:
     prev_button.disabled = int(state["round"]) == 0
     next_button.disabled = not Progress.can_next(state)
     retry_button.disabled = state["tried"].is_empty()
+    hint_button.disabled = state["solved"]
     if not message.is_empty():
         status.text = message
     elif state["solved"]:
-        status.text = "Found. Choose Next blooms, or replay this pattern."
+        status.text = "Found. Choose Next blooms, or replay this pattern." + _solve_note()
     else:
         status.text = "Take your time. Look for one small difference."
+
+
+func _solve_note() -> String:
+    var note := HintLog.solved_note(str(state["round"]))
+    return "" if note.is_empty() else " " + note
+
+
+## First press: point at a wrong choice, or narrow to the half that holds the odd flower.
+## Second press: choose the odd flower through the normal tap handler (_choose).
+func _hint() -> void:
+    if state["solved"]:
+        return
+    var fingerprint: String = "%s|%s" % [str(state["tried"]), str(state["solved"])]
+    var hint: Dictionary = Hints.next_hint(board, state["tried"], state["solved"],
+        _mistake_pointed == fingerprint)
+    var action: String = HintLog.step(str(state["round"]), fingerprint, hint)
+    if action == "reveal":
+        _choose(int(hint["cells"][0]))
+        status.text = "%s %s" % [hint["reveal_text"], status.text]
+        return
+    if action == "mistake":
+        _mistake_pointed = fingerprint
+        motion.pulse(cards[int(hint["cells"][0])], 0.08)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cards[int(i)], 0.08)
+    Feedback.play("tap", self)
+    status.text = str(hint["text"])
 
 
 func _save() -> void:

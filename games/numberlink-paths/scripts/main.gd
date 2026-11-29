@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const MODE: String = "numberlink-paths"
 const TITLE: String = "Numberlink Paths"
@@ -46,6 +48,7 @@ var info_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
+var hint_button: Button
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -183,6 +186,9 @@ func _build_ui() -> void:
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to paint one square."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav := _row()
     prev_button = _button("Previous", _previous)
@@ -256,6 +262,7 @@ func _load_level() -> void:
     pen = 1
     _build_palette()
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -311,17 +318,43 @@ func _route_states(entries: Array) -> Array:
 
 ## Paint with the selected pen; the same pen on a painted square clears it.
 func _paint(index: int) -> void:
+    _set_entry(index, 0 if int(state["entries"][index]) == pen else pen)
+
+## The one move path for painting and Hint reveals, so Undo, saving and feedback all apply.
+func _set_entry(index: int, next_value: int) -> void:
     var before: Array = _route_states(state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = 0 if int(state["entries"][index]) == pen else pen
     if not Progress.update(state, index, next_value):
         history.pop_back()
         return
     _save()
     _refresh()
     _animate_change(index, before)
+
+## Hint: the first press points at a wrong pen or at the trail to look at; the second
+## press (same board) paints one square with its pen through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _select_pen(int(hint["value"]))
+        _paint(cell_index)
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        cells[int(hint["cells"][0])].grab_focus()
 
 ## Feedback after a placed mark. Game state is already final; this only animates it.
 ## Solved: sweep the whole board and celebrate. Branch: shake the cell. A route newly
@@ -381,11 +414,13 @@ func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -529,9 +564,13 @@ func _refresh() -> void:
         info_label.text = "Pen %d selected. Changes are reversible." % pen
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
+    var solved: bool = Rules.complete(level, state["entries"])
     status_label.text = Rules.status(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
     status_label.add_theme_color_override("font_color", ERROR if conflicts > 0 else INK)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

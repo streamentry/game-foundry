@@ -8,6 +8,8 @@ const Rules = preload("res://scripts/trail_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const GraphBoard = preload("res://scripts/graph_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Design tokens (games/one-path/DESIGN.md section 2).
@@ -35,6 +37,7 @@ var status_label: Label
 var next_button: Button
 var undo_button: Button
 var restart_button: Button
+var hint_button: Button
 var back_button: Button
 var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
@@ -191,8 +194,11 @@ func _build_ui() -> void:
 
     var controls := _row()
     undo_button = _button("Undo", _undo)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look next, or which line to check. Press again to draw one line."
     restart_button = _button("Restart", _restart)
     controls.add_child(undo_button)
+    controls.add_child(hint_button)
     controls.add_child(restart_button)
     column.add_child(controls)
 
@@ -221,6 +227,7 @@ func _build_ui() -> void:
 func _load_level() -> void:
     graph = Factory.make(state["level"])
     board.show_graph(graph, state["path"])
+    HintLog.reset_pending()
     for i in range(node_buttons.size()):
         node_buttons[i].visible = i < graph["nodes"].size()
     motion.stagger_in(_visible_dots())
@@ -228,6 +235,7 @@ func _load_level() -> void:
 
 
 func _select_node(index: int) -> void:
+    board.clear_hint()
     var dot := _dot(index)
     var result: Dictionary = Rules.attempt(graph, state["path"], index)
     if dot != null:
@@ -246,6 +254,7 @@ func _select_node(index: int) -> void:
 
 
 func _undo() -> void:
+    board.clear_hint()
     if Rules.undo(state["path"]):
         board.update_path(state["path"])
         _save()
@@ -254,10 +263,41 @@ func _undo() -> void:
 
 func _restart() -> void:
     state["path"] = []
+    HintLog.reset_pending()
+    board.clear_hint()
     board.update_path(state["path"])
     motion.stagger_in(_visible_dots())
     _save()
     _refresh("Start again. Choose any valid starting dot.")
+
+
+## Hint: the first press names the next dot to look at, or the line to check;
+## the second press draws that one line through the normal tap path (undoable).
+func _hint() -> void:
+    var hint: Dictionary = Hints.next_hint(graph, state["path"])
+    var action: String = HintLog.step(str(state["level"]), str(state["path"]), hint)
+    if action == "reveal":
+        var dot_index: int = int(hint["cells"][0])
+        _select_node(dot_index)
+        var dot := _dot(dot_index)
+        if dot != null:
+            dot.grab_focus()
+        _refresh(str(hint["reveal_text"]))
+        if not Rules.complete(graph, state["path"]):
+            status_label.add_theme_color_override("font_color", INK)
+        return
+    if action == "none":
+        _refresh(str(hint["text"]))
+        return
+    # Nudge or mistake: nothing on the board changes.
+    board.show_hint(hint["area"], hint["edge"])
+    for index in hint["area"]:
+        var dot := _dot(int(index))
+        if dot != null:
+            motion.pulse(dot, 0.08)
+    Feedback.play("tap", self)
+    _refresh(str(hint["text"]))
+    status_label.add_theme_color_override("font_color", INK)
 
 
 func _next() -> void:
@@ -326,11 +366,15 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     progress_label.text = "%d of %d lines connected" % [done, graph["edges"].size()]
     undo_button.disabled = state["path"].is_empty()
     restart_button.disabled = state["path"].is_empty()
+    hint_button.disabled = Rules.complete(graph, state["path"])
     next_button.disabled = not Progress.can_advance(state)
     back_button.disabled = state["level"] == 0
     var color: Color = MUTED
     if Rules.complete(graph, state["path"]):
         status_label.text = "Complete! Every line used exactly once."
+        var note: String = HintLog.solved_note(str(state["level"]))
+        if not note.is_empty():
+            status_label.text += " " + note
         color = SUCCESS
     elif not message.is_empty():
         status_label.text = message
