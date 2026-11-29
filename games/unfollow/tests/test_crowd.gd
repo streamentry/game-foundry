@@ -26,11 +26,20 @@ func _initialize() -> void:
 	check(m.freed == before and m.followers == 0 and m.pressure == 0.0, "release clears group and pressure")
 	check(m.destinations[0] != Vector2.ZERO, "independent destination")
 	check(m.release() == 0 and m.releases == 1, "empty release idempotent")
+	check(m.recovery > 0.0 and m.radius() < 58.0, "release briefly contracts quiet field")
+	m.add_npc(m.player)
+	var new_index: int = m.positions.size() - 1
+	tick(m, 60)
+	check(m.states[new_index] == Crowd.SEEK, "no immediate reconversion during recovery")
 	tick(m, 120)
 	check(m.states[0] == Crowd.FREE, "released people never rejoin")
 	var destination: Vector2 = m.destinations[0]
 	tick(m, 240)
 	check(m.positions[0].distance_to(destination) < 0.1, "person reaches destination")
+	check(m.arrived[m.homes[0]] == 1 and m.settled[0] == 1, "community arrival counted exactly once")
+	var visits: int = m.arrived[m.homes[0]]
+	tick(m, 30)
+	check(m.arrived[m.homes[0]] == visits, "settled people never add duplicate arrivals")
 	m.reset(7)
 	m.add_npc(Vector2(150, 190))
 	tick(m, 90)
@@ -72,5 +81,13 @@ func _initialize() -> void:
 	var end_pos: Vector2 = a.player
 	a.step(DT, Vector2.LEFT)
 	check(a.player == end_pos and a.release() == 0, "finished run is immutable")
+	a.reset(8)
+	a.populate()
+	a.finish_walk()
+	var stopped: Vector2 = a.player
+	a.step(DT, Vector2.RIGHT)
+	check(a.finished() and a.player == stopped and a.elapsed == 0.0, "voluntary ending freezes clock and movement")
+	a.reset(8)
+	check(not a.finished() and a.recovery == 0.0 and a.arrived == PackedInt32Array([0, 0, 0, 0]), "restart clears recovery and community state")
 	print("UNFOLLOW model failures: ", failures)
 	quit(1 if failures else 0)
