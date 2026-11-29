@@ -1,0 +1,13 @@
+# Decision record
+2026-11-29 — D001: explore UNFOLLOW instead of broad Wanderlife first. Reason: clear visual hook, bounded prototype, potentially distinctive reversal of familiar genre. Counterargument: crowded survivor market and theme may not deliver compelling feel. Revisit after replay/creative evidence.
+D002: Godot standard + typed GDScript; follows repository pin. Unity 6.3 stays Evergrove exception. C# ecosystem and mature mobile tooling are genuine advantages; no controlled agent productivity comparison. Revisit with equivalent device workload if bottleneck persists.
+D003: graybox first (2D, 60 seconds); 2.5D orthographic 3D is target, not delivered. Reason: cheapest way to falsify fun. Final camera, run length, presentation and exact tuning open.
+D004: followers temporary, release irreversible within run. Reason: avoid rewarding permanent cult-like accumulation. Test variants and remove moral scoring if it distorts play. The current HUD has released/following counts for debugging; player-facing summary not settled.
+D005: fictional protagonist and fictional platforms; no real likeness, affiliation or claims. Theme inspired by renunciation, not a Dharma simulator.
+D006: 40+ remains Foundry primary audience; broader adult audience exploratory. Hook-led track separate from ASO gate. No measured age fit, demand or retention.
+D007: offline-first, free demo + one-time unlock hypothesis; no engagement coercion. Monetization not implemented or approved.
+D008: work on existing PR #211; no merge or release requested in this turn. All docs are proposals where not explicitly founder-directed.
+## Open questions
+Can conversion compete with destruction on pure game feel? Does release produce meaningful choice or spam? Is pressure readable rather than punitive? Do older players find action comfortable? Can mobile rendering sustain crowd density? Can honest gameplay clips acquire users economically? Can name and assets clear rights? None resolved.
+## Evidence ledger
+Repository source and prior discussion support concept and current implementation. No external market data or runtime benchmarks collected for this documentation pass. All success thresholds are experimental choices. Record future evidence with date, build SHA, device, cohort/sample, method, result and decision; never overwrite failures with later successes.
