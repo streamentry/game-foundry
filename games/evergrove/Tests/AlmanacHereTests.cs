@@ -13,6 +13,8 @@ internal static class AlmanacHereTests
     private static int assertions;
     private static readonly JsonSerializerOptions Options = new JsonSerializerOptions { IncludeFields = true };
     private const string Chosen = " You chose it for this garden.";
+    // Stream 1 is solved on spring's first board: the choice after it is shown in spring.
+    private const string WhenStream1 = " You chose it in spring, after stream 1.";
 
     private static void Expect(bool condition, string message)
     {
@@ -58,9 +60,9 @@ internal static class AlmanacHereTests
 
         GardenItem chosenItem = GardenCatalog.For(world.Garden, 0, VillageChoice.ShadeTree);
         string chosenLine = Almanac.KeeperLine(chosenItem, world);
-        Expect(chosenLine.EndsWith(Chosen), "chosen item line ends with the sentence");
-        Expect(chosenLine == Almanac.KeeperLine(chosenItem) + Chosen,
-            "chosen item line is the old line plus exactly the sentence");
+        Expect(chosenLine.EndsWith(Chosen + WhenStream1), "chosen item line ends with the sentences");
+        Expect(chosenLine == Almanac.KeeperLine(chosenItem) + Chosen + WhenStream1,
+            "chosen item line is the old line plus exactly the sentences");
 
         foreach (VillageChoice other in new[] { VillageChoice.Bridge, VillageChoice.Flowers })
         {
@@ -92,13 +94,13 @@ internal static class AlmanacHereTests
         Expect(together.Choose(VillageChoice.ShadeTree), "together: the ShadeTree choice is accepted");
         together.SolveTree(0);
         string unmarked = Almanac.KeeperLine(chosenItem, together);
-        Expect(unmarked == Almanac.KeeperLine(chosenItem) + Chosen,
+        Expect(unmarked == Almanac.KeeperLine(chosenItem) + Chosen + WhenStream1,
             "a chosen item without a together mark ends with the first sentence only");
         Expect(!unmarked.Contains("solved its puzzle together"), "no together sentence before the mark");
 
         Expect(together.MarkTogether(0), "together: the chosen thing's puzzle is marked together");
         string marked = Almanac.KeeperLine(chosenItem, together);
-        Expect(marked == Almanac.KeeperLine(chosenItem) + Chosen + " You solved its puzzle together.",
+        Expect(marked == Almanac.KeeperLine(chosenItem) + Chosen + WhenStream1 + " You solved its puzzle together.",
             "after MarkTogether the line ends with both sentences");
 
         GardenItem otherFamily = GardenCatalog.For(together.Garden, 0, VillageChoice.Bridge);
@@ -112,7 +114,63 @@ internal static class AlmanacHereTests
         Almanac.KeeperLine(otherFamily, together);
         Expect(Snapshot(together) == beforeMarked, "reading the marked line leaves the save byte-identical");
 
+        WholeGardenTruth();
+
         Console.WriteLine("Evergrove almanac here tests: " + assertions + " assertions.");
         return assertions;
+    }
+
+    /// <summary>
+    /// Vision run 20261129-2001, idea 2. Plays a whole Living garden with real transitions, records
+    /// the season the game shows while each choice is on screen (solved board, just before Choose)
+    /// and the stream number shown on the board just solved, then checks every item's line against
+    /// those recordings. The expected seasons are a literal table, not the helper's arithmetic.
+    /// </summary>
+    private static void WholeGardenTruth()
+    {
+        WorldModel run = WorldModel.New(PlayMode.Living);
+        int count = PuzzleCatalog.Count;
+        var seasonChoosing = new Season[count];
+        var choiceOf = new VillageChoice[count];
+        var madeArt = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+
+        for (int i = 0; i < count; i++)
+        {
+            Solve(run);
+            Expect(run.Round + 1 == i + 1, "board " + i + " is shown as stream " + (i + 1));
+            choiceOf[i] = (VillageChoice)(i % 3);
+            seasonChoosing[i] = GardenSeason.For(run);
+            Expect(run.Choose(choiceOf[i]), "whole garden: choice " + i + " is accepted");
+        }
+        Expect(run.Completed, "whole garden: the story completes");
+
+        for (int i = 0; i < count; i++)
+        {
+            GardenItem made = GardenCatalog.For(run.Garden, Math.Min(i, GardenCatalog.ChaptersPerGarden - 1), choiceOf[i]);
+            Expect(madeArt.Add(made.Art), "choice " + i + " makes a distinct item");
+            string line = Almanac.KeeperLine(made, run);
+            string expectedLine = Almanac.KeeperLine(made) + Chosen;
+
+            // Streams 1-3 spring, 4-6 summer, 7-9 autumn, 10-12 winter (choice index i is stream i + 1).
+            string season = i <= 2 ? "spring" : i <= 5 ? "summer" : i <= 8 ? "autumn" : "winter";
+            Expect(seasonChoosing[i].ToString().ToLowerInvariant() == season,
+                "season shown while making choice " + (i + 1) + " is " + season);
+            string sentence = " You chose it in " + season + ", after stream " + (i + 1) + ".";
+            Expect(line == expectedLine + sentence, "choice " + (i + 1) + " line carries its recorded sentence");
+            if (i < 4 || i == count - 1) Console.WriteLine("  choice " + (i + 1) + " (" + choiceOf[i] + "):" + sentence);
+        }
+
+        // Items this garden never made keep the old line exactly.
+        int unchosen = 0;
+        foreach (VillageChoice family in new[] { VillageChoice.ShadeTree, VillageChoice.Bridge, VillageChoice.Flowers })
+            for (int chapter = 0; chapter < GardenCatalog.ChaptersPerGarden; chapter++)
+            {
+                GardenItem other = GardenCatalog.For(run.Garden, chapter, family);
+                if (madeArt.Contains(other.Art)) continue;
+                unchosen++;
+                Expect(Almanac.KeeperLine(other, run) == Almanac.KeeperLine(other),
+                    "unchosen " + other.Art + " keeps the old line");
+            }
+        Expect(unchosen > 0, "whole garden: some items were never made and were checked");
     }
 }

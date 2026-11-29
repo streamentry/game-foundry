@@ -360,7 +360,8 @@ namespace Evergrove.UnityClient
                     titleGroup.childControlWidth = titleGroup.childControlHeight = true;
                     titleGroup.childForceExpandWidth = true;
                     titleGroup.childForceExpandHeight = false;
-                    Text chooseTitle = Label(titleRow.transform, "Choose title", GameLocalization.Text("choose"),
+                    Text chooseTitle = Label(titleRow.transform, "Choose title",
+                        ChoiceWords.Heading(TreePlay.TableSize, GameLocalization.Current == "en") ?? GameLocalization.Text("choose"),
                         24, 56, Ink, TextAnchor.MiddleCenter);
                     Emphasize(chooseTitle);
                     decisionHeading = chooseTitle.rectTransform;
@@ -454,8 +455,8 @@ namespace Evergrove.UnityClient
                 Transform hintDots = hintButton.transform.Find("Level dots");
                 if (hintDots != null) hintMarkers.Add(hintDots.gameObject); // a move ends the hint: dots go too
                 if (landscape && solvedBoard != null) DockToolRail(tools, toolHeight);
-                // Restart stream lives in the menu (I109): it clears the undo history,
-                // is rarely needed, and its arrow sat beside Undo's. The board keeps
+                // Restart stream lives in the menu (I109): it is undoable now (a restart is one
+                // undo step, vision run 20261129-2001 idea 5), is rarely needed, and its arrow sat beside Undo's. The board keeps
                 // only the two tools a player reaches for: Undo and Guide me.
                 if (world.HintStep > 0 && world.HintTile >= 0)
                 {
