@@ -11,14 +11,15 @@ using Evergrove.Core;
 /// day-light wash sit over the painting and under every thing, sign and mark. Only text whose
 /// background is the painting and that is drawn under those layers is checked here. Colours and
 /// literals are parsed from the Unity sources so this test cannot drift from what the map draws.
-/// The one pair found (the beyond-the-mist stretch name) fails at night and is pinned as an open
-/// finding rather than fixed; see the comment in Run() and docs/vision-runs/20261129-0801.md.
+/// The beyond-the-mist stretch name failed at night (run 20261129-0801, 1.69:1 at midnight). Vision
+/// run 20261129-2001 resolves it by hiding the name when it cannot be read at 4.5:1 (FarSign.Readable),
+/// so the hidden samples must be exactly the ones below 4.5:1; see CheckFarSign().
 /// </summary>
 internal static class NightSignTests
 {
     private const double Required = 4.5;
-    // Observed lowest contrast of the beyond-the-mist name under the night layers (00:00, winter).
-    private const double PinnedBeyondLowest = 1.69;
+    // winter: snow veil keeps the name in the mist; finding recorded in vision run 20261129-2001
+    private const int WinterShownSamples = 0;
     private static int assertions;
 
     private static void Expect(bool ok, string message)
@@ -129,21 +130,14 @@ internal static class NightSignTests
 
             // Model A is printed for comparison only: GardenMapView parents this text to the next
             // stretch, which is drawn before the night layers, so model B is what the player sees.
-            // FINDING, not fixed (run 20261129-0801): the beyond-the-mist name lies under the night
-            // layers, so no ink colour reaches 4.5:1 at midnight (the house Ink only reaches ~2.0:1,
-            // winter). The fix is to draw it above Day light, as the river-name plank is, and needs a
-            // simulator look. Pinned so the fix (or a regression) shows up: when it is fixed, replace
-            // this pin with a 4.5:1 requirement.
-            if (pair.Name.StartsWith("Beyond-the-mist", StringComparison.Ordinal))
-            {
-                Expect(underLayers.Ratio < Required,
-                    "the beyond-the-mist night finding is fixed: require 4.5:1 here now (" + Fmt(underLayers.Ratio) + ":1)");
-                Expect(Math.Abs(underLayers.Ratio - PinnedBeyondLowest) < 0.02,
-                    "beyond-the-mist lowest under the layers changed: " + Fmt(underLayers.Ratio) + ":1 at " + underLayers.Where);
-            }
-            else if (underLayers.Ratio < Required)
+            // The beyond-the-mist name is not required to pass here: it is hidden when unreadable,
+            // and CheckFarSign() requires exactly the hidden samples to be the unreadable ones.
+            if (!pair.Name.StartsWith("Beyond-the-mist", StringComparison.Ordinal) && underLayers.Ratio < Required)
                 failures.Add($"{pair.Name} (text under the layers) is {Fmt(underLayers.Ratio)}:1 at {underLayers.Where}, needs {Fmt(Required)}:1");
             Expect(onTop.Samples == 96 * seasons.Length, $"{pair.Name} sampled every 15 minutes in every season");
+
+            if (pair.Name.StartsWith("Beyond-the-mist", StringComparison.Ordinal))
+                CheckFarSign(pair, mapSource, shadeRgb, snowRgb, seasons);
         }
 
         Console.WriteLine("Not under the night layers (not checked): the river-name sign label (" + labelLit.Groups[1].Value +
@@ -158,6 +152,103 @@ internal static class NightSignTests
             Expect(false, failure);
 
         return assertions;
+    }
+
+    /// <summary>
+    /// Vision run 20261129-2001, idea 4: the beyond-the-mist name is drawn only when FarSign says it
+    /// reads at 4.5:1. Checks FarSign's literals against GardenMapView and the palette, that FarSign
+    /// equals this test's own model B for every season and quarter-hour, that the hidden samples are
+    /// exactly those below 4.5:1, that the name shows at noon, and that ShowDrops asks before drawing.
+    /// </summary>
+    private static void CheckFarSign(Pair pair, string mapSource, GradeRgb shadeRgb, GradeRgb snowRgb, Season[] seasons)
+    {
+        // Literals in FarSign are the ones GardenMapView draws with.
+        Match beyond = Regex.Match(mapSource,
+            @"beyond\.color = new Color\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f, ([\d.]+)f\);");
+        GradeRgb textLit = ParseRgb(beyond);
+        Expect(FarSign.TextInk.R == textLit.R && FarSign.TextInk.G == textLit.G && FarSign.TextInk.B == textLit.B
+            && FarSign.TextAlpha == ParseAlpha(beyond), "FarSign text colour and alpha equal GardenMapView's beyond.color");
+        Expect(FarSign.Shade.R == shadeRgb.R && FarSign.Shade.G == shadeRgb.G && FarSign.Shade.B == shadeRgb.B,
+            "FarSign evening shade colour equals GardenMapView's dim.color");
+        Expect(FarSign.Snow.R == snowRgb.R && FarSign.Snow.G == snowRgb.G && FarSign.Snow.B == snowRgb.B,
+            "FarSign snow colour equals GardenMapView's veil.color");
+        Expect(Math.Abs(FarSign.Paper.R - pair.Background.R) < 1e-9 && Math.Abs(FarSign.Paper.G - pair.Background.G) < 1e-9
+            && Math.Abs(FarSign.Paper.B - pair.Background.B) < 1e-9, "FarSign paper equals the house Paper colour");
+
+        // Source: ShowDrops asks FarSign before it creates the name.
+        int showDrops = mapSource.IndexOf("void ShowDrops(", StringComparison.Ordinal);
+        int ask = mapSource.IndexOf("FarSign.Readable(", StringComparison.Ordinal);
+        int create = mapSource.IndexOf("new GameObject(\"Beyond the mist\"", StringComparison.Ordinal);
+        Expect(showDrops >= 0 && ask > showDrops && ask < create,
+            "GardenMapView.ShowDrops calls FarSign.Readable( before it creates \"Beyond the mist\"");
+
+        int total = 0, hiddenBelow = 0, shownAbove = 0, hidden = 0;
+        int shownTotal = 0;
+        int winterShown = 0;
+        double maxDiff = 0;
+        var lines = new List<string>();
+        foreach (Season season in seasons)
+        {
+            int shown = 0, first = -1, last = -1;
+            for (int minute = 0; minute <= 1425; minute += 15)
+            {
+                DayTint tint = DayLight.TintAt(minute / 60, minute % 60);
+                GradeRgb textPainted = SeasonGrade.Over(pair.Text, pair.TextAlpha, pair.Background);
+                GradeRgb textB = Layers(textPainted, season, tint, shadeRgb, snowRgb);
+                GradeRgb groundB = Layers(pair.Background, season, tint, shadeRgb, snowRgb);
+                double modelB = SeasonGrade.Contrast(textB, groundB);
+
+                double far = FarSign.Contrast(tint.Dark, new GradeRgb(tint.R, tint.G, tint.B), tint.A, season);
+                maxDiff = Math.Max(maxDiff, Math.Abs(far - modelB));
+
+                bool readable = FarSign.Readable(tint.Dark, new GradeRgb(tint.R, tint.G, tint.B), tint.A, season);
+                total++;
+                if (readable)
+                {
+                    shown++;
+                    shownTotal++;
+                    if (first < 0) first = minute;
+                    last = minute;
+                    if (modelB < Required) shownAbove++;
+                }
+                else
+                {
+                    hidden++;
+                    if (modelB >= Required) hiddenBelow++;
+                }
+                if (minute == 720 && season != Season.Winter)
+                    Expect(readable, $"the beyond-the-mist name shows at noon in {season} ({Fmt(modelB)}:1)");
+                if (minute == 720 && season == Season.Winter)
+                {
+                    // winter: snow veil keeps the name in the mist; finding recorded in vision run 20261129-2001
+                    Expect(modelB < Required && !readable, "winter noon name is hidden by the snow veil");
+                    Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                        "FarSign winter noon ratio (12:00 Winter): {0}:1, hidden", Fmt(modelB)));
+                }
+            }
+            lines.Add(string.Format(CultureInfo.InvariantCulture, "  {0}: shown {1}/96, earliest {2}, latest {3}",
+                season, shown, Clock(first), Clock(last)));
+            if (season == Season.Winter) winterShown = shown;
+        }
+
+        // winter: snow veil keeps the name in the mist; finding recorded in vision run 20261129-2001
+        Expect(winterShown == WinterShownSamples,
+            "winter shown samples changed: " + winterShown + " (pinned " + WinterShownSamples + ")");
+
+        Expect(maxDiff < 1e-9, "FarSign.Contrast equals the model B ratio for every season and quarter-hour (max diff " + maxDiff.ToString("G3", CultureInfo.InvariantCulture) + ")");
+        Expect(shownAbove == 0, "every shown sample reads at 4.5:1 or better under the layers");
+        Expect(hiddenBelow == 0, "every hidden sample is below 4.5:1 under the layers (none hidden that would read)");
+        Expect(hidden > 0, "some night samples are hidden (the finding is real and the rule is in use)");
+
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+            "FarSign beyond-the-mist name: shown {0}/{1} samples (hidden {2}).", shownTotal, total, hidden));
+        foreach (string line in lines) Console.WriteLine(line);
+    }
+
+    private static string Clock(int minute)
+    {
+        if (minute < 0) return "none";
+        return string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", minute / 60, minute % 60);
     }
 
     /// <summary>The night layers over a scene colour, in the order GardenMapView draws them.</summary>

@@ -86,10 +86,29 @@ namespace Evergrove.Core
             {
                 GardenItem made = GardenCatalog.For(garden, Math.Min(i, GardenCatalog.ChaptersPerGarden - 1), (VillageChoice)choices[i]);
                 if (made.Art == item.Art)
-                    return line + " You chose it for this garden." +
+                    return line + " You chose it for this garden." + ChosenWhen(world, i) +
                         (world.SolvedTogether(i) ? " You solved its puzzle together." : "");
             }
             return line;
+        }
+
+        /// <summary>
+        /// Vision run 20261129-2001, idea 2: "You chose it in <season>, after stream <n>." for the
+        /// choice at <paramref name="choiceIndex"/>. The season is the one the garden showed while
+        /// the player was choosing: GardenSeason.For(world) just before that Choose, when Round is
+        /// still the choice index, so the landscape phase of that chapter (no clock, no new saved
+        /// field). The stream is the board just solved, numbered as the game shows it (Round + 1),
+        /// so choice 0 is "stream 1". Returns "" for non-Living worlds and out-of-range indices.
+        /// Never mutates the world.
+        /// </summary>
+        internal static string ChosenWhen(WorldModel world, int choiceIndex)
+        {
+            if (world == null || world.Mode != PlayMode.Living || choiceIndex < 0 || choiceIndex >= world.Choices.Length)
+                return "";
+            if (choiceIndex >= PuzzleCatalog.Count) return "";
+            int stream = choiceIndex + 1;
+            Season season = GardenSeason.ForStory(VillageScenePlan.LandscapePhaseOf(choiceIndex));
+            return " You chose it in " + season.ToString().ToLowerInvariant() + ", after stream " + stream + ".";
         }
 
         public int Count { get { return found.Count; } }

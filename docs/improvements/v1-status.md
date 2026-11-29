@@ -293,3 +293,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - **Finding, fixed:** sage and rose seats were 0.145 apart under deuteranopia; rose is now #8E5D66 (was #8F5E66), 0.152 apart, so every seat pair clears 0.15. Tests: `SeatColourVisionTests`. On-screen look: not checked.
 - **Finding, fixed:** the almanac's not-yet text used a faded ink at 3.10:1 and 2.56:1 on Paper; it now uses the solid `MosseloraTheme.PencilInk` #78695B, at least 4.69:1 under all four colour-vision simulations. Tests: `PencilInkTests`. On-screen look: not checked.
 - An unseen visitor's almanac row starts "Not seen yet." (`Visitors.Row`), so seen and unseen differ in words, not only ink. Tests: `VisitorRowTests`. VoiceOver/TalkBack: not run.
+
+## Vision run 20261129-2001 (outside the v1 checklist)
+
+- Pin reasoning gain measured: on all 33 reactive boards neither today's pin nor the `CandidateAnchor` pin lets neighbour-only deduction fix any other tile (gain 0). The pin's value is taps saved, not a new first thought. `ReactiveWatercourses.CandidateBoard` (not wired). Tests: `PinReasonTests`.
+- A chosen thing's almanac line says when it was chosen ("You chose it in spring, after stream 3."), using the season shown while choosing, English only (`Almanac.KeeperLine(item, world)`). Tests: `AlmanacHereTests` (whole-garden truth). Tour and device: not run.
+- With the take-turns table set for two or more, the village choice heading reads "Choose together" (English; `ChoiceWords.Heading`). Tests: `ChoiceWordsTests`. Tour and device: not run.
+- **Finding, fixed by hiding:** the beyond-the-mist name is drawn only when it reads at 4.5:1 (`FarSign.Readable`): about 10:15–16:00 in spring–autumn, never in winter (2.75:1 at noon under the snow veil). Tests: `NightSignTests`. On-screen look: not checked.
+- Restart stream is undoable: Undo after a restart brings the board back (`WorldModel.Restart`); no save-schema change. Tests: `RestartUndoTests`, `UndoHistoryTests`. Tour and device: not run.
