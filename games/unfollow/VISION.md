@@ -20,7 +20,7 @@ Wanderlife (open world life sim): deeper narrative but weak immediate hook and e
 ## Anti-goals
 No open-world GTA clone, multiplayer, AI NPC conversations, religious authority, simulated enlightenment, karma currency, real influencer likeness, compulsive monetization or health claims. Do not confuse technically impressive NPC counts with fun.
 ## Long-term options
-One Saigon-inspired district first. Bangkok, Seoul, Mumbai, Tokyo and New York are possible expansions, contingent on replay, acquisition, cultural review and economics. City names and expansion titles are working ideas only.
+One fictional Bangkok-inspired district first (founder decision, 2026-11-29). Saigon, Seoul, Mumbai, Tokyo and New York are possible expansions, contingent on replay, acquisition, cultural review and economics. City names and expansion titles are working ideas only.
 
 ## Non-negotiable production principle (founder-approved, 2026-11-29)
 **The goal is not to build the biggest game AI can produce. It is to build the smallest game that creates an unmistakably original feeling — and then scale what players actually love.**
