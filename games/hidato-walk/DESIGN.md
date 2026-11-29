@@ -91,6 +91,16 @@ Estimates below are **unmeasured** (no playtest or store timing exists yet):
 The checklist target (L7) is 10 hours at 15 minutes a day. This meets it, by about six minutes.
 Today's board draws from the same 130 boards, so it adds no new runway.
 
+### Content pipeline (L8)
+
+`python3 tools/levelgen/hidato-walk.py --fresh SEED [--count 20] [--out PATH]` makes new boards
+from any seed with the same builder and checks (unique solution, king path, no shipped board
+under rotation or reflection, unused names). It never writes into `games/`; `--out` writes JSON
+only where the caller points. Fresh boards skip the idea schedule and breather rule, and use
+sizes 4, 5 and 6 in turn. Result line, for seed 777001: `FRESH hidato-walk seed=777001 made=20
+verified=20 shipped_duplicates=0 seconds=5.2`. Running without `--fresh` writes the same
+factory file as before, byte for byte.
+
 ## Hints, daily board and badges
 
 - **Hint (G8).** The Hint button calls `Hints.next_hint` (`scripts/hints.gd`, pure) and

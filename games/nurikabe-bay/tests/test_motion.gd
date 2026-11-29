@@ -1,6 +1,7 @@
 extends SceneTree
 const Motion = preload("res://scripts/motion.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Rules = preload("res://scripts/rules.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 var checks: int = 0
@@ -20,6 +21,7 @@ func _remove(path: String) -> void:
         DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func _run() -> void:
+    DailyBoard.clear_all()
     _remove(Progress.FILE_PATH)
     _remove(SETTINGS_PATH)
     var source: PackedScene = load("res://scenes/main.tscn")

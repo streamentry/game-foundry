@@ -16,6 +16,12 @@ port of scripts/ray_rules.gd and scripts/level_plan.gd:
 Usage (from the worktree root):
   python3 tools/levelgen/quiet-shot.py            write the factory and verify
   python3 tools/levelgen/quiet-shot.py --check    verify the factory as it stands
+  python3 tools/levelgen/quiet-shot.py --fresh SEED [--count N] [--out PATH]
+      makes N new boards (default 20) from SEED with generate() and the same board checks
+      (winning run, reflections, targets, idea tags, no shipped board under the symmetry
+      key). Fresh boards are not placed on the idea schedule or the breather slots; the
+      ideas are all allowed. Nothing under games/ is written; --out writes JSON to that path.
+      Prints one FRESH line and exits 0 only when made == verified == N.
 
 Ideas (introduced one at a time, see IDEA_SLOTS): a board uses only ideas already
 introduced plus at most the one scheduled for it.
@@ -26,6 +32,7 @@ import os
 import random
 import re
 import sys
+import time
 
 TOTAL = 200
 SEED = 20261129
@@ -746,7 +753,99 @@ def verify_boards(boards, verbose=True):
     return schedule
 
 
+def shipped_boards(text):
+    """The shipped boards as dicts with targets, built from the factory text."""
+    return [{"name": t["name"], "angle": t["angle"], "mirrors": t["mirrors"],
+             "targets": build(t["mirrors"], t["angle"], t["count"])[0], "count": t["count"]}
+            for t in read_templates(text)]
+
+
+def verify_fresh(board, shipped, picked):
+    """The checks verify_boards applies to shipped boards, without the schedule and breather
+    rules (fresh boards are not placed on them): a single winning run, the aim clears with
+    reflections within the limit, targets are valid, the idea tags are known, and the board is
+    not a shipped board or a repeat under the symmetry key."""
+    at = simulate(board["mirrors"], board["targets"], board["angle"])
+    if not (at["won"] and at["reason"] == "cleared" and at["reflections"] <= MAX_REFLECTIONS):
+        return False
+    if not targets_ok(board["targets"], board["mirrors"]):
+        return False
+    wins, runs = winning_runs(board["mirrors"], board["targets"])
+    if len(runs) != 1:
+        return False
+    width = sum(wins) * SWEEP_STEP
+    tags = tags_of(board["mirrors"], board["targets"], board["angle"], at["path"], at["reflections"], width)
+    if not tags <= set(IDEA_NAMES):
+        return False
+    key = board_key(board["mirrors"], board["targets"])
+    return key not in shipped and key not in picked
+
+
+def fresh(seed, count, out):
+    """Makes `count` new boards from `seed`. Board slots are spread over the journey, avoiding
+    breather slots and the slot after an idea arrival, so generate() applies no schedule rule."""
+    started = time.time()
+    here = os.path.dirname(os.path.abspath(__file__))
+    factory = os.path.normpath(os.path.join(here, "..", "..", "games", "quiet-shot", "scripts", "board_factory.gd"))
+    text = open(factory, encoding="utf-8").read()
+    shipped = {board_key(b["mirrors"], b["targets"]) for b in shipped_boards(text)}
+    rng = random.Random(seed)
+    slots = [i for i in range(12, TOTAL) if i not in BREATHERS and i not in INTRO and (i - 1) not in INTRO]
+    step = len(slots) / float(count)
+    chosen_slots = [slots[int(k * step)] for k in range(count)]
+    seen = set(IDEA_ORDER)
+    keys = set(shipped)
+    made: list[dict] = []
+    for index in chosen_slots:
+        try:
+            result = generate(index, rng, seen, None, keys, None)
+        except SystemExit as error:
+            sys.stderr.write("slot %d not made: %s\n" % (index, error))
+            continue
+        keys.add(result["key"])
+        made.append({"name": "fresh %d" % (len(made) + 1), "angle": result["angle"],
+                     "mirrors": result["mirrors"], "targets": result["targets"], "count": result["count"]})
+    verified = []
+    picked: set = set()
+    for board in made:
+        key = board_key(board["mirrors"], board["targets"])
+        if verify_fresh(board, shipped, picked):
+            verified.append(board)
+            picked.add(key)
+        else:
+            sys.stderr.write("fresh board %s rejected\n" % board["name"])
+    shipped_duplicates = sum(1 for b in made if board_key(b["mirrors"], b["targets"]) in shipped)
+    if out is not None:
+        boards = [{"angle": b["angle"], "count": b["count"],
+                   "mirrors": [[list(a), list(c)] for a, c in b["mirrors"]],
+                   "targets": [list(t) for t in b["targets"]]} for b in verified]
+        out.write_text(json.dumps(boards), encoding="utf-8")
+    seconds = round(time.time() - started, 1)
+    print("FRESH quiet-shot seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%s" % (
+        seed, len(made), len(verified), shipped_duplicates, seconds))
+    ok = len(made) == count and len(verified) == count and shipped_duplicates == 0
+    return 0 if ok else 1
+
+
+def _option(name, default):
+    args = sys.argv[1:]
+    if name not in args:
+        return default
+    index = args.index(name)
+    if index + 1 >= len(args):
+        raise SystemExit("%s needs a value" % name)
+    return args[index + 1]
+
+
 def main():
+    if "--fresh" in sys.argv[1:]:
+        seed = int(_option("--fresh", "0"))
+        if seed == SEED:
+            raise SystemExit("--fresh needs a seed different from the shipped seed %d" % SEED)
+        count = int(_option("--count", "20"))
+        out_text = _option("--out", None)
+        from pathlib import Path
+        raise SystemExit(fresh(seed, count, Path(out_text) if out_text else None))
     here = os.path.dirname(os.path.abspath(__file__))
     factory = os.path.join(here, "..", "..", "games", "quiet-shot", "scripts", "board_factory.gd")
     factory = os.path.normpath(factory)

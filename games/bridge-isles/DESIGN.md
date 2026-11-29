@@ -264,6 +264,10 @@ Estimates only; no solve time has been measured in play. The estimate uses the i
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets the target:** 612 minutes on these estimates, about 41 days at 15 minutes a day. Today's board draws from the same 180, so it adds no new content.
 
+### Content pipeline (L8)
+
+`python3 tools/levelgen/bridge-isles.py --fresh SEED [--count N] [--out PATH]` (default N = 20) makes N new boards from SEED with the same builder and checks as the shipped set (unique solution, rules, no symmetric duplicates, no board equal to a shipped one). It never writes into `games/`; `--out` writes JSON only to the path given. Its last line is `FRESH bridge-isles seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, and it exits 0 only when made == verified == N. Example: `--fresh 424242` gave `made=20 verified=20 shipped_duplicates=0`. Fresh boards skip the idea schedule. Their names come from the 192 existing prefix and suffix combinations: 14 are unused by shipped boards, so the rest reuse shipped names, and an adopted board must be renamed if it clashes. No new hand-written content is needed. Running without `--fresh` still writes the same `level_factory.gd`, byte for byte.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): `_hint()` in `scripts/main.gd` calls `Hints.next_hint()` on the board's answer. A wrong pair (too many bridges) is named on the first press and not changed. Otherwise the first press on an unchanged board names the island that still needs bridges and its forced pair, and pulses it; the second press on the same board adds one bridge to that pair through `_set_bridge()`, so Undo removes it. Hints are free and unlimited, and Hint is disabled once the board is solved. Reveals are counted per board key on this device and shown as "Solved with N hints." Journey boards use their index as the key; today's board uses `Daily.level_key(date)`.

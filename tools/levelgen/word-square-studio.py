@@ -578,5 +578,140 @@ def main(argv: list) -> None:
           % (len(POOLS[3]), len(POOLS[4]), len(levels)), file=sys.stderr)
 
 
+FRESH_DEFAULT = 20
+
+
+def shipped_levels() -> list:
+    """The shipped boards, read from the factory file (one JSON entry per line)."""
+    levels = []
+    for line in FACTORY.read_text(encoding="utf-8").splitlines():
+        if line.startswith('\t{"name"'):
+            levels.append(json.loads(line.strip().rstrip(",")))
+    if len(levels) != COUNT:
+        raise SystemExit("expected %d shipped boards in %s, found %d" % (COUNT, FACTORY, len(levels)))
+    return levels
+
+
+def content_problems(levels: list) -> list:
+    """Content rules for any set of boards: squares, unique solutions, blocklist,
+    card counts, the reuse cap, and no repeated card set, square or 4x4 second row."""
+    problems = []
+    names = [b["name"] for b in levels]
+    if len(set(names)) != len(names):
+        problems.append("duplicate board names")
+    for w, count in Counter(w for b in levels for w in b["words"]).items():
+        if count > REUSE_CAP:
+            problems.append("%s is used on %d boards (limit %d)" % (w, count, REUSE_CAP))
+    keys, syms, seconds = [], [], []
+    for b in levels:
+        size = len(b["reference"])
+        words = b["words"]
+        label = "board %s" % b["name"]
+        if size not in (3, 4) or not (size <= len(words) <= 6):
+            problems.append(label + ": bad size or card count")
+            continue
+        rows = tuple(words[r - 1] for r in b["reference"])
+        if not is_square(rows):
+            problems.append(label + ": reference is not a symmetric square")
+        if not unique_placement(words, size):
+            problems.append(label + ": not exactly one solution")
+        if any(w in BLOCKLIST or w[::-1] in BLOCKLIST for w in words):
+            problems.append(label + ": blocklisted card")
+        keys.append((size, tuple(sorted(words))))
+        syms.append(square_key(rows))
+        if size == 4:
+            seconds.append(rows[1])
+    if len(set(keys)) != len(keys):
+        problems.append("two boards share a card set")
+    if len(set(syms)) != len(syms):
+        problems.append("two boards are the same square under symmetry")
+    if len(set(seconds)) != len(seconds):
+        problems.append("two 4x4 boards share a second row")
+    return problems
+
+
+def fresh_main(argv: list) -> int:
+    import time
+
+    def option(flag: str, default):
+        return argv[argv.index(flag) + 1] if flag in argv else default
+
+    seed_text = option("--fresh", None)
+    if seed_text is None or not seed_text.lstrip("-").isdigit():
+        print("usage: word-square-studio.py --fresh SEED [--count N] [--out PATH]")
+        return 2
+    seed = int(seed_text)
+    count = int(option("--count", FRESH_DEFAULT))
+    out_path = option("--out", None)
+    if seed == SEED:
+        print("seed %d is the shipped seed; pick another" % seed)
+        return 2
+
+    started = time.perf_counter()
+    shipped = shipped_levels()
+    shipped_problems = content_problems(shipped)
+    if shipped_problems:
+        print("shipped boards do not verify; fix them first")
+        for problem in shipped_problems:
+            print("PROBLEM: " + problem)
+        return 1
+    check_pools()
+    shipped_keys = {(len(b["reference"]), tuple(sorted(b["words"]))) for b in shipped}
+    shipped_syms = {square_key(tuple(b["words"][r - 1] for r in b["reference"])) for b in shipped}
+    shipped_seconds = {b["words"][b["reference"][1] - 1] for b in shipped if len(b["reference"]) == 4}
+    usage = Counter(w for b in shipped for w in b["words"])
+
+    rng = random.Random(seed)
+    pools = {
+        3: generate(3, 3, rng, base_limit=10 ** 9, tries=3),
+        4: generate(4, 2, rng, base_limit=3000, tries=3),
+    }
+    names = iter(make_names(count, {b["name"] for b in shipped}, random.Random(seed + 1)))
+    used_keys, used_syms, seconds = set(shipped_keys), set(shipped_syms), set(shipped_seconds)
+    fresh: list = []
+    for index in range(count):
+        # Alternate 3x3 and 4x4 boards; fresh boards do not follow the shipped idea schedule.
+        size = 3 if index % 2 else 4
+        options = list(pools[size])
+        rng.shuffle(options)
+        pick = None
+        for c in options:
+            if c["cards_key"] in used_keys or c["sym"] in used_syms:
+                continue
+            if size == 4 and c["second"] in seconds:
+                continue
+            if any(usage[w] >= REUSE_CAP for w in c["words"]):
+                continue
+            pick = c
+            break
+        if pick is None:
+            break
+        used_keys.add(pick["cards_key"])
+        used_syms.add(pick["sym"])
+        if size == 4:
+            seconds.add(pick["second"])
+        usage.update(pick["words"])
+        fresh.append({"name": next(names), "size": size, "words": pick["words"],
+                      "reference": pick["reference"]})
+
+    made = len(fresh)
+    problems = content_problems(shipped + fresh) if fresh else []
+    duplicates = sum(1 for b in fresh
+                     if (len(b["reference"]), tuple(sorted(b["words"]))) in shipped_keys
+                     or square_key(tuple(b["words"][r - 1] for r in b["reference"])) in shipped_syms)
+    verified = made if not problems and duplicates == 0 else 0
+    for problem in problems:
+        print("PROBLEM: " + problem)
+    if out_path:
+        Path(out_path).write_text(json.dumps(fresh, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("wrote %d boards to %s" % (made, out_path))
+    seconds_taken = time.perf_counter() - started
+    print("FRESH word-square-studio seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, made, verified, duplicates, seconds_taken))
+    return 0 if made == verified == count else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv[1:]))
     main(sys.argv[1:])

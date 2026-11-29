@@ -15,11 +15,14 @@ Usage (from the repository root):
 The checks here repeat tests/test_level_plan.gd, tests/test_breathers.gd,
 tests/test_levels.gd and tests/test_level_symmetry.gd, so --write cannot ship a bad list.
 """
+import argparse
 import collections
 import itertools
+import json
 import math
 import random
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261129
@@ -623,13 +626,95 @@ def report(result: dict) -> None:
     sys.stderr.write("\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------- fresh boards
+
+# Every tag ideas_of() can return, so a fresh board is not limited by the schedule.
+ANY_TAG = {"closed", "open", "dead_end", "hub", "bridge", "crossing",
+           "dots5", "dots6", "dots7", "dots8"} | {"lines%d" % k for k in range(6, 16)}
+
+
+def fresh_boards(seed: int, count: int) -> tuple:
+    """New boards from `seed` with the same candidate builder. Returns (boards, attempts).
+    Fresh boards do not follow the shipped schedule (INTRO, breathers), so only the per-board
+    checks of verify_fresh() apply to them."""
+    rng = random.Random(seed)
+    seen = {geo_key(b["pts"], b["edges"]) for b in build()}
+    out = []
+    attempts = 0
+    while len(out) < count and attempts < count * 40:
+        attempts += 1
+        p = rng.randint(2, N)
+        found = candidates_for(rng, p, seen, ANY_TAG, set(), None, 1)
+        if not found:
+            continue
+        pts, edges, key = found[0]
+        seen.add(key)
+        n = dots_of(p)
+        out.append({"pts": pts, "edges": edges, "trail": euler_trail(n, edges), "n": n})
+    return out, attempts
+
+
+def verify_fresh(boards: list, shipped: set) -> list:
+    """Per-board problems as (board number, text). A board with no problem is verified."""
+    problems = []
+    keys = set()
+    for index, b in enumerate(boards, start=1):
+        n, pts, edges, trail = b["n"], b["pts"], b["edges"], b["trail"]
+        if not graph_valid(n, edges) or not replay(n, edges, trail):
+            problems.append((index, "not a valid trail"))
+        if set(trail) != set(range(n)):
+            problems.append((index, "does not use every dot"))
+        k = geo_key(pts, edges)
+        if k in shipped:
+            problems.append((index, "equals a shipped board"))
+        if k in keys:
+            problems.append((index, "duplicates an earlier fresh board"))
+        keys.add(k)
+    return problems
+
+
+def fresh_main(seed: int, count: int, out) -> int:
+    started = time.perf_counter()
+    if seed == SEED:
+        raise SystemExit("--fresh seed must differ from the shipped seed %d" % SEED)
+    if out is not None and (Path(__file__).resolve().parents[2] / "games") in Path(out).resolve().parents:
+        raise SystemExit("--out must not point into games/")
+    shipped = {geo_key(b["pts"], b["edges"]) for b in build()}
+    boards, _ = fresh_boards(seed, count)
+    problems = verify_fresh(boards, shipped)
+    verified = len(boards) - len({number for number, _ in problems})
+    shipped_duplicates = sum(1 for b in boards if geo_key(b["pts"], b["edges"]) in shipped)
+    seconds = time.perf_counter() - started
+    if out is not None and not problems and len(boards) == count:
+        payload = [{"n": b["n"], "points": [list(p) for p in b["pts"]],
+                    "edges": [list(e) for e in b["edges"]], "trail": b["trail"]} for b in boards]
+        Path(out).write_text(json.dumps({"slug": "one-path", "seed": seed, "boards": payload},
+                                        indent=1), encoding="utf-8")
+    print("FRESH one-path seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        seed, len(boards), verified, shipped_duplicates, seconds))
+    return 0 if len(boards) == verified == count and shipped_duplicates == 0 else 1
+
+
 def main(argv: list) -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true",
+                        help="rewrite games/one-path/scripts/graph_factory.gd")
+    parser.add_argument("--fresh", type=int, metavar="SEED",
+                        help="make new boards from SEED instead of the shipped plan")
+    parser.add_argument("--count", type=int, default=20, help="boards for --fresh (default 20)")
+    parser.add_argument("--out", metavar="PATH", help="--fresh only: write the boards as JSON here")
+    args = parser.parse_args(argv)
+    if args.fresh is not None:
+        if args.write:
+            parser.error("--fresh does not write graph_factory.gd")
+        raise SystemExit(fresh_main(args.fresh, args.count, args.out))
+
     boards = build()
     result = verify(boards)
     report(result)
     if result["failures"]:
         raise SystemExit(1)
-    if "--write" in argv:
+    if args.write:
         target = Path(__file__).resolve().parents[2] / "games/one-path/scripts/graph_factory.gd"
         target.write_text(render(boards))
         sys.stderr.write("wrote %s\n" % target)

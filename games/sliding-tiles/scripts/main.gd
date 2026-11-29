@@ -10,6 +10,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="sliding"
 const TITLE:String="Sliding Tiles"
 const SETTINGS_PATH:String="user://settings.json"
@@ -50,6 +52,7 @@ var journey_state:Dictionary={}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note:String=""
 var badge_label:Label
+var chapter_label:Label
 var daily_button:Button
 var daily_label:Label
 var tray:PanelContainer
@@ -63,6 +66,8 @@ func _ready()->void:
     motion.reduced_motion=bool(settings["reduced_motion"])
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _label(value:String,px:int,color:Color=INK)->Label:
     var item:=Label.new()
@@ -142,6 +147,8 @@ func _build_ui()->void:
     column.add_child(_label("Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,TILE)
+    column.add_child(chapter_label)
     badge_label=_label("",16)
     column.add_child(badge_label)
     var center:=CenterContainer.new()
@@ -315,8 +322,12 @@ func _pipe_mark(kind:String,orientation:int)->String:
 func _refresh()->void:
     if _in_daily():
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        chapter_label.text=""
+        chapter_label.visible=false
     else:
         heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
     _refresh_badges()
     _refresh_daily()
     var filled:int=0
@@ -396,6 +407,8 @@ func _refresh()->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning(TITLE+" failed to save local progress.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(),true,state)
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
@@ -404,7 +417,10 @@ func _on_solved()->void:
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
+        var board:int=int(state["level"])+1
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if Chapters.is_last_in_chapter(board,Factory.COUNT):
+            solve_note=(solve_note+" Chapter complete: %s." % Chapters.name_of(board)).strip_edges()
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -426,10 +442,27 @@ func _toggle_daily()->void:
 func _enter_daily()->void:
     journey_state=state.duplicate(true)
     state=state.duplicate(true)
-    Progress.set_level(state,Daily.index_for(Daily.today(),Factory.COUNT))
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    Progress.set_level(state,index)
+    var resumed:Array=_saved_daily_entries(index)
+    if not resumed.is_empty():
+        state["entries"]=resumed
     _load_level()
+    DailyBoard.save(Daily.today(),true,state)
+
+## Entries of today's board saved before the app closed, or [] to start fresh.
+## The saved copy is checked with the game's own validation; a board for another
+## index is ignored. Its unlocked count is the journey's, so it is not checked here.
+func _saved_daily_entries(index:int)->Array:
+    var raw:Dictionary=DailyBoard.state_for(Daily.today())
+    if raw.is_empty() or int(raw.get("level",-1))!=index:return []
+    raw["unlocked"]=Factory.COUNT
+    var clean:Dictionary=Progress.validated(raw)
+    if int(clean["level"])!=index:return []
+    return clean["entries"]
 
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     _load_level()

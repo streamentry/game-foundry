@@ -29,11 +29,17 @@ Level plan (the same checks as scripts/level_plan.gd and tests/test_level_plan.g
 Usage:
   python3 tools/levelgen/akari-evening.py          # verify the plan and print the report
   python3 tools/levelgen/akari-evening.py --write  # also rewrite scripts/level_factory.gd
+  python3 tools/levelgen/akari-evening.py --fresh SEED [--count N] [--out PATH]
+      # N new verified boards (default 20) from another seed, never shipped duplicates;
+      # writes JSON only to PATH (never under games/) and prints one FRESH line
 """
+import argparse
 import itertools
+import json
 import random
 import re
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -442,9 +448,13 @@ def canonical(n, walls):
 
 
 def pick_board(rng, number, seen):
-    n = size_of_board(number)
-    allowed, required = plan_for(number)
-    easy = is_easy_slot(number)
+    return pick_board_for(rng, size_of_board(number), plan_for(number), is_easy_slot(number), seen)
+
+
+def pick_board_for(rng, n, plan, easy, seen):
+    """Hardest (or easiest, when `easy`) unique board of size n that fits `plan`.
+    `plan` is (allowed ideas, required ideas); `seen` holds canonical keys to avoid."""
+    allowed, required = plan
     pool = FIRST_BOARD_POOL if easy else POOL_PER_SLOT
     window = density_for(n, required)
     best = None
@@ -582,7 +592,124 @@ def factory_text(entries):
                                TARGET_COUNT, "\n" + body + "\n")
 
 
+# ---------------------------------------------------------------- fresh boards (L8)
+# `--fresh SEED [--count N] [--out PATH]` makes N new boards from another seed with the
+# same board builder and the same checks as the shipped boards. It never writes games/.
+# Fresh boards do not follow the idea schedule: every idea is allowed, none is required.
+
+FRESH_DEFAULT_COUNT = 20
+FRESH_SIZE_STRIDE = 5  # fresh board i uses the size band of shipped board (5i mod 100) + 1
+GAMES_DIR = ROOT / "games"
+ALL_IDEAS = set(IDEA_NAMES)
+
+
+def fresh_size(i):
+    return size_of_board((i * FRESH_SIZE_STRIDE) % TARGET_COUNT + 1)
+
+
+def fresh_names(seed, count):
+    """Names built from the first and last words of the shipped names, never a shipped name."""
+    firsts = sorted({name.split()[0] for name in NAMES_ALL})
+    lasts = sorted({name.split()[-1] for name in NAMES_ALL})
+    pool = [a + " " + b for a in firsts for b in lasts if a + " " + b not in NAMES_ALL]
+    random.Random(seed).shuffle(pool)
+    if count > len(pool):
+        sys.exit("not enough name pairs for %d boards" % count)
+    return pool[:count]
+
+
+def fresh_boards(seed, count, shipped_keys):
+    """Makes up to `count` boards; a board that cannot be found in the search is skipped."""
+    rng = random.Random(seed)
+    seen = set(shipped_keys)
+    plan = (ALL_IDEAS, set())
+    names = fresh_names(seed, count)
+    boards = []
+    for i in range(count):
+        picked = pick_board_for(rng, fresh_size(i), plan, False, seen)
+        if picked is None:
+            continue
+        walls, lamps, key, score = picked
+        seen.add(key)
+        boards.append({
+            "name": names[len(boards)],
+            "size": fresh_size(i),
+            "walls": [[p, v] for p, v in sorted(walls.items())],
+            "lamps": lamps,
+            "score": score,
+        })
+    return boards
+
+
+FIXTURE_RE = re.compile(r'\{"name":"([^"]*)","size":(\d+),"walls":\[(.*?)\],"lamps":\[([^\]]*)\]\}')
+
+
+def shipped_keys():
+    """Canonical keys of the shipped boards, read from the written factory file (fast: the
+    full plan takes minutes to regenerate). Refuses to answer if the file is not the 100 boards."""
+    text = FACTORY.read_text()
+    keys = set()
+    for name, size, walls, _lamps in FIXTURE_RE.findall(text):
+        pairs = re.findall(r"\[(\d+),(\d+)\]", walls)
+        keys.add(canonical(int(size), {int(p): int(v) for p, v in pairs}))
+    if len(keys) != TARGET_COUNT:
+        sys.exit("expected %d shipped boards in %s, found %d" % (TARGET_COUNT, FACTORY, len(keys)))
+    return keys
+
+
+def fresh_key(board):
+    """Canonical key of a board that passes the shipped checks, else None."""
+    n = board["size"]
+    walls = {int(p): int(v) for p, v in board["walls"]}
+    if not check_solution(n, walls, board["lamps"]):
+        return None
+    count, solution = count_solutions(n, walls, limit=2)
+    if count != 1 or sorted(solution) != sorted(board["lamps"]):
+        return None
+    return canonical(n, walls)
+
+
+def fresh_main(argv):
+    started = time.monotonic()
+    parser = argparse.ArgumentParser(prog="akari-evening.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=FRESH_DEFAULT_COUNT)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.fresh == SEED:
+        sys.exit("--fresh needs a seed other than the shipped SEED %d" % SEED)
+    if args.count < 1:
+        sys.exit("--count must be at least 1")
+    if args.out is not None and GAMES_DIR in args.out.resolve().parents:
+        sys.exit("--out must not point into games/")
+    known = shipped_keys()
+    boards = fresh_boards(args.fresh, args.count, known)
+    verified = []
+    fresh_seen = set()
+    shipped_duplicates = 0
+    for board in boards:
+        key = fresh_key(board)
+        if key is None:
+            continue
+        if key in known:
+            shipped_duplicates += 1
+            continue
+        if key in fresh_seen:
+            continue
+        fresh_seen.add(key)
+        verified.append(board)
+    if args.out is not None:
+        args.out.write_text(json.dumps({"slug": "akari-evening", "seed": args.fresh,
+                                        "boards": verified}, indent=1) + "\n")
+    seconds = time.monotonic() - started
+    print("FRESH akari-evening seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (args.fresh, len(boards), len(verified), shipped_duplicates, seconds))
+    return 0 if len(boards) == len(verified) == args.count else 1
+
+
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv[1:]))
     write = "--write" in sys.argv
     cross = cross_check_solver(random.Random(SEED))
     print("solver cross-check vs brute force: %d random small boards agree" % cross, file=sys.stderr)

@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
 const INK = Color("#4A1E14")
@@ -37,6 +39,7 @@ var journey_state: Dictionary = {}
 var solve_note: String = ""
 var grid: GridContainer
 var heading: Label
+var chapter_label: Label
 var badge_label: Label
 var progress_label: Label
 var feedback: Label
@@ -57,6 +60,8 @@ func _ready() -> void:
         Progress.set_level(state, link)
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -224,6 +229,8 @@ func _build_ui() -> void:
     column.add_child(_label("Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     var centered := CenterContainer.new()
@@ -354,7 +361,12 @@ func _on_solved() -> void:
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
-        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var board_number: int = int(state["level"]) + 1
+        var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+            var done: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+            line = done if line == "" else line + " " + done
+        solve_note = line
 
 ## Visual feedback only: runs after the state has already changed.
 func _entry_motion(index: int, conflict_before: bool, solved_before: bool, done_before: Array) -> void:
@@ -454,6 +466,7 @@ func _refresh() -> void:
     else:
         heading.text = "PUZZLE %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var owners: Array = _cage_owners()
     var filled: int = 0
     for id in range(16):
@@ -541,10 +554,25 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    _resume_daily_entries(index)
+    DailyBoard.save(Daily.today(), true, state)
     _load_level()
 
+## Restores today's saved entries when they belong to today's board and pass validation.
+## The journey's unlocked count stays as it is.
+func _resume_daily_entries(index: int) -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(saved.get("level", -1)) != index or int(checked["level"]) != index:
+        return
+    state["entries"] = checked["entries"]
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
@@ -553,6 +581,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Cage Hearth could not save locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 func _share() -> void:
     var message: String = "Cage Hearth: can you solve puzzle %d?" % (int(state["level"]) + 1)

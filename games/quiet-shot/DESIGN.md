@@ -274,6 +274,8 @@ built, so the journey has no themes yet.
 - The daily board draws from the same 200 boards, so it adds a daily habit but no new content.
 - Next step: measure median solve time from real playtests (Q2) before trusting the estimate.
 
+**Content pipeline (L8):** `python3 tools/levelgen/quiet-shot.py --fresh 880011 --count 20 --out <path>` makes 20 new boards from a seed, through the generator's own board builder and the same checks as the shipped boards (single winning run, reflections, targets, idea tags, no shipped board under the symmetry key), and writes nothing under `games/`. Its last line is `FRESH quiet-shot seed=880011 made=20 verified=20 shipped_duplicates=0 seconds=16.0` (exit 0 only when made == verified == N). Fresh boards use only the existing mirror and target rules, add no new text, and are not placed on the idea schedule or the breathers.
+
 ## Hints, daily board and badges
 
 - **Hints.** The Hint button is unlimited and free. The first press says which way to turn the aim

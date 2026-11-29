@@ -254,6 +254,10 @@ The checklist target (L7) is about 600 minutes. **The runway is over the target 
 - **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
 - **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, Factory.COUNT)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Re-solving a board earns nothing new.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/takuzu-lab.py --fresh SEED [--count 20]` makes new boards from SEED (every fourth is 4x4, the rest 6x6) with the same solver and checks as shipped boards: the three rules, exactly one solution, no symmetric duplicate of a shipped board, and unique names. It never writes into `games/`; `--out PATH` writes the boards as JSON to a path you give. Result line, seed 20261201: `FRESH takuzu-lab seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.1`. Fresh names pair the first and second words of the existing names, so no new hand-written content is needed.
+
 ## Events
 
 The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.

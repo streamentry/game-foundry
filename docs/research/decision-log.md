@@ -1234,3 +1234,11 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - Nurikabe Bay and Ripple Rooms needed manual schedules: Nurikabe's search could not fit nine ideas around two pinned size bands, and seven-room Ripple Rooms layouts almost never have a unique solution, so that idea became "three or more four-square rooms".
 - Store copy: en-US and all 76 translations carry the new counts (digits by script; numbers spelled in words by translation workers). All 33 Apple 1.0 submissions are still waiting for review with the earlier 60-board binaries; the new boards ship in the next build (1.0.1).
 - Evidence: full run 33/33 games, 596/596 test files (`docs/qa/test-run-2026-11-29.md`). Audit r2 now 47/99 pass on source, 8 partly met (L7 added), 3 fail (R2, Z3, Z4).
+
+### 2026-11-30 update — QA pass 2: today's board kept, themed chapters, fresh boards (G7, L9, L8)
+
+- Today's board now survives closing the app in all 33 games: `scripts/daily_board.gd` (shared) keeps the daily copy, its date and whether it was open, apart from the journey save; the game reopens it on launch only for the same date and only after its own save validation. `tests/test_daily_resume.gd` frees and reloads the real scene to prove it. G7 still needs real board timings.
+- Every game groups its boards into chapters of 10 with names from its own world, in order (e.g. Sliding Tiles runs from Pine Shavings to Finished Chest; Odd Bloom from Seed Packets to Snowdrop Morning). Generic copied names were replaced. The chapter line shows on journey boards only; finishing a chapter adds "Chapter complete" to the solve message.
+- Every generator has `--fresh SEED --count N`: 33/33 made 20 boards that pass the generator's own checks, none equal to a shipped board (`docs/qa/fresh-levels-2026-11-30.md`). Limits kept honest: Vowel Garden's fresh phrases are recombinations that need editing, Nonogram's fresh pictures need art review, and several games need hand-written names for new boards — so L8 stays partly met.
+- A shared test leak was fixed: the random-tap UI sweep can open today's board, so it now clears the daily file before and after.
+- Evidence: full run 33/33 games, 695/695 test files. Audit r2: 48 pass, 9 pass in code pending a device check, 6 partly met, 3 fail.

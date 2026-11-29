@@ -287,3 +287,13 @@ happens in code:
 | Level quit | No quit action exists in the game. The last save happens in `_save()` after each move. |
 | Hint | `scripts/main.gd` `_hint()`; `HintLog.step` returns "nudge" or "reveal", and a reveal is counted by `HintLog.add`. |
 | Daily play | `scripts/main.gd` `_toggle_daily()` when today's board opens; the solve is in `_record_solve()`. |
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/skyline-steps.py --fresh 777 --count 20` makes 20 new boards from seed 777 with the
+generator's own enumeration of all 576 Latin squares and its exact uniqueness check. Boards equal to a
+shipped board are rejected, nothing is written under `games/`, and `--out PATH` writes JSON only to a path the
+caller gives. The fresh boards have no names: all 100 shipped names are in use, so each fresh board needs a
+hand-written name before the game can show it. The last line of the run is
+`FRESH skyline-steps seed=777 made=20 verified=20 shipped_duplicates=0 seconds=0.1`; the exit code is 0 only
+when made == verified == count. The default run (no `--fresh`) still prints the same FIXTURES block.

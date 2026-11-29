@@ -7,6 +7,7 @@ const Milestones = preload("res://scripts/milestones.gd")
 const Factory = preload("res://scripts/pattern_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -31,6 +32,7 @@ func _clean() -> void:
     Daily.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()
+    DailyBoard.clear_all()
     for path in [Progress.FILE_PATH, Progress.FILE_PATH + ".tmp"]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

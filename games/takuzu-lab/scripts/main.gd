@@ -13,6 +13,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -46,6 +48,7 @@ var redo_stack: Array = []
 var cell_buttons: Array = []
 var status_label: Label
 var puzzle_label: Label
+var chapter_label: Label
 var board_grid: GridContainer
 var reduced_toggle: CheckButton
 var level_prev: Button
@@ -75,6 +78,8 @@ func _ready() -> void:
         board = restored["board"]
     _build_view()
     _refresh()
+    if DailyBoard.was_open(Daily.today()):
+        _open_daily()
 
 
 func _today() -> String:
@@ -82,15 +87,46 @@ func _today() -> String:
     return "%04d-%02d-%02d" % [today["year"], today["month"], today["day"]]
 
 
+## Today's board. Its progress is kept per day, so re-entering the same day resumes it.
 func _open_daily() -> void:
+    var resume: Array = _resumable_daily_board()
+    _close_daily()
     mode = "daily"
     day = _today()
     puzzle = Factory.for_day(day, 4)
     _begin_puzzle()
+    if not resume.is_empty():
+        board = resume
+        _refresh()
+        _save()
+
+
+## Entries of today's board saved before, or [] to start fresh. The saved copy goes
+## through the game's own save validation; a board for another day is never returned.
+func _resumable_daily_board() -> Array:
+    var raw: Dictionary = DailyBoard.state_for(_today())
+    if raw.is_empty():
+        return []
+    var clean: Dictionary = Store.validate(raw)
+    if clean.is_empty() or clean["mode"] != "daily" or clean["day"] != _today():
+        return []
+    return clean["board"]
+
+
+## Leaving today's board (to a level or free play) remembers it as closed.
+func _close_daily() -> void:
+    if mode == "daily" and not puzzle.is_empty():
+        DailyBoard.save(day, false, _daily_snapshot())
+
+
+func _daily_snapshot() -> Dictionary:
+    return {"version": Store.SAVE_VERSION, "mode": "daily", "day": day, "level": 0,
+        "size": puzzle["size"], "seed": puzzle["seed"], "board": board}
 
 
 ## level is 1-based and matches the on-screen "LEVEL n of COUNT" text.
 func _open_level(level: int) -> void:
+    _close_daily()
     mode = "level"
     day = ""
     puzzle = Factory.make_level(level - 1)
@@ -105,6 +141,7 @@ func _step_level(delta: int) -> void:
 
 
 func _open_practice(size: int) -> void:
+    _close_daily()
     mode = "free"
     day = ""
     var rng := RandomNumberGenerator.new()
@@ -178,6 +215,8 @@ func _build_view() -> void:
 
     puzzle_label = _label("", 16, INK)
     panel_column.add_child(puzzle_label)
+    chapter_label = _label("", 16, INK_MUTED)
+    panel_column.add_child(chapter_label)
 
     badge_label = _label("", 16, INK_MUTED)
     panel_column.add_child(badge_label)
@@ -351,7 +390,10 @@ func _record_completion() -> void:
     if mode == "daily":
         Daily.record_solve(day)
     elif mode == "level":
-        last_milestone = Milestones.record(str(int(puzzle["level"])), Factory.COUNT)
+        var level_number: int = int(puzzle["level"])
+        last_milestone = Milestones.record(str(level_number), Factory.COUNT)
+        if Chapters.is_last_in_chapter(level_number, Factory.COUNT):
+            last_milestone = (last_milestone + " Chapter complete: %s." % Chapters.name_of(level_number)).strip_edges()
 
 
 func _sweep_completed_lines(r: int, c: int) -> void:
@@ -474,6 +516,8 @@ func _save_reduced_motion(on: bool) -> void:
 func _save() -> void:
     if not Store.write(mode, day, puzzle, board):
         push_warning("Could not persist Takuzu Lab progress; the board remains playable.")
+    if mode == "daily" and not puzzle.is_empty():
+        DailyBoard.save(day, true, _daily_snapshot())
 
 
 func _refresh() -> void:
@@ -485,6 +529,8 @@ func _refresh() -> void:
     elif mode == "level":
         heading = "LEVEL %d of %d · %s" % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
     puzzle_label.text = "%s • %d×%d • %d starting clues" % [heading, size, size, puzzle["given_count"]]
+    chapter_label.visible = mode == "level"
+    chapter_label.text = Chapters.line(int(puzzle["level"]), Factory.COUNT) if mode == "level" else ""
     var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
     level_prev.disabled = level_number <= 1
     level_next.disabled = mode == "level" and level_number >= Factory.COUNT

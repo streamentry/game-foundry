@@ -32,10 +32,20 @@ stderr: the verification report and the idea schedule.
 
 Usage (from the worktree root):
   python3 tools/levelgen/sliding-tiles.py --write
+
+Fresh boards (QA L8), never written into games/:
+  python3 tools/levelgen/sliding-tiles.py --fresh SEED [--count N] [--out PATH]
+  Makes N new boards (default 20) with the same depth band, verification and
+  symmetry rules, rejecting any board equal to a shipped board, and prints one line:
+  FRESH sliding-tiles seed=SEED made=N verified=N shipped_duplicates=0 seconds=T
+  Exit 0 only when made == verified == N. --out writes the boards as JSON to PATH.
 """
+import json
 import os
 import random
+import re
 import sys
+import time
 from collections import deque
 
 SEED = 20261129
@@ -477,7 +487,104 @@ def render(levels):
     return "\n".join(lines) + "\n"
 
 
+def repo_root():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def shipped_boards():
+    """Starts and names of the shipped boards, read (never written) from the level file."""
+    path = os.path.join(repo_root(), "games", "sliding-tiles", "scripts", "level_factory.gd")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    starts = [tuple(int(v) for v in m.split(","))
+              for m in re.findall(r'"initial":\[([0-9,]+)\]', text)]
+    names = re.findall(r'\{"name":"([^"]+)"', text)
+    return starts, names
+
+
+def pick_fresh_names(rng, count, taken):
+    pool = sorted({"The %s %s" % (a, n) for a in ADJECTIVES for n in NOUNS}
+                  | {"%s %s" % (a, n) for a in ADJECTIVES for n in NOUNS})
+    rng.shuffle(pool)
+    seen = set(taken)
+    names = []
+    for name in pool:
+        if name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        names.append(name)
+        if len(names) == count:
+            return names
+    raise SystemExit("not enough unique fresh names")
+
+
+def make_fresh(seed, count, dist, parent):
+    """Random exact-depth boards from the same pools; shipped duplicates are rejected."""
+    rng = random.Random(seed)
+    shipped_starts, shipped_names = shipped_boards()
+    shipped_canon = {canonical(s) for s in shipped_starts}
+    pools = {}
+    for state, d in dist.items():
+        if d in DEPTH_STEPS:
+            pools.setdefault(d, []).append(state)
+    for d in pools:
+        pools[d].sort()
+    names = pick_fresh_names(rng, count, {n.lower() for n in shipped_names})
+    boards, used, attempts = [], set(), 0
+    while len(boards) < count and attempts < count * 500:
+        attempts += 1
+        d = rng.choice(DEPTH_STEPS)
+        state = rng.choice(pools[d])
+        key = canonical(state)
+        if key in shipped_canon or key in used:
+            continue
+        used.add(key)
+        boards.append({"name": names[len(boards)], "initial": list(state),
+                       "reference": reference_path(state, parent), "depth": d})
+    return boards, shipped_canon, {n.lower() for n in shipped_names}
+
+
+def verify_fresh(boards, shipped_canon, shipped_names):
+    """Independent checks on the fresh boards. Returns the number that pass all of them."""
+    seen_canon, seen_names, verified = set(), set(), 0
+    for board in boards:
+        start = tuple(board["initial"])
+        ok = (sorted(start) == list(range(9)) and start != GOAL
+              and forward_shortest(start) == board["depth"]
+              and len(board["reference"]) == board["depth"]
+              and replay(start, board["reference"]) == GOAL)
+        key = canonical(start)
+        ok = ok and key not in shipped_canon and key not in seen_canon
+        ok = ok and board["name"].lower() not in shipped_names and board["name"].lower() not in seen_names
+        seen_canon.add(key)
+        seen_names.add(board["name"].lower())
+        verified += 1 if ok else 0
+    return verified
+
+
+def fresh_main(argv):
+    started = time.monotonic()
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    dist, parent = goal_table()
+    boards, shipped_canon, shipped_names = make_fresh(seed, count, dist, parent)
+    made = len(boards)
+    verified = verify_fresh(boards, shipped_canon, shipped_names)
+    shipped_duplicates = sum(1 for b in boards if canonical(tuple(b["initial"])) in shipped_canon)
+    if "--out" in argv:
+        out_path = argv[argv.index("--out") + 1]
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump({"slug": "sliding-tiles", "seed": seed, "boards": boards}, handle, indent=1)
+    for board in boards:
+        print("%-22s depth=%2d %s" % (board["name"], board["depth"], board["initial"]), file=sys.stderr)
+    print("FRESH sliding-tiles seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        seed, made, verified, shipped_duplicates, time.monotonic() - started))
+    return 0 if made == verified == count else 1
+
+
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     rng = random.Random(SEED)
     dist, parent = goal_table()
     assert len(dist) == 181440, "unexpected reachable state count %d" % len(dist)

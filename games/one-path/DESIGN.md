@@ -207,6 +207,10 @@ Estimates only; no solve time has been measured in play. Minutes per board come 
 
 The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). The runway is about 34 minutes over that target. At 15 minutes a day, the 190 boards last about 42 days. Today's board draws from the same 190, so it adds no new content.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/one-path.py --fresh 20261201 --count 20 --out <path outside games/>` makes 20 new puzzles from another seed with the same candidate builder. Each has a valid Euler trail that uses every line once, and none equals a shipped puzzle (same geometry under the eight symmetries of the square). It never writes into `games/`. Result on the current generator: `FRESH one-path seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=34.9`. Fresh puzzles do not follow the shipped idea schedule or breathers, so those plan-level checks are not run for them; the shipped plan is unchanged (`--write` output is byte-identical).
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: the start hint names a dot to begin from (an end dot for an open trail), and the next-line hint names the next dot that keeps every unused line reachable. A mistake highlights the line to undo. The second press on the same board draws that one line through `_select_node`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

@@ -11,6 +11,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="pipe"
 const TITLE:String="Pipe Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -36,6 +38,7 @@ var history:Array=[]
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
+var chapter_label:Label
 var badge_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -50,7 +53,10 @@ func _ready()->void:
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
-    _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
+    else:
+        _load_level()
 
 func _load_reduced_motion()->bool:
     if not FileAccess.file_exists(SETTINGS_PATH):return false
@@ -153,6 +159,8 @@ func _build_ui()->void:
     column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16)
+    column.add_child(chapter_label)
     badge_label=_label("",16)
     column.add_child(badge_label)
     var center:=CenterContainer.new()
@@ -285,6 +293,9 @@ func _on_solved()->void:
         Daily.record_solve(Daily.today())
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        var number:int=int(state["level"])+1
+        if Chapters.is_last_in_chapter(number,Factory.COUNT):
+            solve_note=(solve_note+" " if solve_note!="" else "")+"Chapter complete: %s."%Chapters.name_of(number)
 
 func _hint()->void:
     var index:int=int(state["level"])
@@ -330,11 +341,29 @@ func _toggle_daily()->void:
 
 func _enter_daily()->void:
     journey_state=state.duplicate(true)
-    state=state.duplicate(true)
-    Progress.set_level(state,Daily.index_for(Daily.today(),Factory.COUNT))
+    state=_daily_start()
+    DailyBoard.save(Daily.today(),true,state)
     _load_level()
 
+## Today's board resumes the entries saved for today when they pass the game's own validation
+## and are for today's board; otherwise it starts fresh. The journey unlocks are kept.
+func _daily_start()->Dictionary:
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    var fresh:Dictionary=Progress.fresh()
+    Progress.set_level(fresh,index)
+    fresh["unlocked"]=journey_state["unlocked"]
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if saved.is_empty():return fresh
+    # The saved copy's unlocked count can sit below the daily level, so validate it with the
+    # count raised; the journey's own count is put back afterwards.
+    saved["unlocked"]=Factory.COUNT
+    var checked:Dictionary=Progress.validated(saved)
+    if int(checked["level"])!=index:return fresh
+    checked["unlocked"]=journey_state["unlocked"]
+    return checked
+
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     _load_level()
@@ -366,6 +395,8 @@ func _refresh()->void:
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
     else:
         heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    chapter_label.visible=not _in_daily()
+    chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if chapter_label.visible else ""
     _refresh_badges()
     _refresh_daily()
     var filled:int=0
@@ -454,6 +485,8 @@ func _refresh_daily()->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning(TITLE+" failed to save local progress.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(),true,state)
 
 func _share()->void:
     var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)

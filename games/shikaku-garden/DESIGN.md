@@ -280,3 +280,13 @@ Console reports.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/shikaku-garden.py --fresh 777 --count 20` makes 20 new boards from seed 777 with the
+generator's own pools and checks (exactly one solution by exhaustive search, no single-square rectangles,
+no symmetry duplicates). Boards equal to a shipped board are rejected, nothing is
+written under `games/`, and `--out PATH` writes JSON only to a path the caller gives. The fresh boards take
+names from the 17 spare entries of `NAME_POOL`; boards past those carry no name. The last line of the run is
+`FRESH shikaku-garden seed=777 made=20 verified=20 shipped_duplicates=0 seconds=96.6`; the exit code is 0 only
+when made == verified == count. The default run (no `--fresh`) still writes the same `level_factory.gd`.

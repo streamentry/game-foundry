@@ -12,6 +12,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const CELL: float = 65.0
 const GAP: float = 4.0
@@ -36,6 +38,7 @@ var board_grid: GridContainer
 var row_labels: Array = []
 var col_labels: Array = []
 var heading: Label
+var chapter_label: Label
 var badges_label: Label
 var feedback: Label
 var progress_label: Label
@@ -57,6 +60,8 @@ func _ready() -> void:
     _build_ui()
     reduce_toggle.button_pressed = reduced_motion
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -169,6 +174,8 @@ func _build_ui() -> void:
     column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, Palette.HIGHLIGHT)
+    column.add_child(chapter_label)
     badges_label = _label("", 16)
     column.add_child(badges_label)
     var centered := CenterContainer.new()
@@ -357,6 +364,9 @@ func _hint() -> void:
 ## Runs after _refresh(), so it adds to the solve message and refreshes its labels.
 func _on_solved() -> void:
     if journey.is_empty():
+        var board: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(board, Factory.COUNT):
+            feedback.text += " Chapter complete: %s." % Chapters.name_of(board)
         var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
         _refresh_milestones()
         if not line.is_empty():
@@ -377,11 +387,24 @@ func _enter_daily() -> void:
     journey = {"level": int(state["level"]), "entries": state["entries"].duplicate(),
         "unlocked": int(state["unlocked"])}
     state["level"] = Daily.index_for(Daily.today(), Factory.COUNT)
-    state["entries"] = Rules.blank(Factory.make(int(state["level"])))
+    state["entries"] = _daily_entries(int(state["level"]))
     _load_level()
+    _save()   # today's board is open: a closed app comes back to it
     motion.slide_swap(board, 1)
 
+## Today's saved entries when they belong to this board and pass the save check;
+## otherwise a blank board. The journey's unlocked count is never taken from it.
+func _daily_entries(index: int) -> Array:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return Rules.blank(Factory.make(index))
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["level"]) != index:
+        return Rules.blank(Factory.make(index))
+    return (checked["entries"] as Array).duplicate()
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state["level"] = journey["level"]
     state["entries"] = journey["entries"]
     state["unlocked"] = journey["unlocked"]
@@ -445,8 +468,12 @@ func _refresh(animate: bool = true) -> void:
     if journey.is_empty():
         heading.text = "EXPERIMENT %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+        chapter_label.visible = true
     else:
         heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        chapter_label.text = ""
+        chapter_label.visible = false
     _refresh_milestones()
     var instant: bool = reduced_motion or not animate
     for i in range(tube_views.size()):
@@ -533,6 +560,8 @@ func _save() -> void:
         saved["level"] = journey["level"]
         saved["entries"] = journey["entries"]
         saved["unlocked"] = journey["unlocked"]
+        if not DailyBoard.save(Daily.today(), true, state):
+            push_warning("Thermometer Studio could not save today's board.")
     if not Progress.save(saved):
         push_warning("Thermometer Studio could not save locally.")
 

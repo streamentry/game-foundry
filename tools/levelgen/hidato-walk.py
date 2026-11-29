@@ -16,11 +16,17 @@ reflection, names must be unique, and the breather rule and idea schedule are ve
 Default: print the complete games/hidato-walk/scripts/level_factory.gd to stdout.
 --write: rewrite that factory file in place. The summary goes to stderr.
 
+--fresh SEED [--count N] [--out PATH]: N (default 20) new verified boards from SEED with the
+same builder and checks, none equal to a shipped board (read from the factory file, never
+written). Idea schedule and breather rule do not apply to them. Prints one FRESH line.
+
 Run from anywhere:  python3 tools/levelgen/hidato-walk.py [--write]
+                    python3 tools/levelgen/hidato-walk.py --fresh SEED [--count N] [--out PATH]
 """
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261130
@@ -300,7 +306,7 @@ def random_path(side: int, pos: int, rng: random.Random) -> list | None:
     return None
 
 
-def try_board(pos: int, side: int, rng: random.Random) -> tuple | None:
+def try_board(pos: int, side: int, rng: random.Random, target: int | None = None) -> tuple | None:
     """One candidate board for position pos: (reference path, givens) or None.
 
     Clue numbers not yet introduced and the gap run of a gap idea are removed first, one
@@ -326,7 +332,8 @@ def try_board(pos: int, side: int, rng: random.Random) -> tuple | None:
 
     keep = set(range(1, total + 1))
     tags = ideas_of(side, givens_of(keep), path)
-    target = target_for(pos, side)
+    if target is None:
+        target = target_for(pos, side)
     order = sorted(priority - protected)
     rng.shuffle(order)
     rest = sorted(keep - protected - priority)
@@ -537,7 +544,117 @@ def render(entries: list) -> str:
     )
 
 
+FRESH_DEFAULT = 20
+FRESH_SIDES = (4, 5, 6)                 # sizes cycle so every band is represented
+FRESH_TARGET = {4: 8, 5: 10, 6: 11}     # clue counts near the middle of the shipped schedule
+FRESH_POS = COUNT + 1                   # every idea allowed, none required (no schedule)
+
+
+def shipped_boards() -> tuple:
+    """Canonical keys and names of the shipped boards, read from the factory file only."""
+    keys: set = set()
+    names: set = set()
+    for line in FACTORY.read_text(encoding="utf-8").splitlines():
+        if line.startswith('{"name"'):
+            entry = json.loads(line.rstrip(","))
+            side = int(entry.get("size", 4))
+            givens = {int(num): int(cell) for num, cell in entry["givens"]}
+            keys.add((side, canonical(side, givens)))
+            names.add(entry["name"])
+    if len(keys) != COUNT:
+        raise SystemExit("could not read the %d shipped boards" % COUNT)
+    return keys, names
+
+
+def build_fresh(seed: int, count: int, shipped_keys: set, shipped_names: set) -> list:
+    """Up to `count` new boards from `seed`, built with try_board() and the shipped checks.
+
+    Stops early (fewer boards returned) when a board cannot be built in 3000 tries."""
+    rng = random.Random(seed)
+    combos = list(dict.fromkeys(f"{a} {n}" for a in ADJECTIVES for n in NOUNS))
+    combos = [c for c in combos if 8 <= len(c) <= 17 and c not in shipped_names]
+    rng.shuffle(combos)
+    banned = set(shipped_keys)
+    boards: list = []
+    for k in range(count):
+        side = FRESH_SIDES[k % len(FRESH_SIDES)]
+        made = None
+        for _ in range(3000):
+            trial = try_board(FRESH_POS, side, rng, FRESH_TARGET[side])
+            if trial is None:
+                continue
+            path, givens = trial
+            key = (side, canonical(side, givens))
+            if key in banned:
+                continue
+            made = (path, givens, key)
+            break
+        if made is None:
+            print("could not build fresh board %d (%dx%d)" % (k + 1, side, side), file=sys.stderr)
+            break
+        path, givens, key = made
+        banned.add(key)
+        boards.append({"name": combos[k], "size": side,
+                       "givens": [[num, givens[num]] for num in sorted(givens)],
+                       "solution": path})
+        print("fresh %3d %-18s %dx%d clues=%2d" % (k + 1, combos[k], side, side, len(givens)),
+              file=sys.stderr)
+    return boards
+
+
+def verify_fresh(boards: list, shipped_keys: set, shipped_names: set) -> tuple:
+    """(verified, shipped_duplicates): unique solution, real king path, not a shipped
+    board under rotation or reflection, unique among the fresh boards, unused name."""
+    verified = 0
+    shipped_duplicates = 0
+    keys: set = set()
+    names: set = set()
+    for entry in boards:
+        side = int(entry["size"])
+        givens = {int(num): int(cell) for num, cell in entry["givens"]}
+        path = [int(c) for c in entry["solution"]]
+        key = (side, canonical(side, givens))
+        if key in shipped_keys:
+            shipped_duplicates += 1
+            continue
+        if key in keys or entry["name"] in names or entry["name"] in shipped_names:
+            continue
+        if count_solutions(side, givens, 2) != 1 or not path_matches(side, path, givens):
+            continue
+        keys.add(key)
+        names.add(entry["name"])
+        verified += 1
+    return verified, shipped_duplicates
+
+
+def option(argv: list, flag: str, default: str | None = None) -> str | None:
+    if flag not in argv:
+        return default
+    index = argv.index(flag)
+    if index + 1 >= len(argv):
+        raise SystemExit("%s needs a value" % flag)
+    return argv[index + 1]
+
+
+def fresh_main(argv: list) -> int:
+    started = time.monotonic()
+    seed = int(option(argv, "--fresh"))
+    count = int(option(argv, "--count", str(FRESH_DEFAULT)))
+    out = option(argv, "--out")
+    shipped_keys, shipped_names = shipped_boards()
+    boards = build_fresh(seed, count, shipped_keys, shipped_names)
+    verified, shipped_duplicates = verify_fresh(boards, shipped_keys, shipped_names)
+    if out is not None:
+        Path(out).write_text(json.dumps(boards, ensure_ascii=False, indent=1), encoding="utf-8")
+    seconds = time.monotonic() - started
+    print("FRESH hidato-walk seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(boards), verified, shipped_duplicates, seconds))
+    return 0 if len(boards) == verified == count and shipped_duplicates == 0 else 1
+
+
 def main() -> None:
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     entries, scores, sides = build()
     verify(entries, scores, sides)
     output = render(entries)

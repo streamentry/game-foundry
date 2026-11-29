@@ -258,6 +258,10 @@ Estimates only; no solve time has been measured in play. The minutes per board d
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it at about 610 minutes, so 130 boards last about 41 days at 15 minutes a day. Today's board draws from the same 130, so it adds no new content.
 
+### Content pipeline (L8)
+
+`python3 tools/levelgen/cage-hearth.py --fresh SEED [--count N] [--out PATH]` (default N = 20) makes N new puzzles from SEED with the same builder and checks as the shipped set: exactly one Latin-square solution, every cage satisfied by the reference solution, valid cage topology, and no clue layout equal to a shipped one under the eight symmetries. It never writes into `games/`; `--out` writes JSON only to the path given. Its last line is `FRESH cage-hearth seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, and it exits 0 only when made == verified == N. Example: `--fresh 424242` gave `made=20 verified=20 shipped_duplicates=0` in 0.4 s. Fresh puzzles skip the idea schedule and breathers. The 129 names in the generator are all used by shipped puzzles, so fresh puzzles reuse them, and an adopted puzzle must be renamed if it clashes. No new hand-written content is needed. Running without `--fresh` still writes the same `level_factory.gd`, byte for byte.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint on the same board. The first press changes nothing: a wrong number is pointed out first; otherwise the empty square with the fewest numbers still allowed by its row, column and cage is chosen, and its cage is named ("Look at the cage marked 6× in the top row…"). The second press fills that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key (`_level_key()`); daily hints use `Daily.level_key(today)`.

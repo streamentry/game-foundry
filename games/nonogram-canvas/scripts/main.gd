@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const MODE:String="nonogram"
 const TITLE:String="Nonogram Canvas"
 const SETTINGS_PATH:String="user://settings.json"
@@ -34,6 +36,7 @@ var history:Array=[]
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
+var chapter_label:Label
 var status_label:Label
 var progress_label:Label
 var next_button:Button
@@ -58,6 +61,8 @@ func _ready()->void:
     _build_ui()
     _apply_reduced_motion(_load_settings())
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _daily_pressed()   # the player closed the app mid-daily: come back to it
     motion.stagger_in(cells)
 
 func _label(value:String,px:int,color:Color=INK)->Label:
@@ -145,6 +150,8 @@ func _build_ui()->void:
     column.add_child(_label("Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     badge_label=_label("",16)
     column.add_child(badge_label)
     var center:=CenterContainer.new()
@@ -362,15 +369,32 @@ func _hint_key()->String:
 ## Toggles Today's board. Leaving it returns to the saved journey level, which was never changed.
 func _daily_pressed()->void:
     if _in_daily():
+        DailyBoard.save(Daily.today(),false,_daily_state())
         daily_index=-1
     else:
         var today:String=Daily.today()
         daily_index=Daily.index_for(today,Factory.COUNT)
         if daily_date!=today:
             daily_date=today
-            daily_entries=Rules.blank(Factory.make(daily_index))
+            daily_entries=_restored_entries(daily_index)
+        DailyBoard.save(today,true,_daily_state())
     _load_level()
     motion.stagger_in(cells)
+
+## Today's board in the same shape as the journey save (G7). The journey is never taken from it.
+func _daily_state()->Dictionary:
+    return {"version":int(state["version"]),"level":daily_index,
+        "unlocked":int(state["unlocked"]),"entries":daily_entries.duplicate(true)}
+
+## Marks saved for today's board, when they are valid for this board; otherwise a blank board.
+func _restored_entries(index:int)->Array:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    var board:Dictionary=Factory.make(index)
+    if int(saved.get("level",-1))==index and Rules.valid_entries(board,saved.get("entries",null)):
+        var entries:Array=[]
+        for v in saved["entries"]:entries.append(int(v))
+        return entries
+    return Rules.blank(board)
 
 ## Called once per solve. A daily solve feeds the streak; a journey solve feeds the badges.
 func _record_solve()->void:
@@ -378,6 +402,8 @@ func _record_solve()->void:
         Daily.record_solve(Daily.today())
     else:
         milestone_line=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]),Factory.COUNT):
+            milestone_line=(milestone_line+" Chapter complete: %s."%Chapters.name_of(int(state["level"]))).strip_edges()
     _refresh()
 
 func _badge_text()->String:
@@ -399,6 +425,8 @@ func _refresh()->void:
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
     else:
         heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    chapter_label.visible=not daily
+    chapter_label.text="" if daily else Chapters.line(int(state["level"]),Factory.COUNT)
     badge_label.text=_badge_text()
     var filled:int=0
     for i in range(cells.size()):
@@ -536,6 +564,7 @@ func _set_reduced_motion(on:bool)->void:
     if not _save_settings():push_warning(TITLE+" failed to save motion setting.")
 
 func _save()->void:
+    if _in_daily():DailyBoard.save(Daily.today(),true,_daily_state())
     if not Progress.save(state):push_warning(TITLE+" failed to save local progress.")
 
 func _share()->void:

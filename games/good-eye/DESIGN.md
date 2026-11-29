@@ -250,6 +250,10 @@ Board 1 (First Glance) is among the three easiest; with the 4.5 breathers, board
 - **Practice:** an endless seeded supply of new shapes. Practice adds unlimited play. Variety and quality are unmeasured.
 - **Checklist target:** 10 hours at 15 minutes a day. The 200 journey boards reach about 6.7 hours at the estimate, which is about 3.3 hours short of the checklist target. Practice and Daily cover the rest; they are not yet verified as enjoyable for many days.
 
+## Content pipeline (L8)
+
+`tools/levelgen/good-eye.py --fresh SEED [--count N] [--out PATH]` makes N new outlines (default 20) from a seed other than the shipped one, using the same shape builder and the same checks as the shipped set: convex outline with the stated corner count, area in range, a reachable cut (the game's 18 angles by 53 offsets) that passes the target with margin, re-measured from that cut, and no outline equal to a shipped one under rotation, reflection and translation. It writes nothing under `games/`; `--out` is only written to a path given on the command line. Its final line is `FRESH good-eye seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.2`, and it exits 0 only when made = verified = N. Fresh outlines are not in the idea schedule and are not shipped without a separate review. Running the generator without `--fresh` writes the same file as before.
+
 ## Hints, daily board and badges
 
 - **Hints:** one Hint button. The first press nudges: it names the Move or Turn group to look at, and changes nothing on the board. A second press on the same unchanged line makes that one press (the reveal) through the normal Move or Turn handler; the opposite press reverses it. The per-shape hint count is kept on this device and shown in the solve message as "Solved with N hints" (never scored). Hints are free and unlimited. Logic is in `scripts/hints.gd`; counts and the nudge pairing are in `scripts/hint_log.gd`, keyed by level, round or Practice seed.

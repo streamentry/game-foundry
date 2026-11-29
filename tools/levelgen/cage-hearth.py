@@ -36,6 +36,7 @@ import itertools
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -409,10 +410,10 @@ def parse_originals(text):
     return [by_name[name] for name in ORIGINAL_NAMES if name in by_name]
 
 
-def build_pool(rng, originals):
+def build_pool(rng, originals, pool_size=POOL_SIZE, exclude=()):
     """Unique candidate boards (clue layouts distinct under symmetry)."""
     pool = []
-    seen = set()
+    seen = set(exclude)
 
     def add(cages, grid, original):
         key = canonical_clues(cages)
@@ -426,7 +427,7 @@ def build_pool(rng, originals):
     for entry in originals:
         add(entry["cages"], entry["solution"], entry)
     attempts = 0
-    while len(pool) < POOL_SIZE + len(originals) and attempts < MAX_ATTEMPTS:
+    while len(pool) < pool_size + len(originals) and attempts < MAX_ATTEMPTS:
         attempts += 1
         pal = random_palette(rng)
         sizes = random_sizes(rng, pal["sizes"])
@@ -619,11 +620,75 @@ def report(levels, scores, intro_at):
             index + 1, lv["name"], len(lv["cages"]), "".join(str(s) for s in sizes), scores[index]))
 
 
+FRESH_POOL = 400  # candidates per --fresh run; the shipped build uses POOL_SIZE
+
+
+def parse_all(text):
+    marker = "const FIXTURES: Array = "
+    start = text.index(marker) + len(marker)
+    entries, _ = json.JSONDecoder().raw_decode(text, start)
+    return entries
+
+
+def fresh(seed, count=20, out=None):
+    """Make `count` new boards from `seed` with the shipped builder and checks.
+
+    The candidates come from build_pool() with the shipped clue layouts excluded (under
+    symmetry), are sorted by difficulty, and `count` are picked evenly across that range.
+    Each board is re-checked: one topology, exactly one solution, its reference solution
+    satisfies every cage, and no two boards share a clue layout. The idea schedule and
+    breathers are not applied. Names come from NAMES, reused only when they run out (the
+    shipped set already uses them). Never writes into games/; `out` must not be inside it.
+    """
+    if out and Path(out).resolve().is_relative_to(FACTORY.parents[2].resolve()):
+        raise SystemExit("refusing to write into games/: %s" % out)
+    started = time.time()
+    shipped = parse_all(FACTORY.read_text(encoding="utf-8"))
+    shipped_keys = {canonical_clues(entry["cages"]) for entry in shipped}
+    shipped_names = {entry["name"] for entry in shipped}
+    pool = build_pool(random.Random(seed), [], pool_size=FRESH_POOL, exclude=shipped_keys)
+    if len(pool) < count:
+        raise SystemExit("candidate pool too small: %d" % len(pool))
+    pool.sort(key=lambda item: item["score"])
+    picks = []
+    for i in range(count):
+        index = round(i * (len(pool) - 1) / max(1, count - 1))
+        if index not in picks:
+            picks.append(index)
+    free = [name for name in NAMES if name not in shipped_names]
+    reused = max(0, count - len(free))
+    names = (free + [name for name in NAMES if name in shipped_names])[:count]
+    boards = [{"name": names[i], "cages": pool[p]["level"]["cages"],
+               "solution": pool[p]["level"]["solution"]} for i, p in enumerate(picks)]
+    made = len(boards)
+    verified = 0
+    keys = set()
+    for lv in boards:
+        key = canonical_clues(lv["cages"])
+        ok = is_valid_topology(lv["cages"]) and count_solutions(lv["cages"], 2) == 1 \
+            and all(cage_satisfied(c, lv["solution"]) for c in lv["cages"]) and key not in keys
+        keys.add(key)
+        verified += 1 if ok else 0
+    shipped_duplicates = sum(1 for lv in boards if canonical_clues(lv["cages"]) in shipped_keys)
+    print("names reused from shipped boards: %d" % reused)
+    if out:
+        Path(out).write_text(json.dumps(boards, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    seconds = time.time() - started
+    print("FRESH cage-hearth seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, made, verified, shipped_duplicates, seconds))
+    return 0 if made == verified == count and shipped_duplicates == 0 else 1
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--text", action="store_true")
+    parser.add_argument("--fresh", type=int, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out")
     args = parser.parse_args()
+    if args.fresh is not None:
+        return fresh(args.fresh, args.count, args.out)
     text = FACTORY.read_text(encoding="utf-8")
     originals = parse_originals(text)
     rng = random.Random(SEED)

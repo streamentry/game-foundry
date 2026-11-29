@@ -12,6 +12,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#F3EFE2")
 const SURFACE = Color("#FFFCF3")
@@ -45,6 +47,7 @@ var daily_index: int = -1
 var solve_note: String = ""
 var board
 var heading: Label
+var chapter_label: Label
 var badge_label: Label
 var feedback: Label
 var progress_label: Label
@@ -68,6 +71,8 @@ func _ready() -> void:
     _build_ui()
     reduced_check.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _query_level() -> int:
     if not OS.has_feature("web"):
@@ -156,6 +161,8 @@ func _build_ui() -> void:
     column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     board = HarborBoard.new()
@@ -283,6 +290,7 @@ func _hint_key() -> String:
 ## same journey board. The button reads "Back to my boards" while the daily is open.
 func _toggle_daily() -> void:
     if _in_daily():
+        DailyBoard.save(Daily.today(), false, state)
         state = journey_state.duplicate(true)
         journey_state = {}
         daily_key = ""
@@ -295,8 +303,21 @@ func _toggle_daily() -> void:
     daily_key = Daily.today()
     daily_index = Daily.index_for(daily_key, Factory.COUNT)
     Progress.set_level(state, daily_index)
+    _resume_daily_entries()
+    DailyBoard.save(Daily.today(), true, state)
     solve_note = ""
     _load_level()
+
+## Restores today's saved entries when they belong to today's board and pass validation.
+## The journey's unlocked count stays as it is.
+func _resume_daily_entries() -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(saved.get("level", -1)) != daily_index or int(checked["level"]) != daily_index:
+        return
+    state["entries"] = checked["entries"]
 
 ## Called once a board becomes solved (safe to call again: both records are idempotent).
 func _on_solved() -> void:
@@ -304,6 +325,10 @@ func _on_solved() -> void:
         Daily.record_solve(daily_key)
         return
     var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var board_number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+        var done: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+        line = done if line == "" else line + " " + done
     if line != "":
         solve_note = line
 
@@ -426,6 +451,7 @@ func _refresh() -> void:
             goals.append(line)
     badge_label.text = "  •  ".join(goals)
     var in_daily: bool = _in_daily()
+    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = daily_button.text
     daily_label.text = Daily.status_text(Daily.today())
@@ -439,6 +465,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Bridge Isles could not save locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 func _set_reduced_motion(on: bool) -> void:
     motion.reduced_motion = on

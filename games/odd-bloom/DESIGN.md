@@ -247,6 +247,10 @@ Largest gap between introductions: 12 (boards 43 to 55). Last introduction: boar
 - Today's board: one of the same 200 boards, chosen by date (`scripts/daily.gd`, stride 37, so the 200 boards come round in 200 days). It adds no new content.
 - Checklist target: 10 hours at 15 minutes a day. The journey (3.3 hours at the estimate) falls short of that. Practice adds unlimited play that is not yet measured. Estimates are not measured on players.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/odd-bloom.py --fresh 20261201 --count 20 --out <path outside games/>` makes 20 new boards from another seed with the same builder and the same `verify()` check (unique answer, drawn values only). It rejects any board equal to a shipped board and never writes into `games/`. Result on the current generator: `FRESH odd-bloom seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.3`. Fresh boards are not part of the shipped journey and the shipped plan is unchanged (`--write` output is byte-identical). The schedule's idea-by-idea and breather checks are plan-level and are not re-run for fresh boards; they draw only on the existing pools and add no new content.
+
 ## Hints, daily board and badges
 
 - **Hints:** one Hint button. The first press on a board is a nudge, and changes nothing on the board. If a wrong flower is marked, it is pointed out first (once per board). Otherwise the nudge names the feature that differs and the half of the board that holds the odd flower. A second press on the unchanged board reveals the odd flower through the normal tap handler (`_choose`). Hints are free and unlimited; each reveal is counted per board key on this device and noted in the solve message ("Solved with 1 hint."). Logic: `scripts/hints.gd`; counts and nudge pairing: `scripts/hint_log.gd`.

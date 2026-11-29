@@ -27,6 +27,7 @@ before them and below the board after them.
 Usage:
   python3 tools/levelgen/number-pyramid.py           # generate, verify, print the report
   python3 tools/levelgen/number-pyramid.py --write   # also rewrite COUNT and FIXTURES
+  python3 tools/levelgen/number-pyramid.py --fresh 20261201 --count 20   # new boards only (L8)
                                                      # in scripts/level_factory.gd
 """
 import itertools
@@ -383,8 +384,83 @@ def fixture_text(name, clues, solution):
 # The FIXTURES constant ends at the closing bracket right before the next function.
 FIXTURES_RE = r"const FIXTURES:Array=(\[.*?\])\n(?=static func)"
 
+SLUG = "number-pyramid"
+GAMES_DIR = ROOT / "games"
+
+
+def shipped_entries():
+    """The boards currently shipped in level_factory.gd (read from the file)."""
+    match = re.search(FIXTURES_RE, FACTORY.read_text(), re.S)
+    assert match, "FIXTURES block not found"
+    return json.loads(match.group(1))
+
+
+def fresh_boards(seed, count):
+    """Up to `count` new unique boards from `seed`, rejecting every shipped board.
+
+    Uses the same sampler and checks as the shipped boards (unique solution, rules,
+    canonical duplicates). The idea schedule is not followed: all ideas are allowed,
+    and boards are spread along the score curve. Stops early if the sampler gives up.
+    """
+    shipped = shipped_entries()
+    shipped_keys = {canonical([tuple(c) for c in fx["clues"]]) for fx in shipped}
+    shipped_names = {fx["name"] for fx in shipped}
+    rng = random.Random(seed)
+    seen = set(shipped_keys)
+    spread = [2 + round(k * (TARGET_COUNT - 3) / max(1, count - 1)) for k in range(count)]
+    made = []
+    for number in spread:
+        if number in BREATHERS:
+            number += 1
+        try:
+            clues, score, _ = sample_board(rng, number, set(ALL_IDEAS), None, seen, [], 0)
+        except SystemExit:
+            break
+        seen.add(canonical(clues))
+        made.append((clues, score))
+    combos = [f"{a} {n}" for a in NAME_ADJECTIVES for n in NAME_NOUNS
+              if f"{a} {n}" not in shipped_names]
+    names = random.Random(seed + 2).sample(combos, len(made))
+    return [{"name": n, "clues": [list(c) for c in b], "solution": solve_bottom(b)}
+            for n, (b, _) in zip(names, made)], shipped_keys
+
+
+def fresh_main(argv):
+    """`--fresh SEED [--count N] [--out PATH]`: new boards only, never written to games/."""
+    import argparse
+    import time
+    parser = argparse.ArgumentParser(prog="number-pyramid.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.out is not None and GAMES_DIR.resolve() in args.out.resolve().parents:
+        parser.error("--out must not point inside games/")
+    started = time.time()
+    entries, shipped_keys = fresh_boards(args.fresh, args.count)
+    made = len(entries)
+    verified = 0
+    keys = set()
+    for fx in entries:
+        clues = [tuple(c) for c in fx["clues"]]
+        key = canonical(clues)
+        ok = (brute_force_count(clues) == 1 and satisfies_rules(fx["solution"], clues)
+              and key not in shipped_keys and key not in keys)
+        keys.add(key)
+        verified += ok
+    shipped_duplicates = sum(1 for fx in entries
+                             if canonical([tuple(c) for c in fx["clues"]]) in shipped_keys)
+    if args.out is not None:
+        args.out.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n")
+    seconds = round(time.time() - started, 1)
+    print(f"FRESH {SLUG} seed={args.fresh} made={made} verified={verified} "
+          f"shipped_duplicates={shipped_duplicates} seconds={seconds}")
+    return 0 if made == verified == args.count else 1
+
 
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv[1:]))
     write = "--write" in sys.argv
     boards, scores = build_boards()
     solutions = [solve_bottom(b) for b in boards]

@@ -33,7 +33,14 @@ Usage:
   python3 tools/levelgen/loop-lantern.py --write    # also rewrite COUNT and FIXTURES
                                                     # in scripts/level_factory.gd
   python3 tools/levelgen/loop-lantern.py --selftest # cross-check solver vs brute force
+  python3 tools/levelgen/loop-lantern.py --fresh SEED [--count N] [--out PATH]
+      # QA checklist L8: N new boards (default 20) from SEED, each checked with the
+      # solver and the board checks; any board equal to a shipped one is skipped.
+      # Writes nothing under games/; --out PATH writes JSON to that path only.
+      # Fresh boards are not placed on the idea schedule.
 """
+import argparse
+import json
 import random
 import re
 import sys
@@ -887,5 +894,99 @@ def main(argv):
     return 0
 
 
+# ------------------------------------------------------------ fresh boards (L8)
+
+FRESH_SIDES = (3, 4, 5, 6, 7)
+
+
+def shipped_keys():
+    """(side, canonical clue key) for every shipped board."""
+    keys = set()
+    for f in read_existing():
+        n = size_of(f["clues"])
+        keys.add((n, min(symmetries(f["clues"], n))))
+    return keys
+
+
+def fresh_boards(seed, count):
+    """Up to `count` boards for new seeds, spread over the sides. Each candidate comes
+    from the generator's own candidate search (unique by solver), is skipped when its
+    symmetry key matches a shipped or earlier fresh board, and must pass verify().
+    Returns (boards, duplicates_skipped, attempts)."""
+    seen = shipped_keys()
+    wanted = {n: count // len(FRESH_SIDES) + (1 if i < count % len(FRESH_SIDES) else 0)
+              for i, n in enumerate(FRESH_SIDES)}
+    allowed = set(TAG_ORDER)
+    boards = []
+    duplicates = 0
+    attempts = 0
+    for n in FRESH_SIDES:
+        start, end = VISIBLE_FRACTION[n]
+        want = round((start + end) / 2 * n * n)
+        made = 0
+        rng = random.Random(seed * 1000 + n)
+        for cand in candidates(n, allowed, None, want, rng):
+            if made == wanted[n]:
+                break
+            attempts += 1
+            clues, solution = cand
+            if not tags_of(n, clues):
+                continue
+            key = (n, min(symmetries(clues, n)))
+            if key in seen:
+                duplicates += 1
+                continue
+            seen.add(key)
+            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1),
+                           "clues": list(clues), "solution": list(solution)})
+            made += 1
+    return boards, duplicates, attempts
+
+
+def board_verifies(board):
+    try:
+        verify([board])
+    except AssertionError:
+        return False
+    return True
+
+
+def fresh_main(argv):
+    started = time.time()
+    parser = argparse.ArgumentParser(prog="loop-lantern.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = args.out.resolve()
+        games = (ROOT / "games").resolve()
+        if games in target.parents or target.parent == games:
+            raise SystemExit("--out must not point inside games/")
+
+    boards, duplicates, attempts = fresh_boards(args.fresh, args.count)
+    made = len(boards)
+    verified_boards = [b for b in boards if board_verifies(b)]
+    verified = len(verified_boards)
+    shipped = shipped_keys()
+    shipped_duplicates = sum(
+        1 for b in verified_boards
+        if (size_of(b["clues"]), min(symmetries(b["clues"], size_of(b["clues"])))) in shipped)
+    sys.stderr.write("fresh seed %d: %d attempts, %d shipped or repeated layouts skipped\n"
+                     % (args.fresh, attempts, duplicates))
+    if args.out is not None:
+        args.out.write_text(json.dumps([{"name": b["name"], "size": size_of(b["clues"]),
+                                         "clues": b["clues"], "solution": b["solution"]}
+                                        for b in verified_boards], indent=1) + "\n", encoding="utf-8")
+        sys.stderr.write("wrote %s\n" % args.out)
+    print("FRESH loop-lantern seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, shipped_duplicates, time.time() - started))
+    return 0 if made == verified == args.count and shipped_duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     sys.exit(main(sys.argv[1:]))

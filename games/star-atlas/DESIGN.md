@@ -220,6 +220,10 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/star-atlas.py --fresh SEED [--count 20]` makes new one-star boards from SEED, sizes 5, 6, 7 and 8 in turn, with the same builder and checks as shipped boards: connected regions of the minimum size, exactly one solution, no symmetric duplicate of a shipped board, unique titles. It never writes into `games/`; `--out PATH` writes the boards as JSON to a path you give. Result line, seed 20261201: `FRESH star-atlas seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.3`. Fresh titles pair the first and second words of the existing names, so no new hand-written content is needed.
+
 ## Events
 
 The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.

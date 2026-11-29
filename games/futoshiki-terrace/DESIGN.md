@@ -244,6 +244,10 @@ Estimates only; no solve time has been measured in play. Minutes per board are a
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it: 616 minutes is about 3 % over. At 15 minutes a day, the 100 boards last about 41 days. Today's board draws from the same 100, so it adds no new content.
 
+## Content pipeline (L8)
+
+`tools/levelgen/futoshiki-terrace.py --fresh SEED [--count N] [--out PATH]` makes N new boards (default 20) from a seed other than the shipped one, with the same builder and checks as the shipped set: one solution (all 576 Latin squares searched), every clue consistent, no duplicate under the eight symmetries or the value complement, and no board equal to a shipped one. It writes nothing under `games/`; `--out` is only written to a path given on the command line. Its final line is `FRESH futoshiki-terrace seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=2.0`, and it exits 0 only when made = verified = N. Fresh boards are not in the idea schedule and are not shipped without a separate review. Running the generator without `--fresh` writes the same file as before.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names one step without changing the board: a number that differs from the solution is pointed out first; otherwise the empty square with the fewest numbers that still fit is named, with the reason in plain words (its row and column already use some numbers, and how many neighbours it must be smaller or larger than). The second press on the same board fills that one number through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

@@ -34,6 +34,10 @@ Usage (from the worktree root):
   python3 tools/levelgen/skyline-steps.py           # verify and print the report
   python3 tools/levelgen/skyline-steps.py --write   # also rewrite COUNT and FIXTURES
                                                     # in scripts/level_factory.gd
+  python3 tools/levelgen/skyline-steps.py --fresh SEED [--count N] [--out PATH]
+      # L8: N new verified boards (default 20) that are not shipped boards. Uses the same
+      # enumeration and uniqueness check; no idea schedule. Writes nothing under games/.
+      # Prints one final FRESH line; exit 0 only when made == verified == N.
 """
 import itertools
 import json
@@ -41,6 +45,7 @@ import math
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261129
@@ -487,7 +492,95 @@ def report(levels, scores, intro):
     sys.stderr.write("levels=%d (sizes all 4x4)\n" % len(levels))
 
 
+# ---- fresh boards (L8) ---------------------------------------------------------------
+
+def shipped_keys():
+    """Canonical keys of the shipped boards, read from the FIXTURES block (one entry per line)."""
+    text = FACTORY.read_text(encoding="utf-8")
+    block = re.search(r"^const FIXTURES: Array = \[\n(.*?)\n\]", text, re.M | re.S)
+    assert block, "FIXTURES block not found"
+    entries = [json.loads(line.strip().rstrip(",")) for line in block.group(1).split("\n") if line.strip()]
+    assert len(entries) == TOTAL_LEVELS, "expected %d shipped boards, found %d" % (TOTAL_LEVELS, len(entries))
+    return {canonical(e["side"], {int(c): int(v) for c, v in e["givens"]}) for e in entries}
+
+
+def verify_fresh(level, key_seen):
+    """The exact checks verify() applies to shipped boards, minus names. key_seen holds the
+    shipped keys, so a board equal to a shipped one fails here."""
+    side, givens, solution = level["side"], dict(level["givens"]), level["solution"]
+    try:
+        assert sum(1 for edge in side for v in edge if v) >= 5
+        for line in range(4):
+            assert sorted(solution[line * 4:line * 4 + 4]) == [1, 2, 3, 4]
+            assert sorted(solution[line::4]) == [1, 2, 3, 4]
+        for cell, v in givens.items():
+            assert solution[cell] == v
+        assert solution_count(side, givens) == 1, "not unique"
+        truth = sides_of(solution)
+        for e in range(4):
+            for i in range(4):
+                assert side[e][i] in (0, truth[e][i]), "clue disagrees with solution"
+        key = canonical(side, givens)
+        assert key not in key_seen, "equal to a shipped board or repeated"
+    except AssertionError as error:
+        sys.stderr.write("fresh board rejected: %s\n" % error)
+        return False
+    return True
+
+
+def fresh_main(argv):
+    def option(name, default):
+        return argv[argv.index(name) + 1] if name in argv else default
+
+    seed = int(option("--fresh", "0"))
+    count = int(option("--count", "20"))
+    out = option("--out", None)
+    if count < 1:
+        sys.stderr.write("--count must be at least 1\n")
+        return 2
+    if out is not None and str(Path(out).resolve()).startswith(str((ROOT / "games").resolve())):
+        sys.stderr.write("--out must not point into games/\n")
+        return 2
+
+    started = time.time()
+    shipped = shipped_keys()
+    rng = random.Random(seed)
+    found = build_candidates(rng, set(INTRO.values()), set(), shipped, want=max(100, count * 5))
+    made, made_keys = [], set()
+    for idx, side, givens, tags, key in found:
+        if key in made_keys:
+            continue
+        if len(made) == count:
+            break
+        made_keys.add(key)
+        level = {"side": side, "givens": [[c, v] for c, v in sorted(givens.items())],
+                 "solution": list(SQUARES[idx][0])}
+        made.append((level, sorted(tags), difficulty({"side": side, "givens": level["givens"]})))
+        sys.stderr.write("fresh board %3d nodes %d\n" % (len(made), made[-1][2]))
+
+    boards = []
+    verified = 0
+    for level, tags, score in made:
+        ok = verify_fresh(level, shipped)
+        verified += ok
+        boards.append({"name": None, "side": level["side"], "givens": level["givens"],
+                       "solution": level["solution"], "verified": ok, "tags": tags,
+                       "nodes": score})
+    shipped_duplicates = sum(1 for _level, _tags, _s in made
+                             if canonical(_level["side"], dict(_level["givens"])) in shipped)
+
+    if out is not None:
+        Path(out).write_text(json.dumps({"slug": "skyline-steps", "seed": seed,
+                                         "boards": boards}, indent=1), encoding="utf-8")
+    seconds = time.time() - started
+    print("FRESH skyline-steps seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(made), verified, shipped_duplicates, seconds))
+    return 0 if len(made) == verified == count and shipped_duplicates == 0 else 1
+
+
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     rng = random.Random(SEED)
     levels = generate(rng)
     names_used, keys = set(), set()

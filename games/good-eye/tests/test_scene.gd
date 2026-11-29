@@ -3,6 +3,7 @@ extends SceneTree
 const Model = preload("res://scripts/game_state.gd")
 const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 var checks := 0
 var failures := 0
 
@@ -18,6 +19,7 @@ func _initialize() -> void:
 func _run() -> void:
     if FileAccess.file_exists(Save.SAVE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.SAVE_PATH))
+    DailyBoard.clear_all()
     var packed: PackedScene = load("res://scenes/main.tscn")
     expect(packed != null, "main scene loads")
     if packed == null:

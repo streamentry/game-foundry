@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const MODE: String = "ripple-rooms"
 const TITLE: String = "Ripple Rooms"
@@ -48,6 +50,7 @@ var hint_button: Button
 var next_button: Button
 var prev_button: Button
 var journey_label: Label
+var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
 ## Today's board session. While open, the journey (state["level"], state["entries"],
@@ -69,6 +72,9 @@ func _ready() -> void:
     motion.reduced_motion = reduced_motion
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -175,6 +181,8 @@ func _build_ui() -> void:
     column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, SECONDARY)
+    column.add_child(chapter_label)
     journey_label = _label("", 16, INK)
     column.add_child(journey_label)
     var centered := CenterContainer.new()
@@ -407,6 +415,7 @@ func _restart() -> void:
 ## Today's entries are kept in memory for the day (not saved between launches).
 func _toggle_daily() -> void:
     if daily_session:
+        _save_daily(false)
         daily_session = false
     else:
         var today: String = Daily.today()
@@ -417,8 +426,30 @@ func _toggle_daily() -> void:
         daily_date = today
         daily_index = Daily.index_for(today, Factory.COUNT)
         if daily_entries.is_empty():
-            daily_entries = Rules.blank(Factory.make(daily_index))
+            daily_entries = _restored_daily_entries(today, daily_index)
+        _save_daily(true)
     _load_level()
+
+## Today's board survives closing the app (G7). The saved copy is used only for the same
+## date and board index, and only after the game's own validation; otherwise the board starts fresh.
+func _restored_daily_entries(date: String, index: int) -> Array:
+    var saved: Dictionary = DailyBoard.state_for(date)
+    if not saved.is_empty() and int(saved.get("level", -1)) == index:
+        var valid: Dictionary = Progress.validated(saved)
+        if int(valid["level"]) == index:
+            return valid["entries"]
+    return Rules.blank(Factory.make(index))
+
+## The daily copy in the journey's save shape; the journey's own unlocked count is kept.
+func _daily_state() -> Dictionary:
+    return {"version": Progress.VERSION, "level": daily_index,
+        "unlocked": int(state["unlocked"]), "entries": daily_entries.duplicate()}
+
+func _save_daily(open: bool) -> void:
+    if daily_date == "":
+        return
+    if not DailyBoard.save(daily_date, open, _daily_state()):
+        push_warning(TITLE + " could not save today's board locally.")
 
 func _board_index() -> int:
     return daily_index if daily_session else int(state["level"])
@@ -445,7 +476,12 @@ func _on_solved() -> String:
     if daily_session:
         Daily.record_solve(daily_date)
         return ""
-    return Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var board: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board, Factory.COUNT):
+        var done: String = "Chapter complete: %s." % Chapters.name_of(board)
+        line = done if line == "" else line + " " + done
+    return line
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading.
 func _journey_text() -> String:
@@ -552,6 +588,8 @@ func _refresh() -> void:
         heading.text = "PUZZLE %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     journey_label.text = _journey_text()
+    chapter_label.visible = not daily_session
+    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var filled: int = 0
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
@@ -655,6 +693,8 @@ func _set_reduced_motion(on: bool) -> void:
 func _save() -> void:
     if not Progress.save(state):
         push_warning(TITLE + " could not save progress locally.")
+    if daily_session:
+        _save_daily(true)
 
 func _share() -> void:
     var message: String = TITLE + ": can you solve puzzle %d?" % (int(state["level"]) + 1)

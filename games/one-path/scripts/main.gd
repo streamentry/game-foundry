@@ -12,6 +12,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Design tokens (games/one-path/DESIGN.md section 2).
@@ -34,6 +36,7 @@ var state: Dictionary = {}
 var graph: Dictionary = {}
 var board
 var name_label: Label
+var chapter_label: Label
 var progress_label: Label
 var status_label: Label
 var next_button: Button
@@ -61,7 +64,10 @@ func _ready() -> void:
         Progress.set_level(state, share_level)
     motion.reduced_motion = _load_settings()
     _build_ui()
-    _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
+    else:
+        _load_level()
 
 
 func _query_level() -> int:
@@ -171,6 +177,8 @@ func _build_ui() -> void:
     column.add_child(_label("You can revisit dots, but never reuse a line. No timer.", 16, MUTED))
     name_label = _label("", 16, INK)
     column.add_child(name_label)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, MUTED)
     column.add_child(badge_label)
 
@@ -281,6 +289,10 @@ func _on_solved() -> void:
     else:
         Progress.record_win(state)
         solve_line = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var number: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(number, Factory.COUNT):
+            solve_line = (solve_line + " " if not solve_line.is_empty() else "") \
+                + "Chapter complete: %s." % Chapters.name_of(number)
 
 
 func _undo() -> void:
@@ -370,11 +382,30 @@ func _toggle_daily() -> void:
 
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    state = _daily_start()
+    DailyBoard.save(Daily.today(), true, state)
     _load_level()
 
 
+## Today's board resumes the path saved for today when it passes the game's own validation
+## and is for today's board; otherwise it starts fresh. The journey unlocks are kept.
+func _daily_start() -> Dictionary:
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    var fresh: Dictionary = Progress.fresh()
+    Progress.set_level(fresh, index)
+    fresh["unlocked"] = journey_state["unlocked"]
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return fresh
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["level"]) != index:
+        return fresh
+    checked["unlocked"] = journey_state["unlocked"]
+    return checked
+
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
@@ -427,6 +458,8 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         name_label.text = "TODAY'S BOARD  •  %s" % graph["name"]
     else:
         name_label.text = "PUZZLE %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, graph["name"]]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT) if chapter_label.visible else ""
     _refresh_badges()
     _refresh_daily()
     var done: int = maxi(0, state["path"].size() - 1)
@@ -482,6 +515,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("One Path progress could not be saved; the puzzle remains playable.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 
 func _share() -> void:

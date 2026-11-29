@@ -10,6 +10,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
@@ -50,6 +52,7 @@ var hint_button:Button
 var journey_label:Label
 var daily_button:Button
 var daily_label:Label
+var chapter_label:Label
 ## Today's board session. While open, the journey (state["level"], state["entries"],
 ## state["unlocked"]) is untouched; the daily board keeps its own entries.
 var daily_session:bool=false
@@ -65,6 +68,9 @@ func _ready()->void:
     motion.reduced_motion=_read_reduced_motion()
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 static func _read_reduced_motion()->bool:
     if not FileAccess.file_exists(SETTINGS_PATH):return false
@@ -167,6 +173,8 @@ func _build_ui()->void:
     column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     journey_label=_label("",16,INK_MUTED)
     column.add_child(journey_label)
     var centered:=CenterContainer.new()
@@ -240,18 +248,34 @@ func _cell(label:String,size_px:int,action:Callable)->Button:
 ## Today's entries are kept in memory for the day (not saved between launches).
 func _toggle_daily()->void:
     if daily_session:
+        DailyBoard.save(daily_date,false,_daily_state())
         daily_session=false
     else:
         var today:String=Daily.today()
-        if daily_entries_date!=today:
-            daily_entries=[]
-            daily_entries_date=today
         daily_session=true
         daily_date=today
         daily_index=Daily.index_for(today,Factory.COUNT)
+        if daily_entries_date!=today:
+            daily_entries=_saved_daily_entries(daily_index)
+            daily_entries_date=today
         if daily_entries.is_empty():
             daily_entries=Rules.blank(Factory.make(daily_index))
+        DailyBoard.save(daily_date,true,_daily_state())
     _load_level()
+
+## What is kept on disk for today's board (G7): its entries and the journey's unlocked count.
+func _daily_state()->Dictionary:
+    return {"version":Progress.VERSION,"level":daily_index,"unlocked":int(state["unlocked"]),"entries":daily_entries}
+
+## Today's entries saved when the app last closed. Used only for the same board and only when
+## the game's own check passes; a saved board for another date is never used.
+func _saved_daily_entries(index:int)->Array:
+    var raw:Dictionary=DailyBoard.state_for(Daily.today())
+    if raw.is_empty() or typeof(raw.get("level"))!=TYPE_FLOAT and typeof(raw.get("level"))!=TYPE_INT:return []
+    if int(raw["level"])!=index or not Rules.valid_entries(Factory.make(index),raw.get("entries",null)):return []
+    var entries:Array=[]
+    for value in raw["entries"]:entries.append(int(value))
+    return entries
 
 func _board_index()->int:
     return daily_index if daily_session else int(state["level"])
@@ -278,7 +302,11 @@ func _on_solved()->String:
     if daily_session:
         Daily.record_solve(daily_date)
         return ""
-    return Milestones.record(str(int(state["level"])),Factory.COUNT)
+    var line:String=Milestones.record(str(int(state["level"])),Factory.COUNT)
+    var board_number:int=int(state["level"])+1
+    if Chapters.is_last_in_chapter(board_number,Factory.COUNT):
+        line=(line+" " if line!="" else "")+"Chapter complete: %s."%Chapters.name_of(board_number)
+    return line
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading.
 func _journey_text()->String:
@@ -550,6 +578,7 @@ func _refresh()->void:
     if overlay!=null:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()
+    chapter_label.text="" if daily_session else Chapters.line(int(state["level"])+1,Factory.COUNT)
     daily_button.text="Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name=daily_button.text
     daily_label.text=Daily.status_text(Daily.today())
@@ -611,6 +640,7 @@ static func _broken_pieces(rect:Rect2,vertical:bool)->Array:
 
 func _save()->void:
     if not Progress.save(state):push_warning(TITLE+" could not save its offline progress.")
+    if daily_session:DailyBoard.save(daily_date,true,_daily_state())
 
 func _share()->void:
     var message:String=TITLE+": try puzzle %d"%(int(state["level"])+1)

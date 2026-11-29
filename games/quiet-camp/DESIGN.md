@@ -255,6 +255,8 @@ Tests pinned boards by index. `test_rules.gd` now uses the tree at cell 12 (boar
 - **Caveat:** the estimates are not measured on players. Until a median solve time is measured, treat this as an estimate.
 - **Daily board:** it reuses the same 110 boards and adds no new content. Its index walks the whole set before any board repeats (110 days), so it does not extend the runway.
 
+**Content pipeline (L8):** `python3 tools/levelgen/quiet-camp.py --fresh 777001 --count 20 --out <path>` makes 20 new boards from a seed, through the same verification (unique solution, rules, symmetry duplicates against the shipped set) and deduction check, and writes nothing under `games/`. Its last line is `FRESH quiet-camp seed=777001 made=20 verified=20 shipped_duplicates=0 seconds=5.1` (exit 0 only when made == verified == N). Fresh boards come from the existing tent and tree pools only, with no new text, and they do not follow the idea schedule.
+
 ## Hints, daily board and badges
 
 **Hints (G8).** The Hint button works in two presses on the same board. The first press (a "nudge") points at a wrong mark, a tree whose only open square is its tent, or the row or column that must fill, and it moves focus to that square. Nothing on the board changes. A second press with the board unchanged reveals one correct tent through the normal tap path, so Undo removes it. Hints are free, unlimited, and never scored. Each reveal is counted per clearing on this device and shown in the solve message ("Solved with 2 hints."). Logic is in `scripts/hints.gd`; counting is in `scripts/hint_log.gd`.

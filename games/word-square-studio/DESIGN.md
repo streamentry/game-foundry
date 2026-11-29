@@ -98,6 +98,8 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
   within 2 minutes.
 - Today's board repeats the same 190 boards, so it does not add runway.
 
+**Content pipeline (L8).** `python3 tools/levelgen/word-square-studio.py --fresh SEED [--count 20] [--out PATH]` makes new squares with the same generator, uniqueness check, blocklist and reuse cap as the shipped set. The reuse cap of three boards per word is counted across shipped and fresh boards, no card set or square is repeated, and 4x4 second rows stay distinct. Fresh boards are written only to `--out` (never to `games/`), and the shipped file is not changed. The run ends with a line such as `FRESH word-square-studio seed=424242 made=20 verified=20 shipped_duplicates=0 seconds=1.4`; the exit code is 0 only when made equals verified equals the count. Fresh boards alternate 3x3 and 4x4 and do not follow the idea schedule. Their names come from the existing name lists, so a naming pass is still needed before any are shipped. The default generator run is unchanged (byte-identical factory output).
+
 ## Hints, daily board and badges
 
 - **Hint (two presses per step).** The first press names the next step without changing the

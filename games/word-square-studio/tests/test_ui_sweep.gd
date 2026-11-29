@@ -45,8 +45,16 @@ func _settle(frames: int = 4) -> void:
 		await process_frame
 
 
+## Random taps may open today's board; leave no open daily board for later tests.
+func _clear_daily_board() -> void:
+	for path in ["user://daily_board.json", "user://daily_board.json.tmp"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func _run() -> void:
 	Display.clear_saved()
+	_clear_daily_board()
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.size = Vector2i(390, 844)
 	root.add_child(scene)
@@ -119,5 +127,6 @@ func _run() -> void:
 	again.queue_free()
 	await _settle(2)
 	Display.clear_saved()
+	_clear_daily_board()
 	print("ui sweep checks=%d failures=%d taps=%d" % [checks, failures, taps])
 	quit(1 if failures > 0 else 0)

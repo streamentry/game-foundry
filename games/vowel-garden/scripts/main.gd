@@ -10,6 +10,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="vowel"
 const TITLE:String="Vowel Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -37,6 +39,7 @@ var grid:HFlowContainer
 var tiles_by_char:Array=[]
 var holder:VBoxContainer
 var heading:Label
+var chapter_label:Label
 var milestone_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -59,6 +62,8 @@ func _ready()->void:
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _label(value:String,px:int,color:Color=SURFACE)->Label:
     var item:=Label.new()
@@ -142,6 +147,8 @@ func _build_ui()->void:
     column.add_child(_label("%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue." % Factory.COUNT,16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,Color("#FFE08A"))
+    column.add_child(chapter_label)
     milestone_label=_label("",16)
     column.add_child(milestone_label)
     holder=VBoxContainer.new()
@@ -316,7 +323,13 @@ func _record_solve()->String:
     if daily_mode:
         Daily.record_solve(Daily.today())
         return ""
-    return Milestones.record(str(int(state["level"])),Factory.COUNT)
+    var board:int=int(state["level"])+1
+    var parts:PackedStringArray=[]
+    if Chapters.is_last_in_chapter(board,Factory.COUNT):
+        parts.append("Chapter complete: %s."%Chapters.name_of(board))
+    var badge:String=Milestones.record(str(int(state["level"])),Factory.COUNT)
+    if badge!="":parts.append(badge)
+    return " ".join(parts)
 
 ## Today's board (QA checklist P3): the journey state is set aside, not saved.
 func _toggle_daily()->void:
@@ -327,16 +340,31 @@ func _enter_daily()->void:
     var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
     journey=state
     if daily_state.is_empty() or int(daily_state["level"])!=index:
-        daily_state={"version":Progress.VERSION,"level":index,"unlocked":1,
-            "entries":Rules.blank(Factory.make(index))}
+        daily_state=_restored_daily(index)
     state=daily_state
     daily_mode=true
     HintLog.reset_pending()
     _load_level()
+    _save()   # today's board is open: a closed app comes back to it
     motion.slide_swap(holder,1)
+
+## Today's saved board when it is for this date and index and passes the save check;
+## otherwise a fresh daily board.
+func _restored_daily(index:int)->Dictionary:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if not saved.is_empty():
+        # The daily copy's own unlocked count is internal (never the journey's); it is
+        # raised to the minimum this board needs so the save check accepts it.
+        saved["unlocked"]=index+1
+        var checked:Dictionary=Progress.validated(saved)
+        if int(checked["level"])==index:
+            return checked
+    return {"version":Progress.VERSION,"level":index,"unlocked":1,
+        "entries":Rules.blank(Factory.make(index))}
 
 func _leave_daily()->void:
     daily_state=state
+    DailyBoard.save(Daily.today(),false,state)
     state=journey
     daily_mode=false
     HintLog.reset_pending()
@@ -505,8 +533,14 @@ func _previous()->void:
     motion.slide_swap(holder,-1)
 
 func _refresh()->void:
-    if daily_mode:heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
-    else:heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if daily_mode:
+        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        chapter_label.text=""
+        chapter_label.visible=false
+    else:
+        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
     _refresh_daily_controls()
     var filled:int=0
     for value in state["entries"]:
@@ -584,7 +618,9 @@ func _refresh_daily_controls()->void:
 
 ## The journey file is never written while today's board is open.
 func _save()->void:
-    if daily_mode:return
+    if daily_mode:
+        if not DailyBoard.save(Daily.today(),true,state):push_warning(TITLE+" could not save today's board.")
+        return
     if not Progress.save(state):push_warning(TITLE+" could not save its offline progress.")
 
 func _share()->void:

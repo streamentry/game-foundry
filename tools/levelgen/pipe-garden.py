@@ -549,7 +549,77 @@ def gd_list(values) -> str:
     return "[" + ",".join(str(v) if isinstance(v, int) else '"%s"' % v for v in values) + "]"
 
 
+def fresh_main(argv: list[str]) -> int:
+    """`--fresh SEED [--count N] [--out PATH]`: new boards from another seed, with the same
+    layout enumeration and scramble sampler. A board is rejected when its layout equals a
+    shipped board under rotation or reflection. Writes only to --out, never under games/."""
+    import argparse
+    import json
+    import time
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(prog="pipe-garden.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", metavar="PATH")
+    args = parser.parse_args(argv)
+    started = time.perf_counter()
+    if args.fresh == SEED:
+        raise SystemExit("--fresh seed must differ from the shipped seed %d" % SEED)
+    games = (Path(__file__).resolve().parents[2] / "games").resolve()
+    if args.out and games in Path(args.out).resolve().parents:
+        raise SystemExit("--out must not point into games/")
+
+    pools: dict[int, list[tuple[str, list[int]]]] = {}
+    for size in (3, 4, 5):
+        seen: set[str] = set()
+        layouts = []
+        for types, sol in unique_layouts(size):
+            key = canonical(types)
+            if key not in seen:
+                seen.add(key)
+                layouts.append((types, sol))
+        pools[size] = layouts
+    shipped = plan_boards(SEED, pools)
+    shipped_keys = {canonical(b["types"]) for b in shipped}
+
+    rng = random.Random(args.fresh)
+    used = set(shipped_keys)
+    fresh: list[dict] = []
+    attempts = 0
+    while len(fresh) < args.count and attempts < args.count * 200:
+        attempts += 1
+        size = rng.choice((3, 4, 5))
+        types, sol = pools[size][rng.randrange(len(pools[size]))]
+        key = canonical(types)
+        if key in used:
+            continue
+        init = sample_initial(rng, types, sol)
+        if init == sol:
+            continue
+        used.add(key)
+        fresh.append({"size": size, "types": types, "initial": init, "solution": sol})
+
+    def passes(b: dict) -> bool:
+        types, sol, init = b["types"], b["solution"], b["initial"]
+        return (len(types) == b["size"] ** 2 and types.count("E") == 2
+                and count_solutions(types, 2) == 1 and complete(types, sol)
+                and not complete(types, init) and init != sol
+                and all(1 <= v <= orientation_count(types[k]) for k, v in enumerate(init)))
+
+    verified = sum(1 for b in fresh if passes(b))
+    shipped_duplicates = sum(1 for b in fresh if canonical(b["types"]) in shipped_keys)
+    if args.out and verified == len(fresh) == args.count:
+        Path(args.out).write_text(json.dumps({"slug": "pipe-garden", "seed": args.fresh,
+                                              "boards": fresh}, indent=1), encoding="utf-8")
+    print("FRESH pipe-garden seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (args.fresh, len(fresh), verified, shipped_duplicates, time.perf_counter() - started))
+    return 0 if len(fresh) == verified == args.count and shipped_duplicates == 0 else 1
+
+
 def main() -> None:
+    if "--fresh" in sys.argv[1:]:
+        raise SystemExit(fresh_main(sys.argv[1:]))
     write = "--write" in sys.argv[1:]
     pools: dict[int, list[tuple[str, list[int]]]] = {}
     for size in (3, 4, 5):

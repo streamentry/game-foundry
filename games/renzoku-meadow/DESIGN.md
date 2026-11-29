@@ -239,6 +239,8 @@ variety rule could not be kept there because the ideas introduced so far fit onl
 - Today's board repeats the same 120 boards (the index cycles every 120 days), so it adds no new
   content to the runway.
 
+**Content pipeline (L8):** `python3 tools/levelgen/renzoku-meadow.py --fresh 990077 --count 20 --out <path>` makes 20 new boards from a seed. Candidates come from the same builder as the shipped boards, minus every shipped board under the symmetry key, and each one passes the exhaustive solver (exactly one solution, equal to the stored answer). It writes nothing under `games/`. Its last line is `FRESH renzoku-meadow seed=990077 made=20 verified=20 shipped_duplicates=0 seconds=56.1` (exit 0 only when made == verified == N). Fresh boards use the existing pool and add no new text; they are not placed on the idea schedule or the breathers.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a

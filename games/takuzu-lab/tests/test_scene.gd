@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise actual scene interactions and runtime widget construction headlessly.
 
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -20,6 +21,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     var path: String = "user://takuzu_progress_v1.json"
+    DailyBoard.clear_all()
     # Never let a cached CI run affect the first-launch scenario.
     if FileAccess.file_exists(path):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

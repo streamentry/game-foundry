@@ -258,3 +258,12 @@ makes no network calls. Measurement comes from App Store Connect and Play Consol
 | Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
 | Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
 
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/ripple-rooms.py --fresh 777 --count 20` makes 20 new boards from seed 777 with the
+generator's own builder and checks (unique solution, rules, duplicates under symmetry; the idea schedule is not applied). Boards equal
+to a shipped board are rejected, nothing is written under `games/`, and `--out PATH` writes the boards as JSON
+only to a path the caller gives. The last line of the run is
+`FRESH ripple-rooms seed=777 made=20 verified=20 shipped_duplicates=0 seconds=0.3`; the exit code is 0 only
+when made == verified == count. The default run (no `--fresh`) still writes the same `level_data.gd`.

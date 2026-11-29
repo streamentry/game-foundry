@@ -11,6 +11,7 @@ const Progress = preload("res://scripts/progress.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const MOVES: int = 1000
 const MAX_ATTEMPTS: int = 20000
 var checks: int = 0
@@ -27,6 +28,7 @@ func _initialize() -> void:
 
 func _cleanup() -> void:
     Daily.clear_all()
+    DailyBoard.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()
     for suffix in ["", ".tmp"]:

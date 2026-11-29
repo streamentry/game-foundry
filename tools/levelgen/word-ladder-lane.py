@@ -18,10 +18,12 @@ Default: print the complete games/word-ladder-lane/scripts/level_factory.gd to s
 --write: rewrite that factory file in place. The summary goes to stderr.
 
 Run from anywhere:  python3 tools/levelgen/word-ladder-lane.py [--write]
+         python3 tools/levelgen/word-ladder-lane.py --fresh SEED [--count N] [--out PATH]
 """
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261129
@@ -496,5 +498,71 @@ def main() -> None:
         sys.stdout.write(text)
 
 
+def fresh_main(argv: list) -> int:
+    """--fresh SEED [--count N] [--out PATH]: new ladders from the same pool and builder.
+
+    Each new board uses build_board() with a random board number k (move and card counts
+    follow k), the same check_level() rules, and the reuse cap MAX_REUSE counted over the
+    shipped boards plus the fresh ones. Shipped start/goal pairs, card sets and names are
+    never repeated. Writes nothing under games/; --out writes JSON only to the path given.
+    No new words are written: the pool is the shipped POOL.
+    """
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    out_path = argv[argv.index("--out") + 1] if "--out" in argv else None
+    start = time.time()
+    shipped = generate()
+    neighbours = {w: [v for v in POOL if one_letter(w, v)] for w in POOL}
+    uses: dict = {}
+    pairs: set = set()
+    sets: set = set()
+    names: set = set()
+    for level in shipped:
+        ends = sorted([level["start"], level["goal"]])
+        pairs.add(f"{ends[0]}/{ends[1]}")
+        sets.add(",".join(level["words"]))
+        names.add(level["name"])
+        for w in set(level["words"]) | {level["start"], level["goal"]}:
+            uses[w] = uses.get(w, 0) + 1
+    shipped_keys = {(l["start"], l["goal"], tuple(l["words"])) for l in shipped}
+    rng = random.Random(seed)
+    made: list = []
+    attempts = 0
+    while len(made) < count and attempts < count * 4:
+        attempts += 1
+        k = rng.randint(1, COUNT)
+        try:
+            level = build_board(k, rng, neighbours, uses, pairs, sets, names)
+        except SystemExit:
+            continue
+        ends = sorted([level["start"], level["goal"]])
+        pairs.add(f"{ends[0]}/{ends[1]}")
+        sets.add(",".join(level["words"]))
+        names.add(level["name"])
+        for w in set(level["words"]) | {level["start"], level["goal"]}:
+            uses[w] = uses.get(w, 0) + 1
+        made.append(level)
+    verified = 0
+    for level in made:
+        try:
+            check_level(level)
+            verified += 1
+        except AssertionError:
+            pass
+    over = {w: n for w, n in uses.items() if n > MAX_REUSE}
+    shipped_duplicates = sum(1 for l in made if (l["start"], l["goal"], tuple(l["words"])) in shipped_keys)
+    if out_path:
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump({"seed": seed, "boards": made}, handle, indent=1)
+    print("reuse cap over shipped plus fresh: %s" % ("ok" if not over else "over %s" % sorted(over)),
+          file=sys.stderr)
+    print("FRESH word-ladder-lane seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%d" % (
+        seed, len(made), verified, shipped_duplicates, round(time.time() - start)))
+    ok = len(made) == count and verified == count and shipped_duplicates == 0 and not over
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        raise SystemExit(fresh_main(sys.argv))
     main()

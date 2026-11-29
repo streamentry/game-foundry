@@ -24,11 +24,15 @@ row-major backtracking search makes over the whole board (no early stop).
 Usage (from the worktree root):
   python3 tools/levelgen/ripple-rooms.py > /dev/null          # verify and report only
   python3 tools/levelgen/ripple-rooms.py --write              # write level_data.gd and COUNT
+  python3 tools/levelgen/ripple-rooms.py --fresh SEED [--count N] [--out PATH]
+      # L8: N new verified boards (default 20) that are not shipped boards; writes nothing
+      # under games/. Prints one final FRESH line. Exit 0 only when made == verified == N.
 """
 import json
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 N = 4
@@ -489,7 +493,7 @@ def quantile_for(k):
 TRIES_PER_BOARD = 400000
 
 
-def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1):
+def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1, exclude=frozenset()):
     """Pick one board for slot k from up to pool_size distinct candidates. Early slots allow
     few distinct layouts, so the pool may be smaller than asked after TRIES_PER_BOARD tries."""
     pool = []
@@ -512,7 +516,7 @@ def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1):
         if not tags <= allowed or not required <= tags:
             continue
         key = canonical(rooms, givens)
-        if key in seen_keys:
+        if key in seen_keys or key in exclude:
             continue
         seen_keys.add(key)
         pool.append({"rooms": rooms, "givens": givens, "solution": solution,
@@ -589,7 +593,85 @@ def check_plan(levels):
     return intro
 
 
+# ---- fresh boards (L8) ---------------------------------------------------------------
+
+FRESH_POOL = 12
+FRESH_SLOT = 2   # any slot that is not board 1 or a breather: the mid-pool pick applies
+
+
+def shipped_keys():
+    """Canonical keys of the shipped boards, read from level_data.gd (one entry per line)."""
+    keys = set()
+    for line in LEVEL_DATA.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("{"):
+            continue
+        entry = json.loads(line.rstrip(","))
+        givens = {int(p): int(v) for p, v in entry["givens"]}
+        keys.add(canonical(entry["rooms"], givens))
+    return keys
+
+
+def fresh_main(argv):
+    def option(name, default):
+        return argv[argv.index(name) + 1] if name in argv else default
+
+    seed = int(option("--fresh", "0"))
+    count = int(option("--count", "20"))
+    out = option("--out", None)
+    if count < 1:
+        print("--count must be at least 1", file=sys.stderr)
+        return 2
+    if out is not None and str(Path(out).resolve()).startswith(str((ROOT / "games").resolve())):
+        print("--out must not point into games/", file=sys.stderr)
+        return 2
+
+    started = time.time()
+    shipped = shipped_keys()
+    rng = random.Random(seed)
+    allowed = {tag for _, tag in INTRO}
+    made = []
+    made_keys = set()
+    attempts = 0
+    while len(made) < count and attempts < count * 5:
+        attempts += 1
+        try:
+            cand = make_board(rng, FRESH_SLOT, allowed, set(), None, FRESH_POOL,
+                              exclude=shipped | made_keys)
+        except RuntimeError as error:
+            print("fresh attempt %d: %s" % (attempts, error), file=sys.stderr)
+            continue
+        made.append(cand)
+        made_keys.add(cand["key"])
+        print("fresh board %d: score %d" % (len(made), cand["score"]), file=sys.stderr, flush=True)
+
+    boards = []
+    verified = 0
+    for i, cand in enumerate(made, start=1):
+        givens = {int(p): int(v) for p, v in cand["entry"]["givens"]}
+        ok = True
+        try:
+            verify("fresh board %d" % i, cand["rooms"], givens, cand["solution"])
+        except AssertionError as error:
+            ok = False
+            print(error, file=sys.stderr)
+        verified += ok
+        boards.append({"rooms": cand["rooms"], "givens": cand["entry"]["givens"],
+                       "solution": cand["solution"], "verified": ok,
+                       "tags": sorted(tags_of(cand["rooms"], givens))})
+    shipped_duplicates = sum(1 for cand in made if cand["key"] in shipped)
+
+    if out is not None:
+        Path(out).write_text(json.dumps({"slug": "ripple-rooms", "seed": seed,
+                                         "boards": boards}, indent=1), encoding="utf-8")
+    seconds = time.time() - started
+    print("FRESH ripple-rooms seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(made), verified, shipped_duplicates, seconds))
+    return 0 if len(made) == verified == count and shipped_duplicates == 0 else 1
+
+
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     levels = build_levels()
     for k, lv in enumerate(levels):
         verify("board %d" % (k + 1), lv["rooms"], {int(p): int(v) for p, v in lv["givens"]}, lv["solution"])

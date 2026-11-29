@@ -36,6 +36,8 @@ import random
 import sys
 import os
 import collections
+import json
+import re
 
 SEED = 20261201
 # Board 1 must be among the three easiest boards, so no generated board is easier.
@@ -653,5 +655,93 @@ def main() -> None:
         sys.stdout.write(text)
 
 
+# ---------------------------------------------------------------- fresh boards (L8)
+SLUG = "numberlink-paths"
+FACTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                       "games", "numberlink-paths", "scripts", "level_factory.gd")
+GAMES_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "games"))
+#: Board sizes and pair counts for fresh boards, cycled in order (ramp steps of the plan).
+FRESH_STEPS = [(4, 3), (5, 3), (5, 4), (6, 3), (6, 5), (7, 4), (7, 5)]
+
+
+def pairs_of(endpoints: list[list[int]]) -> list[tuple[int, int]]:
+    by_colour: dict[int, list[int]] = {}
+    for cell, colour in endpoints:
+        by_colour.setdefault(int(colour), []).append(int(cell))
+    return [(cells[0], cells[1]) for _, cells in sorted(by_colour.items())]
+
+
+def shipped_rows() -> list[dict]:
+    """The boards currently shipped in level_factory.gd, read from the file."""
+    with open(FACTORY, encoding="utf-8") as handle:
+        text = handle.read()
+    rows = []
+    for chunk in re.findall(r'\{"name":"[^"]*","endpoints":\[.*?\],"solution":\[[^\]]*\]\}', text):
+        row = json.loads(chunk)
+        n = int(round(len(row["solution"]) ** 0.5))
+        rows.append({"name": row["name"], "n": n, "pairs": pairs_of(row["endpoints"]),
+                     "owner": row["solution"]})
+    if len(rows) != TOTAL_LEVELS:
+        raise SystemExit("expected %d shipped boards, found %d" % (TOTAL_LEVELS, len(rows)))
+    return rows
+
+
+def fresh_main(argv: list[str]) -> int:
+    """`--fresh SEED [--count N] [--out PATH]`: new boards only, never written to games/."""
+    import argparse
+    import json
+    import time
+    parser = argparse.ArgumentParser(prog="numberlink-paths.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args(argv)
+    if args.out is not None and GAMES_DIR in os.path.normpath(os.path.abspath(args.out)):
+        parser.error("--out must not point inside games/")
+    started = time.time()
+    shipped = shipped_rows()
+    shipped_keys = {canonical(r["n"], r["pairs"]) for r in shipped}
+    shipped_names = {r["name"] for r in shipped}
+    seen = set(shipped_keys)
+    made: list[dict] = []
+    steps = list(FRESH_STEPS)
+    turn = 0
+    while len(made) < args.count and steps:
+        n, k = steps[turn % len(steps)]
+        try:
+            pool = build_pool(n, k, 1, seen, random.Random(args.fresh * 1009 + len(made)))
+        except SystemExit:
+            # This size/pair step has no unused boards left: drop it and use the rest.
+            steps.remove((n, k))
+            continue
+        made.append(pool[0])
+        turn += 1
+    names = pick_names(len(made), shipped_names, random.Random(args.fresh + 5)) if made else []
+    verified = 0
+    keys: set = set()
+    for row, name in zip(made, names):
+        row["name"] = name
+        key = canonical(row["n"], row["pairs"])
+        count, answer, _ = solve(row["n"], row["pairs"], 3)
+        ok = (count == 1 and answer == row["owner"]
+              and is_valid_colouring(row["n"], row["pairs"], row["owner"])
+              and key not in shipped_keys and key not in keys)
+        keys.add(key)
+        verified += ok
+    shipped_duplicates = sum(1 for r in made if canonical(r["n"], r["pairs"]) in shipped_keys)
+    if args.out is not None:
+        out_rows = [{"name": r["name"], "size": r["n"],
+                     "endpoints": endpoints_list(r["pairs"]), "solution": r["owner"]}
+                    for r in made]
+        with open(args.out, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(out_rows, indent=1, ensure_ascii=False) + "\n")
+    seconds = round(time.time() - started, 1)
+    print(f"FRESH {SLUG} seed={args.fresh} made={len(made)} verified={verified} "
+          f"shipped_duplicates={shipped_duplicates} seconds={seconds}")
+    return 0 if len(made) == verified == args.count else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     main()

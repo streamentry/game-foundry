@@ -227,6 +227,10 @@ Estimates only; no solve time has been measured in play. Estimated minutes per b
 
 The checklist target (L7) is about 600 minutes, so the runway overshoots it by about 165 minutes on these estimates. The target would need about 65 4×4 boards, but only 38 symmetry-distinct, uniquely solvable 4×4 layouts exist; with all 38 the lowest possible total is 681 minutes. At 15 minutes a day, the 100 boards last about 51 days. Today's board draws from the same 100, so it adds no new content.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/pipe-garden.py --fresh 20261201 --count 20 --out <path outside games/>` makes 20 new boards from another seed. Each has a layout with exactly one solution, a scramble that is not already solved, and a layout that is not a shipped layout under rotation or reflection. It never writes into `games/`. Result on the current generator: `FRESH pipe-garden seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=118.7`. Fresh boards do not follow the shipped idea schedule or breathers, so those plan-level checks are not run for them; the shipped plan is unchanged (`--write` output is byte-identical).
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/main.gd` `_hint()`): a two-press hint. The first press names the next pipe on the reference route from the source that does not yet match its solution, and pulses that tile; the status line says which way it must face. The second press on the same board turns that pipe into place through `_turn()`, so Undo removes it. Pipes are never marks, so there is no "mistake" hint. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

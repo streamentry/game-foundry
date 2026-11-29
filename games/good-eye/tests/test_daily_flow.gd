@@ -8,6 +8,7 @@ const Model = preload("res://scripts/game_state.gd")
 const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -30,6 +31,7 @@ func _initialize() -> void:
 
 func _clean() -> void:
 	Daily.clear_all()
+	DailyBoard.clear_all()
 	Milestones.clear_all()
 	HintLog.clear_all()
 	for path in [Save.SAVE_PATH, Save.SAVE_PATH + ".tmp"]:

@@ -11,6 +11,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
@@ -49,6 +51,7 @@ var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
 var badge_label: Label
+var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
 var motion := Motion.new()
@@ -69,6 +72,9 @@ func _ready() -> void:
         Progress.change_level(state, linked)
     _build_view()
     _load_puzzle()
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 
 func _linked_level() -> int:
@@ -176,6 +182,8 @@ func _build_view() -> void:
 
     heading = _label("", 16, INK)
     column.add_child(heading)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, MUTED)
     column.add_child(badge_label)
 
@@ -337,6 +345,10 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var garden: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(garden, Factory.COUNT):
+            var done: String = "Chapter complete: %s." % Chapters.name_of(garden)
+            solve_note = done if solve_note == "" else solve_note + " " + done
 
 
 ## Snapshot of everything a move can change, taken before the move.
@@ -459,11 +471,31 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
-    Progress.change_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var today: String = Daily.today()
+    Progress.change_level(state, Daily.index_for(today, Factory.COUNT))
+    state["rectangles"] = _restored_rectangles(today, int(state["level"]))
+    _save_daily(true)
     _load_puzzle()
+
+## Today's board survives closing the app (G7). The saved copy is used only for the same
+## date and board index, and only after the game's own validation; otherwise the board starts empty.
+func _restored_rectangles(date: String, index: int) -> Array:
+    var saved: Dictionary = DailyBoard.state_for(date)
+    if saved.is_empty() or int(saved.get("level", -1)) != index:
+        return []
+    var valid: Dictionary = Progress.validated(saved)
+    if int(valid["level"]) != index:
+        return []
+    return valid["rectangles"]
+
+## The daily copy is kept in the journey's save shape; the journey's own unlocked count is kept.
+func _save_daily(open: bool) -> void:
+    if not DailyBoard.save(Daily.today(), open, state):
+        push_warning("Shikaku Garden could not save today's board locally.")
 
 
 func _leave_daily() -> void:
+    _save_daily(false)
     state = journey_state
     journey_state = {}
     _load_puzzle()
@@ -504,6 +536,8 @@ func _refresh(message: String = "") -> void:
             int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
     _refresh_badges()
     _refresh_daily()
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var occupied: int = 0
     for rect in state["rectangles"]:
         occupied += rect[2] * rect[3]
@@ -572,6 +606,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Shikaku Garden could not save locally. The board stays playable.")
+    if _in_daily():
+        _save_daily(true)
 
 
 func _load_reduced_motion() -> bool:

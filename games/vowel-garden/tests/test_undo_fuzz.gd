@@ -7,6 +7,7 @@ extends SceneTree
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const ROUNDS := 1000
 const MAX_ATTEMPTS := 200000
 var checks: int = 0
@@ -29,6 +30,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+	DailyBoard.clear_all()
 	if FileAccess.file_exists(Progress.FILE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
 

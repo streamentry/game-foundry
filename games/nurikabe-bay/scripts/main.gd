@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
 const BACK_HELP: String = "Returns to your place in the bays. Your progress is unchanged."
@@ -49,6 +51,7 @@ var prev_button: Button
 var daily_button: Button
 var daily_label: Label
 var badge_label: Label
+var chapter_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
 ## Today's board runs on a copy of the journey save that is never written to disk.
@@ -65,6 +68,9 @@ func _ready() -> void:
     _build_ui()
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (QA G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -176,6 +182,8 @@ func _build_ui() -> void:
     column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     var centered := CenterContainer.new()
@@ -292,7 +300,10 @@ func _record_solve(newly_solved: bool) -> String:
     if daily_active:
         Daily.record_solve(Daily.today())
         return ""
-    return Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var note: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+        note = (note + " Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
+    return note
 
 ## Key for hints and solve notes: the daily key on today's board, else the bay index.
 func _level_key() -> String:
@@ -313,10 +324,29 @@ func _start_daily() -> void:
     state = journey_state.duplicate(true)
     daily_active = true
     HintLog.reset_pending()
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    var saved: Dictionary = _saved_daily(index)
+    if not saved.is_empty():
+        state["entries"] = saved["entries"]
     _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+## Today's saved entries for board `index`, when they pass the journey's own save
+## validation (never trusted as read). Returns {} otherwise, so the board starts fresh.
+func _saved_daily(index: int) -> Dictionary:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return {}
+    raw["unlocked"] = Factory.COUNT   # validation only; the journey's unlocked is kept
+    var checked: Dictionary = Progress.validated(raw)
+    # validated() falls back to fresh() (unlocked 1) when the save is not valid.
+    if int(checked["unlocked"]) != Factory.COUNT or int(checked["level"]) != index:
+        return {}
+    return checked
 
 func _back_to_journey() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     daily_active = false
     HintLog.reset_pending()
     state = journey_state
@@ -408,6 +438,8 @@ func _refresh() -> void:
     else:
         heading.text = "BAY %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.visible = not daily_active
+    chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
     for id in range(side * side):
@@ -461,7 +493,9 @@ func _refresh_daily_and_badges() -> void:
 
 func _save() -> void:
     if daily_active:
-        return   # Today's board is never written, so the journey save stays exactly as it was.
+        # Today's board is never written to the journey save; only its own daily save is kept (QA G7).
+        DailyBoard.save(Daily.today(), true, state)
+        return
     if not Progress.save(state):
         push_warning("Nurikabe Bay progress could not be saved locally.")
 

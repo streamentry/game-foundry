@@ -24,13 +24,23 @@ Usage:
   python3 tools/levelgen/battleship-harbor.py --write FACTORY_PATH
       patches COUNT, the FIXTURES constant and the header comment in
       scripts/level_factory.gd; all other factory code is left untouched.
+  python3 tools/levelgen/battleship-harbor.py --fresh SEED [--count N] [--out PATH]
+      makes N new verified boards (default 20) from SEED, none sharing a fleet
+      class with a shipped board. Writes nothing under games/; --out writes JSON
+      only to the path given. Prints one final FRESH line; exit 0 only when
+      made == verified == N.
 """
+import os
 import random
 import re
 import sys
+import time
+import json
 from collections import defaultdict
 
 SEED = 20261130
+FRESH_COUNT = 20
+SLUG = "battleship-harbor"
 TRIES = 40
 SAMPLE = 400
 SIZE = 5
@@ -511,7 +521,90 @@ def check_plan(levels):
     return arrivals
 
 
+def arg_value(argv, flag):
+    position = argv.index(flag)
+    if position + 1 >= len(argv):
+        raise SystemExit("%s needs a value" % flag)
+    return argv[position + 1]
+
+
+def repo_games_dir():
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.normpath(os.path.join(here, "..", "..", "games"))
+
+
+def is_verified(entry, solver):
+    """verify() as a yes or no, so fresh mode can count instead of stopping."""
+    try:
+        verify(entry, solver)
+    except SystemExit:
+        return False
+    return True
+
+
+def fresh_pick(seed, count, shipped_keys):
+    """Up to `count` boards from `seed`, built by the same candidate builder as the
+    shipped set. A board is kept only when its fleet class is not shipped and not
+    already picked (symmetry-aware). Idea schedule is not applied to fresh boards."""
+    rng = random.Random(seed)
+    fleets = enumerate_fleets()
+    solver = Solver(fleets)
+    pool = build_candidates(fleets, rng, solver)
+    targets = clue_targets()
+    taken = set(shipped_keys)
+    picked = []
+    for slot in range(1, count + 1):
+        options = [c for c in pool[targets[slot]] if c["class"] not in taken]
+        if not options:
+            break
+        choice = rng.choice(options)
+        taken.add(choice["class"])
+        picked.append(choice)
+    return picked, solver
+
+
+def write_fresh_json(path, entries):
+    if os.path.abspath(path).startswith(repo_games_dir() + os.sep):
+        raise SystemExit("--out must not point inside games/")
+    boards = [{"name": name, "rows": rows, "cols": cols,
+               "clues": [list(c) for c in clues], "solution": solution}
+              for name, rows, cols, clues, solution in entries]
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(boards, handle, indent=1)
+
+
+def fresh_main(argv):
+    started = time.monotonic()
+    if "--write" in argv:
+        raise SystemExit("--fresh does not write the factory; drop --write")
+    seed = int(arg_value(argv, "--fresh"))
+    count = int(arg_value(argv, "--count")) if "--count" in argv else FRESH_COUNT
+    if not 1 <= count <= COUNT:
+        raise SystemExit("--count must be between 1 and %d" % COUNT)
+    shipped, _, _ = build()
+    shipped_keys = {canonical(frozenset(e[4])) for e in shipped}
+    shipped_names = {e[0] for e in shipped}
+    picked, solver = fresh_pick(seed, count, shipped_keys)
+    names = [n for n in name_boards(random.Random(seed)) if n not in shipped_names]
+    if len(names) < len(picked):
+        raise SystemExit("not enough unused names")
+    entries = [(name, c["rows"], c["cols"], [tuple(x) for x in c["clues"]], c["solution"])
+               for name, c in zip(names, picked)]
+    shipped_duplicates = sum(1 for e in entries if canonical(frozenset(e[4])) in shipped_keys)
+    verified = [e for e in entries
+                if is_verified(e, solver) and canonical(frozenset(e[4])) not in shipped_keys]
+    if "--out" in argv:
+        write_fresh_json(arg_value(argv, "--out"), entries)
+    elapsed = time.monotonic() - started
+    print("FRESH %s seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (SLUG, seed, len(entries), len(verified), shipped_duplicates, elapsed))
+    ok = len(entries) == len(verified) == count
+    sys.exit(0 if ok else 1)
+
+
 def main(argv):
+    if "--fresh" in argv:
+        fresh_main(argv)
     levels, fleet_total, attempt = build()
     assert len(levels) == COUNT, len(levels)
     names = [e[0] for e in levels]

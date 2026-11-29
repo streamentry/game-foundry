@@ -242,6 +242,8 @@ board is unique under the 8 grid symmetries. Board 1 is Pebble Dots.
 - Today's board cycles through the same 120 boards (`Daily.index_for` with the board count), so it
   adds no new content to the runway.
 
+**Content pipeline (L8).** `python3 tools/levelgen/kropki-pairs.py --fresh SEED [--count 20] [--out PATH]` makes new boards from another seed. It uses the same candidate builder and checks as the shipped boards (exactly one solution, rules satisfied, distinct under the 8 symmetries), rejects any layout equal to a shipped board, and writes nothing under `games/`. It does not follow the idea schedule or breather rule, and it adds no new hand-written content. The last line reads `FRESH kropki-pairs seed=SEED made=N verified=N shipped_duplicates=0 seconds=T`; the exit code is 0 only when made equals verified equals N. Example: seed 7 gave `made=20 verified=20 shipped_duplicates=0`. Without `--fresh` the command is unchanged and writes the same 120 boards.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a

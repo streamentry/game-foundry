@@ -15,6 +15,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const PAPER = Color("#F4F8EF")
 const INK = Color("#273F37")
@@ -41,6 +43,7 @@ var heading: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
+var chapter_label: Label
 ## While today's board is open, `state` is a working copy of it and `journey_state`
 ## holds the saved journey exactly as it was; saves always write the journey copy.
 var in_daily: bool = false
@@ -64,6 +67,9 @@ func _ready() -> void:
         Progress.change_level(state, linked)
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 
 func _linked_level() -> int:
@@ -181,6 +187,8 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    chapter_label = _text("", 16, MUTED)
+    column.add_child(chapter_label)
     badge_label = _text("", 16, MUTED)
     column.add_child(badge_label)
 
@@ -353,6 +361,9 @@ func _on_solved() -> void:
     _refresh_badges()
     if line != "":
         status_label.text += " " + line
+    var board_number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+        status_label.text += " Chapter complete: %s." % Chapters.name_of(board_number)
 
 
 ## Badges earned and the next goal, joined on one line under the level heading.
@@ -492,10 +503,27 @@ func _enter_daily() -> void:
     state = journey_state.duplicate(true)
     state["level"] = Daily.index_for(daily_date, Factory.COUNT)
     state["marks"] = Rules.blank_marks(Factory.make(int(state["level"])))
+    var saved: Array = _saved_daily_marks(int(state["level"]))
+    if not saved.is_empty():
+        state["marks"] = saved
+    DailyBoard.save(daily_date, true, state)
     _load_level()
 
 
+## Today's entries saved when the app last closed (G7). Used only for the same board and
+## only after the game's own validation; a saved board for another date is ignored.
+func _saved_daily_marks(index: int) -> Array:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return []
+    var checked: Dictionary = Progress.validated(raw)
+    if int(checked["level"]) != index or not Rules.valid_marks(Factory.make(index), raw.get("marks")):
+        return []
+    return checked["marks"]
+
+
 func _leave_daily() -> void:
+    DailyBoard.save(daily_date, false, state)
     in_daily = false
     state = journey_state
     journey_state = {}
@@ -513,6 +541,7 @@ func _refresh() -> void:
     _refresh_badges()
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = daily_button.text
+    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_label.text = Daily.status_text(Daily.today())
     for index in range(cells.size()):
         var mark: int = int(state["marks"][index])
@@ -572,6 +601,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if in_daily else state
     if not Progress.save(saved):
         push_warning("Quiet Camp could not save progress locally.")
+    if in_daily:
+        DailyBoard.save(daily_date, true, state)
 
 
 func _share() -> void:

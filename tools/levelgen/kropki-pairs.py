@@ -557,7 +557,99 @@ def fixtures_block(entries):
     return "const FIXTURES: Array = [\n" + ",\n".join(lines) + "\n]"
 
 
+FRESH_DEFAULT_COUNT = 20
+FRESH_ATTEMPT_LIMIT = 400000
+
+
+def shipped_fixtures() -> list[dict]:
+    """Shipped boards, read from the FIXTURES list in level_factory.gd (one JSON object a line)."""
+    text = FACTORY.read_text()
+    start = text.index("const FIXTURES: Array = [") + len("const FIXTURES: Array = [")
+    end = text.index("\n]", start)
+    boards = []
+    for line in text[start:end].split("\n"):
+        line = line.strip().rstrip(",")
+        if line.startswith("{"):
+            boards.append(json.loads(line))
+    return boards
+
+
+def fresh_main(argv):
+    """--fresh SEED [--count N] [--out PATH]: new verified boards that are not shipped boards.
+
+    Same candidate builder and checks as the shipped boards (exactly one solution, rules
+    satisfied, distinct under the 8 symmetries). The idea schedule and breather rule do not
+    apply to fresh boards. Writes nothing under games/.
+    """
+    import argparse
+    import time
+
+    parser = argparse.ArgumentParser(prog="kropki-pairs.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=FRESH_DEFAULT_COUNT)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = args.out.resolve()
+        games = (ROOT / "games").resolve()
+        if games in target.parents or target == games:
+            raise SystemExit("--out must not point into games/")
+
+    started = time.monotonic()
+    shipped = shipped_fixtures()
+    shipped_keys = {canonical([tuple(g) for g in e["givens"]], [tuple(d) for d in e["dots"]])
+                    for e in shipped}
+    rng = random.Random(args.fresh)
+    allowed = set(IDEA_NAMES)   # every idea is allowed: fresh boards need not follow the plan
+    required: set[str] = set()
+    seen = set(shipped_keys)    # shipped layouts are never generated again
+    chosen: list[dict] = []
+    attempts = 0
+    while len(chosen) < args.count and attempts < FRESH_ATTEMPT_LIMIT:
+        attempts += 1
+        n_givens = _choose_givens(rng, allowed, required)
+        n_dots = _choose_dots(rng, allowed, required)
+        entry = _gen_candidate(rng, allowed, n_givens, n_dots)
+        if entry is None:
+            continue
+        key = canonical([tuple(g) for g in entry["givens"]], [tuple(d) for d in entry["dots"]])
+        if key in seen:
+            continue
+        seen.add(key)
+        chosen.append(entry)
+    made = len(chosen)
+    print("fresh: %d attempts, %d candidates" % (attempts, made), file=sys.stderr)
+
+    verified: list[dict] = []
+    for entry in chosen:
+        givens = [tuple(g) for g in entry["givens"]]
+        dots = [tuple(d) for d in entry["dots"]]
+        if solution_count(givens, dots) != 1 or not satisfies_direct(entry["solution"], givens, dots):
+            print("reject (verify)", file=sys.stderr)
+            continue
+        verified.append(entry)
+
+    shipped_duplicates = sum(
+        1 for e in verified
+        if canonical([tuple(g) for g in e["givens"]], [tuple(d) for d in e["dots"]]) in shipped_keys)
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(verified, indent=1) + "\n")
+        print("wrote %s" % args.out, file=sys.stderr)
+
+    seconds = time.monotonic() - started
+    print("FRESH kropki-pairs seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (args.fresh, made, len(verified), shipped_duplicates, seconds))
+    ok = made == len(verified) == args.count and shipped_duplicates == 0
+    raise SystemExit(0 if ok else 1)
+
+
 def main():
+    if "--fresh" in sys.argv:
+        fresh_main(sys.argv[1:])
+        return
     write = "--write" in sys.argv
 
     entries, scores = build_plan()

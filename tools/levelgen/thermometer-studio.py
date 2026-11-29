@@ -30,11 +30,14 @@ Default: print the complete FIXTURES block to stdout.
 The summary (schedule, breathers, runway) goes to stderr.
 
 Run from anywhere:  python3 tools/levelgen/thermometer-studio.py [--write]
+         python3 tools/levelgen/thermometer-studio.py --fresh SEED [--count N] [--out PATH]
 """
 import itertools
+import json
 import math
 import random
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261129
@@ -511,5 +514,53 @@ def main():
         sys.stdout.write(text)
 
 
+def fresh_main(argv):
+    """--fresh SEED [--count N] [--out PATH]: new verified boards that are not shipped.
+
+    Uses the same pool builder and verify() as shipped boards. Writes nothing under
+    games/; --out writes JSON only to the path the caller gives. Uses existing names,
+    tubes and totals only (no new hand-written content).
+    """
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    out_path = argv[argv.index("--out") + 1] if "--out" in argv else None
+    start = time.time()
+    shipped = build()
+    shipped_keys = {canonical(b["tubes"], b["rows"], b["cols"], b["solution"]) for b in shipped}
+    taken = {b["name"] for b in shipped}
+    rng = random.Random(seed)
+    made = []
+    seen = set()
+    rejected_shipped = 0
+    for board in build_pool(rng, 2500):
+        if len(made) == count:
+            break
+        key = canonical(board["tubes"], board["rows"], board["cols"], board["solution"])
+        if key in shipped_keys:
+            rejected_shipped += 1
+            continue
+        if key in seen:
+            continue
+        seen.add(key)
+        made.append(board)
+    names = make_names(rng, len(made), taken)
+    boards = []
+    for board, name in zip(made, names):
+        boards.append({"name": name, "tubes": board["tubes"], "rows": board["rows"],
+                       "cols": board["cols"], "solution": board["solution"]})
+    verified = sum(1 for b in boards if verify(b)[0])
+    shipped_duplicates = sum(1 for b in boards
+        if canonical(b["tubes"], b["rows"], b["cols"], b["solution"]) in shipped_keys)
+    if out_path:
+        with open(out_path, "w") as handle:
+            json.dump({"seed": seed, "boards": boards}, handle, indent=1)
+    print("shipped boards rejected as duplicates: %d" % rejected_shipped, file=sys.stderr)
+    print("FRESH thermometer-studio seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%d" % (
+        seed, len(boards), verified, shipped_duplicates, round(time.time() - start)))
+    return 0 if len(boards) == count and verified == count and shipped_duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        raise SystemExit(fresh_main(sys.argv))
     main()

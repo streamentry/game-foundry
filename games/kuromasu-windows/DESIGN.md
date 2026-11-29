@@ -246,6 +246,10 @@ Estimates only; no solve time has been measured in play.
 
 The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). The runway is 55 minutes (9%) over that target. At 15 minutes a day, the 110 boards last about 44 days. Today's board draws from the same 110, so it adds no new content.
 
+## Content pipeline (L8)
+
+New boards: `python3 tools/levelgen/kuromasu-windows.py --fresh SEED [--count 20] [--out PATH]`. It uses the same board builder and checks as the shipped set (unique solution re-proven, canonical duplicates against shipped and earlier boards rejected), skips any board equal to a shipped one, and writes nothing under `games/`; `--out PATH` writes JSON to that path only. The last line is `FRESH kuromasu-windows seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, with exit 0 only when made equals verified equals N. Fresh boards are not placed on the idea schedule, and their names ("Fresh 5x5 001") are placeholders for the content team.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong mark is pointed out first; otherwise a clue whose sight line is full (the next square must be black) or whose open squares all have to be white is named; then a white square beside a black one; last, the clue with the fewest open squares. The second press on the same board fills in that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

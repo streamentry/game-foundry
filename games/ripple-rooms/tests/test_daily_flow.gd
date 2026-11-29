@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 ## Today's board on the real scene (QA checklist P3, P2, P4): the button, the daily board,
 ## the streak, the hints key, that the journey is untouched, and the journey badges.
 const Factory = preload("res://scripts/level_factory.gd")
@@ -39,6 +40,7 @@ func _solve_open_board(app) -> void:
 			app._enter(int(answer[p]))
 
 func _cleanup() -> void:
+	DailyBoard.clear_all()
 	Daily.clear_all()
 	Milestones.clear_all()
 	HintLog.clear_all()

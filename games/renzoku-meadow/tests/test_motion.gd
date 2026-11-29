@@ -1,6 +1,7 @@
 extends SceneTree
 const Factory=preload("res://scripts/level_factory.gd")
 const Progress=preload("res://scripts/progress.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
 const Motion=preload("res://scripts/motion.gd")
 const SETTINGS_PATH:String="user://settings.json"
 var checks:int=0
@@ -25,6 +26,7 @@ func _remove(path:String)->void:
         DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func _run()->void:
+    DailyBoard.clear_all()
     _remove(Progress.FILE_PATH)
     # Reduced motion is read from the saved setting when the scene starts.
     _write_settings(true)

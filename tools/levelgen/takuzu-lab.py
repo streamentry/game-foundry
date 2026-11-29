@@ -31,10 +31,21 @@ Usage (from the worktree root):
   python3 tools/levelgen/takuzu-lab.py                # verify, print the report
   python3 tools/levelgen/takuzu-lab.py --write        # also rewrite scripts/level_data.gd
   python3 tools/levelgen/takuzu-lab.py > out.gd       # GDScript constant file on stdout
+
+Fresh boards (QA L8), never written into games/:
+  python3 tools/levelgen/takuzu-lab.py --fresh SEED [--count N] [--out PATH]
+  Makes N new boards (default 20; every fourth is 4x4, the rest 6x6) with the same
+  solver and checks as shipped boards: the three rules, exactly one solution, no
+  symmetric duplicate of a shipped board. Prints one line:
+  FRESH takuzu-lab seed=SEED made=N verified=N shipped_duplicates=0 seconds=T
+  Exit 0 only when made == verified == N. --out writes the boards as JSON to PATH.
 """
+import json
 import os
 import random
+import re
 import sys
+import time
 from typing import Dict, List, Optional, Set, Tuple
 
 SEED = 20261129
@@ -516,7 +527,77 @@ def render(boards: List[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def shipped_levels() -> List[dict]:
+    """Shipped boards, read (never written) from the game's level data file."""
+    with open(OUTPUT_PATH, encoding="utf-8") as handle:
+        text = handle.read()
+    found = []
+    for name, n_text, givens_text, solution_text in re.findall(
+            r'\["([^"]+)", (\d+), "([.01]+)", "([01]+)"\]', text):
+        n = int(n_text)
+        givens = [[-1 if ch == "." else int(ch) for ch in givens_text[r * n:(r + 1) * n]] for r in range(n)]
+        solution = [[int(ch) for ch in solution_text[r * n:(r + 1) * n]] for r in range(n)]
+        found.append({"name": name, "n": n, "givens": givens, "solution": solution})
+    return found
+
+
+def fresh_main(argv: List[str]) -> int:
+    started = time.monotonic()
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    shipped = shipped_levels()
+    shipped_keys = {canonical(lv["givens"]) for lv in shipped}
+    shipped_names = {lv["name"].lower() for lv in shipped}
+    rng = random.Random(seed)
+    # Every shipped name is two words from NAMES, so fresh names pair those words anew.
+    words_a = sorted({name.split()[0] for name in NAMES})
+    words_b = sorted({name.split()[-1] for name in NAMES})
+    names = [f"{a} {b}" for a in words_a for b in words_b]
+    names = [name for name in names if name.lower() not in shipped_names]
+    rng.shuffle(names)
+    boards: List[dict] = []
+    seen = set(shipped_keys)
+    for k in range(count):
+        n = 4 if k % 4 == 0 else 6
+        for _ in range(2000):
+            solution = sample_solution(n, rng)
+            givens, _ = thin(solution, n, target_clues(n, rng), rng, set())
+            if solve(givens, limit=2)[0] != 1:
+                continue
+            key = canonical(givens)
+            if key in seen:
+                continue
+            seen.add(key)
+            boards.append({"name": names[k], "n": n, "givens": givens, "solution": solution})
+            break
+    made = len(boards)
+    verified = 0
+    fresh_keys: Set[Tuple] = set()
+    fresh_names: Set[str] = set()
+    for entry in boards:
+        n, givens, solution = entry["n"], entry["givens"], entry["solution"]
+        key = canonical(givens)
+        ok = is_full_valid(solution) and all(
+            givens[r][c] in (-1, solution[r][c]) for r in range(n) for c in range(n))
+        ok = ok and solve(givens, limit=3)[0] == 1
+        ok = ok and key not in fresh_keys and key not in shipped_keys
+        ok = ok and entry["name"].lower() not in fresh_names and entry["name"].lower() not in shipped_names
+        fresh_keys.add(key)
+        fresh_names.add(entry["name"].lower())
+        verified += 1 if ok else 0
+    shipped_duplicates = sum(1 for entry in boards if canonical(entry["givens"]) in shipped_keys)
+    if "--out" in argv:
+        out_path = argv[argv.index("--out") + 1]
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump({"slug": "takuzu-lab", "seed": seed, "boards": boards}, handle, indent=1)
+    sys.stdout.write("FRESH takuzu-lab seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f\n" % (
+        seed, made, verified, shipped_duplicates, time.monotonic() - started))
+    return 0 if made == verified == count else 1
+
+
 def main() -> None:
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     rng = random.Random(SEED)
     boards = build(rng)
     proof(boards)

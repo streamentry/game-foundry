@@ -27,9 +27,21 @@ Distinctness: no two boards may match under rotation or reflection
 
 Usage (from the worktree root):
   python3 tools/levelgen/nonogram-canvas.py > games/nonogram-canvas/scripts/level_data.gd
+  python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count N] [--out PATH]
+      (QA checklist L8) N new boards (default 20, 5x5 and 6x6) from SEED. There is no
+      random picture source: each fresh board is the shipped picture of a seeded base
+      with 1 to 3 squares flipped, and it must pass the same checks (playable, unique
+      solution, line-logic solvable, distinct under symmetry from shipped and earlier
+      fresh boards) and verify(). Writes nothing under games/; --out PATH writes JSON
+      to that path only. The art is not reviewed: check the pictures before use.
 """
+import argparse
+import json
 import os
+import random
+import re
 import sys
+import time
 from itertools import combinations, product
 
 FILLED, EMPTY = 1, 2
@@ -958,5 +970,104 @@ def main():
     print("verified boards=%d problems=%d" % (len(order), len(problems)), file=sys.stderr)
 
 
+# ------------------------------------------------------------ fresh boards (L8)
+
+FRESH_SIZES = (5, 6)
+LEVEL_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                          "games", "nonogram-canvas", "scripts", "level_data.gd")
+
+
+def shipped_boards():
+    """(n, mask) for every board in the shipped level data."""
+    text = open(LEVEL_DATA, encoding="utf-8").read()
+    out = []
+    for m in re.finditer(r'"mask":\[([0-9,]+)\]', text):
+        mask = [int(x) for x in m.group(1).split(",")]
+        n = int(round(len(mask) ** 0.5))
+        assert n * n == len(mask), "shipped mask is not square"
+        out.append((n, mask))
+    return out
+
+
+def fresh_boards(seed, count):
+    """Up to `count` boards: shipped pictures with 1 to 3 squares flipped (seeded).
+    Returns (boards, duplicates_skipped, attempts)."""
+    shipped = shipped_boards()
+    seen = {(n, canonical(to_grid(mask, n))) for n, mask in shipped}
+    bases = {n: [to_grid(mask, n) for k, mask in shipped if k == n] for n in FRESH_SIZES}
+    wanted = {5: (count + 1) // 2, 6: count // 2}
+    boards = []
+    duplicates = 0
+    attempts = 0
+    for n in FRESH_SIZES:
+        rng = random.Random(seed * 10 + n)
+        made = 0
+        tries = 0
+        while made < wanted[n] and tries < 4000:
+            tries += 1
+            attempts += 1
+            grid = [row[:] for row in rng.choice(bases[n])]
+            for _ in range(rng.choice((1, 2, 3))):
+                r, c = rng.randrange(n), rng.randrange(n)
+                grid[r][c] = 1 - grid[r][c]
+            if not playable(grid) or not is_unique(grid):
+                continue
+            rows, cols = clues_of(grid)
+            if line_rounds(rows, cols) is None:
+                continue
+            key = (n, canonical(grid))
+            if key in seen:
+                duplicates += 1
+                continue
+            seen.add(key)
+            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1), "n": n,
+                           "rows": rows, "cols": cols, "mask": to_mask(grid)})
+            made += 1
+    return boards, duplicates, attempts
+
+
+def fresh_main(argv):
+    started = time.time()
+    parser = argparse.ArgumentParser(prog="nonogram-canvas.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = os.path.abspath(args.out)
+        games = os.path.abspath(os.path.join(os.path.dirname(LEVEL_DATA), "..", ".."))
+        if target == games or target.startswith(games + os.sep):
+            raise SystemExit("--out must not point inside games/")
+
+    boards, duplicates, attempts = fresh_boards(args.fresh, args.count)
+    made = len(boards)
+    verified_boards = []
+    for b in boards:
+        try:
+            verify(b["name"], b["n"], b["rows"], b["cols"], b["mask"])
+        except AssertionError:
+            continue
+        verified_boards.append(b)
+    verified = len(verified_boards)
+    shipped = {(n, canonical(to_grid(mask, n))) for n, mask in shipped_boards()}
+    shipped_duplicates = sum(1 for b in verified_boards
+                             if (b["n"], canonical(to_grid(b["mask"], b["n"]))) in shipped)
+    sys.stderr.write("fresh seed %d: %d attempts, %d shipped or repeated pictures skipped\n"
+                     % (args.fresh, attempts, duplicates))
+    if args.out is not None:
+        with open(args.out, "w", encoding="utf-8") as handle:
+            json.dump([{k: b[k] for k in ("name", "n", "rows", "cols", "mask")}
+                       for b in verified_boards], handle, indent=1)
+            handle.write("\n")
+        sys.stderr.write("wrote %s\n" % args.out)
+    print("FRESH nonogram-canvas seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, shipped_duplicates, time.time() - started))
+    return 0 if made == verified == args.count and shipped_duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     main()

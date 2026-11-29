@@ -223,6 +223,10 @@ Estimates only; no solve time has been measured in play. Estimated minutes per b
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 52 minutes (0.9 hours) short on these estimates. At 15 minutes a day, the 110 boards last about 37 days. Reaching 600 minutes would need about 7 more 7×7 boards at 8 minutes each, which would also change the schedule. Today's board draws from the same 110, so it adds no new content.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/numberlink-paths.py --fresh 20261202 --count 20` makes up to 20 new boards from a seed the shipped set does not use. Each board passes the same exhaustive solver checks as the shipped boards (exactly one solution, equal to the stored colouring) and any board equal to a shipped one up to symmetry is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH numberlink-paths seed=20261202 made=20 verified=20 shipped_duplicates=0 seconds=40.8`. The generator exits 0 only when made = verified = count. The 4×4 three-pair step has no unused boards left after the shipped set, so fresh boards come from the 5×5 to 7×7 steps; names come from the existing word lists.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press changes nothing on the board. A wrong pen on a square is pointed out first; otherwise the route end with the fewest open neighbours is highlighted and named, with the number of open squares. The second press on the same board paints that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

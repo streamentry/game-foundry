@@ -7,6 +7,7 @@ const Factory = preload("res://scripts/puzzle_factory.gd")
 const Rules = preload("res://scripts/binary_rules.gd")
 const Store = preload("res://scripts/progress_store.gd")
 const Daily = preload("res://scripts/daily.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 
@@ -31,6 +32,7 @@ func _initialize() -> void:
 
 func _clean() -> void:
     Daily.clear_all()
+    DailyBoard.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()
     if FileAccess.file_exists(Store.SAVE_PATH):

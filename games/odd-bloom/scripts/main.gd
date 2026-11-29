@@ -12,6 +12,8 @@ const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const Practice = preload("res://scripts/practice.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Tokens from games/odd-bloom/DESIGN.md section 2.
@@ -33,6 +35,7 @@ var board: Dictionary = {}
 var cards: Array = []
 var card_grid: GridContainer
 var heading: Label
+var chapter_label: Label
 var status: Label
 var progress_label: Label
 var next_button: Button
@@ -64,7 +67,10 @@ func _ready() -> void:
     if linked >= 0:
         Progress.set_round(state, linked)
     _build_view()
-    _load_round()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
+    else:
+        _load_round()
 
 
 func _load_settings() -> bool:
@@ -204,6 +210,8 @@ func _build_view() -> void:
     column.add_child(_label("Look closely. Tap the flower that doesn't quite match the others. No timer.", 16, MUTED))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
     journey_label = _label("", 16, MUTED)
     column.add_child(journey_label)
 
@@ -338,6 +346,9 @@ func _choose(index: int) -> void:
         var milestone: String = _record_solve()
         if not milestone.is_empty():
             message += " " + milestone
+        var chapter_end: String = _chapter_complete()
+        if not chapter_end.is_empty():
+            message += " " + chapter_end
         _refresh(message)
         motion.pop(cards[index])
         motion.sweep(cards, PETAL_PALE)
@@ -357,16 +368,45 @@ func _record_solve() -> String:
     return Milestones.record(str(state["round"]), Factory.COUNT)
 
 
+## Journey only: finishing the last board of a chapter names the chapter.
+func _chapter_complete() -> String:
+    if in_practice or in_daily:
+        return ""
+    var number: int = int(state["round"]) + 1
+    if not Chapters.is_last_in_chapter(number, Factory.COUNT):
+        return ""
+    return "Chapter complete: %s." % Chapters.name_of(number)
+
+
 ## Today's board is a side trip: entering it leaves the journey position and unlocks alone.
+## Its entries are kept across app restarts (DailyBoard), so leaving saves them as closed.
 func _toggle_daily() -> void:
     if in_daily:
+        DailyBoard.save(Daily.today(), false, daily_state)
         in_daily = false
     else:
         in_practice = false
         in_daily = true
-        daily_state = Progress.fresh()
-        Progress.set_round(daily_state, Daily.index_for(Daily.today(), Factory.COUNT))
+        daily_state = _daily_start()
+        DailyBoard.save(Daily.today(), true, daily_state)
     _load_round()
+
+
+## Today's board resumes the entries saved for today when they pass the game's own
+## validation and are for today's board; otherwise it starts fresh. The journey unlocks are kept.
+func _daily_start() -> Dictionary:
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    var fresh: Dictionary = Progress.fresh()
+    Progress.set_round(fresh, index)
+    fresh["unlocked"] = state["unlocked"]
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return fresh
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["round"]) != index:
+        return fresh
+    checked["unlocked"] = state["unlocked"]
+    return checked
 
 
 ## Practice is a side trip too; its round is remembered for the rest of the session.
@@ -374,6 +414,8 @@ func _toggle_practice() -> void:
     if in_practice:
         in_practice = false
     else:
+        if in_daily:
+            DailyBoard.save(Daily.today(), false, daily_state)
         in_daily = false
         in_practice = true
         if practice_state.is_empty():
@@ -426,6 +468,8 @@ func _refresh(message: String = "") -> void:
     else:
         heading.text = "%sPATTERN %d OF %d   •   %s" % [
             "TODAY'S BOARD   •   " if in_daily else "", int(play["round"]) + 1, Factory.COUNT, board["name"]]
+    chapter_label.visible = not in_daily and not in_practice
+    chapter_label.text = Chapters.line(int(play["round"]) + 1, Factory.COUNT) if chapter_label.visible else ""
     progress_label.text = "%d blooms  •  %d %s" % [
         board["count"], play["tried"].size(),
         "attempt" if play["tried"].size() == 1 else "attempts"]
@@ -494,6 +538,8 @@ func _hint() -> void:
 func _save() -> void:
     if not Progress.save(state):
         push_warning("Odd Bloom could not save progress locally; play can continue.")
+    if in_daily:
+        DailyBoard.save(Daily.today(), true, daily_state)
 
 
 func _share() -> void:

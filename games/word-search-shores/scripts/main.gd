@@ -11,6 +11,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the icon: sea teal ground, sand-gold highlight, cream letters.
 const BG=Color("#17525F")
@@ -46,6 +48,7 @@ var scroll:ScrollContainer
 var cell_side:float=CELL_MAX
 var hint_button:Button
 var heading:Label
+var chapter_label:Label
 var result:Label
 var chips:HFlowContainer
 var note:Label
@@ -68,6 +71,9 @@ func _ready()->void:
     _fit_board()
     get_viewport().size_changed.connect(_fit_board)
     _load_level()
+    # A board left open on the last visit (G7) comes back as today's board.
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _label(message:String,px:int,color:Color=INK)->Label:
     var item:=Label.new()
@@ -139,6 +145,8 @@ func _build_ui()->void:
     column.add_child(_label("Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.",16,INK_MUTED))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
     var panel:=_box(SURFACE,CLEAR,0,18,10)
@@ -315,6 +323,9 @@ func _on_solved()->void:
         Daily.record_solve(Daily.today())
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"])+1,Factory.COUNT):
+            var done:="Chapter complete: %s."%Chapters.name_of(int(state["level"])+1)
+            solve_note=(solve_note+" "+done) if solve_note!="" else done
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -338,9 +349,25 @@ func _enter_daily()->void:
     daily_index=Daily.index_for(Daily.today(),Factory.COUNT)
     state=state.duplicate(true)
     Progress.set_level(state,daily_index)
+    _resume_daily_entries()
+    DailyBoard.save(Daily.today(),true,state)
     _load_level()
 
+## Restores the entries saved for today's board (G7), if they were saved for this
+## board. The entries pass the game's own validation; anything else starts fresh.
+func _resume_daily_entries()->void:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if saved.is_empty() or int(saved.get("level",-1))!=daily_index:return
+    # The journey's unlocked count does not apply to the daily copy, so only the
+    # entries are checked here; the copy's unlocked count is never used.
+    var candidate:Dictionary=saved.duplicate(true)
+    candidate["unlocked"]=Factory.COUNT
+    var checked:Dictionary=Progress.validated(candidate)
+    if int(checked["level"])!=daily_index:return
+    state["entries"]=checked["entries"]
+
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     daily_index=-1
@@ -405,8 +432,11 @@ func _previous()->void:
 func _refresh(animate_word:int=-1)->void:
     if _in_daily():
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        chapter_label.visible=false
     else:
         heading.text="SHORE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
     _refresh_badges()
     _refresh_daily()
     var solved_cells:Dictionary={}
@@ -516,6 +546,8 @@ func _save_settings(on:bool)->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning("Word Search Shores could not save progress.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(),true,state)
 
 func _share()->void:
     var message:String="Word Search Shores: find three words on shore %d"%(int(state["level"])+1)

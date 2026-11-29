@@ -44,10 +44,13 @@ test_breathers.gd recounts in GDScript.
 Usage (from the worktree root):
   python3 tools/levelgen/nurikabe-bay.py            prints the GDScript factory
   python3 tools/levelgen/nurikabe-bay.py --write    writes games/nurikabe-bay/scripts/level_factory.gd
+  python3 tools/levelgen/nurikabe-bay.py --fresh 20261201 --count 20   new boards only (L8)
 The schedule, breather, runway and plan report go to stderr.
 """
+import json
 import os
 import random
+import re
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -644,15 +647,16 @@ def existing_candidates():
     return out
 
 
-def build_pool(n, target, known):
+def build_pool(n, target, known, tries=None, seed=SEED):
     """Unique boards of side n with at least one idea, in seed order (deterministic).
-    Stops at `target` boards or after POOL_TRIES[n] seeds, whichever comes first."""
+    Stops at `target` boards or after POOL_TRIES[n] seeds (or `tries`), whichever comes first."""
     out = []
     keys = set(known)
     index = 0
+    limit = POOL_TRIES[n] if tries is None else tries
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as executor:
-        while len(out) < target and index < POOL_TRIES[n]:
-            tasks = [(n, SEED + n * 1000003 + (index + k) * 7919) for k in range(256)]
+        while len(out) < target and index < limit:
+            tasks = [(n, seed + n * 1000003 + (index + k) * 7919) for k in range(256)]
             index += 256
             for cand in executor.map(candidate_worker, tasks):
                 if cand is None or cand["key"] in keys:
@@ -950,5 +954,80 @@ def main():
     return 0
 
 
+# ---------------------------------------------------------------- fresh boards (L8)
+
+SLUG = "nurikabe-bay"
+GAMES_DIR = os.path.normpath(str(ROOT / "games"))
+FRESH_TRIES = 4000        # seeds per side for --fresh (a small pool, well under 5 minutes)
+SHIPPED_RE = r'\{"name":"[^"]*","size":\d+,"clues":\[.*?\],"solution":\d+\}'
+
+
+def shipped_boards():
+    """The boards currently shipped in level_factory.gd, read from the file."""
+    rows = []
+    for chunk in re.findall(SHIPPED_RE, FACTORY.read_text(encoding="utf-8")):
+        row = json.loads(chunk)
+        rows.append({"name": row["name"], "side": int(row["size"]),
+                     "clues": {int(p): int(v) for p, v in row["clues"]}})
+    if len(rows) != TOTAL_LEVELS:
+        raise SystemExit("expected %d shipped boards, found %d" % (TOTAL_LEVELS, len(rows)))
+    return rows
+
+
+def fresh_main(argv):
+    """`--fresh SEED [--count N] [--out PATH]`: new boards only, never written to games/."""
+    import argparse
+    parser = argparse.ArgumentParser(prog="nurikabe-bay.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args(argv)
+    if args.out is not None and GAMES_DIR in os.path.normpath(os.path.abspath(args.out)):
+        parser.error("--out must not point inside games/")
+    started = time.time()
+    shipped = shipped_boards()
+    shipped_keys = {canonical(r["side"], r["clues"]) for r in shipped}
+    shipped_names = {r["name"] for r in shipped}
+    pools = [build_pool(side, args.count, sorted(shipped_keys), tries=FRESH_TRIES, seed=args.fresh)
+             for side in (4, 5, 6)]
+    ordered = []
+    for i in range(max(len(pool) for pool in pools)):
+        for pool in pools:
+            if i < len(pool):
+                ordered.append(pool[i])
+    chosen = ordered[:args.count]
+    # Names: the existing name lists minus every shipped name, no repeats.
+    free = list(dict.fromkeys(name for side in (4, 5, 6) for name in NAMES[side]
+                              if name not in shipped_names))
+    made = []
+    for cand, name in zip(chosen, free):
+        cand["name"] = name
+        made.append(cand)
+    verified = 0
+    keys: set = set()
+    for cand in made:
+        n = cand["side"]
+        truth = cand["truth"]
+        found, _ = count_solutions(n, cand["clues"], 3)
+        ok = (len(found) == 1 and found[0] == truth
+              and valid_solution(n, cand["clues"], [v == 2 for v in truth])
+              and cand["key"] not in shipped_keys and cand["key"] not in keys)
+        keys.add(cand["key"])
+        verified += ok
+    shipped_duplicates = sum(1 for cand in made if cand["key"] in shipped_keys)
+    if args.out is not None:
+        out_rows = [{"name": c["name"], "size": c["side"],
+                     "clues": [[p, v] for p, v in sorted(c["clues"].items())],
+                     "solution": mask_of([v == 2 for v in c["truth"]])} for c in made]
+        with open(args.out, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(out_rows, indent=1, ensure_ascii=False) + "\n")
+    seconds = round(time.time() - started, 1)
+    print(f"FRESH {SLUG} seed={args.fresh} made={len(made)} verified={verified} "
+          f"shipped_duplicates={shipped_duplicates} seconds={seconds}")
+    return 0 if len(made) == verified == args.count else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     sys.exit(main())

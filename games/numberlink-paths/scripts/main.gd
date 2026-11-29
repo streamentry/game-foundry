@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const MODE: String = "numberlink-paths"
 const TITLE: String = "Numberlink Paths"
@@ -53,6 +55,7 @@ var heading: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
+var chapter_label: Label
 var status_label: Label
 var progress_label: Label
 var info_label: Label
@@ -70,6 +73,9 @@ func _ready() -> void:
         Progress.set_level(state, linked)
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (QA G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -166,6 +172,8 @@ func _build_ui() -> void:
     column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, MUTED)
     column.add_child(badge_label)
     palette_row = _row()
@@ -365,6 +373,8 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+            solve_note = (solve_note + " Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
 
 ## Hint: the first press points at a wrong pen or at the trail to look at; the second
 ## press (same board) paints one square with its pen through _set_entry, so Undo works.
@@ -497,9 +507,27 @@ func _enter_daily() -> void:
     daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
     state = state.duplicate(true)
     Progress.set_level(state, daily_index)
+    var saved: Dictionary = _saved_daily(daily_index)
+    if not saved.is_empty():
+        state["entries"] = saved["entries"]
     _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+## Today's saved entries for board `index`, when they pass the journey's own save
+## validation (never trusted as read). Returns {} otherwise, so the board starts fresh.
+func _saved_daily(index: int) -> Dictionary:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return {}
+    raw["unlocked"] = Factory.COUNT   # validation only; the journey's unlocked is kept
+    var checked: Dictionary = Progress.validated(raw)
+    # validated() falls back to fresh() (unlocked 1) when the save is not valid.
+    if int(checked["unlocked"]) != Factory.COUNT or int(checked["level"]) != index:
+        return {}
+    return checked
 
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     daily_index = -1
@@ -582,6 +610,8 @@ func _refresh() -> void:
     else:
         heading.text = "PUZZLE %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
     _refresh_badges()
     _refresh_daily()
     var filled: int = 0
@@ -665,6 +695,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning(TITLE + " could not save progress locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 ## Reduce-motion preference lives in its own settings file; progress format is untouched.
 func _load_reduced_motion() -> bool:

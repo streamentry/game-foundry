@@ -38,11 +38,21 @@ function of the board, and tests/test_breathers.gd recomputes it in GDScript.
 Usage (from the worktree root):
   python3 tools/levelgen/star-atlas.py --write   # rewrites the game's level_factory.gd
   python3 tools/levelgen/star-atlas.py           # prints it instead
+
+Fresh boards (QA L8), never written into games/:
+  python3 tools/levelgen/star-atlas.py --fresh SEED [--count N] [--out PATH]
+  Makes N new boards (default 20), sizes 5, 6, 7, 8 in turn, with the same builder and
+  checks as shipped boards, rejecting any board equal to a shipped one under symmetry.
+  Prints one line: FRESH star-atlas seed=SEED made=N verified=N shipped_duplicates=0 seconds=T
+  Exit 0 only when made == verified == N. --out writes the boards as JSON to PATH.
 """
 from __future__ import annotations
 
 import random
+import re
 import sys
+import time
+import json
 from pathlib import Path
 
 SEED = 20261129
@@ -516,7 +526,86 @@ def render(levels: list[dict]) -> str:
         "\treturn stars\n")
 
 
+def shipped_levels() -> list[dict]:
+    """Shipped boards, read (never written) from the game's level file."""
+    text = FACTORY.read_text(encoding="utf-8")
+    pattern = r'\{"title":"([^"]+)","size":(\d+),"regions":\[([0-9,]+)\],"stars":\[([0-9,]+)\]\}'
+    return [{"title": t, "size": int(n), "regions": [int(v) for v in r.split(",")],
+             "stars": [int(v) for v in st.split(",")]}
+            for t, n, r, st in re.findall(pattern, text)]
+
+
+def fresh_main(argv: list[str]) -> int:
+    started = time.monotonic()
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    shipped = shipped_levels()
+    shipped_keys = {canonical(lv["regions"], lv["size"]) for lv in shipped}
+    shipped_titles = {lv["title"].lower() for lv in shipped}
+    rng = random.Random(seed)
+    # Every shipped title is already in NAMES, so fresh titles pair the first and second
+    # words of the existing names (no new vocabulary).
+    words_a = sorted({name.split()[0] for name in NAMES})
+    words_b = sorted({name.split()[1] for name in NAMES})
+    titles = [f"{a} {b}" for a in words_a for b in words_b]
+    titles = [t for t in titles if t.lower() not in shipped_titles]
+    rng.shuffle(titles)
+    sizes = [5, 6, 7, 8]
+    seen = set(shipped_keys)
+    boards = []
+    for k in range(count):
+        n = sizes[k % len(sizes)]
+        for _ in range(2000):
+            built = build_one(rng, n)
+            if built is None:
+                continue
+            regions, stars, _ = built
+            key = canonical(regions, n)
+            if key in seen:
+                continue
+            seen.add(key)
+            boards.append({"size": n, "regions": relabel(regions, stars), "stars": sorted(stars),
+                           "title": titles[k]})
+            break
+    made = len(boards)
+    verified = 0
+    fresh_keys: set = set()
+    fresh_titles: set = set()
+    for lv in boards:
+        n, regions = lv["size"], lv["regions"]
+        ok = sorted(set(regions)) == list(range(n))
+        for rid in range(n):
+            cells = [i for i in range(n * n) if regions[i] == rid]
+            ok = ok and len(cells) >= min_region(n)
+            reached, stack = {cells[0]}, [cells[0]]
+            while stack:
+                x = stack.pop()
+                for y in neighbors(x, n):
+                    if regions[y] == rid and y not in reached:
+                        reached.add(y)
+                        stack.append(y)
+            ok = ok and len(reached) == len(cells)
+        sols, _ = solve(regions, n, 3)
+        ok = ok and len(sols) == 1 and sorted(sols[0]) == sorted(lv["stars"])
+        key = canonical(regions, n)
+        ok = ok and key not in fresh_keys and key not in shipped_keys
+        ok = ok and lv["title"].lower() not in fresh_titles and lv["title"].lower() not in shipped_titles
+        fresh_keys.add(key)
+        fresh_titles.add(lv["title"].lower())
+        verified += 1 if ok else 0
+    shipped_duplicates = sum(1 for lv in boards if canonical(lv["regions"], lv["size"]) in shipped_keys)
+    if "--out" in argv:
+        out_path = argv[argv.index("--out") + 1]
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump({"slug": "star-atlas", "seed": seed, "boards": boards}, handle, indent=1)
+    print("FRESH star-atlas seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        seed, made, verified, shipped_duplicates, time.monotonic() - started))
+    return 0 if made == verified == count else 1
+
+
 def main(argv: list[str]) -> int:
+    if "--fresh" in argv:
+        return fresh_main(argv)
     levels, _ = generate()
     arrivals = verify(levels)
     for k, tag in arrivals:

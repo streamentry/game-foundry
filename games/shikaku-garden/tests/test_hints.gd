@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 ## Shikaku Garden hints: every garden can be finished by hints alone, each reveal
 ## places one correct rectangle, a wrong rectangle is pointed out without changing
 ## the board, and the real scene's Hint button nudges first, reveals second, and
@@ -29,6 +30,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     HintLog.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))

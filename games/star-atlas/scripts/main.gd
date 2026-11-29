@@ -11,6 +11,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Night-sky tokens (see DESIGN.md section 2).
@@ -52,6 +54,7 @@ var board: Control
 var grid: GridContainer
 var outline: Control
 var heading: Label
+var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
@@ -71,6 +74,8 @@ func _ready() -> void:
     motion.reduced_motion = _load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _query_level() -> int:
     if not OS.has_feature("web"):
@@ -208,6 +213,8 @@ func _build_ui() -> void:
     column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 16))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
+    chapter_label = _text("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _text("", 16, INK_MUTED)
     column.add_child(badge_label)
     var centered := CenterContainer.new()
@@ -354,7 +361,10 @@ func _on_solved() -> void:
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
+        var board: int = int(state["level"]) + 1
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(board, Factory.COUNT):
+            solve_note = (solve_note + " Chapter complete: %s." % Chapters.name_of(board)).strip_edges()
 
 
 func _clashes(index: int) -> bool:
@@ -490,10 +500,28 @@ func _enter_daily() -> void:
     daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
     state = state.duplicate(true)
     Progress.set_level(state, daily_index)
+    var resumed: Array = _saved_daily_entries(daily_index)
+    if not resumed.is_empty():
+        state["entries"] = resumed
     _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+
+## Entries of today's board saved before the app closed, or [] to start fresh.
+## The saved copy is checked with the game's own validation; a board for another
+## index is ignored.
+func _saved_daily_entries(index: int) -> Array:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty() or int(raw.get("level", -1)) != index:
+        return []
+    var clean: Dictionary = Progress.validated(raw)
+    if int(clean["level"]) != index:
+        return []
+    return clean["entries"]
 
 
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     daily_index = -1
@@ -509,9 +537,13 @@ func _on_reduce_toggled(on: bool) -> void:
 func _refresh() -> void:
     if _in_daily():
         heading.text = "TODAY'S BOARD   •   %s" % str(level["name"])
+        chapter_label.text = ""
+        chapter_label.visible = false
     else:
         heading.text = "ROUND %d OF %d   •   %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+        chapter_label.visible = true
     _refresh_badges()
     _refresh_daily()
     var n: int = int(level["size"])
@@ -561,6 +593,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Star Atlas could not save locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 func _share() -> void:
     var message: String = "Star Atlas: can you solve round %d?" % (int(state["level"]) + 1)

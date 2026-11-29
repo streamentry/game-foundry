@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from DESIGN.md (palette matched to the violet and gold icon).
 const PAPER = Color("#FBF6E6")
@@ -37,6 +39,7 @@ var intro: Label
 var footnote: Label
 var cell_px: int = 71
 var heading: Label
+var chapter_label: Label
 var progress_label: Label
 var feedback: Label
 var undo_button: Button
@@ -64,6 +67,9 @@ func _ready() -> void:
         Progress.set_level(state, link)
     _build_ui()
     _load_level()
+    # A player who closed the app while today's board was open comes back to it.
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -195,6 +201,8 @@ func _build_ui() -> void:
     column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16)
     column.add_child(badge_label)
     var centered := CenterContainer.new()
@@ -407,6 +415,7 @@ func _refresh() -> void:
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     _refresh_badges()
     _refresh_daily()
+    _refresh_chapter()
     var solved: bool = Rules.complete(level, state["entries"])
     var side: int = Rules.side(level)
     var total: int = side * side
@@ -455,7 +464,14 @@ func _on_solved() -> void:
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
-        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var notes: PackedStringArray = []
+        var milestone: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if milestone != "":
+            notes.append(milestone)
+        var number: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(number, Factory.COUNT):
+            notes.append("Chapter complete: %s." % Chapters.name_of(number))
+        solve_note = " ".join(notes)
 
 func _in_daily() -> bool:
     return not journey_state.is_empty()
@@ -478,12 +494,33 @@ func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
     Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _restore_daily()
     _load_level()
+    DailyBoard.save(Daily.today(), true, state)
 
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
+
+## Resumes today's board saved earlier the same day, if it passes the same validation as
+## the journey save and is for this board. Only its entries are used; unlocked stays.
+func _restore_daily() -> void:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return
+    var saved: Dictionary = Progress.validated(raw)
+    if int(saved["level"]) == int(state["level"]):
+        state["entries"] = saved["entries"]
+
+func _refresh_chapter() -> void:
+    if _in_daily():
+        chapter_label.text = ""
+        chapter_label.visible = false
+    else:
+        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+        chapter_label.visible = true
 
 ## Badges earned and the next goal, joined on one line under the heading.
 func _refresh_badges() -> void:
@@ -500,7 +537,9 @@ func _refresh_daily() -> void:
     daily_label.text = Daily.status_text(Daily.today())
 
 func _save() -> void:
-    # While today's board is open, only the journey copy is written.
+    # Today's board keeps its own copy (G7); the journey save is only written from the journey copy.
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Hidato Walk could not save locally.")

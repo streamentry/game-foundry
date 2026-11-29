@@ -361,7 +361,8 @@ def draw_board(number: int, rng: random.Random, usage: dict, seen: set,
     dir_tags = [tag for tag in DIRECTION_TAGS.values() if tag in allowed]
     crossing = "cross" in allowed and not breather
     theme = THEME_ORDER[(number - 1) % len(THEME_ORDER)]
-    name = THEMES[theme]["titles"][(number - 1) // len(THEME_ORDER)]
+    titles = THEMES[theme]["titles"]
+    name = titles[((number - 1) // len(THEME_ORDER)) % len(titles)]   # fresh numbers wrap
     for attempt in range(ATTEMPTS):
         if breather:
             top = max(lengths)
@@ -607,5 +608,104 @@ def main() -> int:
     return 0
 
 
+FRESH_NUMBERS = tuple(range(TOTAL + 1, TOTAL + 10))   # 181..189: no breathers, no intros
+FRESH_DEFAULT = 20
+
+
+def shipped_fixtures() -> list:
+    """The shipped boards, read from the level factory file (one JSON entry per line)."""
+    fixtures = []
+    for line in FACTORY.read_text(encoding="utf-8").splitlines():
+        if line.startswith('{"name"'):
+            fixtures.append(json.loads(line.rstrip(",")))
+    if len(fixtures) != TOTAL:
+        raise SystemExit("expected %d shipped boards in %s, found %d" % (TOTAL, FACTORY, len(fixtures)))
+    return fixtures
+
+
+def fresh_name(rng: random.Random, theme: str, taken: set):
+    """A name made from two title words of one theme (a naming pass is still needed)."""
+    titles = THEMES[theme]["titles"]
+    options = sorted({"%s %s" % (a.split()[0], b.split()[-1])
+                      for a in titles for b in titles}
+                     - taken)
+    rng.shuffle(options)
+    return options[0] if options else None
+
+
+def fresh_main(argv: list) -> int:
+    import time
+
+    def option(flag: str, default):
+        return argv[argv.index(flag) + 1] if flag in argv else default
+
+    seed_text = option("--fresh", None)
+    if seed_text is None or not seed_text.lstrip("-").isdigit():
+        print("usage: word-search-shores.py --fresh SEED [--count N] [--out PATH]")
+        return 2
+    seed = int(seed_text)
+    count = int(option("--count", FRESH_DEFAULT))
+    out_path = option("--out", None)
+    if seed == SEED:
+        print("seed %d is the shipped seed; pick another" % seed)
+        return 2
+
+    started = time.perf_counter()
+    shipped = shipped_fixtures()
+    shipped_problems = verify(shipped) + breather_problems(shipped)
+    if shipped_problems:
+        print("shipped boards do not verify; fix them first")
+        for problem in shipped_problems:
+            print("PROBLEM: " + problem)
+        return 1
+    shipped_keys = {canonical(fx["letters"], fx["words"]) for fx in shipped}
+    shipped_sets = {frozenset(fx["words"]) for fx in shipped}
+    shipped_names = {fx["name"] for fx in shipped}
+    usage: dict = {}
+    for fx in shipped:
+        for w in fx["words"]:
+            usage[w] = usage.get(w, 0) + 1
+    USED_SETS.clear()
+    USED_SETS.update(shipped_sets)
+
+    rng = random.Random(seed)
+    fresh: list = []
+    taken = set(shipped_names)
+    for index in range(count):
+        number = FRESH_NUMBERS[index % len(FRESH_NUMBERS)]
+        theme = THEME_ORDER[(number - 1) % len(THEME_ORDER)]
+        try:
+            fx, _tags, _score = draw_board(number, rng, usage, set(IDEA_ORDER), [], None)
+        except SystemExit:
+            break
+        name = fresh_name(rng, theme, taken)
+        if name is None:
+            break
+        fx["name"] = name
+        taken.add(name)
+        for w in fx["words"]:
+            usage[w] = usage.get(w, 0) + 1
+        USED_SETS.add(frozenset(fx["words"]))
+        fresh.append(fx)
+
+    made = len(fresh)
+    problems = verify(shipped + fresh) if fresh else []
+    duplicates = sum(1 for fx in fresh
+                     if canonical(fx["letters"], fx["words"]) in shipped_keys
+                     or frozenset(fx["words"]) in shipped_sets)
+    verified = made if not problems and duplicates == 0 else 0
+    for problem in problems:
+        print("PROBLEM: " + problem)
+    if out_path:
+        Path(out_path).write_text(json.dumps(fresh, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("wrote %d boards to %s" % (made, out_path))
+    seconds = time.perf_counter() - started
+    print("FRESH word-search-shores seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, made, verified, duplicates, seconds))
+    return 0 if made == verified == count else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     sys.exit(main())

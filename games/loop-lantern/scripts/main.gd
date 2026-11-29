@@ -10,6 +10,8 @@ const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -32,6 +34,7 @@ var history: Array = []
 var selected: int = 0
 var board
 var heading: Label
+var chapter_label: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
@@ -58,6 +61,8 @@ func _ready() -> void:
     _set_reduced_motion(_load_reduced_motion(), false)
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()   # the player closed the app mid-daily: come back to it
     # Intro: board and the four side buttons rise in reading order.
     var intro: Array = [board]
     intro.append_array(side_buttons)
@@ -154,6 +159,8 @@ func _build_ui() -> void:
     column.add_child(_label("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     board = LoopBoard.new()
@@ -319,6 +326,8 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+            solve_note = (solve_note + " Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
 
 func _in_daily() -> bool:
     return not journey_state.is_empty()
@@ -340,10 +349,24 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    _restore_daily(index)
+    DailyBoard.save(Daily.today(), true, state)
     _load_level()
 
+## Resumes today's saved entries when they are valid and for this board. The journey's
+## unlocked count stays as it is; anything else starts the board fresh.
+func _restore_daily(index: int) -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty() or int(saved.get("level", -1)) != index:
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["level"]) == index:
+        state["entries"] = checked["entries"]
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
@@ -385,6 +408,8 @@ func _refresh() -> void:
     else:
         heading.text = "LOOP %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
     _refresh_badges()
     _refresh_daily()
     board.show_level(level, state["entries"], selected)
@@ -421,6 +446,8 @@ func _refresh_daily() -> void:
     daily_label.text = Daily.status_text(Daily.today())
 
 func _save() -> void:
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Loop Lantern could not save progress.")

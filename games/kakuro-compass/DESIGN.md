@@ -241,6 +241,8 @@ Estimates only; no solve time has been measured in play.
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets the target** with 26 minutes to spare on these estimates. At 15 minutes a day, the 120 boards last about 42 days. Today's board draws from the same 120, so it adds no new content.
 
+**Content pipeline (L8).** `python3 tools/levelgen/kakuro-compass.py --fresh SEED [--count 20] [--out PATH]` makes new boards from another seed. It uses the same pool builder and checks as the shipped boards (unique solution, rules, distinct under the 8 symmetries), rejects any layout equal to a shipped board, and writes nothing under `games/`. It does not follow the idea schedule or breather rule, and it adds no new hand-written content. The last line reads `FRESH kakuro-compass seed=SEED made=N verified=N shipped_duplicates=0 seconds=T`; the exit code is 0 only when made equals verified equals N. Example: seed 7 gave `made=20 verified=20 shipped_duplicates=0 seconds=11.7`. Without `--fresh` the command is unchanged and writes the same 120 boards.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one shows a mistake (a wrong digit is named, the board does not change), or else the run to look at (its target and row or column), or, on a second press of the same board, fills one correct square through the normal move path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.

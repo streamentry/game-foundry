@@ -487,5 +487,85 @@ def main():
         print(fixtures_text)
 
 
+def shipped_levels():
+    """Boards as shipped in level_factory.gd (one JSON object per FIXTURES line)."""
+    text = FACTORY.read_text()
+    count = int(re.search(r"const COUNT: int = (\d+)", text).group(1))
+    rows = re.findall(r'^\s*(\{"name".*\})\s*,?\s*$', text, flags=re.M)
+    levels = [json.loads(row) for row in rows]
+    assert len(levels) == count, "shipped boards: %d, COUNT %d" % (len(levels), count)
+    return levels
+
+
+def fresh_ok(level, shipped_keys):
+    """Independent checks for one fresh board: rules, one solution, not a shipped board."""
+    givens = [tuple(g) for g in level["givens"]]
+    ineqs = [tuple(q) for q in level["inequalities"]]
+    cells = [c for c, _ in givens]
+    if len(set(cells)) != len(cells) or not all(0 <= c < N * N and 1 <= d <= N for c, d in givens):
+        return False
+    pairs = set(PAIRS)
+    if not all((min(a, b), max(a, b)) in pairs and sign in ("<", ">") for a, b, sign in ineqs):
+        return False
+    sol = level["solution"]
+    rows_ok = all(sorted(sol[r * N:(r + 1) * N]) == list(range(1, N + 1)) for r in range(N))
+    cols_ok = all(sorted(sol[c::N]) == list(range(1, N + 1)) for c in range(N))
+    if not (rows_ok and cols_ok and satisfies(sol, givens, ineqs)):
+        return False
+    if solution_count(givens, ineqs) != 1:
+        return False
+    return canon(givens, ineqs) not in shipped_keys
+
+
+def fresh_main(argv):
+    """`--fresh SEED [--count N] [--out PATH]`: new boards, never written into games/."""
+    import argparse
+    import time
+    parser = argparse.ArgumentParser(description="Make fresh verified boards (not shipped).")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv[1:])
+    start = time.time()
+    shipped = shipped_levels()
+    shipped_keys = {canon([tuple(g) for g in lv["givens"]], [tuple(q) for q in lv["inequalities"]])
+                    for lv in shipped}
+    rng = random.Random(args.fresh)
+    keys = set(shipped_keys)
+    boards = []
+    for k in range(args.count):
+        # Spread the new boards over the whole difficulty curve, first to last.
+        j = 1 + round(k * (TARGET_COUNT - 1) / max(args.count - 1, 1))
+        best = None
+        for _attempt in range(6):
+            best = choose(rng, j, keys, set(IDEA_NAMES), set(), tries=1500)
+            if best is not None:
+                break
+        if best is None:
+            continue
+        _, cand, key, e = best
+        cand["effort"] = e
+        boards.append(cand)
+        keys.add(key)
+    verified = sum(1 for lv in boards if fresh_ok(lv, shipped_keys))
+    duplicates = sum(1 for lv in boards
+                     if canon([tuple(g) for g in lv["givens"]],
+                              [tuple(q) for q in lv["inequalities"]]) in shipped_keys)
+    if args.out is not None:
+        out = args.out.resolve()
+        if ROOT / "games" in out.parents:
+            print("refusing to write under games/: %s" % out, file=sys.stderr)
+            return 2
+        out.write_text(json.dumps([{"givens": lv["givens"], "inequalities": lv["inequalities"],
+                                    "solution": lv["solution"], "effort": lv["effort"]}
+                                   for lv in boards], separators=(",", ":")) + "\n")
+    made = len(boards)
+    print("FRESH futoshiki-terrace seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, duplicates, time.time() - start))
+    return 0 if made == verified == args.count and duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     main()

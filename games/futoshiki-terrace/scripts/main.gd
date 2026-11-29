@@ -9,6 +9,8 @@ const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const GAP: int = 14
@@ -42,6 +44,7 @@ var grid: GridContainer
 var board_overlay: Control
 var board_holder: CenterContainer
 var heading: Label
+var chapter_label: Label
 var inspector: Label
 var feedback: Label
 var progress_label: Label
@@ -70,6 +73,8 @@ func _ready() -> void:
     motion.reduced_motion = reduced_motion
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _query_level() -> int:
     if not OS.has_feature("web"):
@@ -159,6 +164,8 @@ func _build_ui() -> void:
     column.add_child(_label("Fill 1–4 once per row and column. Each inequality points from the smaller number toward the larger, like 2 < 3.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16)
     column.add_child(badge_label)
     board_holder = CenterContainer.new()
@@ -400,6 +407,7 @@ func _refresh() -> void:
         heading.text = "TERRACE %d OF %d  •  %s" % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
     _refresh_badges()
     _refresh_daily()
+    _refresh_chapter()
     var known: Dictionary = Rules.givens(level)
     var filled: int = 0
     for i in range(16):
@@ -505,6 +513,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Futoshiki Terrace could not save progress.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 func _load_settings() -> bool:
     if not FileAccess.file_exists(SETTINGS_PATH):
@@ -550,6 +560,10 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var board: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(board, Factory.COUNT):
+            var chapter: String = "Chapter complete: %s." % Chapters.name_of(board)
+            solve_note = chapter if solve_note == "" else solve_note + " " + chapter
 
 
 func _in_daily() -> bool:
@@ -575,11 +589,27 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    _restore_daily_entries(index)
+    DailyBoard.save(Daily.today(), true, state)
     _load_level()
 
 
+## Resumes today's half-finished board when the app was closed mid-daily. The saved
+## copy is validated like the journey save and must be for the same board index.
+func _restore_daily_entries(index: int) -> void:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return
+    var saved: Dictionary = Progress.validated(raw)
+    if int(saved["level"]) != index:
+        return
+    state["entries"] = saved["entries"]
+
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
@@ -591,6 +621,15 @@ func _refresh_badges() -> void:
         if line != "":
             parts.append(line)
     badge_label.text = "  •  ".join(parts)
+
+
+## Journey boards only: today's board has no chapter.
+func _refresh_chapter() -> void:
+    chapter_label.visible = not _in_daily()
+    if _in_daily():
+        chapter_label.text = ""
+        return
+    chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
 
 
 func _refresh_daily() -> void:

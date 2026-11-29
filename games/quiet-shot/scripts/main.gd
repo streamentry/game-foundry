@@ -13,6 +13,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 # DESIGN.md section 2 tokens.
 const PAPER = Color("#F7F2E8")        # bg
@@ -48,6 +50,7 @@ var back_button: Button
 var hint_button: Button
 var daily_button: Button
 var daily_label: Label
+var chapter_label: Label
 ## Copy of the journey state while Today's board is open; empty otherwise.
 var journey_state: Dictionary = {}
 var milestone_line: String = ""
@@ -63,6 +66,9 @@ func _ready() -> void:
     _build_ui()
     _load_level()
     motion.stagger_in([board] + aim_buttons)
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 
 func _query_level() -> int:
@@ -204,6 +210,8 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    chapter_label = _text("", 16, MUTED)
+    column.add_child(chapter_label)
     badge_label = _text("", 16, INK)
     column.add_child(badge_label)
     board = ShotBoard.new()
@@ -324,10 +332,26 @@ func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = Progress.fresh()
     Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _restore_daily_copy()
+    DailyBoard.save(Daily.today(), true, state)
     _load_level()
 
 
+## Today's aim and attempts saved when the app last closed (G7). Only for the same board, and
+## only after the game's own validation; a saved board for another date is never used.
+func _restore_daily_copy() -> void:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(raw)
+    if int(checked["level"]) != int(state["level"]):
+        return
+    state["angle"] = checked["angle"]
+    state["attempts"] = checked["attempts"]
+
+
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state.duplicate(true)
     journey_state = {}
     _load_level()
@@ -405,6 +429,7 @@ func _refresh() -> void:
     heading.text = "BOARD %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, current["name"]]
     if daily:
         heading.text = "TODAY'S BOARD  •  %s" % current["name"]
+    chapter_label.text = "" if daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var badges: Array[String] = []
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if not str(line).is_empty():
@@ -435,6 +460,8 @@ func _refresh() -> void:
             status.text += " " + note
         if not milestone_line.is_empty():
             status.text += " " + milestone_line
+        if not daily and Chapters.is_last_in_chapter(int(state["level"]) + 1, Factory.COUNT):
+            status.text += " Chapter complete: %s." % Chapters.name_of(int(state["level"]) + 1)
         detail.text = "Solved in %d attempts. %d reflections. Nice judgment." % [
             state["attempts"], result["reflections"]]
     else:
@@ -446,6 +473,8 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Quiet Shot could not save its progress; play remains possible.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 
 func _copy_challenge() -> void:

@@ -223,6 +223,10 @@ Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 m
   L7 target of 10 hours at 15 min per day.
 - Today's board repeats bays from the same 100, so it adds no new content.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/nurikabe-bay.py --fresh 20261201 --count 20` makes 20 new bays from a seed the shipped set does not use. Each bay passes the same checks as the shipped bays (the deduction rules decide every square, and the solution is the only one), and any bay equal to a shipped one up to symmetry is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH nurikabe-bay seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=103.1`. The generator exits 0 only when made = verified = count. It uses a small pool (4,000 seeds per size) and does not follow the idea schedule. Names come from the existing name lists, minus the shipped names.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a mistake is named first ("This sea square is part of an island"). Otherwise the first press nudges toward the next forced square (a numbered island with one open square left, a square no island can reach, and so on). A second press on the same board fills in that one square through the normal undoable tap. Hints are free and unlimited. The count of reveals is kept per bay on the device and shown as "Solved with N hints." after the solve, never scored.

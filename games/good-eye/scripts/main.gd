@@ -12,6 +12,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -34,6 +36,7 @@ var reduce_motion_toggle: CheckButton
 var _intro_controls: Array = []
 
 var round_label: Label
+var chapter_label: Label
 var journey_label: Label
 var daily_status_label: Label
 var result_label: Label
@@ -69,6 +72,9 @@ func _ready() -> void:
     _build_view()
     reduce_motion_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_round()
+    # Today's Daily Five was open when the app closed: open it again, as the button does.
+    if shared_seed <= 0 and DailyBoard.was_open(_today_utc()):
+        _switch_mode("daily")
 
 
 ## Player setting, kept separate from round progress: user://settings.json {"reduced_motion": bool}.
@@ -243,6 +249,8 @@ func _build_view() -> void:
 
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
     journey_label = _label("", 16, MUTED)
     column.add_child(journey_label)
 
@@ -333,6 +341,8 @@ func _load_round() -> void:
         var previous_cut: Array = Model.current_cut(state)
         board.angle_degrees = float(previous_cut[0])
         board.offset = float(previous_cut[1])
+    elif state["mode"] == "daily":
+        _restore_pending_line()
     board.revealed = Model.revealed(state)
     board.queue_redraw()
     _refresh()
@@ -361,6 +371,10 @@ func _refresh() -> void:
         if not str(line).is_empty():
             journey_parts.append(str(line))
     journey_label.text = "  •  ".join(journey_parts)
+    # Journey levels only: Practice and Daily Five have no chapter.
+    chapter_label.visible = levels
+    if levels:
+        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
 
     _style_button(levels_button, levels)
     _style_button(practice_button, practice)
@@ -423,6 +437,8 @@ func _refresh_level_result(error: float) -> void:
         _set_status("This try missed the target, but the level stays passed. Retry to practice.")
     else:
         _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
+    if Model.level_passed(state, index) and Chapters.is_last_in_chapter(index + 1, Factory.COUNT):
+        status_label.text += " Chapter complete: %s." % Chapters.name_of(index + 1)
 
 
 func _update_aim_feedback() -> void:
@@ -487,6 +503,7 @@ func _move(amount: float) -> void:
     board.move_line(amount)
     if board.offset != before:
         motion.pop(board, 0.4)
+        _save_pending_line_if_daily()
 
 
 func _rotate(degrees: float) -> void:
@@ -494,12 +511,42 @@ func _rotate(degrees: float) -> void:
     board.rotate_line(degrees)
     if board.angle_degrees != before:
         motion.pop(board, 0.4)
+        _save_pending_line_if_daily()
+
+
+## Daily Five keeps its scored cuts in the save. The line placed for the current round but not
+## yet cut lives in the shared daily-board file, with its round index and shape seed.
+func _save_pending_line_if_daily() -> void:
+    if state["mode"] == "daily" and not Model.revealed(state):
+        _save_pending_line(true)
+
+
+func _save_pending_line(open: bool) -> void:
+    DailyBoard.save(state["daily_day"], open, {
+        "daily_index": state["daily_index"],
+        "seed": Model.current_seed(state),
+        "angle": board.angle_degrees,
+        "offset": board.offset,
+    })
+
+
+func _restore_pending_line() -> void:
+    var raw: Dictionary = DailyBoard.state_for(state["daily_day"])
+    var line: Array = Model.pending_line(raw, state["daily_index"], Model.current_seed(state))
+    if line.is_empty():
+        return
+    board.angle_degrees = float(line[0])
+    board.offset = float(line[1])
 
 
 func _switch_mode(mode: String) -> void:
+    if state["mode"] == "daily" and mode != "daily":
+        _save_pending_line(false)
     Model.switch_mode(state, mode, _today_utc())
     _persist()
     _load_round()
+    if state["mode"] == "daily":
+        _save_pending_line(true)
 
 
 func _next_shape() -> void:

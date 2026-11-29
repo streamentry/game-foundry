@@ -6,6 +6,9 @@ Stdlib only and deterministic. Outputs:
   python3 tools/levelgen/vowel-garden.py --write    -> writes games/vowel-garden/scripts/
                                                       level_factory.gd and accept_words.gd
   python3 tools/levelgen/vowel-garden.py --words    -> accept list on stdout
+  python3 tools/levelgen/vowel-garden.py --fresh SEED [--count N] [--out PATH]
+                                                   -> N new boards (default 20) recombined
+                                                      from existing phrase words; no new phrase text
 
 Model (matches games/vowel-garden/scripts/rules.gd):
   * a phrase is words separated by single spaces; every vowel A, E, I, O, U is
@@ -28,6 +31,7 @@ import math
 import os
 import random
 import sys
+import time
 
 VOWELS = "AEIOU"
 COUNT = 120
@@ -690,5 +694,88 @@ def main():
         sys.stdout.write(text)
 
 
+def fresh_main(argv):
+    """--fresh SEED [--count N] [--out PATH]: new boards from the shipped phrases.
+
+    Phrase text is never written by hand here. Each new phrase is a run of words from
+    one shipped phrase followed by a run from another shipped phrase (recombination),
+    so every word is already on the accept list. Each candidate must pass the same
+    check_level() rules as shipped phrases (fills <= MAX_FILLS, words up to MAX_WORD
+    letters), must not repeat a shipped phrase, pattern or name, and must keep each
+    content word on at most REUSE_CAP boards across shipped plus fresh. Writes nothing
+    under games/; --out writes JSON only to the path the caller gives.
+    """
+    seed = int(argv[argv.index("--fresh") + 1])
+    count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
+    out_path = argv[argv.index("--out") + 1] if "--out" in argv else None
+    start = time.time()
+    shipped = build()
+    shipped_phrases = {reveal(pattern, answer) for _name, pattern, answer, *_ in shipped}
+    shipped_patterns = {pattern for _name, pattern, *_ in shipped}
+    seen_names = {name for name, *_ in shipped}
+    counts = {}
+    for _name, pattern, answer, *_ in shipped:
+        for word in set(reveal(pattern, answer).split(" ")):
+            if word not in FUNCTION_WORDS:
+                counts[word] = counts.get(word, 0) + 1
+    source = sorted(shipped_phrases)
+    rng = random.Random(seed)
+    made = []
+    rejected_shipped = 0
+    for _attempt in range(30000):
+        if len(made) == count:
+            break
+        first = rng.choice(source).split(" ")
+        second = rng.choice(source).split(" ")
+        words = first[:rng.randint(1, len(first))] + second[-rng.randint(1, len(second)):]
+        if not 2 <= len(words) <= 8:
+            continue
+        phrase = " ".join(words)
+        if phrase in shipped_phrases:
+            rejected_shipped += 1
+            continue
+        if any(item["phrase"] == phrase for item in made):
+            continue
+        pattern, answer = pattern_of(phrase), answer_of(phrase)
+        if pattern in shipped_patterns or any(item["pattern"] == pattern for item in made):
+            continue
+        name = " ".join(word.title() for word in words[:2])
+        if name in seen_names:
+            continue
+        try:
+            _slots, fills = check_level(name, pattern, answer, phrase)
+        except AssertionError:
+            continue
+        if fills > MAX_FILLS:
+            continue
+        content = [word for word in set(words) if word not in FUNCTION_WORDS]
+        if any(counts.get(word, 0) + 1 > REUSE_CAP for word in content):
+            continue
+        for word in content:
+            counts[word] = counts.get(word, 0) + 1
+        seen_names.add(name)
+        made.append({"name": name, "pattern": pattern, "answer": answer, "phrase": phrase, "fills": fills})
+    verified = 0
+    for item in made:
+        try:
+            check_level(item["name"], item["pattern"], item["answer"], item["phrase"])
+            verified += 1
+        except AssertionError:
+            pass
+    shipped_duplicates = sum(1 for item in made if item["phrase"] in shipped_phrases)
+    if out_path:
+        with open(out_path, "w", encoding="utf-8") as handle:
+            json.dump({"seed": seed, "source": "recombined from shipped phrase words", "boards": made},
+                      handle, indent=1)
+    print("fresh boards are recombined from shipped phrase words; no new phrase text was written",
+          file=sys.stderr)
+    print("shipped phrases rejected as duplicates: %d" % rejected_shipped, file=sys.stderr)
+    print("FRESH vowel-garden seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%d" % (
+        seed, len(made), verified, shipped_duplicates, round(time.time() - start)))
+    return 0 if len(made) == count and verified == count and shipped_duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        raise SystemExit(fresh_main(sys.argv))
     main()

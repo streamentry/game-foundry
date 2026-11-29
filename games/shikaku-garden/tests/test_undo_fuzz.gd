@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 ## Undo returns the exact state (QA checklist G4) on the real scene: random taps on
 ## random cells of random gardens, each followed by the game's Undo button, with the
 ## full state compared after every undo. Gardens start with some correct rectangles
@@ -31,6 +32,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     HintLog.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))

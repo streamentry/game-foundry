@@ -209,6 +209,10 @@ All 200 boards share one shape: four editable bottom stones (digits 1–9), six 
 - Runway: 200 × 3 min = 600 min = **10.0 hours**, the L7 target (10 hours at 15 minutes a day). The estimate is unmeasured.
 - Today's board repeats after 200 days, because it draws from the same 200 boards.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/number-pyramid.py --fresh 20261201 --count 20` makes 20 new boards from a seed the shipped set does not use. Each board passes the same unique-solution, rules and duplicate checks as the shipped boards, and any board equal to a shipped one is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH number-pyramid seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.4`. The generator exits 0 only when made = verified = count. Fresh boards use the same sampler and reuse the existing name lists, and they do not follow the idea schedule.
+
 - **Names:** 200 distinct two-word names, no repeats, checked by `test_levels.gd`.
 - **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Five pairs share a base answer with different clues (boards 2 and 100, 38 and 174, 65 and 94, 115 and 125, 149 and 186). Those are not duplicate boards.
 

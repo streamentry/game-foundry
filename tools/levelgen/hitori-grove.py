@@ -35,6 +35,11 @@ Usage:
       schedule, breather and plan report go to stderr.
   python3 tools/levelgen/hitori-grove.py --write
       Same, and writes games/hitori-grove/scripts/level_factory.gd.
+  python3 tools/levelgen/hitori-grove.py --fresh SEED [--count N] [--out PATH]
+      N (default 20) new boards from SEED, sizes 4, 5 and 6 in turn, each with the
+      shipped checks (one answer, deduction decides every square, no shipped board under
+      rotation or reflection, unused names). Never writes games/; --out writes JSON only
+      to the path given. Prints one FRESH line; exit 0 only when made == verified == N.
 
 Breather difficulty is the solver effort of the uniqueness proof (search nodes of
 solve(n, numbers, 2)), computed from the board alone, so tests/test_breathers.gd
@@ -595,7 +600,117 @@ def check_plan(rows):
     return arrivals, scores, ideas
 
 
+FRESH_DEFAULT = 20
+FRESH_SIZES = (4, 5, 6)          # sizes cycle; 7x7 candidates are too slow for a quick run
+FRESH_TRIES = 3                  # candidates per wanted board, taken in task order
+
+
+def shipped_boards():
+    """Canonical keys and names of the shipped boards, read from the factory file only."""
+    import json
+    keys = set()
+    names = set()
+    for line in FACTORY.read_text().splitlines():
+        if line.startswith('\t{"name":'):
+            entry = json.loads(line.strip().rstrip(","))
+            keys.add(canonical(_size(entry["numbers"]), entry["numbers"]))
+            names.add(entry["name"])
+    if len(keys) != TOTAL_LEVELS:
+        raise SystemExit("could not read the %d shipped boards" % TOTAL_LEVELS)
+    return keys, names
+
+
+def _fresh_task(task):
+    n, seed = task
+    try:
+        nums, marks, nodes = build_level(n, seed)
+    except RuntimeError:
+        return None
+    return (n, nums, marks)
+
+
+def build_fresh(seed, count, shipped_keys, shipped_names):
+    """Up to `count` new boards from `seed`. Each must pass the shipped checks: exactly one
+    answer, the answer is the generated shade set, the deduction rules decide every square
+    to that answer, no shipped board under rotation or reflection, unique names."""
+    tasks = []
+    for k in range(count * FRESH_TRIES):
+        n = FRESH_SIZES[k % len(FRESH_SIZES)]
+        tasks.append((n, seed * 1000003 + k * 7919 + n))
+    with ProcessPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as ex:
+        results = list(ex.map(_fresh_task, tasks, chunksize=1))
+    name_rng = random.Random(seed)
+    names = iter(pick_names(count, shipped_names, name_rng))
+    banned = set(shipped_keys)
+    boards = []
+    for res in results:
+        if len(boards) == count:
+            break
+        if res is None:
+            continue
+        n, nums, marks = res
+        key = canonical(n, nums)
+        if key in banned:
+            continue
+        shades = [p for p in range(n * n) if marks[p]]
+        if solve(n, nums, 2)[0] != 1 or not valid_answer(n, nums, marks):
+            continue
+        deduced = solved_by(n, nums, TECHS)
+        if deduced is None or any((deduced[p] == 1) != (marks[p] == 1) for p in range(n * n)):
+            continue
+        banned.add(key)
+        boards.append({"name": next(names), "size": n, "numbers": nums, "shades": shades})
+        sys.stderr.write("fresh %3d %-18s %dx%d\n" % (len(boards), boards[-1]["name"], n, n))
+    return boards
+
+
+def fresh_main(argv):
+    import json
+    import time
+    started = time.monotonic()
+    seed = int(option(argv, "--fresh"))
+    count = int(option(argv, "--count", str(FRESH_DEFAULT)))
+    out = option(argv, "--out")
+    shipped_keys, shipped_names = shipped_boards()
+    boards = build_fresh(seed, count, shipped_keys, shipped_names)
+    verified = 0
+    shipped_duplicates = 0
+    seen = set()
+    for board in boards:
+        n = board["size"]
+        key = canonical(n, board["numbers"])
+        if key in shipped_keys:
+            shipped_duplicates += 1
+            continue
+        if key in seen:
+            continue
+        marks = [0] * (n * n)
+        for p in board["shades"]:
+            marks[p] = 1
+        if solve(n, board["numbers"], 3)[0] != 1 or not valid_answer(n, board["numbers"], marks):
+            continue
+        seen.add(key)
+        verified += 1
+    if out is not None:
+        Path(out).write_text(json.dumps(boards, ensure_ascii=False, indent=1))
+    seconds = time.monotonic() - started
+    print("FRESH hitori-grove seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(boards), verified, shipped_duplicates, seconds))
+    return 0 if len(boards) == verified == count and shipped_duplicates == 0 else 1
+
+
+def option(argv, flag, default=None):
+    if flag not in argv:
+        return default
+    index = argv.index(flag)
+    if index + 1 >= len(argv):
+        raise SystemExit("%s needs a value" % flag)
+    return argv[index + 1]
+
+
 def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     write = "--write" in sys.argv
     pool = build_pool()
     chosen = select_boards(pool)

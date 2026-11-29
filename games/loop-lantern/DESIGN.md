@@ -227,6 +227,10 @@ Estimates are **unmeasured**, set by grid size for planning only: 3 × 3 about 3
 - Target (checklist L7): 10 hours at 15 minutes a day, which is 600 min. The plan meets it within about 20 minutes.
 - Replace these estimates with the median solve time from real play before relying on them.
 
+## Content pipeline (L8)
+
+New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [--out PATH]`. It uses the generator's own candidate search and the same solver proof of a single loop, skips any board equal to a shipped one (same symmetry key), re-verifies every kept board, and writes nothing under `games/`; `--out PATH` writes JSON to that path only. The last line is `FRESH loop-lantern seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, with exit 0 only when made equals verified equals N. Fresh boards are not placed on the idea schedule, and their names ("Fresh 5x5 001") are placeholders for the content team.
+
 ## Hints, daily board and badges
 
 - **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.

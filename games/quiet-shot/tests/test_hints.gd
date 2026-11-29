@@ -7,6 +7,7 @@ const Factory = preload("res://scripts/board_factory.gd")
 const Rules = preload("res://scripts/ray_rules.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Progress = preload("res://scripts/progress.gd")
 const MAX_AIM_STEP := 5.0
 var checks: int = 0
@@ -30,6 +31,7 @@ func _initialize() -> void:
 
 func _clean() -> void:
 	HintLog.clear_all()
+	DailyBoard.clear_all()
 	if FileAccess.file_exists(Progress.FILE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
 

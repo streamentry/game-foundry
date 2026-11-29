@@ -13,6 +13,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
@@ -58,6 +60,7 @@ var board_frame: PanelContainer
 var board_grid: GridContainer
 var cells: Array = []
 var heading: Label
+var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
@@ -84,6 +87,8 @@ func _ready() -> void:
     serif = _make_serif()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()   # the player closed the app while today's board was on screen
 
 
 func _linked_level() -> int:
@@ -259,6 +264,8 @@ func _build_ui() -> void:
 
     heading = _label("", 16, INK)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     var center := CenterContainer.new()
@@ -484,6 +491,10 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var board_number: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+            var chapter_note: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+            solve_note = chapter_note if solve_note == "" else solve_note + " " + chapter_note
 
 
 ## Visual reaction only; the state above is already final.
@@ -593,10 +604,30 @@ func _enter_daily() -> void:
     daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
     state = state.duplicate(true)
     Progress.set_level(state, daily_index)
+    _resume_saved_daily()
     _load_level(0)
+    DailyBoard.save(Daily.today(), true, state)
+
+
+## Uses today's saved entries when they are for this same board and pass the game's own
+## save check. Otherwise the board stays fresh. The journey's unlocked count is kept.
+func _resume_saved_daily() -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty() or int(saved.get("level", -1)) != daily_index:
+        return
+    var candidate: Dictionary = {
+        "version": Progress.VERSION,
+        "level": daily_index,
+        "unlocked": int(state["unlocked"]),
+        "entries": saved.get("entries", null)
+    }
+    var checked: Dictionary = Progress.validated(candidate)
+    if int(checked["level"]) == daily_index:
+        state["entries"] = checked["entries"]
 
 
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     daily_index = -1
@@ -618,6 +649,8 @@ func _refresh() -> void:
     else:
         heading.text = "BOARD %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     _refresh_badges()
     _refresh_daily()
     var peers: Dictionary = _peer_indices()
@@ -699,6 +732,9 @@ func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning("Kakuro Compass progress could not be saved.")
+    if _in_daily():
+        # Today's board is kept apart from the journey save, so it survives an app restart.
+        DailyBoard.save(Daily.today(), true, state)
 
 
 func _share() -> void:

@@ -30,8 +30,14 @@ score below the mean of up to four same-band boards before them and below the ne
 Usage:
   python3 tools/levelgen/kuromasu-windows.py                      (prints the factory to stdout)
   python3 tools/levelgen/kuromasu-windows.py --write               (writes scripts/level_factory.gd)
+  python3 tools/levelgen/kuromasu-windows.py --fresh SEED [--count N] [--out PATH]
+      (QA checklist L8) makes N new boards (default 20) from SEED with the same board
+      builder and checks, skipping any board equal to a shipped one. It writes nothing
+      under games/; --out PATH writes the boards as JSON to that path only. Fresh boards
+      are not placed on the idea schedule. Final line: FRESH kuromasu-windows seed=...
 The summary (idea schedule, scores, sizes) goes to stderr.
 """
+import argparse
 import json
 import random
 import sys
@@ -695,5 +701,82 @@ def main():
     return 0
 
 
+def shipped_keys():
+    """Canonical keys of every board in the shipped factory file."""
+    text = FACTORY.read_text(encoding="utf-8")
+    return {canonical(side_of(e), {p: v for p, v in e["clues"]}) for e in parse_fixtures(text)}
+
+
+def fresh_boards(seed, count):
+    """Up to `count` verified boards for new seeds, spread over the four sides.
+
+    Each candidate goes through build_level (unique solution, checked by the solver),
+    is skipped when its canonical key matches a shipped board or an earlier fresh
+    board, and is re-verified with verify_entry before it is kept.
+    Returns (boards, duplicates_skipped, attempts).
+    """
+    seen = shipped_keys()
+    sides = (4, 5, 6, 7)
+    wanted = {n: count // len(sides) + (1 if i < count % len(sides) else 0)
+              for i, n in enumerate(sides)}
+    boards = []
+    duplicates = 0
+    attempts = 0
+    for n in sides:
+        rng = random.Random(seed + n * 1000003)
+        lo, hi = CLUE_DENSITY[n]
+        made = 0
+        tries = 0
+        while made < wanted[n] and tries < 60 * wanted[n] + 60:
+            tries += 1
+            attempts += 1
+            density = rng.uniform(hi, lo)
+            clues, black, _ = build_level(n, seed + n * 1000003 + tries * 7919, (density, density))
+            key = canonical(n, clues)
+            if key in seen:
+                duplicates += 1
+                continue
+            seen.add(key)
+            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1), "size": n,
+                           "clues": [[p, v] for p, v in sorted(clues.items())],
+                           "solution": mask_of(black)})
+            made += 1
+    return boards, duplicates, attempts
+
+
+def fresh_main(argv):
+    started = time.time()
+    parser = argparse.ArgumentParser(prog="kuromasu-windows.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = args.out.resolve()
+        if (ROOT / "games").resolve() in target.parents or target.parent == (ROOT / "games").resolve():
+            raise SystemExit("--out must not point inside games/")
+
+    boards, duplicates, attempts = fresh_boards(args.fresh, args.count)
+    made = len(boards)
+    verified_boards = [b for b in boards if verify_entry(b)]
+    verified = len(verified_boards)
+    shipped_duplicates = sum(
+        1 for b in verified_boards
+        if canonical(side_of(b), {p: v for p, v in b["clues"]}) in shipped_keys())
+    sys.stderr.write("fresh seed %d: %d attempts, %d shipped or repeated layouts skipped\n"
+                     % (args.fresh, attempts, duplicates))
+    if args.out is not None:
+        args.out.write_text(json.dumps(verified_boards, indent=1) + "\n", encoding="utf-8")
+        sys.stderr.write("wrote %s\n" % args.out)
+    seconds = time.time() - started
+    print("FRESH kuromasu-windows seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, shipped_duplicates, seconds))
+    return 0 if made == verified == args.count and shipped_duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     sys.exit(main())

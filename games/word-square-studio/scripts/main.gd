@@ -13,6 +13,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="square"
 const TITLE:String="Word Square Studio"
 const SETTINGS_PATH:String="user://settings.json"
@@ -53,6 +55,7 @@ var shown_words:VBoxContainer
 var choices:GridContainer
 var intro:Label
 var heading:Label
+var chapter_label:Label
 var badge_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -79,6 +82,9 @@ func _ready()->void:
     state=Progress.load_saved()
     _build_ui()
     _load_level(0)
+    # A board left open on the last visit (G7) comes back as today's board.
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _label(message:String,px:int,color:Color=INK)->Label:
     var item:=Label.new()
@@ -159,6 +165,8 @@ func _build_ui()->void:
     column.add_child(intro)
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
     board_grid=GridContainer.new()
@@ -282,6 +290,9 @@ func _on_solved()->void:
         Daily.record_solve(Daily.today())
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"])+1,Factory.COUNT):
+            var done:="Chapter complete: %s."%Chapters.name_of(int(state["level"])+1)
+            solve_note=(solve_note+" "+done) if solve_note!="" else done
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -305,9 +316,25 @@ func _enter_daily()->void:
     daily_index=Daily.index_for(Daily.today(),Factory.COUNT)
     state=state.duplicate(true)
     Progress.set_level(state,daily_index)
+    _resume_daily_entries()
+    DailyBoard.save(Daily.today(),true,state)
     _load_level()
 
+## Restores the entries saved for today's board (G7), if they were saved for this
+## board. The entries pass the game's own validation; anything else starts fresh.
+func _resume_daily_entries()->void:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if saved.is_empty() or int(saved.get("level",-1))!=daily_index:return
+    # The journey's unlocked count does not apply to the daily copy, so only the
+    # entries are checked here; the copy's unlocked count is never used.
+    var candidate:Dictionary=saved.duplicate(true)
+    candidate["unlocked"]=Factory.COUNT
+    var checked:Dictionary=Progress.validated(candidate)
+    if int(checked["level"])!=daily_index:return
+    state["entries"]=checked["entries"]
+
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     daily_index=-1
@@ -365,8 +392,11 @@ func _refresh()->void:
     intro.text="Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s"%[size,size,extra]
     if _in_daily():
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        chapter_label.visible=false
     else:
         heading.text="CHALLENGE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
     _refresh_badges()
     _refresh_daily()
     for child in shown_words.get_children():
@@ -472,6 +502,8 @@ func _save_reduced_motion()->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning(TITLE+" failed to save progress locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(),true,state)
 
 func _share()->void:
     var message:String=TITLE+": can you solve challenge %d?"%(int(state["level"])+1)

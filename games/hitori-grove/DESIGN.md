@@ -217,6 +217,17 @@ Estimates only; no solve time has been measured in play.
 
 The checklist target (L7) is 600 minutes. **The runway falls 28 minutes short** of it at this mix (about 5%). Matching the target would need roughly three more 7×7 boards or a longer per-board estimate. Today's board draws from the same 84, so it adds no new content.
 
+### Content pipeline (L8)
+
+`python3 tools/levelgen/hitori-grove.py --fresh SEED [--count 20] [--out PATH]` makes new boards
+from any seed with the same builder and checks (exactly one answer that the generated shade set
+matches, the deduction rules decide every square, no shipped board under rotation or reflection,
+unused names). It never writes into `games/`; `--out` writes JSON only where the caller points.
+Fresh boards skip the idea schedule and breather rule, and use sizes 4, 5 and 6 in turn (7×7 is
+left out for speed). Result line, for seed 777001: `FRESH hitori-grove seed=777001 made=20
+verified=20 shipped_duplicates=0 seconds=2.1`. Running without `--fresh` writes the same factory
+file as before, byte for byte.
+
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board. A shaded square that the answer keeps white, or a keep note on a square the answer shades, is pointed out first. Otherwise a repeated number whose other copies are already white is named as the next shade; failing that, the row or column with the most repeats still undecided is named with how many squares remain. The second press on the same board shades that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board's index (0 to 83) as their key; daily hints use `Daily.level_key(today)`.

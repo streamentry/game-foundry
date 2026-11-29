@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
@@ -16,6 +17,7 @@ func _initialize() -> void:
     call_deferred("_test")
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     for path in [Progress.FILE_PATH, SETTINGS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

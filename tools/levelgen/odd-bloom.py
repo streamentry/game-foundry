@@ -18,11 +18,16 @@ test (board 1 among the 3 easiest) holds.
 Usage:
   python3 tools/levelgen/odd-bloom.py           # plan, verify and print the schedule
   python3 tools/levelgen/odd-bloom.py --write   # also rewrite LEVELS and COUNT in pattern_factory.gd
+  python3 tools/levelgen/odd-bloom.py --fresh SEED [--count N] [--out PATH]
+      # N new boards from another seed; same builder and same verify(); never equal to a
+      # shipped board; never writes into games/ (only to --out). Prints one FRESH line.
 """
 import argparse
+import json
 import random
 import re
 import sys
+import time
 from itertools import permutations, product
 from pathlib import Path
 
@@ -340,11 +345,50 @@ def format_entry(level: Level, title: str) -> str:
             % (title, level["count"], level["field"], level["usual"], level["different"], base))
 
 
+def fresh_main(seed: int, count: int, out: str | None) -> int:
+    """New boards from `seed`: the existing candidate builder, verify() on every board,
+    and no board equal to a shipped board. Writes only to `out` (never under games/)."""
+    started = time.perf_counter()
+    if seed == SEED:
+        raise SystemExit("--fresh seed must differ from the shipped seed %d" % SEED)
+    if out is not None and (ROOT / "games") in Path(out).resolve().parents:
+        raise SystemExit("--out must not point into games/")
+    shipped = {key_of(b) for b in build()}
+    pool = [c["level"] for c in candidates()]
+    random.Random(seed).shuffle(pool)
+    made, seen = [], set()
+    for level in pool:
+        if len(made) == count:
+            break
+        key = key_of(level)
+        if key in shipped or key in seen:
+            continue
+        seen.add(key)
+        made.append(level)
+    verified = [level for level in made if not verify(level)]
+    shipped_duplicates = sum(1 for level in made if key_of(level) in shipped)
+    seconds = time.perf_counter() - started
+    if out is not None and verified == made:
+        Path(out).write_text(json.dumps({"slug": "odd-bloom", "seed": seed, "boards": made},
+                                        indent=1), encoding="utf-8")
+    print("FRESH odd-bloom seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        seed, len(made), len(verified), shipped_duplicates, seconds))
+    return 0 if len(made) == len(verified) == count and shipped_duplicates == 0 else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true",
                         help="rewrite LEVELS and COUNT in pattern_factory.gd")
+    parser.add_argument("--fresh", type=int, metavar="SEED",
+                        help="make new boards from SEED instead of the shipped plan")
+    parser.add_argument("--count", type=int, default=20, help="boards for --fresh (default 20)")
+    parser.add_argument("--out", metavar="PATH", help="--fresh only: write the boards as JSON here")
     args = parser.parse_args()
+    if args.fresh is not None:
+        if args.write:
+            parser.error("--fresh does not write pattern_factory.gd")
+        return fresh_main(args.fresh, args.count, args.out)
 
     boards = build()
     failures = []

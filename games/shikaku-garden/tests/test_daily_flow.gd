@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 ## Today's board on the real scene (QA checklist P2, P3, P4): the button is at least
 ## 44 pt tall and plays the shared board for today; the journey's position and
 ## unlocked gardens do not move; a daily solve is recorded without touching the
@@ -30,6 +31,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     Daily.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()

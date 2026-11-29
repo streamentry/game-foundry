@@ -31,9 +31,11 @@ Level plan (mirrors scripts/level_plan.gd and tests/test_level_plan.gd):
     scores below the mean of the four boards before it and below the board after.
 """
 
+import json
 import math
 import pathlib
 import random
+import re
 import sys
 
 COUNT = 200
@@ -54,6 +56,7 @@ LONG_SPAN = 3          # boards that use a long outline after its introduction
 BREATHER_EVERY = 9     # boards 9, 18, ... 198 (1-based) are breathers
 MAX_GAP = 12
 TRIES = 40000
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT_PATH = pathlib.Path(__file__).resolve().parents[2] / "games" / "good-eye" / "scripts" / "level_data.gd"
 
 # Tolerance ideas: target at or below each value. Keys match IDEA_NAMES and level_plan.gd.
@@ -560,5 +563,95 @@ def main():
             elongation(level["points"]), difficulty(level), error, angle, offset, mark))
 
 
+def shipped_signatures():
+    """Shape signatures of the boards in level_data.gd (flat points, as shipped)."""
+    text = OUT_PATH.read_text(encoding="utf-8")
+    pattern = re.compile(r'\{"name": "([^"]*)", "target": ([0-9.]+), "points": \[([^\]]*)\]\}')
+    keys = set()
+    for _name, _target, flat in pattern.findall(text):
+        values = [float(v) for v in flat.split(",")]
+        points = [(values[i], values[i + 1]) for i in range(0, len(values), 2)]
+        keys.add(signature(points))
+    count = int(re.search(r"const COUNT: int = (\d+)", text).group(1))
+    assert len(keys) == count, "shipped signatures %d, COUNT %d" % (len(keys), count)
+    return keys
+
+
+def fresh_ok(points, target, best, shipped, seen):
+    """Independent checks for one fresh outline and its best reachable cut."""
+    vertices = len(points)
+    if len(convex_hull(points)) != vertices or not 0.12 <= area(points) <= 0.5:
+        return False
+    if best is None:
+        return False
+    error, angle, offset = best
+    if angle not in reachable_angles() or round(offset * 100) not in reachable_offsets():
+        return False
+    recheck = evaluate_error(points, angle, offset)
+    if recheck is None or abs(recheck - error) > 1e-9:
+        return False
+    if error > target - MARGIN:
+        return False
+    key = signature(points)
+    return key not in shipped and key not in seen
+
+
+def fresh_main(argv):
+    """`--fresh SEED [--count N] [--out PATH]`: new outlines, never written into games/."""
+    import argparse
+    import time
+    parser = argparse.ArgumentParser(description="Make fresh verified Good Eye outlines (not shipped).")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=pathlib.Path, default=None)
+    args = parser.parse_args(argv[1:])
+    start = time.time()
+    shipped = shipped_signatures()
+    rng = random.Random(args.fresh)
+    seen = set()
+    boards = []
+    targets = [TARGET_START, 3.5, 3.0, 2.5, 2.0]
+    for k in range(args.count):
+        found = None
+        for _ in range(TRIES):
+            spec = {"corners": rng.randint(3, 8), "rect": False, "long": False}
+            target = rng.choice(targets)
+            points = make_shape(rng, spec, rng.uniform(0.06, 0.22))
+            if points is None:
+                continue
+            key = signature(points)
+            if key in shipped or key in seen:
+                continue
+            best = best_reachable(points)
+            if best is None or best[0] > target - MARGIN:
+                continue
+            found = (points, target, best)
+            break
+        if found is None:
+            continue
+        points, target, best = found
+        seen.add(signature(points))
+        boards.append({"points": [[round(x, 3), round(y, 3)] for x, y in points],
+                       "target": target, "best": list(best)})
+    verified = 0
+    for board in boards:
+        pts = [tuple(p) for p in board["points"]]
+        if fresh_ok(pts, board["target"], tuple(board["best"]), shipped, set()):
+            verified += 1
+    duplicates = sum(1 for board in boards if signature([tuple(p) for p in board["points"]]) in shipped)
+    if args.out is not None:
+        out = args.out.resolve()
+        if ROOT / "games" in out.parents:
+            print("refusing to write under games/: %s" % out, file=sys.stderr)
+            return 2
+        out.write_text(json.dumps(boards, separators=(",", ":")) + "\n", encoding="utf-8")
+    made = len(boards)
+    print("FRESH good-eye seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, duplicates, time.time() - start))
+    return 0 if made == verified == args.count and duplicates == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
     main()

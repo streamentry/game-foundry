@@ -8,6 +8,7 @@ extends SceneTree
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
@@ -30,6 +31,7 @@ func _initialize() -> void:
 
 func _cleanup() -> void:
     Daily.clear_all()
+    DailyBoard.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()
     for suffix in ["", ".tmp"]:

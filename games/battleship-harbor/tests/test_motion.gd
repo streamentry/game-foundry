@@ -3,6 +3,7 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 var checks: int = 0
 var failures: int = 0
@@ -17,6 +18,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _cleanup() -> void:
+    DailyBoard.clear_all()
     for path in [Progress.FILE_PATH, Progress.FILE_PATH + ".tmp", SETTINGS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

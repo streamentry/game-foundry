@@ -10,6 +10,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="akari"
 ## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
 const BOARD_WIDTH:float=343.0
@@ -41,6 +43,7 @@ var history:Array=[]
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
+var chapter_label:Label
 var badge_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -59,6 +62,7 @@ func _ready()->void:
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):_toggle_daily()
 
 func _load_reduced_motion()->bool:
     if not FileAccess.file_exists(SETTINGS_PATH):return false
@@ -160,6 +164,8 @@ func _build_ui()->void:
     column.add_child(_label("Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
     var center:=CenterContainer.new()
@@ -303,6 +309,13 @@ func _on_solved()->void:
         Daily.record_solve(Daily.today())
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        var board:int=int(state["level"])+1
+        if Chapters.is_last_in_chapter(board,Factory.COUNT):
+            solve_note=_joined(solve_note,"Chapter complete: %s."%Chapters.name_of(board))
+
+## Joins two short sentences with one space, skipping an empty first one.
+func _joined(first:String,second:String)->String:
+    return second if first=="" else first+" "+second
 
 func _hint()->void:
     var hint:Dictionary=Hints.next_hint(level,state["entries"],solution)
@@ -371,9 +384,22 @@ func _enter_daily()->void:
     daily_index=Daily.index_for(Daily.today(),Factory.COUNT)
     state=state.duplicate(true)
     Progress.set_level(state,daily_index)
+    _resume_daily()
     _load_level()
+    DailyBoard.save(Daily.today(),true,state)
+
+## Restores today's board from its own save when that save passes the game's validation
+## and is for today's index. The journey's unlocked count is not checked here: validated()
+## is given the full count, and a rejected save comes back as fresh() with unlocked 1.
+func _resume_daily()->void:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if saved.is_empty():return
+    var checked:Dictionary=Progress.validated(saved.merged({"unlocked":Factory.COUNT},true))
+    if int(checked["unlocked"])!=Factory.COUNT or int(checked["level"])!=daily_index:return
+    state["entries"]=checked["entries"]
 
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     daily_index=-1
@@ -403,6 +429,9 @@ func _refresh()->void:
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
     else:
         heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    var on_journey:bool=not _in_daily()
+    chapter_label.visible=on_journey
+    chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if on_journey else ""
     _refresh_badges()
     _refresh_daily()
     var filled:int=0
@@ -485,6 +514,7 @@ func _refresh()->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning(TITLE+" failed to save local progress.")
+    if _in_daily() and not DailyBoard.save(Daily.today(),true,state):push_warning(TITLE+" failed to save today's board.")
 
 func _share()->void:
     var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)

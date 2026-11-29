@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 ## Undo returns the exact state (QA checklist G4). On the real scene: up to 1,000 effective random
 ## moves (a tap on a random empty square, then a random digit 0-4 with 0 = Erase). Each move that
 ## changes the board is undone and the snapshot must match what it was before the move.
@@ -26,6 +27,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _cleanup() -> void:
+    DailyBoard.clear_all()
     Daily.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()

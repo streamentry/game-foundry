@@ -37,12 +37,20 @@ Usage:
   python3 tools/levelgen/quiet-camp.py --write
       writes LEVELS and COUNT of games/quiet-camp/scripts/level_factory.gd after every check
       has passed. The output is deterministic (fixed seed).
+  python3 tools/levelgen/quiet-camp.py --fresh SEED [--count N] [--out PATH]
+      makes N new boards (default 20) from SEED with the same builder and the same
+      uniqueness, rule and symmetry checks, rejecting any board equal to a shipped one.
+      Nothing under games/ is written; --out PATH writes the boards as JSON to that path.
+      Prints one FRESH line and exits 0 only when made == verified == N. Fresh boards do not
+      follow the idea schedule or the breather rules.
 """
 from __future__ import annotations
 
+import json
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,6 +82,7 @@ IDEA_NAMES = {
     "trees7": "seven trees",
 }
 MAX_GAP = 12
+FRESH_POOL_PER_TIER = 400  # smaller pool for --fresh (kept under five minutes)
 BREATHERS = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108]
 
 NAMES = [
@@ -506,14 +515,14 @@ def check_breathers(entries: list[dict]) -> list[int]:
 
 # ---------------------------------------------------------------- pool and schedule
 
-def build_pool(rng: random.Random) -> list[dict]:
-    keys: set = set()
+def build_pool(rng: random.Random, keys: set | None = None, per_tier: int = POOL_PER_TIER) -> list[dict]:
+    keys = set() if keys is None else keys
     pool = []
     for n, kmin, kmax in TIERS:
         for k in range(kmin, kmax + 1):
             kept = 0
             tries = 0
-            while kept < POOL_PER_TIER and tries < 20 * POOL_PER_TIER:
+            while kept < per_tier and tries < 20 * per_tier:
                 tries += 1
                 level = random_level(rng, n, k, keys)
                 if level is None:
@@ -630,7 +639,77 @@ def write_factory(entries: list[dict], names: list[str]) -> None:
     FACTORY.write_text(text, encoding="utf-8")
 
 
+def shipped_keys() -> set:
+    """Canonical keys of the boards in games/quiet-camp/scripts/level_factory.gd."""
+    text = FACTORY.read_text(encoding="utf-8")
+    keys = set()
+    for chunk in text.split('{"name": "')[1:]:
+        n = int(re.search(r'"n": (\d+)', chunk).group(1))
+        trees_part = re.search(r'"trees": (\[\[.*?\]\])', chunk).group(1)
+        answer_part = re.search(r'"answer":(\[\[.*?\]\])', chunk).group(1)
+        trees = [int(r) * n + int(c) for r, c in re.findall(r"\[(\d+),(\d+)\]", trees_part)]
+        tents = [int(r) * n + int(c) for r, c in re.findall(r"\[(\d+),(\d+)\]", answer_part)]
+        keys.add(canonical(n, sorted(trees), sorted(tents)))
+    return keys
+
+
+def fresh(seed: int, count: int, out: Path | None) -> int:
+    """Make `count` new boards from `seed`, each through verify() and the deduction check, and
+    rejecting any board whose canonical key is a shipped board or already picked."""
+    started = time.time()
+    shipped = shipped_keys()
+    rng = random.Random(seed)
+    pool = build_pool(rng, set(shipped), FRESH_POOL_PER_TIER)
+    picked = rng.sample(pool, count) if len(pool) >= count else list(pool)
+    verified: list[dict] = []
+    seen: set = set()
+    shipped_duplicates = 0
+    for level in picked:
+        key = canonical(level["n"], level["trees"], level["tents"])
+        if key in shipped:
+            shipped_duplicates += 1
+            continue
+        if key in seen:
+            continue
+        try:
+            verify(level)
+            assert deduce(level["n"], level["trees"], level["rows"], level["cols"], TECHNIQUES) is not None
+        except AssertionError as error:
+            sys.stderr.write("fresh board rejected: %s\n" % error)
+            continue
+        seen.add(key)
+        verified.append(level)
+    if out is not None:
+        boards = [{
+            "n": e["n"],
+            "trees": [[t // e["n"], t % e["n"]] for t in e["trees"]],
+            "tents": [[t // e["n"], t % e["n"]] for t in e["tents"]],
+            "rows": e["rows"],
+            "cols": e["cols"],
+        } for e in verified]
+        out.write_text(json.dumps(boards), encoding="utf-8")
+    seconds = round(time.time() - started, 1)
+    print("FRESH quiet-camp seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%s" % (
+        seed, len(picked), len(verified), shipped_duplicates, seconds))
+    return 0 if len(picked) == count and len(verified) == count and shipped_duplicates == 0 else 1
+
+
+def _option(name: str, default: str | None) -> str | None:
+    args = sys.argv[1:]
+    if name not in args:
+        return default
+    index = args.index(name)
+    if index + 1 >= len(args):
+        raise SystemExit("%s needs a value" % name)
+    return args[index + 1]
+
+
 def main() -> int:
+    if "--fresh" in sys.argv[1:]:
+        seed = int(_option("--fresh", "0"))
+        count = int(_option("--count", "20"))
+        out_text = _option("--out", None)
+        return fresh(seed, count, Path(out_text) if out_text else None)
     rng = random.Random(SEED)
     pool = build_pool(rng)
     entries = schedule(pool)

@@ -8,6 +8,7 @@ const Rules = preload("res://scripts/rules.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 var checks: int = 0
 var failures: int = 0
 
@@ -28,6 +29,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+	DailyBoard.clear_all()
 	HintLog.clear_all()
 	if FileAccess.file_exists(Progress.FILE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))

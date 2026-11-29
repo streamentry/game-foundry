@@ -10,6 +10,8 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const MODE: String = "battleship-harbor"
 const TITLE: String = "Battleship Harbor"
@@ -56,6 +58,7 @@ var prev_button: Button
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
+var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
@@ -69,6 +72,8 @@ func _ready() -> void:
     motion.reduced_motion = reduced_motion
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _load_reduced_motion() -> bool:
     if not FileAccess.file_exists(SETTINGS_PATH):
@@ -185,6 +190,8 @@ func _build_ui() -> void:
     column.add_child(_label("Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     var centered := CenterContainer.new()
@@ -443,6 +450,9 @@ func _on_solved() -> void:
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+            var chapter_note: String = "Chapter complete: %s." % Chapters.name_of(int(state["level"]))
+            solve_note = (solve_note + " " + chapter_note) if solve_note != "" else chapter_note
 
 func _in_daily() -> bool:
     return not journey_state.is_empty()
@@ -464,10 +474,24 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
-    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    _restore_daily_entries(index)
     _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+## Keeps the entries saved for today's board when they pass the journey's own
+## validation and belong to this board; otherwise today's board starts fresh.
+func _restore_daily_entries(index: int) -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["level"]) == index:
+        state["entries"] = checked["entries"]
 
 func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
     state = journey_state
     journey_state = {}
     _load_level()
@@ -552,6 +576,8 @@ func _refresh() -> void:
     else:
         heading.text = "PUZZLE %d OF %d  •  %s" % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = Chapters.line(int(state["level"]), Factory.COUNT) if not _in_daily() else ""
     _refresh_badges()
     _refresh_daily()
     var filled: int = 0
@@ -637,6 +663,8 @@ func _refresh() -> void:
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
 
 func _save() -> void:
+    if _in_daily() and not DailyBoard.save(Daily.today(), true, state):
+        push_warning(TITLE + " could not save today's board locally.")
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
         push_warning(TITLE + " could not save progress locally.")

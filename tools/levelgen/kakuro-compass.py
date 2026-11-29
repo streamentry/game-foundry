@@ -615,7 +615,113 @@ def breather_report(entries: list[dict[str, Any]]) -> tuple[list[str], list[tupl
     return failures, rows
 
 
+FRESH_WANT = {5: 12, 6: 12, 7: 12}
+FRESH_DEFAULT_COUNT = 20
+
+
+def shipped_entries() -> list[dict[str, Any]]:
+    """Shipped boards, read from the FIXTURES list in level_factory.gd (read only)."""
+    text = FACTORY.read_text()
+    start = text.index("const FIXTURES: Array = [")
+    end = text.index("\n]\n\n\nstatic func make")
+    body = text[start:end]
+    entries: list[dict[str, Any]] = []
+    pattern = re.compile(
+        r'\{"name":"([^"]+)",\s*"mask":\[(.*?)\],\s*"clues":\[(.*?)\],\s*"answer":\[(.*?)\]\}', re.S)
+    for match in pattern.finditer(body):
+        mask = re.findall(r'"([#.]+)"', match.group(2))
+        clues = [[a, int(b), int(c), int(d)]
+                 for a, b, c, d in re.findall(r'\["([AD])",(\d+),(\d+),(\d+)\]', match.group(3))]
+        answer = [[int(a), int(b), int(c)]
+                  for a, b, c in re.findall(r'\[(\d+),(\d+),(\d+)\]', match.group(4))]
+        entries.append({"name": match.group(1), "mask": mask, "clues": clues, "answer": answer})
+    return entries
+
+
+def fresh_main(argv: list[str]) -> None:
+    """--fresh SEED [--count N] [--out PATH]: new verified boards that are not shipped boards.
+
+    Uses the same pool builder and checks as shipped boards. Does not follow the idea schedule
+    or breather rule (fresh boards need not). Writes nothing under games/.
+    """
+    import argparse
+    import time
+
+    parser = argparse.ArgumentParser(prog="kakuro-compass.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=FRESH_DEFAULT_COUNT)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = args.out.resolve()
+        if (ROOT / "games").resolve() in target.parents or target == (ROOT / "games").resolve():
+            raise SystemExit("--out must not point into games/")
+
+    started = time.monotonic()
+    shipped = shipped_entries()
+    shipped_keys = {signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) for e in shipped}
+    shipped_names = {e["name"] for e in shipped}
+
+    rng = random.Random(args.fresh)
+    seen: set[tuple] = set(shipped_keys)   # shipped layouts are never generated again
+    pools: list[list[dict[str, Any]]] = []
+    for tier in POOL_TIERS:
+        made_pool, attempts = gen_pool(tier["size"], FRESH_WANT[tier["size"]], rng, tier, seen)
+        print("fresh pool %dx%d: %d attempts, %d new layouts"
+              % (tier["size"], tier["size"], attempts, len(made_pool)), file=sys.stderr)
+        pools.append(made_pool)
+
+    # Round-robin over the size bands so the new set mixes 5x5, 6x6 and 7x7 boards.
+    chosen: list[dict[str, Any]] = []
+    position = [0] * len(pools)
+    while len(chosen) < args.count and any(position[k] < len(pools[k]) for k in range(len(pools))):
+        for k in range(len(pools)):
+            if len(chosen) >= args.count:
+                break
+            if position[k] < len(pools[k]):
+                chosen.append(pools[k][position[k]])
+                position[k] += 1
+    made = len(chosen)
+
+    verified_entries: list[dict[str, Any]] = []
+    chosen_keys: set[tuple] = set()
+    for candidate in chosen:
+        errors, _, _ = verify_entry(candidate)
+        key = signature(candidate["mask"], runs_from_clues(candidate["mask"], candidate["clues"]))
+        if errors:
+            print("reject (verify): " + "; ".join(errors), file=sys.stderr)
+            continue
+        if key in shipped_keys or key in chosen_keys:
+            print("reject (duplicate)", file=sys.stderr)
+            continue
+        chosen_keys.add(key)
+        verified_entries.append(candidate)
+
+    named = assign_names(verified_entries, shipped_names)
+    shipped_duplicates = sum(
+        1 for e in named
+        if signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) in shipped_keys)
+    verified = len(named)
+
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        rows = [{"name": e["name"], "mask": e["mask"], "clues": e["clues"], "answer": e["answer"]}
+                for e in named]
+        args.out.write_text(json.dumps(rows, indent=1) + "\n")
+        print("wrote %s" % args.out, file=sys.stderr)
+
+    seconds = time.monotonic() - started
+    print("FRESH kakuro-compass seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (args.fresh, made, verified, shipped_duplicates, seconds))
+    raise SystemExit(0 if made == verified == args.count and shipped_duplicates == 0 else 1)
+
+
 def main() -> None:
+    if "--fresh" in sys.argv:
+        fresh_main(sys.argv[1:])
+        return
     write = "--write" in sys.argv
     text = FACTORY.read_text()
     failures: list[str] = []

@@ -21,6 +21,7 @@ Run from anywhere:  python3 tools/levelgen/bridge-isles.py [--check]
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 SEED = 20261129
@@ -355,10 +356,10 @@ def tags(level):
     return found
 
 
-def generate_band(rng, islands, seen_keys):
+def generate_band(rng, islands, seen_keys, pool_size=POOL_PER_BAND):
     pool = []
     attempts = 0
-    while len(pool) < POOL_PER_BAND:
+    while len(pool) < pool_size:
         attempts += 1
         if attempts > ATTEMPT_LIMIT:
             raise SystemExit("could not build a pool for %d islands (%d found)" % (islands, len(pool)))
@@ -568,5 +569,95 @@ def main(check_only=False):
     return 0
 
 
+def shipped_boards():
+    """The boards in level_factory.gd, read back from its one-line FIXTURES entries."""
+    boards = []
+    for line in FACTORY.read_text().splitlines():
+        text = line.strip()
+        if text.startswith('{"name"'):
+            boards.append(json.loads(text.rstrip(",")))
+    return boards
+
+
+def fresh_shares(count):
+    """Boards per island band, in proportion to BAND_SIZES (largest remainder)."""
+    total = sum(BAND_SIZES.values())
+    raw = {n: count * BAND_SIZES[n] / total for n in BAND_SIZES}
+    shares = {n: int(raw[n]) for n in BAND_SIZES}
+    order = sorted(BAND_SIZES, key=lambda n: raw[n] - shares[n], reverse=True)
+    for n in order[:count - sum(shares.values())]:
+        shares[n] += 1
+    return shares
+
+
+def fresh_names(rng, used, need):
+    """Names for fresh boards: unused combinations first. The 192 prefix and suffix
+    combinations are nearly all shipped already, so the rest are reused from them (distinct
+    within the fresh set). A caller who adopts a fresh board renames it if it clashes."""
+    combos = ["%s %s" % (p, s) for p in NAME_PREFIXES for s in NAME_SUFFIXES]
+    combos = [c for c in combos if 9 <= len(c) <= 16]
+    rng.shuffle(combos)
+    fresh_first = [c for c in combos if c not in used] + [c for c in combos if c in used]
+    if len(fresh_first) < need:
+        raise SystemExit("not enough name combinations for %d boards" % need)
+    return fresh_first[:need]
+
+
+def fresh(seed, count=20, out=None):
+    """Make `count` new boards from `seed` with the same builder and checks as the shipped set.
+
+    Never writes into games/. Writes the boards as JSON only to `out` when given.
+    Returns 0 only when made == verified == count.
+    """
+    started = time.time()
+    shipped = shipped_boards()
+    shipped_keys = {canonical(b["nodes"], b["clues"]) for b in shipped}
+    seen = set(shipped_keys)
+    rng = random.Random(seed)
+    boards = []
+    for islands, need in fresh_shares(count).items():
+        if need:
+            boards.extend(generate_band(rng, islands, seen, pool_size=need))
+    for lv, name in zip(boards, fresh_names(random.Random(seed + 1), {b["name"] for b in shipped}, len(boards))):
+        lv["name"] = name
+    made = len(boards)
+    verified = 0
+    for lv in boards:
+        try:
+            verify([lv])
+        except AssertionError as problem:
+            print("rejected: %s" % problem)
+            continue
+        verified += 1
+    shipped_duplicates = sum(1 for lv in boards if canonical(lv["nodes"], lv["clues"]) in shipped_keys)
+    if out:
+        Path(out).write_text(json.dumps([{k: lv[k] for k in ("name", "nodes", "clues", "edges", "bridges")}
+                                         for lv in boards], indent=1) + "\n")
+    seconds = time.time() - started
+    print("FRESH bridge-isles seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, made, verified, shipped_duplicates, seconds))
+    return 0 if made == verified == count and shipped_duplicates == 0 else 1
+
+
+def fresh_cli(argv):
+    args = argv[argv.index("--fresh") + 1:]
+    if not args or not args[0].isdigit():
+        raise SystemExit("usage: bridge-isles.py --fresh SEED [--count N] [--out PATH]")
+    seed, count, out = int(args[0]), 20, None
+    rest = args[1:]
+    for i in range(0, len(rest), 2):
+        if rest[i] == "--count" and i + 1 < len(rest) and rest[i + 1].isdigit():
+            count = int(rest[i + 1])
+        elif rest[i] == "--out" and i + 1 < len(rest):
+            out = rest[i + 1]
+            if Path(out).resolve().is_relative_to((FACTORY.parents[2]).resolve()):
+                raise SystemExit("refusing to write into games/: %s" % out)
+        else:
+            raise SystemExit("unknown argument: %s" % rest[i])
+    return fresh(seed, count, out)
+
+
 if __name__ == "__main__":
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_cli(sys.argv))
     sys.exit(main(check_only="--check" in sys.argv))

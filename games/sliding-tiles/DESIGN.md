@@ -208,6 +208,10 @@ The checklist target (L7) is about 600 minutes. **The runway falls short by abou
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 180)`. Pressing it copies the journey state aside and plays the daily board in that copy. Previous and Next are disabled. The journey is not written while the daily board is open, so its position and unlocked boards never move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every change. A daily solve calls `Daily.record_solve`; the streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 180)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board). Daily solves do not count toward badges. A solve is recorded when it happens; undoing the move afterwards does not take the badge, the unlocked board or the streak back.
 
+## Content pipeline (L8)
+
+`python3 tools/levelgen/sliding-tiles.py --fresh SEED [--count 20]` makes new boards from SEED in the shipped depth band (12 to 26 moves) and runs the same checks as shipped boards: a permutation, exact shortest depth by an independent search, a legal reference solution, no symmetric duplicate of any shipped board, and unique names. It never writes into `games/`; `--out PATH` writes the boards as JSON to a path you give. Result line, seed 20261201: `FRESH sliding-tiles seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.6`. Names and starts come from the existing word pools, so no new hand-written content is needed.
+
 ## Events
 
 The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.

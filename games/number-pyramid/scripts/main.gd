@@ -10,6 +10,8 @@ const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const SETTINGS_PATH:String="user://settings.json"
 const MODE:String="pyramid"
 const TITLE:String="Number Pyramid"
@@ -47,6 +49,7 @@ var hint_button:Button
 var badge_label:Label
 var daily_button:Button
 var daily_label:Label
+var chapter_label:Label
 ## The saved journey while a daily board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
 var journey_state:Dictionary={}
@@ -58,6 +61,9 @@ func _ready()->void:
     _load_settings()
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (QA G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _load_settings()->void:
     motion.reduced_motion=false
@@ -164,6 +170,8 @@ func _build_ui()->void:
     column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
     var centered:=CenterContainer.new()
@@ -388,6 +396,8 @@ func _refresh()->void:
         heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
     else:
         heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    chapter_label.visible=not _in_daily()
+    chapter_label.text="" if _in_daily() else Chapters.line(int(state["level"]),Factory.COUNT)
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
@@ -464,6 +474,8 @@ func _on_solved()->void:
         Daily.record_solve(Daily.today())
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]),Factory.COUNT):
+            solve_note=(solve_note+" Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -485,10 +497,26 @@ func _toggle_daily()->void:
 func _enter_daily()->void:
     journey_state=state.duplicate(true)
     state=state.duplicate(true)
-    Progress.set_level(state,Daily.index_for(Daily.today(),Factory.COUNT))
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    Progress.set_level(state,index)
+    var saved:Dictionary=_saved_daily(index)
+    if not saved.is_empty():state["entries"]=saved["entries"]
     _load_level()
+    DailyBoard.save(Daily.today(),true,state)
+
+## Today's saved entries for board `index`, when they pass the journey's own save
+## validation (never trusted as read). Returns {} otherwise, so the board starts fresh.
+func _saved_daily(index:int)->Dictionary:
+    var raw:Dictionary=DailyBoard.state_for(Daily.today())
+    if raw.is_empty():return {}
+    raw["unlocked"]=Factory.COUNT   # validation only; the journey's unlocked is kept
+    var checked:Dictionary=Progress.validated(raw)
+    # validated() falls back to fresh() (unlocked 1) when the save is not valid.
+    if int(checked["unlocked"])!=Factory.COUNT or int(checked["level"])!=index:return {}
+    return checked
 
 func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
     state=journey_state
     journey_state={}
     _load_level()
@@ -509,6 +537,7 @@ func _refresh_daily()->void:
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning(TITLE+" could not save its offline progress.")
+    if _in_daily():DailyBoard.save(Daily.today(),true,state)
 
 func _share()->void:
     var message:String=TITLE+": try puzzle %d"%(int(state["level"])+1)

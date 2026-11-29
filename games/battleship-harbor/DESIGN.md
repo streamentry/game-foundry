@@ -212,10 +212,18 @@ Source: `scripts/level_factory.gd` (150 fixtures, read from the data; "givens" =
 - Checklist target: 10 hours at 15 minutes a day. At 15 minutes a day, 10.0 hours covers about 40 days.
 - Today's board draws from these same 150 boards, so it adds no new content.
 
+## Chapters (L9)
+
+Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 names, in order, such as Dawn Harbor, Breakwater Walk, Winter Pier). A journey board shows "Chapter N of 15 · name" in a small muted line under the heading; today's board shows none. The solve line of a chapter's last board (boards 10, 20, ... and 150) adds "Chapter complete: name." Checked by `tests/test_chapters.gd`.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/battleship-harbor.py --fresh SEED [--count 20] [--out PATH]` makes new boards from SEED with the same candidate builder and the same checks as the shipped set: unique solution, the rules mirror, and no repeat under symmetry. A fleet class that a shipped board already uses is never picked. Fresh boards do not follow the idea schedule. The mode writes nothing under `games/`; `--out` writes JSON only to the path given. Result for seed 20261201: `FRESH battleship-harbor seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=40.1`. Without `--fresh` the generator output is byte-identical to before.
+
 ## Hints, daily board and badges
 
 - **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`):** two presses on the same board. The first press points at a mistake first (a ship on water, or water on a ship), then at the row or column whose open squares must all be ships, otherwise the line with the fewest open squares. Nothing changes on the first press. The second press, with the board unchanged, reveals one ship square through the normal move path, so Undo works. Water is never revealed. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
-- **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), Factory.COUNT)` picks one of the 150 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve.
+- **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), Factory.COUNT)` picks one of the 150 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve. Today's board survives closing the app: while it is open, its state is saved apart from the journey in `user://daily_board.json` (`scripts/daily_board.gd`) and reopens on launch with the same entries; "Back to my boards" saves it as closed.
 - **Badges (`scripts/milestones.gd`):** only journey solves count. Each new distinct board calls `Milestones.record`, which returns a badge line at 10, 25, 50 and all 150 boards ("Every Board"). The badge label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ", refreshed on every solve and level change.
 
 ## Events

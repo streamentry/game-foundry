@@ -202,6 +202,10 @@ Gaps between introductions: 9, 9, 9, 9, 9, 9, 6, 12, 12, 12, 12, 9 boards. Each 
 - Estimates, not measured: 3 minutes per 5×5 board and 6 minutes per 6×6 board. 60 × 3 + 70 × 6 = 180 + 420 = 600 minutes, about 10 hours.
 - Checklist target: 10 hours at 15 minutes a day. **Met on the estimate**, not measured.
 
+## Content pipeline (L8)
+
+New boards: `python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count 20] [--out PATH]`. The generator has no random picture source, so each fresh board is a shipped picture with 1 to 3 squares flipped (seeded). Each one must pass the same checks as the shipped set: playable, a unique solution by exhaustive search, line-logic solvable, distinct under symmetry from shipped and earlier boards, and the stored-board verification. Shipped boards are skipped. The command writes nothing under `games/`; `--out PATH` writes JSON to that path only. The last line is `FRESH nonogram-canvas seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, with exit 0 only when made equals verified equals N. The pictures are not art-reviewed; review them before use, and their names ("Fresh 5x5 001") are placeholders for the content team.
+
 ## Hints, daily board and badges
 
 - **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). Every board is finished by line logic, so every reveal names a line and its clue.

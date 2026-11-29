@@ -36,6 +36,12 @@ Two idea-introduced boards are followed by two boards that reuse the idea. Conse
 boards differ in their given squares and by at least 6 dots.
 
 Usage:
+  python3 tools/levelgen/renzoku-meadow.py --fresh SEED [--count N] [--out PATH]
+      makes N new boards (default 20) from SEED: candidates from the same builder (build_pool),
+      minus every shipped board under the symmetry key, checked with the exhaustive solver
+      (one solution, equal to the stored solution). Nothing under games/ is written; --out
+      writes the boards as JSON to that path. Prints one FRESH line and exits 0 only when
+      made == verified == N. Fresh boards are not placed on the idea schedule or breathers.
   python3 tools/levelgen/renzoku-meadow.py --write
       Rewrites games/renzoku-meadow/scripts/level_factory.gd (and prints the plan to stderr).
   python3 tools/levelgen/renzoku-meadow.py > games/renzoku-meadow/scripts/level_factory.gd
@@ -47,6 +53,7 @@ import itertools
 import json
 import random
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -532,7 +539,66 @@ def check_breathers(scores: list[int]) -> None:
             raise SystemExit("no breather at board %d" % p)
 
 
+def shipped_keys() -> set:
+    """Canonical keys of the boards in games/renzoku-meadow/scripts/level_factory.gd."""
+    text = FACTORY.read_text(encoding="utf-8")
+    block = text.split("const FIXTURES:Array=[\n", 1)[1].split("\n]\nstatic func make", 1)[0]
+    keys = set()
+    for line in block.splitlines():
+        line = line.strip().rstrip(",")
+        if line:
+            entry = json.loads(line)
+            keys.add(canonical(entry["dots"], entry["givens"]))
+    return keys
+
+
+def fresh(seed: int, count: int, out: Path | None) -> int:
+    started = time.time()
+    shipped = shipped_keys()
+    pool, _coverage = build_pool()
+    candidates = [c for c in pool if c["key"] not in shipped]
+    rng = random.Random(seed)
+    picked = rng.sample(candidates, count) if len(candidates) >= count else list(candidates)
+    verified: list[dict] = []
+    seen: set = set()
+    for c in picked:
+        key = canonical(c["dots"], c["givens"])
+        count_found, first = solve(c["dots"], c["givens"])
+        if key in shipped or key in seen:
+            continue
+        if count_found != 1 or first != c["solution"]:
+            sys.stderr.write("fresh board rejected: solver count %d\n" % count_found)
+            continue
+        seen.add(key)
+        verified.append(c)
+    shipped_duplicates = sum(1 for c in picked if canonical(c["dots"], c["givens"]) in shipped)
+    if out is not None:
+        boards = [{"dots": c["dots"], "givens": c["givens"], "solution": c["solution"]} for c in verified]
+        out.write_text(json.dumps(boards), encoding="utf-8")
+    seconds = round(time.time() - started, 1)
+    print("FRESH renzoku-meadow seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%s" % (
+        seed, len(picked), len(verified), shipped_duplicates, seconds))
+    ok = len(picked) == count and len(verified) == count and shipped_duplicates == 0
+    return 0 if ok else 1
+
+
 def main() -> int:
+    if "--fresh" in sys.argv:
+        args = sys.argv[1:]
+
+        def option(name: str, default: str | None) -> str | None:
+            if name not in args:
+                return default
+            index = args.index(name)
+            if index + 1 >= len(args):
+                raise SystemExit("%s needs a value" % name)
+            return args[index + 1]
+
+        seed = int(option("--fresh", "0"))
+        if seed == SEED:
+            raise SystemExit("--fresh needs a seed different from the shipped seed %d" % SEED)
+        out_text = option("--out", None)
+        return fresh(seed, int(option("--count", "20")), Path(out_text) if out_text else None)
     write = "--write" in sys.argv
     pool, coverage = build_pool()
     ideas = build_pool.ideas  # type: ignore[attr-defined]

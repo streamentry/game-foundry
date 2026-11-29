@@ -14,11 +14,20 @@ board where each idea first appears; a board may use only ideas introduced so fa
 Default: print the complete games/shikaku-garden/scripts/level_factory.gd to stdout.
 --write: rewrite that factory file in place. The summary goes to stderr.
 --probe: print candidate counts per size and tag set (no file written).
+--fresh SEED [--count N] [--out PATH]: L8, N new verified boards (default 20) that are not
+shipped boards. Boards are drawn from pools of the same builder and checks (unique solution,
+areas, canonical key) at one fixed size rotation; no idea schedule is applied. Names come from
+the spare entries of NAME_POOL (those after the 100 shipped names); boards past the spare
+names carry no name. Writes nothing under games/; --out writes JSON only to a path given.
+Prints one final line: FRESH shikaku-garden seed=... made=... verified=... shipped_duplicates=...
 
 Run from anywhere:  python3 tools/levelgen/shikaku-garden.py [--write]
 """
+import json
 import random
+import re
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -557,7 +566,81 @@ def probe(rng):
             sys.stderr.write("   %4d  %s\n" % (k, ",".join(sorted(tags)) or "(none)"))
 
 
+# ---- fresh boards (L8) ---------------------------------------------------------------
+
+FRESH_TILINGS = {4: 20000, 5: 60000, 6: 60000, 7: 20000}
+FRESH_SIZES = (4, 5, 6, 7)
+
+
+def shipped_keys():
+    """Canonical keys of the shipped boards, read from the factory file's entries."""
+    text = FACTORY.read_text(encoding="utf-8")
+    entries = re.findall(r'"n": (\d+),\s*"clues": \[(.*?)\],\s*"solution"', text, re.S)
+    assert len(entries) == COUNT, "expected %d shipped entries, found %d" % (COUNT, len(entries))
+    keys = set()
+    for n, clues_text in entries:
+        clues = [tuple(int(x) for x in t) for t in re.findall(r"\[(\d+),(\d+),(\d+)\]", clues_text)]
+        keys.add(canonical(int(n), clues))
+    return keys
+
+
+def fresh_main(argv):
+    def option(name, default):
+        return argv[argv.index(name) + 1] if name in argv else default
+
+    seed = int(option("--fresh", "0"))
+    count = int(option("--count", "20"))
+    out = option("--out", None)
+    if count < 1:
+        sys.stderr.write("--count must be at least 1\n")
+        return 2
+    if out is not None and str(Path(out).resolve()).startswith(str((FACTORY.parents[2]).resolve())):
+        sys.stderr.write("--out must not point into games/\n")
+        return 2
+
+    started = time.time()
+    shipped = shipped_keys()
+    spare_names = NAME_POOL[COUNT:]
+    rng = random.Random(seed)
+    pools = {n: pool_for(n, rng, FRESH_TILINGS[n]) for n in FRESH_SIZES}
+    made = []
+    made_keys = set()
+    for i in range(count):
+        n = FRESH_SIZES[i % len(FRESH_SIZES)]
+        options = [c for c in pools[n] if c["key"] not in shipped and c["key"] not in made_keys]
+        if not options:
+            sys.stderr.write("no unused %dx%d candidate left for fresh board %d\n" % (n, n, i + 1))
+            break
+        cand = rng.choice(options)
+        made.append(cand)
+        made_keys.add(cand["key"])
+        sys.stderr.write("fresh board %3d side %d score %5d\n" % (len(made), n, cand["score"]))
+
+    boards = []
+    verified = 0
+    for i, cand in enumerate(made):
+        level = cand["level"]
+        clues = [tuple(c) for c in level["clues"]]
+        ok = (check_solution(level) and all(a >= 2 for _, _, a in clues)
+              and count_solutions(level["n"], clues, 2) == 1)
+        verified += ok
+        boards.append({"name": spare_names[i] if i < len(spare_names) else None,
+                       "n": level["n"], "clues": level["clues"], "solution": level["solution"],
+                       "verified": ok, "tags": sorted(cand["tags"])})
+    shipped_duplicates = sum(1 for cand in made if cand["key"] in shipped)
+
+    if out is not None:
+        Path(out).write_text(json.dumps({"slug": "shikaku-garden", "seed": seed,
+                                         "boards": boards}, indent=1), encoding="utf-8")
+    seconds = time.time() - started
+    print("FRESH shikaku-garden seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(made), verified, shipped_duplicates, seconds))
+    return 0 if len(made) == verified == count and shipped_duplicates == 0 else 1
+
+
 def main():
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
     rng = random.Random(SEED)
     if "--probe" in sys.argv[1:]:
         probe(rng)

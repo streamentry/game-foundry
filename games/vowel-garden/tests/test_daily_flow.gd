@@ -7,6 +7,7 @@ const Progress = preload("res://scripts/progress.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 var checks: int = 0
 var failures: int = 0
 
@@ -28,6 +29,7 @@ func _initialize() -> void:
 
 func _clean() -> void:
 	Daily.clear_all()
+	DailyBoard.clear_all()
 	Milestones.clear_all()
 	HintLog.clear_all()
 	if FileAccess.file_exists(Progress.FILE_PATH):
