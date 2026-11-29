@@ -1,0 +1,23 @@
+# UNFOLLOW — product charter
+Date: 2026-11-29. Status: exploratory, founder-requested; name provisional.
+## Origin and intent
+Inspired by GTA VI's freedom, living streets and emergent encounters, and by the simplicity and non-attachment associated with Vietnamese ascetic Thầy Minh Tuệ. Neither is a license or an endorsement. Do not depict or impersonate the real person, use real footage, copy GTA assets or imply affiliation. The game is secular fiction, not Buddhist instruction.
+Original founder premise: AI commoditizes production; hook, feel and distribution remain bottlenecks. No concept is guaranteed to win, even with unlimited resources.
+## The hook
+Reverse horde survivor: a city chases you for attention; you do not kill anyone. People put away their phones, follow briefly, then return to their own lives. Everyone wants to follow you. Your goal is to set them free.
+Tagline: In a world that wants your attention, walk away.
+Fantasy: agency amid chaos, not superiority over other people. The protagonist does not control minds; stylized proximity is a gameplay abstraction. NPCs have dignity and visibly independent destinations.
+## North star
+Players choose another run because movement, crowd transformation and release feel good, even if they disagree with the theme. Commercial aspiration: broad global appeal; current Foundry primary 40+ audience remains a testable constraint. Broad younger adult segment is exploratory, not proof of age fit.
+## Alternatives considered
+Wanderlife (open world life sim): deeper narrative but weak immediate hook and expensive content. Monk simulator: narrower identity and risk of commodifying actual practice. Conventional survivor: proven grammar but weak differentiation. UNFOLLOW is selected for a cheap proof of fun, not production approval.
+## Design pillars
+1. Immediate readable motion and satisfying nonviolent chain reactions.
+2. The crowd is both leverage and burden.
+3. Letting go opens possibilities rather than being a moral score.
+4. City as character: local detail, humane satire, visual contrast.
+5. Respect the player's exit; never require a streak or spiritual achievement.
+## Anti-goals
+No open-world GTA clone, multiplayer, AI NPC conversations, religious authority, simulated enlightenment, karma currency, real influencer likeness, compulsive monetization or health claims. Do not confuse technically impressive NPC counts with fun.
+## Long-term options
+One Saigon-inspired district first. Bangkok, Seoul, Mumbai, Tokyo and New York are possible expansions, contingent on replay, acquisition, cultural review and economics. City names and expansion titles are working ideas only.
