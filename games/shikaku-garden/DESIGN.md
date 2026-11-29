@@ -128,7 +128,7 @@ is read on launch and applied the moment the toggle changes.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Any future haptic must be tied to the same events and be optional.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:**
   - touch targets ≥ 48 px; two-tap corners instead of drag precision;

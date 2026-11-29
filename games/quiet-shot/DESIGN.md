@@ -137,7 +137,7 @@ multi-element motion and is drawn in `accent`, `success` and `coral`, with no li
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. No vibration is requested by design.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every action is a labelled button with a 48 px minimum touch target;
   - aim has four large buttons, so precision does not depend on a drag;

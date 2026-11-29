@@ -109,7 +109,7 @@ celebration, no shake, no slide. Nothing flashes. The setting persists in
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped; no vibration intent.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** 48 px targets; `accessibility_name` on every cell and button;
   focus ring on every control; text cues for every state; reduce-motion toggle; no timer.
   Pending: VoiceOver/TalkBack, 200 % text and real-device contrast checks.

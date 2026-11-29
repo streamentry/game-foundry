@@ -101,7 +101,7 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 A visible "Reduce motion" toggle sits in the controls area and persists to `user://settings.json` as `{"reduced_motion": bool}`. When on, every call applies its final state instantly: no press, pop, shake, intro, slide or split animation, and no celebration pieces. The round, cut, score and all controls work identically. No flashing at any setting; the celebration pieces fade rather than flash.
 
 ## 9. Haptics, accessibility, icon and screenshots
-- **Haptics:** none shipped.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every button has text and a screen-reader name;
   - the board has an accessible name and description;

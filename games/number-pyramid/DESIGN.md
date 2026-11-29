@@ -60,7 +60,7 @@ Godot fallback sans-serif, bold for headings.
 ## 5. Components
 
 - **Board stone (editable):** 69×65 px, `surface` fill, 1 px `#CDB18F` border, 12 px radius, 4 px soft shadow. Selected: 3 px `accent` border.
-- **Clue stone (fixed):** `surface_alt` fill, disabled, same geometry, no hover.
+- **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
 - **Derived stone (upper, computed):** `surface` fill, disabled, shows `?` until its inputs are known.
 - **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text, same state rules.
@@ -73,7 +73,7 @@ Godot fallback sans-serif, bold for headings.
 | State | Visual |
 | --- | --- |
 | Idle | Stones at rest, no outline |
-| Selected | 3 px `accent` border on the foundation stone |
+| Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Selected: bottom stone N" |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
 | Conflict | The rejected stone shakes horizontally (the keypad currently cannot reach a rejected entry, so this is wired but rarely visible) |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
@@ -103,7 +103,7 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent: none, to keep the game quiet.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** 48 px targets; text 12–27 px with 200% scaling still scrolls rather than clipping; contrast table above; focus ring on every control; accessibility names on stones (`Stone N, value`, clue flagged); reduce-motion toggle visible on the first screen; no timer; no color-only signals.
 - **Icon:** keep the existing icon (orange field, cream stones, dark digits). Palette is drawn from it.
@@ -136,3 +136,82 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Adults 40+ (primary band to test: 50–64, unverified) get a calm, original sum-pyramid puzzle: rebuild four bottom digits from printed clues, with no timer, no ads and no account.
+
+## Core loop
+
+```
+read the printed clues and the sums above them
+        |
+        v
+decide which bottom stone is still open      Hint: 1st press points, 2nd press fills one stone
+        |
+        v
+act: select a bottom stone, tap 1-9 (0 = Erase)     _select(), _enter(), Undo / Restart to step back
+        |
+        v
+feedback: sums above recompute, stone pops, "Bottom n/4" line     _set_entry(), _refresh()
+        |
+        v
+solve: every sum matches every printed clue     Rules.complete(); wave from foundation to apex
+        |
+        v
+next: Next unlocks the following board; today's board is recorded     Progress.update(), _next()
+        |
+        +--> back to "read the printed clues"
+```
+
+## Level plan
+
+All 60 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Difficulty is set only by the printed clues. Solver effort has not been measured, so the proxy below is the count of printed clues, especially the bottom-row clues, which give the most information. Each board has exactly one base answer (checked by brute force over 9^4 bases).
+
+| Levels | Printed clues | Bottom clues | What is new in the range |
+| --- | --- | --- | --- |
+| 1–4 | 4 | 1 | The rule alone: each sum is the two stones below it. Printed clues on the middle and upper rows. |
+| 5–6 | 5 | 1 | The apex clue appears alone: level 5 (36), level 6 (59). |
+| 7–14 | 6 | 3 | Three printed bottom digits (the easiest stretch by information). Apex clues combine with it at 8 and 14. |
+| 15–22 | 6 | 2 | Six of eight boards carry an apex clue; levels 15, 18 and 20 have three middle-row clues. |
+| 23–30 | 5 | 2 | Fewer clues; six of eight boards carry an apex clue. |
+| 31–38 | 5 | 1 | One bottom digit printed; the rest comes from the sums. |
+| 39–46 | 4 | 2 | Four clues, two bottom digits printed. |
+| 47–54 | 4 | 1 | One bottom digit printed. |
+| 55–60 | 4 | 0 | Twist: no bottom digit is printed. All four must come from the sums above. |
+
+- **Ramp:** not a smooth ramp. The printed-clue count goes 4 → 5 → 6 → 5 → 4 at levels 1, 5, 7, 23 and 39, so levels 7–22 are the easiest stretch by clue count. The bottom-clue count falls in steps, 3 → 2 → 1 → 0 at levels 7, 15, 31 and 55, which is the cleaner difficulty proxy. A "no level much harder than the next five" check needs measured solver effort, which is not in place.
+- **Breathers:** none is marked. The nearest candidates are level 8 (Mortar Lines) and level 16 (Stacked Light), both with six printed clues. Neither has a reward or theme change, so L6 is not met as designed.
+- **Names:** 60 distinct names, 59 of them two words and one (Foundations) a single word. No repeats, checked by `test_levels.gd`.
+- **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Levels 19 (Lantern Steps) and 49 (Compass Tiers) share a base answer, 3-5-7-3, with different clues, so they are not duplicate boards.
+
+## Content runway
+
+- Boards: 60.
+- Estimate (unmeasured): about 3 minutes per board for a first solve.
+- Runway: 60 × 3 min ≈ 180 min ≈ **3.0 hours**.
+- Target: 10 hours at 15 minutes a day (checklist L7), which is 600 minutes, or about 200 boards at 3 minutes each.
+- **Falls short** by about 7 hours (about 140 more verified boards at this estimate). Today's board repeats after 60 days because it draws from the same 60 boards.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, pure logic, and `scripts/hint_log.gd`): a mistake is flagged first (a bottom digit that differs from the answer). Otherwise the hint names the bottom stone with the fewest possible digits, given the digits placed and the printed clues. The first press is a nudge: it pulses the upper stones and names the printed clue to look at, and it changes nothing. A second press on the same board fills that one stone through the normal, undoable move path. Hints are free and unlimited. Reveals are counted per board and shown on the solve message ("Solved with 1 hint."). The Hint button is disabled once the board is solved.
+- **Hint key:** the journey board number, or `Daily.level_key(today)` while today's board is open.
+- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 60)`. The button sits under the Previous/Next row (54 pt tall). Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
+- **Badges** (`scripts/milestones.gd`): each distinct journey board solved calls `Milestones.record(board number, 60)`, which returns the badge line appended to the solve message. Badges at 10 (First Ten), 25 (Quarter Hundred) and 50 (Half Hundred), and "Every Board" at 60. The line under the heading shows `Milestones.badges_text(60)` and `Milestones.next_text(60)`, joined by "  •  ".
+- **Known gap:** an in-progress daily board is not written to disk, so it is lost if the app is closed before the solve. Only the daily solve (streak) is saved.
+
+## Events
+
+Planned events for E2. None is emitted yet; the game has no analytics SDK and no network calls.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`, when `Progress.load_saved()` finds no save file and returns `fresh()` (`scripts/progress.gd`). |
+| Level start | `main.gd` `_load_level()`, the one place a board is loaded (journey start, today's board, Next, Previous). |
+| Level solve | `main.gd` `_set_entry()`, where `Rules.complete()` turns true (`_on_solved()`). |
+| Level quit | No hook. `main.gd` saves after every move (`_save()`), so leaving never loses progress, but no quit event is sent. |
+| Hint | `main.gd` `_hint()`, on each `HintLog.step()` result: "nudge", "reveal", "mistake" or "none". |
+| Daily play | `main.gd` `_enter_daily()`, when today's board starts. |
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports (E1).

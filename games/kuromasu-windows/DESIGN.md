@@ -125,7 +125,7 @@ Game state updates before any motion starts; animations only follow.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Possible future opt-in tick on a tap; not tested.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** 48 px minimum targets (54 px buttons, 76 px cells); contrast
   table above; no timers; color never the only cue; accessibility names on every cell
   ("Row r, column c, fixed/editable, state"); keyboard and gamepad focus ring on every button;

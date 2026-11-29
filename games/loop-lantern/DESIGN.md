@@ -112,7 +112,7 @@ Signature moment: the solve sparks, which are the only large motion in the game.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped; no vibration.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** every button has an `accessibility_name`; the board has one; state is text plus colour; 48 px minimum targets; reduce-motion toggle; scroll on short screens. Not yet verified: VoiceOver/TalkBack, 200 % system text, device contrast under real displays.
 - **Icon:** the existing `icon.png` (gold line on plum with lavender dots) is the reference; do not reintroduce the terracotta palette from v0.1.

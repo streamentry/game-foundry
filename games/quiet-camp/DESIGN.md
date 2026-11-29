@@ -127,7 +127,7 @@ progress are not affected by this setting. Default is off.
 
 ## 9. Haptics intent & accessibility & icon/screenshot
 
-- **Haptics:** none shipped. Sound: none in v0.2.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** native `Button` for every cell with a row/column accessible name;
   fixed trees disabled and named; 48 px minimum targets; focus ring on every control; counts
   printed as numbers; motion can be turned off; no timer.

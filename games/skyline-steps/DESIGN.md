@@ -130,7 +130,7 @@ Game state never waits on motion: the entry is applied before any tween starts.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent is a single light tap on a conflict if a later build adds
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   it; off by default and never the only cue.
 - **Accessibility checklist:** every square has a label with row, column, value and
   given/selected state; focus ring on every control; non-colour explanations for every status;

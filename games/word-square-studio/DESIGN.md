@@ -140,7 +140,7 @@ The setting is read on launch and written when toggled.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Intent: at most a light tap on solve, and only if the platform
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   offers it, with the feature off under reduced motion.
 - **Sound:** none.
 - **Accessibility checklist:**

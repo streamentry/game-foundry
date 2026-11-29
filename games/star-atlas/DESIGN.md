@@ -103,7 +103,7 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. **Sound:** none.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** cell accessibility names state row, column, region and star/dot/empty; cells 44 px or larger; focus ring on all controls; status always in words; contrast ratios above; reduce-motion toggle; no timers.
 - **Icon:** deep navy night sky gradient, pale-gold stars, thick gold region outlines around cell groups. The in-game palette uses the same navy and gold family; the in-game outlines are thicker than the icon's to read at phone size.
 - **Screenshots:** capture a 5x5 board mid-play with two stars placed and one region swept, and a solved board. Real device capture still pending.

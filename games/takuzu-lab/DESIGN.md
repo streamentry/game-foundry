@@ -121,7 +121,7 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 
 ## 9. Haptics & accessibility
 
-- **Haptics:** none shipped. Intent: none for this build; if added later, light impact only on a contradiction, with a setting.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - Every cell has a screen-reader name ("Row r, column c: value") and description ("Fixed clue" or "Editable cell…").
   - Touch targets ≥ 48 px.

@@ -105,7 +105,7 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped. Taps and finds may gain haptics later, after a device check.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none.
 - **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 16 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
 - **Icon:** the existing icon already matches this system (teal ground, sand capsule, cream letters, aqua wave). The in-game palette was chosen to match it.

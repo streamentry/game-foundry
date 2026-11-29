@@ -126,7 +126,7 @@ cages, so it fires once per cage, not on every tap.
 
 ## 9. Haptics, accessibility, icon & screenshots
 
-- **Haptics:** none shipped. Intent: none unless a later playtest shows value.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none by default.
 - **Accessibility checklist:** 48 px targets; cell accessible names give row, column and digit
   or "empty"; cage accessible descriptions give target and operator; focus ring on every

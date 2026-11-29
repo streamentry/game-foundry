@@ -130,7 +130,7 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped, by design (no vibration).
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every tile has an accessibility name with row, column, value and consecutive neighbours;
   - keypad and actions are native `Button`s with focus;

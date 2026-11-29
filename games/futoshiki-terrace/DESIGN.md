@@ -123,7 +123,7 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. No vibration on any device.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** every control has a text label and an accessibility name; cells report
   "Fixed clue" or "Editable" with their value; touch targets at least 48 px; contrast pairs listed in §2;

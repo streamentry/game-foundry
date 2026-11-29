@@ -118,7 +118,7 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Intent: a single light tap on conflict only, opt-in, if a real
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   device test shows it helps; never on every placement.
 - **Accessibility checklist:** 48 px+ targets; every cell has a row/column accessibility label
   with its fixed/editable state and caption; status changes are text; reduce-motion toggle is

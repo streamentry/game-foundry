@@ -106,7 +106,7 @@ Turning **Reduce motion** on makes every call instant: the tile lands on its slo
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Any future haptic must be a single short tap on a completed row and must respect the system setting.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** every tile has an accessibility name with its row, column and value; the empty slot is named "empty"; Undo and Restart remain visible; focus ring on every control; tapping only works on movable tiles; no timer.
 - **Icon and screenshots:** keep the walnut background and the tan numbered tiles. Do not add new trade dress. Screenshots show the initial board, a legal intermediate move, the shake on an illegal tap, and the solved state.
 

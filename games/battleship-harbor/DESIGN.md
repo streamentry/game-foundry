@@ -120,7 +120,7 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped. Any future haptic must be opt-in and paired with the same text cue.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every square has an accessibility name with row, column, state (`fixed` or `editable`) and text state;
   - the reduce-motion switch is reachable by keyboard and gamepad (native `CheckButton`);

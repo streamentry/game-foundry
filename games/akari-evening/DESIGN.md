@@ -106,7 +106,7 @@ Timings come from the shared `motion.gd` module (unchanged).
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped; no vibration intent. **Sound:** none.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** each cell has an `accessibility_name` ("Row r, column c, <state>"); all controls ≥ 48 px; no timers; Undo and Restart always visible; no colour-only state; status lines carry text; keyboard focus ring on every enabled control; 200 % text still requires a real phone audit.
 - **Icon and screenshots:** the existing icon (navy night, amber tiles, glowing lamp) is kept untouched. Screenshot target: initial board, a legal intermediate placement with its glow, a conflict with its text cue, and a solved board. Captures are reviewed by eye; no store copy is claimed here.
 

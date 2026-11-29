@@ -134,7 +134,7 @@ the board; nothing flashes.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent: an optional light tick on conflict only, if a player asks.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** each cell has a text label with row, column and digit; each clue
   has direction and target; focus rings on every control; keyboard digits and Backspace; no
