@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="vowel"
 const TITLE:String="Vowel Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -39,6 +41,7 @@ var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var reduce_toggle:CheckButton
 var motion:=Motion.new()
 
@@ -171,6 +174,9 @@ func _build_ui()->void:
     actions.add_child(undo_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one vowel."
+    actions.add_child(hint_button)
     column.add_child(actions)
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
@@ -270,26 +276,52 @@ func _select(index:int)->void:
     _refresh()
 
 func _enter(value:int)->void:
-    if selected<0 or selected>=state["entries"].size():return
-    if int(state["entries"][selected])==value:return
+    _set_entry(selected,value)
+
+## The one move path for taps and hints, so Undo and saving cover both.
+func _set_entry(index:int,value:int)->void:
+    if index<0 or index>=state["entries"].size():return
+    if int(state["entries"][index])==value:return
     var before:Array=state["entries"].duplicate()
     history.append(state["entries"].duplicate())
     if history.size()>60:history.pop_front()
-    if not Progress.update(state,selected,value):
+    if not Progress.update(state,index,value):
         history.pop_back()
-        _reject(selected)
+        _reject(index)
         return
     _save()
     _refresh()
-    _play_entry(before,value)
+    _play_entry(index,before,value)
+
+## Hint: first press points at a wrong vowel or at the next word to look at;
+## second press fills in one vowel through _set_entry.
+func _hint()->void:
+    var key:String=str(int(state["level"]))
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(int(state["level"])))
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        var index:int=int(hint["cells"][0])
+        _set_entry(index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            feedback.text=str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color",INK)
+        cells[index].grab_focus()
+        return
+    feedback.text=str(hint["text"])
+    feedback.add_theme_color_override("font_color",INK)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        cells[int(hint["cells"][0])].grab_focus()
 
 func _reject(index:int)->void:
     if index<cells.size():motion.shake(cells[index])
     feedback.text="That slot already has a vowel. Tap Erase, then choose another letter."
     feedback.add_theme_color_override("font_color",ERROR)
 
-func _play_entry(before:Array,value:int)->void:
-    var slot:Button=cells[selected]
+func _play_entry(index:int,before:Array,value:int)->void:
+    var slot:Button=cells[index]
     if value==0:
         motion.press(slot)
         return
@@ -470,8 +502,13 @@ func _refresh()->void:
         progress_label.text="%d/4 bottom stones filled"%filled
         preview.text="The pyramid uses adjacent sums; numbers above update as you build."
     feedback.text=Rules.status(level,state["entries"])
+    var solved:bool=Rules.complete(level,state["entries"])
+    var key:String=str(int(state["level"]))
+    if solved and HintLog.used(key)>0:
+        feedback.text+=" "+HintLog.solved_note(key)
     feedback.add_theme_color_override("font_color",INK)
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=solved
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0
 
