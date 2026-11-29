@@ -10,6 +10,8 @@ const ShapeBoard = preload("res://scripts/shape_board.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -32,6 +34,8 @@ var reduce_motion_toggle: CheckButton
 var _intro_controls: Array = []
 
 var round_label: Label
+var journey_label: Label
+var daily_status_label: Label
 var result_label: Label
 var detail_label: Label
 var status_label: Label
@@ -234,9 +238,13 @@ func _build_view() -> void:
     modes.add_child(levels_button)
     modes.add_child(practice_button)
     modes.add_child(daily_button)
+    daily_status_label = _label("", 16, MUTED)
+    column.add_child(daily_status_label)
 
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
+    journey_label = _label("", 16, MUTED)
+    column.add_child(journey_label)
 
     board = ShapeBoard.new()
     board.custom_minimum_size = Vector2(0, 320)
@@ -347,6 +355,13 @@ func _refresh() -> void:
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
 
+    daily_status_label.text = Daily.status_text(state["daily_day"])
+    var journey_parts: Array[String] = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if not str(line).is_empty():
+            journey_parts.append(str(line))
+    journey_label.text = "  •  ".join(journey_parts)
+
     _style_button(levels_button, levels)
     _style_button(practice_button, practice)
     _style_button(daily_button, daily)
@@ -450,7 +465,21 @@ func _cut_shape() -> void:
         if error <= 1.0:
             motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, PAPER])
         _persist()
+        var milestone: String = _record_solve_rewards()
         _refresh()
+        if not milestone.is_empty():
+            status_label.text += " " + milestone
+
+
+## A journey level passed counts as a solved board. A daily set counts as solved once all
+## five first attempts are scored. Both are recorded once; the returned line (if any) is a
+## new badge message for the solve.
+func _record_solve_rewards() -> String:
+    if Model.is_levels(state) and Model.level_passed(state, state["level_index"]):
+        return Milestones.record(str(state["level_index"]), Factory.COUNT)
+    if state["mode"] == "daily" and Model.daily_complete(state):
+        Daily.record_solve(state["daily_day"])
+    return ""
 
 
 func _move(amount: float) -> void:

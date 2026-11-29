@@ -34,7 +34,7 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 - `focus` (`ink`) on `bg` 10.87:1, above the 3:1 non-text minimum.
 - `disabled` text (`ink_muted` on `disabled`) 4.57:1. Disabled controls are exempt from contrast rules; the state is also shown by the label and the greyed fill.
 
-**State is never color-only:** correctness always appears as numbers (A %, B %, points from perfect, eye score). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence.
+**State is never color-only:** correctness always appears as numbers (A %, B %, points from perfect, eye score). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence. The two revealed parts are told apart by the letters **A** and **B** drawn on each part (24 px, `ink`, 4.4:1 on `part_a`), not only by `part_a` and `part_b`. The cut guide is a dark line with end dots, so it differs from the outline by shape as well as colour. Checked in the QA pass: every state (idle, aimed, invalid, passed, not passed, locked, revealed) has a words or numbers signal.
 
 ## 3. Typography scale
 System font fallback, no custom font files. Sizes in px.
@@ -138,3 +138,69 @@ A visible "Reduce motion" toggle sits in the controls area and persists to `user
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Good Eye gives you one quiet test of judgment: cut a shape as close to half as your eye can, then see the exact split and how far off you were. It is for adults 40+ (primary band to test: 50–64, unverified; the 40–49 and 65+ bands have no evidence yet).
+
+## Core loop
+
+```
+read the shape (Levels shows its target: "within X points of an even split")
+  -> decide where the cut line should go
+  -> act: Move or Turn (one press each), or tap the board to place the line
+  -> feedback: the aim line updates; Practice names the larger side
+  -> solve: Cut shape -> A % / B %, points from perfect, eye score, split animation
+  -> pass: a level within target unlocks the next; Daily and Practice save the result
+  -> next: Next level / Next shape, or Retry shape to try the same shape again
+  -> loop (Hint can make the next press for you after a nudge)
+```
+
+## Level plan
+
+Source: `scripts/level_data.gd` (60 levels, generated; counts below come from the data).
+
+There is one rule: cut the shape as near to half as you can. The order does not add a new rule. The two levers are the number of corners and the target (the allowed error in points, which only tightens). They rise together from level 1, so there is no separate introduce, test and combine stage for each.
+
+| Levels | Corners | Target (points) | Notes |
+| --- | --- | --- | --- |
+| 1–7 | 4 | 4.0 → 3.7 | Simple outlines; first cuts |
+| 8–14 | 5 | 3.7 → 3.4 | |
+| 15–20 | 6 | 3.4 → 3.2 | |
+| 21–27 | 7 | 3.2 → 2.9 | |
+| 28–34 | 8 | 2.9 → 2.6 | |
+| 35–40 | 9 | 2.6 → 2.3 | |
+| 41–47 | 10 | 2.3 → 2.1 | |
+| 48–54 | 11 | 2.0 → 1.8 | |
+| 55–60 | 12 | 1.7 → 1.5 | Tightest target is 1.5 |
+
+- **Breathers:** none. The target never loosens and the corner count never drops, so no board in the order is easier than the one before it. If a breather is wanted later, it would need a board with fewer corners or a looser target placed between two harder ones; that is a level-data change, not made in this pass.
+- **Names:** 60 level names, all distinct (checked by `test_levels.gd`), 13 characters at most.
+- **Duplicates:** none. Under the eight square symmetries (four quarter turns, each with or without a mirror), every outline gives its own key (`test_level_symmetry.gd`, 60 of 60 distinct). Good Eye has no symbols to relabel.
+- **Gap to watch:** the corner count is a proxy for difficulty, not a measured one. Real difficulty per level is unmeasured until players reach it.
+
+## Content runway
+
+- Journey: 60 boards. Estimate (unmeasured): about 2 minutes per board, including aim, cut and any retry, so about 2 hours.
+- Daily five: five boards a day, drawn from the same seed rule every day. Not extra journey content.
+- Practice: an endless seeded supply of new shapes. Variety and quality are unmeasured.
+- Checklist target: 10 hours at 15 minutes a day. The 60 journey boards fall short (about 2 hours at the estimate, or roughly 1 hour at 1 minute a board), so the game depends on Practice and Daily for the rest. Those are not yet verified as enjoyable for many days.
+
+## Hints, daily board and badges
+
+- **Hints:** one Hint button. The first press nudges: it names the Move or Turn group to look at, and changes nothing on the board. A second press on the same unchanged line makes that one press (the reveal) through the normal Move or Turn handler; the opposite press reverses it. The per-shape hint count is kept on this device and shown in the solve message as "Solved with N hints" (never scored). Hints are free and unlimited. Logic is in `scripts/hints.gd`; counts and the nudge pairing are in `scripts/hint_log.gd`, keyed by level, round or Practice seed.
+- **Daily five:** the existing Daily mode (button "Daily five"). It uses five fixed shapes per UTC day, scores only the first cut of each round, and is blind (no retry). The day counts as solved once all five first attempts are scored; the shared forgiving streak (`scripts/daily.gd`, `Daily.record_solve`) then records it once per day, and a one-day gap does not break it. The label under the mode buttons shows `Daily.status_text`: "A new board is ready today." until the set is complete, then "Today's board is solved." with the streak when it is two days or more. Playing Daily never unlocks or changes the Levels position.
+- **Journey badges:** a passed Levels board calls `Milestones.record(str(level_index), 60)`. The first pass of a board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Every Board at 60) adds its line to the solve message. The label under the level heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and level change.
+
+## Events
+
+Good Eye collects no analytics: no network calls, no identifiers, no tracking. Launch, level and daily counts come from App Store Connect and Play Console reports, not from in-game events. The points where each event happens in code are:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()` when no save file exists (`local_store.gd` returns the fallback state). |
+| Level start | `main.gd` `_load_round()` in Levels mode (also after Next, Previous and Retry). |
+| Level solve (pass) | `main.gd` `_cut_shape()` then `_record_solve_rewards()`, when `Model.level_passed` is true. |
+| Level quit | No hook. The game saves on each cut and each change (`_persist()` in `_cut_shape`, `_switch_mode`, `_next_shape`, `_previous_level`, `_retry_shape`), so an unfinished round is kept, but leaving the app is not recorded. |
+| Hint | `main.gd` `_hint()` through `HintLog.step()`; a reveal adds to the per-shape count in `HintLog.add()`. |
+| Daily play | `main.gd` `_switch_mode("daily")` (entry) and `_cut_shape()` with `_record_solve_rewards()` (a complete set calls `Daily.record_solve`). |
