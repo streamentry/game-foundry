@@ -93,10 +93,10 @@ completed garden is a sentence plus the progress line.
 | State | Visual | Text cue |
 | --- | --- | --- |
 | Idle | white cell, grid stroke | none |
-| Selected (first corner) | `accent` fill, white digit, 3 px border | "First corner selected…" |
+| Selected (first corner) | `accent` fill, white digit, 3 px border, and a dot after the number (or alone on an empty cell) | "First corner selected…"; accessibility name "selected first corner" |
 | Related / peer | no peer highlight in v0.2 (intentionally not added) | — |
 | Conflict (invalid bed) | cell shakes; status text names the rule | "That area overlaps…", "Every rectangle needs exactly one number.", etc. |
-| Covered bed | bed colour fill | progress line "N of M squares filled" |
+| Covered bed | bed colour fill, 3 px ink outline on the bed's outer edges (inner edges open), so two neighbouring beds with the same colour still read as two shapes | progress line "N of M squares filled"; accessibility name "covered" |
 | Completed bed | sweep glow across the bed's cells | "A good rectangle…" |
 | Solved garden | sweep across all cells, celebration burst, status line | "Beautifully done. Every square is covered." |
 
@@ -156,6 +156,95 @@ is read on launch and applied the moment the toggle changes.
 6. Contrast of every text token pair stays ≥ 4.5:1 after any colour change.
 7. Motion never exceeds three flashes per second and never animates layout-bound properties.
 8. Each palette token above is the only colour source; no inline colours are added outside tokens.
+
+## Promise
+
+Adults 40+ get a quiet logic puzzle in which every number earns its own rectangular bed: the
+rules are fair, there is no clock, and the board always says why a move is not allowed.
+Primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+read garden (size, numbers, beds already placed)
+  -> decide which number to close next (Hint shows where to look)
+  -> act: tap corner A, then the opposite corner B
+  -> feedback: accepted -> bed sweeps, "A good rectangle..."
+               rejected -> cells shake, status names the rule (overlap, no number, wrong area)
+  -> solve: every number has its bed -> celebration, "Beautifully done", badge line
+  -> next: Next garden (journey) or Today's board
+```
+
+Undo and Restart work at any point. Undo returns the exact previous state: the board, a pending
+first corner, and the unlocked-garden count (up to 64 steps per garden). Restart clears the
+undo history. A rejected second tap changes nothing.
+
+## Level plan
+
+Source: `scripts/level_factory.gd`, 60 gardens, 60 distinct names (9–15 characters each), sides
+4 to 7. No two gardens are the same under rotation or reflection (`tests/test_level_symmetry.gd`).
+
+| Gardens | Board | Numbers | Largest number | Role |
+| --- | --- | --- | --- | --- |
+| 1–2 | 4×4 | 4–5 | 4–6 | Learn the two-corner tap |
+| 3–6 | 5×5 | 5–7 | 8–12 | First ramp |
+| 7–8 | 6×6 | 7–8 | 12–15 | Step up |
+| 9–13 | 5×5 | 5 | 8–9 | Breather |
+| 14–16 | 5×5 | 6 | 6–8 | Middle |
+| 17–30 | 6×6 | 6–9 | 8–12 | Middle to hard |
+| 31–60 | 7×7 | 8–12 | 9–14 | Final band |
+
+- **Rules.** There is one rule set and no separate mechanic is introduced alone and then combined.
+  Every garden uses the same rules; the progression is board size, the number of numbers, and the
+  size of the largest number. Large numbers (12 and up) first appear at garden 3, and 15 at garden 8.
+- **Breathers.** Garden 9–13 is the only easier block after the opening: five numbers on a 5×5 board,
+  after two 6×6 gardens. After garden 13 the order has no breather every 8–10 gardens. Garden 31
+  steps up to 7×7 with 8 numbers, which is fewer numbers than garden 30 but a larger board.
+- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17–30 band too steep, add a
+  6×6 breather near garden 22 with 6 numbers rather than changing these levels.
+
+## Content runway
+
+Estimates are **unmeasured**; they are a planning guess per board size: 4×4 about 3 min, 5×5 about
+3 min, 6×6 about 5 min, 7×7 about 8 min.
+
+- 2 × 3 + 12 × 3 + 16 × 5 + 30 × 8 = 362 min, about **6.0 hours** for 60 gardens.
+- The checklist target is 10 hours at 15 min per day. At the current average of about 6 min per
+  garden, 10 hours needs about 100 gardens, so **the runway falls short by about 4 hours (40 more
+  gardens)**. Solving and playtesting will show whether the estimates hold.
+
+## Hints, daily board and badges
+
+- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses per step. The first press nudges
+  without changing the board: a wrong bed is pointed out, otherwise the number with the fewest beds
+  that can still fit is named and its area highlighted. The second press reveals that one bed through
+  the same placement path as a tap, so Undo takes it back. Hints are free and unlimited. Reveals are
+  counted per garden and shown as "Solved with N hints." Nothing is scored or penalised.
+- **Today's board.** `Daily.index_for(today, 60)` picks one garden for everyone on that date. Pressing
+  **Today's board** saves the journey in `journey_state` and plays a copy of the state. Nothing is
+  written to the journey while the daily board is open, and placing rectangles does not unlock
+  gardens. **Back to my boards** returns to the journey garden. A daily solve calls
+  `Daily.record_solve`, which feeds the streak (one missed day is forgiven). The label shows
+  `Daily.status_text`. Hints on the daily board use the key `daily-YYYY-MM-DD`.
+- **Badges.** Each journey solve calls `Milestones.record` with the garden index. Badges come at 10,
+  25 and 50 solved gardens and at all 60 ("Every Board"). The line under the heading joins
+  `badges_text` and `next_text` with "  •  ", and refreshes on every solve and garden change. A new
+  badge adds one line to the solve message.
+
+## Events
+
+Measured by store reports only. The game sends no analytics events and makes no network calls
+(the web share link is text, not a request). Store measurement uses App Store Connect and Play
+Console reports.
+
+| Event | Where in code | Notes |
+| --- | --- | --- |
+| First launch | `main.gd` `_ready()` with no `user://shikaku_garden_v1.json` | Fresh save created on first change |
+| Level start | `main.gd` `_load_puzzle()` (called from `_ready`, `_next`, `_previous`, `_enter_daily`, `_leave_daily`) | Journey or daily board |
+| Level solve | `main.gd` `_place()`, then `_on_solved()` when the board first becomes complete | Journey: `Milestones.record`; daily: `Daily.record_solve` |
+| Level quit | No handler. `_save()` runs after every change, so progress survives an exit | Not measured in-app |
+| Hint | `main.gd` `_hint()` via `HintLog.step` returning "nudge" or "reveal" | Reveals counted per garden |
+| Daily play | `main.gd` `_enter_daily()` (Today's board press) | Solve recorded in `_on_solved()` |
 
 ## Sound and haptics
 

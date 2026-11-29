@@ -9,8 +9,12 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
+const HISTORY_LIMIT: int = 64
+const OUTER_STROKE: int = 3
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
 const MUTED = Color("#54665E")
@@ -44,7 +48,17 @@ var undo_button: Button
 var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var motion := Motion.new()
+## The saved journey while today's board is open (empty otherwise). The journey is never
+## written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Snapshots before each change on the open board, so Undo returns the exact state.
+var history: Array = []
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 
 
 func _ready() -> void:
@@ -162,6 +176,8 @@ func _build_view() -> void:
 
     heading = _label("", 16, INK)
     column.add_child(heading)
+    badge_label = _label("", 16, MUTED)
+    column.add_child(badge_label)
 
     board_box = CenterContainer.new()
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -194,6 +210,12 @@ func _build_view() -> void:
     navigate.add_child(next_button)
     column.add_child(navigate)
 
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, MUTED)
+    column.add_child(daily_label)
+
     column.add_child(_button("Copy this challenge", _share))
 
     reduce_toggle = CheckButton.new()
@@ -212,6 +234,8 @@ func _build_view() -> void:
 func _load_puzzle() -> void:
     puzzle = Factory.make(int(state["level"]))
     starting_cell = -1
+    solve_note = ""
+    history.clear()
     HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
@@ -265,11 +289,13 @@ func _tap_cell(r: int, c: int) -> void:
     var index: int = r * n + c
     var cell: Button = cell_buttons[index]
     if starting_cell < 0:
+        _remember()
         starting_cell = index
         motion.press(cell)
         _refresh("First corner selected. Choose the opposite corner.")
         return
     if starting_cell == index:
+        _remember()
         starting_cell = -1
         motion.press(cell)
         _refresh("Selection cleared.")
@@ -287,13 +313,41 @@ func _tap_cell(r: int, c: int) -> void:
 
 
 ## The one placement path: a corner tap pair and a Hint reveal both go through here.
+## A rejected rectangle changes nothing. An accepted one is remembered for Undo first.
 func _place(rect: Array) -> Dictionary:
+    var error: String = Rules.valid_rectangle(puzzle, state["rectangles"], rect)
+    if not error.is_empty():
+        return {"ok": false, "message": error}
+    var was_solved: bool = Rules.complete(puzzle, state["rectangles"])
+    _remember()
     var outcome: Dictionary = Rules.place(puzzle, state["rectangles"], rect)
-    if outcome["ok"]:
-        starting_cell = -1
+    starting_cell = -1
+    if not _in_daily():
         Progress.mark_complete(state, puzzle)
-        _save()
+    _save()
+    if not was_solved and Rules.complete(puzzle, state["rectangles"]):
+        _on_solved()
     return outcome
+
+
+## A daily board feeds the streak; a journey board feeds the badges. Neither changes the other.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+
+
+## Snapshot of everything a move can change, taken before the move.
+func _remember() -> void:
+    history.append({
+        "rectangles": state["rectangles"].duplicate(true),
+        "starting": starting_cell,
+        "unlocked": int(state["unlocked"]),
+    })
+    if history.size() > HISTORY_LIMIT:
+        history.pop_front()
 
 
 func _show_placed(rect: Array, message: String) -> void:
@@ -308,7 +362,7 @@ func _show_placed(rect: Array, message: String) -> void:
 func _hint() -> void:
     var index: int = int(state["level"])
     var hint: Dictionary = Hints.next_hint(puzzle, state["rectangles"], Factory.solution(index))
-    var action: String = HintLog.step(str(index), str(state["rectangles"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["rectangles"]), hint)
     if action == "reveal":
         var outcome: Dictionary = _place(hint["rect"])
         if not outcome["ok"]:
@@ -327,24 +381,37 @@ func _hint() -> void:
     (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
 
 
+## Returns the board, pending corner and unlocked count to the snapshot taken before the last move.
 func _undo() -> void:
-    if starting_cell >= 0:
-        starting_cell = -1
-        _refresh("Corner selection cleared.")
+    if history.is_empty():
+        _refresh("Nothing to undo.")
         return
-    if not state["rectangles"].is_empty():
-        var removed: Array = state["rectangles"].pop_back()
-        _save()
-        _refresh("Last rectangle removed.")
+    var before: Dictionary = history.pop_back()
+    var had_corner: bool = starting_cell >= 0
+    var removed: Array = []
+    if state["rectangles"].size() > before["rectangles"].size():
+        removed = state["rectangles"].back()
+    state["rectangles"] = before["rectangles"]
+    starting_cell = int(before["starting"])
+    state["unlocked"] = int(before["unlocked"])
+    solve_note = ""
+    _save()
+    var message: String = "Previous step restored."
+    if not removed.is_empty():
+        message = "Last rectangle removed."
+    elif had_corner and starting_cell < 0:
+        message = "Corner selection cleared."
+    _refresh(message)
+    if not removed.is_empty():
         for cell in _cells_in(removed):
             motion.pop(cell)
-        return
-    _refresh("Last rectangle removed.")
 
 
 func _restart() -> void:
     starting_cell = -1
     state["rectangles"] = []
+    history.clear()
+    solve_note = ""
     HintLog.reset_pending()
     _save()
     _refresh("Starting again. Try your first rectangle.")
@@ -352,7 +419,7 @@ func _restart() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.change_level(state, int(state["level"]) + 1)
     _save()
@@ -361,7 +428,7 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if int(state["level"]) == 0:
+    if _in_daily() or int(state["level"]) == 0:
         return
     Progress.change_level(state, int(state["level"]) - 1)
     _save()
@@ -369,10 +436,74 @@ func _previous() -> void:
     motion.slide_swap(board_box, -1)
 
 
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared board in a copy of the
+## state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = state.duplicate(true)
+    Progress.change_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_puzzle()
+
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    _load_puzzle()
+
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
+
+## Outer edges of a placed bed get a 3 px ink outline; inner edges stay open. The bed
+## reads as one shape even where two beds share a colour.
+func _outline_bed(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
+    style.border_color = INK
+    style.border_width_top = OUTER_STROKE if r == rect[0] else 0
+    style.border_width_bottom = OUTER_STROKE if r == rect[0] + rect[2] - 1 else 0
+    style.border_width_left = OUTER_STROKE if c == rect[1] else 0
+    style.border_width_right = OUTER_STROKE if c == rect[1] + rect[3] - 1 else 0
+
+
 func _refresh(message: String = "") -> void:
     var n: int = puzzle["size"]
-    heading.text = "GARDEN %d OF %d  •  %s  •  %d×%d" % [
-        int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
+    if _in_daily():
+        heading.text = "TODAY'S GARDEN  •  %s  •  %d×%d" % [puzzle["name"], n, n]
+    else:
+        heading.text = "GARDEN %d OF %d  •  %s  •  %d×%d" % [
+            int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
+    _refresh_badges()
+    _refresh_daily()
     var occupied: int = 0
     for rect in state["rectangles"]:
         occupied += rect[2] * rect[3]
@@ -385,17 +516,28 @@ func _refresh(message: String = "") -> void:
             var region: int = _region_index(r, c)
             var selected: bool = index == starting_cell
             var clue: int = _clue_at(r, c)
-            cell.text = str(clue) if clue > 0 else ""
+            var number: String = str(clue) if clue > 0 else ""
+            # The pending first corner carries a dot as well as its green fill and border.
+            cell.text = ("%s •" % number).strip_edges() if selected else number
+            var cover: String = "selected first corner" if selected else ("covered" if region >= 0 else "uncovered")
             cell.accessibility_name = "Row %d, column %d, %s, %s" % [
                 r + 1, c + 1,
                 "clue %d" % clue if clue > 0 else "empty",
-                "covered" if region >= 0 else "uncovered"]
+                cover]
             cell.accessibility_description = "Select this cell as a rectangle corner."
             var style := StyleBoxFlat.new()
-            style.bg_color = GREEN if selected else (COLORS[region % COLORS.size()] if region >= 0 else WHITE)
             style.set_corner_radius_all(7)
-            style.border_color = GREEN if selected else GRID_STROKE
-            style.set_border_width_all(3 if selected else 1)
+            if selected:
+                style.bg_color = GREEN
+                style.border_color = GREEN
+                style.set_border_width_all(3)
+            elif region >= 0:
+                style.bg_color = COLORS[region % COLORS.size()]
+                _outline_bed(style, state["rectangles"][region], r, c)
+            else:
+                style.bg_color = WHITE
+                style.border_color = GRID_STROKE
+                style.set_border_width_all(1)
             for state_name in ["normal", "hover", "pressed"]:
                 cell.add_theme_stylebox_override(state_name, style)
             var focus := StyleBoxFlat.new()
@@ -407,18 +549,18 @@ func _refresh(message: String = "") -> void:
             cell.add_theme_color_override("font_color", WHITE if selected else INK)
             cell.add_theme_color_override("font_hover_color", WHITE if selected else INK)
             cell.add_theme_color_override("font_pressed_color", WHITE if selected else INK)
-    undo_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
+    undo_button.disabled = history.is_empty()
     restart_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
     var solved: bool = Rules.complete(puzzle, state["rectangles"])
     hint_button.disabled = solved
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
     status.add_theme_color_override("font_color", MUTED)
     if solved:
         status.text = "Beautifully done. Every square is covered."
-        var note: String = HintLog.solved_note(str(int(state["level"])))
-        if not note.is_empty():
-            status.text += " " + note
+        for line in [HintLog.solved_note(_level_key()), solve_note]:
+            if not str(line).is_empty():
+                status.text += " " + str(line)
         status.add_theme_color_override("font_color", SUCCESS)
     elif not message.is_empty():
         status.text = message
@@ -427,7 +569,8 @@ func _refresh(message: String = "") -> void:
 
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Shikaku Garden could not save locally. The board stays playable.")
 
 

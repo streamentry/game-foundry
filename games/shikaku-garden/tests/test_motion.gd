@@ -68,6 +68,9 @@ func _test() -> void:
         "glow tint cleared with reduced motion")
     app._undo()
     expect(app.state["rectangles"].is_empty(), "undo works with reduced motion")
+    # Undo puts back the first corner that was pending before the placement, so restart
+    # to clear it before the next pair of taps.
+    app._restart()
 
     # Reduced motion off: the same placement animates, then settles within 0.6 s.
     app._set_reduced_motion(false)
