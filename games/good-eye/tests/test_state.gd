@@ -2,6 +2,7 @@ extends SceneTree
 
 const Model = preload("res://scripts/game_state.gd")
 const Save = preload("res://scripts/local_store.gd")
+const LevelData = preload("res://scripts/level_data.gd")
 var checks := 0
 var failures := 0
 
@@ -58,6 +59,40 @@ func _initialize() -> void:
     var invalid: Dictionary = state.duplicate(true)
     invalid["daily_index"] = 10
     expect(Model.restore(invalid, day, 777)["practice_seed"] == 777, "corrupted state resets")
+
+    expect(Model.level_name(0) != "" and Model.level_name(0) == str(LevelData.LEVELS[0]["name"]), "level name matches data")
+    expect(Model.level_name(-5) == Model.level_name(0), "level name clamps low")
+    expect(Model.level_name(999) == Model.level_name(Model.COUNT - 1), "level name clamps high")
+
+    var fresh_state: Dictionary = Model.fresh(day, 12345)
+    var marks: Array = Model.journey_marks(fresh_state)
+    expect(marks.size() == Model.COUNT, "journey strip has one mark per level")
+    expect(marks[0] == "current", "first level is current on a fresh journey")
+    expect(marks[1] == "locked", "second level is locked on a fresh journey")
+    fresh_state["level_best"][0] = 0.0
+    marks = Model.journey_marks(fresh_state)
+    expect(marks[0] == "passed", "passed level is marked passed")
+    expect(marks[1] == "open", "next level opens after a pass")
+    fresh_state["level_index"] = 1
+    marks = Model.journey_marks(fresh_state)
+    expect(marks[1] == "current", "selected level is current")
+    expect(marks[2] == "locked", "level beyond the frontier stays locked")
+    for mark in marks:
+        expect(mark in ["passed", "current", "open", "locked"], "journey mark is a known value")
+
+    var st: Dictionary = Model.fresh("2026-11-21", 12345)
+    st["mode"] = "levels"
+    expect(Model.level_best_error(st, 0) == -1.0, "best error is unset before a cut")
+    st["level_best"][0] = 2.5
+    expect(Model.level_best_error(st, 0) == 2.5, "best error reads the recorded best")
+    expect(Model.level_best_error(st, -3) == Model.level_best_error(st, 0), "best error clamps low")
+
+    var ds: Dictionary = Model.fresh("2026-11-21", 12345)
+    ds["mode"] = "daily"
+    ds["daily_percents"] = [50.0, 48.0, 40.0]
+    expect(Model.daily_scores(ds) == [100, 96, 80], "daily scores list one eye score per round")
+    ds["daily_percents"] = []
+    expect(Model.daily_scores(ds).is_empty(), "daily scores are empty before any round")
 
     cleanup()
     print("Good Eye state: %d checks, %d failures" % [checks, failures])

@@ -121,3 +121,11 @@ A visible "Reduce motion" toggle sits in the controls area and persists to `user
 6. Toggling "Reduce motion" writes `user://settings.json` and takes effect without restarting.
 7. Keyboard arrows and Enter still drive the same actions, and the shake and pop fire on them.
 8. Real-device check (not yet done): VoiceOver/TalkBack reading order, large system text, and the split on a phone at 60 fps.
+
+## 6a. Journey, text size and feedback (run 20261130-0003)
+
+- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it). Replays do not. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
+- **Journey strip (Levels only):** 60 numbered cells from `Model.journey_marks`: passed (`✓` or ASCII `*` if the default font lacks the glyph), current (`▸` or `>`), open (number), locked (number, muted ink). Never colour-only.
+- **Larger text:** toggle saved as `larger_text` in `user://settings.json` next to `reduced_motion`. Sizes scale ×1.2 with a 16 px floor (`scripts/presentation.gd`).
+- **Best so far:** after a cut on a Level, the detail line adds "Best so far: X points" from the player's own past cuts. It is not shown before the first cut on that Level.
+- **Daily five:** on completion, the status lists "Round N: score" entries, then the average.

@@ -237,6 +237,10 @@ static func target_for(index: int) -> float:
     return float(LevelData.LEVELS[clampi(index, 0, COUNT - 1)]["target"])
 
 
+static func level_name(index: int) -> String:
+    return str(LevelData.LEVELS[clampi(index, 0, COUNT - 1)]["name"])
+
+
 static func current_target(state: Dictionary) -> float:
     return target_for(state["level_index"])
 
@@ -244,6 +248,11 @@ static func current_target(state: Dictionary) -> float:
 static func level_passed(state: Dictionary, index: int) -> bool:
     var best: float = state["level_best"][index]
     return best >= 0.0 and best <= target_for(index)
+
+
+## Best absolute error for a level in points; -1.0 when no cut has been recorded yet.
+static func level_best_error(state: Dictionary, index: int) -> float:
+    return float(state["level_best"][clampi(index, 0, COUNT - 1)])
 
 
 static func passed_count(state: Dictionary) -> int:
@@ -260,6 +269,22 @@ static func frontier_index(state: Dictionary) -> int:
         if not level_passed(state, index):
             return index
     return COUNT - 1
+
+
+## One mark per level for the journey strip: "passed", "current", "open" or "locked". Pure, no UI.
+static func journey_marks(state: Dictionary) -> Array:
+    var frontier: int = frontier_index(state)
+    var marks: Array = []
+    for index in range(COUNT):
+        if level_passed(state, index):
+            marks.append("passed")
+        elif index == state["level_index"] and state["mode"] == "levels":
+            marks.append("current")
+        elif index <= frontier:
+            marks.append("open")
+        else:
+            marks.append("locked")
+    return marks
 
 
 static func can_go_back(state: Dictionary) -> bool:
@@ -324,3 +349,11 @@ static func average_daily_score(state: Dictionary) -> float:
     for percentage in percents:
         total += 100.0 - 2.0 * absf(50.0 - float(percentage))
     return total / float(percents.size())
+
+
+## One eye score per completed daily round, in round order. Pure, no UI.
+static func daily_scores(state: Dictionary) -> Array:
+    var scores: Array = []
+    for percentage in state["daily_percents"]:
+        scores.append(int(roundf(100.0 - 2.0 * absf(50.0 - float(percentage)))))
+    return scores

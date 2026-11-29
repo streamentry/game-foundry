@@ -7,6 +7,7 @@ const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 const ShapeBoard = preload("res://scripts/shape_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Presentation = preload("res://scripts/presentation.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -26,9 +27,12 @@ var board
 var motion := Motion.new()
 var _rng := RandomNumberGenerator.new()
 var reduce_motion_toggle: CheckButton
+var larger_text_toggle: CheckButton
+var larger_text: bool = false
 var _intro_controls: Array = []
 
 var round_label: Label
+var journey_strip: HFlowContainer
 var result_label: Label
 var detail_label: Label
 var status_label: Label
@@ -56,36 +60,66 @@ func _ready() -> void:
         # Levels is the first screen on every launch; Practice and Daily are one tap away.
         state["mode"] = "levels"
     motion.reduced_motion = _read_reduce_motion()
+    larger_text = _read_larger_text()
     _build_view()
     reduce_motion_toggle.set_pressed_no_signal(motion.reduced_motion)
+    larger_text_toggle.set_pressed_no_signal(larger_text)
     _load_round()
 
 
-## Player setting, kept separate from round progress: user://settings.json {"reduced_motion": bool}.
-func _read_reduce_motion() -> bool:
+## Player settings, kept separate from round progress: user://settings.json {"reduced_motion": bool, "larger_text": bool}.
+func _read_settings() -> Dictionary:
     if not FileAccess.file_exists(SETTINGS_PATH):
-        return false
+        return {}
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
     if file == null:
-        return false
+        return {}
     var json := JSON.new()
     if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
-        return false
-    return bool(json.data.get("reduced_motion", false))
+        return {}
+    return json.data
 
 
-func _write_reduce_motion(value: bool) -> void:
+func _read_reduce_motion() -> bool:
+    return bool(_read_settings().get("reduced_motion", false))
+
+
+func _read_larger_text() -> bool:
+    return bool(_read_settings().get("larger_text", false))
+
+
+func _write_settings() -> void:
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
     if file == null:
-        push_warning("Good Eye motion setting could not be saved.")
+        push_warning("Good Eye settings could not be saved.")
         return
-    file.store_string(JSON.stringify({"reduced_motion": value}))
+    file.store_string(JSON.stringify({"reduced_motion": motion.reduced_motion, "larger_text": larger_text}))
     file.close()
 
 
 func _on_reduce_motion_toggled(value: bool) -> void:
     motion.reduced_motion = value
-    _write_reduce_motion(value)
+    _write_settings()
+
+
+func _on_larger_text_toggled(value: bool) -> void:
+    larger_text = value
+    _write_settings()
+    _apply_text_scale()
+
+
+## Scaled font size for a base size, per the Larger text setting.
+func _font(base: int) -> int:
+    return Presentation.scaled_size(base, larger_text)
+
+
+## Re-applies the font size to every Label and Button created with a base_font_size meta.
+func _apply_text_scale() -> void:
+    for node in find_children("*", "", true, false):
+        var control := node as Control
+        if control == null or not control.has_meta("base_font_size"):
+            continue
+        control.add_theme_font_size_override("font_size", _font(int(control.get_meta("base_font_size"))))
 
 
 func _set_status(text_value: String, is_error: bool = false) -> void:
@@ -122,7 +156,8 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
     var label := Label.new()
     label.text = value
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    label.add_theme_font_size_override("font_size", font_size)
+    label.add_theme_font_size_override("font_size", _font(font_size))
+    label.set_meta("base_font_size", font_size)
     label.add_theme_color_override("font_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -136,7 +171,8 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.focus_mode = Control.FOCUS_ALL
-    item.add_theme_font_size_override("font_size", 16)
+    item.add_theme_font_size_override("font_size", _font(16))
+    item.set_meta("base_font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
@@ -231,6 +267,22 @@ func _build_view() -> void:
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
 
+    # Journey strip: one numbered cell per level. Cells are created once; _refresh_journey() restyles them.
+    journey_strip = HFlowContainer.new()
+    journey_strip.add_theme_constant_override("h_separation", 4)
+    journey_strip.add_theme_constant_override("v_separation", 4)
+    journey_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_child(journey_strip)
+    for i in range(Factory.COUNT):
+        var cell := Label.new()
+        cell.text = str(i + 1)
+        cell.add_theme_font_size_override("font_size", _font(16))
+        cell.set_meta("base_font_size", 16)
+        cell.autowrap_mode = TextServer.AUTOWRAP_OFF
+        cell.custom_minimum_size = Vector2(36, 28)
+        cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        journey_strip.add_child(cell)
+
     board = ShapeBoard.new()
     board.custom_minimum_size = Vector2(0, 320)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -288,16 +340,32 @@ func _build_view() -> void:
     reduce_motion_toggle.accessibility_description = "Turns off the small movements and the split animation. Results and controls are unchanged."
     reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
-    reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
+    reduce_motion_toggle.add_theme_font_size_override("font_size", _font(16))
+    reduce_motion_toggle.set_meta("base_font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
+
+    larger_text_toggle = CheckButton.new()
+    larger_text_toggle.text = "Larger text"
+    larger_text_toggle.accessibility_name = "Larger text"
+    larger_text_toggle.accessibility_description = "Makes all text larger. Layout still scrolls on small phones."
+    larger_text_toggle.custom_minimum_size = Vector2(0, 48)
+    larger_text_toggle.focus_mode = Control.FOCUS_ALL
+    larger_text_toggle.add_theme_font_size_override("font_size", _font(16))
+    larger_text_toggle.set_meta("base_font_size", 16)
+    larger_text_toggle.add_theme_color_override("font_color", INK)
+    larger_text_toggle.add_theme_color_override("font_hover_color", INK)
+    larger_text_toggle.add_theme_color_override("font_pressed_color", INK)
+    larger_text_toggle.toggled.connect(_on_larger_text_toggled)
+    column.add_child(larger_text_toggle)
     _intro_controls = [levels_button, practice_button, daily_button, move_back, turn_back, turn_forward,
         move_forward, cut_button, next_button, previous_button, retry_button, share_button]
 
     column.add_child(_label("Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 16, MUTED))
+    _apply_text_scale()
 
 
 func _load_round() -> void:
@@ -330,6 +398,7 @@ func _refresh() -> void:
             state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
+    _refresh_journey()
 
     _style_button(levels_button, levels)
     _style_button(practice_button, practice)
@@ -349,7 +418,10 @@ func _refresh() -> void:
         previous_button.disabled = true
     previous_button.visible = levels
     share_button.visible = not levels
-    next_button.text = "Next level" if levels else "Next shape"
+    if levels and Model.can_advance(state):
+        next_button.text = "Next: " + Model.level_name(state["level_index"] + 1)
+    else:
+        next_button.text = "Next level" if levels else "Next shape"
     next_button.accessibility_name = next_button.text
 
     if not finished:
@@ -368,11 +440,45 @@ func _refresh() -> void:
     if levels:
         _refresh_level_result(error)
     elif daily and Model.daily_complete(state):
-        _set_status("Daily five complete. Average score %.1f / 100. Come back tomorrow." % Model.average_daily_score(state))
+        var parts: Array = []
+        var scores: Array = Model.daily_scores(state)
+        for i in range(scores.size()):
+            parts.append("Round %d: %d" % [i + 1, scores[i]])
+        _set_status("Daily five complete. %s. Average %.1f / 100. Come back tomorrow." % [" · ".join(parts), Model.average_daily_score(state)])
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
         _set_status("Try the same shape again, or move on.")
+
+
+## Restyles the journey strip cells. Glyphs fall back to ASCII when the default font lacks them.
+func _refresh_journey() -> void:
+    if journey_strip == null:
+        return
+    journey_strip.visible = Model.is_levels(state)
+    if not journey_strip.visible:
+        return
+    # Runtime glyph check: "✓" (U+2713) and "▸" (U+25B8) are used only if the default font has them.
+    var passed_mark: String = "✓ " if ThemeDB.fallback_font.has_char(0x2713) else "*"
+    var current_mark: String = "▸ " if ThemeDB.fallback_font.has_char(0x25B8) else ">"
+    var marks: Array = Model.journey_marks(state)
+    var cells: Array = journey_strip.get_children()
+    for i in range(cells.size()):
+        var cell: Label = cells[i]
+        var number: String = str(i + 1)
+        match marks[i]:
+            "passed":
+                cell.text = passed_mark + number
+                cell.add_theme_color_override("font_color", INK)
+            "current":
+                cell.text = current_mark + number
+                cell.add_theme_color_override("font_color", ACCENT)
+            "open":
+                cell.text = number
+                cell.add_theme_color_override("font_color", INK)
+            _:
+                cell.text = number
+                cell.add_theme_color_override("font_color", MUTED)
 
 
 func _refresh_level_result(error: float) -> void:
@@ -380,7 +486,7 @@ func _refresh_level_result(error: float) -> void:
     var target: float = Model.current_target(state)
     if error <= target:
         if index < Factory.COUNT - 1:
-            _set_status("Passed. Level %d is unlocked." % (index + 2))
+            _set_status("Passed. Level %d, %s, is unlocked." % [index + 2, Model.level_name(index + 1)])
         else:
             _set_status("Passed. That was the last level. All %d are open." % Factory.COUNT)
         detail_label.text += "  •  Target %.1f: passed" % target
@@ -388,6 +494,9 @@ func _refresh_level_result(error: float) -> void:
         _set_status("This try missed the target, but the level stays passed. Retry to practice.")
     else:
         _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
+    var best: float = Model.level_best_error(state, index)
+    if best >= 0.0:
+        detail_label.text += "  •  Best so far: %.1f points" % best
 
 
 func _update_aim_feedback() -> void:
@@ -421,13 +530,15 @@ func _cut_shape() -> void:
         _set_status("Move the line so it crosses the shape and try again.", true)
         motion.shake(board)
         return
+    var was_passed: bool = Model.is_levels(state) and Model.level_passed(state, state["level_index"])
     if Model.record_cut(state, float(calculation["percent_a"]), board.angle_degrees, board.offset):
         board.revealed = true
         board.reveal_split(0.0 if motion.reduced_motion else Motion.SWEEP_MS / 1000.0)
         board.queue_redraw()
         var error: float = absf(50.0 - float(calculation["percent_a"]))
-        # Celebrate only a near-perfect cut (eye score 98+), never every result.
-        if error <= 1.0:
+        var first_pass: bool = Model.is_levels(state) and not was_passed and Model.level_passed(state, state["level_index"])
+        # Celebrate a first pass of a level, or a near-perfect cut (eye score 98+), never every result.
+        if first_pass or error <= 1.0:
             motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, PAPER])
         _persist()
         _refresh()
