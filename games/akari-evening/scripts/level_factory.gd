@@ -1,5 +1,5 @@
 extends RefCounted
-## Sixty original Akari boards with numbered, opaque wall cells. Levels 1-6 are 4x4; the ramp grows to 7x7 by level 37.
+## Sixty original Akari boards with numbered, opaque wall cells. Levels 1-12 are 4x4, 13-22 are 5x5, 23-36 are 6x6; the ramp grows to 7x7 by level 37.
 const COUNT:int=60
 const FIXTURES:Array=[{"name":"First Light","walls":[[3,0],[5,1],[9,0],[10,3],[12,0],[15,2]],"lamps":[0,6,11,14]},{"name":"Quiet Courtyard","walls":[[0,0],[3,1],[11,0],[12,1],[15,0]],"lamps":[2,5,8]},{"name":"Lantern Path","walls":[[2,1],[5,1],[6,2],[9,2],[11,3],[12,1]],"lamps":[1,7,8,10,15]},{"name":"Golden Corner","walls":[[4,1],[5,0],[7,0],[13,1]],"lamps":[0,10,12,15]},{"name":"Little Windows","walls":[[3,1],[6,2],[12,1],[14,2]],"lamps":[0,7,10,13]},{"name":"After Dusk","walls":[[0,2],[2,2],[8,1],[11,0],[15,1]],"lamps":[1,3,4,14]},
 {"name":"Candle Row","size":4,"walls":[[0,1],[3,0],[7,2],[15,1]],"lamps":[1,6,11,12]},

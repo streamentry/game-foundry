@@ -34,7 +34,7 @@ Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp 
 - `success` on `surface`: 6.47:1; `ink_muted` on `bg`: 7.75:1
 - `focus` on `bg`: 16.19:1; `accent` on `bg`: 3.28:1 (non-text, used only as a border)
 
-**State is never color-only.** Lamp = ☀ glyph plus fill; cross note = × glyph; wall = fixed number on ink; lit = pale fill plus a Lit label in the progress text; solved = ✓ text; violation = ⚠ text; focus = thick ring.
+**State is never color-only.** Lamp = ☀ glyph plus fill; cross note = × glyph; wall = fixed number on ink; lit with no lamp = pale fill plus a • dot (dark = no mark), and the progress text counts lit squares; solved = ✓ text; violation = ⚠ text; focus = thick ring.
 
 ## 3. Typography scale
 
@@ -62,7 +62,7 @@ Fallback Godot font; no custom font shipped.
 ## 5. Components
 
 - **Board cell (open):** `surface` fill, 11 px corner, 1 px `#C0CBC4`-equivalent border (`ink` at 25 % alpha). Normal → hover: fill lightens 8 % toward white; pressed: fill darkens 8 % toward `ink` (no raised shadow) plus the press dip; focus: 3 px `focus` ring; disabled: the cell keeps its own fill (walls never change colour).
-- **Lit cell (no lamp):** `surface_alt` fill, same border; the state is also reported in the progress text.
+- **Lit cell (no lamp):** `surface_alt` fill, same border, with a • dot; the progress text counts lit squares.
 - **Lamp cell:** `lamp` fill, ☀ glyph in `ink`, 2 px `ink` border.
 - **Cross note cell:** `surface` fill, × glyph in `ink_muted`.
 - **Wall cell (fixed):** `ink` fill, white number, disabled (not tappable), no focus ring.
@@ -137,3 +137,82 @@ Timings come from the shared `motion.gd` module (unchanged).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Akari Evening gives an adult who likes a quiet logic puzzle one honest board with one answer, placed by hand, with no timer, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board (walls with their numbers, lit squares, lamps already placed)
+        |
+        v
+decide: pick a white square that must hold a lamp, or one that must stay dark
+        |
+        v
+act: tap a white square  ->  lamp (☀)  ->  cross note (×)  ->  blank
+     (Undo, Restart, Hint available at any time)
+        |
+        v
+feedback: the lamp pops and a gold glow sweeps the squares it newly lights;
+          a lamp that sees another lamp shakes and the status line says why
+        |
+        v
+solve: every open square lit, no two lamps see each other, every wall
+       has its count  --->  ✓ status line, one wave, amber burst
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd`. Each board has exactly one solution, checked by the solver in `scripts/rules.gd` (`count_solutions`) for all 60 levels. The rules never change: lamps light their row and column until a wall, no two lamps may see each other, and each numbered wall counts its lamps among its open sides. The order changes board size, clue density and lamp count.
+
+| Boards | Size | Open squares | Numbered walls | Lamps | What is new |
+| --- | --- | --- | --- | --- | --- |
+| 1–12 | 4×4 | 7–12 | 4–9 | 3–6 | Every rule and every clue from 0 to 3 appears on board 1 (First Light), together. |
+| 13–22 | 5×5 | 15–20 | 5–10 | 5–7 | Board size steps up at 13 (Tallow Lane). Clues stay 0 to 3. |
+| 23–36 | 6×6 | 24–30 | 6–12 | 5–9 | Board size steps up at 23 (Night Stair). |
+| 37–60 | 7×7 | 32–40 | 9–17 | 8–13 | Board size steps up at 37 (Slate Roof). The clue 4 returns at 40 (Tin Teapot). |
+
+- **Clue 4 first appears** at board 14 (Harbor Lamp), then at 19 (Fireside Quilt) and 40 (Tin Teapot). Boards 1 to 13 never use it.
+- **Introduce → test → combine:** not met. Board 1 introduces the rules, all four clue values (0 to 3) and the lamp rule together, so no idea is taught alone. Each size step arrives with a fresh layout, not a separate teaching board.
+- **Breathers:** none designated. The order has no easier board every 8–10 levels. The nearest candidates are 10 (Teacup Hour) and 11 (Reading Nook), which are dense with numbered walls on a 4×4; that is a guess from clue count, not a playtested difficulty.
+- **Depth (one new idea every 8–12 levels):** new ideas arrive at 13 (5×5), 14 (clue 4), 23 (6×6) and 37 (7×7). The gap from 14 to 23 is 9 boards, which fits; from 23 to 37 it is 14, which is one board too long. After 37 nothing new arrives: boards 37 to 60 change only the layout.
+- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 17 characters, drawn from evening, household and seasonal things (lantern, candle, kettle, orchard, harbor). The data has no named packs, so there is no chapter structure yet.
+- **No duplicate boards (L3):** `tests/test_level_symmetry.gd` finds no pair equal under the 8 rotations and reflections, with the wall numbers compared as they are. All 60 keys are distinct.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 12 | 3 | 36 min |
+| 5×5 | 10 | 5 | 50 min |
+| 6×6 | 14 | 8 | 112 min |
+| 7×7 | 24 | 10 | 240 min |
+| **Total** | **60** | | **438 min ≈ 7.3 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 2.7 hours (roughly 162 minutes) short on these estimates. At 15 minutes a day, the 60 boards last about 29 days. Matching the target would need about 17 more 7×7 boards at the estimated 10 minutes each. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one names a mistake (a lamp off the solution, or a cross on a lamp square) or points at the numbered wall or dark square to look at; the board does not change. Press again on the same board and one correct lamp is placed through the normal tap path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)` (`_level_key()` in `main.gd`).
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; `_save()` writes the saved journey while the daily board is open, so its position and unlocked boards are never moved. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not reachable with 60 boards, so Every Board stands in for it.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` when `_on_solved()` runs (once per solve); the solved branch of `_refresh()`. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
