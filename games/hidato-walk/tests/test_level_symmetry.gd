@@ -4,7 +4,7 @@ extends SceneTree
 ## order is read backwards (k becomes N+1-k: a path walked in reverse is the same trail).
 ## A board is its grid of givens: cell -> number, 0 for an empty square. Numbers are not
 ## interchangeable labels here (1 and 2 mean different things), so no relabelling is applied.
-## Each board gets the smallest key over all 16 variants; all 60 keys must be distinct.
+## Each board gets the smallest key over all 16 variants; all COUNT keys must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

@@ -9,7 +9,7 @@ test: 50–64, unverified.
 ## Core loop
 
 ```
-READ the board: numbers, given squares, "PUZZLE 4 OF 60"
+READ the board: numbers, given squares, "PUZZLE 4 OF 130"
   |
   v
 DECIDE which square and which number (Hint, first press: where to look)
@@ -29,41 +29,52 @@ NEXT: Next puzzle on the journey, or Today's board; back to READ
 
 ## Level plan
 
-Counted from `scripts/level_factory.gd` (60 boards; the script's own sizes, givens and blanks):
+130 boards, generated in order by `tools/levelgen/hidato-walk.py` (`--write` rewrites
+`scripts/level_factory.gd`). Sizes: 35 boards at 4 × 4 (levels 1–35), 43 at 5 × 5 and 52 at 6 × 6.
+Sizes mix from level 36 on, and `tests/test_level_plan.gd` checks the schedule from the data.
 
-| Band | Levels | Board | Givens (clues) | Blank squares |
-| --- | --- | --- | --- | --- |
-| 1 | 1–15 | 4 × 4 | 5–13 | 3–11 |
-| 2 | 16–35 | 5 × 5 | 7–11 | 14–18 |
-| 3 | 36–60 | 6 × 6 | 9–14 | 22–27 |
+**Ideas.** An idea is a rule or a thing a board can add. Each board's ideas are computed from
+its data (size, clues, reference path) by `ideas_of()` in the generator and `ideas_in()` in
+`scripts/level_plan.gd`; the names are in `IDEA_NAMES`. The 14 ideas:
 
-- **Rule and twists.** The game has one rule: each number touches the next, including
-  diagonally. No second rule or twist is introduced. The only progression levers are board
-  size and clue count.
-- **Introduce → test → combine.** Not met. The rule is the same from level 1. What changes is
-  board size (levels 16 and 36) and the clue count, which falls inside each band. No mechanic
-  is introduced alone and then combined.
-- **Breathers (L6).** Placed by reordering the 60 boards; no board content or name changed.
-  Board 1 is "Homecoming" (score 17), among the 3 easiest. Breathers sit at levels 9, 18, 27,
-  36, 45 and 54, one in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
-  Scores (search nodes, see below) at the breathers: 9 = 17, 18 = 100, 27 = 29, 36 = 203,
-  45 = 149, 54 = 141. Each is below the average of the up to 4 earlier boards of its own
-  size band and below the next board. Level 36 is the first 6 × 6 board, so it has no earlier
-  6 × 6 board and only the "below the next board" half applies. The 6 × 6 band is therefore
-  not a true dip against the 5 × 5 boards before it.
-- **Names.** 60 names, all distinct (checked by `test_levels.gd`), 1–3 words, 8–17 characters.
-  No themed packs are grouped yet.
+| Board | New idea | What the player meets |
+| --- | --- | --- |
+| 9 | diag | The path needs a diagonal step. |
+| 18 | gap2 | Two missing numbers in a row between clues. |
+| 27 | turnback | The path folds back along one axis. |
+| 36 | size5 | A 5 × 5 board. |
+| 45 | corner | Number 1 sits in a corner square. |
+| 54 | clue_2 | Number 2 is shown as a clue. |
+| 63 | size6 | A 6 × 6 board. |
+| 72 | sparse | A third or fewer of the squares are clues. |
+| 81 | gap4 | Four missing numbers in a row between clues. |
+| 90 | gap6 | Six missing numbers in a row between clues. |
+| 99 | zigzag | Two diagonal steps in a row. |
+| 108 | clue_4 | Number 4 is shown as a clue. |
+| 117 | corner_both | Number 1 and the last number both sit in corners. |
+| 126 | clue_nm1 | The number before the last is shown as a clue. |
 
-**Difficulty score (breathers).** `difficulty()` in `tools/levelgen/hidato-walk.py` counts
+- **Board 1** ("Stone Orchard") uses no idea: 4 × 4, an orthogonal path, 13 clues, every gap one square.
+- **Introduce → test → combine.** Every introduction is a breather board, so the new idea is first
+  met on an easy board. Later boards reuse it and mix it with earlier ideas (for example, board 111,
+  a 5 × 5 board, uses `diag`, `gap2`, `gap4`, `turnback` and `zigzag` together).
+- **Spacing.** Each new idea arrives 9 boards after the last. The last one is at board 126, which
+  is within the last 12 boards (118–130).
+- **Breathers (L6).** Boards 9, 18, …, 126 (14 breathers, one per idea). Board 130 has no
+  breather; the next multiple of 9 is 135, past the end. Each breather scores below the average of
+  up to 4 earlier boards of its own size and below the next board. Scores (search nodes, see
+  below) at the breathers: 9 = 17, 18 = 17, 27 = 19, 36 = 58, 45 = 51, 54 = 120, 63 = 1058,
+  72 = 156, 81 = 90, 90 = 922, 99 = 117, 108 = 6777, 117 = 1127, 126 = 160.
+  Board 1 scores 17, among the 3 easiest.
+- **Not built.** Orthogonal-only steps, a hidden 1 or N, and void squares are not in the rules
+  (the rules require 1 and N as clues and allow king steps only), so they are not ideas here.
+  Adding any of them would be a rule change and needs its own tests.
+- **Names.** 130 names, all distinct (checked by `test_levels.gd`), 1–3 words, 8–17 characters.
+
+**Difficulty score (breathers).** `difficulty_of()` in `tools/levelgen/hidato-walk.py` counts
 the search nodes of the full Hamiltonian search for each board: every call of the walk is
 one node, with the same pruning and candidate order as `rules.gd` `_count()`.
-`tests/test_breathers.gd` recomputes the same count in GDScript and matches all 60 values.
-Size bands stay ascending (4 × 4, then 5 × 5, then 6 × 6). Each band is cut into blocks that
-start at a breather position, boards are snake-dealt into blocks and sorted ascending within
-each. The order is a fixed permutation, not random. Regenerate it with
-`python3 tools/levelgen/hidato-walk.py --reorder`; plain `--write` restores the generator's
-native order, so run `--reorder` after it.
-
+`tests/test_breathers.gd` recomputes the same count in GDScript and matches every board.
 Difficulty is otherwise measured only by blank squares here, not by solve time or player data.
 
 ## Content runway
@@ -72,14 +83,13 @@ Estimates below are **unmeasured** (no playtest or store timing exists yet):
 
 | Band | Boards | Estimated minutes per board | Estimated minutes |
 | --- | --- | --- | --- |
-| 4 × 4 | 15 | about 2 | 30 |
-| 5 × 5 | 20 | about 4 | 80 |
-| 6 × 6 | 25 | about 7 | 175 |
-| **Total** | **60** | | **285 ≈ 4.8 hours** |
+| 4 × 4 | 35 | about 2 | 70 |
+| 5 × 5 | 43 | about 4 | 172 |
+| 6 × 6 | 52 | about 7 | 364 |
+| **Total** | **130** | | **606 ≈ 10.1 hours** |
 
-The checklist target (L7) is 10 hours at 15 minutes a day. **This falls short by about 5
-hours.** Today's board draws from the same 60 boards, so it adds no new runway. Closing the
-gap needs more boards; that is not done here.
+The checklist target (L7) is 10 hours at 15 minutes a day. This meets it, by about six minutes.
+Today's board draws from the same 130 boards, so it adds no new runway.
 
 ## Hints, daily board and badges
 
@@ -92,7 +102,7 @@ gap needs more boards; that is not done here.
   and unlimited. Reveals are counted per board on this device and shown in the solve message
   ("Solved with 2 hints."); they are never scored.
 - **Today's board (P3).** The button sits under the level navigation (54 pt tall). It plays
-  `Daily.index_for(Daily.today(), 60)`, the same board for everyone on the same local date.
+  `Daily.index_for(Daily.today(), 130)`, the same board for everyone on the same local date.
   While it is open, the game plays a copy of the state and keeps the journey in
   `journey_state`; `_save()` writes only the journey, and a daily solve restores `unlocked`, so
   the daily board never moves the journey or unlocks boards. Pressing the button again
@@ -102,10 +112,11 @@ gap needs more boards; that is not done here.
   (`GRACE_DAYS`). Hints on the daily board use `Daily.level_key(today)`.
   **Limit:** a partly solved daily board is not saved across app restarts; a completed solve is
   recorded.
-- **Badges (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 60)`. The
+- **Badges (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 130)`. The
   returned line ("10 boards solved. You earned the First Ten badge.") is appended to the solve
   message. Badges come at 10 ("First Ten"), 25 ("Quarter Hundred") and 50 ("Half Hundred"),
-  and "Every Board" at 60. The checklist names 100, which this 60-board game does not reach.
+  and "Every Board" at 130. The 100 badge ("Full Hundred") is also earned on the way, so a full
+  run gives five badges.
   A label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined
   by "  •  ", refreshed on every solve and level change. Daily solves never count toward badges.
 
@@ -165,7 +176,7 @@ numbers. Solved = "Complete!" text, not just the colour change.
 | --- | --- | --- | --- |
 | Eyebrow | 12 | regular | accent colour, uppercase label |
 | Headline | 27 | regular | "Every step touches the next." |
-| Heading (puzzle name) | 16 | regular | "PUZZLE n OF 60 • name" |
+| Heading (puzzle name) | 16 | regular | "PUZZLE n OF 130 • name" |
 | Body / status | 15 | regular | instructions, progress, status |
 | Button label | 17 | regular | keypad, actions |
 | Cell digit | 23 | regular | number inside a 71 px square |

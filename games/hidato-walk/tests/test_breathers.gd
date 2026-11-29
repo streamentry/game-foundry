@@ -1,10 +1,10 @@
 extends SceneTree
-## Breather rule for the 60-board order. The score is the same number as
+## Breather rule for the COUNT-board order. The score is the same number as
 ## tools/levelgen/hidato-walk.py difficulty(): the search nodes of the full Hamiltonian
 ## search, counted with the same pruning and candidate order as rules.gd _count().
-## A breather is a board whose score is below the average of up to 4 earlier boards of
-## its own size band, and below the next board of that band. Board 1 must be among the 3
-## easiest boards. Each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 needs a breather.
+## Breathers are boards 9, 18, 27, ... up to COUNT. A breather scores below the average of
+## up to 4 earlier boards of its own size (the most recent ones), and below the next board.
+## Board 1 must be among the 3 easiest boards. Each window b-1..b+1 needs a breather.
 
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
@@ -66,29 +66,20 @@ func _walk(size: int, pinned: Dictionary, pinned_cells: int, n: int, last: int,
         _walk(size, pinned, pinned_cells, n + 1, p, next_mask, state)
 
 
-## Band of a 1-based board number: first and last board of its size band.
-func _band(sizes: Array, board: int) -> Array:
-    var side: int = int(sizes[board - 1])
-    var lo: int = board
-    var hi: int = board
-    while lo > 1 and int(sizes[lo - 2]) == side:
-        lo -= 1
-    while hi < sizes.size() and int(sizes[hi]) == side:
-        hi += 1
-    return [lo, hi]
-
-
+## Up to 4 most recent earlier boards of the same size as the 1-based board number.
 func _is_breather(scores: Array, sizes: Array, board: int) -> bool:
-    var band: Array = _band(sizes, board)
     var own: int = int(scores[board - 1])
     var prior_count: int = 0
     var prior_sum: int = 0
-    for j in range(maxi(band[0], board - 4), board):
-        prior_count += 1
-        prior_sum += int(scores[j - 1])
+    var j: int = board - 1
+    while j >= 1 and prior_count < 4:
+        if int(sizes[j - 1]) == int(sizes[board - 1]):
+            prior_count += 1
+            prior_sum += int(scores[j - 1])
+        j -= 1
     if prior_count > 0 and own * prior_count >= prior_sum:
         return false
-    if board + 1 <= band[1] and own >= int(scores[board]):
+    if board + 1 <= scores.size() and own >= int(scores[board]):
         return false
     return true
 
@@ -100,7 +91,7 @@ func _initialize() -> void:
         var board: Dictionary = Factory.make(i)
         sizes.append(int(board["size"]))
         scores.append(_nodes(board))
-    expect(scores.size() == 60, "60 boards are scored")
+    expect(scores.size() == Factory.COUNT, "%d boards are scored" % Factory.COUNT)
 
     for i in range(scores.size()):
         print("board %2d  %-16s size %d  score %d" % [i + 1, str(Factory.make(i)["name"]), sizes[i], scores[i]])
@@ -111,11 +102,15 @@ func _initialize() -> void:
             easier += 1
     expect(easier <= 2, "board 1 is among the 3 easiest boards (%d boards are easier)" % easier)
 
-    var breather_positions: Array = [9, 18, 27, 36, 45, 54]
+    var breather_positions: Array = []
+    for board in range(9, Factory.COUNT + 1, 9):
+        breather_positions.append(board)
     for board in breather_positions:
         expect(_is_breather(scores, sizes, board), "board %d is a breather" % board)
 
-    var windows: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+    var windows: Array = []
+    for board in breather_positions:
+        windows.append([maxi(1, board - 1), mini(Factory.COUNT, board + 1)])
     for window in windows:
         var found: Array = []
         for board in range(window[0], window[1] + 1):

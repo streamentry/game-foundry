@@ -1,53 +1,93 @@
 #!/usr/bin/env python3
 """Hidato Walk level generator and verifier (Python 3 stdlib only, fixed seed).
 
-Keeps the six shipped 4x4 boards verbatim as levels 1..6 and appends generated
-boards: 4x4 for levels 7..15, 5x5 for levels 16..35, 6x6 for levels 36..60.
-Every board is proven to have exactly one solution with an exhaustive search
-that mirrors games/hidato-walk/scripts/rules.gd. Boards are also checked for
-duplicates under rotation and reflection, and names must be unique.
+Writes COUNT boards in planned order. Board sizes follow side_for(); the idea schedule
+(IDEA_SCHEDULE) introduces one idea on every breather board (9, 18, ..., 126), so a new
+idea arrives at most 12 boards after the last one, and the last one lands at board 126.
+
+Idea tags are computed from board data (size, givens, reference path) by ideas_of(). The
+GDScript mirror is games/hidato-walk/scripts/level_plan.gd ideas_in(); keep them equal.
+Each board is generated against the ideas allowed at its position (no idea before its
+introduction, the introduced idea present), then re-checked from its data. Every board is
+proven to have exactly one solution with an exhaustive search that mirrors
+games/hidato-walk/scripts/rules.gd. Boards are checked for duplicates under rotation and
+reflection, names must be unique, and the breather rule and idea schedule are verified.
 
 Default: print the complete games/hidato-walk/scripts/level_factory.gd to stdout.
 --write: rewrite that factory file in place. The summary goes to stderr.
---reorder: permute the 60 committed boards into breather order (see breather_order).
-  Board content and names are not changed. Run it after --write, because --write
-  restores the generator's native order.
 
 Run from anywhere:  python3 tools/levelgen/hidato-walk.py [--write]
 """
-import itertools
 import json
 import random
-import re
 import sys
 from pathlib import Path
 
-SEED = 20261129
-TARGET_COUNT = 60
-MARKER = "const FIXTURES: Array = "
+SEED = 20261130
+COUNT = 130
 FACTORY = Path(__file__).resolve().parents[2] / "games/hidato-walk/scripts/level_factory.gd"
-SHIPPED = 6  # levels 1..6 are kept verbatim from the factory file
+STEP = 9
+BREATHERS = tuple(range(STEP, COUNT + 1, STEP))  # 1-based board numbers: 9, 18, ..., 126
 
-# (side, targets for each new level). Lower giveaway counts mean harder boards.
-PLAN = [
-    (4, [9, 9, 8, 8, 7, 7, 6, 6, 5]),                                              # levels 7..15
-    (5, [round(11 - 4 * i / 19) for i in range(20)]),                              # levels 16..35
-    (6, [round(14 - 5 * i / 24) for i in range(25)]),                              # levels 36..60
+# (board the idea is introduced on, tag). Every introduction is a breather board.
+IDEA_SCHEDULE = (
+    (9, "diag"), (18, "gap2"), (27, "turnback"), (36, "size5"), (45, "corner"),
+    (54, "clue_2"), (63, "size6"), (72, "sparse"), (81, "gap4"), (90, "gap6"),
+    (99, "zigzag"), (108, "clue_4"), (117, "corner_both"), (126, "clue_nm1"),
+)
+INTRO = {tag: pos for pos, tag in IDEA_SCHEDULE}
+IDEA_TAGS = tuple(tag for _, tag in IDEA_SCHEDULE)
+CLUE_NUMBERS = {"clue_2": lambda total: 2, "clue_4": lambda total: 4,
+               "clue_nm1": lambda total: total - 1}  # tag -> the number shown as a clue
+GAP_RUN = {"gap2": 2, "gap4": 4, "gap6": 6}  # tag -> run of missing numbers it needs
+PATH_TAGS = ("diag", "zigzag", "turnback", "corner", "corner_both")
+
+ADJECTIVES = [
+    "Quiet", "Tin", "Clover", "Plum", "River", "Open", "Little", "Cedar", "Orchard", "Stone",
+    "Garden", "Morning", "Tall", "Copper", "Winding", "Hillside", "Brass", "Teapot", "Sparrow",
+    "Willow", "Harbor", "Velvet", "Maple", "Pond", "Window", "Kite", "Thistle", "Grand", "Long",
+    "Sunday", "Silver", "Night", "Amber", "Whistle", "Paper", "Snowfall", "Spindle", "Rainbow",
+    "Hollow", "Juniper", "Keepsake", "Foxglove", "Midsummer", "Lighthouse", "Tangled", "Fern",
+    "Twilight", "Homeward", "Lantern", "Ferry", "Bramble", "Pebble", "Linen", "Honey", "Meadow",
+    "Bright", "Gentle", "Still",
+]
+NOUNS = [
+    "Lane", "Path", "Trail", "Walk", "Loop", "Bend", "Gate", "Road", "Steps", "Crossing",
+    "Circle", "Stretch", "Ridge", "Bridge", "Hill", "Yard", "Corner", "Way", "Run", "Field",
+    "Turn", "Rounds", "Court", "Dock", "Spiral", "Mile", "Orchard",
 ]
 
-NAMES = [
-    "Lantern Lane", "Quiet Bend", "Tin Roof", "Clover Step", "Plum Path",
-    "River Rock", "Open Gate", "Little Loop", "Cedar Turn",
-    "Orchard Run", "Stone Stairs", "Garden Wall", "Morning Bell", "Tall Grass",
-    "Ferry Dock", "Copper Fields", "Winding Lake", "Hillside Path", "Brass Compass",
-    "Teapot Corner", "Sparrow Road", "Willow Bridge", "Harbor Steps", "Velvet Trail",
-    "Maple Hollow", "Pond Circle", "Window Seat", "Kite Meadow", "Thistle Way",
-    "Grand Tour", "Long Shadow", "Sunday Loop", "Old Mill Road", "Silver Spiral",
-    "Night Market", "Amber Valley", "Whistle Stop", "Cobblestone Mile", "Evening Rounds",
-    "Paper Lanterns", "Snowfall Trail", "Spindle Yard", "Rainbow Ridge", "Hollow Oak",
-    "Juniper Court", "Keepsake Road", "Foxglove Field", "Midsummer Walk", "Lighthouse Loop",
-    "Tangled Orchard", "Copper Hills", "Fern Gate Way", "Twilight Crossing", "Homeward Stretch",
-]
+
+def side_for(pos: int) -> int:
+    """Board side for 1-based board number pos: 4x4 to 35, 5x5 from 36, 6x6 from 63.
+
+    From 64 on, every board whose number is 3 mod 4 is 5x5 (16 boards), the rest 6x6."""
+    if pos <= 35:
+        return 4
+    if pos <= 62:
+        return 5
+    if pos > 63 and pos % 4 == 3:
+        return 5
+    return 6
+
+
+def target_for(pos: int, side: int) -> int:
+    """Clue count the board aims for (fewer clues means harder). Breathers get one more."""
+    if pos == 1:
+        return 14  # the easiest opener: most clues, still the core rule only
+    if side == 4:
+        base = 11 - (pos - 1) // 12
+    elif side == 5:
+        base = 10 - max(0, pos - 36) // 30
+    else:
+        base = 13 - (pos - 63) // 20
+    return base + (1 if pos in BREATHERS else 0)
+
+
+def known(tag: str, pos: int) -> bool:
+    """True when the tag may appear on board pos (introduced on or before it)."""
+    return INTRO[tag] <= pos
+
 
 _NEIGHBORS: dict = {}
 
@@ -58,10 +98,6 @@ def neighbors(n: int) -> list:
             return a != b and abs(a // n - b // n) <= 1 and abs(a % n - b % n) <= 1
         _NEIGHBORS[n] = [[b for b in range(n * n) if touch(a, b)] for a in range(n * n)]
     return _NEIGHBORS[n]
-
-
-def king_distance(a: int, b: int, n: int) -> int:
-    return max(abs(a // n - b // n), abs(a % n - b % n))
 
 
 def can_finish(n: int, head: int, mask: int) -> bool:
@@ -123,7 +159,8 @@ def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = N
                 continue
             if k > 1 and c not in nb[last]:
                 continue
-            if upcoming is not None and king_distance(c, givens[upcoming], n) > upcoming - k:
+            if upcoming is not None and max(abs(c // n - givens[upcoming] // n),
+                                            abs(c % n - givens[upcoming] % n)) > upcoming - k:
                 continue
             if not can_finish(n, c, mask | bit):
                 continue
@@ -135,35 +172,183 @@ def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = N
     return found[0]
 
 
-def random_path(n: int, rng: random.Random) -> list:
-    """Random Hamiltonian king path, cell order; index 0 holds the number 1."""
-    total = n * n
-    nb = neighbors(n)
-    while True:
-        budget = [20000]
-        start = rng.randrange(total)
-        path = [start]
+def difficulty_of(side: int, givens: dict) -> int:
+    """Solver effort: search calls in the full, unstopped Hamiltonian search.
 
-        def extend(current: int, mask: int) -> bool:
+    tests/test_breathers.gd recomputes the same count in GDScript (same pruning and
+    candidate order as rules.gd _count()), so a breather is really easier to solve."""
+    nodes = [0]
+    count_solutions(side, givens, 10 ** 9, nodes)
+    return nodes[0]
+
+
+def step_of(a: int, b: int, side: int) -> tuple:
+    return (b // side - a // side, b % side - a % side)
+
+
+def is_diag(step: tuple) -> bool:
+    return abs(step[0]) == 1 and abs(step[1]) == 1
+
+
+def flips(s1: tuple, s2: tuple) -> bool:
+    """Two steps in a row that reverse direction along one axis (the path folds back)."""
+    return s1[0] * s2[0] < 0 or s1[1] * s2[1] < 0
+
+
+def is_corner(cell: int, side: int) -> bool:
+    r, c = divmod(cell, side)
+    return r in (0, side - 1) and c in (0, side - 1)
+
+
+def ideas_of(side: int, givens: dict, path: list) -> set:
+    """Idea tags a board uses, from its data: size, givens (number -> cell) and the
+    reference path (path[k] = cell of number k + 1). Mirrors level_plan.gd ideas_in()."""
+    total = side * side
+    tags = set()
+    if side == 5:
+        tags.add("size5")
+    if side == 6:
+        tags.add("size6")
+    nums = sorted(givens)
+    longest = max((b - a - 1 for a, b in zip(nums, nums[1:])), default=0)
+    for tag, length in GAP_RUN.items():
+        if longest >= length:
+            tags.add(tag)
+    if 3 * len(givens) <= total:
+        tags.add("sparse")
+    if 2 in givens:
+        tags.add("clue_2")
+    if total - 1 in givens:
+        tags.add("clue_nm1")
+    if 4 in givens:
+        tags.add("clue_4")
+    if is_corner(givens[1], side):
+        tags.add("corner")
+        if is_corner(givens[total], side):
+            tags.add("corner_both")
+    if path:
+        steps = [step_of(path[k], path[k + 1], side) for k in range(total - 1)]
+        if any(is_diag(s) for s in steps):
+            tags.add("diag")
+        if any(is_diag(steps[k]) and is_diag(steps[k + 1]) for k in range(total - 2)):
+            tags.add("zigzag")
+        if any(flips(steps[k], steps[k + 1]) for k in range(total - 2)):
+            tags.add("turnback")
+    return tags
+
+
+def violations(tags: set, pos: int) -> set:
+    """Tags on a board that are not yet introduced at board pos."""
+    return {t for t in tags if INTRO[t] > pos}
+
+
+def random_path(side: int, pos: int, rng: random.Random) -> list | None:
+    """Random Hamiltonian king path that respects the path ideas allowed at pos.
+
+    Steps are filtered during the search (no diagonal before diag, no two diagonals in a
+    row before zigzag, no fold before turnback). The start cell follows the corner rule.
+    Returns None when no path with the required path ideas is found."""
+    total = side * side
+    nb = neighbors(side)
+    allow_diag = known("diag", pos)
+    allow_zigzag = known("zigzag", pos)
+    allow_turn = known("turnback", pos)
+    corners = [c for c in range(total) if is_corner(c, side)]
+    others = [c for c in range(total) if not is_corner(c, side)]
+    if INTRO["corner"] == pos:
+        starts = corners
+    elif INTRO["corner"] > pos:
+        starts = others
+    else:
+        starts = list(range(total))
+    for _ in range(300):
+        budget = [20000]
+        path = [rng.choice(starts)]
+
+        def extend(mask: int) -> bool:
             if len(path) == total:
                 return True
             budget[0] -= 1
             if budget[0] < 0:
                 return False
-            options = [c for c in nb[current] if not (mask >> c) & 1]
+            cur = path[-1]
+            options = [c for c in nb[cur] if not (mask >> c) & 1]
             rng.shuffle(options)
+            prev = step_of(path[-2], cur, side) if len(path) > 1 else None
             for c in options:
-                bit = 1 << c
-                if not can_finish(n, c, mask | bit):
+                s = step_of(cur, c, side)
+                if is_diag(s) and not allow_diag:
+                    continue
+                if prev is not None:
+                    if is_diag(s) and is_diag(prev) and not allow_zigzag:
+                        continue
+                    if flips(prev, s) and not allow_turn:
+                        continue
+                if not can_finish(side, c, mask | (1 << c)):
                     continue
                 path.append(c)
-                if extend(c, mask | bit):
+                if extend(mask | (1 << c)):
                     return True
                 path.pop()
             return False
 
-        if extend(start, 1 << start):
-            return path
+        if extend(1 << path[0]):
+            present = ideas_of(side, {1: path[0], total: path[-1]}, path) & set(PATH_TAGS)
+            required = {t for t in PATH_TAGS if INTRO[t] == pos}
+            if not violations(present, pos) and required <= present:
+                return path
+    return None
+
+
+def try_board(pos: int, side: int, rng: random.Random) -> tuple | None:
+    """One candidate board for position pos: (reference path, givens) or None.
+
+    Clue numbers not yet introduced and the gap run of a gap idea are removed first, one
+    removal at a time, each checked like any other removal (no idea too early, still one
+    solution). Then further clues are removed at random until the clue target is met."""
+    total = side * side
+    required = {t for t in IDEA_TAGS if INTRO[t] == pos}
+    path = random_path(side, pos, rng)
+    if path is None:
+        return None
+    protected = {1, total}
+    for tag, number in CLUE_NUMBERS.items():
+        if tag in required:
+            protected.add(number(total))
+    priority = {CLUE_NUMBERS[t](total) for t in CLUE_NUMBERS if INTRO[t] > pos}
+    for tag in required & set(GAP_RUN):
+        length = GAP_RUN[tag]
+        start = rng.randint(3, total - length - 1)  # the run stays inside 3 .. total - 2
+        priority.update(range(start, start + length))
+
+    def givens_of(numbers: set) -> dict:
+        return {n: path[n - 1] for n in sorted(numbers)}
+
+    keep = set(range(1, total + 1))
+    tags = ideas_of(side, givens_of(keep), path)
+    target = target_for(pos, side)
+    order = sorted(priority - protected)
+    rng.shuffle(order)
+    rest = sorted(keep - protected - priority)
+    rng.shuffle(rest)
+    for k in order + rest:
+        if not violations(tags, pos) and len(keep) <= target and required <= tags:
+            break
+        trial = keep - {k}
+        trial_tags = ideas_of(side, givens_of(trial), path)
+        if violations(trial_tags, pos) - violations(tags, pos):
+            continue  # this removal would add an idea that is not introduced yet
+        if count_solutions(side, givens_of(trial), 2) != 1:
+            continue
+        keep, tags = trial, trial_tags
+    if violations(tags, pos) or not required <= tags:
+        return None
+    return path, givens_of(keep)
+
+
+def canonical(n: int, givens: dict) -> tuple:
+    return min(tuple(sorted((num, transform(cell, n, k)) for num, cell in givens.items()))
+               for k in range(8))
 
 
 def transform(cell: int, n: int, k: int) -> int:
@@ -175,11 +360,6 @@ def transform(cell: int, n: int, k: int) -> int:
     return r * n + c
 
 
-def canonical(n: int, givens: dict) -> tuple:
-    return min(tuple(sorted((num, transform(cell, n, k)) for num, cell in givens.items()))
-               for k in range(8))
-
-
 def path_matches(n: int, path: list, givens: dict) -> bool:
     if sorted(path) != list(range(n * n)):
         return False
@@ -189,57 +369,161 @@ def path_matches(n: int, path: list, givens: dict) -> bool:
     return all(path[num - 1] == cell for num, cell in givens.items())
 
 
-def generate_board(n: int, target: int, rng: random.Random, banned: set) -> tuple:
-    """Remove givens while the board stays unique, aiming for `target` givens."""
-    total = n * n
-    best = None
-    for _ in range(60):
-        path = random_path(n, rng)
-        keep = set(range(1, total + 1))
-        order = list(range(2, total))
-        rng.shuffle(order)
-        for k in order:
-            if len(keep) <= target:
+def name_pool(rng: random.Random) -> list:
+    combos = list(dict.fromkeys(f"{a} {n}" for a in ADJECTIVES for n in NOUNS))
+    combos = [c for c in combos if 8 <= len(c) <= 17]
+    rng.shuffle(combos)
+    if len(combos) < COUNT:
+        raise SystemExit("not enough names for %d boards" % COUNT)
+    return combos[:COUNT]
+
+
+def prior_scores(side: int, scores: list, sides: list) -> list:
+    """Scores of up to 4 most recent earlier boards of the same size, newest last."""
+    out: list = []
+    for j in range(len(scores) - 1, -1, -1):
+        if sides[j] == side:
+            out.append(scores[j])
+            if len(out) == 4:
                 break
-            trial = keep - {k}
-            givens = {num: path[num - 1] for num in trial}
-            if count_solutions(n, givens, 2) == 1:
-                keep = trial
-        givens = {num: path[num - 1] for num in sorted(keep)}
-        if canonical(n, givens) in banned:
-            continue
-        if best is None or len(givens) < len(best[1]):
-            best = (path, givens)
-        if len(givens) <= target:
+    return out[::-1]
+
+
+def breather_failures(scores: list, sides: list) -> list:
+    """Breather rule failures (empty list means it passes).
+
+    Board 1 must be among the 3 easiest. A breather board b (9, 18, ...) must score below
+    the average of up to 4 earlier boards of its own size (vacuous when it is the first of
+    its size), and below board b + 1. Strict, integer comparisons."""
+    failures = []
+    if sum(1 for s in scores if s < scores[0]) > 2:
+        failures.append("board 1 is not among the 3 easiest")
+    for b in BREATHERS:
+        own = scores[b - 1]
+        prior = prior_scores(sides[b - 1], scores[:b - 1], sides[:b - 1])
+        if prior and own * len(prior) >= sum(prior):
+            failures.append("board %d is not below the average of the boards before it" % b)
+        if b < COUNT and own >= scores[b]:
+            failures.append("board %d is not below board %d" % (b, b + 1))
+    return failures
+
+
+def build() -> tuple:
+    rng = random.Random(SEED)
+    names = name_pool(rng)
+    entries: list = []
+    scores: list = []
+    sides: list = []
+    banned: set = set()
+    for pos in range(1, COUNT + 1):
+        side = side_for(pos)
+        if pos == 1:
+            best = None
+            for _ in range(40):
+                made = try_board(pos, side, rng)
+                if made is not None:
+                    trial = difficulty_of(side, made[1])
+                    if best is None or trial < best[0]:
+                        best = (trial, made)
+            if best is None:
+                raise SystemExit("could not build board 1")
+        for _ in range(3000):
+            made = try_board(pos, side, rng) if pos != 1 else best[1]
+            if made is None:
+                continue
+            path, givens = made
+            key = (side, canonical(side, givens))
+            if key in banned:
+                continue
+            score = difficulty_of(side, givens)
+            prior = prior_scores(side, scores, sides)
+            if pos in BREATHERS and prior and score * len(prior) >= sum(prior):
+                continue
+            if pos - 1 in BREATHERS and score <= scores[pos - 2]:
+                continue
             break
-    if best is None:
-        raise SystemExit("could not generate a fresh %dx%d board" % (n, n))
-    return best
+        else:
+            raise SystemExit("could not build board %d (%dx%d)" % (pos, side, side))
+        banned.add(key)
+        entry = {"name": names[pos - 1], "givens": [[num, givens[num]] for num in sorted(givens)],
+                 "solution": path}
+        if side != 4:
+            entry["size"] = side
+        entries.append(entry)
+        scores.append(score)
+        sides.append(side)
+        print("built %3d %-18s %dx%d clues=%2d score=%d" % (
+            pos, entry["name"], side, side, len(givens), score), file=sys.stderr)
+    return entries, scores, sides
 
 
-def load_shipped(text: str) -> list:
-    match = re.search(r"^const FIXTURES: Array = (\[.*?\])[ \t]*$", text, re.M | re.S)
-    if match is None:
-        raise SystemExit("could not find FIXTURES in " + str(FACTORY))
-    return json.loads(match.group(1))[:SHIPPED]
-
-
-def entry_line(entry: dict) -> str:
-    return json.dumps(entry, separators=(",", ":"), ensure_ascii=False)
+def verify(entries: list, scores: list, sides: list) -> None:
+    """Every check the GDScript tests make, repeated here so --write cannot ship a bad list."""
+    if len(entries) != COUNT:
+        raise SystemExit("expected %d boards, got %d" % (COUNT, len(entries)))
+    if len({e["name"] for e in entries}) != COUNT:
+        raise SystemExit("names are not unique")
+    keys = set()
+    seen: set = set()
+    schedule = []
+    for pos, entry in enumerate(entries, start=1):
+        side = int(entry.get("size", 4))
+        givens = {int(num): int(cell) for num, cell in entry["givens"]}
+        path = [int(c) for c in entry["solution"]]
+        if count_solutions(side, givens, 2) != 1 or not path_matches(side, path, givens):
+            raise SystemExit("board %d fails the unique-solution check" % pos)
+        keys.add((side, canonical(side, givens)))
+        tags = ideas_of(side, givens, path)
+        if violations(tags, pos - 1 + 1):
+            raise SystemExit("board %d uses an idea before its introduction: %s"
+                             % (pos, sorted(violations(tags, pos))))
+        new = tags - seen
+        if len(new) > 1:
+            raise SystemExit("board %d introduces %s" % (pos, sorted(new)))
+        if new:
+            schedule.append((pos, new.pop()))
+        seen |= tags
+        print("level %3d %-18s %dx%d clues=%2d tags=%s" % (
+            pos, entry["name"], side, side, len(givens), ",".join(sorted(tags)) or "-"),
+            file=sys.stderr)
+    if len(keys) != COUNT:
+        raise SystemExit("duplicate board under rotation or reflection")
+    if ideas_of(4, {int(n): int(c) for n, c in entries[0]["givens"]},
+                [int(c) for c in entries[0]["solution"]]):
+        raise SystemExit("board 1 must use no idea")
+    positions = [p for p, _ in schedule]
+    if set(tag for _, tag in schedule) != set(IDEA_TAGS):
+        raise SystemExit("not every idea is introduced")
+    if any(b - a > 12 for a, b in zip(positions, positions[1:])) or positions[0] > 12:
+        raise SystemExit("an idea gap is longer than 12 boards")
+    if positions[-1] < COUNT - 12:
+        raise SystemExit("the last idea arrives before board %d" % (COUNT - 12))
+    failures = breather_failures(scores, sides)
+    if failures:
+        raise SystemExit("breather rule not met: " + "; ".join(failures))
+    print("idea schedule (board -> new idea):", file=sys.stderr)
+    for pos, tag in schedule:
+        print("  %3d  %s" % (pos, tag), file=sys.stderr)
+    minutes = {4: 2, 5: 4, 6: 7}
+    total_minutes = sum(minutes[s] for s in sides)
+    print("sizes: 4x4=%d 5x5=%d 6x6=%d  estimated minutes=%d"
+          % (sides.count(4), sides.count(5), sides.count(6), total_minutes), file=sys.stderr)
+    print("breathers: %s" % (", ".join(str(b) for b in BREATHERS)), file=sys.stderr)
 
 
 def render(entries: list) -> str:
-    body = ",\n".join(entry_line(e) for e in entries)
+    body = ",\n".join(json.dumps(e, separators=(",", ":"), ensure_ascii=False) for e in entries)
     return (
         "extends RefCounted\n"
-        "## Sixty original number-path puzzles. Levels 1-15 are 4x4, 16-35 are 5x5, 36-60 are 6x6.\n"
+        "## %d original number-path puzzles, in idea order (see tools/levelgen/hidato-walk.py).\n"
         "## \"solution\" records number -> cell order, never used by gameplay.\n"
-        "## Entries without \"size\" are 4x4.\n"
-        "const COUNT: int = %d\n" % len(entries)
+        "## Entries without \"size\" are 4x4.\n" % len(entries)
+        + "const COUNT: int = %d\n" % len(entries)
         + "const FIXTURES: Array = [\n" + body + "\n]\n"
         "static func make(index: int) -> Dictionary:\n"
         "    var raw: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]\n"
-        "    return {\"name\": raw[\"name\"], \"size\": int(raw.get(\"size\", 4)), \"givens\": raw[\"givens\"].duplicate(true)}\n"
+        "    return {\"name\": raw[\"name\"], \"size\": int(raw.get(\"size\", 4)), "
+        "\"givens\": raw[\"givens\"].duplicate(true), \"solution\": raw[\"solution\"].duplicate(true)}\n"
         "static func reference_solution(index: int) -> Array:\n"
         "    var raw: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]\n"
         "    var order: Array = raw[\"solution\"]\n"
@@ -253,192 +537,9 @@ def render(entries: list) -> str:
     )
 
 
-BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers that must be breathers
-
-
-def difficulty(entry: dict) -> int:
-    """Solver effort for one board: search calls in the full, unstopped Hamiltonian search.
-
-    Each call of the walk is one search node, the same count as rules.gd _count() makes
-    (same pruning, same candidate order), so tests/test_breathers.gd recomputes it in
-    GDScript and gets the same number. A breather is therefore really easier to solve,
-    not just one blank square fewer.
-    """
-    side = int(entry.get("size", 4))
-    givens = {int(num): int(cell) for num, cell in entry["givens"]}
-    nodes = [0]
-    count_solutions(side, givens, 10 ** 9, nodes)
-    return nodes[0]
-
-
-def bands_of(entries: list) -> list:
-    """Size bands in ascending board size, as (first position, last position), 1-based."""
-    bands = []
-    lo = 1
-    for side in sorted({int(e.get("size", 4)) for e in entries}):
-        count = sum(1 for e in entries if int(e.get("size", 4)) == side)
-        bands.append((lo, lo + count - 1))
-        lo += count
-    return bands
-
-
-def _deal(members: list, caps: list, offset: int, flip: bool, scores: list) -> list:
-    """Snake-deal one size band into its blocks, then sort each block ascending by score."""
-    count = len(caps)
-    fwd = [(offset + j) % count for j in range(count)]
-    bwd = list(reversed(fwd))
-    snake: list = []
-    for p in range(len(members)):
-        snake.extend(bwd if ((p % 2 == 0) != flip) else fwd)
-    blocks: list = [[] for _ in caps]
-    pos = 0
-    for i in members:
-        while len(blocks[snake[pos]]) >= caps[snake[pos]]:
-            pos += 1
-        blocks[snake[pos]].append(i)
-        pos += 1
-    for block in blocks:
-        block.sort(key=lambda i: (scores[i], i))
-    return blocks
-
-
-def breather_report(ordered_scores: list, bands: list) -> list:
-    """Failures of the breather rule on scores in final order (empty list means it passes).
-
-    Board 1 must be among the 3 easiest. For each breather position b, the comparison is
-    limited to its own size band: its score must be below the average of up to 4 earlier
-    boards of that band (vacuous when it is the band's first board), and below the next
-    board of the band. Strict comparisons, integers only.
-    """
-    failures = []
-    easier = sum(1 for s in ordered_scores if s < ordered_scores[0])
-    if easier > 2:
-        failures.append("board 1 is not among the 3 easiest")
-    for b in BREATHERS:
-        lo, hi = next(band for band in bands if band[0] <= b <= band[1])
-        prior = [ordered_scores[j - 1] for j in range(max(lo, b - 4), b)]
-        own = ordered_scores[b - 1]
-        if prior and own * len(prior) >= sum(prior):
-            failures.append("board %d is not below the average of the boards before it" % b)
-        if b + 1 <= hi and own >= ordered_scores[b]:
-            failures.append("board %d is not below board %d" % (b, b + 1))
-    return failures
-
-
-def breather_order(entries: list) -> list:
-    """Fixed permutation: new position i holds entries[order[i]] (0-based indices).
-
-    Size bands stay in ascending order. Each band is cut into blocks that start at a
-    breather position. Each block is filled by snake-dealing the band's boards in score
-    order, then sorted ascending, so every block starts at its easiest board and climbs.
-    For each band the deal offset and direction are tried in a fixed order, and the
-    first combination that passes breather_report() is used. No randomness.
-    """
-    if len(entries) != TARGET_COUNT:
-        raise SystemExit("breather_order needs %d boards, got %d" % (TARGET_COUNT, len(entries)))
-    scores = [difficulty(e) for e in entries]
-    bands = bands_of(entries)
-    members_by_band = []
-    caps_by_band = []
-    for lo, hi in bands:
-        members = [i for i in range(len(entries)) if lo <= i + 1 <= hi]
-        members.sort(key=lambda i: (scores[i], i))
-        starts = [lo] + [b for b in BREATHERS if lo < b <= hi]
-        ends = [s - 1 for s in starts[1:]] + [hi]
-        members_by_band.append(members)
-        caps_by_band.append([e - s + 1 for s, e in zip(starts, ends)])
-    options = [[(off, flip) for off in range(len(caps)) for flip in (False, True)]
-               for caps in caps_by_band]
-    for combo in itertools.product(*options):
-        order: list = []
-        for members, caps, (off, flip) in zip(members_by_band, caps_by_band, combo):
-            for block in _deal(members, caps, off, flip, scores):
-                order.extend(block)
-        if not breather_report([scores[i] for i in order], bands):
-            return order
-    raise SystemExit("no block layout meets the breather rule")
-
-
-def reorder_existing() -> None:
-    """Permute the 60 committed boards into breather order. Content and names are not changed."""
-    text = FACTORY.read_text(encoding="utf-8")
-    entries = load_all(text)
-    for number, entry in enumerate(entries, start=1):
-        side = int(entry.get("size", 4))
-        givens = {int(num): int(cell) for num, cell in entry["givens"]}
-        if count_solutions(side, givens, 2) != 1 or not path_matches(side, entry["solution"], givens):
-            raise SystemExit("board %d (%s) fails verification" % (number, entry["name"]))
-    order = breather_order(entries)
-    scores = [difficulty(e) for e in entries]
-    ordered = [entries[i] for i in order]
-    failures = breather_report([scores[i] for i in order], bands_of(entries))
-    if failures:
-        raise SystemExit("breather rule not met: " + "; ".join(failures))
-    for new_no, old_idx in enumerate(order, start=1):
-        print("new %2d <- old %2d  score %8d  %s"
-              % (new_no, old_idx + 1, scores[old_idx], entries[old_idx]["name"]), file=sys.stderr)
-    FACTORY.write_text(render(ordered), encoding="utf-8")
-    print("reordered " + str(FACTORY), file=sys.stderr)
-
-
-def load_all(text: str) -> list:
-    match = re.search(r"^const FIXTURES: Array = (\[.*?\])[ \t]*$", text, re.M | re.S)
-    if match is None:
-        raise SystemExit("could not find FIXTURES in " + str(FACTORY))
-    entries = json.loads(match.group(1))
-    if len(entries) != TARGET_COUNT:
-        raise SystemExit("expected %d boards in the factory, got %d" % (TARGET_COUNT, len(entries)))
-    return entries
-
-
 def main() -> None:
-    if "--reorder" in sys.argv:
-        reorder_existing()
-        return
-    text = FACTORY.read_text(encoding="utf-8")
-    shipped = load_shipped(text)
-    rng = random.Random(SEED)
-    entries = []
-    banned: set = set()
-    names: set = set()
-    for entry in shipped:
-        givens = {int(num): int(cell) for num, cell in entry["givens"]}
-        banned.add(canonical(4, givens))
-        names.add(entry["name"])
-        entries.append(entry)
-    name_pool = list(NAMES)
-    index = len(entries)
-    for side, targets in PLAN:
-        for target in targets:
-            path, givens = generate_board(side, target, rng, banned)
-            if not path_matches(side, path, givens):
-                raise SystemExit("internal error: reference path breaks its own givens")
-            banned.add(canonical(side, givens))
-            name = name_pool.pop(0)
-            if name in names:
-                raise SystemExit("duplicate name " + name)
-            names.add(name)
-            entry = {"name": name, "size": side,
-                     "givens": [[num, givens[num]] for num in sorted(givens)],
-                     "solution": path}
-            entries.append(entry)
-            index += 1
-    # Full verification of every board, including the shipped ones.
-    for i, entry in enumerate(entries, start=1):
-        side = int(entry.get("size", 4))
-        givens = {int(num): int(cell) for num, cell in entry["givens"]}
-        solutions = count_solutions(side, givens, 2)
-        if solutions != 1:
-            raise SystemExit("level %d has %d solutions" % (i, solutions))
-        if not path_matches(side, entry["solution"], givens):
-            raise SystemExit("level %d reference path is invalid" % i)
-        print("level %2d %-18s %dx%d givens=%2d solutions=%d" % (
-            i, entry["name"], side, side, len(givens), solutions), file=sys.stderr)
-    if len(entries) != 60 or len({e["name"] for e in entries}) != 60:
-        raise SystemExit("expected 60 uniquely named levels")
-    if len({canonical(int(e.get("size", 4)), {int(n): int(c) for n, c in e["givens"]})
-            for e in entries}) != 60:
-        raise SystemExit("duplicate board under rotation or reflection")
+    entries, scores, sides = build()
+    verify(entries, scores, sides)
     output = render(entries)
     if "--write" in sys.argv:
         FACTORY.write_text(output, encoding="utf-8")
