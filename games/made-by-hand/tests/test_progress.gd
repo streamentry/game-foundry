@@ -73,6 +73,15 @@ func _initialize() -> void:
 	_write_text(JSON.stringify([1, 2, 3]))
 	expect(Rules.valid_state(Progress.load_saved(9)["game"]), "a JSON array is not a save; fresh game instead")
 
+	# Text size: a valid choice survives a reload; a bad or missing one falls back to 100%.
+	var sized: Dictionary = Progress.fresh_data(11)
+	sized["text_percent"] = 125
+	expect(Progress.save(sized), "a save with a text size writes")
+	expect(int(Progress.load_saved(0)["text_percent"]) == 125, "the 125% text size survives a reload")
+	expect(int(Progress.validated({"version": 1, "text_percent": 300}, 3)["text_percent"]) == 100, "an unknown text size falls back to 100%")
+	expect(int(Progress.validated({"version": 1, "text_percent": "big"}, 3)["text_percent"]) == 100, "a text size that is not a number falls back to 100%")
+	expect(int(Progress.validated({"version": 1, "best": 5}, 3)["text_percent"]) == 100, "an older save with no text size keeps 100%")
+
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
