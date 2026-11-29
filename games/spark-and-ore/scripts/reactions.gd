@@ -22,11 +22,18 @@ const NAME:Dictionary={
 	"charcoal":"Charcoal","steam":"Steam","shock":"Shock","steel":"Steel","lodestone":"Lodestone",
 	"sapling":"Sapling","tool":"Tool","machine":"Machine","engine":"Engine","airship":"Airship","wonder":"Wonder",
 }
-## One distinct shape per element, so no tile depends on colour alone.
-const GLYPH:Dictionary={
-	"wood":"▲","iron":"■","fire":"♦","water":"●","lightning":"▼",
-	"charcoal":"▪","steam":"○","shock":"◊","steel":"□","lodestone":"◘",
-	"sapling":"♣","tool":"☼","machine":"►","engine":"◄","airship":"♠","wonder":"☺",
+## One distinct shape per element, drawn by element_glyph.gd (no font glyphs).
+const SHAPE:Dictionary={
+	"wood":"triangle_up","iron":"square","fire":"diamond","water":"circle","lightning":"triangle_down",
+	"charcoal":"small_square","steam":"ring","shock":"hollow_diamond","steel":"hollow_square","lodestone":"magnet",
+	"sapling":"sprout","tool":"sun","machine":"triangle_right","engine":"triangle_left","airship":"star","wonder":"hexagon",
+}
+## Hand-chosen line splits for names that do not fit a tile at 125% or 150% text.
+## Each line is its own label with autowrap off, so the engine never breaks a word.
+const SPLIT:Dictionary={
+	"lightning":["Light-","ning"],"lodestone":["Lode-","stone"],"charcoal":["Char-","coal"],
+	"airship":["Air-","ship"],"sapling":["Sap-","ling"],"machine":["Ma-","chine"],
+	"engine":["En-","gine"],"wonder":["Won-","der"],
 }
 const HOW:Array=[
 	"Swipe, or press an arrow, to slide every tile. Tiles that meet can react. Each tile reacts at most once per move.",
@@ -38,6 +45,7 @@ const HOW:Array=[
 	"Wood + Water -> Sapling (2). It grows into Wood after 3 moves.",
 	"Steel + Charcoal -> Tool (16). Tools merge up: Machine (32), Engine (64), Airship (128), Wonder (256).",
 	"Identical base elements and every other pair bump instead of merging. A move that changes nothing costs nothing.",
+	"Text size (100, 125 or 150%) and Reduce motion are under the board controls.",
 ]
 
 
@@ -56,6 +64,18 @@ static func name_of(id:String)->String:
 ## Tier number shown on a tile: its listed value, and 1 for base elements.
 static func value_of(id:String)->int:
 	return int(VALUE.get(id,1))
+
+
+## Names too wide for a tile even at 100% text: split at every size.
+const SPLIT_ALWAYS:Array=["lodestone"]
+
+
+## Display lines for an element name: whole at 100% unless it is in SPLIT_ALWAYS,
+## and hand-chosen split above 100%.
+static func name_lines(id:String,scale:float)->PackedStringArray:
+	if SPLIT.has(id) and (scale>1.0 or SPLIT_ALWAYS.has(id)):
+		return PackedStringArray(SPLIT[id])
+	return PackedStringArray([name_of(id)])
 
 
 ## Short rule text for one reaction, pair names sorted alphabetically.

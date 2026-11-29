@@ -2,7 +2,7 @@
 
 ## Positioning
 
-A calm, turn-based forge puzzle for adults who already like sliding-merge games. The new hook: elements react, so the corner strategy of plain merging stops working. Original theme: a workshop forge. No franchise, fantasy kingdom or trade dress.
+A calm, turn-based forge puzzle for adults aged 40 and older who already like sliding-merge games. Age bands (40-49, 50-64, 65+) are not yet separated or tested. The new hook: elements react, so the corner strategy of plain merging stops working. Original theme: a workshop forge. No franchise, fantasy kingdom or trade dress.
 
 ## Three adjectives
 
@@ -12,9 +12,9 @@ Warm. Exact. Unhurried.
 
 - Eyebrow: 16px, accent, caps.
 - Title: 26px.
-- Tile glyph: 26px. Tile name and tier/timer: 16px (min).
+- Tile shape: 26px, drawn with `_draw()` (`scripts/element_glyph.gd`), because the Godot fallback font lacks the usual geometric symbols. Tile name and tier/timer: 16px (min).
 - Body and buttons: 16px. Panel heading: 22px. Game-over text: 18px.
-- Nothing below 16px. Font is the Godot default.
+- Nothing below 16px at 100%. Font is the Godot default. Text size (100%, 125%, 150%) scales every font size and rebuilds the screen.
 
 ## Colours (hex)
 
@@ -57,7 +57,7 @@ Screen gutter 16px. Vertical rhythm 10px between blocks. Board cells 84px, 6px g
 
 ## Motion
 
-- A changed cell pops from 90% to 100% scale over 0.14s.
+- A changed cell pops from 90% to 100% scale over 0.14s, ease-out with a small overshoot. Every tween ends at exactly 100%.
 - Reduce motion (saved to `user://spark-and-ore_settings.json`) removes the pop.
 - No timers, no ambient animation.
 
@@ -79,17 +79,19 @@ Dark forge field with a warm radial glow. A four-point ember spark upper-left of
 
 ## Screenshots
 
-Not captured. The environment has no display for a visual pass. Visual QA on real phones is still required.
+Captured by `tools/qa_capture.gd` into `docs/screenshots/`: 20 PNGs at 100% and 150% text, five phone and tablet widths, portrait and landscape. The audit reports `issues=0`. Real-device checks are still required.
 
 ## Accessibility
 
-- Touch targets at least 48px (arrows 54px, toggles 48px).
+- Touch targets at least 48px (arrows 54px, toggles 48px, text size 54px).
+- Text size 100%, 125% or 150%, on the main screen.
+- A press that starts on the board never scrolls the page (`_board_pointer` consumes the touch and drag).
 - Swipe, arrow buttons, keyboard arrows and WASD all work. Swipe is never the only route.
 - Undo is unlimited. Restart asks for confirmation.
 - "How to play" lists every reaction in plain words.
 - Reduce motion toggle.
 - No timers that can end a game, no accounts, no ads, no network.
-- Every tile has an accessible name with row, column, element and tier.
+- Every visible button and every board cell has an accessible name, updated on each render, e.g. "Row 2, column 3: Fire, tier 1" or "Row 1, column 1: empty". Steam and Sapling say how many moves are left.
 
 ## Rule decisions (spec ambiguities)
 
