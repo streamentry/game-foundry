@@ -28,12 +28,12 @@ Distinctness: no two boards may match under rotation or reflection
 Usage (from the worktree root):
   python3 tools/levelgen/nonogram-canvas.py > games/nonogram-canvas/scripts/level_data.gd
   python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count N] [--out PATH]
-      (QA checklist L8) N new boards (default 20, 5x5 and 6x6) from SEED. There is no
-      random picture source: each fresh board is the shipped picture of a seeded base
-      with 1 to 3 squares flipped, and it must pass the same checks (playable, unique
-      solution, line-logic solvable, distinct under symmetry from shipped and earlier
-      fresh boards) and verify(). Writes nothing under games/; --out PATH writes JSON
-      to that path only. The art is not reviewed: check the pictures before use.
+      (QA checklist L8) up to N new boards (default 20, 5x5 and 6x6) from SEED. Each board
+      is a hand-drawn picture from RESERVE_PICTURES, taken in an order shuffled by the seed.
+      It must pass the same checks as a shipped board (playable, unique solution, line-logic
+      solvable, distinct under symmetry from shipped boards) and verify(). Writes nothing under
+      games/; --out PATH writes JSON to that path only. The art is not reviewed: check the
+      pictures before use.
 """
 import argparse
 import json
@@ -989,27 +989,79 @@ def shipped_boards():
     return out
 
 
+# Hand-drawn reserve pictures for --fresh boards. Each entry is (name, ASCII art) in the same
+# format as DESIGNS_5 and DESIGNS_6 ('#' filled, '.' empty). Every entry must pass the checks a
+# shipped board passes (playable, unique solution, line-logic solvable, distinct under symmetry
+# from every shipped picture); --fresh skips any that fail. Names are Title Case, 1 to 3 words,
+# and must not repeat a shipped name.
+RESERVE_PICTURES = [
+    ("Envelope", ["#####", "##.##", "#.#.#", "#####", "#####"]),
+    ("Wall Clock", [".###.", "#.#.#", "#..##", "#...#", ".###."]),
+    ("Glasses", ["##.##", "##.##", "#####", "##.##", "##.##"]),
+    ("Flower Pot", [".#.#.", "..#..", "#####", ".###.", ".###."]),
+    ("Dinner Fork", ["#.#.#", "#.#.#", "#####", "..#..", "..#.."]),
+    ("Light Bulb", [".###.", "#.#.#", "#.#.#", ".###.", "..#.."]),
+    ("Tea Kettle", ["..##.", ".#.#.", "#####", "#####", ".###."]),
+    ("Ice Cream", [".###.", "#####", "#.#.#", ".#.#.", "..#.."]),
+    ("Bow Tie", ["#...#", "##.##", "#####", "##.##", "##.##"]),
+    ("Watering Can", ["...##", "..###", "#####", "#####", "##.##"]),
+    ("Wheel", ["..#..", "#.#.#", "#####", "#.#.#", "..#.."]),
+    ("Boot", ["##...", "##...", "##...", "#####", "####."]),
+    ("Hammer", ["#####", "#####", "..#..", "..#..", "..#.."]),
+    ("Hat", [".###.", ".###.", "#####", "#####", "#####"]),
+    ("T-Shirt", ["##.##", "#####", "#####", ".###.", ".###."]),
+    ("Mug", ["###..", "####.", "###.#", "####.", "###.."]),
+    ("Armchair", ["##....", "######", "######", "######", "##..##", "##..##"]),
+    ("Padlock", ["..##..", ".#..#.", ".#..#.", "######", "######", "######"]),
+    ("Rocket", ["..##..", ".####.", ".####.", "######", "#.##.#", "##..##"]),
+    ("Gift Box", ["######", "#.##.#", "######", "##..##", "##..##", "######"]),
+    ("Spider", ["#.##.#", ".####.", "######", "##..##", "#.##.#", "#.##.#"]),
+    ("Puppy", ["##..##", "######", "#.##.#", "######", "######", ".#..#."]),
+    ("Octopus", ["..##..", ".####.", "######", "######", "#.##.#", "#.##.#"]),
+    ("Snow Hat", ["..####", "######", "..##..", "######", "######", "######"]),
+    ("Crab", ["#....#", ".####.", "######", "#.##.#", "######", "#.##.#"]),
+    ("Radish", [".#..#.", "..##..", ".####.", "######", ".####.", "..##.."]),
+    ("Ice Cream Cone", ["..####", "######", "#.##.#", ".####.", "..##..", "..##.."]),
+    ("Snow Boot", ["##....", "##....", "##....", "######", "######", "####.."]),
+    ("Teddy Head", ["#.##.#", "######", "######", "######", "#.##.#", ".####."]),
+    ("Chess Rook", ["#.##.#", "######", ".####.", ".####.", "######", "######"]),
+    ("Fire Hydrant", ["..##..", "######", "######", "######", "#.##.#", "#.##.#"]),
+    ("Fox Face", ["#....#", "######", "#.##.#", "######", "######", ".#..#."]),
+]
+
+
 def fresh_boards(seed, count):
-    """Up to `count` boards: shipped pictures with 1 to 3 squares flipped (seeded).
-    Returns (boards, duplicates_skipped, attempts)."""
+    """Up to `count` new boards drawn from RESERVE_PICTURES (5x5 and 6x6), in an order shuffled
+    by the seed. Returns (boards, duplicates_skipped, attempts)."""
+    for name, art in RESERVE_PICTURES:
+        n = len(art)
+        if n not in FRESH_SIZES or any(len(row) != n for row in art):
+            raise SystemExit("RESERVE_PICTURES entry is not a square 5x5 or 6x6: " + name)
+    names = [name for name, _ in RESERVE_PICTURES]
+    if len(set(names)) != len(names):
+        raise SystemExit("RESERVE_PICTURES contains duplicate names")
+    text = open(LEVEL_DATA, encoding="utf-8").read()
+    shipped_names = set(re.findall(r'"name":\s*"([^"]*)"', text))
+    shipped_names |= {item["name"] for item in ORIGINAL}
+    clashes = sorted(set(names) & shipped_names)
+    if clashes:
+        raise SystemExit("RESERVE_PICTURES names clash with shipped boards: " + ", ".join(clashes))
     shipped = shipped_boards()
     seen = {(n, canonical(to_grid(mask, n))) for n, mask in shipped}
-    bases = {n: [to_grid(mask, n) for k, mask in shipped if k == n] for n in FRESH_SIZES}
     wanted = {5: (count + 1) // 2, 6: count // 2}
     boards = []
     duplicates = 0
     attempts = 0
     for n in FRESH_SIZES:
         rng = random.Random(seed * 10 + n)
+        pictures = [(name, art) for name, art in RESERVE_PICTURES if len(art) == n]
+        rng.shuffle(pictures)
         made = 0
-        tries = 0
-        while made < wanted[n] and tries < 4000:
-            tries += 1
+        for name, art in pictures:
+            if made == wanted[n]:
+                break
             attempts += 1
-            grid = [row[:] for row in rng.choice(bases[n])]
-            for _ in range(rng.choice((1, 2, 3))):
-                r, c = rng.randrange(n), rng.randrange(n)
-                grid[r][c] = 1 - grid[r][c]
+            grid = parse(art)
             if not playable(grid) or not is_unique(grid):
                 continue
             rows, cols = clues_of(grid)
@@ -1020,7 +1072,7 @@ def fresh_boards(seed, count):
                 duplicates += 1
                 continue
             seen.add(key)
-            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1), "n": n,
+            boards.append({"name": name, "n": n,
                            "rows": rows, "cols": cols, "mask": to_mask(grid)})
             made += 1
     return boards, duplicates, attempts

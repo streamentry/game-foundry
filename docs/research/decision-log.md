@@ -1268,3 +1268,9 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 - Style (A1): every game sets a system sans project font (San Francisco on iOS, Roboto on Android) instead of Godot's built-in face, and every colour in its scripts is a DESIGN.md token. Code copied from other games' modes was removed from 12 `main.gd` files (about 1,100 lines); tests pass unchanged. Renzoku Meadow now plays the solve burst like the others (A6).
 - Re-scored C1 and E3 to pass: each DESIGN.md states the promise and the band to test; retention targets are recorded above before any data.
 - Evidence: 33/33 games, 728/728 test files; `z4_scan.py` and `a1_scan.py` clean for all 33. Audit r2: 50 pass, 12 pass in code pending a device check, 2 partly met, 2 fail.
+
+### 2026-11-30 update — fresh boards come with hand-made content (QA L8)
+
+- Every generator's `--fresh` mode now names new boards from a hand-written reserve list (60–77 names per game; Word Ladder Lane keeps its "START to GOAL" names). Vowel Garden draws from 45 authored everyday phrases and Nonogram Canvas from 32 hand-drawn pictures instead of recombining or altering shipped content. All 33 generators make 24 verified boards for any seed, more than the 20 a month the checklist asks for, with shipped boards unchanged.
+- A person should still read each batch before it ships: the checks prove a unique answer and the word rules, not that a phrase or picture is pleasant.
+- Audit r2: 51 pass, 12 pass in code pending a device check, 1 partly met (L7: needs measured solve times), 2 fail (R2, Z3).

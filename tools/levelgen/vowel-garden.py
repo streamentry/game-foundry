@@ -7,8 +7,8 @@ Stdlib only and deterministic. Outputs:
                                                       level_factory.gd and accept_words.gd
   python3 tools/levelgen/vowel-garden.py --words    -> accept list on stdout
   python3 tools/levelgen/vowel-garden.py --fresh SEED [--count N] [--out PATH]
-                                                   -> N new boards (default 20) recombined
-                                                      from existing phrase words; no new phrase text
+                                                   -> N new boards (default 20) drawn from the
+                                                      authored RESERVE_PHRASES list, seed-shuffled
 
 Model (matches games/vowel-garden/scripts/rules.gd):
   * a phrase is words separated by single spaces; every vowel A, E, I, O, U is
@@ -694,16 +694,67 @@ def main():
         sys.stdout.write(text)
 
 
-def fresh_main(argv):
-    """--fresh SEED [--count N] [--out PATH]: new boards from the shipped phrases.
+# Reserve phrases for --fresh. Written by hand in the style of the shipped phrases: calm, everyday,
+# adult scenes. Each uses only ACCEPT words, must pass check_level() like a shipped phrase, and keeps
+# every content word on at most REUSE_CAP boards across shipped plus all reserve phrases, so any
+# subset drawn by a seed passes the same rules.
+RESERVE_PHRASES = [
+    ("Lamp Glow", "THE LAMP GLOWS BY THE BASKET"),
+    ("Cottage Brook", "THE COTTAGE STANDS BY THE BROOK"),
+    ("Plum Basket", "THE BASKET HOLDS PLUMS AND PEAS"),
+    ("Bicycle Ride", "BICYCLE RIDES BY THE RIVER"),
+    ("Maple Stream", "MAPLE LEAVES FLOAT BY THE STREAM"),
+    ("Board Games", "BOARD GAMES AND SUPPER"),
+    ("Grape Harvest", "GRAPE PICKING FOR AUTUMN"),
+    ("Knit Socks", "KNITTING SOCKS AND SCARVES"),
+    ("Glove Drawer", "THE GLOVES WAIT BY THE DRAWER"),
+    ("Cushion Day", "THE CUSHION FEELS SOFT"),
+    ("Ladder Work", "THE LADDER LEANS BY THE ROOFTOP"),
+    ("Linen Cupboard", "THE CUPBOARD HOLDS LINEN"),
+    ("Mirror Above", "THE MIRROR HANGS ABOVE THE SINK"),
+    ("Pantry Shelf", "JARS FOR THE PANTRY SHELF"),
+    ("Fern Corner", "FERN BESIDE THE PIANO"),
+    ("Canoe Trip", "CANOE TRIP TO THE LAGOON"),
+    ("Winter Coat", "COAT FOR WINTER DAYS"),
+    ("Sugar Bowl", "THE SUGAR BOWL SITS BY THE STOVE"),
+    ("Spoon Drawer", "THE SPOONS STAY BY THE DRAWER"),
+    ("Gift Ribbon", "RIBBON FOR THE GIFT"),
+    ("Willow Pond", "THE WILLOW TREE STANDS BY THE POND"),
+    ("Thimble Box", "THE THIMBLE SITS BY THE DRAWER"),
+    ("Orchard Apples", "APPLES FROM THE ORCHARD"),
+    ("Robe Hook", "THE ROBE HANGS BY THE HOOK"),
+    ("Radio Hour", "THE RADIO PLAYS SOFTLY"),
+    ("Piano Lesson", "PIANO LESSON FOR SEVEN"),
+    ("Flute Music", "FLUTE MUSIC FOR THE PICNIC"),
+    ("Hammock Days", "THE HAMMOCK SWAYS BY THE BAMBOO"),
+    ("Pebble Stones", "PEBBLES FROM THE RIVER"),
+    ("Notebook Pen", "NOTEBOOK AND PENCIL"),
+    ("Slipper Day", "THE SLIPPERS WAIT BY THE STOVE"),
+    ("Cabin Lagoon", "THE CABIN STANDS BY THE LAGOON"),
+    ("Garden Gloves", "GLOVES FOR THE ORCHARD"),
+    ("Tulip Vase", "TULIP FOR THE VASE"),
+    ("Rose Pruning", "PRUNE THE ROSES BY MARCH"),
+    ("Dinner Plates", "PLATES FOR DINNER"),
+    ("Knitting Together", "KNITTING AND SEWING TOGETHER"),
+    ("Stroll River", "STROLL BY THE RIVER"),
+    ("Coast Train", "TRAIN TO THE COAST"),
+    ("Long Table", "LONG TABLE FOR SIX"),
+    ("Teapot Sink", "BLUE TEAPOT BY THE SINK"),
+    ("Lemonade Picnic", "LEMONADE FOR THE PICNIC"),
+    ("Reading Lamp", "WE READ BY THE LAMP"),
+    ("Dust Week", "DUST THE SHELVES EACH WEEK"),
+    ("Rain Windows", "RAIN TAPS THE WINDOWS"),
+]
 
-    Phrase text is never written by hand here. Each new phrase is a run of words from
-    one shipped phrase followed by a run from another shipped phrase (recombination),
-    so every word is already on the accept list. Each candidate must pass the same
-    check_level() rules as shipped phrases (fills <= MAX_FILLS, words up to MAX_WORD
-    letters), must not repeat a shipped phrase, pattern or name, and must keep each
-    content word on at most REUSE_CAP boards across shipped plus fresh. Writes nothing
-    under games/; --out writes JSON only to the path the caller gives.
+
+def fresh_main(argv):
+    """--fresh SEED [--count N] [--out PATH]: N new boards drawn from RESERVE_PHRASES.
+
+    The reserve list is shuffled with the seed. Each phrase goes through the same check_level()
+    rules as a shipped phrase (fills <= MAX_FILLS, words up to MAX_WORD letters, ACCEPT words only)
+    and must not repeat a shipped phrase, pattern or name. Each content word must stay on at most
+    REUSE_CAP boards across shipped plus fresh. A rejected phrase is printed with its reason.
+    Writes nothing under games/; --out writes JSON only to the path the caller gives.
     """
     seed = int(argv[argv.index("--fresh") + 1])
     count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
@@ -712,48 +763,52 @@ def fresh_main(argv):
     shipped = build()
     shipped_phrases = {reveal(pattern, answer) for _name, pattern, answer, *_ in shipped}
     shipped_patterns = {pattern for _name, pattern, *_ in shipped}
-    seen_names = {name for name, *_ in shipped}
+    shipped_names = {name for name, *_ in shipped}
+    reserve_names = [name for name, _phrase in RESERVE_PHRASES]
+    if len(set(reserve_names)) != len(reserve_names):
+        print("RESERVE_PHRASES contains duplicate names")
+        return 1
+    if len(RESERVE_PHRASES) < count:
+        print("not enough reserve phrases: need %d, have %d" % (count, len(RESERVE_PHRASES)))
+        return 1
     counts = {}
     for _name, pattern, answer, *_ in shipped:
         for word in set(reveal(pattern, answer).split(" ")):
             if word not in FUNCTION_WORDS:
                 counts[word] = counts.get(word, 0) + 1
-    source = sorted(shipped_phrases)
-    rng = random.Random(seed)
+    order = list(RESERVE_PHRASES)
+    random.Random(seed).shuffle(order)
     made = []
-    rejected_shipped = 0
-    for _attempt in range(30000):
+    used_patterns = set(shipped_patterns)
+    used_names = set(shipped_names)
+    for name, phrase in order:
         if len(made) == count:
             break
-        first = rng.choice(source).split(" ")
-        second = rng.choice(source).split(" ")
-        words = first[:rng.randint(1, len(first))] + second[-rng.randint(1, len(second)):]
-        if not 2 <= len(words) <= 8:
-            continue
-        phrase = " ".join(words)
-        if phrase in shipped_phrases:
-            rejected_shipped += 1
-            continue
-        if any(item["phrase"] == phrase for item in made):
-            continue
+        reason = None
+        if name in used_names:
+            reason = "name already used"
+        elif phrase in shipped_phrases:
+            reason = "duplicates a shipped phrase"
         pattern, answer = pattern_of(phrase), answer_of(phrase)
-        if pattern in shipped_patterns or any(item["pattern"] == pattern for item in made):
-            continue
-        name = " ".join(word.title() for word in words[:2])
-        if name in seen_names:
-            continue
-        try:
-            _slots, fills = check_level(name, pattern, answer, phrase)
-        except AssertionError:
-            continue
-        if fills > MAX_FILLS:
-            continue
-        content = [word for word in set(words) if word not in FUNCTION_WORDS]
-        if any(counts.get(word, 0) + 1 > REUSE_CAP for word in content):
+        if reason is None and pattern in used_patterns:
+            reason = "pattern already used"
+        if reason is None:
+            try:
+                _slots, fills = check_level(name, pattern, answer, phrase)
+            except AssertionError as error:
+                reason = str(error)
+        if reason is None and fills > MAX_FILLS:
+            reason = "%d valid fills exceeds %d" % (fills, MAX_FILLS)
+        content = [word for word in set(phrase.split(" ")) if word not in FUNCTION_WORDS]
+        if reason is None and any(counts.get(word, 0) + 1 > REUSE_CAP for word in content):
+            reason = "content word on more than %d boards" % REUSE_CAP
+        if reason is not None:
+            print("rejected reserve phrase %s: %s" % (name, reason), file=sys.stderr)
             continue
         for word in content:
             counts[word] = counts.get(word, 0) + 1
-        seen_names.add(name)
+        used_names.add(name)
+        used_patterns.add(pattern)
         made.append({"name": name, "pattern": pattern, "answer": answer, "phrase": phrase, "fills": fills})
     verified = 0
     for item in made:
@@ -765,11 +820,8 @@ def fresh_main(argv):
     shipped_duplicates = sum(1 for item in made if item["phrase"] in shipped_phrases)
     if out_path:
         with open(out_path, "w", encoding="utf-8") as handle:
-            json.dump({"seed": seed, "source": "recombined from shipped phrase words", "boards": made},
+            json.dump({"seed": seed, "source": "authored reserve phrases", "boards": made},
                       handle, indent=1)
-    print("fresh boards are recombined from shipped phrase words; no new phrase text was written",
-          file=sys.stderr)
-    print("shipped phrases rejected as duplicates: %d" % rejected_shipped, file=sys.stderr)
     print("FRESH vowel-garden seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%d" % (
         seed, len(made), verified, shipped_duplicates, round(time.time() - start)))
     return 0 if len(made) == count and verified == count and shipped_duplicates == 0 else 1
