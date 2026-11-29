@@ -308,17 +308,54 @@ def patch_factory(path, levels):
         text = handle.read()
     text, n1 = re.subn(r"^const COUNT: int = \d+$",
                        "const COUNT: int = %d" % len(levels), text, flags=re.M)
-    text, n2 = re.subn(r"^const FIXTURES: Array = \[.*\]$",
-                       lambda _m: factory_fixtures(levels), text, flags=re.M)
-    text, n3 = re.subn(r"^## Six original ", "## Sixty original ", text, flags=re.M)
+    text, n2 = re.subn(r"^const FIXTURES: Array = \[.*?^\]$",
+                       lambda _m: factory_fixtures(levels), text, flags=re.M | re.S)
+    text, n3 = re.subn(r"^## (?:Six|Sixty) original ", "## Sixty original ", text, flags=re.M)
     if (n1, n2, n3) != (1, 1, 1):
         raise SystemExit("factory patch anchors not found: %r" % ((n1, n2, n3),))
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
 
 
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
+
+
+def difficulty(entry):
+    """Open squares: 25 minus the clues shown. Fewer givens = harder."""
+    return SIZE * SIZE - len(entry[3])
+
+
+def breather_order(levels):
+    """Reorder the boards so the BREATHERS positions dip below their neighbours.
+
+    Board 1 is the easiest board. Each breather takes the easiest board not yet
+    placed; the remaining boards fill the other slots in ascending score (ties by
+    build order). The order is a pure function of the data.
+    """
+    scores = [difficulty(e) for e in levels]
+    rank = sorted(range(len(levels)), key=lambda i: (scores[i], i))
+    slot_of = {rank[0]: 0}  # board 1 is the easiest board overall
+    free = list(range(1, len(levels)))
+    queue = rank[1:]
+    for s in free:  # breathers take the easiest boards first
+        if s + 1 in BREATHERS:
+            slot_of[queue.pop(0)] = s
+    for s in free:  # the rest rise in score order
+        if s + 1 not in BREATHERS:
+            slot_of[queue.pop(0)] = s
+    assert not queue, "every board must get a slot"
+    ordered = [levels[i] for i in sorted(slot_of, key=lambda i: slot_of[i])]
+    scored = [difficulty(e) for e in ordered]
+    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        before = scored[p - 5:p - 1]
+        assert 4 * scored[p - 1] < sum(before) and scored[p - 1] < scored[p], f"no breather at {p}"
+    return ordered
+
+
 def main(argv):
     levels, fleet_total = build()
+    levels = breather_order(levels)
     names = [e[0] for e in levels]
     canon_keys = {canonical(frozenset(e[4])) for e in levels}
     boards = {(tuple(e[1]), tuple(e[2]), tuple(map(tuple, e[3]))) for e in levels}

@@ -180,9 +180,21 @@ Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead 
 Source: `scripts/level_factory.gd` (60 fixtures, read from the data; "givens" = the clues shown on the board).
 
 - **Size and fleet:** all 60 boards are 5 × 5 with the same fleet (3 + 2 + 1, six ship squares). Difficulty varies only by how much is given. Givens are a proxy, not measured difficulty.
-- **Givens by range (average, from the data):** 1–10: 3.7 (three boards with none: 2, 3, 6); 11–20: 5.1 (no board with none); 21–30: 3.4; 31–40: 2.2; 41–50: 1.0; 51–60: 0 (all ten with none). Thirteen boards in total have no givens.
-- **Introduction order:** the rules are not staged. The full fleet rules (straight ships, no touching, row and column totals) are live on board 1. The only variable that changes is what is given: a water-only given first appears on board 1 (Tiny Harbor), and the first given ship on board 4 (Blue Crossing). The first two boards are not an onboarding ramp; boards 2 and 3 already have no givens.
-- **Breathers:** none. The givens fall steadily instead of dipping every 8–10 boards, so there is no periodic easier board. The boards with the most help are Gull Point (7), Salt Pier (7) and Low Tide (7), all in boards 7–9. If a breather rhythm is wanted, it needs new boards, not a re-order; no level data has been changed.
+- **Difficulty score (breathers):** open squares = 25 − givens (the number of clues shown). Lower = easier. Defined in `tools/levelgen/battleship-harbor.py` `difficulty()`; `breather_order()` sets the order, and `tests/test_breathers.gd` recomputes the score in GDScript.
+- **Givens by range (average, from the data, new order):** 1–10: 5.3 (no board with none); 11–20: 3.8; 21–30: 2.8; 31–40: 1.8; 41–50: 1.1 (boards 47–50 with none); 51–60: 0.6 (nine of ten with none). Thirteen boards in total have no givens, at positions 47–53 and 55–60.
+- **Introduction order:** the rules are not staged. The full fleet rules (straight ships, no touching, row and column totals) are live on board 1. Board 1 is Gull Point (the easiest board, 18 open squares). The order now comes from the score, not from a staged introduction.
+- **Breathers:** positions 9, 18, 27, 36, 45 and 54 (each inside the windows 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55). Each scores below the mean of the four boards before it and below the board after it:
+
+  | Position | Board | Open squares | Mean of previous 4 |
+  | --- | --- | --- | --- |
+  | 9 | Salt Pier | 18 | 20.25 |
+  | 18 | Low Tide | 18 | 21.75 |
+  | 27 | Old Lighthouse | 19 | 22.5 |
+  | 36 | Foghorn Bay | 19 | 23.5 |
+  | 45 | Copper Buoy | 19 | 24.0 |
+  | 54 | Driftwood Quay | 19 | 25.0 |
+
+  The score has only eight distinct values (18 to 25), so the sawtooth is coarse; ties are broken by build order. Board content is unchanged; only the order of the 60 boards changed.
 - **Names:** 60 names, all distinct, 8 to 17 characters (for example "Tiny Harbor", "Cliffside Mooring").
 
 ## Content runway
