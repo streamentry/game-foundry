@@ -20,9 +20,14 @@ A board is accepted only when the solver finds exactly one solution and that
 solution is the generated colouring. Boards equal up to the eight square
 symmetries and pair relabelling are rejected as duplicates.
 
+Breather order (QA checklist L6): each plan step (board size, pair count) keeps its
+place in the ascending ramp. Inside a step the boards at BREATHERS (1-based) are the
+step's easiest boards by solver effort, see difficulty() and breather_order(). Only
+the order changes; the boards and their names are the same.
+
 Usage:
   python3 tools/levelgen/numberlink-paths.py > games/numberlink-paths/scripts/level_factory.gd
-The summary (sizes, pair counts, solver effort) goes to stderr.
+The summary (sizes, pair counts, solver effort, breathers) goes to stderr.
 """
 import random
 import sys
@@ -292,6 +297,79 @@ def gd_ints(values: list[int]) -> str:
     return "[" + ",".join(str(v) for v in values) + "]"
 
 
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
+
+
+def difficulty(n: int, pairs: list[tuple[int, int]]) -> int:
+    """Solver effort: search nodes of the exhaustive route solver. Every accepted board
+    has exactly one solution, so the search runs to the end of the tree and the count
+    is the whole tree's size. tests/test_breathers.gd counts the same nodes."""
+    return solve(n, pairs, 2)[2]
+
+
+def band_key(row: tuple) -> tuple[int, int]:
+    """A plan step: board size and pair count. Each step changes one of them."""
+    _, pairs, _, n, _ = row
+    return (n, len(pairs))
+
+
+def bands(rows: list[tuple]) -> list[tuple[int, int]]:
+    """Contiguous (start, end) slot ranges of equal plan step. Steps must ascend."""
+    spans = []
+    start = 0
+    for i in range(1, len(rows) + 1):
+        if i == len(rows) or band_key(rows[i]) != band_key(rows[start]):
+            spans.append((start, i))
+            start = i
+    keys = [band_key(rows[s]) for s, _ in spans]
+    assert keys == sorted(set(keys)), "plan steps must ascend by size, then pair count"
+    return spans
+
+
+def breather_order(rows: list[tuple]) -> tuple[list[tuple], list[int]]:
+    """Fixed permutation that keeps every plan step in place. Board 1 stays first when it
+    is among the three easiest boards; otherwise the easiest board of the first step
+    becomes board 1. Inside each step the easiest remaining boards fill that step's
+    breather slots, and the rest keep ascending score order in the free slots. Ties
+    break by original index. Returns the reordered rows and their scores (in new order)."""
+    scores = [difficulty(row[3], row[1]) for row in rows]
+    spans = bands(rows)
+    ordered: list = [None] * len(rows)
+    first = 0
+    if scores[0] > sorted(scores)[2]:
+        start, end = spans[0]
+        first = min(range(start, end), key=lambda i: (scores[i], i))
+    ordered[0] = rows[first]
+    for start, end in spans:
+        members = [i for i in range(start, end) if i != first]
+        slots = [s for s in range(start, end) if s != 0]
+        breather_slots = [p - 1 for p in BREATHERS if start <= p - 1 < end]
+        members.sort(key=lambda i: (scores[i], i))
+        for slot, idx in zip(breather_slots, members):
+            ordered[slot] = rows[idx]
+        free = [s for s in slots if s not in breather_slots]
+        for slot, idx in zip(free, members[len(breather_slots):]):
+            ordered[slot] = rows[idx]
+    assert all(row is not None for row in ordered), "every slot filled"
+    new_scores = [difficulty(row[3], row[1]) for row in ordered]
+    check_breathers(ordered, new_scores, spans)
+    return ordered, new_scores
+
+
+def check_breathers(rows: list[tuple], scores: list[int], spans: list[tuple[int, int]]) -> None:
+    """Board 1 is among the three easiest. Each breather scores below the mean of the up
+    to four same-step boards before it, and below the board after it."""
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        start, end = next(s for s in spans if s[0] <= b < s[1])
+        assert b + 1 < end, "breather %d needs a same-step board after it" % p
+        before = scores[max(start, b - 4):b]
+        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+
+
 def main() -> None:
     rows: list[tuple[str, list[tuple[int, int]], list[int], int, int | None]] = []
     seen: set[tuple[int, tuple]] = set()
@@ -336,13 +414,19 @@ def main() -> None:
         if count != 1 or answer != col or not is_valid_colouring(n, pairs, col):
             raise SystemExit("level %d (%s) failed verification" % (index, name))
 
+    # Breather order (QA checklist L6): reorders boards only, never their contents.
+    before = sorted((r[0], tuple(r[1]), tuple(r[2]), r[3]) for r in rows)
+    rows, scores = breather_order(rows)
+    assert sorted((r[0], tuple(r[1]), tuple(r[2]), r[3]) for r in rows) == before, "reorder changed contents"
+
     lines = []
     sizes: dict[str, int] = {}
-    for index, (name, pairs, col, n, nodes) in enumerate(rows, start=1):
+    for index, ((name, pairs, col, n, _), score) in enumerate(zip(rows, scores), start=1):
         key = "%dx%d/%d pairs" % (n, n, len(pairs))
         sizes[key] = sizes.get(key, 0) + 1
-        lines.append("level %2d  %dx%d  %d pairs  solver nodes %6s  %s" % (
-            index, n, n, len(pairs), "-" if nodes is None else nodes, name))
+        breather = "  breather" if index in BREATHERS else ""
+        lines.append("level %2d  %dx%d  %d pairs  score %8d%s  %s" % (
+            index, n, n, len(pairs), score, breather, name))
     sys.stderr.write("\n".join(lines) + "\n")
     sys.stderr.write("levels %d; boards %s; every level has exactly 1 solution\n" % (
         len(rows), ", ".join("%s x%d" % (k, v) for k, v in sorted(sizes.items()))))
