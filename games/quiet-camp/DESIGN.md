@@ -205,7 +205,18 @@ Source: the 60 entries in `scripts/level_factory.gd`, read directly. Sizes and t
 
 **Introduce, test, combine (L5), as measured from the data.** The order does not follow that pattern. All three rules are present from clearing 1 and combined from the start. The first clearing where one tent serves two trees is clearing 3 (also 9, 12, 15–17, 22–24, 28, 33, 34). Diagonal-neighbour trees first appear in clearing 3, and the forced single-square tree in 24–25. So a rule is not shown alone before it is combined. This is a gap against L5.
 
-**Breathers (L6): none designed.** No board in the order is marked as a rest, and the checklist's every-8–10-levels rhythm is not present: clearings 18 (4 trees) and 27 (5 trees) are not easier than their neighbours. The easiest boards by tree count are 2 and 10 (3 trees, 5 × 5, each tree with 2–4 neighbouring squares) and 13, with 9–14 as a run of 3-tree boards. Next step if L6 is pursued: mark one of those as a breather and add a reward feel to it. This is not done here.
+**Breathers (L6).** The difficulty score of a board is solver effort: the number of tent placements a tree-by-tree backtracking search makes over the whole board, with no early stop, trees in the order the board lists them (`difficulty()` in `tools/levelgen/quiet-camp.py`; `tests/test_breathers.gd` counts the same placements). Board 1 is among the three easiest (score 3). Breathers sit at boards 10, 18, 27, 36, 45 and 54, one in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. Each breather scores below the mean of the up to four same-band boards before it and below the board after it:
+
+| Breather | Score | Before (same band) | After |
+| --- | --- | --- | --- |
+| 10 | 3 | 4 (board 9 only: shorter comparison, band starts at 9) | 4 |
+| 18 | 3 | 5 (boards 14–17) | 5 |
+| 27 | 3 | 7.25 (boards 23–26) | 9 |
+| 36 | 4 | 5 (boards 32–35) | 5 |
+| 45 | 5 | 6.5 (boards 41–44) | 7 |
+| 54 | 5 | 10.25 (boards 50–53) | 12 |
+
+Size bands run 5 × 5 (boards 1–4), 6 × 6 (5–8), 5 × 5 (9–28), 6 × 6 (29–60). The order keeps these bands as they were; they are not re-sorted by size. Breathers are compared only within their band. The order is fixed: `python3 tools/levelgen/quiet-camp.py --reorder` moves the existing entries as whole text, checks that the set of boards is unchanged and that each board has exactly one solution, and then writes the file. Two tests pinned boards by index and were updated: `test_rules.gd` (the false-positive example now uses board 2, where it exists) and the tree cell used in `test_progress.gd`, `test_scene.gd` and `test_rules.gd` (now cell 3). The clearing-by-clearing notes above and the L5 paragraph describe the pre-L6 order and no longer match the numbers; the size bands still hold.
 
 **Names (L9).** 60 clearing names, all distinct, 7–18 characters each (for example "First clearing", "Tin mug", "Last light"). There are no themed packs yet (garden, harbor, winter).
 

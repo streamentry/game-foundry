@@ -231,15 +231,33 @@ that clear every target (0.05° sweep).
 - *One reflection (3–4):* a single mirror and one bounce, alone.
 - *Two bounces (5–8):* two mirrors and four targets at once, the first combination.
 - *A mirror you can ignore (9–21):* one mirror again, with 3 targets; Wide Sky (20) is the only
-  board after the opening whose winning path has no bounce.
+  board after the opening whose winning path has no bounce. After the L6 reorder Wide Sky is board 9,
+  the first breather.
 - *Combined (22–34, 35–47, 48–60):* two, then three, then four mirrors, with 3–4 targets and
   narrower aim windows (from about 8° at the start to about 2° at the end).
 
-**Breathers (checklist L6: not met).** The order has no easier board every 8–10 levels after the
-opening. The only easing steps are board 9 (from 2 mirrors and 4 targets to 1 mirror and 3 targets)
-and board 20 (no bounce, widest window after board 2). After board 21 no aim window is wider than
-5.8°, so the late game has no breather. A later content pass should add or move an easier board
-into each 8–10 level stretch after 21; no level is changed in this pass.
+**Breathers (checklist L6).** Boards 1–8 (teaching) keep their places. Boards 9–60 are reordered
+(no board content changed) so that breathers sit at boards 9, 18, 27, 36, 45 and 54. Each breather
+is easier than the average of the up-to-4 same-band boards before it and easier than the board
+after it; the test checks each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
+
+*Difficulty score* (higher is harder): `8.0 / window + reflections + (targets - 3)`, where `window`
+is the total width in degrees of winning aims in the 0.05° sweep from −85° to −10°, `reflections`
+is the bounce count on the authored path, and `targets` is 3 or 4. Mirror-count bands (9–21, 22–34,
+35–47, 48–60) keep their slots, and breathers never cross a band. Within a band, breather slots take
+the easiest boards first, and the rest rise in score order.
+
+| Breather | Board | Score | Note |
+| --- | --- | --- | --- |
+| 9 | Wide Sky (old 20) | 1.03 | no bounce, widest window |
+| 18 | Still Water (old 15) | 2.12 | 1 mirror |
+| 27 | Open Window (old 23) | 2.39 | 2 mirrors |
+| 36 | Narrow Bridge (old 39) | 3.55 | 3 mirrors |
+| 45 | Field Mirror (old 40) | 3.58 | 3 mirrors |
+| 54 | Last Lantern (old 60) | 3.80 | 4 mirrors |
+
+Board 1 (First light, 1.03) stays among the three easiest. Generator: `tools/levelgen/quiet-shot.py
+--reorder` rewrites the template order in `scripts/board_factory.gd`. Re-running it is a no-op.
 
 **Names (checklist L9: partly met).** All 60 names are distinct (case-insensitive), 15 characters
 at most, and almost all two words (for example "Morning Glass", "Keel Line", "Sleeping Pond").

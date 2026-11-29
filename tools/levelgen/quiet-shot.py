@@ -415,9 +415,114 @@ def template_line(name, angle, mirrors, count):
         name, angle, mirror_text, count)
 
 
+# ---------- Breathers (QA checklist L6) ----------
+
+# 1-based board numbers of the breathers; each may sit one board either side.
+BREATHERS = (9, 18, 27, 36, 45, 54)
+TEMPLATE_LINE = re.compile(
+    r'^    \{"name": "([^"]+)", "angle": (-?[0-9.]+), "mirrors": (\[.*\]), "count": (\d)\},$')
+
+
+def difficulty(mirrors, targets, angle, count):
+    """Breather score: higher is harder.
+
+    score = 8.0 / window + reflections + (targets - 3)
+      window      total width (deg) of winning aims in the 0.05 deg sweep -85..-10.
+                  Narrower window means a larger first term.
+      reflections mirror bounces on the authored winning path.
+      targets     3 or 4 (adds 0 or 1).
+    """
+    _wins, runs = winning_runs(mirrors, targets, sweep_angles())
+    window = sum(e - s + 1 for s, e in runs) * SWEEP_STEP
+    reflections = simulate(mirrors, targets, angle)["reflections"]
+    return 8.0 / window + reflections + (len(targets) - 3)
+
+
+def breather_order(scores, mirror_counts, names):
+    """Return order[slot] = source index for all boards (0-based).
+
+    Teaching boards (slots 0..BASE_COUNT-1) keep their place. Mirror-count bands
+    keep their slots. Inside a band the breather slots take the easiest boards
+    first (in slot order); the remaining slots take the rest in score order.
+    """
+    total = len(scores)
+    order = list(range(total))
+    slot = BASE_COUNT
+    while slot < total:
+        end = slot
+        while end < total and mirror_counts[end] == mirror_counts[slot]:
+            end += 1
+        queue = sorted(range(slot, end), key=lambda i: (round(scores[i], 6), names[i]))
+        for s in range(slot, end):
+            if s + 1 in BREATHERS:
+                order[s] = queue.pop(0)
+        for s in range(slot, end):
+            if s + 1 not in BREATHERS:
+                order[s] = queue.pop(0)
+        assert not queue
+        slot = end
+    return order
+
+
+def check_breathers(scores, mirror_counts):
+    """Each window (p-1, p, p+1) needs a board below the same-band average of the
+    up-to-4 boards before it (when any) and below the board right after it."""
+    for p in BREATHERS:
+        found = False
+        for q in (p - 2, p - 1, p):  # 0-based candidate slots for board p-1..p+1
+            if q <= 0 or q + 1 >= len(scores):
+                continue
+            before = [scores[j] for j in range(max(0, q - 4), q)
+                      if mirror_counts[j] == mirror_counts[q]]
+            ok = scores[q] < scores[q + 1] and (not before or scores[q] < sum(before) / len(before))
+            found = found or ok
+        assert found, "no breather in window %d" % p
+
+
+def reorder(factory):
+    """Reorder board_factory.gd TEMPLATES 9..60 in place. Content is not changed:
+    each template line moves whole, so board names travel with their boards."""
+    lines = open(factory, encoding="utf-8").read().split("\n")
+    slots = []
+    for n, line in enumerate(lines):
+        m = TEMPLATE_LINE.match(line)
+        if m:
+            slots.append((n, line, {
+                "name": m.group(1), "angle": float(m.group(2)),
+                "mirrors": json_list(m.group(3)), "count": int(m.group(4))}))
+    assert len(slots) == TOTAL, "expected %d template lines, found %d" % (TOTAL, len(slots))
+    scores, counts = [], []
+    for _n, _line, t in slots:
+        mirrors = mirrors_of(t)
+        targets, _ = build(mirrors, t["angle"], t["count"])
+        scores.append(difficulty(mirrors, targets, t["angle"], t["count"]))
+        counts.append(len(mirrors))
+    names = [t["name"] for _n, _line, t in slots]
+    order = breather_order(scores, counts, names)
+    new_scores = [scores[i] for i in order]
+    new_counts = [counts[i] for i in order]
+    check_breathers(new_scores, new_counts)
+    assert sorted(new_scores)[2] >= new_scores[0], "board 1 must be among the 3 easiest"
+    originals = [line for _n, line, _t in slots]
+    for k, (n, _line, _t) in enumerate(slots):
+        lines[n] = originals[order[k]]
+    open(factory, "w", encoding="utf-8").write("\n".join(lines))
+    for k in range(TOTAL):
+        sys.stderr.write("board %2d <- old %2d  score %.3f  mirrors %d  %s\n" % (
+            k + 1, order[k] + 1, new_scores[k], new_counts[k], slots[order[k]][2]["name"]))
+
+
+def json_list(text):
+    import json
+    return json.loads(text)
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     factory = os.path.join(here, "..", "..", "games", "quiet-shot", "scripts", "board_factory.gd")
+    if "--reorder" in sys.argv:
+        reorder(factory)
+        return
     base = read_base_templates(factory)
     assert len(NAMES) == TOTAL - BASE_COUNT, len(NAMES)
 
