@@ -8,6 +8,8 @@ const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const HarborBoard = preload("res://scripts/harbor_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#F3EFE2")
 const SURFACE = Color("#FFFCF3")
@@ -39,6 +41,7 @@ var island_buttons: Array = []
 var next_button: Button
 var prev_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduced_check: CheckButton
 var motion := Motion.new()
 
@@ -166,6 +169,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to add one bridge."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
@@ -189,6 +195,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected_node = -1
     history.clear()
+    HintLog.reset_pending()
     for i in range(island_buttons.size()):
         island_buttons[i].visible = i < level["nodes"].size()
     _refresh()
@@ -222,18 +229,41 @@ func _select_island(index: int) -> void:
         motion.shake(island_buttons[a])
         motion.shake(island_buttons[index])
         return
+    _set_bridge(edge, (int(state["entries"][edge]) + 1) % 3)
+
+func _set_bridge(edge: int, next_value: int) -> bool:
     var before: Array = _matched_flags()
     var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
-    var next_value: int = (int(state["entries"][edge]) + 1) % 3
     if not Progress.update(state, edge, next_value):
         history.pop_back()
-        return
+        return false
     _save()
     _refresh()
     _play_connection(edge, before, was_solved)
+    return true
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = str(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_bridges(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        selected_node = -1
+        _set_bridge(int(hint["cells"][0]), int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        island_buttons[int(hint["area"][0])].grab_focus()
+        return
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for island in hint["area"]:
+        motion.pulse(island_buttons[int(island)], 0.08)
+    island_buttons[int(hint["area"][0])].grab_focus()
 
 func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
     var pair: Array = level["edges"][edge]
@@ -262,6 +292,7 @@ func _restart() -> void:
     state["entries"] = Rules.blank(level)
     selected_node = -1
     history.clear()
+    HintLog.reset_pending()
     _save()
     _refresh()
     motion.stagger_in(_island_cells())
@@ -314,8 +345,11 @@ func _refresh() -> void:
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = ("Island %s selected. Now choose its neighbor." % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
     feedback.add_theme_color_override("font_color", SUCCESS if solved and selected_node < 0 else INK)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

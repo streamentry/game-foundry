@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="sliding"
 const TITLE:String="Sliding Tiles"
 const SETTINGS_PATH:String="user://settings.json"
@@ -39,6 +41,7 @@ var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var tray:PanelContainer
 var reduce_motion:CheckButton
 var settings:Dictionary={}
@@ -146,6 +149,9 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows which tile to slide next. Press again to make that slide."
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     var nav:=_row()
@@ -179,6 +185,7 @@ func _new_clue(text_value:String)->Button:
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -235,8 +242,28 @@ func _undo()->void:
     if MODE=="sliding":
         _slide_between(state["entries"].find(0),current.find(0))
 
+func _hint()->void:
+    var key:String=str(int(state["level"]))
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Rules.GOAL)
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        _tap(int(hint["cells"][0]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color",ACCENT)
+            (cells[int(hint["to"])] as Button).grab_focus()
+        return
+    status_label.text=str(hint["text"])
+    status_label.add_theme_color_override("font_color",ACCENT)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
@@ -321,7 +348,12 @@ func _refresh()->void:
     else:
         progress_label.text="Orient all nine tiles into one route."
     status_label.text=Rules.status(level,state["entries"])
+    var solved:bool=Rules.complete(level,state["entries"])
+    var hint_key:String=str(int(state["level"]))
+    if solved and HintLog.used(hint_key)>0:
+        status_label.text+=" "+HintLog.solved_note(hint_key)
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=solved
     prev_button.disabled=int(state["level"])==0
     next_button.disabled=not Progress.can_advance(state)
 

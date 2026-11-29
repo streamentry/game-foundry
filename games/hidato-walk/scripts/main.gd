@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from DESIGN.md (palette matched to the violet and gold icon).
 const PAPER = Color("#FBF6E6")
@@ -38,6 +40,7 @@ var feedback: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 var reduced_motion: bool = false
 var motion := Motion.new()
@@ -204,6 +207,11 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    var hints := _row()
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one number."
+    hints.add_child(hint_button)
+    column.add_child(hints)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
@@ -279,14 +287,18 @@ func _select(index: int) -> void:
 func _enter(digit: int) -> void:
     if selected < 0 or int(state["entries"][selected]) == digit:
         return
+    _set_entry(selected, digit)
+
+## Every number change (tap or hint) goes through here so Undo and saving stay correct.
+func _set_entry(index: int, digit: int) -> void:
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.update(state, selected, digit):
+    if not Progress.update(state, index, digit):
         history.pop_back()
         return
     _save()
-    var cell: Button = cells[selected]
+    var cell: Button = cells[index]
     motion.pop(cell)
     if Rules.complete(level, state["entries"]):
         motion.sweep(_trail_order(), TRAIL)
@@ -294,6 +306,27 @@ func _enter(digit: int) -> void:
     elif digit > 0 and _is_conflict(Rules.status(level, state["entries"])):
         motion.shake(cell)
     _refresh()
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = str(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if action == "mistake":
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 func _is_conflict(message: String) -> bool:
     return message.begins_with("A number is repeated") or message.ends_with("must touch, including diagonally.")
@@ -372,6 +405,8 @@ func _refresh() -> void:
         _style_button(cell, background, INK, border_width)
     progress_label.text = "%d of %d squares filled" % [filled, total]
     var message: String = Rules.status(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        message += " " + HintLog.solved_note(str(int(state["level"])))
     feedback.text = message
     var message_color: Color = INK
     if solved:
@@ -380,6 +415,7 @@ func _refresh() -> void:
         message_color = ERROR
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     prev_button.disabled = int(state["level"]) == 0
     next_button.disabled = not Progress.can_advance(state)
 

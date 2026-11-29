@@ -9,6 +9,8 @@ const Rules = preload("res://scripts/binary_rules.gd")
 const Factory = preload("res://scripts/puzzle_factory.gd")
 const Store = preload("res://scripts/progress_store.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -46,6 +48,7 @@ var board_grid: GridContainer
 var reduced_toggle: CheckButton
 var level_prev: Button
 var level_next: Button
+var hint_button: Button
 
 
 func _ready() -> void:
@@ -108,6 +111,7 @@ func _begin_puzzle() -> void:
     board = puzzle["givens"].duplicate(true)
     undo_stack.clear()
     redo_stack.clear()
+    HintLog.reset_pending()
     _build_view()
     motion.slide_swap(board_grid, 1)
     _refresh()
@@ -192,7 +196,9 @@ func _build_view() -> void:
     column.add_child(actions)
     actions.add_child(_action("Undo", _undo))
     actions.add_child(_action("Redo", _redo))
-    actions.add_child(_action("Hint", _hint))
+    hint_button = _action("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    actions.add_child(hint_button)
     actions.add_child(_action("Restart", _restart))
 
     var modes := HBoxContainer.new()
@@ -363,17 +369,41 @@ func _restart() -> void:
     _save()
 
 
+## First press points at a mistake or the next deducible step; second press fills in one square.
+@warning_ignore("integer_division")
 func _hint() -> void:
-    if not Rules.is_valid(board) or Factory.count_solutions(board, 1) == 0:
-        status_label.text = "Resolve the contradiction before using a hint."
-        status_label.add_theme_color_override("font_color", ERROR)
-        motion.shake(board_grid)
+    var size: int = puzzle["size"]
+    var hint: Dictionary = Hints.next_hint(board, puzzle["solution"])
+    var action: String = HintLog.step(_hint_key(), str(board), hint)
+    if action == "none":
+        _refresh()
         return
-    for r in range(puzzle["size"]):
-        for c in range(puzzle["size"]):
-            if board[r][c] == -1:
-                _apply_move(r, c, puzzle["solution"][r][c])
-                return
+    var cell_index: int = int(hint["cells"][0])
+    if action == "reveal":
+        _apply_move(cell_index / size, cell_index % size, int(hint["value"]))
+        if not Rules.is_solved(board):
+            _set_status(str(hint["reveal_text"]), INK)
+        _cell_at(cell_index / size, cell_index % size).grab_focus()
+        return
+    _set_status(str(hint["text"]), INK)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(_cell_at(int(i) / size, int(i) % size), 0.08)
+    _cell_at(cell_index / size, cell_index % size).grab_focus()
+
+
+## Hint counts are kept per board: the day, the level number, or size and seed for free play.
+func _hint_key() -> String:
+    if mode == "daily":
+        return "daily-" + day
+    if mode == "level":
+        return "level-%d" % int(puzzle["level"])
+    return "free-%d-%d" % [int(puzzle["size"]), int(puzzle["seed"])]
+
+
+func _set_status(message: String, color: Color) -> void:
+    status_label.text = message
+    status_label.add_theme_color_override("font_color", color)
 
 
 func _on_reduce_motion_toggled(on: bool) -> void:
@@ -432,8 +462,10 @@ func _refresh() -> void:
             _style_cell(cell, given)
             _style_token(cell, board[r][c], given, size)
 
+    hint_button.disabled = Rules.is_solved(board)
     if Rules.is_solved(board):
-        status_label.text = "Complete. Every constraint is satisfied."
+        var note: String = HintLog.solved_note(_hint_key())
+        status_label.text = "Complete. Every constraint is satisfied." + (" " + note if not note.is_empty() else "")
         status_label.add_theme_color_override("font_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
         status_label.text = "Contradiction: this board cannot be completed. Undo or change a cell."

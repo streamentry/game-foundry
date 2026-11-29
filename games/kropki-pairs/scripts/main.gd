@@ -7,6 +7,8 @@ const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const DotOverlay = preload("res://scripts/dot_overlay.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const MODE: String = "kropki-pairs"
 const TITLE: String = "Kropki Pairs"
@@ -42,6 +44,7 @@ var info_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
+var hint_button: Button
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -212,6 +215,9 @@ func _build_ui() -> void:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one number."
+    column.add_child(hint_button)
     var motion_toggle := CheckButton.new()
     motion_toggle.text = "Reduce motion"
     motion_toggle.custom_minimum_size = Vector2(0, 48)
@@ -290,6 +296,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -339,16 +346,22 @@ func _tap(index: int) -> void:
 func _enter(value: int) -> void:
     if MODE not in ["kropki-pairs", "ripple-rooms"]:
         return
-    if selected < 0 or int(state["entries"][selected]) == value:
+    if selected < 0:
+        return
+    _set_entry(selected, value)
+
+## The one move path for typed numbers, the keypad and Hint reveals (undoable).
+func _set_entry(index: int, value: int) -> void:
+    if int(state["entries"][index]) == value:
         return
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    if not Progress.update(state, selected, value):
+    if not Progress.update(state, index, value):
         history.pop_back()
         return
     var before: Array = history.back()
-    var placed: Control = cells[selected]
+    var placed: Control = cells[index]
     _save()
     _refresh()
     motion.pop(placed)
@@ -398,15 +411,43 @@ func _celebrate() -> void:
     motion.sweep(cells, GOLD)
     motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, WHITE])
 
+## Hint: the first press points at a wrong number or at the square to look at; the
+## second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    status_label.text = str(hint["text"])
+
 func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -546,8 +587,11 @@ func _refresh() -> void:
     var sealed_count: int = _sealed_lines(state["entries"]).size()
     if sealed_count > 0 and not Rules.complete(level, state["entries"]):
         status_text += " %d row or column sealed." % sealed_count
+    if Rules.complete(level, state["entries"]) and HintLog.used(str(int(state["level"]))) > 0:
+        status_text += " " + HintLog.solved_note(str(int(state["level"])))
     status_label.text = status_text
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = Rules.complete(level, state["entries"])
     undo_button.modulate.a = 0.5 if undo_button.disabled else 1.0
     next_button.disabled = not Progress.can_advance(state)
     next_button.modulate.a = 0.5 if next_button.disabled else 1.0

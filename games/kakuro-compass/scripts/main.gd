@@ -9,6 +9,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/kakuro_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
@@ -57,6 +59,7 @@ var feedback: Label
 var prev_button: Button
 var next_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 
 
@@ -286,6 +289,9 @@ func _build_ui() -> void:
     var edit := _row()
     undo_button = _button("Undo", _undo)
     edit.add_child(undo_button)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    edit.add_child(hint_button)
     edit.add_child(_button("Erase", _enter.bind(0)))
     edit.add_child(_button("Restart", _restart))
     column.add_child(edit)
@@ -325,6 +331,7 @@ func _load_level(slide_direction: int = 0) -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for child in board_grid.get_children():
         board_grid.remove_child(child)
         child.queue_free()
@@ -426,24 +433,29 @@ func _peer_indices() -> Dictionary:
 func _enter(digit: int) -> void:
     if selected < 0 or not Rules.open_cell(level, selected):
         return
-    if int(state["entries"][selected]) == digit:
+    _set_entry(selected, digit)
+
+
+## The one move path for typed digits, the keypad and Hint reveals (undoable).
+func _set_entry(index: int, digit: int) -> void:
+    if not Rules.open_cell(level, index) or int(state["entries"][index]) == digit:
         return
     var runs_before: Array = _completed_runs(state["entries"])
     var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    Progress.place(state, selected, digit)
+    Progress.place(state, index, digit)
     _save()
     _refresh()
-    _react_to_entry(runs_before, was_solved)
+    _react_to_entry(index, runs_before, was_solved)
 
 
 ## Visual reaction only; the state above is already final.
-func _react_to_entry(runs_before: Array, was_solved: bool) -> void:
-    var entry_cell: Button = cells[selected]
+func _react_to_entry(index: int, runs_before: Array, was_solved: bool) -> void:
+    var entry_cell: Button = cells[index]
     motion.pop(entry_cell)
-    var crossing: Dictionary = Rules.intersecting(level, selected)
+    var crossing: Dictionary = Rules.intersecting(level, index)
     if not Rules.run_possible(crossing["across"], state["entries"]) \
             or not Rules.run_possible(crossing["down"], state["entries"]):
         motion.shake(entry_cell)
@@ -457,16 +469,48 @@ func _react_to_entry(runs_before: Array, was_solved: bool) -> void:
             motion.sweep(_cells_of(level["runs"][run_index]["cells"]), ACCENT)
 
 
+## Hint: the first press points at a wrong digit or at the run to look at; the
+## second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var solution: Array = Hints.solution_grid(level, Factory.reference_answer(index))
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", INK)
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", INK)
+
+
 func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.empty_entries(level)
     _save()
     _refresh()
@@ -548,10 +592,14 @@ func _refresh() -> void:
             crossing["down"]["target"], _format_candidates(info["down"])]
         inspector_both.text = "Both sums allow: %s" % _format_candidates(info["both"])
 
-    if Rules.complete(level, state["entries"]):
+    var solved: bool = Rules.complete(level, state["entries"])
+    hint_button.disabled = solved
+    if solved:
         feedback.text = "All crossing sums agree. You solved this puzzle!"
+        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
     else:
         feedback.text = Rules.status(level, state["entries"])
+        feedback.add_theme_color_override("font_color", INK_MUTED)
 
 
 func _save() -> void:

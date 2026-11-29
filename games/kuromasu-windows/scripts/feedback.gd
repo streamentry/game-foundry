@@ -12,6 +12,7 @@ extends RefCounted
 ## choice is saved in user://feedback.json. On iOS the default audio session
 ## respects the ring/silent switch.
 
+const Display = preload("res://scripts/display.gd")
 const SETTINGS_PATH := "user://feedback.json"
 const KINDS: Array[String] = ["tap", "place", "error", "chime", "solve", "page"]
 ## Same event repeated faster than this is skipped (avoids machine-gun clicks).
@@ -139,7 +140,8 @@ static func _vibrate(kind: String, from: Node) -> void:
 			timer.timeout.connect(Input.vibrate_handheld.bind(int(pulse[1]), float(pulse[2])))
 
 
-## Adds "Sound" and "Vibration" switches right after the game's "Reduce motion"
+## Adds "Sound" and "Vibration" switches (then "Larger text" and "High contrast",
+## see display.gd) right after the game's "Reduce motion"
 ## switch (and its explanation line, if any), copying its look. Call once after
 ## the UI is built. Returns the two new buttons (empty if no anchor was found).
 static func attach_toggles(root: Node) -> Array:
@@ -174,6 +176,8 @@ static func attach_toggles(root: Node) -> Array:
 		parent.move_child(button, after.get_index() + 1)
 		after = button
 		made.append(button)
+	# Larger text and High contrast follow, and saved display settings apply now.
+	Display.attach_toggles(root, made[-1])
 	return made
 
 

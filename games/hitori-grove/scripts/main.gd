@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from DESIGN.md (icon-matched dark forest palette).
 const BG = Color("#0F2A1F")
@@ -32,6 +34,7 @@ var progress_label: Label
 var prev_button: Button
 var next_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_motion_toggle: CheckButton
 var motion := Motion.new()
 
@@ -169,6 +172,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to shade one square."
+    buttons.add_child(hint_button)
     column.add_child(buttons)
     var nav := _row()
     prev_button = _button("Previous", _previous)
@@ -228,6 +234,7 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    HintLog.reset_pending()
     var side: int = int(level["size"])
     grid.columns = side
     var cell_px: float = _cell_side(side)
@@ -244,11 +251,15 @@ func _load_level() -> void:
 
 func _tap(index: int) -> void:
     motion.press(cells[index])
+    var next: int = (int(state["entries"][index]) + 1) % 3
+    _set_entry(index, next)
+
+## One undoable mark change, used by taps and by Hint reveals.
+func _set_entry(index: int, next: int) -> void:
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
     var was_solved: bool = Rules.complete(level, state["entries"])
-    var next: int = (int(state["entries"][index]) + 1) % 3
     if not Progress.update(state, index, next):
         history.pop_back()
         return
@@ -261,6 +272,32 @@ func _tap(index: int) -> void:
             motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, INK])
     elif _has_conflict():
         motion.shake(cells[index])
+
+## First press points at a wrong mark or the line with the next shade; second press
+## shades that one square through _set_entry, so Undo and saving still work.
+func _hint() -> void:
+    if Rules.complete(level, state["entries"]):
+        return
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_shades(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if hint["kind"] == "mistake":
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+    elif not hint["area"].is_empty():
+        (cells[int(hint["area"][0])] as Button).grab_focus()
 
 func _has_conflict() -> bool:
     # A tap that creates a touching pair or cuts the white path is a rule conflict.
@@ -279,6 +316,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -320,8 +358,12 @@ func _refresh() -> void:
     progress_label.text = "%d shaded squares" % shades
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
+    var level_key: String = str(int(state["level"]))
+    if solved and HintLog.used(level_key) > 0:
+        status_label.text += " " + HintLog.solved_note(level_key)
     var status_color := SUCCESS if solved else (ERROR if _has_conflict() else INK)
     status_label.add_theme_color_override("font_color", status_color)
+    hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0

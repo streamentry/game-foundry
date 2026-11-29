@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const MODE:String="nonogram"
 const TITLE:String="Nonogram Canvas"
 const SETTINGS_PATH:String="user://settings.json"
@@ -35,6 +37,7 @@ var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var reduce_check:CheckButton
 var motion:=Motion.new()
 
@@ -145,6 +148,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one square."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -221,27 +227,51 @@ func _load_level()->void:
 
 func _tap(index:int)->void:
     if MODE=="akari" and int(Rules.blank(level)[index])==3:return
-    history.append(state["entries"].duplicate())
-    if history.size()>60:history.pop_front()
+    motion.press(cells[index])
+    if not _set_entry(index,(int(state["entries"][index])+1)%3):
+        motion.shake(cells[index])
+
+## Every change to a square goes through here, taps and hint reveals alike, so Undo covers both.
+func _set_entry(index:int,next:int)->bool:
     var solved_before:bool=Rules.complete(level,state["entries"])
     var lines_before:Array=_line_states(state["entries"])
-    motion.press(cells[index])
+    history.append(state["entries"].duplicate())
+    if history.size()>60:history.pop_front()
     var success:bool=false
     if MODE=="pipe":
         success=false
     elif MODE=="sliding":
         success=false
     else:
-        var next:int=(int(state["entries"][index])+1)%3
         success=Progress.update(state,index,next)
     if not success:
         history.pop_back()
-        motion.shake(cells[index])
-        return
+        return false
     motion.pop(cells[index])
     _save()
     _refresh()
     _celebrate_changes(solved_before,lines_before)
+    return true
+
+func _hint()->void:
+    var key:String=str(int(state["level"]))
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(int(state["level"])))
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        var cell_index:int=int(hint["cells"][0])
+        _set_entry(cell_index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color",ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text=str(hint["text"])
+    status_label.add_theme_color_override("font_color",ACCENT)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 func _undo()->void:
     if history.is_empty():return
@@ -334,8 +364,12 @@ func _refresh()->void:
     else:
         progress_label.text="Orient all nine tiles into one route."
     status_label.text=Rules.status(level,state["entries"])
-    status_label.add_theme_color_override("font_color",SUCCESS if Rules.complete(level,state["entries"]) else INK)
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved and HintLog.used(str(int(state["level"])))>0:
+        status_label.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    status_label.add_theme_color_override("font_color",SUCCESS if solved else INK)
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=solved
     prev_button.disabled=int(state["level"])==0
     next_button.disabled=not Progress.can_advance(state)
 

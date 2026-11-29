@@ -24,7 +24,10 @@ static func _load() -> void:
 	_counts = {}
 	if not FileAccess.file_exists(PATH):
 		return
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(PATH)) != OK:
+		return
+	var data: Variant = json.data
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	for key in data:

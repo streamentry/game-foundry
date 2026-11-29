@@ -1,0 +1,149 @@
+extends RefCounted
+## Pure hint logic for Futoshiki Terrace (contract in hint_log.gd).
+## Mistakes first: a number that differs from the solution. Otherwise the empty
+## square with the fewest digits that still fit (row, column and inequalities),
+## explained in plain words. A reveal fills that one square with its solution digit.
+
+const WORDS: Array[String] = ["no", "one", "two", "three", "four"]
+
+
+@warning_ignore("integer_division")
+static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
+    var n: int = int(level["size"])
+    for i in range(entries.size()):
+        var value: int = int(entries[i])
+        if value != 0 and value != int(solution[i]):
+            return {"kind": "mistake", "cells": [i], "area": [i],
+                "text": "This number does not match the solution. Tap it and choose another."}
+    var best: int = -1
+    var best_options: Array = []
+    for i in range(entries.size()):
+        if int(entries[i]) != 0:
+            continue
+        var options: Array = _options(level, entries, i)
+        if best < 0 or options.size() < best_options.size():
+            best = i
+            best_options = options
+    if best < 0:
+        return {"kind": "none", "cells": [], "area": [], "text": "Every number is in place."}
+    var row: int = best / n + 1
+    var column: int = best % n + 1
+    var body: String = "only %s can go here" % _digit_list(best_options, "or")
+    var reasons: Array[String] = _reasons(level, entries, best)
+    if not reasons.is_empty():
+        body = _join_clauses(reasons) + ", so " + body
+    var text: String = "Look at row %d, column %d: %s. Tap Hint again to see it." % [row, column, body]
+    var value: int = int(solution[best])
+    return {"kind": "reveal", "cells": [best], "value": value, "area": [best],
+        "text": text, "reveal_text": "Row %d, column %d is %d." % [row, column, value]}
+
+
+## Plain-language facts about one square that narrow its digits.
+@warning_ignore("integer_division")
+static func _reasons(level: Dictionary, entries: Array, index: int) -> Array[String]:
+    var out: Array[String] = []
+    var used: Array = _line_values(entries, index, int(level["size"]))
+    if not used.is_empty():
+        out.append("its row and column already use %s" % _digit_list(used, "and"))
+    var smaller: int = 0
+    var larger: int = 0
+    for relation in level["inequalities"]:
+        if int(relation[0]) != index and int(relation[1]) != index:
+            continue
+        if _is_smaller(relation, index):
+            smaller += 1
+        else:
+            larger += 1
+    if smaller > 0:
+        out.append("it is smaller than %s %s" % [WORDS[smaller], "neighbour" if smaller == 1 else "neighbours"])
+    if larger > 0:
+        out.append("it is larger than %s %s" % [WORDS[larger], "neighbour" if larger == 1 else "neighbours"])
+    return out
+
+
+## Digits that can still stand in an empty square: not used in its row or column,
+## and consistent with each inequality (filled neighbours exactly, empty ones by bound).
+static func _options(level: Dictionary, entries: Array, index: int) -> Array:
+    var n: int = int(level["size"])
+    var out: Array = []
+    for digit in range(1, n + 1):
+        if _line_has(entries, index, n, digit) or _breaks_relation(level, entries, index, digit):
+            continue
+        out.append(digit)
+    return out
+
+
+static func _breaks_relation(level: Dictionary, entries: Array, index: int, digit: int) -> bool:
+    var n: int = int(level["size"])
+    for relation in level["inequalities"]:
+        var a: int = int(relation[0])
+        var b: int = int(relation[1])
+        if a != index and b != index:
+            continue
+        var other: int = b if a == index else a
+        var smaller: bool = _is_smaller(relation, index)
+        var value: int = int(entries[other])
+        if value == 0:
+            # The neighbour must still fit above or below this digit.
+            if smaller and digit >= n:
+                return true
+            if not smaller and digit <= 1:
+                return true
+        elif smaller and digit >= value:
+            return true
+        elif not smaller and digit <= value:
+            return true
+    return false
+
+
+## True when `index` must be the smaller number of this inequality.
+static func _is_smaller(relation: Array, index: int) -> bool:
+    return (int(relation[0]) == index) == (str(relation[2]) == "<")
+
+
+@warning_ignore("integer_division")
+static func _line_has(entries: Array, index: int, n: int, digit: int) -> bool:
+    var row: int = index / n
+    var column: int = index % n
+    for k in range(n):
+        if row * n + k != index and int(entries[row * n + k]) == digit:
+            return true
+        if k * n + column != index and int(entries[k * n + column]) == digit:
+            return true
+    return false
+
+
+## Distinct numbers already placed in the square's row and column, ascending.
+@warning_ignore("integer_division")
+static func _line_values(entries: Array, index: int, n: int) -> Array:
+    var row: int = index / n
+    var column: int = index % n
+    var seen: Dictionary = {}
+    for k in range(n):
+        var in_row: int = int(entries[row * n + k])
+        var in_column: int = int(entries[k * n + column])
+        if row * n + k != index and in_row != 0:
+            seen[in_row] = true
+        if k * n + column != index and in_column != 0:
+            seen[in_column] = true
+    var out: Array = seen.keys()
+    out.sort()
+    return out
+
+
+static func _digit_list(values: Array, joiner: String) -> String:
+    var text: String = ""
+    for k in range(values.size()):
+        if k > 0:
+            text += (" %s " % joiner) if k == values.size() - 1 else ", "
+        text += str(values[k])
+    return text
+
+
+static func _join_clauses(clauses: Array[String]) -> String:
+    var text: String = ""
+    for k in range(clauses.size()):
+        if k > 0:
+            text += ", and "
+        text += clauses[k]
+    return text

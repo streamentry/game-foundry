@@ -92,7 +92,13 @@ take the reference answer for a square the player has not filled correctly.
 - Godot: `/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot`. From `games/<slug>/` run
   `$G --headless --import` once, then every test:
   `for t in tests/test_*.gd; do $G --headless --script res://$t; echo "$t rc=$?"; done`
-  All must exit 0 with no `SCRIPT ERROR` / `Parse Error` lines.
+  All must exit 0 with no `SCRIPT ERROR` / `Parse Error` lines — **including the shared
+  `test_contrast.gd`, `test_ui_sweep.gd`, `test_text_size.gd` and `test_feedback.gd`**.
+  If `test_ui_sweep.gd` reports something "past the right edge" or horizontal
+  scrolling in your game, fixing that layout is in scope: shrink fixed cell/tile
+  sizes so the board fits the visible width (compute from the available width),
+  turn on autowrap for long labels, or wrap a long button row onto two rows. Do not
+  edit the shared test files or `display.gd` / `feedback.gd`.
 
 ## Report back (short)
 

@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const GAP: int = 14
 const BOARD_PX: int = 4 * 70 + 3 * 14
@@ -44,6 +46,7 @@ var progress_label: Label
 var next_button: Button
 var prev_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 var reduced_motion: bool = false
 var motion := Motion.new()
@@ -177,6 +180,11 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    var help := _row()
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one number."
+    help.add_child(hint_button)
+    column.add_child(help)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
@@ -208,6 +216,7 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    HintLog.reset_pending()
     for i in range(16):
         var cell := Button.new()
         cell.custom_minimum_size = Vector2(70, 70)
@@ -241,9 +250,13 @@ func _select(index: int) -> void:
     motion.press(cells[index])
 
 func _enter(digit: int) -> void:
-    if selected < 0 or int(state["entries"][selected]) == digit:
+    if selected >= 0:
+        _set_entry(selected, digit)
+
+## One undoable entry change, shared by the keypad and by Hint reveals.
+func _set_entry(index: int, digit: int) -> void:
+    if int(state["entries"][index]) == digit:
         return
-    var index: int = selected
     var before: Array = state["entries"].duplicate()
     history.append(before)
     if history.size() > 64:
@@ -309,10 +322,37 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
     motion.stagger_in(cells)
+
+## First press nudges (points at a wrong number or the next square), second press
+## on the same board fills in one number through _set_entry, so Undo still works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_answer(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    if not hint["cells"].is_empty():
+        selected = int(hint["cells"][0])
+    _refresh()
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        cells[selected].grab_focus()
 
 func _next() -> void:
     if not Progress.can_advance(state):
@@ -358,11 +398,14 @@ func _refresh() -> void:
         int(selected / 4) + 1, selected % 4 + 1,
         str(Rules.candidates(level, state["entries"], selected)),
         "   ".join(connections) if not connections.is_empty() else "No inequality on this square"]
-    feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
+    feedback.text = Rules.status(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
     var conflict: bool = Rules.conflicting(level, state["entries"])
     feedback.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if conflict else INK))
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
     board_overlay.queue_redraw()

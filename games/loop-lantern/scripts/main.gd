@@ -7,6 +7,8 @@ const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const LoopBoard = preload("res://scripts/loop_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Tokens (see DESIGN.md). Plum ground, gold accent, matching icon.png.
@@ -31,6 +33,7 @@ var heading: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 var reduce_motion_toggle: CheckButton
@@ -163,6 +166,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to draw one side."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav := _row()
     prev_button = _button("Previous", _previous)
@@ -189,6 +195,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = 0
     history.clear()
+    HintLog.reset_pending()
     _refresh()
 
 func _select_cell(index: int) -> void:
@@ -203,11 +210,15 @@ func _toggle(side: int) -> void:
     var index: int = int(borders[side])
     if index < 0:
         return
+    _set_entry(index, 1 - int(state["entries"][index]))
+
+## Sets one side to `next` through the same history, save and motion path a tap
+## uses, so a Hint reveal can be undone like any other move.
+func _set_entry(index: int, next: int) -> void:
     var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
-    var next: int = 1 - int(state["entries"][index])
     if not Progress.update(state, index, next):
         history.pop_back()
         return
@@ -220,6 +231,25 @@ func _toggle(side: int) -> void:
         motion.shake(board)
     else:
         motion.pop(board.cursor)
+
+## First press points at a wrong side or the clue to look at; second press draws one
+## side of the solution through _set_entry.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_edges(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        _select_cell(int(hint["focus"]))
+        _set_entry(int(hint["cells"][0]), int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+        return
+    if int(hint["focus"]) >= 0:
+        _select_cell(int(hint["focus"]))
+        motion.pulse(board.cursor, 0.08)
+    feedback.text = str(hint["text"])
+    if action != "none":
+        Feedback.play("tap", self)
 
 ## Rule conflicts that Rules.status reports; the text cue stays, this adds motion.
 func _is_conflict(message: String) -> bool:
@@ -266,6 +296,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -297,7 +328,12 @@ func _refresh() -> void:
     var n: int = Rules.size_of(level)
     progress_label.text = "%d line segments  •  selected square r%dc%d" % [
         total, int(selected / n) + 1, selected % n + 1]
+    var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
+    var key: String = str(int(state["level"]))
+    if solved and HintLog.used(key) > 0:
+        feedback.text += " " + HintLog.solved_note(key)
+    hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0

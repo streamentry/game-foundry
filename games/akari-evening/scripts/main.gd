@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="akari"
 ## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
 const BOARD_WIDTH:float=343.0
@@ -36,8 +38,10 @@ var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var reduce_check:CheckButton
 var motion:=Motion.new()
+var solution:Array=[]
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -169,6 +173,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to place one lamp."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -190,6 +197,8 @@ func _new_clue(text_value:String)->Button:
 
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
+    solution=Rules.lamps(Factory.reference_solution(int(state["level"])))
+    HintLog.reset_pending()
     history.clear()
     for old in grid.get_children():
         grid.remove_child(old)
@@ -233,6 +242,12 @@ func _tap(index:int)->void:
     if MODE=="akari" and int(Rules.blank(level)[index])==3:return
     var cell:Button=cells[index]
     motion.press(cell)
+    if not _set_entry(index,(int(state["entries"][index])+1)%3):
+        motion.shake(cell)
+
+## One undoable board change, shared by taps and hints. Returns false if refused.
+func _set_entry(index:int,next:int)->bool:
+    var cell:Button=cells[index]
     history.append(state["entries"].duplicate())
     if history.size()>60:history.pop_front()
     var was_complete:bool=Rules.complete(level,state["entries"])
@@ -243,12 +258,10 @@ func _tap(index:int)->void:
     elif MODE=="sliding":
         success=false
     else:
-        var next:int=(int(state["entries"][index])+1)%3
         success=Progress.update(state,index,next)
     if not success:
         history.pop_back()
-        motion.shake(cell)
-        return
+        return false
     _save()
     _refresh()
     motion.pop(cell)
@@ -257,6 +270,28 @@ func _tap(index:int)->void:
     if not was_complete and Rules.complete(level,state["entries"]):
         motion.sweep(cells,LAMP)
         motion.celebrate(self,grid.get_global_rect().get_center(),[ACCENT,LAMP,BG])
+    return true
+
+func _hint()->void:
+    var key:=str(int(state["level"]))
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],solution)
+    var action:=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        var cell_index:=int(hint["cells"][0])
+        _set_entry(cell_index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color",ACCENT)
+        var placed:Button=cells[cell_index]
+        placed.grab_focus()
+        return
+    status_label.text=str(hint["text"])
+    status_label.add_theme_color_override("font_color",ACCENT)
+    Feedback.play("tap",self)
+    for i in hint["area"]:motion.pulse(cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        var target:Button=cells[int(hint["cells"][0])]
+        target.grab_focus()
 
 func _undo()->void:
     if history.is_empty():return
@@ -266,6 +301,7 @@ func _undo()->void:
 
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
@@ -350,10 +386,13 @@ func _refresh()->void:
         progress_label.text="Orient all nine tiles into one route."
     var status:String=Rules.status(level,state["entries"])
     var done:bool=Rules.complete(level,state["entries"])
+    if done and HintLog.used(str(int(state["level"])))>0:
+        status+=" "+HintLog.solved_note(str(int(state["level"])))
     var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with("A numbered")
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
     status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else INK))
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=done
     prev_button.disabled=int(state["level"])==0
     next_button.disabled=not Progress.can_advance(state)
 

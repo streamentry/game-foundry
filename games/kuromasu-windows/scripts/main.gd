@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const MODE: String = "kuromasu-windows"
 const TITLE: String = "Kuromasu Windows"
@@ -43,6 +45,7 @@ var progress_label: Label
 var info_label: Label
 var undo_button: Button
 var next_button: Button
+var hint_button: Button
 var prev_button: Button
 var reduce_toggle: CheckButton
 var board_holder: CenterContainer
@@ -215,6 +218,11 @@ func _build_ui() -> void:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    var hint_row := _row()
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_row.add_child(hint_button)
+    column.add_child(hint_row)
     var nav := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
@@ -275,6 +283,7 @@ func _load_level() -> void:
     cells.clear()
     top_counts.clear()
     right_counts.clear()
+    HintLog.reset_pending()
     var n: int = int(level["size"])
     grid.columns = n + 1 if MODE == "battleship-harbor" else n
     if MODE == "battleship-harbor":
@@ -301,17 +310,50 @@ func _tap(index: int) -> void:
         selected = index
         _refresh()
         return
+    _set_entry(index, (int(state["entries"][index]) + 1) % 3)
+
+## The one move path for taps and Hint reveals, so Undo works for both.
+func _set_entry(index: int, value: int) -> void:
+    if int(Rules.blank(level)[index]) != 0:
+        return
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = (int(state["entries"][index]) + 1) % 3
     var was_done: bool = Rules.complete(level, state["entries"])
-    if not Progress.update(state, index, next_value):
+    if not Progress.update(state, index, value):
         history.pop_back()
         return
     _save()
     _refresh()
-    _animate_tap(index, next_value, was_done)
+    _animate_tap(index, value, was_done)
+
+## Hint: the first press points at a wrong mark or at the clue to look at; the
+## second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    if Rules.complete(level, state["entries"]):
+        return
+    var index: int = int(state["level"])
+    var solution: Array = Factory.reference_solution(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", INK)
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        var wrong: Button = cells[int(hint["cells"][0])]
+        motion.pulse(wrong, 0.08)
+        wrong.grab_focus()
+    if action != "none":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", INK)
 
 func _animate_tap(index: int, value: int, was_done: bool) -> void:
     var cell: Control = cells[index]
@@ -351,6 +393,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -488,8 +531,14 @@ func _refresh() -> void:
             int(selected / 4) + 1, selected % 4 + 1, room_name]
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
-    _set_status(Rules.status(level, state["entries"]))
+    var solved: bool = Rules.complete(level, state["entries"])
+    var message: String = Rules.status(level, state["entries"])
+    var level_key: String = str(int(state["level"]))
+    if solved and HintLog.used(level_key) > 0:
+        message += " " + HintLog.solved_note(level_key)
+    _set_status(message)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

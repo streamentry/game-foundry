@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
 const INK = Color("#4A1E14")
@@ -34,6 +36,7 @@ var undo_button: Button
 var prev_button: Button
 var next_button: Button
 var reduce_toggle: CheckButton
+var hint_button: Button
 var motion := Motion.new()
 
 func _ready() -> void:
@@ -209,6 +212,11 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    var hint_row := _row()
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_row.add_child(hint_button)
+    column.add_child(hint_row)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
@@ -248,6 +256,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
@@ -266,16 +275,21 @@ func _select(index: int) -> void:
     _refresh()
 
 func _enter(digit: int) -> void:
-    if selected < 0 or int(state["entries"][selected]) == digit:
+    if selected < 0:
         return
-    var index: int = selected
+    _set_entry(selected, digit)
+
+## One place for every change to a square, so a tap and a hint reveal share undo and feedback.
+func _set_entry(index: int, digit: int) -> void:
+    if int(state["entries"][index]) == digit:
+        return
     var conflict_before: bool = Rules.has_conflict(level, state["entries"])
     var solved_before: bool = Rules.complete(level, state["entries"])
     var done_before: Array = _done_cages()
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.update(state, selected, digit):
+    if not Progress.update(state, index, digit):
         history.pop_back()
         return
     _save()
@@ -310,15 +324,45 @@ func _cage_cells(cage: Dictionary) -> Array:
         out.append(cells[int(id)])
     return out
 
+## Nudge first (highlight the cage, or point at a wrong digit); a second press on the
+## same board fills in one square through _set_entry, so Undo works on it.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = str(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+    Feedback.play("tap", self)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+
 func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -381,6 +425,10 @@ func _refresh() -> void:
         _style_cell(cell, background, id == selected)
     progress_label.text = "%d of 16 squares filled" % filled
     feedback.text = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
+    hint_button.disabled = solved
     var status_color: Color = INK
     if Rules.complete(level, state["entries"]):
         status_color = SUCCESS

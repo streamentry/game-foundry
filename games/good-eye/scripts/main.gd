@@ -8,6 +8,8 @@ const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 const ShapeBoard = preload("res://scripts/shape_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -41,6 +43,9 @@ var share_button: Button
 var levels_button: Button
 var daily_button: Button
 var practice_button: Button
+var hint_button: Button
+var move_buttons: Array = []
+var turn_buttons: Array = []
 
 
 func _ready() -> void:
@@ -261,6 +266,8 @@ func _build_view() -> void:
     fine_controls.add_child(turn_back)
     fine_controls.add_child(turn_forward)
     fine_controls.add_child(move_forward)
+    move_buttons = [move_back, move_forward]
+    turn_buttons = [turn_back, turn_forward]
 
     var primary_actions := _row()
     column.add_child(primary_actions)
@@ -280,6 +287,12 @@ func _build_view() -> void:
     secondary_actions.add_child(retry_button)
     secondary_actions.add_child(share_button)
 
+    var hint_row := _row()
+    column.add_child(hint_row)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited."
+    hint_row.add_child(hint_button)
+
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
@@ -297,12 +310,13 @@ func _build_view() -> void:
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
     _intro_controls = [levels_button, practice_button, daily_button, move_back, turn_back, turn_forward,
-        move_forward, cut_button, next_button, previous_button, retry_button, share_button]
+        move_forward, cut_button, next_button, previous_button, retry_button, share_button, hint_button]
 
     column.add_child(_label("Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 16, MUTED))
 
 
 func _load_round() -> void:
+    HintLog.reset_pending()
     if Model.is_levels(state):
         board.set_round(Factory.make_level(state["level_index"]))
     else:
@@ -341,6 +355,7 @@ func _refresh() -> void:
     daily_button.add_theme_color_override("font_color", WHITE if daily else INK)
 
     cut_button.disabled = finished
+    hint_button.disabled = finished
     if levels:
         next_button.disabled = not Model.can_advance(state)
         previous_button.disabled = not Model.can_go_back(state)
@@ -375,6 +390,9 @@ func _refresh() -> void:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
         _set_status("Try the same shape again, or move on.")
+    var note: String = HintLog.solved_note(_hint_key())
+    if not note.is_empty():
+        status_label.text += " " + note
 
 
 func _refresh_level_result(error: float) -> void:
@@ -489,6 +507,53 @@ func _share_challenge() -> void:
             message += "\n" + str(origin) + "?seed=" + str(seed)
     DisplayServer.clipboard_set(message)
     status_label.text = "Challenge text prepared for sharing. Clipboard access depends on your browser."
+
+
+## One key per shape: each Levels level, each Daily round (per UTC day) and each Practice seed.
+func _hint_key() -> String:
+    if Model.is_levels(state):
+        return "level-%d" % (state["level_index"] + 1)
+    if state["mode"] == "daily":
+        return "daily-%s-%d" % [state["daily_day"], state["daily_index"] + 1]
+    return "practice-%d" % Model.current_seed(state)
+
+
+## First press points at the buttons for the next step (nudge). Second press on the same
+## line makes that one Move or Turn through the normal handlers (reveal). See scripts/hints.gd.
+func _hint() -> void:
+    if board == null or Model.revealed(state):
+        return
+    var hint: Dictionary = Hints.next_hint(board.shape, board.angle_degrees, board.offset)
+    var fingerprint: String = "%s|%s" % [str(board.angle_degrees), str(board.offset)]
+    var action: String = HintLog.step(_hint_key(), fingerprint, hint)
+    if action == "reveal":
+        var pressed: Button = _press_step(hint["step"])
+        pressed.grab_focus()
+        motion.pulse(pressed, 0.08)
+        Feedback.play("tap", self)
+        _set_status(str(hint["reveal_text"]))
+        return
+    if action == "nudge":
+        for control in _group_buttons(str(hint["group"])):
+            motion.pulse(control, 0.08)
+        Feedback.play("tap", self)
+    _set_status(str(hint["text"]))
+
+
+## Performs one press through the same handler the matching button calls.
+## Returns the button that stands for that press, so it can take focus.
+func _press_step(step: Dictionary) -> Button:
+    var amount: float = float(step["amount"])
+    var index: int = 1 if amount > 0.0 else 0
+    if step["kind"] == "turn":
+        _rotate(amount)
+        return turn_buttons[index]
+    _move(amount)
+    return move_buttons[index]
+
+
+func _group_buttons(group: String) -> Array:
+    return move_buttons if group == "move" else turn_buttons
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
