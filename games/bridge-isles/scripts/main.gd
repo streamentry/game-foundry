@@ -177,14 +177,13 @@ func _build_ui() -> void:
     feedback = _label("", 16)
     column.add_child(feedback)
     column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
-    var island_grid := GridContainer.new()
-    island_grid.columns = 4
+    var island_grid := HFlowContainer.new()
     island_grid.add_theme_constant_override("h_separation", 8)
     island_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(island_grid)
     for i in range(8):
-        var item := _button("Island " + char(65 + i), _select_island.bind(i))
-        item.accessibility_name = "Choose island " + char(65 + i)
+        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
+        item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
         island_buttons.append(item)
         island_grid.add_child(item)
     var actions := _row()
@@ -327,7 +326,7 @@ func _on_solved() -> void:
     var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
     var board_number: int = int(state["level"]) + 1
     if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
-        var done: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+        var done: String = TranslationServer.translate("Chapter complete: %s.") % Chapters.name_of(board_number)
         line = done if line == "" else line + " " + done
     if line != "":
         solve_note = line
@@ -420,7 +419,7 @@ func _matched_flags() -> Array:
     return flags
 
 func _refresh() -> void:
-    heading.text = "HARBOR %d OF %d  •  %s" % [
+    heading.text = TranslationServer.translate("HARBOR %d OF %d  •  %s") % [
         int(state["level"]) + 1, Factory.COUNT, level["name"]]
     board.show_level(level, state["entries"], selected_node)
     var complete_numbers: int = 0
@@ -428,14 +427,15 @@ func _refresh() -> void:
     for id in range(degrees.size()):
         if degrees[id] == level["clues"][id]:
             complete_numbers += 1
-        var description: String = "Required %d, currently %d bridges" % [
+        var description: String = TranslationServer.translate("Required %d, currently %d bridges") % [
             int(level["clues"][id]), int(degrees[id])]
         if id == selected_node:
-            description += ", selected"
+            description = TranslationServer.translate("Required %d, currently %d bridges, selected") % [
+                int(level["clues"][id]), int(degrees[id])]
         island_buttons[id].accessibility_description = description
-    progress_label.text = "%d of %d island totals matched" % [complete_numbers, level["nodes"].size()]
+    progress_label.text = TranslationServer.translate("%d of %d island totals matched") % [complete_numbers, level["nodes"].size()]
     var solved: bool = Rules.complete(level, state["entries"])
-    feedback.text = ("Island %s selected. Now choose its neighbor." % char(65 + selected_node)) \
+    feedback.text = (TranslationServer.translate("Island %s selected. Now choose its neighbor.") % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])
     if solved:
         if HintLog.used(_hint_key()) > 0:
@@ -497,7 +497,7 @@ func _save_reduced_motion(on: bool) -> bool:
         ProjectSettings.globalize_path(SETTINGS_PATH)) == OK
 
 func _share() -> void:
-    var message: String = "Bridge Isles: solve harbor %d!" % (int(state["level"]) + 1)
+    var message: String = TranslationServer.translate("Bridge Isles: solve harbor %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

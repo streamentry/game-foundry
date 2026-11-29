@@ -105,10 +105,10 @@ static func conflicting(level: Dictionary, values: Array) -> bool:
 
 static func status(level: Dictionary, values: Array) -> String:
     if complete(level, values):
-        return "Every inequality and row/column is satisfied."
+        return _t("Every inequality and row/column is satisfied.")
     if not _no_conflict(level, values):
-        return "A repeated number or inequality contradicts the rules."
-    return "Every row and column needs 1, 2, 3, 4 exactly once."
+        return _t("A repeated number or inequality contradicts the rules.")
+    return _t("Every row and column needs 1, 2, 3, 4 exactly once.")
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
@@ -141,3 +141,7 @@ static func _search(level: Dictionary, values: Array, state: Dictionary, limit: 
         values[best_cell] = 0
         if int(state["count"]) >= limit:
             return
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

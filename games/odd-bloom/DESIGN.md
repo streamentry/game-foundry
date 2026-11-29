@@ -32,6 +32,8 @@ accents) so that the in-game world and the store icon read as one garden.
 | `petal_pale` | `#F7E3B3` | Alternate petal style, sweep glow |
 | `center` | `#B4603B` | Bloom centre (brick, from icon) — non-semantic |
 | `leaf` | `#5E7D4F` | Stem and leaves (olive) — non-semantic |
+| `card_cream` | `#FFF8EE` | Flower card face |
+| `disabled` | `#E9DCCB` | Disabled button surface |
 
 **Contrast (WCAG 2.x, computed):**
 

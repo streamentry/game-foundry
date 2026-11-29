@@ -5,18 +5,18 @@ extends RefCounted
 
 ## Plain names of the ideas a board can add. Keys must match the tags in ideas_in().
 const IDEA_NAMES := {
-	"corner": "a route end on a corner square",
-	"touch": "ends of two different routes side by side",
-	"pairs3": "a third pair",
-	"pairs4": "a fourth pair",
-	"pairs5": "a fifth pair",
-	"big5": "a 5x5 board",
-	"big6": "a 6x6 board",
-	"big7": "a 7x7 board",
-	"centre": "a route end in the middle of a 5x5 or larger board",
-	"hug": "a route that covers a whole outer side with both its ends on that side",
-	"long": "a long route: at least three squares per side of the board",
-	"sameside": "a pair with both ends on one outer side",
+	"corner": "a route end on a corner square",  # z4: not ui
+	"touch": "ends of two different routes side by side",  # z4: not ui
+	"pairs3": "a third pair",  # z4: not ui
+	"pairs4": "a fourth pair",  # z4: not ui
+	"pairs5": "a fifth pair",  # z4: not ui
+	"big5": "a 5x5 board",  # z4: not ui
+	"big6": "a 6x6 board",  # z4: not ui
+	"big7": "a 7x7 board",  # z4: not ui
+	"centre": "a route end in the middle of a 5x5 or larger board",  # z4: not ui
+	"hug": "a route that covers a whole outer side with both its ends on that side",  # z4: not ui
+	"long": "a long route: at least three squares per side of the board",  # z4: not ui
+	"sameside": "a pair with both ends on one outer side",  # z4: not ui
 }
 
 

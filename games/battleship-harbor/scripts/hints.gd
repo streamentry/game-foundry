@@ -20,16 +20,16 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value := int(entries[i])
         if value == SHIP and not answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This square is water, not a ship. Tap it to change it."}
+                "text": str(TranslationServer.translate("This square is water, not a ship. Tap it to change it."))}
         if value == WATER and answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "A ship belongs on this square. Tap it to change it."}
+                "text": str(TranslationServer.translate("A ship belongs on this square. Tap it to change it."))}
     var missing := 0
     for index in solution:
         if int(entries[int(index)]) != SHIP:
             missing += 1
     if missing == 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every ship square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every ship square is in place."))}
     var best := {}
     for forced_only in [true, false]:
         for line in range(2 * SIZE):
@@ -47,15 +47,15 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var where := _line_name(best)
     var text := ""
     if need == open:
-        text = "Look at %s: it needs %s, and only %s are open, so every open square is a ship. Tap Hint again to see one." % [
-            where, _count(need, "more ship square"), _count(open, "square")]
+        text = str(TranslationServer.translate("Look at %s: it needs %s, and only %s are open, so every open square is a ship. Tap Hint again to see one.")) % [
+            where, _count(need, "%d more ship square", "%d more ship squares"), _count(open, "%d square", "%d squares")]
     else:
-        text = "Look at %s: %s open, and it still needs %s. Tap Hint again to see one." % [
-            where, _count(open, "square"), _count(need, "ship square")]
+        text = str(TranslationServer.translate("Look at %s: %s open, and it still needs %s. Tap Hint again to see one.")) % [
+            where, _count(open, "%d square", "%d squares"), _count(need, "%d ship square", "%d ship squares")]
     var cell := int(best["ship"])
     return {"kind": "reveal", "cells": [cell], "value": SHIP, "area": best["cells"],
         "text": text,
-        "reveal_text": "Row %d, column %d is a ship square." % [cell / SIZE + 1, cell % SIZE + 1]}
+        "reveal_text": str(TranslationServer.translate("Row %d, column %d is a ship square.")) % [cell / SIZE + 1, cell % SIZE + 1]}
 
 
 ## Cells of one line (0..4 rows, 5..9 columns) with its open and still-needed counts.
@@ -81,8 +81,8 @@ static func _line_record(entries: Array, answer: Dictionary, line: int) -> Dicti
 
 static func _line_name(record: Dictionary) -> String:
     var number := int(record["index"]) + 1
-    return "row %d" % number if bool(record["row"]) else "column %d" % number
+    return str(TranslationServer.translate("row %d")) % number if bool(record["row"]) else str(TranslationServer.translate("column %d")) % number
 
 
-static func _count(n: int, word: String) -> String:
-    return "%d %s%s" % [n, word, "" if n == 1 else "s"]
+static func _count(n: int, one: String, many: String) -> String:
+    return str(TranslationServer.translate(one if n == 1 else many)) % n

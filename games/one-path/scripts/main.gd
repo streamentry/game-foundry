@@ -99,7 +99,7 @@ func _label(value: String, size_px: int, color: Color, centered: bool = false) -
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = value
-    button.accessibility_name = value
+    button.accessibility_name = tr(value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.focus_mode = Control.FOCUS_ALL
@@ -187,8 +187,8 @@ func _build_ui() -> void:
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = "Graph of dots and connecting lines"
-    board.accessibility_description = "Tap or drag along connected dots. For precise access use the named letter buttons underneath."
+    board.accessibility_name = tr("Graph of dots and connecting lines")
+    board.accessibility_description = tr("Tap or drag along connected dots. For precise access use the named letter buttons underneath.")
     board.node_selected.connect(_select_node)
     column.add_child(board)
 
@@ -207,15 +207,15 @@ func _build_ui() -> void:
     column.add_child(node_grid)
     for i in range(8):
         var label_name: String = char(65 + i)
-        var node_button := _button("Dot " + label_name, _select_node.bind(i))
-        node_button.accessibility_name = "Select dot " + label_name
+        var node_button := _button(tr("Dot %s") % label_name, _select_node.bind(i))
+        node_button.accessibility_name = tr("Select dot %s") % label_name
         node_grid.add_child(node_button)
         node_buttons.append(node_button)
 
     var controls := _row()
     undo_button = _button("Undo", _undo)
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look next, or which line to check. Press again to draw one line."
+    hint_button.accessibility_description = tr("First press shows where to look next, or which line to check. Press again to draw one line.")
     restart_button = _button("Restart", _restart)
     controls.add_child(undo_button)
     controls.add_child(hint_button)
@@ -230,15 +230,15 @@ func _build_ui() -> void:
     column.add_child(travel)
 
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
 
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
-    reduce_motion_toggle.accessibility_name = "Reduce motion"
-    reduce_motion_toggle.accessibility_description = "Turns off board animations. Puzzle rules are unchanged."
+    reduce_motion_toggle.accessibility_name = tr("Reduce motion")
+    reduce_motion_toggle.accessibility_description = tr("Turns off board animations. Puzzle rules are unchanged.")
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
         reduce_motion_toggle.add_theme_color_override(color_name, INK)
@@ -292,7 +292,7 @@ func _on_solved() -> void:
         var number: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(number, Factory.COUNT):
             solve_line = (solve_line + " " if not solve_line.is_empty() else "") \
-                + "Chapter complete: %s." % Chapters.name_of(number)
+                + tr("Chapter complete: %s.") % Chapters.name_of(number)
 
 
 func _undo() -> void:
@@ -300,7 +300,7 @@ func _undo() -> void:
     if Rules.undo(state["path"]):
         board.update_path(state["path"])
         _save()
-    _refresh("Last connection undone.")
+    _refresh(tr("Last connection undone."))
 
 
 func _restart() -> void:
@@ -310,7 +310,7 @@ func _restart() -> void:
     board.update_path(state["path"])
     motion.stagger_in(_visible_dots())
     _save()
-    _refresh("Start again. Choose any valid starting dot.")
+    _refresh(tr("Start again. Choose any valid starting dot."))
 
 
 ## Hint: the first press names the next dot to look at, or the line to check;
@@ -455,17 +455,19 @@ func _set_reduced_motion(on: bool) -> void:
 
 func _refresh(message: String = "", is_error: bool = false) -> void:
     if _in_daily():
-        name_label.text = "TODAY'S BOARD  •  %s" % graph["name"]
+        name_label.text = tr("TODAY'S BOARD  •  %s") % graph["name"]
     else:
-        name_label.text = "PUZZLE %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, graph["name"]]
+        name_label.text = tr("PUZZLE %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, graph["name"]]
     chapter_label.visible = not _in_daily()
     chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT) if chapter_label.visible else ""
     _refresh_badges()
     _refresh_daily()
     var done: int = maxi(0, state["path"].size() - 1)
-    progress_label.text = "%d of %d lines connected" % [done, graph["edges"].size()]
-    if not state["path"].is_empty():
-        progress_label.text += "  •  Trail starts at dot %s" % Hints.letter(int(state["path"][0]))
+    if state["path"].is_empty():
+        progress_label.text = tr("%d of %d lines connected") % [done, graph["edges"].size()]
+    else:
+        progress_label.text = tr("%d of %d lines connected  •  Trail starts at dot %s") % [
+            done, graph["edges"].size(), Hints.letter(int(state["path"][0]))]
     undo_button.disabled = state["path"].is_empty()
     restart_button.disabled = state["path"].is_empty()
     hint_button.disabled = Rules.complete(graph, state["path"])
@@ -473,7 +475,7 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     back_button.disabled = _in_daily() or state["level"] == 0
     var color: Color = MUTED
     if Rules.complete(graph, state["path"]):
-        status_label.text = "Complete! Every line used exactly once."
+        status_label.text = tr("Complete! Every line used exactly once.")
         var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status_label.text += " " + note
@@ -484,14 +486,14 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         status_label.text = message
         color = ERROR if is_error else MUTED
     elif state["path"].is_empty():
-        status_label.text = graph["tip"]
+        status_label.text = tr(str(graph["tip"]))
     else:
         var options: Array = Rules.available(graph, state["path"])
         if options.is_empty():
-            status_label.text = "Dead end. Undo a step."
+            status_label.text = tr("Dead end. Undo a step.")
             color = ERROR
         else:
-            status_label.text = "Choose another connected dot."
+            status_label.text = tr("Choose another connected dot.")
     status_label.add_theme_color_override("font_color", color)
 
 
@@ -507,7 +509,7 @@ func _refresh_badges() -> void:
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
-    daily_button.accessibility_name = caption
+    daily_button.accessibility_name = tr(caption)
     daily_label.text = Daily.status_text(Daily.today())
 
 
@@ -520,13 +522,19 @@ func _save() -> void:
 
 
 func _share() -> void:
-    var message: String = "One Path: can you use every line once on puzzle %d?" % (state["level"] + 1)
+    var message: String = tr("One Path: can you use every line once on puzzle %d?") % (state["level"] + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(state["level"] + 1)
     DisplayServer.clipboard_set(message)
-    status_label.text = "Challenge text copied where your browser allows it."
+    status_label.text = tr("Challenge text copied where your browser allows it.")
+
+
+## Board content that is not UI text: the current board's name, shown in the heading.
+func localization_exempt() -> Array:
+    var board_name: String = str(graph.get("name", ""))
+    return [] if board_name == "" else [board_name]
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

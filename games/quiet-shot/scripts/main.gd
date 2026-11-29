@@ -128,7 +128,7 @@ func _style(button: Button, primary: bool = false) -> void:
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = value
-    button.accessibility_name = value
+    button.accessibility_name = tr(value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.focus_mode = Control.FOCUS_ALL
@@ -149,8 +149,8 @@ func _row() -> HBoxContainer:
 func _motion_toggle() -> CheckButton:
     var toggle := CheckButton.new()
     toggle.text = "Reduce motion"
-    toggle.accessibility_name = "Reduce motion"
-    toggle.accessibility_description = "Turn off board animations and the celebration burst. Game state is unchanged."
+    toggle.accessibility_name = tr("Reduce motion")
+    toggle.accessibility_description = tr("Turn off board animations and the celebration burst. Game state is unchanged.")
     toggle.custom_minimum_size = Vector2(0, 54)
     toggle.focus_mode = Control.FOCUS_ALL
     toggle.add_theme_font_size_override("font_size", 16)
@@ -219,8 +219,8 @@ func _build_ui() -> void:
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = "Ricochet puzzle with launch point, targets, and blue mirrors"
-    board.accessibility_description = "Tap or drag to aim; use angle buttons for precise aim, then activate Fire."
+    board.accessibility_name = tr("Ricochet puzzle with launch point, targets, and blue mirrors")
+    board.accessibility_description = tr("Tap or drag to aim; use angle buttons for precise aim, then activate Fire.")
     board.angle_changed.connect(_aim_changed)
     column.add_child(board)
 
@@ -235,14 +235,16 @@ func _build_ui() -> void:
         var aim_row := _row()
         for instruction in row_steps:
             var btn := _button(instruction[0], _turn.bind(instruction[1]))
-            btn.accessibility_description = "Adjust the shot by %s degrees" % str(instruction[1])
+            var step_text: String = tr("Adjust the shot by %s degree") if absf(instruction[1]) == 1.0 \
+                else tr("Adjust the shot by %s degrees")
+            btn.accessibility_description = step_text % str(instruction[1])
             btn.set_meta("aim_step", instruction[1])
             aim_row.add_child(btn)
             aim_buttons.append(btn)
         column.add_child(aim_row)
 
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows which way to turn the aim. Press again to move the aim one step."
+    hint_button.accessibility_description = tr("First press shows which way to turn the aim. Press again to move the aim one step.")
     column.add_child(hint_button)
 
     status = _text("", 18, INK, true)
@@ -285,7 +287,7 @@ func _load_level() -> void:
 
 func _aim_changed(degrees: float) -> void:
     Progress.set_angle(state, degrees)
-    aim_label.text = "Direction: %.0f°" % float(state["angle"])
+    aim_label.text = tr("Direction: %.0f°") % float(state["angle"])
 
 
 func _turn(delta: float) -> void:
@@ -424,11 +426,16 @@ func _previous() -> void:
     motion.slide_swap(board, -1)
 
 
+## "Solved in 1 attempt." or "Solved in N attempts.", and the same pattern for other counts.
+func _count_phrase(count: int, singular: String, plural: String) -> String:
+    return tr(singular) if count == 1 else tr(plural) % count
+
+
 func _refresh() -> void:
     var daily: bool = _in_daily()
-    heading.text = "BOARD %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, current["name"]]
+    heading.text = tr("BOARD %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, current["name"]]
     if daily:
-        heading.text = "TODAY'S BOARD  •  %s" % current["name"]
+        heading.text = tr("TODAY'S BOARD  •  %s") % current["name"]
     chapter_label.text = "" if daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var badges: Array[String] = []
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
@@ -436,11 +443,11 @@ func _refresh() -> void:
             badges.append(str(line))
     badge_label.text = "  •  ".join(badges)
     daily_button.text = "Back to my boards" if daily else "Today's board"
-    daily_button.accessibility_name = daily_button.text
-    daily_button.accessibility_description = "Returns to your place in the journey. Does not change your progress." \
-        if daily else "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_name = tr(daily_button.text)
+    daily_button.accessibility_description = tr("Returns to your place in the journey. Does not change your progress.") \
+        if daily else tr("Plays the same board as everyone today. Does not change your progress.")
     daily_label.text = Daily.status_text(Daily.today())
-    aim_label.text = "Direction: %.0f°" % float(state["angle"])
+    aim_label.text = tr("Direction: %.0f°") % float(state["angle"])
     fire_button.disabled = not result.is_empty()
     again_button.disabled = result.is_empty()
     next_button.disabled = daily or not Progress.can_advance(state, bool(result.get("won", false)))
@@ -454,18 +461,18 @@ func _refresh() -> void:
     var cleared: int = int(result["cleared"])
     var total: int = int(result["total"])
     if result["won"]:
-        status.text = "All %d targets cleared!" % total
+        status.text = tr("All 1 target cleared!") if total == 1 else tr("All %d targets cleared!") % total
         var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status.text += " " + note
         if not milestone_line.is_empty():
             status.text += " " + milestone_line
         if not daily and Chapters.is_last_in_chapter(int(state["level"]) + 1, Factory.COUNT):
-            status.text += " Chapter complete: %s." % Chapters.name_of(int(state["level"]) + 1)
-        detail.text = "Solved in %d attempts. %d reflections. Nice judgment." % [
-            state["attempts"], result["reflections"]]
+            status.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"]) + 1)
+        detail.text = _count_phrase(int(state["attempts"]), "Solved in 1 attempt.", "Solved in %d attempts.") \
+            + " " + _count_phrase(int(result["reflections"]), "1 reflection.", "%d reflections.") + " " + tr("Nice judgment.")
     else:
-        status.text = "%d of %d targets cleared" % [cleared, total]
+        status.text = tr("%d of 1 target cleared") % cleared if total == 1 else tr("%d of %d targets cleared") % [cleared, total]
         detail.text = "The visible blue trail shows what happened. Adjust the angle and try again."
 
 
@@ -478,7 +485,7 @@ func _save() -> void:
 
 
 func _copy_challenge() -> void:
-    var message: String = "Quiet Shot — can you clear every target on board %d?" % (state["level"] + 1)
+    var message: String = tr("Quiet Shot — can you clear every target on board %d?") % (state["level"] + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

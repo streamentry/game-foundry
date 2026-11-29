@@ -22,13 +22,13 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 		var value := int(entries[i])
 		if value == LAMP and not answer.has(i):
 			return {"kind": "mistake", "cells": [i], "area": [i],
-				"text": "This lamp does not belong here. Tap it to change it."}
+				"text": str(TranslationServer.translate("This lamp does not belong here. Tap it to change it."))}
 		if value == CROSS and answer.has(i):
 			return {"kind": "mistake", "cells": [i], "area": [i],
-				"text": "A lamp belongs on this square. Tap it to clear the cross."}
+				"text": str(TranslationServer.translate("A lamp belongs on this square. Tap it to clear the cross."))}
 	var placed: Array = Rules.lamps(entries)
 	if placed.size() == solution.size():
-		return {"kind": "none", "cells": [], "area": [], "text": "Every lamp is in place."}
+		return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every lamp is in place."))}
 	var blocked := _blocked(level, entries, placed, walls, n)
 	var wall_keys: Array = walls.keys()
 	wall_keys.sort()
@@ -46,11 +46,11 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 				sides.append(q)
 		if sides.size() != need:
 			continue
-		var where := "row %d, column %d" % [int(w) / n + 1, int(w) % n + 1]
-		var text := "Look at the %d wall in %s: all %d of its open sides need lamps." % [
+		var where := str(TranslationServer.translate("row %d, column %d")) % [int(w) / n + 1, int(w) % n + 1]
+		var text := str(TranslationServer.translate("Look at the %d wall in %s: all %d of its open sides need lamps.")) % [
 			int(walls[w]), where, sides.size()]
 		if sides.size() == 1:
-			text = "Look at the %d wall in %s: its only open side needs a lamp." % [int(walls[w]), where]
+			text = str(TranslationServer.translate("Look at the %d wall in %s: its only open side needs a lamp.")) % [int(walls[w]), where]
 		var area: Array = [int(w)]
 		area.append_array(sides)
 		return _reveal(int(sides[0]), area, text, n)
@@ -63,16 +63,16 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 				options.append(q)
 		if options.size() == 1:
 			var place := int(options[0])
-			var text := "Look at the dark square in row %d, column %d: only one open square can still light it." % [
+			var text := str(TranslationServer.translate("Look at the dark square in row %d, column %d: only one open square can still light it.")) % [
 				int(p) / n + 1, int(p) % n + 1]
 			return _reveal(place, [p, place], text, n)
 	for index in solution:
 		var lamp := int(index)
 		if int(entries[lamp]) == LAMP:
 			continue
-		var text := "Look at row %d, column %d: a lamp fits on this square." % [lamp / n + 1, lamp % n + 1]
+		var text := str(TranslationServer.translate("Look at row %d, column %d: a lamp fits on this square.")) % [lamp / n + 1, lamp % n + 1]
 		return _reveal(lamp, [lamp], text, n)
-	return {"kind": "none", "cells": [], "area": [], "text": "Every lamp is in place."}
+	return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every lamp is in place."))}
 
 
 ## Squares where no lamp may go: walls, cross notes, and squares a placed lamp sees.
@@ -91,4 +91,4 @@ static func _blocked(level: Dictionary, entries: Array, placed: Array, walls: Di
 @warning_ignore("integer_division")
 static func _reveal(cell: int, area: Array, text: String, n: int) -> Dictionary:
 	return {"kind": "reveal", "cells": [cell], "value": LAMP, "area": area, "text": text,
-		"reveal_text": "A lamp belongs in row %d, column %d." % [cell / n + 1, cell % n + 1]}
+		"reveal_text": str(TranslationServer.translate("A lamp belongs in row %d, column %d.")) % [cell / n + 1, cell % n + 1]}

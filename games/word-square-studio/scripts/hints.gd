@@ -10,6 +10,11 @@ const Rules = preload("res://scripts/rules.gd")
 const ORDINALS := ["first", "second", "third", "fourth"]
 
 
+## Translated hint sentence (the table holds the English keys).
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func next_hint(level: Dictionary, entries: Array, reference: Array) -> Dictionary:
     var size: int = int(level["size"])
     var placed := 0
@@ -19,17 +24,17 @@ static func next_hint(level: Dictionary, entries: Array, reference: Array) -> Di
         placed += 1
     if Rules.complete(level, entries):
         return {"kind": "none", "cells": [], "area": [],
-            "text": "Every row and column matches. The square is complete."}
+            "text": _t("Every row and column matches. The square is complete.")}
     for k in range(placed):
         var prefix: Array = entries.duplicate()
         for j in range(k + 1, size):
             prefix[j] = 0
         if not _completable(level, prefix):
             return {"kind": "mistake", "cells": [k], "area": _row_tiles(k, size),
-                "text": "Row %d does not fit: no square can be finished with it in place. Undo it to try again." % (k + 1)}
+                "text": _t("Row %d does not fit: no square can be finished with it in place. Undo it to try again.") % (k + 1)}
     if placed >= size:
         return {"kind": "none", "cells": [], "area": [],
-            "text": "No shown word keeps this square on course. Undo to find a route."}
+            "text": _t("No shown word keeps this square on course. Undo to find a route.")}
     var row := placed
     var fits: Array = []
     for option in Rules.options(level, entries):
@@ -39,22 +44,22 @@ static func next_hint(level: Dictionary, entries: Array, reference: Array) -> Di
             fits.append(option)
     if fits.is_empty():
         return {"kind": "none", "cells": [], "area": [],
-            "text": "No shown word keeps this square on course. Undo to find a route."}
+            "text": _t("No shown word keeps this square on course. Undo to find a route.")}
     var chosen := int(reference[row])
     if not fits.has(chosen):
         chosen = int(fits[0])
     var needs: Array = []
     for r in range(row):
         var above := str(level["words"][int(entries[r]) - 1])
-        needs.append("the %s letter of row %d, %s" % [ORDINALS[row], r + 1, above.substr(row, 1)])
-    var count := "One word fits" if fits.size() == 1 else "%d words fit" % fits.size()
-    var lead := "Row %d is next. %s here." % [row + 1, count]
+        needs.append(_t("the %s letter of row %d, %s") % [_t(ORDINALS[row]), r + 1, above.substr(row, 1)])
+    var count := _t("One word fits") if fits.size() == 1 else _t("%d words fit") % fits.size()
+    var lead := _t("Row %d is next. %s here.") % [row + 1, count]
     if not needs.is_empty():
-        lead = "Row %d must start with %s. %s here." % [row + 1, ", then ".join(needs), count]
+        lead = _t("Row %d must start with %s. %s here.") % [row + 1, _t(", then ").join(needs), count]
     var word_here := str(level["words"][chosen - 1])
     return {"kind": "reveal", "cells": [row], "value": chosen, "area": _row_tiles(row, size),
-        "text": "%s Tap Hint again to see the word." % lead,
-        "reveal_text": "Row %d is %s." % [row + 1, word_here]}
+        "text": _t("%s Tap Hint again to see the word.") % lead,
+        "reveal_text": _t("Row %d is %s.") % [row + 1, word_here]}
 
 
 ## Tile indexes of one row (tiles run row by row, left to right).

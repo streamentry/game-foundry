@@ -28,6 +28,10 @@ light sweep, so the player sees progress without a number changing alone.
 | `focus` | `#2E6955` | 3 px ring drawn outside the control |
 | `tent` | `#F4DCCB` (tile), `#CB7957` (canvas) | Occupied cell and drawn tent |
 | `tree` | `#CCE0D1` (tile), `#2E6955` / `#78A489` (canopy) | Fixed trees |
+| `forest_dark` | `#234D45` | Tree trunk and dark foliage on camp cells |
+| `tent_shade` | `#9D5545` | Shaded side of a tent |
+| `grass` | `#638D74` | Grass marks on open camp cells |
+| `cell_ink` | `#334C43` | Outlines drawn inside camp cells |
 
 Hover/pressed tints are derived, not separate brand colors: primary hover `#245341`, primary
 pressed `#1C4236`; secondary hover `#CFDDCA`, pressed `#BFD2BC`; disabled fill `#DCE4D9`; cell

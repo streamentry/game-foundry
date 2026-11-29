@@ -3,26 +3,26 @@ extends RefCounted
 ## ideas_of() in tools/levelgen/number-pyramid.py; the two must agree.
 
 const IDEA_NAMES := {
-	"four_clues": "Four printed clues in all",
-	"five_clues": "Five printed clues in all",
-	"six_clues": "Six printed clues in all",
-	"seven_clues": "Seven printed clues in all",
-	"no_bottom": "No foundation digit printed; all four come from the sums",
-	"one_bottom": "One foundation digit printed",
-	"two_bottom": "Two foundation digits printed",
-	"three_bottom": "Three foundation digits printed",
-	"mid": "A sum printed on the middle row",
-	"mid_all": "All three middle-row sums printed",
-	"row2": "A sum printed on the second row from the top",
-	"row2_both": "Both second-row sums printed",
-	"apex": "The top stone printed",
-	"outer_pair": "Both end foundation stones printed",
-	"small_mid": "A middle-row sum of 4 or less",
-	"big_mid": "A middle-row sum of 15 or more",
-	"big_row2": "A second-row sum of 30 or more",
-	"big_apex": "A top sum of 50 or more",
-	"apex_small": "A top sum of 20 or less",
-	"nine_bottom": "A foundation digit of 9 printed",
+	"four_clues": "Four printed clues in all",  # z4: not ui
+	"five_clues": "Five printed clues in all",  # z4: not ui
+	"six_clues": "Six printed clues in all",  # z4: not ui
+	"seven_clues": "Seven printed clues in all",  # z4: not ui
+	"no_bottom": "No foundation digit printed; all four come from the sums",  # z4: not ui
+	"one_bottom": "One foundation digit printed",  # z4: not ui
+	"two_bottom": "Two foundation digits printed",  # z4: not ui
+	"three_bottom": "Three foundation digits printed",  # z4: not ui
+	"mid": "A sum printed on the middle row",  # z4: not ui
+	"mid_all": "All three middle-row sums printed",  # z4: not ui
+	"row2": "A sum printed on the second row from the top",  # z4: not ui
+	"row2_both": "Both second-row sums printed",  # z4: not ui
+	"apex": "The top stone printed",  # z4: not ui
+	"outer_pair": "Both end foundation stones printed",  # z4: not ui
+	"small_mid": "A middle-row sum of 4 or less",  # z4: not ui
+	"big_mid": "A middle-row sum of 15 or more",  # z4: not ui
+	"big_row2": "A second-row sum of 30 or more",  # z4: not ui
+	"big_apex": "A top sum of 50 or more",  # z4: not ui
+	"apex_small": "A top sum of 20 or less",  # z4: not ui
+	"nine_bottom": "A foundation digit of 9 printed",  # z4: not ui
 }
 
 const DENSITY := {4: "four_clues", 5: "five_clues", 6: "six_clues", 7: "seven_clues"}

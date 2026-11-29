@@ -24,25 +24,25 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     for i in range(entries.size()):
         var value := int(entries[i])
         if value != 0 and value != int(solution[i]):
-            var text := "This sea square is part of an island. Tap it to change it."
+            var text := str(TranslationServer.translate("This sea square is part of an island. Tap it to change it."))
             if value == LAND:
-                text = "This island square is sea. Tap it to change it."
+                text = str(TranslationServer.translate("This island square is sea. Tap it to change it."))
             return {"kind": "mistake", "cells": [i], "area": [i], "text": text}
     if _blank_cells(entries).is_empty():
         return {"kind": "none", "cells": [], "area": [],
-            "text": "Every square is classified. This bay is solved."}
+            "text": str(TranslationServer.translate("Every square is classified. This bay is solved."))}
     var islands := _islands(level, entries, n)
     var found := _forced(level, entries, n, islands)
     if found.is_empty():
         found = _guide(entries, solution, n, islands)
     if found.is_empty():
-        return {"kind": "none", "cells": [], "area": [], "text": "No hint is available here."}
+        return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("No hint is available here."))}
     var cell: int = int(found["cell"])
     var value: int = int(found["value"])
-    var word := "sea" if value == SEA else "island"
+    var word := str(TranslationServer.translate("sea" if value == SEA else "island"))
     return {"kind": "reveal", "cells": [cell], "value": value,
         "area": found["area"], "text": found["text"],
-        "reveal_text": "Row %d, column %d is %s." % [cell / n + 1, cell % n + 1, word]}
+        "reveal_text": str(TranslationServer.translate("Row %d, column %d is %s.")) % [cell / n + 1, cell % n + 1, word]}
 
 
 ## The first square that one of the deductions settles, or {} if none does.
@@ -64,7 +64,7 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
                 if owner.has(nearby) and touching.has(owner[nearby]):
                     area.append(nearby)
             return _found(c, SEA, area,
-                "Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea." % [c / n + 1, c % n + 1])
+                str(TranslationServer.translate("Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea.")) % [c / n + 1, c % n + 1])
     # 2. Beside a finished island.
     for island in islands:
         if int(island["clues"]) != 1 or int(island["cells"].size()) != int(island["number"]):
@@ -76,7 +76,7 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
         var area: Array = island["cells"].duplicate()
         area.append(int(edge[0]))
         return _found(int(edge[0]), SEA, area,
-            "Look at the %d in row %d, column %d: its island is complete, so the squares beside it are sea." % [int(island["number"]), clue / n + 1, clue % n + 1])
+            str(TranslationServer.translate("Look at the %d in row %d, column %d: its island is complete, so the squares beside it are sea.")) % [int(island["number"]), clue / n + 1, clue % n + 1])
     # 3. An unfinished island with only one open square to grow into.
     for island in islands:
         if int(island["clues"]) != 1 or int(island["cells"].size()) >= int(island["number"]):
@@ -88,8 +88,11 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
         var missing: int = int(island["number"]) - int(island["cells"].size())
         var area: Array = island["cells"].duplicate()
         area.append(int(edge[0]))
+        var template := "Look at the %d in row %d, column %d: it needs %d more square and only one open square touches it, so that square is island."
+        if missing != 1:
+            template = "Look at the %d in row %d, column %d: it needs %d more squares and only one open square touches it, so that square is island."
         return _found(int(edge[0]), LAND, area,
-            "Look at the %d in row %d, column %d: it needs %d more square%s and only one open square touches it, so that square is island." % [int(island["number"]), clue / n + 1, clue % n + 1, missing, "" if missing == 1 else "s"])
+            str(TranslationServer.translate(template)) % [int(island["number"]), clue / n + 1, clue % n + 1, missing])
     # 4. A 2x2 block that would otherwise be all sea.
     for c in blank:
         var row: int = c / n
@@ -105,13 +108,13 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
                         others_sea = false
                 if others_sea:
                     return _found(c, LAND, block,
-                        "Look at row %d, column %d: the other three squares of its 2×2 block are already sea. Sea here would break the rule, so it is island." % [row + 1, col + 1])
+                        str(TranslationServer.translate("Look at row %d, column %d: the other three squares of its 2×2 block are already sea. Sea here would break the rule, so it is island.")) % [row + 1, col + 1])
     # 5. Out of reach: no numbered island can grow this far, so the square is sea.
     var reach := _reach(level, entries, n)
     for c in blank:
         if not reach.has(c):
             return _found(c, SEA, [c],
-                "Look at row %d, column %d: no numbered island can grow this far, so it is sea." % [c / n + 1, c % n + 1])
+                str(TranslationServer.translate("Look at row %d, column %d: no numbered island can grow this far, so it is sea.")) % [c / n + 1, c % n + 1])
     # 6. Exactly enough squares reachable from the island to finish it: all are island.
     for k in range(islands.size()):
         var island: Dictionary = islands[k]
@@ -126,14 +129,17 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
         area.append_array(reached)
         for c in reached:
             if int(entries[c]) == 0:
+                var template := "Look at the %d in row %d, column %d: it needs %d more squares and only %d squares can reach it, so all of them are island."
+                if need == 1:
+                    template = "Look at the %d in row %d, column %d: it needs %d more square and only %d square can reach it, so that square is island."
                 return _found(int(c), LAND, area,
-                    "Look at the %d in row %d, column %d: it needs %d more squares and only %d squares can reach it, so all of them are island." % [int(island["number"]), clue / n + 1, clue % n + 1, need, reached.size()])
+                    str(TranslationServer.translate(template)) % [int(island["number"]), clue / n + 1, clue % n + 1, need, reached.size()])
     # 7. Every island is finished, so anything left over must be sea.
     for island in islands:
         if int(island["clues"]) != 1 or int(island["cells"].size()) != int(island["number"]):
             return {}
     return _found(int(blank[0]), SEA, [int(blank[0])],
-        "Every numbered island is complete, so the squares left over are sea.")
+        str(TranslationServer.translate("Every numbered island is complete, so the squares left over are sea.")))
 
 
 ## Fallback nudge: the unfinished island with the fewest open squares. Its reveal is
@@ -170,8 +176,11 @@ static func _guide(entries: Array, solution: Array, n: int, islands: Array) -> D
         return {}
     var area: Array = island["cells"].duplicate()
     area.append(target)
+    var template := "Look at the %d in row %d, column %d: its island still needs %d more squares. Tap Hint again to see one of them."
+    if missing == 1:
+        template = "Look at the %d in row %d, column %d: its island still needs %d more square. Tap Hint again to see it."
     return _found(target, LAND, area,
-        "Look at the %d in row %d, column %d: its island still needs %d more square%s. Tap Hint again to see one of them." % [int(island["number"]), clue / n + 1, clue % n + 1, missing, "" if missing == 1 else "s"])
+        str(TranslationServer.translate(template)) % [int(island["number"]), clue / n + 1, clue % n + 1, missing])
 
 
 static func _found(cell: int, value: int, area: Array, text: String) -> Dictionary:

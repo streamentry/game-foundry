@@ -18,12 +18,17 @@ static func index_of(level: int) -> int:
     return int(floor(float(level) / float(SIZE)))
 
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func name_of(level: int) -> String:
-    return NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]
+    return _t(NAMES[clampi(index_of(level), 0, NAMES.size() - 1)])
 
 
 static func line(level: int, count: int) -> String:
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, chapter_count(count), name_of(level)]
+    return _t("Chapter %d of %d · %s") % [index_of(level) + 1, chapter_count(count), name_of(level)]
 
 
 static func is_last_in_chapter(level: int, count: int) -> bool:

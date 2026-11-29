@@ -32,13 +32,18 @@ static func index_of(level: int) -> int:
     return int(floor(float(level) / float(SIZE)))
 
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func name_of(level: int) -> String:
-    return NAMES[mini(index_of(level), NAMES.size() - 1)]
+    return _t(NAMES[mini(index_of(level), NAMES.size() - 1)])
 
 
 ## "Chapter 2 of 11 · Morning Glass" for a journey level.
 static func line(level: int, count: int) -> String:
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, chapter_count(count), name_of(level)]
+    return _t("Chapter %d of %d · %s") % [index_of(level) + 1, chapter_count(count), name_of(level)]
 
 
 ## True for the tenth board of a chapter and for the last board of the journey.

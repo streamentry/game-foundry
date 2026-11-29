@@ -3,24 +3,25 @@ extends RefCounted
 ## feature the player meets. Mirrors ideas_of() in tools/levelgen/word-ladder-lane.py;
 ## the schedule itself is SCHEDULE in that generator.
 
-const VOWELS := "AEIOU"
+const VOWELS := "AEIOU" # z4: not ui
+## Used by the level-plan tests and the generator only; no player sees these labels.
 const IDEA_NAMES := {
-    "trap": "a wrong first card: a shown card one letter from START",
-    "trap2": "two wrong first cards",
-    "goal_trap": "a wrong last card: a shown card one letter from GOAL",
-    "goal_trap2": "two wrong last cards",
-    "decoy": "a shown card one letter from a middle rung, off the route",
-    "m4": "4-move ladders",
-    "m5": "5-move ladders",
-    "m6": "6-move ladders",
-    "c6": "6 shown cards",
-    "c7": "7 shown cards",
-    "c8": "8 shown cards",
-    "c9": "9 shown cards",
-    "last": "a ladder step changes the last letter",
-    "vv": "a ladder step changes a vowel to a vowel",
-    "vc": "a ladder step changes a vowel to a consonant",
-    "cv": "a ladder step changes a consonant to a vowel",
+    "trap": "a wrong first card: a shown card one letter from START", # z4: not ui
+    "trap2": "two wrong first cards", # z4: not ui
+    "goal_trap": "a wrong last card: a shown card one letter from GOAL", # z4: not ui
+    "goal_trap2": "two wrong last cards", # z4: not ui
+    "decoy": "a shown card one letter from a middle rung, off the route", # z4: not ui
+    "m4": "4-move ladders", # z4: not ui
+    "m5": "5-move ladders", # z4: not ui
+    "m6": "6-move ladders", # z4: not ui
+    "c6": "6 shown cards", # z4: not ui
+    "c7": "7 shown cards", # z4: not ui
+    "c8": "8 shown cards", # z4: not ui
+    "c9": "9 shown cards", # z4: not ui
+    "last": "a ladder step changes the last letter", # z4: not ui
+    "vv": "a ladder step changes a vowel to a vowel", # z4: not ui
+    "vc": "a ladder step changes a vowel to a consonant", # z4: not ui
+    "cv": "a ladder step changes a consonant to a vowel", # z4: not ui
 }
 
 

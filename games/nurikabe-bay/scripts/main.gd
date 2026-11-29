@@ -15,7 +15,6 @@ const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
 const BACK_HELP: String = "Returns to your place in the bays. Your progress is unchanged."
-const CONFLICT_PREFIXES: Array = ["A 2×2", "Two numbered islands", "An island has more"]
 const PAPER = Color("#F7F6EE")
 const SURFACE = Color("#FFFFFF")
 const INK = Color("#304543")
@@ -130,7 +129,7 @@ func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = value
-    item.accessibility_name = value
+    item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -203,12 +202,12 @@ func _build_ui() -> void:
     controls.add_child(undo_button)
     controls.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     controls.add_child(hint_button)
     column.add_child(controls)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -302,7 +301,7 @@ func _record_solve(newly_solved: bool) -> String:
         return ""
     var note: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
     if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
-        note = (note + " Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
+        note = (note + " " + (tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"])))).strip_edges()
     return note
 
 ## Key for hints and solve notes: the daily key on today's board, else the bay index.
@@ -375,7 +374,7 @@ func _hint() -> void:
         (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 func _react(id: int, was_complete: bool, before_islands: Dictionary) -> void:
-    if _is_conflict(Rules.status(level, state["entries"])):
+    if _is_conflict(Rules.status_code(level, state["entries"])):
         motion.shake(cells[id])
     if Rules.complete(level, state["entries"]):
         if not was_complete:
@@ -393,11 +392,9 @@ func _cells_for(ids: Array) -> Array:
         result.append(cells[int(id)])
     return result
 
-func _is_conflict(message: String) -> bool:
-    for prefix in CONFLICT_PREFIXES:
-        if message.begins_with(prefix):
-            return true
-    return false
+## True for the three rule-breaking status codes from rules.gd (language-free).
+func _is_conflict(code: String) -> bool:
+    return code in ["block", "touching", "too_big"]
 
 func _undo() -> void:
     if history.is_empty():
@@ -434,9 +431,9 @@ func _previous() -> void:
 
 func _refresh() -> void:
     if daily_active:
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
     else:
-        heading.text = "BAY %d OF %d  •  %s" % [
+        heading.text = tr("BAY %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     chapter_label.visible = not daily_active
     chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
@@ -457,17 +454,18 @@ func _refresh() -> void:
             decided += 1
         item.disabled = fixed
         item.text = str(known[id]) if fixed else ("≈" if v == 1 else ("◆" if v == 2 else "·"))
-        item.accessibility_name = "Row %d, column %d, %s" % [
+        item.accessibility_name = tr("Row %d, column %d, %s") % [
             int(id / side) + 1, id % side + 1,
-            ("fixed island %d" % known[id]) if fixed else ("sea" if v == 1 else ("island" if v == 2 else "empty"))]
+            (tr("fixed island %d") % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
         _tile_style(item, fill, ink)
-    progress_label.text = "%d of %d squares classified" % [decided, side * side]
-    var message: String = Rules.status(level, state["entries"])
+    progress_label.text = tr("%d of %d squares classified") % [decided, side * side]
+    var code: String = Rules.status_code(level, state["entries"])
+    var message: String = Rules.status_text(code)
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
         message += " " + HintLog.solved_note(_level_key())
     feedback.text = message
-    var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(message) else INK)
+    var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(code) else INK)
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
@@ -477,9 +475,9 @@ func _refresh() -> void:
 
 ## Today's board button, its streak line, and the badge and next-goal line.
 func _refresh_daily_and_badges() -> void:
-    daily_button.text = "Back to my boards" if daily_active else "Today's board"
+    daily_button.text = tr("Back to my boards") if daily_active else tr("Today's board")
     daily_button.accessibility_name = daily_button.text
-    daily_button.accessibility_description = BACK_HELP if daily_active else DAILY_HELP
+    daily_button.accessibility_description = tr(BACK_HELP) if daily_active else tr(DAILY_HELP)
     daily_label.text = Daily.status_text(Daily.today())
     var parts := PackedStringArray()
     var badges: String = Milestones.badges_text(Factory.COUNT)
@@ -499,11 +497,16 @@ func _save() -> void:
     if not Progress.save(state):
         push_warning("Nurikabe Bay progress could not be saved locally.")
 
+func localization_exempt() -> Array:
+    if level.has("name"):
+        return [str(level["name"])]
+    return []
+
 func _share() -> void:
-    var message: String = "Nurikabe Bay: solve island puzzle %d!" % (int(state["level"]) + 1)
+    var message: String = tr("Nurikabe Bay: solve island puzzle %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared. Browser clipboard access may vary."
+    feedback.text = tr("Challenge text prepared. Browser clipboard access may vary.")

@@ -190,7 +190,7 @@ func _cage_owners() -> Array:
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = text_value
-    button.accessibility_name = text_value
+    button.accessibility_name = tr(text_value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 17)
@@ -261,7 +261,7 @@ func _build_ui() -> void:
     column.add_child(actions)
     var hint_row := _row()
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     hint_row.add_child(hint_button)
     column.add_child(hint_row)
     var navigation := _row()
@@ -271,13 +271,13 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     _set_font_colors(reduce_toggle, INK, INK_MUTED)
@@ -364,7 +364,7 @@ func _on_solved() -> void:
         var board_number: int = int(state["level"]) + 1
         var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
         if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
-            var done: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+            var done: String = tr("Chapter complete: %s.") % Chapters.name_of(board_number)
             line = done if line == "" else line + " " + done
         solve_note = line
 
@@ -454,6 +454,11 @@ func _previous() -> void:
     _load_level()
     motion.slide_swap(grid, -1)
 
+## Board content on screen that is not UI text: the board name in the heading.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]
+
 func _cage_at(id: int) -> Dictionary:
     for cage in level.get("cages", []):
         if cage["cells"].has(id):
@@ -462,9 +467,9 @@ func _cage_at(id: int) -> Dictionary:
 
 func _refresh() -> void:
     if _in_daily():
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
     else:
-        heading.text = "PUZZLE %d OF %d  •  %s" % [
+        heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var owners: Array = _cage_owners()
@@ -492,15 +497,15 @@ func _refresh() -> void:
         if id == selected:
             background = SELECTED if not fixed else FIXED
         cell.text = caption + (str(digit) if digit > 0 else "·")
-        cell.accessibility_name = "Row %d, column %d, %s%s%s" % [
+        cell.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
-            str(digit) if digit > 0 else "empty",
-            ", fixed clue" if fixed else "",
-            ", selected" if id == selected else ""]
-        cell.accessibility_description = "Cage target %d %s, %d cells" % [
+            str(digit) if digit > 0 else tr("empty"),
+            tr(", fixed clue") if fixed else "",
+            tr(", selected") if id == selected else ""]
+        cell.accessibility_description = tr("Cage target %d %s, %d cells") % [
             int(cage["target"]), str(cage["op"]), cage["cells"].size()]
         _style_cell(cell, background, id == selected, _cage_edges(id, owners))
-    progress_label.text = "%d of 16 squares filled" % filled
+    progress_label.text = tr("%d of 16 squares filled") % filled
     feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -531,7 +536,7 @@ func _refresh_badges() -> void:
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
-    daily_button.accessibility_name = caption
+    daily_button.accessibility_name = tr(caption)
     daily_label.text = Daily.status_text(Daily.today())
 
 func _in_daily() -> bool:
@@ -585,10 +590,10 @@ func _save() -> void:
         DailyBoard.save(Daily.today(), true, state)
 
 func _share() -> void:
-    var message: String = "Cage Hearth: can you solve puzzle %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Cage Hearth: can you solve puzzle %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared where browser clipboard access is allowed."
+    feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")

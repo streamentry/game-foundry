@@ -33,14 +33,15 @@ static func index_of(board: int) -> int:
     return clampi(floori(float(board - 1) / SIZE), 0, NAMES.size() - 1)
 
 
+## Translated chapter name (the table holds the English names).
 static func name_of(board: int) -> String:
-    return NAMES[index_of(board)]
+    return str(TranslationServer.translate(NAMES[index_of(board)]))
 
 
 ## "Chapter 1 of 20 · Cart Track" for board 1 of 200.
 static func line(board: int, count: int) -> String:
     var total: int = ceili(float(count) / float(SIZE))
-    return "Chapter %d of %d · %s" % [index_of(board) + 1, total, name_of(board)]
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(board) + 1, total, name_of(board)]
 
 
 ## True on the last board of each chapter (boards 10, 20, ...) and on the last board overall.

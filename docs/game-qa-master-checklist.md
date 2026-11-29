@@ -238,9 +238,9 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 
 Honest snapshot so the checklist is used, not admired:
 
-- **Re-scored 2026-11-30 (r2, after the level round and QA pass 2):** 48 of 99 checks pass on source and headless tests in all 33 Godot games, 9 more pass in code pending a device check, 6 are partly met, 3 fail and 32 need people, devices or the account owner. Every game has 84–200 solver-checked boards (4,474 in all) with ideas arriving one at a time (L5, G6), themed chapters of 10 boards (L9), today's board kept across restarts (G7, timings pending) and a `--fresh` generator mode (L8: 33/33 make 20 verified boards; Vowel Garden phrases, Nonogram pictures and fresh-board names still need hand-made content).
+- **Re-scored 2026-11-30 (r2, after the level round, QA pass 2 and the localization pass):** 50 of 99 checks pass on source and headless tests in all 33 Godot games, 12 more pass in code pending a device check, 2 are partly met (L7 runway, L8 hand-made content), 2 fail (R2 Apple recording, Z3 native translation review) and 32 need people, devices or the account owner. 728/728 test files pass.
 - **Partly met:** L7 runway — 25 journeys reach about 10 hours at unmeasured per-board estimates; Hitori Grove, Sliding Tiles, Numberlink Paths, Vowel Garden, Word Search Shores and Word Ladder Lane fall 0.1–1.7 h short, and Good Eye (6.7 h) and Odd Bloom (3.3 h) rely on an endless Practice mode.
-- **Still failing:** the Apple review recording (R2), native translation review (Z3), in-game localization (Z4); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
+- **Still failing:** the Apple review recording (R2) and native review of the 76 store translations (Z3); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
 
 ## Sources
 

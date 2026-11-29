@@ -7,7 +7,7 @@ extends RefCounted
 ## still allows it, so a player's alternative word is never contradicted.
 
 const Words = preload("res://scripts/accept_words.gd")
-const VOWELS := "AEIOU"
+const VOWELS := "AEIOU" # z4: not ui
 const ORDINALS := ["first", "second", "third", "fourth", "fifth", "sixth",
     "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
 
@@ -83,12 +83,16 @@ static func _mistake(words: Array, entries: Array) -> int:
     return -1
 
 
+static func _tr(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func _ordinal(index: int) -> String:
-    return ORDINALS[index] if index < ORDINALS.size() else str(index + 1)
+    return _tr(ORDINALS[index]) if index < ORDINALS.size() else str(index + 1)
 
 
 static func _count_text(n: int) -> String:
-    return "one vowel left" if n == 1 else "%d vowels left" % n
+    return _tr("one vowel left") if n == 1 else _tr("%d vowels left") % n
 
 
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
@@ -96,7 +100,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var bad := _mistake(words, entries)
     if bad >= 0:
         return {"kind": "mistake", "cells": [bad], "area": [bad],
-            "text": "This vowel does not fit this word. Tap it to change it."}
+            "text": _tr("This vowel does not fit this word. Tap it to change it.")}
     # Rank each unfinished word: deducible words first, then fewest underscores left.
     var best_word := -1
     var best_forced := false
@@ -132,7 +136,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best_letters = letters
             best_fits = fits
     if best_word < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every vowel is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _tr("Every vowel is in place.")}
     var word: Dictionary = words[best_word]
     # Choose the blank: the first deducible one in the word, else the first open one.
     var target := -1
@@ -167,12 +171,12 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         ordinal_in_word += 1
     var nudge: String
     if best_forced:
-        nudge = "Look at the %s word: %s, and one underscore has only one vowel that fits. Tap Hint again to see it." % [
+        nudge = _tr("Look at the %s word: %s, and one underscore has only one vowel that fits. Tap Hint again to see it.") % [
             word_number, _count_text(best_open)]
     else:
-        nudge = "Look at the %s word: %s, the fewest in the phrase. Tap Hint again to see one vowel." % [
+        nudge = _tr("Look at the %s word: %s, the fewest in the phrase. Tap Hint again to see one vowel.") % [
             word_number, _count_text(best_open)]
-    var reveal_text := "The %s word's %s underscore is %s." % [
+    var reveal_text := _tr("The %s word's %s underscore is %s.") % [
         word_number, _ordinal(ordinal_in_word), letter]
     return {"kind": "reveal", "cells": [target], "value": VOWELS.find(letter) + 1,
         "area": area, "text": nudge, "reveal_text": reveal_text}

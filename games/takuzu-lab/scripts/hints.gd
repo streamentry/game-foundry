@@ -15,13 +15,13 @@ static func next_hint(board: Array, solution: Array) -> Dictionary:
         var value: int = _at(board, cell)
         if value != EMPTY and value != _at(solution, cell):
             return {"kind": "mistake", "cells": [cell], "area": [cell],
-                "text": "This token does not match the solution. Tap it to change it."}
+                "text": _t("This token does not match the solution. Tap it to change it.")}
     var empty_total := 0
     for cell in range(n * n):
         if _at(board, cell) == EMPTY:
             empty_total += 1
     if empty_total == 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var step := _pattern_step(board)
     if step.is_empty():
         step = _half_step(board)
@@ -51,11 +51,11 @@ static func _pattern_step(board: Array) -> Dictionary:
                 area.append(cells[pos])
             var text := ""
             if found["kind"] == "between":
-                text = "%s has a %d on each side of this square, so it must be %d." % [line["label"], digit, forced]
+                text = _t("%s has a %d on each side of this square, so it must be %d.") % [line["label"], digit, forced]
             else:
-                text = "%s has two %ds in a row next to this square, so it must be %d." % [line["label"], digit, forced]
+                text = _t("%s has two %ds in a row next to this square, so it must be %d.") % [line["label"], digit, forced]
             return {"kind": "reveal", "cells": [target], "value": forced, "area": area,
-                "text": text, "reveal_text": "%s is %d." % [_where(n, target), forced]}
+                "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
     return {}
 
 
@@ -102,11 +102,11 @@ static func _half_step(board: Array) -> Dictionary:
         var target: int = open_cells[0]
         var text := ""
         if open_cells.size() == 1:
-            text = "%s already has %s %ds, so its empty square is %d." % [line["label"], WORDS[half], filled, forced]
+            text = _t("%s already has %s %ds, so its empty square is %d.") % [line["label"], _t(WORDS[half]), filled, forced]
         else:
-            text = "%s already has %s %ds, so its empty squares are %ds." % [line["label"], WORDS[half], filled, forced]
+            text = _t("%s already has %s %ds, so its empty squares are %ds.") % [line["label"], _t(WORDS[half]), filled, forced]
         return {"kind": "reveal", "cells": [target], "value": forced, "area": cells,
-            "text": text, "reveal_text": "%s is %d." % [_where(n, target), forced]}
+            "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
     return {}
 
 
@@ -131,8 +131,8 @@ static func _fewest_step(board: Array, solution: Array) -> Dictionary:
             break
     var forced: int = _at(solution, target)
     return {"kind": "reveal", "cells": [target], "value": forced, "area": best_cells,
-        "text": "%s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them." % [best_label, best_open],
-        "reveal_text": "%s is %d." % [_where(n, target), forced]}
+        "text": _t("%s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them.") % [best_label, best_open],
+        "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
 
 
 ## Rows first, then columns; each line lists its square indices in reading order.
@@ -142,12 +142,12 @@ static func _lines(n: int) -> Array:
         var row_cells: Array = []
         for c in range(n):
             row_cells.append(r * n + c)
-        lines.append({"label": "Row %d" % (r + 1), "cells": row_cells})
+        lines.append({"label": _t("Row %d") % (r + 1), "cells": row_cells})
     for c in range(n):
         var column_cells: Array = []
         for r in range(n):
             column_cells.append(r * n + c)
-        lines.append({"label": "Column %d" % (c + 1), "cells": column_cells})
+        lines.append({"label": _t("Column %d") % (c + 1), "cells": column_cells})
     return lines
 
 
@@ -159,4 +159,9 @@ static func _at(grid: Array, cell: int) -> int:
 
 @warning_ignore("integer_division")
 static func _where(n: int, cell: int) -> String:
-    return "Row %d, column %d" % [cell / n + 1, cell % n + 1]
+    return _t("Row %d, column %d") % [cell / n + 1, cell % n + 1]
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

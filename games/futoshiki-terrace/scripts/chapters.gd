@@ -14,15 +14,19 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-    return NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]
+    return _t(NAMES[clampi(index_of(level), 0, NAMES.size() - 1)])
 
 
 ## Label for a journey board, e.g. "Chapter 2 of 10 · Morning Orchard".
 static func line(level: int, count: int) -> String:
     var total: int = ceili(float(count) / SIZE)
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, total, name_of(level)]
+    return _t("Chapter %d of %d · %s") % [index_of(level) + 1, total, name_of(level)]
 
 
 ## True for the last board of each chapter (boards 10, 20, ...) and for the last board overall.
 static func is_last_in_chapter(level: int, count: int) -> bool:
     return level % SIZE == 0 or level == count
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

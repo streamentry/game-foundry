@@ -15,18 +15,22 @@ const LEFT := 2
 const RIGHT := 3
 const WHERE := ["above it", "below it", "to its left", "to its right"]
 
+## Translated player text (static code has no tr(); TranslationServer does the same lookup).
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
 
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
     for i in range(entries.size()):
         if int(entries[i]) != 0 and int(entries[i]) != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This square does not belong here. Tap it to change it."}
+                "text": _t("This square does not belong here. Tap it to change it.")}
     var open_count := 0
     for value in entries:
         if int(value) == 0:
             open_count += 1
     if open_count == 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var clues: Dictionary = Rules.clue_map(level)
     for p in range(entries.size()):
         if clues.has(p):
@@ -77,14 +81,14 @@ static func _clue_step(level: Dictionary, entries: Array, p: int, count: int) ->
     var target: Array = forced[0]
     var cell: int = target[0]
     var value: int = target[2]
-    var where: String = WHERE[int(target[1])]
+    var where: String = _t(WHERE[int(target[1])])
     var row := _row(n, p) + 1
     var column := _column(n, p) + 1
     var text := ""
     if value == BLACK:
-        text = "Look at the %d in row %d, column %d: it already sees %d white squares, so the next square %s is shaded. Tap Hint again to see it." % [count, row, column, count, where]
+        text = _t("Look at the %d in row %d, column %d: it already sees %d white squares, so the next square %s is shaded. Tap Hint again to see it.") % [count, row, column, count, where]
     else:
-        text = "Look at the %d in row %d, column %d: it can still see only %d squares, so the open square %s must stay white. Tap Hint again to see it." % [count, row, column, count, where]
+        text = _t("Look at the %d in row %d, column %d: it can still see only %d squares, so the open square %s must stay white. Tap Hint again to see it.") % [count, row, column, count, where]
     var area: Array = [p]
     area.append_array(sight)
     return {"kind": "reveal", "cells": [cell], "value": value, "area": area,
@@ -100,7 +104,7 @@ static func _beside_black_step(level: Dictionary, entries: Array) -> Dictionary:
         for d in range(4):
             var q := _step(n, b, d)
             if q != -1 and int(entries[q]) == 0:
-                var text := "Look at the black square in row %d, column %d: the square %s must stay white, because two black squares cannot share an edge. Tap Hint again to see it." % [_row(n, b) + 1, _column(n, b) + 1, WHERE[d]]
+                var text := _t("Look at the black square in row %d, column %d: the square %s must stay white, because two black squares cannot share an edge. Tap Hint again to see it.") % [_row(n, b) + 1, _column(n, b) + 1, _t(WHERE[d])]
                 return {"kind": "reveal", "cells": [q], "value": WHITE, "area": [b, q],
                     "text": text, "reveal_text": _reveal_text(n, q, WHITE)}
     return {}
@@ -123,14 +127,16 @@ static func _fallback_step(level: Dictionary, entries: Array, solution: Array, c
         for i in range(entries.size()):
             if int(entries[i]) == 0:
                 return {"kind": "reveal", "cells": [i], "value": int(solution[i]), "area": [i],
-                    "text": "Look at row %d, column %d: it is still open. Tap Hint again to see it." % [_row(n, i) + 1, _column(n, i) + 1],
+                    "text": _t("Look at row %d, column %d: it is still open. Tap Hint again to see it.") % [_row(n, i) + 1, _column(n, i) + 1],
                     "reveal_text": _reveal_text(n, i, int(solution[i]))}
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var lines := _open_in_lines(n, entries, best)
     var cell: int = lines[0]
     var area: Array = [best]
     area.append_array(lines)
-    var text := "Look at the %d in row %d, column %d: %d squares in its row and column are still open. Tap Hint again to see one of them." % [int(clues[best]), _row(n, best) + 1, _column(n, best) + 1, lines.size()]
+    var text := _t("Look at the %d in row %d, column %d: %d squares in its row and column are still open. Tap Hint again to see one of them.") % [int(clues[best]), _row(n, best) + 1, _column(n, best) + 1, lines.size()]
+    if lines.size() == 1:
+        text = _t("Look at the %d in row %d, column %d: 1 square in its row and column is still open. Tap Hint again to see it.") % [int(clues[best]), _row(n, best) + 1, _column(n, best) + 1]
     return {"kind": "reveal", "cells": [cell], "value": int(solution[cell]), "area": area,
         "text": text, "reveal_text": _reveal_text(n, cell, int(solution[cell]))}
 
@@ -162,8 +168,8 @@ static func _step(n: int, cell: int, direction: int) -> int:
 
 
 static func _reveal_text(n: int, cell: int, value: int) -> String:
-    return "Row %d, column %d is %s." % [_row(n, cell) + 1, _column(n, cell) + 1,
-        "shaded" if value == BLACK else "white"]
+    return _t("Row %d, column %d is %s.") % [_row(n, cell) + 1, _column(n, cell) + 1,
+        _t("shaded") if value == BLACK else _t("white")]
 
 
 @warning_ignore("integer_division")

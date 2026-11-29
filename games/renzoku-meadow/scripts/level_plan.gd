@@ -4,18 +4,18 @@ extends RefCounted
 ## The core (Latin rule, a dot means the digits differ by one, one given) is not an idea.
 
 const IDEA_NAMES := {
-    "two_givens": "two given digits",
-    "corner_given": "a given digit in a corner square",
-    "centre_given": "a given digit in a central square",
-    "negative": "the no-dot rule is needed: the dots alone leave two answers",
-    "three_chains": "three straight runs of two dots",
-    "two_junctions": "two squares each touched by three dots",
-    "sparse": "eight or fewer dots",
-    "border_dense": "eight or more dots along the outer edge",
-    "centre_dots3": "three or more dots joining central squares",
-    "dense": "fourteen or more dots",
-    "very_sparse": "six or fewer dots",
-    "very_dense": "eighteen or more dots",
+    "two_givens": "two given digits", # z4: not ui
+    "corner_given": "a given digit in a corner square", # z4: not ui
+    "centre_given": "a given digit in a central square", # z4: not ui
+    "negative": "the no-dot rule is needed: the dots alone leave two answers", # z4: not ui
+    "three_chains": "three straight runs of two dots", # z4: not ui
+    "two_junctions": "two squares each touched by three dots", # z4: not ui
+    "sparse": "eight or fewer dots", # z4: not ui
+    "border_dense": "eight or more dots along the outer edge", # z4: not ui
+    "centre_dots3": "three or more dots joining central squares", # z4: not ui
+    "dense": "fourteen or more dots", # z4: not ui
+    "very_sparse": "six or fewer dots", # z4: not ui
+    "very_dense": "eighteen or more dots", # z4: not ui
 }
 
 const CORNERS := [0, 3, 12, 15]

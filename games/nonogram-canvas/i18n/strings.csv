@@ -1,0 +1,85 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+Nonogram Canvas,Nonogram Canvas
+NONOGRAM CANVAS / PICTURE IN NUMBERS,NONOGRAM CANVAS / PICTURE IN NUMBERS
+Let the picture appear.,Let the picture appear.
+Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.,Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.
+Tap a square: filled → crossed empty → unknown. All clue lines must match.,Tap a square: filled → crossed empty → unknown. All clue lines must match.
+Undo,Undo
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next,Next
+Copy challenge,Copy challenge
+Reduce motion,Reduce motion
+"No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
+First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+%d/%d squares marked,%d/%d squares marked
+"Row %d, column %d, %s","Row %d, column %d, %s"
+unknown,unknown
+filled,filled
+crossed empty,crossed empty
+Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
+%s: play puzzle %d,%s: play puzzle %d
+Every row and column matches. Picture revealed!,Every row and column matches. Picture revealed!
+%d/%d clue lines match. Fill or cross each square.,%d/%d clue lines match. Fill or cross each square.
+This square should be empty. Tap it to change it.,This square should be empty. Tap it to change it.
+This cross sits on a filled square. Tap it to change it.,This cross sits on a filled square. Tap it to change it.
+Every square is in place.,Every square is in place.
+"Look at %s: its clue %s in %d squares, with your marks, fixes %d %s %s. Tap Hint again to see one.","Look at %s: its clue %s in %d squares, with your marks, fixes %d %s %s. Tap Hint again to see one."
+Look at %s: its clue %s in %d squares fixes %d %s %s. Tap Hint again to see one.,Look at %s: its clue %s in %d squares fixes %d %s %s. Tap Hint again to see one.
+row %d,row %d
+column %d,column %d
+empty,empty
+square,square
+squares,squares
+Look at %s: only %d %s still open there. Tap Hint again to see one.,Look at %s: only %d %s still open there. Tap Hint again to see one.
+"Row %d, column %d","Row %d, column %d"
+%s is filled.,%s is filled.
+"%s is empty, so mark it with a cross.","%s is empty, so mark it with a cross."
+First Strokes,First Strokes
+Soft Outline,Soft Outline
+Harbor Shapes,Harbor Shapes
+Garden Rows,Garden Rows
+Market Stalls,Market Stalls
+Bridge Shadows,Bridge Shadows
+Autumn Fields,Autumn Fields
+Lantern Rooms,Lantern Rooms
+Winter Trees,Winter Trees
+Night Rivers,Night Rivers
+Silver Moon,Silver Moon
+Quiet Canvas,Quiet Canvas
+Full Picture,Full Picture

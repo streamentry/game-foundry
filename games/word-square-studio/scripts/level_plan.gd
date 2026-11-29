@@ -3,23 +3,24 @@ extends RefCounted
 ## arriving). ideas_in() reads the board data: its shown cards, and its unique square,
 ## found by search. The same rules are in tools/levelgen/word-square-studio.py (ideas_of).
 
+## Used by the level-plan tests and the generator only; no player sees these labels.
 const IDEA_NAMES := {
-	"size4": "4x4 squares",
-	"decoy_1": "one spare card",
-	"decoy_2": "two spare cards",
-	"decoy_3": "three spare cards",
-	"decoy_top": "a spare card that starts like the top row",
-	"double_letter": "a word with a double letter",
-	"answer_double": "a double letter in the answer",
-	"diag_repeat": "a repeated letter on the diagonal",
-	"shared_start": "two cards that start with the same letter",
-	"shared_end": "two cards that end with the same letter",
-	"rare_J": "the letter J",
-	"rare_K": "the letter K",
-	"rare_Q": "the letter Q",
-	"rare_V": "the letter V",
-	"rare_X": "the letter X",
-	"rare_Z": "the letter Z",
+	"size4": "4x4 squares", # z4: not ui
+	"decoy_1": "one spare card", # z4: not ui
+	"decoy_2": "two spare cards", # z4: not ui
+	"decoy_3": "three spare cards", # z4: not ui
+	"decoy_top": "a spare card that starts like the top row", # z4: not ui
+	"double_letter": "a word with a double letter", # z4: not ui
+	"answer_double": "a double letter in the answer", # z4: not ui
+	"diag_repeat": "a repeated letter on the diagonal", # z4: not ui
+	"shared_start": "two cards that start with the same letter", # z4: not ui
+	"shared_end": "two cards that end with the same letter", # z4: not ui
+	"rare_J": "the letter J", # z4: not ui
+	"rare_K": "the letter K", # z4: not ui
+	"rare_Q": "the letter Q", # z4: not ui
+	"rare_V": "the letter V", # z4: not ui
+	"rare_X": "the letter X", # z4: not ui
+	"rare_Z": "the letter Z", # z4: not ui
 }
 
 const RARE_LETTERS := ["J", "K", "Q", "V", "X", "Z"]

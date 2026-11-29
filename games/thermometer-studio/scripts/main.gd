@@ -124,7 +124,7 @@ func _style_button(item: Button, primary: bool) -> void:
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = value
-    item.accessibility_name = value
+    item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -211,7 +211,7 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one thermometer."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one thermometer.")
     actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
@@ -222,13 +222,13 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = DAILY_HELP
+    daily_button.accessibility_description = tr(DAILY_HELP)
     column.add_child(daily_button)
     daily_label = _label("", 16)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -323,7 +323,7 @@ func _set_entry(tube: int, value: int) -> void:
     _save()
     _refresh()
     motion.pop(tube_view)
-    if Rules.status(level, state["entries"]).begins_with("Too much"):
+    if Rules.over_target(level, state["entries"]):
         motion.shake(tube_view)
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
@@ -366,7 +366,7 @@ func _on_solved() -> void:
     if journey.is_empty():
         var board: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(board, Factory.COUNT):
-            feedback.text += " Chapter complete: %s." % Chapters.name_of(board)
+            feedback.text += " " + (tr("Chapter complete: %s.") % Chapters.name_of(board))
         var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
         _refresh_milestones()
         if not line.is_empty():
@@ -460,18 +460,18 @@ func _previous() -> void:
 ## Sets one counter label; returns true when it now matches its target.
 func _set_counter(item: Label, actual: int, target: int) -> bool:
     var ok: bool = actual == target
-    item.text = ("%d/%d OK" if ok else "%d/%d") % [actual, target]
+    item.text = (tr("%d/%d OK") if ok else "%d/%d") % [actual, target]
     item.add_theme_color_override("font_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
     return ok
 
 func _refresh(animate: bool = true) -> void:
     if journey.is_empty():
-        heading.text = "EXPERIMENT %d OF %d  •  %s" % [
+        heading.text = tr("EXPERIMENT %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
         chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
         chapter_label.visible = true
     else:
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
         chapter_label.text = ""
         chapter_label.visible = false
     _refresh_milestones()
@@ -485,9 +485,9 @@ func _refresh(animate: bool = true) -> void:
         var pos: int = int(info[1])
         var filled: bool = pos < int(state["entries"][tube])
         var item: Button = cells[id]
-        item.accessibility_name = "Row %d, col %d, tube %d, %s, %s" % [
+        item.accessibility_name = tr("Row %d, col %d, tube %d, %s, %s") % [
             int(id / 4) + 1, id % 4 + 1, tube + 1,
-            "bulb" if pos == 0 else "tip", "filled" if filled else "empty"]
+            tr("bulb") if pos == 0 else tr("tip"), tr("filled") if filled else tr("empty")]
     var actual: Dictionary = Rules.counts(level, state["entries"])
     var matched_rows: int = 0
     var matched_cols: int = 0
@@ -508,7 +508,7 @@ func _refresh(animate: bool = true) -> void:
     if animate:
         for label in newly:
             motion.sweep([label], Palette.FOCUS)
-    progress_label.text = "%d of 4 rows · %d of 4 columns matched" % [matched_rows, matched_cols]
+    progress_label.text = tr("%d of 4 rows · %d of 4 columns matched") % [matched_rows, matched_cols]
     var message: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved:
@@ -519,7 +519,7 @@ func _refresh(animate: bool = true) -> void:
     var color: Color = Palette.INK
     if solved:
         color = Palette.SUCCESS
-    elif message.begins_with("Too much"):
+    elif Rules.over_target(level, state["entries"]):
         color = Palette.ERROR
     feedback.add_theme_color_override("font_color", color)
     undo_button.disabled = history.is_empty()
@@ -576,18 +576,22 @@ func _refresh_milestones() -> void:
 ## the current mode. Previous and Next are off during Today's board.
 func _update_daily_controls() -> void:
     var in_daily: bool = not journey.is_empty()
-    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.text = tr("Back to my boards") if in_daily else tr("Today's board")
     daily_button.accessibility_name = daily_button.text
-    daily_button.accessibility_description = DAILY_BACK_HELP if in_daily else DAILY_HELP
+    daily_button.accessibility_description = tr(DAILY_BACK_HELP) if in_daily else tr(DAILY_HELP)
     daily_label.text = Daily.status_text(Daily.today())
     next_button.disabled = in_daily or not Progress.can_advance(state)
     prev_button.disabled = in_daily or int(state["level"]) == 0
 
+## Board content on screen that is not UI text: the current board's name.
+func localization_exempt() -> Array:
+    return [str(level["name"])]
+
 func _share() -> void:
-    var message: String = "Thermometer Studio: can you balance experiment %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Thermometer Studio: can you balance experiment %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared. Browser clipboard permission may vary."
+    feedback.text = tr("Challenge text prepared. Browser clipboard permission may vary.")

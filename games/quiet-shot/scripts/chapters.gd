@@ -34,13 +34,16 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-	return NAMES[index_of(level)]
+	return _t(NAMES[index_of(level)])
 
 
 static func line(level: int, count: int) -> String:
 	var total := ceili(float(count) / float(SIZE))
-	return "Chapter %d of %d · %s" % [index_of(level) + 1, total, name_of(level)]
+	return _t("Chapter %d of %d · %s") % [index_of(level) + 1, total, name_of(level)]
 
 
 static func is_last_in_chapter(level: int, count: int) -> bool:
 	return level == count or (level > 0 and level % SIZE == 0)
+
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

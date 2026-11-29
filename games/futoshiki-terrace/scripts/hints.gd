@@ -14,7 +14,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value: int = int(entries[i])
         if value != 0 and value != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This number does not match the solution. Tap it and choose another."}
+                "text": _t("This number does not match the solution. Tap it and choose another.")}
     var best: int = -1
     var best_options: Array = []
     for i in range(entries.size()):
@@ -25,17 +25,17 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best = i
             best_options = options
     if best < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every number is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every number is in place.")}
     var row: int = best / n + 1
     var column: int = best % n + 1
-    var body: String = "only %s can go here" % _digit_list(best_options, "or")
+    var body: String = _t("only %s can go here") % _digit_list(best_options, _t("or"))
     var reasons: Array[String] = _reasons(level, entries, best)
     if not reasons.is_empty():
-        body = _join_clauses(reasons) + ", so " + body
-    var text: String = "Look at row %d, column %d: %s. Tap Hint again to see it." % [row, column, body]
+        body = _t("%s, so %s") % [_join_clauses(reasons), body]
+    var text: String = _t("Look at row %d, column %d: %s. Tap Hint again to see it.") % [row, column, body]
     var value: int = int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": [best],
-        "text": text, "reveal_text": "Row %d, column %d is %d." % [row, column, value]}
+        "text": text, "reveal_text": _t("Row %d, column %d is %d.") % [row, column, value]}
 
 
 ## Plain-language facts about one square that narrow its digits.
@@ -44,7 +44,7 @@ static func _reasons(level: Dictionary, entries: Array, index: int) -> Array[Str
     var out: Array[String] = []
     var used: Array = _line_values(entries, index, int(level["size"]))
     if not used.is_empty():
-        out.append("its row and column already use %s" % _digit_list(used, "and"))
+        out.append(_t("its row and column already use %s") % _digit_list(used, _t("and")))
     var smaller: int = 0
     var larger: int = 0
     for relation in level["inequalities"]:
@@ -55,9 +55,11 @@ static func _reasons(level: Dictionary, entries: Array, index: int) -> Array[Str
         else:
             larger += 1
     if smaller > 0:
-        out.append("it is smaller than %s %s" % [WORDS[smaller], "neighbour" if smaller == 1 else "neighbours"])
+        var smaller_text: String = _t("it is smaller than %s neighbour") if smaller == 1 else _t("it is smaller than %s neighbours")
+        out.append(smaller_text % _t(WORDS[smaller]))
     if larger > 0:
-        out.append("it is larger than %s %s" % [WORDS[larger], "neighbour" if larger == 1 else "neighbours"])
+        var larger_text: String = _t("it is larger than %s neighbour") if larger == 1 else _t("it is larger than %s neighbours")
+        out.append(larger_text % _t(WORDS[larger]))
     return out
 
 
@@ -134,16 +136,24 @@ static func _line_values(entries: Array, index: int, n: int) -> Array:
 static func _digit_list(values: Array, joiner: String) -> String:
     var text: String = ""
     for k in range(values.size()):
-        if k > 0:
-            text += (" %s " % joiner) if k == values.size() - 1 else ", "
-        text += str(values[k])
+        if k == 0:
+            text = str(values[k])
+        elif k == values.size() - 1:
+            text = _t("%s %s %s") % [text, joiner, str(values[k])]
+        else:
+            text = _t("%s, %s") % [text, str(values[k])]
     return text
 
 
 static func _join_clauses(clauses: Array[String]) -> String:
     var text: String = ""
     for k in range(clauses.size()):
-        if k > 0:
-            text += ", and "
-        text += clauses[k]
+        if k == 0:
+            text = clauses[k]
+        else:
+            text = _t("%s, and %s") % [text, clauses[k]]
     return text
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

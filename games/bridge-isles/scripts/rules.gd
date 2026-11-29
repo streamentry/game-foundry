@@ -134,14 +134,14 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All islands match and every bridge connects. Well done."
+        return str(TranslationServer.translate("All islands match and every bridge connects. Well done."))
     if not _no_crossing(level, entries):
-        return "Two bridges cross; remove one of them."
+        return str(TranslationServer.translate("Two bridges cross; remove one of them."))
     var degrees: Array = _degrees(level, entries)
     for i in range(degrees.size()):
         if int(degrees[i]) > int(level["clues"][i]):
-            return "Island %s has too many bridges." % char(65 + i)
-    return "Tap two aligned islands. Keep every island connected."
+            return str(TranslationServer.translate("Island %s has too many bridges.")) % char(65 + i)
+    return str(TranslationServer.translate("Tap two aligned islands. Keep every island connected."))
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

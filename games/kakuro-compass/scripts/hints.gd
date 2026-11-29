@@ -27,7 +27,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 		if Rules.open_cell(level, index) and int(entries[index]) != 0 \
 				and int(entries[index]) != int(solution[index]):
 			return {"kind": "mistake", "cells": [index], "area": [index],
-				"text": "This digit does not belong here. Tap it to change it."}
+				"text": str(TranslationServer.translate("This digit does not belong here. Tap it to change it."))}
 	var best_run: Dictionary = {}
 	var best_sets := 1 << 30
 	for run in level["runs"]:
@@ -38,7 +38,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 			best_sets = sets
 			best_run = run
 	if best_run.is_empty():
-		return {"kind": "none", "cells": [], "area": [], "text": "Every square is filled in."}
+		return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every square is filled in."))}
 	var cell := -1
 	var best_options := 1 << 30
 	for index in best_run["cells"]:
@@ -55,14 +55,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 	var target := int(best_run["target"])
 	var text := ""
 	if str(best_run["direction"]) == "A":
-		text = "Look at the across run summing to %d in row %d. Tap Hint again to see one of its squares." % [target, row]
+		text = str(TranslationServer.translate("Look at the across run summing to %d in row %d. Tap Hint again to see one of its squares.")) % [target, row]
 	else:
-		text = "Look at the down run summing to %d in column %d. Tap Hint again to see one of its squares." % [target, column]
+		text = str(TranslationServer.translate("Look at the down run summing to %d in column %d. Tap Hint again to see one of its squares.")) % [target, column]
 	var cell_row := cell / n + 1
 	var cell_column := cell % n + 1
 	return {"kind": "reveal", "cells": [cell], "value": int(solution[cell]),
 		"area": best_run["cells"].duplicate(), "text": text,
-		"reveal_text": "Row %d, column %d is %d." % [cell_row, cell_column, int(solution[cell])]}
+		"reveal_text": str(TranslationServer.translate("Row %d, column %d is %d.")) % [cell_row, cell_column, int(solution[cell])]}
 
 
 static func _blank_count(run: Dictionary, entries: Array) -> int:

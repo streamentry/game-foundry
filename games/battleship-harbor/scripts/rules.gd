@@ -150,14 +150,23 @@ static func complete(level:Dictionary,entries:Array)->bool:
 
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return "Fleet found: one ship of 3, one of 2, one of 1."
+        return str(TranslationServer.translate("Fleet found: one ship of 3, one of 2, one of 1."))
     var marked:int=ship_cells(entries).size()
-    if marked>6:return "Too many ship squares; the fleet occupies exactly six."
+    if marked>6:return str(TranslationServer.translate("Too many ship squares; the fleet occupies exactly six."))
     var line:Dictionary=counts(entries)
     for i in range(5):
-        if int(line["rows"][i])>int(level["rows"][i]):return "Row %d has too many ship cells." % (i+1)
-        if int(line["cols"][i])>int(level["cols"][i]):return "Column %d has too many ship cells." % (i+1)
-    return "Place 3, 2 and 1 ships. Ships never touch, even diagonally."
+        if int(line["rows"][i])>int(level["rows"][i]):return str(TranslationServer.translate("Row %d has too many ship cells.")) % (i+1)
+        if int(line["cols"][i])>int(level["cols"][i]):return str(TranslationServer.translate("Column %d has too many ship cells.")) % (i+1)
+    return str(TranslationServer.translate("Place 3, 2 and 1 ships. Ships never touch, even diagonally."))
+
+## True when the marks break the six-square limit or a row or column count. Drives the
+## warning colour and shake without matching the translated status text.
+static func over_limit(level:Dictionary,entries:Array)->bool:
+    if ship_cells(entries).size()>6:return true
+    var line:Dictionary=counts(entries)
+    for i in range(5):
+        if int(line["rows"][i])>int(level["rows"][i]) or int(line["cols"][i])>int(level["cols"][i]):return true
+    return false
 
 static func _placements(length:int)->Array:
     var list:Array=[]

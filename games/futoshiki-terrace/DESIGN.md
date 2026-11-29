@@ -31,6 +31,8 @@ text on it reads well.
 | `success` | `#2F6018` | Solved status text (always with the words "solved" or a check) |
 | `error` | `#9E3E40` | Conflict status text and conflict icon |
 | `focus` | `#3F5A17` | 3 px focus ring on every control |
+| `chevron_ok` | `#1B3A0C` | Inequality chevron edge when satisfied |
+| `chevron_open` | `#6E5414` | Inequality chevron edge while still open |
 
 **Contrast (WCAG 2.x, computed):** `ink`/`surface` 13.67:1 · `ink`/`bg` 12.65:1 · `ink`/`surface_alt`
 10.63:1 · `accent_ink`/`accent` 7.82:1 · `error`/`surface` 6.29:1 · `success`/`bg` 6.67:1 ·

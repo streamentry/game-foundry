@@ -16,7 +16,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     for i in range(entries.size()):
         if int(given[i]) == 0 and int(entries[i]) != 0 and int(entries[i]) != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This number does not belong here. Select it, then tap another number or Erase."}
+                "text": _t("This number does not belong here. Select it, then tap another number or Erase.")}
     var best := -1
     var best_options: Array = []
     var best_room_empty := 0
@@ -32,15 +32,20 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best_options = options
             best_room_empty = room_empty
     if best < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var room: Array = level["rooms"][_room_of(level, best)]
     var area: Array = []
     for p in room:
         area.append(int(p))
     var value := int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": area,
-        "text": "%s Tap Hint again to see it." % _reason(level, entries, best, best_options),
-        "reveal_text": "Row %d, column %d is %d." % [best / SIZE + 1, best % SIZE + 1, value]}
+        "text": "%s %s" % [_reason(level, entries, best, best_options), _t("Tap Hint again to see it.")],
+        "reveal_text": _t("Row %d, column %d is %d.") % [best / SIZE + 1, best % SIZE + 1, value]}
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 ## Digits 1..room size that this square can still take.
@@ -101,12 +106,12 @@ static func _reason(level: Dictionary, entries: Array, index: int, options: Arra
             used.append(int(entries[int(p)]))
     used.sort()
     if _empty_in_room(level, entries, r) == 1 and options.size() == 1:
-        return "Look at room %s: it has %d squares and already uses %s, so its last square is %d." % [
-            letter, room.size(), _join(used, "and"), int(options[0])]
+        return _t("Look at room %s: it has %d squares and already uses %s, so its last square is %d.") % [
+            letter, room.size(), _join(used, _t("and")), int(options[0])]
     if options.size() == 1:
-        return "Look at room %s: this square can only be %d, because the same digit is too close in its row or column." % [
+        return _t("Look at room %s: this square can only be %d, because the same digit is too close in its row or column.") % [
             letter, int(options[0])]
-    return "Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square." % [
+    return _t("Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square.") % [
         letter, options.size()]
 
 

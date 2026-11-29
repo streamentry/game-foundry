@@ -156,7 +156,7 @@ static func attach_toggles(root: Node) -> Array:
 	var next_index := anchor.get_index() + 1
 	if next_index < parent.get_child_count():
 		var next := parent.get_child(next_index)
-		if next is Label and str(next.text).to_lower().contains("motion"):
+		if next is Label and _mentions_motion(next):
 			after = next
 	var made: Array = []
 	var specs := [
@@ -182,11 +182,20 @@ static func attach_toggles(root: Node) -> Array:
 
 
 static func _find_motion_toggle(node: Node) -> BaseButton:
-	if node is BaseButton and (node as BaseButton).toggle_mode \
-			and str(node.get("text")).to_lower().contains("motion"):
+	if node is BaseButton and (node as BaseButton).toggle_mode and _mentions_motion(node):
 		return node
 	for child in node.get_children():
 		var found := _find_motion_toggle(child)
 		if found != null:
 			return found
 	return null
+
+
+## True for the "Reduce motion" switch or its explanation in any language: the English key
+## (auto-translated controls keep it in `text`), its translation, or the node's name.
+static func _mentions_motion(node: Node) -> bool:
+	var text := str(node.get("text"))
+	if text.to_lower().contains("motion") or str(node.name).to_lower().contains("motion"):
+		return true
+	var caption := str(TranslationServer.translate("Reduce motion"))
+	return caption != "Reduce motion" and text.contains(caption)

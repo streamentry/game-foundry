@@ -7,23 +7,23 @@ extends RefCounted
 ## game agree. Pure: no UI, no randomness.
 
 const IDEA_NAMES := {
-    "size5": "the 5 by 5 board",
-    "size6": "the 6 by 6 board",
-    "size7": "the 7 by 7 board",
-    "clue2": "a clue of 2 (both neighbours of its cell are forced)",
-    "big_clue": "a clue of n + 2 or more (a long sight line)",
-    "corner": "a clue in a corner square",
-    "full_cross": "a clue that sees its whole row and column (no black needed)",
-    "no_touch": "black squares may not touch (the solution needs this rule)",
-    "connected": "white squares must form one region (the solution needs this rule)",
-    "sparse": "few starting clues (30% or fewer of the cells)",
-    "dense": "many starting clues (half or more of the cells)",
+    "size5": "the 5 by 5 board",  # z4: not ui
+    "size6": "the 6 by 6 board",  # z4: not ui
+    "size7": "the 7 by 7 board",  # z4: not ui
+    "clue2": "a clue of 2 (both neighbours of its cell are forced)",  # z4: not ui
+    "big_clue": "a clue of n + 2 or more (a long sight line)",  # z4: not ui
+    "corner": "a clue in a corner square",  # z4: not ui
+    "full_cross": "a clue that sees its whole row and column (no black needed)",  # z4: not ui
+    "no_touch": "black squares may not touch (the solution needs this rule)",  # z4: not ui
+    "connected": "white squares must form one region (the solution needs this rule)",  # z4: not ui
+    "sparse": "few starting clues (30% or fewer of the cells)",  # z4: not ui
+    "dense": "many starting clues (half or more of the cells)",  # z4: not ui
 }
 
 ## The order the ideas are listed in. Keys are the same as IDEA_NAMES.
 const IDEA_ORDER := [
-    "size5", "size6", "size7", "clue2", "big_clue", "corner", "full_cross",
-    "no_touch", "connected", "sparse", "dense",
+    "size5", "size6", "size7", "clue2", "big_clue", "corner", "full_cross",  # z4: not ui
+    "no_touch", "connected", "sparse", "dense",  # z4: not ui
 ]
 
 const SPARSE_MAX := 0.30

@@ -6,16 +6,16 @@ extends RefCounted
 ## tools/levelgen/shikaku-garden.py: keep the two in step.
 
 const IDEA_NAMES := {
-    "strip": "a clue of 3, 5 or 7 squares, which only a straight strip can cover",
-    "square": "a square clue of 4, 9, 16, 25, 36 or 49 squares",
-    "large": "a clue of 8 or more squares",
-    "corner": "a clue on a corner square of the garden",
-    "only_one": "a clue with exactly one rectangle it can take",
-    "elimination": "a clue whose rectangle is forced once the rectangles of other clues are ruled out",
-    "many": "ten or more numbers on one garden",
-    "size5": "a 5 by 5 garden",
-    "size6": "a 6 by 6 garden",
-    "size7": "a 7 by 7 garden",
+    "strip": "a clue of 3, 5 or 7 squares, which only a straight strip can cover",  # z4: not ui
+    "square": "a square clue of 4, 9, 16, 25, 36 or 49 squares",  # z4: not ui
+    "large": "a clue of 8 or more squares",  # z4: not ui
+    "corner": "a clue on a corner square of the garden",  # z4: not ui
+    "only_one": "a clue with exactly one rectangle it can take",  # z4: not ui
+    "elimination": "a clue whose rectangle is forced once the rectangles of other clues are ruled out",  # z4: not ui
+    "many": "ten or more numbers on one garden",  # z4: not ui
+    "size5": "a 5 by 5 garden",  # z4: not ui
+    "size6": "a 6 by 6 garden",  # z4: not ui
+    "size7": "a 7 by 7 garden",  # z4: not ui
 }
 
 const STRIP_AREAS := [3, 5, 7]

@@ -32,13 +32,13 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-    return NAMES[index_of(level)]
+    return str(TranslationServer.translate(NAMES[index_of(level)]))
 
 
 ## "Chapter 1 of 18 · First Light" for board `level` of `count` boards.
 static func line(level: int, count: int) -> String:
     var total: int = int(ceili(float(count) / SIZE))
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, total, name_of(level)]
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, total, name_of(level)]
 
 
 static func is_last_in_chapter(level: int, count: int) -> bool:

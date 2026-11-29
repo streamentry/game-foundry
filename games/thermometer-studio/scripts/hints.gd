@@ -15,10 +15,10 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         if have > int(solution[t]):
             return {"kind": "mistake", "cells": [int(level["tubes"][t][have - 1])],
                 "area": _tube_cells(level, t), "tube": t,
-                "text": "This thermometer holds more liquid than its answer. Tap its bulb to lower it."}
+                "text": _tr("This thermometer holds more liquid than its answer. Tap its bulb to lower it.")}
     if _solved(entries, solution):
         return {"kind": "none", "cells": [], "area": [],
-            "text": "Every thermometer is filled to its answer."}
+            "text": _tr("Every thermometer is filled to its answer.")}
     var line_step: Dictionary = _line_step(level, entries, solution)
     if not line_step.is_empty():
         return _line_hint(level, solution, line_step)
@@ -44,8 +44,12 @@ static func _line_cells(line: int) -> Array:
     return out
 
 
+static func _tr(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func _line_name(line: int) -> String:
-    return "row %d" % (line + 1) if line < 4 else "column %d" % (line - 3)
+    return _tr("row %d") % (line + 1) if line < 4 else _tr("column %d") % (line - 3)
 
 
 static func _target(level: Dictionary, line: int) -> int:
@@ -109,11 +113,11 @@ static func _line_hint(level: Dictionary, solution: Array, step: Dictionary) -> 
     var text := ""
     if bool(step["fill"]):
         if open == 1:
-            text = "Look at %s: its total of %d needs its only open square. Tap Hint again to see it." % [name, total]
+            text = _tr("Look at %s: its total of %d needs its only open square. Tap Hint again to see it.") % [name, total]
         else:
-            text = "Look at %s: its total of %d needs all %d of its open squares. Tap Hint again to see it." % [name, total, open]
+            text = _tr("Look at %s: its total of %d needs all %d of its open squares. Tap Hint again to see it.") % [name, total, open]
     else:
-        text = "Look at %s: its total of %d is already met, so its open squares stay empty. Tap Hint again to see it." % [name, total]
+        text = _tr("Look at %s: its total of %d is already met, so its open squares stay empty. Tap Hint again to see it.") % [name, total]
     var t: int = int(step["tube"])
     return _reveal(level, solution, t, text, _line_cells(line))
 
@@ -134,7 +138,7 @@ static func _forced_hint(level: Dictionary, entries: Array, solution: Array, t: 
             blocker = _check(level, entries, t, w)
     if blocker < 0:
         return {}
-    var text := "Look at %s: together with thermometer %d it leaves only one fill level. Tap Hint again to see it." % [_line_name(blocker), t + 1]
+    var text := _tr("Look at %s: together with thermometer %d it leaves only one fill level. Tap Hint again to see it.") % [_line_name(blocker), t + 1]
     return _reveal(level, solution, t, text, _line_cells(blocker))
 
 
@@ -153,7 +157,7 @@ static func _fallback_hint(level: Dictionary, entries: Array, solution: Array) -
             pick_count = count
             pick = t
     var line: int = int(_tube_lines(level, pick)[0])
-    var text := "Look at %s: thermometer %d can still be filled more than one way. Tap Hint again to see it." % [_line_name(line), pick + 1]
+    var text := _tr("Look at %s: thermometer %d can still be filled more than one way. Tap Hint again to see it.") % [_line_name(line), pick + 1]
     return _reveal(level, solution, pick, text, _line_cells(line))
 
 
@@ -162,9 +166,9 @@ static func _reveal(level: Dictionary, solution: Array, t: int, text: String, ar
     var bulb: int = int(level["tubes"][t][0])
     var reveal_text := ""
     if value == 1:
-        reveal_text = "Thermometer %d fills its bulb square, at row %d, column %d." % [t + 1, bulb / 4 + 1, bulb % 4 + 1]
+        reveal_text = _tr("Thermometer %d fills its bulb square, at row %d, column %d.") % [t + 1, bulb / 4 + 1, bulb % 4 + 1]
     else:
-        reveal_text = "Thermometer %d fills both squares, starting from the bulb at row %d, column %d." % [t + 1, bulb / 4 + 1, bulb % 4 + 1]
+        reveal_text = _tr("Thermometer %d fills both squares, starting from the bulb at row %d, column %d.") % [t + 1, bulb / 4 + 1, bulb % 4 + 1]
     return {"kind": "reveal", "cells": [int(level["tubes"][t][value - 1])], "tube": t,
         "value": value, "area": area, "text": text, "reveal_text": reveal_text}
 

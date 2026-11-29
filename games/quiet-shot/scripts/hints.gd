@@ -15,19 +15,23 @@ const FINE: float = 1.0
 static func next_hint(level: Dictionary, angle: float, solution_angle: float) -> Dictionary:
     if bool(Rules.simulate(level, angle)["won"]):
         return {"kind": "none", "cells": [], "area": [], "step": 0.0,
-            "text": "This aim clears every target. Fire once to finish."}
+            "text": _t("This aim clears every target. Fire once to finish.")}
     var gap: float = solution_angle - angle
     var distance: float = absf(gap)
     var direction: float = 1.0 if gap > 0.0 else -1.0
     var step: float = COARSE if distance >= COARSE else FINE
     var value: float = solution_angle if distance <= step else angle + direction * step
-    var side: String = "right" if direction > 0.0 else "left"
+    var side: String = _t("right") if direction > 0.0 else _t("left")
     var degrees: int = roundi(distance)
-    var about: String = "about %d°" % degrees if degrees >= 1 else "less than 1°"
+    var about: String = _t("about %d°") % degrees if degrees >= 1 else _t("less than 1°")
     var reached: bool = bool(Rules.simulate(level, value)["won"])
-    var after: String = "This clears every target. Fire once." if reached \
-        else "Tap Hint again for the next step."
+    var after: String = _t("This clears every target. Fire once.") if reached \
+        else _t("Tap Hint again for the next step.")
     return {"kind": "reveal", "cells": [], "area": [],
         "value": value, "step": direction * step,
-        "text": "Aim a little further %s: %s from where you are. Tap Hint again to move the aim." % [side, about],
-        "reveal_text": "Aim moved %s to %.0f°. %s" % [side, value, after]}
+        "text": _t("Aim a little further %s: %s from where you are. Tap Hint again to move the aim.") % [side, about],
+        "reveal_text": _t("Aim moved %s to %.0f°. %s") % [side, value, after]}
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

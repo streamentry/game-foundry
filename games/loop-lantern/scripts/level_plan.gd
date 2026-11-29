@@ -6,27 +6,27 @@ extends RefCounted
 ## randomness, nothing looked up by board number.
 
 const IDEA_NAMES := {
-	"zero": "a clue of 0 (no side of that square is in the loop)",
-	"corner": "a clue in a corner square",
-	"three": "a clue of 3",
-	"three_zero": "a 3 and a 0 side by side",
-	"sparse": "few clues (40% or fewer of the squares)",
-	"three_pair": "two 3s side by side",
-	"very_sparse": "very few clues (30% or fewer of the squares)",
-	"corner2": "a 2 in a corner",
-	"size4": "the 4 by 4 board",
-	"zero_pair": "two 0s side by side",
-	"corner3": "a 3 in a corner",
-	"corner0": "a 0 in a corner",
-	"size5": "the 5 by 5 board",
-	"size6": "the 6 by 6 board",
-	"size7": "the 7 by 7 board",
+	"zero": "a clue of 0 (no side of that square is in the loop)",  # z4: not ui
+	"corner": "a clue in a corner square",  # z4: not ui
+	"three": "a clue of 3",  # z4: not ui
+	"three_zero": "a 3 and a 0 side by side",  # z4: not ui
+	"sparse": "few clues (40% or fewer of the squares)",  # z4: not ui
+	"three_pair": "two 3s side by side",  # z4: not ui
+	"very_sparse": "very few clues (30% or fewer of the squares)",  # z4: not ui
+	"corner2": "a 2 in a corner",  # z4: not ui
+	"size4": "the 4 by 4 board",  # z4: not ui
+	"zero_pair": "two 0s side by side",  # z4: not ui
+	"corner3": "a 3 in a corner",  # z4: not ui
+	"corner0": "a 0 in a corner",  # z4: not ui
+	"size5": "the 5 by 5 board",  # z4: not ui
+	"size6": "the 6 by 6 board",  # z4: not ui
+	"size7": "the 7 by 7 board",  # z4: not ui
 }
 
 ## The order the ideas are listed in. Keys are the same as IDEA_NAMES.
 const IDEA_ORDER := [
-	"zero", "corner", "three", "three_zero", "sparse", "three_pair", "very_sparse",
-	"corner2", "size4", "zero_pair", "corner3", "corner0", "size5", "size6", "size7",
+	"zero", "corner", "three", "three_zero", "sparse", "three_pair", "very_sparse",  # z4: not ui
+	"corner2", "size4", "zero_pair", "corner3", "corner0", "size5", "size6", "size7",  # z4: not ui
 ]
 
 const SIDE_TAG := {4: "size4", 5: "size5", 6: "size6", 7: "size7"}

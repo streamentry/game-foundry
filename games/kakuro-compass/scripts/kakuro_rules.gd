@@ -207,8 +207,8 @@ static func _count_recursive(level: Dictionary, entries: Array, limit: int, stat
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All crossing sums are correct!"
+        return str(TranslationServer.translate("All crossing sums are correct!"))
     for run in level["runs"]:
         if not run_possible(run, entries):
-            return "A sum or repeated digit conflicts. Check the highlighted runs."
-    return "Every placed digit can still complete its local sums."
+            return str(TranslationServer.translate("A sum or repeated digit conflicts. Check the highlighted runs."))
+    return str(TranslationServer.translate("Every placed digit can still complete its local sums."))

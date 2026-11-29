@@ -13,16 +13,20 @@ const SEARCH_LIMIT := 80
 ## Hint for the board `entries` against the goal arrangement `solution`.
 static func next_hint(_level: Dictionary, entries: Array, solution: Array) -> Dictionary:
     if entries == solution:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every tile is already in order."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every tile is already in order.")}
     var path := solve(entries, solution)
     if path.is_empty():
-        return {"kind": "none", "cells": [], "area": [], "text": "This arrangement has no route home."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("This arrangement has no route home.")}
     var tile := int(path[0])
     var value := int(entries[tile])
     var blank := entries.find(0)
     return {"kind": "reveal", "cells": [tile], "value": value, "to": blank, "area": [tile],
-        "text": "Slide the %d next. It is the first move on the shortest way home. Tap Hint again to see it." % value,
-        "reveal_text": "The %d slid into the empty space. Undo takes it back." % value}
+        "text": _t("Slide the %d next. It is the first move on the shortest way home. Tap Hint again to see it.") % value,
+        "reveal_text": _t("The %d slid into the empty space. Undo takes it back.") % value}
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 ## Board positions of the tiles to slide, in order, from `start` to `goal`.

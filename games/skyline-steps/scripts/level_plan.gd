@@ -5,15 +5,15 @@ extends RefCounted
 ## are not ideas. A clue of 4 and the 1-4 opposite pair are one idea.
 
 const IDEA_NAMES := {
-    "clue4": "a clue of 4: every building in that line shows, with a 1 on the far end",
-    "given": "a given height on the board",
-    "clue2_next": "a clue of 2 with a given height in its first two squares",
-    "sparse": "some edge clues left blank",
-    "given_mid": "a given height in the centre",
-    "givens2": "two or more given heights",
-    "given_corner": "a given height in a corner square",
-    "givens3": "three or more given heights",
-    "empty_side": "one whole edge with no clues",
+    "clue4": "a clue of 4: every building in that line shows, with a 1 on the far end",  # z4: not ui
+    "given": "a given height on the board",  # z4: not ui
+    "clue2_next": "a clue of 2 with a given height in its first two squares",  # z4: not ui
+    "sparse": "some edge clues left blank",  # z4: not ui
+    "given_mid": "a given height in the centre",  # z4: not ui
+    "givens2": "two or more given heights",  # z4: not ui
+    "given_corner": "a given height in a corner square",  # z4: not ui
+    "givens3": "three or more given heights",  # z4: not ui
+    "empty_side": "one whole edge with no clues",  # z4: not ui
 }
 
 const CENTRE := [5, 6, 9, 10]

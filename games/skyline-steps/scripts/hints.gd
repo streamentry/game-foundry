@@ -8,6 +8,11 @@ const Rules = preload("res://scripts/rules.gd")
 const SIZE: int = 4
 
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 ## Flat next step for the board. `solution` is Factory.reference_solution().
 @warning_ignore("integer_division")
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
@@ -15,7 +20,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     for i in range(entries.size()):
         if int(fixed[i]) == 0 and int(entries[i]) != 0 and int(entries[i]) != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This height does not belong here. Select it and tap another height."}
+                "text": _t("This height does not belong here. Select it and tap another height.")}
     var best := -1
     var best_options: Array = []
     for i in range(entries.size()):
@@ -26,12 +31,12 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best = i
             best_options = options
     if best < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every height is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every height is in place.")}
     var explained := _explain(level, entries, best, best_options)
     var value := int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": explained["area"],
-        "text": "%s Tap Hint again to see it." % explained["reason"],
-        "reveal_text": "Row %d, column %d is %d." % [best / SIZE + 1, best % SIZE + 1, value]}
+        "text": "%s %s" % [explained["reason"], _t("Tap Hint again to see it.")],
+        "reveal_text": _t("Row %d, column %d is %d.") % [best / SIZE + 1, best % SIZE + 1, value]}
 
 
 ## Heights 1-4 that the square can still take.
@@ -94,13 +99,13 @@ static func _edges(level: Dictionary, index: int) -> Array:
         row_cells.append(row * SIZE + k)
     return [
         {"name": "top", "clue": int(sides[0][col]), "distance": row,
-            "line": "column %d" % (col + 1), "cells": column_cells},
+            "line": _t("column %d") % (col + 1), "axis": _t("column"), "cells": column_cells},
         {"name": "bottom", "clue": int(sides[1][col]), "distance": SIZE - 1 - row,
-            "line": "column %d" % (col + 1), "cells": column_cells},
+            "line": _t("column %d") % (col + 1), "axis": _t("column"), "cells": column_cells},
         {"name": "left", "clue": int(sides[2][row]), "distance": col,
-            "line": "row %d" % (row + 1), "cells": row_cells},
+            "line": _t("row %d") % (row + 1), "axis": _t("row"), "cells": row_cells},
         {"name": "right", "clue": int(sides[3][row]), "distance": SIZE - 1 - col,
-            "line": "row %d" % (row + 1), "cells": row_cells},
+            "line": _t("row %d") % (row + 1), "axis": _t("row"), "cells": row_cells},
     ]
 
 
@@ -111,7 +116,7 @@ static func _edges(level: Dictionary, index: int) -> Array:
 static func _explain(level: Dictionary, entries: Array, index: int, options: Array) -> Dictionary:
     var row: int = index / SIZE
     var col: int = index % SIZE
-    var where := "row %d, column %d" % [row + 1, col + 1]
+    var where := _t("row %d, column %d") % [row + 1, col + 1]
     for edge in _edges(level, index):
         var sentence := _clue_sentence(edge)
         if not sentence.is_empty():
@@ -126,16 +131,19 @@ static func _explain(level: Dictionary, entries: Array, index: int, options: Arr
         if k != row and int(entries[k * SIZE + col]) != 0:
             col_values.append(int(entries[k * SIZE + col]))
     if not row_values.is_empty():
-        parts.append("row %d already has %s" % [row + 1, _join(row_values, "and")])
+        parts.append(_t("row %d already has %s") % [row + 1, _join(row_values, _t("and"))])
         _add_all(area, _edges(level, index)[2]["cells"])
     if not col_values.is_empty():
-        parts.append("column %d already has %s" % [col + 1, _join(col_values, "and")])
+        parts.append(_t("column %d already has %s") % [col + 1, _join(col_values, _t("and"))])
         _add_all(area, _edges(level, index)[0]["cells"])
     if parts.is_empty():
-        return {"reason": "Look at %s: all %d heights still fit, so start here." % [where, SIZE],
+        return {"reason": _t("Look at %s: all %d heights still fit, so start here.") % [where, SIZE],
             "area": [index]}
-    return {"reason": "Look at %s: %s, so only %s can go here." % [
-            where, ", and ".join(PackedStringArray(parts)), _join(options, "or")],
+    var joined: String = str(parts[0])
+    if parts.size() == 2:
+        joined = _t("%s, and %s") % [parts[0], parts[1]]
+    return {"reason": _t("Look at %s: %s, so only %s can go here.") % [
+            where, joined, _join(options, _t("or"))],
         "area": area}
 
 
@@ -143,16 +151,16 @@ static func _explain(level: Dictionary, entries: Array, index: int, options: Arr
 static func _clue_sentence(edge: Dictionary) -> String:
     var clue := int(edge["clue"])
     var distance := int(edge["distance"])
-    var word := str(edge["line"]).get_slice(" ", 0)
-    var clue_at := "the %d on the %s of %s" % [clue, edge["name"], edge["line"]]
+    var word := str(edge["axis"])
+    var clue_at := _t("the %d on the %s of %s") % [clue, _t(str(edge["name"])), edge["line"]]
     if clue == SIZE:
-        return "Look at %s: the %s must rise 1, 2, 3, 4." % [clue_at, word]
+        return _t("Look at %s: the %s must rise 1, 2, 3, 4.") % [clue_at, word]
     if clue == 1:
         if distance == 0:
-            return "Look at %s: the tallest building must stand first, so this one is %d." % [clue_at, SIZE]
-        return "Look at %s: the tallest building must stand first, so %d cannot go here." % [clue_at, SIZE]
+            return _t("Look at %s: the tallest building must stand first, so this one is %d.") % [clue_at, SIZE]
+        return _t("Look at %s: the tallest building must stand first, so %d cannot go here.") % [clue_at, SIZE]
     if clue > 1 and distance == 0:
-        return "Look at %s: the first square can hold at most %d." % [clue_at, SIZE + 1 - clue]
+        return _t("Look at %s: the first square can hold at most %d.") % [clue_at, SIZE + 1 - clue]
     return ""
 
 

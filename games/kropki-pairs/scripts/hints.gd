@@ -8,6 +8,11 @@ const Rules = preload("res://scripts/rules.gd")
 const SIZE: int = 4
 
 
+## Translated player text (static code has no tr(); TranslationServer does the same lookup).
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 ## Flat next step for the board. `solution` is Factory.reference_solution().
 @warning_ignore("integer_division")
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
@@ -15,7 +20,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     for i in range(entries.size()):
         if int(fixed[i]) == 0 and int(entries[i]) != 0 and int(entries[i]) != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This number does not belong here. Select it and tap another number."}
+                "text": _t("This number does not belong here. Select it and tap another number.")}
     var best := -1
     var best_options: Array = []
     for i in range(entries.size()):
@@ -26,14 +31,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best = i
             best_options = options
     if best < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var value := int(solution[best])
     var area := [best]
     for partner in _partners(level, best):
         area.append(partner)
     return {"kind": "reveal", "cells": [best], "value": value, "area": area,
-        "text": "%s Tap Hint again to see it." % _reason(level, entries, best, best_options),
-        "reveal_text": "Row %d, column %d is %d." % [best / SIZE + 1, best % SIZE + 1, value]}
+        "text": _t("%s Tap Hint again to see it.") % _reason(level, entries, best, best_options),
+        "reveal_text": _t("Row %d, column %d is %d.") % [best / SIZE + 1, best % SIZE + 1, value]}
 
 
 ## Numbers 1-4 that the square can still take: not used in its row or column,
@@ -114,9 +119,9 @@ static func _reason(level: Dictionary, entries: Array, index: int, options: Arra
         var partner := _partner(dot, index)
         if partner < 0 or int(entries[partner]) == 0:
             continue
-        var colour := "white" if str(dot[2]) == "W" else "black"
-        parts.append("its %s dot with the %d allows only %s" % [
-            colour, int(entries[partner]), _join(_dot_allowed(str(dot[2]), int(entries[partner])), "or")])
+        var colour := _t("white") if str(dot[2]) == "W" else _t("black")
+        parts.append(_t("its %s dot with the %d allows only %s") % [
+            colour, int(entries[partner]), _join(_dot_allowed(str(dot[2]), int(entries[partner])), _t("or"))])
     var row_values: Array = []
     var col_values: Array = []
     for k in range(SIZE):
@@ -125,13 +130,13 @@ static func _reason(level: Dictionary, entries: Array, index: int, options: Arra
         if k != row and int(entries[k * SIZE + col]) != 0:
             col_values.append(int(entries[k * SIZE + col]))
     if not row_values.is_empty():
-        parts.append("row %d already has %s" % [row + 1, _join(row_values, "and")])
+        parts.append(_t("row %d already has %s") % [row + 1, _join(row_values, _t("and"))])
     if not col_values.is_empty():
-        parts.append("column %d already has %s" % [col + 1, _join(col_values, "and")])
-    var where := "Look at row %d, column %d" % [row + 1, col + 1]
+        parts.append(_t("column %d already has %s") % [col + 1, _join(col_values, _t("and"))])
+    var where := _t("Look at row %d, column %d") % [row + 1, col + 1]
     if parts.is_empty():
-        return "%s: %d numbers can still go here." % [where, options.size()]
-    return "%s: %s." % [where, ", and ".join(PackedStringArray(parts))]
+        return (_t("%s: %d number can still go here.") if options.size() == 1 else _t("%s: %d numbers can still go here.")) % [where, options.size()]
+    return _t("%s: %s.") % [where, _t(", and ").join(PackedStringArray(parts))]
 
 
 static func _join(values: Array, word: String) -> String:

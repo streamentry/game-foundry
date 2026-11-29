@@ -36,6 +36,7 @@ The gold is too light for text on paper, so the focus ring uses a deepened gold.
 | `success` | `#1E6B55` | "Sealed" and "Solved" status text (always with words) |
 | `error` | `#A3322E` | Rule-conflict status text (always with words and shake) |
 | `focus` | `#9A6A00` | 3 px focus ring (deepened gold; the icon's `#EABB3A` fails 3:1 on paper) |
+| `dot_cream` | `#FFF8E7` | Fill of a white (consecutive) dot drawn between two cells, with an `ink` outline |
 
 **Contrast (WCAG 2.2, computed):**
 

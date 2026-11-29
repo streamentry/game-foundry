@@ -11,22 +11,22 @@ const DEPTH_STEPS:Array=[12,14,16,18,20,22,24,26]
 const LONG_WAY:int=10
 
 const IDEA_NAMES:Dictionary={
-    "depth_12":"a shortest solution of 12 or more moves",
-    "depth_14":"a shortest solution of 14 or more moves",
-    "depth_16":"a shortest solution of 16 or more moves",
-    "depth_18":"a shortest solution of 18 or more moves",
-    "depth_20":"a shortest solution of 20 or more moves",
-    "depth_22":"a shortest solution of 22 or more moves",
-    "depth_24":"a shortest solution of 24 or more moves",
-    "depth_26":"a shortest solution of 26 or more moves",
-    "edge_gap":"the empty space starts on a middle edge cell",
-    "centre_gap":"the empty space starts in the centre",
-    "edge_line_home":"one outer row or column is already in order",
-    "three_cycle":"exactly three squares are out of place (the gap counts), rotated together",
-    "four_out":"exactly four squares are out of place (the gap counts)",
-    "five_out":"exactly five squares are out of place (the gap counts)",
-    "tile_returns":"a tile already in its place must leave it and come back",
-    "long_way":"the solution is far longer than the tiles' distances",
+    "depth_12":"a shortest solution of 12 or more moves",  # z4: not ui
+    "depth_14":"a shortest solution of 14 or more moves",  # z4: not ui
+    "depth_16":"a shortest solution of 16 or more moves",  # z4: not ui
+    "depth_18":"a shortest solution of 18 or more moves",  # z4: not ui
+    "depth_20":"a shortest solution of 20 or more moves",  # z4: not ui
+    "depth_22":"a shortest solution of 22 or more moves",  # z4: not ui
+    "depth_24":"a shortest solution of 24 or more moves",  # z4: not ui
+    "depth_26":"a shortest solution of 26 or more moves",  # z4: not ui
+    "edge_gap":"the empty space starts on a middle edge cell",  # z4: not ui
+    "centre_gap":"the empty space starts in the centre",  # z4: not ui
+    "edge_line_home":"one outer row or column is already in order",  # z4: not ui
+    "three_cycle":"exactly three squares are out of place (the gap counts), rotated together",  # z4: not ui
+    "four_out":"exactly four squares are out of place (the gap counts)",  # z4: not ui
+    "five_out":"exactly five squares are out of place (the gap counts)",  # z4: not ui
+    "tile_returns":"a tile already in its place must leave it and come back",  # z4: not ui
+    "long_way":"the solution is far longer than the tiles' distances",  # z4: not ui
 }
 
 

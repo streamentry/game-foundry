@@ -3,24 +3,24 @@ extends RefCounted
 ## tools/levelgen/good-eye.py mirrors these rules in tags_of(); keep them in step.
 
 const IDEA_NAMES := {
-    "corners_3": "a triangle: three corners",
-    "corners_4": "four corners",
-    "corners_5": "five corners",
-    "corners_6": "six corners",
-    "corners_7": "seven corners",
-    "corners_8": "eight corners",
-    "corners_9": "nine corners",
-    "corners_10": "ten corners",
-    "corners_11": "eleven corners",
-    "corners_12": "twelve corners",
-    "rect": "a rectangle: four square corners",
-    "long": "a long, thin shape",
-    "tol_3_5": "a target of 3.5 points or tighter",
-    "tol_3_0": "a target of 3.0 points or tighter",
-    "tol_2_5": "a target of 2.5 points or tighter",
-    "tol_2_0": "a target of 2.0 points or tighter",
-    "tol_1_75": "a target of 1.75 points or tighter",
-    "tol_1_5": "a target of 1.5 points, the tightest",
+    "corners_3": "a triangle: three corners",  # z4: not ui
+    "corners_4": "four corners",  # z4: not ui
+    "corners_5": "five corners",  # z4: not ui
+    "corners_6": "six corners",  # z4: not ui
+    "corners_7": "seven corners",  # z4: not ui
+    "corners_8": "eight corners",  # z4: not ui
+    "corners_9": "nine corners",  # z4: not ui
+    "corners_10": "ten corners",  # z4: not ui
+    "corners_11": "eleven corners",  # z4: not ui
+    "corners_12": "twelve corners",  # z4: not ui
+    "rect": "a rectangle: four square corners",  # z4: not ui
+    "long": "a long, thin shape",  # z4: not ui
+    "tol_3_5": "a target of 3.5 points or tighter",  # z4: not ui
+    "tol_3_0": "a target of 3.0 points or tighter",  # z4: not ui
+    "tol_2_5": "a target of 2.5 points or tighter",  # z4: not ui
+    "tol_2_0": "a target of 2.0 points or tighter",  # z4: not ui
+    "tol_1_75": "a target of 1.75 points or tighter",  # z4: not ui
+    "tol_1_5": "a target of 1.5 points, the tightest",  # z4: not ui
 }
 
 ## Tolerance ideas: a board has each one whose target is at or below its value.

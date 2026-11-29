@@ -53,9 +53,9 @@ static func record(level_key: String, total: int) -> String:
 	_save()
 	var n := _solved.size()
 	if total > 0 and n == total:
-		return "Every board solved. You earned the Every Board badge."
+		return _t("Every board solved. You earned the Every Board badge.")
 	if NAMES.has(n) and n <= total:
-		return "%d boards solved. You earned the %s badge." % [n, NAMES[n]]
+		return _t("%d boards solved. You earned the %s badge.") % [n, _t(NAMES[n])]
 	return ""
 
 
@@ -65,10 +65,10 @@ static func badges_text(total: int) -> String:
 	var earned: Array[String] = []
 	for step in STEPS:
 		if n >= step and (total <= 0 or step <= total):
-			earned.append(NAMES[step])
+			earned.append(_t(NAMES[step]))
 	if total > 0 and n >= total:
-		earned.append("Every Board")
-	return "" if earned.is_empty() else "Badges: " + ", ".join(earned)
+		earned.append(_t("Every Board"))
+	return "" if earned.is_empty() else _t("Badges: %s") % ", ".join(earned)
 
 
 ## Next goal line, e.g. "7 more boards to the First Ten badge."
@@ -77,10 +77,10 @@ static func next_text(total: int) -> String:
 	for step in STEPS:
 		if n < step and step <= total:
 			var left: int = step - n
-			return "%d more %s to the %s badge." % [left, "board" if left == 1 else "boards", NAMES[step]]
+			return (_t("%d more board to the %s badge.") if left == 1 else _t("%d more boards to the %s badge.")) % [left, _t(NAMES[step])]
 	if total > 0 and n < total:
 		var rest := total - n
-		return "%d more %s to the Every Board badge." % [rest, "board" if rest == 1 else "boards"]
+		return (_t("%d more board to the Every Board badge.") if rest == 1 else _t("%d more boards to the Every Board badge.")) % rest
 	return ""
 
 
@@ -89,3 +89,8 @@ static func clear_all() -> void:
 	_loaded = true
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

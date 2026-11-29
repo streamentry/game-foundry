@@ -6,24 +6,25 @@ extends RefCounted
 
 const Rules = preload("res://scripts/rules.gd")
 
+## Used by the level-plan tests and the generator only; no player sees these labels.
 const IDEA_NAMES := {
-	"across": "Words read left to right along a row (the core rule)",
-	"down": "Words run down a column, top to bottom",
-	"diag_se": "Diagonal words that run down and to the right",
-	"left": "Words read right to left",
-	"up": "Words read bottom to top",
-	"diag_ne": "Diagonal words that run up and to the right",
-	"diag_sw": "Diagonal words that run down and to the left",
-	"diag_nw": "Diagonal words that run up and to the left",
-	"len4": "Four-letter target words",
-	"len5": "Five-letter target words",
-	"len6": "Six-letter target words",
-	"cross": "Two words share a letter where they cross",
-	"cross_end": "A shared letter is the first or last letter of one of the words",
-	"cross2": "Two separate crossings on one board",
-	"edge": "A word lies along the outer edge of the grid",
-	"centre": "A word passes through one of the four centre cells",
-	"corner": "A word starts or ends in a corner cell",
+	"across": "Words read left to right along a row (the core rule)", # z4: not ui
+	"down": "Words run down a column, top to bottom", # z4: not ui
+	"diag_se": "Diagonal words that run down and to the right", # z4: not ui
+	"left": "Words read right to left", # z4: not ui
+	"up": "Words read bottom to top", # z4: not ui
+	"diag_ne": "Diagonal words that run up and to the right", # z4: not ui
+	"diag_sw": "Diagonal words that run down and to the left", # z4: not ui
+	"diag_nw": "Diagonal words that run up and to the left", # z4: not ui
+	"len4": "Four-letter target words", # z4: not ui
+	"len5": "Five-letter target words", # z4: not ui
+	"len6": "Six-letter target words", # z4: not ui
+	"cross": "Two words share a letter where they cross", # z4: not ui
+	"cross_end": "A shared letter is the first or last letter of one of the words", # z4: not ui
+	"cross2": "Two separate crossings on one board", # z4: not ui
+	"edge": "A word lies along the outer edge of the grid", # z4: not ui
+	"centre": "A word passes through one of the four centre cells", # z4: not ui
+	"corner": "A word starts or ends in a corner cell", # z4: not ui
 }
 
 const IDEA_ORDER := ["across", "down", "diag_se", "left", "up", "diag_ne", "diag_sw",

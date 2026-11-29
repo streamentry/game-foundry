@@ -1242,3 +1242,29 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - Every generator has `--fresh SEED --count N`: 33/33 made 20 boards that pass the generator's own checks, none equal to a shipped board (`docs/qa/fresh-levels-2026-11-30.md`). Limits kept honest: Vowel Garden's fresh phrases are recombinations that need editing, Nonogram's fresh pictures need art review, and several games need hand-written names for new boards — so L8 stays partly met.
 - A shared test leak was fixed: the random-tap UI sweep can open today's board, so it now clears the daily file before and after.
 - Evidence: full run 33/33 games, 695/695 test files. Audit r2: 48 pass, 9 pass in code pending a device check, 6 partly met, 3 fail.
+
+### 2026-11-30 — retention targets for the 33 Godot titles, recorded before any data (QA E3)
+
+No title is live yet, so these are written before data arrives, as `AGENTS.md` requires. They are studio experiment thresholds (checklist §19), not industry benchmarks or forecasts. Full method: `docs/qa/launch-measurement-plan-2026-11-29.md`.
+
+| Measure (per title, mature weekly cohort ≥ 100 installers) | Keep | Hit |
+|---|---|---|
+| D1 retention | ≥ 35% | ≥ 40% |
+| D7 retention | ≥ 15% | ≥ 20% |
+| D30 retention (Android D30; iOS D28, labelled) | ≥ 6% | ≥ 10% |
+| Crash-free users | ≥ 99.5% | — |
+| Store rating | ≥ 4.5 | — |
+
+- **Stop rule:** below "keep" on D7 for two mature cohorts → stop new content for that title and record why here.
+- **Hit rule:** at or above "hit" on D1, D7 and D30 → candidate for more content, a store experiment and localization review.
+- **Organic goal (experiment):** 1,000 non-branded organic installs per title within 60 days of release.
+- **Review dates:** first review 14 days after the first title goes live (installs, crashes, ratings only); first retention decision 45 days after release; then monthly.
+- **What would change these:** none until real cohorts arrive; thresholds change only by a new dated entry here, never after looking at a cohort.
+
+### 2026-11-30 update — in-game text in string tables, one coherent style (QA Z4, A1, A6, C1, E3)
+
+- Every game keeps its UI text in `i18n/strings.csv` (English keys, 74–113 per game), registered as a translation; formatted strings go through `tr()`, plurals use separate singular and plural keys (several "1 squares"-style slips are fixed), and colour or effect decisions read rule codes instead of English text. The shared helpers (daily status, badges, hint notes, toggles) translate their lines too, and the Sound/Vibration toggles no longer find their anchor by the English word "motion".
+- `tests/test_pseudo_locale.gd` (shared) loads the real scene with every string 30% longer and marked, normal and with Larger text, and fails on untranslated UI text, anything past the screen edge or buttons under 44 pt. Several games' button rows now wrap. No real translation ships yet: in-game localization waits for reviewed translations (Z3), because machine-only text in the game would be worse than English.
+- Style (A1): every game sets a system sans project font (San Francisco on iOS, Roboto on Android) instead of Godot's built-in face, and every colour in its scripts is a DESIGN.md token. Code copied from other games' modes was removed from 12 `main.gd` files (about 1,100 lines); tests pass unchanged. Renzoku Meadow now plays the solve burst like the others (A6).
+- Re-scored C1 and E3 to pass: each DESIGN.md states the promise and the band to test; retention targets are recorded above before any data.
+- Evidence: 33/33 games, 728/728 test files; `z4_scan.py` and `a1_scan.py` clean for all 33. Audit r2: 50 pass, 12 pass in code pending a device check, 2 partly met, 2 fail.

@@ -3,18 +3,18 @@ extends RefCounted
 ## tools/levelgen/kropki-pairs.py mirrors these rules in tags_of(); keep them in step.
 
 const IDEA_NAMES := {
-    "white": "white dots: neighbouring digits differ by one",
-    "black": "black dots: one digit is double the other",
-    "bare": "no givens: the board starts from dots alone",
-    "center": "a dot joining two central squares",
-    "border": "a dot running along the outer edge",
-    "junction": "a square touched by three dots",
-    "meet": "a square where a white and a black dot meet",
-    "dense": "ten or more dots",
-    "corner": "a given digit in a corner square",
-    "three_givens": "three or more given digits",
-    "sparse": "five or fewer dots",
-    "very_dense": "thirteen or more dots",
+    "white": "white dots: neighbouring digits differ by one",  # z4: not ui
+    "black": "black dots: one digit is double the other",  # z4: not ui
+    "bare": "no givens: the board starts from dots alone",  # z4: not ui
+    "center": "a dot joining two central squares",  # z4: not ui
+    "border": "a dot running along the outer edge",  # z4: not ui
+    "junction": "a square touched by three dots",  # z4: not ui
+    "meet": "a square where a white and a black dot meet",  # z4: not ui
+    "dense": "ten or more dots",  # z4: not ui
+    "corner": "a given digit in a corner square",  # z4: not ui
+    "three_givens": "three or more given digits",  # z4: not ui
+    "sparse": "five or fewer dots",  # z4: not ui
+    "very_dense": "thirteen or more dots",  # z4: not ui
 }
 
 const CORNERS := [0, 3, 12, 15]

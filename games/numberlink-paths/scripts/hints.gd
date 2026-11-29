@@ -14,7 +14,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value := int(entries[i])
         if value != 0 and value != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "Pen %d does not belong on this square. Select pen %d and tap it to clear it." % [value, value]}
+                "text": _t("Pen %d does not belong on this square. Select pen %d and tap it to clear it.") % [value, value]}
     var best := {}
     for pen in range(1, Rules.pair_count(level) + 1):
         var ordered: Array = _route(level, solution, pen)
@@ -34,21 +34,26 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         if back > 0:
             _consider(best, level, entries, ordered, ordered[back], ordered[back - 1], pen, left)
     if best.is_empty():
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is painted. The puzzle is solved."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is painted. The puzzle is solved.")}
     var from: int = int(best["from"])
     var to: int = int(best["to"])
     var pen_number: int = int(best["pen"])
-    var where: String = "its endpoint" if bool(best["end"]) else "the end of its trail"
+    var where: String = _t("its endpoint") if bool(best["end"]) else _t("the end of its trail")
     var options: int = int(best["options"])
     var text: String
     if options == 1:
-        text = "Look at pen %d: from %s the path can only go %s. Tap Hint again to see it." % [
+        text = _t("Look at pen %d: from %s the path can only go %s. Tap Hint again to see it.") % [
             pen_number, where, _direction(from, to, n)]
     else:
-        text = "Look at pen %d: from %s, %d squares are still open. Tap Hint again to see the next square." % [
+        text = _t("Look at pen %d: from %s, %d squares are still open. Tap Hint again to see the next square.") % [
             pen_number, where, options]
     return {"kind": "reveal", "cells": [to], "value": pen_number, "area": [from, to], "text": text,
-        "reveal_text": "Pen %d paints row %d, column %d." % [pen_number, _row(to, n) + 1, _column(to, n) + 1]}
+        "reveal_text": _t("Pen %d paints row %d, column %d.") % [pen_number, _row(to, n) + 1, _column(to, n) + 1]}
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 ## Keep the candidate with fewer open neighbours, then fewer squares left, then the first found.
@@ -112,9 +117,9 @@ static func _direction(from: int, to: int, n: int) -> String:
     var rows: int = _row(to, n) - _row(from, n)
     var columns: int = _column(to, n) - _column(from, n)
     if rows == 1:
-        return "down"
+        return _t("down")
     if rows == -1:
-        return "up"
+        return _t("up")
     if columns == 1:
-        return "right"
-    return "left"
+        return _t("right")
+    return _t("left")

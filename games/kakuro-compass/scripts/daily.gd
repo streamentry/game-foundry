@@ -115,10 +115,10 @@ static func best() -> int:
 ## One calm line for the screen, e.g. "Today's board is solved. 3-day streak."
 static func status_text(date_key: String) -> String:
 	var s := streak(date_key)
-	var tail := "" if s < 2 else " %d-day streak." % s
+	var tail := "" if s < 2 else " " + _t("%d-day streak.") % s
 	if is_solved(date_key):
-		return "Today's board is solved." + tail
-	return "A new board is ready today." + tail
+		return _t("Today's board is solved.") + tail
+	return _t("A new board is ready today.") + tail
 
 
 static func clear_all() -> void:
@@ -140,3 +140,8 @@ static func _day_number(date_key: String) -> int:
 		return 0
 	var unix := Time.get_unix_time_from_datetime_string(date_key + "T12:00:00")
 	return int(floor(unix / 86400.0))
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

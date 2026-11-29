@@ -133,7 +133,7 @@ func _focus_ring(radius: int) -> StyleBoxFlat:
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = message
-    item.accessibility_name = message
+    item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -211,13 +211,13 @@ func _build_ui() -> void:
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to place one tent."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to place one tent.")
     actions.add_child(hint_button)
     column.add_child(actions)
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -236,13 +236,18 @@ func _build_ui() -> void:
     column.add_child(navigation)
 
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _text("", 16, MUTED)
     column.add_child(daily_label)
 
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
+
+
+## Board content on screen that is not UI text: the clearing name, which the table never translates.
+func localization_exempt() -> Array:
+    return [str(level["name"])] if level.has("name") else []
 
 
 func _count_cell(value: String, side: int, narrow: bool = false) -> Label:
@@ -363,7 +368,7 @@ func _on_solved() -> void:
         status_label.text += " " + line
     var board_number: int = int(state["level"]) + 1
     if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
-        status_label.text += " Chapter complete: %s." % Chapters.name_of(board_number)
+        status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(board_number)
 
 
 ## Badges earned and the next goal, joined on one line under the level heading.
@@ -418,9 +423,7 @@ func _line_matches(marks: Array) -> Dictionary:
 
 ## True when the status cue reports a rule violation the last tap may have caused.
 func _has_conflict() -> bool:
-    var message: String = Rules.status(level, state["marks"])
-    return message.begins_with("Too many") or message.begins_with("Two tents") \
-        or message.begins_with("Those tents")
+    return Rules.conflict(level, state["marks"])
 
 
 func _hint() -> void:
@@ -534,13 +537,13 @@ func _leave_daily() -> void:
 func _refresh() -> void:
     var n: int = int(level["size"])
     if in_daily:
-        heading.text = "TODAY'S BOARD  •  %s  •  %d × %d" % [level["name"], n, n]
+        heading.text = tr("TODAY'S BOARD  •  %s  •  %d × %d") % [level["name"], n, n]
     else:
-        heading.text = "CLEARING %d OF %d  •  %s  •  %d × %d" % [
+        heading.text = tr("CLEARING %d OF %d  •  %s  •  %d × %d") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
     _refresh_badges()
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
-    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_name = tr(daily_button.text)
     chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_label.text = Daily.status_text(Daily.today())
     for index in range(cells.size()):
@@ -549,11 +552,11 @@ func _refresh() -> void:
         item.set_mark(mark)
         item.disabled = mark == -1
         _cell_style(item, mark)
-        var label: String = "fixed tree" if mark == -1 else (
-            "tent" if mark == 1 else ("grass mark" if mark == 2 else "empty space"))
-        item.accessibility_name = "Row %d, column %d: %s" % [
+        var label: String = tr("fixed tree") if mark == -1 else (
+            tr("tent") if mark == 1 else (tr("grass mark") if mark == 2 else tr("empty space")))
+        item.accessibility_name = tr("Row %d, column %d: %s") % [
             int(index / n) + 1, index % n + 1, label]
-        item.accessibility_description = "Tap to cycle tent, grass, blank; fixed trees cannot be edited."
+        item.accessibility_description = tr("Tap to cycle tent, grass, blank; fixed trees cannot be edited.")
 
     var tents: Array = Rules.tents_from_marks(state["marks"])
     var counts: Dictionary = Rules.line_counts(level, tents)
@@ -565,8 +568,8 @@ func _refresh() -> void:
         if row_match:
             matched_rows += 1
         right.text = _count_text(int(level["rows"][r]), row_match)
-        right.accessibility_name = "Row %d: %d tents, %s" % [
-            r + 1, int(level["rows"][r]), "target met" if row_match else "not met yet"]
+        right.accessibility_name = tr("Row %d: %s, %s") % [
+            r + 1, _tents(int(level["rows"][r])), tr("target met") if row_match else tr("not met yet")]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
@@ -574,11 +577,11 @@ func _refresh() -> void:
         if col_match:
             matched_cols += 1
         top.text = _count_text(int(level["cols"][c]), col_match)
-        top.accessibility_name = "Column %d: %d tents, %s" % [
-            c + 1, int(level["cols"][c]), "target met" if col_match else "not met yet"]
+        top.accessibility_name = tr("Column %d: %s, %s") % [
+            c + 1, _tents(int(level["cols"][c])), tr("target met") if col_match else tr("not met yet")]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
 
-    progress_label.text = "Tents %d / %d  •  rows %d/%d  •  columns %d/%d" % [
+    progress_label.text = tr("Tents %d / %d  •  rows %d/%d  •  columns %d/%d") % [
         tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
@@ -591,9 +594,14 @@ func _refresh() -> void:
     prev_button.disabled = in_daily or int(state["level"]) == 0
 
 
+## "1 tent" or "N tents" for the count labels that screen readers announce.
+func _tents(count: int) -> String:
+    return tr("1 tent") if count == 1 else tr("%d tents") % count
+
+
 ## A count shows "ok" once met, so the state is not carried by colour alone.
 func _count_text(value: int, met: bool) -> String:
-    return "%d ok" % value if met else "%d" % value
+    return tr("%d ok") % value if met else "%d" % value
 
 
 ## Always the journey copy while today's board is open, so the journey is never overwritten.
@@ -608,7 +616,7 @@ func _save() -> void:
 func _share() -> void:
     # Today's board is shared as the journey clearing it is on, never as a daily index.
     var shown: int = int((journey_state if in_daily else state)["level"]) + 1
-    var message: String = "Quiet Camp: can you find the tents on clearing %d?" % shown
+    var message: String = tr("Quiet Camp: can you find the tents on clearing %d?") % shown
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

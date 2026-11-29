@@ -119,7 +119,7 @@ func _raised(color: Color, shadow: int = 4) -> StyleBoxFlat:
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = value
-    item.accessibility_name = value
+    item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 17)
@@ -201,12 +201,12 @@ func _build_ui() -> void:
     column.add_child(actions)
     var help := _row()
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one number."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
     help.add_child(hint_button)
     column.add_child(help)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -223,7 +223,7 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16)
     column.add_child(daily_label)
@@ -245,7 +245,7 @@ func _load_level() -> void:
     for i in range(16):
         var cell := Button.new()
         cell.custom_minimum_size = Vector2(70, 70)
-        cell.accessibility_name = "Row %d, column %d" % [int(i / 4) + 1, i % 4 + 1]
+        cell.accessibility_name = tr("Row %d, column %d") % [int(i / 4) + 1, i % 4 + 1]
         cell.pressed.connect(_select.bind(i))
         grid.add_child(cell)
         cells.append(cell)
@@ -402,9 +402,9 @@ func _previous() -> void:
 
 func _refresh() -> void:
     if _in_daily():
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
     else:
-        heading.text = "TERRACE %d OF %d  •  %s" % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
+        heading.text = tr("TERRACE %d OF %d  •  %s") % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
     _refresh_badges()
     _refresh_daily()
     _refresh_chapter()
@@ -421,19 +421,24 @@ func _refresh() -> void:
         var phrases: PackedStringArray = _relation_phrases(i)
         cell.text = str(entry) if entry != 0 else "·"
         cell.tooltip_text = "; ".join(phrases)
-        cell.accessibility_description = ("Fixed clue" if fixed else "Editable") + ", value " + (str(entry) if entry > 0 else "empty") + ("; " + "; ".join(phrases) if not phrases.is_empty() else "")
-    progress_label.text = "%d of 16 numbers filled" % filled
+        var state_text: String = tr("Fixed clue") if fixed else tr("Editable")
+        var value_text: String = str(entry) if entry > 0 else tr("empty")
+        var description: String = tr("%s, value %s") % [state_text, value_text]
+        if not phrases.is_empty():
+            description += "; " + "; ".join(phrases)
+        cell.accessibility_description = description
+    progress_label.text = tr("%d of 16 numbers filled") % filled
     var connections: PackedStringArray = []
     for relation in level["inequalities"]:
         if int(relation[0]) == selected or int(relation[1]) == selected:
             var a: int = int(relation[0])
             var b: int = int(relation[1])
-            connections.append("r%dc%d %s r%dc%d" % [
+            connections.append(tr("r%dc%d %s r%dc%d") % [
                 int(a / 4) + 1, a % 4 + 1, str(relation[2]), int(b / 4) + 1, b % 4 + 1])
-    inspector.text = "Selected r%dc%d • possible: %s\n%s" % [
+    var relations_text: String = "   ".join(connections) if not connections.is_empty() else tr("No inequality on this square")
+    inspector.text = tr("Selected r%dc%d • possible: %s") % [
         int(selected / 4) + 1, selected % 4 + 1,
-        str(Rules.candidates(level, state["entries"], selected)),
-        "   ".join(connections) if not connections.is_empty() else "No inequality on this square"]
+        str(Rules.candidates(level, state["entries"], selected))] + "\n" + relations_text
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -501,13 +506,20 @@ func _relation_phrases(index: int) -> PackedStringArray:
         var b: int = int(relation[1])
         var sign_text: String = str(relation[2])
         if a == index:
-            phrases.append("%s %s" % ["less than" if sign_text == "<" else "greater than", _square_name(b)])
+            var key: String = "less than %s" if sign_text == "<" else "greater than %s"
+            phrases.append(tr(key) % _square_name(b))
         elif b == index:
-            phrases.append("%s %s" % ["greater than" if sign_text == "<" else "less than", _square_name(a)])
+            var key: String = "greater than %s" if sign_text == "<" else "less than %s"
+            phrases.append(tr(key) % _square_name(a))
     return phrases
 
 func _square_name(index: int) -> String:
-    return "row %d, column %d" % [int(index / 4) + 1, index % 4 + 1]
+    return tr("row %d, column %d") % [int(index / 4) + 1, index % 4 + 1]
+
+## Board content on screen that is not UI text: the board name in the heading.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]
 
 func _save() -> void:
     var saved: Dictionary = journey_state if _in_daily() else state
@@ -543,13 +555,13 @@ func _set_reduced_motion(on: bool) -> void:
     _save_settings()
 
 func _share() -> void:
-    var challenge: String = "Futoshiki Terrace: can you solve board %d?" % (int(state["level"]) + 1)
+    var challenge: String = tr("Futoshiki Terrace: can you solve board %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             challenge += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(challenge)
-    feedback.text = "Challenge text prepared, where clipboard access is allowed."
+    feedback.text = tr("Challenge text prepared, where clipboard access is allowed.")
 
 
 ## Daily board, badges and journey helpers (QA checklist P2, P3, P4).
@@ -562,7 +574,7 @@ func _on_solved() -> void:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
         var board: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(board, Factory.COUNT):
-            var chapter: String = "Chapter complete: %s." % Chapters.name_of(board)
+            var chapter: String = tr("Chapter complete: %s.") % Chapters.name_of(board)
             solve_note = chapter if solve_note == "" else solve_note + " " + chapter
 
 
@@ -635,7 +647,7 @@ func _refresh_chapter() -> void:
 func _refresh_daily() -> void:
     var caption: String = "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
-    daily_button.accessibility_name = caption
+    daily_button.accessibility_name = tr(caption)
     daily_label.text = Daily.status_text(Daily.today())
 
 

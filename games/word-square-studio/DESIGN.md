@@ -169,6 +169,7 @@ not for a "senior" look.
 | `success` | `#A8E6B8` | Completion particles (paired with the words "Square complete!") |
 | `error` | `#FFB0A8` | Reserved for the conflict text cue (paired with words) |
 | `focus` | `#FFE08A` | 3 px focus ring |
+| `disabled_edge` | `#6F5A9A` | Border of disabled word cards |
 
 **WCAG contrast ratios (computed):**
 

@@ -12,19 +12,19 @@ const FILLED := 1
 const CROSS := 2
 
 const IDEA_NAMES := {
-	"overlap": "a clue alone fixes some filled squares (core line logic)",
-	"zero_line": "an empty line (clue 0)",
-	"three_block": "a line with three blocks",
-	"edge_filled": "an end square is fixed by a clue that is not a full line",
-	"dense": "a dense picture (60 % or more filled)",
-	"size6": "a 6x6 board",
-	"long_block": "a block of four or more squares",
-	"sparse": "a sparse picture (30 % or less filled)",
-	"wide_block": "a block of five or more squares",
-	"paired_blocks": "a line with two blocks of two or more",
-	"hollow": "the centre squares are empty",
-	"several_rounds": "line logic needs three passes",
-	"corner": "a corner square is filled (6x6 only)",
+	"overlap": "a clue alone fixes some filled squares (core line logic)",  # z4: not ui
+	"zero_line": "an empty line (clue 0)",  # z4: not ui
+	"three_block": "a line with three blocks",  # z4: not ui
+	"edge_filled": "an end square is fixed by a clue that is not a full line",  # z4: not ui
+	"dense": "a dense picture (60 % or more filled)",  # z4: not ui
+	"size6": "a 6x6 board",  # z4: not ui
+	"long_block": "a block of four or more squares",  # z4: not ui
+	"sparse": "a sparse picture (30 % or less filled)",  # z4: not ui
+	"wide_block": "a block of five or more squares",  # z4: not ui
+	"paired_blocks": "a line with two blocks of two or more",  # z4: not ui
+	"hollow": "the centre squares are empty",  # z4: not ui
+	"several_rounds": "line logic needs three passes",  # z4: not ui
+	"corner": "a corner square is filled (6x6 only)",  # z4: not ui
 }
 
 

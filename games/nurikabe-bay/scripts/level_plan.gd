@@ -12,15 +12,15 @@ const MANY_CLUES := 5
 const DENSE_PERCENT := 42
 
 const IDEA_NAMES := {
-    "core": "the basic island rule: a finished island's neighbours are sea, an island with one open neighbour grows into it, an island whose open squares are exactly the squares it still needs is completed, a 2 by 2 block is never all sea, the sea stays connected, and when every island is finished the rest is sea",
-    "between": "a square touching two different numbered islands is sea",
-    "reach": "a square no numbered island can reach within its size is sea",
-    "ones": "a clue of 1: a one-square island",
-    "size5": "a 5 by 5 bay",
-    "size6": "a 6 by 6 bay",
-    "big": "a clue of 6 or more",
-    "many": "five or more numbered islands on the bay",
-    "dense": "the answer is at least 42% island",
+    "core": "the basic island rule: a finished island's neighbours are sea, an island with one open neighbour grows into it, an island whose open squares are exactly the squares it still needs is completed, a 2 by 2 block is never all sea, the sea stays connected, and when every island is finished the rest is sea",  # z4: not ui
+    "between": "a square touching two different numbered islands is sea",  # z4: not ui
+    "reach": "a square no numbered island can reach within its size is sea",  # z4: not ui
+    "ones": "a clue of 1: a one-square island",  # z4: not ui
+    "size5": "a 5 by 5 bay",  # z4: not ui
+    "size6": "a 6 by 6 bay",  # z4: not ui
+    "big": "a clue of 6 or more",  # z4: not ui
+    "many": "five or more numbered islands on the bay",  # z4: not ui
+    "dense": "the answer is at least 42% island",  # z4: not ui
 }
 
 

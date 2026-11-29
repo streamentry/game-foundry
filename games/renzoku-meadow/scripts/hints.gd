@@ -13,7 +13,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value := int(entries[i])
         if value != 0 and value != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This number does not fit the solution here. Tap it to change it."}
+                "text": _t("This number does not fit the solution here. Tap it to change it.")}
     var best := -1
     var best_fits: Array = []
     for i in range(entries.size()):
@@ -24,14 +24,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best = i
             best_fits = fits
     if best < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every number is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every number is in place.")}
     var row := _row(best) + 1
     var column := _column(best) + 1
     var area := _row_and_column(best)
-    var count := "only one digit" if best_fits.size() == 1 else "%d digits" % best_fits.size()
+    var count := _t("only one digit") if best_fits.size() == 1 else _t("%d digits") % best_fits.size()
     return {"kind": "reveal", "cells": [best], "value": int(solution[best]), "area": area,
-        "text": "Look at row %d, column %d: %s can still go here. Tap Hint again to see it." % [row, column, count],
-        "reveal_text": "Row %d, column %d is %d." % [row, column, int(solution[best])]}
+        "text": _t("Look at row %d, column %d: %s can still go here. Tap Hint again to see it.") % [row, column, count],
+        "reveal_text": _t("Row %d, column %d is %d.") % [row, column, int(solution[best])]}
 
 
 ## Digits 1-4 that could still go in square i without breaking a rule.
@@ -93,3 +93,7 @@ static func _row(i: int) -> int:
 
 static func _column(i: int) -> int:
     return i % 4
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

@@ -25,6 +25,8 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 | `focus` | `#223D35` | 3 px focus ring on every control |
 | `disabled` | `#DFE0D9` | Disabled button fill |
 | `shape` / `part_a` / `part_b` | `#DFC68F` / `#6FA99C` / `#DCA36D` | Uncut shape and revealed parts |
+| `outline` | `#27463D` | Shape outline on the board |
+| `cut` | `#203D36` | The player's cut line |
 
 **Contrast (WCAG 2.x, computed):**
 - `ink` on `bg` 10.87:1; `ink` on `surface` 9.95:1; `ink` on `surface_alt` 9.19:1.

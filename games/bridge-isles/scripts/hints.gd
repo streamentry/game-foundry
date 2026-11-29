@@ -16,10 +16,10 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             var wrong: Array = level["edges"][edge]
             return {"kind": "mistake", "cells": [edge],
                 "area": [int(wrong[0]), int(wrong[1])],
-                "text": "Too many bridges between islands %s and %s. Tap that pair to change it." % [
+                "text": str(TranslationServer.translate("Too many bridges between islands %s and %s. Tap that pair to change it.")) % [
                     _name(int(wrong[0])), _name(int(wrong[1]))]}
     if _same(entries, solution):
-        return {"kind": "none", "cells": [], "area": [], "text": "Every island matches and every bridge connects."}
+        return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every island matches and every bridge connects."))}
     var remaining := _remaining(level, entries)
     var cap := _capacities(level, entries, remaining, _certain(level, entries, remaining))
     var best_node := -1
@@ -52,15 +52,15 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var letter := _name(best_node)
     var text := ""
     if best_open == 1:
-        text = "Look at island %s, which still needs %d more bridges: island %s is its only open neighbour. Tap Hint again to see it." % [
+        text = str(TranslationServer.translate("Look at island %s, which still needs %d more bridge: island %s is its only open neighbour. Tap Hint again to see it." if int(remaining[best_node]) == 1 else "Look at island %s, which still needs %d more bridges: island %s is its only open neighbour. Tap Hint again to see it.")) % [
             letter, int(remaining[best_node]), _name(other)]
     else:
-        text = "Look at island %s, which still needs %d more bridges. Its other open neighbours can take only %d, so the pair %s and %s must take one more. Tap Hint again to see it." % [
+        text = str(TranslationServer.translate("Look at island %s, which still needs %d more bridge. Its other open neighbours can take only %d, so the pair %s and %s must take one more. Tap Hint again to see it." if int(remaining[best_node]) == 1 else "Look at island %s, which still needs %d more bridges. Its other open neighbours can take only %d, so the pair %s and %s must take one more. Tap Hint again to see it.")) % [
             letter, int(remaining[best_node]), best_rest, letter, _name(other)]
     var island_total := int(level["clues"][best_node])
     return {"kind": "reveal", "cells": [best_edge], "value": int(entries[best_edge]) + 1,
         "area": [best_node, other], "forced": true, "text": text,
-        "reveal_text": "Added one bridge between islands %s and %s. Island %s now has %d of %d." % [
+        "reveal_text": str(TranslationServer.translate("Added one bridge between islands %s and %s. Island %s now has %d of %d.")) % [
             letter, _name(other), letter, island_total - int(remaining[best_node]) + 1, island_total]}
 
 
@@ -80,14 +80,14 @@ static func _plain_step(level: Dictionary, entries: Array, remaining: Array, cap
                 best_node = node
                 best_edge = edge
     if best_node < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every island matches and every bridge connects."}
+        return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every island matches and every bridge connects."))}
     var other := _other(level, best_edge, best_node)
     var letter := _name(best_node)
     return {"kind": "reveal", "cells": [best_edge], "value": int(entries[best_edge]) + 1,
         "area": [best_node, other], "forced": false,
-        "text": "Look at island %s: it still needs %d more bridges. Tap Hint again to see one." % [
+        "text": str(TranslationServer.translate("Look at island %s: it still needs %d more bridge. Tap Hint again to see one." if int(remaining[best_node]) == 1 else "Look at island %s: it still needs %d more bridges. Tap Hint again to see one.")) % [
             letter, int(remaining[best_node])],
-        "reveal_text": "Added one bridge between islands %s and %s." % [letter, _name(other)]}
+        "reveal_text": str(TranslationServer.translate("Added one bridge between islands %s and %s.")) % [letter, _name(other)]}
 
 
 static func _name(node: int) -> String:

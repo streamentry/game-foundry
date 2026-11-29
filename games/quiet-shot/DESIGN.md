@@ -37,6 +37,7 @@ single dark object on the screen.
 | `cream` | `#F6EEDC` | Mirror bars, unhit target rings, launch dot highlight |
 | `coral` | `#E8674F` | Launch ball |
 | `mint` | `#8FD9B6` | Cleared-target fill |
+| `accent_text` | `#8A5A14` | Amber text on paper (5.3:1) |
 
 **Contrast (WCAG 2.x, computed):**
 

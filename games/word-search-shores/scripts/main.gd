@@ -107,7 +107,7 @@ func _style(item:Button,fill:Color,ink:Color)->void:
 func _button(message:String,action:Callable,primary:bool=false)->Button:
     var item:=Button.new()
     item.text=message
-    item.accessibility_name=message
+    item.accessibility_name=tr(message)
     item.custom_minimum_size=Vector2(0,54)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",17)
@@ -176,7 +176,7 @@ func _build_ui()->void:
     column.add_child(result)
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
-    reduce_check.accessibility_name="Reduce motion"
+    reduce_check.accessibility_name=tr("Reduce motion")
     reduce_check.custom_minimum_size=Vector2(0,48)
     reduce_check.add_theme_font_size_override("font_size",16)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
@@ -189,7 +189,7 @@ func _build_ui()->void:
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to mark one word found."
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to mark one word found.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
@@ -199,7 +199,7 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
@@ -274,7 +274,7 @@ func _tap(index:int)->void:
     motion.press(cells[index])
     if selected<0:
         selected=index
-        note.text="First letter at row %d, column %d. Tap its last letter."%[int(index/6)+1,index%6+1]
+        note.text=tr("First letter at row %d, column %d. Tap its last letter.")%[int(index/6)+1,index%6+1]
         _refresh()
         return
     var word_index:int=Rules.matched_word(level,selected,index)
@@ -303,7 +303,7 @@ func _mark_found(word_index:int,first:int,last:int)->bool:
     if not was_solved and Rules.complete(level,state["entries"]):
         _on_solved()
     _save()
-    note.text="Found "+str(level["words"][word_index])+"! Choose another word."
+    note.text=tr("Found %s! Choose another word.")%str(level["words"][word_index])
     motion.pop(cells[first])
     motion.pop(cells[last])
     var line:Array=[]
@@ -324,7 +324,7 @@ func _on_solved()->void:
     else:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
         if Chapters.is_last_in_chapter(int(state["level"])+1,Factory.COUNT):
-            var done:="Chapter complete: %s."%Chapters.name_of(int(state["level"])+1)
+            var done:=tr("Chapter complete: %s.")%Chapters.name_of(int(state["level"])+1)
             solve_note=(solve_note+" "+done) if solve_note!="" else done
 
 func _in_daily()->bool:
@@ -431,10 +431,10 @@ func _previous()->void:
 
 func _refresh(animate_word:int=-1)->void:
     if _in_daily():
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
         chapter_label.visible=false
     else:
-        heading.text="SHORE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("SHORE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
         chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
         chapter_label.visible=true
     _refresh_badges()
@@ -472,7 +472,7 @@ func _refresh_badges()->void:
     badge_label.text="  •  ".join(parts)
 
 func _refresh_daily()->void:
-    var caption:="Back to my boards" if _in_daily() else "Today's board"
+    var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")
     daily_button.text=caption
     daily_button.accessibility_name=caption
     daily_label.text=Daily.status_text(Daily.today())
@@ -495,10 +495,10 @@ func _style_cell(button:Button,solved:bool,current:bool)->void:
         button.add_theme_color_override(mode,ink)
 
 func _cell_name(index:int,solved:bool)->String:
-    var label:="Row %d, column %d, letter %s"%[int(index/6)+1,index%6+1,str(cells[index].text)]
+    var label:=tr("Row %d, column %d, letter %s")%[int(index/6)+1,index%6+1,str(cells[index].text)]
     if index==selected:
-        label+=", first letter chosen, tap its last letter"
-    return label+(", part of a found word" if solved else "")
+        label+=tr(", first letter chosen, tap its last letter")
+    return label+(tr(", part of a found word") if solved else "")
 
 ## Keeps one capsule per found word. Adding a word animates only that word;
 ## anything removed (undo, restart) rebuilds the capsules at rest.
@@ -543,6 +543,15 @@ func _save_settings(on:bool)->void:
     file.store_string(JSON.stringify({"reduced_motion":on}))
     file.close()
 
+## Board content on screen that is not UI text: the board name and its target words.
+func localization_exempt()->Array:
+    var out:Array=[]
+    if level.is_empty():return out
+    out.append(str(level.get("name","")))
+    for word in level.get("words",[]):
+        out.append(str(word))
+    return out.filter(func(item:String)->bool: return item!="")
+
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
     if not Progress.save(saved):push_warning("Word Search Shores could not save progress.")
@@ -550,7 +559,7 @@ func _save()->void:
         DailyBoard.save(Daily.today(),true,state)
 
 func _share()->void:
-    var message:String="Word Search Shores: find three words on shore %d"%(int(state["level"])+1)
+    var message:String=tr("Word Search Shores: find three words on shore %d")%(int(state["level"])+1)
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):

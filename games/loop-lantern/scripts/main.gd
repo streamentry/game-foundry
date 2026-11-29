@@ -154,9 +154,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_label("LOOP LANTERN  /  FIND THE WAY AROUND", 16, ACCENT))
-    column.add_child(_label("One line. One complete loop.", 27))
-    column.add_child(_label("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.", 16))
+    column.add_child(_label(tr("LOOP LANTERN  /  FIND THE WAY AROUND"), 16, ACCENT))
+    column.add_child(_label(tr("One line. One complete loop."), 27))
+    column.add_child(_label(tr("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches."), 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -167,43 +167,43 @@ func _build_ui() -> void:
     board.custom_minimum_size = Vector2(0, 345)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
-    board.accessibility_name = "Loop drawing with marked edges"
+    board.accessibility_name = tr("Loop drawing with marked edges")
     board.cell_chosen.connect(_select_cell)
     column.add_child(board)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures.", 16))
+    column.add_child(_label(tr("Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures."), 16))
     var controls := _row()
     for name in ["Top", "Right", "Bottom", "Left"]:
-        var side := _button(name, _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)), true)
+        var side := _button(tr(name), _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)), true)
         side_buttons.append(side)
         controls.add_child(side)
     column.add_child(controls)
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _button(tr("Undo"), _undo)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
-    hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to draw one side."
+    actions.add_child(_button(tr("Restart"), _restart))
+    hint_button = _button(tr("Hint"), _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to draw one side.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next loop", _next, true)
+    prev_button = _button(tr("Previous"), _previous)
+    next_button = _button(tr("Next loop"), _next, true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button = _button(tr("Today's board"), _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button(tr("Copy this challenge"), _share))
     reduce_motion_toggle = CheckButton.new()
-    reduce_motion_toggle.text = "Reduce motion"
-    reduce_motion_toggle.accessibility_name = "Reduce motion"
+    reduce_motion_toggle.text = tr("Reduce motion")
+    reduce_motion_toggle.accessibility_name = tr("Reduce motion")
     reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
@@ -213,7 +213,7 @@ func _build_ui() -> void:
     reduce_motion_toggle.button_pressed = motion.reduced_motion
     reduce_motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_motion_toggle)
-    column.add_child(_label("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win.", 16))
+    column.add_child(_label(tr("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win."), 16))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -221,7 +221,7 @@ func _load_level() -> void:
     history.clear()
     solve_note = ""
     var cells: int = Rules.cell_count(level)
-    board.accessibility_name = "Loop drawing with %d squares and marked edges. Choose a square, then a side." % cells
+    board.accessibility_name = tr("Loop drawing with %d squares and marked edges. Choose a square, then a side.") % cells
     HintLog.reset_pending()
     _refresh()
 
@@ -258,7 +258,7 @@ func _set_entry(index: int, next: int) -> void:
     var now_solved: bool = Rules.complete(level, state["entries"])
     if now_solved and not was_solved:
         motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
-    elif _is_conflict(feedback.text):
+    elif _is_conflict():
         motion.shake(board)
     else:
         motion.pop(board.cursor)
@@ -283,8 +283,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
 
 ## Rule conflicts that Rules.status reports; the text cue stays, this adds motion.
-func _is_conflict(message: String) -> bool:
-    return message.begins_with("A square has more") or message.begins_with("The line branches")
+func _is_conflict() -> bool:
+    return Rules.conflict(level, state["entries"])
 
 func _set_reduced_motion(on: bool, save: bool = true) -> void:
     motion.reduced_motion = on
@@ -327,7 +327,7 @@ func _on_solved() -> void:
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
         if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
-            solve_note = (solve_note + " Chapter complete: %s." % Chapters.name_of(int(state["level"]))).strip_edges()
+            solve_note = (solve_note + " " + tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"]))).strip_edges()
 
 func _in_daily() -> bool:
     return not journey_state.is_empty()
@@ -404,9 +404,9 @@ func _previous() -> void:
 
 func _refresh() -> void:
     if _in_daily():
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
     else:
-        heading.text = "LOOP %d OF %d  •  %s" % [
+        heading.text = tr("LOOP %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
     chapter_label.visible = not _in_daily()
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
@@ -417,7 +417,7 @@ func _refresh() -> void:
     for entry in state["entries"]:
         total += int(entry)
     var n: int = Rules.size_of(level)
-    progress_label.text = "%d line segments  •  selected square r%dc%d" % [
+    progress_label.text = tr("%d line segment  •  selected square r%dc%d" if total == 1 else "%d line segments  •  selected square r%dc%d") % [
         total, int(selected / n) + 1, selected % n + 1]
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
@@ -440,10 +440,14 @@ func _refresh_badges() -> void:
     badge_label.text = "  •  ".join(parts)
 
 func _refresh_daily() -> void:
-    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    var caption := tr("Back to my boards") if _in_daily() else tr("Today's board")
     daily_button.text = caption
     daily_button.accessibility_name = caption
     daily_label.text = Daily.status_text(Daily.today())
+
+## Board content on screen that is not UI text: the board name, exempt from the translation check.
+func localization_exempt() -> Array:
+    return [str(level["name"])]
 
 func _save() -> void:
     if _in_daily():
@@ -453,10 +457,10 @@ func _save() -> void:
         push_warning("Loop Lantern could not save progress.")
 
 func _share() -> void:
-    var message: String = "Loop Lantern: complete loop %d!" % (int(state["level"]) + 1)
+    var message: String = tr("Loop Lantern: complete loop %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared where clipboard access is allowed."
+    feedback.text = tr("Challenge text prepared where clipboard access is allowed.")

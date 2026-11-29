@@ -20,5 +20,11 @@ textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/strings.en.translation")
+
 [gui]
+
+theme/custom_font="res://theme/system_sans.tres"
 common/drop_mouse_on_gui_input_disabled=true

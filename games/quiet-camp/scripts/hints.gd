@@ -22,16 +22,16 @@ static func next_hint(level: Dictionary, marks: Array, solution: Array) -> Dicti
         var value: int = int(marks[i])
         if value == TENT and not answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This tent does not belong here. Tap it to change it."}
+                "text": _t("This tent does not belong here. Tap it to change it.")}
         if value == GRASS and answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "A tent belongs on this square, not grass. Tap it to change it."}
+                "text": _t("A tent belongs on this square, not grass. Tap it to change it.")}
     var placed: Array = []
     for index in answer:
         if int(marks[int(index)]) == TENT:
             placed.append(int(index))
     if placed.size() == answer.size():
-        return {"kind": "none", "cells": [], "area": [], "text": "Every tent is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every tent is in place.")}
     var open: Dictionary = _open_squares(level, marks, placed)
 
     # 1. A tree with only one open square beside it.
@@ -44,7 +44,7 @@ static func next_hint(level: Dictionary, marks: Array, solution: Array) -> Dicti
             var spot: int = int(options[0])
             var area: Array = [t] + options
             return _reveal(level, spot, area,
-                "Look at the tree in row %d, column %d: only one square beside it can still hold its tent. Tap Hint again to see it." % [t / n + 1, t % n + 1])
+                _t("Look at the tree in row %d, column %d: only one square beside it can still hold its tent. Tap Hint again to see it.") % [t / n + 1, t % n + 1])
 
     # 2. A row or column whose open squares must all hold tents.
     var counts: Dictionary = Rules.line_counts(level, placed)
@@ -66,7 +66,7 @@ static func next_hint(level: Dictionary, marks: Array, solution: Array) -> Dicti
             var row_spot: int = _first_unplaced(row_area, answer, placed)
             if row_spot >= 0:
                 return _reveal(level, row_spot, row_area,
-                    "Look at row %d: every open square in it must hold a tent. Tap Hint again to see it." % (r + 1))
+                    _t("Look at row %d: every open square in it must hold a tent. Tap Hint again to see it.") % (r + 1))
     for c in range(n):
         var col_need: int = int(level["cols"][c]) - int(counts["cols"][c])
         if col_need > 0 and col_need == int(open_cols[c]):
@@ -76,7 +76,7 @@ static func next_hint(level: Dictionary, marks: Array, solution: Array) -> Dicti
             var col_spot: int = _first_unplaced(col_area, answer, placed)
             if col_spot >= 0:
                 return _reveal(level, col_spot, col_area,
-                    "Look at column %d: every open square in it must hold a tent. Tap Hint again to see it." % (c + 1))
+                    _t("Look at column %d: every open square in it must hold a tent. Tap Hint again to see it.") % (c + 1))
 
     # 3. Otherwise the unplaced solution tent beside the tree with the fewest open squares.
     var best_spot: int = -1
@@ -96,18 +96,22 @@ static func next_hint(level: Dictionary, marks: Array, solution: Array) -> Dicti
                 best_spot = spot_candidate
                 best_tree = t
     if best_spot < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "No hint is available right now."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("No hint is available right now.")}
     var fallback_area: Array = [best_tree] + _options(level, best_tree, open)
-    var where: String = "one open square" if best_count == 1 else "%d open squares" % best_count
+    var tree_row: int = best_tree / n + 1
+    var tree_column: int = best_tree % n + 1
+    if best_count == 1:
+        return _reveal(level, best_spot, fallback_area,
+            _t("Look at the tree in row %d, column %d: one open square beside it is still open. Tap Hint again to see it.") % [tree_row, tree_column])
     return _reveal(level, best_spot, fallback_area,
-        "Look at the tree in row %d, column %d: %s beside it are still open. Tap Hint again to see it." % [best_tree / n + 1, best_tree % n + 1, where])
+        _t("Look at the tree in row %d, column %d: %d open squares beside it are still open. Tap Hint again to see it.") % [tree_row, tree_column, best_count])
 
 
 static func _reveal(level: Dictionary, spot: int, area: Array, text: String) -> Dictionary:
     var n: int = int(level["size"])
     return {"kind": "reveal", "cells": [spot], "value": TENT, "area": area,
         "text": text,
-        "reveal_text": "Tent placed in row %d, column %d." % [spot / n + 1, spot % n + 1]}
+        "reveal_text": _t("Tent placed in row %d, column %d.") % [spot / n + 1, spot % n + 1]}
 
 
 ## Squares that could still hold a tent, keyed by index.
@@ -153,3 +157,7 @@ static func _first_unplaced(area: Array, answer: Array, placed: Array) -> int:
         if area.has(int(s)) and not placed.has(int(s)):
             return int(s)
     return -1
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

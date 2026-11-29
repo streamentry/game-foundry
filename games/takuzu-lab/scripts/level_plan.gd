@@ -6,16 +6,16 @@ extends RefCounted
 ## Pure: no UI, no randomness.
 
 const IDEA_NAMES := {
-    "identical": "two finished lines may not match",
-    "size6": "the 6 by 6 board",
-    "triple": "no three equal tokens in a row",
-    "corner": "a clue in a corner square",
-    "centre": "a clue in one of the four centre squares of a 6 by 6 board",
-    "few_clues": "few starting clues (5 or fewer on 4 by 4, 10 or fewer on 6 by 6)",
-    "many_clues": "twenty or more starting clues on a 6 by 6 board",
-    "uniform": "every starting clue has the same token",
-    "empty_line": "a row or column with no starting clue",
-    "crowded_line": "five or more starting clues in one row or column of a 6 by 6 board",
+    "identical": "two finished lines may not match",  # z4: not ui
+    "size6": "the 6 by 6 board",  # z4: not ui
+    "triple": "no three equal tokens in a row",  # z4: not ui
+    "corner": "a clue in a corner square",  # z4: not ui
+    "centre": "a clue in one of the four centre squares of a 6 by 6 board",  # z4: not ui
+    "few_clues": "few starting clues (5 or fewer on 4 by 4, 10 or fewer on 6 by 6)",  # z4: not ui
+    "many_clues": "twenty or more starting clues on a 6 by 6 board",  # z4: not ui
+    "uniform": "every starting clue has the same token",  # z4: not ui
+    "empty_line": "a row or column with no starting clue",  # z4: not ui
+    "crowded_line": "five or more starting clues in one row or column of a 6 by 6 board",  # z4: not ui
 }
 
 ## The order the ideas are listed in. Keys are the same as IDEA_NAMES.

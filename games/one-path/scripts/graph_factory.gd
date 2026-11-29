@@ -5,385 +5,385 @@ extends RefCounted
 
 const COUNT: int = 190
 const SCHEMES: Array = [
-    {"name": "Lantern walk", "tip": "Every dot has an even number of lines, so any dot can start.",
+    {"name": "Lantern walk", "tip": "Every dot has an even number of lines, so any dot can start.",  # z4: not ui
      "points": [[0.18,0.22],[0.78,0.22],[0.78,0.78],[0.18,0.78]], "trail": [0,1,2,3,0]},
-    {"name": "Orchard ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Orchard ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.15,0.49],[0.59,0.77],[0.87,0.73],[0.54,0.18]], "trail": [1,0,3,1,2,3]},
-    {"name": "Harbor gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harbor gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.17,0.50],[0.57,0.87],[0.81,0.53],[0.73,0.22]], "trail": [0,1,2,0,3,2]},
-    {"name": "Meadow lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Meadow lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.12,0.23],[0.31,0.61],[0.72,0.62],[0.53,0.86]], "trail": [1,0,2,1,3]},
-    {"name": "Garden knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Garden knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.72,0.87],[0.21,0.55],[0.85,0.35],[0.51,0.21]], "trail": [0,2,3,0,1]},
-    {"name": "Willow yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Willow yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.75,0.83],[0.54,0.71],[0.48,0.32],[0.40,0.87],[0.13,0.65]], "trail": [1,4,2,0,3,4]},
-    {"name": "Copper loop", "tip": "Trace carefully: a line can only be used once.",
+    {"name": "Copper loop", "tip": "Trace carefully: a line can only be used once.",  # z4: not ui
      "points": [[0.86,0.69],[0.52,0.85],[0.28,0.49],[0.67,0.28],[0.65,0.49]], "trail": [0,1,4,2,3,0]},
-    {"name": "Pebble path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Pebble path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.79,0.32],[0.21,0.48],[0.37,0.61],[0.24,0.87],[0.36,0.26]], "trail": [2,0,4,1,3,2,4]},
-    {"name": "Thistle bridge", "tip": "Every dot has an even number of lines, so any dot can start.",
+    {"name": "Thistle bridge", "tip": "Every dot has an even number of lines, so any dot can start.",  # z4: not ui
      "points": [[0.51,0.75],[0.59,0.46],[0.85,0.62],[0.14,0.35],[0.34,0.20]], "trail": [0,2,1,4,3,0]},
-    {"name": "Juniper field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Juniper field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.56,0.58],[0.14,0.84],[0.26,0.52],[0.83,0.85],[0.61,0.15]], "trail": [2,0,3,1,2,4,3]},
-    {"name": "Harvest walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harvest walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.18,0.70],[0.14,0.45],[0.28,0.14],[0.60,0.36],[0.78,0.62]], "trail": [1,0,4,3,1,2,3]},
-    {"name": "Bramble ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Bramble ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.50,0.45],[0.26,0.28],[0.65,0.67],[0.28,0.86],[0.82,0.19]], "trail": [3,0,4,1,3,2,4]},
-    {"name": "Fountain gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Fountain gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.66,0.64],[0.23,0.41],[0.20,0.87],[0.33,0.62],[0.86,0.30]], "trail": [0,2,1,4,0,3,2]},
-    {"name": "Lighthouse lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Lighthouse lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.48,0.18],[0.87,0.17],[0.55,0.38],[0.31,0.76],[0.63,0.66]], "trail": [1,0,3,2,1,4,3]},
-    {"name": "Kettle knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Kettle knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.23,0.54],[0.45,0.57],[0.15,0.84],[0.72,0.62],[0.75,0.24]], "trail": [1,2,0,4,1,3,2]},
-    {"name": "Cedar yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Cedar yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.28,0.52],[0.86,0.87],[0.17,0.84],[0.72,0.26],[0.17,0.16]], "trail": [2,0,3,1,2,4,3]},
-    {"name": "Silver loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Silver loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.35,0.49],[0.20,0.81],[0.45,0.77],[0.80,0.26],[0.18,0.18]], "trail": [0,1,2,3,0,4,1]},
-    {"name": "Honey path", "tip": "A loop can finish where it began.",
+    {"name": "Honey path", "tip": "A loop can finish where it began.",  # z4: not ui
      "points": [[0.21,0.15],[0.87,0.71],[0.41,0.51],[0.18,0.58],[0.48,0.84]], "trail": [0,2,1,4,3,0]},
-    {"name": "Sparrow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Sparrow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.45,0.75],[0.68,0.39],[0.25,0.48],[0.82,0.81],[0.26,0.24]], "trail": [1,0,3,2,1,4,3]},
-    {"name": "Lantern field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Lantern field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.50,0.48],[0.43,0.76],[0.23,0.73],[0.84,0.79],[0.15,0.20]], "trail": [0,2,4,0,3,1,4]},
-    {"name": "Orchard walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Orchard walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.64,0.33],[0.62,0.59],[0.84,0.82],[0.25,0.82],[0.49,0.20]], "trail": [1,0,3,2,1,4,3]},
-    {"name": "Harbor ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harbor ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.38,0.20],[0.14,0.21],[0.72,0.47],[0.48,0.62],[0.15,0.87]], "trail": [3,0,4,1,2,3,4]},
-    {"name": "Meadow gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Meadow gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.59,0.16],[0.84,0.17],[0.85,0.56],[0.80,0.76],[0.28,0.70]], "trail": [0,1,4,2,0,3,4]},
-    {"name": "Garden lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Garden lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.86,0.12],[0.64,0.31],[0.19,0.83],[0.72,0.77],[0.41,0.14]], "trail": [3,0,4,2,1,3,4]},
-    {"name": "Willow knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Willow knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.78,0.17],[0.15,0.87],[0.28,0.20],[0.23,0.58],[0.62,0.56]], "trail": [3,0,4,1,3,2,4]},
-    {"name": "Copper yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Copper yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.74,0.19],[0.81,0.59],[0.34,0.51],[0.43,0.16],[0.22,0.78]], "trail": [2,0,3,1,4,2,3]},
-    {"name": "Pebble loop", "tip": "Trace carefully: a line can only be used once.",
+    {"name": "Pebble loop", "tip": "Trace carefully: a line can only be used once.",  # z4: not ui
      "points": [[0.83,0.17],[0.16,0.23],[0.86,0.46],[0.15,0.76],[0.30,0.53]], "trail": [0,1,3,2,4,0]},
-    {"name": "Thistle path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Thistle path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.38,0.67],[0.60,0.18],[0.12,0.72],[0.84,0.86],[0.35,0.18]], "trail": [0,2,1,3,0,4,1]},
-    {"name": "Juniper bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Juniper bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.88,0.85],[0.62,0.56],[0.61,0.19],[0.18,0.81],[0.38,0.85]], "trail": [2,0,4,1,3,2,4]},
-    {"name": "Harvest field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harvest field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.26,0.27],[0.18,0.67],[0.70,0.81],[0.58,0.33],[0.81,0.21]], "trail": [2,0,3,1,2,4,3]},
-    {"name": "Bramble walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Bramble walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.38,0.29],[0.16,0.28],[0.57,0.24],[0.76,0.79],[0.20,0.76]], "trail": [2,4,0,3,1,4,3]},
-    {"name": "Fountain ring", "tip": "You may revisit dots, but each line still gets exactly one trip.",
+    {"name": "Fountain ring", "tip": "You may revisit dots, but each line still gets exactly one trip.",  # z4: not ui
      "points": [[0.45,0.13],[0.84,0.54],[0.43,0.87],[0.17,0.58],[0.79,0.80]], "trail": [0,2,4,1,3,4,0]},
-    {"name": "Lighthouse gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Lighthouse gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.32,0.15],[0.76,0.68],[0.35,0.77],[0.50,0.51],[0.13,0.57]], "trail": [2,3,0,4,1,3,4]},
-    {"name": "Kettle lane", "tip": "A loop can finish where it began.",
+    {"name": "Kettle lane", "tip": "A loop can finish where it began.",  # z4: not ui
      "points": [[0.20,0.80],[0.47,0.49],[0.84,0.84],[0.30,0.13],[0.70,0.14]], "trail": [0,1,3,4,1,2,0]},
-    {"name": "Cedar knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Cedar knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.28,0.48],[0.80,0.30],[0.40,0.79],[0.62,0.15],[0.84,0.72]], "trail": [1,4,0,3,2,4,3]},
-    {"name": "Silver yard", "tip": "You may revisit dots, but each line still gets exactly one trip.",
+    {"name": "Silver yard", "tip": "You may revisit dots, but each line still gets exactly one trip.",  # z4: not ui
      "points": [[0.45,0.23],[0.21,0.84],[0.30,0.36],[0.84,0.56],[0.59,0.54]], "trail": [0,3,1,2,4,0]},
-    {"name": "Honey loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Honey loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.26,0.80],[0.50,0.21],[0.87,0.13],[0.21,0.38],[0.67,0.58]], "trail": [2,1,0,4,1,3,4]},
-    {"name": "Sparrow path", "tip": "A loop can finish where it began.",
+    {"name": "Sparrow path", "tip": "A loop can finish where it began.",  # z4: not ui
      "points": [[0.86,0.69],[0.74,0.29],[0.22,0.23],[0.18,0.82],[0.40,0.84]], "trail": [0,2,1,3,2,4,0]},
-    {"name": "Lantern bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Lantern bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.37,0.74],[0.87,0.20],[0.64,0.59],[0.62,0.15],[0.28,0.32]], "trail": [0,3,1,2,3,4,2]},
-    {"name": "Orchard field", "tip": "You may revisit dots, but each line still gets exactly one trip.",
+    {"name": "Orchard field", "tip": "You may revisit dots, but each line still gets exactly one trip.",  # z4: not ui
      "points": [[0.63,0.16],[0.20,0.73],[0.83,0.80],[0.30,0.33],[0.15,0.54]], "trail": [0,1,2,3,4,2,0]},
-    {"name": "Harbor walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Harbor walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.79,0.72],[0.59,0.80],[0.80,0.16],[0.40,0.78],[0.19,0.48]], "trail": [0,4,1,2,3,4,2]},
-    {"name": "Meadow ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Meadow ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.19,0.23],[0.14,0.77],[0.50,0.39],[0.25,0.58],[0.41,0.87],[0.77,0.67]], "trail": [0,2,4,1,5,2,3]},
-    {"name": "Garden gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Garden gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.55,0.53],[0.50,0.27],[0.28,0.24],[0.84,0.22],[0.26,0.54],[0.26,0.83]], "trail": [0,2,4,1,5,0,3]},
-    {"name": "Willow lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Willow lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.77,0.24],[0.85,0.83],[0.44,0.28],[0.12,0.86],[0.50,0.72],[0.29,0.64]], "trail": [1,4,0,5,3,4,2]},
-    {"name": "Copper knot", "tip": "Every dot has an even number of lines, so any dot can start.",
+    {"name": "Copper knot", "tip": "Every dot has an even number of lines, so any dot can start.",  # z4: not ui
      "points": [[0.46,0.79],[0.77,0.86],[0.21,0.17],[0.23,0.44],[0.45,0.53],[0.16,0.87]], "trail": [0,1,4,2,3,5,0]},
-    {"name": "Pebble yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Pebble yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.50,0.74],[0.42,0.18],[0.18,0.57],[0.21,0.23],[0.13,0.79],[0.77,0.84]], "trail": [3,0,2,1,5,0,4]},
-    {"name": "Thistle loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Thistle loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.78,0.57],[0.73,0.79],[0.49,0.15],[0.35,0.57],[0.74,0.35],[0.22,0.14]], "trail": [1,2,4,3,0,5,2]},
-    {"name": "Juniper path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Juniper path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.64,0.29],[0.74,0.87],[0.74,0.52],[0.38,0.42],[0.55,0.68],[0.15,0.77]], "trail": [1,4,0,2,3,4,5]},
-    {"name": "Harvest bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Harvest bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.58,0.79],[0.20,0.63],[0.53,0.37],[0.66,0.13],[0.78,0.44],[0.83,0.87]], "trail": [2,1,4,0,3,2,5]},
-    {"name": "Bramble field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Bramble field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.88,0.22],[0.40,0.38],[0.20,0.81],[0.76,0.67],[0.60,0.30],[0.55,0.73]], "trail": [0,4,2,1,3,4,5]},
-    {"name": "Fountain walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Fountain walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.69,0.54],[0.78,0.75],[0.22,0.60],[0.51,0.71],[0.82,0.37],[0.86,0.16]], "trail": [0,2,3,1,4,2,5]},
-    {"name": "Lighthouse ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Lighthouse ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.23,0.15],[0.49,0.55],[0.83,0.49],[0.76,0.30],[0.25,0.42],[0.62,0.76]], "trail": [3,1,0,2,4,3,5]},
-    {"name": "Kettle gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Kettle gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.54,0.78],[0.21,0.21],[0.70,0.25],[0.31,0.76],[0.83,0.47],[0.41,0.58]], "trail": [3,4,0,2,5,1,4,5]},
-    {"name": "Cedar lane", "tip": "A loop can finish where it began.",
+    {"name": "Cedar lane", "tip": "A loop can finish where it began.",  # z4: not ui
      "points": [[0.20,0.71],[0.81,0.67],[0.72,0.29],[0.54,0.13],[0.60,0.57],[0.18,0.44]], "trail": [0,1,2,4,3,5,0]},
-    {"name": "Silver knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Silver knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.61,0.65],[0.68,0.31],[0.42,0.87],[0.35,0.37],[0.27,0.70],[0.86,0.61]], "trail": [0,1,4,0,3,5,0,2]},
-    {"name": "Honey yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Honey yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.79,0.57],[0.72,0.82],[0.82,0.20],[0.53,0.60],[0.38,0.23],[0.15,0.71]], "trail": [1,3,0,4,2,3,4,5]},
-    {"name": "Sparrow loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Sparrow loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.44,0.87],[0.13,0.17],[0.48,0.66],[0.20,0.69],[0.70,0.64],[0.66,0.15]], "trail": [0,1,2,5,1,4,0,3]},
-    {"name": "Lantern path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Lantern path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.19,0.82],[0.53,0.71],[0.87,0.32],[0.65,0.20],[0.25,0.15],[0.47,0.49]], "trail": [1,0,5,2,1,3,5,4]},
-    {"name": "Orchard bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Orchard bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.61,0.21],[0.31,0.57],[0.52,0.76],[0.70,0.64],[0.14,0.32],[0.66,0.42]], "trail": [1,0,4,1,2,5,4,3]},
-    {"name": "Harbor field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Harbor field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.35,0.66],[0.74,0.84],[0.70,0.49],[0.17,0.57],[0.15,0.12],[0.64,0.21]], "trail": [3,5,0,1,2,0,4,5]},
-    {"name": "Meadow walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Meadow walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.50,0.73],[0.24,0.63],[0.15,0.15],[0.67,0.20],[0.78,0.60],[0.37,0.49]], "trail": [0,3,2,4,3,5,2,1]},
-    {"name": "Garden ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Garden ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.71,0.54],[0.22,0.60],[0.24,0.34],[0.56,0.82],[0.60,0.24],[0.81,0.81]], "trail": [1,0,3,2,4,0,5,2]},
-    {"name": "Willow gate", "tip": "Trace carefully: a line can only be used once.",
+    {"name": "Willow gate", "tip": "Trace carefully: a line can only be used once.",  # z4: not ui
      "points": [[0.65,0.15],[0.47,0.49],[0.13,0.65],[0.21,0.16],[0.81,0.87],[0.55,0.69]], "trail": [0,1,3,2,5,4,0]},
-    {"name": "Copper lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Copper lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.44,0.85],[0.36,0.21],[0.78,0.31],[0.47,0.46],[0.17,0.32],[0.78,0.71]], "trail": [2,0,5,2,1,3,2,4]},
-    {"name": "Pebble knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Pebble knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.33,0.64],[0.71,0.32],[0.18,0.35],[0.84,0.46],[0.56,0.73],[0.57,0.12]], "trail": [0,1,2,0,3,2,5,4]},
-    {"name": "Thistle yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Thistle yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.73,0.74],[0.65,0.43],[0.14,0.31],[0.21,0.72],[0.27,0.15],[0.85,0.35]], "trail": [0,4,5,0,1,2,3,1]},
-    {"name": "Juniper loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Juniper loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.71,0.56],[0.62,0.80],[0.33,0.64],[0.67,0.14],[0.14,0.23],[0.12,0.50]], "trail": [0,5,4,1,2,3,4,2]},
-    {"name": "Harvest path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Harvest path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.60,0.24],[0.77,0.36],[0.37,0.28],[0.17,0.18],[0.15,0.44],[0.59,0.79]], "trail": [0,5,1,4,2,5,4,3]},
-    {"name": "Bramble bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Bramble bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.17,0.31],[0.75,0.77],[0.31,0.86],[0.36,0.46],[0.52,0.80],[0.74,0.21]], "trail": [2,0,5,1,3,4,5,3]},
-    {"name": "Fountain field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Fountain field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.62,0.35],[0.82,0.24],[0.47,0.74],[0.23,0.85],[0.37,0.29],[0.80,0.51]], "trail": [0,3,2,1,5,2,4,3]},
-    {"name": "Lighthouse walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Lighthouse walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.63,0.86],[0.23,0.39],[0.14,0.87],[0.75,0.17],[0.48,0.49],[0.70,0.50]], "trail": [0,1,2,0,4,2,5,3]},
-    {"name": "Kettle ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Kettle ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.63,0.37],[0.30,0.52],[0.55,0.66],[0.73,0.81],[0.15,0.40],[0.75,0.15]], "trail": [0,1,2,0,4,5,3]},
-    {"name": "Cedar gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Cedar gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.34,0.73],[0.68,0.69],[0.48,0.37],[0.79,0.39],[0.19,0.49],[0.23,0.17]], "trail": [0,1,2,0,3,2,4,5]},
-    {"name": "Silver lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Silver lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.72,0.53],[0.84,0.72],[0.16,0.64],[0.46,0.88],[0.76,0.19],[0.54,0.39]], "trail": [1,2,0,4,5,2,3,5]},
-    {"name": "Honey knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Honey knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.18,0.59],[0.57,0.59],[0.86,0.80],[0.46,0.35],[0.22,0.20],[0.82,0.22]], "trail": [2,0,1,2,5,1,3,4]},
-    {"name": "Sparrow yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Sparrow yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.44,0.78],[0.22,0.73],[0.73,0.72],[0.19,0.33],[0.49,0.18],[0.81,0.53]], "trail": [2,3,0,5,1,3,4,5]},
-    {"name": "Lantern loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Lantern loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.64,0.66],[0.37,0.37],[0.28,0.86],[0.86,0.29],[0.62,0.32],[0.14,0.54]], "trail": [1,0,2,1,4,2,5,0,3]},
-    {"name": "Orchard path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Orchard path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.85,0.54],[0.61,0.79],[0.18,0.43],[0.82,0.33],[0.28,0.18],[0.83,0.13]], "trail": [1,2,0,4,2,3,4,5,2]},
-    {"name": "Harbor bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harbor bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.75,0.35],[0.49,0.46],[0.86,0.77],[0.65,0.78],[0.13,0.36],[0.84,0.12]], "trail": [4,0,1,2,0,3,1,4,5]},
-    {"name": "Meadow field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Meadow field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.13,0.60],[0.83,0.39],[0.59,0.26],[0.38,0.71],[0.42,0.16],[0.17,0.12]], "trail": [1,0,2,1,3,0,5,3,4]},
-    {"name": "Garden walk", "tip": "Every dot has an even number of lines, so any dot can start.",
+    {"name": "Garden walk", "tip": "Every dot has an even number of lines, so any dot can start.",  # z4: not ui
      "points": [[0.51,0.22],[0.40,0.78],[0.75,0.47],[0.45,0.50],[0.71,0.67],[0.16,0.37]], "trail": [0,2,3,4,1,5,0]},
-    {"name": "Willow ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Willow ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.86,0.87],[0.62,0.55],[0.34,0.18],[0.86,0.18],[0.54,0.14],[0.19,0.40]], "trail": [1,0,3,1,4,3,5,1,2]},
-    {"name": "Copper gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Copper gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.71,0.54],[0.38,0.85],[0.15,0.58],[0.59,0.28],[0.23,0.22],[0.86,0.67]], "trail": [2,0,1,3,0,4,3,2,5]},
-    {"name": "Pebble lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Pebble lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.70,0.32],[0.77,0.73],[0.13,0.51],[0.25,0.23],[0.22,0.81],[0.37,0.56]], "trail": [1,3,0,5,1,4,5,3,2]},
-    {"name": "Thistle knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Thistle knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.63,0.81],[0.19,0.81],[0.16,0.33],[0.82,0.56],[0.55,0.42],[0.34,0.16]], "trail": [0,1,3,4,1,5,4,0,2]},
-    {"name": "Juniper yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Juniper yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.49,0.37],[0.59,0.66],[0.85,0.41],[0.43,0.79],[0.39,0.17],[0.18,0.32]], "trail": [1,0,2,1,5,0,3,5,4]},
-    {"name": "Harvest loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harvest loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.35,0.38],[0.79,0.51],[0.51,0.69],[0.17,0.79],[0.86,0.83],[0.15,0.15]], "trail": [0,1,2,0,4,1,5,0,3]},
-    {"name": "Bramble path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Bramble path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.51,0.71],[0.72,0.84],[0.34,0.15],[0.68,0.25],[0.81,0.52],[0.26,0.44]], "trail": [1,3,2,4,0,5,3,4,5,2]},
-    {"name": "Fountain bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Fountain bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.79,0.60],[0.74,0.20],[0.51,0.31],[0.12,0.26],[0.25,0.84],[0.68,0.76]], "trail": [0,1,2,0,3,2,4,3,5,2]},
-    {"name": "Lighthouse field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Lighthouse field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.57,0.34],[0.19,0.73],[0.22,0.48],[0.81,0.42],[0.44,0.81],[0.46,0.15]], "trail": [2,1,4,0,3,2,5,4]},
-    {"name": "Kettle walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Kettle walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.36,0.64],[0.58,0.38],[0.37,0.42],[0.84,0.42],[0.85,0.77],[0.16,0.19]], "trail": [0,1,3,0,4,1,5,2,4,3]},
-    {"name": "Cedar ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Cedar ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.72,0.41],[0.42,0.23],[0.22,0.61],[0.86,0.87],[0.43,0.62],[0.23,0.84]], "trail": [0,1,3,0,4,3,5,4,1,2]},
-    {"name": "Silver gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Silver gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.13,0.13],[0.82,0.60],[0.47,0.70],[0.31,0.21],[0.22,0.57],[0.79,0.23]], "trail": [1,3,2,0,4,1,5,3,4,2]},
-    {"name": "Honey lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Honey lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.44,0.22],[0.50,0.66],[0.73,0.24],[0.19,0.39],[0.83,0.51],[0.29,0.82]], "trail": [3,0,1,3,4,0,2,4,1,5]},
-    {"name": "Sparrow knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Sparrow knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.19,0.72],[0.46,0.87],[0.58,0.26],[0.13,0.29],[0.74,0.82],[0.55,0.68]], "trail": [1,0,2,3,0,5,2,4,1,3]},
-    {"name": "Lantern yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Lantern yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.85,0.21],[0.14,0.44],[0.61,0.45],[0.32,0.80],[0.84,0.41],[0.30,0.13]], "trail": [1,2,0,5,1,3,2,5,3,4]},
-    {"name": "Orchard loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Orchard loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.58,0.73],[0.64,0.15],[0.18,0.55],[0.12,0.76],[0.73,0.42],[0.27,0.12]], "trail": [2,0,1,4,2,5,0,3,4,5]},
-    {"name": "Harbor path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harbor path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.77,0.81],[0.54,0.30],[0.16,0.72],[0.64,0.60],[0.39,0.65],[0.15,0.17]], "trail": [0,4,1,2,5,1,3,4,5,3]},
-    {"name": "Meadow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Meadow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.77,0.34],[0.56,0.45],[0.68,0.85],[0.18,0.58],[0.24,0.33],[0.71,0.13]], "trail": [1,2,0,4,1,5,3,2]},
-    {"name": "Garden field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Garden field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.34,0.14],[0.28,0.72],[0.70,0.47],[0.18,0.34],[0.79,0.84],[0.49,0.79]], "trail": [1,0,2,1,3,0,5,2,3,5,4]},
-    {"name": "Willow walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Willow walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.44,0.81],[0.19,0.43],[0.22,0.81],[0.84,0.15],[0.54,0.42],[0.22,0.22]], "trail": [3,0,1,2,4,0,5,3,1,4,5]},
-    {"name": "Copper ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Copper ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.87,0.65],[0.17,0.49],[0.15,0.80],[0.20,0.18],[0.41,0.71],[0.61,0.13]], "trail": [0,1,2,4,0,5,1,3,5,4,1]},
-    {"name": "Pebble gate", "tip": "Trace carefully: a line can only be used once.",
+    {"name": "Pebble gate", "tip": "Trace carefully: a line can only be used once.",  # z4: not ui
      "points": [[0.27,0.56],[0.87,0.71],[0.43,0.69],[0.36,0.15],[0.64,0.23],[0.86,0.19]], "trail": [0,3,1,2,3,4,1,5,2,4,0]},
-    {"name": "Thistle lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Thistle lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.27,0.54],[0.53,0.53],[0.75,0.56],[0.69,0.19],[0.16,0.17],[0.35,0.84]], "trail": [4,0,1,3,0,5,1,4,3,2,5]},
-    {"name": "Juniper knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Juniper knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.71,0.36],[0.17,0.27],[0.37,0.26],[0.78,0.87],[0.78,0.67],[0.38,0.58]], "trail": [0,2,3,5,0,4,1,5,2,4,5]},
-    {"name": "Harvest yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harvest yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.72,0.46],[0.29,0.44],[0.41,0.17],[0.13,0.74],[0.39,0.81],[0.77,0.82]], "trail": [3,1,0,2,1,5,0,4,2,5,4]},
-    {"name": "Bramble loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Bramble loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.61,0.85],[0.47,0.48],[0.73,0.26],[0.81,0.72],[0.31,0.72],[0.23,0.44]], "trail": [0,1,2,0,4,1,3,2,5,4,3]},
-    {"name": "Fountain path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Fountain path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.67,0.79],[0.16,0.67],[0.80,0.27],[0.15,0.14],[0.40,0.61],[0.47,0.33]], "trail": [0,1,3,2,5,0,4,5,3]},
-    {"name": "Lighthouse bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Lighthouse bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.26,0.27],[0.19,0.81],[0.56,0.32],[0.80,0.64],[0.23,0.46],[0.60,0.86]], "trail": [0,2,1,3,2,4,1,5,3,4,5]},
-    {"name": "Kettle field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Kettle field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.16,0.76],[0.12,0.31],[0.56,0.23],[0.83,0.14],[0.44,0.76],[0.79,0.64]], "trail": [1,0,2,3,4,1,5,2,4,5,3]},
-    {"name": "Cedar walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Cedar walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.83,0.50],[0.62,0.30],[0.38,0.12],[0.13,0.43],[0.75,0.71],[0.44,0.66],[0.16,0.16]], "trail": [0,1,3,0,5,1,6,3,5,4,2]},
-    {"name": "Silver ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Silver ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.29,0.19],[0.42,0.62],[0.55,0.86],[0.18,0.45],[0.63,0.44],[0.17,0.85],[0.76,0.69]], "trail": [0,1,2,4,1,3,4,6,1,5,2]},
-    {"name": "Honey gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Honey gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.54,0.72],[0.75,0.43],[0.26,0.58],[0.75,0.84],[0.14,0.28],[0.84,0.24],[0.36,0.25]], "trail": [1,0,2,4,0,6,2,5,6,1,3]},
-    {"name": "Sparrow lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Sparrow lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.75,0.19],[0.64,0.67],[0.80,0.78],[0.37,0.80],[0.24,0.50],[0.28,0.19],[0.84,0.42]], "trail": [1,0,3,4,0,5,1,4,5,6,2]},
-    {"name": "Lantern knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Lantern knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.57,0.65],[0.64,0.30],[0.79,0.82],[0.19,0.64],[0.88,0.13],[0.44,0.15],[0.12,0.18]], "trail": [5,1,0,2,4,5,2,1,3,0,6]},
-    {"name": "Orchard yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Orchard yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.54,0.43],[0.12,0.58],[0.76,0.64],[0.77,0.18],[0.78,0.86],[0.25,0.85],[0.19,0.40]], "trail": [3,0,1,2,0,6,2,3,6,4,5]},
-    {"name": "Harbor loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Harbor loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.17,0.84],[0.74,0.31],[0.45,0.63],[0.39,0.15],[0.15,0.41],[0.45,0.83],[0.66,0.77]], "trail": [1,2,0,5,4,3,1,6,3]},
-    {"name": "Meadow path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Meadow path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.42,0.86],[0.27,0.43],[0.57,0.14],[0.49,0.50],[0.74,0.33],[0.79,0.63],[0.19,0.22]], "trail": [5,0,1,4,0,3,4,5,3,2,6]},
-    {"name": "Garden bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Garden bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.51,0.87],[0.16,0.42],[0.68,0.22],[0.76,0.64],[0.43,0.49],[0.23,0.86],[0.29,0.24]], "trail": [3,5,1,2,0,4,2,6,4,5,6]},
-    {"name": "Willow field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Willow field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.17,0.57],[0.41,0.58],[0.79,0.37],[0.12,0.38],[0.37,0.85],[0.75,0.70],[0.26,0.24]], "trail": [0,4,5,1,2,3,1,6,2,5,6]},
-    {"name": "Copper walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Copper walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.36,0.81],[0.50,0.46],[0.87,0.84],[0.43,0.15],[0.13,0.51],[0.36,0.62],[0.75,0.65]], "trail": [2,5,3,1,4,0,6,3,4,5,6]},
-    {"name": "Pebble ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Pebble ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.84,0.81],[0.20,0.33],[0.14,0.68],[0.56,0.75],[0.66,0.41],[0.45,0.17],[0.21,0.86]], "trail": [0,1,2,4,0,3,1,4,3,6,5]},
-    {"name": "Thistle gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Thistle gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.49,0.45],[0.27,0.74],[0.63,0.82],[0.18,0.14],[0.52,0.65],[0.77,0.19],[0.83,0.46]], "trail": [4,1,0,3,1,2,6,0,5,3,6,5]},
-    {"name": "Juniper lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Juniper lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.55,0.48],[0.56,0.21],[0.31,0.13],[0.75,0.60],[0.19,0.37],[0.47,0.75],[0.16,0.74]], "trail": [3,1,0,4,1,6,0,5,2,4,6,5]},
-    {"name": "Harvest knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Harvest knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.16,0.39],[0.57,0.83],[0.69,0.34],[0.27,0.67],[0.80,0.63],[0.48,0.20],[0.42,0.55]], "trail": [0,3,4,1,2,4,6,1,5,2,6,5]},
-    {"name": "Bramble yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Bramble yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.82,0.45],[0.57,0.59],[0.34,0.67],[0.85,0.82],[0.24,0.23],[0.73,0.18],[0.48,0.24]], "trail": [0,1,3,0,5,6,1,4,2,3]},
-    {"name": "Fountain loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Fountain loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.21,0.77],[0.69,0.49],[0.57,0.88],[0.84,0.78],[0.54,0.22],[0.23,0.29],[0.44,0.69]], "trail": [0,2,1,4,5,1,6,3,5,6,4,2]},
-    {"name": "Lighthouse path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Lighthouse path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.20,0.20],[0.57,0.59],[0.30,0.70],[0.69,0.32],[0.34,0.34],[0.46,0.88],[0.84,0.56]], "trail": [2,0,3,1,4,3,6,1,5,4,6,5]},
-    {"name": "Kettle bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Kettle bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.57,0.30],[0.70,0.66],[0.22,0.58],[0.32,0.17],[0.47,0.73],[0.30,0.82],[0.79,0.33]], "trail": [1,2,0,3,2,4,0,5,2,6,4,3]},
-    {"name": "Cedar field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Cedar field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.28,0.39],[0.31,0.14],[0.13,0.64],[0.68,0.67],[0.52,0.40],[0.12,0.85],[0.34,0.78]], "trail": [1,0,2,3,0,6,2,4,3,6,4,5]},
-    {"name": "Silver walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Silver walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.56,0.52],[0.70,0.26],[0.13,0.18],[0.86,0.57],[0.49,0.18],[0.13,0.87],[0.39,0.73]], "trail": [1,3,0,2,4,0,6,2,5,4,6,5]},
-    {"name": "Honey ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Honey ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.63,0.35],[0.29,0.63],[0.30,0.28],[0.65,0.75],[0.87,0.47],[0.51,0.16],[0.80,0.20]], "trail": [1,0,2,1,3,0,4,3,6,4,1,5]},
-    {"name": "Sparrow gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Sparrow gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.70,0.15],[0.12,0.53],[0.33,0.54],[0.85,0.47],[0.41,0.24],[0.38,0.79],[0.19,0.87]], "trail": [4,0,2,3,0,5,2,4,3,5,1,6]},
-    {"name": "Lantern lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Lantern lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.13,0.64],[0.33,0.19],[0.70,0.77],[0.71,0.46],[0.80,0.21],[0.42,0.55],[0.14,0.20]], "trail": [1,0,2,1,3,2,5,1,4,3,5,0,6]},
-    {"name": "Orchard knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Orchard knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.41,0.70],[0.54,0.45],[0.33,0.42],[0.77,0.32],[0.69,0.75],[0.16,0.16],[0.16,0.86]], "trail": [0,1,3,4,0,6,2,5,1,4,6]},
-    {"name": "Harbor yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Harbor yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.49,0.39],[0.82,0.79],[0.54,0.16],[0.72,0.46],[0.42,0.62],[0.83,0.17],[0.17,0.83]], "trail": [1,0,5,1,3,2,5,3,4,1,6,4,5]},
-    {"name": "Meadow loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Meadow loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.60,0.76],[0.83,0.84],[0.49,0.48],[0.87,0.49],[0.38,0.19],[0.30,0.48],[0.84,0.23]], "trail": [1,2,0,3,2,4,3,6,0,5,4,6,2]},
-    {"name": "Garden path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Garden path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.81,0.51],[0.60,0.23],[0.31,0.39],[0.52,0.78],[0.55,0.58],[0.23,0.66],[0.84,0.75]], "trail": [5,1,0,2,1,4,0,3,2,4,5,3,6]},
-    {"name": "Willow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Willow bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.66,0.42],[0.82,0.30],[0.22,0.37],[0.46,0.14],[0.86,0.55],[0.25,0.79],[0.52,0.74]], "trail": [1,4,6,0,2,3,0,5,2,6,3,5,6]},
-    {"name": "Copper field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Copper field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.28,0.48],[0.67,0.68],[0.53,0.32],[0.73,0.44],[0.34,0.83],[0.17,0.16],[0.63,0.87]], "trail": [3,0,1,2,0,4,1,5,0,6,4,2,5]},
-    {"name": "Pebble walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Pebble walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.41,0.70],[0.55,0.32],[0.84,0.67],[0.66,0.50],[0.32,0.34],[0.14,0.64],[0.79,0.87]], "trail": [2,0,1,5,0,3,4,0,6,3,5,4,6]},
-    {"name": "Thistle ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Thistle ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.19,0.30],[0.44,0.81],[0.64,0.38],[0.86,0.54],[0.37,0.56],[0.52,0.13],[0.70,0.81]], "trail": [0,5,4,1,2,3,1,6,2,4,3,6,4]},
-    {"name": "Juniper gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Juniper gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.55,0.73],[0.25,0.60],[0.70,0.57],[0.83,0.83],[0.77,0.36],[0.28,0.15],[0.53,0.14]], "trail": [4,5,0,1,2,3,0,6,1,5,2,6,5]},
-    {"name": "Harvest lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Harvest lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.36,0.55],[0.73,0.73],[0.23,0.36],[0.64,0.55],[0.70,0.16],[0.87,0.47],[0.54,0.31]], "trail": [0,1,5,2,6,0,3,4,5,6,3]},
-    {"name": "Bramble knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Bramble knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.78,0.64],[0.62,0.37],[0.38,0.73],[0.12,0.19],[0.31,0.44],[0.84,0.15],[0.65,0.82]], "trail": [3,1,0,2,1,4,0,5,1,6,2,4,6]},
-    {"name": "Fountain yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Fountain yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.36,0.86],[0.43,0.34],[0.70,0.42],[0.16,0.79],[0.74,0.17],[0.67,0.64],[0.25,0.42],[0.27,0.61]], "trail": [3,5,0,1,2,0,7,1,4,2,7,5,6]},
-    {"name": "Lighthouse loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Lighthouse loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.76,0.20],[0.22,0.67],[0.83,0.82],[0.63,0.68],[0.25,0.86],[0.27,0.31],[0.57,0.23],[0.69,0.46]], "trail": [1,0,7,1,3,5,1,6,5,7,6,4,2]},
-    {"name": "Kettle path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Kettle path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.74,0.37],[0.58,0.23],[0.20,0.49],[0.33,0.18],[0.58,0.58],[0.77,0.62],[0.64,0.88],[0.45,0.87]], "trail": [1,2,0,4,1,3,2,7,3,4,7,5,6]},
-    {"name": "Cedar bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Cedar bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.19,0.30],[0.25,0.86],[0.80,0.70],[0.85,0.46],[0.54,0.69],[0.28,0.60],[0.34,0.14],[0.63,0.86]], "trail": [6,2,0,3,4,0,5,3,6,4,5,1,7]},
-    {"name": "Silver field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Silver field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.16,0.44],[0.48,0.81],[0.17,0.19],[0.68,0.73],[0.83,0.21],[0.84,0.58],[0.44,0.55],[0.39,0.29]], "trail": [0,2,6,1,4,5,6,3,7,4,6,7,5]},
-    {"name": "Honey walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Honey walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.80,0.20],[0.13,0.65],[0.40,0.30],[0.59,0.87],[0.39,0.85],[0.58,0.44],[0.30,0.55],[0.27,0.13]], "trail": [1,4,5,0,2,3,0,7,6,3,5,6,2]},
-    {"name": "Sparrow ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Sparrow ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.21,0.26],[0.86,0.31],[0.85,0.56],[0.35,0.71],[0.21,0.55],[0.58,0.43],[0.48,0.87],[0.82,0.75]], "trail": [6,1,0,5,1,2,3,5,2,6,5,4,7]},
-    {"name": "Lantern gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Lantern gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.55,0.50],[0.73,0.75],[0.22,0.24],[0.18,0.79],[0.87,0.33],[0.44,0.32],[0.51,0.14],[0.28,0.58]], "trail": [0,3,1,4,0,7,2,6,4,5,7]},
-    {"name": "Orchard lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Orchard lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.27,0.63],[0.21,0.20],[0.56,0.36],[0.80,0.14],[0.83,0.85],[0.60,0.77],[0.42,0.16],[0.16,0.84]], "trail": [2,0,1,2,3,4,2,5,0,6,3,5,7]},
-    {"name": "Harbor knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harbor knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.78,0.64],[0.15,0.67],[0.79,0.12],[0.56,0.13],[0.85,0.41],[0.13,0.33],[0.38,0.20],[0.40,0.81]], "trail": [2,4,5,1,6,4,7,5,6,7,1,0,3]},
-    {"name": "Meadow yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Meadow yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.66,0.82],[0.38,0.72],[0.17,0.13],[0.32,0.33],[0.63,0.22],[0.72,0.62],[0.20,0.65],[0.83,0.34]], "trail": [1,0,3,1,4,3,5,1,7,5,4,6,2]},
-    {"name": "Garden loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Garden loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.71,0.76],[0.42,0.82],[0.54,0.49],[0.71,0.37],[0.28,0.43],[0.38,0.18],[0.82,0.56],[0.21,0.84]], "trail": [5,2,0,1,2,4,0,3,5,4,1,6,2,7]},
-    {"name": "Willow path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Willow path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.68,0.48],[0.20,0.51],[0.59,0.74],[0.26,0.14],[0.47,0.35],[0.63,0.13],[0.27,0.86],[0.86,0.81]], "trail": [2,0,1,2,4,1,6,0,7,2,6,4,5,3]},
-    {"name": "Copper bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Copper bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.76,0.18],[0.28,0.13],[0.76,0.73],[0.39,0.77],[0.51,0.53],[0.76,0.42],[0.20,0.60],[0.30,0.37]], "trail": [0,1,4,2,3,4,5,2,6,3,7,4,6,7]},
-    {"name": "Pebble field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Pebble field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.66,0.63],[0.55,0.44],[0.77,0.33],[0.36,0.75],[0.59,0.23],[0.77,0.86],[0.20,0.54],[0.18,0.17]], "trail": [1,3,0,2,5,0,6,1,7,6,3,5,6,4]},
-    {"name": "Thistle walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Thistle walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.53,0.80],[0.74,0.57],[0.77,0.22],[0.18,0.32],[0.38,0.50],[0.24,0.80],[0.57,0.23],[0.15,0.61]], "trail": [3,4,0,1,4,2,0,5,1,6,0,7,4,6]},
-    {"name": "Juniper ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Juniper ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.86,0.78],[0.36,0.58],[0.56,0.46],[0.81,0.20],[0.26,0.27],[0.16,0.66],[0.48,0.12],[0.56,0.75]], "trail": [0,2,4,1,7,5,4,6,0,3,6,2]},
-    {"name": "Harvest gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Harvest gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.79,0.28],[0.30,0.72],[0.78,0.69],[0.53,0.58],[0.15,0.86],[0.27,0.14],[0.56,0.20],[0.58,0.81]], "trail": [0,7,4,5,1,2,3,1,6,2,5,3,6,5]},
-    {"name": "Bramble lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Bramble lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.79,0.80],[0.74,0.28],[0.51,0.32],[0.18,0.86],[0.44,0.84],[0.59,0.60],[0.34,0.60],[0.43,0.14]], "trail": [2,4,0,1,5,0,6,2,5,4,3,6,1,7]},
-    {"name": "Fountain knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Fountain knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.66,0.34],[0.55,0.67],[0.34,0.80],[0.61,0.14],[0.13,0.43],[0.46,0.49],[0.87,0.48],[0.36,0.26]], "trail": [2,4,1,0,5,2,7,0,6,5,4,7,5,3]},
-    {"name": "Lighthouse yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Lighthouse yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.75,0.12],[0.65,0.75],[0.16,0.31],[0.86,0.72],[0.19,0.69],[0.64,0.48],[0.86,0.30],[0.36,0.44]], "trail": [2,0,5,1,4,5,3,6,1,7,5,6,7,4]},
-    {"name": "Kettle loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Kettle loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.25,0.67],[0.20,0.42],[0.50,0.12],[0.74,0.18],[0.86,0.42],[0.76,0.75],[0.61,0.48],[0.23,0.19]], "trail": [2,0,1,2,6,3,0,5,1,3,5,6,7,4]},
-    {"name": "Cedar path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Cedar path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.17,0.66],[0.66,0.27],[0.61,0.48],[0.70,0.82],[0.83,0.55],[0.37,0.34],[0.44,0.69],[0.88,0.12]], "trail": [6,0,2,3,4,6,2,5,3,6,5,0,1,7]},
-    {"name": "Silver bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Silver bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.45,0.62],[0.74,0.34],[0.77,0.85],[0.71,0.60],[0.20,0.86],[0.42,0.40],[0.54,0.86],[0.31,0.18]], "trail": [2,0,1,3,0,4,3,2,5,3,6,4,5,1,7]},
-    {"name": "Honey field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Honey field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.43,0.69],[0.54,0.32],[0.17,0.28],[0.65,0.86],[0.81,0.46],[0.63,0.65],[0.86,0.26],[0.17,0.88]], "trail": [0,1,2,0,3,7,0,6,1,4,5,1,7,2,5]},
-    {"name": "Sparrow walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Sparrow walk", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.59,0.84],[0.51,0.37],[0.20,0.73],[0.58,0.58],[0.78,0.16],[0.82,0.46],[0.31,0.24],[0.39,0.77]], "trail": [3,0,5,1,4,3,2,6,4,5,3,7,6]},
-    {"name": "Lantern ring", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Lantern ring", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.75,0.41],[0.43,0.84],[0.15,0.32],[0.51,0.47],[0.77,0.14],[0.57,0.19],[0.77,0.86],[0.25,0.60]], "trail": [0,1,3,2,7,1,6,0,5,3,6,5,7,3,4]},
-    {"name": "Orchard gate", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Orchard gate", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.19,0.39],[0.31,0.82],[0.34,0.52],[0.63,0.23],[0.74,0.45],[0.37,0.21],[0.63,0.84],[0.81,0.65]], "trail": [5,0,3,2,4,5,2,6,3,5,6,4,0,1,7]},
-    {"name": "Harbor lane", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harbor lane", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.51,0.36],[0.44,0.65],[0.71,0.68],[0.20,0.80],[0.74,0.24],[0.15,0.53],[0.31,0.12],[0.24,0.36]], "trail": [3,5,0,1,2,0,4,1,7,0,6,4,2,7,6]},
-    {"name": "Meadow knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Meadow knot", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.28,0.24],[0.23,0.74],[0.54,0.28],[0.78,0.67],[0.60,0.48],[0.49,0.73],[0.16,0.55],[0.69,0.15]], "trail": [1,4,0,2,6,0,5,3,4,5,6,3,7,4,6]},
-    {"name": "Garden yard", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Garden yard", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.63,0.30],[0.39,0.47],[0.48,0.87],[0.84,0.40],[0.15,0.17],[0.26,0.76],[0.74,0.83],[0.14,0.48]], "trail": [4,0,1,2,0,6,1,3,2,6,3,5,1,7,5]},
-    {"name": "Willow loop", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Willow loop", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.55,0.67],[0.45,0.36],[0.36,0.74],[0.17,0.22],[0.28,0.56],[0.82,0.44],[0.53,0.17],[0.88,0.14]], "trail": [2,1,0,3,1,4,0,7,1,5,4,3,6,5,7]},
-    {"name": "Copper path", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Copper path", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.85,0.18],[0.26,0.43],[0.58,0.72],[0.86,0.85],[0.45,0.41],[0.36,0.66],[0.54,0.19],[0.34,0.18]], "trail": [5,0,3,2,1,5,4,0,6,2,4,3,6,1,7]},
-    {"name": "Pebble bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Pebble bridge", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.31,0.25],[0.23,0.71],[0.75,0.76],[0.13,0.39],[0.74,0.28],[0.40,0.49],[0.46,0.13],[0.81,0.52]], "trail": [3,1,0,4,5,0,7,1,5,2,6,4,7,5,6,7]},
-    {"name": "Thistle field", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Thistle field", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.82,0.85],[0.15,0.75],[0.25,0.47],[0.46,0.85],[0.73,0.19],[0.87,0.56],[0.56,0.46],[0.25,0.19]], "trail": [0,3,6,0,5,4,2,1,6,2,7,4,6,5]},
-    {"name": "Juniper walk", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Juniper walk", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.42,0.31],[0.78,0.17],[0.70,0.87],[0.66,0.34],[0.21,0.55],[0.19,0.82],[0.45,0.74],[0.81,0.54]], "trail": [1,0,2,3,4,0,6,2,7,3,6,4,5,6,7,4]},
-    {"name": "Harvest ring", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Harvest ring", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.64,0.27],[0.87,0.86],[0.29,0.81],[0.60,0.65],[0.39,0.46],[0.34,0.22],[0.82,0.20],[0.86,0.46]], "trail": [5,0,1,2,0,3,1,7,0,4,2,3,4,7,3,6]},
-    {"name": "Bramble gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Bramble gate", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.37,0.86],[0.85,0.65],[0.17,0.87],[0.18,0.38],[0.60,0.53],[0.58,0.81],[0.70,0.16],[0.27,0.63]], "trail": [0,4,1,5,3,6,1,7,2,4,5,7,4,6,7,3]},
-    {"name": "Fountain lane", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Fountain lane", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.83,0.59],[0.23,0.85],[0.72,0.77],[0.17,0.32],[0.83,0.13],[0.15,0.52],[0.61,0.21],[0.53,0.76]], "trail": [1,5,0,3,2,6,0,7,1,6,3,7,5,6,7,4]},
-    {"name": "Lighthouse knot", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Lighthouse knot", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.15,0.64],[0.40,0.85],[0.54,0.30],[0.74,0.79],[0.81,0.15],[0.82,0.52],[0.17,0.42],[0.41,0.44]], "trail": [2,3,0,1,3,5,0,7,1,5,2,4,5,7,3,6]},
-    {"name": "Kettle yard", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Kettle yard", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.51,0.61],[0.85,0.50],[0.77,0.76],[0.27,0.16],[0.34,0.48],[0.72,0.32],[0.37,0.84],[0.47,0.14]], "trail": [1,2,0,5,2,6,0,7,4,1,6,4,5,7,2,3]},
-    {"name": "Cedar loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",
+    {"name": "Cedar loop", "tip": "Begin at a highlighted dot. The other one is where you finish.",  # z4: not ui
      "points": [[0.88,0.52],[0.50,0.71],[0.26,0.27],[0.78,0.84],[0.19,0.58],[0.54,0.52],[0.30,0.83],[0.86,0.30]], "trail": [2,0,1,2,4,1,3,0,5,2,7,5,3,6,4,5]},
-    {"name": "Silver path", "tip": "The highlighted dots mark where an open trail can start and end.",
+    {"name": "Silver path", "tip": "The highlighted dots mark where an open trail can start and end.",  # z4: not ui
      "points": [[0.31,0.39],[0.77,0.59],[0.63,0.34],[0.79,0.86],[0.31,0.66],[0.17,0.86],[0.48,0.14],[0.60,0.82]], "trail": [5,1,0,2,1,3,0,4,1,7,0,6,7,2,4,7]},
-    {"name": "Honey bridge", "tip": "Start at one of the highlighted end dots.",
+    {"name": "Honey bridge", "tip": "Start at one of the highlighted end dots.",  # z4: not ui
      "points": [[0.51,0.41],[0.15,0.45],[0.22,0.64],[0.15,0.82],[0.54,0.86],[0.19,0.26],[0.62,0.67],[0.86,0.47]], "trail": [4,2,0,1,6,0,7,2,6,3,4,5,6,7]},
-    {"name": "Sparrow field", "tip": "Only the highlighted dots can begin this trail.",
+    {"name": "Sparrow field", "tip": "Only the highlighted dots can begin this trail.",  # z4: not ui
      "points": [[0.86,0.52],[0.26,0.60],[0.21,0.82],[0.51,0.17],[0.46,0.78],[0.22,0.36],[0.83,0.78],[0.60,0.58]], "trail": [2,4,1,3,0,5,3,4,6,0,7,1,6,3,7,5]}
 ]
 

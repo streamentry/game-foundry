@@ -7,19 +7,19 @@ const CORNERS := [0, 4, 20, 24]
 const CENTRE := 12
 
 const IDEA_NAMES := {
-	"water_given": "a shown water square",
-	"ship_inner": "a shown ship square away from the edge",
-	"water_corner": "a shown water square in a corner",
-	"ship_corner": "a shown ship square in a corner",
-	"ship_edge": "a shown ship square on the outer edge, not a corner",
-	"water_centre": "a shown water square in the centre",
-	"ship_centre": "a shown ship square in the centre",
-	"line4_row": "a row whose ship total is four",
-	"line4_col": "a column whose ship total is four",
-	"adjacent_water": "two shown water squares touching side by side",
-	"adjacent_ship": "two shown ship squares touching side by side",
-	"mixed_touch": "a shown ship touching a shown water square side by side",
-	"mixed_diag": "a shown ship and a shown water square touching only diagonally",
+	"water_given": "a shown water square", # z4: not ui
+	"ship_inner": "a shown ship square away from the edge", # z4: not ui
+	"water_corner": "a shown water square in a corner", # z4: not ui
+	"ship_corner": "a shown ship square in a corner", # z4: not ui
+	"ship_edge": "a shown ship square on the outer edge, not a corner", # z4: not ui
+	"water_centre": "a shown water square in the centre", # z4: not ui
+	"ship_centre": "a shown ship square in the centre", # z4: not ui
+	"line4_row": "a row whose ship total is four", # z4: not ui
+	"line4_col": "a column whose ship total is four", # z4: not ui
+	"adjacent_water": "two shown water squares touching side by side", # z4: not ui
+	"adjacent_ship": "two shown ship squares touching side by side", # z4: not ui
+	"mixed_touch": "a shown ship touching a shown water square side by side", # z4: not ui
+	"mixed_diag": "a shown ship and a shown water square touching only diagonally", # z4: not ui
 }
 
 

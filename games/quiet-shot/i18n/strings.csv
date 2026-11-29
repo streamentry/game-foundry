@@ -1,0 +1,101 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+QUIET SHOT  /  MAKE ONE GOOD DECISION,QUIET SHOT  /  MAKE ONE GOOD DECISION
+One shot. Clear them all.,One shot. Clear them all.
+Aim the ball through the round targets. Blue bars reflect it. No timer.,Aim the ball through the round targets. Blue bars reflect it. No timer.
+Reduce motion,Reduce motion
+Turn −5°,Turn −5°
+Turn +5°,Turn +5°
+Fine −1°,Fine −1°
+Fine +1°,Fine +1°
+Adjust the shot by %s degree,Adjust the shot by %s degree
+Adjust the shot by %s degrees,Adjust the shot by %s degrees
+Hint,Hint
+First press shows which way to turn the aim. Press again to move the aim one step.,First press shows which way to turn the aim. Press again to move the aim one step.
+Fire once,Fire once
+Adjust & retry,Adjust & retry
+Next board,Next board
+Copy challenge,Copy challenge
+Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.,Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.
+"Ricochet puzzle with launch point, targets, and blue mirrors","Ricochet puzzle with launch point, targets, and blue mirrors"
+"Tap or drag to aim; use angle buttons for precise aim, then activate Fire.","Tap or drag to aim; use angle buttons for precise aim, then activate Fire."
+Turn off board animations and the celebration burst. Game state is unchanged.,Turn off board animations and the celebration burst. Game state is unchanged.
+BOARD %d OF %d  •  %s,BOARD %d OF %d  •  %s
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+Returns to your place in the journey. Does not change your progress.,Returns to your place in the journey. Does not change your progress.
+Direction: %.0f°,Direction: %.0f°
+Plan your shot,Plan your shot
+"The guide shows your launch direction, not the solution.","The guide shows your launch direction, not the solution."
+All 1 target cleared!,All 1 target cleared!
+All %d targets cleared!,All %d targets cleared!
+%d of 1 target cleared,%d of 1 target cleared
+%d of %d targets cleared,%d of %d targets cleared
+Solved in 1 attempt.,Solved in 1 attempt.
+Solved in %d attempts.,Solved in %d attempts.
+1 reflection.,1 reflection.
+%d reflections.,%d reflections.
+Nice judgment.,Nice judgment.
+The visible blue trail shows what happened. Adjust the angle and try again.,The visible blue trail shows what happened. Adjust the angle and try again.
+Quiet Shot — can you clear every target on board %d?,Quiet Shot — can you clear every target on board %d?
+Challenge text copied where clipboard access is allowed.,Challenge text copied where clipboard access is allowed.
+This aim clears every target. Fire once to finish.,This aim clears every target. Fire once to finish.
+This clears every target. Fire once.,This clears every target. Fire once.
+Tap Hint again for the next step.,Tap Hint again for the next step.
+Aim a little further %s: %s from where you are. Tap Hint again to move the aim.,Aim a little further %s: %s from where you are. Tap Hint again to move the aim.
+Aim moved %s to %.0f°. %s,Aim moved %s to %.0f°. %s
+about %d°,about %d°
+less than 1°,less than 1°
+right,right
+left,left
+Dawn Ridge,Dawn Ridge
+Morning Bay,Morning Bay
+Harbor Light,Harbor Light
+Salt Pier,Salt Pier
+Noon Terrace,Noon Terrace
+Sunlit Quay,Sunlit Quay
+Afternoon Cove,Afternoon Cove
+Golden Field,Golden Field
+Tidal Flats,Tidal Flats
+Sunset Point,Sunset Point
+Amber Dusk,Amber Dusk
+Evening Reach,Evening Reach
+Lantern Shore,Lantern Shore
+Moonrise Bay,Moonrise Bay
+Starlit Pier,Starlit Pier
+Midnight Dune,Midnight Dune
+Frost Hollow,Frost Hollow
+Winter Quay,Winter Quay
+Snow Lantern,Snow Lantern
+Last Light,Last Light
+Previous,Previous

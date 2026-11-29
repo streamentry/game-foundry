@@ -12,7 +12,6 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
-const MODE:String="nonogram"
 const TITLE:String="Nonogram Canvas"
 const SETTINGS_PATH:String="user://settings.json"
 const PAPER:Color=Color("#F7F0E1")
@@ -73,7 +72,7 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.add_theme_color_override("font_color",color)
     return item
 
-func _shape(bg:Color,active:bool,mode:String,raised:bool,hover:Color,pressed:Color)->StyleBoxFlat:
+func _shape(bg:Color,mode:String,raised:bool,hover:Color,pressed:Color)->StyleBoxFlat:
     var shape:=StyleBoxFlat.new()
     var tone:=bg
     if mode=="hover":
@@ -84,8 +83,8 @@ func _shape(bg:Color,active:bool,mode:String,raised:bool,hover:Color,pressed:Col
         tone=PAPER
     shape.bg_color=tone
     var edge:Color=ACCENT if (bg==ACCENT and mode!="disabled") else BORDER
-    shape.border_color=FOCUS if active else edge
-    shape.set_border_width_all(3 if active else 1)
+    shape.border_color=edge
+    shape.set_border_width_all(1)
     shape.set_corner_radius_all(12)
     if raised and mode in ["normal","hover"]:
         shape.shadow_color=Color(0.0,0.0,0.0,0.14)
@@ -93,9 +92,9 @@ func _shape(bg:Color,active:bool,mode:String,raised:bool,hover:Color,pressed:Col
         shape.shadow_offset=Vector2(0.0,2.0)
     return shape
 
-func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,hover:Color=Color(0,0,0,0),pressed:Color=Color(0,0,0,0))->void:
+func _style(item:Button,bg:Color,ink:Color,raised:bool=false,hover:Color=Color(0,0,0,0),pressed:Color=Color(0,0,0,0))->void:
     for mode in ["normal","hover","pressed","disabled"]:
-        item.add_theme_stylebox_override(mode,_shape(bg,active,mode,raised,hover,pressed))
+        item.add_theme_stylebox_override(mode,_shape(bg,mode,raised,hover,pressed))
     var focus:=StyleBoxFlat.new()
     focus.bg_color=Color.TRANSPARENT
     focus.border_color=FOCUS
@@ -108,14 +107,14 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,h
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
     button.text=title
-    button.accessibility_name=title
+    button.accessibility_name=tr(title)
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
     if primary:
-        _style(button,ACCENT,WHITE,false,true,ACCENT_HOVER,ACCENT_PRESSED)
+        _style(button,ACCENT,WHITE,true,ACCENT_HOVER,ACCENT_PRESSED)
     else:
-        _style(button,SOFT,INK,false,true)
+        _style(button,SOFT,INK,true)
     button.add_theme_color_override("font_disabled_color",INK_MUTED)
     button.pressed.connect(cb)
     return button
@@ -170,7 +169,7 @@ func _build_ui()->void:
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to fill in one square."
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
@@ -180,14 +179,14 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_daily_pressed)
-    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
-    reduce_check.accessibility_name="Reduce motion"
+    reduce_check.accessibility_name=tr("Reduce motion")
     reduce_check.custom_minimum_size=Vector2(0,48)
     reduce_check.add_theme_font_size_override("font_size",17)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
@@ -231,22 +230,19 @@ func _load_level()->void:
         old.queue_free()
     cells.clear()
     var n:int=int(level["size"])
-    grid.columns=n+1 if MODE=="nonogram" else n
+    grid.columns=n+1
     var px:int=_cell_px(n)
     var font:int=_clue_font(n)
-    if MODE=="nonogram":
-        grid.add_child(_new_clue("↘",px,font))
-        for col in range(n):
-            grid.add_child(_new_clue(_format_clue(level["cols"][col]),px,font))
+    grid.add_child(_new_clue("↘",px,font))
+    for col in range(n):
+        grid.add_child(_new_clue(_format_clue(level["cols"][col]),px,font))
     for row in range(n):
-        if MODE=="nonogram":
-            grid.add_child(_new_clue(_format_clue(level["rows"][row]),px,font))
+        grid.add_child(_new_clue(_format_clue(level["rows"][row]),px,font))
         for col in range(n):
             var id:int=row*n+col
             var item:=Button.new()
-            item.custom_minimum_size=Vector2(px,px) if MODE=="nonogram" else (
-                Vector2(96,96) if n==3 else Vector2(76,76))
-            item.add_theme_font_size_override("font_size",22 if MODE=="nonogram" else (19 if MODE=="akari" else 25))
+            item.custom_minimum_size=Vector2(px,px)
+            item.add_theme_font_size_override("font_size",22)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
             grid.add_child(item)
@@ -254,10 +250,14 @@ func _load_level()->void:
     _refresh()
 
 func _tap(index:int)->void:
-    if MODE=="akari" and int(Rules.blank(level)[index])==3:return
     motion.press(cells[index])
     if not _set_entry(index,(int(_entries()[index])+1)%3):
         motion.shake(cells[index])
+
+## Board content on screen that is not UI text (translators leave these as they are).
+func localization_exempt()->Array:
+    var board_name:String=str(level.get("name",""))
+    return [] if board_name=="" else [board_name]
 
 ## Every change to a square goes through here, taps and hint reveals alike, so Undo covers both.
 func _set_entry(index:int,next:int)->bool:
@@ -265,13 +265,7 @@ func _set_entry(index:int,next:int)->bool:
     var lines_before:Array=_line_states(_entries())
     history.append(_entries().duplicate())
     if history.size()>60:history.pop_front()
-    var success:bool=false
-    if MODE=="pipe":
-        success=false
-    elif MODE=="sliding":
-        success=false
-    else:
-        success=_write(index,next)
+    var success:bool=_write(index,next)
     if not success:
         history.pop_back()
         return false
@@ -403,7 +397,7 @@ func _record_solve()->void:
     else:
         milestone_line=Milestones.record(str(int(state["level"])),Factory.COUNT)
         if Chapters.is_last_in_chapter(int(state["level"]),Factory.COUNT):
-            milestone_line=(milestone_line+" Chapter complete: %s."%Chapters.name_of(int(state["level"]))).strip_edges()
+            milestone_line=(milestone_line+" "+tr("Chapter complete: %s.")%Chapters.name_of(int(state["level"]))).strip_edges()
     _refresh()
 
 func _badge_text()->String:
@@ -412,19 +406,13 @@ func _badge_text()->String:
         if str(line)!="":parts.append(str(line))
     return "  •  ".join(parts)
 
-func _pipe_mark(kind:String,orientation:int)->String:
-    if kind=="E":return ["↑","→","↓","←"][orientation-1]
-    if kind=="I":return ["│","─"][orientation-1]
-    if kind=="L":return ["└","┌","┐","┘"][orientation-1]
-    return "?"
-
 func _refresh()->void:
     var entries:Array=_entries()
     var daily:bool=_in_daily()
     if daily:
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
-        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
     chapter_label.visible=not daily
     chapter_label.text="" if daily else Chapters.line(int(state["level"]),Factory.COUNT)
     badge_label.text=_badge_text()
@@ -432,60 +420,19 @@ func _refresh()->void:
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(entries[i])
-        var tile:String=""
+        var tile:String="■" if value==1 else ("×" if value==2 else "·")
         var background:Color=SURFACE
         var foreground:Color=INK
-        var fixed:bool=false
-        var highlighted:bool=false
-        if MODE=="nonogram":
-            tile="■" if value==1 else ("×" if value==2 else "·")
-            if value==1:
-                background=ACCENT
-                foreground=WHITE
-        elif MODE=="akari":
-            fixed=value==3
-            if fixed:
-                for pair in level["walls"]:
-                    if int(pair[0])==i:
-                        tile="▣ "+str(pair[1])
-                background=INK
-                foreground=WHITE
-            else:
-                tile="☀" if value==1 else ("×" if value==2 else "·")
-                if value==1:
-                    background=Color("#F4D073")
-                elif false:
-                    background=SOFT
-        elif MODE=="pipe":
-            var kind:String=str(level["types"][i])
-            tile=_pipe_mark(kind,value)+"\n"+("END" if kind=="E" else ("LINE" if kind=="I" else "BEND"))
-            background=SOFT if kind=="E" else WHITE
-        elif MODE=="sliding":
-            tile=" " if value==0 else str(value)
-            if value==0:
-                background=SOFT
-                fixed=true
-            else:
-                highlighted=false
-                background=WHITE if highlighted else SOFT
-                fixed=not highlighted
-        if value>0 and not fixed:filled+=1
+        if value==1:
+            background=ACCENT
+            foreground=WHITE
+        if value>0:filled+=1
         item.text=tile
-        item.disabled=fixed
-        var spoken:String=tile.replace("\n"," ")
-        if MODE=="nonogram":
-            spoken=["unknown","filled","crossed empty"][value]
-        item.accessibility_name="Row %d, column %d, %s"%[
+        var spoken:String=[tr("unknown"),tr("filled"),tr("crossed empty")][value]
+        item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
-        _style(item,background,foreground,highlighted)
-    if MODE=="nonogram":
-        progress_label.text="%d/%d squares marked"%[filled,int(level["size"])*int(level["size"])]
-    elif MODE=="akari":
-        progress_label.text="%d lamps currently placed"%0
-    elif MODE=="sliding":
-        progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
-    else:
-        progress_label.text="Orient all nine tiles into one route."
+        _style(item,background,foreground)
+    progress_label.text=tr("%d/%d squares marked")%[filled,int(level["size"])*int(level["size"])]
     status_label.text=Rules.status(level,entries)
     var solved:bool=Rules.complete(level,entries)
     if not solved:
@@ -568,7 +515,7 @@ func _save()->void:
     if not Progress.save(state):push_warning(TITLE+" failed to save local progress.")
 
 func _share()->void:
-    var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
+    var challenge:String=tr("%s: play puzzle %d")%[TITLE,int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):

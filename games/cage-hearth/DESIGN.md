@@ -31,6 +31,7 @@ paper and moves the accent and ink toward those icon hues.
 | `focus` | `#4A1E14` | 3 px focus ring on every control (high contrast on all surfaces) |
 | `selected` | `#C4E3DD` | Selected empty cell background (also carries a 3 px ink outline) |
 | cage tints | `#EEDCD3` `#F5E9D2` `#E0E8D7` `#E3E4EE` `#F1DFE7` `#E6E2D9` | Cage group backgrounds, cycled by cage serial |
+| `fixed` | `#E8D2BE` | Given (fixed) cell background |
 
 **WCAG 2.2 contrast ratios (computed):**
 - `ink` on `surface` 14.12:1; `ink` on `bg` 13.03:1; `ink` on `surface_alt` 11.35:1 (all ≥ 4.5:1)

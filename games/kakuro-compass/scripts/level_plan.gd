@@ -8,19 +8,19 @@ const IDEA_ORDER := ["short", "forced_pair", "forced_long", "cross_force", "size
 		"sparse", "big_sum", "dense", "size7", "run5", "crowded", "double_cross"]
 
 const IDEA_NAMES := {
-	"short": "two- and three-square runs (the core rule on the smallest board)",
-	"forced_pair": "a two-square run whose sum fixes both digits (3 is 1 and 2)",
-	"forced_long": "a run of three or more squares whose sum fixes its digits (6 is 1, 2 and 3)",
-	"cross_force": "a square whose across and down runs leave it only one digit",
-	"size6": "6 by 6 boards",
-	"run4": "four-square runs",
-	"big_sum": "a run sum of 30 or more",
-	"dense": "a dense grid (at least 60 percent of the inner squares open)",
-	"size7": "7 by 7 boards",
-	"run5": "five-square runs",
-	"crowded": "a grid with 11 or more clue runs",
-	"double_cross": "two squares whose across and down runs each leave one digit",
-	"sparse": "a sparse grid (at most half the inner squares open)",
+	"short": "two- and three-square runs (the core rule on the smallest board)", # z4: not ui
+	"forced_pair": "a two-square run whose sum fixes both digits (3 is 1 and 2)", # z4: not ui
+	"forced_long": "a run of three or more squares whose sum fixes its digits (6 is 1, 2 and 3)", # z4: not ui
+	"cross_force": "a square whose across and down runs leave it only one digit", # z4: not ui
+	"size6": "6 by 6 boards", # z4: not ui
+	"run4": "four-square runs", # z4: not ui
+	"big_sum": "a run sum of 30 or more", # z4: not ui
+	"dense": "a dense grid (at least 60 percent of the inner squares open)", # z4: not ui
+	"size7": "7 by 7 boards", # z4: not ui
+	"run5": "five-square runs", # z4: not ui
+	"crowded": "a grid with 11 or more clue runs", # z4: not ui
+	"double_cross": "two squares whose across and down runs each leave one digit", # z4: not ui
+	"sparse": "a sparse grid (at most half the inner squares open)", # z4: not ui
 }
 
 

@@ -8,15 +8,15 @@ const IDEA_ORDER := ["size4", "size5", "ends_across", "dense_corners", "both_end
 		"corners_all_wrong", "straights_all_wrong", "one_tile_right", "ends_same_edge"]
 
 const IDEA_NAMES := {
-	"size4": "4 by 4 boards",
-	"size5": "5 by 5 boards",
-	"ends_across": "the two ends sit at least a board side apart",
-	"dense_corners": "corner pieces make up two thirds of the board",
-	"both_ends_inside": "both ends sit away from the edge",
-	"one_tile_right": "exactly one piece starts in its answer orientation",
-	"corners_all_wrong": "every corner piece starts in the wrong orientation",
-	"straights_all_wrong": "every straight piece starts in the wrong orientation",
-	"ends_same_edge": "both ends sit on the same edge of the board",
+	"size4": "4 by 4 boards",  # z4: not ui
+	"size5": "5 by 5 boards",  # z4: not ui
+	"ends_across": "the two ends sit at least a board side apart",  # z4: not ui
+	"dense_corners": "corner pieces make up two thirds of the board",  # z4: not ui
+	"both_ends_inside": "both ends sit away from the edge",  # z4: not ui
+	"one_tile_right": "exactly one piece starts in its answer orientation",  # z4: not ui
+	"corners_all_wrong": "every corner piece starts in the wrong orientation",  # z4: not ui
+	"straights_all_wrong": "every straight piece starts in the wrong orientation",  # z4: not ui
+	"ends_same_edge": "both ends sit on the same edge of the board",  # z4: not ui
 }
 
 

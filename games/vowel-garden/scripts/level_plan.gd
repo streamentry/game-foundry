@@ -6,20 +6,20 @@ extends RefCounted
 ## vowels in one word, a double vowel, and a word of six letters or more.
 
 const Words=preload("res://scripts/accept_words.gd")
-const VOWELS:String="AEIOU"
+const VOWELS:String="AEIOU" # z4: not ui
 const IDEA_NAMES:Dictionary={
-    "starts_vowel": "a word that starts with a missing vowel",
-    "ends_vowel": "a word that ends with a missing vowel",
-    "ambiguous": "a word with two accepted fills",
-    "dense_7": "seven or more missing vowels",
-    "word_7": "a word of seven or more letters",
-    "three_in_word": "three missing vowels in one word",
-    "given_word": "a word with no missing vowel",
-    "word_8": "a word of eight letters",
-    "dense_9": "nine or more missing vowels",
-    "phrase_6_words": "a phrase of six or more words",
-    "dense_12": "twelve or more missing vowels",
-    "phrase_9_words": "a phrase of nine or more words",
+    "starts_vowel": "a word that starts with a missing vowel", # z4: not ui
+    "ends_vowel": "a word that ends with a missing vowel", # z4: not ui
+    "ambiguous": "a word with two accepted fills", # z4: not ui
+    "dense_7": "seven or more missing vowels", # z4: not ui
+    "word_7": "a word of seven or more letters", # z4: not ui
+    "three_in_word": "three missing vowels in one word", # z4: not ui
+    "given_word": "a word with no missing vowel", # z4: not ui
+    "word_8": "a word of eight letters", # z4: not ui
+    "dense_9": "nine or more missing vowels", # z4: not ui
+    "phrase_6_words": "a phrase of six or more words", # z4: not ui
+    "dense_12": "twelve or more missing vowels", # z4: not ui
+    "phrase_9_words": "a phrase of nine or more words", # z4: not ui
 }
 
 static var _words:PackedStringArray=PackedStringArray()

@@ -12,7 +12,7 @@ const Rules = preload("res://scripts/trail_rules.gd")
 
 static func next_hint(level: Dictionary, path: Array) -> Dictionary:
     if Rules.complete(level, path):
-        return {"kind": "none", "cells": [], "area": [], "text": "Every line is connected."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every line is connected.")}
     if path.is_empty():
         return _start_hint(level)
     var broken := _first_broken(level, path)
@@ -113,12 +113,12 @@ static func _start_hint(level: Dictionary) -> Dictionary:
             best = int(node)
     var text := ""
     if odd.size() == 2:
-        text = "Start at dot %s, one of the two highlighted end dots. An open trail must begin at one of them." % letter(best)
+        text = _t("Start at dot %s, one of the two highlighted end dots. An open trail must begin at one of them.") % letter(best)
     else:
-        text = "Start at dot %s. A loop can begin at any dot that has lines." % letter(best)
+        text = _t("Start at dot %s. A loop can begin at any dot that has lines.") % letter(best)
     return {"kind": "reveal", "cells": [best], "area": [best], "edge": [],
         "text": text,
-        "reveal_text": "Dot %s is where the trail starts." % letter(best)}
+        "reveal_text": _t("Dot %s is where the trail starts.") % letter(best)}
 
 
 static func _next_line_hint(level: Dictionary, path: Array) -> Dictionary:
@@ -138,7 +138,7 @@ static func _next_line_hint(level: Dictionary, path: Array) -> Dictionary:
             unsafe.append(target)
     if safe.is_empty():
         return {"kind": "none", "cells": [], "area": [],
-            "text": "Choose another connected dot."}
+            "text": _t("Choose another connected dot.")}
     var target := -1
     var best_degree := 1 << 30
     for node in safe:
@@ -146,17 +146,22 @@ static func _next_line_hint(level: Dictionary, path: Array) -> Dictionary:
         if degree < best_degree:
             best_degree = degree
             target = int(node)
-    var text := "From %s, go to %s next." % [letter(from), letter(target)]
+    var text := _t("From %s, go to %s next.") % [letter(from), letter(target)]
     if not unsafe.is_empty():
         var lost := _stranded(level, path, int(unsafe[0]))
-        if lost > 0:
-            text += " Going to %s would strand %d %s." % [letter(int(unsafe[0])), lost,
-                "line" if lost == 1 else "lines"]
+        var blocked := letter(int(unsafe[0]))
+        if lost == 1:
+            text = _t("From %s, go to %s next. Going to %s would strand %d line.") % [
+                letter(from), letter(target), blocked, lost]
+        elif lost > 1:
+            text = _t("From %s, go to %s next. Going to %s would strand %d lines.") % [
+                letter(from), letter(target), blocked, lost]
         else:
-            text += " Going to %s would leave the lines with no way to finish." % letter(int(unsafe[0]))
+            text = _t("From %s, go to %s next. Going to %s would leave the lines with no way to finish.") % [
+                letter(from), letter(target), blocked]
     return {"kind": "reveal", "cells": [target], "area": [from, target],
         "edge": [from, target], "text": text,
-        "reveal_text": "The next line goes from %s to %s." % [letter(from), letter(target)]}
+        "reveal_text": _t("The next line goes from %s to %s.") % [letter(from), letter(target)]}
 
 
 ## Lines that could no longer be reached if the trail moved on to `target`.
@@ -183,9 +188,16 @@ static func _stranded(level: Dictionary, path: Array, target: int) -> int:
 static func _mistake(path: Array, broken: int) -> Dictionary:
     if broken == 0:
         return {"kind": "mistake", "cells": [int(path[0])], "area": [int(path[0])], "edge": [],
-            "text": "Dot %s cannot start a trail through every line. Undo it." % letter(int(path[0]))}
+            "text": _t("Dot %s cannot start a trail through every line. Undo it.") % letter(int(path[0]))}
     var a: int = int(path[broken - 1])
     var b: int = int(path[broken])
-    var tail := " Undo this line." if broken == path.size() - 1 else " Undo back to before it."
+    var text_format := _t("The line %s to %s leaves some lines impossible to finish. Undo this line.") \
+        if broken == path.size() - 1 \
+        else _t("The line %s to %s leaves some lines impossible to finish. Undo back to before it.")
     return {"kind": "mistake", "cells": [a, b], "area": [a, b], "edge": [a, b],
-        "text": "The line %s to %s leaves some lines impossible to finish.%s" % [letter(a), letter(b), tail]}
+        "text": text_format % [letter(a), letter(b)]}
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

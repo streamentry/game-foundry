@@ -9,13 +9,13 @@ const TECHS := ["core", "sandwich", "pair"]
 const DENSE_PERCENT := 33
 
 const IDEA_NAMES := {
-    "core": "the basic rule: shaded squares never touch, a white number shades its other copies in its row and column, and the white squares stay connected",
-    "sandwich": "a number between two matching numbers in a line stays white",
-    "pair": "two matching numbers side by side in a line: every other copy in that line is shaded",
-    "size5": "a 5 by 5 board",
-    "size6": "a 6 by 6 board",
-    "size7": "a 7 by 7 board",
-    "dense": "the answer shades at least a third of the squares",
+    "core": "the basic rule: shaded squares never touch, a white number shades its other copies in its row and column, and the white squares stay connected", # z4: not ui
+    "sandwich": "a number between two matching numbers in a line stays white", # z4: not ui
+    "pair": "two matching numbers side by side in a line: every other copy in that line is shaded", # z4: not ui
+    "size5": "a 5 by 5 board", # z4: not ui
+    "size6": "a 6 by 6 board", # z4: not ui
+    "size7": "a 7 by 7 board", # z4: not ui
+    "dense": "the answer shades at least a third of the squares", # z4: not ui
 }
 
 

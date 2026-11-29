@@ -16,11 +16,11 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-	return NAMES[index_of(level)]
+	return str(TranslationServer.translate(NAMES[index_of(level)]))
 
 
 static func line(level: int, count: int) -> String:
-	return "Chapter %d of %d · %s" % [index_of(level) + 1, _chapter_count(count), name_of(level)]
+	return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, _chapter_count(count), name_of(level)]
 
 
 static func is_last_in_chapter(level: int, count: int) -> bool:

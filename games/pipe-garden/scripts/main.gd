@@ -14,7 +14,7 @@ const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
 const MODE:String="pipe"
-const TITLE:String="Pipe Garden"
+const TITLE:String="Pipe Garden"  # z4: not ui
 const SETTINGS_PATH:String="user://settings.json"
 const PAPER:Color=Color("#F3EEDD")
 const INK:Color=Color("#1E3A2B")
@@ -97,13 +97,11 @@ func _shape(bg:Color,border:Color,border_px:int,shadow:int)->StyleBoxFlat:
     shape.shadow_offset=Vector2(0,2 if shadow>0 else 0)
     return shape
 
-func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
-    var border:=ACCENT if active else EDGE
-    var border_px:=3 if active else 1
+func _style(item:Button,bg:Color,ink:Color)->void:
     var lighter:=bg.lightened(0.04)
     var darker:=bg.darkened(0.06)
-    item.add_theme_stylebox_override("normal",_shape(bg,border,border_px,2))
-    item.add_theme_stylebox_override("hover",_shape(lighter,border,border_px,2))
+    item.add_theme_stylebox_override("normal",_shape(bg,EDGE,1,2))
+    item.add_theme_stylebox_override("hover",_shape(lighter,EDGE,1,2))
     item.add_theme_stylebox_override("pressed",_shape(darker,ACCENT,3,0))
     item.add_theme_stylebox_override("disabled",_shape(SOFT,EDGE,1,0))
     var focus:=StyleBoxFlat.new()
@@ -121,7 +119,7 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
     button.text=title
-    button.accessibility_name=title
+    button.accessibility_name=tr(title)
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
@@ -178,13 +176,13 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to turn one pipe into place."
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to turn one pipe into place.")
     actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
-    reduce_toggle.accessibility_name="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
     reduce_toggle.custom_minimum_size=Vector2(0,48)
     reduce_toggle.add_theme_font_size_override("font_size",16)
     reduce_toggle.add_theme_color_override("font_color",INK)
@@ -200,21 +198,12 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
-
-func _new_clue(text_value:String)->Button:
-    var button:=Button.new()
-    button.text=text_value
-    button.disabled=true
-    button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",16)
-    _style(button,SOFT,INK)
-    return button
 
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
@@ -226,20 +215,13 @@ func _load_level()->void:
     cells.clear()
     HintLog.reset_pending()
     var n:int=int(level["size"])
-    grid.columns=n+1 if MODE=="nonogram" else n
-    if MODE=="nonogram":
-        grid.add_child(_new_clue("↘"))
-        for col in range(5):
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["cols"][col].map(func(k):return str(k))))))
+    grid.columns=n
     for row in range(n):
-        if MODE=="nonogram":
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["rows"][row].map(func(k):return str(k))))))
         for col in range(n):
             var id:int=row*n+col
-            var item:Button=PipeTile.new() if MODE=="pipe" else Button.new()
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else (
-                Vector2(96,96) if n==3 else (Vector2(76,76) if n==4 else Vector2(64,64)))
-            item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
+            var item:Button=PipeTile.new()
+            item.custom_minimum_size=Vector2(96,96) if n==3 else (Vector2(76,76) if n==4 else Vector2(64,64))
+            item.add_theme_font_size_override("font_size",25)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
             grid.add_child(item)
@@ -248,7 +230,6 @@ func _load_level()->void:
     motion.stagger_in(cells)
 
 func _tap(index:int)->void:
-    if MODE=="akari" and int(Rules.blank(level)[index])==3:return
     _turn(index,1)
 
 ## Turns one tile `presses` times as a single undo step (a hint may need several).
@@ -257,14 +238,8 @@ func _turn(index:int,presses:int)->void:
     if history.size()>60:history.pop_front()
     var success:bool=false
     var was_solved:bool=Rules.complete(level,state["entries"])
-    if MODE=="pipe":
-        for _press in range(presses):
-            success=Progress.rotate(state,index)
-    elif MODE=="sliding":
-        success=false
-    else:
-        var next:int=(int(state["entries"][index])+1)%3
-        success=false
+    for _press in range(presses):
+        success=Progress.rotate(state,index)
     if not success:
         history.pop_back()
         return
@@ -277,8 +252,7 @@ func _turn(index:int,presses:int)->void:
     HintLog.reset_pending()
     _save()
     _refresh()
-    if MODE=="pipe":
-        (cells[index] as PipeTile).turn(motion.reduced_motion)
+    (cells[index] as PipeTile).turn(motion.reduced_motion)
     motion.press(cells[index])
     motion.pop(cells[index])
     if newly_solved:
@@ -295,7 +269,7 @@ func _on_solved()->void:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
         var number:int=int(state["level"])+1
         if Chapters.is_last_in_chapter(number,Factory.COUNT):
-            solve_note=(solve_note+" " if solve_note!="" else "")+"Chapter complete: %s."%Chapters.name_of(number)
+            solve_note=(solve_note+" " if solve_note!="" else "")+tr("Chapter complete: %s.")%Chapters.name_of(number)
 
 func _hint()->void:
     var index:int=int(state["level"])
@@ -392,71 +366,28 @@ func _previous()->void:
 
 func _refresh()->void:
     if _in_daily():
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
-        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
     chapter_label.visible=not _in_daily()
     chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if chapter_label.visible else ""
     _refresh_badges()
     _refresh_daily()
-    var filled:int=0
-    var water:Array=Rules.connected(level,state["entries"]) if MODE=="pipe" else []
+    var water:Array=Rules.connected(level,state["entries"])
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
-        var tile:String=""
-        var background:Color=WHITE
-        var foreground:Color=INK
-        var fixed:bool=false
-        var highlighted:bool=false
-        if MODE=="nonogram":
-            tile="■" if value==1 else ("×" if value==2 else "·")
-            if value==1:
-                background=ACCENT
-                foreground=WHITE
-        elif MODE=="akari":
-            fixed=value==3
-            if fixed:
-                for pair in level["walls"]:
-                    if int(pair[0])==i:
-                        tile="▣ "+str(pair[1])
-                background=INK
-                foreground=WHITE
-            else:
-                tile="☀" if value==1 else ("×" if value==2 else "·")
-                if value==1:
-                    background=Color("#F4D073")
-                elif false:
-                    background=SOFT
-        elif MODE=="pipe":
-            var kind:String=str(level["types"][i])
-            (item as PipeTile).set_piece(kind,value,bool(water[i]))
-            tile={"E":"end pipe","I":"straight pipe","L":"corner pipe"}.get(kind,"pipe")+(", carries water" if water[i] else ", not connected yet")
-            background=SOFT if kind=="E" else WHITE
-        elif MODE=="sliding":
-            tile=" " if value==0 else str(value)
-            if value==0:
-                background=SOFT
-                fixed=true
-            else:
-                highlighted=false
-                background=WHITE if highlighted else SOFT
-                fixed=not highlighted
-        if value>0 and not fixed:filled+=1
-        item.text="" if MODE=="pipe" else tile
-        item.disabled=fixed
-        item.accessibility_name="Row %d, column %d, %s"%[
+        var kind:String=str(level["types"][i])
+        (item as PipeTile).set_piece(kind,value,bool(water[i]))
+        var piece_name:String={"E":"end pipe","I":"straight pipe","L":"corner pipe"}.get(kind,"pipe")
+        var tile:String=(tr("%s, carries water") if water[i] else tr("%s, not connected yet"))%tr(piece_name)
+        item.text=""
+        item.disabled=false
+        item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,tile.replace("\n"," ")]
         item.tooltip_text=item.accessibility_name
-        _style(item,background,foreground,highlighted)
-    if MODE=="nonogram":
-        progress_label.text="%d/25 squares marked"%filled
-    elif MODE=="akari":
-        progress_label.text="%d lamps currently placed"%0
-    elif MODE=="sliding":
-        progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
-    else:
-        progress_label.text="Orient all %d tiles into one route."%(int(level["size"])*int(level["size"]))
+        _style(item,SOFT if kind=="E" else WHITE,INK)
+    progress_label.text=tr("Orient all %d tiles into one route.")%(int(level["size"])*int(level["size"]))
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     if solved and HintLog.used(_level_key())>0:
@@ -479,7 +410,7 @@ func _refresh_badges()->void:
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"
     daily_button.text=caption
-    daily_button.accessibility_name=caption
+    daily_button.accessibility_name=tr(caption)
     daily_label.text=Daily.status_text(Daily.today())
 
 func _save()->void:
@@ -488,11 +419,16 @@ func _save()->void:
     if _in_daily():
         DailyBoard.save(Daily.today(),true,state)
 
+## Board content that is not UI text: the current board's name, shown in the heading.
+func localization_exempt()->Array:
+    var board_name:String=str(level.get("name",""))
+    return [] if board_name=="" else [board_name]
+
 func _share()->void:
-    var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
+    var challenge:String=tr("Pipe Garden: play puzzle %d")%(int(state["level"])+1)
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             challenge+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(challenge)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=tr("Challenge text prepared where clipboard access allows.")

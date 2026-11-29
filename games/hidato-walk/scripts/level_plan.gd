@@ -4,20 +4,20 @@ extends RefCounted
 ## tools/levelgen/hidato-walk.py ideas_of(). The schedule itself is checked in tests/test_level_plan.gd.
 
 const IDEA_NAMES := {
-    "diag": "The path needs a diagonal step.",
-    "gap2": "Two missing numbers in a row between clues.",
-    "turnback": "The path folds back along one axis.",
-    "size5": "A 5 by 5 board.",
-    "corner": "Number 1 sits in a corner square.",
-    "clue_2": "Number 2 is shown as a clue.",
-    "size6": "A 6 by 6 board.",
-    "sparse": "A third or fewer of the squares are clues.",
-    "gap4": "Four missing numbers in a row between clues.",
-    "gap6": "Six missing numbers in a row between clues.",
-    "zigzag": "Two diagonal steps in a row.",
-    "clue_4": "Number 4 is shown as a clue.",
-    "corner_both": "Number 1 and the last number both sit in corners.",
-    "clue_nm1": "The number before the last is shown as a clue.",
+    "diag": "The path needs a diagonal step.", # z4: not ui
+    "gap2": "Two missing numbers in a row between clues.", # z4: not ui
+    "turnback": "The path folds back along one axis.", # z4: not ui
+    "size5": "A 5 by 5 board.", # z4: not ui
+    "corner": "Number 1 sits in a corner square.", # z4: not ui
+    "clue_2": "Number 2 is shown as a clue.", # z4: not ui
+    "size6": "A 6 by 6 board.", # z4: not ui
+    "sparse": "A third or fewer of the squares are clues.", # z4: not ui
+    "gap4": "Four missing numbers in a row between clues.", # z4: not ui
+    "gap6": "Six missing numbers in a row between clues.", # z4: not ui
+    "zigzag": "Two diagonal steps in a row.", # z4: not ui
+    "clue_4": "Number 4 is shown as a clue.", # z4: not ui
+    "corner_both": "Number 1 and the last number both sit in corners.", # z4: not ui
+    "clue_nm1": "The number before the last is shown as a clue.", # z4: not ui
 }
 
 

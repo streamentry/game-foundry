@@ -13,7 +13,7 @@ const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
 const SETTINGS_PATH:String="user://settings.json"
-const TITLE:String="Word Ladder Lane"
+const TITLE:String="Word Ladder Lane" # z4: not ui
 # Palette matched to icon.png: warm brown ground, wooden rails, cream tiles, gold change.
 const GROUND:Color=Color("#66401F")
 const RAIL:Color=Color("#C68B4F")
@@ -112,7 +112,7 @@ func _button(message:String,callback:Callable,variant:String="secondary")->Butto
     item.custom_minimum_size=Vector2(0,58)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",19)
-    item.accessibility_name=message
+    item.accessibility_name=tr(message)
     _style(item,variant)
     item.pressed.connect(callback)
     return item
@@ -166,7 +166,7 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
         var tile:=_tile(letter,changed,empty)
         row.add_child(tile)
         tiles.append(tile)
-    row.accessibility_name="%s %s"%[caption,word if not empty else "not filled yet"]
+    row.accessibility_name="%s %s"%[caption,word if not empty else tr("not filled yet")]
     shown_words.add_child(row)
     return tiles
 
@@ -233,7 +233,7 @@ func _build_ui()->void:
     commands.add_child(undo_button)
     commands.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to fill in one step."
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one step.")
     commands.add_child(hint_button)
     column.add_child(commands)
     var nav:=_row()
@@ -243,7 +243,7 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16,SURFACE_ALT)
     column.add_child(daily_label)
@@ -251,7 +251,7 @@ func _build_ui()->void:
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.custom_minimum_size=Vector2(0,48)
-    reduce_toggle.accessibility_name="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
     reduce_toggle.add_theme_font_size_override("font_size",17)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
         reduce_toggle.add_theme_color_override(mode,SURFACE)
@@ -329,7 +329,7 @@ func _on_solved()->void:
         var board:int=int(state["level"])+1
         var parts:PackedStringArray=[]
         if Chapters.is_last_in_chapter(board,Factory.COUNT):
-            parts.append("Chapter complete: %s."%Chapters.name_of(board))
+            parts.append(tr("Chapter complete: %s.")%Chapters.name_of(board))
         var badge:String=Milestones.record(str(int(state["level"])),Factory.COUNT)
         if badge!="":parts.append(badge)
         solve_note=" ".join(parts)
@@ -438,11 +438,11 @@ func _clear(node:Node)->void:
 
 func _refresh()->void:
     if _in_daily():
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
         chapter_label.text=""
         chapter_label.visible=false
     else:
-        heading.text="CHALLENGE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
         chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
         chapter_label.visible=true
     _refresh_badges()
@@ -461,11 +461,11 @@ func _refresh()->void:
         if value>0:
             filled+=1
             var word:String=str(level["words"][value-1])
-            ladder_rows.append(_word_row("STEP %d"%(id+1),word,previous,false))
+            ladder_rows.append(_word_row(tr("STEP %d")%(id+1),word,previous,false))
             previous=word
         else:
-            ladder_rows.append(_word_row("STEP %d"%(id+1),"",previous,true))
-    guidance.text="%d/%d moves used. The outlined gold letter is the one that changed."%[filled,int(level["moves"])]
+            ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
+    guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
     var allowed:Array=Rules.options(level,state["entries"])
     for id in allowed:
         var label:String=str(level["words"][int(id)-1])
@@ -473,12 +473,12 @@ func _refresh()->void:
         choices.add_child(button)
         choice_buttons[int(id)]=button
     if allowed.is_empty() and not Rules.complete(level,state["entries"]):
-        guidance.text+="\nNo legal continuation. Undo your last choice."
+        guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
     var key:=_level_key()
     var solved:bool=Rules.complete(level,state["entries"])
     if solved:
-        status_label.text="Solved! "+status_label.text
+        status_label.text=tr("Solved! %s")%status_label.text
         if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved
@@ -494,10 +494,18 @@ func _refresh_badges()->void:
     badge_label.text="  •  ".join(parts)
 
 func _refresh_daily()->void:
-    var caption:="Back to my boards" if _in_daily() else "Today's board"
+    var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")
     daily_button.text=caption
     daily_button.accessibility_name=caption
     daily_label.text=Daily.status_text(Daily.today())
+
+## Board content on screen that is not UI text: the board name and its word cards.
+func localization_exempt()->Array:
+    var out:Array=[]
+    if level.is_empty():return out
+    for item in [level.get("name",""),level.get("start",""),level.get("goal","")]+level.get("words",[]):
+        if str(item)!="":out.append(str(item))
+    return out
 
 func _save()->void:
     if _in_daily() and not DailyBoard.save(Daily.today(),true,state):
@@ -506,10 +514,10 @@ func _save()->void:
     if not Progress.save(saved):push_warning(TITLE+" failed to save progress locally.")
 
 func _share()->void:
-    var message:String=TITLE+": can you solve challenge %d?"%(int(state["level"])+1)
+    var message:String=tr("%s: can you solve challenge %d?")%[TITLE,int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=tr("Challenge text prepared where clipboard access allows.")

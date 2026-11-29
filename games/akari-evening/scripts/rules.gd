@@ -109,16 +109,16 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "All white squares lit, and no lamps see each other."
-    if not no_collision(level,entries):return "Two lamps see each other. Put a wall or move one lamp."
+    if complete(level,entries):return str(TranslationServer.translate("All white squares lit, and no lamps see each other."))
+    if not no_collision(level,entries):return str(TranslationServer.translate("Two lamps see each other. Put a wall or move one lamp."))
     var n:int=size_of(level)
     var walls:Dictionary=wall_map(level)
     for p in walls:
         var actual:int=0
         for q in neighbors(int(p),n):
             if int(entries[q])==1:actual+=1
-        if actual>int(walls[p]):return "A numbered wall has more bulbs than allowed."
-    return "Illuminate every unblocked white cell. Meet the wall counts."
+        if actual>int(walls[p]):return str(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
+    return str(TranslationServer.translate("Illuminate every unblocked white cell. Meet the wall counts."))
 
 ## Exhaustive backtracking solver. Every open cell is decided lamp or not-lamp
 ## in row-major order. Branches are pruned only when no solution can exist:

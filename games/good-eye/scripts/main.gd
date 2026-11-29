@@ -104,6 +104,11 @@ func _on_reduce_motion_toggled(value: bool) -> void:
     _write_reduce_motion(value)
 
 
+## Board content on screen that is not UI text. Good Eye shows no level or shape name.
+func localization_exempt() -> Array:
+    return []
+
+
 func _set_status(text_value: String, is_error: bool = false) -> void:
     status_label.text = text_value
     status_label.add_theme_color_override("font_color", ERROR if is_error else MUTED)
@@ -148,7 +153,7 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = text_value
-    item.accessibility_name = text_value
+    item.accessibility_name = tr(text_value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.focus_mode = Control.FOCUS_ALL
@@ -203,6 +208,13 @@ func _row() -> HBoxContainer:
     row.add_theme_constant_override("separation", 8)
     return row
 
+## Button row that wraps onto a second line when the text is longer (QA Z4).
+func _wrap_row() -> HFlowContainer:
+    var row := HFlowContainer.new()
+    row.add_theme_constant_override("h_separation", 8)
+    row.add_theme_constant_override("v_separation", 8)
+    return row
+
 
 func _build_view() -> void:
     var background := ColorRect.new()
@@ -236,7 +248,7 @@ func _build_view() -> void:
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
-    var modes := _row()
+    var modes := _wrap_row()
     column.add_child(modes)
     levels_button = _button("Levels", _switch_mode.bind("levels"))
     practice_button = _button("Practice", _switch_mode.bind("practice"))
@@ -259,8 +271,8 @@ func _build_view() -> void:
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = "Shape with adjustable dividing line"
-    board.accessibility_description = "Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut."
+    board.accessibility_name = tr("Shape with adjustable dividing line")
+    board.accessibility_description = tr("Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut.")
     column.add_child(board)
 
     result_label = _label("", 24, INK, true)
@@ -268,16 +280,16 @@ func _build_view() -> void:
     detail_label = _label("", 16, MUTED, true)
     column.add_child(detail_label)
 
-    var fine_controls := _row()
+    var fine_controls := _wrap_row()
     column.add_child(fine_controls)
     var move_back := _button("Move −", _move.bind(-0.03))
-    move_back.accessibility_description = "Move the cut toward side B."
+    move_back.accessibility_description = tr("Move the cut toward side B.")
     var turn_back := _button("Turn −", _rotate.bind(-10.0))
-    turn_back.accessibility_description = "Rotate the cutting line ten degrees counterclockwise."
+    turn_back.accessibility_description = tr("Rotate the cutting line ten degrees counterclockwise.")
     var turn_forward := _button("Turn +", _rotate.bind(10.0))
-    turn_forward.accessibility_description = "Rotate the cutting line ten degrees clockwise."
+    turn_forward.accessibility_description = tr("Rotate the cutting line ten degrees clockwise.")
     var move_forward := _button("Move +", _move.bind(0.03))
-    move_forward.accessibility_description = "Move the cut toward side A."
+    move_forward.accessibility_description = tr("Move the cut toward side A.")
     fine_controls.add_child(move_back)
     fine_controls.add_child(turn_back)
     fine_controls.add_child(turn_forward)
@@ -294,7 +306,7 @@ func _build_view() -> void:
     primary_actions.add_child(cut_button)
     primary_actions.add_child(next_button)
 
-    var secondary_actions := _row()
+    var secondary_actions := _wrap_row()
     column.add_child(secondary_actions)
     previous_button = _button("Previous level", _previous_level)
     retry_button = _button("Retry shape", _retry_shape)
@@ -306,7 +318,7 @@ func _build_view() -> void:
     var hint_row := _row()
     column.add_child(hint_row)
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited."
+    hint_button.accessibility_description = tr("First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.")
     hint_row.add_child(hint_button)
 
     status_label = _label("", 16, MUTED, true)
@@ -315,8 +327,8 @@ func _build_view() -> void:
 
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
-    reduce_motion_toggle.accessibility_name = "Reduce motion"
-    reduce_motion_toggle.accessibility_description = "Turns off the small movements and the split animation. Results and controls are unchanged."
+    reduce_motion_toggle.accessibility_name = tr("Reduce motion")
+    reduce_motion_toggle.accessibility_description = tr("Turns off the small movements and the split animation. Results and controls are unchanged.")
     reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
@@ -357,10 +369,10 @@ func _refresh() -> void:
     var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
     if levels:
-        round_label.text = "LEVEL %d OF %d  •  %d PASSED" % [
+        round_label.text = tr("LEVEL %d OF %d  •  %d PASSED") % [
             state["level_index"] + 1, Factory.COUNT, Model.passed_count(state)]
     elif daily:
-        round_label.text = "DAILY  •  ROUND %d OF %d  •  UTC %s" % [
+        round_label.text = tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
             state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
@@ -396,12 +408,12 @@ func _refresh() -> void:
     previous_button.visible = levels
     share_button.visible = not levels
     next_button.text = "Next level" if levels else "Next shape"
-    next_button.accessibility_name = next_button.text
+    next_button.accessibility_name = tr(next_button.text)
 
     if not finished:
         result_label.text = "Your cut is ready"
         if levels:
-            detail_label.text = "Target: within %.1f points of an even split. The exact split appears after the cut." % Model.current_target(state)
+            detail_label.text = tr("Target: within %.1f points of an even split. The exact split appears after the cut.") % Model.current_target(state)
         else:
             detail_label.text = "The exact split appears after the cut."
         _update_aim_feedback()
@@ -409,12 +421,12 @@ func _refresh() -> void:
 
     var pct: float = Model.current_percent(state)
     var error: float = absf(50.0 - pct)
-    result_label.text = "A  %.1f%%    /    B  %.1f%%" % [pct, 100.0 - pct]
-    detail_label.text = "%.1f points from perfect  •  Eye score %.1f / 100" % [error, 100.0 - 2.0 * error]
+    result_label.text = tr("A  %.1f%%    /    B  %.1f%%") % [pct, 100.0 - pct]
+    detail_label.text = tr("%.1f points from perfect  •  Eye score %.1f / 100") % [error, 100.0 - 2.0 * error]
     if levels:
         _refresh_level_result(error)
     elif daily and Model.daily_complete(state):
-        _set_status("Daily five complete. Average score %.1f / 100. Come back tomorrow." % Model.average_daily_score(state))
+        _set_status(tr("Daily five complete. Average score %.1f / 100. Come back tomorrow.") % Model.average_daily_score(state))
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
@@ -429,16 +441,16 @@ func _refresh_level_result(error: float) -> void:
     var target: float = Model.current_target(state)
     if error <= target:
         if index < Factory.COUNT - 1:
-            _set_status("Passed. Level %d is unlocked." % (index + 2))
+            _set_status(tr("Passed. Level %d is unlocked.") % (index + 2))
         else:
-            _set_status("Passed. That was the last level. All %d are open." % Factory.COUNT)
-        detail_label.text += "  •  Target %.1f: passed" % target
+            _set_status(tr("Passed. That was the last level. All %d are open.") % Factory.COUNT)
+        detail_label.text += "  •  " + tr("Target %.1f: passed") % target
     elif Model.level_passed(state, index):
         _set_status("This try missed the target, but the level stays passed. Retry to practice.")
     else:
-        _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
+        _set_status(tr("Not yet. The target is within %.1f points. Retry, then move on once you pass.") % target, true)
     if Model.level_passed(state, index) and Chapters.is_last_in_chapter(index + 1, Factory.COUNT):
-        status_label.text += " Chapter complete: %s." % Chapters.name_of(index + 1)
+        status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(index + 1)
 
 
 func _update_aim_feedback() -> void:
@@ -576,7 +588,7 @@ func _persist() -> void:
 
 func _share_challenge() -> void:
     var seed: int = Model.current_seed(state)
-    var message: String = "Good Eye — can you split this shape more evenly? Challenge %d" % seed
+    var message: String = tr("Good Eye — can you split this shape more evenly? Challenge %d") % seed
     if OS.has_feature("web"):
         var origin: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(origin) == TYPE_STRING and str(origin).begins_with("http"):

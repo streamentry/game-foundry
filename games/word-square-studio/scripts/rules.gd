@@ -52,9 +52,9 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "Rows and columns spell the same words. Square complete!"
-    if not valid_entries(level,entries):return "Choose each word once, from top row to bottom row."
-    return "Arrange the words: every column must match its row."
+    if complete(level,entries):return str(TranslationServer.translate("Rows and columns spell the same words. Square complete!"))
+    if not valid_entries(level,entries):return str(TranslationServer.translate("Choose each word once, from top row to bottom row."))
+    return str(TranslationServer.translate("Arrange the words: every column must match its row."))
 
 static func options(level:Dictionary,entries:Array)->Array:
     var out:Array=[]

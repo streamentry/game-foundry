@@ -29,7 +29,7 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-	return NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]
+	return str(TranslationServer.translate(NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]))
 
 
 ## Number of chapters for a journey of `count` boards.
@@ -39,7 +39,7 @@ static func chapter_count(count: int) -> int:
 
 ## "Chapter 2 of 15 · Morning Shore" for a level in a journey of `count` boards.
 static func line(level: int, count: int) -> String:
-	return "Chapter %d of %d · %s" % [index_of(level) + 1, chapter_count(count), name_of(level)]
+	return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, chapter_count(count), name_of(level)]
 
 
 ## True for the last board of a chapter: every tenth board, and the final board.

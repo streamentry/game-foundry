@@ -23,11 +23,11 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             continue
         if value == FILLED:
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This square should be empty. Tap it to change it."}
+                "text": _t("This square should be empty. Tap it to change it.")}
         return {"kind": "mistake", "cells": [i], "area": [i],
-            "text": "This cross sits on a filled square. Tap it to change it."}
+            "text": _t("This cross sits on a filled square. Tap it to change it.")}
     if solved:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
 
     var best_k := -1
     var best_count := 0
@@ -65,10 +65,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         for m in range(n):
             if int(best_forced[m]) == value and int(best_known[m]) == 0:
                 same += 1
-        var marks := ", with your marks," if _has_marks(best_known) else ""
-        var text := "Look at %s: its clue %s in %d squares%s fixes %d %s %s. Tap Hint again to see one." % [
-            _line_name(n, best_k), _clue_text(_clue(level, best_k)), n, marks, same,
-            "filled" if value == FILLED else "empty", _plural(same)]
+        var kind_word := _t("filled") if value == FILLED else _t("empty")
+        var text: String
+        if _has_marks(best_known):
+            text = _t("Look at %s: its clue %s in %d squares, with your marks, fixes %d %s %s. Tap Hint again to see one.") % [
+                _line_name(n, best_k), _clue_text(_clue(level, best_k)), n, same, kind_word, _plural(same)]
+        else:
+            text = _t("Look at %s: its clue %s in %d squares fixes %d %s %s. Tap Hint again to see one.") % [
+                _line_name(n, best_k), _clue_text(_clue(level, best_k)), n, same, kind_word, _plural(same)]
         return _reveal(n, cell, value, _line(n, best_k), text)
 
     var line_cells := _line(n, open_k)
@@ -77,9 +81,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         if int(entries[c]) == 0:
             target = c
             break
-    var fallback := "Look at %s: only %d %s still open there. Tap Hint again to see one." % [
+    var fallback := _t("Look at %s: only %d %s still open there. Tap Hint again to see one.") % [
         _line_name(n, open_k), open_count, _plural(open_count)]
     return _reveal(n, target, int(solution[target]), line_cells, fallback)
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 static func _reveal(n: int, cell: int, value: int, area: Array, text: String) -> Dictionary:
@@ -89,10 +98,10 @@ static func _reveal(n: int, cell: int, value: int, area: Array, text: String) ->
 
 @warning_ignore("integer_division")
 static func _reveal_text(n: int, cell: int, value: int) -> String:
-    var place := "Row %d, column %d" % [cell / n + 1, cell % n + 1]
+    var place := _t("Row %d, column %d") % [cell / n + 1, cell % n + 1]
     if value == FILLED:
-        return "%s is filled." % place
-    return "%s is empty, so mark it with a cross." % place
+        return _t("%s is filled.") % place
+    return _t("%s is empty, so mark it with a cross.") % place
 
 
 ## For one line: the value each square must take in every arrangement of `clue` that
@@ -161,7 +170,7 @@ static func _clue(level: Dictionary, k: int) -> Array:
 
 
 static func _line_name(n: int, k: int) -> String:
-    return "row %d" % (k + 1) if k < n else "column %d" % (k - n + 1)
+    return _t("row %d") % (k + 1) if k < n else _t("column %d") % (k - n + 1)
 
 
 static func _clue_text(clue: Array) -> String:
@@ -188,4 +197,4 @@ static func _has_marks(known: Array) -> bool:
 
 
 static func _plural(count: int) -> String:
-    return "square" if count == 1 else "squares"
+    return _t("square") if count == 1 else _t("squares")

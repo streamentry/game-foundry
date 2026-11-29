@@ -62,7 +62,7 @@ static func solved_note(level_key: String) -> String:
 	var n := used(level_key)
 	if n == 0:
 		return ""
-	return "Solved with 1 hint." if n == 1 else "Solved with %d hints." % n
+	return _t("Solved with 1 hint.") if n == 1 else _t("Solved with %d hints.") % n
 
 
 ## Decide what one press of the Hint button does.
@@ -96,3 +96,8 @@ static func clear_all() -> void:
 	_pending = {}
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

@@ -1,0 +1,114 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+GOOD EYE  /  A SMALL TEST OF JUDGMENT,GOOD EYE  /  A SMALL TEST OF JUDGMENT
+How close to half?,How close to half?
+Tap the shape to set the cut. Use Move and Turn to fine-tune it.,Tap the shape to set the cut. Use Move and Turn to fine-tune it.
+Levels,Levels
+Practice,Practice
+Daily five,Daily five
+Shape with adjustable dividing line,Shape with adjustable dividing line
+Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut.,Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut.
+Move −,Move −
+Move the cut toward side B.,Move the cut toward side B.
+Turn −,Turn −
+Rotate the cutting line ten degrees counterclockwise.,Rotate the cutting line ten degrees counterclockwise.
+Turn +,Turn +
+Rotate the cutting line ten degrees clockwise.,Rotate the cutting line ten degrees clockwise.
+Move +,Move +
+Move the cut toward side A.,Move the cut toward side A.
+Cut shape,Cut shape
+Next shape,Next shape
+Previous level,Previous level
+Retry shape,Retry shape
+Share challenge,Share challenge
+Hint,Hint
+First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.,First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.
+Reduce motion,Reduce motion
+Turns off the small movements and the split animation. Results and controls are unchanged.,Turns off the small movements and the split animation. Results and controls are unchanged.
+"Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.","Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter."
+LEVEL %d OF %d  •  %d PASSED,LEVEL %d OF %d  •  %d PASSED
+DAILY  •  ROUND %d OF %d  •  UTC %s,DAILY  •  ROUND %d OF %d  •  UTC %s
+PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE,PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE
+Next level,Next level
+Your cut is ready,Your cut is ready
+Target: within %.1f points of an even split. The exact split appears after the cut.,Target: within %.1f points of an even split. The exact split appears after the cut.
+The exact split appears after the cut.,The exact split appears after the cut.
+A  %.1f%%    /    B  %.1f%%,A  %.1f%%    /    B  %.1f%%
+%.1f points from perfect  •  Eye score %.1f / 100,%.1f points from perfect  •  Eye score %.1f / 100
+Daily five complete. Average score %.1f / 100. Come back tomorrow.,Daily five complete. Average score %.1f / 100. Come back tomorrow.
+First attempt saved. Ready for the next shape?,First attempt saved. Ready for the next shape?
+"Try the same shape again, or move on.","Try the same shape again, or move on."
+Passed. Level %d is unlocked.,Passed. Level %d is unlocked.
+Passed. That was the last level. All %d are open.,Passed. That was the last level. All %d are open.
+Target %.1f: passed,Target %.1f: passed
+"This try missed the target, but the level stays passed. Retry to practice.","This try missed the target, but the level stays passed. Retry to practice."
+"Not yet. The target is within %.1f points. Retry, then move on once you pass.","Not yet. The target is within %.1f points. Retry, then move on once you pass."
+"Adjust the line, then cut. Retry after the result to try again.","Adjust the line, then cut. Retry after the result to try again."
+Adjust the line before your first cut.,Adjust the line before your first cut.
+Keep the line crossing the shape.,Keep the line crossing the shape.
+Almost even. Cut when you're ready.,Almost even. Cut when you're ready.
+A side is larger. Try Move + to bring it closer to half.,A side is larger. Try Move + to bring it closer to half.
+B side is larger. Try Move − to bring it closer to half.,B side is larger. Try Move − to bring it closer to half.
+Move the line so it crosses the shape and try again.,Move the line so it crosses the shape and try again.
+Good Eye — can you split this shape more evenly? Challenge %d,Good Eye — can you split this shape more evenly? Challenge %d
+Challenge text prepared for sharing. Clipboard access depends on your browser.,Challenge text prepared for sharing. Clipboard access depends on your browser.
+Your line is as close to even as the buttons can make it. Cut when you are ready.,Your line is as close to even as the buttons can make it. Cut when you are ready.
+"Move the line so it crosses the shape, then try again.","Move the line so it crosses the shape, then try again."
+Look at the angle of the line. A Turn button can bring it closer to the best split. Tap Hint again to see the step.,Look at the angle of the line. A Turn button can bring it closer to the best split. Tap Hint again to see the step.
+Look at where the line crosses the shape. A Move button can bring its split closer to half. Tap Hint again to see the step.,Look at where the line crosses the shape. A Move button can bring its split closer to half. Tap Hint again to see the step.
+Turn %s was pressed for you: the line turned 10 degrees %s.,Turn %s was pressed for you: the line turned 10 degrees %s.
+clockwise,clockwise
+counterclockwise,counterclockwise
+Move + was pressed for you: the line moved toward side A.,Move + was pressed for you: the line moved toward side A.
+Move − was pressed for you: the line moved toward side B.,Move − was pressed for you: the line moved toward side B.
+First Light,First Light
+Morning Yard,Morning Yard
+Market Street,Market Street
+Quiet Workshop,Quiet Workshop
+Noon Meadow,Noon Meadow
+Orchard Road,Orchard Road
+Riverside,Riverside
+Lighthouse Bend,Lighthouse Bend
+Afternoon Hills,Afternoon Hills
+Late Harvest,Late Harvest
+Autumn Lane,Autumn Lane
+First Frost,First Frost
+Winter Garden,Winter Garden
+Snow Hollow,Snow Hollow
+Early Dusk,Early Dusk
+Lantern Walk,Lantern Walk
+Moonlit Shore,Moonlit Shore
+Starfield,Starfield
+Midnight Dock,Midnight Dock
+Dawn Again,Dawn Again

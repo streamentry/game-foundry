@@ -26,6 +26,9 @@ Palette is taken from the app icon: forest green field, cream tiles, copper pipe
 | `success` | `#2F6B3A` | Completed-route status text (always with words) |
 | `error` | `#9E3E40` | Reserved for rule-violation text (none shipped in pipe mode) |
 | `focus` | `#1E3A2B` | 3 px focus ring around every control |
+| `copper_hi` | `#E3A574` | Pipe shine line and hub on an idle (copper) tile |
+| `water_hi` | `#9ED2A6` | Pipe shine line and hub on a connected (water) tile |
+| `glow` | `#F2C9A0` | Completed-route sweep tint across the board (`self_modulate`, none in reduced motion) |
 
 Contrast (WCAG 2.x, computed):
 

@@ -12,25 +12,25 @@ const PARALLEL_CROSS: float = 0.05
 const COLLISION_EPS: float = 0.0001
 
 const IDEA_NAMES := {
-    "bounce": "A mirror turns the shot once",
-    "decoy": "A mirror the shot never touches",
-    "mirror2": "Two mirrors on the board",
-    "targets4": "A fourth target to clear",
-    "diagonal": "Angled mirrors, not only straight ones",
-    "shallow": "A flat aim, close to the right edge",
-    "long": "A long mirror",
-    "bounce2": "Two bounces on the winning path",
-    "edge": "A mirror that reaches the board edge",
-    "mirror3": "Three mirrors on the board",
-    "steep": "A steep aim, close to straight up",
-    "parallel": "Two mirrors that run parallel",
-    "bounce3": "Three bounces on the winning path",
-    "narrow": "A winning window under 3 degrees",
-    "self_cross": "A shot that crosses its own path",
-    "short": "A short mirror that is easy to miss",
-    "two_decoys": "Two mirrors the shot never touches",
-    "mirror4": "Four mirrors on the board",
-    "bounce4": "Four bounces, up to the reflection limit",
+    "bounce": "A mirror turns the shot once", # z4: not ui
+    "decoy": "A mirror the shot never touches", # z4: not ui
+    "mirror2": "Two mirrors on the board", # z4: not ui
+    "targets4": "A fourth target to clear", # z4: not ui
+    "diagonal": "Angled mirrors, not only straight ones", # z4: not ui
+    "shallow": "A flat aim, close to the right edge", # z4: not ui
+    "long": "A long mirror", # z4: not ui
+    "bounce2": "Two bounces on the winning path", # z4: not ui
+    "edge": "A mirror that reaches the board edge", # z4: not ui
+    "mirror3": "Three mirrors on the board", # z4: not ui
+    "steep": "A steep aim, close to straight up", # z4: not ui
+    "parallel": "Two mirrors that run parallel", # z4: not ui
+    "bounce3": "Three bounces on the winning path", # z4: not ui
+    "narrow": "A winning window under 3 degrees", # z4: not ui
+    "self_cross": "A shot that crosses its own path", # z4: not ui
+    "short": "A short mirror that is easy to miss", # z4: not ui
+    "two_decoys": "Two mirrors the shot never touches", # z4: not ui
+    "mirror4": "Four mirrors on the board", # z4: not ui
+    "bounce4": "Four bounces, up to the reflection limit", # z4: not ui
 }
 
 

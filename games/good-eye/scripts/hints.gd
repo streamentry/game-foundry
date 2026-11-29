@@ -21,19 +21,19 @@ static func next_hint(shape: PackedVector2Array, angle: float, offset: float) ->
     var nodes: Array = _explore(angle, offset)
     var best: Dictionary = _best(shape, nodes)
     if best.is_empty():
-        return _none(NOT_CROSSING_TEXT)
+        return _none(_t(NOT_CROSSING_TEXT))
     if best["key"] == nodes[0]["key"]:
-        return _none(EVEN_TEXT)
+        return _none(_t(EVEN_TEXT))
     var step: Dictionary = best["first"]
     var group := str(step["kind"])
     var amount := float(step["amount"])
-    var nudge := "Look at the angle of the line. A Turn button can bring it closer to the best split. Tap Hint again to see the step."
-    var reveal := "Turn %s was pressed for you: the line turned 10 degrees %s." % \
-        ["+", "clockwise"] if amount > 0.0 else "Turn %s was pressed for you: the line turned 10 degrees %s." % ["−", "counterclockwise"]
+    var nudge := _t("Look at the angle of the line. A Turn button can bring it closer to the best split. Tap Hint again to see the step.")
+    var reveal := _t("Turn %s was pressed for you: the line turned 10 degrees %s.") % \
+        ["+", _t("clockwise")] if amount > 0.0 else _t("Turn %s was pressed for you: the line turned 10 degrees %s.") % ["−", _t("counterclockwise")]
     if group == "move":
-        nudge = "Look at where the line crosses the shape. A Move button can bring its split closer to half. Tap Hint again to see the step."
-        reveal = "Move + was pressed for you: the line moved toward side A." if amount > 0.0 \
-            else "Move − was pressed for you: the line moved toward side B."
+        nudge = _t("Look at where the line crosses the shape. A Move button can bring its split closer to half. Tap Hint again to see the step.")
+        reveal = _t("Move + was pressed for you: the line moved toward side A.") if amount > 0.0 \
+            else _t("Move − was pressed for you: the line moved toward side B.")
     return {"kind": "reveal", "cells": [], "area": [], "group": group, "step": step,
         "text": nudge, "reveal_text": reveal}
 
@@ -96,3 +96,7 @@ static func _best(shape: PackedVector2Array, nodes: Array) -> Dictionary:
             best_error = float(result["error"])
             best = node
     return best
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

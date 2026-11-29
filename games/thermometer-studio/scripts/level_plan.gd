@@ -4,17 +4,17 @@ extends RefCounted
 ## are in ideas_of() in tools/levelgen/thermometer-studio.py; keep them in step.
 
 const IDEA_NAMES := {
-	"zero_line": "a row or column total of 0, so its cells stay empty",
-	"full_line": "a row or column total of 4, so its cells all fill",
-	"double_zero": "two empty rows or columns at once",
-	"double_full": "two full rows or columns at once",
-	"sparse": "five or fewer filled cells in all",
-	"half_full": "exactly eight filled cells",
-	"dense": "eleven or more filled cells in all",
-	"spread": "row and column totals that differ by four or more",
-	"many_up": "four or more thermometers whose tips point up",
-	"many_left": "four or more thermometers whose tips point left",
-	"many_right": "four or more thermometers whose tips point right",
+	"zero_line": "a row or column total of 0, so its cells stay empty", # z4: not ui
+	"full_line": "a row or column total of 4, so its cells all fill", # z4: not ui
+	"double_zero": "two empty rows or columns at once", # z4: not ui
+	"double_full": "two full rows or columns at once", # z4: not ui
+	"sparse": "five or fewer filled cells in all", # z4: not ui
+	"half_full": "exactly eight filled cells", # z4: not ui
+	"dense": "eleven or more filled cells in all", # z4: not ui
+	"spread": "row and column totals that differ by four or more", # z4: not ui
+	"many_up": "four or more thermometers whose tips point up", # z4: not ui
+	"many_left": "four or more thermometers whose tips point left", # z4: not ui
+	"many_right": "four or more thermometers whose tips point right", # z4: not ui
 }
 
 

@@ -242,19 +242,21 @@ func _build_view() -> void:
     status_label = _label("", 16, INK_MUTED)
     panel_column.add_child(status_label)
 
-    var actions := HBoxContainer.new()
-    actions.add_theme_constant_override("separation", 7)
+    var actions := HFlowContainer.new()
+    actions.add_theme_constant_override("h_separation", 7)
+    actions.add_theme_constant_override("v_separation", 7)
     column.add_child(actions)
     undo_button = _action("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_action("Redo", _redo))
     hint_button = _action("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
     actions.add_child(_action("Restart", _restart))
 
-    var modes := HBoxContainer.new()
-    modes.add_theme_constant_override("separation", 7)
+    var modes := HFlowContainer.new()
+    modes.add_theme_constant_override("h_separation", 7)
+    modes.add_theme_constant_override("v_separation", 7)
     column.add_child(modes)
     daily_button = _action("Daily 4×4", _open_daily)
     modes.add_child(daily_button)
@@ -264,8 +266,9 @@ func _build_view() -> void:
     daily_label = _label("", 16, INK_ON_BG)
     column.add_child(daily_label)
 
-    var levels := HBoxContainer.new()
-    levels.add_theme_constant_override("separation", 7)
+    var levels := HFlowContainer.new()
+    levels.add_theme_constant_override("h_separation", 7)
+    levels.add_theme_constant_override("v_separation", 7)
     column.add_child(levels)
     level_prev = _action("Previous level", _step_level.bind(-1))
     level_next = _action("Next level", _step_level.bind(1))
@@ -274,7 +277,7 @@ func _build_view() -> void:
 
     reduced_toggle = CheckButton.new()
     reduced_toggle.text = "Reduce motion"
-    reduced_toggle.accessibility_name = "Reduce motion"
+    reduced_toggle.accessibility_name = tr("Reduce motion")
     reduced_toggle.add_theme_color_override("font_color", INK_ON_BG)
     reduced_toggle.add_theme_color_override("font_hover_color", INK_ON_BG)
     reduced_toggle.add_theme_color_override("font_pressed_color", INK_ON_BG)
@@ -318,7 +321,7 @@ func _ring(color: Color, radius: int) -> StyleBoxFlat:
 func _action(title: String, callback: Callable) -> Button:
     var button := Button.new()
     button.text = title
-    button.accessibility_name = title
+    button.accessibility_name = tr(title)
     button.custom_minimum_size = Vector2(64, 48)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -393,7 +396,8 @@ func _record_completion() -> void:
         var level_number: int = int(puzzle["level"])
         last_milestone = Milestones.record(str(level_number), Factory.COUNT)
         if Chapters.is_last_in_chapter(level_number, Factory.COUNT):
-            last_milestone = (last_milestone + " Chapter complete: %s." % Chapters.name_of(level_number)).strip_edges()
+            var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(level_number)
+            last_milestone = (last_milestone + " " + chapter_note).strip_edges()
 
 
 func _sweep_completed_lines(r: int, c: int) -> void:
@@ -520,15 +524,21 @@ func _save() -> void:
         DailyBoard.save(day, true, _daily_snapshot())
 
 
+## Board content on screen that is not UI text: the current level's name.
+func localization_exempt() -> Array:
+    var board_name: String = str(puzzle.get("name", ""))
+    return [] if board_name == "" else [board_name]
+
+
 func _refresh() -> void:
     var valid: bool = Rules.is_valid(board)
     var size: int = puzzle["size"]
-    var heading: String = "FREE PLAY"
+    var heading: String = tr("FREE PLAY")
     if mode == "daily":
-        heading = "DAILY " + day
+        heading = tr("DAILY %s") % day
     elif mode == "level":
-        heading = "LEVEL %d of %d · %s" % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
-    puzzle_label.text = "%s • %d×%d • %d starting clues" % [heading, size, size, puzzle["given_count"]]
+        heading = tr("LEVEL %d of %d · %s") % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
+    puzzle_label.text = tr("%s • %d×%d • %d starting clues") % [heading, size, size, puzzle["given_count"]]
     chapter_label.visible = mode == "level"
     chapter_label.text = Chapters.line(int(puzzle["level"]), Factory.COUNT) if mode == "level" else ""
     var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
@@ -540,11 +550,11 @@ func _refresh() -> void:
             var given: bool = puzzle["givens"][r][c] != -1
             cell.disabled = given
             cell.text = ""
-            var spoken_value: String = "empty" if board[r][c] == -1 else str(board[r][c])
-            cell.accessibility_name = "Row %d, column %d: %s" % [r + 1, c + 1, spoken_value]
-            cell.accessibility_description = "Fixed clue" if given else "Editable cell. Activate to cycle empty, zero, one."
-            cell.tooltip_text = "Row %d, column %d, %s" % [
-                r + 1, c + 1, "fixed clue" if given else "editable"
+            var spoken_value: String = tr("empty") if board[r][c] == -1 else str(board[r][c])
+            cell.accessibility_name = tr("Row %d, column %d: %s") % [r + 1, c + 1, spoken_value]
+            cell.accessibility_description = tr("Fixed clue") if given else tr("Editable cell. Activate to cycle empty, zero, one.")
+            cell.tooltip_text = tr("Row %d, column %d, %s") % [
+                r + 1, c + 1, tr("fixed clue") if given else tr("editable")
             ]
             _style_cell(cell, given)
             _style_token(cell, board[r][c], given, size)
@@ -553,7 +563,7 @@ func _refresh() -> void:
     daily_label.text = Daily.status_text(Daily.today())
     badge_label.text = _progress_line()
     if Rules.is_solved(board):
-        var parts: Array[String] = ["Complete. Every constraint is satisfied."]
+        var parts: Array[String] = [tr("Complete. Every constraint is satisfied.")]
         var note: String = HintLog.solved_note(_hint_key())
         if not note.is_empty():
             parts.append(note)
@@ -562,10 +572,10 @@ func _refresh() -> void:
         status_label.text = " ".join(parts)
         status_label.add_theme_color_override("font_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
-        status_label.text = "Contradiction: this board cannot be completed. Undo or change a cell."
+        status_label.text = tr("Contradiction: this board cannot be completed. Undo or change a cell.")
         status_label.add_theme_color_override("font_color", ERROR)
     else:
-        status_label.text = "One move at a time. Every puzzle has exactly one solution."
+        status_label.text = tr("One move at a time. Every puzzle has exactly one solution.")
         status_label.add_theme_color_override("font_color", INK_MUTED)
 
 
@@ -610,7 +620,7 @@ func _style_token(cell: Button, value: int, given: bool, size: int) -> void:
 
 
 func _token_for(cell: Button) -> Panel:
-    if cell.has_node("Token"):
+    if cell.has_node("Token"):  # z4: not ui
         return cell.get_node("Token") as Panel
     var token := Panel.new()
     token.name = "Token"

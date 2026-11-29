@@ -18,16 +18,16 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 		var value := int(entries[i])
 		if value == STAR and not answer.has(i):
 			return {"kind": "mistake", "cells": [i], "area": [i],
-				"text": "This star does not belong here. Tap it to change it."}
+				"text": _t("This star does not belong here. Tap it to change it.")}
 		if value == DOT and answer.has(i):
 			return {"kind": "mistake", "cells": [i], "area": [i],
-				"text": "A star belongs under this dot."}
+				"text": _t("A star belongs under this dot.")}
 	var placed: Array = []
 	for index in solution:
 		if int(entries[int(index)]) == STAR:
 			placed.append(int(index))
 	if placed.size() == solution.size():
-		return {"kind": "none", "cells": [], "area": [], "text": "Every star is in place."}
+		return {"kind": "none", "cells": [], "area": [], "text": _t("Every star is in place.")}
 	var best_region := -1
 	var best_open := 1 << 30
 	var best_star := -1
@@ -46,10 +46,10 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 	for i in range(regions.size()):
 		if int(regions[i]) == best_region:
 			area.append(i)
-	var where := "only one square" if best_open == 1 else "%d squares" % best_open
+	var where := _t("only one square") if best_open == 1 else _t("%d squares") % best_open
 	return {"kind": "reveal", "cells": [best_star], "value": STAR, "area": area,
-		"text": "Look at region %s: %s can still hold its star. Tap Hint again to see it." % [letter, where],
-		"reveal_text": "Region %s's star is in row %d, column %d." % [letter, best_star / n + 1, best_star % n + 1]}
+		"text": _t("Look at region %s: %s can still hold its star. Tap Hint again to see it.") % [letter, where],
+		"reveal_text": _t("Region %s's star is in row %d, column %d.") % [letter, best_star / n + 1, best_star % n + 1]}
 
 
 ## Squares in a region not dotted and not ruled out by stars already placed correctly.
@@ -69,3 +69,8 @@ static func _open_cells(level: Dictionary, entries: Array, placed: Array, region
 		if not blocked:
 			out.append(i)
 	return out
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

@@ -16,13 +16,13 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-    return NAMES[mini(index_of(level), NAMES.size() - 1)]
+    return str(TranslationServer.translate(NAMES[mini(index_of(level), NAMES.size() - 1)]))
 
 
 ## Label for a journey puzzle, e.g. "Chapter 2 of 12 · Quiet Harbor".
 static func line(level: int, count: int) -> String:
     var total: int = (count + SIZE - 1) / SIZE
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, total, name_of(level)]
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, total, name_of(level)]
 
 
 ## True for the tenth puzzle of a chapter and for the final puzzle of the journey.

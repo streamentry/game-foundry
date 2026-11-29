@@ -17,10 +17,10 @@ static func next_hint(level: Dictionary, entries: Array, paths: Array, selected:
 		if int(entries[i]) == 0:
 			remaining.append(i)
 	if remaining.is_empty():
-		return {"kind": "none", "cells": [], "area": [], "focus": -1, "text": "Every word is found."}
+		return {"kind": "none", "cells": [], "area": [], "focus": -1, "text": _t("Every word is found.")}
 	if selected >= 0 and not _starts_word(level, selected, remaining):
 		return {"kind": "mistake", "cells": [selected], "area": [selected], "focus": selected,
-			"text": "This first letter does not start a word still to find. Try another first letter."}
+			"text": _t("This first letter does not start a word still to find. Try another first letter.")}
 	var word := -1
 	for i in remaining:
 		if word < 0 or str(words[i]).length() < str(words[word]).length():
@@ -34,8 +34,8 @@ static func next_hint(level: Dictionary, entries: Array, paths: Array, selected:
 	var where := _line_phrase(first, dr, dc)
 	return {"kind": "reveal", "cells": [word], "value": 1,
 		"area": _line(first, dr, dc), "focus": first,
-		"text": "Look along %s for a word that starts with %s. Tap Hint again to see it." % [where, letter],
-		"reveal_text": "Found %s: it runs from row %d, column %d to row %d, column %d." % [
+		"text": _t("Look along %s for a word that starts with %s. Tap Hint again to see it.") % [where, letter],
+		"reveal_text": _t("Found %s: it runs from row %d, column %d to row %d, column %d.") % [
 			str(words[word]), first / SIZE + 1, first % SIZE + 1, last / SIZE + 1, last % SIZE + 1]}
 
 
@@ -66,7 +66,12 @@ static func _line(first: int, dr: int, dc: int) -> Array:
 @warning_ignore("integer_division")
 static func _line_phrase(first: int, dr: int, dc: int) -> String:
 	if dr == 0:
-		return "row %d" % (first / SIZE + 1)
+		return _t("row %d") % (first / SIZE + 1)
 	if dc == 0:
-		return "column %d" % (first % SIZE + 1)
-	return "the diagonal through row %d, column %d" % [first / SIZE + 1, first % SIZE + 1]
+		return _t("column %d") % (first % SIZE + 1)
+	return _t("the diagonal through row %d, column %d") % [first / SIZE + 1, first % SIZE + 1]
+
+
+## Translated hint sentence (the table holds the English keys).
+static func _t(text: String) -> String:
+	return str(TranslationServer.translate(text))

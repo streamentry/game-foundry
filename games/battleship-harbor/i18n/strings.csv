@@ -1,0 +1,94 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+Battleship Harbor,Battleship Harbor
+BATTLESHIP HARBOR / FLEET LOGIC,BATTLESHIP HARBOR / FLEET LOGIC
+Find the hidden fleet.,Find the hidden fleet.
+"Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.","Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals."
+Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.,Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.
+Undo,Undo
+Hint,Hint
+First press shows where to look. Press again to fill in one ship square.,First press shows where to look. Press again to fill in one ship square.
+Restart,Restart
+Reduce motion,Reduce motion
+Previous,Previous
+Next puzzle,Next puzzle
+Copy this challenge,Copy this challenge
+"No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+SHIP,SHIP
+WATER,WATER
+EMPTY,EMPTY
+"Row %d, column %d, %s %s","Row %d, column %d, %s %s"
+fixed,fixed
+editable,editable
+Tap to cycle marks; fixed endpoints or numbered clues cannot change,Tap to cycle marks; fixed endpoints or numbered clues cannot change
+%d of 6 ship squares marked,%d of 6 ship squares marked
+Changes are reversible. No precision swipe is required.,Changes are reversible. No precision swipe is required.
+: can you solve puzzle %d?,: can you solve puzzle %d?
+Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
+"This square is water, not a ship. Tap it to change it.","This square is water, not a ship. Tap it to change it."
+A ship belongs on this square. Tap it to change it.,A ship belongs on this square. Tap it to change it.
+Every ship square is in place.,Every ship square is in place.
+"Look at %s: it needs %s, and only %s are open, so every open square is a ship. Tap Hint again to see one.","Look at %s: it needs %s, and only %s are open, so every open square is a ship. Tap Hint again to see one."
+"Look at %s: %s open, and it still needs %s. Tap Hint again to see one.","Look at %s: %s open, and it still needs %s. Tap Hint again to see one."
+"Row %d, column %d is a ship square.","Row %d, column %d is a ship square."
+row %d,row %d
+column %d,column %d
+%d more ship square,%d more ship square
+%d more ship squares,%d more ship squares
+%d square,%d square
+%d squares,%d squares
+%d ship square,%d ship square
+%d ship squares,%d ship squares
+"Fleet found: one ship of 3, one of 2, one of 1.","Fleet found: one ship of 3, one of 2, one of 1."
+Too many ship squares; the fleet occupies exactly six.,Too many ship squares; the fleet occupies exactly six.
+Row %d has too many ship cells.,Row %d has too many ship cells.
+Column %d has too many ship cells.,Column %d has too many ship cells.
+"Place 3, 2 and 1 ships. Ships never touch, even diagonally.","Place 3, 2 and 1 ships. Ships never touch, even diagonally."
+Dawn Harbor,Dawn Harbor
+Morning Shore,Morning Shore
+Tide Pools,Tide Pools
+Breakwater Walk,Breakwater Walk
+Salt Wind,Salt Wind
+Summer Quay,Summer Quay
+Noon Anchorage,Noon Anchorage
+Open Water,Open Water
+Fog Bank,Fog Bank
+Gray Channel,Gray Channel
+Autumn Dock,Autumn Dock
+Rain on Slate,Rain on Slate
+Harbor Lights,Harbor Lights
+Late Tide,Late Tide
+Winter Pier,Winter Pier

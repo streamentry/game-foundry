@@ -24,13 +24,14 @@ static func index_of(board: int) -> int:
 
 
 static func name_of(board: int) -> String:
-    return NAMES[index_of(board)]
+    return str(TranslationServer.translate(NAMES[index_of(board)]))
 
 
 ## "Chapter 1 of 10 · Morning Bench" for board 1 of 100.
 static func line(board: int, count: int) -> String:
     var total: int = ceili(float(count) / float(SIZE))
-    return "Chapter %d of %d · %s" % [index_of(board) + 1, total, name_of(board)]
+    var format: String = str(TranslationServer.translate("Chapter %d of %d · %s"))
+    return format % [index_of(board) + 1, total, name_of(board)]
 
 
 ## True on the last board of each chapter (boards 10, 20, ...) and on the last board overall.

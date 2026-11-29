@@ -12,7 +12,6 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
-const MODE:String="sliding"
 const TITLE:String="Sliding Tiles"
 const SETTINGS_PATH:String="user://settings.json"
 const SLIDE_SECONDS:float=0.14
@@ -29,10 +28,7 @@ const EDGE:Color=Color("#7A5238")
 const FOCUS:Color=Color("#FFD27A")
 const SUCCESS:Color=Color("#B5D08A")
 const ALERT:Color=Color("#F2977F")
-# Legacy names still referenced by the inactive mode branches below.
 const PAPER:Color=BG
-const SOFT:Color=SURFACE_ALT
-const WHITE:Color=TILE
 
 var state:Dictionary={}
 var level:Dictionary={}
@@ -109,7 +105,7 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
     button.text=title
-    button.accessibility_name=title
+    button.accessibility_name=tr(title)
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
@@ -169,7 +165,7 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows which tile to slide next. Press again to make that slide."
+    hint_button.accessibility_description=tr("First press shows which tile to slide next. Press again to make that slide.")
     actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
@@ -180,13 +176,13 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
     reduce_motion=CheckButton.new()
     reduce_motion.text="Reduce motion"
-    reduce_motion.accessibility_name="Reduce motion"
+    reduce_motion.accessibility_name=tr("Reduce motion")
     reduce_motion.custom_minimum_size=Vector2(0,48)
     reduce_motion.add_theme_font_size_override("font_size",17)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
@@ -196,15 +192,6 @@ func _build_ui()->void:
     column.add_child(reduce_motion)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
-
-func _new_clue(text_value:String)->Button:
-    var button:=Button.new()
-    button.text=text_value
-    button.disabled=true
-    button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",16)
-    _style(button,SOFT,INK)
-    return button
 
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
@@ -216,20 +203,13 @@ func _load_level()->void:
         old.queue_free()
     cells.clear()
     var n:int=int(level["size"])
-    grid.columns=n+1 if MODE=="nonogram" else n
-    if MODE=="nonogram":
-        grid.add_child(_new_clue("↘"))
-        for col in range(5):
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["cols"][col].map(func(k):return str(k))))))
+    grid.columns=n
     for row in range(n):
-        if MODE=="nonogram":
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["rows"][row].map(func(k):return str(k))))))
         for col in range(n):
             var id:int=row*n+col
             var item:=Button.new()
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else (
-                Vector2(96,96) if n==3 else Vector2(76,76))
-            item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
+            item.custom_minimum_size=Vector2(96,96) if n==3 else Vector2(76,76)
+            item.add_theme_font_size_override("font_size",25)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
             grid.add_child(item)
@@ -238,18 +218,10 @@ func _load_level()->void:
     motion.stagger_in(cells)
 
 func _tap(index:int)->void:
-    if MODE=="akari" and int(Rules.blank(level)[index])==3:return
     history.append(state["entries"].duplicate())
     if history.size()>60:history.pop_front()
     var was_solved:bool=Rules.complete(level,state["entries"])
-    var success:bool=false
-    if MODE=="pipe":
-        success=false
-    elif MODE=="sliding":
-        success=Progress.slide(state,index)
-    else:
-        var next:int=(int(state["entries"][index])+1)%3
-        success=false
+    var success:bool=Progress.slide(state,index)
     if not success:
         history.pop_back()
         motion.shake(cells[index])
@@ -260,8 +232,7 @@ func _tap(index:int)->void:
         _on_solved()
     _save()
     _refresh()
-    if MODE=="sliding":
-        _animate_move(index,history.back())
+    _animate_move(index,history.back())
 
 func _undo()->void:
     if history.is_empty():return
@@ -269,8 +240,7 @@ func _undo()->void:
     state["entries"]=history.pop_back()
     _save()
     _refresh()
-    if MODE=="sliding":
-        _slide_between(state["entries"].find(0),current.find(0))
+    _slide_between(state["entries"].find(0),current.find(0))
 
 func _hint()->void:
     var key:String=_level_key()
@@ -313,85 +283,38 @@ func _previous()->void:
     _load_level()
     motion.slide_swap(tray,-1)
 
-func _pipe_mark(kind:String,orientation:int)->String:
-    if kind=="E":return ["↑","→","↓","←"][orientation-1]
-    if kind=="I":return ["│","─"][orientation-1]
-    if kind=="L":return ["└","┌","┐","┘"][orientation-1]
-    return "?"
-
 func _refresh()->void:
     if _in_daily():
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
         chapter_label.text=""
         chapter_label.visible=false
     else:
-        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
         chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
         chapter_label.visible=true
     _refresh_badges()
     _refresh_daily()
-    var filled:int=0
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
-        var tile:String=""
-        var background:Color=WHITE
+        var tile:String=" " if value==0 else str(value)
+        var background:Color=BG
         var foreground:Color=INK
-        var fixed:bool=false
+        var fixed:bool=value==0
         var highlighted:bool=false
-        if MODE=="nonogram":
-            tile="■" if value==1 else ("×" if value==2 else "·")
-            if value==1:
-                background=ACCENT
-                foreground=WHITE
-        elif MODE=="akari":
-            fixed=value==3
-            if fixed:
-                for pair in level["walls"]:
-                    if int(pair[0])==i:
-                        tile="▣ "+str(pair[1])
-                background=INK
-                foreground=WHITE
-            else:
-                tile="☀" if value==1 else ("×" if value==2 else "·")
-                if value==1:
-                    background=Color("#F4D073")
-                elif false:
-                    background=SOFT
-        elif MODE=="pipe":
-            var kind:String=str(level["types"][i])
-            tile=_pipe_mark(kind,value)+"\n"+("END" if kind=="E" else ("LINE" if kind=="I" else "BEND"))
-            background=SOFT if kind=="E" else WHITE
-        elif MODE=="sliding":
-            tile=" " if value==0 else str(value)
-            if value==0:
-                background=BG
-                fixed=true
-            else:
-                highlighted=Rules.adjacent(i,state["entries"].find(0))
-                background=TILE
-                foreground=TILE_INK
-                fixed=not highlighted
-        if value>0 and not fixed:filled+=1
+        if value>0:
+            highlighted=Rules.adjacent(i,state["entries"].find(0))
+            background=TILE
+            foreground=TILE_INK
+            fixed=not highlighted
         item.text=tile
         item.disabled=fixed
-        var spoken:String=tile.replace("\n"," ")
-        if MODE=="sliding":
-            if value==0:
-                spoken="empty"
-            else:
-                spoken="%s, %s"%[tile,"can slide" if highlighted else "locked"]
-        item.accessibility_name="Row %d, column %d, %s"%[
+        var spoken:String=tr("empty") if value==0 else "%s, %s"%[tile,tr("can slide") if highlighted else tr("locked")]
+        item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
         _style(item,background,foreground,highlighted)
-    if MODE=="nonogram":
-        progress_label.text="%d/25 squares marked"%filled
-    elif MODE=="akari":
-        progress_label.text="%d lamps currently placed"%0
-    elif MODE=="sliding":
-        progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
-    else:
-        progress_label.text="Orient all nine tiles into one route."
+    var moves_key:String="%d move recorded. Verified minimum: %d" if history.size()==1 else "%d moves recorded. Verified minimum: %d"
+    progress_label.text=tr(moves_key)%[history.size(),int(level["minimum"])]
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     var hint_key:String=_level_key()
@@ -420,7 +343,13 @@ func _on_solved()->void:
         var board:int=int(state["level"])+1
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
         if Chapters.is_last_in_chapter(board,Factory.COUNT):
-            solve_note=(solve_note+" Chapter complete: %s." % Chapters.name_of(board)).strip_edges()
+            var chapter_note:String=str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(board)
+            solve_note=(solve_note+" "+chapter_note).strip_edges()
+
+## Board content on screen that is not UI text: the current board's name.
+func localization_exempt()->Array:
+    var board_name:String=str(level.get("name",""))
+    return [] if board_name=="" else [board_name]
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -477,17 +406,17 @@ func _refresh_badges()->void:
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"
     daily_button.text=caption
-    daily_button.accessibility_name=caption
+    daily_button.accessibility_name=tr(caption)
     daily_label.text=Daily.status_text(Daily.today())
 
 func _share()->void:
-    var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
+    var challenge:String=tr("%s: play puzzle %d")%[TITLE,int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             challenge+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(challenge)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=tr("Challenge text prepared where clipboard access allows.")
 
 func _tray_style()->StyleBoxFlat:
     var shape:=StyleBoxFlat.new()

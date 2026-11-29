@@ -70,7 +70,7 @@ static func _generate(seed_value: int, index: int) -> Dictionary:
     for i in range(count):
         cards.append(odd.duplicate(true) if i == answer else typical.duplicate(true))
     return {
-        "name": "Practice round %d" % (index + 1),
+        "name": "Practice round %d" % (index + 1),  # z4: not ui
         "count": count,
         "columns": Factory.columns_for(count),
         "cards": cards,

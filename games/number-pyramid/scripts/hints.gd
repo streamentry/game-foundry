@@ -29,13 +29,13 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value := int(entries[i])
         if value != 0 and value != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This bottom number does not belong here. Tap it to choose another."}
+                "text": _t("This bottom number does not belong here. Tap it to choose another.")}
     var unknown: Array = []
     for i in range(4):
         if int(entries[i]) == 0:
             unknown.append(i)
     if unknown.is_empty():
-        return {"kind": "none", "cells": [], "area": [], "text": "Every bottom number is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every bottom number is in place.")}
     var clues: Dictionary = Rules.clues(level)
     var everything: Dictionary = _possible(entries, unknown, clues)
     var target := -1
@@ -59,17 +59,22 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var text := ""
     var area: Array = [target]
     if clue < 0:
-        text = "Look at bottom stone %d, the one with the fewest numbers still open. Tap Hint again to see it." % number
+        text = _t("Look at bottom stone %d, the one with the fewest numbers still open. Tap Hint again to see it.") % number
     elif target_count == 1:
-        text = "Look at the printed clues, starting with the %d on the %s: with the stones you have, bottom stone %d can only be one number. Tap Hint again to see it." % [
-            int(clues[clue]), PLACES[clue], number]
+        text = _t("Look at the printed clues, starting with the %d on the %s: with the stones you have, bottom stone %d can only be one number. Tap Hint again to see it.") % [
+            int(clues[clue]), _t(PLACES[clue]), number]
         area = [clue, target]
     else:
-        text = "Look at the %d on the %s: with the stones you have, bottom stone %d has %d possible numbers. Tap Hint again to see it." % [
-            int(clues[clue]), PLACES[clue], number, target_count]
+        text = _t("Look at the %d on the %s: with the stones you have, bottom stone %d has %d possible numbers. Tap Hint again to see it.") % [
+            int(clues[clue]), _t(PLACES[clue]), number, target_count]
         area = [clue, target]
     return {"kind": "reveal", "cells": [target], "value": value, "area": area,
-        "text": text, "reveal_text": "Bottom stone %d is %d." % [number, value]}
+        "text": text, "reveal_text": _t("Bottom stone %d is %d.") % [number, value]}
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 ## Every number each unknown bottom stone can take, given the numbers already

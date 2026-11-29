@@ -1,0 +1,83 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+THERMOMETER STUDIO / CALM EXPERIMENTS,THERMOMETER STUDIO / CALM EXPERIMENTS
+Fill from the bulb.,Fill from the bulb.
+"Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.","Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid."
+Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.,Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.
+Undo,Undo
+Hint,Hint
+First press shows where to look. Press again to fill in one thermometer.,First press shows where to look. Press again to fill in one thermometer.
+Restart,Restart
+Previous,Previous
+Next studio,Next studio
+Reduce motion,Reduce motion
+Copy this challenge,Copy this challenge
+Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.,Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.
+%d/%d OK,%d/%d OK
+EXPERIMENT %d OF %d  •  %s,EXPERIMENT %d OF %d  •  %s
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+"Row %d, col %d, tube %d, %s, %s","Row %d, col %d, tube %d, %s, %s"
+bulb,bulb
+tip,tip
+filled,filled
+empty,empty
+%d of 4 rows · %d of 4 columns matched,%d of 4 rows · %d of 4 columns matched
+Returns to your journey board. Your progress there is unchanged.,Returns to your journey board. Your progress there is unchanged.
+Thermometer Studio: can you balance experiment %d?,Thermometer Studio: can you balance experiment %d?
+Challenge text prepared. Browser clipboard permission may vary.,Challenge text prepared. Browser clipboard permission may vary.
+This thermometer holds more liquid than its answer. Tap its bulb to lower it.,This thermometer holds more liquid than its answer. Tap its bulb to lower it.
+Every thermometer is filled to its answer.,Every thermometer is filled to its answer.
+row %d,row %d
+column %d,column %d
+Look at %s: its total of %d needs its only open square. Tap Hint again to see it.,Look at %s: its total of %d needs its only open square. Tap Hint again to see it.
+Look at %s: its total of %d needs all %d of its open squares. Tap Hint again to see it.,Look at %s: its total of %d needs all %d of its open squares. Tap Hint again to see it.
+"Look at %s: its total of %d is already met, so its open squares stay empty. Tap Hint again to see it.","Look at %s: its total of %d is already met, so its open squares stay empty. Tap Hint again to see it."
+Look at %s: together with thermometer %d it leaves only one fill level. Tap Hint again to see it.,Look at %s: together with thermometer %d it leaves only one fill level. Tap Hint again to see it.
+Look at %s: thermometer %d can still be filled more than one way. Tap Hint again to see it.,Look at %s: thermometer %d can still be filled more than one way. Tap Hint again to see it.
+"Thermometer %d fills its bulb square, at row %d, column %d.","Thermometer %d fills its bulb square, at row %d, column %d."
+"Thermometer %d fills both squares, starting from the bulb at row %d, column %d.","Thermometer %d fills both squares, starting from the bulb at row %d, column %d."
+All thermometers and both sets of totals agree.,All thermometers and both sets of totals agree.
+Too much liquid in row %d.,Too much liquid in row %d.
+Too much liquid in column %d.,Too much liquid in column %d.
+Tap a bulb or tip. Liquid always fills from the bulb.,Tap a bulb or tip. Liquid always fills from the bulb.
+Morning Bench,Morning Bench
+Glass Row,Glass Row
+Copper Yard,Copper Yard
+Noon Kiln,Noon Kiln
+Afternoon Gauge,Afternoon Gauge
+Dusk Workshop,Dusk Workshop
+Lantern Hour,Lantern Hour
+Midnight Ledger,Midnight Ledger
+Frost Works,Frost Works
+Winter Studio,Winter Studio

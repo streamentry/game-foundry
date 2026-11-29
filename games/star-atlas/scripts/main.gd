@@ -157,7 +157,7 @@ func _text(message: String, size_px: int, color: Color = INK) -> Label:
 func _headline(message: String) -> Label:
     var item := _text(message, 27)
     var serif := SystemFont.new()
-    serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+    serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])  # z4: not ui
     serif.font_weight = 700
     item.add_theme_font_override("font", serif)
     return item
@@ -166,7 +166,7 @@ func _headline(message: String) -> Label:
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = message
-    item.accessibility_name = message
+    item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -239,7 +239,7 @@ func _build_ui() -> void:
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one star."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one star.")
     buttons.add_child(hint_button)
     column.add_child(buttons)
     var nav := _row()
@@ -249,14 +249,14 @@ func _build_ui() -> void:
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _share))
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -364,7 +364,8 @@ func _on_solved() -> void:
         var board: int = int(state["level"]) + 1
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
         if Chapters.is_last_in_chapter(board, Factory.COUNT):
-            solve_note = (solve_note + " Chapter complete: %s." % Chapters.name_of(board)).strip_edges()
+            var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(board)
+            solve_note = (solve_note + " " + chapter_note).strip_edges()
 
 
 func _clashes(index: int) -> bool:
@@ -536,11 +537,11 @@ func _on_reduce_toggled(on: bool) -> void:
 
 func _refresh() -> void:
     if _in_daily():
-        heading.text = "TODAY'S BOARD   •   %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD   •   %s") % str(level["name"])
         chapter_label.text = ""
         chapter_label.visible = false
     else:
-        heading.text = "ROUND %d OF %d   •   %s" % [
+        heading.text = tr("ROUND %d OF %d   •   %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
         chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
         chapter_label.visible = true
@@ -552,13 +553,13 @@ func _refresh() -> void:
         var region: int = int(level["regions"][index])
         var value: int = int(state["entries"][index])
         (letters[index] as Label).text = char(65 + region)
-        cell.accessibility_name = "Row %d, column %d, region %s, %s" % [
+        cell.accessibility_name = tr("Row %d, column %d, region %s, %s") % [
             int(index / n) + 1, index % n + 1, char(65 + region),
-            "star" if value == 1 else ("dot" if value == 2 else "empty")]
+            tr("star") if value == 1 else (tr("dot") if value == 2 else tr("empty"))]
         (marks[index] as StarMark).show_state(value, motion.reduced_motion)
     outline.queue_redraw()
     var selected: int = Rules.stars(state["entries"]).size()
-    progress_label.text = "%d of %d stars placed" % [selected, n]
+    progress_label.text = tr("%d of %d stars placed") % [selected, n]
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -596,11 +597,17 @@ func _save() -> void:
     if _in_daily():
         DailyBoard.save(Daily.today(), true, state)
 
+## Board content on screen that is not UI text: the current round's name.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]
+
+
 func _share() -> void:
-    var message: String = "Star Atlas: can you solve round %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Star Atlas: can you solve round %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status_label.text = "Challenge text copied where clipboard access is allowed."
+    status_label.text = tr("Challenge text copied where clipboard access is allowed.")

@@ -11,6 +11,10 @@ const Rules = preload("res://scripts/rules.gd")
 const EDGE := 1
 const SIDE_NAMES := ["top", "right", "bottom", "left"]
 
+## Translated player text (static code has no tr(); TranslationServer does the same lookup).
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
 
 @warning_ignore("integer_division")
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
@@ -19,18 +23,18 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         if int(entries[i]) == EDGE and not solution.has(i):
             var wrong_square: int = _squares_of_edge(level, i)[0]
             return {"kind": "mistake", "cells": [i], "area": [wrong_square], "focus": wrong_square,
-                "text": "This side is not part of the loop. Tap it to erase it."}
+                "text": _t("This side is not part of the loop. Tap it to erase it.")}
     if _missing(entries, solution).is_empty():
         return {"kind": "none", "cells": [], "area": [], "focus": -1,
-            "text": "Every side of the loop is in place."}
+            "text": _t("Every side of the loop is in place.")}
     var best: Dictionary = _best_clue(level, entries)
     if best.is_empty():
         var edge: int = _continuation(level, entries, solution)
         var touching: Array = _squares_of_edge(level, edge)
         var square: int = touching[0]
         return {"kind": "reveal", "cells": [edge], "value": EDGE, "area": touching, "focus": square,
-            "text": "No number points to the next side, so follow the loop from the lines already drawn. Tap Hint again to see one.",
-            "reveal_text": "The %s side of the square in row %d, column %d is now drawn." % [
+            "text": _t("No number points to the next side, so follow the loop from the lines already drawn. Tap Hint again to see one."),
+            "reveal_text": _t("The %s side of the square in row %d, column %d is now drawn.") % [
                 _side_name(level, square, edge), square / n + 1, square % n + 1]}
     var clue_square: int = int(best["square"])
     var clue: int = int(best["clue"])
@@ -39,12 +43,12 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var col: int = clue_square % n + 1
     var how := ""
     if int(best["slack"]) == 0:
-        how = "All of its open sides belong to the loop."
+        how = _t("All of its open sides belong to the loop.")
     else:
-        how = "%d of its %d open sides belong to the loop." % [int(best["need"]), int(best["free"])]
+        how = _t("%d of its %d open sides belong to the loop.") % [int(best["need"]), int(best["free"])]
     return {"kind": "reveal", "cells": [edge_of_clue], "value": EDGE, "area": [clue_square], "focus": clue_square,
-        "text": "Look at the %d in row %d, column %d. %s Tap Hint again to see one." % [clue, row, col, how],
-        "reveal_text": "The %s side of the %d in row %d, column %d is now drawn." % [
+        "text": _t("Look at the %d in row %d, column %d. %s Tap Hint again to see one.") % [clue, row, col, how],
+        "reveal_text": _t("The %s side of the %d in row %d, column %d is now drawn.") % [
             _side_name(level, clue_square, edge_of_clue), clue, row, col]}
 
 
@@ -113,4 +117,4 @@ static func _squares_of_edge(level: Dictionary, edge: int) -> Array:
 
 
 static func _side_name(level: Dictionary, square: int, edge: int) -> String:
-    return SIDE_NAMES[Rules.cell_edges(level, square).find(edge)]
+    return _t(SIDE_NAMES[Rules.cell_edges(level, square).find(edge)])

@@ -5,7 +5,7 @@ extends RefCounted
 ## is accepted; the authored answer is always one of them.
 
 const Words=preload("res://scripts/accept_words.gd")
-const VOWELS:String="AEIOU"
+const VOWELS:String="AEIOU" # z4: not ui
 const STATUS_DONE:String="The phrase is complete. Well done!"
 
 static var _accept:Dictionary={}
@@ -61,12 +61,13 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return STATUS_DONE
-    if not valid_entries(level,entries):return "Use only A E I O U at the missing positions."
+    if complete(level,entries):return str(TranslationServer.translate(STATUS_DONE))
+    if not valid_entries(level,entries):return str(TranslationServer.translate("Use only A E I O U at the missing positions."))
     var filled:int=0
     for v in entries:
         if int(v)>0:filled+=1
-    return "%d/%d vowels added. The topic is %s."%[filled,int(level["size"]),str(level["theme"])]
+    var format:String=str(TranslationServer.translate("%d/%d vowels added. The topic is %s."))
+    return format%[filled,int(level["size"]),str(level["theme"])]
 
 static func _fits(token:String,word:String)->bool:
     if token.length()!=word.length():return false

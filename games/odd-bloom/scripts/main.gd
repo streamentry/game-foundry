@@ -135,7 +135,7 @@ func _label(text_value: String, font_size: int, color: Color = INK, centered: bo
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = text_value
-    item.accessibility_name = text_value
+    item.accessibility_name = tr(text_value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -230,7 +230,7 @@ func _build_view() -> void:
     column.add_child(status)
 
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look, or the wrong choice. Press again to choose the odd flower."
+    hint_button.accessibility_description = tr("First press shows where to look, or the wrong choice. Press again to choose the odd flower.")
     column.add_child(hint_button)
 
     var navigation := _row()
@@ -240,12 +240,12 @@ func _build_view() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_status = _label("", 16, MUTED)
     column.add_child(daily_status)
     practice_button = _button("Practice", _toggle_practice)
-    practice_button.accessibility_description = "Endless rounds from the same rules. Does not change your progress."
+    practice_button.accessibility_description = tr("Endless rounds from the same rules. Does not change your progress.")
     column.add_child(practice_button)
 
     retry_button = _button("Try this pattern again", _restart)
@@ -253,7 +253,7 @@ func _build_view() -> void:
     column.add_child(_button("Copy this challenge", _share))
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -318,8 +318,8 @@ func _load_round(direction: int = 0) -> void:
         var tile = Card.new()
         tile.custom_minimum_size = Vector2(side, side)
         tile.focus_mode = Control.FOCUS_ALL
-        tile.accessibility_name = "Flower card %d of %d" % [i + 1, board["count"]]
-        tile.accessibility_description = "Compare structural features such as petals, leaves and center details."
+        tile.accessibility_name = tr("Flower card %d of %d") % [i + 1, board["count"]]
+        tile.accessibility_description = tr("Compare structural features such as petals, leaves and center details.")
         _card_style(tile)
         tile.pressed.connect(_choose.bind(i))
         card_grid.add_child(tile)
@@ -341,8 +341,8 @@ func _choose(index: int) -> void:
         return
     _save()
     if choice["correct"]:
-        var message: String = "You found it in %d %s!%s" % [
-            play["tried"].size(), "tap" if play["tried"].size() == 1 else "taps", _solve_note()]
+        var found: int = play["tried"].size()
+        var message: String = (tr("You found it in %d tap!") if found == 1 else tr("You found it in %d taps!")) % found + _solve_note()
         var milestone: String = _record_solve()
         if not milestone.is_empty():
             message += " " + milestone
@@ -354,7 +354,7 @@ func _choose(index: int) -> void:
         motion.sweep(cards, PETAL_PALE)
         motion.celebrate(self, card_grid.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
     else:
-        _refresh("That one matches the others. Look again.")
+        _refresh(tr("That one matches the others. Look again."))
         motion.shake(cards[index])
 
 
@@ -375,7 +375,7 @@ func _chapter_complete() -> String:
     var number: int = int(state["round"]) + 1
     if not Chapters.is_last_in_chapter(number, Factory.COUNT):
         return ""
-    return "Chapter complete: %s." % Chapters.name_of(number)
+    return tr("Chapter complete: %s.") % Chapters.name_of(number)
 
 
 ## Today's board is a side trip: entering it leaves the journey position and unlocks alone.
@@ -464,23 +464,30 @@ func _previous() -> void:
 func _refresh(message: String = "") -> void:
     var play: Dictionary = _play()
     if in_practice:
-        heading.text = "PRACTICE   •   ROUND %d" % (int(play["round"]) + 1)
+        heading.text = tr("PRACTICE   •   ROUND %d") % (int(play["round"]) + 1)
     else:
-        heading.text = "%sPATTERN %d OF %d   •   %s" % [
-            "TODAY'S BOARD   •   " if in_daily else "", int(play["round"]) + 1, Factory.COUNT, board["name"]]
+        if in_daily:
+            heading.text = tr("TODAY'S BOARD   •   PATTERN %d OF %d   •   %s") % [
+                int(play["round"]) + 1, Factory.COUNT, board["name"]]
+        else:
+            heading.text = tr("PATTERN %d OF %d   •   %s") % [int(play["round"]) + 1, Factory.COUNT, board["name"]]
     chapter_label.visible = not in_daily and not in_practice
     chapter_label.text = Chapters.line(int(play["round"]) + 1, Factory.COUNT) if chapter_label.visible else ""
-    progress_label.text = "%d blooms  •  %d %s" % [
-        board["count"], play["tried"].size(),
-        "attempt" if play["tried"].size() == 1 else "attempts"]
+    var attempts: int = play["tried"].size()
+    var attempts_format: String = tr("%d blooms  •  %d attempt") if attempts == 1 else tr("%d blooms  •  %d attempts")
+    progress_label.text = attempts_format % [board["count"], attempts]
     for i in range(cards.size()):
         var card = cards[i]
         var incorrect: bool = play["tried"].has(i) and i != board["answer"]
         var correct: bool = play["solved"] and i == board["answer"]
         card.show_bloom(board["cards"][i], i, incorrect, correct)
         card.disabled = play["solved"] or incorrect
-        var cue: String = ", matches the others" if incorrect else (", the odd one, found" if correct else "")
-        card.accessibility_name = "Flower card %d of %d%s" % [i + 1, board["count"], cue]
+        if incorrect:
+            card.accessibility_name = tr("Flower card %d of %d, matches the others") % [i + 1, board["count"]]
+        elif correct:
+            card.accessibility_name = tr("Flower card %d of %d, the odd one, found") % [i + 1, board["count"]]
+        else:
+            card.accessibility_name = tr("Flower card %d of %d") % [i + 1, board["count"]]
     prev_button.disabled = in_daily or in_practice or int(state["round"]) == 0
     if in_practice:
         next_button.disabled = not play["solved"]
@@ -489,9 +496,9 @@ func _refresh(message: String = "") -> void:
     retry_button.disabled = play["tried"].is_empty()
     hint_button.disabled = play["solved"]
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
-    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_name = tr(daily_button.text)
     practice_button.text = "Back to my boards" if in_practice else "Practice"
-    practice_button.accessibility_name = practice_button.text
+    practice_button.accessibility_name = tr(practice_button.text)
     daily_status.text = Daily.status_text(Daily.today())
     var goals: String = ""
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
@@ -501,9 +508,16 @@ func _refresh(message: String = "") -> void:
     if not message.is_empty():
         status.text = message
     elif play["solved"]:
-        status.text = "Found. Choose Next blooms, or replay this pattern." + _solve_note()
+        status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note()
     else:
-        status.text = "Take your time. Look for one small difference."
+        status.text = tr("Take your time. Look for one small difference.")
+
+
+## Board content that is not UI text: the current board's name, which is drawn in the heading.
+func localization_exempt() -> Array:
+    if board.is_empty() or str(board.get("name", "")) == "":
+        return []
+    return [str(board["name"])]
 
 
 func _solve_note() -> String:
@@ -544,10 +558,10 @@ func _save() -> void:
 
 func _share() -> void:
     var round_number: int = int(_play()["round"]) + 1
-    var message: String = "Odd Bloom: can you find the different flower in pattern %d?" % round_number
+    var message: String = tr("Odd Bloom: can you find the different flower in pattern %d?") % round_number
     if OS.has_feature("web") and not in_practice:
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?round=" + str(round_number)
     DisplayServer.clipboard_set(message)
-    status.text = "Challenge text prepared. Clipboard permission depends on the browser."
+    status.text = tr("Challenge text prepared. Clipboard permission depends on the browser.")

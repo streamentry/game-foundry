@@ -4,18 +4,18 @@ extends RefCounted
 ## ideas() in tools/levelgen/star-atlas.py: keep the two definitions in step.
 
 const IDEA_NAMES := {
-	"size5": "the 5x5 board, the core rule alone",
-	"size6": "the 6x6 board",
-	"size7": "the 7x7 board",
-	"size8": "the 8x8 board",
-	"tiny": "a region of two squares",
-	"bar": "a straight region of three or more squares in one row or column",
-	"l_shape": "an L-shaped region of three squares",
-	"block": "a 2x2 square region",
-	"t_shape": "a T-shaped region of four squares",
-	"edge": "a region lying only along the outer border",
-	"inland": "a region that does not touch the border",
-	"large": "a region of at least twice the board's side in squares",
+	"size5": "the 5x5 board, the core rule alone",  # z4: not ui
+	"size6": "the 6x6 board",  # z4: not ui
+	"size7": "the 7x7 board",  # z4: not ui
+	"size8": "the 8x8 board",  # z4: not ui
+	"tiny": "a region of two squares",  # z4: not ui
+	"bar": "a straight region of three or more squares in one row or column",  # z4: not ui
+	"l_shape": "an L-shaped region of three squares",  # z4: not ui
+	"block": "a 2x2 square region",  # z4: not ui
+	"t_shape": "a T-shaped region of four squares",  # z4: not ui
+	"edge": "a region lying only along the outer border",  # z4: not ui
+	"inland": "a region that does not touch the border",  # z4: not ui
+	"large": "a region of at least twice the board's side in squares",  # z4: not ui
 }
 
 

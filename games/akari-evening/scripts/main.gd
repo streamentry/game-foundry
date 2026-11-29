@@ -12,7 +12,6 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
-const MODE:String="akari"
 ## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
 const BOARD_WIDTH:float=343.0
 const TITLE:String="Akari Evening"
@@ -210,15 +209,6 @@ func _build_ui()->void:
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
-func _new_clue(text_value:String)->Button:
-    var button:=Button.new()
-    button.text=text_value
-    button.disabled=true
-    button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",16)
-    _style(button,SURFACE_ALT,INK)
-    return button
-
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     solution=Rules.lamps(Factory.reference_solution(int(state["level"])))
@@ -230,20 +220,14 @@ func _load_level()->void:
         old.queue_free()
     cells.clear()
     var n:int=int(level["size"])
-    grid.columns=n+1 if MODE=="nonogram" else n
-    if MODE=="nonogram":
-        grid.add_child(_new_clue("↘"))
-        for col in range(5):
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["cols"][col].map(func(k):return str(k))))))
+    grid.columns=n
     for row in range(n):
-        if MODE=="nonogram":
-            grid.add_child(_new_clue(" ".join(PackedStringArray(level["rows"][row].map(func(k):return str(k))))))
         for col in range(n):
             var id:int=row*n+col
             var item:=Button.new()
             var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else Vector2(side,side)
-            item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
+            item.custom_minimum_size=Vector2(side,side)
+            item.add_theme_font_size_override("font_size",19)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
             grid.add_child(item)
@@ -264,7 +248,7 @@ func _newly_lit(before:Array)->Array:
     return out
 
 func _tap(index:int)->void:
-    if MODE=="akari" and int(Rules.blank(level)[index])==3:return
+    if int(Rules.blank(level)[index])==3:return
     var cell:Button=cells[index]
     motion.press(cell)
     if not _set_entry(index,(int(state["entries"][index])+1)%3):
@@ -277,13 +261,7 @@ func _set_entry(index:int,next:int)->bool:
     if history.size()>60:history.pop_front()
     var was_complete:bool=Rules.complete(level,state["entries"])
     var lit_before:Array=_lit_cells()
-    var success:bool=false
-    if MODE=="pipe":
-        success=false
-    elif MODE=="sliding":
-        success=false
-    else:
-        success=Progress.update(state,index,next)
+    var success:bool=Progress.update(state,index,next)
     if not success:
         history.pop_back()
         return false
@@ -311,7 +289,7 @@ func _on_solved()->void:
         solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
         var board:int=int(state["level"])+1
         if Chapters.is_last_in_chapter(board,Factory.COUNT):
-            solve_note=_joined(solve_note,"Chapter complete: %s."%Chapters.name_of(board))
+            solve_note=_joined(solve_note,TranslationServer.translate("Chapter complete: %s.")%Chapters.name_of(board))
 
 ## Joins two short sentences with one space, skipping an empty first one.
 func _joined(first:String,second:String)->String:
@@ -418,23 +396,16 @@ func _refresh_daily()->void:
     daily_button.accessibility_name=caption
     daily_label.text=Daily.status_text(Daily.today())
 
-func _pipe_mark(kind:String,orientation:int)->String:
-    if kind=="E":return ["↑","→","↓","←"][orientation-1]
-    if kind=="I":return ["│","─"][orientation-1]
-    if kind=="L":return ["└","┌","┐","┘"][orientation-1]
-    return "?"
-
 func _refresh()->void:
     if _in_daily():
-        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+        heading.text=TranslationServer.translate("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
-        heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=TranslationServer.translate("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
     var on_journey:bool=not _in_daily()
     chapter_label.visible=on_journey
     chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if on_journey else ""
     _refresh_badges()
     _refresh_daily()
-    var filled:int=0
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
@@ -442,67 +413,38 @@ func _refresh()->void:
         var spoken:String=""
         var background:Color=SURFACE
         var foreground:Color=INK
-        var fixed:bool=false
-        var highlighted:bool=false
-        if MODE=="nonogram":
-            tile="■" if value==1 else ("×" if value==2 else "·")
+        var fixed:bool=value==3
+        if fixed:
+            for pair in level["walls"]:
+                if int(pair[0])==i:
+                    tile="▣ "+str(pair[1])
+                    spoken=TranslationServer.translate("wall with number %d")%int(pair[1])
+            background=INK
+            foreground=SURFACE
+        else:
+            # Each state has its own glyph as well as its fill (DESIGN.md section 2, X1):
+            # lamp = sun, cross note = ×, lit with no lamp = dot, dark = no mark.
+            var lit:bool=Rules.illuminated(level,state["entries"],i)
+            tile="☀" if value==1 else ("×" if value==2 else ("•" if lit else ""))
+            spoken=TranslationServer.translate("lamp") if value==1 else (TranslationServer.translate("cross note") if value==2 else (TranslationServer.translate("lit, no lamp") if lit else TranslationServer.translate("open, not lit")))
             if value==1:
-                background=ACCENT
-                foreground=SURFACE
-        elif MODE=="akari":
-            fixed=value==3
-            if fixed:
-                for pair in level["walls"]:
-                    if int(pair[0])==i:
-                        tile="▣ "+str(pair[1])
-                        spoken="wall with number %d"%int(pair[1])
-                background=INK
-                foreground=SURFACE
-            else:
-                # Each state has its own glyph as well as its fill (DESIGN.md section 2, X1):
-                # lamp = sun, cross note = ×, lit with no lamp = dot, dark = no mark.
-                var lit:bool=Rules.illuminated(level,state["entries"],i)
-                tile="☀" if value==1 else ("×" if value==2 else ("•" if lit else ""))
-                spoken="lamp" if value==1 else ("cross note" if value==2 else ("lit, no lamp" if lit else "open, not lit"))
-                if value==1:
-                    background=LAMP
-                elif lit:
-                    background=SURFACE_ALT
-        elif MODE=="pipe":
-            var kind:String=str(level["types"][i])
-            tile=_pipe_mark(kind,value)+"\n"+("END" if kind=="E" else ("LINE" if kind=="I" else "BEND"))
-            background=SURFACE_ALT if kind=="E" else SURFACE
-        elif MODE=="sliding":
-            tile=" " if value==0 else str(value)
-            if value==0:
+                background=LAMP
+            elif lit:
                 background=SURFACE_ALT
-                fixed=true
-            else:
-                highlighted=false
-                background=SURFACE if highlighted else SURFACE_ALT
-                fixed=not highlighted
-        if value>0 and not fixed:filled+=1
         item.text=tile
         item.disabled=fixed
-        item.accessibility_name="Row %d, column %d, %s"%[
+        item.accessibility_name=TranslationServer.translate("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken if spoken!="" else tile.replace("\n"," ")]
-        _style(item,background,foreground,highlighted,false,background)
-    if MODE=="nonogram":
-        progress_label.text="%d/25 squares marked"%filled
-    elif MODE=="akari":
-        progress_label.text="%d lamps placed  •  %d of %d open squares lit"%[
-            Rules.lamps(state["entries"]).size(),_lit_cells().size(),cells.size()-level["walls"].size()]
-    elif MODE=="sliding":
-        progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
-    else:
-        progress_label.text="Orient all nine tiles into one route."
+        _style(item,background,foreground,false,false,background)
+    progress_label.text=TranslationServer.translate("%d lamps placed  •  %d of %d open squares lit")%[
+        Rules.lamps(state["entries"]).size(),_lit_cells().size(),cells.size()-level["walls"].size()]
     var status:String=Rules.status(level,state["entries"])
     var done:bool=Rules.complete(level,state["entries"])
     if done and HintLog.used(_level_key())>0:
         status+=" "+HintLog.solved_note(_level_key())
     if done and solve_note!="":
         status+=" "+solve_note
-    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with("A numbered")
+    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
     status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else INK))
     undo_button.disabled=history.is_empty()
@@ -517,10 +459,10 @@ func _save()->void:
     if _in_daily() and not DailyBoard.save(Daily.today(),true,state):push_warning(TITLE+" failed to save today's board.")
 
 func _share()->void:
-    var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
+    var challenge:String=TITLE+TranslationServer.translate(": play puzzle %d")%(int(state["level"])+1)
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             challenge+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(challenge)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=TranslationServer.translate("Challenge text prepared where clipboard access allows.")

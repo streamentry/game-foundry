@@ -10,16 +10,16 @@ extends RefCounted
 const TECHS := ["core", "fill", "reserve"]
 
 const IDEA_NAMES := {
-    "core": "the basic rule: tents never touch, a tree with one open neighbour takes its tent, and a finished row or column is all grass",
-    "fill": "a row or column needs as many tents as it has open squares, so every open square takes one",
-    "reserve": "a tree whose open squares all lie in one row or column that needs one more tent, so the rest of that line is grass",
-    "double": "a row or column that must hold two tents",
-    "size6": "a 6 by 6 clearing",
-    "size7": "a 7 by 7 clearing",
-    "trees4": "four or more trees",
-    "trees5": "five or more trees",
-    "trees6": "six or more trees",
-    "trees7": "seven trees",
+    "core": "the basic rule: tents never touch, a tree with one open neighbour takes its tent, and a finished row or column is all grass", # z4: not ui
+    "fill": "a row or column needs as many tents as it has open squares, so every open square takes one", # z4: not ui
+    "reserve": "a tree whose open squares all lie in one row or column that needs one more tent, so the rest of that line is grass", # z4: not ui
+    "double": "a row or column that must hold two tents", # z4: not ui
+    "size6": "a 6 by 6 clearing", # z4: not ui
+    "size7": "a 7 by 7 clearing", # z4: not ui
+    "trees4": "four or more trees", # z4: not ui
+    "trees5": "five or more trees", # z4: not ui
+    "trees6": "six or more trees", # z4: not ui
+    "trees7": "seven trees", # z4: not ui
 }
 
 

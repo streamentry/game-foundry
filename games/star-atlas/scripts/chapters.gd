@@ -22,13 +22,13 @@ static func index_of(board: int) -> int:
 
 
 static func name_of(board: int) -> String:
-    return NAMES[clampi(index_of(board), 0, NAMES.size() - 1)]
+    return str(TranslationServer.translate(NAMES[clampi(index_of(board), 0, NAMES.size() - 1)]))
 
 
 ## "Chapter 2 of 10 · Dusk Ridge" for round 11 of 100.
 static func line(board: int, count: int) -> String:
     var total: int = int(ceil(float(count) / SIZE))
-    return "Chapter %d of %d · %s" % [index_of(board) + 1, total, name_of(board)]
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(board) + 1, total, name_of(board)]
 
 
 ## True for rounds 10, 20, ... and for the last round of the journey.

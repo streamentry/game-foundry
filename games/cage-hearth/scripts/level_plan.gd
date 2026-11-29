@@ -5,18 +5,18 @@ extends RefCounted
 ## board_ideas() in tools/levelgen/cage-hearth.py. Pure data, no UI.
 
 const IDEA_NAMES := {
-    "add": "a two-square + cage (sum)",
-    "eq": "a single square with a fixed digit (=)",
-    "mul": "a two-square × cage (product)",
-    "sub": "a two-square − cage (difference)",
-    "div": "a two-square ÷ cage (exact quotient)",
-    "tri_add": "a three-square + cage",
-    "tri_mul": "a three-square × cage",
-    "bigprod": "a large product clue (× 12 or more)",
-    "big_diff": "a large difference clue (− 2 or more)",
-    "bigquot": "a large quotient clue (÷ 3 or more)",
-    "sparse": "a sparse board of six or fewer cages with bigger groups",
-    "crowded": "a crowded board of eleven or more cages",
+    "add": "a two-square + cage (sum)",  # z4: not ui
+    "eq": "a single square with a fixed digit (=)",  # z4: not ui
+    "mul": "a two-square × cage (product)",  # z4: not ui
+    "sub": "a two-square − cage (difference)",  # z4: not ui
+    "div": "a two-square ÷ cage (exact quotient)",  # z4: not ui
+    "tri_add": "a three-square + cage",  # z4: not ui
+    "tri_mul": "a three-square × cage",  # z4: not ui
+    "bigprod": "a large product clue (× 12 or more)",  # z4: not ui
+    "big_diff": "a large difference clue (− 2 or more)",  # z4: not ui
+    "bigquot": "a large quotient clue (÷ 3 or more)",  # z4: not ui
+    "sparse": "a sparse board of six or fewer cages with bigger groups",  # z4: not ui
+    "crowded": "a crowded board of eleven or more cages",  # z4: not ui
 }
 const SPARSE_MAX: int = 6
 const CROWDED_MIN: int = 11

@@ -139,7 +139,7 @@ func _set_reduced_motion(on: bool) -> void:
 
 func _make_serif() -> SystemFont:
     var face := SystemFont.new()
-    face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+    face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"]) # z4: not ui
     face.font_weight = 700
     return face
 
@@ -201,7 +201,7 @@ func _style_button(item: Button, primary: bool = false) -> void:
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = text_value
-    item.accessibility_name = text_value
+    item.accessibility_name = tr(text_value)
     item.custom_minimum_size = Vector2(0, 52)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 17)
@@ -223,6 +223,14 @@ func _style_toggle(item: CheckButton) -> void:
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
     item.add_theme_constant_override("separation", 8)
+    return item
+
+
+## Button row that wraps onto a second line when text is too wide for one.
+func _flow() -> HFlowContainer:
+    var item := HFlowContainer.new()
+    item.add_theme_constant_override("h_separation", 8)
+    item.add_theme_constant_override("v_separation", 8)
     return item
 
 
@@ -306,17 +314,17 @@ func _build_ui() -> void:
     for digit in range(1, 10):
         number_pad.add_child(_button(str(digit), _enter.bind(digit), true))
 
-    var edit := _row()
+    var edit := _flow()
     undo_button = _button("Undo", _undo)
     edit.add_child(undo_button)
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     edit.add_child(hint_button)
     edit.add_child(_button("Erase", _enter.bind(0)))
     edit.add_child(_button("Restart", _restart))
     column.add_child(edit)
 
-    var navigation := _row()
+    var navigation := _flow()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
     navigation.add_child(prev_button)
@@ -324,14 +332,14 @@ func _build_ui() -> void:
     column.add_child(navigation)
 
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     _style_toggle(reduce_toggle)
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
@@ -493,7 +501,7 @@ func _on_solved() -> void:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
         var board_number: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
-            var chapter_note: String = "Chapter complete: %s." % Chapters.name_of(board_number)
+            var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(board_number)
             solve_note = chapter_note if solve_note == "" else solve_note + " " + chapter_note
 
 
@@ -636,7 +644,7 @@ func _leave_daily() -> void:
 
 func _format_candidates(options: Array) -> String:
     if options.is_empty():
-        return "none"
+        return tr("none")
     var parts: PackedStringArray = []
     for value in options:
         parts.append(str(value))
@@ -645,9 +653,9 @@ func _format_candidates(options: Array) -> String:
 
 func _refresh() -> void:
     if _in_daily():
-        heading.text = "TODAY'S BOARD  •  %s" % level["name"]
+        heading.text = tr("TODAY'S BOARD  •  %s") % level["name"]
     else:
-        heading.text = "BOARD %d OF %d  •  %s" % [
+        heading.text = tr("BOARD %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
     chapter_label.visible = not _in_daily()
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
@@ -669,9 +677,9 @@ func _refresh() -> void:
                 filled += 1
             item.text = str(number) if number > 0 else ""
             item.add_theme_font_size_override("font_size", 24)
-            item.accessibility_name = "Row %d, column %d, %s" % [
-                int(index / board_size) + 1, index % board_size + 1, ("digit %d" % number if number > 0 else "empty")]
-            item.accessibility_description = "Select this cell; the two crossing clues appear beneath the grid."
+            item.accessibility_name = tr("Row %d, column %d, %s") % [
+                int(index / board_size) + 1, index % board_size + 1, (tr("digit %d") % number if number > 0 else tr("empty"))]
+            item.accessibility_description = tr("Select this cell; the two crossing clues appear beneath the grid.")
         else:
             var sums: Dictionary = _clue_description(index)
             var mark: PackedStringArray = []
@@ -681,10 +689,10 @@ func _refresh() -> void:
                 mark.append("→%d" % sums["A"])
             item.text = "\n".join(mark)
             item.add_theme_font_size_override("font_size", 16)
-            item.accessibility_name = "Clue row %d, col %d: down %d, across %d" % [
+            item.accessibility_name = tr("Clue row %d, col %d: down %d, across %d") % [
                 int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]]
 
-    progress_label.text = "%d of %d digits placed" % [filled, total]
+    progress_label.text = tr("%d of %d digits placed") % [filled, total]
     undo_button.disabled = history.is_empty()
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
@@ -692,18 +700,18 @@ func _refresh() -> void:
     if selected >= 0:
         var info: Dictionary = Rules.candidates(level, state["entries"], selected)
         var crossing: Dictionary = Rules.intersecting(level, selected)
-        inspector_title.text = "Compass  •  row %d, column %d" % [
+        inspector_title.text = tr("Compass  •  row %d, column %d") % [
             int(selected / board_size) + 1, selected % board_size + 1]
-        inspector_across.text = "→ Across %d: possible %s" % [
+        inspector_across.text = tr("→ Across %d: possible %s") % [
             crossing["across"]["target"], _format_candidates(info["across"])]
-        inspector_down.text = "↓ Down %d: possible %s" % [
+        inspector_down.text = tr("↓ Down %d: possible %s") % [
             crossing["down"]["target"], _format_candidates(info["down"])]
-        inspector_both.text = "Both sums allow: %s" % _format_candidates(info["both"])
+        inspector_both.text = tr("Both sums allow: %s") % _format_candidates(info["both"])
 
     var solved: bool = Rules.complete(level, state["entries"])
     hint_button.disabled = solved
     if solved:
-        feedback.text = "All crossing sums agree. You solved this puzzle!"
+        feedback.text = tr("All crossing sums agree. You solved this puzzle!")
         feedback.text += " " + HintLog.solved_note(_level_key())
         if solve_note != "":
             feedback.text += " " + solve_note
@@ -724,7 +732,7 @@ func _refresh_badges() -> void:
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
-    daily_button.accessibility_name = caption
+    daily_button.accessibility_name = tr(caption)
     daily_label.text = Daily.status_text(Daily.today())
 
 
@@ -738,13 +746,13 @@ func _save() -> void:
 
 
 func _share() -> void:
-    var message: String = "Kakuro Compass: solve crossing sums on board %d!" % (int(state["level"]) + 1)
+    var message: String = tr("Kakuro Compass: solve crossing sums on board %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared. Clipboard access depends on browser permissions."
+    feedback.text = tr("Challenge text prepared. Clipboard access depends on browser permissions.")
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -756,3 +764,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
     elif event.keycode in [KEY_BACKSPACE, KEY_DELETE]:
         _enter(0)
         get_viewport().set_input_as_handled()
+
+
+## Board content on screen that is not UI text: the current board name.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]

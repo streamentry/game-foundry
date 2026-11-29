@@ -4,15 +4,15 @@ extends RefCounted
 ## The core rule (rooms 1..size plus the ripple distance) is not an idea: every board uses it.
 
 const IDEA_NAMES := {
-    "room4": "a room of four squares",
-    "sparse": "five or fewer given digits",
-    "clue4": "a given digit 4",
-    "double4": "two or more rooms of four squares",
-    "very_sparse": "three or fewer given digits",
-    "few_rooms": "five or fewer rooms",
-    "no_givens": "no given digits: the board starts empty",
-    "corner": "a given digit in a corner square",
-    "triple4": "three or more rooms of four squares",
+    "room4": "a room of four squares",  # z4: not ui
+    "sparse": "five or fewer given digits",  # z4: not ui
+    "clue4": "a given digit 4",  # z4: not ui
+    "double4": "two or more rooms of four squares",  # z4: not ui
+    "very_sparse": "three or fewer given digits",  # z4: not ui
+    "few_rooms": "five or fewer rooms",  # z4: not ui
+    "no_givens": "no given digits: the board starts empty",  # z4: not ui
+    "corner": "a given digit in a corner square",  # z4: not ui
+    "triple4": "three or more rooms of four squares",  # z4: not ui
 }
 
 const CORNERS := [0, 3, 12, 15]

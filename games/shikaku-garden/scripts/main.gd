@@ -92,6 +92,12 @@ func _linked_level() -> int:
     return -1
 
 
+## Board content on screen that is not UI text: the current garden's name (QA Z4).
+func localization_exempt() -> Array:
+    var garden_name: String = str(puzzle.get("name", ""))
+    return [] if garden_name == "" else [garden_name]
+
+
 func _label(message: String, font_size: int, color: Color = INK, center: bool = false) -> Label:
     var item := Label.new()
     item.text = message
@@ -106,7 +112,7 @@ func _label(message: String, font_size: int, color: Color = INK, center: bool = 
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = message
-    button.accessibility_name = message
+    button.accessibility_name = tr(message)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.custom_minimum_size = Vector2(0, 54)
     button.add_theme_font_size_override("font_size", 16)
@@ -204,7 +210,7 @@ func _build_view() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo)
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to place one rectangle."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to place one rectangle.")
     restart_button = _button("Restart", _restart)
     actions.add_child(undo_button)
     actions.add_child(hint_button)
@@ -219,7 +225,7 @@ func _build_view() -> void:
     column.add_child(navigate)
 
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
@@ -228,7 +234,7 @@ func _build_view() -> void:
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -291,7 +297,7 @@ func _cells_in(rect: Array) -> Array:
 
 func _tap_cell(r: int, c: int) -> void:
     if Rules.complete(puzzle, state["rectangles"]):
-        status.text = "All gardens are filled. Choose Next garden."
+        status.text = tr("All gardens are filled. Choose Next garden.")
         return
     var n: int = puzzle["size"]
     var index: int = r * n + c
@@ -300,13 +306,13 @@ func _tap_cell(r: int, c: int) -> void:
         _remember()
         starting_cell = index
         motion.press(cell)
-        _refresh("First corner selected. Choose the opposite corner.")
+        _refresh(tr("First corner selected. Choose the opposite corner."))
         return
     if starting_cell == index:
         _remember()
         starting_cell = -1
         motion.press(cell)
-        _refresh("Selection cleared.")
+        _refresh(tr("Selection cleared."))
         return
     var start: Vector2i = Vector2i(starting_cell % n, starting_cell / n)
     var ending: Vector2i = Vector2i(c, r)
@@ -347,7 +353,7 @@ func _on_solved() -> void:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
         var garden: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(garden, Factory.COUNT):
-            var done: String = "Chapter complete: %s." % Chapters.name_of(garden)
+            var done: String = tr("Chapter complete: %s.") % Chapters.name_of(garden)
             solve_note = done if solve_note == "" else solve_note + " " + done
 
 
@@ -396,7 +402,7 @@ func _hint() -> void:
 ## Returns the board, pending corner and unlocked count to the snapshot taken before the last move.
 func _undo() -> void:
     if history.is_empty():
-        _refresh("Nothing to undo.")
+        _refresh(tr("Nothing to undo."))
         return
     var before: Dictionary = history.pop_back()
     var had_corner: bool = starting_cell >= 0
@@ -408,11 +414,11 @@ func _undo() -> void:
     state["unlocked"] = int(before["unlocked"])
     solve_note = ""
     _save()
-    var message: String = "Previous step restored."
+    var message: String = tr("Previous step restored.")
     if not removed.is_empty():
-        message = "Last rectangle removed."
+        message = tr("Last rectangle removed.")
     elif had_corner and starting_cell < 0:
-        message = "Corner selection cleared."
+        message = tr("Corner selection cleared.")
     _refresh(message)
     if not removed.is_empty():
         for cell in _cells_in(removed):
@@ -426,7 +432,7 @@ func _restart() -> void:
     solve_note = ""
     HintLog.reset_pending()
     _save()
-    _refresh("Starting again. Try your first rectangle.")
+    _refresh(tr("Starting again. Try your first rectangle."))
     motion.stagger_in(cell_buttons)
 
 
@@ -530,9 +536,9 @@ func _outline_bed(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
 func _refresh(message: String = "") -> void:
     var n: int = puzzle["size"]
     if _in_daily():
-        heading.text = "TODAY'S GARDEN  •  %s  •  %d×%d" % [puzzle["name"], n, n]
+        heading.text = tr("TODAY'S GARDEN  •  %s  •  %d×%d") % [puzzle["name"], n, n]
     else:
-        heading.text = "GARDEN %d OF %d  •  %s  •  %d×%d" % [
+        heading.text = tr("GARDEN %d OF %d  •  %s  •  %d×%d") % [
             int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
     _refresh_badges()
     _refresh_daily()
@@ -541,7 +547,7 @@ func _refresh(message: String = "") -> void:
     var occupied: int = 0
     for rect in state["rectangles"]:
         occupied += rect[2] * rect[3]
-    progress_label.text = "%d of %d squares filled  •  %d of %d rectangles" % [
+    progress_label.text = tr("%d of %d squares filled  •  %d of %d rectangles") % [
         occupied, n * n, state["rectangles"].size(), puzzle["clues"].size()]
     for r in range(n):
         for c in range(n):
@@ -553,12 +559,12 @@ func _refresh(message: String = "") -> void:
             var number: String = str(clue) if clue > 0 else ""
             # The pending first corner carries a dot as well as its green fill and border.
             cell.text = ("%s •" % number).strip_edges() if selected else number
-            var cover: String = "selected first corner" if selected else ("covered" if region >= 0 else "uncovered")
-            cell.accessibility_name = "Row %d, column %d, %s, %s" % [
+            var cover: String = tr("selected first corner") if selected else (tr("covered") if region >= 0 else tr("uncovered"))
+            cell.accessibility_name = tr("Row %d, column %d, %s, %s") % [
                 r + 1, c + 1,
-                "clue %d" % clue if clue > 0 else "empty",
+                tr("clue %d") % clue if clue > 0 else tr("empty"),
                 cover]
-            cell.accessibility_description = "Select this cell as a rectangle corner."
+            cell.accessibility_description = tr("Select this cell as a rectangle corner.")
             var style := StyleBoxFlat.new()
             style.set_corner_radius_all(7)
             if selected:
@@ -591,7 +597,7 @@ func _refresh(message: String = "") -> void:
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     status.add_theme_color_override("font_color", MUTED)
     if solved:
-        status.text = "Beautifully done. Every square is covered."
+        status.text = tr("Beautifully done. Every square is covered.")
         for line in [HintLog.solved_note(_level_key()), solve_note]:
             if not str(line).is_empty():
                 status.text += " " + str(line)
@@ -599,7 +605,7 @@ func _refresh(message: String = "") -> void:
     elif not message.is_empty():
         status.text = message
     else:
-        status.text = "Choose the first corner of a rectangle."
+        status.text = tr("Choose the first corner of a rectangle.")
 
 
 func _save() -> void:
@@ -638,10 +644,10 @@ func _set_reduced_motion(on: bool) -> void:
 
 
 func _share() -> void:
-    var message: String = "Shikaku Garden: can you divide garden %d into numbered rectangles?" % (int(state["level"]) + 1)
+    var message: String = tr("Shikaku Garden: can you divide garden %d into numbered rectangles?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status.text = "Challenge text prepared; clipboard access depends on browser permissions."
+    status.text = tr("Challenge text prepared; clipboard access depends on browser permissions.")

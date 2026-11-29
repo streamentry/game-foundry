@@ -5,26 +5,26 @@ extends RefCounted
 const FIELDS: Array = ["petals", "rings", "leaves", "style", "mark"]
 const DEFAULT_MOTIF: Dictionary = {"petals": 5, "rings": 1, "leaves": 1, "style": 0, "mark": 0}
 const IDEA_NAMES := {
-    "odd:petals": "the odd flower differs in petal count",
-    "odd:rings": "the odd flower differs in centre rings",
-    "odd:leaves": "the odd flower differs in leaf count",
-    "odd:style": "the odd flower differs in petal shape",
-    "odd:mark": "the odd flower differs in centre mark",
-    "near:petals": "the odd flower differs by one petal (subtle)",
-    "near:leaves": "the odd flower differs by one leaf (subtle)",
-    "surround:1": "the other flowers carry one feature away from the default",
-    "surround:2": "the other flowers carry two features away from the default",
-    "surround:3": "the other flowers carry three features away from the default",
-    "surround:4": "the other flowers carry four features away from the default",
-    "size:9": "a board of 9 flowers",
-    "size:12": "a board of 12 flowers",
-    "size:16": "a board of 16 flowers",
-    "size:20": "a board of 20 flowers in five columns",
-    "size:25": "a board of 25 flowers in five columns",
-    "value:petals:3": "a flower with 3 petals appears",
-    "value:petals:8": "a flower with 8 petals appears",
-    "value:leaves:0": "a flower with no leaves appears",
-    "value:leaves:3": "a flower with 3 leaves appears",
+    "odd:petals": "the odd flower differs in petal count",  # z4: not ui
+    "odd:rings": "the odd flower differs in centre rings",  # z4: not ui
+    "odd:leaves": "the odd flower differs in leaf count",  # z4: not ui
+    "odd:style": "the odd flower differs in petal shape",  # z4: not ui
+    "odd:mark": "the odd flower differs in centre mark",  # z4: not ui
+    "near:petals": "the odd flower differs by one petal (subtle)",  # z4: not ui
+    "near:leaves": "the odd flower differs by one leaf (subtle)",  # z4: not ui
+    "surround:1": "the other flowers carry one feature away from the default",  # z4: not ui
+    "surround:2": "the other flowers carry two features away from the default",  # z4: not ui
+    "surround:3": "the other flowers carry three features away from the default",  # z4: not ui
+    "surround:4": "the other flowers carry four features away from the default",  # z4: not ui
+    "size:9": "a board of 9 flowers",  # z4: not ui
+    "size:12": "a board of 12 flowers",  # z4: not ui
+    "size:16": "a board of 16 flowers",  # z4: not ui
+    "size:20": "a board of 20 flowers in five columns",  # z4: not ui
+    "size:25": "a board of 25 flowers in five columns",  # z4: not ui
+    "value:petals:3": "a flower with 3 petals appears",  # z4: not ui
+    "value:petals:8": "a flower with 8 petals appears",  # z4: not ui
+    "value:leaves:0": "a flower with no leaves appears",  # z4: not ui
+    "value:leaves:3": "a flower with 3 leaves appears",  # z4: not ui
 }
 
 

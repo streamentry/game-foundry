@@ -8,16 +8,16 @@ const CORNERS: Array = [0, 3, 12, 15]
 const INTERIOR: Array = [5, 6, 9, 10]
 
 const IDEA_NAMES := {
-	"chevron_h": "a horizontal chevron (a < or > sign between two cells in a row)",
-	"chevron_v": "a vertical chevron (a < or > sign between two cells in a column)",
-	"corner_given": "a fixed number in a corner square",
-	"few_chevrons": "five or fewer chevrons on the board",
-	"chain": "two chevrons in a chain (x < m < z, or x > m > z)",
-	"more_givens": "three or more fixed numbers",
-	"forced_end": "a chevron that forces a 1 or a 4 from a neighbouring fixed number",
-	"no_givens": "no fixed numbers at all",
-	"boxed_cell": "a middle square with a chevron on all four sides",
-	"many_chevrons": "ten or more chevrons on the board",
+	"chevron_h": "a horizontal chevron (a < or > sign between two cells in a row)",  # z4: not ui
+	"chevron_v": "a vertical chevron (a < or > sign between two cells in a column)",  # z4: not ui
+	"corner_given": "a fixed number in a corner square",  # z4: not ui
+	"few_chevrons": "five or fewer chevrons on the board",  # z4: not ui
+	"chain": "two chevrons in a chain (x < m < z, or x > m > z)",  # z4: not ui
+	"more_givens": "three or more fixed numbers",  # z4: not ui
+	"forced_end": "a chevron that forces a 1 or a 4 from a neighbouring fixed number",  # z4: not ui
+	"no_givens": "no fixed numbers at all",  # z4: not ui
+	"boxed_cell": "a middle square with a chevron on all four sides",  # z4: not ui
+	"many_chevrons": "ten or more chevrons on the board",  # z4: not ui
 }
 
 

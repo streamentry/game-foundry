@@ -25,6 +25,7 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 | `error` | `#9B1C2C` | Conflict message on the cream status card |
 | `focus` | `#FFD27A` | Keyboard focus ring (gold, reads on both red and cream) |
 | `text_on_bg` | `#FBF4E4` | Headings and counters on the red field |
+| `highlight` | `#FFD6DE` | Bulb glint, and the chapter line on the burgundy background |
 
 **Contrast (WCAG 2.x, computed):**
 

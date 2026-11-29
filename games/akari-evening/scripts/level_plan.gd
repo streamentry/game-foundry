@@ -11,20 +11,20 @@ const MANY_LAMPS := 8
 
 ## Plain names of the ideas a board can add. Keys must match the tags in ideas_in().
 const IDEA_NAMES := {
-	"zero": "a numbered wall with 0: no lamp may touch it",
-	"corner": "a numbered wall in a corner square",
-	"big5": "a 5x5 board",
-	"touch": "two numbered walls side by side",
-	"three": "a numbered wall with 3 lamps around it",
-	"isolated": "a white square boxed in by walls or the edge: its lamp is forced",
-	"big6": "a 6x6 board",
-	"four": "a numbered wall with 4 lamps around it",
-	"corridor": "a full row or column with no walls, so one lamp lights all of it",
-	"crowded": "ten or more numbered walls",
-	"many": "eight or more lamps in the solution",
-	"centre": "a numbered wall in the middle of a 6x6 or 7x7 board",
-	"big7": "a 7x7 board",
-	"very_crowded": "sixteen or more numbered walls",
+	"zero": "a numbered wall with 0: no lamp may touch it", # z4: not ui
+	"corner": "a numbered wall in a corner square", # z4: not ui
+	"big5": "a 5x5 board", # z4: not ui
+	"touch": "two numbered walls side by side", # z4: not ui
+	"three": "a numbered wall with 3 lamps around it", # z4: not ui
+	"isolated": "a white square boxed in by walls or the edge: its lamp is forced", # z4: not ui
+	"big6": "a 6x6 board", # z4: not ui
+	"four": "a numbered wall with 4 lamps around it", # z4: not ui
+	"corridor": "a full row or column with no walls, so one lamp lights all of it", # z4: not ui
+	"crowded": "ten or more numbered walls", # z4: not ui
+	"many": "eight or more lamps in the solution", # z4: not ui
+	"centre": "a numbered wall in the middle of a 6x6 or 7x7 board", # z4: not ui
+	"big7": "a 7x7 board", # z4: not ui
+	"very_crowded": "sixteen or more numbered walls", # z4: not ui
 }
 
 

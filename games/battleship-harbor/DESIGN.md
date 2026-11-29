@@ -27,6 +27,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `focus` | `#0B2545` | 3 px focus ring on controls over `bg` |
 | `focus_chart` | `#F2C879` | 3 px focus ring on squares over `chart` (warm amber) |
 | `mint` | `#6BBFBB` | Completion sweep glow, decorative rule |
+| `border` | `#6F8799` | 1 px outline of buttons and other unselected controls (swapped for the amber `focus_chart` when active) |
 
 **WCAG 2.x contrast (computed):**
 

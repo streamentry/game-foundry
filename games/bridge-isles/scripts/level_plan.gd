@@ -6,22 +6,22 @@ const Rules = preload("res://scripts/rules.gd")
 ## "bridges" (the reference strengths, 0 for an unbridged visible pair).
 
 const IDEA_NAMES := {
-    "islands_5": "five islands (the smallest map)",
-    "double": "a double bridge in the answer",
-    "clue_3": "an island numbered 3",
-    "junction_3": "an island that can join three neighbours",
-    "empty_pair": "a visible neighbour pair left unbridged",
-    "islands_6": "six islands",
-    "clue_4": "an island numbered 4",
-    "all_double": "an answer made only of double bridges",
-    "clue_5": "an island numbered 5",
-    "islands_7": "seven islands",
-    "junction_4": "an island that can join four neighbours",
-    "clue_6": "an island numbered 6",
-    "crossing": "two visible bridges that cross, so only one can be used",
-    "islands_8": "eight islands",
-    "clue_7": "an island numbered 7",
-    "clue_8": "an island numbered 8",
+    "islands_5": "five islands (the smallest map)", # z4: not ui
+    "double": "a double bridge in the answer", # z4: not ui
+    "clue_3": "an island numbered 3", # z4: not ui
+    "junction_3": "an island that can join three neighbours", # z4: not ui
+    "empty_pair": "a visible neighbour pair left unbridged", # z4: not ui
+    "islands_6": "six islands", # z4: not ui
+    "clue_4": "an island numbered 4", # z4: not ui
+    "all_double": "an answer made only of double bridges", # z4: not ui
+    "clue_5": "an island numbered 5", # z4: not ui
+    "islands_7": "seven islands", # z4: not ui
+    "junction_4": "an island that can join four neighbours", # z4: not ui
+    "clue_6": "an island numbered 6", # z4: not ui
+    "crossing": "two visible bridges that cross, so only one can be used", # z4: not ui
+    "islands_8": "eight islands", # z4: not ui
+    "clue_7": "an island numbered 7", # z4: not ui
+    "clue_8": "an island numbered 8", # z4: not ui
 }
 
 

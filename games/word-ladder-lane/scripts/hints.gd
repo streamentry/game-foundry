@@ -33,7 +33,7 @@ static func next_hint(level: Dictionary, entries: Array) -> Dictionary:
         word = current
     if placed == moves:
         return {"kind": "none", "cells": [], "area": [],
-            "text": "This ladder is complete. Every move changes one letter."}
+            "text": _t("This ladder is complete. Every move changes one letter.")}
     var left_after := moves - placed - 1
     for card in range(words.size()):
         if blocked.has(card) or not Rules.one_letter(word, str(words[card])):
@@ -43,16 +43,22 @@ static func next_hint(level: Dictionary, entries: Array) -> Dictionary:
         if _steps_to_goal(words, goal, str(words[card]), after) <= left_after:
             return _reveal(placed, card, word, str(words[card]))
     return {"kind": "none", "cells": [], "area": [],
-        "text": "No shown word keeps this ladder on course. Undo to find a route."}
+        "text": _t("No shown word keeps this ladder on course. Undo to find a route.")}
+
+
+## Translated text of one hint sentence (the table holds the English keys).
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 
 static func _mistake(step: int, placed: int, word: String, goal: String) -> Dictionary:
     var undo_count := placed - step
-    var reason := "%s cannot reach %s in the moves left" % [word, goal] if word != goal \
-        else "%s is reached too early" % word
+    var reason := (_t("%s cannot reach %s in the moves left") % [word, goal]) if word != goal \
+        else (_t("%s is reached too early") % word)
+    var template := _t("STEP %d does not work: %s. Undo %d move to go back before it.") if undo_count == 1 \
+        else _t("STEP %d does not work: %s. Undo %d moves to go back before it.")
     return {"kind": "mistake", "cells": [step], "area": [0, 1, 2, 3],
-        "text": "STEP %d does not work: %s. Undo %d %s to go back before it." % [
-            step + 1, reason, undo_count, "move" if undo_count == 1 else "moves"]}
+        "text": template % [step + 1, reason, undo_count]}
 
 
 static func _reveal(placed: int, card: int, from: String, to: String) -> Dictionary:
@@ -62,9 +68,9 @@ static func _reveal(placed: int, card: int, from: String, to: String) -> Diction
             letter = i
             break
     return {"kind": "reveal", "cells": [placed], "value": card + 1, "area": [letter],
-        "text": "Look at STEP %d: change the %s letter next. Tap Hint again to see the word." % [
-            placed + 1, ORDINALS[letter]],
-        "reveal_text": "STEP %d is %s." % [placed + 1, to]}
+        "text": _t("Look at STEP %d: change the %s letter next. Tap Hint again to see the word.") % [
+            placed + 1, _t(ORDINALS[letter])],
+        "reveal_text": _t("STEP %d is %s.") % [placed + 1, to]}
 
 
 ## Fewest moves from `from` to `goal` using cards not in `blocked` (card index keys).

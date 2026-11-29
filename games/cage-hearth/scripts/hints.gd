@@ -13,7 +13,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var placed: int = int(entries[i])
         if placed != 0 and placed != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "The %d here does not fit the solution. Tap the square and choose another number." % placed}
+                "text": _t("The %d here does not fit the solution. Tap the square and choose another number.") % placed}
     var best_cell := -1
     var best_options: Array = []
     var best_empty := 1 << 30
@@ -29,7 +29,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best_options = options
             best_empty = empty
     if best_cell < 0:
-        return {"kind": "none", "cells": [], "area": [], "text": "Every square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var cage: Dictionary = _cage_of(level, best_cell)
     var cage_cells: Array = []
     for id in cage["cells"]:
@@ -38,13 +38,13 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     for id in cage_cells:
         anchor = mini(anchor, id)
     var label := "%d%s" % [int(cage["target"]), str(cage["op"])]
-    var count_text := "only one number still fits" if best_options.size() == 1 \
-        else "%d numbers still fit" % best_options.size()
+    var count_text := _t("only one number still fits") if best_options.size() == 1 \
+        else _t("%d numbers still fit") % best_options.size()
     var value: int = int(solution[best_cell])
     return {"kind": "reveal", "cells": [best_cell], "value": value, "area": cage_cells,
-        "text": "Look at the cage marked %s in the %s: %s. Tap Hint again to see it." % [
+        "text": _t("Look at the cage marked %s in the %s: %s. Tap Hint again to see it.") % [
             label, _where(anchor), count_text],
-        "reveal_text": "Row %d, column %d is %d." % [best_cell / 4 + 1, best_cell % 4 + 1, value]}
+        "reveal_text": _t("Row %d, column %d is %d.") % [best_cell / 4 + 1, best_cell % 4 + 1, value]}
 
 
 ## Digits 1-4 that keep the board free of conflicts and leave the cell's cage completable.
@@ -95,6 +95,10 @@ static func _empty_in(cage: Dictionary, entries: Array) -> int:
 ## Position words for a square, e.g. "top left" for the first row and column.
 @warning_ignore("integer_division")
 static func _where(cell: int) -> String:
-    var vertical := "top" if cell / 4 < 2 else "bottom"
-    var horizontal := "left" if cell % 4 < 2 else "right"
+    var vertical := _t("top") if cell / 4 < 2 else _t("bottom")
+    var horizontal := _t("left") if cell % 4 < 2 else _t("right")
     return "%s %s" % [vertical, horizontal]
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

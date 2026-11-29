@@ -24,13 +24,13 @@ static func index_of(level: int) -> int:
 
 
 static func name_of(level: int) -> String:
-    return NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]
+    return str(TranslationServer.translate(NAMES[clampi(index_of(level), 0, NAMES.size() - 1)]))
 
 
 ## "Chapter 2 of 12 · Cool Slate" for level 11 of 120.
 static func line(level: int, count: int) -> String:
     var total: int = int(ceil(float(count) / SIZE))
-    return "Chapter %d of %d · %s" % [index_of(level) + 1, total, name_of(level)]
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, total, name_of(level)]
 
 
 ## True for levels 10, 20, ... and for the last level of the journey.

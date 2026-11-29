@@ -28,6 +28,9 @@ Palette drawn from the icon: deep teal ground, warm gold lines, cream dots. Pape
 | `trail` | `#A8711C` | Used line (icon gold, darkened for graphics) |
 | `dot_fill` | `#E7B488` | Unvisited dot fill |
 | `current` | `#A25138` | Current dot fill |
+| `outline` | `#B9B6AD` | Untraced lines between dots |
+| `disabled` | `#EAE0D4` | Disabled button surface |
+| `glow` | `#F6D98A` | Glow along the traced path |
 
 WCAG 2.x contrast ratios (computed):
 

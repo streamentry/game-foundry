@@ -111,6 +111,11 @@ func set_reduced_motion(enabled: bool) -> void:
     if reduced_motion_toggle != null and reduced_motion_toggle.button_pressed != enabled:
         reduced_motion_toggle.set_pressed_no_signal(enabled)
 
+## Board content on screen that is not UI text: the current board's name (QA Z4).
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]
+
 func _label(value: String, size_px: int, color: Color = INK, centered: bool = false) -> Label:
     var item := Label.new()
     item.text = value
@@ -150,7 +155,7 @@ func _style_button(item: Button, background: Color, foreground: Color, raised: b
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = text_value
-    button.accessibility_name = text_value
+    button.accessibility_name = tr(text_value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 17)
@@ -158,9 +163,12 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     button.pressed.connect(callback)
     return button
 
-func _row() -> HBoxContainer:
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation", 8)
+## Buttons wrap onto a second line instead of overflowing when text grows (QA Z4).
+func _row() -> HFlowContainer:
+    var row := HFlowContainer.new()
+    row.add_theme_constant_override("h_separation", 8)
+    row.add_theme_constant_override("v_separation", 8)
+    row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     return row
 
 func _build_ui() -> void:
@@ -219,7 +227,7 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
-    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one height."
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one height.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
@@ -229,14 +237,14 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     reduced_motion_toggle = CheckButton.new()
     reduced_motion_toggle.text = "Reduce motion"
-    reduced_motion_toggle.accessibility_name = "Reduce motion"
+    reduced_motion_toggle.accessibility_name = tr("Reduce motion")
     reduced_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduced_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduced_motion_toggle.add_theme_color_override("font_color", INK)
@@ -324,7 +332,7 @@ func _enter(digit: int) -> void:
 func _set_entry(index: int, digit: int) -> void:
     if index < 0 or int(_entries()[index]) == digit:
         return
-    var was_conflict: bool = _is_conflict(Rules.status(level, _entries()))
+    var was_conflict: bool = _is_conflict()
     var was_solved: bool = Rules.complete(level, _entries())
     var lines_before: Dictionary = _resolved_lines()
     history.append(_entries().duplicate())
@@ -342,7 +350,7 @@ func _set_entry(index: int, digit: int) -> void:
         motion.celebrate(self, board_box.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
         motion.sweep(cells)
         return
-    if _is_conflict(Rules.status(level, _entries())) and not was_conflict:
+    if _is_conflict() and not was_conflict:
         motion.shake(cells[index])
     var fresh_lines: Array = _new_lines(lines_before, _resolved_lines())
     if fresh_lines.is_empty():
@@ -379,7 +387,7 @@ func _record_solve() -> String:
     var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
     var board: int = int(state["level"]) + 1
     if Chapters.is_last_in_chapter(board, Factory.COUNT):
-        var done: String = "Chapter complete: %s." % Chapters.name_of(board)
+        var done: String = tr("Chapter complete: %s.") % Chapters.name_of(board)
         line = done if line == "" else line + " " + done
     return line
 
@@ -417,9 +425,9 @@ func _new_lines(before: Dictionary, after: Dictionary) -> Array:
     return fresh
 
 ## A conflict is a repeated height in a line or a finished line that misses its clue.
-## Detected from the existing status message so the rule text stays the single source.
-func _is_conflict(message: String) -> bool:
-    return message.begins_with("Each row") or message.begins_with("A complete")
+## Read from the rules as a language-free code, so translated text never decides it (QA Z4).
+func _is_conflict() -> bool:
+    return Rules.conflict(level, _entries()) != ""
 
 ## Hint: the first press names the clue or line that narrows the next square (or a
 ## wrong height); the second press on the same board fills in that one square
@@ -527,9 +535,9 @@ func _cage_at(id: int) -> Dictionary:
 
 func _refresh() -> void:
     if daily_session:
-        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
     else:
-        heading.text = "PUZZLE %d OF %d  •  %s" % [
+        heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     journey_label.text = _journey_text()
     chapter_label.visible = not daily_session
@@ -553,18 +561,18 @@ func _refresh() -> void:
             background = PEER
         cell.disabled = fixed
         cell.text = str(digit) if digit > 0 else "·"
-        cell.accessibility_name = "Row %d, column %d, %s%s%s%s" % [
+        cell.accessibility_name = tr("Row %d, column %d, %s%s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
-            str(digit) if digit > 0 else "empty",
-            ", given" if fixed else "",
-            ", selected" if id == selected else "",
-            ", same row or column as selected" if peer and id != selected else ""]
+            str(digit) if digit > 0 else tr("empty"),
+            tr(", given") if fixed else "",
+            tr(", selected") if id == selected else "",
+            tr(", same row or column as selected") if peer and id != selected else ""]
         # Shape as well as colour: a given square has a heavier ink outline,
         # the selected square a thicker one, so no state rests on fill alone.
         var outline: Color = INK if (id == selected or fixed) else BORDER
         var outline_width: int = 3 if id == selected else (2 if fixed else 1)
         _style_button(cell, background, INK, false, outline, outline_width)
-    progress_label.text = "%d of 16 squares filled" % filled
+    progress_label.text = tr("%d of 16 squares filled") % filled
     var message: String = Rules.status(level, entries)
     var solved: bool = Rules.complete(level, entries)
     if not solved:
@@ -577,7 +585,7 @@ func _refresh() -> void:
     var color: Color = INK
     if solved:
         color = SUCCESS
-    elif _is_conflict(message):
+    elif _is_conflict():
         color = ERROR
     feedback.add_theme_color_override("font_color", color)
     hint_button.disabled = solved
@@ -603,10 +611,10 @@ func _save() -> void:
         _save_daily(true)
 
 func _share() -> void:
-    var message: String = "Skyline Steps: can you solve puzzle %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Skyline Steps: can you solve puzzle %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared where browser clipboard access is allowed."
+    feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")

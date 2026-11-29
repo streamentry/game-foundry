@@ -19,16 +19,16 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var value := int(entries[i])
         if value == SHADE and not answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This square should stay white. Tap it to change it."}
+                "text": str(TranslationServer.translate("This square should stay white. Tap it to change it."))}
         if value == KEEP and answer.has(i):
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": "This square should be shaded. Tap it to change it."}
+                "text": str(TranslationServer.translate("This square should be shaded. Tap it to change it."))}
     var missing: Array = []
     for index in solution:
         if int(entries[int(index)]) != SHADE:
             missing.append(int(index))
     if missing.is_empty():
-        return {"kind": "none", "cells": [], "area": [], "text": "Every shaded square is in place."}
+        return {"kind": "none", "cells": [], "area": [], "text": str(TranslationServer.translate("Every shaded square is in place."))}
     for i in missing:
         var twins: Array = _twins(level, n, int(i))
         var forced := not twins.is_empty()
@@ -38,7 +38,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
                 break
         if forced:
             var line := _twin_line(n, int(i), twins)
-            return _reveal(n, int(i), line, "Look at %s: a repeated %d here must be shaded, because its other copies are already white. Tap Hint again to see the square." % [_line_name(line, n), int(level["numbers"][int(i)])])
+            return _reveal(n, int(i), line, str(TranslationServer.translate("Look at %s: a repeated %d here must be shaded, because its other copies are already white. Tap Hint again to see the square.")) % [_line_name(line, n), int(level["numbers"][int(i)])])
     var best_line := -1
     var best_repeats := -1
     for line in range(2 * n):
@@ -60,15 +60,19 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             count += 1
             if target < 0:
                 target = k
-    var where := "one square" if count == 1 else "%d squares" % count
-    return _reveal(n, target, best_line, "Look at %s: %s still to shade. Tap Hint again to see one." % [_line_name(best_line, n), where])
+    var text := ""
+    if count == 1:
+        text = str(TranslationServer.translate("Look at %s: one square still to shade. Tap Hint again to see one.")) % _line_name(best_line, n)
+    else:
+        text = str(TranslationServer.translate("Look at %s: %d squares still to shade. Tap Hint again to see one.")) % [_line_name(best_line, n), count]
+    return _reveal(n, target, best_line, text)
 
 
 @warning_ignore("integer_division")
 static func _reveal(n: int, cell: int, line: int, text: String) -> Dictionary:
     return {"kind": "reveal", "cells": [cell], "value": SHADE, "area": _line_cells(line, n),
         "text": text,
-        "reveal_text": "Row %d, column %d is shaded." % [cell / n + 1, cell % n + 1]}
+        "reveal_text": str(TranslationServer.translate("Row %d, column %d is shaded.")) % [cell / n + 1, cell % n + 1]}
 
 
 ## A white square stays white: it is kept, or it touches a shaded square.
@@ -117,7 +121,7 @@ static func _line_cells(line: int, n: int) -> Array:
 
 
 static func _line_name(line: int, n: int) -> String:
-    return "row %d" % (line + 1) if line < n else "column %d" % (line - n + 1)
+    return str(TranslationServer.translate("row %d")) % (line + 1) if line < n else str(TranslationServer.translate("column %d")) % (line - n + 1)
 
 
 @warning_ignore("integer_division")

@@ -97,12 +97,16 @@ static func complete(level:Dictionary, entries:Array) -> bool:
             return false
     return _partial(level,entries)
 
+## True when the entries already break a row, column or dot rule (a "Repeated" status).
+static func broken(level:Dictionary, entries:Array) -> bool:
+    return not _partial(level,entries)
+
 static func status(level:Dictionary, entries:Array) -> String:
     if complete(level,entries):
-        return "All white/black dots and Latin rows agree. Solved!"
+        return str(TranslationServer.translate("All white/black dots and Latin rows agree. Solved!"))
     if not _partial(level,entries):
-        return "Repeated number or broken W/B dot rule."
-    return "White dot: consecutive. Black dot: double. Edges without a dot are unconstrained."
+        return str(TranslationServer.translate("Repeated number or broken W/B dot rule."))
+    return str(TranslationServer.translate("White dot: consecutive. Black dot: double. Edges without a dot are unconstrained."))
 
 static func count_solutions(level:Dictionary, limit:int=2) -> int:
     if not valid_level(level):

@@ -15,13 +15,13 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         var cell: int = int(route[k])
         if _same_ports(level, cell, int(entries[cell]), int(solution[cell])):
             continue
-        var text := "Look at the next pipe along the route: it must turn to face the pipe before it."
+        var text := _t("Look at the next pipe along the route: it must turn to face the pipe before it.")
         if k == 0:
-            text = "Look at the water source: its open end must face the next pipe along the route."
+            text = _t("Look at the water source: its open end must face the next pipe along the route.")
         return {"kind": "reveal", "cells": [cell], "value": int(solution[cell]), "area": [cell],
             "text": text,
-            "reveal_text": "The pipe in row %d, column %d now joins the route." % [cell / n + 1, cell % n + 1]}
-    return {"kind": "none", "cells": [], "area": [], "text": "Every pipe already joins the route."}
+            "reveal_text": _t("The pipe in row %d, column %d now joins the route.") % [cell / n + 1, cell % n + 1]}
+    return {"kind": "none", "cells": [], "area": [], "text": _t("Every pipe already joins the route.")}
 
 
 ## Presses of one tile needed to go from `current` to `target` (1-based orientations).
@@ -71,3 +71,8 @@ static func _same_ports(level: Dictionary, cell: int, value: int, target: int) -
         if not want.has(d):
             return false
     return true
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
