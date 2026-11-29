@@ -195,7 +195,12 @@ Sixty fixed levels, read from `scripts/level_data.gd` (every one has exactly one
 | 13–60 | 6×6 | 20 falling to 12 | Board size changes at level 13. No rule is added after that. |
 
 - **Introduce → test → combine:** not met. The rules are not introduced one at a time; all three apply from level 1, and the 6×6 board arrives at level 13 with no step between.
-- **Breathers:** none are designated. The clue count falls almost steadily from 20 (level 13) to 12 (level 60), so the order has no easier board every 8–10 levels. Clue count is a proxy only, not a validated difficulty score.
+- **Breathers:** designated at levels 9, 18, 27, 36, 45 and 54 (checked in `tests/test_breathers.gd`). The order is a fixed permutation of the 60 boards made by `breather_order()` in `tools/levelgen/takuzu-lab.py`; board content and names are unchanged.
+  - **Score:** size × 100 + blank cells (`difficulty_score`). It is a proxy only, not a validated difficulty rating. The spread is narrow: 4×4 boards score 406–410 and 6×6 boards 616–624, so a breather is only 1–3 blank cells easier than its neighbours.
+  - **Placement:** board 1 stays first. Within each size band, the lowest-scored boards fill the breather slots in ascending order, and the rest fill the other slots in ascending score.
+  - **Scores at each breather (score / mean of the 4 before / next):** 9 = 406 / 408.5 / 410; 18 = 616 / 617.25 / 618; 27 = 616 / 618.75 / 619; 36 = 616 / 620.0 / 620; 45 = 617 / 621.25 / 622; 54 = 617 / 622.75 / 623.
+  - **Old → new board number:** 1→1, 2→9, 3→2, 4→3, 5→4, 6→5, 7→6, 8→7, 9→8, 10→10, 11→11, 12→12, 13→18, 14→27, 15→36, 16→45, 17→54, 18→13, 19→14, 20→15, 21→16, 22→17, 23→19, 24→20, 25→21, 26→22, 27→23, 28→24, 29→25, 30→26, 31→28, 32→29, 33→30, 34→31, 35→32, 36→33, 37→34, 38→35, 39→37, 40→38, 41→39, 42→40, 43→41, 44→42, 45→43, 46→44, 47→46, 48→47, 49→48, 50→49, 51→50, 52→51, 53→52, 54→53, 55–60 unchanged. Level 1 is unchanged, so the journey and badge flows are unaffected.
+- **Daily and free play:** not affected. They use `Factory.for_day` and `Factory.make(seed, size)`, not the level table.
 - **Depth (one new idea every 8–12 levels):** met once, at level 13 (board size). Not met from level 14 to 60: 47 boards with no new idea.
 - **Names:** 60 names, all distinct (checked in `tests/test_levels.gd`), 7–13 characters, drawn from places, weather and plants (Small Start, Fogbell, Last Ember).
 
