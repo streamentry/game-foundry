@@ -169,37 +169,37 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 
 ## Level plan
 
-All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so difficulty is set by
-clue count (givens + dots), not by board size. Clue counts are a rough proxy; no board has
-been timed.
+All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so board size does not
+separate difficulty. The order is set by **solver effort**, not by clue count.
 
-| Levels | Givens | Clues per board | Notes |
-| --- | --- | --- | --- |
-| 1 | 4 | 18 | Most clues in the catalogue; both dot kinds at once |
-| 2–6 | 0 | 7–12 | Dots only; 2 is the nearest to a single rule (7 white, 1 black) |
-| 7–12 | 3 | 9 | Givens return |
-| 13–24 | 2 | 7–8 | |
-| 25–36 | 1 | 5–6 | |
-| 37–60 | 0 | 4–6 | 37–42: 6 clues; 43–54: 5; 55–60: 4 |
+**Difficulty score.** `difficulty()` in `tools/levelgen/kropki-pairs.py`, mirrored in
+`tests/test_breathers.gd`: the number of legal partial placements a row-major backtracking
+search makes over the whole board, with no early stop. Cells fill 0..15 in order and digits 1..4
+ascending. A digit is legal when it repeats nothing in its row or column, matches a given on its
+cell, and satisfies every dot whose later cell it fills. Each legal placement counts one node.
 
-**Rules and twists, first appearance.** No rule is taught alone before it is combined:
-- White dot (differs by 1): first on board 1, mixed with black dots. Board 2 is the nearest to
-  a white-only lesson (7 white, 1 black).
-- Black dot (one number doubles the other): first on board 1 with 9 black dots. It never
-  appears alone; seven boards (2, 7, 8, 12, 21, 23, 35) have a single black dot.
-- Givens: first on board 1, combined with dots. They are removed in steps at levels 7, 13,
-  25 and 37, which is the only "new twist" rhythm the order has.
+**Breathers (QA L6).** Boards 9, 18, 27, 36, 45 and 54 are breathers. Each scores below the mean of
+the four boards before it and below the board after it:
 
-**Gap against introduce → test → combine.** Both dot kinds and the first givens arrive together
-on board 1. A black-only lesson is not in the catalogue. A fix would add one or two boards with
-black dots alone before level 7, but a board with only black dots may not have a unique
-solution, so each candidate must pass `test_levels.gd` first. Not done in this pass.
+| Board | Name | Solver nodes | Givens | Dots (W / B) |
+| --- | --- | --- | --- | --- |
+| 9 | Wheat Field | 48 | 0 | 5 (2 / 3) |
+| 18 | Sparrow Row | 57 | 3 | 6 (5 / 1) |
+| 27 | Harvest Moon | 64 | 2 | 5 (3 / 2) |
+| 36 | Clover Step | 72 | 3 | 6 (5 / 1) |
+| 45 | Bramble Hill | 76 | 2 | 6 (2 / 4) |
+| 54 | Rosehip Gate | 79 | 0 | 5 (3 / 2) |
 
-**Breathers.** None named. The order has no board that is clearly easier than the one before it
-after level 7: the clue count rises only at levels 3, 5, 6 and 37 (level 37 drops to zero
-givens, so it is harder). The closest is level 7, Harbor Lamp: the first board with givens after
-six give-free boards, with 9 clues against 12 on level 6. The 8–10 level breather rhythm (L6) is
-not met.
+**Order.** Board 1 is Pebble Dots (32 nodes), the lowest score in the set. The six breathers take
+the next six easiest boards, in score order. The other 53 boards keep ascending score order, so the
+board count rises between breathers. Names travel with their boards. The fixed order is written
+into `FIXTURES` by `python3 tools/levelgen/kropki-pairs.py --reorder`; `--write` regenerates the
+same order.
+
+**Clue count no longer tracks difficulty.** Board 1 has 4 givens and 14 dots, board 2 has no givens
+and 12 dots, and board 60 has no givens and 5 dots. The old clue-count table and the
+"first appearance" notes were written for the previous order and no longer apply. Board 1 still
+combines both dot kinds with givens.
 
 **Names.** 60 names, all distinct (asserted in `test_levels.gd`), 1–3 words each (average 2.0).
 
