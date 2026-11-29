@@ -6,7 +6,7 @@ extends RefCounted
 
 const Painting = preload("res://scripts/painting.gd")
 
-const VERSION: int = 1
+const VERSION: int = 2
 const DEFAULT_TARGET: int = 40
 const MIN_TARGET: int = 1
 const MAX_TARGET: int = 200
@@ -14,10 +14,20 @@ const PROMPT_EVERY: int = 5
 const PROMPT_SECONDS: float = 6.0
 const ERRATIC_TOLERANCE: float = 0.4
 const PACES: Array = ["normal", "slow"]
+## Slow accepts everything Normal accepts and also longer pauses, so it is never
+## stricter than Normal for any interval sequence (tests/test_walks.gd checks this).
 const BANDS: Dictionary = {
     "normal": {"low": 1.2, "high": 2.5},
-    "slow": {"low": 2.0, "high": 3.6},
+    "slow": {"low": 1.2, "high": 3.6},
 }
+const LENGTHS: Dictionary = {"short": 20, "medium": 40, "long": 80}
+const LENGTH_ORDER: Array = ["short", "medium", "long"]
+const DEFAULT_LENGTH: String = "medium"
+const WALK_SEED_STRIDE: int = 7919
+## A finished walk is heavy when smudges * HEAVY_DIVISOR >= steps (one step in four).
+const HEAVY_DIVISOR: int = 4
+const HINT_QUESTION_AFTER: int = 2
+const HINT_PLAIN_AFTER: int = 4
 const PROMPTS: Array = [
     "Notice something blue.",
     "Feel your heel touch down.",
@@ -27,7 +37,7 @@ const PROMPTS: Array = [
     "Look ahead, not down.",
     "Feel the ground take your weight.",
     "Count nothing. Just walk.",
-    "Notice one thing that is moving slowly.",
+    "Notice one thing that is moving nearby.",
     "Let your breath follow your steps.",
 ]
 
@@ -52,6 +62,22 @@ static func new_walk(seed_value: int, pace: String, target: int = DEFAULT_TARGET
     }
 
 
+static func target_for(length: String) -> int:
+    return int(LENGTHS.get(length, LENGTHS[DEFAULT_LENGTH]))
+
+
+static func length_for_target(target: int) -> String:
+    for key in LENGTH_ORDER:
+        if int(LENGTHS[key]) == target:
+            return key
+    return DEFAULT_LENGTH
+
+
+## Each walk number gets its own seed, so every walk paints a different landscape.
+static func seed_for_walk(walk_number: int) -> int:
+    return posmod(walk_number * WALK_SEED_STRIDE + 13, Painting.SEED_RANGE)
+
+
 static func is_valid_time(state: Dictionary, t: float) -> bool:
     return is_finite(t) and t >= 0.0 and t > float(state["last_event_t"])
 
@@ -62,6 +88,29 @@ static func is_done(state: Dictionary) -> bool:
 
 static func progress(state: Dictionary) -> float:
     return clampf(float(state["steps"]) / float(state["target"]), 0.0, 1.0)
+
+
+## A finished walk counts as heavy when smudges cover about a quarter of its steps.
+static func is_heavy(state: Dictionary) -> bool:
+    return smudge_count(state) * HEAVY_DIVISOR >= int(state["target"])
+
+
+## 0 = no hint, 1 = a question, 2 = a plainer sentence. Hints only follow repeated heavy walks.
+static func hint_stage(heavy_walks: int) -> int:
+    if heavy_walks >= HINT_PLAIN_AFTER:
+        return 2
+    if heavy_walks >= HINT_QUESTION_AFTER:
+        return 1
+    return 0
+
+
+static func outcome_rank(outcome: String) -> int:
+    match outcome:
+        "clean":
+            return 0
+        "loose":
+            return 1
+    return 2
 
 
 ## Scores one interval. interval < 0 means there is no previous step to judge.
