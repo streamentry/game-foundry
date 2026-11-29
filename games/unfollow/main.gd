@@ -43,6 +43,7 @@ func _ready() -> void:
 	street = StreetView.new()
 	add_child(street)
 	overlay = Control.new()
+	overlay.size = Vector2(720, 1280)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
@@ -228,6 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not paused and not model.finished():
+		player_delta = Vector2.ZERO
 		var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		direction += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 		if holding:
