@@ -24,6 +24,9 @@ namespace Evergrove.UnityClient
         private static int tablePlayers = 1;
         private static int boardsTogether;
 
+        /// <summary>The table's size this session, read-only for the village heading.</summary>
+        internal static int TableSize { get { return tablePlayers; } }
+
         /// <summary>A new board opens with the table's size and whoever starts it this time.</summary>
         private static int OpeningTurn() { return TakeTurns.StartingTurn(boardsTogether, tablePlayers); }
 

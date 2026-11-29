@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Evergrove.Core;
 
 /// <summary>
@@ -85,7 +86,52 @@ internal static class ChoiceWordsTests
         string app = UnityAppSource.ReadAll();
         Expect(app.Contains("ChoiceWords.Caption("), "the choice card wires ChoiceWords.Caption into its long-press words");
 
+        RunHeadingChecks();
+
         return assertions;
+    }
+
+    /// <summary>Vision run 20261129-2001, idea 3: the table heading over the village choices.</summary>
+    private static void RunHeadingChecks()
+    {
+        foreach (int players in new[] { 0, 1, -1 })
+            Expect(ChoiceWords.Heading(players, true) == null,
+                "a table of " + players + " (or fewer) keeps the localised heading");
+
+        foreach (int players in new[] { 2, 3, 4 })
+        {
+            Expect(ChoiceWords.Heading(players, true) == "Choose together",
+                "a table of " + players + " in English reads Choose together");
+            Expect(ChoiceWords.Heading(players, false) == null,
+                "a table of " + players + " in another language keeps the localised heading");
+        }
+
+        string heading = ChoiceWords.Heading(2, true);
+        Expect(heading != null, "heading exists for a table of two in English");
+        Expect(heading.Split(' ').Length == 2, "heading is two words");
+        char last = heading[heading.Length - 1];
+        Expect(!char.IsPunctuation(last), "heading has no trailing punctuation");
+
+        string source = ReadUnityFile("EvergroveApp.Puzzle.cs");
+        Expect(source.Contains("ChoiceWords.Heading(TreePlay.TableSize"),
+            "the Choose title label takes its heading from ChoiceWords.Heading(TreePlay.TableSize");
+        Expect(source.Contains("?? GameLocalization.Text(\"choose\")"),
+            "the Choose title label still falls back to GameLocalization.Text(\"choose\")");
+        Expect(source.Contains("\"Choose title\""),
+            "the Choose title node name is unchanged");
+    }
+
+    private static string ReadUnityFile(string fileName)
+    {
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            for (var dir = new DirectoryInfo(start); dir != null; dir = dir.Parent)
+            {
+                string path = Path.Combine(dir.FullName, "games", "evergrove", "Assets", "Scripts", "Unity", fileName);
+                if (File.Exists(path)) return File.ReadAllText(path);
+            }
+        }
+        throw new Exception("ChoiceWordsTests failed: could not find " + fileName);
     }
 
     private static int CountOccurrences(string text, string part)

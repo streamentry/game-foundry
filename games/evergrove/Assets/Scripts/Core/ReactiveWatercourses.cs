@@ -36,19 +36,40 @@ namespace Evergrove.Core
             }
             if (chosenTile < 0) throw new InvalidOperationException("Cannot anchor an endpoint-only board.");
             initial[chosenTile] = solution[chosenTile];
+            return BuildBoard(source, variant, transformedKinds, initial, solution, chosenTile);
+        }
 
+        /// <summary>
+        /// Vision run 20261129-2001, idea 1: the board ForChapter would build if the pin moved to
+        /// CandidateAnchor. NOT wired; ForChapter is unchanged. Same name, rule text and solution as
+        /// ForChapter. Every other tile starts where it did before, so a tile that was pinned by
+        /// production goes back to its rotated start when the candidate differs.
+        /// </summary>
+        public static Puzzle CandidateBoard(int chapter, int variant)
+        {
+            int anchor = CandidateAnchor(chapter, variant);
+            Puzzle source = PuzzleCatalog.Get(chapter);
+            RotateBoard(source, variant, out PipeKind[] transformedKinds, out int[] initial, out int[] solution);
+            initial[anchor] = solution[anchor];
+            return BuildBoard(source, variant, transformedKinds, initial, solution, anchor);
+        }
+
+        private static readonly string[] RuleNames = { "", "Living roots", "Bridge foundation", "Wildflower sanctuary" };
+
+        private static Puzzle BuildBoard(Puzzle source, int variant, PipeKind[] transformedKinds,
+            int[] initial, int[] solution, int anchor)
+        {
             char[] layout = new char[source.CellCount];
             for (int i = 0; i < layout.Length; i++)
                 layout[i] = transformedKinds[i] == PipeKind.End ? 'E' :
                     transformedKinds[i] == PipeKind.Straight ? 'I' : 'L';
-            string[] ruleNames = { "", "Living roots", "Bridge foundation", "Wildflower sanctuary" };
             return new Puzzle(
-                source.Name + " · " + ruleNames[variant],
+                source.Name + " · " + RuleNames[variant],
                 new string(layout),
                 initial,
                 solution,
-                chosenTile,
-                ruleNames[variant] + " preserve one connection. That tile cannot rotate.");
+                anchor,
+                RuleNames[variant] + " preserve one connection. That tile cannot rotate.");
         }
 
         /// <summary>

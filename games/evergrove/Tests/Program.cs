@@ -1984,6 +1984,7 @@ internal static class Program
             assertions += SharedFoodTests.Run();
             assertions += EndlessRiverTests.Run();
             assertions += UndoEverywhereTests.Run();
+            assertions += RestartUndoTests.Run();
             assertions += LongPressCaptionTests.Run();
             assertions += MapThingWordsTests.Run();
             assertions += RestoreTrustTests.Run();
@@ -2071,6 +2072,7 @@ internal static class Program
             assertions += SeatColourVisionTests.Run();
             assertions += GoldenGardenFileTests.Run();
             assertions += PinThatMattersTests.Run();
+            assertions += PinReasonTests.Run();
             assertions += VisitorCameForTests.Run();
             assertions += PencilInkTests.Run();
             assertions += VisitorRowTests.Run();
