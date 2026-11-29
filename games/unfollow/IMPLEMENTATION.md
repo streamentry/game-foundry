@@ -28,3 +28,7 @@ Run the workflow. Then observe five people with no coaching, including intended 
 
 ## Art direction update
 Founder chose Bangkok for the first district on 2026-11-29. The existing procedural renderer remains generic; the new key art is concept reference only. See art/README.md for provenance and pending source-image import. No runtime art integration or new gameplay changes in this documentation pass.
+
+## Bangkok playtest completion pass (2026-11-29)
+Baseline e33be4684893ed5d1301ebc7071f1bddb73d8e6c: [UNFOLLOW Web Playtest](https://github.com/streamentry/game-foundry/actions/runs/46268984096) and Verify Foundry both completed successfully. Web artifact ID 15313870450 (expires 2026-12-06), not a hosted URL.
+Latest source adds Bangkok-specific procedural shophouses, tuk-tuks, market stalls, lamps, wet reflections, walking animation, community arrival lighting, two-layer synthesized audio and a release chord. Release recovery contracts the quiet field and prevents immediate reconversion for two seconds; freed people settle at independent locations and arrivals are counted once. Pause offers a voluntary end, with a neutral recap and replay. Model and scene tests extended. Latest CI not yet asserted; no physical-device or human playtest. The key-art PNG is still not imported, and no actual 3D renderer, boss, or monetization was added. This is a complete bounded playtest design, not a commercially validated release.
