@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzle classic 3×3 | Sposta las plattas numeradas en ordin, ina moviment per giada. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle clasic cu plăci 3×3 | Glisează plăcile numerotate în ordine, câte o mutare pe rând. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Классические пятнашки 3×3 | Сдвигайте плитки с числами по порядку, ход за ходом. | [json](i18n/ru.json) |
-| `si` | — | si-LK | 3×3 ටයිල් ප්‍රහේලිකාව | අංක තිබූ ටයිල් එකින් එක කලින් ගමන් කරමන් තිබෙන සැලීම් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සම්භාව්‍ය 3×3 ප්‍රහේළිකාව | අංකිත ටයිල් එක් පියවරකින් එක් වරක් ලිස්සා අනුපිළිවෙලට තබන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Klasická hra 3×3 s dlaždicami | Posúvajte číslované dlaždice do poradia, jeden ťah naraz. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Klasična drsna uganka 3×3 | Drsi oštevilčene ploščice v vrstni red, eno potezo naenkrat. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigmë klasike 3×3 | Rrëshqit numrat në renditje, një lëvizje në çdo herë. | [json](i18n/sq.json) |

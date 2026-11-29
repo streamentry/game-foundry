@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Pleds en ambas directiuns | Metta las paraulas uschia che lingias e colonnas correspundan. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Cuvinte care se citesc dublu | Așază cuvintele astfel încât rândurile și coloanele să se potrivească. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Слова читаются в обе стороны | Расставьте слова так, чтобы строки и столбцы совпадали. | [json](i18n/ru.json) |
-| `si` | — | si-LK | වචන දෙපැතෙන් කියවන්න | පේළි සහ තීරු ගැලපෙන පරිදි වචන සකසන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | වචන දෙපැත්තෙන් කියවන්න | පේළි සහ තීරු සමාන වන සේ වචන චතුරස්‍රයට සකසන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Slová čitateľné oboma smermi | Zložte slová tak, aby sa riadky a stĺpce zhodovali. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Besede v vrsticah in stolpcih | Razporedi besede tako, da se vrstice in stolpci ujemajo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Lexo në të dyja drejtimet | Vendos fjalët që rreshtat dhe kolonat të përputhen. | [json](i18n/sq.json) |

@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Illuminar mintga chasella | Plazza lampas: mintga chasella libera vegn illuminada, nagunas lampas as vesan. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Luminează celulele libere | Așază lămpi: fiecare celulă liberă luminată, iar lămpile nu se văd între ele. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Осветите каждую клетку | Расставьте лампы: все клетки освещены, лампы не видят друг друга. | [json](i18n/ru.json) |
-| `si` | — | si-LK | සියලු විවෙස කොටු ආලෝකමත් කරන්න | සියලු විවෙස කොටු ආලෝකමත් වන සේ පහන් තැබීම් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සියලු හිස් කොටු ආලෝකමත් කරන්න | විවෘත කොටු සියල්ල ආලෝකමත් වන සේ පහන් තබන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Osvetlite všetky voľné polia | Umiestnite lampy tak, aby svietilo každé voľné pole a žiadne dve sa nevideli. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Osvetli vsako prosto polje | Postavi svetilke tako, da osvetlijo vsa prosta polja in se nobeni dve ne vidita. | [json](i18n/sl.json) |
 | `sq` | — | sq | Ndriço çdo qelizë të hapur | Vendos llamba që çdo qelizë e hapur të ndriçohet, pa dy llamba që shihen. | [json](i18n/sq.json) |

@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles da catenas numericas | Plazza ils numers en ina catena nua che mintga numer tutga il proxim. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu trasee de numere | Așază numerele într-un lanț în care fiecare număr atinge următorul. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Головоломки с цепочкой чисел | Расставьте числа цепочкой, где каждое касается следующего. | [json](i18n/ru.json) |
-| `si` | — | si-LK | අංක මාර්ග ප්‍රහේලිකා | අංක එකිනෙකට යා වන දාමයක් ලෙස සකසන්න, සෑම අංකයක්ම ඊළඟ එක ස්පර්ශ කරයි. | [json](i18n/si.json) |
+| `si` | — | si-LK | අංක මාර්ග ප්‍රහේළිකා | 1 සිට අවසාන අංකය දක්වා දාමයක් සාදන්න, සැම ඊළඟ අංකයක්ම ස්පර්ශ වන සේ. | [json](i18n/si.json) |
 | `sk` | sk | sk | Číselné hlavolamy s cestou | Umiestnite čísla do reťaze, kde sa každé dotýka nasledujúceho. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Uganke številskih poti | Postavi števila v verigo, kjer se vsako dotika naslednjega. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma me shtigje numrash | Vendos numrat në një zinxhir ku çdo numër prek të ardhshmin. | [json](i18n/sq.json) |

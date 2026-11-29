@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles da cumparegliaziun | Emplenescha ina tavla 4×4 cun 1 fin 4, respectond ils signs da cumparegliaziun. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu inegalități | Completează o grilă 4×4 cu cifre 1–4, respectând semnele de inegalitate. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Головоломки с неравенствами | Заполните сетку 4×4 цифрами от 1 до 4, соблюдая знаки неравенства. | [json](i18n/ru.json) |
-| `si` | — | si-LK | අසමානතා සංඛ්‍යා ප්‍රහේලිකා | 4×4 ಜ්රිඩ්වේ 1 සිට 4 අංක අසමානතා සියුම් කිරීමට අනුකූල වේ. | [json](i18n/si.json) |
+| `si` | — | si-LK | අසමානතා අංක ප්‍රහේළිකා | අසමානතා සලකුණු පිළිපදින සේ 4×4 ජාලය 1 සිට 4 දක්වා අංකවලින් පුරවන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Hlavolamy s nerovnosťami | Vyplňte mriežku 4×4 číslami 1 až 4 a dodržte znaky nerovností. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Številske uganke z neenakostmi | Zapolni mrežo 4×4 s števkami 1 do 4 in upoštevaj znake neenakosti. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma me shenja pabarazie | Plotëso një rrjet 4×4 me 1 deri në 4 duke respektuar shenjat e pabarazisë. | [json](i18n/sq.json) |

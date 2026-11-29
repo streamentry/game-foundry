@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Summas incruschadas | Resolva summas incruschadas cun in inspectur da chasellas clar. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Sume încrucișate clare | Rezolvă sumele încrucișate cu un inspector clar al celulelor. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Пересекающиеся подсказки | Решайте пересекающиеся суммы с понятным инспектором клетки. | [json](i18n/ru.json) |
-| `si` | — | si-LK | හරස් සංකේත විසියන්න | හරස් එකතුව කැභිවේ පාලනය කරන විස්තරයෙන් සුව වෙන සවිල්ලුව. | [json](i18n/si.json) |
+| `si` | — | si-LK | හරස් ඉඟි පැහැදිලිව | හරස් එකතු විසඳන්න, තේරූ කොටුව සඳහා හැකි අංක පෙන්වන පරීක්ෂකය සමඟ. | [json](i18n/si.json) |
 | `sk` | sk | sk | Prehľadné súčty v krížení | Vyriešte krížové súčty s prehľadným panelom výberu políčka. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Jasni križni namigi | Reši križajoče vsote s pregledovalnikom polj. | [json](i18n/sl.json) |
 | `sq` | — | sq | Zgjidh shumat e kryqëzuara | Zgjidh shumat e kryqëzuara me një panel të qartë të qelizës. | [json](i18n/sq.json) |

@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Tents and Trees | Plazza tendas, respectescha las summas da lingia e evitescha da tutgar. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle cu corturi și copaci | Așază corturi, potrivește totalurile pe rânduri și evită atingerea. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Палатки и деревья | Ставьте палатки, сверяйте суммы по строкам, не допуская касаний. | [json](i18n/ru.json) |
-| `si` | — | si-LK | කූසාර සහ ගස් ප්‍රහේලිකාව | හැම ගසකටම කූසාරයක්, සම්භව වෙන නියමය සහ කූසාර එකම එකින් එක තිබිය නොහැක. | [json](i18n/si.json) |
+| `si` | — | si-LK | කූඩාරම් සහ ගස් ප්‍රහේළිකාව | සැම ගසකටම යාබදව කූඩාරමක් තබා, පේළි එකතු ගැලපෙන සේ කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Stany a stromy | Umiestnite stany, splňte súčty riadkov a nedotýkajte sa. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Uganka šotorov in dreves | Postavi šotore, uskladi vsote vrstic in se ne dotikaj. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigmë me çadra dhe pemë | Vendos çadra, përputh totalet e rreshtave dhe mos i prek njëra-tjetrën. | [json](i18n/sq.json) |

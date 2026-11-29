@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Trai in cerchi serrà | Trai in unic cerchi serrà che respectescha tut ils indizis da ritgs. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Desenează o buclă închisă | Desenează o singură buclă care respectă fiecare indiciu de laturi. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Нарисуйте замкнутый контур | Нарисуйте единый контур, удовлетворяющий всем числовым подсказкам. | [json](i18n/ru.json) |
-| `si` | — | si-LK | එක් සංවෙසිත ලූපයක් අඳන්න | හැම කිළිම අංකයක්ම සම්බන්ධ කරන එකුව සුවැනි ලූපය අඳන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | එක් සංවෘත ලූපයක් අඳින්න | සැම අංකිත කොටුවක දාර ගණනට ගැලපෙන එක් සංවෘත ලූපයක් අඳින්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Nakreslite jednu slučku | Nakreslite jednu uzavretú slučku, ktorá splní každé číslo hrán. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Nariši eno zaprto zanko | Nariši eno zanko, ki ustreza vsem namigom o številu robov. | [json](i18n/sl.json) |
 | `sq` | — | sq | Vizato një vijë të vetme | Vizato një vijë të vetme që plotëson çdo numërim skaji. | [json](i18n/sq.json) |

@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles binaris quotidians | Resolva tavlas binaras cun indizis e progress localmain. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri binare zilnice | Rezolvă grile binare cu indicii și progres local. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Ежедневные двоичные задачи | Решайте двоичные сетки с подсказками и локальным прогрессом. | [json](i18n/ru.json) |
-| `si` | — | si-LK | දිනික දිවිය ප්‍රහේලිකා | ඉනියම් ස දේශීය ප්රගතිය සහිත ද්විමය ග්රිඩ් සුලු කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | දෛනික ද්විමය ප්‍රහේළිකා | ඉඟි සහ දේශීය ප්‍රගතිය සමඟ ද්විමය ජාල විසඳන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Denné binárne hlavolamy | Riešte binárne mriežky s nápovedami a lokálnym postupom. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Dnevne binarne uganke | Reši binarne mreže s pomočjo namigov in lokalnega napredka. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma binare të përditshme | Zgjidh rrjete binare me ndihmë dhe progres lokal. | [json](i18n/sq.json) |

@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Colliga inslas cun pontgs | Colliga inslas numeradas cun pontgs uschia che mintga numer vegnia cuntanschi. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Unește insulele cu punți | Unește insulele numerotate cu punți, astfel încât fiecare număr să fie atins. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Соедините острова мостами | Соедините острова с числами мостами так, чтобы каждое число сошлось. | [json](i18n/ru.json) |
-| `si` | — | si-LK | දූපත් පාලම්වලින් සම්බන්ධ කරන්න | අංක සහිත දූප පාලම්වලින් සම්බන්ධ කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | දූපත් අතර පාලම් ඉදිකරන්න | අංකිත දූපත් පාලම් මගින් සම්බන්ධ කර සැම අංකයක්ම සපුරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Spojte ostrovy mostmi | Spojte číslované ostrovy mostmi tak, aby každé číslo bolo splnené. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Poveži otoke z mostovi | Poveži oštevilčene otoke z mostovi, da se vsaka številka ujema. | [json](i18n/sl.json) |
 | `sq` | — | sq | Lidh ishujt me ura | Bashko ishujt e numëruar me ura, që çdo numër të përputhet saktë. | [json](i18n/sq.json) |

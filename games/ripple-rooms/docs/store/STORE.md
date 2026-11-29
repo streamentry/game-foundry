@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Chombras cun distanza | Emplenescha chombras irregularas uschia che numers repetids hajan lur distanza. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Camere cu numere și distanțe | Umple camere neregulate, cu numerele repetate la distanță. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Комнаты с числами и дистанцией | Заполните комнаты так, чтобы повторы чисел держали дистанцию. | [json](i18n/ru.json) |
-| `si` | — | si-LK | ලැයිස්සුව සහිත අංක කාරුවල් | සැම කාරුවකම සමාන අංක අතර පවත්වන සැම වෙන් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | පරතරය සහිත අංක කාමර | අසමාන කාමර පුරවන්න, එකම අංක නැවත එන විට ඒවා අතර දුර රැකෙන සේ. | [json](i18n/si.json) |
 | `sk` | sk | sk | Číselné miestnosti s odstupom | Vyplňte nepravidelné miestnosti tak, aby sa opakované čísla držali odstupu. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Številske sobe z razmiki | Zapolni nepravilne sobe tako, da ponovljene številke ohranijo razdaljo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Numra me hapësirë ndarëse | Plotëso zona të parregullta që numrat e përsëritur të mbajnë distancë. | [json](i18n/sq.json) |

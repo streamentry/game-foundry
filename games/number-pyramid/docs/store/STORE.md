@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Sumar fin en tschima | Reconstruescha ina piramida da numers cun some indizis dispers. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Adună drumul spre vârf | Reconstruiește o piramidă de cifre din câteva indicii împrăștiate. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Сложите путь до вершины | Восстановите пирамиду чисел по нескольким разбросанным подсказкам. | [json](i18n/ru.json) |
-| `si` | — | si-LK | එකතු කර මුදුලට යන්න | පස්වෙසිහි සීමා කිහිපය ගණන් පිරිමිඩය නැවත හදන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | එකතු කර මුදුනට යන්න | විසිරුණු ඉඟි කිහිපයකින් අංක පිරමිඩයක් නැවත ගොඩනඟන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Sčítajte cestu k vrcholu | Obnovte pyramídu čísel z pár roztrúsených nápoved. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Seštevaj do vrha piramide | Iz nekaj razpršenih namigov sestavi piramido števil. | [json](i18n/sl.json) |
 | `sq` | — | sq | Mblidh rrugën lart | Rindërto një piramidë me shifra nga disa të dhëna të shpërndara. | [json](i18n/sq.json) |

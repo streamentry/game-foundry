@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Turna tubs per colliger | Turna ils tubs fin che l'aua po currer da ina fin a l'autra. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Rotește țevile pentru a lega | Rotește plăcile cu țevi până când apa poate curge de la un capăt la altul. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Поворачивайте трубы | Поворачивайте плитки, пока вода не пройдёт от края до края. | [json](i18n/ru.json) |
-| `si` | — | si-LK | සම්බන්ධ කළ වේශ්වේයිර් හැරවන්න | ජලය එක අඳ්ලින් අනිත හිසි මාර්ගය කර ලැබෙන තෙත්ති හැරවන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සම්බන්ධ කිරීමට නල කරකවන්න | ජලය එක් කෙළවරේ සිට අනෙක් කෙළවර දක්වා ගලන තෙක් නල ටයිල් කරකවන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Otáčajte rúry do spojenia | Otáčajte rúry, kým voda nepreteče z jedného konca na druhý. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Zavrti cevi do povezave | Zavrti ploščice cevi, da voda steče od konca do konca. | [json](i18n/sl.json) |
 | `sq` | — | sq | Rrotullo tubat për t'i lidhur | Rrotullo pllakat e tubave derisa uji të rrjedhë nga njëri skaj në tjetrin. | [json](i18n/sq.json) |

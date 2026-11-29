@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Chatta ils pleds ascus | Chatta trais pleds ascus en ina tavla 6×6 da litras englesas. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Găsește cuvintele ascunse | Găsește trei cuvinte țintă într-o grilă 6×6 de litere. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Найдите спрятанные слова | Найдите три слова в сетке букв 6×6. | [json](i18n/ru.json) |
-| `si` | — | si-LK | සැඳුණු වචන සොයන්න | 6×6 අකුර ಜ්රිඩ්වේ තිබූ වචන තුන සොයන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සැඟවුණු වචන සොයන්න | 6×6 අකුරු ජාලයේ සැඟවුණු ඉලක්ක වචන තුන සොයන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Nájdite skryté slová | Nájdite tri cieľové anglické slová v mriežke 6×6 z písmen. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Poišči skrite besede | Poišči tri ciljne angleške besede v mreži 6×6 črk. | [json](i18n/sl.json) |
 | `sq` | — | sq | Gjej fjalët e fshehura | Gjej tre fjalë angleze të fshehura në një rrjet 6×6 shkronjash. | [json](i18n/sq.json) |

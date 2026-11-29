@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Cambia ina litra per pass | Passa d'in pled a l'auter, cambiond ina litra per pass, en pleds englais. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Schimbă o literă pe rând | Urcă de la un cuvânt la altul, schimbând câte o literă la fiecare pas. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Меняйте по одной букве | Переходите от одного слова к другому, меняя по одной букве. | [json](i18n/ru.json) |
-| `si` | — | si-LK | එකින් එක අකුර වෙනස් කරන්න | හැම පියවරේවෙන්ම එකින් එක අකුර වෙනස් කරමන් අනුව ඉලක්කයට යුතුය. | [json](i18n/si.json) |
+| `si` | — | si-LK | එක් අකුරක් වෙනස් කරන්න | එක් වරකට එක් අකුරක් වෙනස් කර එක් පදයෙන් අනෙක් පදයට නගින්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Meňte jedno písmeno naraz | Prejdite z jedného slova na druhé, po jednom písmene v kroku. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Menjaj po eno črko | Splezaj od ene besede do druge, po eno črko na korak. | [json](i18n/sl.json) |
 | `sq` | — | sq | Ndërro një shkronjë çdo herë | Ngjitu nga një fjalë në tjetrën, një shkronjë për hap. | [json](i18n/sq.json) |

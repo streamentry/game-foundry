@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Usa mintga lingia una giada | Planisca ina ruta che usa mintga colliaziun ina giada. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Fiecare linie, o singură dată | Planifică o rută care folosește fiecare legătură exact o dată. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Каждая линия ровно один раз | Спланируйте маршрут, проходящий по каждой связи один раз. | [json](i18n/ru.json) |
-| `si` | — | si-LK | හැම රේඛාවකම වරක් වීම | සියලු සම්බන්ධතාව එක විස්තර හෙලික සැලීම වෙනස් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සැම රේඛාවක්ම එක් වරක් | දිස්වන සැම සම්බන්ධතාවක්ම එක් වරක් භාවිත කරන මාර්ගයක් සලසන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Každú čiaru raz použite | Naplánujte trasu, ktorá použije každé spojenie presne raz. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Vsako črto enkrat uporabi | Načrtuj pot, ki uporabi vsako povezavo natanko enkrat. | [json](i18n/sl.json) |
 | `sq` | — | sq | Përdor çdo vijë një herë | Planifiko një itinerar që përdor çdo lidhje një herë. | [json](i18n/sq.json) |

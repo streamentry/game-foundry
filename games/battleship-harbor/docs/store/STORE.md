@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Chatta la flotta ascosa | Chatta ina flotta ascosa sin ina tavla 5×5 cun las summas da lingia e colonna. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Găsește flota ascunsă | Localizează o flotă ascunsă pe o hartă 5×5 după totalurile de rând și coloană. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Найдите скрытый флот | Найдите скрытый флот на поле 5×5 по суммам в строках и столбцах. | [json](i18n/ru.json) |
-| `si` | — | si-LK | සැඟවුන නාවික බලකාය සොයන්න | 5×5 විස්තරයේ පේළි සහ තීර සූපිත යොදා සැඳවුන නාවික බලකාය සොයන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සැඟවුණු නාවික බලඇණිය සොයන්න | පේළි සහ තීරු එකතු භාවිත කර 5×5 සිතියමේ සැඟවුණු බලඇණිය සොයන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Nájdite skrytú flotilu | Nájdite skrytú flotilu na mape 5×5 pomocou súčtov riadkov a stĺpcov. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Poišči skrito floto | Poišči skrito floto na mreži 5×5 s pomočjo vsot po vrsticah in stolpcih. | [json](i18n/sl.json) |
 | `sq` | — | sq | Gjej flotën e fshehur | Gjej flotën e fshehur në një hartë 5×5 me ndihmën e totaleve të rreshtave. | [json](i18n/sq.json) |

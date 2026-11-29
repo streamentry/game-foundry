@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzle da rectangels | Divida la tavla en rectangels cun la grondezza da l'indizi. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle logic cu dreptunghiuri | Împarte grila în dreptunghiuri cu mărimea indicată de cifre. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Логика прямоугольников | Разделите сетку на прямоугольники по размеру подсказок. | [json](i18n/ru.json) |
-| `si` | — | si-LK | ආයත තර්ක ප්‍රහේලිකා | ಜ්රිඩ්ව සංකේතයට අනුව ආයත්වලින් බෙදන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | සෘජුකෝණ තර්ක ප්‍රහේළිකා | ජාලය ඉඟි ප්‍රමාණයට ගැලපෙන සෘජුකෝණාස්‍රවලට බෙදන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Obdĺžnikové hlavolamy | Rozdeľte mriežku na obdĺžniky s veľkosťou podľa čísel. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Logična uganka s pravokotniki | Razdeli mrežo na pravokotnike z velikostmi iz namigov. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigmë me drejtkëndësha | Ndaj rrjetin në drejtkëndësha me madhësinë e treguar nga numri. | [json](i18n/sq.json) |

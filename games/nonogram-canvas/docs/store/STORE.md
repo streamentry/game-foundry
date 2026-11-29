@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Rivela l'image | Dovra ils indizis da linias e colonnas per rivelar ina image pixelada 5×5–6×6. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Descoperă imaginea | Folosește indiciile de rând și coloană pentru a descoperi o imagine 5×5–6×6. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Откройте картинку | Откройте скрытую картинку 5×5–6×6 по числам у строк и столбцов. | [json](i18n/ru.json) |
-| `si` | — | si-LK | රූපය පෙන්වන්න | සැඳුම 5×5–6×6 රූපය හෙලි කරන්න පේළි සහ තීර අනුව ගණන් භාවිතයෙන්. | [json](i18n/si.json) |
+| `si` | — | si-LK | පින්තූරය හෙළි කරන්න | පේළි සහ තීරු ඉඟි භාවිත කර 5×5–6×6 සැඟවුණු පින්තූරය හෙළි කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Odhaľte skrytý obrázok | Pomocou čísel riadkov a stĺpcov odhaľte skrytý obrázok 5×5–6×6. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Razkrij skrito sliko | Z namigi za vrstice in stolpce razkrij skrito sliko 5×5–6×6. | [json](i18n/sl.json) |
 | `sq` | — | sq | Zbulo figurën | Përdor numrat e rreshtave dhe kolonave për të zbuluar një figurë 5×5–6×6. | [json](i18n/sq.json) |

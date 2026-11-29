@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles cun puncts | Emplenescha ina tavla 4×4 cun 1 fin 4, guidada da puncts alvs e nairs. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu indicii punctate | Completează o grilă 4×4 cu cifre de la 1 la 4, ghidat de puncte albe și negre. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Числовые головоломки с точками | Заполните сетку 4×4 цифрами 1–4, ориентируясь на белые и чёрные точки. | [json](i18n/ru.json) |
-| `si` | — | si-LK | ලක්ෂ්‍ය ඉඟි ප්‍රහේලිකා | සුස් සහ කළු ලක්ෂ්ය ඉලක්ක අනුව 4×4 ಜ්රිඩ්වේ 1 සිට 4 සියල්ල වේ. | [json](i18n/si.json) |
+| `si` | — | si-LK | තිත් ඉඟි අංක ප්‍රහේළිකා | සුදු සහ කළු තිත් මඟ පෙන්වන සේ 4×4 ජාලය 1 සිට 4 දක්වා අංකවලින් පුරවන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Hlavolamy s bodkami | Vyplňte mriežku 4×4 číslami 1 až 4 podľa bielych a čiernych bodiek. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Številske uganke s pikami | Zapolni mrežo 4×4 s števkami 1 do 4, vodita te bele in črne pike. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma me pika shenjë | Plotëso rrjetin 4×4 me 1 deri në 4, sipas pikave të bardha dhe të zeza. | [json](i18n/sq.json) |

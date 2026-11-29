@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzle da spegels | Mira ina giada, prevesa las reflexiuns e cumpleta mintga tavla. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Oglinzi, o singură tragere | Țintește o dată, prezice reflexiile și golește fiecare tablă. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Головоломка с зеркалами | Прицельтесь один раз, предскажите отражения и очистите поле. | [json](i18n/ru.json) |
-| `si` | — | si-LK | නිස්සලු දර්පණ ප්‍රහේලිකාව | වරක් විසින් නිස්සලු කරන්න, ප්‍රතිබිම්බනය වෙන බැලීම හිසි කිරීම් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | එක් වෙඩි දර්පණ ප්‍රහේළිකාව | එක් වරක් ඉලක්ක කර, පරාවර්තන පුරෝකථනය කර, සැම පුවරුවක්ම ඉවත් කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Jeden výstrel a odrazy | Namierte raz, predvídajte odrazy a vyčistite každú plochu. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Enkratni strel v zrcala | Nameri enkrat, napovej odboje in očisti vsako ploščo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigmë pasqyrash, një goditje | Synoje një herë, parashiko reflektimet dhe pastro çdo tabelë. | [json](i18n/sq.json) |

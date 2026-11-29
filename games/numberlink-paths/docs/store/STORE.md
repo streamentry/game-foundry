@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Colliga las pèrs | Colliga mintga pèr da lettras cun ina ruta che cuvra tut la tavla. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Unește perechile identice | Unește fiecare pereche cu litere printr-o rută care umple întreaga grilă. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Соедините пары | Соедините пары букв маршрутами, которые заполнят всю сетку. | [json](i18n/ru.json) |
-| `si` | — | si-LK | සමාන යුගල සම්බන්ධ කරන්න | සැම ගිණුම එකුවම පුරා වේලාව ගිණි ලැබෙන මාර්ග හැරි සියලු ගිණි සම්බන්ධ කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | ගැලපෙන යුගල සම්බන්ධ කරන්න | සැම අංකිත යුගලයක්ම ජාලය සම්පූර්ණයෙන් ආවරණය කරන මාර්ගයකින් සම්බන්ධ කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Spojte zodpovedajúce páry | Spojte každý pár písmen trasou, ktorá vyplní celú mriežku. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Poveži enaka para | Poveži vsak par črk s potjo, ki napolni celotno mrežo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Lidh çiftet përputhëse | Bashko çdo çift me shkronja me një itinerar që mbush gjithë rrjetin. | [json](i18n/sq.json) |

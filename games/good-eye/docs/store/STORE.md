@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Separar ina forma | Cumpara las duas surfatschas suenter da separar ina forma originala. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle de împărțire a formei | Compară ariile celor două părți după ce împarți o formă originală. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Головоломка с делением фигур | Сравните две площади после деления оригинальной фигуры. | [json](i18n/ru.json) |
-| `si` | — | si-LK | හැඩය බෙදන ප්‍රහේලිකාව | මූලික හැඩය බෙදන ලින්ස්වේ ප්රදේශ සම්පූර්ණ කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | හැඩය බෙදන ප්‍රහේළිකාව | මුල් හැඩයක් බෙදූ පසු ප්‍රදේශ දෙක සමාන වීමට කොතරම් ළඟදැයි සසඳන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Hlavolam delenia tvarov | Porovnajte obe plochy po rozdelení pôvodného tvaru. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Uganka delitve oblike | Primerjaj obe ploščini, potem ko izvirno obliko razdeliš na dva dela. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigmë ndarjeje formash | Krahaso dy sipërfaqet pasi ndan një formë origjinale me një vijë. | [json](i18n/sq.json) |

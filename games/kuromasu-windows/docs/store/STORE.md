@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Conta ce che ti vesas | Ombrescha chasellas uschia che mintga numer vesa exact tant chasellas alvas. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Numără ce poți vedea | Umbrește pătrate astfel încât fiecare număr să vadă exact atâtea pătrate albe. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Считайте то, что видите | Закрасьте клетки так, чтобы каждое число видело ровно столько белых клеток. | [json](i18n/ru.json) |
-| `si` | — | si-LK | පෙනෙන දේ ගණන් කරන්න | අංකයක් විසින් එහි සුව කොටු ගණන සසුල් වෙන සැබූමින් කළ කොටු ගේයි. | [json](i18n/si.json) |
+| `si` | — | si-LK | ඔබට පෙනෙන දේ ගණන් කරන්න | සැම අංකිත කොටුවක් එයට පෙනෙන සුදු කොටු ගණනට සමාන වන සේ කොටු අඳුරු කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Počítajte, čo vidíte | Zatieňte políčka tak, aby každé číslo videlo presne toľko bielych políčok. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Štej, kaj lahko vidiš | Zatemni polja tako, da vsaka številka vidi natanko toliko belih polj. | [json](i18n/sl.json) |
 | `sq` | — | sq | Numëro çfarë shikon | Errëso katrorë që çdo numër të shohë saktësisht aq katrorë të bardhë. | [json](i18n/sq.json) |

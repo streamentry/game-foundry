@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles aritmetics da gaiolas | Emplenescha ina tavla 4×4 uschia che mintga gaiola cuntanschia sia meta. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu cuști aritmetice | Completează o grilă 4×4 astfel încât fiecare cușcă să atingă ținta aritmetică. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Арифметические головоломки | Заполните сетку 4×4 так, чтобы каждая клетка-блок дала нужный результат. | [json](i18n/ru.json) |
-| `si` | — | si-LK | ගණිත කූඩු ප්‍රහේලිකා | 4×4 ಜ්රිඩ් පුරවන්න, හැම කූඩුවකම ඉලක්කව සියල්ල අවසින වේ. | [json](i18n/si.json) |
+| `si` | — | si-LK | ගණිත කූඩු ප්‍රහේළිකා | 4×4 ජාලය පුරවා සැම වර්ණ කූඩුවක්ම එහි ගණිත ඉලක්කයට ගැලපෙන සේ කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Aritmetické klietky | Vyplňte mriežku 4×4 tak, aby každá klietka dosiahla svoj aritmetický cieľ. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Aritmetične uganke v kletkah | Zapolni mrežo 4×4 tako, da vsaka kletka doseže svoj aritmetični cilj. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma aritmetike me grupe | Plotëso një rrjet 4×4 ku çdo grup arrin objektivin e tij aritmetik. | [json](i18n/sq.json) |

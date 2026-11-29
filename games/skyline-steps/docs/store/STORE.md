@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Auteziadas da tuors | Plazza auteza d'edifizis uschia che mintga indizi dal perimeter correspunda. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu înălțimi | Așază înălțimile clădirilor ca fiecare indiciu de pe margine să fie corect. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Головоломки с высотой башен | Расставьте высоты зданий так, чтобы все подсказки по краям сошлись. | [json](i18n/ru.json) |
-| `si` | — | si-LK | ගොඩනැගිලි වීස්තර ප්‍රහේලිකා | හැම ලක්ෂණ ගීමේත ගිවෙසිරියේ ඉසිවීම නිවැරදි වෙන සූධාන යුතුය. | [json](i18n/si.json) |
+| `si` | — | si-LK | උස් ගොඩනැගිලි ප්‍රහේළිකා | සැම දාර ඉඟිය නිවැරදිව ගණනය වන සේ ගොඩනැගිලි උස් තබන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Hlavolamy s výškou budov | Umiestnite výšky budov tak, aby každé číslo na okraji sedelo. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Uganke višin stavb | Postavi višine stavb tako, da se vsak namig na robu ujema. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma me lartësi ndërtesash | Vendos lartësitë e ndërtesave që çdo shenjë skaji të numërohet saktë. | [json](i18n/sq.json) |

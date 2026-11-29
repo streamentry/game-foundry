@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Emplenescha ils termometers | Emplenescha tubs dal bulb a la punta, cun summas correspondentas. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Umple termometrele | Umple tuburile de la bec astfel încât totalurile rândurilor să se potrivească. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Заполните термометры | Заполняйте трубки от колбы, чтобы суммы строк и столбцов сошлись. | [json](i18n/ru.json) |
-| `si` | — | si-LK | තාපමාන පුරවන්න | බල්බයෙන් නල පුරවන්න, පේළි සහ තීර එකතු වීමට. | [json](i18n/si.json) |
+| `si` | — | si-LK | උෂ්ණත්වමාන පුරවන්න | බල්බයෙන් නල පුරවා පේළි සහ තීරු එකතු ගැලපෙන සේ කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Naplňte teplomery | Napĺňajte trubice od banky tak, aby súčty riadkov a stĺpcov sedeli. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Napolni cevke od bučke | Polni cevke od bučke, da se vsote vrstic in stolpcev ujemajo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Mbush tubat sipas totaleve | Mbush tubat nga bulbi, që totalet e rreshtave dhe kolonave të përputhen. | [json](i18n/sq.json) |

@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Restaura vocals mancantas | Restaura las vocals mancantas en frasas curtas englesas. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Restabilește vocalele lipsă | Completează vocalele lipsă pentru a reface fiecare frază scurtă în engleză. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Верните пропавшие гласные | Вставьте пропущенные гласные и восстановите каждую короткую фразу. | [json](i18n/ru.json) |
-| `si` | — | si-LK | නැති ස්වර නැවත එකතු කරන්න | හැම කෙටි වාක්‍යයකම ස්වර නැති විට නැවත සියලු ස්වර යොදන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | නැති ස්වර නැවත තබන්න | සැම කෙටි වාක්‍යයක නැති ස්වර ඇතුළත් කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Doplňte chýbajúce samohlásky | Doplňte chýbajúce samohlásky a obnovte krátke anglické frázy. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Vrni manjkajoče samoglasnike | Dopolni manjkajoče samoglasnike in obnovi vsako kratko frazo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Rivendos zanoret që mungojnë | Plotëso zanoret që mungojnë për të rivendosur çdo frazë të shkurtër. | [json](i18n/sq.json) |

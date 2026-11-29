@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles cun numers consecutivs | Emplenescha ina tavla 4×4 nua che marcas mussan vischins consecutivs. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Numere consecutive | Completează o grilă 4×4 unde marcajele arată vecinii consecutivi. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Соседние по счёту числа | Заполните сетку 4×4, где метки показывают соседние по счёту числа. | [json](i18n/ru.json) |
-| `si` | — | si-LK | පිළිවෙල අංක ප්‍රහේලිකා | ලක්ෂණ පෙනීමට සියලු විවෙස වෙන 4×4 ಜ්රිඩ් හැභීම්. | [json](i18n/si.json) |
+| `si` | — | si-LK | අනුයාත අංක ප්‍රහේළිකා | සලකුණු කළ දාර අනුයාත අසල්වැසියන් පෙන්වන 4×4 ජාලය පුරවන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Po sebe idúce čísla | Vyplňte mriežku 4×4 tak, aby značky ukazovali po sebe idúcich susedov. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Uganke zaporednih številk | Zapolni mrežo 4×4, kjer oznake kažejo zaporedne sosede. | [json](i18n/sl.json) |
 | `sq` | — | sq | Enigma me numra radhazi | Plotëso një rrjet 4×4 ku shenjat tregojnë fqinjët radhazi. | [json](i18n/sq.json) |

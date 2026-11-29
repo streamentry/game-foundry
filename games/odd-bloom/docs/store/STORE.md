@@ -89,7 +89,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Chatta la flur differenta | Chatta la flur la cui structura differescha da las autras. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Găsește floarea diferită | Găsește floarea a cărei structură diferă de celelalte. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Найдите непохожий цветок | Найдите цветок с иным строением. | [json](i18n/ru.json) |
-| `si` | — | si-LK | වෙනස් මල සොයන්න | වෙනස් වුහ වුන මල සොයන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | වෙනස් මල සොයන්න | වෙනස් ව්‍යුහයක් ඇති මල සොයන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Nájdite iný kvet | Nájdite kvet s inou štruktúrou. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Poišči drugačen cvet | Poišči cvet z drugačno strukturo. | [json](i18n/sl.json) |
 | `sq` | — | sq | Gjej lulen ndryshe | Gjej lulen me strukturë të ndryshme nga të tjerat. | [json](i18n/sq.json) |

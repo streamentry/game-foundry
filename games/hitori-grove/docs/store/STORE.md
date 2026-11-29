@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Ombrar ils numers dubels | Ombrescha numers repetids, senza che la tavla sa separa en pezs. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Umbrește numerele repetate | Umbrește numerele repetate fără să rupi tabla în bucăți. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Закрасьте повторяющиеся числа | Закрасьте повторы, не разделив поле на части. | [json](i18n/ru.json) |
-| `si` | — | si-LK | නැවත එන අංක ගා දමන්න | පුවරුව කඩා වෙන වෙනින් නොවී සිටින සන්ධ අංක ගා දමන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | නැවත එන අංක අඳුරු කරන්න | එක් පේළියක හෝ තීරුවක නැවත එන අංක අඳුරු කර, ජාලය බිඳ නොවැටෙන සේ කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Zatieňte opakujúce sa čísla | Zatieňte opakujúce sa čísla tak, aby sa plocha nerozpadla na časti. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Zatemni ponovljena števila | Zatemni ponovljena števila, ne da bi razbil ploščo na dele. | [json](i18n/sl.json) |
 | `sq` | — | sq | Errëso numrat e përsëritur | Errëso numrat e përsëritur pa e ndarë tabelën në pjesë. | [json](i18n/sq.json) |

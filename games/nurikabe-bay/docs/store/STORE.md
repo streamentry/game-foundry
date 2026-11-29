@@ -93,7 +93,7 @@ Product names stay in English on every locale; the language → store-locale map
 | `rm` | — | rm | Puzzles d'inslas e mar | Classifitgescha ina tavla 4×4–6×6 en mar e inslas da grondezza exacta. | [json](i18n/rm.json) |
 | `ro` | ro | ro | Puzzle-uri cu insule și mare | Împarte un golf 4×4–6×6 în mare și insule de mărimea exactă. | [json](i18n/ro.json) |
 | `ru` | ru | ru-RU | Острова и море | Разделите бухту 4×4–6×6 на море и острова точного размера. | [json](i18n/ru.json) |
-| `si` | — | si-LK | දූප සහ සාගර ප්‍රහේලිකා | 4×4–6×6 කුලුව සාගර සහ විශාල දූප වල වෙන වෙන් කරන්න. | [json](i18n/si.json) |
+| `si` | — | si-LK | දූපත් සහ මුහුදු ප්‍රහේළිකා | 4×4 සිට 6×6 දක්වා බොක්කක් මුහුද සහ නිශ්චිත ප්‍රමාණයේ දූපත්වලට වෙන් කරන්න. | [json](i18n/si.json) |
 | `sk` | sk | sk | Ostrovy a more v zálive | Roztrieďte mriežku 4×4–6×6 na more a ostrovy presnej veľkosti. | [json](i18n/sk.json) |
 | `sl` | sl-SI | sl | Otoki in morske uganke | Razvrsti mrežo 4×4–6×6 na morje in točno velike otoke. | [json](i18n/sl.json) |
 | `sq` | — | sq | Ishuj dhe det | Ndaj një zonë 4×4–6×6 në det dhe ishuj me madhësi të saktë. | [json](i18n/sq.json) |
