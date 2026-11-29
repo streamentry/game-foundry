@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate and verify the Kuromasu Windows boards (levels 1..60).
+"""Generate and verify the Kuromasu Windows boards (levels 1..110).
 
-Stdlib only and deterministic: one fixed seed plus a per-level seed drive every
-board, so the same command always prints the same GDScript. Levels 1..6 are the
-original boards and are copied verbatim; levels 7..60 are generated here.
+Stdlib only and deterministic: one fixed seed drives the candidate pools and the
+schedule, so the same command always prints the same GDScript. Every board comes from
+a candidate pool (the six original boards are candidates too); schedule() places one
+board per slot so that the idea schedule (DESIGN.md § Level plan) holds.
 
 Board model (matches games/kuromasu-windows/scripts/rules.gd):
   * square grid of side n (4..7), cells p = row * n + col
@@ -13,34 +14,37 @@ Board model (matches games/kuromasu-windows/scripts/rules.gd):
     counted left, right, up and down until a black square or the edge
 
 Uniqueness is proven by an exhaustive row-major backtracking solver over every
-black/white assignment. Pruning only uses decided cells (adjacent blacks, and
-the lower/upper bound of each sight line through a changed cell), so it never
-discards a valid answer. The solver stops after two answers, so a board is
-accepted only when it reports exactly one answer and that answer is the
-generated solution.
+black/white assignment. Pruning only uses decided cells, so it never discards a valid
+answer. The solver stops after two answers, so a board is accepted only when it
+reports exactly one answer and that answer is the generated solution.
 
-Breather order (QA checklist L6): board sizes stay in ascending bands; each band
-gets its breather boards (BREATHERS, 1-based) from its easiest boards by solver
-effort, see difficulty() and breather_order().
+Ideas (scripts/level_plan.gd ideas_in must agree with ideas() here): a board's tags are
+computed from its clues and its size. A rule tag (no_touch, connected) is set when the
+solver with that rule switched off finds more than one solution, so the rule is needed.
+
+Schedule (QA checklist L5, G6, L6, L7): board 1 has no tags; each board adds at most
+one tag the player has not met; a new tag arrives at least every MAX_GAP boards and
+the last one falls at or after board N - MAX_GAP; breathers sit at 9, 18, ..., 108 and
+score below the mean of up to four same-band boards before them and below the next board.
 
 Usage:
-  python3 tools/levelgen/kuromasu-windows.py > games/kuromasu-windows/scripts/level_factory.gd
-  python3 tools/levelgen/kuromasu-windows.py --reorder
-      rewrites scripts/level_factory.gd in place with the breather order, keeping every
-      board's contents (checked before writing); use it on an existing factory file.
-The summary (scores, sizes) goes to stderr.
+  python3 tools/levelgen/kuromasu-windows.py                      (prints the factory to stdout)
+  python3 tools/levelgen/kuromasu-windows.py --write               (writes scripts/level_factory.gd)
+The summary (idea schedule, scores, sizes) goes to stderr.
 """
 import json
 import random
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 20261129
-TOTAL_LEVELS = 60
+TOTAL_LEVELS = 110
+MAX_GAP = 12
 
-# Levels 1..6: original boards, kept exactly as they were in level_factory.gd.
+# Original boards (4x4). They are candidates in the pool like any other board.
 # "solution" is a bit mask: bit p set means black (shaded), clear means white.
 EXISTING = [
     ("Quiet Sight", [[1, 7], [4, 3], [5, 5], [9, 6], [11, 5]], 33088),
@@ -51,47 +55,112 @@ EXISTING = [
     ("Evening Light", [[1, 2], [14, 4], [15, 2]], 10276),
 ]
 
-# Ramp: new boards per side, smallest first. 6 existing 4x4 + 8 + 16 + 17 + 13.
-# Side 7 is the largest that keeps cells at or above 44 px on a 414-px screen
-# (main.gd computes the cell side from the board side).
-PLAN = [(4, 8), (5, 16), (6, 17), (7, 13)]
+# Generated boards per side (the six existing boards are 4x4 and count toward that band).
+SIZE_PLAN = {4: 14, 5: 30, 6: 35, 7: 25}
+BAND = {4: len(EXISTING) + SIZE_PLAN[4], 5: SIZE_PLAN[5], 6: SIZE_PLAN[6], 7: SIZE_PLAN[7]}
+# Candidates generated per side before scheduling. More candidates give the scheduler room.
+POOL = {4: 1200, 5: 1000, 6: 800, 7: 400}
 
-# Clue density window (clued white squares as a fraction of all white squares),
-# easing from generous to sparse across each side's block.
+# Clue density window (clued white squares as a fraction of all white squares).
 CLUE_DENSITY = {4: (0.72, 0.55), 5: (0.62, 0.46), 6: (0.56, 0.42), 7: (0.52, 0.38)}
 
 # Black-square density window per side.
 BLACK_DENSITY = {4: (0.25, 0.40), 5: (0.25, 0.38), 6: (0.25, 0.36), 7: (0.24, 0.34)}
 
-# Original names in the game's tone (windows, light, sight, rooms). Checked for
-# uniqueness against each other and against the existing names.
+# Density tags, as a fraction of all cells that carry a clue.
+SPARSE_MAX = 0.30
+DENSE_MIN = 0.50
+
+# Idea schedule: the board where each idea first appears. A size tag arrives with the first
+# board of its size band; the others are placed where a board can carry them alone
+# (dense boards exist only on 4x4 and 5x5, sparse ones on 7x7, connected and big clues on 6x6).
+INTRO_TAGS = {
+    2: "clue2",
+    10: "corner",
+    16: "dense",
+    21: "size5",
+    31: "no_touch",
+    41: "big_clue",
+    51: "size6",
+    62: "full_cross",  # a full cross always needs a clue of n + 2 or more, so big_clue comes first
+    74: "connected",
+    86: "size7",
+    98: "sparse",
+}
+INTRO_SLOTS = sorted(INTRO_TAGS)
+SIZE_TAG = {5: "size5", 6: "size6", 7: "size7"}
+
+IDEA_NAMES = {
+    "size5": "the 5 by 5 board",
+    "size6": "the 6 by 6 board",
+    "size7": "the 7 by 7 board",
+    "clue2": "a clue of 2 (both neighbours of its cell are forced)",
+    "big_clue": "a clue of n + 2 or more (a long sight line)",
+    "corner": "a clue in a corner square",
+    "full_cross": "a clue that sees its whole row and column (no black needed)",
+    "no_touch": "black squares may not touch (the solution needs this rule)",
+    "connected": "white squares must form one region (the solution needs this rule)",
+    "sparse": "few starting clues (30% or fewer of the cells)",
+    "dense": "many starting clues (half or more of the cells)",
+}
+
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = list(range(9, TOTAL_LEVELS - 1, 9))
+BREATHER_SET = set(BREATHERS)
+FACTORY = ROOT / "games" / "kuromasu-windows" / "scripts" / "level_factory.gd"
+FACTORY_MARKER = "const FIXTURES:Array="
+
+# Original names in the game's tone. Checked for uniqueness against each other.
 NAMES = {
     4: [
         "Pale Pane", "Afternoon Frame", "Corner Glass", "Half Shutter",
         "Hallway Light", "Open Ledge", "Sill and Shade", "Dusk Casement",
+        "North Pane", "Shutter Pair", "Quiet Ledge", "Narrow Glass",
+        "Second Pane", "Frosted Corner", "Lamp Sill", "Glazed Nook",
+        "Shadow Casement", "Window Ledge", "Evening Pane", "Little Shutter",
     ],
     5: [
         "Mirror Lane", "Blue Hour Pane", "Quiet Corridor", "Lamp Across Street",
         "Tall Windows", "Staircase Light", "Rain on Glass", "Garden Gate View",
         "Night Shutter", "Morning Sill", "Glass Alley", "Long Sightline",
         "Courtyard Window", "Stone Facade", "Lantern Terrace", "Shuttered Attic",
+        "Cobble Lane Window", "Quiet Balcony View", "Harbour Shutter", "Garden Sightline",
+        "Skylight Row", "Iron Balustrade", "Stairwell Glass", "Corner Terrace",
+        "Old Market Panes", "Shuttered Lane", "Hilltop Glazing", "Twin Casements",
+        "Parlour Window", "Chapel Glass",
     ],
     6: [
         "Balcony Count", "Terrace Watch", "Hidden Lounge", "Second Floor",
         "Tiled Balcony", "Porch Lantern", "Study Window", "Market Facade",
         "Hall of Panes", "Slate Roof", "Neighbor Lights", "Carriage House",
         "Seaside Glazing", "Orchard Windows", "Brass Frame", "Attic Light",
-        "Tower Room",
+        "Tower Room", "Lantern Gallery", "Upper Terrace", "Gable Windows",
+        "Arcade Light", "Veranda Count", "Clockhouse Panes", "Harbor Gallery",
+        "Rooftop Sightline", "Mezzanine Glass", "Painted Shutters", "Courtyard Count",
+        "Garden Pavilion", "Ivy Facade", "Copper Roof Windows", "Ferry House Lights",
+        "Bell Tower Glass", "Square Lodge", "Linen House Panes",
     ],
     7: [
         "Grand Hall Windows", "Cathedral Glass", "Long Gallery", "Observatory",
         "Watchtower", "Harbor Lights", "Panorama", "Lighthouse Keep",
         "Glasshouse", "Skylight Court", "Moonlit Facade", "Final Vista",
-        "Window Garden",
+        "Window Garden", "Crystal Atrium", "Sunroom Panorama", "Glass Tower",
+        "High Gallery", "Vaulted Hall", "Winter Garden Glass", "Beacon Window",
+        "Dome Lights", "Parade Facade", "Mirror Hall", "Clearview Court",
+        "Northern Vista",
     ],
 }
 
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+class Candidate(NamedTuple):
+    n: int
+    clues: dict
+    mask: int
+    tags: frozenset
+    score: int
+    name: str  # set for the existing boards only; "" for generated ones
 
 
 def neighbors(p, n):
@@ -180,11 +249,12 @@ def _clue_possible(state, n, clue_map, p):
     return low <= clue_map[p] <= high
 
 
-def count_solutions(n, clue_map, limit=2):
+def count_solutions(n, clue_map, limit=2, touch=True, connect=True):
     """Exhaustive count of solutions, stopping once `limit` are found.
 
-    state: 0 undecided, 1 black, 2 white. Returns (solutions, search_nodes),
-    solutions as lists of 1/2 entries in the same encoding as rules.gd.
+    state: 0 undecided, 1 black, 2 white. touch=False drops the no-black-neighbour rule
+    and connect=False drops the white-connectivity rule (used to tag ideas only).
+    Returns (solutions, search_nodes), solutions as lists of 1/2 entries.
     """
     total = n * n
     state = [0] * total
@@ -205,11 +275,11 @@ def count_solutions(n, clue_map, limit=2):
             i += 1
         if i == total:
             black = [s == 1 for s in state]
-            if white_connected(n, black):
+            if not connect or white_connected(n, black):
                 found.append(state[:])
             return
         for value in (2, 1):
-            if value == 1 and any(state[q] == 1 for q in neighbors(i, n)):
+            if value == 1 and touch and any(state[q] == 1 for q in neighbors(i, n)):
                 continue
             state[i] = value
             if all(_clue_possible(state, n, clue_map, q) for q in lines[i]):
@@ -288,30 +358,15 @@ def canonical(n, clues):
                 c = n - 1 - c
             if transform & 2:
                 r = n - 1 - r
-            pairs.append(r * n + c)
-            pairs[-1] = (pairs[-1], value)
+            pairs.append((r * n + c, value))
         key = tuple(sorted(pairs))
         if best is None or key < best:
             best = key
     return (n, best)
 
 
-def gd_clues(clues):
-    return "[" + ",".join("[%d,%d]" % (p, v) for p, v in sorted(clues.items())) + "]"
-
-
 def mask_of(black):
     return sum(1 << p for p, is_black in enumerate(black) if is_black)
-
-
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
-FACTORY = ROOT / "games" / "kuromasu-windows" / "scripts" / "level_factory.gd"
-FACTORY_MARKER = "const FIXTURES:Array="
-
-
-def side_of(entry):
-    return int(entry.get("size", 4))
 
 
 def difficulty(n, clue_list):
@@ -353,63 +408,163 @@ def difficulty(n, clue_list):
     return nodes[0]
 
 
-def bands(entries):
-    """Contiguous (start, end) slot ranges of equal board size. Sizes must ascend."""
-    spans = []
-    start = 0
-    for i in range(1, len(entries) + 1):
-        if i == len(entries) or side_of(entries[i]) != side_of(entries[start]):
-            spans.append((start, i))
-            start = i
-    sizes = [side_of(entries[s]) for s, _ in spans]
-    assert sizes == sorted(set(sizes)), "board sizes must ascend, one band per size"
-    return spans
+def ideas(n, clues):
+    """Idea tags of a board (mirrors scripts/level_plan.gd ideas_in)."""
+    tags = set()
+    if n in SIZE_TAG:
+        tags.add(SIZE_TAG[n])
+    last = n - 1
+    for p, value in clues.items():
+        r, c = divmod(p, n)
+        if value == 2:
+            tags.add("clue2")
+        if value >= n + 2:
+            tags.add("big_clue")
+        if r in (0, last) and c in (0, last):
+            tags.add("corner")
+        if value == 2 * n - 1:
+            tags.add("full_cross")
+    if len(count_solutions(n, clues, 2, touch=False)[0]) != 1:
+        tags.add("no_touch")
+    if len(count_solutions(n, clues, 2, connect=False)[0]) != 1:
+        tags.add("connected")
+    fraction = len(clues) / (n * n)
+    if fraction <= SPARSE_MAX:
+        tags.add("sparse")
+    if fraction >= DENSE_MIN:
+        tags.add("dense")
+    return frozenset(tags)
 
 
-def breather_order(entries):
-    """Fixed permutation that keeps every size band in place (ascending sizes).
-
-    Board 1 stays first when it is among the three easiest boards; otherwise the
-    easiest board of the first band becomes board 1. Inside each band the easiest
-    remaining boards fill that band's breather slots, and the rest keep ascending
-    score order in the free slots. Ties break by original index.
-    """
-    scores = [difficulty(side_of(e), e["clues"]) for e in entries]
-    ordered = [None] * len(entries)
-    spans = bands(entries)
-    first = 0
-    if scores[0] > sorted(scores)[2]:
-        start, end = spans[0]
-        first = min(range(start, end), key=lambda i: (scores[i], i))
-    ordered[0] = entries[first]
-    for start, end in spans:
-        members = [i for i in range(start, end) if i != first]
-        slots = [s for s in range(start, end) if s != 0]
-        breather_slots = [p - 1 for p in BREATHERS if start <= p - 1 < end]
-        members.sort(key=lambda i: (scores[i], i))
-        for slot, idx in zip(breather_slots, members):
-            ordered[slot] = entries[idx]
-        free = [s for s in slots if s not in breather_slots]
-        for slot, idx in zip(free, members[len(breather_slots):]):
-            ordered[slot] = entries[idx]
-    assert all(e is not None for e in ordered), "every slot filled"
-    return ordered
+def make_pool(n, how_many, seen_keys, base_seed):
+    """Unique generated boards for one side. Density varies across the window."""
+    lo, hi = CLUE_DENSITY[n]
+    rng = random.Random(base_seed)
+    out = []
+    for k in range(how_many):
+        density = rng.uniform(hi, lo)
+        seed = base_seed + (k + 1) * 7919
+        clues, black, _ = build_level(n, seed, (density, density))
+        key = canonical(n, clues)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        clue_list = sorted(clues.items())
+        out.append(Candidate(n, clues, mask_of(black), ideas(n, clues),
+                             difficulty(n, clue_list), ""))
+    return out
 
 
-def check_breathers(entries):
-    """Board 1 is among the three easiest. Each breather scores below the mean of the
-    up to four same-band boards before it and below the board after it."""
-    scores = [difficulty(side_of(e), e["clues"]) for e in entries]
-    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
-    spans = bands(entries)
-    for p in BREATHERS:
-        b = p - 1
-        start, end = next(s for s in spans if s[0] <= b < s[1])
-        assert b + 1 < end, "breather %d needs a same-band board after it" % p
-        before = scores[max(start, b - 4):b]
-        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
-        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
-    return scores
+def existing_candidates(seen_keys):
+    out = []
+    for name, clue_list, mask in EXISTING:
+        n = 4
+        clues = {p: v for p, v in clue_list}
+        black = [bool((mask >> p) & 1) for p in range(n * n)]
+        found, _ = count_solutions(n, clues, 2)
+        truth = [1 if b else 2 for b in black]
+        if len(found) != 1 or found[0] != truth or not valid_solution(n, clues, black):
+            raise SystemExit("existing board %r is not uniquely solved by its mask" % name)
+        key = canonical(n, clues)
+        if key in seen_keys:
+            raise SystemExit("existing board %r duplicates another" % name)
+        seen_keys.add(key)
+        out.append(Candidate(n, clues, mask, ideas(n, clues),
+                             difficulty(n, sorted(clues.items())), name))
+    return out
+
+
+def slot_sides():
+    sides = []
+    for n in (4, 5, 6, 7):
+        sides += [n] * BAND[n]
+    assert len(sides) == TOTAL_LEVELS, "bands must cover every board"
+    return sides
+
+
+def schedule(pools):
+    """Place one candidate per slot. Returns the chosen candidates in board order."""
+    sides = slot_sides()
+    starts = {}
+    for slot, n in enumerate(sides, start=1):
+        starts.setdefault(n, slot)
+    for n in (5, 6, 7):
+        assert INTRO_TAGS.get(starts[n]) == SIZE_TAG[n], "size %d must be introduced on its first board" % n
+    assert set(INTRO_TAGS.values()) == set(IDEA_NAMES), "every idea has exactly one intro slot"
+
+    remaining = {n: list(pools[n]) for n in pools}
+    seen = set()
+    rng = random.Random(SEED + 17)
+    chosen = []
+    prev_breather_score = None
+    floor = None  # board 1's effort: no later board may be easier (board 1 stays among the 3 easiest)
+    recent_tag, recent_slot = None, 0  # the idea most recently introduced, and where
+    breather_set = set(BREATHERS)
+
+    for slot in range(1, TOTAL_LEVELS + 1):
+        n = sides[slot - 1]
+        pool = remaining[n]
+        fresh_tag = INTRO_TAGS.get(slot)
+        if fresh_tag is not None:
+            recent_tag, recent_slot = fresh_tag, slot
+
+        if slot == 1:
+            eligible = [i for i, c in enumerate(pool) if not c.tags]
+        elif fresh_tag is not None:
+            eligible = [i for i, c in enumerate(pool) if c.tags - seen == {fresh_tag}]
+        else:
+            eligible = [i for i, c in enumerate(pool) if not (c.tags - seen)]
+
+        if floor is not None:
+            eligible = [i for i in eligible if pool[i].score >= floor]
+        # Test: the two boards after an introduction reuse that idea when a board allows it.
+        if recent_tag is not None and slot - recent_slot in (1, 2) and slot not in BREATHER_SET:
+            reuse = [i for i in eligible if recent_tag in pool[i].tags]
+            if reuse:
+                eligible = reuse
+        if (slot - 1) in breather_set:
+            eligible = [i for i in eligible if pool[i].score > prev_breather_score]
+        if not eligible:
+            raise SystemExit("no board fits slot %d (side %d, intro %s)" % (slot, n, fresh_tag))
+
+        if slot == 1 or slot in breather_set:
+            pick = min(eligible, key=lambda i: (pool[i].score, i))
+            prev_breather_score = pool[pick].score
+        else:
+            pick = rng.choice(eligible)
+
+        candidate = pool.pop(pick)
+        if slot == 1:
+            floor = candidate.score
+        seen |= candidate.tags
+        chosen.append(candidate)
+    return chosen
+
+
+def gd_entries(chosen):
+    """Name and order the chosen boards for the factory file."""
+    counters = {4: 0, 5: 0, 6: 0, 7: 0}
+    taken = set()
+    entries = []
+    for c in chosen:
+        if c.name:
+            name = c.name
+        else:
+            name = NAMES[c.n][counters[c.n]]
+            counters[c.n] += 1
+        if name in taken:
+            raise SystemExit("duplicate level name %r" % name)
+        taken.add(name)
+        entry = {"name": name, "clues": [[p, v] for p, v in sorted(c.clues.items())],
+                 "solution": c.mask}
+        if not c.name:
+            entry["size"] = c.n
+        entries.append(entry)
+    return entries
+
+
+def side_of(entry):
+    return int(entry.get("size", 4))
 
 
 def parse_fixtures(text):
@@ -420,11 +575,6 @@ def parse_fixtures(text):
     return entries
 
 
-def canonical_entry(entry):
-    return json.dumps(
-        {k: entry[k] for k in sorted(entry)}, sort_keys=True)
-
-
 def verify_entry(entry):
     n = side_of(entry)
     clues = {p: v for p, v in entry["clues"]}
@@ -432,6 +582,45 @@ def verify_entry(entry):
     found, _ = count_solutions(n, clues, 3)
     truth = [1 if b else 2 for b in black]
     return len(found) == 1 and found[0] == truth and valid_solution(n, clues, black)
+
+
+def check_plan(entries):
+    """The idea schedule (QA checklist L5, G6), recomputed from the board data."""
+    tags = [ideas(side_of(e), {p: v for p, v in e["clues"]}) for e in entries]
+    fewest = min(len(t) for t in tags)
+    assert len(tags[0]) == fewest, "board 1 must have the fewest ideas"
+    seen = set()
+    intro = {}
+    for index, t in enumerate(tags, start=1):
+        fresh = t - seen
+        assert len(fresh) <= 1, "board %d adds more than one idea: %s" % (index, sorted(fresh))
+        if fresh:
+            intro[index] = next(iter(fresh))
+        seen |= t
+    boards = sorted(intro)
+    gaps = [b - a for a, b in zip(boards, boards[1:])]
+    assert max(gaps) <= MAX_GAP, "gap of %d boards between new ideas" % max(gaps)
+    assert boards[-1] >= TOTAL_LEVELS - MAX_GAP, "last new idea too early (board %d)" % boards[-1]
+    assert set(seen) <= set(IDEA_NAMES), "every idea needs a name"
+    return intro
+
+
+def check_breathers(entries):
+    """Board 1 is among the 3 easiest. Each breather scores below the mean of up to four
+    same-band boards before it and below the board after it."""
+    scores = [difficulty(side_of(e), sorted([p, v] for p, v in e["clues"])) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    sides = [side_of(e) for e in entries]
+    for p in BREATHERS:
+        b = p - 1
+        first = b
+        while first > 0 and sides[first - 1] == sides[b] and b - first < 4:
+            first -= 1
+        before = scores[first:b]
+        assert b + 1 < len(entries) and sides[b + 1] == sides[b], "breather %d needs a same-band board after it" % p
+        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+    return scores
 
 
 def factory_text(entries):
@@ -446,8 +635,8 @@ def factory_text(entries):
                 e["name"], clue_text, e["solution"]))
     lines = [
         "extends RefCounted",
-        "## Original Kuromasu Windows boards, 4x4 through 7x7, in ramp order. Each board's",
-        "## solution was proven the only one by an exhaustive solver in",
+        "## Original Kuromasu Windows boards, 4x4 through 7x7, in idea-schedule order. Each",
+        "## board's solution was proven the only one by an exhaustive solver in",
         "## tools/levelgen/kuromasu-windows.py; tests re-check every board.",
         "const COUNT:int=%d" % len(entries),
         FACTORY_MARKER + "[",
@@ -469,104 +658,40 @@ def factory_text(entries):
     return "\n".join(lines) + "\n"
 
 
-def reorder_factory():
-    """Reorder the boards already in level_factory.gd. Board contents are not changed:
-    the multiset of entries is compared before and after, and every board is re-solved."""
-    text = FACTORY.read_text(encoding="utf-8")
-    entries = parse_fixtures(text)
-    before = sorted(canonical_entry(e) for e in entries)
-    ordered = breather_order(entries)
-    assert sorted(canonical_entry(e) for e in ordered) == before, "reorder changed contents"
-    for index, e in enumerate(ordered, start=1):
-        assert verify_entry(e), "board %d failed verification" % index
-    scores = check_breathers(ordered)
-    FACTORY.write_text(factory_text(ordered), encoding="utf-8")
-    for index, (e, score) in enumerate(zip(ordered, scores), start=1):
-        sys.stderr.write("board %2d  %dx%d  clues %2d  score %8d  %s\n" % (
-            index, side_of(e), side_of(e), len(e["clues"]), score, e["name"]))
-    sys.stderr.write("wrote %s\n" % FACTORY)
-    return 0
-
-
 def main():
-    if "--reorder" in sys.argv[1:]:
-        return reorder_factory()
     started = time.time()
-    rows = []
-    seen = set()
-    names_taken = set()
+    seen_keys = set()
+    pools = {4: [], 5: [], 6: [], 7: []}
+    pools[4] += existing_candidates(seen_keys)
+    for n in (4, 5, 6, 7):
+        pools[n] += make_pool(n, POOL[n], seen_keys, SEED + n * 1000003)
+    sys.stderr.write("pools: %s; %.1f s\n" % (
+        ", ".join("%dx%d %d" % (n, n, len(pools[n])) for n in pools), time.time() - started))
 
-    for name, clue_list, mask in EXISTING:
-        n = 4
-        clues = {p: v for p, v in clue_list}
-        black = [bool((mask >> p) & 1) for p in range(n * n)]
-        found, _ = count_solutions(n, clues, 2)
-        truth = [1 if b else 2 for b in black]
-        if len(found) != 1 or found[0] != truth or not valid_solution(n, clues, black):
-            raise SystemExit("existing board %r is not uniquely solved by its mask" % name)
-        if canonical(n, clues) in seen:
-            raise SystemExit("existing board %r duplicates another" % name)
-        seen.add(canonical(n, clues))
-        names_taken.add(name)
-        rows.append((name, n, clues, mask, 0, 0))
+    chosen = schedule(pools)
+    entries = gd_entries(chosen)
+    for index, e in enumerate(entries, start=1):
+        assert verify_entry(e), "board %d failed verification" % index
 
-    level_index = len(EXISTING)
-    report = []
-    for n, how_many in PLAN:
-        lo, hi = CLUE_DENSITY[n]
-        block = []
-        for k in range(how_many):
-            density = (lo + (hi - lo) * k / max(1, how_many - 1),
-                       lo + (hi - lo) * k / max(1, how_many - 1))
-            seed = SEED + (level_index + len(block) + 1) * 7919
-            clues, black, nodes = build_level(n, seed, density)
-            key = canonical(n, clues)
-            if key in seen:
-                raise SystemExit("duplicate board generated at side %d index %d" % (n, k))
-            seen.add(key)
-            block.append((nodes, clues, black))
-        # Ramp inside each side: the boards that need less solver effort come first.
-        block.sort(key=lambda item: item[0])
-        for offset, (nodes, clues, black) in enumerate(block):
-            name = NAMES[n][offset]
-            if name in names_taken:
-                raise SystemExit("duplicate level name %r" % name)
-            names_taken.add(name)
-            rows.append((name, n, clues, mask_of(black), nodes, len(black) - sum(black)))
-            level_index += 1
-            report.append((level_index, n, len(clues), sum(black), nodes))
-
-    if len(rows) != TOTAL_LEVELS:
-        raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(rows)))
-
-    # Re-verify every final board from scratch: exactly one solution, equal to the
-    # stored mask, and the stored layout satisfies every rule.
-    for index, (name, n, clues, mask, _, _) in enumerate(rows, start=1):
-        black = [bool((mask >> p) & 1) for p in range(n * n)]
-        found, _ = count_solutions(n, clues, 3)
-        truth = [1 if b else 2 for b in black]
-        if len(found) != 1 or found[0] != truth or not valid_solution(n, clues, black):
-            raise SystemExit("level %d failed verification" % index)
-
-    entries = []
-    for index, (name, n, clues, mask, _, _) in enumerate(rows):
-        entry = {"name": name, "clues": [[p, v] for p, v in sorted(clues.items())],
-                 "solution": mask}
-        if index >= len(EXISTING):
-            entry["size"] = n
-        entries.append(entry)
-    entries = breather_order(entries)
+    intro = check_plan(entries)
     scores = check_breathers(entries)
     for index, (e, score) in enumerate(zip(entries, scores), start=1):
-        sys.stderr.write("board %2d  %dx%d  clues %2d  score %8d  %s\n" % (
-            index, side_of(e), side_of(e), len(e["clues"]), score, e["name"]))
+        new = intro.get(index, "")
+        sys.stderr.write("board %3d  %dx%d  clues %2d  score %8d  %-22s %s\n" % (
+            index, side_of(e), side_of(e), len(e["clues"]), score, new, e["name"]))
     sizes = {}
     for e in entries:
         sizes[side_of(e)] = sizes.get(side_of(e), 0) + 1
-    sys.stderr.write("levels %d; sizes %s; every level has exactly 1 solution (checked with limit 3); %.1f s\n" % (
-        len(entries), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())),
-        time.time() - started))
-    sys.stdout.write(factory_text(entries))
+    sys.stderr.write("levels %d; sizes %s; every level has exactly 1 solution (checked with limit 3); "
+                     "idea plan and breathers checked; %.1f s\n" % (
+                         len(entries), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())),
+                         time.time() - started))
+    text = factory_text(entries)
+    if "--write" in sys.argv[1:]:
+        FACTORY.write_text(text, encoding="utf-8")
+        sys.stderr.write("wrote %s\n" % FACTORY)
+    else:
+        sys.stdout.write(text)
     return 0
 
 

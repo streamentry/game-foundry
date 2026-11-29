@@ -4,7 +4,7 @@ extends SceneTree
 ## numbers are NOT interchangeable (a 3 is not a 5), and the only symmetry that moves
 ## them is the square's own. A level's identity is its numbered clue cells, so each
 ## board gets a canonical key: the smallest sorted list of "cell:number" pairs over all
-## eight symmetries. All 60 keys must be distinct.
+## eight symmetries. All 110 keys must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0
