@@ -31,6 +31,8 @@ rsync -a --exclude .godot --exclude docs/screenshots $repo/games/$slug/ $work/pr
 
 # Placeholder team ID in the temporary copy only (exporter requires a value).
 sed -i '' 's/^application\/app_store_team_id=""/application\/app_store_team_id="QAPLACEHLD"/' $work/project/export_presets.cfg
+# Export the Xcode project only; never let Godot attempt a signed archive.
+sed -i '' 's/^application\/export_project_only=false/application\/export_project_only=true/' $work/project/export_presets.cfg
 bundle=$(awk -F'"' '/\[preset\.[0-9]+\]/{p=0} /^platform="iOS"/{p=1} p && /^application\/bundle_identifier=/{print $2; exit}' $work/project/export_presets.cfg)
 [[ -n $bundle ]] || { echo "SIM_FAIL no iOS bundle identifier"; exit 1; }
 
