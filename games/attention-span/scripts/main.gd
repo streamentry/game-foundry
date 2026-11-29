@@ -25,15 +25,15 @@ const HOW_TO: String = "Slide every tile with a swipe, an arrow button, or the a
 	+ "A focus tile (Essay and above) pauses the countdown on the noise tiles beside it, and " \
 	+ "making one clears the Doomscroll next to it for points. " \
 	+ "The run ends when no swipe changes the board. Undo is unlimited. " \
-	+ "Gentle pace gives noise 6 moves instead of 4."
+	+ "Gentle pace (the default) gives noise 6 moves; Standard gives 4."
 
 var state: Dictionary = {}
 var history: Array = []
 var doc: Dictionary = {}
 var best: int = 0
-var pace: String = "standard"
+var pace: String = Rules.DEFAULT_PACE
 var reduced_motion: bool = false
-var pending_pace: String = "standard"
+var pending_pace: String = Rules.DEFAULT_PACE
 var board_view: BoardView
 var board_frame: PanelContainer
 var score_label: Label
@@ -270,7 +270,7 @@ func _build_pace_row() -> HBoxContainer:
 	pace_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pace_option.add_theme_font_size_override("font_size", 17)
 	pace_option.add_item("Standard: 4 moves", 0)
-	pace_option.add_item("Gentle: 6 moves", 1)
+	pace_option.add_item("Gentle: 6 moves (default)", 1)
 	pace_option.item_selected.connect(_on_pace_selected)
 	row.add_child(pace_option)
 	return row

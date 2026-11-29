@@ -76,7 +76,9 @@ func _test_new_game() -> void:
 	expect(int(s["score"]) == 0 and int(s["moves"]) == 0 and not bool(s["over"]), "fresh run has zero score, zero moves, not over")
 	expect(Rules.valid_state(s), "new game is a valid state")
 	var bad: Dictionary = Rules.new_game(42, {"pace": "nonsense"})
-	expect(str(bad["pace"]) == "standard", "unknown pace falls back to standard")
+	expect(str(bad["pace"]) == "gentle", "unknown pace falls back to the Gentle default")
+	expect(str(Rules.new_game(7)["pace"]) == "gentle", "a new game with no options uses Gentle")
+	expect(Rules.countdown("nonsense") == 6, "unknown pace countdown uses the Gentle default")
 	expect(Rules.new_game(0)["rng"] != 0, "zero seed still gives a non-zero PRNG word")
 
 

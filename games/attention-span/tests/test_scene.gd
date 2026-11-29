@@ -147,11 +147,19 @@ func _run() -> void:
 	app._confirm_restart()
 	expect(int(app.state["moves"]) == 0 and app.history.is_empty(), "confirmed Restart clears the run and Undo history")
 
+	# Fresh install starts on the Gentle default.
+	expect(app.pace == "gentle" and app.pace_option.selected == 1, "fresh install defaults to Gentle pace")
 	# Pace change: asks first, cancel keeps the old pace.
-	app._on_pace_selected(1)
-	expect(app.pending_pace == "gentle" and app.pace == "standard", "pace waits for confirmation")
+	app._on_pace_selected(0)
+	expect(app.pending_pace == "standard" and app.pace == "gentle", "pace waits for confirmation")
 	app._cancel_pace()
-	expect(app.pace == "standard" and app.pace_option.selected == 0, "cancelled pace change restores the selector")
+	expect(app.pace == "gentle" and app.pace_option.selected == 1, "cancelled pace change restores the selector")
+	app._on_pace_selected(0)
+	app._confirm_pace()
+	expect(app.pace == "standard" and str(app.state["pace"]) == "standard", "confirmed pace starts a standard run")
+	for c in app.state["board"]:
+		if c != null:
+			expect(int(c["timer"]) == 4, "standard run opens with 4-move noise")
 	app._on_pace_selected(1)
 	app._confirm_pace()
 	expect(app.pace == "gentle" and str(app.state["pace"]) == "gentle", "confirmed pace starts a gentle run")

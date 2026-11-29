@@ -18,6 +18,9 @@ const MASK32: int = 0xFFFFFFFF
 const DEFAULT_SEED: int = 0x9E3779B9
 const DIRECTIONS: Array = ["left", "right", "up", "down"]
 const PACES: Array = ["standard", "gentle"]
+## Gentle is the default: on Standard even a greedy simulated player rarely
+## reached a focus tile (decision log, 2026-11-29). Players can still pick Standard.
+const DEFAULT_PACE: String = "gentle"
 const COUNTDOWN: Dictionary = {"standard": 4, "gentle": 6}
 ## Index is the tier. Index 0 is the dead block.
 const TIER_NAMES: Array = ["Doomscroll", "Clip", "Meme", "Hot Take", "Thread",
@@ -26,7 +29,7 @@ const TIER_GLYPHS: Array = ["×", "■", "◆", "▲", "∞", "¶", "§", "≡",
 
 
 static func countdown(pace: String) -> int:
-	return int(COUNTDOWN.get(pace, COUNTDOWN["standard"]))
+	return int(COUNTDOWN.get(pace, COUNTDOWN[DEFAULT_PACE]))
 
 
 static func tier_name(tier: int) -> String:
@@ -71,9 +74,9 @@ static func aura_cells(board: Array) -> Array:
 
 
 static func new_game(seed_value: int, options: Dictionary = {}) -> Dictionary:
-	var pace: String = str(options.get("pace", "standard"))
+	var pace: String = str(options.get("pace", DEFAULT_PACE))
 	if not PACES.has(pace):
-		pace = "standard"
+		pace = DEFAULT_PACE
 	var s: Dictionary = {"rng": _seed_word(seed_value), "pace": pace,
 		"board": _empty_board(), "score": 0, "moves": 0, "over": false}
 	_spawn(s)
