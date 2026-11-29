@@ -8,6 +8,8 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const MODE: String = "numberlink-paths"
 const TITLE: String = "Numberlink Paths"
@@ -29,6 +31,12 @@ const CELL_SIDE: int = 76
 const PEN_COLOURS: Array = [Color("#1E5F68"), Color("#A6520E"), Color("#5B3F9E"), Color("#A8345E"), Color("#4C6B12")]
 
 var state: Dictionary = {}
+## The saved journey while today's board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+var daily_index: int = -1
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 var motion := Motion.new()
 var reduced_motion: bool = false
 var reduce_check: CheckButton
@@ -42,6 +50,9 @@ var top_counts: Array = []
 var right_counts: Array = []
 var grid: GridContainer
 var heading: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var status_label: Label
 var progress_label: Label
 var info_label: Label
@@ -155,6 +166,8 @@ func _build_ui() -> void:
     column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    badge_label = _label("", 16, MUTED)
+    column.add_child(badge_label)
     palette_row = _row()
     column.add_child(palette_row)
     var centered := CenterContainer.new()
@@ -196,6 +209,11 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, MUTED)
+    column.add_child(daily_label)
     reduce_check = CheckButton.new()
     reduce_check.text = "Reduce motion"
     reduce_check.accessibility_name = "Reduce motion"
@@ -258,6 +276,7 @@ func _add_cell(index: int) -> void:
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
+    solve_note = ""
     selected = -1
     pen = 1
     _build_palette()
@@ -323,22 +342,36 @@ func _paint(index: int) -> void:
 ## The one move path for painting and Hint reveals, so Undo, saving and feedback all apply.
 func _set_entry(index: int, next_value: int) -> void:
     var before: Array = _route_states(state["entries"])
+    var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
     if not Progress.update(state, index, next_value):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
     _refresh()
     _animate_change(index, before)
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
 
 ## Hint: the first press points at a wrong pen or at the trail to look at; the second
 ## press (same board) paints one square with its pen through _set_entry, so Undo works.
 func _hint() -> void:
     var index: int = int(state["level"])
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
-    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         _select_pen(int(hint["value"]))
@@ -427,7 +460,7 @@ func _restart() -> void:
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -435,12 +468,56 @@ func _next() -> void:
     motion.slide_swap(grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
     motion.slide_swap(grid, -1)
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
+    state = state.duplicate(true)
+    Progress.set_level(state, daily_index)
+    _load_level()
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    daily_index = -1
+    _load_level()
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
 
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
@@ -500,8 +577,13 @@ func _cell_colors(index: int, value: int) -> Array:
 
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if _in_daily():
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "PUZZLE %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    _refresh_badges()
+    _refresh_daily()
     var filled: int = 0
     var ships: int = 0
     var conflicts: int = 0
@@ -518,15 +600,17 @@ func _refresh() -> void:
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
-        item.text = _cell_caption(index, value)
-        var colors: Array = _cell_colors(index, value)
+        # A branching route is marked by a "!" as well as the red outline, so it is not colour alone.
         var conflict: bool = MODE == "numberlink-paths" and Rules.branches_at(level, state["entries"], index)
         if conflict:
             conflicts += 1
+        item.text = _cell_caption(index, value) + (" !" if conflict else "")
+        var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], conflict)
-        item.accessibility_name = "Row %d, column %d, %s%s" % [
+        item.accessibility_name = "Row %d, column %d, %s%s%s" % [
             int(index / n) + 1, index % n + 1,
-            "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
+            "fixed " if fixed else "editable ", item.text.replace("\n", " "),
+            ", branch conflict" if conflict else ""]
         item.accessibility_description = (
             "Fixed endpoint, cannot change" if fixed else
             "Tap to paint with the selected pen; tap again with the same pen to clear")
@@ -566,16 +650,20 @@ func _refresh() -> void:
         info_label.text = "Changes are reversible. No precision swipe is required."
     var solved: bool = Rules.complete(level, state["entries"])
     status_label.text = Rules.status(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key()) > 0:
+        status_label.text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        status_label.text += " " + solve_note
     status_label.add_theme_color_override("font_color", ERROR if conflicts > 0 else INK)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
 
 func _save() -> void:
-    if not Progress.save(state):
+    # While today's board is open, the journey copy is the one that is written.
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning(TITLE + " could not save progress locally.")
 
 ## Reduce-motion preference lives in its own settings file; progress format is untouched.
