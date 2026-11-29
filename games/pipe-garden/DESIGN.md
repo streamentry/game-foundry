@@ -35,7 +35,7 @@ Contrast (WCAG 2.x, computed):
 - `success` on `surface` 6.02:1; `error` on `surface` 6.14:1
 - `focus` on `bg` 10.67:1
 
-State is never color-only. Route completion is stated in words ("All nine pipes form one
+State is never color-only. Route completion is stated in words ("All N pipes form one
 connected route. Flow complete!"), each tile shows its shape name (END, LINE, BEND) and its
 orientation glyph, and the active tile has a 3 px border as well as a tint.
 
@@ -59,7 +59,7 @@ for this research build, not a brand face.
 
 - Base unit 4 px. Screen gutter 16 px left and right, 20 px top, 24 px bottom.
 - Column separation 12 px; button row separation 8 px; grid gap 4 px.
-- Board tile 96 px on the 3×3 grid (min touch target 48 px, tiles far exceed it).
+- Board tile 96 px on the 3×3 grid, 76 px on 4×4 and 64 px on 5×5 (min touch target 48 px; every size exceeds it).
 - Every control has a minimum height of 48 px (buttons 54 px). The whole column scrolls at short
   heights, so nothing is cut off at 414×896.
 

@@ -5,7 +5,7 @@ The founder's rule: every game needs at least 50 levels; players currently run o
 ## Hard rules
 - Touch only `games/<slug>/` and `tools/levelgen/<slug>.py`. Do not edit other games, shared tools, store files or docs.
 - **No git commands at all.** No spawning subagents.
-- Keep every existing level exactly as is, as levels 1..N, in the same order. Append new ones after them.
+- Keep every existing level exactly as is, as levels 1..N, in the same order, and append new ones after them. Exception: the games are unreleased, so if two existing levels are the same under rotation/reflection, replace the later copy with a new unique level.
 - Keep the factory's public API (`COUNT`, `make(index)`, `reference_solution(index)` or whatever the game already exposes) and the existing data format. Callers must not change except where they assumed the old count.
 - Levels stay inline as GDScript constants in the factory script (or a new `scripts/level_data.gd` preloaded by it). Do **not** load JSON or other data files at runtime: Godot exports may drop them.
 - All puzzles must be original and generated or written by you. Never copy published puzzle packs.
@@ -18,7 +18,7 @@ The founder's rule: every game needs at least 50 levels; players currently run o
 - **No duplicates:** no two levels identical (including rotations/reflections where cheap to check).
 - **Keep in-game verification:** if the tests already count solutions with the game's own solver, keep that check for every level. If it becomes too slow on bigger boards, make the solver smarter (backtracking with pruning); never delete the check.
 - **Readable text:** all on-board text (clues, numbers, letters) stays at **16 px or larger**. If a bigger board would force smaller text, use a smaller board.
-- **No leftovers:** do not leave background processes running when you finish. You may update the level-count wording in the game's own README.md and DESIGN.md.
+- **No leftovers:** do not leave background processes running when you finish. You may update the level-count wording in the game's own README.md and DESIGN.md, and correct any other DESIGN.md line your change makes wrong (board sizes, font sizes, counts).
 
 ## Method
 1. Read `games/<slug>/scripts/*factory*.gd`, the rules script, `progress.gd`, `main.gd`, and every test in `games/<slug>/tests/`. Understand the exact data format and how `reference_solution` is checked.

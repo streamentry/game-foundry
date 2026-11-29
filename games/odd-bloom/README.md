@@ -7,7 +7,7 @@
 1. Open `games/odd-bloom/project.godot` in the standard Godot editor and press **F5**.
 2. See a grid of 6, 9, 12 or 16 **original vector-drawn flowers**. Exactly one differs structurally from all the others.
 3. Tap the different bloom. Incorrect picks get an informative message and a subtle mark; no timer, punishment, ads or forced streaks.
-4. After finding the answer, tap **Next blooms** to unlock the next of twelve deterministic rounds. **Try this pattern again** resets the same board; prior rounds remain reachable.
+4. After finding the answer, tap **Next blooms** to unlock the next of sixty deterministic rounds. **Try this pattern again** resets the same board; prior rounds remain reachable.
 5. Local `user://` save keeps the active round, previous choices and unlocked progress. Malformed saved values are rejected.
 
 Hosted Web builds support reproducible challenge links such as `?round=6` and a **Copy this challenge** control. No public hosting, share attribution, analytics or backend is included. A localhost or downloaded artifact URL cannot recruit distant players.

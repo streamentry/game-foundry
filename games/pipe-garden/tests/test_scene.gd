@@ -36,8 +36,9 @@ func _run()->void:
     var board:Dictionary=app.level
     var answer:Array=Factory.reference_solution(0)
     var before:Array=app.state["entries"].duplicate()
-    expect(app.cells.size()==9 and app.cells[0].custom_minimum_size.x>=48,
-        "pipe board has 9 large rotatable tiles")
+    var side:int=int(app.level["size"])
+    expect(app.cells.size()==side*side and app.cells[0].custom_minimum_size.x>=48,
+        "pipe board has large rotatable tiles for its size")
     app._tap(0)
     expect(int(app.state["entries"][0])!=int(before[0]),"tap rotates a port direction")
     app._undo()
@@ -59,6 +60,15 @@ func _run()->void:
     app._previous()
     await process_frame
     expect(app.state["level"]==0,"Previous returns to first level")
+    Progress.set_level(app.state,30)
+    app._load_level()
+    await process_frame
+    expect(app.cells.size()==25,"5x5 level loads 25 tiles")
+    expect(app.cells[0].custom_minimum_size.x>=44 and app.cells[0].custom_minimum_size.y>=44,
+        "5x5 tiles stay at least 44 px")
+    Progress.set_level(app.state,0)
+    app._load_level()
+    await process_frame
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):

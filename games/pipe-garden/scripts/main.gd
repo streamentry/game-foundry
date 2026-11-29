@@ -134,8 +134,8 @@ func _build_ui()->void:
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("PIPE GARDEN / ONE CONTINUOUS FLOW",12,ACCENT))
-    column.add_child(_label("Turn nine pieces into one path.",28))
-    column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through all nine tiles. No leaks or disconnected loops.",15))
+    column.add_child(_label("Turn the pipes into one path.",28))
+    column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",15))
     heading=_label("",16)
     column.add_child(heading)
     var center:=CenterContainer.new()
@@ -203,7 +203,7 @@ func _load_level()->void:
             var id:int=row*n+col
             var item:Button=PipeTile.new() if MODE=="pipe" else Button.new()
             item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else (
-                Vector2(96,96) if n==3 else Vector2(76,76))
+                Vector2(96,96) if n==3 else (Vector2(76,76) if n==4 else Vector2(64,64)))
             item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
@@ -324,7 +324,7 @@ func _refresh()->void:
     elif MODE=="sliding":
         progress_label.text="%d moves recorded. Verified minimum: %d"%[history.size(),int(level["minimum"])]
     else:
-        progress_label.text="Orient all nine tiles into one route."
+        progress_label.text="Orient all %d tiles into one route."%(int(level["size"])*int(level["size"]))
     status_label.text=Rules.status(level,state["entries"])
     undo_button.disabled=history.is_empty()
     prev_button.disabled=int(state["level"])==0

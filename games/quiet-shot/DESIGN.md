@@ -61,7 +61,7 @@ System typeface (no bundled font). Sizes in logical px.
 | Eyebrow | 12 | bold, caps | "QUIET SHOT / MAKE ONE GOOD DECISION" |
 | Title | 29 | bold | "One shot. Clear them all." |
 | Outcome / heading | 18 | bold | "3 of 4 targets cleared" |
-| Board label | 16 | semibold | "BOARD 2 OF 8 • Clear sky" |
+| Board label | 16 | semibold | "BOARD 2 OF 60 • Clear sky" |
 | Body and buttons | 16 | regular / semibold | "Fire once", "Turn −5°" |
 | Lede and guidance | 15 | regular | Instruction paragraph |
 | Caption | 13 | regular | Keyboard hint |

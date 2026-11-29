@@ -49,7 +49,7 @@ System sans fallback, no custom font files (keeps the APK small).
 | --- | --- | --- | --- |
 | Kicker | 12 | Bold | "ONE PATH / A QUIET LOGIC CHALLENGE" |
 | Title | 29 | Bold | "Connect every line, once." |
-| Heading (puzzle name) | 16 | Semibold | "PUZZLE n OF 8 • name" |
+| Heading (puzzle name) | 16 | Semibold | "PUZZLE n OF 60 • name" |
 | Body | 15–16 | Regular | status, progress, instructions |
 | Button | 16 | Semibold | all buttons (min height 54 px) |
 | Caption | 13 | Regular | helper notes |

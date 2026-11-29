@@ -89,7 +89,7 @@ func _draw() -> void:
 
     var font: Font = ThemeDB.fallback_font
     draw_string(font, Vector2(9.0, 20.0), str(ordinal + 1),
-        HORIZONTAL_ALIGNMENT_LEFT, -1, 14, WRONG if chosen_wrong else INK)
+        HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WRONG if chosen_wrong else INK)
 
     if chosen_wrong:
         draw_line(Vector2(size.x - 24.0, 12.0), Vector2(size.x - 12.0, 24.0), WRONG, 2.5, true)

@@ -6,7 +6,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 
 **Three adjectives:** patient · pictorial · warm.
 
-**Signature interaction: line lock.** When a row or column first matches its clue, its own squares sweep once in order along that line (the glow runs from the first square to the last) and its clue numbers stay put. The lock is a fact about the clue, not decoration: it happens once per line, never again on untap, and it is always paired with the text count "n/10 clue lines match".
+**Signature interaction: line lock.** When a row or column first matches its clue, its own squares sweep once in order along that line (the glow runs from the first square to the last) and its clue numbers stay put. The lock is a fact about the clue, not decoration: it happens once per line, never again on untap, and it is always paired with the text count "n/10 clue lines match" (n/12 on 6×6).
 
 **Palette source:** the icon (coral tiles on a cream card over slate). The game uses the same family: cream paper, slate ink, a deeper coral for filled squares so white text clears 4.5:1.
 
@@ -37,7 +37,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 - `ink_muted` on `surface_alt`: 4.51:1 (pass, the lowest text pair).
 - `focus` on `surface`: 6.52:1; `border` on `surface`: 4.25:1 (non-text boundary, above 3:1).
 
-**State is never color-only.** Filled = accent fill + ■ glyph; crossed = × glyph on surface; unknown = · glyph; completed line = numbers plus words "n/10 clue lines match"; solved = "Picture revealed!" text in `success`. Focus is a ring, not a tint.
+**State is never color-only.** Filled = accent fill + ■ glyph; crossed = × glyph on surface; unknown = · glyph; completed line = numbers plus words "n/10 clue lines match" (n/12 on 6×6); solved = "Picture revealed!" text in `success`. Focus is a ring, not a tint.
 
 ## 3. Typography scale (px, default fallback face, regular weight)
 
@@ -45,12 +45,12 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | --- | --- | --- | --- |
 | Eyebrow | 14 | regular | `ink_muted`, uppercase |
 | Title | 28 | regular | "Let the picture appear." |
-| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 6 • name` |
+| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 60 • name` |
 | Body / status | 15 | regular | instructions and status |
 | Button label | 17 | regular | min height 54 |
 | Caption | 14 | regular | tap rule, footer |
-| Clue number | 15 | regular | fits three numbers in 53 px |
-| Cell glyph | 22 | regular | ■ × · on 55 px squares |
+| Clue number | 16 | regular | fits three numbers in 48 px (6×6) and 55 px (5×5) |
+| Cell glyph | 22 | regular | ■ × · on 55 px (5×5) or 48 px (6×6) squares |
 
 Type is never below 14 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
 
@@ -58,28 +58,29 @@ Type is never below 14 px outside the clue numbers. Body text wraps; nothing is 
 
 - Base unit: 4 px. Screen margins 16 px sides, 20 px top, 24 px bottom.
 - Column rhythm 12 px; control row gap 8 px; grid gap 4 px.
-- Square 55×55 px; clue cell 53×53 px. Grid width ≈ 53 + 5×55 + 5×4 = 348 px, fits 414 px with margins.
+- Square 55×55 px on 5×5 and 48×48 px on 6×6; clue cells match the square size. Grid width is 6×55 + 5×4 = 350 px on 5×5 and 7×48 + 6×4 = 360 px on 6×6, both inside 414 px with margins. Boards are capped at 6×6 so 16 px clue text fits beside 44+ px squares.
+- Clue lines per board: 2 per row/column group, so 10 on 5×5 and 12 on 6×6.
 - Min touch target 48 px (buttons 54 px, squares 55 px, the Reduce motion row 48 px).
 - Content scrolls vertically on short screens; no horizontal scroll.
 
 ## 5. Components
 
-- **Board square:** 55 px, radius 12, `surface` fill, 1 px `border`. Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: `accent` fill, `accent_ink` ■. Crossed: `surface`, `ink_muted` ×.
+- **Board square:** 55 px (5×5) or 48 px (6×6), radius 12, `surface` fill, 1 px `border`. Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: `accent` fill, `accent_ink` ■. Crossed: `surface`, `ink_muted` ×.
 - **Clue cell:** `surface_alt`, radius 10, no pointer response (disabled), `ink` 15 px numbers.
 - **Primary button (Next, Copy challenge when primary):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring; disabled `surface_alt` with `ink_muted` label.
 - **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, 1 px `border`, radius 12, shadow as above. Hover +6 % light; pressed −8 %; focus ring; disabled `bg` with `ink_muted` label and no shadow.
 - **Reduce motion row:** `CheckButton`, 17 px `ink` label, 48 px min height, focus ring.
-- **Status banner:** the status label under the progress line. Text is `ink`; when all ten lines match it becomes `success` and says "Picture revealed!". Text always carries the meaning.
+- **Status banner:** the status label under the progress line. Text is `ink`; when all clue lines match it becomes `success` and says "Picture revealed!". Text always carries the meaning.
 - **Panels:** no card chrome in the game; the board sits directly on `bg`, raised only through its own 1 px border.
 
 ## 6. States
 
 - **Idle:** unknown squares `surface`, clue numbers `ink`.
 - **Selected (touch down):** the square dips (press motion) and shows pressed fill; no persistent selection exists.
-- **Related / peer:** the ten clue lines the square belongs to are not highlighted; the count text is the peer signal.
+- **Related / peer:** the clue lines the square belongs to are not highlighted; the count text is the peer signal.
 - **Conflict:** none in normal play. The game accepts any mark and checks constraints only when counts change, so there is nothing to flag. A rejected input (out-of-range value) would shake the square and use `error` text.
 - **Completed line:** line-lock sweep once; the line's clue numbers are unchanged; the count text increments.
-- **Solved:** all ten clue lines match and no square is unknown. Status turns `success` with "Picture revealed!"; celebrate burst, then the sweep wave over all 25 squares in reading order.
+- **Solved:** all clue lines match and no square is unknown. Status turns `success` with "Picture revealed!"; celebrate burst, then the sweep wave over all squares in reading order.
 
 ## 7. Motion system
 

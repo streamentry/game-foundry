@@ -138,7 +138,7 @@ func _build_ui()->void:
     column.add_child(progress_label)
     status_label=_label("",15)
     column.add_child(status_label)
-    column.add_child(_label("Tap a square: filled → crossed empty → unknown. All ten clue lines must match.",14))
+    column.add_child(_label("Tap a square: filled → crossed empty → unknown. All clue lines must match.",14))
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
@@ -168,12 +168,22 @@ func _format_clue(values:Array)->String:
         parts.append(str(int(value)))
     return " ".join(parts)
 
-func _new_clue(text_value:String)->Button:
+## Boards are at most 6x6. A 6x6 board plus its clue column is 7 squares wide:
+## 7*48 + 6*4 = 360 px, inside the 382 px content width at 414 px.
+func _cell_px(n:int)->int:
+    if n<=5:return 55
+    return 48
+
+## Clue text is 16 px on every board size, as required for readable clues.
+func _clue_font(_n:int)->int:
+    return 16
+
+func _new_clue(text_value:String,px:int,font:int)->Button:
     var button:=Button.new()
     button.text=text_value
     button.disabled=true
-    button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",15)
+    button.custom_minimum_size=Vector2(px,px)
+    button.add_theme_font_size_override("font_size",font)
     _style(button,SOFT,INK)
     return button
 
@@ -186,17 +196,19 @@ func _load_level()->void:
     cells.clear()
     var n:int=int(level["size"])
     grid.columns=n+1 if MODE=="nonogram" else n
+    var px:int=_cell_px(n)
+    var font:int=_clue_font(n)
     if MODE=="nonogram":
-        grid.add_child(_new_clue("↘"))
-        for col in range(5):
-            grid.add_child(_new_clue(_format_clue(level["cols"][col])))
+        grid.add_child(_new_clue("↘",px,font))
+        for col in range(n):
+            grid.add_child(_new_clue(_format_clue(level["cols"][col]),px,font))
     for row in range(n):
         if MODE=="nonogram":
-            grid.add_child(_new_clue(_format_clue(level["rows"][row])))
+            grid.add_child(_new_clue(_format_clue(level["rows"][row]),px,font))
         for col in range(n):
             var id:int=row*n+col
             var item:=Button.new()
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else (
+            item.custom_minimum_size=Vector2(px,px) if MODE=="nonogram" else (
                 Vector2(96,96) if n==3 else Vector2(76,76))
             item.add_theme_font_size_override("font_size",22 if MODE=="nonogram" else (19 if MODE=="akari" else 25))
             item.focus_mode=Control.FOCUS_ALL
@@ -312,7 +324,7 @@ func _refresh()->void:
             int(i/int(level["size"]))+1,i%int(level["size"])+1,tile.replace("\n"," ")]
         _style(item,background,foreground,highlighted)
     if MODE=="nonogram":
-        progress_label.text="%d/25 squares marked"%filled
+        progress_label.text="%d/%d squares marked"%[filled,int(level["size"])*int(level["size"])]
     elif MODE=="akari":
         progress_label.text="%d lamps currently placed"%0
     elif MODE=="sliding":
@@ -326,18 +338,20 @@ func _refresh()->void:
     next_button.disabled=not Progress.can_advance(state)
 
 func _line_done(entries:Array,index:int,vertical:bool)->bool:
+    var n:int=int(level["size"])
     var seq:Array=[]
-    for j in range(5):
-        seq.append(int(entries[j*5+index]) if vertical else int(entries[index*5+j]))
+    for j in range(n):
+        seq.append(int(entries[j*n+index]) if vertical else int(entries[index*n+j]))
     if seq.has(0):return false
     var clue:Array=level["cols"][index] if vertical else level["rows"][index]
     return Rules.runs(seq)==clue
 
-## Ten booleans: rows 0-4, then columns 0-4. True when that line matches its clue.
+## 2n booleans: rows 0..n-1, then columns 0..n-1. True when that line matches its clue.
 func _line_states(entries:Array)->Array:
+    var n:int=int(level["size"])
     var out:Array=[]
-    for i in range(5):out.append(_line_done(entries,i,false))
-    for i in range(5):out.append(_line_done(entries,i,true))
+    for i in range(n):out.append(_line_done(entries,i,false))
+    for i in range(n):out.append(_line_done(entries,i,true))
     return out
 
 ## Line lock: a row or column that newly matches its clue sweeps its own squares.
@@ -349,11 +363,12 @@ func _celebrate_changes(solved_before:bool,before:Array)->void:
             motion.sweep(cells,GLOW)
         return
     var after:Array=_line_states(state["entries"])
-    for k in range(10):
+    var n:int=int(level["size"])
+    for k in range(2*n):
         if bool(after[k]) and not bool(before[k]):
             var line_cells:Array=[]
-            for j in range(5):
-                line_cells.append(cells[k*5+j] if k<5 else cells[j*5+(k-5)])
+            for j in range(n):
+                line_cells.append(cells[k*n+j] if k<n else cells[j*n+(k-n)])
             motion.sweep(line_cells,GLOW)
 
 func _load_settings()->bool:

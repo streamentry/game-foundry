@@ -8,7 +8,7 @@
 2. Put **exactly one tent next to each fixed pine tree** (up, down, left or right). Tents must not touch each other in any of the eight directions, **including diagonals**.
 3. The top numbers give the number of tents in each **column**; the right-side numbers give the tents in each **row**. Both must be satisfied. A tent may be adjacent to more than one tree, provided there is a valid one-to-one pairing.
 4. Tap any blank cell to cycle **tent → grass mark → blank**. Trees cannot be edited. Use **Undo** and **Restart** freely; no timer, score penalty, account, tracking or ads.
-5. Solve a board to unlock the next of **eight uniquely-solvable, original 5×5 / 6×6 clearings**. Your current markings and unlocked progress are saved locally.
+5. Solve a board to unlock the next of **sixty uniquely-solvable, original 5×5 / 6×6 clearings**. Your current markings and unlocked progress are saved locally.
 
 The game validates actual row/column constraints, non-touching and a perfect one-to-one tree/tent matching; it does **not** compare your board to a pre-scripted image. The backtracking solver counts **distinct tent placements**, not multiple equivalent tree matchings.
 
@@ -19,9 +19,10 @@ godot --headless --path games/quiet-camp --editor --import --quit
 godot --headless --path games/quiet-camp --script res://tests/test_rules.gd
 godot --headless --path games/quiet-camp --script res://tests/test_progress.gd
 godot --headless --path games/quiet-camp --script res://tests/test_scene.gd
+godot --headless --path games/quiet-camp --script res://tests/test_levels.gd
 ```
 
-Tests cover 8 unique authored boards, valid pairing with multiple-adjacent trees, a false-positive arrangement that matches all line totals but has **no** valid tree pairing, diagonal contact, saved progress and actual tapping, undo, win and next-screen behavior.
+Tests cover 60 unique authored boards, valid pairing with multiple-adjacent trees, a false-positive arrangement that matches all line totals but has **no** valid tree pairing, diagonal contact, saved progress and actual tapping, undo, win and next-screen behavior.
 
 [Quiet Camp Web Playtest](../../.github/workflows/quiet-camp-preview.yml) exports a downloadable ZIP, **not a public website**. Extract and run `python3 serve.py`; visit `http://127.0.0.1:8000/` on the same computer. The ZIP includes `serve.py --smoke` to check complete binary HTTP delivery. Hosted browser deployments can use `?level=3` links; no production domain has been deployed.
 
