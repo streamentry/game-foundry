@@ -42,13 +42,13 @@ SEED = 20261129
 COUNT = 60
 FACTORY = Path(__file__).resolve().parents[2] / "games/word-square-studio/scripts/level_factory.gd"
 
-# The six shipped 3x3 squares, kept verbatim as levels 1..6.
+# The six original 3x3 squares, levels 1..6 (level 4 replaced 2026-11-29 to cap word reuse).
 # reference = 1-based card ids in row order.
 SHIPPED = [
     {"name": "Cat in the Corner", "words": ["CAT", "TEN", "ARE"], "reference": [1, 3, 2]},
     {"name": "A Little Bat", "words": ["ARE", "BAT", "TEN"], "reference": [2, 1, 3]},
     {"name": "Red Car", "words": ["CAR", "ARE", "RED"], "reference": [1, 2, 3]},
-    {"name": "One Bar", "words": ["BAR", "ARE", "RED"], "reference": [1, 2, 3]},
+    {"name": "Big Gem", "words": ["BIG", "GEM", "ICE"], "reference": [1, 3, 2]},  # replaces "One Bar": ARE was on 4 boards (QA L10)
     {"name": "Tiny Pig", "words": ["PIG", "GEM", "ICE"], "reference": [1, 3, 2]},
     {"name": "Sunlit Square", "words": ["USE", "SUN", "NET"], "reference": [2, 1, 3]},
 ]
@@ -227,12 +227,12 @@ def check_level(level: dict, size: int, cards_count: int, pool_set: set) -> None
         raise SystemExit("level %s: %d solutions, need exactly 1" % (name, len(found)))
 
 
-# No four-letter word may appear on more than this many levels (decoys included).
+# No word may appear on more than this many levels (decoys included; QA L10).
 REUSE_CAP = 3
 
 
 def card_free(word: str, size: int, usage: Counter) -> bool:
-    return size != 4 or usage[word] < REUSE_CAP
+    return usage[word] < REUSE_CAP
 
 
 def outward(target: int, n: int):
@@ -347,9 +347,10 @@ def build_levels() -> list:
             raise SystemExit("duplicate level " + str(key))
         seen_cards.add(key)
     # Reuse cap and second-row rule, proven over the final levels.
-    counts = Counter(w for level in levels if len(level["words"][0]) == 4 for w in level["words"])
+    counts = Counter(w for level in levels for w in level["words"])
     if max(counts.values()) > REUSE_CAP:
-        raise SystemExit("four-letter word reused more than %d times" % REUSE_CAP)
+        raise SystemExit("word reused more than %d times: %s" % (
+            REUSE_CAP, sorted(w for w, n in counts.items() if n > REUSE_CAP)))
     seconds = [level["words"][level["reference"][1] - 1] for level in levels[20:]]
     if len(set(seconds)) != len(seconds):
         raise SystemExit("two 4x4 levels share a second row")

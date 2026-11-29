@@ -56,14 +56,14 @@ const FIXTURES:Array=[
 {"name":"Hare Path","size":6,"letters":"ELTRUTULRNIZXGEBCXHMBMNLHACXANRRGUKC","words":["CAMEL","RABBIT","TURTLE"],"paths":[[35,28,21,14,7],[30,25,20,15,10,5],[5,4,3,2,1,0]]},
 {"name":"Planet Hour","size":6,"letters":"TLYXXXLKUQTBGALAXYTEKCORMSPACERZJNMZ","words":["GALAXY","SPACE","ROCKET"],"paths":[[12,13,14,15,16,17],[25,26,27,28,29],[23,22,21,20,19,18]]},
 {"name":"Bread Basket","size":6,"letters":"ESEEHCPOKPCSEHIUAMIBDUMMQSCZMIREPPEP","words":["CHEESE","SAUCE","PEPPER"],"paths":[[5,4,3,2,1,0],[11,16,21,26,31],[35,34,33,32,31,30]]},
-{"name":"Spade and Hose","size":6,"letters":"AQPASDCLOVERFTVNWQSEVAELHEHKSJHCNEBG","words":["CLOVER","LEAVES","BENCH"],"paths":[[6,7,8,9,10,11],[23,22,21,20,19,18],[34,33,32,31,30]]},
-{"name":"Thaw Week","size":6,"letters":"WEMJWOFZRJIXMEAFNMNEIWDALRNBYGQBYJUR","words":["RAINY","WINDY","BREEZE"],"paths":[[8,14,20,26,32],[4,10,16,22,28],[31,25,19,13,7,1]]},
-{"name":"Harbor Ferry","size":6,"letters":"APUYUTLLDRRHYABAOWBNVTYGBEELRGLLESIB","words":["TRAVEL","PLANE","HOTEL"],"paths":[[5,10,15,20,25,30],[1,7,13,19,25],[11,16,21,26,31]]},
-{"name":"Sound Check","size":6,"letters":"VFFDRLIKLOHUOOHUYPLLTKTRIEDUHENQDZMG","words":["VIOLIN","FLUTE","RHYTHM"],"paths":[[0,6,12,18,24,30],[1,8,15,22,29],[4,10,16,22,28,34]]},
-{"name":"Sailing Day","size":6,"letters":"NAECOZEFYAHXLEROHSACOQMOHYPCSNWJAKER","words":["SHORE","OCEAN","WHALE"],"paths":[[17,16,15,14,13],[4,3,2,1,0],[30,24,18,12,6]]},
-{"name":"Key Drawer","size":6,"letters":"CANDLECKLUUECHNZIMRCAOQXSRDIASSTAIRS","words":["CHAIR","CANDLE","STAIRS"],"paths":[[6,13,20,27,34],[0,1,2,3,4,5],[30,31,32,33,34,35]]},
-{"name":"Zoo Morning","size":6,"letters":"UCMCLKTALAOKMOUSEMVQLQKPADNAPJIOBLDJ","words":["PANDA","KOALA","MOUSE"],"paths":[[28,27,26,25,24],[11,10,9,8,7],[12,13,14,15,16]]},
-{"name":"Dusk Watch","size":6,"letters":"TTBNTWIISPTTBOFEIHRZMMFGOOLZUICGBTVN","words":["COMET","ORBIT","NIGHT"],"paths":[[30,25,20,15,10],[24,18,12,6,0],[35,29,23,17,11]]}
+{"name":"Spade and Hose","size":6,"letters":"REVOLCTVNWQHORCHIDEHKSJGDZTMSBLEAVES","words":["LEAVES","CLOVER","ORCHID"],"paths":[[30,31,32,33,34,35],[5,4,3,2,1,0],[12,13,14,15,16,17]]},
+{"name":"Thaw Week","size":6,"letters":"JXMFFBMNWRRALBGEQJUREEKSHZYZBEETEELS","words":["BREEZE","SLEET","FREEZE"],"paths":[[5,10,15,20,25,30],[35,34,33,32,31],[3,9,15,21,27,33]]},
+{"name":"Harbor Ferry","size":6,"letters":"BLWBYGRBELRGOESTIBUQPYOOTUFDOHEHCAOC","words":["ROUTE","HOTEL","COACH"],"paths":[[6,12,18,24,30],[29,22,15,8,1],[35,34,33,32,31]]},
+{"name":"Sound Check","size":6,"letters":"HOYPLTKNDRREDAOIUQDILOZGGPEHPAIXMCHG","words":["PIANO","MELODY","CHOIR"],"paths":[[25,19,13,7,1],[32,26,20,14,8,2],[33,27,21,15,9]]},
+{"name":"Sailing Day","size":6,"letters":"NRINOBOELADJOTEEFFGSGCDCAYNOMTLOBNTW","words":["OCEAN","OYSTER","LAGOON"],"paths":[[27,21,15,9,3],[31,25,19,13,7,1],[30,24,18,12,6,0]]},
+{"name":"Key Drawer","size":6,"letters":"LZUGBTCLOCKVBRNHQPCANDLEEXFBATRORRIM","words":["MIRROR","CANDLE","CLOCK"],"paths":[[35,34,33,32,31,30],[18,19,20,21,22,23],[6,7,8,9,10]]},
+{"name":"Zoo Morning","size":6,"letters":"HEWEAMPEJSLIFILUADTPTOOXSOMMKIGHORSE","words":["KOALA","HORSE","MOUSE"],"paths":[[28,22,16,10,4],[31,32,33,34,35],[27,21,15,9,3]]},
+{"name":"Dusk Watch","size":6,"letters":"DTWMAWGERCXTHNVOPIZAPMIBELDENRGPITPO","words":["PLANET","COMET","ORBIT"],"paths":[[31,25,19,13,7,1],[9,15,21,27,33],[35,29,23,17,11]]}
 ]
 static func make(index:int)->Dictionary:
     var x:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]

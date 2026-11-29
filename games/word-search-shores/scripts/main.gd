@@ -9,6 +9,8 @@ const Motion=preload("res://scripts/motion.gd")
 const Capsules=preload("res://scripts/capsule_layer.gd")
 const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the icon: sea teal ground, sand-gold highlight, cream letters.
 const BG=Color("#17525F")
@@ -51,6 +53,12 @@ var reduce_check:CheckButton
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var daily_button:Button
+var daily_label:Label
+var badge_label:Label
+var journey_state:Dictionary={}   # the saved journey while today's board is open (empty otherwise)
+var daily_index:int=-1
+var solve_note:String=""          # badge line for the latest journey solve
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -131,6 +139,8 @@ func _build_ui()->void:
     column.add_child(_label("Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.",16,INK_MUTED))
     heading=_label("",16)
     column.add_child(heading)
+    badge_label=_label("",16,INK_MUTED)
+    column.add_child(badge_label)
     var panel:=_box(SURFACE,CLEAR,0,18,10)
     panel.set_content_margin_all(9.0)
     board=PanelContainer.new()
@@ -180,6 +190,11 @@ func _build_ui()->void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label=_label("",16,INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",16,INK_MUTED))
 
@@ -219,6 +234,7 @@ func _load_level()->void:
     level=Factory.make(int(state["level"]))
     selected=-1
     history.clear()
+    solve_note=""
     HintLog.reset_pending()
     word_ends.clear()
     word_cells.clear()
@@ -250,6 +266,7 @@ func _tap(index:int)->void:
     motion.press(cells[index])
     if selected<0:
         selected=index
+        note.text="First letter at row %d, column %d. Tap its last letter."%[int(index/6)+1,index%6+1]
         _refresh()
         return
     var word_index:int=Rules.matched_word(level,selected,index)
@@ -267,11 +284,16 @@ func _tap(index:int)->void:
 ## Records undo history, saves, and plays the found effects. Returns false if
 ## the word was already found or the move is not valid.
 func _mark_found(word_index:int,first:int,last:int)->bool:
+    var was_solved:bool=Rules.complete(level,state["entries"])
     history.append(state["entries"].duplicate())
     if history.size()>24:history.pop_front()
     if not Progress.update(state,word_index,1):
         history.pop_back()
         return false
+    if _in_daily():
+        state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level,state["entries"]):
+        _on_solved()
     _save()
     note.text="Found "+str(level["words"][word_index])+"! Choose another word."
     motion.pop(cells[first])
@@ -285,13 +307,52 @@ func _mark_found(word_index:int,first:int,last:int)->bool:
         motion.celebrate(self,board.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
     return true
 
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved()->void:
+    solve_note=""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+
+func _in_daily()->bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key()->String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily()->void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily()->void:
+    journey_state=state.duplicate(true)
+    daily_index=Daily.index_for(Daily.today(),Factory.COUNT)
+    state=state.duplicate(true)
+    Progress.set_level(state,daily_index)
+    _load_level()
+
+func _leave_daily()->void:
+    state=journey_state
+    journey_state={}
+    daily_index=-1
+    _load_level()
+
 ## Two presses on the same board. The first ("nudge") changes nothing on the
 ## board: it points at a stray first letter, or at the line where the next word
 ## starts. The second reveals one word through _mark_found, so Undo still works.
 func _hint()->void:
     var index:int=int(state["level"])
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_paths(index),selected)
-    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    var action:String=HintLog.step(_level_key(),str(state["entries"]),hint)
     if action=="reveal":
         var word:int=int(hint["cells"][0])
         var ends:Array=word_cells[word]
@@ -328,21 +389,26 @@ func _restart()->void:
     _refresh()
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if _in_daily() or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level()
     motion.slide_swap(board,1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if _in_daily() or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level()
     motion.slide_swap(board,-1)
 
 func _refresh(animate_word:int=-1)->void:
-    heading.text="SHORE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if _in_daily():
+        heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+    else:
+        heading.text="SHORE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    _refresh_badges()
+    _refresh_daily()
     var solved_cells:Dictionary={}
     for i in range(level["words"].size()):
         var word:String=str(level["words"][i])
@@ -359,12 +425,27 @@ func _refresh(animate_word:int=-1)->void:
     _sync_capsules(animate_word)
     var is_solved:bool=Rules.complete(level,state["entries"])
     result.text=Rules.status(level,state["entries"])
-    if is_solved and HintLog.used(str(int(state["level"])))>0:
-        result.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    if is_solved and HintLog.used(_level_key())>0:
+        result.text+=" "+HintLog.solved_note(_level_key())
+    if is_solved and solve_note!="":
+        result.text+=" "+solve_note
     hint_button.disabled=is_solved
     undo_button.disabled=history.is_empty()
-    next_button.disabled=not Progress.can_advance(state)
-    prev_button.disabled=int(state["level"])==0
+    next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    prev_button.disabled=_in_daily() or int(state["level"])==0
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges()->void:
+    var parts:PackedStringArray=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    badge_label.text="  •  ".join(parts)
+
+func _refresh_daily()->void:
+    var caption:="Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text=caption
+    daily_button.accessibility_name=caption
+    daily_label.text=Daily.status_text(Daily.today())
 
 func _cell_box(fill:Color,border:Color,width:int)->StyleBoxFlat:
     var box:=_box(fill,border,width,12)
@@ -385,6 +466,8 @@ func _style_cell(button:Button,solved:bool,current:bool)->void:
 
 func _cell_name(index:int,solved:bool)->String:
     var label:="Row %d, column %d, letter %s"%[int(index/6)+1,index%6+1,str(cells[index].text)]
+    if index==selected:
+        label+=", first letter chosen, tap its last letter"
     return label+(", part of a found word" if solved else "")
 
 ## Keeps one capsule per found word. Adding a word animates only that word;
@@ -431,7 +514,8 @@ func _save_settings(on:bool)->void:
     file.close()
 
 func _save()->void:
-    if not Progress.save(state):push_warning("Word Search Shores could not save progress.")
+    var saved:Dictionary=journey_state if _in_daily() else state
+    if not Progress.save(saved):push_warning("Word Search Shores could not save progress.")
 
 func _share()->void:
     var message:String="Word Search Shores: find three words on shore %d"%(int(state["level"])+1)

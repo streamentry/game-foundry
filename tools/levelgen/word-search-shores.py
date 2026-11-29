@@ -210,6 +210,10 @@ def place(grid: list, word: str, directions: list, crossing: bool, rng: random.R
     return rng.choice(options) if options else None
 
 
+# Word sets already on a board: two boards never share the same three words (QA L3).
+USED_SETS: set = set()
+
+
 def build(index: int, rng: random.Random, usage: dict) -> dict:
     tier = tier_of(index)
     k = index - ORIGINAL
@@ -217,7 +221,7 @@ def build(index: int, rng: random.Random, usage: dict) -> dict:
     name = THEMES[theme]["titles"][k // len(THEME_ORDER)]
     pool = THEMES[theme]["words"]
     for attempt in range(6000):
-        limit = 2 if attempt < 3000 else 99
+        limit = 2 if attempt < 3000 else 3  # QA L10: a word is on at most 3 boards
         chosen = []
         for _ in range(3):
             length = rng.choice(TIER_LENGTHS[tier])
@@ -226,7 +230,7 @@ def build(index: int, rng: random.Random, usage: dict) -> dict:
             if not options:
                 break
             chosen.append(rng.choice(options))
-        if len(chosen) < 3:
+        if len(chosen) < 3 or frozenset(chosen) in USED_SETS:
             continue
         grid = [None] * CELLS
         placed = True
@@ -246,6 +250,7 @@ def build(index: int, rng: random.Random, usage: dict) -> dict:
             continue
         for w in chosen:
             usage[w] = usage.get(w, 0) + 1
+        USED_SETS.add(frozenset(chosen))
         return {"name": name, "theme": theme, "letters": letters, "words": chosen}
     raise SystemExit("could not build board %d (%s)" % (index + 1, theme))
 
@@ -298,7 +303,9 @@ def repair_filler(fx: dict) -> dict:
 
 def read_original() -> list:
     text = FACTORY.read_text(encoding="utf-8")
-    match = re.search(r"^const FIXTURES:Array=(.*)$", text, re.M)
+    # Reads both the original one-line array and the generated one-entry-per-line form,
+    # so the generator can be re-run on its own output (only the first ORIGINAL are kept).
+    match = re.search(r"^const FIXTURES:Array=(\[.*?^\])", text, re.M | re.S)
     if not match:
         raise SystemExit("FIXTURES constant not found in " + str(FACTORY))
     fixtures = json.loads(match.group(1))
@@ -318,6 +325,7 @@ def verify(fixtures: list) -> list:
     problems = []
     names = set()
     seen = {}
+    word_sets = {}
     for index, fx in enumerate(fixtures):
         label = "level %d %s" % (index + 1, fx["name"])
         letters, words = fx["letters"], fx["words"]
@@ -341,6 +349,10 @@ def verify(fixtures: list) -> list:
         if fx["name"] in names:
             problems.append(label + ": duplicate name")
         names.add(fx["name"])
+        word_key = frozenset(words)
+        if word_key in word_sets:
+            problems.append("%s: same three words as level %d" % (label, word_sets[word_key] + 1))
+        word_sets[word_key] = index
         key = canonical(letters, words)
         if key in seen:
             problems.append("%s: same board as level %d" % (label, seen[key] + 1))
@@ -379,6 +391,8 @@ def main() -> int:
     rng = random.Random(SEED)
     usage: dict = {}
     fixtures = read_original()
+    for fx in fixtures:
+        USED_SETS.add(frozenset(fx["words"]))
     if len(fixtures) != ORIGINAL:
         raise SystemExit("expected %d original boards" % ORIGINAL)
     for index in range(ORIGINAL, TOTAL):

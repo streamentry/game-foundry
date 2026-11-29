@@ -38,7 +38,7 @@ Palette taken from the app icon: a sea-teal ground, a sand-gold highlight capsul
 | `error` on `bg` | 5.26:1 | ≥ 4.5 |
 | `focus` on `bg` | 6.15:1 | ≥ 3:1 (non-text) |
 
-**State is never colour-only:** found = sand capsule + strike-through + check mark + "part of a found word" in the accessible name; selected = aqua ring + tinted fill; invalid = text message explaining the rule; completed = text "All three original words discovered."
+**State is never colour-only:** found = sand capsule + strike-through + check mark + "part of a found word" in the accessible name; selected = aqua ring + tinted fill + the note "First letter at row …, column …" + the accessible name "first letter chosen"; invalid = text message explaining the rule; completed = text "All three original words discovered."
 
 ## 3. Typography scale
 
@@ -138,3 +138,77 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Promise
+
+Word Search Shores gives an adult who likes calm word puzzles three words to find on a shore of letters, with no timer and a clear rule that never changes, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: a 6 x 6 grid and three listed words
+        |
+        v
+decide: which first letter starts a straight line (across, down or diagonal) that spells a word still to find?
+        |
+        v
+act: tap a first letter, then its last letter; or Hint, Undo, Restart
+        |
+        v
+feedback: a wrong pair shakes and the note names the problem; a first letter shows a ring
+          and its row and column; a found word becomes a sand capsule, a struck-through chip
+        |
+        v
+solve: all three words found  -->  sweep, celebration, "Solved with N hints" if hints were used
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored 6 × 6 boards, read from `scripts/level_factory.gd`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data; difficulty is not measured in play.
+
+| Boards | Word lengths | Mean length | Directions in use | What is new |
+| --- | --- | --- | --- | --- |
+| 1–10 | 3–4 | 3.7 | across, down and diagonal | Diagonals appear from board 1, mixed with straight lines. Board 9 is the first all-across board; board 10 the first all-down. |
+| 11–20 | 3–4 | 3.7 | across and down only (no diagonal) | A straight-only run of 10 boards with short words. |
+| 21–30 | 4–5 | 4.5 | all three | 5-letter words first appear at board 21, alone and straight; diagonals return at 24. |
+| 31–40 | 4–5 | 4.5 | all three | Diagonal-heavy: board 34 is the first all-diagonal board. |
+| 41–50 | 5–6 | 5.5 | all three | 6-letter words first appear at board 41 (all across); board 42 is all down. |
+| 51–60 | 5–6 | 5.4 | all three | Longest words; combined with diagonals on most boards. |
+
+- **Introduce → test → combine:** partly met. Word length and direction are introduced one at a time in the early boards (3–4 letters and straight lines only from 7 to 20), then combined from board 21 (5-letter words, with diagonals from 24). The 6-letter step begins at 41 with straight lines, then combines with diagonals from 55.
+- **Breathers:** none are designated. Boards 7–20 are the easiest run (3–4 letters, straight lines only), so they act as a long breather at the start. After board 20 no board is designated easier, and the order does not place an easier board every 8–10 boards. Difficulty has not been measured in play beyond word length and direction.
+- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 8 to 16 characters, drawn from shore, weather, household and nature words (Sunny Coast, Tide Pool, Harbor Light).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Estimates are set by word length: 3–4 letters about 2.5 minutes a board, 4–5 letters about 3.5 minutes, 5–6 letters about 4.5 minutes.
+
+| Boards | Word lengths | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 1–20 | 3–4 | 2.5 | 50 min |
+| 21–40 | 4–5 | 3.5 | 70 min |
+| 41–60 | 5–6 | 4.5 | 90 min |
+| **Total** | **60** | | **210 min = 3.5 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 390 minutes (6.5 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 14 days. Matching the target at this estimate would need about 171 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hint:** two presses on the same board (`scripts/hints.gd`, `scripts/hint_log.gd`). The first press shows where to look: the straight line through the shortest word still to find, or a pointer at a first letter that starts no remaining word. The second press, with the board unchanged, marks that one word found through the normal undoable move. Hints are unlimited and not scored. Reveals are counted per board on the device and shown in the solve message ("Solved with N hints."). Known gap: Undo after the completing move leaves the next board unlocked.
+- **Today's board:** `Daily.index_for(Daily.today(), 60)` picks one of the 60 boards for the local date (`scripts/daily.gd`). Pressing the button copies the journey state, plays the daily board in that copy, and saves only the journey. The button then reads "Back to my boards". A daily solve calls `Daily.record_solve`, which counts a streak that forgives one missed day; `Daily.status_text` shows the solved state and any streak of two or more days. A daily board never unlocks journey boards, and its hints use the key `Daily.level_key(today)`.
+- **Badges:** a journey solve calls `Milestones.record(level index, 60)` (`scripts/milestones.gd`). Badges are First Ten (10 boards), Quarter Hundred (25), Half Hundred (50) and Every Board (60). A daily solve is never counted toward badges. The badge line and next-goal line sit under the shore heading (for example "9 more boards to the First Ten badge.").
+
+## Events
+
+The game collects no analytics. Nothing is sent from the device. Measurement uses App Store Connect and Play Console reports (installs, retention and crashes).
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `_ready()` loads progress; no saved file means `Progress.fresh()`. Not recorded. |
+| Level start | `_load_level()`, which also runs for Next, Previous, Today's board and Back to my boards. |
+| Level solve | `_mark_found()` detects the completing word and calls `_on_solved()`. Journey solve: `Milestones.record`. Daily solve: `Daily.record_solve`. |
+| Level quit | No hook. The game saves after every move in `_save()`, but has no quit handler, so quitting is not an event. |
+| Hint | `_hint()`: nudge and reveal are returned by `HintLog.step()`. |
+| Daily play | `_enter_daily()` starts today's board; `_on_solved()` in the daily branch records the solve. |

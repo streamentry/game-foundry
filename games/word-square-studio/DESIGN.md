@@ -1,5 +1,98 @@
 # Word Square Studio — visual and interaction system v0.2
 
+## Promise
+
+A calm word puzzle that gives adults 40+ a clear, fair "it fits" moment on 60 original
+boards and one shared board each day. Primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+read the shown words and the rows already placed
+  -> decide which word card fits the next empty row (rows must equal columns)
+  -> act: tap a word card (it goes into the next row), or Hint twice for help
+  -> feedback: the row's letter tiles fill, the row list updates, a rejected card shakes
+     and the status line names the next step
+  -> solve: all rows equal columns; the diagonal turns gold and the status reads
+     "Square complete!"
+  -> next: Next (journey board), or Back to my boards after Today's board
+  (Undo at any step returns to the last state; Restart clears the square)
+```
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (60 fixtures, checked by `tests/test_levels.gd`).
+
+| Levels | Square | Cards shown | Decoy cards | Role |
+| --- | --- | --- | --- | --- |
+| 1–11 | 3×3 | 3 | none | Learn the rule: each card is needed once |
+| 12–20 | 3×3 | 4 | one | The decoy appears alone, on the small square |
+| 21–30 | 4×4 | 4 | none | The bigger square appears alone, no decoy |
+| 31–45 | 4×4 | 5 | one | Decoy and bigger square combined |
+| 46–60 | 4×4 | 6 | two | Most cards to choose from, two decoys |
+
+- Introduce → test → combine: the rule (1–11), the decoy on the small square (12–20), the
+  bigger square (21–30), then both together (31–45) and more decoys (46–60).
+- **Breathers:** none. The order has no designed easier board every 8–10 levels, and no
+  reward moment at those points. The first eleven boards are the easiest band, but they are
+  not marked as rest boards. Checklist L6 is not met.
+- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`). 58 are two words;
+  "A Little Bat" and "Cat in the Corner" are longer. Themes repeat: "Garden" in four names
+  (Garden Gate, Tea Garden, Garden Bench, Hidden Garden), "Harbor" in two (Sleepy Harbor,
+  Blue Harbor), "Copper" in two (Copper Kettle, Copper Coin).
+- **Word reuse:** `tests/test_level_symmetry.gd` counts how many boards' reference squares
+  hold each word. The cap is three boards per word (checklist L10). ARE is in five (levels
+  1, 2, 3, 4 and 16), so that test currently fails. The boards are generated data and were not
+  changed here.
+
+## Content runway
+
+Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards about 4 minutes each.
+
+- 20 boards × 2 min = 40 min; 40 boards × 4 min = 160 min; total about 200 min, or 3.3 hours.
+- Target: 10 hours at 15 minutes a day (600 minutes, about 40 days).
+- **Falls short by about 6.7 hours** (about 400 minutes). The Today's board feature repeats the
+  same 60 boards, so it does not add runway. More boards are needed before the store launch
+  promise of "10 hours" can be made.
+
+## Hints, daily board and badges
+
+- **Hint (two presses per step).** The first press names the next step without changing the
+  board: it pulses the next empty row and says which letters the row must start with, from the
+  rows above, and how many shown words fit. A wrong row is named as a mistake. The second press
+  fills in that one row through the normal move path, so Undo and the solve still apply. Hints
+  are free and unlimited, and a reveal is counted per board (`HintLog`); the solve line then says
+  "Solved with N hints." Hints are disabled once the square is solved.
+- **Today's board.** `Daily.index_for(today, 60)` picks one board for the local date. Pressing
+  "Today's board" saves the journey copy and plays the daily board on a copy of the state; the
+  same button then reads "Back to my boards" and returns to the journey board. Previous and Next
+  are paused while the daily board is open. A daily solve records the date and the streak
+  (one missed day is forgiven). The label under the button reads "A new board is ready today."
+  or "Today's board is solved." with the streak. A daily solve never unlocks journey boards and
+  never counts toward badges.
+- **Badges and the journey.** A journey solve calls `Milestones.record` once per board. Badges:
+  First Ten (10), Quarter Hundred (25), Half Hundred (50), and Every Board (60). The badge line
+  and the next-goal line sit under the heading, for example "9 more boards to the First Ten
+  badge." Milestones are kept on this device only.
+- **Known gap (G4).** A move that completes a board unlocks the next board, and Undo does not
+  re-lock it or remove the solve from the badge count. `tests/test_undo_fuzz.gd` therefore uses
+  only moves that cannot finish a board; the completing case is not covered by Undo.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports.
+These are the checklist events, with where each one happens in code (names are for the team's
+review, nothing is sent):
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `_ready()` finds no `user://word_square_studio_v1.json`, so `Progress.load_saved()` returns a fresh save |
+| Level start | `_load_level()` (a journey move and Today's board rebuild the board here; Restart clears the entries in `_restart()`) |
+| Level solve | `_choose()` when `Rules.complete()` first becomes true, then `_on_solved()` |
+| Level quit | no quit hook; progress is written on every move by `_save()`, so the last move is kept |
+| Hint | `_hint()`: a nudge, a reveal, or a mistake, decided by `HintLog.step()` |
+| Daily play | `_enter_daily()` opens the board; `_on_solved()` calls `Daily.record_solve()` on a daily solve |
+
 ## 1. Positioning and emotional promise
 
 A calm, confident word puzzle for competent adults: three or four common words stacked into a square
@@ -80,7 +173,10 @@ Godot's default face is used for all text. No second family is needed for this p
 - **Letter tile (board cell):** 104 × 104 px on 3 × 3, 84 × 84 px on 4 × 4 `Panel`, 14 px corner radius, 2 px border.
   - Empty: `surface_alt` fill, `ink_muted` outline (the cell is always visible).
   - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px (44 px on 4 × 4).
-  - Solved diagonal: `accent` fill, `accent_pressed` outline.
+  - Solved diagonal: `accent` fill, `accent_pressed` outline at 4 px (2 px elsewhere), so the
+    diagonal is also a shape, not only gold.
+  - Row list (text): a placed row reads "(placed)", the next empty row reads "(next)" and
+    later rows read "___" with no cue; the active row is named in words, not only in colour.
 - **Word cards (choice buttons):** primary style, gold, `accent_ink` text. Up to six, one per
   card on the level, shown only while that card is still unplaced. Tap to place it in the next
   empty row. A decoy card (levels 12 on, one or two per level) is never needed and stays unused;
