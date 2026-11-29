@@ -17,8 +17,16 @@ levels may match under the 8 grid symmetries.
 Output: the GDScript source for games/ripple-rooms/scripts/level_data.gd on stdout.
 A short report goes to stderr.
 
+Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather" boards.
+Difficulty is solver effort from `difficulty()`: the number of legal partial placements a
+row-major backtracking search makes over the whole board (no early stop). `breather_order()`
+is a fixed permutation of the 60 boards; names travel with their boards.
+
 Usage (from the worktree root):
   python3 tools/levelgen/ripple-rooms.py > games/ripple-rooms/scripts/level_data.gd
+  python3 tools/levelgen/ripple-rooms.py --reorder
+                                                  # only reorder the 60 LEVELS already in
+                                                  # scripts/level_data.gd; contents unchanged
 """
 import json
 import random
@@ -32,6 +40,11 @@ TOTAL_LEVELS = 60
 SEED = 20261129
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games" / "ripple-rooms" / "scripts" / "level_factory.gd"
+LEVEL_DATA = ROOT / "games" / "ripple-rooms" / "scripts" / "level_data.gd"
+# One level per line in level_data.gd, each ending with "},".
+LEVEL_LINE_RE = re.compile(r'^\{"name".*\},$', re.M)
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
 
 # Original names in the game's tone. Levels 1..6 keep their existing names.
 NAMES = [
@@ -300,7 +313,117 @@ def gdscript_entry(level):
     return json.dumps(level, separators=(",", ":"), ensure_ascii=False)
 
 
+def difficulty(entry):
+    """Solver effort: legal partial placements in a row-major backtracking search.
+
+    Cells are filled 0..15 in order; digit v is tried from 1 up to the size of the cell's
+    room. A digit is legal when no earlier cell in the same room holds it, no earlier cell
+    in the same row or column breaks the ripple rule, and it matches a given on its cell.
+    Every legal placement counts one node. The search runs over the whole board (no early
+    stop). games/ripple-rooms/tests/test_breathers.gd counts the same nodes.
+    """
+    room_of = [-1] * CELLS
+    size_of = [0] * CELLS
+    for ri, room in enumerate(entry["rooms"]):
+        for p in room:
+            room_of[int(p)] = ri
+            size_of[int(p)] = len(room)
+    givens = {int(p): int(v) for p, v in entry["givens"]}
+    grid = [0] * CELLS
+    nodes = 0
+
+    def clash(i, v):
+        for q in range(i):
+            if grid[q] == v and (room_of[q] == room_of[i] or ripple_conflict(q, i, v)):
+                return True
+        return False
+
+    def place(i):
+        nonlocal nodes
+        if i == CELLS:
+            return
+        for v in range(1, size_of[i] + 1):
+            if clash(i, v):
+                continue
+            if i in givens and givens[i] != v:
+                continue
+            grid[i] = v
+            nodes += 1
+            place(i + 1)
+            grid[i] = 0
+
+    place(0)
+    return nodes
+
+
+def breather_order(entries):
+    """Fixed permutation: board 1 is the easiest, breathers take the next easiest.
+
+    The remaining boards keep their score order, so each breather drops below the
+    boards before and after it. Board 1 keeps its place only when it is already among
+    the three easiest boards.
+    """
+    count = len(entries)
+    scores = [difficulty(e) for e in entries]
+    rank = sorted(range(count), key=lambda i: (scores[i], i))
+    first = 0 if 0 in rank[:3] else rank[0]
+    rest = [i for i in rank if i != first]
+    breather_slots = [p - 1 for p in BREATHERS]
+    slot_of = {first: 0}
+    for slot, idx in zip(breather_slots, rest):
+        slot_of[idx] = slot
+    free = [s for s in range(1, count) if s not in breather_slots]
+    remaining = [i for i in rest if i not in slot_of]
+    for slot, idx in zip(free, remaining):
+        slot_of[idx] = slot
+    ordered = [None] * count
+    for idx, slot in slot_of.items():
+        ordered[slot] = entries[idx]
+    assert all(e is not None for e in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(entries):
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(e) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+    return scores
+
+
+def reorder_only():
+    """Reorder the 60 LEVELS already in level_data.gd. Each level line is kept byte-for-byte
+    except for its position; every board is re-verified before the file is written."""
+    text = LEVEL_DATA.read_text(encoding="utf-8")
+    matches = list(LEVEL_LINE_RE.finditer(text))
+    if len(matches) != TOTAL_LEVELS:
+        raise SystemExit("expected %d level lines, found %d" % (TOTAL_LEVELS, len(matches)))
+    entries = [json.loads(m.group(0)[:-1]) for m in matches]
+    for entry, m in zip(entries, matches):
+        if gdscript_entry(entry) + "," != m.group(0):
+            raise SystemExit("level line is not in generator format: " + entry["name"])
+    for entry in entries:
+        verify(entry["name"], entry["rooms"],
+               {int(p): int(v) for p, v in entry["givens"]}, entry["solution"])
+    ordered = breather_order(entries)
+    before = sorted(gdscript_entry(e) for e in entries)
+    assert before == sorted(gdscript_entry(e) for e in ordered), "contents changed"
+    scores = check_breathers(ordered)
+    print("difficulty (board: nodes): " + ", ".join(f"{i + 1}: {s}" for i, s in enumerate(scores)))
+    print("breathers at: " + ", ".join(f"{p}({scores[p - 1]})" for p in BREATHERS))
+    lines = iter([gdscript_entry(e) + "," for e in ordered])
+    new_text = LEVEL_LINE_RE.sub(lambda _: next(lines), text)
+    LEVEL_DATA.write_text(new_text, encoding="utf-8")
+    print(f"reordered {LEVEL_DATA}")
+
+
 def main():
+    if "--reorder" in sys.argv:
+        return reorder_only()
     factory_text = FACTORY.read_text(encoding="utf-8")
     match = re.search(r"^const FIXTURES: Array = (.*)$", factory_text, re.M)
     if match is None:

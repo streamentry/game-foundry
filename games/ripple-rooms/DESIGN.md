@@ -162,33 +162,42 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 
 All 60 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has one solution under
 the full rules (counted by an independent solver in this QA pass, capped at 3; `test_levels.gd`
-checks the structure and the reference answer). Difficulty is set by the number of givens (fewer
-is harder) and the room count. Both are rough proxies; no board has been timed.
+checks the structure and the reference answer). The board order is set by solver effort (see
+**Breathers** below), not by the number of givens. Givens and room count are rough proxies; no
+board has been timed.
 
-| Levels | Givens per board | Rooms per board | Notes |
+| Boards (new order) | Givens per board | Rooms per board | Notes |
 | --- | --- | --- | --- |
-| 1–10 | 5–9 (avg 7.1) | 4–6 (avg 4.9) | Level 1: 7 givens, 5 rooms; boards 2–5 have 4 rooms (4 squares each) |
-| 11–20 | 7–8 (avg 7.2) | 5–6 (avg 5.3) | Most givens per board in the catalogue |
-| 21–30 | 6 | 5 | |
-| 31–40 | 5 | 5–6 | |
-| 41–50 | 4–5 (avg 4.1) | 4–6 (avg 5.0) | Board 45 has 5 givens; the rest 4 |
-| 51–60 | 3 | 5–6 | Fewest givens: only the room shapes and the distance rule remain |
+| 1–10 | 3–8 (avg 5.5) | 5–6 (avg 5.9) | Board 1 (Lamp Lane, 8 givens, 6 rooms) is the easiest by solver effort; board 9 is the first breather |
+| 11–20 | 3–7 (avg 5.8) | 5–6 (avg 5.1) | Board 18 is the second breather |
+| 21–30 | 4–8 (avg 6.3) | 5 | Board 27 is the third breather |
+| 31–40 | 4–8 (avg 5.1) | 4–5 (avg 4.9) | Board 36 is the fourth breather |
+| 41–50 | 3–8 (avg 4.6) | 4–6 (avg 5.0) | Board 45 is the fifth breather |
+| 51–60 | 3–9 (avg 5.1) | 4–6 (avg 4.8) | Board 54 is the sixth breather |
 
 **Rules and twists, first appearance.** Two rules: the room rule (1 through the room size, once
 each) and the distance rule (two equal numbers in one row or column need more than k squares
 between them). Both appear together on board 1. The distance rule is never taught alone: with the
 room rule only, every one of the 60 boards has more than one solution, so the distance rule is
-needed on all 60. Twists are the room count (4 to 6) and the givens, which fall in steps from 9
-(board 2) to 3 (levels 51–60).
+needed on all 60. Twists are the room count (4 to 6) and the givens (3 to 9 across the catalogue).
 
 **Gap against introduce → test → combine.** Not met. Board 1 already combines both rules, and
 the order has no introductory board with fewer rules. A fix needs new boards from the generator
 (`tools/levelgen/ripple-rooms.py`), which is outside this pass; not done. Each candidate would
 need to pass `test_levels.gd` and a unique-solution check first.
 
-**Breathers.** Not met. A board with more givens than the board before it is the only local
-sign of an easier board: levels 2, 4, 5, 7 and 45. None falls in an 8–10 level rhythm after
-level 7; level 45 is the only one after level 7 (5 givens against 4 on its neighbours).
+**Breathers.** Met (QA checklist L6). Difficulty is solver effort: `difficulty()` in
+`tools/levelgen/ripple-rooms.py` counts the legal partial placements of a row-major backtracking
+search over the whole board, with no early stop. A digit is legal when no earlier cell in its room
+holds it, no earlier equal digit breaks the distance rule in its row or column, and it matches a
+given. The same count is in `tests/test_breathers.gd`. The order is a fixed permutation written by
+`python3 tools/levelgen/ripple-rooms.py --reorder`: board 1 is the easiest board (or the easiest of
+the three easiest), the six breathers take the next six easiest boards, and the remaining boards
+keep ascending score order. Names travel with their boards, and no board content changed.
+
+Breathers and their scores (board: nodes), each below the mean of the four boards before it and
+below the board after it: 9 (20), 18 (21), 27 (21), 36 (23), 45 (23), 54 (23). Board 1 scores 20.
+The scores rise from 20 to 266 across the rest of the order.
 
 **Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 or 3 words each (average 2.0).
 
