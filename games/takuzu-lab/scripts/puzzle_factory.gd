@@ -4,7 +4,58 @@ extends RefCounted
 ## This is an engineering reference, not a claim that level difficulty is human-rated.
 
 const Rules = preload("res://scripts/binary_rules.gd")
+const LevelData = preload("res://scripts/level_data.gd")
 const SUPPORTED_SIZES: Array = [4, 6]
+## Fixed progression levels (levels 1..COUNT), stored inline in level_data.gd.
+const COUNT: int = 60
+
+
+## Fixed level by zero-based index. Returns {} for an out-of-range or inconsistent entry.
+static func make_level(index: int) -> Dictionary:
+    if index < 0 or index >= COUNT or LevelData.LEVELS.size() != COUNT:
+        return {}
+    var entry: Array = LevelData.LEVELS[index]
+    var size: int = int(entry[1])
+    if not SUPPORTED_SIZES.has(size):
+        return {}
+    var givens: Array = _decode_grid(str(entry[2]), size)
+    var solution: Array = _decode_grid(str(entry[3]), size)
+    if givens.is_empty() or solution.is_empty() or not Rules.is_solved(solution):
+        return {}
+    var given_count: int = 0
+    for r in range(size):
+        for c in range(size):
+            if givens[r][c] != -1:
+                if givens[r][c] != solution[r][c]:
+                    return {}
+                given_count += 1
+    return {
+        "level": index + 1,
+        "name": str(entry[0]),
+        "seed": index + 1,
+        "size": size,
+        "givens": givens,
+        "solution": solution,
+        "given_count": given_count,
+    }
+
+
+static func _decode_grid(text: String, size: int) -> Array:
+    if text.length() != size * size:
+        return []
+    var grid: Array = []
+    for r in range(size):
+        var row: Array = []
+        for c in range(size):
+            var ch: String = text[r * size + c]
+            if ch == ".":
+                row.append(-1)
+            elif ch == "0" or ch == "1":
+                row.append(int(ch))
+            else:
+                return []
+        grid.append(row)
+    return grid
 
 
 static func make(seed_value: int, size: int = 4) -> Dictionary:

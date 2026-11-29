@@ -8,7 +8,7 @@ const SAVE_PATH: String = "user://takuzu_progress_v1.json"
 
 
 static func write(mode: String, day: String, puzzle: Dictionary, board: Array, path: String = SAVE_PATH) -> bool:
-    if mode != "daily" and mode != "free":
+    if mode != "daily" and mode != "free" and mode != "level":
         return false
     if puzzle.is_empty() or board.is_empty():
         return false
@@ -16,6 +16,7 @@ static func write(mode: String, day: String, puzzle: Dictionary, board: Array, p
         "version": SAVE_VERSION,
         "mode": mode,
         "day": day,
+        "level": int(puzzle.get("level", 0)),
         "size": puzzle["size"],
         "seed": puzzle["seed"],
         "board": board,
@@ -51,7 +52,7 @@ static func validate(raw: Dictionary) -> Dictionary:
         return {}
     var mode: Variant = raw.get("mode")
     var day: Variant = raw.get("day")
-    if mode != "daily" and mode != "free":
+    if mode != "daily" and mode != "free" and mode != "level":
         return {}
     if not (day is String):
         return {}
@@ -66,6 +67,12 @@ static func validate(raw: Dictionary) -> Dictionary:
     if mode == "daily":
         puzzle = Factory.for_day(day, size)
         if puzzle.is_empty() or puzzle["seed"] != seed_value:
+            return {}
+    elif mode == "level":
+        if not _integer(raw.get("level")):
+            return {}
+        puzzle = Factory.make_level(int(raw["level"]) - 1)
+        if puzzle.is_empty() or puzzle["size"] != size or puzzle["seed"] != seed_value:
             return {}
     else:
         puzzle = Factory.make(seed_value, size)

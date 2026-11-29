@@ -1,6 +1,6 @@
 # Takuzu Lab — game design spec
 
-Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules, puzzle generation and save format are unchanged.
+Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 60 fixed levels (levels 1–12 at 4×4, 13–60 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
 
 ## 1. Positioning & emotional promise
 
@@ -62,8 +62,8 @@ Default Godot UI font (no bundled font yet), regular weight.
 | Body (rules) | 14 | regular | `ink` on `surface` |
 | Caption (footer, helper) | 13 | regular | `ink_muted` |
 | Button label | 14 | regular | `ink` on `surface_alt` / `accent_ink` on `accent` |
-| Cell digit, 4×4 | 15 | regular | inside a 74 px cell's token |
-| Cell digit, 6×6 | 12 | regular | inside a 49 px cell's token |
+| Cell digit, 4×4 | 16 | regular | inside a 74 px cell's token |
+| Cell digit, 6×6 | 16 | regular | inside a 49 px cell's token (on-board text is 16 px or larger at both sizes) |
 
 ## 4. Spacing & layout
 

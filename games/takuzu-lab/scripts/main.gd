@@ -43,6 +43,8 @@ var status_label: Label
 var puzzle_label: Label
 var board_grid: GridContainer
 var reduced_toggle: CheckButton
+var level_prev: Button
+var level_next: Button
 
 
 func _ready() -> void:
@@ -73,6 +75,21 @@ func _open_daily() -> void:
     day = _today()
     puzzle = Factory.for_day(day, 4)
     _begin_puzzle()
+
+
+## level is 1-based and matches the on-screen "LEVEL n of 60" text.
+func _open_level(level: int) -> void:
+    mode = "level"
+    day = ""
+    puzzle = Factory.make_level(level - 1)
+    _begin_puzzle()
+
+
+func _step_level(delta: int) -> void:
+    var current: int = int(puzzle.get("level", 0)) if mode == "level" else 0
+    var target: int = clampi(current + delta, 1, Factory.COUNT)
+    if target != current:
+        _open_level(target)
 
 
 func _open_practice(size: int) -> void:
@@ -182,6 +199,14 @@ func _build_view() -> void:
     modes.add_child(_action("Daily 4×4", _open_daily))
     modes.add_child(_action("New 4×4", _open_practice.bind(4)))
     modes.add_child(_action("New 6×6", _open_practice.bind(6)))
+
+    var levels := HBoxContainer.new()
+    levels.add_theme_constant_override("separation", 7)
+    column.add_child(levels)
+    level_prev = _action("Previous level", _step_level.bind(-1))
+    level_next = _action("Next level", _step_level.bind(1))
+    levels.add_child(level_prev)
+    levels.add_child(level_next)
 
     reduced_toggle = CheckButton.new()
     reduced_toggle.text = "Reduce motion"
@@ -381,10 +406,15 @@ func _save() -> void:
 func _refresh() -> void:
     var valid: bool = Rules.is_valid(board)
     var size: int = puzzle["size"]
-    puzzle_label.text = ("%s • %d×%d • %d starting clues" % [
-        "DAILY " + day if mode == "daily" else "FREE PLAY",
-        size, size, puzzle["given_count"]
-    ])
+    var heading: String = "FREE PLAY"
+    if mode == "daily":
+        heading = "DAILY " + day
+    elif mode == "level":
+        heading = "LEVEL %d of %d · %s" % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
+    puzzle_label.text = "%s • %d×%d • %d starting clues" % [heading, size, size, puzzle["given_count"]]
+    var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
+    level_prev.disabled = level_number <= 1
+    level_next.disabled = mode == "level" and level_number >= Factory.COUNT
     for r in range(size):
         for c in range(size):
             var cell: Button = _cell_at(r, c)
@@ -446,7 +476,8 @@ func _style_token(cell: Button, value: int, given: bool, size: int) -> void:
     token.add_theme_stylebox_override("panel", box)
     var digit := token.get_node("Digit") as Label
     digit.text = str(value)
-    digit.add_theme_font_size_override("font_size", 15 if size == 4 else 12)
+    # Brief rule: on-board text is 16 px or larger at both sizes.
+    digit.add_theme_font_size_override("font_size", 16)
     digit.add_theme_color_override("font_color", ACCENT_INK if value == 1 else SURFACE)
 
 

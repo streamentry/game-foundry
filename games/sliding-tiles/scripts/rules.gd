@@ -21,7 +21,7 @@ static func valid_entries(_level:Dictionary,raw:Variant)->bool:
 
 static func valid_level(level:Dictionary)->bool:
     return int(level.get("size",-1))==3 and valid_entries(level,level.get("initial",null)) and \
-        int(level.get("minimum",0))>=3 and int(level.get("minimum",0))<=20
+        int(level.get("minimum",0))>=3 and int(level.get("minimum",0))<=30
 
 static func adjacent(a:int,b:int)->bool:
     return a>=0 and b>=0 and a<9 and b<9 and \

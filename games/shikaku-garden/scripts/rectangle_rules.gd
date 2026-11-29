@@ -157,7 +157,7 @@ static func _search(puzzle: Dictionary, options: Array, assigned: Array,
 
 static func valid_board(puzzle: Dictionary) -> bool:
     var n: int = puzzle.get("size", 0)
-    if n < 2 or n > 6 or typeof(puzzle.get("clues", null)) != TYPE_ARRAY:
+    if n < 2 or n > 7 or typeof(puzzle.get("clues", null)) != TYPE_ARRAY:
         return false
     var positions: Dictionary = {}
     var summed: int = 0

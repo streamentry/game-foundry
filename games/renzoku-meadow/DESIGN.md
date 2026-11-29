@@ -53,7 +53,7 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 | --- | --- | --- | --- |
 | Eyebrow | 12 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
 | Title | 27 px | bold (default) | Puzzle headline |
-| Heading | 16 px | regular | "PUZZLE n OF 6 • name" and preview |
+| Heading | 16 px | regular | "PUZZLE n OF 60 • name" and preview |
 | Body / instruction | 15 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |

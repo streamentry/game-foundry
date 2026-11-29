@@ -59,13 +59,13 @@ completed garden is a sentence plus the progress line.
 | Body | 15 | regular | Instructions, status message |
 | Button | 16 | medium | All buttons, min height 54 |
 | Caption | 13 | regular, `ink_muted` | Footer note |
-| Cell digit | 21 (4×4, 5×5) / 19 (6×6) | bold | Clue numbers |
+| Cell digit | 21 (4×4, 5×5) / 19 (6×6, 7×7) | bold | Clue numbers |
 
 ## 4. Spacing and layout
 
 - Base unit 4 px. Horizontal margin 18 px, top/bottom 22 px. Vertical rhythm 12 px.
 - Grid gap 4 px. Button gap 8 px. Controls stacked full-width below the board.
-- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6). All ≥ the 48 px minimum touch target.
+- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6), 50 px (7×7). All ≥ the 48 px minimum touch target. A 7×7 board with 4 px gaps is 374 px wide, which fits a 414 px screen inside the 18 px margins.
 - Layout target 414×896 (portrait phone). The board is centred; a vertical scroll absorbs
   compact heights. No horizontal scroll.
 - Safe margins: content keeps 18 px from the screen edge.
@@ -152,7 +152,7 @@ is read on launch and applied the moment the toggle changes.
 2. Reduced motion on: placing, undoing and changing garden create no tweens (`Motion.running == 0`).
 3. Reduced motion off: a placed bed returns to rest within 0.6 s; no cell is left scaled or shifted.
 4. Button focus ring is visible with a gamepad or keyboard; no hover-only state.
-5. The 414×896 layout has no clipped text and no horizontal scroll; the 6×6 board fits.
+5. The 414×896 layout has no clipped text and no horizontal scroll; the 7×7 board fits.
 6. Contrast of every text token pair stays ≥ 4.5:1 after any colour change.
 7. Motion never exceeds three flashes per second and never animates layout-bound properties.
 8. Each palette token above is the only colour source; no inline colours are added outside tokens.

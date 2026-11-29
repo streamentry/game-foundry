@@ -47,7 +47,7 @@ The default theme font is used with no custom font files (regular weight).
 | --- | --- |
 | Kicker (`RIPPLE ROOMS / DISTANCE`) | 12 |
 | Title ("Every number leaves space.") | 28 |
-| Heading (`PUZZLE n OF 6 • name`) | 16 |
+| Heading (`PUZZLE n OF 60 • name`) | 16 |
 | Body and rule copy | 15 |
 | Info line (selected room) | 14 |
 | Helper and footnote | 13 to 14 |

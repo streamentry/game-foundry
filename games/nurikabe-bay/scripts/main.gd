@@ -20,9 +20,15 @@ const BORDER = Color("#BBC8BB")
 const LIT_SEA = Color(1.15, 1.2, 1.3)
 const PENDING = Color("#FFFFFF")
 const WHITE = Color("#FFFFFF")
+## Board width budget for a 414-px phone after 18-px side gutters. Tiles shrink
+## with the board side (never below 44 px) and tile numbers stay at least 16 px.
+const BOARD_WIDTH_BUDGET: float = 360.0
+const TILE_MAX: float = 76.0
+const TILE_MIN: float = 44.0
 
 var state: Dictionary = {}
 var level: Dictionary = {}
+var side: int = 4
 var cells: Array = []
 var history: Array = []
 var board_grid: GridContainer
@@ -191,15 +197,19 @@ func _build_ui() -> void:
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
+    side = int(level["size"])
     history.clear()
     for child in board_grid.get_children():
         board_grid.remove_child(child)
         child.queue_free()
     cells.clear()
-    for i in range(16):
+    board_grid.columns = side
+    var tile: float = clampf(floorf((BOARD_WIDTH_BUDGET - 4.0 * (side - 1)) / side), TILE_MIN, TILE_MAX)
+    var number_size: int = clampi(int(tile * 0.36), 16, 27)
+    for i in range(side * side):
         var item := Button.new()
-        item.custom_minimum_size = Vector2(76, 76)
-        item.add_theme_font_size_override("font_size", 27)
+        item.custom_minimum_size = Vector2(tile, tile)
+        item.add_theme_font_size_override("font_size", number_size)
         item.focus_mode = Control.FOCUS_ALL
         item.pressed.connect(_tap.bind(i))
         board_grid.add_child(item)
@@ -302,7 +312,7 @@ func _refresh() -> void:
         int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
-    for id in range(16):
+    for id in range(side * side):
         var item: Button = cells[id]
         var fixed: bool = known.has(id)
         var v: int = int(state["entries"][id])
@@ -318,10 +328,10 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = str(known[id]) if fixed else ("≈" if v == 1 else ("◆" if v == 2 else "·"))
         item.accessibility_name = "Row %d, column %d, %s" % [
-            int(id / 4) + 1, id % 4 + 1,
+            int(id / side) + 1, id % side + 1,
             ("fixed island %d" % known[id]) if fixed else ("sea" if v == 1 else ("island" if v == 2 else "empty"))]
         _tile_style(item, fill, ink)
-    progress_label.text = "%d of 16 squares classified" % decided
+    progress_label.text = "%d of %d squares classified" % [decided, side * side]
     var message: String = Rules.status(level, state["entries"])
     feedback.text = message
     var solved: bool = Rules.complete(level, state["entries"])

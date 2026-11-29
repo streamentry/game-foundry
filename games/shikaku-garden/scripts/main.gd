@@ -210,7 +210,7 @@ func _load_puzzle() -> void:
     cell_buttons.clear()
     var n: int = puzzle["size"]
     grid.columns = n
-    var cell_size: int = 70 if n == 4 else (61 if n == 5 else 52)
+    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 50))
     for r in range(n):
         for c in range(n):
             var cell := Button.new()
