@@ -2,18 +2,19 @@ extends RefCounted
 ## Pure rules for Stillness Detective. No Node, Input or OS-time dependencies.
 ## Time moves only through step(). Every function returns a new Dictionary and
 ## never mutates the state it receives. Rejected calls return ok=false with the
-## original state.
+## original state. Room geometry and clue timings come from the case files.
 
+const Library = preload("res://scripts/case_library.gd")
 const Content = preload("res://scripts/case_content.gd")
 
 const PACES: Array = ["standard", "gentle"]
-## First-prototype saves used "normal" and "slow". "slow" meant 1.5x hold times;
-## it now loads as "gentle", the more forgiving setting.
+## First-prototype saves used "normal" and "slow". They now load as "standard"
+## and "gentle".
 const LEGACY_PACES: Dictionary = {"normal": "standard", "slow": "gentle"}
 const EPSILON: float = 0.000001
-## time_scale: multiplier on every hold time.
+## time_scale: multiplier on every hold time. Gentle is never stricter than
+## Standard on any field (tests/test_rules.gd checks this).
 ## jitter: focus movement in px, measured from where the focus last came to rest.
-##   A focus within this distance of that resting point is not movement.
 ## lift_grace: seconds a finger may be up on WATCH or LEAN without losing progress.
 const PACE_RULES: Dictionary = {
 	"standard": {"time_scale": 1.0, "jitter": 10.0, "lift_grace": 0.25},
@@ -24,9 +25,12 @@ const PACE_RULES: Dictionary = {
 ## single stray and zeroes it on a restless one.
 const RESTLESS_WINDOW: float = 1.5
 const NO_STRAY: float = 999.0
-const STATE_KEYS: Array = ["seed", "pace", "progress", "revealed", "open_note",
+## Seconds of touching in a case without a new clue before hints appear.
+const HINT_FIRST: float = 60.0
+const HINT_LATER: float = 120.0
+const STATE_KEYS: Array = ["case_id", "seed", "pace", "progress", "revealed", "open_note",
 	"prev_touching", "prev_eyes", "options", "solved", "still_at", "released_for",
-	"since_stray"]
+	"since_stray", "touch_seconds"]
 const INPUT_KEYS: Array = ["touching", "focus", "eyes_closed"]
 
 const ADVANCE: String = "advance"
@@ -36,20 +40,24 @@ const HARD: String = "hard"
 
 
 ## A fresh case. The seed only decides the order of the answer options.
-static func new_case(seed_value: int, pace: String = "standard") -> Dictionary:
+static func new_case(seed_value: int, pace: String = "standard", case_id: String = Content.DEFAULT_CASE) -> Dictionary:
+	var spec: Dictionary = _spec_for(case_id)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var options: Array = Content.OPTION_IDS.duplicate()
+	var options: Array = []
+	for option in spec["options"]:
+		options.append(String(option["id"]))
 	for i in range(options.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)
 		var held: Variant = options[i]
 		options[i] = options[j]
 		options[j] = held
 	var progress: Dictionary = {}
-	for id in Content.CLUE_IDS:
-		progress[id] = 0.0
+	for clue in spec["clues"]:
+		progress[String(clue["id"])] = 0.0
 	var clean_pace: String = normalize_pace(pace)
 	return {
+		"case_id": String(spec["id"]),
 		"seed": seed_value,
 		"pace": clean_pace if clean_pace != "" else "standard",
 		"progress": progress,
@@ -60,19 +68,21 @@ static func new_case(seed_value: int, pace: String = "standard") -> Dictionary:
 		"still_at": Content.SETTLE_ANCHOR,
 		"released_for": NO_STRAY,
 		"since_stray": NO_STRAY,
+		"touch_seconds": 0.0,
 		"options": options,
 		"solved": false,
 	}
 
 
 ## Rebuilds a case from saved facts. Holds are never restored.
-static func restore_case(seed_value: int, pace: String, revealed_ids: Array, solved: bool) -> Dictionary:
-	var state: Dictionary = new_case(seed_value, pace)
+static func restore_case(seed_value: int, pace: String, case_id: String, revealed_ids: Array, solved: bool) -> Dictionary:
+	var state: Dictionary = new_case(seed_value, pace, case_id)
+	var spec: Dictionary = _spec(state)
 	var revealed: Array = state["revealed"]
 	for id in revealed_ids:
-		if Content.CLUE_IDS.has(id) and not revealed.has(id):
+		if _clue(spec, String(id)).is_empty() == false and not revealed.has(id):
 			revealed.append(id)
-	state["solved"] = solved and revealed.size() == Content.CLUE_IDS.size()
+	state["solved"] = solved and revealed.size() == (spec["clues"] as Array).size()
 	return state
 
 
@@ -83,33 +93,40 @@ static func normalize_pace(pace: String) -> String:
 	return pace if PACES.has(pace) else ""
 
 
-## Advances every unrevealed clue by dt seconds if its technique is held.
-## input = {touching: bool, focus: Vector2, eyes_closed: bool}.
-## Movement is worked out here from the focus, not supplied by the caller.
+## Advances every eligible, unrevealed clue by dt seconds if its technique is
+## held. input = {touching: bool, focus: Vector2, eyes_closed: bool}. Movement is
+## worked out here from the focus, not supplied by the caller.
 ## Returns {ok: bool, state: Dictionary}.
 static func step(state: Dictionary, dt: float, input: Dictionary) -> Dictionary:
 	if not _valid_state(state) or not _valid_input(input):
 		return _reject(state)
 	if not is_finite(dt) or dt < 0.0 or dt > Content.MAX_DT:
 		return _reject(state)
+	var spec: Dictionary = _spec(state)
 	var frame: Dictionary = _frame(state, dt, input)
 	var next: Dictionary = state.duplicate(true)
 	var progress: Dictionary = next["progress"]
 	var revealed: Array = next["revealed"]
-	for id in Content.CLUE_IDS:
-		if revealed.has(id):
+	var touch_seconds: float = float(state["touch_seconds"])
+	if bool(input["touching"]):
+		touch_seconds += dt
+	for clue in spec["clues"]:
+		var id: String = String(clue["id"])
+		if revealed.has(id) or not _eligible(clue, revealed):
 			continue
-		var verdict: String = _verdict(String(id), frame)
+		var verdict: String = _verdict(spec, clue, frame)
 		if verdict == ADVANCE:
 			progress[id] = float(progress[id]) + dt
-			if float(progress[id]) >= required_seconds(state, String(id)) - EPSILON:
+			if float(progress[id]) >= required_seconds(next, id) - EPSILON:
 				revealed.append(id)
 				next["open_note"] = id
 				progress[id] = 0.0
+				touch_seconds = 0.0
 		elif verdict == SOFT:
 			progress[id] = float(progress[id]) * 0.5
 		elif verdict == HARD:
 			progress[id] = 0.0
+	next["touch_seconds"] = touch_seconds
 	next["prev_touching"] = frame["touching"]
 	next["prev_eyes"] = frame["eyes"]
 	next["still_at"] = frame["still_at"]
@@ -120,14 +137,16 @@ static func step(state: Dictionary, dt: float, input: Dictionary) -> Dictionary:
 
 ## Seconds a clue needs under the current pace.
 static func required_seconds(state: Dictionary, id: String) -> float:
-	var base: float = float(Content.CLUES[id]["seconds"])
+	var clue: Dictionary = _clue(_spec(state), id)
+	if clue.is_empty():
+		return 1.0
 	var rules: Dictionary = PACE_RULES[String(state["pace"])]
-	return base * float(rules["time_scale"])
+	return float(clue["seconds"]) * float(rules["time_scale"])
 
 
 ## 0.0 to 1.0 progress on one clue. Revealed clues report 1.0.
 static func progress_ratio(state: Dictionary, id: String) -> float:
-	if not _valid_state(state) or not Content.CLUE_IDS.has(id):
+	if not _valid_state(state) or _clue(_spec(state), id).is_empty():
 		return 0.0
 	if (state["revealed"] as Array).has(id):
 		return 1.0
@@ -135,26 +154,31 @@ static func progress_ratio(state: Dictionary, id: String) -> float:
 	return clampf(float(progress[id]) / required_seconds(state, id), 0.0, 1.0)
 
 
-## The unrevealed clue with the most progress, or "" when none has started.
+## The eligible, unrevealed clue with the most progress, or "" when none has started.
 static func active_clue(state: Dictionary) -> String:
 	if not _valid_state(state):
 		return ""
 	var best: String = ""
 	var best_ratio: float = 0.0
-	for id in Content.CLUE_IDS:
-		var ratio: float = progress_ratio(state, String(id))
-		if ratio > best_ratio and not (state["revealed"] as Array).has(id):
-			best = String(id)
+	for clue in _spec(state)["clues"]:
+		var id: String = String(clue["id"])
+		if (state["revealed"] as Array).has(id) or not _eligible(clue, state["revealed"]):
+			continue
+		var ratio: float = progress_ratio(state, id)
+		if ratio > best_ratio:
+			best = id
 			best_ratio = ratio
 	return best
 
 
 ## How strongly a focus point is on a target: 1.0 at the centre, 0.0 at twice the radius.
-static func focus_strength(focus: Vector2, target: String) -> float:
-	if not Content.TARGETS.has(target):
+static func focus_strength(state: Dictionary, focus: Vector2, target: String) -> float:
+	var zone: Dictionary = _target(_spec(state), target)
+	if zone.is_empty():
 		return 0.0
-	var distance: float = focus.distance_to(Content.TARGETS[target])
-	return clampf(1.0 - distance / (Content.TARGET_RADIUS * 2.0), 0.0, 1.0)
+	var radius: float = float(zone["r"])
+	var distance: float = focus.distance_to(zone["at"])
+	return clampf(1.0 - distance / (radius * 2.0), 0.0, 1.0)
 
 
 static func revealed_clues(state: Dictionary) -> Array:
@@ -164,7 +188,19 @@ static func revealed_clues(state: Dictionary) -> Array:
 
 
 static func is_complete(state: Dictionary) -> bool:
-	return _valid_state(state) and (state["revealed"] as Array).size() == Content.CLUE_IDS.size()
+	return _valid_state(state) and (state["revealed"] as Array).size() == (_spec(state)["clues"] as Array).size()
+
+
+## Hint stage from touching time spent without a new clue: 0 (none), 1 or 2.
+static func hint_level(state: Dictionary) -> int:
+	if not _valid_state(state):
+		return 0
+	var seconds: float = float(state["touch_seconds"])
+	if seconds >= HINT_LATER:
+		return 2
+	if seconds >= HINT_FIRST:
+		return 1
+	return 0
 
 
 ## Answers the deduction question. option is an index into state.options.
@@ -175,7 +211,7 @@ static func answer(state: Dictionary, option: int) -> Dictionary:
 	var options: Array = state["options"]
 	if option < 0 or option >= options.size():
 		return _answer_reject(state)
-	var correct: bool = String(options[option]) == Content.CORRECT_OPTION
+	var correct: bool = String(options[option]) == String(_spec(state)["correct"])
 	var next: Dictionary = state.duplicate(true)
 	next["solved"] = correct
 	return {"ok": true, "correct": correct, "state": next}
@@ -229,16 +265,15 @@ static func _frame(state: Dictionary, dt: float, input: Dictionary) -> Dictionar
 	}
 
 
-static func _verdict(id: String, frame: Dictionary) -> String:
-	var spec: Dictionary = Content.CLUES[id]
-	var technique: String = String(spec["technique"])
-	var target: String = String(spec["target"])
+static func _verdict(spec: Dictionary, clue: Dictionary, frame: Dictionary) -> String:
+	var technique: String = String(clue["technique"])
+	var target: String = String(clue["target"])
 	if technique == "settle":
 		return _settle_verdict(frame)
 	if technique == "dim":
-		return _dim_verdict(frame, target)
+		return _dim_verdict(spec, frame, target)
 	if technique == "watch" or technique == "lean":
-		return _hold_verdict(frame, target)
+		return _hold_verdict(spec, frame, target)
 	return HARD
 
 
@@ -256,9 +291,9 @@ static func _settle_verdict(frame: Dictionary) -> String:
 	return HARD if bool(frame["was_touching"]) else ADVANCE
 
 
-## Dim: eyes closed and the dot near the clock. Any new tap is a stray.
-static func _dim_verdict(frame: Dictionary, target: String) -> String:
-	if not bool(frame["eyes"]) or not _near(frame["focus"], target):
+## Dim: eyes closed and the dot near the target. Any new tap is a stray.
+static func _dim_verdict(spec: Dictionary, frame: Dictionary, target: String) -> String:
+	if not bool(frame["eyes"]) or not _near(spec, frame["focus"], target):
 		return HARD
 	if bool(frame["tapped"]) or bool(frame["moved"]):
 		return _stray(frame)
@@ -268,12 +303,12 @@ static func _dim_verdict(frame: Dictionary, target: String) -> String:
 ## Watch and lean: finger on the target, focus steady. A lift shorter than the
 ## grace period holds progress; a longer one resets it. A tap that comes back
 ## within the grace period is not a stray unless it is restless.
-static func _hold_verdict(frame: Dictionary, target: String) -> String:
+static func _hold_verdict(spec: Dictionary, frame: Dictionary, target: String) -> String:
 	if bool(frame["moved"]):
 		return _stray(frame)
 	if not bool(frame["touching"]):
 		return HOLD if float(frame["released_for"]) < float(frame["grace"]) else HARD
-	if not _near(frame["focus"], target):
+	if not _near(spec, frame["focus"], target):
 		return HARD
 	if bool(frame["tapped"]) and bool(frame["restless"]):
 		return HARD
@@ -288,16 +323,44 @@ static func _stray(frame: Dictionary) -> String:
 	return HARD if bool(frame["restless"]) else SOFT
 
 
-static func _near(focus: Vector2, target: String) -> bool:
-	return Content.TARGETS.has(target) \
-		and focus.distance_to(Content.TARGETS[target]) <= Content.TARGET_RADIUS
+static func _near(spec: Dictionary, focus: Vector2, target: String) -> bool:
+	var zone: Dictionary = _target(spec, target)
+	return not zone.is_empty() and focus.distance_to(zone["at"]) <= float(zone["r"])
+
+
+## A clue with an "after" waits until that clue is in the notebook.
+static func _eligible(clue: Dictionary, revealed: Array) -> bool:
+	var after: String = String(clue.get("after", ""))
+	return after == "" or revealed.has(after)
+
+
+static func _spec_for(case_id: String) -> Dictionary:
+	var spec: Dictionary = Library.get_case(case_id)
+	if spec.is_empty():
+		spec = Library.get_case(Content.DEFAULT_CASE)
+	return spec
+
+
+static func _spec(state: Dictionary) -> Dictionary:
+	return _spec_for(String(state.get("case_id", "")))
+
+
+static func _clue(spec: Dictionary, id: String) -> Dictionary:
+	var index: Dictionary = spec["clue_index"]
+	return index[id] if index.has(id) else {}
+
+
+static func _target(spec: Dictionary, name: String) -> Dictionary:
+	var targets: Dictionary = spec["targets"]
+	return targets[name] if targets.has(name) else {}
 
 
 static func _valid_state(state: Dictionary) -> bool:
 	for key in STATE_KEYS:
 		if not state.has(key):
 			return false
-	return PACES.has(state["pace"])
+	return PACES.has(state["pace"]) and typeof(state["case_id"]) == TYPE_STRING \
+		and not Library.get_case(String(state["case_id"])).is_empty()
 
 
 static func _valid_input(input: Dictionary) -> bool:
