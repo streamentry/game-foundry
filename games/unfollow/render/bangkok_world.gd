@@ -62,7 +62,10 @@ func build() -> void:
 	key.light_color = Color("#ffe0ba")
 	key.light_energy = 0.85
 	key.rotation_degrees = Vector3(-52, -32, 0)
-	key.shadow_enabled = false # mobile-safe; actor contact shadows are batched separately
+	key.shadow_enabled = true # Only static architecture casts real shadows.
+	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	key.directional_shadow_max_distance = 60.0
+	key.shadow_bias = 0.08
 	add_child(key)
 	road = MeshInstance3D.new()
 	road.name = "WetRoad"
@@ -80,11 +83,11 @@ func build() -> void:
 		cube(Vector3(x * 6.04, 0.08, 0), Vector3(0.16, 0.16, 29), Color("#a9a18c"))
 		for i in 28:
 			cube(Vector3(x * 7.7, 0.07, -13.5 + float(i)), Vector3(3.1, 0.025, 0.025), Color("#485958"))
-		for i in 5:
-			var z := -13.2 + float(i) * 5.8 + (0.8 if side == 1 else 0.0)
-			shophouse(x, z, i)
+		var blocks: Array[float] = [-12.6, -2.6, 2.6, 12.6]
+		for i in blocks.size():
+			shophouse(x, blocks[i], i)
 		for i in 3:
-			var z := -9.8 + float(i) * 9.4
+			var z: float = [-12.4, 0.0, 12.4][i]
 			stall(x, z, i)
 		tuktuk(x, 1.6 if side == -1 else 4.7)
 	for i in 18:
@@ -99,9 +102,9 @@ func build() -> void:
 		cube(Vector3(side * (5.2 + float(i % 3) * 0.12), 0.009, z), Vector3(0.10 + float(i % 4) * 0.07, 0.012, 0.4 + float(i % 5) * 0.24), Color("#415a6b") if i % 3 != 0 else Color("#765568"))
 	for p in [Vector2(83, 410), Vector2(637, 390), Vector2(82, 885), Vector2(638, 910)]:
 		community(P.ground(p))
-	B.fill(B.batch(self, "Architecture", B.box(), B.material(), box_t.size()), box_t, box_c)
-	B.fill(B.batch(self, "FoliageAndProduce", B.round_mesh(), B.material(), round_t.size()), round_t, round_c)
-	B.fill(B.batch(self, "ColumnsAndPlanters", B.cylinder(), B.material(), post_t.size()), post_t, post_c)
+	B.fill(B.batch(self, "Architecture", B.box(), B.material(), box_t.size(), true), box_t, box_c)
+	B.fill(B.batch(self, "FoliageAndProduce", B.round_mesh(), B.material(), round_t.size(), true), round_t, round_c)
+	B.fill(B.batch(self, "ColumnsAndPlanters", B.cylinder(), B.material(), post_t.size(), true), post_t, post_c)
 	B.fill(B.batch(self, "LanternsAndSigns", B.box(), B.material(true), light_t.size()), light_t, light_c)
 	# Original geometry only. Free generation arrays after immutable upload.
 	box_t.clear()
@@ -114,12 +117,15 @@ func build() -> void:
 	light_c.clear()
 
 func shophouse(side: float, z: float, index: int) -> void:
-	var x := side * 10.35
+	var x := side * 10.0
 	var h := 2.9 + float(index % 3) * 0.55
-	var front := side * 8.74
+	var front := side * 8.39
 	var color := WALLS[(index + (1 if side > 0 else 0)) % WALLS.size()]
 	cube(Vector3(x, h * 0.5, z), Vector3(3.0, h, 4.3), color)
 	cube(Vector3(x, h + 0.12, z), Vector3(3.2, 0.24, 4.5), color.darkened(0.3))
+	# Roof parapet and compact water tank add readable height silhouettes.
+	cube(Vector3(front, h + 0.30, z), Vector3(0.17, 0.22, 4.4), color.lightened(0.15))
+	post(Vector3(x - side * 0.70, h + 0.48, z - 0.8), Vector3(0.60, 0.68, 0.60), Color("#647c87"))
 	cube(Vector3(front, 0.18, z), Vector3(0.14, 0.32, 4.3), INK)
 	for floor_index in 2:
 		var y := 1.0 + float(floor_index) * 1.3
