@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const CONFLICT_PREFIXES: Array = ["A 2×2", "Two numbered islands", "An island has more"]
 const PAPER = Color("#F7F6EE")
@@ -37,6 +39,7 @@ var heading: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 var reduce_toggle: CheckButton
@@ -178,6 +181,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     controls.add_child(undo_button)
     controls.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
+    controls.add_child(hint_button)
     column.add_child(controls)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
@@ -240,19 +246,43 @@ func _tap(id: int) -> void:
     if Rules.clues_by_cell(level).has(id):
         return
     motion.press(cells[id])
+    _set_entry(id, (int(state["entries"][id]) + 1) % 3)
+
+## One classification change through the undo history. Taps and hints both use it.
+func _set_entry(id: int, value: int) -> void:
     var was_complete: bool = Rules.complete(level, state["entries"])
     var before_islands: Dictionary = Rules.sized_islands(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    var next_value: int = (int(state["entries"][id]) + 1) % 3
-    if not Progress.update(state, id, next_value):
+    if not Progress.update(state, id, value):
         history.pop_back()
         return
     _save()
     _refresh()
     motion.pop(cells[id])
     _react(id, was_complete, before_islands)
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = str(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 func _react(id: int, was_complete: bool, before_islands: Dictionary) -> void:
     if _is_conflict(Rules.status(level, state["entries"])):
@@ -335,11 +365,14 @@ func _refresh() -> void:
         _tile_style(item, fill, ink)
     progress_label.text = "%d of %d squares classified" % [decided, side * side]
     var message: String = Rules.status(level, state["entries"])
-    feedback.text = message
     var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        message += " " + HintLog.solved_note(str(int(state["level"])))
+    feedback.text = message
     var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(message) else INK)
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     prev_button.disabled = int(state["level"]) == 0
     next_button.disabled = not Progress.can_advance(state)
 

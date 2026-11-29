@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
@@ -42,6 +44,7 @@ var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -189,6 +192,9 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one number."
+    actions.add_child(hint_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
@@ -212,6 +218,7 @@ func _cell(label:String,size_px:int,action:Callable)->Button:
 func _load_level(direction:int=0)->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     selected=-1
     for child in holder.get_children():
         holder.remove_child(child)
@@ -293,13 +300,19 @@ func _select(index:int)->void:
 
 func _enter(value:int)->void:
     if selected<0 or selected>=state["entries"].size():return
-    if int(state["entries"][selected])==value:return
+    _set_entry(selected,value)
+
+## The one move path for typed digits, the keypad and Hint reveals (undoable).
+func _set_entry(index:int,value:int)->void:
+    if index<0 or index>=state["entries"].size():return
+    if int(state["entries"][index])==value:return
+    selected=index
     var before:Array=state["entries"].duplicate()
     history.append(before.duplicate())
     if history.size()>60:history.pop_front()
-    if not Progress.update(state,selected,value):
+    if not Progress.update(state,index,value):
         history.pop_back()
-        if selected<cells.size():motion.shake(cells[selected])
+        if index<cells.size():motion.shake(cells[index])
         return
     _save()
     _animate_entry(before,value)
@@ -333,14 +346,44 @@ static func _full(entries:Array,group:Array)->bool:
         if int(entries[index])==0:return false
     return true
 
+## Hint: the first press points at a wrong digit or at the row and column to look at;
+## the second press (same board) fills in one digit through _set_entry.
+func _hint()->void:
+    var index:int=int(state["level"])
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
+    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    if action=="reveal":
+        var cell_index:int=int(hint["cells"][0])
+        _set_entry(cell_index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):_say(str(hint["reveal_text"]))
+        cells[cell_index].grab_focus()
+        return
+    if action=="mistake":
+        selected=int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected],0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap",self)
+    elif action=="nudge":
+        for i in hint["area"]:motion.pulse(cells[int(i)],0.08)
+        Feedback.play("tap",self)
+    _say(str(hint["text"]))
+
+## Status line for hint text: ink colour, never the error colour.
+func _say(text:String)->void:
+    feedback.text=text
+    feedback.add_theme_color_override("font_color",INK)
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
@@ -411,7 +454,10 @@ func _refresh()->void:
             _style(item,SOFT if known.has(i) else WHITE,INK,i==selected)
         progress_label.text="%d/4 bottom stones filled"%filled
         preview.text="The pyramid uses adjacent sums; numbers above update as you build."
-    feedback.text=Rules.status(level,state["entries"])
+    var status_text:String=Rules.status(level,state["entries"])
+    if Rules.complete(level,state["entries"]) and HintLog.used(str(int(state["level"])))>0:
+        status_text+=" "+HintLog.solved_note(str(int(state["level"])))
+    feedback.text=status_text
     # Colour supports the text cue; the words alone already carry the meaning.
     var tone:Color=INK
     if Rules.complete(level,state["entries"]):tone=SUCCESS
@@ -421,6 +467,7 @@ func _refresh()->void:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()
     undo_button.disabled=history.is_empty()
+    hint_button.disabled=Rules.complete(level,state["entries"])
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0
 

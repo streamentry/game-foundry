@@ -79,7 +79,7 @@ printed-puzzle, not as default UI.
   `ink` serif. Normal, hover (`#F6F0DE` fill), pressed (`selected`), focus (3 px navy ring),
   disabled not used (open cells are always selectable).
 - **Selected cell:** `selected` fill, 3 px navy border.
-- **Peer cell:** `peer` fill; applies to the selected cell's across and down runs.
+- **Peer cell:** `peer` fill plus a 2 px `ink_muted` outline (a shape cue, not tint alone); applies to the selected cell's across and down runs.
 - **Clue tile (non-editable):** `clue` fill, `clue_ink` text, no border; the sums stacked as
   "↓ n" over "→ n".
 - **Keypad digit:** primary style: `accent` fill, `accent_ink` text. Hover `#D9B25E`, pressed
@@ -171,4 +171,81 @@ the board; nothing flashes.
 | next / previous level | quiet airy sweep | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Kakuro Compass gives an adult who enjoys crossing sums a calm, honest puzzle with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the two sums on a crossing  (clue tiles: ↓ down, → across)
+        |
+        v
+decide: tap a white square  --->  Compass lists the digits still possible
+        |                         for its across and down runs
+        v
+act: type 1–9 (keypad or keyboard), Erase, Undo or Restart
+        |
+        v
+feedback: the digit pops; a run that can no longer work shakes and
+          its status line says so; a finished run sweeps gold
+        |
+        v
+solve: every run is complete and correct  --->  banner, sweep, burst
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd` (the only rules are the sums and "no repeated digit within one run", both on from board 1). The order changes board size and run length, not the rules.
+
+| Boards | Size | Open squares | Longest run | What is new |
+| --- | --- | --- | --- | --- |
+| 1–8 | 5×5 | 7–8 | 3 | Teaching range. 3-square runs first appear at board 1 (First crossing). |
+| 9–14 | 6×6 | 8–9 | 4 | 6×6 board and 4-square runs first appear at board 9 (Quiet sums), together. |
+| 15–16 | 6×6 | 8 | 2 | Pair-only boards (Tin roof, Long shadow): every run is two squares. |
+| 17–32 | 6×6 | 8–10 | 3–4 | Mixed run lengths; the largest 6×6 board is 10 squares (Wide meadow onward). |
+| 33–37 | 7×7 | 12 | 3–4 | 7×7 first appears at board 33 (Open ledger). |
+| 38 | 7×7 | 12 | 2 | Pair-only (Owl hollow). |
+| 39–60 | 7×7 | 12–18 | 3–5 | 5-square runs first appear at board 39 (Pearl crossing); pair-only again at 43 (Field of sums); board 60 (Dawn crossing) is the largest at 18 squares. |
+
+- **Introduce → test → combine:** not met as the checklist describes. The new run length and the new board size arrive with other changes in the same board, never alone. Pair-only boards come after the size is already in use; they are not a lone first teach.
+- **Breathers:** none are designated, so the order has no easier board every 8–10 levels. The pair-only boards (15, 16, 38, 43) are the nearest candidates, but they cluster (16 to 38 is 22 boards apart, 38 to 43 is 5), not on a steady rhythm.
+- **Depth (one new idea every 8–12 levels):** met for 1–9 (size, then run length). Not met from board 10 to 32 (24 boards with no new size) or from board 40 to 60 (no new run length after board 39).
+- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 8–14 characters, drawn from everyday places and seasons (harbor, orchard, meadow, lantern, winter). The data has no named packs, so there is no chapter structure yet.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 5×5 | 8 | 3 | 24 min |
+| 6×6 | 24 | 5 | 120 min |
+| 7×7 | 28 | 7 | 196 min |
+| **Total** | **60** | | **340 min ≈ 5.7 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 4.3 hours (roughly 260 minutes) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. Matching the target at this mix would need about 106 boards, or about 10 minutes on average per board. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one shows a mistake (a wrong digit is named, the board does not change), or else the run to look at (its target and row or column), or, on a second press of the same board, fills one correct square through the normal move path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; the saved journey, its position and its unlocked boards are never written while the daily board is open. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not reachable with 60 boards, so Every Board stands in for it.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` when `_on_solved()` runs (once per solve); the solved branch of `_refresh()`. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
 
