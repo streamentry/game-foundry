@@ -19,5 +19,17 @@ namespace Evergrove.Core
             string stop = last == '.' || last == '!' || last == '?' ? "" : ".";
             return trimmed + stop + ShownBelow;
         }
+
+        /// <summary>
+        /// Vision run 20261129-2001, idea 3: the heading over the three village choices when a family plays
+        /// together at one table. It is an invitation, never a claim that anyone helped.
+        /// Pure: a table of one (or fewer) or any language other than English gives null, so the caller keeps
+        /// its own localised heading.
+        /// </summary>
+        public static string Heading(int tablePlayers, bool english)
+        {
+            if (!english || tablePlayers < 2) return null;
+            return "Choose together";
+        }
     }
 }

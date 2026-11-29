@@ -98,11 +98,60 @@ printed-puzzle, not as default UI.
 - **Idle:** first open cell selected, all others `surface`.
 - **Selected:** gold tint, thick navy border; inspector shows its runs.
 - **Related / peer:** `peer` fill on the cells of the selected across and down runs.
-- **Conflict:** the cell's run text turns `error` with "!"; the selected cell shakes once.
+- **Conflict:** every open cell of a run that can no longer be completed gets a 3 px `error`
+  border; its clue tile shows "!" after that sum (for example "→16!"); the status line names the
+  run and the reason ("! Across 16 in row 2 conflicts: a digit repeats." or "…these digits cannot
+  reach 16."); screen-reader names add "conflict". The selected cell shakes once. Logic:
+  `Rules.conflicts()` / `Rules.conflict_reason()`.
 - **Completed group:** a run whose cells are all filled and sum correctly gets a gold sweep
   across its cells and the status line says "Across N complete" or "Down N complete".
 - **Solved:** all runs complete, banner "All crossing sums agree. You solved this puzzle!",
   board sweep, and one celebration burst.
+
+## 6a. Help, undo and settings (run 20261129-2003)
+
+- **Hint** (edit row, `scripts/hints.gd`, pure): selects one square and explains why, never
+  enters a digit. Order: conflict first ("Start here: …"), then a square whose crossing sums leave
+  one digit, then "only place" (a run needs digit d and only one of its squares can hold d), else
+  the square with the fewest choices ("3 or 5"). Forced steps match the reference on all 60 boards
+  (`tests/test_hints.gd`); forced steps alone finish 17 of 60 boards, the rest need the "fewest
+  choices" nudge, so the hint does not yet trace a full deduction path for every board (G3/G8
+  partial).
+- **Undo** keeps 50 steps (`scripts/undo_stack.gd`) and re-selects the square it changed.
+  **Restart** is undoable: it pushes the board onto the undo stack and says "Board cleared. Undo
+  brings your digits back." A 1,000-operation seeded stress test checks entries after every step
+  (`tests/test_undo.gd`).
+- **Larger text** toggle (beside Reduce motion), saved as `larger_text` in `user://settings.json`
+  (older files without the key load as off). Normal / larger px: cell digit 24 / 30, clue 16 / 18,
+  body 16 / 19, inspector title 17 / 19, title 29 / 33, keypad 22 / 26, buttons 17 / 19. The 7×7
+  board measures ≤ 382 px wide at larger text (`tests/test_settings.gd`).
+
+## 6b. Level plan and chapters
+
+Six chapters of ten boards (`scripts/chapters.gd`). The heading shows "Chapter n · name • board k
+of 10" above the board name. Solving the 10th, 20th … 50th board shows a calm milestone line
+("✓ Chapter complete: … is open."); board 60 shows a closing line. No streaks, nothing is lost.
+
+| Chapter | Boards | Grid | Open squares | Designer reading (not player-measured) |
+| --- | --- | --- | --- | --- |
+| Harbor Mornings | 1–10 | 5×5 (1–8), 6×6 (9–10) | 7–8 | Two-square runs; one crossing at a time. Boards 9–10 introduce the 6×6 frame. |
+| Lantern Streets | 11–20 | 6×6 | 8 | Split runs and stepped shapes; read both sums at each crossing. |
+| Orchard Rows | 21–30 | 6×6 | 8–10 | Longer runs (3–4 squares); "only place" reasoning starts to matter. |
+| Mill and Market | 31–40 | 6×6 (31–32), 7×7 | 10–12 | 7×7 frame introduced at board 33 with familiar density (breather). |
+| Ridge and Ferry | 41–50 | 7×7 | 12–13 | Several runs share squares; candidates must be combined. |
+| Lighthouse Evenings | 51–60 | 7×7 | 13–18 | Densest boards; board 60 has 18 open squares. |
+
+Ramp evidence is solver-measured (open squares, board size), not player-measured (D3 unknown).
+Rest beats (L6) are approximate: the first board of each new grid size (9, 33) keeps the previous
+density. No new rule type is added after board 1 (Kakuro has one rule); depth comes from run
+length and crossings (G6 partial).
+
+## 6c. Events worth measuring (E2, design intent only)
+
+No analytics code exists and none is added without a privacy review. If store-level or
+consented measurement is ever added, these are the events: first launch, board start (index),
+board solve (index, hints used), board leave unsolved, hint pressed (kind), restart, undo after
+restart, larger text on/off, chapter milestone shown.
 
 ## 7. Motion system
 

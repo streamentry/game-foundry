@@ -1263,6 +1263,7 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 - **Second Arrow:** the seed now varies First Arrow spacing (pairs, steady, lulls), Second Arrow counts, speed and paths, and labels. Over 20 seeds the absorb-and-dissolve policy wins every Slow run (75–99 s to win, 12–18 cleared) and dodging loses every run. **Remaining:** stakes barely vary (every Slow win ends at steadiness 19; Normal lows 18.4–19), so careful play is rarely at risk.
 - **Ripples:** a placement enumerator now measures every scenario. Scene 1 was redesigned as two interacting threads. Measured over 3,840 placements each: Bread Day 213 full / 194 partial, Rain at the Well 16 / 75, Fair Day 52 / 45; full solutions are 0.4–5.5% of placements.
 - **Still unknown:** on-screen rendering of the new UI states, device behaviour and 40+ player response; no game here has been played by a person.
+- **2026-11-29 Kakuro Compass (game-improve 20261129-2003):** shipped hint (correct on 60 boards; forced steps alone finish 17/60, so G8 is partial), on-board conflict marks, undoable restart with 1,000-op undo stress test, Larger text setting, six chapters with milestones, level plan and event list in DESIGN.md. Headless tests only; no device, rendering or 40+ player evidence. Log: `docs/game-improve-runs/20261129-2003-kakuro-compass.md`.
 
 ## 2026-11-29 — Ten merge-grid games finished to the per-game launch-quality bar (GF-101–GF-110)
 
