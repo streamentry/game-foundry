@@ -55,7 +55,7 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 | --- | --- | --- | --- |
 | Eyebrow | 16 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
 | Title | 27 px | bold (default) | Puzzle headline |
-| Heading | 16 px | regular | "PUZZLE n OF 60 • name" and preview |
+| Heading | 16 px | regular | "PUZZLE n OF 120 • name" and preview |
 | Body / instruction | 16 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |
@@ -185,55 +185,58 @@ broken rule instead of punishing it. Audience: adults 40+; primary band to test:
 
 ## Level plan
 
-All 60 boards are 4×4 with one unique solution (`test_levels.gd`), so board size never changes.
-Difficulty is solver effort (QA checklist L6). `tools/levelgen/renzoku-meadow.py` `difficulty()`
-counts the legal partial placements a row-major backtracking search makes over the whole board
-(no early stop), checking the givens, the Latin rows and columns, and the edge rule against
-already-filled neighbours (left and up). `games/renzoku-meadow/tests/test_breathers.gd` counts the
-same nodes and asserts the breather rule. Clue counts (one given plus dots) are a proxy only; no
-board has been timed or solved by a player.
+All 120 boards are 4×4 with one unique solution (`test_levels.gd`), so board size never changes.
+The board space is widened to one, two or three givens (`tools/levelgen/renzoku-meadow.py`
+`make_candidates()`): a board is any dot pattern with 1–3 givens whose solution is unique under
+the full rules. Boards with no givens are impossible: every dot pattern is shared by two or four
+complete grids, so a pattern alone never fixes the answer.
 
-**Order.** `breather_order()` is a fixed permutation of the 60 boards. Board 1 is the easiest board
-(kept where it is if already among the three easiest). Boards 9, 18, 27, 36, 45 and 54 are the next
-easiest scores, which makes them breathers. The other boards keep ascending score order. Ties break
-on the board name. Names travel with their boards. `--reorder` reorders the file in place; a plain
-run of the generator prints the same order.
+**Core.** Every board has the Latin rule and "a dot means the two digits differ by one". Board 1
+uses one given and no idea. Features covering 60% or more of the candidates are core, not ideas:
+endpoint (a 1 or 4 given on a dotted square, 71%), a straight run of two dots (68%), a square
+touched by three dots (66%), three givens (80%), and a run of three dots in a line (68%).
 
-**Breathers.** Board 9 scores 17, 18 scores 17, 27 scores 17, 36 scores 18, 45 scores 19 and 54
-scores 20. Each is below the mean of the four boards before it and below the board after it
-(`test_breathers.gd`). Board 1 is Gentle Terrace (16, 13 clues), the easiest board in the catalogue.
+**Ideas.** An idea is a tag a board carries from its data (`scripts/level_plan.gd` `ideas_in()`,
+mirrored in `tools/levelgen/renzoku-meadow.py` `tags_of()`). Twelve ideas are below the 60%
+threshold. `negative` is ablation-checked: the board has two or more solutions when the no-dot
+rule is removed, so the player must use it. The other eleven are data features (density bands,
+given positions, and dot patterns); they are not ablation-checked.
 
-| Levels | Scores (node count) | Clues per board (givens + dots) | Notes |
-| --- | --- | --- | --- |
-| 1–10 | 16–25 | 10–17 | 1 (16); 9 breather (17) |
-| 11–20 | 17–28 | 13–21 | 18 breather (17) |
-| 21–30 | 17–30 | 7–17 | 21 has 7 clues; 27 breather (17) |
-| 31–40 | 18–37 | 7–21 | 36 breather (18); 31, 37, 40 at 7 clues |
-| 41–50 | 19–44 | 10–19 | 45 breather (19) |
-| 51–60 | 20–74 | 7–16 | 54 breather (20); 56–59 at 7 clues; 60 is the hardest (74) |
+| Board | Idea introduced | Meaning |
+| --- | --- | --- |
+| 4 | two_givens | two given digits |
+| 14 | corner_given | a given digit in a corner square |
+| 23 | centre_given | a given digit in a central square |
+| 33 | negative | the no-dot rule is needed (ablation) |
+| 43 | three_chains | three straight runs of two dots |
+| 52 | two_junctions | two squares each touched by three dots |
+| 62 | sparse | eight or fewer dots |
+| 71 | border_dense | eight or more dots along the outer edge |
+| 81 | centre_dots3 | three or more dots joining central squares |
+| 91 | dense | fourteen or more dots |
+| 100 | very_sparse | six or fewer dots |
+| 110 | very_dense | eighteen or more dots |
 
-Every board has exactly one given. The givens never change, so the only twist the order has is
-dot density and solver effort. Levels with 8 dots or fewer: 21, 31, 37, 40, 52, 56, 57, 58, 59.
+Boards 1–3 use no idea. Each introduced idea appears on the next two boards (`test_level_plan.gd`).
+Introductions are 9 to 10 boards apart, and the last is at board 110 (within the last 12). Boards
+1 to 3 are the only ones with no idea; the plan has a 12-board gap limit, which the 9–10 spacing
+meets.
 
-**Rules and twists, first appearance.** Both edge rules arrive together on board 1: a dot means
-"differs by exactly one" and an undotted edge means "not consecutive". No board teaches one of
-them alone. Every board has a dot pattern, so the not-consecutive rule is always present as well.
+**Breathers.** Boards 9, 18, …, 117 (13 of them) score 22, the easiest in the catalogue, and each is
+below the mean of the four boards before it and below the board after it (`test_breathers.gd`,
+windows 8–10 through 116–118). Board 1 scores 22 and is among the three easiest.
 
-**Gap against introduce → test → combine.** The order has no lone-rule lesson. A fix would add a
-board whose dots are all present and whose undotted edges are the only constraint, but such a
-board may not have a unique solution, so each candidate must pass `test_levels.gd` first. Not
-done in this pass.
+**Ramp.** Non-breather boards rise from about 23 to 56 nodes in order of solver effort, with no
+single jump. Two consecutive boards share a dot pattern in two places (44 and 45); the strict
+variety rule could not be kept there because the ideas introduced so far fit only that pattern.
 
-**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 words each (average 2.0). Examples:
-Meadow Gate, Four Winds, Final Field.
+**Names.** 120 names, all distinct (asserted in `test_levels.gd`), two words each.
 
 ## Content runway
 
 - Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
-- 60 boards × 5 min ≈ **5 hours** of first solves.
-- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 5 hours**, or
-  about 60 more boards at the same length.
-- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
+- 120 boards × 5 min = **600 minutes** (10 hours) of first solves. This meets the L7 target.
+- Today's board repeats the same 120 boards (the index cycles every 120 days), so it adds no new
   content to the runway.
 
 ## Hints, daily board and badges
@@ -245,7 +248,7 @@ Meadow Gate, Four Winds, Final Field.
   square through the normal move path, so Undo takes it back. Reveals are counted per board and
   shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
 - **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Previous /
-  Next. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local date.
+  Next. It opens the board `Daily.index_for(today, 120)`, the same for everyone on that local date.
   Opening it does not change the journey level, the unlocked boards or the journey entries; Next
   and Previous are off while it is open; `Back to my boards` returns to the journey board.
   Today's entries are kept in memory for the app session only. A solve calls `Daily.record_solve`,
@@ -255,7 +258,7 @@ Meadow Gate, Four Winds, Final Field.
   streak are saved in `user://daily.json`.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
   board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board
-  (all 60). Checklist P4 lists 100; the 60-board catalogue cannot reach it, so Every Board stands in.
+  (all 120). Checklist P4 lists 100; the 120-board catalogue can now reach it, but no 100 badge exists, so Every Board stands in.
   The line under the heading shows earned badges and the next goal, joined by "  •  ". A badge is
   never removed, even if a solve is undone.
 
