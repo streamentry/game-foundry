@@ -3,7 +3,7 @@ extends SceneTree
 ## be turned into the other by a rotation or reflection of the square. Cage ids are
 ## interchangeable labels, so cages are renamed by order of first appearance. Targets
 ## and operators are NOT interchangeable: 6× is not 6+. Each board gets a canonical key:
-## the smallest key over all eight symmetries. All 60 keys must be distinct.
+## the smallest key over all eight symmetries. All COUNT keys must be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

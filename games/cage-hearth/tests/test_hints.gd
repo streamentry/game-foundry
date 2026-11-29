@@ -19,7 +19,7 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
-    var watchdog := create_timer(60.0)
+    var watchdog := create_timer(180.0)
     watchdog.timeout.connect(func() -> void:
         push_error("hint test watchdog")
         quit(1))

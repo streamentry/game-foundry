@@ -2,13 +2,12 @@ extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is the number of
 ## legal partial placements a row-major backtracking search makes over the whole board
 ## (no early stop), the same count as tools/levelgen/cage-hearth.py `difficulty()`.
-## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, 26-28, 35-37,
-## 44-46, 53-55 must hold a breather: a board scoring below the mean of the four
-## boards before it and below the board after.
+## Board 1 must be among the 3 easiest, and each window 9k-1 .. 9k+1 (k = 1 .. COUNT/9:
+## 8-10, 17-19, ..., 125-127 for 130 boards) must hold a breather: a board scoring below
+## the mean of the four boards before it and below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
 const N: int = 4
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
 
 var count: int = 0
 var errors: int = 0
@@ -123,8 +122,11 @@ func _initialize() -> void:
     ascending.sort()
     expect(int(scores[0]) <= int(ascending[2]), "board 1 is among the 3 easiest (score %d)" % int(scores[0]))
 
+    var windows: Array = []
+    for k in range(1, floori(float(Factory.COUNT) / 9.0) + 1):
+        windows.append([9 * k - 1, 9 * k + 1])
     var found: Array = []
-    for window in WINDOWS:
+    for window in windows:
         var hit: int = -1
         for number in range(window[0], window[1] + 1):
             if _is_breather(scores, number - 1):
