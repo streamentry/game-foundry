@@ -5,6 +5,8 @@ const Rules = preload("res://scripts/rules.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://monsoon-arcology_v1.json"
 const MAX_BEST_SCORE: int = 1000000000
+## Text size choices for the "Text size" control. Saves without the key use 1.0.
+const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 
 
 ## A fresh save: new run from `seed_value`, zero bests, motion as the device default.
@@ -14,6 +16,7 @@ static func fresh(seed_value: int) -> Dictionary:
 		"best_score": 0,
 		"best_tier": 0,
 		"reduce_motion": false,
+		"text_scale": 1.0,
 		"game": Rules.new_game(seed_value),
 	}
 
@@ -37,8 +40,31 @@ static func validated(raw: Variant, seed_value: int) -> Dictionary:
 		"best_score": int(d["best_score"]),
 		"best_tier": int(d["best_tier"]),
 		"reduce_motion": bool(d["reduce_motion"]),
+		"text_scale": _text_scale_or_default(d.get("text_scale")),
 		"game": game,
 	}
+
+
+## Missing or unknown text sizes fall back to 100 percent without discarding the save.
+static func _text_scale_or_default(value: Variant) -> float:
+	if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
+		return 1.0
+	return nearest_text_scale(float(value)) if TEXT_SCALES.has(float(value)) else 1.0
+
+
+## The closest allowed text size to `value`.
+static func nearest_text_scale(value: float) -> float:
+	var best: float = 1.0
+	for choice in TEXT_SCALES:
+		if absf(float(choice) - value) < absf(best - value):
+			best = float(choice)
+	return best
+
+
+## The next size in the cycle 100 -> 125 -> 150 -> 100.
+static func next_text_scale(current: float) -> float:
+	var index: int = TEXT_SCALES.find(nearest_text_scale(current))
+	return float(TEXT_SCALES[(index + 1) % TEXT_SCALES.size()])
 
 
 static func load_saved(seed_value: int) -> Dictionary:

@@ -1,12 +1,13 @@
 extends Control
 ## Custom-drawn ridge. Draws the state it is given and reports taps in board
-## units (the centre is zero, one unit is the radius of the outer ring).
+## units (the centre is zero, one unit is the radius of the outer ring). Drags
+## that start on the board are consumed here, so they never scroll the page.
 
 signal tapped(board_point: Vector2)
 
 const Rules = preload("res://scripts/second_arrow_rules.gd")
+const Palette = preload("res://scripts/palette.gd")
 
-const BACKGROUND: Color = Color("1f2a2e")
 const RING: Color = Color("33474c")
 const RIM: Color = Color("4d676c")
 const POOL: Color = Color("3e6259")
@@ -14,12 +15,25 @@ const STEADY: Color = Color("8fb8a8")
 const FIRST: Color = Color("e8c872")
 const SECOND: Color = Color("d98c6a")
 const HOT: Color = Color("e0533d")
-const INK: Color = Color("f4f1e8")
-const LABEL_SIZE: int = 22
 const LABEL_LIMIT: int = 12
+## Word rectangles drawn this frame, so overlapping words are skipped.
+var _label_rects: Array = []
 const UNIT_SHARE: float = 0.42
+## A mouse click this soon after a touch is the same tap, emulated by the OS.
+const EMULATED_MOUSE_MS: int = 250
 
+var font_px: int = Palette.BODY_PX
+## Reduce motion (from settings): arrows are drawn and tapped on straight paths
+## from their approach angle. The rules never read this flag.
+var reduce_motion: bool = false
+## Drags that started on the board and were consumed here (tests read this).
+var drags_consumed: int = 0
 var _state: Dictionary = {}
+var _last_touch_ms: int = -100000
+
+
+func _ready() -> void:
+	add_to_group("board")
 
 
 func set_state(state: Dictionary) -> void:
@@ -36,20 +50,40 @@ func _unit() -> float:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var mouse := event as InputEventMouseButton
+	if event is InputEventScreenDrag:
+		_consume()
+		return
 	var touch := event as InputEventScreenTouch
-	if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
-		tapped.emit(to_board(mouse.position))
+	if touch != null:
+		if touch.pressed:
+			_last_touch_ms = Time.get_ticks_msec()
+			tapped.emit(to_board(touch.position))
 		accept_event()
-	elif touch != null and touch.pressed:
-		tapped.emit(to_board(touch.position))
+		return
+	var mouse := event as InputEventMouseButton
+	if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
+		if mouse.pressed and Time.get_ticks_msec() - _last_touch_ms > EMULATED_MOUSE_MS:
+			tapped.emit(to_board(mouse.position))
 		accept_event()
+
+
+## Board-unit position of an arrow as drawn and tapped. With reduce motion the
+## curve and sway are ignored; the radius and approach angle stay the same.
+func arrow_point(arrow: Dictionary) -> Vector2:
+	if reduce_motion:
+		return Vector2.from_angle(float(arrow["base"])) * float(arrow["r"])
+	return Rules.arrow_offset(arrow)
+
+
+func _consume() -> void:
+	drags_consumed += 1
+	accept_event()
 
 
 func _draw() -> void:
 	var centre: Vector2 = size * 0.5
 	var unit: float = _unit()
-	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, size), Palette.BACKGROUND)
 	for ring in [0.35, 0.65]:
 		draw_arc(centre, float(ring) * unit, 0.0, TAU, 96, RING, 2.0)
 	draw_arc(centre, Rules.RIM_RADIUS * unit, 0.0, TAU, 128, RIM, 4.0)
@@ -57,10 +91,11 @@ func _draw() -> void:
 	if _state.is_empty():
 		return
 	_draw_steadiness(centre, unit)
-	_draw_incoming(centre, unit)
 	var labels: bool = (_state["arrows"] as Array).size() <= LABEL_LIMIT
+	_label_rects = []
 	for arrow in _state["arrows"]:
 		_draw_second(arrow, centre, unit, labels)
+	_draw_incoming(centre, unit)
 
 
 func _draw_steadiness(centre: Vector2, unit: float) -> void:
@@ -73,7 +108,8 @@ func _draw_steadiness(centre: Vector2, unit: float) -> void:
 func _draw_incoming(centre: Vector2, unit: float) -> void:
 	if not _state["incoming"]:
 		return
-	var tip: Vector2 = centre + Vector2(0.0, -Rules.RIM_RADIUS * unit * 1.08)
+	## Drawn inside the ring so it stays on the board at every size.
+	var tip: Vector2 = centre + Vector2(0.0, -Rules.RIM_RADIUS * unit * 0.97)
 	var triangle: PackedVector2Array = PackedVector2Array([
 		tip + Vector2(-16.0, -20.0), tip + Vector2(16.0, -20.0), tip + Vector2(0.0, 4.0),
 	])
@@ -82,12 +118,17 @@ func _draw_incoming(centre: Vector2, unit: float) -> void:
 		Rules.first_label(int(_state["incoming_label"])),
 		Rules.seconds_until_landing(_state),
 	]
-	draw_string(ThemeDB.fallback_font, tip + Vector2(-180.0, -30.0), text,
-		HORIZONTAL_ALIGNMENT_CENTER, 360.0, LABEL_SIZE, INK)
+	var font: Font = ThemeDB.fallback_font
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
+	var label_at: Vector2 = tip + Vector2(-width * 0.5, 40.0)
+	draw_rect(Rect2(label_at + Vector2(-8.0, -font_px), Vector2(width + 16.0, font_px * 1.5)),
+		Color(Palette.BACKGROUND, 0.9))
+	draw_string(ThemeDB.fallback_font, tip + Vector2(-180.0, 40.0), text,
+		HORIZONTAL_ALIGNMENT_CENTER, 360.0, font_px, Palette.INK)
 
 
 func _draw_second(arrow: Dictionary, centre: Vector2, unit: float, labels: bool) -> void:
-	var position: Vector2 = centre + Rules.arrow_offset(arrow) * unit
+	var position: Vector2 = centre + arrow_point(arrow) * unit
 	var label_index: int = int(arrow["label"])
 	if Rules.is_hot(arrow):
 		_draw_diamond(position, HOT)
@@ -96,8 +137,20 @@ func _draw_second(arrow: Dictionary, centre: Vector2, unit: float, labels: bool)
 	else:
 		draw_rect(Rect2(position - Vector2(13.0, 13.0), Vector2(26.0, 26.0)), SECOND)
 	if labels:
-		draw_string(ThemeDB.fallback_font, position + Vector2(-110.0, 40.0),
-			Rules.second_label(label_index), HORIZONTAL_ALIGNMENT_CENTER, 220.0, LABEL_SIZE, INK)
+		_draw_second_label(position, Rules.second_label(label_index))
+
+
+## Draws an arrow's word under it unless it would overlap a word already drawn
+## this frame (small boards); the shape alone still marks the arrow.
+func _draw_second_label(position: Vector2, text: String) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
+	var rect := Rect2(position + Vector2(-width * 0.5, 40.0 - font_px), Vector2(width, font_px * 1.2))
+	for other in _label_rects:
+		if rect.intersects(other):
+			return
+	_label_rects.append(rect)
+	draw_string(font, position + Vector2(-110.0, 40.0), text, HORIZONTAL_ALIGNMENT_CENTER, 220.0, font_px, Palette.INK)
 
 
 func _draw_diamond(position: Vector2, color: Color) -> void:
@@ -106,4 +159,4 @@ func _draw_diamond(position: Vector2, color: Color) -> void:
 		position + Vector2(0.0, 18.0), position + Vector2(-18.0, 0.0),
 	])
 	draw_colored_polygon(points, color)
-	draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), INK, 2.0)
+	draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), Palette.INK, 2.0)

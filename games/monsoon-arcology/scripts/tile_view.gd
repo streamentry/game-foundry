@@ -11,9 +11,14 @@ const EMPTY_FILL: Color = Color("#D5E0CC")
 const EMPTY_EDGE: Color = Color("#A9BBA0")
 const INK: Color = Color("#1D3A2F")
 const FONT_SIZE: int = 16
+const NAME_SCALE_CAP: float = 1.25
+const COLUMNS: int = 4
 
 var kind: String = ""
 var tier: int = 0
+var index: int = -1
+var note: String = ""
+var text_scale: float = 1.0
 var draw_count: int = 0
 var _style: StyleBoxFlat
 
@@ -25,20 +30,27 @@ func _ready() -> void:
 	_style.set_border_width_all(2)
 
 
-## kind is "" for an empty cell, otherwise "plant" or "water".
-func set_cell(new_kind: String, new_tier: int) -> void:
+## kind is "" for an empty cell, otherwise "plant" or "water". `cell_index` is the
+## board position (0 to 15) used for the accessible name; `cell_note` adds a state word.
+func set_cell(new_kind: String, new_tier: int, cell_index: int = -1, cell_note: String = "") -> void:
 	kind = new_kind
 	tier = new_tier
+	index = cell_index
+	note = cell_note
 	accessibility_name = describe()
 	queue_redraw()
 
 
 func describe() -> String:
-	if kind == "":
-		return "Empty cell"
+	var body: String = "empty"
 	if kind == "water":
-		return "Water"
-	return "%s, tier %d" % [NAMES[tier], tier]
+		body = "Water"
+	elif kind == "plant":
+		body = "%s, tier %d" % [NAMES[tier], tier]
+	var where: String = ""
+	if index >= 0:
+		where = "Row %d, column %d: " % [floori(float(index) / COLUMNS) + 1, index % COLUMNS + 1]
+	return where + body + (", " + note if note != "" else "")
 
 
 func _draw() -> void:
@@ -55,16 +67,34 @@ func _draw() -> void:
 	_style.border_color = INK
 	draw_style_box(_style, box)
 	var font: Font = get_theme_default_font()
-	draw_string(font, Vector2(8, 22), "Tier %d" % tier, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, INK)
+	_draw_badge(font)
+	# Names stop growing at 125 percent: an 82 px tile cannot hold 150 percent
+	# names without breaking words. The accessible name always has the full name.
+	var name_size: int = roundi(FONT_SIZE * minf(text_scale, NAME_SCALE_CAP))
 	var label: String = "Water" if kind == "water" else NAMES[tier]
-	draw_multiline_string(font, Vector2(4, size.y * 0.78), label, HORIZONTAL_ALIGNMENT_CENTER,
-		size.x - 8, FONT_SIZE, 2, INK)
-	var center: Vector2 = Vector2(size.x * 0.5, size.y * 0.46)
-	var radius: float = size.x * 0.16
+	var wrap_width: float = size.x - 6.0
+	var block: Vector2 = font.get_multiline_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, wrap_width, name_size)
+	var top: float = size.y - 6.0 - block.y
+	draw_multiline_string(font, Vector2(3, top + font.get_ascent(name_size)), label, HORIZONTAL_ALIGNMENT_CENTER,
+		wrap_width, name_size, 2, INK)
+	var center: Vector2 = Vector2(size.x * 0.62, size.y * 0.42)
+	var radius: float = size.x * 0.12
 	if kind == "water":
 		_draw_wave(center, radius)
 	else:
 		_draw_glyph(center, radius)
+
+
+## Tier number in a small ink badge at the top-left corner.
+func _draw_badge(font: Font) -> void:
+	var fs: int = roundi(FONT_SIZE * text_scale)
+	var r: float = maxf(size.x * 0.19, float(fs) * 0.62)
+	var center: Vector2 = Vector2(4.0 + r, 4.0 + r)
+	draw_circle(center, r, INK)
+	var text_value: String = str(tier)
+	var width: float = font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, Vector2(center.x - width * 0.5, center.y + fs * 0.35), text_value,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, WATER_FILL if kind == "water" else Color.WHITE)
 
 
 func _draw_wave(c: Vector2, r: float) -> void:

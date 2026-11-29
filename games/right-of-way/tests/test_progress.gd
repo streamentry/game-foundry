@@ -2,6 +2,7 @@ extends SceneTree
 ## Save/load tests: round trip, atomic write, and rejection of tampered data.
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Settings = preload("res://scripts/settings.gd")
 var checks: int = 0
 var failures: int = 0
 
@@ -98,6 +99,24 @@ func _initialize() -> void:
 	expect(int(Progress.load_saved()["best"]) == 0, "empty file loads as fresh")
 	write_raw(json_of(good))
 	expect(int(Progress.load_saved()["best"]) == 52, "valid file reloads after garbage")
+
+	# Display settings: defaults, text size validation, and old files without text_scale.
+	expect(Settings.validated(null)["text_scale"] == 1.0 and not bool(Settings.validated(null)["reduce_motion"]),
+		"no settings file means motion on and 100% text")
+	expect(is_equal_approx(float(Settings.validated({"reduced_motion": true})["text_scale"]), 1.0),
+		"an old settings file without text_scale defaults to 100%")
+	expect(bool(Settings.validated({"reduced_motion": true})["reduce_motion"]), "the original reduced_motion key is still read")
+	expect(is_equal_approx(float(Settings.validated({"reduced_motion": true, "text_scale": 1.25})["text_scale"]), 1.25),
+		"a supported text size is kept")
+	expect(is_equal_approx(float(Settings.validated({"text_scale": 3.0})["text_scale"]), 1.0), "an unsupported text size falls back to 100%")
+	expect(is_equal_approx(float(Settings.validated({"text_scale": "big"})["text_scale"]), 1.0), "a text size that is not a number falls back to 100%")
+	expect(not bool(Settings.validated({"reduced_motion": "yes"})["reduce_motion"]), "a non-boolean reduced motion setting is off")
+	expect(Settings.save(true, 1.5), "settings save to disk")
+	var back: Dictionary = Settings.load_saved()
+	expect(bool(back["reduce_motion"]) and is_equal_approx(float(back["text_scale"]), 1.5), "settings round-trip through the file")
+	expect(Settings.valid_scale(1.0) == 1.0 and Settings.valid_scale(null) == 1.0, "valid_scale never returns an unlisted size")
+	if FileAccess.file_exists(Settings.FILE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.FILE_PATH))
 
 	cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])

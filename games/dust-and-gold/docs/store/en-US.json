@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "game_slug": "dust-and-gold",
+  "source_note": "MM-001 prototype; not yet played by adults 40+.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Dust & Gold",
+    "subtitle": "Tend a garden that ages",
+    "description": "Tend a small garden of tiles. Place Stone, Reed or Pool on an open square, one tile per turn. Every tile ages each turn: it is new, then aging, then turns to grey dust that blocks its square. Each garden has a target and a limited number of placements. Reach the target to open the next garden. Sixty gardens grow from 4 by 4 to 6 by 6, some with holes. Points banked from sweeping unlock palettes. Works offline. No account, no ads, no timers.",
+    "keywords": "garden,tile,puzzle,placement,palette,offline,logic,quiet",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/dust-and-gold/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Dust & Gold",
+    "short_description": "Tend a garden of aging tiles. Sixty gardens, offline.",
+    "full_description": "Tend a small garden of tiles. Place Stone, Reed or Pool on an open square, one tile per turn. Every tile ages each turn: it is new, then aging, then turns to grey dust that blocks its square. Each garden has a target and a limited number of placements. Reach the target to open the next garden. Sixty gardens grow from 4 by 4 to 6 by 6, some with holes. Points banked from sweeping unlock palettes. Works offline. No account, no ads, no timers.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/dust-and-gold/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.dustandgold",
+    "package_id": "com.streamentry.dustandgold",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "apple_id": null,
+    "play_app_id": null,
+    "audience_fit_45_plus": "unknown",
+    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

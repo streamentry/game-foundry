@@ -9,7 +9,7 @@ Research status: prototype. Age fit not validated for adults 40+. Demand unknown
 ## Three adjectives
 
 - **Brisk**: one swipe, one turn, no timer.
-- **Legible**: every tile carries a name, a glyph and a tier number, and the Heat meter shows a number.
+- **Legible**: every tile carries a name, a drawn shape and a tier number, and the Heat meter shows a number.
 - **Harbour-warm**: navy night water, cream paper tiles and brass trim; a sunset of heat from sand to red.
 
 ## Type scale
@@ -23,7 +23,11 @@ Font: Godot default (Open Sans-family) for all text. No custom font files, so th
 | Stat | 18 px | regular | Score, Heat number |
 | Body / buttons | 16 to 17 px | regular | Subtitle, status, tiles, How-to text, buttons |
 
-Nothing is smaller than 16 px. Buttons use 17 px.
+Nothing is smaller than 16 px at 100%. Buttons use 17 px.
+
+Text size: 100%, 125% or 150%, chosen on the game screen and saved with the other settings. Every font size is the base size times the choice (`Catalog.px`). Above 100% the score, footer and text-size rows stack and the screen scrolls; the board keeps its 4 by 4 shape, and a tile name shrinks only when one of its words would break mid-word, never below 16 px.
+
+Glyphs: the built-in font has no geometric symbols, so tile shapes are drawn (`scripts/glyph_shape.gd`): circle, square, up and down and side triangles, diamond, star, plus, sparkle. `tests/test_glyphs.gd` checks every displayable character against the built-in font.
 
 ## Colors (hex)
 
@@ -38,7 +42,7 @@ Nothing is smaller than 16 px. Buttons use 17 px.
 | BRASS | #E8B95A | Title in overlays, special-tile trim, heat pips at low heat |
 | TILE_INK | #141C26 | Text on crime tiles |
 | EMPTY_FILL | #2A3B50 | Empty square |
-| Tier 1 | #F2E8D5 | Pickpocket |
+| Tier 1 | #F2E8D5 | Petty Theft |
 | Tier 2 | #EED9A8 | Smash & Grab |
 | Tier 3 | #E8C36B | Joyride |
 | Tier 4 | #F0A45A | Boost Car |
@@ -84,15 +88,16 @@ The tier 6 to 8 fills sit close to 4.8:1. They pass, but only just; any future p
 ## Spacing
 
 - Screen gutter 16 px on each side. Column separation 6 px.
-- Board: 4 by 4 squares of 88 px with 6 px gaps, inside a 6 px frame.
+- Board: 4 by 4 squares of 86 px with 6 px gaps, inside a 6 px frame. The board is 374 px wide so the screen never scrolls sideways at phone width, scrollbar included.
 - Controls: arrow buttons 68 by 50 px (touch target above 48 px). Side buttons 50 px tall.
-- Full-screen layout fits 783 px of content at phone width, under the 896 px canvas minus the iPhone safe-area insets.
+- Full-screen layout at 100% text needs 770 px of content (title, score row, board, status, controls, text size, footer). The tightest phone canvas (375 by 812) leaves 793 px after safe-area insets; `qa_capture.gd` checks this.
 
 ## Motion
 
 - Slide: none. The board changes on the turn; this keeps the turn readable. (Each move has a short pop on tiles that changed.)
 - Pop: changed tiles scale from 84% to 100% over 160 ms with a back-out ease.
-- No-op swipe: board tints warm for 200 ms.
+- No-op swipe: board tints warm and fades back over 200 ms (sine ease-out).
+- Every tween ends at its exact rest value (`tests/test_access.gd`).
 - Reduce motion: switches off pop and tint. The Reduce-motion toggle sits on the footer row and persists.
 - No looping animation, no screen shake, no particles.
 
@@ -113,14 +118,16 @@ Original abstract mark, drawn by `tools/make_icon.py` with Pillow. Harbour-navy 
 
 ## Screenshots
 
-Not captured. This environment runs headless and has no GPU or display to render frames, so no screenshots exist yet. Capture set required before any review: compact iPhone, large iPhone, Android phone, plus How-to and game-over overlays. Tests verify layout arithmetic, not appearance.
+Captured by `tools/qa_capture.gd` in a windowed run: 20 PNGs in `docs/screenshots/` (five phone and tablet sizes, portrait and landscape, at 100% and 150% text). Both contact sheets were reviewed by eye. The How-to and game-over cards were rendered once at 414 by 896 and checked by eye; they are not in the 20 shots. Not captured: a notched iPhone or Android device.
 
 ## Accessibility
 
-- Text 16 px or larger. Contrast table above.
-- Tiles use name, glyph and tier number. Color is never the only cue; Special tiles also carry a brass border.
+- Text 16 px or larger at 100%; a Text size control (100%, 125%, 150%) with 48 px targets.
+- Tiles use name, drawn shape and tier number. Color is never the only cue; Special tiles also carry a brass border, and the selected text size has a brass border.
+- Every button has a screen-reader name. Each board cell is named by row, column and content, for example "Row 2, column 3: Joyride, tier 3" or "Row 1, column 1: empty" (`tests/test_access.gd`).
+- Debug builds only: `QA_AUTOPLAY=<n>` drives n real touch swipes for simulator checks; it is inert otherwise.
 - Swipe is never the only route: on-screen arrows (68 by 50 px) and keyboard arrows or WASD also work. Undo is unlimited; Restart asks first.
 - No timer, no account, no ads, no network.
 - Reduce motion toggle; the core game needs no motion to read.
 - How-to panel explains each rule in plain words.
-- Button accessibility names are set for screen readers. Not tested with VoiceOver or TalkBack.
+- Not tested with VoiceOver or TalkBack on a device.

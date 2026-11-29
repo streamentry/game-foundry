@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "game_slug": "note-and-dissolve",
+  "source_note": "Mental-noting recognition prototype (MM-004); demand, adults 40+ fit and playtests not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Note & Dissolve",
+    "subtitle": "Name the drifting thoughts",
+    "description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.",
+    "keywords": "recognition,labels,attention,courtyard,offline,puzzle,sessions",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/note-and-dissolve/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Note & Dissolve",
+    "short_description": "Name drifting thoughts as they cross the ring.",
+    "full_description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/note-and-dissolve/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.noteanddissolve",
+    "package_id": "com.streamentry.noteanddissolve",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "apple_id": null,
+    "play_app_id": null,
+    "audience_fit_45_plus": "unknown",
+    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

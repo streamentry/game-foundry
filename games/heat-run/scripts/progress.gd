@@ -2,6 +2,7 @@ extends RefCounted
 ## Local, offline, versioned save for Heat Run. Any invalid file falls back to
 ## a fresh run with best 0 and the default settings. Writes are atomic.
 const Rules = preload("res://scripts/rules.gd")
+const Catalog = preload("res://scripts/catalog.gd")
 
 const VERSION: int = 1
 const FILE_PATH: String = "user://heat-run_v1.json"
@@ -9,7 +10,7 @@ const MAX_BEST: int = 1000000000
 
 
 static func fresh(seed_value: int) -> Dictionary:
-	return {"version": VERSION, "best": 0, "reduce_motion": false,
+	return {"version": VERSION, "best": 0, "reduce_motion": false, "text_scale": 1.0,
 		"game": Rules.new_game(seed_value, {})}
 
 
@@ -28,7 +29,17 @@ static func parse(raw: Variant) -> Dictionary:
 	if game.is_empty() or int(game["score"]) > int(data["best"]):
 		return {}
 	return {"version": VERSION, "best": int(data["best"]),
-		"reduce_motion": bool(data["reduce_motion"]), "game": game}
+		"reduce_motion": bool(data["reduce_motion"]), "text_scale": _text_scale_of(data), "game": game}
+
+
+## Saves from before the text size setting have no key: they get 100%.
+## An unknown value is reset to 100% rather than discarding the run.
+static func _text_scale_of(data: Dictionary) -> float:
+	var raw: Variant = data.get("text_scale", null)
+	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
+		return 1.0
+	var value: float = float(raw)
+	return value if Catalog.valid_scale(value) else 1.0
 
 
 static func validated(raw: Variant, seed_value: int) -> Dictionary:

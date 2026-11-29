@@ -1,27 +1,35 @@
 # Slowstep (MM-009)
 
-Godot 4.7.2 prototype for research, not a release; demand and 40+ age fit not validated.
+Status: Godot 4.7.2 playtest-ready prototype, **not release approved**. Demand, adults 40+ fit and device behaviour are not validated. See `docs/playtest.md` and the QA checklist in `docs/game-qa-master-checklist.md`.
 
-Slowstep is a walking-meditation (kinhin) cadence game. Each accepted step paints a brush stroke onto a generated ink-wash landscape. Steady, even steps paint clean strokes. Rushed or uneven steps smudge the painting. The walk ends after a set number of steps, and the result shows the painting with clean strokes and smudges only. There is no score, streak or step ranking.
+Slowstep is a walking-meditation cadence game. Each step paints a brush mark on an ink-wash landscape. Steady, even steps paint clean strokes. Rushed or uneven steps smudge the painting. A walk ends after a set number of steps. Finished walks are kept in a gallery where you can open and look at them again. There is no score, streak or step ranking.
 
 ## How to play
 
-- Tap **Step** (or press the space bar) once for each slow step.
-- Keep the steps even. The Normal pace expects one step every 1.2 to 2.5 seconds; Slow expects 2.0 to 3.6 seconds.
-- Rushing or sudden changes in rhythm smudge the painting. Smudges never end the walk.
-- Every fifth clean step shows one short prompt, such as "Notice something blue." Only one prompt shows at a time.
-- **App switched** simulates leaving the app, which smudges the painting.
-- Pace and Restart start a new walk. The walk is saved between launches.
-
-## Scope of this prototype
-
-Steps are simulated by taps. The prototype does not request GPS, pedometer or motion permissions and does not use the network. The rules take timestamps as input, so a real step sensor could feed the same calls later.
+- Choose a walk length before you begin: **Short** (20 steps), **Medium** (40) or **Long** (80). The length locks once the walk has started.
+- Tap **Step**, or press the space bar, each time your foot lands. Each step paints the next piece of a landscape in ink, starting from blank paper.
+- A clean, even step inks its piece. A loose step washes it in grey. A rushed or uneven step leaves a grey blot where its piece would have gone.
+- Leaving the app (switching away or pausing it) during a walk also leaves a blot.
+- **New walk** starts the next walk after a finished one. Once a walk has started, its length is shown as a label.
+- **Menu** holds the pace for new walks (Normal or Slow), text size (100%, 125%, 150%), Reduce motion, **Restart this walk** (asks first: the painting so far is lost), the Gallery and How to play.
+- In the **Gallery**, open a painting to see it redrawn from its saved steps. **Delete painting** asks for confirmation and cannot be undone. The Gallery keeps the last 60 walks.
+- Each walk paints a different picture: hills, a river, a forest edge, a coast, a village or a mountain pass. The same walk always repaints identically from its saved steps.
 
 ## Safety note for any future real version
 
 - The real version must encourage looking up, not at the screen. Prompts should be heard or felt as much as read.
 - It must never prompt, vibrate or ask for attention while the player is crossing a road or near traffic.
 - Sensor use would need its own privacy review and explicit permission. This prototype has none of it.
+
+## Scope of this prototype
+
+Steps are simulated by taps. The prototype does not request GPS, pedometer, motion or microphone access, makes no network calls and includes no analytics or accounts. The save file is `user://slowstep_save.json` on the device. The rules take timestamps as input, so a real step sensor could feed the same calls later.
+
+## Layout
+
+- Portrait: header, painting, message, progress, Step, then walk options.
+- Landscape: painting on the left, controls on the right in their own scroll area.
+- Overlays and scroll areas follow the Godot safe area (`scripts/safe_area.gd`). Tested at 320×568 through 1366×1024, at 100% and 150% text.
 
 ## Verify
 
@@ -30,18 +38,31 @@ Run from `games/slowstep/` (the Godot binary is at `/Volumes/SSD/godot-4.7.2/God
 ```sh
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 timeout 180 $G --headless --path . --editor --import --quit
-timeout 180 $G --headless --path . --script res://tests/test_rules.gd
-timeout 180 $G --headless --path . --script res://tests/test_progress.gd
-timeout 180 $G --headless --path . --script res://tests/test_scene.gd
+for t in tests/test_*.gd; do timeout 300 $G --headless --path . --script res://$t; echo "exit $?"; done
 ```
 
-Each test prints a summary line such as `Slowstep rules: N checks, M failures` and exits 0 only when M is 0.
+Screenshots (not headless; needs a GPU, about two minutes). `tests/capture_gallery.gd` saves one Gallery view the same way:
 
-## Not built yet
+```sh
+timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- "$PWD/docs/screenshots"
+```
 
-- Real step sensing, with a privacy and permission review
-- Real device checks for touch, screen reader use and one-handed play
-- Adult 40+ playtesting for pace, legibility and prompt wording
-- Sound, haptics and reduced-motion settings
-- Landscape and tablet layouts
-- Store listing, icon and release build
+Each test prints a summary line such as `Slowstep rules: 57 checks, 0 failures` and exits 0 only when there are no failures. The suites:
+
+- `test_rules.gd`: cadence bands, rushed and erratic steps, the twist on one seed, prompts, timestamps, app switches and replay.
+- `test_walks.gd`: walk lengths and seeds, the twist on ten seeds at all three lengths (both paces), Slow never stricter than Normal on six or more traces, prompt spacing, heavy walks and the hint threshold, six landscape families.
+- `test_copy.gd`: How to play names controls only and contains no hidden-rule word; prompts stay clear of those words; hints appear only after repeated heavy walks; the store draft is within limits.
+- `test_progress.gd`: save round trip, resume after restart, gallery limit of 60, redraw from saved records, delete, corrupt and wrong-typed files, version 1 migration and future versions.
+- `test_scene.gd`: controls and their names, Step and the space bar, leaving the app (focus-out and pause notifications) smudging only during a walk, restart behind a confirm, length as a label during a walk, settings, Reduce motion, finishing a walk into the gallery, redraw, delete with confirmation, relaunch, and a touch drag over the painting that must not scroll the page.
+- `test_contrast.gd`: every text colour pair in `scripts/palette.gd` is at least 4.5:1.
+- `test_layout.gd`: ten viewports at 100% and 150% text, buttons at least 48 px and not overlapping, fonts at least 16 px, text not cut off.
+- `test_fold.gd`: the board and primary controls fit on the first screen at 100%, and the board stays at least 40% visible at 150%.
+
+## Not validated
+
+- Real-device touch, screen reader use (VoiceOver, TalkBack), notched screens and one-handed play. The Godot 4.7.2 simulator library is x86_64 only, so device items are blocked.
+- Adults 40+ playtests for pace, legibility, prompt wording and whether the timing effect is found unaided.
+- Demand, search terms and store performance.
+- Sound and haptics are not built.
+- Store icon and screenshots are not made; the export uses the Godot default icon.
+- Translations: none. The store copy is English only and not reviewed by the account owner.

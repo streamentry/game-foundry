@@ -6,8 +6,16 @@ const Catalog = preload("res://scripts/catalog.gd")
 const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 
+## Order used by the QA helpers and the debug autoplay when looking for a move.
+const SWIPE_ORDER: Array = ["left", "up", "right", "down"]
+const QA_SEED: int = 20261129
+const AUTOPLAY_STEP_SECONDS: float = 0.3
+const AUTOPLAY_SWIPE_PX: float = 140.0
+const AUTOPLAY_DRAG_STEPS: int = 6
+
 var data: Dictionary = {}
 var game: Dictionary = {}
+var text_scale: float = 1.0
 var board: BoardView
 var score_label: Label
 var heat_label: Label
@@ -16,19 +24,26 @@ var best_label: Label
 var status_label: Label
 var undo_button: Button
 var reduce_check: CheckButton
+var text_buttons: Dictionary = {}
 var pad: Dictionary = {}
 var how_root: Control
 var over_root: Control
 var over_label: Label
 var confirm: ConfirmationDialog
+var autoplay_running: bool = false
+var autoplay_made: int = 0
 var _shown: Array = []
+## True after qa_reset: QA runs never write the player's save file.
+var _qa_session: bool = false
 
 
 func _ready() -> void:
 	data = Progress.load_saved(_new_seed())
 	game = data["game"]
+	text_scale = float(data["text_scale"])
 	_build_ui()
 	_refresh(false)
+	_start_debug_autoplay()
 
 
 ## Public entry for swipes, arrows and keys. Returns true when the board moved.
@@ -59,6 +74,42 @@ func restart_run() -> void:
 	_shown = []
 	_commit()
 	_refresh(false)
+
+
+## QA hook: a fresh deterministic run. It keeps the saved best and settings in
+## memory and never writes the save file for the rest of this screen's life.
+func qa_reset(seed_value: int) -> void:
+	_qa_session = true
+	how_root.visible = false
+	confirm.hide()
+	game = Rules.new_game(seed_value, {})
+	_shown = []
+	_refresh(false)
+
+
+## QA hook: the same path as the Text size buttons.
+func qa_set_text_scale(value: float) -> void:
+	set_text_scale(value)
+
+
+## QA hook: n changing moves through the normal move path. Stops at game over.
+func qa_play_moves(n: int) -> void:
+	var made: int = 0
+	while made < n and not bool(game["over"]):
+		var dir: String = _changing_direction()
+		if dir == "" or not apply_direction(dir):
+			break
+		made += 1
+
+
+## Sets the text size, saves it with the other settings and rebuilds the screen.
+func set_text_scale(value: float) -> void:
+	if not Catalog.valid_scale(value):
+		return
+	text_scale = value
+	data["text_scale"] = value
+	_persist()
+	_rebuild_ui()
 
 
 func _input(event: InputEvent) -> void:
@@ -95,11 +146,27 @@ func _overlay_open() -> bool:
 	return how_root.visible or over_root.visible or confirm.visible
 
 
+func _changing_direction() -> String:
+	for dir in SWIPE_ORDER:
+		if Rules.changed(game, Rules.apply_move(game, {"dir": dir})):
+			return dir
+	return ""
+
+
 func _commit() -> void:
 	data["game"] = game
 	data["best"] = maxi(int(data["best"]), int(game["score"]))
-	if not Progress.save(data):
+	if not _persist():
 		push_warning("Heat Run could not save this run on the device.")
+
+
+## Writes the save unless this is a QA session.
+func _persist() -> bool:
+	return true if _qa_session else Progress.save(data)
+
+
+func _px(base: int) -> int:
+	return Catalog.px(base, text_scale)
 
 
 func _refresh(animate: bool) -> void:
@@ -118,6 +185,8 @@ func _refresh(animate: bool) -> void:
 	status_label.text = str(game["note"])
 	undo_button.disabled = (game["history"] as Array).is_empty()
 	reduce_check.set_pressed_no_signal(motion_on)
+	for value in text_buttons:
+		(text_buttons[value] as Button).set_pressed_no_signal(absf(float(value) - text_scale) < 0.001)
 	over_label.text = "No slide can move a tile.\nScore %d. Best %d." % [int(game["score"]), int(data["best"])]
 	over_root.visible = bool(game["over"])
 
@@ -125,7 +194,18 @@ func _refresh(animate: bool) -> void:
 func _toggle_motion(on: bool) -> void:
 	data["reduce_motion"] = on
 	board.reduce_motion = on
-	Progress.save(data)
+	_persist()
+
+
+func _rebuild_ui() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	heat_pips = []
+	pad = {}
+	text_buttons = {}
+	_build_ui()
+	_refresh(false)
 
 
 func _build_ui() -> void:
@@ -142,22 +222,22 @@ func _build_ui() -> void:
 	var margin: MarginContainer = MarginContainer.new()
 	scroll.add_child(margin)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for kv in [["margin_left", 16], ["margin_right", 16], ["margin_top", 12], ["margin_bottom", 12]]:
+	for kv in [["margin_left", 16], ["margin_right", 16], ["margin_top", 8], ["margin_bottom", 8]]:
 		margin.add_theme_constant_override(kv[0], kv[1])
 	var column: VBoxContainer = VBoxContainer.new()
 	margin.add_child(column)
-	column.add_theme_constant_override("separation", 6)
-	column.add_child(_label("Heat Run", 30, Catalog.INK, false))
-	column.add_child(_label("A caper in Port Saltmere. Merge the jobs.", 16, Catalog.MUTED))
+	column.add_theme_constant_override("separation", 4)
+	column.add_child(_label("Heat Run", _px(30), Catalog.INK, false))
 	column.add_child(_score_row())
 	board = BoardView.new()
-	board.build()
+	board.build(text_scale)
 	board.swipe_requested.connect(apply_direction)
 	column.add_child(board)
-	status_label = _label("", 16, Catalog.INK)
-	status_label.custom_minimum_size = Vector2(0, 44)
+	status_label = _label("", _px(16), Catalog.INK)
+	status_label.custom_minimum_size = Vector2(0, 44.0 * text_scale)
 	column.add_child(status_label)
 	column.add_child(_controls_row())
+	column.add_child(_text_size_row())
 	column.add_child(_footer_row())
 	_build_how_panel()
 	_build_over_panel()
@@ -167,50 +247,68 @@ func _build_ui() -> void:
 	confirm.ok_button_text = "Restart run"
 	confirm.cancel_button_text = "Keep playing"
 	confirm.confirmed.connect(restart_run)
+	confirm.get_ok_button().accessibility_name = "Restart run"
+	confirm.get_cancel_button().accessibility_name = "Keep playing"
 	add_child(confirm)
 
 
-func _score_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	score_label = _label("", 18, Catalog.INK, false)
-	row.add_child(score_label)
-	var spacer: Control = Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-	heat_label = _label("", 18, Catalog.INK, false)
-	row.add_child(heat_label)
+## Stacked above 100% text so no row is wider than the screen.
+func _score_row() -> BoxContainer:
+	score_label = _label("", _px(18), Catalog.INK, false)
+	var right: HBoxContainer = HBoxContainer.new()
+	right.add_theme_constant_override("separation", 10)
+	heat_label = _label("", _px(18), Catalog.INK, false)
+	right.add_child(heat_label)
 	var pips: HBoxContainer = HBoxContainer.new()
 	pips.add_theme_constant_override("separation", 4)
 	for i in range(Rules.HEAT_LIMIT):
 		var pip: ColorRect = ColorRect.new()
-		pip.custom_minimum_size = Vector2(18, 14)
+		pip.custom_minimum_size = Vector2(14, 14)
 		pip.color = Catalog.PIP_OFF
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pip)
 		heat_pips.append(pip)
-	row.add_child(pips)
-	return row
+	right.add_child(pips)
+	return _row([score_label, null, right], text_scale > 1.0, 8)
 
 
-func _controls_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+func _row(items: Array, stacked: bool, sep: int) -> BoxContainer:
+	var box: BoxContainer = VBoxContainer.new() if stacked else HBoxContainer.new()
+	box.add_theme_constant_override("separation", sep)
+	for item in items:
+		if item == null:
+			var spacer: Control = Control.new()
+			spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			box.add_child(spacer)
+		else:
+			box.add_child(item)
+	return box
+
+
+## Arrow pad beside the side buttons at 100% text. At larger text the side
+## buttons drop below the pad so nothing is pushed off the right edge.
+func _controls_row() -> BoxContainer:
+	var stacked: bool = text_scale > 1.0
+	var row: BoxContainer = VBoxContainer.new() if stacked else HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8 if stacked else 12)
 	var arrows: GridContainer = GridContainer.new()
 	arrows.columns = 3
 	arrows.add_theme_constant_override("h_separation", 6)
 	arrows.add_theme_constant_override("v_separation", 6)
+	if stacked:
+		arrows.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var layout: Array = [["", ""], ["Up", "up"], ["", ""], ["Left", "left"], ["", ""],
 		["Right", "right"], ["", ""], ["Down", "down"], ["", ""]]
 	for item in layout:
 		if str(item[1]) == "":
 			var gap: Control = Control.new()
-			gap.custom_minimum_size = Vector2(68, 50)
+			gap.custom_minimum_size = Vector2(68, 50 * text_scale)
 			arrows.add_child(gap)
 			continue
 		var direction: String = str(item[1])
 		var arrow: Button = _button(str(item[0]), apply_direction.bind(direction))
-		arrow.custom_minimum_size = Vector2(68, 50)
+		arrow.custom_minimum_size = Vector2(68, 50 * text_scale)
+		arrow.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if stacked else Control.SIZE_FILL
 		arrow.accessibility_name = "Slide %s" % direction
 		pad[direction] = arrow
 		arrows.add_child(arrow)
@@ -219,31 +317,41 @@ func _controls_row() -> HBoxContainer:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 6)
 	undo_button = _button("Undo", undo_last)
+	undo_button.accessibility_name = "Undo last move"
 	side.add_child(undo_button)
-	side.add_child(_button("Restart", confirm_restart))
-	side.add_child(_button("How to play", _show_how.bind(true)))
+	side.add_child(_named(_button("Restart", confirm_restart), "Restart run"))
+	side.add_child(_named(_button("How to play", _show_how.bind(true)), "How to play"))
 	row.add_child(side)
 	return row
 
 
-func _footer_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	best_label = _label("", 16, Catalog.MUTED, false)
-	row.add_child(best_label)
-	var spacer: Control = Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+func _text_size_row() -> BoxContainer:
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for value in Catalog.TEXT_SCALES:
+		var percent: int = roundi(float(value) * 100.0)
+		var option: Button = _button("%d%%" % percent, set_text_scale.bind(float(value)))
+		option.toggle_mode = true
+		option.custom_minimum_size = Vector2(0, 50 * text_scale)
+		option.accessibility_name = "Text size %d percent" % percent
+		_style_selected(option)
+		text_buttons[value] = option
+		buttons.add_child(option)
+	return _row([_label("Text size", _px(16), Catalog.MUTED, false), buttons], text_scale > 1.0, 6)
+
+
+func _footer_row() -> BoxContainer:
+	best_label = _label("", _px(16), Catalog.MUTED, false)
 	reduce_check = CheckButton.new()
 	reduce_check.text = "Reduce motion"
 	reduce_check.accessibility_name = "Reduce motion"
-	reduce_check.custom_minimum_size = Vector2(0, 44)
-	reduce_check.add_theme_font_size_override("font_size", 16)
+	reduce_check.custom_minimum_size = Vector2(0, 48 * text_scale)
+	reduce_check.add_theme_font_size_override("font_size", _px(16))
 	reduce_check.add_theme_color_override("font_color", Catalog.INK)
 	reduce_check.add_theme_color_override("font_hover_color", Catalog.INK)
 	reduce_check.toggled.connect(_toggle_motion)
-	row.add_child(reduce_check)
-	return row
+	return _row([best_label, null, reduce_check], text_scale > 1.0, 12)
 
 
 func confirm_restart() -> void:
@@ -251,19 +359,19 @@ func confirm_restart() -> void:
 
 
 func _build_how_panel() -> void:
-	var body: Label = _label("", 16, Catalog.INK)
-	body.text = ("Slide every job with a swipe or the arrows. Two equal jobs merge into the next one up.\n"
+	var body: Label = _label("", _px(16), Catalog.INK)
+	body.text = ("Slide every job with a swipe on the board or the arrows. Two equal jobs merge into the next one up.\n"
 		+ "Merges at Boost Car and above add Heat. At 5 Heat a Patrol car rolls into an empty square.\n"
 		+ "Patrols move the opposite way to your swipe. A Patrol that reaches a job busts it two levels; level 1 and 2 jobs are removed.\n"
 		+ "Drive a Getaway Car into a Patrol and both are removed. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n"
 		+ "Heat cools by 1 after 8 quiet moves in a row. The run ends when no swipe can move anything.\n"
 		+ "Undo is unlimited. Nothing here is timed.")
-	how_root = _overlay("How to play", body, [["Got it", _show_how.bind(false)]])
+	how_root = _overlay("How to play", body, [["Got it", _show_how.bind(false)]], 240.0)
 
 
 func _build_over_panel() -> void:
-	over_label = _label("", 18, Catalog.INK)
-	over_root = _overlay("Run over", over_label, [["Undo last move", undo_last], ["New run", confirm_restart]])
+	over_label = _label("", _px(18), Catalog.INK)
+	over_root = _overlay("Run over", over_label, [["Undo last move", undo_last], ["New run", confirm_restart]], 0.0)
 
 
 func _show_how(on: bool) -> void:
@@ -271,7 +379,8 @@ func _show_how(on: bool) -> void:
 
 
 ## Full-screen dimmer with a centred card. actions: Array of [text, Callable].
-func _overlay(title: String, body: Control, actions: Array) -> Control:
+## body_height is the scrollable body's minimum height (0 for short text).
+func _overlay(title: String, body: Control, actions: Array, body_height: float) -> Control:
 	var root: Control = Control.new()
 	root.visible = false
 	add_child(root)
@@ -297,14 +406,16 @@ func _overlay(title: String, body: Control, actions: Array) -> Control:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	card.add_child(column)
-	column.add_child(_label(title, 22, Catalog.BRASS))
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 240)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
+	column.add_child(_label(title, _px(22), Catalog.BRASS))
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
+	if body_height <= 0.0:
+		column.add_child(body)
+	else:
+		var scroll: ScrollContainer = ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(0, body_height)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		column.add_child(scroll)
+		scroll.add_child(body)
 	for action in actions:
 		column.add_child(_button(str(action[0]), action[1]))
 	return root
@@ -319,13 +430,18 @@ func _label(text_value: String, px: int, color: Color, wrap: bool = true) -> Lab
 	return label
 
 
+func _named(button: Button, accessible: String) -> Button:
+	button.accessibility_name = accessible
+	return button
+
+
 func _button(title: String, action: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = title
 	button.accessibility_name = title
-	button.custom_minimum_size = Vector2(0, 50)
+	button.custom_minimum_size = Vector2(0, 50 * text_scale)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_font_size_override("font_size", _px(17))
 	var shape: StyleBoxFlat = StyleBoxFlat.new()
 	shape.bg_color = Catalog.BUTTON
 	shape.border_color = Catalog.EDGE
@@ -351,3 +467,97 @@ func _button(title: String, action: Callable) -> Button:
 	button.add_theme_color_override("font_disabled_color", Catalog.MUTED)
 	button.pressed.connect(action)
 	return button
+
+
+## Selected text size shows a brass border so the choice is not colour-only.
+func _style_selected(button: Button) -> void:
+	var selected: StyleBoxFlat = (button.get_theme_stylebox("normal") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	selected.border_color = Catalog.BRASS
+	selected.set_border_width_all(3)
+	button.add_theme_stylebox_override("pressed", selected)
+
+
+# ---------------------------------------------------------------- debug autoplay
+
+## Debug builds only, and only when QA_AUTOPLAY is a positive integer. Makes
+## that many changing moves with real touch swipes over the board. Inert otherwise.
+func _start_debug_autoplay() -> void:
+	if not OS.is_debug_build():
+		return
+	var raw: String = OS.get_environment("QA_AUTOPLAY")
+	if not raw.is_valid_int() or int(raw) <= 0:
+		return
+	qa_reset(QA_SEED)
+	_autoplay(int(raw))
+
+
+func _autoplay(n: int) -> void:
+	autoplay_running = true
+	var made: int = 0
+	while made < n and not bool(game["over"]):
+		await get_tree().create_timer(AUTOPLAY_STEP_SECONDS).timeout
+		var dir: String = _changing_direction()
+		if dir == "":
+			break
+		var before: int = int(game["moves"])
+		_inject_swipe(dir)
+		var waited: int = 0
+		while int(game["moves"]) == before and waited < 60:
+			await get_tree().process_frame
+			waited += 1
+		if int(game["moves"]) == before:
+			break
+		made += 1
+	autoplay_made = made
+	autoplay_running = false
+	print("QA_AUTOPLAY_DONE moves=%d" % made)
+	_write_autoplay_marker(made)
+
+
+## iOS does not route print() to the simulator log, so the sim script polls this file.
+## Skipped silently when the file cannot be opened.
+func _write_autoplay_marker(made: int) -> void:
+	var file: FileAccess = FileAccess.open("user://qa_autoplay_done.txt", FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string("moves=%d\n" % made)
+	file.close()
+
+
+## One touch press, several drags and a release across the board, in window pixels.
+func _inject_swipe(dir: String) -> void:
+	var to_window: Transform2D = get_viewport().get_final_transform()
+	var v: Vector2 = _unit_for(dir)
+	var centre: Vector2 = board.get_global_rect().get_center()
+	var start: Vector2 = to_window * (centre - v * AUTOPLAY_SWIPE_PX * 0.5)
+	var step: Vector2 = to_window.basis_xform(v) * AUTOPLAY_SWIPE_PX / float(AUTOPLAY_DRAG_STEPS)
+	var down: InputEventScreenTouch = InputEventScreenTouch.new()
+	down.index = 0
+	down.pressed = true
+	down.position = start
+	Input.parse_input_event(down)
+	var at: Vector2 = start
+	for i in range(AUTOPLAY_DRAG_STEPS):
+		var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+		drag.index = 0
+		drag.position = at + step
+		drag.relative = step
+		drag.velocity = step * 60.0
+		Input.parse_input_event(drag)
+		at = drag.position
+	var up: InputEventScreenTouch = InputEventScreenTouch.new()
+	up.index = 0
+	up.pressed = false
+	up.position = at
+	Input.parse_input_event(up)
+
+
+static func _unit_for(dir: String) -> Vector2:
+	match dir:
+		"up":
+			return Vector2(0, -1)
+		"down":
+			return Vector2(0, 1)
+		"left":
+			return Vector2(-1, 0)
+	return Vector2(1, 0)

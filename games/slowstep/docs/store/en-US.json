@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "game_slug": "slowstep",
+  "source_commit": "pending",
+  "source_note": "MM-009 mindful-mechanics prototype (Godot 4.7.2). Research prototype; demand and 40+ fit not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Slowstep: Ink Walks",
+    "subtitle": "One step, one brush mark",
+    "description": "Tap Step as each foot lands and watch a landscape take shape in ink. Choose a Short, Medium or Long walk. Every finished walk is saved to a gallery you can open and look at again. Works offline. No account, no sensors, no ads, no scores or rankings.",
+    "keywords": "walking,ink,painting,landscape,steps,gallery,offline,art",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/slowstep/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Slowstep: Ink Walks",
+    "short_description": "Tap Step as each foot lands and paint a walk in ink. Works offline.",
+    "full_description": "Tap Step as each foot lands and watch a landscape take shape in ink. Choose a Short, Medium or Long walk. Every finished walk is saved to a gallery you can open and look at again. Works offline. No account, no sensors, no ads, no scores or rankings.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/slowstep/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.slowstep",
+    "package_id": "com.streamentry.slowstep",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "apple_id": null,
+    "play_app_id": null,
+    "audience_fit_45_plus": "unknown",
+    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

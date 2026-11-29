@@ -1,12 +1,15 @@
 extends SceneTree
-## Pure rules checks for Pneuma: courses, the steady and panic rhythms,
-## the fighting-versus-letting-go contrast, turbulence, determinism and bad input.
+## Pure rules checks for Pneuma: flight setup, motion, turbulence, gusts,
+## crosswinds, endings, bad input, and the twist: chattering and dodging lose,
+## letting go wins, per course and per seed.
 
 const Rules = preload("res://scripts/breath_rules.gd")
 const Courses = preload("res://scripts/courses.gd")
+const Policies = preload("res://tests/flight_policies.gd")
 
 const DT: float = 1.0 / 60.0
-const LIMIT: float = 120.0
+const TWIST_LEVELS: int = 10
+const TWIST_SEEDS: Array = [1, 2, 3]
 
 var checks: int = 0
 var failures: int = 0
@@ -19,72 +22,13 @@ func expect(ok: bool, what: String) -> void:
 		push_error("FAIL: " + what)
 
 
-## Hold 1 second, release 2 seconds. Scale time for Slow pace.
-func _steady_hold(t: float, pace_scale: float) -> bool:
-	return fmod(t, 3.0 / pace_scale) < 1.0 / pace_scale
-
-
-func _panic_hold(t: float) -> bool:
-	return int(floor(t / 0.1)) % 2 == 0
-
-
-## Fighting: hold whenever below the next gate's centre, so it chatters at the target.
-func _fighting_hold(flight: Dictionary) -> bool:
-	var target: float = float(Rules.next_gate(flight).get("cy", 50.0))
-	return float(flight["y"]) < target
-
-
-## Letting go: hold only when clearly below the target and release once clearly above.
-func _letting_go_hold(flight: Dictionary, previous: bool) -> bool:
-	var target: float = float(Rules.next_gate(flight).get("cy", 50.0))
-	var y: float = float(flight["y"])
-	if y < target - 4.0:
-		return true
-	if y > target + 4.0:
-		return false
-	return previous
-
-
-func _fly(level: int, pace: String, controller: String) -> Dictionary:
-	var flight: Dictionary = Rules.new_flight(Rules.new_course(level), pace)
-	var scale: float = float(Rules.PACE_SCALE[pace])
-	var t: float = 0.0
-	var holding: bool = false
-	while not Rules.finished(flight) and not Rules.crashed(flight) and t < LIMIT:
-		match controller:
-			"steady":
-				holding = _steady_hold(t, scale)
-			"panic":
-				holding = _panic_hold(t)
-			"fighting":
-				holding = _fighting_hold(flight)
-			"letting_go":
-				holding = _letting_go_hold(flight, holding)
-		var result: Dictionary = Rules.step(flight, DT, holding)
-		flight = result["state"]
-		t += DT
-	return flight
-
-
-func _max_turbulence(level: int, controller: String) -> float:
-	var flight: Dictionary = Rules.new_flight(Rules.new_course(level))
-	var peak: float = 0.0
-	var t: float = 0.0
-	for i in range(int(3.0 / DT)):
-		var holding: bool = _panic_hold(t) if controller == "panic" else _steady_hold(t, 1.0)
-		flight = Rules.step(flight, DT, holding)["state"]
-		peak = maxf(peak, Rules.turbulence(flight))
-		t += DT
-	return peak
-
-
 func _initialize() -> void:
-	_check_courses()
-	_check_flight_setup()
-	_check_steady_rhythm()
-	_check_panic_and_contrast()
-	_check_turbulence()
+	_check_setup()
 	_check_motion()
+	_check_turbulence()
+	_check_crosswind()
+	_check_breath_guide()
+	_check_twist()
 	_check_determinism()
 	_check_invalid_input()
 	_check_endings()
@@ -92,28 +36,7 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 
-func _check_courses() -> void:
-	expect(Courses.COUNT == 5, "five handmade courses")
-	expect(Rules.new_course(-1).is_empty() and Rules.new_course(Courses.COUNT).is_empty(),
-		"out-of-range course level gives empty course")
-	var previous_gap: float = 999.0
-	var previous_gates: int = 0
-	for level in range(Courses.COUNT):
-		var course: Dictionary = Rules.new_course(level)
-		expect(Courses.valid(course), "course %d is valid" % level)
-		var gap: float = float(course["gates"][0]["h"])
-		expect(gap < previous_gap, "course %d is narrower than the one before" % level)
-		expect(course["gates"].size() > previous_gates, "course %d has more gates" % level)
-		previous_gap = gap
-		previous_gates = course["gates"].size()
-	var broken: Dictionary = Rules.new_course(1)
-	broken["gates"][2]["x"] = 0.0
-	expect(not Courses.valid(broken), "unsorted gates are rejected")
-	expect(Rules.new_flight(broken).is_empty(), "invalid course gives no flight")
-	expect(Rules.new_flight(Rules.new_course(0), "fast").is_empty(), "unknown pace gives no flight")
-
-
-func _check_flight_setup() -> void:
+func _check_setup() -> void:
 	var course: Dictionary = Rules.new_course(0)
 	var flight: Dictionary = Rules.new_flight(course)
 	expect(flight["status"] == "flying", "new flight is flying")
@@ -121,34 +44,33 @@ func _check_flight_setup() -> void:
 	expect(Rules.next_gate(flight)["x"] == course["gates"][0]["x"], "first gate is next")
 	course["gates"][0]["cy"] = 1.0
 	expect(float(flight["course"]["gates"][0]["cy"]) != 1.0, "flight does not alias the course")
+	expect(Rules.new_flight(Rules.new_course(0), "fast").is_empty(), "unknown pace gives no flight")
+	var broken: Dictionary = Rules.new_course(1)
+	broken["gates"][2]["x"] = 0.0
+	expect(Rules.new_flight(broken).is_empty(), "invalid course gives no flight")
+	expect(Rules.lift_share(flight) > 0.0 and Rules.lift_share(flight) < 1.0, "lift share is a fraction of the ceiling")
 
 
-func _check_steady_rhythm() -> void:
-	for level in range(Courses.COUNT):
-		var flight: Dictionary = _fly(level, "normal", "steady")
-		expect(Rules.finished(flight), "steady 1s/2s rhythm finishes course %d" % level)
-	var narrow: Dictionary = _fly(4, "normal", "steady")
-	expect(Rules.passed_gates(narrow) == Rules.new_course(4)["gates"].size(),
-		"steady rhythm passes every gate of the narrowest course")
-	expect(Rules.turbulence(narrow) < 0.4, "steady rhythm keeps turbulence low")
-	var slow: Dictionary = _fly(4, "slow", "steady")
-	expect(Rules.finished(slow), "Slow pace finishes the narrowest course with the same rhythm stretched")
-
-
-func _check_panic_and_contrast() -> void:
-	var panic: Dictionary = _fly(4, "normal", "panic")
-	expect(Rules.crashed(panic), "panic tapping every 0.1 s crashes the narrowest course")
-	expect(String(panic["reason"]).find("gate") >= 0 or String(panic["reason"]).find("ground") >= 0 \
-		or String(panic["reason"]).find("ceiling") >= 0, "panic crash gives a reason")
-	expect(Rules.crashed(_fly(2, "normal", "panic")), "panic tapping fails a narrow lane")
-	expect(_max_turbulence(0, "panic") > 0.9, "panic tapping drives turbulence near its maximum")
-	var fighting: Dictionary = _fly(2, "normal", "fighting")
-	var letting_go: Dictionary = _fly(2, "normal", "letting_go")
-	expect(Rules.crashed(fighting), "fighting the target (chatter) fails the narrow lane")
-	expect(Rules.finished(letting_go), "letting go (hysteresis) clears the same narrow lane")
-	expect(Rules.passed_gates(letting_go) > Rules.passed_gates(fighting),
-		"letting go passes more gates than fighting on the same course")
-	expect(_max_turbulence(2, "steady") < 0.4, "steady rhythm stays low on the same course")
+func _check_motion() -> void:
+	var flight: Dictionary = Rules.new_flight(Rules.new_course(0))
+	var before: float = float(flight["y"])
+	var lift_before: float = Rules.lift_share(flight)
+	for i in range(30):
+		flight = Rules.step(flight, DT, true)["state"]
+	expect(float(flight["y"]) > before + 5.0, "holding lifts the kite")
+	expect(Rules.lift_share(flight) > lift_before, "holding raises the lift share")
+	var released: Dictionary = Rules.step(flight, DT, false)["state"]
+	var sinking: float = float(released["vy"])
+	expect(sinking < float(flight["vy"]) and sinking > 0.0, "release eases vertical speed down, not instantly")
+	for i in range(120):
+		released = Rules.step(released, DT, false)["state"]
+	expect(float(released["vy"]) < -5.0, "a long release sinks at its target speed")
+	var normal: Dictionary = Rules.new_flight(Rules.new_course(0), "normal")
+	var slow: Dictionary = Rules.new_flight(Rules.new_course(0), "slow")
+	for i in range(60):
+		normal = Rules.step(normal, DT, false)["state"]
+		slow = Rules.step(slow, DT, false)["state"]
+	expect(absf(float(slow["x"]) - 0.75 * float(normal["x"])) < 0.01, "Slow pace scales forward speed to 0.75")
 
 
 func _check_turbulence() -> void:
@@ -165,50 +87,69 @@ func _check_turbulence() -> void:
 	expect(int(flight["switches"]) == 2, "release counts as a switch")
 	expect(Rules.turbulence(flight) <= 1.0, "turbulence is capped at 1")
 	expect(Rules.buffet_offset(Rules.new_flight(Rules.new_course(0))) == 0.0, "no turbulence means no buffet")
-
-
-func _check_motion() -> void:
-	var flight: Dictionary = Rules.new_flight(Rules.new_course(0))
-	var before: float = float(flight["y"])
-	for i in range(30):
-		flight = Rules.step(flight, DT, true)["state"]
-	expect(float(flight["y"]) > before + 5.0, "holding lifts the kite")
-	var released: Dictionary = Rules.step(flight, DT, false)["state"]
-	var sinking: float = float(released["vy"])
-	expect(sinking < float(flight["vy"]) and sinking > 0.0, "release eases vertical speed down, not instantly")
-	for i in range(120):
-		released = Rules.step(released, DT, false)["state"]
-	expect(float(released["vy"]) < -5.0, "a long release sinks at its target speed")
-	var normal: Dictionary = Rules.new_flight(Rules.new_course(0), "normal")
 	var slow: Dictionary = Rules.new_flight(Rules.new_course(0), "slow")
+	var normal: Dictionary = Rules.new_flight(Rules.new_course(0), "normal")
+	for i in range(90):
+		slow = Rules.step(slow, DT, i % 40 < 20)["state"]
+		normal = Rules.step(normal, DT, i % 40 < 20)["state"]
+	expect(absf(float(slow["world_t"]) - 0.75 * float(normal["world_t"])) < 0.0001, "Slow runs world time at 0.75")
+
+
+func _check_crosswind() -> void:
+	var course: Dictionary = Rules.new_course(0)
+	course["winds"] = [{"x0": 0.0, "x1": 100.0, "drift": 3.0}]
+	expect(Rules.wind_at(course, 50.0) == 3.0 and Rules.wind_at(course, 150.0) == 0.0, "crosswind acts only inside its zone")
+	var calm: Dictionary = Rules.new_flight(Rules.new_course(0))
+	var pushed: Dictionary = Rules.new_flight(course)
 	for i in range(60):
-		normal = Rules.step(normal, DT, false)["state"]
-		slow = Rules.step(slow, DT, false)["state"]
-	expect(absf(float(slow["x"]) - 0.75 * float(normal["x"])) < 0.01, "Slow pace scales forward speed to 0.75")
-	expect(Rules.breath_level(Rules.new_flight(Rules.new_course(0))) == 0.0, "breath guide starts at zero")
+		calm = Rules.step(calm, DT, false)["state"]
+		pushed = Rules.step(pushed, DT, false)["state"]
+	expect(float(pushed["base_y"]) > float(calm["base_y"]) + 1.0, "a crosswind pushes the kite up")
+
+
+func _check_breath_guide() -> void:
+	var flight: Dictionary = Rules.new_flight(Rules.new_course(0))
+	expect(Rules.breath_level(flight) == 0.0, "breath guide starts at zero")
 	var mid: Dictionary = Rules.new_flight(Rules.new_course(0))
-	mid["t"] = 1.0
-	expect(absf(Rules.breath_level(mid) - 1.0) < 0.001, "breath guide peaks at the end of its inhale third")
-	var lows: bool = true
+	mid["world_t"] = 1.0
+	expect(absf(Rules.breath_level(mid) - 1.0) < 0.001, "breath guide peaks at the end of its first third")
+	var inside: bool = true
 	for i in range(100):
-		mid["t"] = float(i) * 0.05
+		mid["world_t"] = float(i) * 0.05
 		var level: float = Rules.breath_level(mid)
-		lows = lows and level >= 0.0 and level <= 1.0
-	expect(lows, "breath guide stays between 0 and 1")
+		inside = inside and level >= 0.0 and level <= 1.0
+	expect(inside, "breath guide stays between 0 and 1")
+
+
+## Chattering at the target and dodging by fast toggles lose; letting go, with a
+## small dead band, never does worse and beats chattering on at least ten
+## level and seed pairs across the first ten courses.
+func _check_twist() -> void:
+	var better: int = 0
+	for level in range(TWIST_LEVELS):
+		for seed in TWIST_SEEDS:
+			var letting: Dictionary = Policies.run(level, "normal", seed, Policies.letting_go_controller())
+			var chatter: Dictionary = Policies.run(level, "normal", seed, Policies.fighting_controller())
+			var dodge: Dictionary = Policies.run(level, "normal", seed, Policies.panic_controller(0.2))
+			var label: String = "course %d seed %d" % [level + 1, seed]
+			expect(int(letting["gates"]) >= int(chatter["gates"]), "%s: letting go is never worse than chattering" % label)
+			if int(letting["gates"]) > int(chatter["gates"]):
+				better += 1
+			expect(not dodge["finished"], "%s: switching every 0.2 s is lost" % label)
+	expect(better >= 10, "letting go beats chattering on at least 10 level and seed pairs (got %d)" % better)
+	print("Pneuma twist: letting go beats chattering on %d of %d level and seed pairs" % [better, TWIST_LEVELS * TWIST_SEEDS.size()])
 
 
 func _check_determinism() -> void:
-	var first: Dictionary = _fly(3, "normal", "panic")
-	var second: Dictionary = _fly(3, "normal", "panic")
-	expect(first == second, "panic run is identical across runs")
-	var steady_a: Dictionary = _fly(3, "normal", "steady")
-	var steady_b: Dictionary = _fly(3, "normal", "steady")
-	expect(steady_a == steady_b, "steady run is identical across runs")
+	var first: Dictionary = Policies.run(3, "normal", 4, Policies.panic_controller(0.2))
+	var second: Dictionary = Policies.run(3, "normal", 4, Policies.panic_controller(0.2))
+	expect(first["gates"] == second["gates"] and first["peak"] == second["peak"], "panic run is identical across runs")
 	var seeded_a: Dictionary = Rules.new_flight(Rules.new_course(0), "normal", 3)
 	var seeded_b: Dictionary = Rules.new_flight(Rules.new_course(0), "normal", 4)
 	for i in range(200):
-		seeded_a = Rules.step(seeded_a, DT, _panic_hold(i * DT))["state"]
-		seeded_b = Rules.step(seeded_b, DT, _panic_hold(i * DT))["state"]
+		var holding: bool = Policies.panic(i * DT, 0.2)
+		seeded_a = Rules.step(seeded_a, DT, holding)["state"]
+		seeded_b = Rules.step(seeded_b, DT, holding)["state"]
 	expect(absf(float(seeded_a["y"]) - float(seeded_b["y"])) > 0.0001, "wind seed changes the gusts")
 
 
@@ -230,25 +171,17 @@ func _check_invalid_input() -> void:
 
 
 func _check_endings() -> void:
-	var ceiling: Dictionary = _fly_until_ceiling()
-	expect(Rules.crashed(ceiling) and String(ceiling["reason"]).find("ceiling") >= 0,
-		"holding forever crashes into the ceiling")
+	var ceiling: Dictionary = Rules.new_flight(Rules.new_course(0))
+	for i in range(1200):
+		ceiling = Rules.step(ceiling, DT, true)["state"]
+		if Rules.crashed(ceiling):
+			break
+	expect(Rules.crashed(ceiling) and String(ceiling["reason"]).find("ceiling") >= 0, "holding forever crashes into the ceiling")
 	var ground: Dictionary = Rules.new_flight(Rules.new_course(0))
 	for i in range(600):
 		ground = Rules.step(ground, DT, false)["state"]
 		if Rules.crashed(ground):
 			break
-	expect(Rules.crashed(ground) and String(ground["reason"]).find("ground") >= 0,
-		"releasing forever crashes into the ground")
-	var course_one: Dictionary = _fly(0, "normal", "steady")
-	expect(Rules.passed_gates(course_one) == 4 and Rules.finished(course_one), "every gate counted once on a clear")
-	expect(Rules.next_gate(course_one).is_empty(), "no next gate after the last one")
-
-
-func _fly_until_ceiling() -> Dictionary:
-	var flight: Dictionary = Rules.new_flight(Rules.new_course(0))
-	for i in range(1200):
-		flight = Rules.step(flight, DT, true)["state"]
-		if Rules.crashed(flight):
-			break
-	return flight
+	expect(Rules.crashed(ground) and String(ground["reason"]).find("ground") >= 0, "releasing forever crashes into the ground")
+	var clear: Dictionary = Policies.run(0, "normal", 1, Policies.steady_controller(1.0, 3.0))
+	expect(clear["finished"] and int(clear["gates"]) == int(clear["of"]), "every gate is counted once on a clear")

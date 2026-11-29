@@ -6,6 +6,8 @@ const Rules = preload("res://scripts/rules.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://made-by-hand_v1.json"
 const TELLS: Array = ["subtle", "clear", "labeled"]
+## Text size choices in percent. Index 0 (100) is the default.
+const TEXT_PERCENTS: Array = [100, 125, 150]
 
 
 ## A random non-zero seed for a new run.
@@ -20,6 +22,7 @@ static func fresh_data(seed: int) -> Dictionary:
 		"best": 0,
 		"tell": "subtle",
 		"reduce_motion": false,
+		"text_percent": 100,
 	}
 
 
@@ -44,6 +47,10 @@ static func validated(raw: Variant, seed: int) -> Dictionary:
 	var reduce: Variant = data.get("reduce_motion", null)
 	if typeof(reduce) == TYPE_BOOL:
 		result["reduce_motion"] = reduce
+	# Saves from before the Text size setting have no key and keep 100%.
+	var percent: Variant = data.get("text_percent", null)
+	if typeof(percent) == TYPE_INT and TEXT_PERCENTS.has(int(percent)):
+		result["text_percent"] = int(percent)
 	return result
 
 

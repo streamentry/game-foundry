@@ -36,6 +36,6 @@ func _initialize() -> void:
 	var z: Dictionary = SafeArea.compute(Rect2(), Vector2.ZERO, Vector2.ONE, Vector2(414, 896))
 	expect(near(z["top"], 0.0), "empty safe rect yields zero")
 	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
-	expect(main_src.contains("SafeArea.attach(scroll)"), "main.gd insets its root scroll")
+	expect(main_src.contains("SafeArea.attach(scroll_root)"), "main.gd insets its root scroll")
 	print("safe area checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

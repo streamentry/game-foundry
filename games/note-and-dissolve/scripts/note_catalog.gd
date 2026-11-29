@@ -1,6 +1,6 @@
 extends RefCounted
 ## Thought labels: group, identifying shape and button text. Pure data.
-## Colours and drawing live in courtyard_board.gd.
+## Colours and drawing live in palette.gd and courtyard_board.gd.
 
 const WANTING: String = "wanting"
 const PLANNING: String = "planning"
@@ -12,9 +12,13 @@ const GROUP_CRAVING: String = "craving"
 const GROUP_AVERSION: String = "aversion"
 const GROUP_NEUTRAL: String = "neutral"
 
+## Button order on screen.
 const ALL: Array = [WANTING, PLANNING, ANGER, WORRY, REMEMBERING]
+## Order in which labels join a session as its label set grows. Neutral comes first,
+## so every session has at least one thought that cannot be grabbed or struck.
+const ORDER: Array = [REMEMBERING, WANTING, ANGER, PLANNING, WORRY]
 
-## Relative arrival weights per label (sum 20). Same seed gives the same labels at any pace.
+## Relative arrival weights per label.
 const WEIGHTS: Dictionary = {
     WANTING: 5,
     PLANNING: 4,
@@ -52,3 +56,10 @@ static func text_of(label: String) -> String:
     if not INFO.has(label):
         return ""
     return String(INFO[label]["text"])
+
+
+static func first_of_group(labels: Array, group: String) -> String:
+    for label in labels:
+        if group_of(String(label)) == group:
+            return String(label)
+    return ""

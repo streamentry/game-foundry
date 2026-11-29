@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "stomplands",
+  "source_commit": "pre-commit (merge-grid worktree, 2026-11-29)",
+  "source_note": "Listing master written from the current build's rules, README and scripts; describes only implemented behavior.",
+  "status": "draft: not submitted to any store; owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Stomplands",
+    "subtitle": "Merge towers, grow a giant",
+    "description": "Stomplands is a calm, turn-based merge puzzle on a 5x5 city. Swipe the city, press an arrow button, or use the arrow keys (or W, A, S and D). Every move slides all buildings and rubble toward that side.\n\nMerge two Skyscrapers to hatch your Giant. After that, the Giant steps one cell on every move and crushes the buildings it walks onto into rubble. Each Skyscraper it crushes adds power. A Wild Giant arrives every 25 moves; when two Giants meet, the higher power wins and takes half the loser's power.\n\nNothing moves unless you move. There is no timer, no account, no ads and no network. Undo is unlimited, and Restart asks before it clears the city. Text size can be set to 125% or 150%, and Reduce motion turns off the board fade. Your game and best score save on this device, and the game plays offline.",
+    "keywords": "merge,puzzle,city,giant,grid,slide,buildings,logic,offline,calm",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Stomplands",
+    "short_description": "Merge buildings into a giant that crushes the city, one swipe at a time.",
+    "full_description": "Stomplands is a calm, turn-based merge puzzle on a 5x5 city. Swipe the city, press an arrow button, or use the arrow keys (or W, A, S and D). Every move slides all buildings and rubble toward that side.\n\nMerge two Skyscrapers to hatch your Giant. After that, the Giant steps one cell on every move and crushes the buildings it walks onto into rubble. Each Skyscraper it crushes adds power. A Wild Giant arrives every 25 moves; when two Giants meet, the higher power wins and takes half the loser's power.\n\nNothing moves unless you move. There is no timer, no account, no ads and no network. Undo is unlimited, and Restart asks before it clears the city. Text size can be set to 125% or 150%, and Reduce motion turns off the board fade. Your game and best score save on this device, and the game plays offline.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.stomplands",
+    "package_id": "com.streamentry.stomplands",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "not decided",
+    "territories": "not decided",
+    "age_rating": "not answered; owner to complete the questionnaire",
+    "privacy_and_data_safety": "Expected: no data collected (offline, no SDKs). Owner to confirm in the console.",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner; trademark clearance for the name not run"
+}

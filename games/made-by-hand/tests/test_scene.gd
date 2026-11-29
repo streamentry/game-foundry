@@ -51,9 +51,9 @@ func _run() -> void:
 	expect(app.arrow_buttons.size() == 4, "four arrow buttons exist")
 	var small: int = 0
 	for arrow in app.arrow_buttons:
-		if arrow.custom_minimum_size.y < 48.0 or arrow.custom_minimum_size.x < 48.0:
+		if arrow.size.y < 48.0 or arrow.size.x < 48.0:
 			small += 1
-	expect(small == 0, "arrow buttons are at least 48 px")
+	expect(small == 0, "arrow buttons are at least 48 px after layout")
 	expect(app.help_panel.visible == false, "how-to panel starts closed")
 	app.toggle_help()
 	expect(app.help_panel.visible, "how-to panel opens on request")

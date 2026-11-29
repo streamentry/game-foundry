@@ -90,6 +90,21 @@ func _initialize() -> void:
 	expect(as_text.contains("\"rng\""), "saved file contains the run")
 	expect(int(Progress.load_saved()["game"]["rng"]) == int(run["rng"]), "large PRNG word survives float parsing")
 
+	# Text size: saved as a scale, old saves without the key default to 100%.
+	var raw_doc: Dictionary = _doc_with(run, 9)
+	raw_doc["text_scale"] = 1.5
+	Progress.save(raw_doc)
+	expect(is_equal_approx(float(Progress.load_saved()["text_scale"]), 1.5), "150%% text size survives a round trip")
+	var old_save: Dictionary = _doc_with(run, 9)
+	Progress.save(old_save)
+	expect(is_equal_approx(float(Progress.load_saved()["text_scale"]), 1.0), "a save without text size loads at 100%")
+	for bad in [2.0, "big", -1, 1.1]:
+		raw_doc["text_scale"] = bad
+		Progress.save(raw_doc)
+		var got_scale: float = float(Progress.load_saved()["text_scale"])
+		expect(is_equal_approx(got_scale, 1.0), "text size %s falls back to 100%%" % str(bad))
+		expect(int(Progress.load_saved()["best"]) == 9, "a bad text size keeps the rest of the save")
+
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

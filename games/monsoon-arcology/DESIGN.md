@@ -4,13 +4,15 @@ Product spec for `games/monsoon-arcology`, built on the root `DESIGN.md` princip
 
 ## Positioning
 
-A turn-based sliding merge for adults who like a familiar swipe puzzle. The climate changes the rules every 15 moves, so the habit that worked last season stops working. Calm, legible, no timer.
+A turn-based sliding merge for adults 40+ who like a familiar swipe puzzle. The player gets an endless run of plant merges, with a calm, legible board and no timer. The climate changes the rules every 15 moves, so the habit that worked last season stops working. The age band (40-49, 50-64, 65+) is not yet validated.
 
 ## Three adjectives
 
 Growing. Legible. Patient.
 
-## Type scale (all sizes at least 16 px)
+## Type scale (all sizes at least 16 px at 100 percent)
+
+Text size control: 100, 125 or 150 percent, saved on the device. Every size below scales with it, and the UI rebuilds on change. Tile names stop scaling at 125 percent, because an 82 px tile cannot hold 150 percent names without breaking words; the screen-reader name always has the full name.
 
 | Role | Size | Notes |
 | --- | --- | --- |
@@ -46,7 +48,7 @@ Lowest text pair: ink on primary `#E9A23B` at 5.7:1; ink on disabled at 5.4:1; i
 
 ## Spacing
 
-4 px grid. Screen margin 12 px sides, 10 px top, 12 px bottom. Column gap 10 px. Board tile 86 px with 6 px gaps and 8 px well padding. Targets at least 48 px (buttons 52 to 56 px). Content fits 414 by 896 with about 60 px spare (verified by test_scene: 786 px tall, 390 px wide minimum).
+4 px grid. Screen margin 12 px sides, 10 px top, 12 px bottom. Column gap 10 px. Board tile 82 px with 4 px gaps and 8 px well padding. Targets at least 48 px (buttons 52 px, reduce-motion switch 48 px). Column gap 8 px. Layout: header, season banner, board, one message line, Undo / New run / How to play, Reduce motion / Text size, one arrow row. tools/qa_capture.gd: 20 shots at 320 to 1024 wide, portrait and landscape, 100 and 150 percent, with no clipping or overlap (issues=0). At 150 percent, buttons stack one per row and the page scrolls.
 
 ## Motion
 
@@ -72,12 +74,13 @@ None. The game is silent and has no haptic calls. Feedback is visual text.
 
 ## Screenshots
 
-None captured. Headless Godot does not render the UI, so no screenshot was taken in this session. Visual QA on real phones is still required before any release.
+`docs/screenshots/`: 20 shots from tools/qa_capture.gd (windowed Godot), issues=0. Contact-sheet review found and fixed overlapping tile labels at 150 percent. A grayscale check of the 375 by 812 shot still shows every tile state. Real-phone screenshots (notch, Dynamic Island) are still required before any release.
 
 ## Accessibility
 
-- Tiles show a tier badge, a shape glyph and a name. Colour is never the only cue. Water is a wave shape.
-- Input: swipe (at least 40 px, dominant axis), four arrow buttons (56 px), arrow keys, WASD.
+- Tiles show a tier number in a small ink badge, a shape glyph and a name. Colour is never the only cue. Water is a wave shape. Each cell has a screen-reader name such as "Row 2, column 3: Sprout, tier 2", with words for a Heatwave plant at risk of wilting.
+- Input: swipe (at least 40 px, dominant axis), four arrow buttons (52 px), arrow keys, WASD. A drag that starts on the board never scrolls the page.
+- Text size control (100, 125, 150 percent). Every button and board cell has a name (tests/test_access.gd).
 - Undo is unlimited. Restart asks for confirmation. How to play explains each season.
 - Reduce motion switch. No timers. No sound-only cues.
 - Focus ring on buttons. Text at least 16 px.

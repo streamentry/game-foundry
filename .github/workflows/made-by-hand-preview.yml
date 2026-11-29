@@ -1,0 +1,49 @@
+name: Made by Hand Tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'games/made-by-hand/**'
+      - '.github/workflows/made-by-hand-preview.yml'
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download and verify the official Godot editor
+        run: |
+          set -euo pipefail
+          cd /tmp
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
+          asset="Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 --retry-delay 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          curl -fsSL --retry 3 --retry-delay 3 -o "$asset" "$base/$asset"
+          grep -F " $asset" SHA512-SUMS.txt | sha512sum --check -
+          unzip -q "$asset"
+          sudo install -m 0755 "Godot_v$GODOT_VERSION-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Import project and run every headless test
+        run: |
+          set -euo pipefail
+          timeout 120s godot --headless --path games/made-by-hand --editor --import --quit
+          status=0
+          for test in games/made-by-hand/tests/test_*.gd; do
+            name=$(basename "$test")
+            echo "::group::$name"
+            log=$(mktemp)
+            if ! timeout 900s godot --headless --path games/made-by-hand --script "res://tests/$name" 2>&1 | tee "$log"; then
+              status=1
+            fi
+            if grep -qE "SCRIPT ERROR|Parse Error" "$log"; then
+              echo "::error::$name printed a script error"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
