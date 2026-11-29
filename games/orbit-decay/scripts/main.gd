@@ -6,8 +6,11 @@ const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 
 const SPIN_SECONDS: float = 0.16
+const AUTOPLAY_DELAY: float = 0.3
+const AUTOPLAY_CAP: int = 500
+const AUTOPLAY_FILE: String = "user://qa_autoplay_done.txt"
+const QA_SEED: int = 20261129
 const BG: Color = Color("#0B1020")
-const SURFACE: Color = Color("#16213A")
 const SURFACE_ALT: Color = Color("#22305A")
 const INK: Color = Color("#EEF3FF")
 const INK_MUTED: Color = Color("#B9C6E3")
@@ -15,12 +18,12 @@ const ACCENT: Color = Color("#7FD8E8")
 const ACCENT_INK: Color = Color("#0B1020")
 const EDGE: Color = Color("#3E5285")
 const FOCUS: Color = Color("#FFD166")
-const ALERT: Color = Color("#FF9E8A")
 const RING_NAMES: Array = ["low", "middle", "high"]
 const HOW_LINES: Array = [
 	"Orbit Decay is a turn-based merge puzzle around a planet. Nothing moves unless you move.",
-	"Orbit ◀ and Orbit ▶ turn the rings clockwise or counter-clockwise. The low ring turns two sectors, the middle ring one, and the high ring never turns.",
-	"Thrust out ▲ moves every piece one step outward along its sector. Thrust in ▼ moves them inward. Equal tiers that meet merge into the next tier, once per move.",
+	"Orbit left and Orbit right turn the rings counter-clockwise or clockwise. The low ring turns two sectors, the middle ring one, and the high ring never turns.",
+	"If every slot is taken, turning the rings burns 1 fuel. Each merge gives 1 back.",
+	"Thrust out moves every piece one step outward along its sector. Thrust in moves them inward. Equal tiers that meet merge into the next tier, once per move.",
 	"Kessler collision: when a tier 4 or higher piece slides and then hits a different tier 4 or higher piece, both shatter into Debris and two more Debris appear.",
 	"Debris drifts one sector clockwise after each move. It destroys tier 1 and 2 pieces and is blocked by anything else.",
 	"Laser Broom: while Debris exists, some launches are brooms. A broom that slides into Debris clears all Debris in that ring and is used up.",
@@ -28,25 +31,42 @@ const HOW_LINES: Array = [
 	"The orbit locks only when the board is full and no thrust would change it at any ring alignment you can reach by turning. Undo is unlimited. Restart asks first.",
 	"Tier shapes: 1 circle, 2 triangle, 3 square, 4 diamond, 5 pentagon, 6 hexagon, 7 ring, 8 star. Debris is an X. A broom is a bar with a dot.",
 	"Tier names: 1 CubeSat, 2 MicroSat, 3 Relay, 4 Telescope, 5 Station, 6 Depot, 7 Lunar Gate, 8 Deep Gate.",
-	"Controls: swipe on the planet (40 px or more), the four buttons, or arrow keys and W A S D. Left and Right orbit; Up thrusts out; Down thrusts in.",
-	"Tap any ring cell to read what it holds. Nothing here is timed, and nothing is sent anywhere.",
+	"Controls: swipe across the board (40 px or more), the four buttons, or arrow keys and W A S D. Left and Right orbit; Up thrusts out; Down thrusts in.",
+	"Tap any ring cell to read what it holds. Text size (100%, 125% or 150%) and Reduce motion sit under the buttons. Nothing here is timed, and nothing is sent anywhere.",
 ]
+const MSG_NEW: String = "New orbit. Two launches are in place."
+const MSG_REFUSED: String = "That direction changes nothing. Try an orbit or a thrust."
+const MSG_UNDO: String = "Undid one move. The rings and launches are restored exactly."
+const MSG_NO_SAVE: String = "Progress could not be saved on this device."
+const MSG_OVER: String = "The board is full and no thrust can change it at any ring alignment. Undo can take you back one step at a time."
+const MSG_RESTART: String = "Start a new orbit? The current board and its undo history will be lost."
 
 var state: Dictionary = {}
 var best: int = 0
 var reduce_motion: bool = false
+var text_scale: float = 1.0
 var undo_stack: Array = []
 var board: BoardView
+var page_scroll: ScrollContainer
 var score_label: Label
 var debris_label: Label
+var fuel_label: Label
+var left_button: Button
+var right_button: Button
+const MSG_OUT_OF_FUEL: String = "Orbit jammed, out of fuel: only thrust works."
 var status_label: Label
 var undo_button: Button
+var size_button: Button
 var reduce_check: CheckButton
 var how_overlay: Control
 var over_overlay: Control
 var over_score: Label
 var confirm: ConfirmationDialog
 var spin_tween: Tween
+## Every sized control with its base size in px at 100% text: [control, base_px].
+var _sized: Array = []
+## Button rows: [GridContainer, columns at 100%, columns at larger text].
+var _rows: Array = []
 
 
 func _ready() -> void:
@@ -54,52 +74,95 @@ func _ready() -> void:
 	state = saved["game"]
 	best = int(saved["best"])
 	reduce_motion = bool(saved["reduce_motion"])
+	text_scale = float(saved["text_scale"])
 	_build_ui()
 	_refresh()
 	if bool(state["over"]):
 		_show_over()
+	var moves: int = autoplay_moves(OS.get_environment("QA_AUTOPLAY"), OS.is_debug_build())
+	if moves > 0:
+		_run_autoplay(moves)
 
 
-## Text face with a symbol fallback: Godot's default font has no arrow or triangle glyphs.
-func _theme() -> Theme:
-	var symbols := SystemFont.new()
-	symbols.font_names = PackedStringArray(["Apple Symbols", "Arial Unicode MS"])
-	var text := SystemFont.new()
-	text.font_names = PackedStringArray(["Helvetica Neue", "Arial"])
-	text.fallbacks = [symbols]
-	var theme := Theme.new()
-	theme.default_font = text
-	return theme
+## Debug-only autoplay count from the QA_AUTOPLAY value: a positive integer, else 0 (inert).
+static func autoplay_moves(env_value: String, debug_build: bool) -> int:
+	if not debug_build or not env_value.is_valid_int():
+		return 0
+	return clampi(env_value.to_int(), 0, AUTOPLAY_CAP)
+
+
+## Scales a base size (px at 100%) by the current text size.
+func _px(base: int) -> int:
+	return roundi(float(base) * text_scale)
+
+
+func _size_node(item: Control, base_px: int) -> void:
+	_sized.append([item, base_px])
+	item.add_theme_font_size_override("font_size", _px(base_px))
+
+
+func _apply_text_scale() -> void:
+	if theme != null:
+		theme.default_font_size = _px(16)
+	for entry in _rows:
+		var row: GridContainer = entry[0]
+		row.columns = int(entry[1]) if text_scale <= 1.0 else int(entry[2])
+	for entry in _sized:
+		var item: Control = entry[0]
+		if is_instance_valid(item):
+			item.add_theme_font_size_override("font_size", _px(int(entry[1])))
 
 
 func _build_ui() -> void:
-	theme = _theme()
+	theme = Theme.new()
+	theme.default_font_size = _px(16)
 	var backdrop := ColorRect.new()
 	backdrop.color = BG
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll := ScrollContainer.new()
-	add_child(scroll)
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	SafeArea.attach(scroll)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_scroll = ScrollContainer.new()
+	add_child(page_scroll)
+	page_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.attach(page_scroll)
+	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var margin := MarginContainer.new()
-	scroll.add_child(margin)
+	page_scroll.add_child(margin)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for kv in [["margin_left", 16], ["margin_right", 16], ["margin_top", 16], ["margin_bottom", 24]]:
 		margin.add_theme_constant_override(kv[0], kv[1])
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
+	_build_header(column)
+	_build_controls(column)
+	_build_how_overlay()
+	_build_over_overlay()
+	_apply_text_scale()
+	confirm = ConfirmationDialog.new()
+	confirm.title = "Restart orbit?"
+	confirm.dialog_text = MSG_RESTART
+	confirm.get_ok_button().text = "Restart"
+	_size_node(confirm.get_label(), 16)
+	_size_node(confirm.get_ok_button(), 16)
+	_size_node(confirm.get_cancel_button(), 16)
+	confirm.confirmed.connect(_new_game)
+	add_child(confirm)
+
+
+func _build_header(column: VBoxContainer) -> void:
 	column.add_child(_label("ORBIT DECAY / MERGE LAB", 16, ACCENT))
-	column.add_child(_label("Turn the rings. Thrust the pieces.", 24, INK))
 	var stats := HBoxContainer.new()
 	score_label = _label("", 16, INK)
+	score_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_child(score_label)
 	debris_label = _label("", 16, INK_MUTED)
+	debris_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stats.add_child(debris_label)
+	fuel_label = _label("", 16, INK_MUTED)
+	fuel_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stats.add_child(fuel_label)
 	column.add_child(stats)
 	board = BoardView.new()
 	var center := CenterContainer.new()
@@ -107,47 +170,45 @@ func _build_ui() -> void:
 	center.add_child(board)
 	board.swipe_requested.connect(_move)
 	board.cell_tapped.connect(_inspect)
+
+
+func _build_controls(column: VBoxContainer) -> void:
 	status_label = _label("", 16, INK)
 	status_label.custom_minimum_size = Vector2(0.0, 48.0)
 	column.add_child(status_label)
+	left_button = _button("Orbit left", _move.bind("left"), false, "Orbit left: turn the rings counter-clockwise")
+	right_button = _button("Orbit right", _move.bind("right"), false, "Orbit right: turn the rings clockwise")
+	column.add_child(_row([left_button, right_button], 2))
 	column.add_child(_row([
-		_button("Orbit ◀", _move.bind("left")),
-		_button("Orbit ▶", _move.bind("right")),
-	]))
-	column.add_child(_row([
-		_button("Thrust out ▲", _move.bind("up")),
-		_button("Thrust in ▼", _move.bind("down")),
-	]))
-	undo_button = _button("Undo", _undo)
+		_button("Thrust out", _move.bind("up"), false, "Thrust out: move pieces outward"),
+		_button("Thrust in", _move.bind("down"), false, "Thrust in: move pieces inward"),
+	], 2))
+	undo_button = _button("Undo", _undo, false, "Undo last move")
 	column.add_child(_row([
 		undo_button,
-		_button("Restart", _ask_restart),
-		_button("How to play", _show_how),
-	]))
+		_button("Restart", _ask_restart, false, "Restart orbit"),
+		_button("How to play", _show_how, false, "Open how to play"),
+	], 2))
 	reduce_check = CheckButton.new()
 	reduce_check.text = "Reduce motion"
+	reduce_check.accessibility_name = "Reduce motion"
 	reduce_check.custom_minimum_size = Vector2(0.0, 48.0)
-	reduce_check.add_theme_font_size_override("font_size", 16)
+	reduce_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reduce_check.add_theme_color_override("font_color", INK)
 	reduce_check.button_pressed = reduce_motion
 	reduce_check.toggled.connect(_on_reduce_toggled)
-	column.add_child(reduce_check)
-	_build_how_overlay()
-	_build_over_overlay()
-	confirm = ConfirmationDialog.new()
-	confirm.title = "Restart orbit?"
-	confirm.dialog_text = "Start a new orbit? The current board and its undo history will be lost."
-	confirm.get_ok_button().text = "Restart"
-	confirm.confirmed.connect(_new_game)
-	add_child(confirm)
+	_size_node(reduce_check, 16)
+	size_button = _button("", _cycle_text_size)
+	_update_size_button()
+	column.add_child(_row([reduce_check, size_button], 1))
 
 
-func _label(value: String, px: int, color: Color) -> Label:
+func _label(value: String, base_px: int, color: Color) -> Label:
 	var item := Label.new()
 	item.text = value
 	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	item.add_theme_font_size_override("font_size", px)
 	item.add_theme_color_override("font_color", color)
+	_size_node(item, base_px)
 	return item
 
 
@@ -180,23 +241,27 @@ func _style(item: Button, bg: Color, ink: Color, primary: bool) -> void:
 		item.add_theme_color_override(mode, ink)
 
 
-func _button(title: String, cb: Callable, primary: bool = false) -> Button:
+func _button(title: String, cb: Callable, primary: bool = false, access: String = "") -> Button:
 	var button := Button.new()
 	button.text = title
-	button.accessibility_name = title
+	button.accessibility_name = access if access != "" else title
 	button.custom_minimum_size = Vector2(0.0, 52.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 16)
+	_size_node(button, 16)
 	_style(button, ACCENT if primary else SURFACE_ALT, ACCENT_INK if primary else INK, primary)
 	button.pressed.connect(cb)
 	return button
 
 
-func _row(items: Array) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+## A row of controls: one row of equal cells at 100% text, fewer columns at larger text.
+func _row(items: Array, larger_text_columns: int) -> GridContainer:
+	var row := GridContainer.new()
+	row.columns = items.size()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	for item in items:
 		row.add_child(item)
+	_rows.append([row, items.size(), larger_text_columns])
 	return row
 
 
@@ -235,7 +300,7 @@ func _build_how_overlay() -> void:
 	scroll.add_child(body)
 	for line in HOW_LINES:
 		body.add_child(_label(line, 16, INK))
-	column.add_child(_button("Back to orbit", _hide_how))
+	column.add_child(_button("Back to orbit", _hide_how, false, "Close how to play"))
 
 
 func _build_over_overlay() -> void:
@@ -248,7 +313,7 @@ func _build_over_overlay() -> void:
 	column.custom_minimum_size = Vector2(366.0, 0.0)
 	center.add_child(column)
 	column.add_child(_label("Orbit locked", 28, ACCENT))
-	column.add_child(_label("The board is full and no thrust can change it at any ring alignment. Undo can take you back one step at a time.", 16, INK))
+	column.add_child(_label(MSG_OVER, 16, INK))
 	over_score = _label("", 20, INK)
 	column.add_child(over_score)
 	column.add_child(_button("Start new orbit", _new_game, true))
@@ -258,17 +323,20 @@ func _build_over_overlay() -> void:
 func _move(dir: String) -> void:
 	if bool(state["over"]) or how_overlay.visible:
 		return
+	if (dir == "left" or dir == "right") and Rules.rotation_blocked(state):
+		status_label.text = MSG_OUT_OF_FUEL
+		return
 	var next: Dictionary = Rules.apply_move(state, dir)
 	if not bool(next["last_changed"]):
-		status_label.text = "That direction changes nothing. Try an orbit or a thrust."
+		status_label.text = MSG_REFUSED
 		return
 	undo_stack.append(state)
 	state = next
 	_animate(dir)
 	_refresh()
-	status_label.text = _describe(dir)
+	status_label.text = MSG_OUT_OF_FUEL if Rules.rotation_blocked(state) else _describe(dir)
 	if not _persist():
-		status_label.text += " Progress could not be saved on this device."
+		status_label.text += " " + MSG_NO_SAVE
 	if bool(state["over"]):
 		_show_over()
 
@@ -317,13 +385,20 @@ func _refresh() -> void:
 	score_label.text = "Score %d   Best %d" % [int(state["score"]), best]
 	debris_label.text = "Debris %d" % Rules.debris_count(state)
 	undo_button.disabled = undo_stack.is_empty()
+	var blocked: bool = Rules.rotation_blocked(state)
+	var fuel_note: String = ", costs 1 fuel, fuel %d of %d" % [int(state["fuel"]), Rules.FUEL_MAX] if Rules.is_full(state["cells"]) else ""
+	fuel_label.text = "Fuel %d/%d" % [int(state["fuel"]), Rules.FUEL_MAX]
+	left_button.disabled = blocked
+	right_button.disabled = blocked
+	left_button.accessibility_name = "Orbit left: disabled, out of fuel" if blocked else "Orbit left: turn the rings counter-clockwise" + fuel_note
+	right_button.accessibility_name = "Orbit right: disabled, out of fuel" if blocked else "Orbit right: turn the rings clockwise" + fuel_note
 	over_overlay.visible = bool(state["over"])
 
 
 func _persist() -> bool:
 	best = maxi(best, int(state["score"]))
 	return Progress.save({"version": Progress.VERSION, "best": best,
-		"reduce_motion": reduce_motion, "game": state})
+		"reduce_motion": reduce_motion, "text_scale": text_scale, "game": state})
 
 
 func _undo() -> void:
@@ -332,7 +407,7 @@ func _undo() -> void:
 	state = undo_stack.pop_back()
 	board.set_turn([0.0, 0.0, 0.0], 0.0)
 	_refresh()
-	status_label.text = "Undid one move. The rings and launches are restored exactly."
+	status_label.text = MSG_UNDO
 	_persist()
 
 
@@ -341,11 +416,16 @@ func _ask_restart() -> void:
 
 
 func _new_game() -> void:
-	state = Rules.new_game(randi() & Rules.SEED_MASK)
+	_start_game(Rules.new_game(randi() & Rules.SEED_MASK))
+
+
+## Replaces the board with a fresh game. Best score and settings are kept, as in a normal new orbit.
+func _start_game(next: Dictionary) -> void:
+	state = next
 	undo_stack.clear()
 	board.set_turn([0.0, 0.0, 0.0], 0.0)
 	_refresh()
-	status_label.text = "New orbit. Two launches are in place."
+	status_label.text = MSG_NEW
 	_persist()
 
 
@@ -367,19 +447,40 @@ func _on_reduce_toggled(on: bool) -> void:
 	_persist()
 
 
+func _cycle_text_size() -> void:
+	var at: int = Progress.TEXT_SCALES.find(text_scale)
+	_set_text_scale(float(Progress.TEXT_SCALES[(at + 1) % Progress.TEXT_SCALES.size()]))
+
+
+## The one path for text size: the Text size button and the QA hook both come through here.
+func _set_text_scale(value: float) -> void:
+	text_scale = Progress.valid_text_scale(value)
+	_apply_text_scale()
+	_update_size_button()
+	_persist()
+
+
+func _update_size_button() -> void:
+	if size_button == null:
+		return
+	var percent: int = roundi(text_scale * 100.0)
+	size_button.text = "Text size %d%%" % percent
+	size_button.accessibility_name = "Text size %d percent. Tap to change." % percent
+
+
 func _inspect(index: int) -> void:
 	if index < 0 or index >= state["cells"].size():
 		return
 	var code: int = int(state["cells"][index])
-	var where: String = "%s ring, sector %d" % [RING_NAMES[index / 8], index % 8 + 1]
+	var where: String = "%s ring, sector %d" % [RING_NAMES[index / 8].capitalize(), index % 8 + 1]
 	if code >= 1:
-		status_label.text = "%s: %s, tier %d, worth %d." % [where.capitalize(), Rules.tier_name(code), code, Rules.tile_value(code)]
+		status_label.text = "%s: %s, tier %d, worth %d." % [where, Rules.tier_name(code), code, Rules.tile_value(code)]
 	elif code == Rules.DEBRIS:
-		status_label.text = "%s: debris. It drifts clockwise and cannot merge." % where.capitalize()
+		status_label.text = "%s: debris. It drifts clockwise and cannot merge." % where
 	elif code == Rules.BROOM:
-		status_label.text = "%s: a laser broom. Sliding it into debris clears that ring." % where.capitalize()
+		status_label.text = "%s: a laser broom. Sliding it into debris clears that ring." % where
 	else:
-		status_label.text = "%s: empty." % where.capitalize()
+		status_label.text = "%s: empty." % where
 
 
 func _input(event: InputEvent) -> void:
@@ -402,3 +503,67 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_move(dir)
+
+
+## QA hook: a fresh deterministic run (same path as a new orbit; best and settings are kept).
+func qa_reset(seed_value: int) -> void:
+	_start_game(Rules.new_game(seed_value & Rules.SEED_MASK))
+
+
+## QA hook: the same path as the Text size button.
+func qa_set_text_scale(scale: float) -> void:
+	_set_text_scale(scale)
+
+
+## QA hook: n changing moves through the normal move path. Stops early at game over.
+func qa_play_moves(n: int) -> void:
+	var made: int = 0
+	var cursor: int = 0
+	var tries: int = 0
+	while made < n and not bool(state["over"]) and tries < n * 16:
+		tries += 1
+		var dir: String = Rules.DIRS[cursor % Rules.DIRS.size()]
+		cursor += 1
+		if bool(Rules.preview(state["cells"], dir)["changed"]):
+			_move(dir)
+			made += 1
+
+
+## Debug autoplay: qa_reset, then exactly N changing swipes injected as real touch events over
+## the board. When a run ends early, a new run starts from QA_SEED + runs so far.
+func _run_autoplay(wanted: int) -> void:
+	if FileAccess.file_exists(AUTOPLAY_FILE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(AUTOPLAY_FILE))
+	var runs: int = 0
+	qa_reset(QA_SEED)
+	await get_tree().create_timer(AUTOPLAY_DELAY).timeout
+	var made: int = 0
+	var cursor: int = 0
+	var tries: int = 0
+	while made < wanted and tries < wanted * 16:
+		if bool(state["over"]):
+			runs += 1
+			qa_reset(QA_SEED + runs)
+			await get_tree().create_timer(AUTOPLAY_DELAY).timeout
+		tries += 1
+		var dir: String = Rules.DIRS[cursor % Rules.DIRS.size()]
+		cursor += 1
+		if not bool(Rules.preview(state["cells"], dir)["changed"]):
+			continue
+		var before: int = int(state["moves"])
+		await _inject_swipe(dir)
+		if int(state["moves"]) == before + 1:
+			made += 1
+		await get_tree().create_timer(AUTOPLAY_DELAY).timeout
+	print("QA_AUTOPLAY_DONE moves=%d" % made)
+	var file := FileAccess.open(AUTOPLAY_FILE, FileAccess.WRITE)
+	if file != null:
+		file.store_string("moves=%d\n" % made)
+		file.close()
+
+
+func _inject_swipe(dir: String) -> void:
+	var center: Vector2 = get_viewport().get_final_transform() * board.get_global_rect().get_center()
+	for ev in BoardView.swipe_events(center, BoardView.swipe_vector(dir), 4):
+		Input.parse_input_event(ev)
+		await get_tree().process_frame

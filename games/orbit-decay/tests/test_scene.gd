@@ -52,9 +52,7 @@ func _run() -> void:
 			small_targets += 1
 	expect(small_text == 0, "every label is at least 16 px")
 	expect(small_targets == 0, "every button is at least 48 px tall")
-	var font: Font = app.get_theme_default_font()
-	for glyph in ["◀", "▶", "▲", "▼"]:
-		expect(font.has_char(glyph.unicode_at(0)), "font has glyph %s" % glyph)
+	expect(app.theme.default_font == null, "no system font override: the built-in font is used")
 	var before: Array = app.state["cells"].duplicate()
 	var moves_before: int = int(app.state["moves"])
 	app._move("left")
@@ -92,7 +90,8 @@ func _run() -> void:
 	expect(not app.over_overlay.visible and not bool(app.state["over"]), "a new orbit clears game over")
 	expect(FileAccess.file_exists(Progress.FILE_PATH), "progress is written locally")
 	var main_src: String = FileAccess.get_file_as_string("res://scripts/main.gd")
-	expect(main_src.contains("SafeArea.attach(scroll)"), "main.gd insets its root scroll")
+	expect(main_src.contains("SafeArea.attach(page_scroll)"), "main.gd insets its root scroll")
+	expect(not main_src.contains("SystemFont"), "main.gd uses no SystemFont")
 	app.queue_free()
 	await process_frame
 	Progress.remove_files()

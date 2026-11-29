@@ -1265,6 +1265,20 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 - **Still unknown:** on-screen rendering of the new UI states, device behaviour and 40+ player response; no game here has been played by a person.
 - **2026-11-29 Kakuro Compass (game-improve 20261129-2003):** shipped hint (correct on 60 boards; forced steps alone finish 17/60, so G8 is partial), on-board conflict marks, undoable restart with 1,000-op undo stress test, Larger text setting, six chapters with milestones, level plan and event list in DESIGN.md. Headless tests only; no device, rendering or 40+ player evidence. Log: `docs/game-improve-runs/20261129-2003-kakuro-compass.md`.
 
+## 2026-11-29 — Orbit Decay balance: fuel tank on a full board (GF-107)
+
+**Decision:** rule change, owner-approved after simulation showed a defect. A one-ply greedy player almost never lost: 194 of 200 games reached the 500-move cap, while random play had a median of 114.
+
+**Cause:** rotating a full board spawns nothing, so it was a free action. A player could turn the rings until some alignment allowed a merge.
+
+**Tried and rejected (seeds 1000–1059, cap 1000):** drifting space-junk arrivals made random play *longer* (102 → up to 338), because drifting debris destroys small tiles and frees space. Static junk with an escalating rate still left greedy reaching the cap in 29–55 of 60 games. A hard jam (no rotation on a full board) dropped greedy to a median of 57, the same as random (62), so skill stopped mattering.
+
+**Shipped:** a fuel tank of 2. On a full board each rotation costs 1 fuel and is refused at 0; any move with a merge refuels 1. Game over means a full board, no thrust change, and nothing within the remaining fuel, including debris drift after a turn.
+
+**Result (200 seeds, cap 2000):** greedy median 424 (min 84, max 1011, 0 capped); random median 74. The fuel sweep showed tank 1 → 135, tank 2 → 410, tank 3 → 521 (5/60 capped).
+
+**Not validated:** whether the fuel idea reads clearly to adults 40+, and whether 424 moves of skilled play feels right. These are rules-health numbers from simulated policies, not playtest evidence.
+
 ## 2026-11-29 — Ten merge-grid games finished to the per-game launch-quality bar (GF-101–GF-110)
 
 **Decision:** prototype → ready for owner review. Each game has its own PR; nothing is merged, submitted or signed. Haiku subagents built each game against one shared finishing spec. The lead session reviewed every diff, re-ran every test, checked every contact sheet and simulator screenshot, and sent defects back.

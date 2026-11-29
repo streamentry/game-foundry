@@ -143,7 +143,8 @@ A polar board around a planet: **3 rings** (0 = low, 2 = high) × **8 sectors**,
 - **Debris** never merges. After each move, each Debris drifts 1 sector clockwise. If it drifts into a tile of tier ≤ 2, it destroys that tile; anything else blocks it.
 - **Laser Broom** (special, 8% of spawns while Debris exists): when it moves into Debris, it clears every Debris in that ring and is used up.
 - **Spawns** (launches) go into a random empty ring-0 cell, or ring 1 if ring 0 is full: CubeSat 90%, MicroSat 10%.
-- **Game over** (corrected after the first simulation ran forever): rotation can always move tiles, so a game ends only when the board is **full** and no thrust changes it at any of the 8 ring alignments that rotating Right 0–7 times can reach. Rotating a full board is still a legal move but spawns nothing.
+- **Fuel and game over** (balance pass, 2026-11-29): on a **full** board the rings jam. A rotation there costs **1 fuel** and is refused at 0 fuel. The tank holds **2**, and any move with a merge refuels 1. Rotations on a board with space cost nothing. The game ends when the board is full, no thrust changes it, and no turn within the remaining fuel leads to a change (including debris drift after the turn).
+  - *History:* the first rule (game over only when no alignment allowed a thrust) never ended under simulation, because rotating a full board was free. A one-ply greedy player then survived to the cap in 194 of 200 games. Space-junk arrivals made play easier, since drifting debris frees space, and a hard jam made greedy play no better than random (57 vs 62). Over seeds 1000–1059, a fuel tank of 1 gave a greedy median of 135, 2 gave 410, and 3 gave 521 with 5/60 capped. Shipped with a tank of 2: greedy median 424 and random 74 over 200 seeds, none capped.
 - **Breaks the corner:** the board is a loop with no corners, and the rings drift apart at different speeds.
 
 ### 3.8 Right of Way (`GF-108`): every vehicle has one axis

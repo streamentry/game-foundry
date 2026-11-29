@@ -2,6 +2,7 @@ extends RefCounted
 ## Orbit Decay rules. Pure and deterministic: no Node access, no globals.
 ## Board: 3 rings (0 = low, 2 = high) x 8 sectors. Cell index = ring * 8 + sector.
 ## Cell codes: 0 empty, 1..8 tile tier, -1 debris, -2 laser broom.
+## Fuel: a rotation on a full board costs 1 fuel; a move with a merge gives 1 back (up to FUEL_MAX).
 ## Public API never mutates its inputs; every state is a plain JSON-safe Dictionary.
 
 const VERSION: int = 1
@@ -15,9 +16,11 @@ const MAX_TIER: int = 8
 const SPEEDS: Array = [2, 1, 0]
 const DIRS: Array = ["left", "right", "up", "down"]
 const BROOM_PERCENT: int = 8
+const FUEL_MAX: int = 2
 const EXTRA_DEBRIS: int = 2
 const SEED_MASK: int = 0x7FFFFFFF
 const RNG_START: int = 0x2545F491
+const MAX_COUNT: int = 10000000
 const TIER_NAMES: Array = ["CubeSat", "MicroSat", "Relay", "Telescope", "Station", "Depot", "Lunar Gate", "Deep Gate"]
 
 
@@ -43,39 +46,49 @@ static func debris_count(state: Dictionary) -> int:
 	return n
 
 
-## A fresh game with `launches` starting pieces (default 2).
+static func is_full(cells: Array) -> bool:
+	return not cells.has(EMPTY)
+
+
+## A rotation is refused: the board is full and no fuel is left.
+static func rotation_blocked(state: Dictionary) -> bool:
+	return is_full(state["cells"]) and int(state["fuel"]) <= 0
+
+
+## A fresh game with `launches` starting pieces (default 2). Option: "launches".
 static func new_game(seed_value: int, options: Dictionary = {}) -> Dictionary:
 	var cells: Array = []
 	for i in CELLS:
 		cells.append(EMPTY)
-	var state: Dictionary = _blank_state(cells, seed_value & SEED_MASK)
+	var state: Dictionary = _blank_state(cells, seed_value & SEED_MASK, FUEL_MAX)
 	for i in int(options.get("launches", 2)):
 		state = spawn_piece(state)
-	state["over"] = is_over(state["cells"])
+	state["over"] = is_over(state["cells"], int(state["fuel"]))
 	return state
 
 
 ## Builds a state from an explicit cell list (used by tests and the simulator).
-static func state_from_cells(cells: Array, rng_value: int) -> Dictionary:
+static func state_from_cells(cells: Array, rng_value: int, fuel: int = FUEL_MAX) -> Dictionary:
 	var copy: Array = cells.duplicate()
-	var state: Dictionary = _blank_state(copy, rng_value)
-	state["over"] = is_over(copy)
+	var state: Dictionary = _blank_state(copy, rng_value, clampi(fuel, 0, FUEL_MAX))
+	state["over"] = is_over(copy, int(state["fuel"]))
 	return state
 
 
-static func _blank_state(cells: Array, rng_value: int) -> Dictionary:
+static func _blank_state(cells: Array, rng_value: int, fuel: int) -> Dictionary:
 	var rng: int = rng_value & 0xFFFFFFFF
 	if rng == 0:
 		rng = RNG_START
 	return {
 		"version": VERSION, "seed": rng_value & SEED_MASK, "rng": rng, "cells": cells,
-		"score": 0, "moves": 0, "kessler": 0, "over": false,
+		"score": 0, "moves": 0, "kessler": 0, "over": false, "fuel": fuel,
 		"last_changed": false, "last_kessler": 0, "last_broom": 0, "last_gain": 0,
 	}
 
 
 ## Applies one move and returns a NEW state. A move that changes nothing returns
 ## an identical copy with last_changed = false and spawns nothing.
+## A rotation on a full board is refused at 0 fuel and otherwise costs 1 fuel.
 static func apply_move(state: Dictionary, dir: String) -> Dictionary:
 	var s: Dictionary = state.duplicate(true)
 	s["last_changed"] = false
@@ -83,6 +96,10 @@ static func apply_move(state: Dictionary, dir: String) -> Dictionary:
 	s["last_broom"] = 0
 	s["last_gain"] = 0
 	if bool(s["over"]) or not DIRS.has(dir):
+		return s
+	var rotating: bool = dir == "left" or dir == "right"
+	var full: bool = is_full(s["cells"])
+	if rotating and full and int(s["fuel"]) <= 0:
 		return s
 	var before: Array = s["cells"].duplicate()
 	var result: Dictionary = preview(before, dir)
@@ -96,10 +113,14 @@ static func apply_move(state: Dictionary, dir: String) -> Dictionary:
 	s["last_kessler"] = int(result["kessler"])
 	s["last_broom"] = int(result["broom"])
 	s["last_gain"] = int(result["gain"])
+	if rotating and full:
+		s["fuel"] = int(s["fuel"]) - 1
+	if int(result["gain"]) > 0:
+		s["fuel"] = mini(FUEL_MAX, int(s["fuel"]) + 1)
 	_add_debris(s, int(result["kessler"]))
 	s["cells"] = drift_debris(s["cells"])
 	s = spawn_piece(s)
-	s["over"] = is_over(s["cells"])
+	s["over"] = is_over(s["cells"], int(s["fuel"]))
 	return s
 
 
@@ -122,26 +143,35 @@ static func preview(cells: Array, dir: String) -> Dictionary:
 	return res
 
 
-static func legal_moves(cells: Array) -> Array:
+## Legal directions. On a full board with no fuel, Left and Right are excluded.
+static func legal_moves(cells: Array, fuel: int = FUEL_MAX) -> Array:
 	var out: Array = []
 	for d in DIRS:
+		if is_full(cells) and fuel <= 0 and (d == "left" or d == "right"):
+			continue
 		if bool(preview(cells, String(d))["changed"]):
 			out.append(d)
 	return out
 
 
-## Game over: the board is full AND, for each of the 8 ring alignments reachable by
-## turning (Right applied k = 0..7 times covers every Left alignment too), neither
-## Up nor Down changes the board. A non-full board is never game over.
-static func is_over(cells: Array) -> bool:
-	if cells.has(EMPTY):
+## Game over: the board is full, no thrust changes it at the current alignment, and no
+## alignment reachable with the remaining fuel (1..fuel turns in either direction, each turn
+## applying the ring speeds cumulatively) lets a thrust change it. A non-full board is never game over.
+static func is_over(cells: Array, fuel: int = FUEL_MAX) -> bool:
+	if not is_full(cells) or _thrust_changes(cells):
 		return false
-	var board: Array = cells
-	for k in SECTORS:
-		if bool(preview(board, "up")["changed"]) or bool(preview(board, "down")["changed"]):
-			return false
-		board = _orbit(board, 1)["cells"]
+	for dir in ["left", "right"]:
+		var board: Array = cells
+		for k in range(1, fuel + 1):
+			# Each turn is a real move: debris drifts afterwards and can free a cell.
+			board = drift_debris(preview(board, dir)["cells"])
+			if not is_full(board) or _thrust_changes(board):
+				return false
 	return true
+
+
+static func _thrust_changes(cells: Array) -> bool:
+	return bool(preview(cells, "up")["changed"]) or bool(preview(cells, "down")["changed"])
 
 
 ## Places one launch: random empty ring-0 cell, else ring 1, else ring 2.
@@ -185,6 +215,7 @@ static func drift_debris(cells: Array) -> Array:
 
 
 ## Validates and normalises a saved or parsed state. Returns {} when anything is wrong.
+## Fuel is optional (a save without it gets FUEL_MAX); unknown fields from older builds are ignored.
 static func from_json(raw: Variant) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return {}
@@ -193,8 +224,9 @@ static func from_json(raw: Variant) -> Dictionary:
 			and _whole(d.get("seed"), 0, SEED_MASK)
 			and _whole(d.get("rng"), 1, 0xFFFFFFFF)
 			and _whole(d.get("score"), 0, 1000000000)
-			and _whole(d.get("moves"), 0, 10000000)
-			and _whole(d.get("kessler"), 0, 10000000)):
+			and _whole(d.get("moves"), 0, MAX_COUNT)
+			and _whole(d.get("kessler"), 0, MAX_COUNT)
+			and (not d.has("fuel") or _whole(d["fuel"], 0, FUEL_MAX))):
 		return {}
 	if typeof(d.get("cells")) != TYPE_ARRAY or d["cells"].size() != CELLS:
 		return {}
@@ -203,12 +235,12 @@ static func from_json(raw: Variant) -> Dictionary:
 		if not _whole(v, BROOM, MAX_TIER):
 			return {}
 		cells.append(int(v))
-	var state: Dictionary = _blank_state(cells, int(d["seed"]))
+	var state: Dictionary = _blank_state(cells, int(d["seed"]), int(d.get("fuel", FUEL_MAX)))
 	state["rng"] = int(d["rng"])
 	state["score"] = int(d["score"])
 	state["moves"] = int(d["moves"])
 	state["kessler"] = int(d["kessler"])
-	state["over"] = is_over(cells)
+	state["over"] = is_over(cells, int(state["fuel"]))
 	return state
 
 
