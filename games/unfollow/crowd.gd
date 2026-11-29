@@ -1,28 +1,61 @@
 extends RefCounted
+## The entire walk simulation is independent of the scene, input and audio.
 const SEEK := 0
 const FOLLOW := 1
 const FREE := 2
 const LIMIT := 1000
-var positions: PackedVector2Array = []
-var states: PackedInt32Array = []
-var exposure: PackedFloat32Array = []
-var player := Vector2(360, 480)
+const START := Vector2(360, 660)
+const MIN_POS := Vector2(120, 190)
+const MAX_POS := Vector2(600, 1090)
+const RUN_SECONDS := 60.0
+const CONVERSION_SECONDS := 0.6
+const DESTINATIONS: Array[Vector2] = [
+	Vector2(83, 410), Vector2(637, 390),
+	Vector2(82, 885), Vector2(638, 910)
+]
+var positions := PackedVector2Array()
+var states := PackedInt32Array()
+var exposure := PackedFloat32Array()
+var destinations := PackedVector2Array()
+var cooldowns := PackedFloat32Array()
+var player := START
 var followers := 0
 var freed := 0
+var conversions := 0
+var releases := 0
+var overloads := 0
 var pressure := 0.0
-var rng := RandomNumberGenerator.new()
+var elapsed := 0.0
 var spawn_clock := 0.0
+var rng := RandomNumberGenerator.new()
+var gentle := false
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
 	states.clear()
 	exposure.clear()
-	player = Vector2(360, 480)
+	destinations.clear()
+	cooldowns.clear()
+	player = START
 	followers = 0
 	freed = 0
+	conversions = 0
+	releases = 0
+	overloads = 0
 	pressure = 0.0
+	elapsed = 0.0
 	spawn_clock = 0.0
 	rng.seed = seed_value
+
+func populate() -> void:
+	# A readable first conversion, then several groups on the street.
+	add_npc(START + Vector2(0, -85))
+	for i in 30:
+		var x := rng.randf_range(140.0, 580.0)
+		var y := rng.randf_range(210.0, 1060.0)
+		if absf(y - START.y) < 160.0:
+			y = 280.0 if y < START.y else 1010.0
+		add_npc(Vector2(x, y))
 
 func add_npc(pos: Vector2) -> void:
 	if positions.size() >= LIMIT:
@@ -30,47 +63,96 @@ func add_npc(pos: Vector2) -> void:
 	positions.append(pos)
 	states.append(SEEK)
 	exposure.append(0.0)
+	destinations.append(Vector2.ZERO)
+	cooldowns.append(0.0)
 
 func radius() -> float:
-	return minf(160.0, 55.0 + sqrt(float(followers)) * 8.0)
+	return minf(164.0, 58.0 + sqrt(float(followers)) * 9.0)
 
-func release() -> void:
+func finished() -> bool:
+	return elapsed >= RUN_SECONDS
+
+func speed() -> float:
+	# A large crowd is leverage but makes walking harder.
+	return (145.0 if gentle else 195.0) * lerpf(1.0, 0.48, pressure / 100.0)
+
+func release() -> int:
+	if followers == 0:
+		return 0
+	var count := followers
+	for i in states.size():
+		if states[i] != FOLLOW:
+			continue
+		states[i] = FREE
+		freed += 1
+		# Each person walks to a nearby ordinary place, rather than orbiting us.
+		var side := 0 if positions[i].x < 360.0 else 1
+		var section := 0 if positions[i].y < 640.0 else 2
+		var anchor := DESTINATIONS[side + section]
+		destinations[i] = anchor + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-55.0, 55.0))
+	followers = 0
+	releases += 1
+	pressure = 0.0
+	return count
+
+func _overload() -> void:
+	# Noise interrupts the temporary group, never people already freed.
 	for i in states.size():
 		if states[i] == FOLLOW:
-			states[i] = FREE
-			freed += 1
+			states[i] = SEEK
+			exposure[i] = 0.0
+			cooldowns[i] = 1.8
 	followers = 0
-	pressure = 0.0
+	pressure = 25.0
+	overloads += 1
 
 func step(dt: float, direction: Vector2) -> void:
-	player += direction.limit_length() * 185.0 * dt
-	player = player.clamp(Vector2(24, 120), Vector2(696, 900))
+	if finished() or dt <= 0.0:
+		return
+	dt = minf(dt, RUN_SECONDS - elapsed)
+	elapsed += dt
+	player += direction.limit_length() * speed() * dt
+	player = player.clamp(MIN_POS, MAX_POS)
 	var quiet := radius()
 	for i in positions.size():
 		var offset := player - positions[i]
 		var dist := offset.length()
 		match states[i]:
 			SEEK:
-				positions[i] += offset.normalized() * minf(dist, 58.0 * dt)
-				if dist <= quiet:
+				if cooldowns[i] > 0.0:
+					cooldowns[i] = maxf(0.0, cooldowns[i] - dt)
+					var away := -offset.normalized()
+					if away.is_zero_approx():
+						away = Vector2.from_angle(float(i) * 2.399963)
+					positions[i] = (positions[i] + away * 95.0 * dt).clamp(MIN_POS, MAX_POS)
+					continue
+				var pursue_speed := (43.0 if gentle else 58.0) + float(i % 4) * 6.0
+				positions[i] += offset.normalized() * minf(dist, pursue_speed * dt)
+				if positions[i].distance_to(player) <= quiet:
 					exposure[i] += dt
-					if exposure[i] >= 0.6:
+					if exposure[i] >= CONVERSION_SECONDS:
 						states[i] = FOLLOW
 						followers += 1
+						conversions += 1
 				else:
 					exposure[i] = maxf(0.0, exposure[i] - dt)
 			FOLLOW:
 				var angle := float(i) * 2.399963
-				var target := player + Vector2.from_angle(angle) * (20.0 + sqrt(float(i % 100)) * 5.0)
-				positions[i] = positions[i].move_toward(target, 150.0 * dt)
+				var ring := 20.0 + sqrt(float(i % 120)) * 6.5
+				var target := (player + Vector2.from_angle(angle) * ring).clamp(MIN_POS, MAX_POS)
+				positions[i] = positions[i].move_toward(target, 155.0 * dt)
 			FREE:
-				var away := -offset.normalized()
-				if away == Vector2.ZERO:
-					away = Vector2.RIGHT
-				positions[i] += away * 95.0 * dt
-	pressure = minf(100.0, pressure + float(followers) * 0.08 * dt)
+				positions[i] = positions[i].move_toward(destinations[i], 105.0 * dt)
+	# The warning is long enough for a deliberate release, even at high density.
+	if followers > 0:
+		var gain := minf(9.0, float(followers) * 0.30)
+		pressure = minf(100.0, pressure + gain * dt * (0.65 if gentle else 1.0))
+	else:
+		pressure = maxf(0.0, pressure - 6.0 * dt)
+	if pressure >= 100.0:
+		_overload()
 	spawn_clock += dt
-	var interval := lerpf(0.65, 0.12, pressure / 100.0)
-	if spawn_clock >= interval:
+	var interval := lerpf(0.50, 0.15, pressure / 100.0)
+	while spawn_clock >= interval:
 		spawn_clock -= interval
-		add_npc(Vector2(rng.randf_range(20, 700), 110.0 if rng.randf() < 0.5 else 930.0))
+		add_npc(Vector2(rng.randf_range(140.0, 580.0), 190.0 if rng.randf() < 0.5 else 1090.0))
