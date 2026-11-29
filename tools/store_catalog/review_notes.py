@@ -5,7 +5,7 @@ latest version (editable while REJECTED or PREPARE_FOR_SUBMISSION).
 
 Usage: python3 tools/store_catalog/review_notes.py <apple_apps.json> [--video-base URL] [slug ...]
   --video-base  base URL; the recording link becomes <base>/<slug>.mp4
-Without --video-base the recording line says the video follows in App Review messages.
+Without --video-base the recording line says a recording is available on request.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ NOTES_LIMIT = 4000
 def build_notes(game: Game, video_url: str | None) -> str:
     apple = game.metadata()["apple"]
     rec = (f"Physical-device screen recording (launch and typical play): {video_url}" if video_url
-           else "Physical-device screen recording: attached in the App Review reply for this submission.")
+           else "Screen recording: not included with this submission. We can provide a physical-device recording on request.")
     notes = "\n".join([
         f"1. {rec}",
         f"2. Purpose and audience: {apple['name']} is an original, offline single-player puzzle game for "
