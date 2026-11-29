@@ -204,23 +204,35 @@ next: Next puzzle (_next), or Today's board  <--------+
 All 60 journey boards are 4x4 (`scripts/level_factory.gd`). Every board has exactly one
 solution (checked once by exhaustive search on this data; not part of the test suite).
 
-| Levels | Boards | Edge clues | Givens | What changes |
+The journey order is by solver effort (QA checklist L6), not by the generator's position ramp.
+Board names travel with their boards; the boards themselves are unchanged.
+
+| Boards | Solver effort | Givens | Edge clues (blanks) | What changes |
 | --- | --- | --- | --- | --- |
-| 1–6 | 6 | 7–13 | 0, except level 3 has 2 | Clue-only logic. Level 1 already has 5 blank edges. Level 3 is the most generous board in the set (13 clues, 2 givens, 3 blanks). |
-| 7–24 | 18 | 9 | 1 on every board | One given fixed on each board, with 9 clues. The longest run of one setting. |
-| 25–42 | 18 | 8 | 0 | Clue-only logic with 8 clues (8 blanks). |
-| 43–60 | 18 | 6–7 | 0 | Fewest clues; level 60 has 6. |
+| 1–8 | 71–224 | 1 on boards 1, 4, 5, 7; 2 on board 2; 0 on 3, 6, 8 | 7–13 (3–9) | Board 1 is the easiest board. Board 2 (Tall Window) has the most clues (13) and 2 givens, yet scores 154. |
+| 9–17 | 76–391 | 1 on 2 boards, 0 on 7 | 7–9 (7–9) | Breather at 9. |
+| 18–26 | 78–495 | 1 on 2 boards, 0 on 7 | 7–11 (5–9) | Breather at 18. Board 19 (Morning Roofs) has 11 clues and no givens. |
+| 27–35 | 83–567 | 1 on 3 boards, 0 on 6 | 7–9 (7–9) | Breather at 27. |
+| 36–44 | 126–744 | 1 on 1 board, 0 on 8 | 7–9 (7–9) | Breather at 36 (7 clues, no givens). |
+| 45–53 | 130–1332 | 1 on 3 boards, 0 on 6 | 7–9 (7–9) | Breather at 45. |
+| 54–60 | 147–2908 | 1 on 3 boards, 0 on 4 | 6–9 (7–10) | Breather at 54. Board 60 is the hardest by effort (2908). |
 
-**Rules and twists, in order of first appearance:**
-- Row and column uniqueness and visibility clues: level 1, from the first board.
-- Blank (omitted) edge clues: level 1 (5 blanks); across the set, 3 to 10 blanks per board.
-- Given heights: first on level 3, combined with 13 clues and 3 blanks. Givens are never
-  introduced alone; they then run as one per board from level 7 to 24, and are gone from 25.
-- Combined use: levels 1–6 mix clues with blanks; levels 7–24 add the single given to 9 clues.
+Across the set: 19 boards have givens (1 on 18 boards, 2 on board 2) and 41 have none; edge
+clues run 6 to 13. Clue count alone does not predict effort, because givens and row/column
+clues prune the search differently.
 
-**Breathers:** none. The order steps down in clue count (about 9, then 8, then 7) and does
-not return to an easier board every 8–10 levels. Level 3 looks easier on paper, but levels 4–6
-go straight back to 7–9 clues. Nothing in this pass changes the levels.
+**Rules and twists:**
+- Row and column uniqueness and visibility clues: from board 1.
+- Blank (omitted) edge clues: from board 1 (5 blanks); across the set, 3 to 10 blanks per board.
+- Given heights: from board 1 (1 given), and board 2 has 2. Givens appear on 19 of 60 boards.
+
+**Breathers (QA L6):** boards 9, 18, 27, 36, 45 and 54 are breathers. Solver effort is the number of
+legal partial placements in a row-major backtracking search over the whole board (no early stop).
+A placement is legal when it repeats no height in its row or column, matches a given, and, when it
+completes a sight line, the visible count equals that clue. Breather scores: 9 = 76, 18 = 78,
+27 = 83, 36 = 126, 45 = 130, 54 = 147. Each is below the mean of the four boards before it and below
+the board after it. The formula is in `tools/levelgen/skyline-steps.py` (`difficulty()`,
+`breather_order()`, `--reorder`); `tests/test_breathers.gd` recomputes the same counts in GDScript.
 
 **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), each 2 or 3 words and
 8 to 16 characters long (average 12.4).
