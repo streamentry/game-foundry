@@ -1278,7 +1278,7 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 | Stomplands | #194 | 164.5 | 197 | Board frame was clipped; 3/200 greedy runs hit the 2000-move cap |
 | Cutting Room | #195 | 23 | 32 | Hand-hyphenated tile names; no mid-word breaks at any size |
 | Spark & Ore | #200 | 39 | 60 | Element symbols drawn; a "Lodestone" overflow found by the new fit test |
-| Orbit Decay | #196 | 114 | cap | Greedy reaches the 500-move cap in 194/200: likely too forgiving |
+| Orbit Decay | #196 | 74 | 424 | Free rotation on a full board made it endless; fixed with a fuel tank of 2 (see the balance entry in #196) |
 | Right of Way | #201 | 51 | 95 | Axis arrows were clipped; tier now kept on blocked tiles |
 | Attention Span | #202 | 25 / 31 (Std/Gentle) | 34 / 54 | Device-only mid-word break fixed with hand-split lines |
 | Monsoon Arcology | #197 | 64 | 106 | Simulator showed the arrow row cut off below the home bar; fixed |
@@ -1289,4 +1289,4 @@ The founder asked for the five known gaps to be fixed; Haiku subagents made the 
 
 **Not validated (unchanged):** search demand, fit for adults 40+ in any age band, retention, VoiceOver/TalkBack, real-device touch scrolling (headless Godot cannot drive ScrollContainer touch), and trademark clearance of every working title. Every checklist verdict is **not ready**.
 
-**Owner decisions needed:** (1) random spawns mean some boards end by luck (checklist D1). (2) How an endless game meets the 60-level gate (L1). (3) Orbit Decay balance. (4) Whether Twin Frames' random-play median of 29 triggers the park rule when greedy play reaches 61. (5) `tools/store_catalog/catalog.py` automatically includes every `games/*/project.godot`, so catalog release scripts will see these games once merged.
+**Owner decisions needed:** (1) random spawns mean some boards end by luck (checklist D1). (2) How an endless game meets the 60-level gate (L1). (3) ~~Orbit Decay balance~~ resolved in #196 (fuel tank of 2). (4) Whether Twin Frames' random-play median of 29 triggers the park rule when greedy play reaches 61. (5) `tools/store_catalog/catalog.py` automatically includes every `games/*/project.godot`, so catalog release scripts will see these games once merged.
