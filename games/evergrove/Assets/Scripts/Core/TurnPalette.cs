@@ -74,7 +74,9 @@ namespace Evergrove.Core
         /// <summary>
         /// A seat's pip ink on a background: the seat's colour, darkened (all channels scaled together,
         /// so its hue holds) in steps of 0.02 until its contrast against the background reaches
-        /// <see cref="PipContrast"/>. A colour already that dark is returned as a copy, unchanged. The
+        /// <see cref="PipContrast"/> under normal vision and under protanopia, deuteranopia and tritanopia
+        /// (vision run 20261129-1201, idea 4: sky on the card was 2.89:1 under protanopia, honey on Paper 2.98:1
+        /// under deuteranopia). A colour already that dark is returned as a copy, unchanged. The
         /// darkening stops at 0.2 of the colour at the very worst. Wraps like <see cref="Rgb"/>.
         /// Throws ArgumentException for a null background or one that is not three channels.
         /// Returns a fresh array and never mutates <paramref name="background"/>.
@@ -83,16 +85,35 @@ namespace Evergrove.Core
         {
             if (background == null) throw new ArgumentException("background is required", "background");
             if (background.Length != 3) throw new ArgumentException("background needs three channels", "background");
-            double backgroundLuminance = Luminance(background[0], background[1], background[2]);
             float[] start = Rgb(turn);
-            if (Contrast(Luminance(start[0], start[1], start[2]), backgroundLuminance) >= PipContrast) return start;
+            if (ReadsForEveryEye(start, background)) return start;
             for (int step = 1; step <= 40; step++)
             {
                 double factor = Math.Max(MinPipFactor, 1.0 - 0.02 * step);
                 float[] scaled = Scale(start, factor);
-                if (Contrast(Luminance(scaled[0], scaled[1], scaled[2]), backgroundLuminance) >= PipContrast) return scaled;
+                if (ReadsForEveryEye(scaled, background)) return scaled;
             }
             return Scale(start, MinPipFactor);
+        }
+
+        private static readonly ColourVision.Vision[] Visions =
+        {
+            ColourVision.Vision.Normal, ColourVision.Vision.Protanopia,
+            ColourVision.Vision.Deuteranopia, ColourVision.Vision.Tritanopia,
+        };
+
+        // True when the ink reaches PipContrast on the background under every simulated vision.
+        private static bool ReadsForEveryEye(float[] ink, float[] background)
+        {
+            foreach (ColourVision.Vision vision in Visions)
+            {
+                double[] i = ColourVision.Simulate(ink[0], ink[1], ink[2], vision);
+                double[] b = ColourVision.Simulate(background[0], background[1], background[2], vision);
+                double li = Luminance((float)i[0], (float)i[1], (float)i[2]);
+                double lb = Luminance((float)b[0], (float)b[1], (float)b[2]);
+                if (Contrast(li, lb) < PipContrast) return false;
+            }
+            return true;
         }
 
         private static float[] Scale(float[] colour, double factor)

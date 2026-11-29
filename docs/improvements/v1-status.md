@@ -277,3 +277,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - No family line asks for anything: a scan of 5,177 player-facing literals in 254 runtime files finds no guilt or pressure phrase; ten allow-listed hits are item states ("A gift is waiting"), navigation ("Tap to come back") or reassurance after a long absence. Tests: `NoGuiltTests`.
 - **Finding, not fixed:** the beyond-the-mist stretch name lies under the evening shade, snow veil, season grade and day-light wash, so it drops to 1.69:1 at midnight in winter (316 of 384 quarter-hours × seasons below 4.5:1). Even the house Ink only reaches ~2.0:1; the fix is to draw it above the day-light layer and look at it on the simulator. Pinned in `NightSignTests`.
 - **Finding, fixed:** the garden file dropped `riverReplays`, so a restored garden lost the river stretches earned by replays. Now written, read and guarded for every future snapshot field. Tests: `GardenFileFieldsTests`. Restore on device: not run.
+
+## Vision run 20261129-1201 (outside the v1 checklist)
+
+- **Finding, not fixed:** in 11 of the 33 reactive boards the tile a choice protects already starts solved, so the protection saves no taps (chapters 1–5; average 0.97 taps saved). Moving the pin changes saved and matched-control boards, so it needs a decision. Pinned in `ProtectedTileTests`.
+- Old saves tell the truth: 15 v1/v2/v3 saves restored (6 advanced afterwards), 520 journal, neighbour, postcard and almanac lines, none names anything the save doesn't hold. Tests: `MigratedTruthTests`.
+- Nobody wins at the table: a scan of 5,177 runtime literals and 88 take-turns captions finds no ranking or "faster than" line (3 allow-listed non-player hits). Tests: `NoContestTests`.
+- **Finding, fixed:** take-turns pip inks fell below 3:1 under colour-blindness simulations (sky 2.89:1 under protanopia, honey 2.98:1 under deuteranopia); `TurnPalette.PipInk` now reaches 3:1 under all four. Sage/rose seats 0.145 apart under deuteranopia stays pinned. Tests: `SeatColourVisionTests`. On-screen look: not checked.
+- A frozen garden file from 2026-11-29 must import with the same facts and re-export byte for byte in every later build. Tests: `GoldenGardenFileTests`. Restore on device: not run.
