@@ -1,6 +1,7 @@
 extends Control
 ## Playable Good Eye experiment. Independent Godot project, no login or network.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Model = preload("res://scripts/game_state.gd")
 const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
@@ -191,6 +192,7 @@ func _build_view() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 

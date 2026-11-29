@@ -19,7 +19,8 @@ func _initialize() -> void:
         var reference: Array = Factory.reference_bridges(index)
         expect(Rules.complete(board, reference), "board %d reference bridges satisfy every island" % index)
         var altered: Array = reference.duplicate()
-        altered[0] = 0
+        var used: int = reference.find_custom(func(value): return int(value) > 0)
+        altered[used] = 0
         expect(not Rules.complete(board, altered), "board %d cannot drop a needed bridge" % index)
         var key: String = str(board["nodes"]) + str(board["clues"])
         expect(not fingerprints.has(key), "board %d original arrangement" % index)

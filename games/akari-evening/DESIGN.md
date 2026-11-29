@@ -42,7 +42,7 @@ Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp 
 | --- | --- | --- | --- |
 | Kicker (eyebrow) | 12 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
 | Title | 28 px | Bold | "Light every open square." |
-| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 6` line |
+| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 60` line |
 | Body / instructions | 15 px | Regular | line wrap on |
 | Button label | 17 px | Bold | min 54 px tall |
 | Caption / hint | 13–14 px | Regular | `ink_muted` |
@@ -55,7 +55,7 @@ Fallback Godot font; no custom font shipped.
 
 - **Base unit:** 4 px. Vertical rhythm 8–12 px between blocks.
 - **Safe margins:** 16 px sides, 20 px top, 24 px bottom; the column scrolls on short screens.
-- **Grid:** 4×4 board, 4 px gaps, cell 76 px (96 px on a 3-wide board, unused here). Board is centred.
+- **Grid:** square boards from 4×4 (levels 1–12) to 7×7 (levels 37–60), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
 

@@ -1,6 +1,7 @@
 extends Control
 ## Independent playtest: one planned shot, visible physics, no ads or timer.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/board_factory.gd")
 const Rules = preload("res://scripts/ray_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -165,6 +166,7 @@ func _build_ui() -> void:
 
     var scroll := ScrollContainer.new()
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
     add_child(scroll)

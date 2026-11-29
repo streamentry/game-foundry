@@ -60,7 +60,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | --- | --- | --- | --- |
 | Kicker (`BRIDGE ISLES / STILL WATERS`) | 12 | regular, caps | `accent` |
 | Title (`Connect the islands.`) | 29 | bold | `ink` |
-| Heading (`HARBOR n OF 6 • name`) | 16 | semibold | `ink` |
+| Heading (`HARBOR n OF 60 • name`) | 16 | semibold | `ink` |
 | Body / instructions / status | 15 | regular | `ink`, line wrap on |
 | Button label | 16 | semibold | min 48 px tall |
 | Island numeral (cell digit) | 23 | bold | `ink` on island fill |

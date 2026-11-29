@@ -1,6 +1,7 @@
 extends Control
 ## Shikaku Garden: one tap for each opposite corner of the intended rectangle.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rectangle_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -135,6 +136,7 @@ func _build_view() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()

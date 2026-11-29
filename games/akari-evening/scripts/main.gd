@@ -1,10 +1,13 @@
 extends Control
 ## Independent touch-first original grid/movement research prototype.
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const MODE:String="akari"
+## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
+const BOARD_WIDTH:float=343.0
 const TITLE:String="Akari Evening"
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the app icon: night navy, amber tiles, lamp gold. See DESIGN.md section 2.
@@ -125,6 +128,7 @@ func _build_ui()->void:
     var scroll:=ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
     var margin:=MarginContainer.new()
     scroll.add_child(margin)
@@ -201,8 +205,8 @@ func _load_level()->void:
         for col in range(n):
             var id:int=row*n+col
             var item:=Button.new()
-            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else (
-                Vector2(96,96) if n==3 else Vector2(76,76))
+            var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
+            item.custom_minimum_size=Vector2(55,55) if MODE=="nonogram" else Vector2(side,side)
             item.add_theme_font_size_override("font_size",19 if MODE in ["nonogram","akari"] else 25)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))

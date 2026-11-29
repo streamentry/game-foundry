@@ -3,6 +3,7 @@ extends Control
 ## hints, local save/resume and a reduce-motion setting. Not a validated App Store
 ## market opportunity.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Rules = preload("res://scripts/binary_rules.gd")
 const Factory = preload("res://scripts/puzzle_factory.gd")
 const Store = preload("res://scripts/progress_store.gd")
@@ -110,6 +111,7 @@ func _build_view() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 
