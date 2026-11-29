@@ -201,49 +201,57 @@ next: Next puzzle (_next), or Today's board  <--------+
 
 ## Level plan
 
-All 60 journey boards are 4x4 (`scripts/level_factory.gd`). Every board has exactly one
-solution (checked once by exhaustive search on this data; not part of the test suite).
+All 100 journey boards are 4x4 (`scripts/level_factory.gd`, `COUNT = 100`). Every board has exactly
+one solution: `tools/levelgen/skyline-steps.py` counts solutions exactly over all 576 Latin squares of
+order 4 and writes the boards (`--write`). `tests/test_levels.gd` checks the names and solution
+uniqueness, `tests/test_level_symmetry.gd` checks that no two boards are the same under rotation or
+reflection, and `tests/test_level_plan.gd` checks the idea schedule below.
 
-The journey order is by solver effort (QA checklist L6), not by the generator's position ramp.
-Board names travel with their boards; the boards themselves are unchanged.
+**Core (board 1, no ideas):** all 16 edge clues, clue values 1, 2 and 3 only, and no givens. Clue 1
+and clue 3 are core, not ideas: no full-clue board without givens has a unique solution unless it uses
+both, so they appear on nearly every board. A clue of 4 forces a 1 on the opposite edge of its line
+when all edges are shown, so the 1-4 opposite pair is part of the clue-4 idea rather than a separate one.
 
-| Boards | Solver effort | Givens | Edge clues (blanks) | What changes |
-| --- | --- | --- | --- | --- |
-| 1–8 | 71–224 | 1 on boards 1, 4, 5, 7; 2 on board 2; 0 on 3, 6, 8 | 7–13 (3–9) | Board 1 is the easiest board. Board 2 (Tall Window) has the most clues (13) and 2 givens, yet scores 154. |
-| 9–17 | 76–391 | 1 on 2 boards, 0 on 7 | 7–9 (7–9) | Breather at 9. |
-| 18–26 | 78–495 | 1 on 2 boards, 0 on 7 | 7–11 (5–9) | Breather at 18. Board 19 (Morning Roofs) has 11 clues and no givens. |
-| 27–35 | 83–567 | 1 on 3 boards, 0 on 6 | 7–9 (7–9) | Breather at 27. |
-| 36–44 | 126–744 | 1 on 1 board, 0 on 8 | 7–9 (7–9) | Breather at 36 (7 clues, no givens). |
-| 45–53 | 130–1332 | 1 on 3 boards, 0 on 6 | 7–9 (7–9) | Breather at 45. |
-| 54–60 | 147–2908 | 1 on 3 boards, 0 on 4 | 6–9 (7–10) | Breather at 54. Board 60 is the hardest by effort (2908). |
+**Idea schedule (QA L5):** `ideas_in()` in `scripts/level_plan.gd` computes each board's ideas from its
+data. Each idea is introduced on one board, used again on the next two boards, then mixed with earlier
+ideas. No board adds more than one idea. The gap between introductions is 11 boards and the last idea
+falls on board 90 (at or after board 88).
 
-Across the set: 19 boards have givens (1 on 18 boards, 2 on board 2) and 41 have none; edge
-clues run 6 to 13. Clue count alone does not predict effort, because givens and row/column
-clues prune the search differently.
+| Board | Idea introduced | What the player meets |
+| --- | --- | --- |
+| 2 | `clue4` | A clue of 4: the whole line shows, with a 1 on the far edge |
+| 13 | `given` | The first given height |
+| 24 | `clue2_next` | A clue of 2 with a given in its first two squares |
+| 35 | `sparse` | Some edge clues left blank (board 35 has 14 clues) |
+| 46 | `given_mid` | A given height in the centre 2x2 |
+| 57 | `givens2` | Two given heights |
+| 68 | `given_corner` | A given height in a corner square |
+| 79 | `givens3` | Three given heights |
+| 90 | `empty_side` | One whole edge with no clues |
 
-**Rules and twists:**
-- Row and column uniqueness and visibility clues: from board 1.
-- Blank (omitted) edge clues: from board 1 (5 blanks); across the set, 3 to 10 blanks per board.
-- Given heights: from board 1 (1 given), and board 2 has 2. Givens appear on 19 of 60 boards.
+Nine ideas for 100 boards is one fewer than the N/10 target. The tenth candidate, a 5x5 board, is not
+built: `rules.gd`, `level_factory.gd`, the save format and the 4x4 grid in `main.gd` are fixed to 4x4.
+Two near-universal features were not counted as ideas: clue 1 and clue 3 (see Core above) and the
+no-givens board (board 1 and most of boards 1-12 already have none).
 
-**Breathers (QA L6):** boards 9, 18, 27, 36, 45 and 54 are breathers. Solver effort is the number of
-legal partial placements in a row-major backtracking search over the whole board (no early stop).
-A placement is legal when it repeats no height in its row or column, matches a given, and, when it
-completes a sight line, the visible count equals that clue. Breather scores: 9 = 76, 18 = 78,
-27 = 83, 36 = 126, 45 = 130, 54 = 147. Each is below the mean of the four boards before it and below
-the board after it. The formula is in `tools/levelgen/skyline-steps.py` (`difficulty()`,
-`breather_order()`, `--reorder`); `tests/test_breathers.gd` recomputes the same counts in GDScript.
+**Breathers (QA L6):** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers. Solver effort
+is the number of legal partial placements in a row-major backtracking search over the whole board (no
+early stop). A placement is legal when it repeats no height in its row or column, matches a given, and,
+when it completes a sight line, the visible count equals that clue. Breather scores: 9 = 82, 18 = 115,
+27 = 147, 36 = 188, 45 = 240, 54 = 307, 63 = 392, 72 = 499, 81 = 591, 90 = 814, 99 = 1138. Each is below
+the mean of the four boards before it and below the board after it. Board 1 scores 121 and is the third
+easiest board. The formula is `difficulty()` in `tools/levelgen/skyline-steps.py`;
+`tests/test_breathers.gd` recomputes the same counts in GDScript, with windows that run to board 100.
+Between breathers the difficulty rises gently (a geometric target, from 120 at board 1 to about 1800 at
+board 100). The largest board in the set scores 2241.
 
-**Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), each 2 or 3 words and
-8 to 16 characters long (average 12.4).
+**Names:** 100 names, all distinct (checked by `tests/test_levels.gd`).
 
 ## Content runway
 
-- Journey boards: 60. The daily board draws from the same 60, so it adds no new boards.
-- Estimate: about 6 minutes per board. **Unmeasured**; based on 6–13 clues on a 4x4 grid.
-- 60 boards × 6 min = 360 min, about **6 hours**.
-- Checklist target: 10 hours at 15 min per day. **6 hours falls short by about 4 hours.** To
-  reach 10 hours at the same estimate, the game needs about 100 boards.
+- Journey boards: 100. The daily board draws from the same 100, so it adds no new boards.
+- Estimate: about 6 minutes per board. **Unmeasured**; based on 6-16 clues on a 4x4 grid.
+- 100 boards x 6 min = 600 min, about **10 hours**. This meets the 10-hour target (15 min per day).
 
 ## Hints, daily board and badges
 
@@ -253,7 +261,7 @@ the board after it. The formula is in `tools/levelgen/skyline-steps.py` (`diffic
   board fills in that one square through the normal move path, so Undo works. Reveals are
   counted per board on this device and shown on the solve message ("Solved with N hints.").
   They are never scored or penalised.
-- **Today's board** (`scripts/daily.gd`): `Daily.index_for(today, 60)` picks the same board for
+- **Today's board** (`scripts/daily.gd`): `Daily.index_for(today, 100)` picks the same board for
   everyone on a date. The button sits under Previous/Next and reads "Back to my boards" while
   open. Opening it does not change the journey level, unlocks or badges. Today's entries are
   kept in memory for the day only: they are not saved, so a relaunch starts today's board blank.
@@ -261,7 +269,7 @@ the board after it. The formula is in `tools/levelgen/skyline-steps.py` (`diffic
 - **Streak**: the forgiving day streak from `Daily`. One missed day keeps it; two or more
   start a new one. The label mentions it only from a 2-day streak. No countdown or guilt text.
 - **Badges** (`scripts/milestones.gd`): each new journey solve calls `Milestones.record`.
-  Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and all 60 (Every Board).
+  Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and all boards (Every Board); at 100 boards the Every Board message replaces the Full Hundred message on the same solve (shared `milestones.gd`).
   The heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ".
   Daily solves do not count towards badges.
 

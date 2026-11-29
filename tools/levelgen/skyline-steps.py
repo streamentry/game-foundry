@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Generate and verify the Skyline Steps boards (levels 1..60).
+"""Generate and verify the Skyline Steps boards (levels 1..100).
 
 Stdlib only and deterministic: one fixed seed drives every board, so the same
-command always produces the same data. Levels 1..6 are the original boards and
-are read back verbatim from games/skyline-steps/scripts/level_factory.gd;
-levels 7..60 are generated here.
+command always produces the same data.
 
 Board model (matches games/skyline-steps/scripts/rules.gd):
   * 4x4 grid, cell p = row * 4 + col, heights 1..4
@@ -13,53 +11,88 @@ Board model (matches games/skyline-steps/scripts/rules.gd):
     side[3] right (per row). A clue counts visible buildings; 0 means omitted.
   * givens are fixed cells [cell, height]
 
-Uniqueness proof: all 576 Latin squares of order 4 are enumerated and each is
-checked against the clues and givens, so the count of solutions is exact.
-Puzzles are accepted only when exactly one square matches. Symmetry duplicates
-are detected by comparing each board with its 8 grid symmetries.
+Uniqueness is exact: all 576 Latin squares of order 4 are enumerated and every
+clue and given is a bitmask over them, so a board is accepted only when exactly
+one square matches. Symmetry duplicates are rejected with a canonical key over
+the 8 grid symmetries.
 
-Ramp (new levels only, by position k = 0..53): givens fall from 1 to 0 and the
-number of printed side clues falls from 9 to 6. Board size stays 4x4 because the
-rules, save format and UI are fixed to 4x4.
-
-Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather"
-boards. Difficulty is solver effort from `difficulty()`: the number of legal
-partial placements a row-major backtracking search makes over the whole board
-(no early stop). A placement is legal when it repeats no height in its row or
-column, matches a given, and completes a sight line whose clue then matches the
-visible count. `breather_order()` is a fixed permutation of the 60 boards; names
-travel with their boards. games/skyline-steps/tests/test_breathers.gd counts the
-same nodes.
+Level plan (DESIGN.md § Level plan; checked here and in tests/test_level_plan.gd):
+  * Ideas are board features computed by tags_of(), mirrored by
+    games/skyline-steps/scripts/level_plan.gd ideas_in(). Board 1 has no idea.
+  * Each idea is introduced on one board (INTRO), used again on the next
+    REUSE_BOARDS boards, then mixed with earlier ideas.
+  * No board adds more than one new idea; a new idea arrives at least every
+    MAX_GAP boards and the last one falls at or after board N - MAX_GAP.
+  * Breathers (QA checklist L6) are boards 9, 18, ..., 99. Difficulty is solver
+    effort from difficulty(): the number of legal partial placements a row-major
+    backtracking search makes over the whole board (no early stop). A breather
+    scores below the mean of the four boards before it and below the board after.
+    Board 1 is among the three easiest boards.
+  * Runway: TOTAL_LEVELS * MINUTES_PER_BOARD minutes (about 600).
 
 Usage (from the worktree root):
-  python3 tools/levelgen/skyline-steps.py           # print summary to stderr
-  python3 tools/levelgen/skyline-steps.py --write   # regenerate and rewrite level_factory.gd
-                                                    # (generated boards and breather order)
-  python3 tools/levelgen/skyline-steps.py --reorder # only reorder the 60 FIXTURES already
-                                                    # in the file; contents are unchanged
+  python3 tools/levelgen/skyline-steps.py           # verify and print the report
+  python3 tools/levelgen/skyline-steps.py --write   # also rewrite COUNT and FIXTURES
+                                                    # in scripts/level_factory.gd
 """
 import itertools
 import json
+import math
 import random
 import re
 import sys
 from pathlib import Path
 
 SEED = 20261129
-TOTAL_LEVELS = 60
-BASE_LEVELS = 6
-# The six original boards, in their original order, found by name so the
-# generator still works after the breather reorder has moved them.
-BASE_NAMES = [
-    "Morning Roofs", "Brick Horizon", "Tall Window",
-    "Blue City", "Moonlit Avenue", "One More View",
-]
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
+TOTAL_LEVELS = 100
+MAX_GAP = 12
+REUSE_BOARDS = 2
+MINUTES_PER_BOARD = 6
+RUNWAY_TARGET_MINUTES = 600
+BREATHERS = list(range(9, TOTAL_LEVELS + 1, 9))  # 9, 18, ..., 99
+RAMP_START = 120.0  # board 1 is the cheapest full-clue board without ideas (about 115)
+RAMP_END = 1800.0
+BREATHER_FACTOR = 0.6
+CENTRE = {5, 6, 9, 10}
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games/skyline-steps/scripts/level_factory.gd"
 
+# Board number at which each idea is introduced (1-based), easy to hard.
+# Clue values 1 and 3 are core: no full-clue board without givens is unique unless it
+# uses both (checked with build_candidates), so they are not ideas. Board 1 has none of
+# the ideas below.
+#
+# A clue of 4 and the 1-4 opposite pair are one idea: on full edges a 4 forces a 1 on the
+# opposite edge of its line, so the pair never appears apart from a 4 ("clue4" covers both).
+INTRO = {
+    2: "clue4",
+    13: "given",
+    24: "clue2_next",
+    35: "sparse",
+    46: "given_mid",
+    57: "givens2",
+    68: "given_corner",
+    79: "givens3",
+    90: "empty_side",
+}
+
+# Plain names of the ideas. Keys must match the tags in tags_of().
+IDEA_NAMES = {
+    "clue4": "a clue of 4: every building in that line shows, with a 1 on the far end",
+    "given": "a given height on the board",
+    "clue2_next": "a clue of 2 with a given height in its first two squares",
+    "sparse": "some edge clues left blank",
+    "given_mid": "a given height in the centre",
+    "givens2": "two or more given heights",
+    "given_corner": "a given height in a corner square",
+    "givens3": "three or more given heights",
+    "empty_side": "one whole edge with no clues",
+}
+
+CORNERS = {0, 3, 12, 15}
+
 NAMES = [
+    "Morning Roofs", "Brick Horizon", "Tall Window", "Blue City", "Moonlit Avenue", "One More View",
     "Copper Spire", "Harbour Steps", "Lantern Row", "Quiet Terrace", "Glass Corner",
     "Paper Tower", "Sunrise Block", "Tram Junction", "Clock Court", "Garden Rooftop",
     "Chimney Line", "Pigeon Ledge", "Market Crane", "Evening Arcade", "Stone Bridge",
@@ -71,14 +104,35 @@ NAMES = [
     "Harvest Spire", "Lighthouse Row", "Clockwork Alley", "Fern Terrace", "Pearl Quay",
     "Wren Street", "Mill Pond Court", "Sunday Rooftops", "Hilltop Stacks", "Poplar Avenue",
     "Tower Four Steps", "Glass Harbour", "Westward Steps", "Last Light Block",
+    "Alder Terrace", "Bramley Steps", "Cinder Lane", "Dovetail Row", "Eastgate Court",
+    "Fennel Roof", "Gaslight Row", "Hazel Tower", "Indigo Quay", "Jetty Lane",
+    "Kestrel Steps", "Larch Gate", "Marble Walk", "Nettle Court", "Orchid Lane",
+    "Pewter Roof", "Quarry Steps", "Rowan Quay", "Sandbar Lane", "Thrush Tower",
+    "Umbrella Row", "Valley Steps", "Willow Court", "Yew Terrace", "Zephyr Lane",
+    "Anchor Court", "Bluestone Row", "Cedar Steps", "Dune Tower", "Ember Quay",
+    "Fountain Lane", "Garnet Row", "Heath Steps", "Island Court", "Juniper Lane",
+    "Kiln Terrace", "Lark Quay", "Meadow Tower", "Nutmeg Row", "Oyster Steps",
 ]
+assert len(NAMES) == TOTAL_LEVELS, len(NAMES)
+assert len(set(NAMES)) == TOTAL_LEVELS, "names must be distinct"
 
-# Clues printed for a new level at position k (0..53): givens and side-clue count.
-def givens_for(k):
-    return 1 if k < 18 else 0
 
-def clues_for(k):
-    return 9 - (k * 3) // 53
+def target_score(number):
+    """Gentle geometric ramp; breathers sit well below the ramp."""
+    frac = (number - 1) / (TOTAL_LEVELS - 1)
+    base = RAMP_START * (RAMP_END / RAMP_START) ** frac
+    return base * BREATHER_FACTOR if number in BREATHERS else base
+
+
+def required_tags(number):
+    """The introduced idea on its board, and reused on the next REUSE_BOARDS boards."""
+    required = set()
+    if number in INTRO:
+        required.add(INTRO[number])
+    for intro_number, tag in INTRO.items():
+        if 1 <= number - intro_number <= REUSE_BOARDS:
+            required.add(tag)
+    return required
 
 
 def visible(line):
@@ -118,26 +172,29 @@ def sides_of(sq):
 
 
 SQUARES = [(sq, sides_of(sq)) for sq in latin_squares()]
+NSQ = len(SQUARES)
+FULL = (1 << NSQ) - 1
+# CLUE_MASK[edge][i][value] and GIVEN_MASK[cell][value]: squares matching that clue or given.
+CLUE_MASK = [[[0] * 5 for _ in range(4)] for _ in range(4)]
+GIVEN_MASK = [[0] * 5 for _ in range(16)]
+for _idx, (_sq, _sides) in enumerate(SQUARES):
+    _bit = 1 << _idx
+    for _e in range(4):
+        for _i in range(4):
+            CLUE_MASK[_e][_i][_sides[_e][_i]] |= _bit
+    for _cell in range(16):
+        GIVEN_MASK[_cell][_sq[_cell]] |= _bit
 
 
-def solution_count(side, givens, limit=2):
-    count = 0
-    for sq, sides in SQUARES:
-        if any(sq[cell] != value for cell, value in givens.items()):
-            continue
-        ok = True
-        for e in range(4):
-            for i in range(4):
-                if side[e][i] and side[e][i] != sides[e][i]:
-                    ok = False
-                    break
-            if not ok:
-                break
-        if ok:
-            count += 1
-            if count >= limit:
-                return count
-    return count
+def solution_count(side, givens):
+    mask = FULL
+    for e in range(4):
+        for i in range(4):
+            if side[e][i]:
+                mask &= CLUE_MASK[e][i][side[e][i]]
+    for cell, value in givens.items():
+        mask &= GIVEN_MASK[cell][value]
+    return bin(mask).count("1")
 
 
 def rays(side):
@@ -170,56 +227,43 @@ def canonical(side, givens):
     return best
 
 
-def side_list(side):
-    return [list(edge) for edge in side]
+def near_lines(side):
+    """(clue, first two cells from the viewer) for all 16 sight lines."""
+    out = []
+    for c in range(4):
+        out.append((side[0][c], (c, c + 4)))
+        out.append((side[1][c], (12 + c, 8 + c)))
+    for r in range(4):
+        out.append((side[2][r], (4 * r, 4 * r + 1)))
+        out.append((side[3][r], (4 * r + 3, 4 * r + 2)))
+    return out
 
 
-def generate(rng, k, seen):
-    want_givens, want_clues = givens_for(k), clues_for(k)
-    for _attempt in range(20000):
-        sq, sides = rng.choice(SQUARES)
-        cells = rng.sample(range(16), want_givens)
-        givens = {cell: sq[cell] for cell in cells}
-        side = side_list(sides)
-        if solution_count(side, givens) != 1:
-            continue
-        slots = [(e, i) for e in range(4) for i in range(4)]
-        rng.shuffle(slots)
-        count = 16
-        for e, i in slots:
-            if count <= want_clues:
-                break
-            kept = side[e][i]
-            side[e][i] = 0
-            if solution_count(side, givens) == 1:
-                count -= 1
-            else:
-                side[e][i] = kept
-        if count != want_clues:
-            continue
-        key = canonical(side, givens)
-        if key in seen:
-            continue
-        seen.add(key)
-        return {"side": side, "givens": sorted(givens.items()), "solution": list(sq)}
-    raise SystemExit("could not generate level at position %d" % k)
-
-
-def read_fixtures():
-    text = FACTORY.read_text()
-    match = re.search(r"^const FIXTURES: Array = \[\n(.*?)\n\]", text, re.M | re.S)
-    if not match:
-        raise SystemExit("FIXTURES constant not found in " + str(FACTORY))
-    return text, json.loads("[" + match.group(1) + "]")
-
-
-def load_base():
-    _text, items = read_fixtures()
-    by_name = {item["name"]: item for item in items}
-    missing = [name for name in BASE_NAMES if name not in by_name]
-    if missing:
-        raise SystemExit("base boards not found: " + ", ".join(missing))
-    return [by_name[name] for name in BASE_NAMES]
+def tags_of(side, givens):
+    """Idea tags of one board (mirrors scripts/level_plan.gd ideas_in)."""
+    tags = set()
+    for edge in side:
+        for v in edge:
+            if v == 4:
+                tags.add("clue4")
+            if v == 0:
+                tags.add("sparse")
+        if all(v == 0 for v in edge):
+            tags.add("empty_side")
+    if givens:
+        tags.add("given")
+    if len(givens) >= 2:
+        tags.add("givens2")
+    if len(givens) >= 3:
+        tags.add("givens3")
+    if any(cell in CENTRE for cell in givens):
+        tags.add("given_mid")
+    if any(cell in CORNERS for cell in givens):
+        tags.add("given_corner")
+    for clue, cells in near_lines(side):
+        if clue == 2 and any(cell in givens for cell in cells):
+            tags.add("clue2_next")
+    return tags
 
 
 def difficulty(entry):
@@ -235,22 +279,21 @@ def difficulty(entry):
     """
     side = entry["side"]
     givens = {int(c): int(v) for c, v in entry["givens"]}
-    # Sight lines as (cells from the viewer, clue), keyed by their last cell.
     done_at = {}
     for c in range(4):
-        rays = [
+        rays_c = [
             ([r * 4 + c for r in range(4)], side[0][c]),
             ([(3 - r) * 4 + c for r in range(4)], side[1][c]),
         ]
-        for cells, clue in rays:
+        for cells, clue in rays_c:
             if clue:
                 done_at.setdefault(max(cells), []).append((cells, clue))
     for r in range(4):
-        rays = [
+        rays_r = [
             ([r * 4 + c for c in range(4)], side[2][r]),
             ([r * 4 + (3 - c) for c in range(4)], side[3][r]),
         ]
-        for cells, clue in rays:
+        for cells, clue in rays_r:
             if clue:
                 done_at.setdefault(max(cells), []).append((cells, clue))
 
@@ -289,41 +332,87 @@ def difficulty(entry):
     return nodes
 
 
-def breather_order(levels):
-    """Fixed permutation: board 1 is the easiest, breathers take the six next-easiest
-    boards, and the remaining boards keep their score order, so each breather drops
-    below the boards before and after it. Board 1 keeps its place only when it is
-    already among the three easiest boards."""
-    count = len(levels)
-    scores = [difficulty(level) for level in levels]
-    rank = sorted(range(count), key=lambda i: (scores[i], i))
-    first = 0 if 0 in rank[:3] else rank[0]
-    rest = [i for i in rank if i != first]
-    breather_slots = [p - 1 for p in BREATHERS]
-    slot_of = {first: 0}
-    for slot, idx in zip(breather_slots, rest):
-        slot_of[idx] = slot
-    free = [s for s in range(1, count) if s not in breather_slots]
-    remaining = [i for i in rest if i not in slot_of]
-    for slot, idx in zip(free, remaining):
-        slot_of[idx] = slot
-    ordered = [None] * count
-    for idx, slot in slot_of.items():
-        ordered[slot] = levels[idx]
-    assert all(e is not None for e in ordered), "every slot filled"
-    return ordered
+def pick_givens(rng, sq, allowed):
+    if "given" not in allowed:
+        return {}
+    roll = rng.random()
+    if roll < 0.15:
+        count = 0
+    elif "givens3" in allowed and roll < 0.35:
+        count = 3
+    elif "givens2" in allowed and roll < 0.6:
+        count = 2
+    else:
+        count = 1
+    pool = [c for c in range(16)
+            if (c not in CENTRE or "given_mid" in allowed)
+            and (c not in CORNERS or "given_corner" in allowed)]
+    return {c: sq[c] for c in rng.sample(pool, count)}
 
 
-def check_breathers(levels):
-    """Board 1 is among the three easiest; each breather is below the mean of the four
-    boards before it and below the board after it."""
-    scores = [difficulty(level) for level in levels]
-    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
-    for p in BREATHERS:
-        b = p - 1
-        before = sum(scores[b - 4:b]) / 4
-        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
-    return scores
+def omit_clues(rng, sides, allowed):
+    side = [list(edge) for edge in sides]
+    if "empty_side" in allowed and rng.random() < 0.25:
+        side[rng.randrange(4)] = [0, 0, 0, 0]
+    if "sparse" in allowed and rng.random() < 0.7:
+        cells = [(e, i) for e in range(4) for i in range(4) if side[e][i]]
+        for e, i in rng.sample(cells, rng.randint(1, 6)):
+            side[e][i] = 0
+    return side
+
+
+def build_candidates(rng, allowed, required, seen, want=400, tries_per_square=4):
+    found = []
+    order = list(range(NSQ))
+    rng.shuffle(order)
+    for idx in order:
+        sq, sides = SQUARES[idx]
+        for _ in range(tries_per_square):
+            givens = pick_givens(rng, sq, allowed)
+            side = omit_clues(rng, sides, allowed)
+            if sum(1 for edge in side for v in edge if v) < 5:
+                continue
+            if solution_count(side, givens) != 1:
+                continue
+            tags = tags_of(side, givens)
+            if not tags <= allowed or not required <= tags:
+                continue
+            key = canonical(side, givens)
+            if key in seen:
+                continue
+            found.append((idx, side, givens, tags, key))
+            break
+        if len(found) >= want:
+            break
+    return found
+
+
+def generate(rng):
+    seen, levels, allowed = set(), [], set()
+    for number in range(1, TOTAL_LEVELS + 1):
+        if number in INTRO:
+            allowed.add(INTRO[number])
+        found = build_candidates(rng, allowed, required_tags(number), seen)
+        if not found:
+            raise SystemExit("could not generate board %d" % number)
+        target = math.log(target_score(number))
+        best = None
+        for item in found:
+            idx, side, givens, _tags, key = item
+            entry = {"side": side, "givens": [[c, v] for c, v in sorted(givens.items())]}
+            score = difficulty(entry)
+            distance = abs(math.log(score) - target)
+            if best is None or distance < best[0]:
+                best = (distance, item, score)
+        _distance, (idx, side, givens, _tags, key), _score = best
+        seen.add(key)
+        levels.append({
+            "name": NAMES[number - 1],
+            "side": side,
+            "givens": [[c, v] for c, v in sorted(givens.items())],
+            "solution": list(SQUARES[idx][0]),
+        })
+    return levels
 
 
 def verify(level, name_seen, key_seen):
@@ -348,41 +437,72 @@ def verify(level, name_seen, key_seen):
     key_seen.add(key)
 
 
-def fixture_text(level):
-    return json.dumps(level, separators=(",", ":"))
+def check_breathers(levels):
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(level) for level in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+    return scores
+
+
+def check_plan(levels):
+    """Idea schedule checks, mirrored in tests/test_level_plan.gd."""
+    tags_by_board = [tags_of(lv["side"], dict(lv["givens"])) for lv in levels]
+    count = len(levels)
+    seen, intro = set(), []
+    for index, tags in enumerate(tags_by_board):
+        new = sorted(tags - seen)
+        assert len(new) <= 1, "board %d adds more than one idea %s" % (index + 1, new)
+        if new:
+            intro.append((index + 1, new[0]))
+        seen |= tags
+        assert all(t in IDEA_NAMES for t in tags), "board %d has an unnamed idea" % (index + 1)
+    assert all(len(tags_by_board[0]) <= len(t) for t in tags_by_board), "board 1 has the fewest ideas"
+    for i in range(1, len(intro)):
+        gap = intro[i][0] - intro[i - 1][0]
+        assert gap <= MAX_GAP, "idea %s follows by %d boards" % (intro[i][1], gap)
+    assert intro and intro[-1][0] >= count - MAX_GAP, "last idea too early"
+    for number, tag in intro:
+        for follow in range(number + 1, min(number + REUSE_BOARDS, count) + 1):
+            assert tag in tags_by_board[follow - 1], "idea %s not reused on board %d" % (tag, follow)
+    return intro
+
+
+def report(levels, scores, intro):
+    sys.stderr.write("difficulty (board: nodes): " + ", ".join(
+        "%d: %d" % (i + 1, s) for i, s in enumerate(scores)) + "\n")
+    sys.stderr.write("breathers at: " + ", ".join(
+        "%d(%d)" % (p, scores[p - 1]) for p in BREATHERS) + "\n")
+    sys.stderr.write("idea schedule: " + ", ".join("%d: %s" % (n, t) for n, t in intro) + "\n")
+    sys.stderr.write("runway: %d boards x %d min = %d min\n" % (
+        len(levels), MINUTES_PER_BOARD, len(levels) * MINUTES_PER_BOARD))
+    for index, level in enumerate(levels):
+        sys.stderr.write("L%03d %-20s givens=%d clues=%d\n" % (
+            index + 1, level["name"], len(level["givens"]),
+            sum(1 for edge in level["side"] for v in edge if v)))
+    sys.stderr.write("levels=%d (sizes all 4x4)\n" % len(levels))
 
 
 def main():
-    if "--reorder" in sys.argv:
-        return reorder_only()
-    base = load_base()
     rng = random.Random(SEED)
-    keys = set()
-    levels = []
-    # Existing levels stay verbatim. A later existing copy of an earlier board under
-    # rotation/reflection would be replaced (none found in the current base set).
-    for index, level in enumerate(base):
-        key = canonical(level["side"], dict(level["givens"]))
-        if key in keys:
-            raise SystemExit("base level %d duplicates an earlier base level" % (index + 1))
-        keys.add(key)
-        levels.append({"name": level["name"], "side": level["side"],
-                       "givens": level["givens"], "solution": level["solution"]})
-    names = list(NAMES)
-    for k in range(TOTAL_LEVELS - BASE_LEVELS):
-        new = generate(rng, k, keys)
-        new["name"] = names[k]
-        levels.append(new)
-    names_used, seen_keys = set(), set()
+    levels = generate(rng)
+    names_used, keys = set(), set()
     for level in levels:
-        verify(level, names_used, seen_keys)
-    levels = breather_order(levels)
+        verify(level, names_used, keys)
     scores = check_breathers(levels)
-    report(levels, scores)
+    intro = check_plan(levels)
+    report(levels, scores, intro)
+    if RUNWAY_TARGET_MINUTES != len(levels) * MINUTES_PER_BOARD:
+        sys.stderr.write("note: runway %d min differs from target %d min\n" % (
+            len(levels) * MINUTES_PER_BOARD, RUNWAY_TARGET_MINUTES))
 
-    body = ",\n".join("    " + fixture_text({
-        "name": lv["name"], "side": lv["side"], "givens": [list(g) for g in lv["givens"]],
-        "solution": lv["solution"]}) for lv in levels)
+    body = ",\n".join("    " + json.dumps({
+        "name": lv["name"], "side": lv["side"], "givens": lv["givens"],
+        "solution": lv["solution"]}, separators=(",", ":")) for lv in levels)
     fixtures_line = "const FIXTURES: Array = [\n" + body + "\n]"
     if "--write" in sys.argv:
         text = FACTORY.read_text()
@@ -392,38 +512,6 @@ def main():
         sys.stderr.write("wrote %s\n" % FACTORY)
     else:
         print(fixtures_line)
-
-
-def report(levels, scores):
-    sys.stderr.write("difficulty (board: nodes): " + ", ".join(
-        "%d: %d" % (i + 1, s) for i, s in enumerate(scores)) + "\n")
-    sys.stderr.write("breathers at: " + ", ".join(
-        "%d(%d)" % (p, scores[p - 1]) for p in BREATHERS) + "\n")
-    for index, level in enumerate(levels):
-        sys.stderr.write("L%02d %-20s givens=%d clues=%d\n" % (
-            index + 1, level["name"], len(level["givens"]),
-            sum(1 for edge in level["side"] for v in edge if v)))
-    sys.stderr.write("levels=%d (sizes all 4x4)\n" % len(levels))
-
-
-def reorder_only():
-    text, items = read_fixtures()
-    assert len(items) == TOTAL_LEVELS, "expected %d boards" % TOTAL_LEVELS
-    names_used, seen_keys = set(), set()
-    for level in items:
-        verify(level, names_used, seen_keys)
-    before = sorted(json.dumps(e, sort_keys=True) for e in items)
-    ordered = breather_order(items)
-    assert before == sorted(json.dumps(e, sort_keys=True) for e in ordered), "contents changed"
-    scores = check_breathers(ordered)
-    report(ordered, scores)
-    body = ",\n".join("    " + fixture_text({
-        "name": lv["name"], "side": lv["side"], "givens": lv["givens"],
-        "solution": lv["solution"]}) for lv in ordered)
-    fixtures_line = "const FIXTURES: Array = [\n" + body + "\n]"
-    new_text = re.sub(r"^const FIXTURES: Array = \[\n.*?\n\]", lambda _m: fixtures_line, text, flags=re.M | re.S)
-    FACTORY.write_text(new_text)
-    sys.stderr.write("reordered %s\n" % FACTORY)
 
 
 if __name__ == "__main__":
