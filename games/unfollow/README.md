@@ -12,3 +12,13 @@ godot --headless --path games/unfollow --script res://tests/test_crowd.gd
 godot --headless --path games/unfollow --quit-after 120
 ```
 All commands are pending execution; no device or player test yet. See [design](DESIGN.md), [architecture](TECH.md), [experiment](VALIDATION.md) and [agent rules](AGENTS.md).
+
+## Documentation map
+- [Vision and product charter](VISION.md)
+- [Core design](DESIGN.md) and [mechanics contract](MECHANICS.md)
+- [Art and audio bible](ART_DIRECTION.md)
+- [Technical decision](TECH.md)
+- [Validation protocol](VALIDATION.md) and [distribution](DISTRIBUTION.md)
+- [Evidence-gated roadmap](ROADMAP.md) and [decision record](DECISIONS.md)
+- [AI agent contract](AGENTS.md)
+ROADMAP.md governs milestone ordering; README and actual source govern implemented scope. Proposed features are not shipped.
