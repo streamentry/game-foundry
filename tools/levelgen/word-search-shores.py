@@ -15,6 +15,11 @@ Model (matches games/word-search-shores/scripts/rules.gd):
   * match_paths(word) counts ordered cell pairs (a, b) whose straight reading
     from a to b equals the word. Each target must have exactly one.
 
+Breathers (QA L6): breather_order() reorders the sixty boards after they are
+built. Board contents never change; only positions do. Tier bands stay in
+order (1-20, 21-40, 41-60) and breathers sit at boards 9, 18, 27, 36, 45, 54.
+board_score() defines difficulty; see breather_order() for the placement rule.
+
 Checks (fatal on failure):
   * every level has 36 letters A-Z and three distinct words of 3..6 letters;
   * each word has exactly one ordered straight-line match in the grid (this
@@ -38,7 +43,8 @@ SEED = 20261129
 SIZE = 6
 CELLS = SIZE * SIZE
 TOTAL = 60
-ORIGINAL = 6  # boards already shipped; kept verbatim as levels 1..6
+ORIGINAL = 6  # boards already shipped; their content is kept verbatim
+BREATHER_AT = (9, 18, 27, 36, 45, 54)  # 1-based breather boards (QA L6)
 ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 ORTHOGONAL = [(0, 1), (1, 0), (0, -1), (-1, 0)]
@@ -304,12 +310,98 @@ def repair_filler(fx: dict) -> dict:
 def read_original() -> list:
     text = FACTORY.read_text(encoding="utf-8")
     # Reads both the original one-line array and the generated one-entry-per-line form,
-    # so the generator can be re-run on its own output (only the first ORIGINAL are kept).
+    # so the generator can be re-run on its own output. Originals are found by their
+    # words, not by position, because the breather order moves boards around.
     match = re.search(r"^const FIXTURES:Array=(\[.*?^\])", text, re.M | re.S)
     if not match:
         raise SystemExit("FIXTURES constant not found in " + str(FACTORY))
     fixtures = json.loads(match.group(1))
-    return [repair_filler(fx) for fx in fixtures[:ORIGINAL]]
+    originals = [fx for fx in fixtures if set(fx["words"]) <= ORIGINAL_WORDS]
+    if len(originals) != ORIGINAL:
+        raise SystemExit("expected %d original boards in the factory" % ORIGINAL)
+    return [repair_filler(fx) for fx in originals]
+
+
+def board_score(fx: dict) -> int:
+    """Difficulty of one board, read from its reference paths (no search).
+
+    Per word: direction (across 1, down 2, diagonal 3), +2 when the word reads
+    backwards (leftwards or upwards), and 6 minus its length. Then one point for
+    each cell that two words share (a crossing).
+    """
+    total = 0
+    for word, path in zip(fx["words"], fx["paths"]):
+        row_step = path[-1] // SIZE - path[0] // SIZE
+        col_step = path[-1] % SIZE - path[0] % SIZE
+        if row_step == 0:
+            direction = 1
+        elif col_step == 0:
+            direction = 2
+        else:
+            direction = 3
+        backwards = col_step < 0 or (col_step == 0 and row_step < 0)
+        total += direction + (2 if backwards else 0) + (6 - len(word))
+    for i, first in enumerate(fx["paths"]):
+        for second in fx["paths"][i + 1:]:
+            total += len(set(first) & set(second))
+    return total
+
+
+def breather_order(fixtures: list) -> list:
+    """Pure reorder of the sixty boards into a sawtooth with a breather every nine.
+
+    Tier bands keep their boards and their order (1-20, 21-40, 41-60, see tier_of).
+    Inside a band the boards are sorted by (score, name) and cut into segments,
+    each ending at a breather slot. In a segment the easiest board opens it, the
+    second-easiest sits at the slot (the breather), and the rest rise in order.
+    The breather is therefore below the boards before it and the board after it.
+    """
+    if len(fixtures) != TOTAL:
+        raise ValueError("breather_order needs %d boards" % TOTAL)
+    out = [None] * TOTAL
+    for tier in (1, 2, 3):
+        positions = [i for i in range(TOTAL) if tier_of(i) == tier]
+        pool = sorted((fixtures[i] for i in positions),
+                      key=lambda fx: (board_score(fx), fx["name"]))
+        segments, current = [], []
+        for p in positions:
+            current.append(p)
+            if p + 1 in BREATHER_AT:
+                segments.append(current)
+                current = []
+        if current:
+            segments.append(current)
+        taken = 0
+        for seg in segments:
+            boards = pool[taken:taken + len(seg)]
+            taken += len(seg)
+            if seg[-1] + 1 in BREATHER_AT and len(seg) >= 3:
+                out[seg[0]] = boards[0]
+                out[seg[-1]] = boards[1]
+                for p, fx in zip(seg[1:-1], boards[2:]):
+                    out[p] = fx
+            else:
+                for p, fx in zip(seg, boards):
+                    out[p] = fx
+    return out
+
+
+def breather_problems(fixtures: list) -> list:
+    """Checks the ordered boards: board 1 is among the 3 easiest of its tier band
+    (the bands stay in order, so the comparison is within band 1), and each
+    breather slot scores below the mean of the four boards before it and below
+    the board after it (compared as 4 * score < sum)."""
+    scores = [board_score(fx) for fx in fixtures]
+    problems = []
+    band_one = scores[:20]
+    if band_one[0] > sorted(band_one)[2]:
+        problems.append("board 1 is not among the 3 easiest of band 1 (score %d)" % scores[0])
+    for number in BREATHER_AT:
+        b = number - 1
+        before = sum(scores[b - 4:b])
+        if not (4 * scores[b] < before and scores[b] < scores[b + 1]):
+            problems.append("board %d is not a breather (score %d)" % (number, scores[b]))
+    return problems
 
 
 def to_fixture(board: dict) -> dict:
@@ -398,9 +490,11 @@ def main() -> int:
     for index in range(ORIGINAL, TOTAL):
         board = build(index, rng, usage)
         fixtures.append(to_fixture(board))
-    problems = verify(fixtures)
+    fixtures = breather_order(fixtures)
+    problems = verify(fixtures) + breather_problems(fixtures)
     for index, fx in enumerate(fixtures):
-        print("%2d %-18s %s" % (index + 1, fx["name"], " ".join(fx["words"])))
+        print("%2d %-18s score %3d  %s" % (index + 1, fx["name"], board_score(fx),
+                                           " ".join(fx["words"])))
     print("")
     print("levels=%d problems=%d" % (len(fixtures), len(problems)))
     for problem in problems:

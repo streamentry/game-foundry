@@ -166,19 +166,21 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored 6 × 6 boards, read from `scripts/level_factory.gd`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data; difficulty is not measured in play.
+Sixty authored 6 × 6 boards, read from `scripts/level_factory.gd`, generated and verified by `tools/levelgen/word-search-shores.py`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data.
+
+**Difficulty score** (`board_score()` in the generator, `_score()` in `tests/test_breathers.gd`). For each of the three words: direction (across 1, down 2, diagonal 3), plus 2 if the word reads backwards (leftwards or upwards), plus 6 minus its length. Then one point for each cell that two words share. The score is read from the reference paths, so it needs no search. It is a counting score, not a measure taken in play.
+
+**Order.** The boards keep three tier bands (1–20, 21–40, 41–60). Inside a band the boards are sorted by score (ties by name) and cut into blocks that end at a breather slot. In each block the easiest board opens it, the second-easiest is the breather at the slot, and the rest rise in order. `breather_order()` in the generator does this; board contents are unchanged.
 
 | Boards | Word lengths | Mean length | Directions in use | What is new |
 | --- | --- | --- | --- | --- |
-| 1–10 | 3–4 | 3.7 | across, down and diagonal | Diagonals appear from board 1, mixed with straight lines. Board 9 is the first all-across board; board 10 the first all-down. |
-| 11–20 | 3–4 | 3.7 | across and down only (no diagonal) | A straight-only run of 10 boards with short words. |
-| 21–30 | 4–5 | 4.5 | all three | 5-letter words first appear at board 21, alone and straight; diagonals return at 24. |
-| 31–40 | 4–5 | 4.5 | all three | Diagonal-heavy: board 34 is the first all-diagonal board. |
-| 41–50 | 5–6 | 5.5 | all three | 6-letter words first appear at board 41 (all across); board 42 is all down. |
-| 51–60 | 5–6 | 5.4 | all three | Longest words; combined with diagonals on most boards. |
+| 1–20 | 3–4 | 3.7 | across, down and diagonal | Easiest band. It holds the six original boards; diagonals first appear at board 11. |
+| 21–40 | 4–5 | 4.5 | all three | 5-letter words; diagonals first appear at board 21. |
+| 41–60 | 5–6 | 5.5 | all three | 6-letter words; diagonals first appear at board 48. |
 
-- **Introduce → test → combine:** partly met. Word length and direction are introduced one at a time in the early boards (3–4 letters and straight lines only from 7 to 20), then combined from board 21 (5-letter words, with diagonals from 24). The 6-letter step begins at 41 with straight lines, then combines with diagonals from 55.
-- **Breathers:** none are designated. Boards 7–20 are the easiest run (3–4 letters, straight lines only), so they act as a long breather at the start. After board 20 no board is designated easier, and the order does not place an easier board every 8–10 boards. Difficulty has not been measured in play beyond word length and direction.
+- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (scores 13, 15, 10, 13, 5 and 10). Each scores below the mean of the four boards before it and below the board after it. `tests/test_breathers.gd` checks this and that board 1 is among the three easiest of band 1 (score 13, tied with board 9).
+- **Scores are not monotonic across bands.** Short words add more to the score (the 6 minus length term), so band 1 scores 13–19, band 2 scores 9–18 and band 3 scores 5–14. Board 1 is therefore not the easiest board overall. The tier bands are kept as the design's ramp.
+- **Introduce → test → combine:** word length steps up by band (3–4, then 4–5, then 5–6 letters), and diagonals mix in from board 11 onward.
 - **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 8 to 16 characters, drawn from shore, weather, household and nature words (Sunny Coast, Tide Pool, Harbor Light).
 
 ## Content runway
