@@ -193,7 +193,7 @@ func _build_ui() -> void:
     reduce_check.button_pressed = reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("Independent rules, no timer, no account, no ads or tracking. Mobile accessibility needs a real-device check.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
 
 func _clue() -> Label:
     var item := _label("", 14, INK, true)

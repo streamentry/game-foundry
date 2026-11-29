@@ -226,7 +226,7 @@ func _build_ui() -> void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Independent rules, no timer, no account, no ads or tracking. Mobile accessibility needs a real-device check.", 13, INK_MUTED))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13, INK_MUTED))
     dot_overlay = DotOverlay.new()
     dot_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dot_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE

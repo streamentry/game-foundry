@@ -171,7 +171,7 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy challenge",_share))
-    column.add_child(_label("No timer, account, ad SDK or cloud data. Real-phone accessibility testing remains necessary.",13))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",13))
 
 func _new_clue(text_value:String)->Button:
     var button:=Button.new()

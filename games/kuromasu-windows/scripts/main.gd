@@ -226,7 +226,7 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Independent rules, no timer, no account, no ads or tracking. Mobile accessibility needs a real-device check.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
 
 func _clue() -> Label:
     var item := _label("", 14, INK, true)

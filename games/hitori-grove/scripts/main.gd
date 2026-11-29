@@ -181,7 +181,7 @@ func _build_ui() -> void:
         reduce_motion_toggle.add_theme_color_override(mode, INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
-    column.add_child(_text("Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty. This prototype needs real-device testing.", 13, INK_MUTED))
+    column.add_child(_text("Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty.", 13, INK_MUTED))
 
 func _style_cell(cell: Button, mark: int) -> void:
     var fill := SHADE if mark == 1 else (SURFACE_ALT if mark == 2 else SURFACE)

@@ -158,7 +158,7 @@ func _build_ui()->void:
         reduce_check.add_theme_color_override(mode,INK)
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("No timer, account, ad SDK or cloud data. Real-phone accessibility testing remains necessary.",14))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",14))
 
 func _format_clue(values:Array)->String:
     var parts:PackedStringArray=[]

@@ -1,0 +1,64 @@
+"""Answer App Review guideline 2.1 "Information Needed" in each app's review notes.
+
+Writes the six items Apple asks for into appStoreReviewDetail.notes of the app's
+latest version (editable while REJECTED or PREPARE_FOR_SUBMISSION).
+
+Usage: python3 tools/store_catalog/review_notes.py <apple_apps.json> [--video-base URL] [slug ...]
+  --video-base  base URL; the recording link becomes <base>/<slug>.mp4
+Without --video-base the recording line says the video follows in App Review messages.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from catalog import Game, select
+
+NOTES_LIMIT = 4000
+
+
+def build_notes(game: Game, video_url: str | None) -> str:
+    apple = game.metadata()["apple"]
+    rec = (f"Physical-device screen recording (launch and typical play): {video_url}" if video_url
+           else "Physical-device screen recording: attached in the App Review reply for this submission.")
+    notes = "\n".join([
+        f"1. {rec}",
+        f"2. Purpose and audience: {apple['name']} is an original, offline single-player puzzle game for "
+        "adults who enjoy calm logic and word puzzles. It offers readable, large-touch boards, no timers, "
+        "and fair rules with no ads or purchases. " + apple["description"],
+        "3. Setup and access: no account, login, sample file or configuration. Launch the app and the first "
+        "board is ready; the rules are on screen. Tap cells or the labelled controls to play; a board can "
+        "be restarted at any time, and finishing a level unlocks the next. Progress is saved on the device only.",
+        "4. External services: none. The app makes no network requests and contains no third-party SDKs, "
+        "analytics, advertising, authentication, payment or AI services. It is built with the Godot engine.",
+        "5. Regional differences: none. The app and its content are identical in every region.",
+        "6. Regulated industry or protected third-party material: not applicable. All puzzles and art "
+        "are original to this app.",
+    ])
+    return notes[:NOTES_LIMIT]
+
+
+def push(game: Game, app_id: str, video_url: str | None) -> str:
+    import asc_client as asc
+    ver = asc.get(f"/v1/apps/{app_id}/appStoreVersions?limit=1")["data"][0]
+    detail = asc.get(f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")["data"]
+    asc.patch("appStoreReviewDetails", f"/v1/appStoreReviewDetails/{detail['id']}", detail["id"],
+              {"notes": build_notes(game, video_url)})
+    return ver["attributes"]["appStoreState"]
+
+
+def main(argv: list[str]) -> int:
+    apps = json.loads(Path(argv[0]).read_text())
+    rest = argv[1:]
+    base = None
+    if rest[:1] == ["--video-base"]:
+        base, rest = rest[1].rstrip("/"), rest[2:]
+    for g in select(rest):
+        url = f"{base}/{g.slug}.mp4" if base else None
+        print(g.slug, push(g, apps[g.slug]["apple_id"], url), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

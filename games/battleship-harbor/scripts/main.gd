@@ -226,7 +226,7 @@ func _build_ui() -> void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Independent rules, no timer, no account, no ads or tracking. Mobile accessibility needs a real-device check.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
 
 func _clue() -> Label:
     var item := _label("", 14, PAPER, true)

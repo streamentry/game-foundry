@@ -231,7 +231,7 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty. This prototype needs real-device testing.", 13, INK_MUTED))
+    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 13, INK_MUTED))
 
 
 func _style_cell(cell: Button, tint: Color) -> void:
