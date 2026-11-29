@@ -21,7 +21,7 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual([], validate_file(path))
         with path.open(newline="", encoding="utf-8") as handle:
             data = list(csv.DictReader(handle))
-        self.assertEqual(100, len(data))
+        self.assertEqual(110, len(data))  # GF-001–GF-100 plus merge-grid GF-101–GF-110
         self.assertTrue(all(not item["apple_popularity_1to100"] for item in data))
 
     def test_no_measurements_means_no_rankings(self) -> None:

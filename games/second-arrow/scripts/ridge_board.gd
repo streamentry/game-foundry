@@ -1,0 +1,109 @@
+extends Control
+## Custom-drawn ridge. Draws the state it is given and reports taps in board
+## units (the centre is zero, one unit is the radius of the outer ring).
+
+signal tapped(board_point: Vector2)
+
+const Rules = preload("res://scripts/second_arrow_rules.gd")
+
+const BACKGROUND: Color = Color("1f2a2e")
+const RING: Color = Color("33474c")
+const RIM: Color = Color("4d676c")
+const POOL: Color = Color("3e6259")
+const STEADY: Color = Color("8fb8a8")
+const FIRST: Color = Color("e8c872")
+const SECOND: Color = Color("d98c6a")
+const HOT: Color = Color("e0533d")
+const INK: Color = Color("f4f1e8")
+const LABEL_SIZE: int = 22
+const LABEL_LIMIT: int = 12
+const UNIT_SHARE: float = 0.42
+
+var _state: Dictionary = {}
+
+
+func set_state(state: Dictionary) -> void:
+	_state = state
+	queue_redraw()
+
+
+func to_board(local: Vector2) -> Vector2:
+	return (local - size * 0.5) / _unit()
+
+
+func _unit() -> float:
+	return minf(size.x, size.y) * UNIT_SHARE
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	var touch := event as InputEventScreenTouch
+	if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
+		tapped.emit(to_board(mouse.position))
+		accept_event()
+	elif touch != null and touch.pressed:
+		tapped.emit(to_board(touch.position))
+		accept_event()
+
+
+func _draw() -> void:
+	var centre: Vector2 = size * 0.5
+	var unit: float = _unit()
+	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	for ring in [0.35, 0.65]:
+		draw_arc(centre, float(ring) * unit, 0.0, TAU, 96, RING, 2.0)
+	draw_arc(centre, Rules.RIM_RADIUS * unit, 0.0, TAU, 128, RIM, 4.0)
+	draw_circle(centre, 0.12 * unit, POOL)
+	if _state.is_empty():
+		return
+	_draw_steadiness(centre, unit)
+	_draw_incoming(centre, unit)
+	var labels: bool = (_state["arrows"] as Array).size() <= LABEL_LIMIT
+	for arrow in _state["arrows"]:
+		_draw_second(arrow, centre, unit, labels)
+
+
+func _draw_steadiness(centre: Vector2, unit: float) -> void:
+	var share: float = clampf(float(_state["steadiness"]) / Rules.STEADINESS_MAX, 0.0, 1.0)
+	if share <= 0.0:
+		return
+	draw_arc(centre, 0.22 * unit, -PI * 0.5, -PI * 0.5 + share * TAU, 96, STEADY, 8.0)
+
+
+func _draw_incoming(centre: Vector2, unit: float) -> void:
+	if not _state["incoming"]:
+		return
+	var tip: Vector2 = centre + Vector2(0.0, -Rules.RIM_RADIUS * unit * 1.08)
+	var triangle: PackedVector2Array = PackedVector2Array([
+		tip + Vector2(-16.0, -20.0), tip + Vector2(16.0, -20.0), tip + Vector2(0.0, 4.0),
+	])
+	draw_colored_polygon(triangle, FIRST)
+	var text: String = "%s  %.1f s" % [
+		Rules.first_label(int(_state["incoming_label"])),
+		Rules.seconds_until_landing(_state),
+	]
+	draw_string(ThemeDB.fallback_font, tip + Vector2(-180.0, -30.0), text,
+		HORIZONTAL_ALIGNMENT_CENTER, 360.0, LABEL_SIZE, INK)
+
+
+func _draw_second(arrow: Dictionary, centre: Vector2, unit: float, labels: bool) -> void:
+	var position: Vector2 = centre + Rules.arrow_offset(arrow) * unit
+	var label_index: int = int(arrow["label"])
+	if Rules.is_hot(arrow):
+		_draw_diamond(position, HOT)
+	elif label_index % 2 == 0:
+		draw_circle(position, 14.0, SECOND)
+	else:
+		draw_rect(Rect2(position - Vector2(13.0, 13.0), Vector2(26.0, 26.0)), SECOND)
+	if labels:
+		draw_string(ThemeDB.fallback_font, position + Vector2(-110.0, 40.0),
+			Rules.second_label(label_index), HORIZONTAL_ALIGNMENT_CENTER, 220.0, LABEL_SIZE, INK)
+
+
+func _draw_diamond(position: Vector2, color: Color) -> void:
+	var points: PackedVector2Array = PackedVector2Array([
+		position + Vector2(0.0, -18.0), position + Vector2(18.0, 0.0),
+		position + Vector2(0.0, 18.0), position + Vector2(-18.0, 0.0),
+	])
+	draw_colored_polygon(points, color)
+	draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), INK, 2.0)

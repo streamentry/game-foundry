@@ -90,3 +90,5 @@ See [the latest catalog scan](../research/catalog-snapshot-2026-11-15.md), [the 
 ## Why 100 candidates, not 100 apps?
 
 Keyword overlap is deliberate research design: `takuzu` vs `binary puzzle`, `word ladder` vs `daily word ladder`, or `jigsaw offline` vs `large piece jigsaw` can be **one product addressing multiple search intents**. Do not turn alternate keywords or audience segments into near-identical App Store submissions.
+
+The [mindful-mechanics concepts](mindful-mechanics-2026-11-29.md) record ten founder-supplied Dharma-inspired game ideas, `MM-001`–`MM-010`, in which the mechanic itself carries the insight (letting go, noting, stillness). Demand and 40+ age fit are **unknown**; the prototypes started on 2026-11-29 are engineering experiments, and no calm, wellbeing or health benefit may be claimed.
