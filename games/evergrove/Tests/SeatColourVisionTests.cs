@@ -12,13 +12,15 @@ using Evergrove.Core;
 /// Protanopia, Deuteranopia and Tritanopia (Machado 2009, severity 1.0). Each seat's PipInk must also reach WCAG
 /// 3:1 against the card it is drawn on (CardFill), and against Paper, measured on the simulated colours.
 /// Findings (2026-11-29). Pip inks: fixed in the same run (TurnPalette.PipInk now darkens until 3:1 holds under all
-/// four visions), so the pip pins below are zero and act as a requirement. Seat pair: still a pin, because moving a
-/// seat colour needs an on-screen look; the threshold is not weakened.
-///   Seat pairs under 0.15: sage/rose under deuteranopia, 0.145 (#8C8670 vs #726F65).
+/// four visions), so the pip pins below are zero and act as a requirement. Seat pair: fixed in vision run
+/// 20261129-1601 idea 3 (TurnPalette rose 0.56,0.37,0.40 -> 0.555,0.365,0.400), so the seat pins are zero too.
+/// Every seat pair must now reach 0.15 under all four visions; the threshold is not weakened.
+///   Seat pairs under 0.15 before the fix: sage/rose under deuteranopia, 0.145 (#8C8670 vs #726F65).
 ///   Pip inks under 3:1 before the fix: sky on CardFill under protanopia 2.894 (#8792AD on #FAF6EB);
 ///                       sky on Paper under protanopia 2.912 (#848EA8 on #F6F1E2);
 ///                       honey on Paper under deuteranopia 2.984 (#988E60 on #F8F3E3).
-/// Lowest values: seat distance 0.145 (deuteranopia), pip contrast 2.894 (protanopia). Tritanopia is clean.
+/// Lowest values now: seat distance 0.152 (sage/rose, deuteranopia; was 0.145), pip contrast 3.045 (sky on CardFill,
+/// protanopia), so every pip reads at 3:1 or more. Tritanopia is clean.
 /// </summary>
 internal static class SeatColourVisionTests
 {
@@ -27,7 +29,8 @@ internal static class SeatColourVisionTests
     private static int assertions;
 
     // Pinned failing counts, in AllVisions() order: Normal, Protanopia, Deuteranopia, Tritanopia.
-    private static readonly int[] PinnedSeatFailures = { 0, 0, 1, 0 };
+    // Zero: every seat pair reaches 0.15 under every vision (sage/rose under deuteranopia was the one failure).
+    private static readonly int[] PinnedSeatFailures = { 0, 0, 0, 0 };
 
     // Pinned failing pip-ink counts per background (rows), in AllVisions() order.
     private static readonly string[] PipBackgrounds = { "CardFill", "Paper" };

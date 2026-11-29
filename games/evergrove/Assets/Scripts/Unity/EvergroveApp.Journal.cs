@@ -465,7 +465,7 @@ namespace Evergrove.UnityClient
                 markImage.preserveAspect = true;
                 markImage.color = current ? Color.white : new Color(1f, 1f, 1f, 0.45f);
                 markImage.raycastTarget = false;
-                Text words = Label(row, "Why", SeasonalYields.Why(season), 16, 0, current ? Ink : new Color(0.4f, 0.36f, 0.3f, 0.7f),
+                Text words = Label(row, "Why", SeasonalYields.Why(season), 16, 0, current ? Ink : MosseloraTheme.PencilInk,
                     TextAnchor.MiddleLeft);
                 words.GetComponent<LayoutElement>().flexibleWidth = 1f;
             }
@@ -495,14 +495,14 @@ namespace Evergrove.UnityClient
                 markImage.color = found ? Color.white : new Color(0.33f, 0.30f, 0.25f, 0.18f);
                 markImage.raycastTarget = false;
                 Text words = Label(row, "Hint", Pairings.Hint(pairing) + (found ? " " + Pairings.Brings(pairing) : ""), 16, 0,
-                    found ? Ink : new Color(0.4f, 0.36f, 0.3f, 0.7f), TextAnchor.MiddleLeft); // I401: once found, what it brings
+                    found ? Ink : MosseloraTheme.PencilInk, TextAnchor.MiddleLeft); // I401: once found, what it brings
                 words.GetComponent<LayoutElement>().flexibleWidth = 1f;
             }
             // I381: a promise, not a list: the deeper three show themselves once the four are found.
             if (!deeperOpen)
             {
                 Transform more = CenteredRowIn(page, "Good neighbours still to come");
-                Label(more, "More", "Three more, once these four are found.", 15, 0, new Color(0.4f, 0.36f, 0.3f, 0.6f), TextAnchor.MiddleCenter);
+                Label(more, "More", "Three more, once these four are found.", 15, 0, MosseloraTheme.PencilInk, TextAnchor.MiddleCenter);
             }
         }
 
@@ -525,7 +525,8 @@ namespace Evergrove.UnityClient
                 markImage.sprite = MosseloraArt.Rounded(12);
                 markImage.color = !come ? new Color(0.33f, 0.30f, 0.25f, 0.16f) : VisitorColour(visitor);
                 markImage.raycastTarget = false;
-                Text why = Label(row, "Why", Visitors.Why(visitor), 16, 0, come ? Ink : new Color(0.4f, 0.36f, 0.3f, 0.7f),
+                string line = Visitors.Row(world, visitor, come); // vision 20261129-1601 idea 5: words, not only ink
+                Text why = Label(row, "Why", line, 16, 0, come ? Ink : MosseloraTheme.PencilInk,
                     TextAnchor.MiddleLeft);
                 why.GetComponent<LayoutElement>().flexibleWidth = 1f;
             }
