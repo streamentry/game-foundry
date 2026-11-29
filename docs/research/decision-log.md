@@ -1200,3 +1200,21 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - **Tests:** all test files in all 33 games pass headless (193/193 before the Star Atlas finish; Star Atlas 6/6 after).
 - **Release:** version 1.0.1 build 5. Version 1.0 (build 4) stays in Apple review at the founder's choice and will release automatically if approved; 1.0.1 follows as an update. Apple's daily upload limit stopped build 5 after 18 of 33 uploads; a background retry uploads the rest. Google Play: 14 apps stay in review on build 3 (changing them would restart review); 19 apps still await the weekly new-app limit and will launch on build 5.
 - **Not established:** difficulty curves are solver-based, not playtested with adults 40+; translations are machine output pending native review; no device QA.
+
+## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
+
+**Decision:** prototype. Build ten standalone Godot 4.7.2 sliding-merge games, each with one rule that defeats the park-in-a-corner strategy. Spec and trademark scrub: `docs/ideas/merge-grid-variants-2026-11-29.md`.
+
+**Player and search intent:** adults 40+ who already know swipe-to-merge number puzzles and have tired of their solved strategy. Search intent is a hypothesis (`merge puzzle …` rows in `candidates.csv`); nothing has been measured.
+
+**Evidence:** none for demand, age fit or virality. The founder brief's "why it hits" lines are hypotheses. All ten franchise hooks in the brief (crime-game, superhero, monster, film-review and fantasy-adventure references, plus "2048", "Half-Life", "Rush Hour" and "Final Cut") were removed. The replacement working titles have **not** been run through a trademark search.
+
+**Strongest alternative explanation:** players stay with the classic game because its rules are simple. Every added rule could cost more clarity than it buys in novelty, and the frantic themes (Heat Run, Attention Span) may not suit a calm 40+ audience.
+
+**Cheapest falsification:** five adults 40+ play each variant for 5 minutes without help. Park any variant where fewer than 3 of 5 can explain the rule or want another run. Also park any variant whose 200-game seeded simulation has a median run under 30 moves.
+
+**Continue / stop:** keep at most three for device builds. Never submit all ten (Apple 4.3). Run a trademark clearance before any store listing.
+
+**Implementation note:** the ten projects were built in parallel by Haiku subagents against one shared contract, then reviewed and test-run by the lead session.
+
+**Actual outcome (build, 2026-11-29):** all ten projects import in Godot 4.7.2 and pass 51 headless test files (rules, persistence, scene, safe area, 200-game seeded simulation) with no script errors. Random-policy simulation medians, in moves: Heat Run 108 · Twin Frames 29 · Made by Hand 37 · Stomplands 164 · Cutting Room 20 · Spark & Ore 39 · Orbit Decay 114 · Right of Way 51 · Attention Span 25 (Gentle 31) · Monsoon Arcology 64. **Twin Frames, Cutting Room and Attention Span (Standard) fall under the 30-move gate.** A random policy is a weak stand-in for a person, so these three get a greedy-policy simulation and a human check before any parking decision. The first Orbit Decay simulation never ended, because rotation always counts as a move. The spec now ends the game only on a full board with no thrust change at any reachable alignment. **Model update:** "breaks the corner" is easy to build; whether these rules stay readable for adults 40+ is still entirely untested. **Not verified:** no screenshots, device runs, VoiceOver, font-glyph coverage on Android, or trademark search.
