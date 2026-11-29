@@ -9,9 +9,13 @@ duplicates under rotation and reflection, and names must be unique.
 
 Default: print the complete games/hidato-walk/scripts/level_factory.gd to stdout.
 --write: rewrite that factory file in place. The summary goes to stderr.
+--reorder: permute the 60 committed boards into breather order (see breather_order).
+  Board content and names are not changed. Run it after --write, because --write
+  restores the generator's native order.
 
 Run from anywhere:  python3 tools/levelgen/hidato-walk.py [--write]
 """
+import itertools
 import json
 import random
 import re
@@ -19,6 +23,7 @@ import sys
 from pathlib import Path
 
 SEED = 20261129
+TARGET_COUNT = 60
 MARKER = "const FIXTURES: Array = "
 FACTORY = Path(__file__).resolve().parents[2] / "games/hidato-walk/scripts/level_factory.gd"
 SHIPPED = 6  # levels 1..6 are kept verbatim from the factory file
@@ -77,8 +82,11 @@ def can_finish(n: int, head: int, mask: int) -> bool:
     return reached == free
 
 
-def count_solutions(n: int, givens: dict, limit: int = 2) -> int:
-    """Count Hamiltonian king paths 1..n*n that keep every given (number -> cell)."""
+def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = None) -> int:
+    """Count Hamiltonian king paths 1..n*n that keep every given (number -> cell).
+
+    When `nodes` is a one-item list, its item is raised by one for every search call,
+    which is the solver-effort measure used by difficulty()."""
     total = n * n
     if 1 not in givens or total not in givens:
         return 0
@@ -96,6 +104,8 @@ def count_solutions(n: int, givens: dict, limit: int = 2) -> int:
         return None
 
     def walk(k: int, last: int, mask: int) -> None:
+        if nodes is not None:
+            nodes[0] += 1
         if found[0] >= limit:
             return
         if k > total:
@@ -243,7 +253,148 @@ def render(entries: list) -> str:
     )
 
 
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers that must be breathers
+
+
+def difficulty(entry: dict) -> int:
+    """Solver effort for one board: search calls in the full, unstopped Hamiltonian search.
+
+    Each call of the walk is one search node, the same count as rules.gd _count() makes
+    (same pruning, same candidate order), so tests/test_breathers.gd recomputes it in
+    GDScript and gets the same number. A breather is therefore really easier to solve,
+    not just one blank square fewer.
+    """
+    side = int(entry.get("size", 4))
+    givens = {int(num): int(cell) for num, cell in entry["givens"]}
+    nodes = [0]
+    count_solutions(side, givens, 10 ** 9, nodes)
+    return nodes[0]
+
+
+def bands_of(entries: list) -> list:
+    """Size bands in ascending board size, as (first position, last position), 1-based."""
+    bands = []
+    lo = 1
+    for side in sorted({int(e.get("size", 4)) for e in entries}):
+        count = sum(1 for e in entries if int(e.get("size", 4)) == side)
+        bands.append((lo, lo + count - 1))
+        lo += count
+    return bands
+
+
+def _deal(members: list, caps: list, offset: int, flip: bool, scores: list) -> list:
+    """Snake-deal one size band into its blocks, then sort each block ascending by score."""
+    count = len(caps)
+    fwd = [(offset + j) % count for j in range(count)]
+    bwd = list(reversed(fwd))
+    snake: list = []
+    for p in range(len(members)):
+        snake.extend(bwd if ((p % 2 == 0) != flip) else fwd)
+    blocks: list = [[] for _ in caps]
+    pos = 0
+    for i in members:
+        while len(blocks[snake[pos]]) >= caps[snake[pos]]:
+            pos += 1
+        blocks[snake[pos]].append(i)
+        pos += 1
+    for block in blocks:
+        block.sort(key=lambda i: (scores[i], i))
+    return blocks
+
+
+def breather_report(ordered_scores: list, bands: list) -> list:
+    """Failures of the breather rule on scores in final order (empty list means it passes).
+
+    Board 1 must be among the 3 easiest. For each breather position b, the comparison is
+    limited to its own size band: its score must be below the average of up to 4 earlier
+    boards of that band (vacuous when it is the band's first board), and below the next
+    board of the band. Strict comparisons, integers only.
+    """
+    failures = []
+    easier = sum(1 for s in ordered_scores if s < ordered_scores[0])
+    if easier > 2:
+        failures.append("board 1 is not among the 3 easiest")
+    for b in BREATHERS:
+        lo, hi = next(band for band in bands if band[0] <= b <= band[1])
+        prior = [ordered_scores[j - 1] for j in range(max(lo, b - 4), b)]
+        own = ordered_scores[b - 1]
+        if prior and own * len(prior) >= sum(prior):
+            failures.append("board %d is not below the average of the boards before it" % b)
+        if b + 1 <= hi and own >= ordered_scores[b]:
+            failures.append("board %d is not below board %d" % (b, b + 1))
+    return failures
+
+
+def breather_order(entries: list) -> list:
+    """Fixed permutation: new position i holds entries[order[i]] (0-based indices).
+
+    Size bands stay in ascending order. Each band is cut into blocks that start at a
+    breather position. Each block is filled by snake-dealing the band's boards in score
+    order, then sorted ascending, so every block starts at its easiest board and climbs.
+    For each band the deal offset and direction are tried in a fixed order, and the
+    first combination that passes breather_report() is used. No randomness.
+    """
+    if len(entries) != TARGET_COUNT:
+        raise SystemExit("breather_order needs %d boards, got %d" % (TARGET_COUNT, len(entries)))
+    scores = [difficulty(e) for e in entries]
+    bands = bands_of(entries)
+    members_by_band = []
+    caps_by_band = []
+    for lo, hi in bands:
+        members = [i for i in range(len(entries)) if lo <= i + 1 <= hi]
+        members.sort(key=lambda i: (scores[i], i))
+        starts = [lo] + [b for b in BREATHERS if lo < b <= hi]
+        ends = [s - 1 for s in starts[1:]] + [hi]
+        members_by_band.append(members)
+        caps_by_band.append([e - s + 1 for s, e in zip(starts, ends)])
+    options = [[(off, flip) for off in range(len(caps)) for flip in (False, True)]
+               for caps in caps_by_band]
+    for combo in itertools.product(*options):
+        order: list = []
+        for members, caps, (off, flip) in zip(members_by_band, caps_by_band, combo):
+            for block in _deal(members, caps, off, flip, scores):
+                order.extend(block)
+        if not breather_report([scores[i] for i in order], bands):
+            return order
+    raise SystemExit("no block layout meets the breather rule")
+
+
+def reorder_existing() -> None:
+    """Permute the 60 committed boards into breather order. Content and names are not changed."""
+    text = FACTORY.read_text(encoding="utf-8")
+    entries = load_all(text)
+    for number, entry in enumerate(entries, start=1):
+        side = int(entry.get("size", 4))
+        givens = {int(num): int(cell) for num, cell in entry["givens"]}
+        if count_solutions(side, givens, 2) != 1 or not path_matches(side, entry["solution"], givens):
+            raise SystemExit("board %d (%s) fails verification" % (number, entry["name"]))
+    order = breather_order(entries)
+    scores = [difficulty(e) for e in entries]
+    ordered = [entries[i] for i in order]
+    failures = breather_report([scores[i] for i in order], bands_of(entries))
+    if failures:
+        raise SystemExit("breather rule not met: " + "; ".join(failures))
+    for new_no, old_idx in enumerate(order, start=1):
+        print("new %2d <- old %2d  score %8d  %s"
+              % (new_no, old_idx + 1, scores[old_idx], entries[old_idx]["name"]), file=sys.stderr)
+    FACTORY.write_text(render(ordered), encoding="utf-8")
+    print("reordered " + str(FACTORY), file=sys.stderr)
+
+
+def load_all(text: str) -> list:
+    match = re.search(r"^const FIXTURES: Array = (\[.*?\])[ \t]*$", text, re.M | re.S)
+    if match is None:
+        raise SystemExit("could not find FIXTURES in " + str(FACTORY))
+    entries = json.loads(match.group(1))
+    if len(entries) != TARGET_COUNT:
+        raise SystemExit("expected %d boards in the factory, got %d" % (TARGET_COUNT, len(entries)))
+    return entries
+
+
 def main() -> None:
+    if "--reorder" in sys.argv:
+        reorder_existing()
+        return
     text = FACTORY.read_text(encoding="utf-8")
     shipped = load_shipped(text)
     rng = random.Random(SEED)

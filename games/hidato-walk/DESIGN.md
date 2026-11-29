@@ -43,13 +43,28 @@ Counted from `scripts/level_factory.gd` (60 boards; the script's own sizes, give
 - **Introduce → test → combine.** Not met. The rule is the same from level 1. What changes is
   board size (levels 16 and 36) and the clue count, which falls inside each band. No mechanic
   is introduced alone and then combined.
-- **Breathers (L6).** None is placed. The boards with the fewest blank squares in each band
-  are levels 2, 3 and 6 (4 × 4), 16–18 (5 × 5) and 36–38 (6 × 6). They sit at
-  the start of each band, not every 8–10 levels, and none has a reward feel. Gap to close.
+- **Breathers (L6).** Placed by reordering the 60 boards; no board content or name changed.
+  Board 1 is "Homecoming" (score 17), among the 3 easiest. Breathers sit at levels 9, 18, 27,
+  36, 45 and 54, one in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
+  Scores (search nodes, see below) at the breathers: 9 = 17, 18 = 100, 27 = 29, 36 = 203,
+  45 = 149, 54 = 141. Each is below the average of the up to 4 earlier boards of its own
+  size band and below the next board. Level 36 is the first 6 × 6 board, so it has no earlier
+  6 × 6 board and only the "below the next board" half applies. The 6 × 6 band is therefore
+  not a true dip against the 5 × 5 boards before it.
 - **Names.** 60 names, all distinct (checked by `test_levels.gd`), 1–3 words, 8–17 characters.
   No themed packs are grouped yet.
 
-Difficulty is measured only by blank squares here, not by solve time or player data.
+**Difficulty score (breathers).** `difficulty()` in `tools/levelgen/hidato-walk.py` counts
+the search nodes of the full Hamiltonian search for each board: every call of the walk is
+one node, with the same pruning and candidate order as `rules.gd` `_count()`.
+`tests/test_breathers.gd` recomputes the same count in GDScript and matches all 60 values.
+Size bands stay ascending (4 × 4, then 5 × 5, then 6 × 6). Each band is cut into blocks that
+start at a breather position, boards are snake-dealt into blocks and sorted ascending within
+each. The order is a fixed permutation, not random. Regenerate it with
+`python3 tools/levelgen/hidato-walk.py --reorder`; plain `--write` restores the generator's
+native order, so run `--reorder` after it.
+
+Difficulty is otherwise measured only by blank squares here, not by solve time or player data.
 
 ## Content runway
 
