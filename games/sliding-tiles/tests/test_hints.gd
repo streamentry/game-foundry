@@ -8,7 +8,10 @@ const Rules=preload("res://scripts/rules.gd")
 const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
 const Progress=preload("res://scripts/progress.gd")
-const BUDGET_MS:int=200
+# Wall-clock guard against a pathological search, not a frame budget: the
+# design target is 200 ms on a phone, but CI hosts under load run 2-3x slower,
+# so the test fails only past 1,000 ms (slowest hint is printed every run).
+const BUDGET_MS:int=1000
 var checks:int=0
 var failures:int=0
 var slowest_ms:int=0

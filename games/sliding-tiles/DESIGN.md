@@ -136,3 +136,77 @@ Turning **Reduce motion** on makes every call instant: the tile lands on its slo
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Sliding Tiles gives an adult a calm, honest wooden puzzle with one rule, no timer and one fair answer per board, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board (tiles 1–8, the gap, the tiles beside it that can slide)
+        |
+        v
+decide: tap a numbered tile beside the gap  --->  Hint (first press) names
+        |                                          the next tile to slide
+        v
+act: tap the tile; Undo, Restart, or Hint again (second press slides it)
+        |
+        v
+feedback: the tile slides into the gap (140 ms, or at once with Reduce motion);
+          the status line shows the move count and the verified minimum
+        |
+        v
+solve: 1–8 in order, gap bottom right  --->  "All eight tiles are back in
+        |                                    order. Solved!", a sweep, a burst
+        v
+next: Next board (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored 3×3 starts, read from `scripts/level_factory.gd`. The board size never changes, and there is only one rule (slide an orthogonal neighbour into the gap), so no twist arrives alone or combined. The only thing that changes across the order is the verified shortest solution depth.
+
+| Boards | Shortest solution (moves) | What changes |
+| --- | --- | --- |
+| 1–6 | 4, 6, 8, 10, 12, 14 | Teaching range: each board is two moves longer than the one before. |
+| 7–31 | 15 to 20 | Plateaus of four or five boards at each depth, rising one move per step. |
+| 32–59 | 21 to 27 | Four boards at each depth, longer walks to the goal. |
+| 60 | 28 | Longest board, Silver Lantern. |
+
+- **Introduce → test → combine:** not applicable. The rule is the same from board 1; the only step is depth.
+- **Breathers:** none. Depth never falls from one board to the next (the largest step is two moves), so the order has no easier board every 8–10 levels. The 4–5 board plateaus slow the rise but are not rests.
+- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 18 characters, built from everyday places, plants and objects (Harbor, Willow, Lantern, Hedge). The names are longer than the 8–14 characters the other games aim for. The data has no named packs.
+- **Duplicates (L3):** `tests/test_level_symmetry.gd` finds 60 distinct starts and 60 distinct keys. The key takes the start and the goal through all eight rotations and reflections together. Only the identity fixes the goal, so a mirrored start is a different puzzle. Tile numbers are not interchangeable, so no relabelling is applied. No duplicate pairs were found.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Depth band | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4–14 | 6 | 2 | 12 min |
+| 15–20 | 25 | 3 | 75 min |
+| 21–28 | 29 | 4 | 116 min |
+| **Total** | **60** | | **203 min ≈ 3.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 400 minutes (6.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 14 days. Matching the target at this average (about 3.4 minutes per board) would need about 177 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next tile to slide and pulses its area; the board does not change. A second press on the same board slides that tile through the normal move path, so Undo removes it. The tile is the first slide on a shortest route (IDA* with Manhattan distance and linear conflict). The puzzle has no wrong marks, so there is no mistake step. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state aside and plays the daily board in that copy. Previous and Next are disabled. The journey is not written while the daily board is open, so its position and unlocked boards never move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every change. A daily solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. A solve is recorded when it happens; undoing the move afterwards does not take the badge, the unlocked board or the streak back.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_tap()` when the move completes the board, which calls `_on_solved()` once per solve; the solved branch of `_refresh()` shows the message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge or reveal. |
+| Daily play | `main.gd` `_enter_daily()` (start) and `_on_solved()` in the daily session (solve, `Daily.record_solve`). |

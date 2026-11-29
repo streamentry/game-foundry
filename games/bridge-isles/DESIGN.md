@@ -79,8 +79,10 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 ## 5. Components
 
 - **Board island (cell):** `water` map; ink 2 px outline circle (r 23) with `gold` fill (r 19) and
-  an ink numeral (23 px). Selected: `focus` ring (r 25). Completed (total matched): the island's
-  accessibility description reads "Required n, currently n bridges"; the visual change is the gold glow sweep.
+  an ink numeral (23 px). Selected: `focus` ring (r 25) plus an outer `focus` ring (r 31, 3 px), and
+  the island's accessibility description ends with ", selected". Completed (total matched): a small
+  `water` disc with an ink check mark at the island's upper right, plus the gold glow sweep; the
+  accessibility description reads "Required n, currently n bridges".
 - **Bridge:** guide line `#C9D6CF` 3 px under; one bridge = `accent` 7 px line; two bridges = two
   parallel `accent` 5 px lines offset 5 px.
 - **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt` fill, ink text.
@@ -99,10 +101,10 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | State | Visual | Text / non-color cue |
 | --- | --- | --- |
 | Idle | island gold, ink outline, no ring | counts line |
-| Selected | `focus` ring r 25 | "Island B selected. Now choose its neighbor." |
+| Selected | `focus` ring r 25 and outer ring r 31 | "Island B selected. Now choose its neighbor." |
 | Related / peer | none shipped; the board does not highlight neighbors | the helper line names the rule |
 | Conflict | the two islands shake 7 px (medium tier) | "Those islands cannot connect directly; choose a visible neighbor." |
-| Completed island | gold glow sweep on that island (medium tier) | "N of M island totals matched" |
+| Completed island | check mark at the upper right; gold glow sweep on that island (medium tier) | "N of M island totals matched" |
 | Solved | every island sweeps, then 22-piece burst (large tier) | "Solved" banner from `Rules.status` |
 
 ## 7. Motion system
@@ -169,3 +171,81 @@ held for the sweep duration only.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Bridge Isles gives an adult who likes quiet logic a calm, honest harbor to connect, with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the map: islands with their numbers; only straight, nearest neighbours can join
+        |
+        v
+decide: which pair must take a bridge, and which pair would cross or overfill an island?
+        |
+        v
+act: tap two islands (or the letter buttons) to cycle 0 -> 1 -> 2 bridges; Hint, Undo, Restart
+        |
+        v
+feedback: a matched island gets a check mark and a gold sweep; a bad pair shakes and the
+          line says why; a mistake hint names the pair
+        |
+        v
+solve: every total matches and every island connects  --> "Well done", sweep, celebration
+        |
+        v
+next: Next harbor (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd`. Every board is on the same 5 × 5 grid. The rules never change: one to two bridges per pair, nearest visible neighbours only, no crossings, every island total exact, all islands connected. Each board has one solution (`tests/test_levels.gd`, `tests/test_rules.gd`).
+
+| Boards | Islands | Pairs (edges) | Total bridges | Doubles / singles / empty pairs in the answer |
+| --- | --- | --- | --- | --- |
+| 1–10 | 5–7 | 4–6 | 4–9 | 15 / 31 / 1 |
+| 11–20 | 5 | 4 | 5–8 | 21 / 19 / 0 |
+| 21–30 | 6 | 5–6 | 5–7 | 10 / 40 / 3 |
+| 31–40 | 6–7 | 5–7 | 6–9 | 19 / 37 / 2 |
+| 41–50 | 7–8 | 6–8 | 7–11 | 29 / 33 / 3 |
+| 51–60 | 8 | 7–9 | 8–13 | 25 / 46 / 9 |
+
+- **Introduce, then test, then combine:** not met as the checklist describes. Board 1 already has 7 islands and both single and double bridges. The first board that uses only singles is board 7 (Gull Reach) and only doubles is board 20 (Fennel Shallows). The first empty pair in an answer (a visible neighbour that must stay unbridged) is board 8 (Tern Steps). Only boards 58 and 59 contain two visible pairs that cross, so the no-crossing rule can matter there. The island count rises in steps (5 islands from board 3, 6 from 21, 7 from 35, 8 from 49), but board 6 jumps back to 7 islands and board 7 returns to 5.
+- **Breathers:** none are designated. Using a proxy of at most 5 islands and at most 5 total bridges, boards 7 to 12 are the only easy boards in the order. From board 13 to 60 no board meets that proxy, so the checklist's "easier board every 8–10 levels" is not met after board 12. Difficulty has not been measured beyond these counts.
+- **Names:** 60 names, all distinct, 9 to 16 characters long (counted from `scripts/level_factory.gd`). The names are short place-names (Harbor Entry, Still Waters, Heath Passage).
+- **Level 1 teaching:** board 1 (Harbor Entry) has 7 islands, 6 pairs and both bridge strengths, so it does not teach one rule alone. Changing it is a level change and is not part of this pass.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. The estimate uses the island count: 5 islands 2 min, 6 islands 3 min, 7 islands 4 min, 8 islands 5 min.
+
+| Islands | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 5 | 17 | 2 | 34 min |
+| 6 | 14 | 3 | 42 min |
+| 7 | 17 | 4 | 68 min |
+| 8 | 12 | 5 | 60 min |
+| **Total** | **60** | | **204 min ≈ 3.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 396 minutes (6.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 14 days. At the average of 3.4 minutes per board, the target needs about 177 boards, so about 117 more. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): `_hint()` in `scripts/main.gd` calls `Hints.next_hint()` on the board's answer. A wrong pair (too many bridges) is named on the first press and not changed. Otherwise the first press on an unchanged board names the island that still needs bridges and its forced pair, and pulses it; the second press on the same board adds one bridge to that pair through `_set_bridge()`, so Undo removes it. Hints are free and unlimited, and Hint is disabled once the board is solved. Reveals are counted per board key on this device and shown as "Solved with N hints." Journey boards use their index as the key; today's board uses `Daily.level_key(date)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save()` writes the copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text(today)`, refreshed on every move. A solve calls `Daily.record_solve`, does not unlock boards and does not count toward badges. The streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(str(index), 60)` from `_on_solved()`; a new milestone line is appended to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board).
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most E − 2 correct bridges, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_bridge()` and `_undo()` call `_on_solved()` when the board becomes complete. |
+| Level quit | No hook. The app has no quit or background handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_toggle_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
