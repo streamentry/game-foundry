@@ -1,13 +1,18 @@
 extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is its stored
 ## shortest solution depth (`minimum`), which test_hints.gd checks against the solver.
-## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, 26-28, 35-37,
-## 44-46, 53-55 must hold a breather: a board scoring below the mean of the four
-## boards before it and below the board after. Order is set by breather_order() in
+## Board 1 must be among the 3 easiest, and each window must hold a breather: a board
+## scoring below the mean of the four boards before it and below the board after.
+## Breathers sit at boards 9, 18, ..., 171 and 179 of the 180-board round (the last
+## window runs to the final board). Order is set by build() in
 ## tools/levelgen/sliding-tiles.py.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [
+    [8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73],
+    [80, 82], [89, 91], [98, 100], [107, 109], [116, 118], [125, 127], [134, 136],
+    [143, 145], [152, 154], [161, 163], [170, 172], [178, 180],
+]
 
 var count: int = 0
 var errors: int = 0

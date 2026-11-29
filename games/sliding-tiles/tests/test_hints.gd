@@ -23,7 +23,7 @@ func expect(ok:bool,message:String)->void:
         push_error("FAIL: "+message)
 
 func _initialize()->void:
-    var watchdog:SceneTreeTimer=create_timer(90.0)
+    var watchdog:SceneTreeTimer=create_timer(150.0)
     watchdog.timeout.connect(func()->void:
         push_error("hint test watchdog")
         quit(1))

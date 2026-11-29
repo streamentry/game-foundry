@@ -165,23 +165,29 @@ next: Next board (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored 3×3 starts, read from `scripts/level_factory.gd`. The board size never changes, and there is only one rule (slide an orthogonal neighbour into the gap), so no twist arrives alone or combined. The only thing that changes across the order is the verified shortest solution depth.
+180 authored 3×3 starts, read from `scripts/level_factory.gd`. The board size and the rule never change: slide an orthogonal neighbour into the gap. What a board can add is one of the sixteen ideas below. Board 1 uses none of them.
 
-Play order is set by `breather_order()` in `tools/levelgen/sliding-tiles.py`. The score of a board is its stored shortest solution depth (the hint test checks it against the solver).
+**Ideas (16).** Eight depth steps: the shortest solution is 12, 14, …, 26 moves or more. Eight start structures: the gap starts on a middle edge or in the centre; an outer row or column is already in order; exactly 3, 4 or 5 squares are out of place (the gap counts); a tile already in its place has to leave it and come back on the shortest route; the solution is at least 10 moves longer than the tiles' distances. `scripts/level_plan.gd` (`ideas_in`) computes these tags from the board data only (start, stored minimum and reference moves). `tools/levelgen/sliding-tiles.py` (`idea_tags`) computes the same tags, and `tests/test_level_plan.gd` checks the schedule.
 
-| Boards | Shortest solution (moves) | What changes |
-| --- | --- | --- |
-| 1–8 | 4, 8, 12, 15, 15, 15, 16, 16 | Opening: board 1 (First Shift, 4 moves) is the easiest. Steps of four moves, then three, reach 15. |
-| 9, 18, 27, 36, 45, 54 | 6, 10, 14, 15, 15, 16 | Breathers. Each is about 6 to 10 moves below the mean of the four boards before it, and below the board after it. |
-| Other boards (10–59, excluding breathers) | 15 to 27, ascending | Plateaus of four or five boards at each depth, rising one move per step. |
-| 60 | 28 | Longest board, Silver Lantern. |
+**Idea schedule (board → idea introduced).** Each board adds at most one idea not seen earlier. Ideas arrive every 10–12 boards; the last one is at board 175, at or after N − 12 = 168.
 
-- **Introduce → test → combine:** not applicable. The rule is the same from board 1; the only step is depth.
-- **Breathers (QA checklist L6):** boards 9, 18, 27, 36, 45 and 54 are breathers. `tests/test_breathers.gd` checks that board 1 is among the 3 easiest and that a breather sits in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. A breather scores below the mean of the four boards before it and below the board after it. The score is the stored depth, so `breather_order()` never changes a board's content.
-  - Trade-off: no step of the non-breather order is more than four moves (the opening steps are 4, 4, 3). A step of two or less at every position was not possible: the best breather margin was −0.5 moves under that cap. Four moves gives a margin of 5.75.
-  - The breather margin is about 6 to 10 moves (see the table above), so breathers are clearly easier than the boards around them.
-- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 18 characters, built from everyday places, plants and objects (Harbor, Willow, Lantern, Hedge). The names are longer than the 8–14 characters the other games aim for. The data has no named packs.
-- **Duplicates (L3):** `tests/test_level_symmetry.gd` finds 60 distinct starts and 60 distinct keys. The key takes the start and the goal through all eight rotations and reflections together. Only the identity fixes the goal, so a mirrored start is a different puzzle. Tile numbers are not interchangeable, so no relabelling is applied. No duplicate pairs were found.
+| Board | New idea | Board | New idea |
+| --- | --- | --- | --- |
+| 10 | 12+ moves | 98 | 18+ moves |
+| 21 | gap on a middle edge | 109 | long way round (10+ moves beyond the tile distances) |
+| 32 | 14+ moves | 120 | 20+ moves |
+| 43 | gap in the centre | 131 | 22+ moves |
+| 55 | a tile must leave its place and come back | 142 | exactly four squares out of place |
+| 65 | 16+ moves | 154 | 24+ moves |
+| 76 | exactly three squares out of place | 164 | exactly five squares out of place |
+| 87 | an outer row or column already in order | 175 | 26+ moves |
+
+**Breathers (QA checklist L6).** Boards 9, 18, 27, …, 171 and 179 are breathers. Each scores strictly below the mean of the four boards before it and below the board after it. Margins below the mean of the four boards before are 5 moves (4.75 to 5.25 on some boards), 6 at board 18, and 2 at board 9, where the opening has only 6- and 8-move boards. Breather depths run from 6 to 21. `tests/test_breathers.gd` checks board 1 among the three easiest and a breather in every window, including 178–180.
+
+- **Gentle rise.** Between introductions, a board may only reach the highest depth already introduced plus one move. The depth ramp follows the depth steps: 6–8 moves at the start, then 12–13 (from board 10), 14–15 (32), 16–17 (65), 18–19 (98), 20–21 (120), 22–23 (131), 24–25 (154), and 26 from board 175.
+- **Honest limits.** The three-, four- and five-square ideas come from far fewer starts than the depth steps (three squares out: 136 reachable starts in all, four: 450, five: 2,884), so their boards are chosen from small pools. The ideas describe start structure, not new rules. 4×4 boards are not in this round: the rules, the layout and the hint solver are written for nine cells and a 3×3 goal, and the 44 pt largest-board check is therefore not applicable.
+- **Names:** 180 names, each distinct (checked in `tests/test_levels.gd`), built from everyday places, plants and objects (Harbor, Willow, Lantern, Hedge).
+- **Duplicates (L3):** `tests/test_level_symmetry.gd` finds 180 distinct starts and 180 distinct keys. The generator checks a stricter test: no two starts are the same under the eight rotations and reflections of the grid.
 
 ## Content runway
 
@@ -189,18 +195,18 @@ Estimates only; no solve time has been measured in play.
 
 | Depth band | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 4–14 | 6 | 2 | 12 min |
-| 15–20 | 25 | 3 | 75 min |
-| 21–28 | 29 | 4 | 116 min |
-| **Total** | **60** | | **203 min ≈ 3.4 hours** |
+| 4–14 moves | 50 | 2 | 100 min |
+| 15–20 moves | 76 | 3 | 228 min |
+| 21–26 moves | 54 | 4 | 216 min |
+| **Total** | **180** | | **544 min ≈ 9.1 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 400 minutes (6.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 14 days. Matching the target at this average (about 3.4 minutes per board) would need about 177 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is about 600 minutes. **The runway falls short by about 56 minutes (9%).** Reaching 600 at these estimates needs about 20 more boards at 21 moves or more, which breaks the gentle rise, so it is left to a later round. At 15 minutes a day, the 180 boards last about 36 days. Today's board draws from the same 180, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next tile to slide and pulses its area; the board does not change. A second press on the same board slides that tile through the normal move path, so Undo removes it. The tile is the first slide on a shortest route (IDA* with Manhattan distance and linear conflict). The puzzle has no wrong marks, so there is no mistake step. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state aside and plays the daily board in that copy. Previous and Next are disabled. The journey is not written while the daily board is open, so its position and unlocked boards never move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every change. A daily solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. A solve is recorded when it happens; undoing the move afterwards does not take the badge, the unlocked board or the streak back.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 180)`. Pressing it copies the journey state aside and plays the daily board in that copy. Previous and Next are disabled. The journey is not written while the daily board is open, so its position and unlocked boards never move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every change. A daily solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 180)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board). Daily solves do not count toward badges. A solve is recorded when it happens; undoing the move afterwards does not take the badge, the unlocked board or the streak back.
 
 ## Events
 

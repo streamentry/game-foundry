@@ -5,7 +5,7 @@ extends SceneTree
 ## together, so two levels count as the same puzzle only when one is a symmetric copy
 ## of the other with the goal carried along. The goal 1-8 with the gap in the bottom
 ## right corner is fixed by the identity only, which the test also checks.
-## Expect all 60 starts to be distinct and all 60 canonical keys to be distinct.
+## Expect all 180 starts to be distinct and all 180 canonical keys to be distinct.
 const Factory = preload("res://scripts/level_factory.gd")
 const GOAL: Array = [1, 2, 3, 4, 5, 6, 7, 8, 0]
 var checks: int = 0
@@ -67,7 +67,7 @@ func _run() -> void:
     var exact_pairs: Array[String] = []
     var canonical_pairs: Array[String] = []
     var count: int = Factory.COUNT
-    expect(count == 60, "there are 60 levels (found %d)" % count)
+    expect(count == 180, "there are 180 levels (found %d)" % count)
 
     for index in range(count):
         var start: Array = Factory.make(index)["initial"]

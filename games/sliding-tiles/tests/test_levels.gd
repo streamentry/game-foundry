@@ -12,7 +12,7 @@ func expect(ok:bool,what:String)->void:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"level count is at least 50 (found %d)"%Factory.COUNT)
-    expect(Factory.COUNT==60,"level count is exactly 60 (found %d)"%Factory.COUNT)
+    expect(Factory.COUNT==180,"level count is exactly 180 (found %d)"%Factory.COUNT)
     var names:Dictionary={}
     var boards:Dictionary={}
     for index in range(Factory.COUNT):
