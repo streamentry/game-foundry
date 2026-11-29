@@ -2,7 +2,7 @@
 config_version=5
 
 [application]
-config/version="1.0.0"
+config/version="1.0.1"
 config/icon="res://icon.png"
 config/name="Renzoku Meadow"
 run/main_scene="res://scenes/main.tscn"

@@ -2,7 +2,7 @@
 
 ## 1. Positioning and emotional promise
 
-Star Atlas is a quiet night-sky chart. Each round is a small constellation to map: five stars, one per row, column and lettered region, none touching. The promise is calm, deliberate satisfaction. The sky is dark and steady; the gold stars are the only things that glow. This is a logic playtest for competent adults, not a treatment or training claim.
+Star Atlas is a quiet night-sky chart. Each round is a small constellation to map: one star per row, column and lettered region, none touching, on a board of 5 to 8 squares a side. The promise is calm, deliberate satisfaction. The sky is dark and steady; the gold stars are the only things that glow. This is a logic playtest for competent adults, not a treatment or training claim.
 
 **Three adjectives:** nocturnal · steady · luminous.
 
@@ -19,7 +19,7 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `ink_muted` | `#B9C2E0` | Helper text, region letters, dots |
 | `accent` | `#F5D27A` | Pale-gold stars, region outlines, primary button fill, kicker |
 | `accent_ink` | `#0A0F2C` | Text on gold buttons |
-| `success` | `#9FE3B5` | Solved status text (always with the word "Five stars") |
+| `success` | `#9FE3B5` | Solved status text (always with the word "stars") |
 | `error` | `#FF9B8A` | Conflict status text (always with the explanation) |
 | `focus` | `#9CC3FF` | Keyboard focus ring, 3 px |
 
@@ -40,12 +40,12 @@ Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `
 | Role | Face | Size (px) | Weight |
 | --- | --- | --- | --- |
 | Kicker (`STAR ATLAS / ...`) | system sans | 12 | bold, letter-spaced by caps |
-| Title (`Five stars. A little order.`) | serif (Georgia, fallback system serif) | 27 | bold |
+| Title (`Stars. A little order.`) | serif (Georgia, fallback system serif) | 27 | bold |
 | Body / instructions | system sans | 15 | regular |
-| Heading (`ROUND n OF 6`) | system sans | 16 | semibold |
+| Heading (`ROUND n OF N`, N = board count) | system sans | 16 | semibold |
 | Status / progress | system sans | 15 | semibold |
 | Buttons | system sans | 16 | semibold |
-| Cell region letter | system sans | 13 | bold |
+| Cell region letter | system sans | 16 | bold |
 | Helper / footer | system sans | 13 | regular |
 
 Scale is set with theme overrides on the existing nodes. Text reflows; it never clips at 414 px width.
@@ -53,13 +53,13 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 ## 4. Spacing and layout
 
 - Base unit **6 px**; side margin **18 px**; vertical rhythm **12 px** between blocks.
-- Board: 5 cells of **64 px** with **6 px** gaps = 344 px square, centred. Cell touch target 64 px (min 48).
+- Board: n × n cells (n = 5 to 8), centred. Cell size = the largest that fits a 380 px board, capped at 64 px: 5×5 uses 64 px cells with 6 px gaps (344 px); 6×6 uses 58 px with 6 px gaps (378 px); 7×7 uses 50 px with 4 px gaps; 8×8 uses 44 px with 4 px gaps (380 px). Cell touch target is the cell size (min 44 px).
 - Controls: 54 px tall buttons, 8 px gap in a row.
 - Reference size 414 x 896. The screen scrolls on short heights; nothing essential is shrunk.
 
 ## 5. Components
 
-- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored), and the region letter in the bottom-right corner.
+- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored), and the region letter (16 px, never smaller) in the bottom-right corner.
 - **Star mark:** five-point polygon, outer radius 0.32 of the cell, inner radius 0.42 of outer, fill `accent`. Dot: circle radius 6 px in `ink_muted`.
 - **Region outlines:** one overlay drawn above the cells. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge.
 - **Primary button** ("Next puzzle"): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
@@ -75,7 +75,7 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 - **Dot (marked no-star):** small `ink_muted` dot.
 - **Related / completed group:** when a region receives its single star, its cells glow briefly (sweep).
 - **Conflict:** placed star violates the rules: the cell shakes and the status text names the clash ("Check: no touching stars, or two in one row, column or region.").
-- **Solved:** status reads "Five stars, one per row, column and region. Beautiful." in `success`; all cells sweep once; a short burst of soft tiles.
+- **Solved:** status reads "N stars, one per row, column and region. Beautiful." in `success`; all cells sweep once; a short burst of soft tiles.
 
 ## 7. Motion system
 
@@ -104,7 +104,7 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 ## 9. Haptics, accessibility, icon and screenshots
 
 - **Haptics:** none shipped. **Sound:** none.
-- **Accessibility checklist:** cell accessibility names state row, column, region and star/dot/empty; 64 px cells; focus ring on all controls; status always in words; contrast ratios above; reduce-motion toggle; no timers.
+- **Accessibility checklist:** cell accessibility names state row, column, region and star/dot/empty; cells 44 px or larger; focus ring on all controls; status always in words; contrast ratios above; reduce-motion toggle; no timers.
 - **Icon:** deep navy night sky gradient, pale-gold stars, thick gold region outlines around cell groups. The in-game palette uses the same navy and gold family; the in-game outlines are thicker than the icon's to read at phone size.
 - **Screenshots:** capture a 5x5 board mid-play with two stars placed and one region swept, and a solved board. Real device capture still pending.
 

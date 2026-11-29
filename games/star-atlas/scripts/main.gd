@@ -24,12 +24,14 @@ const FOCUS := Color("#9CC3FF")
 const CELL_LINE := Color("#2D3D7A")
 const TINTS: Array = [Color("#1C2A5C"), Color("#213166"), Color("#18244F"), Color("#26366B"), Color("#1F2D5E")]
 const CELL_SIZE: int = 64
-const GAP: int = 6
 const OUTLINE_WIDTH: float = 4.0
-const BOARD_SIDE: int = 5 * CELL_SIZE + 4 * GAP
+## Widest board that fits a 414 px phone with 18 px margins: 8 cells of 44 px.
+const BOARD_MAX: int = 380
 
 var state: Dictionary = {}
 var level: Dictionary = {}
+var gap: int = 6
+var cell_px: int = CELL_SIZE
 var history: Array = []
 var cells: Array = []
 var letters: Array = []
@@ -186,19 +188,15 @@ func _build_ui() -> void:
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
     column.add_child(_text("STAR ATLAS / QUIET CONSTELLATIONS", 12, ACCENT))
-    column.add_child(_headline("Five stars. A little order."))
+    column.add_child(_headline("Stars. A little order."))
     column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 15))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board = Control.new()
-    board.custom_minimum_size = Vector2(BOARD_SIDE, BOARD_SIDE)
     centered.add_child(board)
     grid = GridContainer.new()
-    grid.columns = 5
-    grid.add_theme_constant_override("h_separation", GAP)
-    grid.add_theme_constant_override("v_separation", GAP)
     grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     board.add_child(grid)
     outline = Control.new()
@@ -246,15 +244,23 @@ func _style_cell(cell: Button, tint: Color) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    var n: int = int(level["size"])
+    gap = 6 if n <= 6 else 4
+    cell_px = mini(CELL_SIZE, int((BOARD_MAX - (n - 1) * gap) / float(n)))
+    var side_px: int = n * cell_px + (n - 1) * gap
+    board.custom_minimum_size = Vector2(side_px, side_px)
+    grid.columns = n
+    grid.add_theme_constant_override("h_separation", gap)
+    grid.add_theme_constant_override("v_separation", gap)
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
     letters.clear()
     marks.clear()
-    for index in range(level["size"] * level["size"]):
+    for index in range(n * n):
         var cell := Button.new()
-        cell.custom_minimum_size = Vector2(CELL_SIZE, CELL_SIZE)
+        cell.custom_minimum_size = Vector2(cell_px, cell_px)
         cell.focus_mode = Control.FOCUS_ALL
         cell.text = ""
         cell.pressed.connect(_tap.bind(index))
@@ -266,7 +272,7 @@ func _load_level() -> void:
         letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
         letter.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
         letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        letter.add_theme_font_size_override("font_size", 13)
+        letter.add_theme_font_size_override("font_size", 16)
         letter.add_theme_color_override("font_color", INK_MUTED)
         cell.add_child(letter)
         var mark := StarMark.new()
@@ -307,12 +313,13 @@ func _tap(index: int) -> void:
 
 
 func _clashes(index: int) -> bool:
+    var n: int = int(level["size"])
     for other in Rules.stars(state["entries"]):
         if other == index:
             continue
-        if int(other / 5) == int(index / 5) or int(other) % 5 == index % 5 \
+        if int(other / n) == int(index / n) or int(other) % n == index % n \
                 or int(level["regions"][other]) == int(level["regions"][index]) \
-                or Rules.touching(index, int(other)):
+                or Rules.touching(index, int(other), n):
             return true
     return false
 
@@ -337,18 +344,19 @@ func _draw_regions(canvas: Control) -> void:
     if cells.is_empty():
         return
     var half: float = OUTLINE_WIDTH / 2.0
+    var n: int = int(level["size"])
     for i in range(cells.size()):
         var rect: Rect2 = (cells[i] as Control).get_rect()
-        var row: int = int(i / 5)
-        var col: int = i % 5
+        var row: int = int(i / n)
+        var col: int = i % n
         var region: int = int(level["regions"][i])
         # Right edge: board edge, or a boundary with a different region.
-        if col == 4 or int(level["regions"][i + 1]) != region:
-            var x: float = rect.end.x + (GAP / 2.0 if col < 4 else 0.0)
+        if col == n - 1 or int(level["regions"][i + 1]) != region:
+            var x: float = rect.end.x + (gap / 2.0 if col < n - 1 else 0.0)
             canvas.draw_line(Vector2(x, rect.position.y - half), Vector2(x, rect.end.y + half), ACCENT, OUTLINE_WIDTH)
         # Bottom edge: board edge, or a boundary with a different region.
-        if row == 4 or int(level["regions"][i + 5]) != region:
-            var y: float = rect.end.y + (GAP / 2.0 if row < 4 else 0.0)
+        if row == n - 1 or int(level["regions"][i + n]) != region:
+            var y: float = rect.end.y + (gap / 2.0 if row < n - 1 else 0.0)
             canvas.draw_line(Vector2(rect.position.x - half, y), Vector2(rect.end.x + half, y), ACCENT, OUTLINE_WIDTH)
         # Left and top edges of the board itself.
         if col == 0:
@@ -400,18 +408,19 @@ func _on_reduce_toggled(on: bool) -> void:
 func _refresh() -> void:
     heading.text = "ROUND %d OF %d   •   %s" % [
         int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    var n: int = int(level["size"])
     for index in range(cells.size()):
         var cell: Button = cells[index]
         var region: int = int(level["regions"][index])
         var value: int = int(state["entries"][index])
         (letters[index] as Label).text = char(65 + region)
         cell.accessibility_name = "Row %d, column %d, region %s, %s" % [
-            int(index / 5) + 1, index % 5 + 1, char(65 + region),
+            int(index / n) + 1, index % n + 1, char(65 + region),
             "star" if value == 1 else ("dot" if value == 2 else "empty")]
         (marks[index] as StarMark).show_state(value, motion.reduced_motion)
     outline.queue_redraw()
     var selected: int = Rules.stars(state["entries"]).size()
-    progress_label.text = "%d of 5 stars placed" % selected
+    progress_label.text = "%d of %d stars placed" % [selected, n]
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     var clash: bool = not Rules._valid_set(level, Rules.stars(state["entries"]))

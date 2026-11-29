@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED = {"evergrove"}  # Mosselora ships through its own Unity pipeline.
 TEAM_ID = "7MBXZKYSY4"
-VERSION_NAME = "1.0.0"
+VERSION_NAME = "1.0.1"
 
 
 @dataclass(frozen=True)
