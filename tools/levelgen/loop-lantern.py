@@ -27,6 +27,11 @@ Usage:
   python3 tools/levelgen/loop-lantern.py --write    # also rewrite COUNT and FIXTURES
                                                     # in scripts/level_factory.gd
   python3 tools/levelgen/loop-lantern.py --selftest # cross-check solver vs brute force
+  python3 tools/levelgen/loop-lantern.py --reorder  # reorder the 60 stored boards for
+                                                    # breathers (no board content changes)
+
+--write regenerates board contents from the seed in file order, so it does not
+apply the breather order. Run --reorder after any --write.
 """
 import random
 import re
@@ -40,6 +45,13 @@ SEED = 20261129
 TARGET_COUNT = 60
 EXISTING_COUNT = 6
 SEARCH_BUDGET = 3_000_000
+
+# Breather boards (1-based board numbers). Windows per the QA L6 brief.
+BREATHER_POSITIONS = (9, 18, 26, 36, 45, 55)
+WINDOWS = ((8, 10), (17, 19), (26, 28), (35, 37), (44, 46), (53, 55))
+# The six stored boards that predate generation (kept as data, found by name).
+ORIGINAL_NAMES = ("Warming Up", "Copper Window", "Paper Trail", "Roundabout",
+                  "Garden Ring", "Last Light")
 
 # Board size per level index, low to high. Indexes below EXISTING_COUNT keep
 # their stored data; everything after that is generated.
@@ -516,15 +528,132 @@ def write_factory(fixtures):
     FACTORY.write_text(text, encoding="utf-8")
 
 
+def difficulty(clues):
+    """Solver effort: DFS nodes of the uniqueness search (count_loops, limit 2, no budget).
+
+    Each call of the edge search counts one node, including the root and the leaf.
+    games/loop-lantern/tests/test_breathers.gd counts the same nodes.
+    """
+    n = size_of(clues)
+    _, nodes = count_loops(n, clues, limit=2, budget=None)
+    return nodes
+
+
+def bands(sizes):
+    """(start, end) index ranges of equal board size, end exclusive, in board order."""
+    out = []
+    start = 0
+    for i in range(1, len(sizes) + 1):
+        if i == len(sizes) or sizes[i] != sizes[start]:
+            out.append((start, i))
+            start = i
+    return out
+
+
+def is_breather(scores, sizes, b):
+    """Board b (0-based) is easier than its band: below the mean of up to four earlier
+    boards of the same band (at least one), and below the next board of its band if any.
+    Compared as count * score < sum, so no rounding."""
+    lo = b
+    while lo > 0 and sizes[lo - 1] == sizes[b]:
+        lo -= 1
+    hi = b
+    while hi + 1 < len(sizes) and sizes[hi + 1] == sizes[b]:
+        hi += 1
+    before = list(range(max(lo, b - 4), b))
+    if not before:
+        return False
+    if len(before) * scores[b] >= sum(scores[k] for k in before):
+        return False
+    if b < hi and scores[b] >= scores[b + 1]:
+        return False
+    return True
+
+
+def breather_order(levels):
+    """Fixed permutation of the boards; contents and names are unchanged.
+
+    Per board-size band (kept in ascending order): board 1 stays first when it is among
+    the three easiest of its band, otherwise the easiest board goes first. The next
+    easiest boards fill the breather slots of that band, and the rest keep ascending
+    score order.
+    """
+    sizes = [size_of(f["clues"]) for f in levels]
+    assert sizes == sorted(sizes), "board-size bands must ascend"
+    scores = [difficulty(f["clues"]) for f in levels]
+    ordered = [None] * len(levels)
+    for start, end in bands(sizes):
+        # Ties break by name, so the result does not depend on the input order.
+        rank = sorted(range(start, end), key=lambda i: (scores[i], levels[i]["name"]))
+        free = list(rank)
+        slots = list(range(start, end))
+        if start == 0:
+            first = 0 if 0 in rank[:3] else rank[0]
+            ordered[0] = levels[first]
+            free.remove(first)
+            slots.remove(0)
+        for p in BREATHER_POSITIONS:
+            slot = p - 1
+            if start <= slot < end:
+                ordered[slot] = levels[free.pop(0)]
+                slots.remove(slot)
+        for slot, idx in zip(slots, free):
+            ordered[slot] = levels[idx]
+    assert all(f is not None for f in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(levels):
+    """Same rules as games/loop-lantern/tests/test_breathers.gd. Returns scores."""
+    sizes = [size_of(f["clues"]) for f in levels]
+    scores = [difficulty(f["clues"]) for f in levels]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for lo, hi in WINDOWS:
+        assert any(is_breather(scores, sizes, b - 1) for b in range(lo, hi + 1)), \
+            "no breather in boards %d-%d" % (lo, hi)
+    return scores
+
+
+def reorder_file():
+    stored = read_existing()
+    assert len(stored) == TARGET_COUNT, "factory file must hold %d boards" % TARGET_COUNT
+    verify(stored)
+    old_number = {f["name"]: i + 1 for i, f in enumerate(stored)}
+    ordered = breather_order(stored)
+    scores = check_breathers(ordered)
+    verify(ordered)
+    write_factory(ordered)
+    sizes = [size_of(f["clues"]) for f in ordered]
+    for new, f in enumerate(ordered, 1):
+        flag = " breather" if is_breather(scores, sizes, new - 1) else ""
+        print("board %2d  was %2d  %dx%d  score %6d%s  %s" % (
+            new, old_number[f["name"]], sizes[new - 1], sizes[new - 1],
+            scores[new - 1], flag, f["name"]))
+    print("wrote %s" % FACTORY)
+    return 0
+
+
 def main(argv):
     if "--selftest" in argv:
         return 0 if selftest() else 1
-    existing = read_existing()
-    assert len(existing) >= EXISTING_COUNT, "factory data not found"
-    existing = existing[:EXISTING_COUNT] if len(existing) > EXISTING_COUNT else existing
+    if "--reorder" in argv:
+        return reorder_file()
+    stored = read_existing()
+    assert len(stored) >= EXISTING_COUNT, "factory data not found"
+    # The original six boards are kept by name, so the order of the stored file
+    # (which --reorder may change) does not affect regeneration.
+    existing = [f for f in stored if f["name"] in ORIGINAL_NAMES]
+    assert len(existing) == EXISTING_COUNT, "original boards not found by name"
+    existing.sort(key=lambda f: ORIGINAL_NAMES.index(f["name"]))
     fixtures = build_all(existing)
     report = verify(fixtures)
+    if len(stored) == TARGET_COUNT:
+        verify(stored)
+        print("factory file: %d boards in file order verified" % TARGET_COUNT)
     if "--write" in argv:
+        if len(stored) == TARGET_COUNT and stored != fixtures:
+            raise SystemExit("refusing --write: the factory file is breather-ordered and "
+                             "--write would regenerate boards unordered; use --reorder")
         write_factory(fixtures)
         print("wrote %s" % FACTORY)
     print("levels: %d" % len(fixtures))

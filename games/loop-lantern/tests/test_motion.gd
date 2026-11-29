@@ -44,6 +44,11 @@ func _run() -> void:
 
     # Reduced motion off: a place animates, then settles back to rest.
     app._set_reduced_motion(false)
+    # Board 1 is now Tin Pathway (breather order, QA L6): cell 0 is clued 1, so a second
+    # side there is a conflict and shakes instead of popping. Cell 3 is clued 3, so a
+    # side on it is legal and pops.
+    app._select_cell(3)
+    cell = app.board.cursor
     app._toggle(1)
     expect(cell.offset_transform_scale != Vector2.ONE, "normal motion starts a pop on the cell")
     expect(Motion.running(cell) > 0, "normal motion has a running tween on the cell")

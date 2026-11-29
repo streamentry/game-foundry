@@ -180,14 +180,19 @@ Read from `scripts/level_factory.gd` (60 boards; sizes are square grids, clues 0
 
 | Boards | Grid | Count | Unclued squares | Notes |
 | --- | --- | --- | --- | --- |
-| 1–14 | 3 × 3 | 14 | 2–5 | Clue 3 and unclued squares from board 1; a 0 clue first at board 4 |
+| 1–14 | 3 × 3 | 14 | 2–5 | Board 1 has clue 3 and 3 unclued squares; a 0 clue first at board 3 |
 | 15–26 | 4 × 4 | 12 | 6–8 | First 4 × 4 at board 15 |
 | 27–40 | 5 × 5 | 14 | 11–14 | First 5 × 5 at board 27 |
 | 41–52 | 6 × 6 | 12 | 18–21 | First 6 × 6 at board 41 |
 | 53–60 | 7 × 7 | 8 | 25–30 | First 7 × 7 at board 53 |
 
-- **Introduce, test, combine: not followed.** Each band is a size step; the rules that make a board harder (unclued squares, 0 and 3 clues) are already present on board 1 or appear at board 4 alongside existing features. No board isolates one new rule.
-- **Breathers (L6): none designed.** The order has no marked easier board every 8–10 levels, and no reward picture or theme at rest points. As an unmeasured proxy (clued squares as a share of the grid), boards 7 and 8 have the most clues in the 3 × 3 band and are the only candidates. None falls in the 4 × 4 to 7 × 7 bands.
+- **Introduce, test, combine: not followed.** Each band is a size step; the rules that make a board harder (unclued squares, 0 and 3 clues) are already present on board 1 or appear at board 3 alongside existing features. No board isolates one new rule.
+- **Breathers (L6): designed.** Difficulty is solver effort: the number of nodes of the uniqueness search (`difficulty()` in `tools/levelgen/loop-lantern.py`, the same DFS over sides in row-major order as the generator's `count_loops`, stopping after two loops, root and leaf counted). `tests/test_breathers.gd` counts the same nodes. Scores are in the test output; the 3 × 3 band runs from about 30 to 380 nodes and the 7 × 7 band from about 500 to 34,600.
+  - Order: `--reorder` (no board content changes; names travel with boards). Within each size band, which stays ascending, board 1 is the band's easiest board (kept at 1 only if it is among the three easiest). The next easiest boards fill that band's breather slots and the rest keep ascending score order. Ties break by name.
+  - Breathers at boards **9, 18, 26, 36, 45, 55** (scores 35, 59, 63, 170, 364, 522). Gaps are 8 to 10 boards, one per window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
+  - Band rule: a breather is below the mean of up to four earlier boards in its own band (at least one) and below the next board in its band. Two windows cannot meet the four-board rule inside their band: board 18 has three earlier 4 × 4 boards, board 26 is the last 4 × 4 board (no next board in its band), and board 55 has two earlier 7 × 7 boards. Those breathers use the shorter comparison.
+  - Board order changed (old → new; boards not listed kept their number: 8, 17, 38, 40, 43, 55, 57, 60): 9→1, 10→2, 7→3, 6→4, 11→5, 2→6, 4→7, 14→9, 13→10, 12→11, 3→12, 1→13, 5→14, 19→15, 15→16, 21→18, 25→19, 16→20, 23→21, 18→22, 24→23, 26→24, 22→25, 20→26, 37→27, 29→28, 33→29, 31→30, 28→31, 36→32, 34→33, 27→34, 39→35, 30→36, 32→37, 35→39, 48→41, 47→42, 45→44, 42→45, 51→46, 41→47, 46→48, 50→49, 44→50, 52→51, 49→52, 54→53, 58→54, 53→56, 59→58, 56→59. Tests that pinned board 1's content were updated: `tests/test_motion.gd` now uses cell 3 (clue 3) for the normal-motion place, since cell 0 (clue 1) would conflict.
+- **Breathers are a proxy.** Solver effort is not measured play time; confirm with median solve times from real play before relying on the sawtooth.
 - **Milestones (P4):** badges at 10, 25, 50 and all 60 boards (see the badges section).
 - **Names:** 60 names, all distinct, the longest 14 characters and at most two words (for example "Copper Window", "Great Circuit").
 - **Distinct boards:** all 60 clue grids differ under the eight rotations and reflections (`tests/test_level_symmetry.gd`); no duplicate pairs were found.
