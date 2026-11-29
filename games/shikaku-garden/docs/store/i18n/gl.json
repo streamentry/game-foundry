@@ -4,5 +4,5 @@
  "subtitle": "Crebacabezas de rectángulos",
  "keywords": "rectángulo,crebacabezas,lóxica,cuadrícula,área,xeometría,números",
  "short_description": "Divide a cuadrícula en rectángulos do tamaño que indican as pistas.",
- "description": "Divide a cuadrícula en rectángulos. Cada rectángulo debe quedar dentro do taboleiro, conter exactamente unha pista e cubrir o número de celas que indica esa pista. Resolve oito taboleiros orixinais con esquinas que se seleccionan tocando, desfacer, reiniciar, progresión desbloqueada e gardados locais. Non hai cronómetro."
+ "description": "Divide a cuadrícula en rectángulos. Cada rectángulo debe quedar dentro do taboleiro, conter exactamente unha pista e cubrir o número de celas que indica esa pista. Resolve 60 taboleiros orixinais con esquinas que se seleccionan tocando, desfacer, reiniciar, progresión desbloqueada e gardados locais. Non hai cronómetro."
 }

@@ -8,15 +8,15 @@
   "apple": {
     "name": "Word Square Studio",
     "subtitle": "Make words read both ways",
-    "description": "Arrange three 3-letter English words into a 3×3 square so that each column reads the same word as the matching row.\n\nTap the unplaced word cards in order from top to bottom; the board shows each row as you place it.\n\nSix original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Arrange English words into a square so that each column reads the same word as the matching row. The first 20 boards use 3×3 squares of three-letter words, and the other 40 use 4×4 squares of four-letter words. Some boards add spare cards as decoys.\n\nTap the unplaced word cards in order from top to bottom; the board shows each row as you place it.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "crossword,letters,words,grid,vocabulary,spelling,language,symmetry,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-square-studio/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
   },
   "google_play": {
     "title": "Word Square Studio",
-    "short_description": "Arrange three words so rows and columns match.",
-    "full_description": "Arrange three 3-letter English words into a 3×3 square so that each column reads the same word as the matching row.\n\nTap the unplaced word cards in order from top to bottom; the board shows each row as you place it.\n\nSix original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "short_description": "Arrange words so rows and columns match.",
+    "full_description": "Arrange English words into a square so that each column reads the same word as the matching row. The first 20 boards use 3×3 squares of three-letter words, and the other 40 use 4×4 squares of four-letter words. Some boards add spare cards as decoys.\n\nTap the unplaced word cards in order from top to bottom; the board shows each row as you place it.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-square-studio/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

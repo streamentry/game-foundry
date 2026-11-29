@@ -4,5 +4,5 @@
  "subtitle": "Puzles binaris diaris",
  "keywords": "binari,binairo,lògica,puzle numèric,diari,quadrícula",
  "short_description": "Resol quadrícules binaries amb ajudes i progrés local.",
- "description": "Juga un puzle diàri de Takuzu de 4×4 o taulers lliures de 4×4 i 6×6. Les files i columnes han d'estar equilibrades, cal evitar tres números iguals seguits i no es poden repetir línies completades. Fes servir ajudes, desfer, refer i reiniciar. El progrés es desa localment."
+ "description": "Juga 60 taulers fixos: els dotze primers en graelles 4×4 i la resta en 6×6, o el puzle diari 4×4 d'avui. Les files i columnes han d'estar equilibrades, cal evitar tres números iguals seguits i no es poden repetir línies completades. Fes servir ajudes, desfer, refer i reiniciar. El progrés es desa localment."
 }

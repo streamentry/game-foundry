@@ -3,6 +3,6 @@
  "status": "machine translation — native review pending",
  "subtitle": "Szavak mindkét irányban",
  "keywords": "keresztrejtvény,betűk,rács,szókincs,helyesírás,nyelv,szimmetria,rejtvény,angol",
- "short_description": "Rendezz három angol szót úgy, hogy sorok és oszlopok egyezzenek.",
- "description": "Rendezz három angol, 3 betűs szót 3×3-as négyzetbe úgy, hogy minden oszlop ugyanazt a szót olvassa, mint a megfelelő sor.\n\nKoppints a még le nem helyezett szókártyákra felülről lefelé; a tábla minden sort megmutat, amint elhelyezed.\n\nHat eredeti tábla van, és mindegyiket az előző megoldása nyitja meg. A visszavonás és az újrakezdés mindig elérhető, nincs időzítő, a haladás pedig ezen az eszközön mentődik. Offline is játszható. Nincs hirdetés, fiók és adatgyűjtés."
+ "short_description": "Rendezd a szavakat úgy, hogy a sorok és oszlopok egyezzenek.",
+ "description": "Rakj angol szavakat négyzetbe úgy, hogy minden oszlop ugyanazt a szót olvassa, mint a megfelelő sor. Az első 20 tábla 3×3-as négyzeteket használ hárombetűs szavakkal, a többi 40 pedig 4×4-es négyzeteket négybetűs szavakkal. Egyes táblák plusz, megtévesztő kártyákat is tartalmaznak.\n\nKoppints a még le nem helyezett szókártyákra felülről lefelé; a tábla minden sort megmutat, amint elhelyezed.\n\n60 eredeti tábla van, és mindegyiket az előző megoldása nyitja meg. A visszavonás és az újrakezdés mindig elérhető, nincs időzítő, a haladás pedig ezen az eszközön mentődik. Offline is játszható. Nincs hirdetés, fiók és adatgyűjtés."
 }

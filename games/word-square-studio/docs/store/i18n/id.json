@@ -3,6 +3,6 @@
  "status": "machine translation — native review pending",
  "subtitle": "Buat kata terbaca dua arah",
  "keywords": "teka-teki silang,huruf,kata,kisi,kosakata,ejaan,bahasa,simetri,teka-teki",
- "short_description": "Susun tiga kata sehingga baris dan kolom cocok.",
- "description": "Ini adalah teka-teki kata bahasa Inggris. Susun tiga kata bahasa Inggris berhuruf tiga menjadi persegi 3×3 sehingga setiap kolom membaca kata yang sama dengan baris yang sesuai.\n\nKetuk kartu kata yang belum ditempatkan secara berurutan dari atas ke bawah. Papan menampilkan setiap baris saat Anda menempatkannya.\n\nEnam papan orisinal, masing-masing membuka papan berikutnya setelah diselesaikan. Urungkan dan Mulai Ulang selalu tersedia, tidak ada pengatur waktu, dan kemajuan Anda disimpan di perangkat ini. Dapat dimainkan luring. Tanpa iklan, tanpa akun, tanpa pengumpulan data."
+ "short_description": "Susun kata agar baris dan kolom cocok.",
+ "description": "Susun kata-kata bahasa Inggris dalam persegi sehingga setiap kolom membaca kata yang sama dengan baris yang sesuai. 20 papan pertama memakai persegi 3×3 berisi kata tiga huruf, dan 40 papan sisanya memakai persegi 4×4 berisi kata empat huruf. Beberapa papan menambahkan kartu pengecoh.\n\nKetuk kartu kata yang belum ditempatkan secara berurutan dari atas ke bawah. Papan menampilkan setiap baris saat Anda menempatkannya.\n\n60 papan orisinal, masing-masing membuka papan berikutnya setelah diselesaikan. Urungkan dan Mulai Ulang selalu tersedia, tidak ada pengatur waktu, dan kemajuan Anda disimpan di perangkat ini. Dapat dimainkan luring. Tanpa iklan, tanpa akun, tanpa pengumpulan data."
 }

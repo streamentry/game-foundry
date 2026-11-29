@@ -3,6 +3,6 @@
  "status": "machine translation — native review pending",
  "subtitle": "Riječi čitljive u oba smjera",
  "keywords": "ukrštene,slova,mreža,rječnik,pravopis,jezik,simetrija,zagonetka",
- "short_description": "Poredaj tri engleske riječi od tri slova da se retci i stupci podudaraju.",
- "description": "Poredaj tri engleske riječi od tri slova u kvadrat 3×3 tako da svaki stupac čita istu riječ kao odgovarajući redak.\n\nDodiruj nepostavljene kartice riječi redom od vrha prema dnu; ploča prikazuje svaki redak čim ga postaviš.\n\nŠest originalnih ploča, a svaka otključava sljedeću kad je riješiš. Poništi i Ponovno pokreni uvijek su dostupni, nema vremenskog ograničenja, a napredak se sprema na ovom uređaju. Radi bez interneta. Bez oglasa, bez računa i bez prikupljanja podataka."
+ "short_description": "Složi riječi tako da se reci i stupci podudaraju.",
+ "description": "Složi engleske riječi u kvadrat tako da svaki stupac čita istu riječ kao odgovarajući redak. Prvih 20 ploča koristi kvadrate 3×3 od troslovnih riječi, a preostalih 40 kvadrate 4×4 od četveroslovnih riječi. Neke ploče dodaju višak karata kao zavaravanje.\n\nDodiruj nepostavljene kartice riječi redom od vrha prema dnu; ploča prikazuje svaki redak čim ga postaviš.\n\n60 originalnih ploča, a svaka otključava sljedeću kad je riješiš. Poništi i Ponovno pokreni uvijek su dostupni, nema vremenskog ograničenja, a napredak se sprema na ovom uređaju. Radi bez interneta. Bez oglasa, bez računa i bez prikupljanja podataka."
 }

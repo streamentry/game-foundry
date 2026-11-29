@@ -8,7 +8,7 @@
   "apple": {
     "name": "Takuzu Lab",
     "subtitle": "Daily binary puzzles",
-    "description": "Play a daily 4×4 Takuzu puzzle or free 4×4 and 6×6 boards. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
+    "description": "Play 60 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
     "keywords": "binary,binairo,logic,number puzzle,daily,grid",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/takuzu-lab/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Takuzu Lab",
     "short_description": "Solve binary grids with hints and local progress.",
-    "full_description": "Play a daily 4×4 Takuzu puzzle or free 4×4 and 6×6 boards. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
+    "full_description": "Play 60 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/takuzu-lab/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

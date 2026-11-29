@@ -4,5 +4,5 @@
  "subtitle": "Okreći cijevi za spoj",
  "keywords": "vodovod,rotiranje,spajanje,tok,voda,prostorno,pločice,logika,zagonetka",
  "short_description": "Okreći cijevne pločice dok voda ne može teći od kraja do kraja.",
- "description": "Okreći devet cijevnih pločica na ploči 3×3 dok ne tvore jedan neprekinut put bez curenja od jednog do drugog kraja.\n\nDodirni pločicu da je zakreneš. Zakrivljeni dijelovi i krajnji dijelovi imaju četiri položaja, a ravni dijelovi dva.\n\nŠest originalnih ploča, a svaka otključava sljedeću kad je riješiš. Poništi i Ponovno pokreni uvijek su dostupni, nema vremenskog ograničenja, a napredak se sprema na ovom uređaju. Radi bez interneta. Bez oglasa, bez računa i bez prikupljanja podataka."
+ "description": "Okreći cijevne pločice na pločama od 3×3 do 5×5 dok ne tvore jedan neprekinut put bez curenja od jednog do drugog kraja.\n\nDodirni pločicu da je zakreneš. Zakrivljeni dijelovi i krajnji dijelovi imaju četiri položaja, a ravni dijelovi dva.\n\n60 originalnih ploča, a svaka otključava sljedeću kad je riješiš. Poništi i Ponovno pokreni uvijek su dostupni, nema vremenskog ograničenja, a napredak se sprema na ovom uređaju. Radi bez interneta. Bez oglasa, bez računa i bez prikupljanja podataka."
 }

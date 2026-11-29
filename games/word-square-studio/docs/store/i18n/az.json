@@ -3,6 +3,6 @@
  "status": "machine translation — native review pending",
  "subtitle": "Hər iki istiqamətdə oxunsun",
  "keywords": "çarpaz,hərflər,lüğət,şəbəkə,simmetriya,orfoqrafiya,dil,tapmaca",
- "short_description": "Üç ingilis sözünü sətir və sütunlar uyğun gələcək şəkildə düzün.",
- "description": "Üç 3 hərfli ingilis sözünü 3×3 kvadrata elə düzün ki, hər sütun uyğun sətirlə eyni sözü oxusun.\n\nYerləşdirilməmiş söz kartlarına yuxarıdan aşağıya sıra ilə toxunun; hər sətiri yerləşdirdikcə lövhə onu göstərir.\n\nAltı orijinal lövhə, hər biri həll edildikdə növbətisini açır. Geri al və Yenidən başla həmişə əlçatandır, vaxt məhdudiyyəti yoxdur və irəliləyişiniz bu cihazda saxlanılır. Oflayn oynanılır. Reklam, hesab və məlumat toplanması yoxdur."
+ "short_description": "Sözləri elə düzün ki, sətirlər və sütunlar uyğun gəlsin.",
+ "description": "İngilis sözlərini elə kvadrata düzün ki, hər sütun uyğun sətirlə eyni sözü oxusun. İlk 20 lövhədə üç hərfli sözlərin 3×3 kvadratı, qalan 40-da dörd hərfli sözlərin 4×4 kvadratı istifadə olunur. Bəzi lövhələrə çaşdırıcı əlavə kartlar əlavə olunur.\n\nYerləşdirilməmiş söz kartlarına yuxarıdan aşağıya sıra ilə toxunun; hər sətiri yerləşdirdikcə lövhə onu göstərir.\n\n60 orijinal lövhə, hər biri həll edildikdə növbətisini açır. Geri al və Yenidən başla həmişə əlçatandır, vaxt məhdudiyyəti yoxdur və irəliləyişiniz bu cihazda saxlanılır. Oflayn oynanılır. Reklam, hesab və məlumat toplanması yoxdur."
 }

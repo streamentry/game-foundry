@@ -4,5 +4,5 @@
  "subtitle": "Dagliga binära pussel",
  "keywords": "binärt,binairo,logik,sifferpussel,dagligen,rutnät",
  "short_description": "Lös binära rutnät med tips och lokala framsteg.",
- "description": "Spela ett dagligt Takuzu-pussel på 4×4 eller fria bana på 4×4 och 6×6. Rader och kolumner måste vara i balans, tre identiska siffror i rad får inte förekomma, och färdiga rader får inte upprepas. Använd tips, ångra, gör om och starta om. Framsteg sparas lokalt."
+ "description": "Spela 60 fasta banor: de tolv första på 4×4-rutnät och resten på 6×6, eller dagens dagliga 4×4-pussel. Rader och kolumner måste vara i balans, tre identiska siffror i rad får inte förekomma, och färdiga rader får inte upprepas. Använd tips, ångra, gör om och starta om. Framsteg sparas lokalt."
 }

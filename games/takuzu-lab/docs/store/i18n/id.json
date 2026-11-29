@@ -4,5 +4,5 @@
  "subtitle": "Teka-teki biner harian",
  "keywords": "biner,binairo,logika,teka-teki angka,harian,kisi",
  "short_description": "Pecahkan kisi biner dengan petunjuk dan kemajuan lokal.",
- "description": "Mainkan teka-teki Takuzu 4×4 harian atau papan 4×4 dan 6×6 bebas. Baris dan kolom harus seimbang, hindari tiga angka identik berurutan dalam satu baris, dan hindari baris atau kolom lengkap yang duplikat. Gunakan petunjuk, urungkan, ulangi, dan mulai ulang. Kemajuan disimpan secara lokal."
+ "description": "Mainkan 60 papan tetap: dua belas yang pertama di kisi 4×4 dan sisanya 6×6, atau teka-teki 4×4 harian. Baris dan kolom harus seimbang, hindari tiga angka identik berurutan dalam satu baris, dan hindari baris atau kolom lengkap yang duplikat. Gunakan petunjuk, urungkan, ulangi, dan mulai ulang. Kemajuan disimpan secara lokal."
 }
