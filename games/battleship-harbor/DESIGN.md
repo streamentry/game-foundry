@@ -156,3 +156,56 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+A calm fleet-logic chart for adults 40+ (primary band to test: 50–64, unverified): place one 3-, one 2- and one 1-square ship so every row and column total matches, with no timer, no account and water notes that stay optional.
+
+## Core loop
+
+```
+read board (row and column totals, any given squares)
+  -> decide where the next ship square goes
+  -> act: tap a square to cycle SHIP -> ~ (water note) -> empty
+  -> feedback: status line, "Row N has too many" shake, line sweep and
+     counter reading target/target, progress "N of 6 ship squares marked"
+  -> solve: "Fleet found: one ship of 3, one of 2, one of 1." + celebration
+  -> next: Next puzzle, Today's board, or Hint and Undo for help along the way
+```
+
+Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead end.
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (60 fixtures, read from the data; "givens" = the clues shown on the board).
+
+- **Size and fleet:** all 60 boards are 5 × 5 with the same fleet (3 + 2 + 1, six ship squares). Difficulty varies only by how much is given. Givens are a proxy, not measured difficulty.
+- **Givens by range (average, from the data):** 1–10: 3.7 (three boards with none: 2, 3, 6); 11–20: 5.1 (no board with none); 21–30: 3.4; 31–40: 2.2; 41–50: 1.0; 51–60: 0 (all ten with none). Thirteen boards in total have no givens.
+- **Introduction order:** the rules are not staged. The full fleet rules (straight ships, no touching, row and column totals) are live on board 1. The only variable that changes is what is given: a water-only given first appears on board 1 (Tiny Harbor), and the first given ship on board 4 (Blue Crossing). The first two boards are not an onboarding ramp; boards 2 and 3 already have no givens.
+- **Breathers:** none. The givens fall steadily instead of dipping every 8–10 boards, so there is no periodic easier board. The boards with the most help are Gull Point (7), Salt Pier (7) and Low Tide (7), all in boards 7–9. If a breather rhythm is wanted, it needs new boards, not a re-order; no level data has been changed.
+- **Names:** 60 names, all distinct, 8 to 17 characters (for example "Tiny Harbor", "Cliffside Mooring").
+
+## Content runway
+
+- 60 boards × about 4 minutes per board (estimate, **unmeasured**) ≈ 240 minutes ≈ **4.0 hours** of journey play.
+- Checklist target: 10 hours at 15 minutes a day. At 15 minutes a day, 4.0 hours covers about 16 days, not 40.
+- **Falls short by about 6 hours** (about 90 more boards at the same estimate). Today's board draws from these same 60 boards, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`):** two presses on the same board. The first press points at a mistake first (a ship on water, or water on a ship), then at the row or column whose open squares must all be ships, otherwise the line with the fewest open squares. Nothing changes on the first press. The second press, with the board unchanged, reveals one ship square through the normal move path, so Undo works. Water is never revealed. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
+- **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), 60)` picks one of the 60 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve.
+- **Badges (`scripts/milestones.gd`):** only journey solves count. Each new distinct board calls `Milestones.record`, which returns a badge line at 10, 25, 50 and all 60 boards ("Every Board"). The badge label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ", refreshed on every solve and level change.
+
+## Events
+
+The game collects no analytics and sends no in-game events. Measurement uses App Store Connect and Play Console reports (installs, crashes, and retention as those consoles report them). The points where each checklist event would be recorded, if an event system is added later, are:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `scripts/main.gd` `_ready()` when `Progress.load_saved()` finds no progress file (it returns `fresh()`) |
+| Level start | `_load_level()`, which also runs for daily entry and exit |
+| Level solve | `_set_entry()` calling `_on_solved()` once, on the move that completes the fleet |
+| Level quit | leaving a board in `_next()`, `_previous()` or `_toggle_daily()`; closing the app is not hooked |
+| Hint | `_hint()`, with the nudge, reveal and mistake results from `HintLog.step` |
+| Daily play | `_enter_daily()` (start) and `_on_solved()` with `Daily.record_solve` (solve) |
