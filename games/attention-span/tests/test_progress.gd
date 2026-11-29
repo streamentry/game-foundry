@@ -33,7 +33,7 @@ func _doc_with(game: Variant, best: Variant = 40, pace: Variant = "gentle") -> D
 func _initialize() -> void:
 	_cleanup()
 	var fresh: Dictionary = Progress.load_saved()
-	expect(int(fresh["best"]) == 0 and str(fresh["pace"]) == "standard", "missing file gives a fresh document")
+	expect(int(fresh["best"]) == 0 and str(fresh["pace"]) == "gentle", "missing file gives a fresh document with Gentle pace")
 	expect(fresh["game"] == null, "fresh document has no run")
 
 	var run: Dictionary = Rules.new_game(31337, {"pace": "gentle"})
@@ -70,7 +70,7 @@ func _initialize() -> void:
 	Progress.save(_doc_with(run, -5))
 	expect(int(Progress.load_saved()["best"]) == 0, "negative best resets to fresh")
 	Progress.save(_doc_with(run, 3, "hard"))
-	expect(str(Progress.load_saved()["pace"]) == "standard", "unknown pace setting resets to fresh")
+	expect(str(Progress.load_saved()["pace"]) == "gentle", "unknown pace setting resets to fresh")
 	Progress.save(_doc_with(run, 3.5))
 	expect(int(Progress.load_saved()["best"]) == 0, "fractional best resets to fresh")
 

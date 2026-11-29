@@ -8,7 +8,7 @@ const FILE_PATH: String = "user://attention-span_v1.json"
 
 
 static func fresh() -> Dictionary:
-	return {"version": VERSION, "best": 0, "pace": "standard",
+	return {"version": VERSION, "best": 0, "pace": Rules.DEFAULT_PACE,
 		"reduced_motion": false, "game": null}
 
 

@@ -20,7 +20,7 @@ Icon regeneration: `python3 games/attention-span/tools/make_icon.py` (PIL). Cont
 
 ## Rules in one paragraph
 
-4x4 board. Swipe, arrow buttons or arrow/WASD keys slide tiles; equal noise tiles (Clip, Meme, Hot Take) merge once per move. Noise counts down on each move that changes the board; at zero it becomes a fixed Doomscroll wall. Thread (tier 4) has no timer. Focus tiles (Essay and above) pause the noise beside them and clear adjacent Doomscroll when created. Game over when no swipe changes the board. Standard pace gives 4 moves of countdown; Gentle gives 6.
+4x4 board. Swipe, arrow buttons or arrow/WASD keys slide tiles; equal noise tiles (Clip, Meme, Hot Take) merge once per move. Noise counts down on each move that changes the board; at zero it becomes a fixed Doomscroll wall. Thread (tier 4) has no timer. Focus tiles (Essay and above) pause the noise beside them and clear adjacent Doomscroll when created. Game over when no swipe changes the board. Gentle pace (the default) gives 6 moves of countdown; Standard gives 4. Gentle became the default on 2026-11-29 because on Standard even a greedy simulated player rarely reached a focus tile (greedy median 34 moves Standard vs 54 Gentle).
 
 ## Not verified
 
