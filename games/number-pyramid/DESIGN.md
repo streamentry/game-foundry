@@ -166,45 +166,58 @@ next: Next unlocks the following board; today's board is recorded     Progress.u
 
 ## Level plan
 
-All 60 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Difficulty is set only by the printed clues. Each board has exactly one base answer (checked by brute force over 9^4 bases).
+All 200 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Each board has exactly one base answer (checked by brute force over 9^4 bases). The printed clues set the difficulty.
 
-**Difficulty score (solver effort).** A bottom-up backtracking search tries the four bottom digits in order x0..x3, values 1..9 ascending. A digit is legal when every printed clue whose stone is now fully determined holds; the digit each stone waits for is `DEPTH_OF` in `tools/levelgen/number-pyramid.py`. Every legal placement counts one node; the search runs over the whole tree with no early stop. The score is that node count, computed by `difficulty()` in the generator and by `games/number-pyramid/tests/test_breathers.gd`. Fewer bottom clues mean more nodes, so a breather is a board with fewer nodes, not one blank fewer.
+**Ideas.** An idea is one feature a board can add: how many clues are printed, how many foundation digits are printed, a sum printed on a row, a large or small printed sum, or a printed 9 on the foundation. `ideas_in()` in `scripts/level_plan.gd` computes a board's idea tags from its clues, and `ideas_of()` in `tools/levelgen/number-pyramid.py` mirrors it. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
 
-**Order.** The file lists boards in breather order, a fixed permutation set by `tools/levelgen/number-pyramid.py --reorder`. Board 1 is the easiest board. Breathers sit at boards 9, 18, 27, 36, 45 and 54; each is below the mean of the four boards before it and below the board after it. Non-breather boards rise in score order.
+- **Board 1** uses the base set only: four printed clues, one foundation digit and three middle-row sums (`four_clues`, `one_bottom`, `mid`, `mid_all`). Some later boards use three ideas (five clues, three foundation digits, two middle-row sums), so board 1 is at most the base size, not the strict minimum.
+- **One at a time.** Each later board adds at most one idea not seen on an earlier board. The 16 introductions come every 11 or 12 boards, and the last one is at board 188.
+- **Not used:** subtraction reasoning and two-step chains. These are solving techniques, and no board-data feature measures them without a deduction solver. Board difficulty is measured separately by the solver score below.
 
-The table and bullets below describe the **generation order** (the order the generator built the boards), not the file order. Use the score to find a board's position in the file.
+**Idea schedule** (board → idea introduced):
 
-| Levels | Printed clues | Bottom clues | What is new in the range |
-| --- | --- | --- | --- |
-| 1–4 | 4 | 1 | The rule alone: each sum is the two stones below it. Printed clues on the middle and upper rows. |
-| 5–6 | 5 | 1 | The apex clue appears alone: level 5 (36), level 6 (59). |
-| 7–14 | 6 | 3 | Three printed bottom digits (the easiest stretch by information). Apex clues combine with it at 8 and 14. |
-| 15–22 | 6 | 2 | Six of eight boards carry an apex clue; levels 15, 18 and 20 have three middle-row clues. |
-| 23–30 | 5 | 2 | Fewer clues; six of eight boards carry an apex clue. |
-| 31–38 | 5 | 1 | One bottom digit printed; the rest comes from the sums. |
-| 39–46 | 4 | 2 | Four clues, two bottom digits printed. |
-| 47–54 | 4 | 1 | One bottom digit printed. |
-| 55–60 | 4 | 0 | Twist: no bottom digit is printed. All four must come from the sums above. |
+| Board | Idea introduced |
+| --- | --- |
+| 1 | Base set: four printed clues, one foundation digit, three middle-row sums |
+| 13 | A sum on the second row (`row2`) |
+| 24 | The top stone printed (`apex`) |
+| 36 | Two foundation digits printed (`two_bottom`); breather |
+| 48 | Five printed clues (`five_clues`) |
+| 59 | Three foundation digits printed (`three_bottom`) |
+| 71 | Six printed clues (`six_clues`) |
+| 83 | Both end foundation stones printed (`outer_pair`) |
+| 95 | Both second-row sums printed (`row2_both`) |
+| 106 | A middle-row sum of 4 or less (`small_mid`) |
+| 118 | A middle-row sum of 15 or more (`big_mid`) |
+| 130 | A second-row sum of 30 or more (`big_row2`) |
+| 141 | A top sum of 50 or more (`big_apex`) |
+| 153 | A top sum of 20 or less (`apex_small`); breather |
+| 165 | A foundation digit of 9 printed (`nine_bottom`) |
+| 176 | Seven printed clues (`seven_clues`) |
+| 188 | No foundation digit printed (`no_bottom`) |
 
-- **Ramp:** not a smooth ramp. The printed-clue count goes 4 → 5 → 6 → 5 → 4 at levels 1, 5, 7, 23 and 39, so levels 7–22 are the easiest stretch by clue count. The bottom-clue count falls in steps, 3 → 2 → 1 → 0 at levels 7, 15, 31 and 55, which is the cleaner difficulty proxy. A "no level much harder than the next five" check needs measured solver effort, which is not in place.
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 score 4 nodes, against 12 to 172 for the boards around them (the breather positions are checked by `test_breathers.gd`, and the scores are printed when it runs). Breather boards carry no reward or theme change. Board scores have many ties at the low end, so the breather rule is met by position order rather than by a wide score gap.
-- **Names:** 60 distinct names, 59 of them two words and one (Foundations) a single word. No repeats, checked by `test_levels.gd`.
-- **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Levels 19 (Lantern Steps) and 49 (Compass Tiers) share a base answer, 3-5-7-3, with different clues, so they are not duplicate boards.
+**Difficulty score (solver effort).** A bottom-up backtracking search tries the four bottom digits in order x0..x3, values 1..9 ascending. A digit is legal when every printed clue whose stone is now fully determined holds; the digit each stone waits for is `DEPTH_OF` in `tools/levelgen/number-pyramid.py`. Every legal placement counts one node; the search runs over the whole tree with no early stop. The score is that node count, computed by `difficulty()` in the generator and by `tests/test_breathers.gd`. A board with a foundation digit at x0 scores 4; boards with no printed foundation digit or with only sums score higher.
+
+**Breathers.** Boards 9, 18, 27, …, 198 (every ninth board, 22 in all) score below the mean of the four boards before them and below the board after them (`tests/test_breathers.gd` checks all 22 windows). Breather scores run from 4 to 19, against neighbours from 12 to 145. Breathers carry no reward or theme change. Board 36 and board 153 are breathers that also introduce an idea.
+
+**Ramp.** The generator aims at a geometric score curve from 12 (board 2) to 130 (board 200) and keeps each board in a band around that curve. The median score for each block of 20 boards is 12, 19, 20, 25, 28, 50, 60, 80, 92, 100. The rise is stepped, not smooth: the printed-clue patterns cluster at low scores (4–28) and at high scores (about 90–145), so the middle of the curve is thin. Eleven boards (83, 91–98, 100–101) needed the wider of the two bands to satisfy their idea.
 
 ## Content runway
 
-- Boards: 60.
+- Boards: 200.
 - Estimate (unmeasured): about 3 minutes per board for a first solve.
-- Runway: 60 × 3 min ≈ 180 min ≈ **3.0 hours**.
-- Target: 10 hours at 15 minutes a day (checklist L7), which is 600 minutes, or about 200 boards at 3 minutes each.
-- **Falls short** by about 7 hours (about 140 more verified boards at this estimate). Today's board repeats after 60 days because it draws from the same 60 boards.
+- Runway: 200 × 3 min = 600 min = **10.0 hours**, the L7 target (10 hours at 15 minutes a day). The estimate is unmeasured.
+- Today's board repeats after 200 days, because it draws from the same 200 boards.
+
+- **Names:** 200 distinct two-word names, no repeats, checked by `test_levels.gd`.
+- **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Five pairs share a base answer with different clues (boards 2 and 100, 38 and 174, 65 and 94, 115 and 125, 149 and 186). Those are not duplicate boards.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, pure logic, and `scripts/hint_log.gd`): a mistake is flagged first (a bottom digit that differs from the answer). Otherwise the hint names the bottom stone with the fewest possible digits, given the digits placed and the printed clues. The first press is a nudge: it pulses the upper stones and names the printed clue to look at, and it changes nothing. A second press on the same board fills that one stone through the normal, undoable move path. Hints are free and unlimited. Reveals are counted per board and shown on the solve message ("Solved with 1 hint."). The Hint button is disabled once the board is solved.
 - **Hint key:** the journey board number, or `Daily.level_key(today)` while today's board is open.
-- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 60)`. The button sits under the Previous/Next row (54 pt tall). Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
-- **Badges** (`scripts/milestones.gd`): each distinct journey board solved calls `Milestones.record(board number, 60)`, which returns the badge line appended to the solve message. Badges at 10 (First Ten), 25 (Quarter Hundred) and 50 (Half Hundred), and "Every Board" at 60. The line under the heading shows `Milestones.badges_text(60)` and `Milestones.next_text(60)`, joined by "  •  ".
+- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 200)`. The button sits under the Previous/Next row (54 pt tall). Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
+- **Badges** (`scripts/milestones.gd`): each distinct journey board solved calls `Milestones.record(board number, 200)`, which returns the badge line appended to the solve message. Badges at 10 (First Ten), 25 (Quarter Hundred) and 50 (Half Hundred), and "Every Board" at 200. The line under the heading shows `Milestones.badges_text(200)` and `Milestones.next_text(200)`, joined by "  •  ".
 - **Known gap:** an in-progress daily board is not written to disk, so it is lost if the app is closed before the solve. Only the daily solve (streak) is saved.
 
 ## Events

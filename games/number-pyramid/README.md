@@ -6,7 +6,7 @@
 
 Reconstruct four bottom digits 1–9 from scattered clues; each of the six upper numbers equals the sum of the two directly below.
 
-**Interaction:** Select a bottom stone and enter a digit 1–9; upper stones show live derived sums and fixed clue labels. **Content:** 60 independent original pyramid clues with exactly one four-digit base solution each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Select a bottom stone and enter a digit 1–9; upper stones show live derived sums and fixed clue labels. **Content:** 200 independent original pyramid clues with exactly one four-digit base solution each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

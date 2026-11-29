@@ -3,7 +3,7 @@ extends SceneTree
 ## rules: the left-right mirror (bottom stones 1-4 swap ends; the apex and the
 ## middle stone stay put). Digits are not interchangeable, because the sums depend
 ## on their values, so no relabelling is applied. Each board gets a canonical key:
-## the smaller of its clue set and its mirrored clue set. All 60 keys must be distinct.
+## the smaller of its clue set and its mirrored clue set. All 200 keys must be distinct.
 ## The mirror is also checked as a true symmetry: the mirrored reference answer must
 ## solve the mirrored board.
 const Factory = preload("res://scripts/level_factory.gd")

@@ -2,12 +2,12 @@ extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is the number of
 ## legal partial placements a bottom-up backtracking search makes over the whole tree
 ## (no early stop), the same count as tools/levelgen/number-pyramid.py `difficulty()`.
-## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, 26-28, 35-37,
-## 44-46, 53-55 must hold a breather: a board scoring below the mean of the four
-## boards before it and below the board after.
+## Board 1 must be among the 3 easiest, and each window 9k-1 .. 9k+1 (k = 1..22, up to
+## board 200) must hold a breather: a board scoring below the mean of the four boards
+## before it and below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73], [80, 82], [89, 91], [98, 100], [107, 109], [116, 118], [125, 127], [134, 136], [143, 145], [152, 154], [161, 163], [170, 172], [179, 181], [188, 190], [197, 199]]
 ## Last bottom stone (0..3) each stone's value depends on.
 const DEPTH_OF: Array = [0, 1, 2, 3, 1, 2, 3, 2, 3, 3]
 
