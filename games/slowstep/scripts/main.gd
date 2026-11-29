@@ -1,214 +1,757 @@
 extends Control
-## Slowstep screen. Builds its UI in code and turns taps (or the space bar)
-## into timestamps for the pure rules. No sensors, permissions or network.
+## Slowstep screen. Builds its UI in code and turns Step taps (or the space bar)
+## into timestamps for the pure rules. Pages: walk, menu, gallery and painting view,
+## plus a How to play overlay. No sensors, permissions or network.
 
 const Rules = preload("res://scripts/slowstep_rules.gd")
 const Painting = preload("res://scripts/painting.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Gallery = preload("res://scripts/gallery.gd")
+const Copy = preload("res://scripts/copy.gd")
+const Palette = preload("res://scripts/palette.gd")
+const ThemeBuilder = preload("res://scripts/theme_builder.gd")
+const Ui = preload("res://scripts/ui_kit.gd")
+const SafeArea = preload("res://scripts/safe_area.gd")
 const BoardScript = preload("res://scripts/board.gd")
 
-const MARGIN: int = 16
+const SIDE_MARGIN: int = 16
+const TOP_MARGIN: int = 12
 const SEPARATION: int = 10
-const BODY_SIZE: int = 22
-const TITLE_SIZE: int = 30
-const STEP_SIZE: int = 32
-const BUTTON_MIN_HEIGHT: float = 52.0
-const STEP_MIN_HEIGHT: float = 112.0
-const BOARD_MIN_HEIGHT: float = 300.0
-const MESSAGE_MIN_HEIGHT: float = 72.0
-const PANEL_FILL: Color = Color("e6e0d2")
-const INSTRUCTIONS: String = "One slow step per tap of Step, or the space bar. Keep the steps even. Look ahead, not at the screen."
+const BODY: int = 22
+const TITLE: int = 30
+const STEP_FONT: int = 32
+const BUTTON_H: float = 52.0
+const STEP_MIN_H: float = 100.0
+const STEP_LANDSCAPE_H: float = 88.0
+const OVERLAY_MAX_W: float = 560.0
+const OVERLAY_MAX_H: float = 520.0
+const BOARD_MIN_H: float = 150.0
+const SIDE_COLUMN_W: float = 280.0
+const LENGTH_NAMES: Dictionary = {"short": "Short", "medium": "Medium", "long": "Long"}
+const PACE_NAMES: Dictionary = {"normal": "Normal", "slow": "Slow"}
+const SCALE_NAMES: Dictionary = {1.0: "100%", 1.25: "125%", 1.5: "150%"}
 
+var data: Dictionary = {}
 var state: Dictionary = {}
+var text_scale: float = 1.0
 var board = null
+var view_board = null
+var layout_root: BoxContainer
+var controls_col: VBoxContainer
+var controls_scroll: ScrollContainer
+var header: HFlowContainer
+var message_panel: PanelContainer
+var progress_row: HBoxContainer
 var message_label: Label
+var hint_label: Label
+var progress_label: Label
 var progress_bar: ProgressBar
 var step_button: Button
-var pace_button: Button
-var switch_button: Button
+var restart_panel: PanelContainer
 var restart_button: Button
-var _landscape_seed: int = -1
-var _landscape: Dictionary = {}
-var _clock_base: float = 0.0
+var length_row: HFlowContainer
+var new_walk_button: Button
+var menu_button: Button
+var walk_caption: Label
+var length_buttons: Dictionary = {}
+var pace_buttons: Dictionary = {}
+var scale_buttons: Dictionary = {}
+var motion_button: Button
+var overlay: PanelContainer
+var overlay_button: Button
+var pages: Dictionary = {}
+var stack: Control
+var gallery_list: VBoxContainer
+var empty_gallery_label: Label
+var view_summary: Label
+var confirm_panel: PanelContainer
+var _clock_base_ms: int = 0
 var _ramp: float = 1.0
+var _landscape_key: String = ""
+var _landscape: Dictionary = {}
+var _viewing_n: int = -1
 
 
 func _ready() -> void:
     set_anchors_preset(Control.PRESET_FULL_RECT)
+    theme = ThemeBuilder.build()
+    data = Progress.load_saved()
     _build_ui()
-    _load_walk()
-    _refresh()
+    resized.connect(_relayout)
+    get_window().focus_exited.connect(_on_app_left)
+    _restore_walk()
+    apply_text_scale(float(data["settings"]["text_scale"]))
+    _show_page("walk")
+    _refresh_all()
+    overlay.visible = not bool(data["settings"]["intro_seen"])
+    _sync_overlay()
 
 
 func _process(delta: float) -> void:
-    _ramp = minf(1.0, _ramp + delta * 2.0)
-    if not Rules.current_prompt(state).is_empty():
+    if state.is_empty():
+        return
+    if _ramp < 1.0:
+        _ramp = minf(1.0, _ramp + delta * 2.0)
+        _refresh()
+    var before: String = Rules.current_prompt(state)
+    if not before.is_empty():
         state = Rules.tick(state, _now())
-    _refresh()
+        if Rules.current_prompt(state) != before:
+            _refresh()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+func _input(event: InputEvent) -> void:
+    var key := event as InputEventKey
+    if key == null or not key.pressed or key.echo or key.keycode != KEY_SPACE:
+        return
+    if pages["walk"].visible and not overlay.visible:
         _on_step_pressed()
         accept_event()
 
 
+## Scales every font and minimum height on the screen. Public so tests can check it.
+func apply_text_scale(scale: float) -> void:
+    text_scale = scale
+    Ui.apply_scale(self, scale)
+    _relayout()
+
+
+func capture_play_state() -> void:
+    _dismiss_overlay()
+    _show_page("walk")
+    data["length"] = "short"
+    _begin_new_walk()
+    for i in range(8):
+        var t: float = _now() if not _started() else _seconds_after(float(state["last_event_t"]), 2000)
+        var result: Dictionary = Rules.add_step(state, t)
+        if result["ok"]:
+            state = result["state"]
+    _ensure_clock_after(float(state["last_event_t"]))
+    _ramp = 1.0
+    _save()
+    _refresh_all()
+
+
 func _build_ui() -> void:
-    var margin := MarginContainer.new()
-    margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-    for side in ["left", "right", "top", "bottom"]:
-        margin.add_theme_constant_override("margin_" + side, MARGIN)
-    add_child(margin)
-    var column := VBoxContainer.new()
-    column.add_theme_constant_override("separation", SEPARATION)
-    margin.add_child(column)
-    column.add_child(_label("Slowstep", TITLE_SIZE, false))
-    column.add_child(_label(INSTRUCTIONS, BODY_SIZE, true))
+    var backdrop := ColorRect.new()
+    backdrop.color = Palette.PAPER
+    backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+    add_child(backdrop)
+    var content := MarginContainer.new()
+    content.set_anchors_preset(Control.PRESET_FULL_RECT)
+    content.add_theme_constant_override("margin_left", SIDE_MARGIN)
+    content.add_theme_constant_override("margin_right", SIDE_MARGIN)
+    content.add_theme_constant_override("margin_top", TOP_MARGIN)
+    content.add_theme_constant_override("margin_bottom", TOP_MARGIN)
+    add_child(content)
+    SafeArea.attach(content)
+    stack = Control.new()
+    stack.set_anchors_preset(Control.PRESET_FULL_RECT)
+    content.add_child(stack)
+    _build_walk_page()
+    _build_menu_page()
+    _build_gallery_page()
+    _build_view_page()
+    _build_overlay()
+
+
+func _build_walk_page() -> void:
+    var page := VBoxContainer.new()
+    page.set_anchors_preset(Control.PRESET_FULL_RECT)
+    stack.add_child(page)
+    pages["walk"] = page
+    var scroll := _scroll()
+    page.add_child(scroll)
+    layout_root = BoxContainer.new()
+    layout_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    layout_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout_root.add_theme_constant_override("separation", SEPARATION)
+    scroll.add_child(layout_root)
+    header = _build_header()
+    layout_root.add_child(header)
     board = BoardScript.new()
-    board.custom_minimum_size = Vector2(0.0, BOARD_MIN_HEIGHT)
-    column.add_child(board)
-    column.add_child(_build_message_panel())
-    progress_bar = ProgressBar.new()
-    progress_bar.show_percentage = false
-    progress_bar.custom_minimum_size = Vector2(0.0, 18.0)
-    column.add_child(progress_bar)
-    step_button = _button("Step", STEP_MIN_HEIGHT, STEP_SIZE)
+    board.add_to_group("board")
+    board.custom_minimum_size = Vector2(160.0, BOARD_MIN_H)
+    board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout_root.add_child(board)
+    controls_scroll = _scroll()
+    layout_root.add_child(controls_scroll)
+    controls_col = VBoxContainer.new()
+    controls_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    controls_col.add_theme_constant_override("separation", SEPARATION)
+    controls_scroll.add_child(controls_col)
+    message_panel = _build_message()
+    controls_col.add_child(message_panel)
+    progress_row = _build_progress_row()
+    controls_col.add_child(progress_row)
+    step_button = Ui.button("Step", STEP_FONT, STEP_MIN_H)
+    step_button.add_to_group("primary")
     step_button.pressed.connect(_on_step_pressed)
-    column.add_child(step_button)
-    column.add_child(_build_secondary_controls())
+    controls_col.add_child(step_button)
+    controls_col.add_child(_build_walk_options())
 
 
-func _build_message_panel() -> PanelContainer:
+func _build_header() -> HFlowContainer:
+    var row := HFlowContainer.new()
+    row.add_theme_constant_override("h_separation", SEPARATION)
+    row.add_theme_constant_override("v_separation", SEPARATION)
+    row.add_child(Ui.label(Copy.TITLE, TITLE, false))
+    menu_button = Ui.button("Menu", BODY, BUTTON_H)
+    menu_button.add_to_group("primary")
+    menu_button.pressed.connect(_show_page.bind("menu"))
+    row.add_child(menu_button)
+    return row
+
+
+func _build_message() -> PanelContainer:
     var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(0.0, MESSAGE_MIN_HEIGHT)
-    var style := StyleBoxFlat.new()
-    style.bg_color = PANEL_FILL
-    style.set_corner_radius_all(12)
-    panel.add_theme_stylebox_override("panel", style)
-    message_label = _label("", BODY_SIZE, true)
-    panel.add_child(message_label)
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 6)
+    panel.add_child(box)
+    message_label = Ui.label("", BODY)
+    box.add_child(message_label)
+    hint_label = Ui.label("", BODY)
+    hint_label.visible = false
+    box.add_child(hint_label)
     return panel
 
 
-func _build_secondary_controls() -> VBoxContainer:
+func _build_progress_row() -> HBoxContainer:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", SEPARATION)
+    progress_bar = ProgressBar.new()
+    progress_bar.show_percentage = false
+    progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    progress_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    progress_bar.custom_minimum_size = Vector2(60.0, 18.0)
+    row.add_child(progress_bar)
+    progress_label = Ui.label("", BODY, false)
+    row.add_child(progress_label)
+    return row
+
+
+func _build_walk_options() -> VBoxContainer:
     var box := VBoxContainer.new()
     box.add_theme_constant_override("separation", SEPARATION)
-    var row := GridContainer.new()
-    row.columns = 2
-    row.add_theme_constant_override("h_separation", SEPARATION)
-    pace_button = _button("", BUTTON_MIN_HEIGHT, BODY_SIZE)
-    pace_button.pressed.connect(_on_pace_pressed)
-    row.add_child(pace_button)
-    switch_button = _button("App switched", BUTTON_MIN_HEIGHT, BODY_SIZE)
-    switch_button.pressed.connect(_on_switch_pressed)
-    row.add_child(switch_button)
-    box.add_child(row)
-    restart_button = _button("Restart walk", BUTTON_MIN_HEIGHT, BODY_SIZE)
-    restart_button.pressed.connect(_on_restart_pressed)
-    box.add_child(restart_button)
+    walk_caption = Ui.label("", BODY)
+    box.add_child(walk_caption)
+    length_row = HFlowContainer.new()
+    length_row.add_theme_constant_override("h_separation", SEPARATION)
+    length_row.add_theme_constant_override("v_separation", SEPARATION)
+    for key in Rules.LENGTH_ORDER:
+        var choice: Button = Ui.button("%s %d" % [LENGTH_NAMES[key], Rules.target_for(key)], BODY, BUTTON_H)
+        choice.toggle_mode = true
+        choice.pressed.connect(_on_length_pressed.bind(key))
+        length_buttons[key] = choice
+        length_row.add_child(choice)
+    box.add_child(length_row)
+    new_walk_button = Ui.button("New walk", BODY, BUTTON_H)
+    new_walk_button.pressed.connect(_on_new_walk_pressed)
+    box.add_child(new_walk_button)
     return box
 
 
-func _label(text: String, font_size: int, wrap: bool) -> Label:
-    var label := Label.new()
-    label.text = text
-    label.add_theme_font_size_override("font_size", font_size)
-    if wrap:
-        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    return label
+func _build_menu_page() -> void:
+    var inner: VBoxContainer = _page("menu")
+    inner.add_child(Ui.label("Menu", TITLE, false))
+    var back := Ui.button("Back to walk", BODY, BUTTON_H)
+    back.pressed.connect(_show_page.bind("walk"))
+    inner.add_child(back)
+    inner.add_child(Ui.label("Pace for new walks", BODY))
+    var paces := HFlowContainer.new()
+    paces.add_theme_constant_override("h_separation", SEPARATION)
+    paces.add_theme_constant_override("v_separation", SEPARATION)
+    for key in Rules.PACES:
+        var choice: Button = Ui.button(PACE_NAMES[key], BODY, BUTTON_H)
+        choice.toggle_mode = true
+        choice.pressed.connect(_on_pace_pressed.bind(key))
+        pace_buttons[key] = choice
+        paces.add_child(choice)
+    inner.add_child(paces)
+    inner.add_child(Ui.label("Text size", BODY))
+    var sizes := HFlowContainer.new()
+    sizes.add_theme_constant_override("h_separation", SEPARATION)
+    sizes.add_theme_constant_override("v_separation", SEPARATION)
+    for option in Progress.TEXT_SCALES:
+        var choice: Button = Ui.button(SCALE_NAMES[option], BODY, BUTTON_H)
+        choice.toggle_mode = true
+        choice.pressed.connect(_on_scale_pressed.bind(option))
+        scale_buttons[option] = choice
+        sizes.add_child(choice)
+    inner.add_child(sizes)
+    motion_button = Ui.button("", BODY, BUTTON_H)
+    motion_button.pressed.connect(_on_motion_pressed)
+    inner.add_child(motion_button)
+    restart_button = Ui.button("Restart this walk", BODY, BUTTON_H)
+    restart_button.pressed.connect(_on_restart_requested)
+    inner.add_child(restart_button)
+    restart_panel = PanelContainer.new()
+    restart_panel.visible = false
+    inner.add_child(restart_panel)
+    var confirm_box := VBoxContainer.new()
+    confirm_box.add_theme_constant_override("separation", SEPARATION)
+    restart_panel.add_child(confirm_box)
+    confirm_box.add_child(Ui.label("Restart this walk? The painting so far is lost.", BODY))
+    var choices := HFlowContainer.new()
+    choices.add_theme_constant_override("h_separation", SEPARATION)
+    choices.add_theme_constant_override("v_separation", SEPARATION)
+    var keep := Ui.button("Keep walking", BODY, BUTTON_H)
+    keep.pressed.connect(_on_restart_kept)
+    choices.add_child(keep)
+    var confirm := Ui.button("Restart", BODY, BUTTON_H)
+    confirm.pressed.connect(_on_restart_confirmed)
+    choices.add_child(confirm)
+    confirm_box.add_child(choices)
+    var gallery := Ui.button("Gallery", BODY, BUTTON_H)
+    gallery.pressed.connect(_show_page.bind("gallery"))
+    inner.add_child(gallery)
+    var help := Ui.button("How to play", BODY, BUTTON_H)
+    help.pressed.connect(_show_overlay)
+    inner.add_child(help)
 
 
-func _button(text: String, min_height: float, font_size: int) -> Button:
-    var button := Button.new()
-    button.text = text
-    button.custom_minimum_size = Vector2(0.0, min_height)
-    button.add_theme_font_size_override("font_size", font_size)
-    return button
+func _build_gallery_page() -> void:
+    var inner: VBoxContainer = _page("gallery")
+    inner.add_child(Ui.label("Gallery", TITLE, false))
+    var back := Ui.button("Back to menu", BODY, BUTTON_H)
+    back.pressed.connect(_show_page.bind("menu"))
+    inner.add_child(back)
+    inner.add_child(Ui.label("Finished walks, newest first. The last %d are kept." % Gallery.LIMIT, BODY))
+    empty_gallery_label = Ui.label("No finished walks yet. A walk appears here when it ends.", BODY)
+    inner.add_child(empty_gallery_label)
+    gallery_list = VBoxContainer.new()
+    gallery_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    gallery_list.add_theme_constant_override("separation", SEPARATION)
+    inner.add_child(gallery_list)
 
 
-func _raw_seconds() -> float:
-    return Time.get_ticks_msec() / 1000.0
+func _build_view_page() -> void:
+    var inner: VBoxContainer = _page("view")
+    var back := Ui.button("Back to gallery", BODY, BUTTON_H)
+    back.pressed.connect(_show_page.bind("gallery"))
+    inner.add_child(back)
+    view_board = BoardScript.new()
+    view_board.add_to_group("board")
+    view_board.custom_minimum_size = Vector2(0.0, 260.0)
+    view_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inner.add_child(view_board)
+    view_summary = Ui.label("", BODY)
+    inner.add_child(view_summary)
+    var delete := Ui.button("Delete painting", BODY, BUTTON_H)
+    delete.pressed.connect(_on_delete_requested)
+    inner.add_child(delete)
+    confirm_panel = PanelContainer.new()
+    confirm_panel.visible = false
+    inner.add_child(confirm_panel)
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", SEPARATION)
+    confirm_panel.add_child(box)
+    box.add_child(Ui.label("Delete this painting? It cannot be undone.", BODY))
+    var choices := HFlowContainer.new()
+    choices.add_theme_constant_override("h_separation", SEPARATION)
+    choices.add_theme_constant_override("v_separation", SEPARATION)
+    var keep := Ui.button("Keep it", BODY, BUTTON_H)
+    keep.pressed.connect(_on_keep_pressed)
+    choices.add_child(keep)
+    var confirm := Ui.button("Delete", BODY, BUTTON_H)
+    confirm.pressed.connect(_on_delete_confirmed)
+    choices.add_child(confirm)
+    box.add_child(choices)
 
 
-## Rule timestamps: the clock keeps running from the last saved event on relaunch.
-func _now() -> float:
-    return _raw_seconds() + _clock_base
+func _build_overlay() -> void:
+    overlay = PanelContainer.new()
+    overlay.visible = false
+    stack.add_child(overlay)
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", SEPARATION)
+    overlay.add_child(box)
+    box.add_child(Ui.label("How to play", TITLE, false))
+    var scroll := _scroll()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    box.add_child(scroll)
+    var body := Ui.label(Copy.HOW_TO_PLAY, BODY)
+    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(body)
+    overlay_button = Ui.button("Start walking", BODY, BUTTON_H)
+    overlay_button.add_to_group("primary")
+    overlay_button.pressed.connect(_dismiss_overlay)
+    box.add_child(overlay_button)
 
 
-func _load_walk() -> void:
-    var data: Dictionary = Progress.load_saved()
-    if (data["events"] as Array).is_empty():
-        state = Rules.new_walk(randi(), str(data["pace"]), int(data["target"]))
+func _scroll() -> ScrollContainer:
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    return scroll
+
+
+## A full-screen page: one scroll area holding a vertical column. Returns the column.
+func _page(page_name: String) -> VBoxContainer:
+    var page := VBoxContainer.new()
+    page.set_anchors_preset(Control.PRESET_FULL_RECT)
+    page.visible = false
+    stack.add_child(page)
+    pages[page_name] = page
+    var scroll := _scroll()
+    page.add_child(scroll)
+    var inner := VBoxContainer.new()
+    inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inner.add_theme_constant_override("separation", SEPARATION)
+    scroll.add_child(inner)
+    return inner
+
+
+## Portrait stacks header, board and controls. Landscape puts the board on the left
+## and the header with the controls on the right. Only nodes move; state is untouched.
+## Landscape: the board takes the full height; the controls column scrolls inside its own area.
+func _relayout() -> void:
+    if layout_root == null:
+        return
+    var landscape: bool = size.x > size.y
+    layout_root.vertical = not landscape
+    controls_scroll.visible = landscape
+    _place_overlay()
+    if landscape:
+        _place(board, layout_root, 0)
+        _place(controls_scroll, layout_root, 1)
+        _place(controls_col, controls_scroll, 0)
+        _place(header, controls_col, 0)
+        _place(step_button, controls_col, 1)
+        _place(progress_row, controls_col, 2)
+        _place(message_panel, controls_col, 3)
+        controls_col.custom_minimum_size.x = SIDE_COLUMN_W * minf(text_scale, 1.25)
+        step_button.custom_minimum_size.y = STEP_LANDSCAPE_H * text_scale
     else:
-        state = Progress.to_state(data)
-    _clock_base = maxf(0.0, float(state["last_event_t"]) + 1.0 - _raw_seconds())
+        _place(header, layout_root, 0)
+        _place(board, layout_root, 1)
+        _place(controls_col, layout_root, 2)
+        _place(message_panel, controls_col, 0)
+        _place(progress_row, controls_col, 1)
+        _place(step_button, controls_col, 2)
+        step_button.custom_minimum_size.y = STEP_MIN_H * text_scale
+        controls_col.custom_minimum_size.x = 0.0
+    _sync_overlay()
+
+
+## Centred, at most 90% of the screen in each direction and never larger than the text needs.
+func _place_overlay() -> void:
+    var w: float = minf(size.x * 0.9, OVERLAY_MAX_W)
+    var h: float = minf(size.y * 0.9, OVERLAY_MAX_H)
+    overlay.anchor_left = 0.5
+    overlay.anchor_right = 0.5
+    overlay.anchor_top = 0.5
+    overlay.anchor_bottom = 0.5
+    overlay.offset_left = -w * 0.5
+    overlay.offset_right = w * 0.5
+    overlay.offset_top = -h * 0.5
+    overlay.offset_bottom = h * 0.5
+
+
+func _place(node: Node, parent: Node, index: int) -> void:
+    if node.get_parent() == parent:
+        parent.move_child(node, mini(index, parent.get_child_count() - 1))
+        return
+    if node.get_parent() != null:
+        node.get_parent().remove_child(node)
+    parent.add_child(node)
+    parent.move_child(node, mini(index, parent.get_child_count() - 1))
+
+
+func _show_page(key: String) -> void:
+    for page_key in pages.keys():
+        (pages[page_key] as Control).visible = page_key == key
+    if key == "menu":
+        _refresh_menu()
+    elif key == "gallery":
+        _refresh_gallery()
+
+
+func _show_overlay() -> void:
+    overlay.visible = true
+    _sync_overlay()
+
+
+func _dismiss_overlay() -> void:
+    overlay.visible = false
+    _sync_overlay()
+    data["settings"]["intro_seen"] = true
+    _save()
+
+
+## While How to play is open it is the only control on screen; the board stays visible behind it.
+func _sync_overlay() -> void:
+    if header == null:
+        return
+    header.visible = not overlay.visible
+    controls_col.visible = not overlay.visible
+
+
+## Rule timestamps are whole milliseconds, so they survive the save file exactly.
+## The clock keeps running from the last saved event on relaunch.
+func _now() -> float:
+    return float(Time.get_ticks_msec() + _clock_base_ms) / 1000.0
+
+
+func _ensure_clock_after(t: float) -> void:
+    var floor_ms: int = int(roundf(t * 1000.0)) + 1000
+    _clock_base_ms = maxi(_clock_base_ms, floor_ms - int(Time.get_ticks_msec()))
+
+
+func _seconds_after(t: float, milliseconds: int) -> float:
+    return float(int(roundf(t * 1000.0)) + milliseconds) / 1000.0
+
+
+func _reduce_motion() -> bool:
+    return bool(data["settings"]["reduce_motion"])
+
+
+func _started() -> bool:
+    return not (state["events"] as Array).is_empty()
+
+
+func _restore_walk() -> void:
+    state = Progress.current_state(data)
+    if state.is_empty():
+        _begin_new_walk()
+    _ensure_clock_after(float(state["last_event_t"]))
+
+
+## Starts a walk with the next walk number, the saved pace and the chosen length.
+func _begin_new_walk() -> void:
+    data["walk_number"] = int(data["walk_number"]) + 1
+    _rebuild_unstarted()
+
+
+## Replaces a walk that has no steps yet, so pace and length changes take effect at once.
+func _rebuild_unstarted() -> void:
+    var n: int = int(data["walk_number"])
+    state = Rules.new_walk(Rules.seed_for_walk(n), str(data["settings"]["pace"]),
+        Rules.target_for(str(data["length"])))
+    _ramp = 1.0 if _reduce_motion() else 0.0
+
+
+func _sync_current() -> void:
+    data["current"] = Gallery.record_of(state, int(data["walk_number"]))
 
 
 func _save() -> void:
-    Progress.save(Progress.data_from_state(state))
-
-
-func _start_walk(seed_value: int, pace: String) -> void:
-    state = Rules.new_walk(seed_value, pace, Rules.DEFAULT_TARGET)
-    _ramp = 1.0
-    _save()
-    _refresh()
+    _sync_current()
+    Progress.save(data)
 
 
 func _on_step_pressed() -> void:
+    if Rules.is_done(state):
+        return
     var result: Dictionary = Rules.add_step(state, _now())
     if not result["ok"]:
         return
     state = result["state"]
-    _ramp = 0.0
+    _ramp = 1.0 if _reduce_motion() else 0.0
+    if Rules.is_done(state):
+        data = Gallery.finish(data, state)
     _save()
     _refresh()
 
 
-func _on_switch_pressed() -> void:
+## Leaving the app is a real event: the walk smudges where the next piece would go.
+## Outside a walk (none started, or finished) nothing happens.
+func _on_app_left() -> void:
+    if not _started() or Rules.is_done(state):
+        return
     state = Rules.app_switched(state, _now())
     _save()
     _refresh()
 
 
-func _on_pace_pressed() -> void:
-    var next_pace: String = "slow" if state["pace"] == "normal" else "normal"
-    _start_walk(int(state["seed"]), next_pace)
+func _on_length_pressed(key: String) -> void:
+    if _started() and not Rules.is_done(state):
+        _refresh()
+        return
+    data["length"] = key
+    if not _started():
+        _rebuild_unstarted()
+    _save()
+    _refresh()
 
 
-func _on_restart_pressed() -> void:
-    _start_walk(randi(), str(state["pace"]))
+func _on_new_walk_pressed() -> void:
+    if not Rules.is_done(state):
+        return
+    _begin_new_walk()
+    _save()
+    _refresh()
+
+
+func _on_pace_pressed(key: String) -> void:
+    data["settings"]["pace"] = key
+    if not _started():
+        _rebuild_unstarted()
+    _save()
+    _refresh_all()
+
+
+func _on_scale_pressed(scale: float) -> void:
+    data["settings"]["text_scale"] = scale
+    apply_text_scale(scale)
+    _save()
+    _refresh_menu()
+
+
+func _on_motion_pressed() -> void:
+    data["settings"]["reduce_motion"] = not _reduce_motion()
+    _ramp = 1.0
+    _save()
+    _refresh_all()
+
+
+func restart_button_disabled_sync() -> void:
+    if restart_button != null:
+        restart_button.disabled = not _started() or Rules.is_done(state)
+
+
+func _on_restart_requested() -> void:
+    if not _started() or Rules.is_done(state):
+        return
+    restart_panel.visible = true
+
+
+func _on_restart_kept() -> void:
+    restart_panel.visible = false
+
+
+func _on_restart_confirmed() -> void:
+    restart_panel.visible = false
+    _begin_new_walk()
+    _save()
+    _refresh_all()
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+        _on_app_left()
+
+
+func _refresh_all() -> void:
+    _refresh()
+    _refresh_menu()
 
 
 func _refresh() -> void:
+    if step_button == null or state.is_empty():
+        return
     var done: bool = Rules.is_done(state)
-    if int(state["seed"]) != _landscape_seed:
-        _landscape_seed = int(state["seed"])
-        _landscape = Painting.landscape(_landscape_seed)
+    var started: bool = _started()
+    var locked: bool = started and not done
+    _sync_board()
+    progress_bar.value = Rules.progress(state) * 100.0
+    progress_label.text = "%d of %d steps" % [int(state["steps"]), int(state["target"])]
+    step_button.disabled = done
+    step_button.text = "Walk finished" if done else "Step"
+    length_row.visible = not locked
+    for key in Rules.LENGTH_ORDER:
+        (length_buttons[key] as Button).button_pressed = key == str(data["length"])
+    var length_name: String = LENGTH_NAMES[str(data["length"])]
+    var target: int = Rules.target_for(str(data["length"]))
+    if locked:
+        walk_caption.text = "%s walk, %d steps." % [length_name, target]
+    else:
+        walk_caption.text = "Walk length: %s, %d steps. Choose before you begin." % [length_name, target]
+    new_walk_button.visible = done
+    restart_button_disabled_sync()
+    message_label.text = _message_text(done, started)
+    var hint: String = "" if done else Copy.hint_for(Rules.hint_stage(int(data["heavy_walks"])))
+    hint_label.text = hint
+    hint_label.visible = not hint.is_empty()
+
+
+func _message_text(done: bool, started: bool) -> String:
+    if done:
+        return Copy.FINISHED % [Rules.clean_count(state), Rules.smudge_count(state)]
+    var prompt: String = Rules.current_prompt(state)
+    if not prompt.is_empty():
+        return prompt
+    return Copy.WALKING if started else Copy.START_HINT
+
+
+func _sync_board() -> void:
+    var seed_value: int = int(state["seed"])
+    var target: int = int(state["target"])
+    var key: String = "%d:%d" % [seed_value, target]
+    if key != _landscape_key:
+        _landscape_key = key
+        _landscape = Painting.landscape(seed_value, target)
     board.landscape = _landscape
     board.strokes = Rules.strokes(state)
     board.smudges = Rules.smudges(state)
     board.ramp = _ramp
+    board.motion = not _reduce_motion()
+    board.accessibility_name = "Painting for walk %d: %d of %d pieces painted, %d smudges." % [
+        int(data["walk_number"]), int(state["steps"]), target, Rules.smudge_count(state)]
     board.queue_redraw()
-    progress_bar.value = Rules.progress(state) * 100.0
-    step_button.disabled = done
-    step_button.text = "Walk finished" if done else "Step"
-    switch_button.disabled = done
-    restart_button.text = "New walk" if done else "Restart walk"
-    pace_button.text = "Pace: Slow" if state["pace"] == "slow" else "Pace: Normal"
-    _set_message(_message_text(done))
 
 
-func _message_text(done: bool) -> String:
-    if done:
-        return "Walk finished. Clean strokes: %d. Smudges: %d. The painting keeps its marks." % [
-            Rules.clean_count(state), Rules.smudge_count(state)]
-    var prompt: String = Rules.current_prompt(state)
-    if not prompt.is_empty():
-        return prompt
-    return "Take the next step when it feels natural."
+func _refresh_menu() -> void:
+    if pace_buttons.is_empty():
+        return
+    for key in pace_buttons.keys():
+        (pace_buttons[key] as Button).button_pressed = key == str(data["settings"]["pace"])
+    for option in scale_buttons.keys():
+        (scale_buttons[option] as Button).button_pressed = is_equal_approx(float(option), text_scale)
+    motion_button.text = "Reduce motion: On" if _reduce_motion() else "Reduce motion: Off"
+    restart_button_disabled_sync()
 
 
-func _set_message(text: String) -> void:
-    if message_label.text != text:
-        message_label.text = text
+func _refresh_gallery() -> void:
+    for child in gallery_list.get_children():
+        gallery_list.remove_child(child)
+        child.queue_free()
+    var walks: Array = data["walks"]
+    empty_gallery_label.visible = walks.is_empty()
+    for index in range(walks.size() - 1, -1, -1):
+        var record: Dictionary = walks[index]
+        var summary: Dictionary = Gallery.summary(record)
+        var length: String = LENGTH_NAMES[Rules.length_for_target(int(record["target"]))]
+        var entry: Button = Ui.button("Walk %d, %s, %d clean, %d smudges" % [
+            int(record["n"]), length, int(summary["clean"]), int(summary["smudges"])], BODY, BUTTON_H)
+        entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        entry.pressed.connect(_open_painting.bind(int(record["n"])))
+        gallery_list.add_child(entry)
+
+
+func _open_painting(n: int) -> void:
+    var record: Dictionary = Gallery.find(data, n)
+    if record.is_empty():
+        return
+    var replayed: Dictionary = Gallery.replay(record)
+    if replayed.is_empty():
+        return
+    _viewing_n = n
+    view_board.landscape = Painting.landscape(int(record["seed"]), int(record["target"]))
+    view_board.strokes = Rules.strokes(replayed)
+    view_board.smudges = Rules.smudges(replayed)
+    view_board.ramp = 1.0
+    view_board.motion = false
+    view_board.accessibility_name = "Saved painting for walk %d, redrawn from its record." % n
+    view_board.queue_redraw()
+    var summary: Dictionary = Gallery.summary(record)
+    view_summary.text = "Walk %d, %d of %d steps. Clean strokes: %d. Smudges: %d." % [
+        n, int(summary["steps"]), int(summary["target"]), int(summary["clean"]), int(summary["smudges"])]
+    confirm_panel.visible = false
+    _show_page("view")
+
+
+func _on_delete_requested() -> void:
+    confirm_panel.visible = true
+
+
+func _on_keep_pressed() -> void:
+    confirm_panel.visible = false
+
+
+func _on_delete_confirmed() -> void:
+    data = Gallery.remove(data, _viewing_n)
+    _save()
+    _show_page("gallery")
