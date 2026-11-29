@@ -9,7 +9,7 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Progress = preload("res://scripts/progress.gd")
 ## Gentle Weather (its lone "_" takes A or I) is board 31 in the breather order.
-const GENTLE_WEATHER: int = 30
+const GENTLE_WEATHER: int = 48
 var checks: int = 0
 var failures: int = 0
 

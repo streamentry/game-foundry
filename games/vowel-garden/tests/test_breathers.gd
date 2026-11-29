@@ -2,13 +2,13 @@ extends SceneTree
 ## Breather boards (QA checklist L6) for Vowel Garden.
 ## Difficulty matches tools/levelgen/vowel-garden.py difficulty(): blanks, plus words
 ## with more than one accepted fill, plus words of 6 or more letters. Ties break by name.
-## Board 1 is among the 3 easiest. Each window 8-10, 17-19, 26-28, 35-37, 44-46 and 53-55
-## holds a breather: a board easier than the four boards before it and than the board after it.
+## Board 1 is among the 3 easiest. Each window 8-10, 17-19, ..., 116-118 (every ninth board up to
+## COUNT) holds a breather: a board easier than the four boards before it and than the board after it.
 const Factory = preload("res://scripts/level_factory.gd")
 const Words = preload("res://scripts/accept_words.gd")
 const VOWELS: String = "AEIOU"
 const LONG_WORD: int = 6
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73], [80, 82], [89, 91], [98, 100], [107, 109], [116, 118]]
 var checks: int = 0
 var failures: int = 0
 

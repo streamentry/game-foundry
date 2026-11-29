@@ -4,8 +4,8 @@ const Rules=preload("res://scripts/rules.gd")
 ## The six authored boards keep their original fill cap exemption (matched by name,
 ## since the breather order moved them).
 const AUTHORED:Array=["Gentle Weather","Simple Joys","At Home","On the Road","In the Garden","A Short Note"]
-## Gentle Weather is board 31 in the breather order (it was board 1 before the reorder).
-const GENTLE_WEATHER:int=30
+## Gentle Weather is board 49 in the breather order (it was board 1 before the reorder).
+const GENTLE_WEATHER:int=48
 var checks:int=0
 var failures:int=0
 
@@ -17,7 +17,7 @@ func expect(ok:bool,what:String)->void:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"at least 50 levels (found %d)"%Factory.COUNT)
-    expect(Factory.COUNT==60,"exactly 60 levels (found %d)"%Factory.COUNT)
+    expect(Factory.COUNT==120,"exactly 120 levels (found %d)"%Factory.COUNT)
     expect(Factory.FIXTURES.size()==Factory.COUNT,"FIXTURES size matches COUNT")
     var names:Dictionary={}
     var signatures:Dictionary={}
@@ -86,7 +86,7 @@ func _initialize()->void:
         max_fills=maxi(max_fills,int(fill_counts[i]))
         listing.append("%d:%d"%[i+1,int(fill_counts[i])])
     print("Fills per level: "+" ".join(listing))
-    print("Max fills per level: %d (new levels 7-60 capped at 2)"%max_fills)
+    print("Max fills per level: %d (new levels are capped at 2)"%max_fills)
     print("Levels with an alternative checked: %d; invalid fills rejected: %d"%[alternatives,invalid_rejected])
     print("Levels: %d checks, %d failures"%[checks,failures])
     quit(0 if failures==0 else 1)

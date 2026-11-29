@@ -6,7 +6,7 @@
 
 Reconstruct original short phrases by inserting A/E/I/O/U into a visible consonant skeleton using topic clues.
 
-**Interaction:** Tap a visible underscore, then the large A/E/I/O/U keypad. Undo, Erase and Restart recover choices. **Content:** 60 original authored phrases checked word by word against a curated list of 2,082 common English words (`scripts/accept_words.gd`). The authored phrase is always accepted; a generator count shows 1 to 2 valid fills per new level. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap a visible underscore, then the large A/E/I/O/U keypad. Undo, Erase and Restart recover choices. **Content:** 120 original authored phrases checked word by word against a curated list of 2,082 common English words (`scripts/accept_words.gd`). The authored phrase is always accepted; a generator count shows 1 to 2 valid fills per new level. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

@@ -3,11 +3,13 @@ extends SceneTree
 ## Rotations and reflections do not apply to a word game. Two boards count as duplicates
 ## when they show the same phrase (case and spacing ignored), or when they have the same
 ## consonant skeleton (the pattern) and the same set of accepted fills.
-## Words used in more than REUSE_CAP phrases are reported; they do not fail the test.
+## Content words (not THE, BY, AND, OF, A, IN, ON, AT, TO, WITH, FOR) used in more than
+## REUSE_CAP phrases fail the test (brief: no word on more than 3 boards).
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Words = preload("res://scripts/accept_words.gd")
 const REUSE_CAP := 3
+const FUNCTION_WORDS := ["THE", "BY", "AND", "OF", "A", "IN", "ON", "AT", "TO", "WITH", "FOR"]
 var checks: int = 0
 var failures: int = 0
 
@@ -63,7 +65,7 @@ static func _accepted_phrases(board: Dictionary, words: Array) -> Array:
 
 
 func _run() -> void:
-	expect(Factory.COUNT == 60, "60 levels (found %d)" % Factory.COUNT)
+	expect(Factory.COUNT == 120, "120 levels (found %d)" % Factory.COUNT)
 	var words: Array = Array(Words.TEXT.replace("\n", " ").split(" ", false))
 	var phrase_owner := {}
 	var skeleton_owner := {}
@@ -90,15 +92,14 @@ func _run() -> void:
 		for word in seen.keys():
 			reuse[word] = int(reuse.get(word, 0)) + 1
 
-	expect(phrase_owner.size() == Factory.COUNT, "60 distinct phrases (%d)" % phrase_owner.size())
-	expect(skeleton_owner.size() == Factory.COUNT, "60 distinct skeletons with accepted answers (%d)" % skeleton_owner.size())
+	expect(phrase_owner.size() == Factory.COUNT, "%d distinct phrases (%d)" % [Factory.COUNT, phrase_owner.size()])
+	expect(skeleton_owner.size() == Factory.COUNT, "%d distinct skeletons with accepted answers (%d)" % [Factory.COUNT, skeleton_owner.size()])
 
 	var overused: Array = []
 	for word in reuse.keys():
+		if FUNCTION_WORDS.has(word):
+			continue
 		if int(reuse[word]) > REUSE_CAP:
 			overused.append("%s in %d" % [word, int(reuse[word])])
 	overused.sort()
-	var listing := ""
-	for item in overused:
-		listing += ("" if listing == "" else ", ") + str(item)
-	print("Words in more than %d phrases (reported, not failed): %s" % [REUSE_CAP, listing if listing != "" else "none"])
+	expect(overused.is_empty(), "content words on more than %d phrases: %s" % [REUSE_CAP, ", ".join(overused)])

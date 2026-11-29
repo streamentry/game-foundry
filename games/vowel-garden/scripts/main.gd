@@ -139,7 +139,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("VOWEL GARDEN / WORDS BETWEEN THE LINES",16,INK_MUTED))
     column.add_child(_label("Find the missing sound.",27))
-    column.add_child(_label("Sixty original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.",16))
+    column.add_child(_label("%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue." % Factory.COUNT,16))
     heading=_label("",16)
     column.add_child(heading)
     milestone_label=_label("",16)

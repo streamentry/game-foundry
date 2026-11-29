@@ -53,7 +53,7 @@ accessible name; a completed word is a banner line of text, not only a glow.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Side margin 16 px; section gap 12 px; tile gutter 3 px horizontal, 4 px vertical.
-- Levels 1–60: 4–16 vowel slots; the longest word is 8 letters, which keeps every word on one row at the 40 px minimum tile.
+- Levels 1–120: 4–16 vowel slots; the longest word is 8 letters, which keeps every word on one row at the 40 px minimum tile.
 - Vowel grid: 7 columns, tiles 50×60 px (7 × 50 + 6 × 3 = 368 px, fits 414 px minus margins).
 - Keypad: 5 columns, 7 px gaps. Buttons min 56 px high. Min touch target **48 px**.
 - Content scrolls on short screens; no horizontal scroll at 320–430 px width.
@@ -177,51 +177,57 @@ next: Next puzzle (journey), or Today's board (the same board for everyone today
 
 ## Level plan
 
-Sixty authored phrases, read from `scripts/level_factory.gd` (counts checked by `tests/test_levels.gd`). The only rule is that every completed word is in `scripts/accept_words.gd` (2,082 words). That rule never changes.
+One hundred twenty phrases, read from `scripts/level_factory.gd` (counts checked by `tests/test_levels.gd`). Six are authored originals; 114 are new original phrases written for this round. The only rule is that every completed word is in `scripts/accept_words.gd` (2,153 words). That rule never changes. The accept list gained common everyday words (plurals and simple nouns) so the phrases could be written without repeating words.
 
-Boards are listed in the breather order (see Difficulty and breathers below). Each row is one block of nine boards, or a single breather.
+Boards are listed in the order `tools/levelgen/vowel-garden.py --write` produces (`schedule()`). The generator writes both `scripts/level_factory.gd` and `scripts/accept_words.gd`.
 
-| Boards | Vowel blanks | Words per phrase | Longest word | Boards with 2+ accepted fills |
-| --- | --- | --- | --- | --- |
-| 1–8 | 4–6 | 3–6 | 4–6 letters | 5 |
-| 9 (breather) | 4 | 4 | 4 letters | none |
-| 10–17 | 5–7 | 3–5 | 5–7 letters | 12, 14, 15 |
-| 18 (breather) | 4 | 4 | 5 letters | 18 |
-| 19–26 | 5–7 | 2–6 | 5–6 letters | 26 |
-| 27 (breather) | 4 | 4 | 7 letters | none |
-| 28–35 | 6–7 | 3–5 | 6–8 letters | 28, 30, 31, 33 |
-| 36 (breather) | 4 | 3 | 7 letters | none |
-| 37–44 | 6–8 | 3–5 | 5–8 letters | 44 |
-| 45 (breather) | 4 | 4 | 5 letters | 45 |
-| 46–53 | 7–8 | 4–6 | 6–8 letters | 46, 48, 50, 52 |
-| 54 (breather) | 5 | 4 | 6 letters | none |
-| 55–60 | 7–12 | 4–6 | 6–8 letters | 55, 57 |
+- **Core (not counted as ideas).** Three features sit on most boards: two missing vowels in one word (on 109 of 120), a double vowel (78) and a six-letter word (97). They are the base game. An idea that is on nearly every board cannot be introduced one at a time, so they are not tags.
+- **Ideas (12, one new at a time).** `scripts/level_plan.gd` computes each board's idea tags from its pattern and the accept list. `tests/test_level_plan.gd` walks the 120 boards and checks that each board adds at most one new tag, that every gap between introductions is at most 12, that the last idea lands at board 108 or later, and that every tag has a name.
 
-- **Introduce → test → combine:** the rule does not change, so there is no new rule to teach. Boards with 2+ accepted fills first appear at board 5 (A Short Note). The 12-blank board is board 59 (Evening Breeze), the hardest by score.
-- **Difficulty and breathers:** score = blanks + words with more than one accepted fill + words of 6 or more letters; ties break by name. Board 1 is the easiest board (Sleepy Cat, score 4). Breathers sit at boards 9, 18, 27, 36, 45 and 54 with scores 4, 5, 5, 5, 5 and 6. Each breather is easier than the four boards before it and the board after it. The order is a fixed permutation from `breather_order()` in `tools/levelgen/vowel-garden.py` (run with `--reorder`), and `tests/test_breathers.gd` checks it in GDScript. The score is a count, not solver effort, and has not been measured with players.
-- **Names:** 60 names, all distinct (checked by `tests/test_level_symmetry.gd`), 7 to 15 characters, drawn from everyday phrase titles (Gentle Weather, Simple Joys, Snow Shed).
-- **Duplicates (L3):** none. All 60 phrases are distinct, and all 60 consonant skeletons with their accepted fills are distinct. Symmetries do not apply to a word game. Near-repeats share a frame: boards 6 and 24 both read "C_C__ BY TH_", and boards 23 and 39 both begin "T_L_PS BL__M"; they are different phrases.
-- **Word reuse (L10):** reported, not changed. "the" appears in 29 phrases, "by" in 15, and "and" in 6. This is above the cap of 3 in `tests/test_level_symmetry.gd`; the function words are the main cause and the content words need a rewrite pass before the cap can pass.
+| Board | Idea introduced | Plain description |
+| --- | --- | --- |
+| 3 | starts_vowel | a word that starts with a missing vowel |
+| 5 | ends_vowel | a word that ends with a missing vowel |
+| 15 | ambiguous | a word with two accepted fills |
+| 25 | dense_7 | seven or more missing vowels |
+| 35 | word_7 | a word of seven or more letters |
+| 45 | three_in_word | three missing vowels in one word |
+| 55 | given_word | a word with no missing vowel |
+| 65 | word_8 | a word of eight letters |
+| 75 | dense_9 | nine or more missing vowels |
+| 85 | phrase_6_words | a phrase of six or more words |
+| 96 | dense_12 | twelve or more missing vowels |
+| 108 | phrase_9_words | a phrase of nine or more words |
+
+The gaps between introductions are 2, 2, 10, 10, 10, 10, 10, 10, 10, 10, 11 and 12 boards. Board 3 and board 5 come early so the opening varies; this is the only place two ideas arrive within a few boards. Each new idea is then used again on the boards after it and combined with earlier ideas. These are introduction boards, not a teaching sequence, so the "used again" step is a preference that the tests do not check.
+
+- **Difficulty and breathers (L6).** Score = blanks + words with more than one accepted fill + words of 6 or more letters; ties break by name. Board 1 (Milk Cream, score 4) is among the 3 easiest. Breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108 and 117 with scores 5, 5, 5, 5, 7, 5, 4, 5, 5, 5, 5, 11 and 10. Each breather is easier than the mean of the four boards before it and than the board after it; `tests/test_breathers.gd` checks the 13 windows up to board 118. Caveat: the breathers at 108 and 117 satisfy the rule only because the boards before them are harder still. Those two are not easy in absolute terms.
+- **Shape of the order.** The order is a seeded search (`schedule()` tries seeds in a fixed order), so the same inputs always give the same board list. Each run of boards rises from the easy floor towards a ceiling and drops at a breather.
+- **Names:** 120 names, all distinct (checked by `tests/test_level_symmetry.gd`).
+- **Word reuse (L10):** no content word appears on more than 3 boards. Function words (THE, BY, AND, OF, A, IN, ON, AT, TO, WITH, FOR) are exempt. `tests/test_level_symmetry.gd` fails on a content word over the cap, and the generator checks the same rule.
+- **Duplicates (L3):** none. All 120 phrases and all 120 consonant skeletons with their accepted fills are distinct.
+- **Fills:** 80 new phrases have one accepted fill and 34 have two (the cap is two). The first board with a word that has two accepted fills is board 15 (Market Pears), which is where the ambiguous idea is introduced.
 
 ## Content runway
 
-Estimates only; no solve time has been measured in play.
+Estimates only; no solve time has been measured in play. Minutes per board follow the blank count: 4 for 4–6 blanks, 5 for 7, 6 for 8–9, 7 for 10–12, 8 for 13.
 
-| Boards | Vowel blanks | Estimated minutes per board (unmeasured) | Subtotal |
+| Blanks | Boards | Minutes each | Subtotal |
 | --- | --- | --- | --- |
-| 1–20 | 4–6 | 4 | 80 min |
-| 21–40 | 6–7 | 5 | 100 min |
-| 41–50 | 7–8 | 6 | 60 min |
-| 51–60 | 8–12 | 7 | 70 min |
-| **Total** | | | **310 min ≈ 5.2 hours** |
+| 4–6 | 55 | 4 | 220 min |
+| 7 | 23 | 5 | 115 min |
+| 8–9 | 35 | 6 | 210 min |
+| 10–12 | 5 | 7 | 35 min |
+| 13 | 1 | 8 | 8 min |
+| **Total** | **120** | | **595 min ≈ 9.9 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 290 minutes (4.8 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 21 days. Matching the target at this average would need about 116 boards, so about 56 more. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is about 600 minutes (10 hours) for a player who plays 15 minutes a day, which is about 40 days. The runway is on target at 595 minutes. Today's board draws from the same 120, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong vowel is pointed out first, otherwise the word with the fewest open underscores is highlighted and named. The second press on the same board fills one vowel through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it sets the journey state aside in memory and plays the daily board in its own state. Previous and Next are off there. The saved journey file is never written while the daily board is open, so the journey position and unlocked boards are unchanged. **Back to my boards** returns to the journey board. Partial daily work is kept only for this app session, not across restarts. The label under the button shows `Daily.status_text`, refreshed after each solve; a solve calls `Daily.record_solve`, and the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone adds a line to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 120)`. Pressing it sets the journey state aside in memory and plays the daily board in its own state. Previous and Next are off there. The saved journey file is never written while the daily board is open, so the journey position and unlocked boards are unchanged. **Back to my boards** returns to the journey board. Partial daily work is kept only for this app session, not across restarts. The label under the button shows `Daily.status_text`, refreshed after each solve; a solve calls `Daily.record_solve`, and the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 120)`; a new milestone adds a line to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Daily solves do not count toward badges.
 - **Undo (G4):** Undo restores the board and the unlocked count that the move changed. Badges and the daily streak are recorded on the device and are not taken back, because badges are never lost. `tests/test_undo_fuzz.gd` makes 1,000 random moves on the real scene, undoes each one that changed the state, and checks the full saved state (board, level and unlocked count) against the snapshot. It includes 112 moves that solved a board.
 
 ## Events

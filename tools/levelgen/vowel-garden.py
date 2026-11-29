@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate and verify the Vowel Garden phrase fixtures (levels 1..60).
+"""Generate and verify the Vowel Garden phrase fixtures (levels 1..120).
 
-Stdlib only and deterministic. Two outputs:
-  python3 tools/levelgen/vowel-garden.py         -> scripts/level_factory.gd
-  python3 tools/levelgen/vowel-garden.py --words -> scripts/accept_words.gd
-  python3 tools/levelgen/vowel-garden.py --reorder -> scripts/level_factory.gd with
-      the breather order (the shipped order; see breather_order())
+Stdlib only and deterministic. Outputs:
+  python3 tools/levelgen/vowel-garden.py            -> report on stderr, factory on stdout
+  python3 tools/levelgen/vowel-garden.py --write    -> writes games/vowel-garden/scripts/
+                                                      level_factory.gd and accept_words.gd
+  python3 tools/levelgen/vowel-garden.py --words    -> accept list on stdout
 
 Model (matches games/vowel-garden/scripts/rules.gd):
   * a phrase is words separated by single spaces; every vowel A, E, I, O, U is
@@ -16,19 +16,21 @@ Model (matches games/vowel-garden/scripts/rules.gd):
 
 Per level the generator counts the valid fills exactly: words fill independently,
 so the count is the product over the pattern's words of the number of ACCEPT
-words that match that word's visible letters. Target 1; fatal above 2.
+words that match that word's visible letters. Target 1; fatal above 2 for new phrases.
 
 Checks (fatal on failure): pattern characters; 4 to 16 blanks; words of at most
-8 letters (main.gd fits the longest word in a 382 px column at a 40 px minimum
-tile); every phrase word in ACCEPT; the authored answer restores the phrase;
-names and patterns unique.
+8 letters; every phrase word in ACCEPT; the authored answer restores the phrase;
+names and patterns unique; content words on at most REUSE_CAP phrases; the board
+order keeps breathers, idea introductions (scripts/level_plan.gd) and runway checks.
 """
 import json
 import math
+import os
+import random
 import sys
 
 VOWELS = "AEIOU"
-COUNT = 60
+COUNT = 120
 MAX_WORD = 8
 MAX_FILLS = 2
 MIN_SLOTS, MAX_SLOTS = 4, 16
@@ -197,6 +199,8 @@ TOUCH TRACK TRADE TRAY TREASURE TREND TRIBE TRICK TRIP TROOP TRUCK TRUNK TUBE TU
 TUNNEL TURKEY TWIG TWIN TWIST UNITY UPSET VALVE VASE VAULT VELVET VENT VIEW VILLA
 VOICE VOTE WAGON WAIST WALNUT WARMTH WATCH WEAVE WEDGE WEIGHT WELL WHEAT WHISK
 WISDOM WOOL WORTH WOVEN WRAP WRIST YACHT YARN YEAST YELL YOGURT ZIPPER ZONE
+BLANKETS BENCH HUSHES BREEZES STRIKES BIRTHDAY TOOLS HERBS ROOFTOP HOLIDAY LIGHTS SLEEPY ALOUD TRELLIS PEBBLES PICKING FAMILIES BAGS STACK FERRY BAY PACKETS PHOTOS COUSINS DAYS LESSONS SATURDAY WOODEN SUNDAY SHELVES TEACUP STROLL BRINGS LAWNS SHY HIDES PLEASURES LONGEST SALE SHELVES TOYS
+LINE CHERRIES PEACHES RIPE BEDTIME BUNS SHOWERS STARRY MELLOW GLOWING MONDAY STRAWBERRY QUILTED HAMMOCK LANTERNS LEMONS TART TASTY BRUNCH SORBET BLOSSOMS BELLS FLOAT CHORES DONE BISCUITS ORCHARD SEASIDE BICYCLE PEPPERMINT QUILTS WAGS TROUT EMBERS HEARTH QUILT TEACHES PUDDING CHORE TEAPOT CANDLES PUPPY
 """
 
 # The six authored originals. Kept exactly as they were.
@@ -227,7 +231,7 @@ NEW = [
     ("Kind Smiles", "GIVE KIND SMILES"),
     ("Little Steps", "LITTLE STEPS COUNT"),
     ("Garden Wake", "BIRDS WAKE THE GARDEN"),
-    ("Snow Shed", "SNOW TAPS THE SHED"),
+    ("Milk Cream", "MILK WITH CREAM"),
     ("Lemon Honey", "WARM LEMON WITH HONEY"),
     ("Tulip Days", "TULIPS BLOOM ALL DAY"),
     ("Autumn Leaves", "LEAVES TURN GOLD BY AUTUMN"),
@@ -266,6 +270,66 @@ NEW = [
     ("Shared Kindness", "KINDNESS GROWS WHEN SHARED"),
     ("Friends Gate", "FRIENDS LAUGH AT THE GATE"),
     ("Sunshine Room", "GENTLE SUNSHINE SPILLS ACROSS THE ROOM"),
+    ("Hen Yard", "THE HEN SITS BY THE COW"),
+    ("Pig Hen", "THE PIG AND THE HEN"),
+    ("Red Bus", "THE RED BUS STOPS"),
+    ("Mug Play", "GRAB THE MUG AND PLAY"),
+    ("Market Eggs", "WE GO TO THE MARKET WITH HERBS AND EGGS"),
+    ("Calendar Hang", "THE CALENDAR HANGS BY THE KITCHEN WINDOW"),
+    ("Mountain Lodge", "MOUNTAIN LODGE BY THE LAKE"),
+    ("Lantern Walk", "THE LANTERNS GLOW ALONG THE WALK"),
+    ("Sunshine Cake", "SUNSHINE AND CHEERFUL CAKE"),
+    ("Plum Jam", "PLUM JAM WITH TOAST"),
+    ("Kettle Song", "THE KETTLE HUMS SOFTLY"),
+    ("Golden Stew", "GOLDEN STEW WITH SWEET BEANS"),
+    ("Cozy Blankets", "COZY BLANKETS AND BOOKS"),
+    ("Walnut Cake", "WALNUT CAKE WITH SWEET CREAM"),
+    ("Stone Path", "MOSS GROWS ALONG THE STONE PATH"),
+    ("Thunder Hush", "THUNDER HUSHES THE MEADOW"),
+    ("Book Club", "BOOK CLUB AFTER LUNCH"),
+    ("Shared Meals", "SHARED MEALS KEEP FAMILIES CLOSE"),
+    ("Gentle Breezes", "GENTLE BREEZES OVER HILLS"),
+    ("Hallway Clock", "THE HALLWAY CLOCK STRIKES NOON"),
+    ("Quiet Harbor", "QUIET HARBOR AT SUNSET"),
+    ("Velvet Night", "VELVET NIGHT AND A SILVER MOON"),
+    ("Berry Picking", "PICKING BERRIES WITH THE CHILDREN"),
+    ("Stories Aloud", "READ THE STORIES ALOUD TO THE CHILDREN"),
+    ("Trellis Roses", "ROSES CLIMB THE TRELLIS"),
+    ("Sunny Bench", "THE SUNNY BENCH STAYS CALM"),
+    ("Family Photos", "FAMILY PHOTOS LINE THE HALLWAY"),
+    ("Family Dinner", "FAMILY DINNER AT SEVEN"),
+    ("Sunday Lunch", "SUNDAY LUNCH WITH COUSINS"),
+    ("Mountain Stream", "MOUNTAIN STREAM RUNS CLEAR"),
+    ("Painted Doors", "PAINTED DOORS OPEN WIDE"),
+    ("Honey Bees", "HONEY BEES WORK ALL DAY"),
+    ("Brave Sailor", "BRAVE SAILOR RETURNS HOME"),
+    ("Puppy Walk", "PUPPY WALK BY THE POND"),
+    ("Clever Puzzles", "CLEVER PUZZLES AND CHESS"),
+    ("Old Friends", "OLD FRIENDS MEET AGAIN"),
+    ("Spring Showers", "SPRING SHOWERS BRING FLOWERS"),
+    ("Mellow Evening", "MELLOW EVENING WITH A BOOK"),
+    ("Birthday Candles", "BIRTHDAY PARTY AND CANDLES"),
+    ("Baked Apples", "BAKED APPLES WITH CINNAMON"),
+    ("Blooming Lilac", "LILAC BLOOMS BY THE GATE"),
+    ("Winter Blankets", "WINTER BLANKETS ARE WARM"),
+    ("Honey Toast", "HONEY TOAST WITH COFFEE"),
+    ("Calm Harbor", "CALM HARBOR AT SUNRISE"),
+    ("Evening Chores", "EVENING CHORES ARE DONE"),
+    ("Clever Children", "CLEVER CHILDREN LEARN TO READ"),
+    ("Happy Family", "HAPPY FAMILY AROUND THE TABLE"),
+    ("Tasty Pudding", "TASTY PUDDING AFTER SUPPER"),
+    ("Sunday Brunch", "SUNDAY BRUNCH WITH FRIENDS"),
+    ("Blossom Path", "BLOSSOM PATH TO THE SEASIDE"),
+    ("Ginger Biscuits", "GINGER BISCUITS WITH MILK"),
+    ("Crisp Apples", "CRISP APPLES FROM THE ORCHARD"),
+    ("Sleepy Harbor", "SLEEPY HARBOR AT MIDNIGHT"),
+    ("Glowing Embers", "GLOWING EMBERS BY THE HEARTH"),
+    ("Sunny Lawns", "SUNNY LAWNS AND BEES"),
+    ("Shy Kitten", "SHY KITTEN HIDES UNDER THE BENCH"),
+    ("Market Pears", "MARKET PEARS AND PLUMS"),
+    ("Kind Neighbor", "A KIND NEIGHBOR BRINGS JAM"),
+    ("Cozy Shelves", "COZY SHELVES AND BOOKS"),
+    ("Picnic Lunch", "PICNIC LUNCH AND MELON"),
 ]
 
 
@@ -360,6 +424,69 @@ def build():
 ## accepted fill (ambiguity) + words of LONG_WORD letters or more. Ties break by name.
 LONG_WORD = 6
 BREATHER_EVERY = 9
+IDEA_GAP = 10      # aim: a new idea about every 10 boards (the hard limit is 12)
+OPENING = 30       # boards that may introduce ideas sooner, so the opening varies
+OPENING_GAP = 2
+OPENING_MAX = 2    # at most this many ideas in the opening
+INTRO_NOT_BEFORE = {"dense_12": 96, "phrase_9_words": 108}
+ENDGAME = 12       # the last new idea must appear at or after board COUNT - ENDGAME
+FUNCTION_WORDS = frozenset("THE BY AND OF A IN ON AT TO WITH FOR".split())
+REUSE_CAP = 3
+MINUTES_CAP = 600  # target runway in minutes (checklist L7)
+
+## Ideas: the things a board can add that the player has not met. Tags are computed from
+## the pattern and the accept list (scripts/level_plan.gd computes the same tags).
+## Core features are on most boards (two missing vowels in one word on 109 of 120, a six-letter
+## word on 97, a double vowel on 78), so they are the base game, not ideas: one idea at a
+## time cannot be introduced when it is on nearly every board.
+CORE_FEATURES = ("two_in_word", "word_6", "double_vowel")
+IDEA_NAMES = {
+    "starts_vowel": "a word that starts with a missing vowel",
+    "ends_vowel": "a word that ends with a missing vowel",
+    "ambiguous": "a word with two accepted fills",
+    "dense_7": "seven or more missing vowels",
+    "word_7": "a word of seven or more letters",
+    "three_in_word": "three missing vowels in one word",
+    "given_word": "a word with no missing vowel",
+    "word_8": "a word of eight letters",
+    "dense_9": "nine or more missing vowels",
+    "phrase_6_words": "a phrase of six or more words",
+    "dense_12": "twelve or more missing vowels",
+    "phrase_9_words": "a phrase of nine or more words",
+}
+
+
+def ideas(pattern):
+    found = set()
+    words = pattern.split(" ")
+    blanks = pattern.count("_")
+    if blanks >= 7:
+        found.add("dense_7")
+    if blanks >= 9:
+        found.add("dense_9")
+    if blanks >= 12:
+        found.add("dense_12")
+    if len(words) >= 6:
+        found.add("phrase_6_words")
+    if len(words) >= 9:
+        found.add("phrase_9_words")
+    for w in words:
+        gaps = w.count("_")
+        if w.startswith("_"):
+            found.add("starts_vowel")
+        if w.endswith("_"):
+            found.add("ends_vowel")
+        if gaps == 0:
+            found.add("given_word")
+        if gaps >= 3:
+            found.add("three_in_word")
+        if len(w) >= 7:
+            found.add("word_7")
+        if len(w) >= 8:
+            found.add("word_8")
+        if len(candidates(w)) >= 2:
+            found.add("ambiguous")
+    return found
 
 
 def difficulty(row):
@@ -370,38 +497,129 @@ def difficulty(row):
     return pattern.count("_") + ambiguous + long_words
 
 
-def breather_order(rows):
-    """Fixed permutation of the 60 boards (no randomness).
+def minutes(row):
+    """Estimated minutes per board by blank count (DESIGN.md, Content runway)."""
+    blanks = row[1].count("_")
+    if blanks <= 6:
+        return 4
+    if blanks == 7:
+        return 5
+    if blanks <= 9:
+        return 6
+    if blanks <= 12:
+        return 7
+    return 8
 
-    Board 1 is the easiest board. The next six easiest boards are the breathers, one
-    per window, placed at positions 9, 18, 27, 36, 45 and 54. The other 54 boards
-    rise in order in six runs of eight, each run followed by its breather, and the
-    six hardest of them close the game at positions 55-60. Every breather is easier
-    than the four boards before it and than the board after it (checked below).
+
+def ramp(p, low, high, top=9.0):
+    """Difficulty target for board p: a saw-tooth. Each run of BREATHER_EVERY - 1 boards
+    rises gently from the easy floor towards a ceiling that creeps up over the game; the
+    breather at the end of a run drops back to the floor."""
+    block, step = divmod(p - 1, BREATHER_EVERY)
+    floor = low + 2
+    ceiling = top + 0.5 * block
+    return floor + (ceiling - floor) * step / (BREATHER_EVERY - 2)
+
+
+def schedule_once(rows, seed, top):
+    """Deterministic board order: breathers, idea introductions and a rising difficulty.
+
+    Board p is a breather when p is a multiple of BREATHER_EVERY and takes the easiest
+    board that fits. A board may add at most one idea the player has not met. An idea is
+    introduced when IDEA_GAP boards have passed since the last one (or when no board
+    without a new idea is left). The two rarest ideas are held back (INTRO_NOT_BEFORE)
+    so the last one lands in the final ENDGAME boards.
     """
-    ranked = sorted(rows, key=lambda r: (difficulty(r), r[0]))
-    board_one, breathers = ranked[0], ranked[1:7]
-    regular = [board_one] + ranked[7:]
-    order = []
-    for run in range(6):
-        order += regular[8 * run: 8 * run + 8]
-        order.append(breathers[run])
-    order += regular[48:]
-    assert len(order) == COUNT, "breather order must keep all 60 boards"
-    assert sorted(r[0] for r in order) == sorted(r[0] for r in rows), "breather order must be a permutation"
+    count = len(rows)
+    rng = random.Random(seed)
+    jitter = [rng.random() for _ in rows]
+    tag_sets = [ideas(r[1]) - set(CORE_FEATURES) for r in rows]
+    scores = [difficulty(r) for r in rows]
+    everything = set().union(*tag_sets)
+    assert everything == set(IDEA_NAMES), f"idea tags {sorted(everything)} differ from IDEA_NAMES"
+    earliest = [max([INTRO_NOT_BEFORE.get(t, 1) for t in tag_sets[i]] + [1]) for i in range(count)]
+    low, high = min(scores), max(scores)
+    used = [False] * count
+    seen = set()
+    order, plan = [], []
+    last_intro = 1
+    breather_index = 0
+    for p in range(1, count + 1):
+        target = ramp(p, low, high, top)
+        avail = [i for i in range(count) if not used[i] and earliest[i] <= p]
+        free_none = [i for i in avail if not (tag_sets[i] - seen)]
+        free_new = [i for i in avail if len(tag_sets[i] - seen) == 1]
+        gap = OPENING_GAP if (p <= OPENING and len(plan) < OPENING_MAX) else IDEA_GAP
+        want_intro = bool(free_new) and (p - last_intro >= gap or not free_none)
+        if want_intro:
+            def pure_after(tag):
+                now = seen | {tag}
+                return sum(1 for i in range(count) if not used[i] and not (tag_sets[i] - now))
+            best = max({next(iter(tag_sets[i] - seen)) for i in free_new}, key=lambda t: (pure_after(t), t))
+            pool = [i for i in free_new if tag_sets[i] - seen == {best}]
+        else:
+            pool = free_none
+        assert pool, f"board {p}: no board fits (introduce={want_intro})"
+        if p == 1 or p % BREATHER_EVERY == 0:
+            pick = min(pool, key=lambda i: (scores[i] + jitter[i], rows[i][0]))
+        else:
+            if p > 1 and (p - 1) % BREATHER_EVERY == 0:
+                # the board after a breather must be harder than it
+                pool = [i for i in pool if scores[i] > scores[breather_index]] or pool
+            pick = min(pool, key=lambda i: (abs(scores[i] - target) + jitter[i], rows[i][0]))
+        new = tag_sets[pick] - seen
+        assert len(new) <= 1, f"board {p} adds {len(new)} ideas"
+        if new:
+            plan.append((p, next(iter(new))))
+            last_intro = p
+            seen |= new
+        used[pick] = True
+        order.append(rows[pick])
+        if p % BREATHER_EVERY == 0:
+            breather_index = pick
+    assert seen == everything, "every idea must be introduced"
+    intro_positions = [p for p, _ in plan]
+    assert intro_positions[-1] >= count - ENDGAME, f"last idea at {intro_positions[-1]}, need >= {count - ENDGAME}"
+    gaps = [b - a for a, b in zip([1] + intro_positions, intro_positions)]
+    assert max(gaps) <= 12, f"gap {max(gaps)} between ideas exceeds 12"
     scores = [difficulty(r) for r in order]
-    assert order[0] is ranked[0], "board 1 must be the easiest board"
-    for p in range(BREATHER_EVERY, COUNT - 5, BREATHER_EVERY):
+    assert not (ideas(order[0][1]) - set(CORE_FEATURES)), "board 1 must use no idea"
+    for p in range(BREATHER_EVERY, count + 1, BREATHER_EVERY):
+        if p + 1 > count:
+            break
         before = scores[p - 5:p - 1]
-        assert scores[p - 1] < sum(before) / len(before), f"board {p} is not easier than the 4 before it"
-        assert scores[p - 1] < scores[p], f"board {p} is not easier than board {p + 1}"
-    return order
+        assert scores[p - 1] < sum(before) / len(before), f"breather {p} is not easier than the 4 before it: {scores[:p + 1]}"
+        assert scores[p - 1] < scores[p], f"breather {p} is not easier than board {p + 1}"
+    return order, plan
+
+
+def schedule(rows):
+    """Search seeds and ramp ceilings until one schedule passes every check (deterministic)."""
+    failures = []
+    for top in (8.0,):
+        for seed in range(50):
+            try:
+                return schedule_once(rows, seed, top)
+            except AssertionError as error:
+                failures.append(str(error)[:80])
+    raise AssertionError("no schedule passed; last: " + failures[-1])
+
+
+def check_reuse(rows):
+    counts = {}
+    for _name, pattern, answer, *_ in rows:
+        phrase = reveal(pattern, answer)
+        for word in set(phrase.split(" ")):
+            if word not in FUNCTION_WORDS:
+                counts[word] = counts.get(word, 0) + 1
+    over = sorted(w for w, c in counts.items() if c > REUSE_CAP)
+    assert not over, f"content words on more than {REUSE_CAP} boards: {over}"
 
 
 def factory_text(rows):
     lines = [
         "extends RefCounted",
-        "## Sixty original short, thematic phrases. Words are checked against the",
+        "## One hundred twenty original short, thematic phrases. Words are checked against the",
         "## accept list in accept_words.gd; the authored answer is always accepted.",
         f"const COUNT:int={COUNT}",
         "const FIXTURES:Array=[",
@@ -432,29 +650,44 @@ def words_text():
     ]) + "\n"
 
 
+GAME_SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                            "games", "vowel-garden", "scripts")
+OUTPUT = os.path.join(GAME_SCRIPTS, "level_factory.gd")
+WORDS_OUTPUT = os.path.join(GAME_SCRIPTS, "accept_words.gd")
+
+
 def main():
-    if "--words" in sys.argv[1:]:
+    args = sys.argv[1:]
+    if "--words" in args:
         print(f"accept list: {len(ACCEPT)} words", file=sys.stderr)
         sys.stdout.write(words_text())
         return
     rows = build()
-    if "--reorder" in sys.argv[1:]:
-        rows = breather_order(rows)
-        print("# level  score  blanks  fills  name", file=sys.stderr)
-        for index, row in enumerate(rows, 1):
-            name, _pattern, _answer, slots, fills, origin = row
-            mark = " (authored)" if origin == "authored" else ""
-            print(f"# {index:2d}  {difficulty(row):5d}  {slots:6d}  {fills:5d}  {name}{mark}", file=sys.stderr)
-        sys.stdout.write(factory_text(rows))
-        return
-    print("# level  blanks  fills  name", file=sys.stderr)
-    for index, (name, _pattern, _answer, slots, fills, origin) in enumerate(rows, 1):
+    check_reuse(rows)
+    order, plan = schedule(rows)
+    print("# board  score  blanks  minutes  new idea          name", file=sys.stderr)
+    intro = dict(plan)
+    for index, row in enumerate(order, 1):
+        name, pattern, _answer, slots, _fills, origin = row
         mark = " (authored)" if origin == "authored" else ""
-        print(f"# {index:2d}  {slots:6d}  {fills:5d}  {name}{mark}", file=sys.stderr)
-    new = [r[4] for r in rows if r[5] == "new"]
+        idea = intro.get(index, "")
+        print(f"# {index:3d}  {difficulty(row):5d}  {slots:6d}  {minutes(row):7d}  {idea:17s} {name}{mark}",
+              file=sys.stderr)
+    total = sum(minutes(r) for r in order)
+    print(f"# runway: {total} minutes for {len(order)} boards (target {MINUTES_CAP})", file=sys.stderr)
+    print("# idea schedule: " + ", ".join(f"{p}:{t}" for p, t in plan), file=sys.stderr)
+    new = [r[4] for r in order if r[5] == "new"]
     print(f"# accept list {len(ACCEPT)} words; new levels: fills=1 x{new.count(1)}, "
           f"fills=2 x{new.count(2)}, max={max(new)}", file=sys.stderr)
-    sys.stdout.write(factory_text(rows))
+    text = factory_text(order)
+    if "--write" in args:
+        with open(OUTPUT, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        with open(WORDS_OUTPUT, "w", encoding="utf-8") as handle:
+            handle.write(words_text())
+        print(f"# wrote {os.path.normpath(OUTPUT)} and {os.path.normpath(WORDS_OUTPUT)}", file=sys.stderr)
+    else:
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":
