@@ -4,8 +4,8 @@
 
 A quiet street-level puzzle: the player reads a city from every side and places each height
 once per row and column. The promise is calm agency. Every move answers immediately, errors
-are explained in words, and nothing hurries the player. No timer, streak, ad, login or health
-claim. Accessible to adults 40+ by clear contrast, large targets and adjustable motion, not by
+are explained in words, and nothing hurries the player. No timer, guilt-based streak, ad, login
+or health claim. Today's board keeps a forgiving day streak (see Hints, daily board and badges). Accessible to adults 40+ by clear contrast, large targets and adjustable motion, not by
 simplified or "senior" styling.
 
 **Three adjectives:** architectural · spacious · legible.
@@ -93,8 +93,8 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 | --- | --- | --- |
 | Idle | `surface` | "·" |
 | Selected | `selected` fill, 3 px `ink` border | label ends ", selected" |
-| Peer | `peer` fill (same row or column as selected) | none |
-| Given | `surface_alt`, disabled | label ends ", given" |
+| Peer | `peer` fill (same row or column as selected) | label ends ", same row or column as selected" |
+| Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |
 | Conflict | error text; selected square shakes once when a conflict first appears | rule sentence |
 | Completed line | transient glow wave on that line only (no persistent mark) | none |
 | Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete!" |
@@ -169,3 +169,101 @@ Game state never waits on motion: the entry is applied before any tween starts.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Adults 40+ get a calm, untimed 4x4 skyline puzzle they can finish at their own pace, with one
+new board each day, and nothing to buy (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the edge clues and any given heights
+        |
+        v
+decide: tap an empty square (_select) ---------------+
+        |                                             |
+        v                                             |
+act: tap a height 1-4 (_enter), Erase (0),            |
+     Undo, Restart, or Hint (_hint)                   |
+        |                                             |
+        v                                             |
+feedback: status line, pop/shake on a conflict,       |
+     sweep when a row or column settles               |
+        |                                             |
+        v                                             |
+solve: every height and clue matches -> "Complete!"   |
+        |                                             |
+        v                                             |
+next: Next puzzle (_next), or Today's board  <--------+
+     (_toggle_daily); the journey stays where it was
+```
+
+## Level plan
+
+All 60 journey boards are 4x4 (`scripts/level_factory.gd`). Every board has exactly one
+solution (checked once by exhaustive search on this data; not part of the test suite).
+
+| Levels | Boards | Edge clues | Givens | What changes |
+| --- | --- | --- | --- | --- |
+| 1–6 | 6 | 7–13 | 0, except level 3 has 2 | Clue-only logic. Level 1 already has 5 blank edges. Level 3 is the most generous board in the set (13 clues, 2 givens, 3 blanks). |
+| 7–24 | 18 | 9 | 1 on every board | One given fixed on each board, with 9 clues. The longest run of one setting. |
+| 25–42 | 18 | 8 | 0 | Clue-only logic with 8 clues (8 blanks). |
+| 43–60 | 18 | 6–7 | 0 | Fewest clues; level 60 has 6. |
+
+**Rules and twists, in order of first appearance:**
+- Row and column uniqueness and visibility clues: level 1, from the first board.
+- Blank (omitted) edge clues: level 1 (5 blanks); across the set, 3 to 10 blanks per board.
+- Given heights: first on level 3, combined with 13 clues and 3 blanks. Givens are never
+  introduced alone; they then run as one per board from level 7 to 24, and are gone from 25.
+- Combined use: levels 1–6 mix clues with blanks; levels 7–24 add the single given to 9 clues.
+
+**Breathers:** none. The order steps down in clue count (about 9, then 8, then 7) and does
+not return to an easier board every 8–10 levels. Level 3 looks easier on paper, but levels 4–6
+go straight back to 7–9 clues. Nothing in this pass changes the levels.
+
+**Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), each 2 or 3 words and
+8 to 16 characters long (average 12.4).
+
+## Content runway
+
+- Journey boards: 60. The daily board draws from the same 60, so it adds no new boards.
+- Estimate: about 6 minutes per board. **Unmeasured**; based on 6–13 clues on a 4x4 grid.
+- 60 boards × 6 min = 360 min, about **6 hours**.
+- Checklist target: 10 hours at 15 min per day. **6 hours falls short by about 4 hours.** To
+  reach 10 hours at the same estimate, the game needs about 100 boards.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): free and unlimited. The first press
+  is a nudge: a wrong height is named and pulsed, otherwise the empty square with the fewest
+  possible heights is highlighted with a sentence explaining why. A second press on the same
+  board fills in that one square through the normal move path, so Undo works. Reveals are
+  counted per board on this device and shown on the solve message ("Solved with N hints.").
+  They are never scored or penalised.
+- **Today's board** (`scripts/daily.gd`): `Daily.index_for(today, 60)` picks the same board for
+  everyone on a date. The button sits under Previous/Next and reads "Back to my boards" while
+  open. Opening it does not change the journey level, unlocks or badges. Today's entries are
+  kept in memory for the day only: they are not saved, so a relaunch starts today's board blank.
+  The label shows `Daily.status_text`. A solve calls `Daily.record_solve`.
+- **Streak**: the forgiving day streak from `Daily`. One missed day keeps it; two or more
+  start a new one. The label mentions it only from a 2-day streak. No countdown or guilt text.
+- **Badges** (`scripts/milestones.gd`): each new journey solve calls `Milestones.record`.
+  Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and all 60 (Every Board).
+  The heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ".
+  Daily solves do not count towards badges.
+
+## Events
+
+No analytics are collected. Measurement uses App Store Connect and Play Console reports only.
+The game has no event system, so nothing below is sent anywhere. Each moment is marked where it
+happens in code:
+
+| Event | Where it happens |
+| --- | --- |
+| First launch | `scripts/main.gd` `_ready()`; `Progress.load_saved()` returns a fresh state when no save exists (`scripts/progress.gd`). |
+| Level start | `scripts/main.gd` `_load_level()`, called from `_ready`, `_next`, `_previous` and `_toggle_daily`. |
+| Level solve | `scripts/main.gd` `_set_entry()` when `solved_now` is true, which calls `_record_solve()` (`Milestones.record` for the journey, `Daily.record_solve` for today's board). |
+| Level quit | No quit action exists in the game. The last save happens in `_save()` after each move. |
+| Hint | `scripts/main.gd` `_hint()`; `HintLog.step` returns "nudge" or "reveal", and a reveal is counted by `HintLog.add`. |
+| Daily play | `scripts/main.gd` `_toggle_daily()` when today's board opens; the solve is in `_record_solve()`. |
