@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Colour tokens, mirrored in games/skyline-steps/DESIGN.md. Drawn from the icon:
 # night navy ink, amber and orange accents, cream paper.
@@ -33,6 +35,7 @@ var heading: Label
 var progress_label: Label
 var feedback: Label
 var undo_button: Button
+var hint_button: Button
 var prev_button: Button
 var next_button: Button
 var reduced_motion_toggle: CheckButton
@@ -191,6 +194,9 @@ func _build_ui() -> void:
     actions.add_child(undo_button)
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one height."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
@@ -230,6 +236,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
@@ -263,7 +270,13 @@ func _select(index: int) -> void:
     _refresh()
 
 func _enter(digit: int) -> void:
-    if selected < 0 or int(state["entries"][selected]) == digit:
+    if selected < 0:
+        return
+    _set_entry(selected, digit)
+
+## The one move path for typed heights and Hint reveals (undoable, saved, celebrated).
+func _set_entry(index: int, digit: int) -> void:
+    if index < 0 or int(state["entries"][index]) == digit:
         return
     var was_conflict: bool = _is_conflict(Rules.status(level, state["entries"]))
     var was_solved: bool = Rules.complete(level, state["entries"])
@@ -271,7 +284,7 @@ func _enter(digit: int) -> void:
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.update(state, selected, digit):
+    if not Progress.update(state, index, digit):
         history.pop_back()
         return
     _save()
@@ -281,10 +294,10 @@ func _enter(digit: int) -> void:
         motion.sweep(cells)
         return
     if _is_conflict(Rules.status(level, state["entries"])) and not was_conflict:
-        motion.shake(cells[selected])
+        motion.shake(cells[index])
     var fresh_lines: Array = _new_lines(lines_before, _resolved_lines())
     if fresh_lines.is_empty():
-        motion.pop(cells[selected])
+        motion.pop(cells[index])
     for ids in fresh_lines:
         var line_cells: Array = []
         for id in ids:
@@ -335,16 +348,47 @@ func _new_lines(before: Dictionary, after: Dictionary) -> Array:
 func _is_conflict(message: String) -> bool:
     return message.begins_with("Each row") or message.begins_with("A complete")
 
+## Hint: the first press names the clue or line that narrows the next square (or a
+## wrong height); the second press on the same board fills in that one square
+## through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", INK)
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", INK)
+
 func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
     state["entries"] = Rules.blank(level)
+    HintLog.reset_pending()
     _save()
     _refresh()
     motion.stagger_in(cells)
@@ -401,13 +445,17 @@ func _refresh() -> void:
             3 if id == selected else 1)
     progress_label.text = "%d of 16 squares filled" % filled
     var message: String = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        message += " " + HintLog.solved_note(str(int(state["level"])))
     feedback.text = message
     var color: Color = INK
-    if Rules.complete(level, state["entries"]):
+    if solved:
         color = SUCCESS
     elif _is_conflict(message):
         color = ERROR
     feedback.add_theme_color_override("font_color", color)
+    hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     prev_button.disabled = int(state["level"]) == 0
     next_button.disabled = not Progress.can_advance(state)
