@@ -137,7 +137,7 @@ Timings use the shared `motion.gd` module without change.
 
 ## Promise
 
-Nurikabe Bay gives players 60 solver-checked island puzzles with no timer and no penalty, so adults 40+ who enjoy careful reasoning can solve one calm bay at a time (adults 40+; primary band to test: 50–64, unverified).
+Nurikabe Bay gives players 100 solver-checked island puzzles with no timer and no penalty, so adults 40+ who enjoy careful reasoning can solve one calm bay at a time (adults 40+; primary band to test: 50–64, unverified).
 
 ## Core loop
 
@@ -160,40 +160,74 @@ Nurikabe Bay gives players 60 solver-checked island puzzles with no timer and no
 
 ## Level plan
 
-Source: `scripts/level_factory.gd` (60 fixtures; every board is proven to have one solution).
+Source: `scripts/level_factory.gd` (100 fixtures), written by `python3 tools/levelgen/nurikabe-bay.py --write`
+(seed 20261129, deterministic). The generator proves each board has exactly one solution, rejects
+boards equal under the 8 rotations and reflections, and runs the idea-plan and breather checks
+before writing. Tests re-check every board.
 
-| Bays | Board | Clues per board | Island squares | Largest clue |
+| Bays | Board | Clues per board | Island squares | Solver score |
 |---|---|---|---|---|
-| 1–14 | 4×4 | 2–4 | 5–7 | 2–5 |
-| 15–48 | 5×5 | 3–4 | 9–11 | 3–7 |
-| 49–60 | 6×6 | 4–6 | 12–15 | 3–6 |
+| 1–27 | 4×4 | 2–3 | 5–6 | 21–126 |
+| 28–63 | 5×5 | 4–5 | 9–10 | 33–292 |
+| 64–100 | 6×6 | 5–6 | 12–16 | 41–1858 |
 
-- **Introduce, test, combine: not met.** The order is set by board size (ascending bands) and then by solver effort with breathers, not by rule. All four rules (island size, one number per island, connected sea, no 2×2 all-sea block) apply from bay 1, and none is taught on its own first. A rule-by-rule order is a follow-up, not something this pass changes.
-- **Breathers: placed at bays 9, 18, 27, 36, 45 and 54** (QA checklist L6). Difficulty score = solver effort: the search nodes of the full exhaustive solver search (row-major, land before sea, each partial board checked by the rules, no early stop). It is the same count as `difficulty()` in `tools/levelgen/nurikabe-bay.py`, and `tests/test_breathers.gd` recomputes it in GDScript. Size bands stay ascending: bays 1–14 are 4×4, 15–48 are 5×5, 49–60 are 6×6. Within each band the easiest boards fill the breather slots, and the rest rise by score. Bay 1 is the easiest board of the first band (Quiet Inlet, 25 nodes), because the old bay 1 (Shell Cove, 46 nodes) was not among the three easiest. Each breather scores below the mean of up to four earlier boards in its band and below the next board:
-  - bay 9 Moss Shore 29 (earlier 46, 53, 89, 95; next 108)
-  - bay 18 Lantern Inlet 35 (earlier 75, 76, 90; next 90)
-  - bay 27 Salt Meadow 63 (earlier 148, 151, 158, 163; next 173)
-  - bay 36 Heron Bank 69 (earlier 205, 237, 278, 302; next 321)
-  - bay 45 Calm Lagoon 72 (earlier 475, 529, 533, 535; next 675)
-  - bay 54 Long Lagoon 88 (earlier 212, 438, 455, 493; next 832)
-  
-  The score is a solver-effort proxy, not playtest data. Nothing here has been playtested. The order was applied with `python3 tools/levelgen/nurikabe-bay.py --reorder`, which changes only the order of the 60 fixtures (contents checked before writing). No board was renamed, and no test pins a board's index to its content.
-- **Names:** 60 distinct names, all two words except "Fern Hollow Bay" (bay 33) and "Sea Lantern Cove" (bay 37). `tests/test_levels.gd` checks that names are unique.
-- **Duplicates:** `tests/test_level_symmetry.gd` checks the 60 boards under the 8 rotations and reflections. All 60 are distinct. Clue numbers are island sizes and are never relabelled.
+- **Ideas, one at a time (QA L5, G6).** An idea is either a solving technique a board *requires*
+  (the deduction solver cannot finish the board without it) or a visible feature (board size, a clue
+  of 1, many islands, a dense answer, a big clue). `scripts/level_plan.gd` computes each board's tags
+  from its clues; `tests/test_level_plan.gd` checks that board 1 uses only the core, each board adds
+  at most one new idea, a new idea arrives every 12 boards, and the last one lands at board 88 or later.
+  The schedule is fixed in the generator (`FORCED`):
+
+| Bay | Idea | Meaning |
+|---|---|---|
+| 1 | `core` | the basic island rule (finished islands, one open neighbour, exact fit, no 2×2 sea, connected sea) |
+| 4 | `ones` | a clue of 1: a one-square island |
+| 16 | `reach` | a square no numbered island can reach is sea |
+| 28 | `size5` | a 5×5 bay |
+| 40 | `many` | five or more numbered islands |
+| 52 | `between` | a square touching two different islands is sea |
+| 64 | `size6` | a 6×6 bay |
+| 76 | `dense` | the answer is at least 42% island |
+| 88 | `big` | a clue of 6 or more |
+
+  "Many islands" follows the 5×5 bay because most 5×5 and 6×6 boards have five or more islands.
+  Six of the nine ideas are used again on one of the next two bays (a preference, not a check).
+- **Breathers (QA L6)** at bays 9, 18, 26, 36, 45, 54, 62, 72, 81, 90 and 99 (26 and 62 move one bay
+  earlier because 27 and 63 end a size band). Difficulty score = solver effort: the search nodes of
+  the full exhaustive solver search (row-major, land before sea, each partial board checked by the
+  rules, no early stop), the same count as `difficulty()` in the generator and `tests/test_breathers.gd`.
+  Each breather scores below the mean of up to four earlier boards in its band and below the next board:
+  - bay 9 Gannet Point: 21 (next 48)
+  - bay 18 Ash Harbor: 33 (next 63)
+  - bay 26 Skiff Cove: 57 (next 126)
+  - bay 36 Sunken Dune: 33 (next 62)
+  - bay 45 Boathouse Reach: 51 (next 88)
+  - bay 54 Lamp Isle: 72 (next 145)
+  - bay 62 Lark Reach: 101 (next 292)
+  - bay 72 Gull Crossing: 41 (next 198)
+  - bay 81 Frost Reach: 140 (next 351)
+  - bay 90 Willowmere: 227 (next 714)
+  - bay 99 Lugger Harbor: 474 (next 1858)
+
+  Between breathers the pick rises gently through the band's pool. The score is a solver-effort
+  proxy, not playtest data.
+- **Names:** 100 distinct names (shores, bays, islands), checked by `tests/test_levels.gd`.
+- **Duplicates:** `tests/test_level_symmetry.gd` checks the 100 boards under the 8 rotations and
+  reflections. All 100 are distinct.
 
 ## Content runway
 
 Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 min per bay.
 
-- 14 × 2 min + 34 × 5 min + 12 × 10 min = 318 min, about **5.3 hours** of content.
-- Checklist target: 10 hours at 15 min per day. **Falls short by about 4.7 hours.**
-- Today's board repeats the same 60 bays, so it adds no new content. Each bay comes up once every 60 days.
+- 27 × 2 min + 36 × 5 min + 37 × 10 min = 604 min, about **10.1 hours** of content, meeting the
+  L7 target of 10 hours at 15 min per day.
+- Today's board repeats bays from the same 100, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a mistake is named first ("This sea square is part of an island"). Otherwise the first press nudges toward the next forced square (a numbered island with one open square left, a square no island can reach, and so on). A second press on the same board fills in that one square through the normal undoable tap. Hints are free and unlimited. The count of reveals is kept per bay on the device and shown as "Solved with N hints." after the solve, never scored.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd`): the same bay for everyone on a given date, from `Daily.index_for`. Pressing **Today's board** swaps to that bay on a copy of the journey save; the journey save is never written while it is open. **Back to my boards** returns to the journey bay with its saved position and unlocks unchanged. Hints on today's board use the key `daily-YYYY-MM-DD`. A solve calls `Daily.record_solve` and updates the status line ("Today's board is solved." plus a streak after two days). One missed day keeps the streak; two or more restart it. A daily solve earns no journey badge.
-- **Badges** (`scripts/milestones.gd`): each journey bay solved counts once. Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and all 60 (Every Board). The line under the heading shows earned badges and the next goal, for example "9 more boards to the First Ten badge."
+- **Badges** (`scripts/milestones.gd`): each journey bay solved counts once. Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and all 100 (Every Board). The line under the heading shows earned badges and the next goal, for example "9 more boards to the First Ten badge."
 - **Undo** also takes back the unlock of a bay that the undone move solved, so Next never skips an unsolved bay.
 
 ## Events
