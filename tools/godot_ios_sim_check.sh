@@ -9,7 +9,7 @@
 # that many changing moves through its touch path and prints
 # "QA_AUTOPLAY_DONE moves=N" and writes user://qa_autoplay_done.txt), then saves a screenshot to
 # games/<slug>/docs/screenshots/ios-sim.png. Build files stay on the SSD and are
-# deleted afterwards. The copied preset gets a placeholder team ID only so the
+# deleted afterwards (even on failure). The copied preset gets a placeholder team ID only so the
 # exporter runs; nothing is signed and the repo's presets are not modified.
 # Godot 4.7.2's simulator slice is x86_64-only, so the app is built for x86_64
 # and runs under Rosetta on an iOS 18.5 simulator (iOS 26 refuses x86_64 apps).
@@ -19,8 +19,15 @@ slug=${1:?usage: godot_ios_sim_check.sh <slug> [moves]}
 moves=${2:-20}
 repo=${0:A:h:h}
 godot=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
+# Build files never go on the system disk: they live on the SSD and are
+# removed on every exit (a build needs about 0.9 GB while it runs). Builds made
+# on other volumes installed but were refused at launch (EPERM), so stay here.
 root=/Volumes/SSD/merge-grid-sim
+if (( $(df -k /Volumes/SSD | awk 'NR==2{print $4}') < 950000 )); then
+  echo "SIM_FAIL under 0.95 GB free on /Volumes/SSD; free space first"; exit 1
+fi
 work=$root/$slug
+trap 'rm -rf $work/xc $work/dd $work/project' EXIT
 device_name="Merge Grid QA iPhone iOS18"
 device_type="com.apple.CoreSimulator.SimDeviceType.iPhone-16e"
 runtime="com.apple.CoreSimulator.SimRuntime.iOS-18-5"
@@ -72,6 +79,7 @@ mkdir -p $out
 xcrun simctl io $udid screenshot --type=png $out/ios-sim.png > /dev/null 2>&1
 done_line=$( [[ -s $marker ]] && print -r -- "QA_AUTOPLAY_DONE $(cat $marker)" || true )
 xcrun simctl terminate $udid $bundle 2>/dev/null || true
+xcrun simctl uninstall $udid $bundle 2>/dev/null || true
 cp $log $out/ios-sim.log 2>/dev/null || true
 rm -rf $work/xc $work/dd $work/project
 if [[ -z $done_line ]]; then
