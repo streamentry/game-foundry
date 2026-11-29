@@ -552,9 +552,33 @@ def shipped_keys() -> set:
     return keys
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Sorrel Walk", "Tansy Lane", "Pimpernel Path", "Teasel Stile", "Cowslip Hedge",
+    "Foxglove Pond", "Wagtail Bench", "Quince Gable", "Lupin Trellis", "Heron Glade",
+    "Sedge Steps", "Iris Bridge", "Yarrow Corner", "Almond Mill", "Acorn Hillock",
+    "Teal Bower", "Beech Wicket", "Rosehip Nook", "Ivy Common", "Snowdrop Terrace",
+    "Thyme Paddock", "Nettle Patch", "Wren Ridge", "Hawthorn Garden", "Elder Grove",
+    "Fennel Dell", "Chicory Path", "Gorse Lane", "Dunnock Stile", "Plum Hedge",
+    "Shadow Pond", "Lilac Bench", "Oak Gable", "Clematis Trellis", "Starling Glade",
+    "Rushy Steps", "Violet Bridge", "Parsley Corner", "Hollyhock Mill", "Bluebell Hillock",
+    "Pear Bower", "Moth Wicket", "Lavender Nook", "Hazel Common", "Marigold Terrace",
+    "Meadow Paddock", "Dandelion Patch", "Gull Ridge", "Cedar Garden", "Linnet Grove",
+    "Aster Dell", "Sage Path", "Cobweb Lane", "Dogrose Stile", "Crocus Hedge",
+    "Burdock Pond", "Vetch Bench", "Chestnut Gable", "Clover Trellis", "Mallow Glade",
+]
+
+
 def fresh(seed: int, count: int, out: Path | None) -> int:
     started = time.time()
     shipped = shipped_keys()
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        sys.stderr.write("FRESH_NAMES contains duplicates\n")
+        return 1
+    name_pool = [name for name in FRESH_NAMES if name not in set(pick_names(COUNT))]
+    if len(name_pool) < count:
+        sys.stderr.write("not enough unused fresh names: need %d, have %d\n" % (count, len(name_pool)))
+        return 1
     pool, _coverage = build_pool()
     candidates = [c for c in pool if c["key"] not in shipped]
     rng = random.Random(seed)
@@ -572,8 +596,11 @@ def fresh(seed: int, count: int, out: Path | None) -> int:
         seen.add(key)
         verified.append(c)
     shipped_duplicates = sum(1 for c in picked if canonical(c["dots"], c["givens"]) in shipped)
+    for c, name in zip(verified, name_pool):
+        c["name"] = name
     if out is not None:
-        boards = [{"dots": c["dots"], "givens": c["givens"], "solution": c["solution"]} for c in verified]
+        boards = [{"name": c["name"], "dots": c["dots"], "givens": c["givens"], "solution": c["solution"]}
+                  for c in verified]
         out.write_text(json.dumps(boards), encoding="utf-8")
     seconds = round(time.time() - started, 1)
     print("FRESH renzoku-meadow seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%s" % (

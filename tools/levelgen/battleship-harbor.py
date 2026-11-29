@@ -430,6 +430,25 @@ def build():
     raise SystemExit("schedule failed after 300 attempts: %s" % last)
 
 
+# Names for fresh boards only, in order, skipping every shipped name. Hand-written harbour
+# names, not NAME_FIRST x NAME_SECOND recombinations.
+FRESH_NAMES = [
+    "Lighthouse Steps", "Gannet Landing", "Mussel Slip", "Brine Wharf", "Tallow Quay",
+    "Dinghy Cove", "Pilot House Quay", "Ferry Jetty", "Shingle Berth", "Seal Reach",
+    "Cormorant Pier", "Fishmarket Quay", "Net Loft Wharf", "Bollard Cove", "Heron Slip",
+    "Kittiwake Reach", "Shearwater Quay", "Sailmaker Lane", "Cannery Pier", "Ebb Mooring",
+    "Lobster Quay", "Oyster Jetty", "Sandy Berth", "Drift Reach", "Ropewalk Wharf",
+    "Winch Cove", "Dogfish Slip", "Starboard Pier", "Mizzen Quay", "Anchorage Lane",
+    "Puffin Jetty", "Limestone Wharf", "Murre Cove", "Marram Berth", "Compass Reach",
+    "Breakwater Pier", "Shell Mooring", "Tideway Slip", "Herring Quay", "Harpoon Wharf",
+    "Kestrel Bay", "Captains Berth", "Skerry Pier", "Eel Reach", "Sheltered Berth",
+    "Quiet Mooring", "Sunken Wharf", "Pebble Slip", "Wrack Cove", "Rudder Quay",
+    "Clipper Reach", "Schooner Pier", "Plover Berth", "Mooring Lane", "Limpet Bay",
+    "Driftline Wharf", "Starling Jetty", "Moorhen Quay", "Curlew Cove", "Sea Thrift Slip",
+    "Mariner Berth", "Tiller Reach", "Harbour Lantern", "Smuggler Cove",
+]
+
+
 def name_boards(rng):
     pool = ["%s %s" % (a, b) for a in NAME_FIRST for b in NAME_SECOND]
     rng.shuffle(pool)
@@ -585,7 +604,9 @@ def fresh_main(argv):
     shipped_keys = {canonical(frozenset(e[4])) for e in shipped}
     shipped_names = {e[0] for e in shipped}
     picked, solver = fresh_pick(seed, count, shipped_keys)
-    names = [n for n in name_boards(random.Random(seed)) if n not in shipped_names]
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    names = [n for n in FRESH_NAMES if n not in shipped_names]
     if len(names) < len(picked):
         raise SystemExit("not enough unused names")
     entries = [(name, c["rows"], c["cols"], [tuple(x) for x in c["clues"]], c["solution"])

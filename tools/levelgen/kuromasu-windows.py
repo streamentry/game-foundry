@@ -719,6 +719,12 @@ def fresh_boards(seed, count):
     sides = (4, 5, 6, 7)
     wanted = {n: count // len(sides) + (1 if i < count % len(sides) else 0)
               for i, n in enumerate(sides)}
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    shipped_names = {name for group in NAMES.values() for name in group}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(name_pool)))
     boards = []
     duplicates = 0
     attempts = 0
@@ -737,11 +743,30 @@ def fresh_boards(seed, count):
                 duplicates += 1
                 continue
             seen.add(key)
-            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1), "size": n,
+            boards.append({"name": name_pool[len(boards)], "size": n,
                            "clues": [[p, v] for p, v in sorted(clues.items())],
                            "solution": mask_of(black)})
             made += 1
     return boards, duplicates, attempts
+
+
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Window Seat", "Lattice Sill", "Sun Porch", "Quiet Sash", "Gable Pane",
+    "Hall Transom", "Mullion Row", "Leaded Light", "Ivy Window", "Pantry Sash",
+    "Oriel Corner", "Balcony Pane", "Dormer Sill", "Garret Light", "Bay Casement",
+    "Ribbed Glass", "Lamp Window", "Hayloft Pane", "Crooked Sash", "Ledge Window",
+    "Cottage Pane", "Tiled Sill", "Kitchen Sash", "Quiet Oriel", "Morning Pane",
+    "Dove Window", "Greenhouse Pane", "Tallow Sash", "Hushed Window", "Wicker Sill",
+    "Street Oriel", "Harbour Sash", "Cellar Glass", "Rainy Pane", "Snug Transom",
+    "Wood Casement", "Lantern Sash", "Muntin Row", "Frosted Sill", "Tower Window",
+    "Vestry Pane", "Solar Glass", "Brick Sash", "Marsh Pane", "Starlit Sash",
+    "Bell Window", "Chapel Sill", "Meadow Glass", "Hillside Sash", "Ferry Window",
+    "Orchard Pane", "Pebble Sill", "Terrace Sash", "Shingle Pane", "Foxglove Sill",
+    "Juniper Glass", "Parchment Sash", "Morning Oriel", "Canal Window", "Limewash Sill",
+    "Smoked Pane", "Copper Sash", "Sundial Sill", "Harbor Oriel", "Fern Transom",
+    "Shutter Lane",
+]
 
 
 def fresh_main(argv):

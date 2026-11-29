@@ -528,6 +528,25 @@ def verify_fresh(level, key_seen):
     return True
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Pigeon Parapet", "Gable Walk", "Dormer Row", "Weathercock", "Attic Steps",
+    "Chimney Pots", "Slate Quarter", "Cupola Hill", "Crane Yard", "Lift Shaft Row",
+    "Skylight Court", "Terracotta Stair", "Rooftop Lanterns", "Bridge Stair", "Mansard Row",
+    "Lamp Terrace", "Parapet Walk", "Turret Lane", "Water Tower Row", "Cable Car Steps",
+    "Sundial Quarter", "Brickwork Hill", "Sparrow Ledge", "Kestrel Tower", "Copper Stair",
+    "Iron Stair", "Glazier Row", "Rivet Street", "Lantern Court", "Harbour Ledge",
+    "Cornice Walk", "Terrace Nine", "Hillside Stacks", "Morning Parapet", "Gantry Steps",
+    "Hoist Court", "Garret Row", "Balcony Walk", "Bell Lane", "Orchard Ledge",
+    "Rain Gutter Row", "Gutter Lane", "Cloud Stair", "Minaret Steps", "Pergola Row",
+    "Stair Eleven", "Tenement Row", "Sunshade Court", "Flagpole Hill", "Dome Terrace",
+    "Ropewalk", "Pinnacle Road", "Signal Stair", "Kiln Terrace", "Brewery Heights",
+    "Mosaic Steps", "Shutter Row", "Lantern Heights", "Hatchway Lane", "Tower Ladder",
+    "Quay Lantern", "Canal Steps", "Foghorn Hill", "Lamp Ledge", "Ridge Walk",
+    "Crossbeam Court", "Ironwork Stair", "Dusk Terrace", "Gilded Spire", "Bannister Row",
+]
+
+
 def fresh_main(argv):
     def option(name, default):
         return argv[argv.index(name) + 1] if name in argv else default
@@ -544,6 +563,11 @@ def fresh_main(argv):
 
     started = time.time()
     shipped = shipped_keys()
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        sys.stderr.write("FRESH_NAMES contains duplicates\n")
+        return 1
+    shipped_names = set(NAMES)
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
     rng = random.Random(seed)
     found = build_candidates(rng, set(INTRO.values()), set(), shipped, want=max(100, count * 5))
     made, made_keys = [], set()
@@ -560,14 +584,17 @@ def fresh_main(argv):
 
     boards = []
     verified = 0
-    for level, tags, score in made:
+    for index, (level, tags, score) in enumerate(made):
         ok = verify_fresh(level, shipped)
         verified += ok
-        boards.append({"name": None, "side": level["side"], "givens": level["givens"],
+        name = name_pool[index] if index < len(name_pool) else None
+        boards.append({"name": name, "side": level["side"], "givens": level["givens"],
                        "solution": level["solution"], "verified": ok, "tags": tags,
                        "nodes": score})
     shipped_duplicates = sum(1 for _level, _tags, _s in made
                              if canonical(_level["side"], dict(_level["givens"])) in shipped)
+    named = sum(1 for board in boards if board["name"] is not None)
+    name_reuse = sum(1 for board in boards if board["name"] in shipped_names)
 
     if out is not None:
         Path(out).write_text(json.dumps({"slug": "skyline-steps", "seed": seed,
@@ -575,7 +602,9 @@ def fresh_main(argv):
     seconds = time.time() - started
     print("FRESH skyline-steps seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
           % (seed, len(made), verified, shipped_duplicates, seconds))
-    return 0 if len(made) == verified == count and shipped_duplicates == 0 else 1
+    ok = (len(made) == verified == count and shipped_duplicates == 0
+          and named == len(made) and name_reuse == 0)
+    return 0 if ok else 1
 
 
 def main():

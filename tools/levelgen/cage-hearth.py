@@ -630,6 +630,24 @@ def parse_all(text):
     return entries
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Bellows Lane", "Flint Corner", "Hob Shelf", "Grate Stair", "Coal Scuttle",
+    "Ember Yard", "Pipe Smoke", "Warming Pan", "Rafter Room", "Lamp Wick",
+    "Hearth Stone", "Wood Pile", "Log Basket", "Sooty Chimney", "Brazier Court",
+    "Firelight Row", "Ashbox Lane", "Kettle Corner", "Cauldron Yard", "Taper Stick",
+    "Tinder Box", "Soup Pot", "Brass Fender", "Tea Tin", "Fireside Hour",
+    "Snug Corner", "Peat Stack", "Dresser Shelf", "Mulled Cider", "Chestnut Roast",
+    "Winter Lamp", "Hearthside", "Bread Oven", "Quilt Corner", "Stoker Row",
+    "Cinder Stair", "Kindle Court", "Smoke Hole", "Warm Pantry", "Rosehip Tea",
+    "Oak Stove", "Hob Gate", "Fender Lane", "Woodshed Yard", "Glowing Coals",
+    "Parlour Fire", "Chimney Sweep", "Snuffer Hall", "Dusk Hearth", "Stoke Lane",
+    "Iron Kettle", "Lamplit Parlour", "Kiln Room", "Mantle Shelf", "Bramble Logs",
+    "Candle Ledge", "Winter Hearth", "Hob Lantern", "Firebrick Yard", "Lantern Hob",
+    "Heat Room",
+]
+
+
 def fresh(seed, count=20, out=None):
     """Make `count` new boards from `seed` with the shipped builder and checks.
 
@@ -655,9 +673,12 @@ def fresh(seed, count=20, out=None):
         index = round(i * (len(pool) - 1) / max(1, count - 1))
         if index not in picks:
             picks.append(index)
-    free = [name for name in NAMES if name not in shipped_names]
-    reused = max(0, count - len(free))
-    names = (free + [name for name in NAMES if name in shipped_names])[:count]
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    taken = shipped_names | set(NAMES) | set(ORIGINAL_NAMES)
+    names = [name for name in FRESH_NAMES if name not in taken][:count]
+    if len(names) < len(picks):
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (len(picks), len(names)))
     boards = [{"name": names[i], "cages": pool[p]["level"]["cages"],
                "solution": pool[p]["level"]["solution"]} for i, p in enumerate(picks)]
     made = len(boards)
@@ -670,7 +691,6 @@ def fresh(seed, count=20, out=None):
         keys.add(key)
         verified += 1 if ok else 0
     shipped_duplicates = sum(1 for lv in boards if canonical_clues(lv["cages"]) in shipped_keys)
-    print("names reused from shipped boards: %d" % reused)
     if out:
         Path(out).write_text(json.dumps(boards, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     seconds = time.time() - started

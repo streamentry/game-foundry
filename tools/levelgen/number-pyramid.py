@@ -395,6 +395,24 @@ def shipped_entries():
     return json.loads(match.group(1))
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Quarry Terrace", "Flint Courses", "Milestone Row", "Chalk Tiers", "Alder Stack",
+    "Cistern Steps", "Hearth Layers", "Pantry Floor", "Dovetail Walls", "Tile Columns",
+    "Anvil Stack", "Mason Rows", "Lime Courses", "Sandstone Piles", "Ember Steps",
+    "Parapet Tiers", "Bramble Stack", "Larch Layers", "Ivy Floor", "Marble Rows",
+    "Tallow Walls", "Rafter Yard", "Iron Courses", "Mortar Stack", "Bell Tiers",
+    "Abbey Steps", "Pilgrim Stones", "Basket Piles", "Plover Layers", "Dune Courses",
+    "Shingle Floor", "Heather Yard", "Kiln Columns", "Ash Stones", "Dune Rows",
+    "Thistle Piles", "Lark Steps", "Tern Stack", "Moss Courses", "Cairn Layers",
+    "Dune Stones", "Hollow Tiers", "Glacier Rows", "Pewter Steps", "Pearl Stack",
+    "Garnet Walls", "Opal Courses", "Quarry Piles", "Sundial Tiers", "Sorrel Stones",
+    "Fallow Layers", "Mill Courses", "Tanner Steps", "Gilt Stack", "Lichen Walls",
+    "Chapel Stones", "Gable Rows",
+    "Pottery Courses", "Hedge Terraces", "Chapel Layers", "Gatehouse Rows"
+]
+
+
 def fresh_boards(seed, count):
     """Up to `count` new unique boards from `seed`, rejecting every shipped board.
 
@@ -418,9 +436,12 @@ def fresh_boards(seed, count):
             break
         seen.add(canonical(clues))
         made.append((clues, score))
-    combos = [f"{a} {n}" for a in NAME_ADJECTIVES for n in NAME_NOUNS
-              if f"{a} {n}" not in shipped_names]
-    names = random.Random(seed + 2).sample(combos, len(made))
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < len(made):
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (len(made), len(name_pool)))
+    names = name_pool[:len(made)]
     return [{"name": n, "clues": [list(c) for c in b], "solution": solve_bottom(b)}
             for n, (b, _) in zip(names, made)], shipped_keys
 

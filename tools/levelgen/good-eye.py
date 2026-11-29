@@ -596,6 +596,22 @@ def fresh_ok(points, target, best, shipped, seen):
     return key not in shipped and key not in seen
 
 
+# Names for fresh boards only, in order, skipping every shipped name (24 characters max).
+FRESH_NAMES = [
+    "Spoon Handle", "Church Bell", "Bread Knife", "Sunny Pebble", "Milk Jug", "Hat Pin",
+    "Garden Gate", "Mended Teacup", "Lost Glove", "Rocking Chair", "Pocket Watch",
+    "Red Umbrella", "Button Tin", "Garden Snail", "Coat Hook", "Fishing Float", "Sailor Knot",
+    "Kitchen Spoon", "Garden Trowel", "Tea Cosy", "Brass Key", "Old Lantern", "Pear Slice",
+    "Teapot Lid", "Stone Step", "Wool Ball", "Window Latch", "Bicycle Bell", "Clock Hands",
+    "Acorn Cap", "Bee Hive", "Cup Handle", "Wooden Spoon", "Pine Cone", "Apple Core",
+    "Tulip Bud", "Quill Pen", "Wrench Head", "Hedge Shears", "Cricket Bat", "Egg Timer",
+    "Iron Anchor", "Compass Needle", "Glass Marble", "Bobbin Spool", "Pill Box", "Beach Pebble",
+    "Kite Tail", "Thimble Cap", "Spinning Top", "Hair Ribbon", "Slate Board", "Sewing Needle",
+    "Mug Ring", "Porch Swing", "Doorbell Chime", "Letter Slot", "Bird Feeder", "Watering Can",
+    "Picnic Blanket", "Lemon Peel", "Cabbage Leaf", "Chess Knight", "Fern Frond", "Weathervane",
+]
+
+
 def fresh_main(argv):
     """`--fresh SEED [--count N] [--out PATH]`: new outlines, never written into games/."""
     import argparse
@@ -633,6 +649,15 @@ def fresh_main(argv):
         seen.add(signature(points))
         boards.append({"points": [[round(x, 3), round(y, 3)] for x, y in points],
                        "target": target, "best": list(best)})
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    name_pool = [name for name in FRESH_NAMES if name not in set(NAMES_ALL) and len(name) <= 24]
+    if len(name_pool) < len(boards):
+        print("not enough unused fresh names: need %d, have %d" % (len(boards), len(name_pool)))
+        return 1
+    for board, name in zip(boards, name_pool):
+        board["name"] = name
     verified = 0
     for board in boards:
         pts = [tuple(p) for p in board["points"]]

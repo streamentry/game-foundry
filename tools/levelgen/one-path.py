@@ -633,6 +633,24 @@ ANY_TAG = {"closed", "open", "dead_end", "hub", "bridge", "crossing",
            "dots5", "dots6", "dots7", "dots8"} | {"lines%d" % k for k in range(6, 16)}
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Hedge Loop", "Stile Walk", "Wicket Path", "Mill Stream", "Rowan Ring",
+    "Chapel Path", "Thatch Yard", "Clover Knot", "Otter Bridge", "Foxglove Field",
+    "Mossy Gate", "Pilgrim Ring", "Ferry Knot", "Quarry Loop", "Beacon Walk",
+    "Sundial Path", "Larkspur Field", "Lamplight Lane", "Bluebell Bridge", "Hazel Knot",
+    "Dovecote Ring", "Ivy Gate", "Fern Loop", "Pond Bridge", "Heather Path",
+    "Brook Yard", "Cobble Walk", "Trellis Gate", "Thrush Field", "Harrow Ring",
+    "Nettle Bridge", "Almond Knot", "Plum Walk", "Quince Loop", "Chalk Path",
+    "Shingle Yard", "Gull Gate", "Rowboat Field", "Anchor Ring", "Tidemill Bridge",
+    "Driftwood Path", "Cairn Loop", "Sheep Gate", "Lavender Walk", "Beech Knot",
+    "Tallow Field", "Walnut Yard", "Crocus Bridge", "Sedge Ring", "Kestrel Gate",
+    "Marsh Loop", "Gull Ledge", "Cider Path", "Hollyhock Bridge", "Acorn Field",
+    "Parsley Walk", "Cloister Ring", "Nutmeg Gate", "Heron Yard", "Teasel Loop",
+    "Plover Bridge", "Oakum Path", "Rowan Stair", "Mistletoe Walk", "Wren Field",
+]
+
+
 def fresh_boards(seed: int, count: int) -> tuple:
     """New boards from `seed` with the same candidate builder. Returns (boards, attempts).
     Fresh boards do not follow the shipped schedule (INTRO, breathers), so only the per-board
@@ -681,12 +699,22 @@ def fresh_main(seed: int, count: int, out) -> int:
         raise SystemExit("--out must not point into games/")
     shipped = {geo_key(b["pts"], b["edges"]) for b in build()}
     boards, _ = fresh_boards(seed, count)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    shipped_names = {name_of(i) for i in range(N)}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < len(boards):
+        print("not enough unused fresh names: need %d, have %d" % (len(boards), len(name_pool)))
+        return 1
+    for board, name in zip(boards, name_pool):
+        board["name"] = name
     problems = verify_fresh(boards, shipped)
     verified = len(boards) - len({number for number, _ in problems})
     shipped_duplicates = sum(1 for b in boards if geo_key(b["pts"], b["edges"]) in shipped)
     seconds = time.perf_counter() - started
     if out is not None and not problems and len(boards) == count:
-        payload = [{"n": b["n"], "points": [list(p) for p in b["pts"]],
+        payload = [{"name": b["name"], "n": b["n"], "points": [list(p) for p in b["pts"]],
                     "edges": [list(e) for e in b["edges"]], "trail": b["trail"]} for b in boards]
         Path(out).write_text(json.dumps({"slug": "one-path", "seed": seed, "boards": payload},
                                         indent=1), encoding="utf-8")

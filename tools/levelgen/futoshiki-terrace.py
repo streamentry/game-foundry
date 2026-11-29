@@ -517,6 +517,25 @@ def fresh_ok(level, shipped_keys):
     return canon(givens, ineqs) not in shipped_keys
 
 
+# Names for fresh boards only, in order, skipping every shipped name.
+FRESH_NAMES = [
+    "Wisteria Walk", "Quince Terrace", "Beacon Arch", "Glasshouse Walk", "Tallow Court",
+    "Dovetail Stair", "Marigold Terrace", "Gilded Gate", "Heather Terrace", "Pearl Gallery",
+    "Mulberry Walk", "Sundial Terrace", "Foxglove Court", "Canal Stair", "Orchard Gallery",
+    "Ivy Pavilion", "Chapel Steps", "Lilac Gallery", "Hollow Court", "Nutmeg Terrace",
+    "Brook Pavilion", "Maple Gallery", "Trellis Walk", "Pebble Terrace", "Cistern Court",
+    "Juniper Gallery", "Bellflower Walk", "Rookery Stair", "Thistle Pavilion", "Kingfisher Court",
+    "Cobble Arch", "Velvet Gallery", "Sparrow Terrace", "Pewter Walk", "Hazelnut Court",
+    "Copse Gallery", "Larch Terrace", "Honeycomb Walk", "Lark Pavilion", "Abbey Court",
+    "Clay Terrace", "Garnet Walk", "Iris Gallery", "Ferry Court", "Cider Terrace",
+    "Mistletoe Walk", "Sable Pavilion", "Rosehip Court", "Iron Gallery", "Tidewater Walk",
+    "Reed Terrace", "Plover Court", "Gentian Gallery", "Thyme Walk", "Peony Terrace",
+    "Saffron Terrace", "Olive Pavilion", "Almond Walk", "Orchid Court", "Starling Gallery",
+    "Quarry Arch", "Lichen Terrace", "Fallow Walk", "Wicker Gallery", "Linen Court",
+    "Dapple Pavilion",
+]
+
+
 def fresh_main(argv):
     """`--fresh SEED [--count N] [--out PATH]`: new boards, never written into games/."""
     import argparse
@@ -530,6 +549,15 @@ def fresh_main(argv):
     shipped = shipped_levels()
     shipped_keys = {canon([tuple(g) for g in lv["givens"]], [tuple(q) for q in lv["inequalities"]])
                     for lv in shipped}
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates", file=sys.stderr)
+        return 1
+    shipped_names = {lv["name"] for lv in shipped} | set(NAMES[:TARGET_COUNT])
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < args.count:
+        print("not enough unused fresh names: need %d, have %d" % (args.count, len(name_pool)),
+              file=sys.stderr)
+        return 1
     rng = random.Random(args.fresh)
     keys = set(shipped_keys)
     boards = []
@@ -545,6 +573,7 @@ def fresh_main(argv):
             continue
         _, cand, key, e = best
         cand["effort"] = e
+        cand["name"] = name_pool[len(boards)]
         boards.append(cand)
         keys.add(key)
     verified = sum(1 for lv in boards if fresh_ok(lv, shipped_keys))
@@ -556,7 +585,7 @@ def fresh_main(argv):
         if ROOT / "games" in out.parents:
             print("refusing to write under games/: %s" % out, file=sys.stderr)
             return 2
-        out.write_text(json.dumps([{"givens": lv["givens"], "inequalities": lv["inequalities"],
+        out.write_text(json.dumps([{"name": lv["name"], "givens": lv["givens"], "inequalities": lv["inequalities"],
                                     "solution": lv["solution"], "effort": lv["effort"]}
                                    for lv in boards], separators=(",", ":")) + "\n")
     made = len(boards)

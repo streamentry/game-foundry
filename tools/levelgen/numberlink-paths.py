@@ -686,6 +686,24 @@ def shipped_rows() -> list[dict]:
     return rows
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Pebble Trail", "Lantern Walk", "Thatched Lane", "Stile Corner", "Copse Path",
+    "Meadow Track", "Hedgerow Way", "Tangle Lane", "Bluebell Path", "Stepping Stones",
+    "Footbridge", "Lych Path", "Drovers Road", "Ferry Track", "Quarry Path",
+    "Shepherd Way", "Winding Lane", "Pilgrim Track", "Orchard Walk", "Hazel Lane",
+    "Thrush Path", "Moss Track", "Clover Lane", "Snail Trail", "Ivy Path",
+    "Hollow Lane", "Brook Path", "Ridge Track", "Wild Garden", "Sunken Lane",
+    "Foxglove Path", "Gorse Track", "Bramble Way", "Cairn Path", "Hedge Gate",
+    "Ferny Lane", "Honeysuckle Path", "Old Drove", "Otter Track", "Sedge Walk",
+    "Reedbed Path", "Nettle Lane", "Juniper Track", "Larch Way", "Beech Walk",
+    "Lavender Path", "Kestrel Lane", "Thyme Track", "Chalk Path", "Mill Lane",
+    "Sheep Track", "Hawthorn Way", "Pond Path", "Iris Lane", "Acorn Walk",
+    "Sparrow Track", "Cobble Path", "Wicket Lane", "Lark Track", "Rosemary Way",
+    "Willow Path", "Tansy Lane", "Woodpecker Lane", "Dragonfly Path",
+]
+
+
 def fresh_main(argv: list[str]) -> int:
     """`--fresh SEED [--count N] [--out PATH]`: new boards only, never written to games/."""
     import argparse
@@ -716,7 +734,14 @@ def fresh_main(argv: list[str]) -> int:
             continue
         made.append(pool[0])
         turn += 1
-    names = pick_names(len(made), shipped_names, random.Random(args.fresh + 5)) if made else []
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < len(made):
+        print("not enough unused fresh names: need %d, have %d" % (len(made), len(name_pool)))
+        return 1
+    names = name_pool[:len(made)]
     verified = 0
     keys: set = set()
     for row, name in zip(made, names):

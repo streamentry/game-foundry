@@ -119,6 +119,22 @@ NAMES = [
 ]
 assert len(NAMES) == COUNT and len(set(NAMES)) == COUNT, "need COUNT unique names"
 
+# Names for fresh boards only, in order, skipping every shipped name (compared lower case).
+FRESH_NAMES = [
+    "Harbor Quilt", "Lantern Shoal", "Tidy Breakwater", "Pewter Mere", "Quiet Estuary",
+    "Driftglass Bay", "Amber Causeway", "Starling Fold", "Gilt Reedbed", "Linnet Passage",
+    "Cobble Weir", "Sable Inlet", "Tansy Quay", "Wicket Shallows", "Sundial Sound",
+    "Ferry Lattice", "Hollyhock Mere", "Rowan Tideway", "Chalk Narrows", "Ember Causeway",
+    "Juniper Wharf", "Thrush Lagoon", "Copper Sluice", "Kestrel Strand", "Velvet Dunes",
+    "Anchor Wicket", "Pebble Spit", "Oyster Lattice", "Heron Sound", "Willow Tideway",
+    "Muslin Harbor", "Cedar Passage", "Mallard Mere", "Fennel Shoal", "Lilac Narrows",
+    "Pilgrim Strand", "Brine Lattice", "Foxtail Estuary", "Basket Quay", "Iron Causeway",
+    "Garnet Wharf", "Mossy Sluice", "Parcel Shallows", "Snowdrop Fold", "Lark Tideway",
+    "Coral Dunes", "Plover Lagoon", "Bellows Strand", "Harrow Passage", "Otter Weir",
+    "Quarry Sound", "Pearl Narrows", "Tallow Lattice", "Alder Mere", "Cider Shoal",
+    "Dapple Quay", "Sorrel Inlet", "Nettle Wharf", "Marram Causeway", "Cresset Bay",
+]
+
 
 def size_for(board: int) -> int:
     return 4 if board < FIRST_6X6 else 6
@@ -549,12 +565,11 @@ def fresh_main(argv: List[str]) -> int:
     shipped_keys = {canonical(lv["givens"]) for lv in shipped}
     shipped_names = {lv["name"].lower() for lv in shipped}
     rng = random.Random(seed)
-    # Every shipped name is two words from NAMES, so fresh names pair those words anew.
-    words_a = sorted({name.split()[0] for name in NAMES})
-    words_b = sorted({name.split()[-1] for name in NAMES})
-    names = [f"{a} {b}" for a in words_a for b in words_b]
-    names = [name for name in names if name.lower() not in shipped_names]
-    rng.shuffle(names)
+    if len({name.lower() for name in FRESH_NAMES}) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    names = [name for name in FRESH_NAMES if name.lower() not in shipped_names]
+    if len(names) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(names)))
     boards: List[dict] = []
     seen = set(shipped_keys)
     for k in range(count):

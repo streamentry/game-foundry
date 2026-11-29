@@ -345,6 +345,25 @@ def format_entry(level: Level, title: str) -> str:
             % (title, level["count"], level["field"], level["usual"], level["different"], base))
 
 
+# Titles for fresh boards only, given in order and skipping every shipped title. They avoid the
+# ADJECTIVES x NOUNS combinations, which the shipped titles use up entirely.
+FRESH_NAMES = [
+    "Hazy orchard", "Cloud hedge", "Sunken pond", "Honey hush", "Dewy arbour",
+    "Linen dapple", "Fern hollow", "Thistle ring", "Velvet hedge", "Apricot knot",
+    "Tulip cup", "Pearl mist", "Lilac arch", "Cedar lane", "Ember thread",
+    "Copper vine", "Marigold dot", "Rose lattice", "Pansy bed", "Snow crocus",
+    "Mallow loop", "Bluebell swirl", "Cherry stripe", "Heath blush", "Nutmeg ring",
+    "Thyme halo", "Foxglove spot", "Aster crown", "Wisteria fold", "Peony dome",
+    "Sage tuft", "Lupin fleck", "Poppy freckle", "Daisy crest", "Iris curl",
+    "Hyacinth whorl", "Dahlia spiral", "Quince blush", "Sorrel dapple", "Willow sprig",
+    "Gentian crown", "Teasel ruff", "Cosmos fringe", "Lavender ring", "Phlox band",
+    "Saffron tuft", "Mint stripe", "Cowslip halo", "Ivy fan", "Holly glint",
+    "Viola dot", "Zinnia ruff", "Clematis swirl", "Snapdragon crest", "Lily fold",
+    "Thrift cushion", "Rosehip band", "Chicory ring", "Hollyhock tuft", "Anemone cup",
+    "Columbine spur", "Primrose halo", "Foxtail plume", "Nasturtium dot", "Vetch petal",
+]
+
+
 def fresh_main(seed: int, count: int, out: str | None) -> int:
     """New boards from `seed`: the existing candidate builder, verify() on every board,
     and no board equal to a shipped board. Writes only to `out` (never under games/)."""
@@ -365,6 +384,16 @@ def fresh_main(seed: int, count: int, out: str | None) -> int:
             continue
         seen.add(key)
         made.append(level)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    shipped_titles = set(titles(BOARD_COUNT))
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_titles]
+    if len(name_pool) < len(made):
+        print("not enough unused fresh names: need %d, have %d" % (len(made), len(name_pool)))
+        return 1
+    for level, name in zip(made, name_pool):
+        level["name"] = name
     verified = [level for level in made if not verify(level)]
     shipped_duplicates = sum(1 for level in made if key_of(level) in shipped)
     seconds = time.perf_counter() - started

@@ -781,6 +781,23 @@ def verify_fresh(board, shipped, picked):
     return key not in shipped and key not in picked
 
 
+# Names for fresh boards only, given in order and skipping any shipped name (case-insensitive).
+FRESH_NAMES = [
+    "Gentle Harbor", "Quiet Orchard", "Soft Meadow", "Lamp Lantern", "Tidy Pasture",
+    "Mellow Sunset", "Cloud Shelter", "Still Creek", "Velvet Hollow", "Honey Lodge",
+    "Patient Ridge", "Fern Shelter", "Lark Hollow", "Dappled Path", "Cool Cistern",
+    "Copper Ferry", "Hazel Fold", "Juniper Rest", "Sheltered Cove", "Tallow Lantern",
+    "Thrush Glade", "Mossy Bridge", "Barley Hush", "Sunlit Stair", "Calm Quarry",
+    "Pebble Sound", "Dove Meadow", "Warm Fjord", "Whisper Field", "Long Harbor",
+    "Plover Bank", "Drift Lantern", "Still Orchard", "Heron Reach", "Sleepy Quay",
+    "Amber Shade", "Maple Refuge", "Wicket Field", "Reed Shelter", "Linden Stair",
+    "Kettle Hush", "Sable Glen", "Bright Spring", "Cedar Pool", "Rowan Quiet",
+    "Chapel Shade", "Kindly Stile", "Ember Haven", "Wren Lodge", "Stonewall Cove",
+    "Fallow Hush", "Nightjar Rest", "Gull Hollow", "Ivy Retreat", "Dusk Pasture",
+    "Thistle Bay", "Oat Sheaf", "Milkwood Lane", "Snowdrop Vale", "Pearl Landing",
+]
+
+
 def fresh(seed, count, out):
     """Makes `count` new boards from `seed`. Board slots are spread over the journey, avoiding
     breather slots and the slot after an idea arrival, so generate() applies no schedule rule."""
@@ -789,6 +806,14 @@ def fresh(seed, count, out):
     factory = os.path.normpath(os.path.join(here, "..", "..", "games", "quiet-shot", "scripts", "board_factory.gd"))
     text = open(factory, encoding="utf-8").read()
     shipped = {board_key(b["mirrors"], b["targets"]) for b in shipped_boards(text)}
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        sys.stderr.write("FRESH_NAMES contains duplicates\n")
+        return 1
+    shipped_names = {t["name"].lower() for t in read_templates(text)}
+    name_pool = [name for name in FRESH_NAMES if name.lower() not in shipped_names]
+    if len(name_pool) < count:
+        sys.stderr.write("not enough unused fresh names: need %d, have %d\n" % (count, len(name_pool)))
+        return 1
     rng = random.Random(seed)
     slots = [i for i in range(12, TOTAL) if i not in BREATHERS and i not in INTRO and (i - 1) not in INTRO]
     step = len(slots) / float(count)
@@ -803,7 +828,7 @@ def fresh(seed, count, out):
             sys.stderr.write("slot %d not made: %s\n" % (index, error))
             continue
         keys.add(result["key"])
-        made.append({"name": "fresh %d" % (len(made) + 1), "angle": result["angle"],
+        made.append({"name": name_pool[len(made)], "angle": result["angle"],
                      "mirrors": result["mirrors"], "targets": result["targets"], "count": result["count"]})
     verified = []
     picked: set = set()
@@ -816,7 +841,7 @@ def fresh(seed, count, out):
             sys.stderr.write("fresh board %s rejected\n" % board["name"])
     shipped_duplicates = sum(1 for b in made if board_key(b["mirrors"], b["targets"]) in shipped)
     if out is not None:
-        boards = [{"angle": b["angle"], "count": b["count"],
+        boards = [{"name": b["name"], "angle": b["angle"], "count": b["count"],
                    "mirrors": [[list(a), list(c)] for a, c in b["mirrors"]],
                    "targets": [list(t) for t in b["targets"]]} for b in verified]
         out.write_text(json.dumps(boards), encoding="utf-8")

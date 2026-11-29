@@ -974,6 +974,24 @@ def shipped_boards():
     return rows
 
 
+# Names for fresh boards only, given in order and skipping any shipped name (20 characters max).
+FRESH_NAMES = [
+    "Tern Shoal", "Harbour Mouth", "Salt Cove", "Eel Lagoon", "Cormorant Bay",
+    "Kelp Inlet", "Shingle Spit", "Mussel Reef", "Brine Pool", "Tidal Ledge",
+    "Driftwood Shore", "Ferry Narrows", "Lantern Reach", "Sedge Island", "Heron Inlet",
+    "Oyster Bank", "Anchor Cove", "Sandy Hollow", "Wrack Bay", "Ebb Channel",
+    "Marram Isle", "Limpet Spit", "Quay Pocket", "Tangle Shore", "Dune Bay",
+    "Gannet Ledge", "Otter Cove", "Puffin Point", "Stone Lagoon", "Rush Inlet",
+    "Mooring Bay", "Cockle Shore", "Pilot Isle", "Wader Point", "Silt Pocket",
+    "Shell Narrows", "Glassy Cove", "Driftline Shore", "Cable Bay", "Sand Hollow",
+    "Dinghy Pool", "Sailcloth Isle", "Halyard Shore", "Breakwater Bay", "Starling Spit",
+    "Lichen Cove", "Dulse Pocket", "Foam Lagoon", "Plover Shoal", "Curlew Reach",
+    "Razor Bank", "Sheltered Creek", "Thrush Shoal", "Sluice Pool", "Kittiwake Cove",
+    "Sunken Ledge", "Quiet Lagoon", "Moorhen Bay",
+    "Mariner Lagoon", "Gull Hollow", "Dinghy Inlet"
+]
+
+
 def fresh_main(argv):
     """`--fresh SEED [--count N] [--out PATH]`: new boards only, never written to games/."""
     import argparse
@@ -996,9 +1014,14 @@ def fresh_main(argv):
             if i < len(pool):
                 ordered.append(pool[i])
     chosen = ordered[:args.count]
-    # Names: the existing name lists minus every shipped name, no repeats.
-    free = list(dict.fromkeys(name for side in (4, 5, 6) for name in NAMES[side]
-                              if name not in shipped_names))
+    # Names: FRESH_NAMES in order, skipping every shipped name. Fails rather than leave a board unnamed.
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    free = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(free) < len(chosen):
+        print("not enough unused fresh names: need %d, have %d" % (len(chosen), len(free)))
+        return 1
     made = []
     for cand, name in zip(chosen, free):
         cand["name"] = name

@@ -296,6 +296,24 @@ def ideas_of(board):
     return frozenset(tags)
 
 
+# Names for fresh boards only, in order, skipping every shipped name. Written by hand in the
+# tone of the shipped names (not NAME_FIRST x NAME_SECOND recombinations).
+FRESH_NAMES = [
+    "Quiet Mercury", "Gentle Degrees", "Frost Measure", "Slow Gradient", "Glass Thermals",
+    "Morning Degrees", "Brass Measure", "Pale Reading", "Tallow Warmth", "Winter Mercury",
+    "Cellar Chill", "Harbor Warmth", "Thin Glass Line", "Sunlit Rise", "Hearth Heat",
+    "Rising Column", "Cool Morning", "Still Air", "Warm Orchard", "Evening Reading",
+    "Silver Rise", "Kettle Heat", "Orchard Frost", "Lamp Warmth", "Kind Gradient",
+    "Patient Mercury", "Lantern Degrees", "River Thermal", "Pebble Warmth", "Copper Drift",
+    "Mossy Climb", "Thaw Line", "Last Frost", "Dew Point", "Clear Sky Rise",
+    "Garden Gradient", "Tallow Degrees", "Harvest Warmth", "Hollow Glass", "Dusky Mercury",
+    "Juniper Chill", "Maple Mercury", "Velvet Thermal", "Opal Gradient", "Saffron Heat",
+    "Indigo Degrees", "Tin Mercury", "Ember Glass", "Amber Climb", "Pewter Drift",
+    "Cedar Thaw", "Quill Warmth", "North Glass", "Bright Column", "Kindly Thermal",
+    "Soft Gradient", "Wide Mercury", "Honey Climb", "Mild Degrees", "Slate Thaw",
+]
+
+
 def make_names(rng, count, taken):
     names = []
     combos = [(a, b) for a in NAME_FIRST for b in NAME_SECOND]
@@ -543,7 +561,12 @@ def fresh_main(argv):
             continue
         seen.add(key)
         made.append(board)
-    names = make_names(rng, len(made), taken)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    pool = [name for name in FRESH_NAMES if name not in taken]
+    if len(pool) < len(made):
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (len(made), len(pool)))
+    names = pool[:len(made)]
     boards = []
     for board, name in zip(made, names):
         boards.append({"name": name, "tubes": board["tubes"], "rows": board["rows"],

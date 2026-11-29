@@ -555,6 +555,33 @@ def check_plan(entries: list[dict[str, Any]]) -> tuple[list[str], list[int]]:
     return failures, new_at
 
 
+# Names for fresh boards only, given in order and skipping any shipped name (14 characters max).
+FRESH_NAMES = [
+    "Heron Quay", "Tallow Yard", "Wicket Lane", "Bramble Row", "Chalk Hill",
+    "Marsh Gate", "Oat Field", "Cinder Way", "Harbor Steps", "Pilgrim Way",
+    "Tern Cove", "Linnet Lane", "Quarry Walk", "Mistle Wood", "Hazel Bank",
+    "Otter Ford", "Juniper Hill", "Rook Hollow", "Cobble Quay", "Willow Weir",
+    "Stonewall", "Kettle Row", "Sedge Cove", "Lark Way", "Drift Lane",
+    "Snow Hollow", "Alder Dell", "Crow Field", "Nettle Path", "Pewter Mill",
+    "Blue Dell", "Thrush Ford", "Gull Steps", "Rowan Gate", "Lichen Way",
+    "Brine Lane", "Sorrel Hill", "Moth Croft", "Hop Garden", "Fallow Dell",
+    "Chestnut Row", "Quince Path", "Mallow Cove", "Teasel Ford", "Nutmeg Yard",
+    "Cider Lane", "Tansy Hill", "Dunnock Way", "Plover Ford", "Ivy Steps",
+    "Marl Croft", "Ember Dell", "Cairn Walk", "Sandy Croft", "Lantern Dell",
+    "Tin Harbor", "Shell Croft", "Peat Ford", "Larkspur Way", "Hawthorn Dell",
+]
+
+
+def fresh_names(entries: list[dict[str, Any]], used: set[str]) -> list[dict[str, Any]]:
+    """Names for fresh boards in FRESH_NAMES order, skipping every shipped name."""
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    pool = [name for name in FRESH_NAMES if name not in used]
+    if len(pool) < len(entries):
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (len(entries), len(pool)))
+    return [dict(e, name=name) for e, name in zip(entries, pool)]
+
+
 def assign_names(entries: list[dict[str, Any]], used: set[str]) -> list[dict[str, Any]]:
     free = [h + " " + t for h in NAME_HEADS for t in NAME_TAILS]
     free = [name for name in free if len(name) <= 14 and name not in used]
@@ -699,7 +726,7 @@ def fresh_main(argv: list[str]) -> None:
         chosen_keys.add(key)
         verified_entries.append(candidate)
 
-    named = assign_names(verified_entries, shipped_names)
+    named = fresh_names(verified_entries, shipped_names)
     shipped_duplicates = sum(
         1 for e in named
         if signature(e["mask"], runs_from_clues(e["mask"], e["clues"])) in shipped_keys)

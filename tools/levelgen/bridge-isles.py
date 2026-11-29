@@ -590,17 +590,33 @@ def fresh_shares(count):
     return shares
 
 
-def fresh_names(rng, used, need):
-    """Names for fresh boards: unused combinations first. The 192 prefix and suffix
-    combinations are nearly all shipped already, so the rest are reused from them (distinct
-    within the fresh set). A caller who adopts a fresh board renames it if it clashes."""
-    combos = ["%s %s" % (p, s) for p in NAME_PREFIXES for s in NAME_SUFFIXES]
-    combos = [c for c in combos if 9 <= len(c) <= 16]
-    rng.shuffle(combos)
-    fresh_first = [c for c in combos if c not in used] + [c for c in combos if c in used]
-    if len(fresh_first) < need:
-        raise SystemExit("not enough name combinations for %d boards" % need)
-    return fresh_first[:need]
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Herring Hard", "Mussel Strand", "Oyster Wharf", "Lobster Pot", "Cockle Bank",
+    "Samphire Mere", "Tidal Marsh", "Salt Flats", "Gull Stairs", "Pilot Quay",
+    "Lighthouse Reef", "Mariner Steps", "Shoal Lantern", "Wreck Point", "Sandbar Lane",
+    "Tideway Harbour",
+    "Reed Causeway", "Mudflat Quay", "Brackish Pool", "Ebb Crossing", "Flood Gate",
+    "Driftline Bay", "Kittiwake Ledge", "Puffin Cove", "Fulmar Rock", "Cormorant Steps",
+    "Skerry Walk", "Holm Landing", "Stack Island", "Nab Reach", "Scar Crossing",
+    "Sound Bridge", "Anchorage Row", "Winch Quay", "Capstan Cove", "Bollard Point",
+    "Tiller Isle", "Mizzen Ledge", "Rudder Reach", "Keel Bank", "Hull Terrace",
+    "Spar Crossing", "Stern Hollow", "Halyard Row", "Mooring Field", "Berth Lane",
+    "Cable Reach", "Buoy Garden", "Slipway Steps", "Mill Causeway", "Dinghy Cove",
+    "Anemone Bank", "Limpet Rock", "Whelk Quay", "Periwinkle Steps", "Dulse Ledge",
+    "Wrack Line", "Glassy Ledge", "Pebble Causeway", "Moorhen Reach", "Teal Crossing",
+    "Widgeon Quay", "Eider Point", "Sanderling Bank", "Curlew Shallows", "Heron Shallows",
+]
+
+
+def fresh_names(used, need):
+    """Names for fresh boards, in FRESH_NAMES order, skipping every shipped name."""
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    pool = [name for name in FRESH_NAMES if name not in used]
+    if len(pool) < need:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (need, len(pool)))
+    return pool[:need]
 
 
 def fresh(seed, count=20, out=None):
@@ -618,7 +634,7 @@ def fresh(seed, count=20, out=None):
     for islands, need in fresh_shares(count).items():
         if need:
             boards.extend(generate_band(rng, islands, seen, pool_size=need))
-    for lv, name in zip(boards, fresh_names(random.Random(seed + 1), {b["name"] for b in shipped}, len(boards))):
+    for lv, name in zip(boards, fresh_names({b["name"] for b in shipped} | {b["name"] for b in BASE}, len(boards))):
         lv["name"] = name
     made = len(boards)
     verified = 0

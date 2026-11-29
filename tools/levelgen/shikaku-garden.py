@@ -17,8 +17,8 @@ Default: print the complete games/shikaku-garden/scripts/level_factory.gd to std
 --fresh SEED [--count N] [--out PATH]: L8, N new verified boards (default 20) that are not
 shipped boards. Boards are drawn from pools of the same builder and checks (unique solution,
 areas, canonical key) at one fixed size rotation; no idea schedule is applied. Names come from
-the spare entries of NAME_POOL (those after the 100 shipped names); boards past the spare
-names carry no name. Writes nothing under games/; --out writes JSON only to a path given.
+FRESH_NAMES, in order, skipping every NAME_POOL name; the run fails rather than leave a board
+unnamed. Writes nothing under games/; --out writes JSON only to a path given.
 Prints one final line: FRESH shikaku-garden seed=... made=... verified=... shipped_duplicates=...
 
 Run from anywhere:  python3 tools/levelgen/shikaku-garden.py [--write]
@@ -56,6 +56,25 @@ INTRO = {
     77: "elimination",
     88: "many",
 }
+
+# Names for fresh boards only (L8), in the game's tone: 9 to 15 characters, lower-case after the
+# first word. Given in order and skipping every NAME_POOL name.
+FRESH_NAMES = [
+    "Quarry steps", "Mossy stile", "Dune hollow", "Ferry lane", "Heron margin",
+    "Sorrel border", "Juniper hedge", "Clay bench", "Lilac terrace", "Wicker arbour",
+    "Ash ledge", "Cider orchard", "Thrush corner", "Pewter pond", "Gorse ledge",
+    "Plum alcove", "Orchid bed", "Foxhill path", "Bramble arch", "Linen line",
+    "Tansy plot", "Sunny ledge", "Snow garden", "Otter bank", "Chapel steps",
+    "Hazel gate", "Lantern yard", "Quince row", "Mallow patch", "Dapple lawn",
+    "Cowslip bank", "Moss terrace", "Plover mere", "Ember stile", "Kestrel lawn",
+    "Beech alley", "Nutmeg bed", "Wisteria arch", "Dew pasture", "Heath edge",
+    "Larkspur bed", "Alder copse", "Rowan avenue", "Teasel bank", "Cedar bench",
+    "Sage terrace", "Barley field", "Harbour walk", "Fennel bed", "Tidy hedge",
+    "Hollyhock row", "Velvet lawn", "Cobble court", "Oat meadow", "Quill terrace",
+    "Fern bridge", "Lantern gate", "Stone arbour", "Reed margin", "Pearl bank",
+    "Sycamore walk", "Maple court",
+]
+
 
 # Name pool in the game's tone, 9 to 15 characters each. Used in board order.
 NAME_POOL = [
@@ -600,7 +619,13 @@ def fresh_main(argv):
 
     started = time.time()
     shipped = shipped_keys()
-    spare_names = NAME_POOL[COUNT:]
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        sys.stderr.write("FRESH_NAMES contains duplicates\n")
+        return 1
+    spare_names = [name for name in FRESH_NAMES if name not in set(NAME_POOL)]
+    if len(spare_names) < count:
+        sys.stderr.write("not enough unused fresh names: need %d, have %d\n" % (count, len(spare_names)))
+        return 1
     rng = random.Random(seed)
     pools = {n: pool_for(n, rng, FRESH_TILINGS[n]) for n in FRESH_SIZES}
     made = []
@@ -624,7 +649,7 @@ def fresh_main(argv):
         ok = (check_solution(level) and all(a >= 2 for _, _, a in clues)
               and count_solutions(level["n"], clues, 2) == 1)
         verified += ok
-        boards.append({"name": spare_names[i] if i < len(spare_names) else None,
+        boards.append({"name": spare_names[i],
                        "n": level["n"], "clues": level["clues"], "solution": level["solution"],
                        "verified": ok, "tags": sorted(cand["tags"])})
     shipped_duplicates = sum(1 for cand in made if cand["key"] in shipped)

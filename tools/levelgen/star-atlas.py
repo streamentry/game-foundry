@@ -535,21 +535,41 @@ def shipped_levels() -> list[dict]:
             for t, n, r, st in re.findall(pattern, text)]
 
 
+# Titles for fresh boards only, given in order and skipping any shipped title.
+FRESH_NAMES = [
+    "Lunar Ferry", "Comet Harbor", "Starlit Causeway", "Meteor Garden", "Nebula Shore",
+    "Orbit Lantern", "Zenith Field", "Polar Lantern", "Eclipse Hollow", "Azure Bell",
+    "Quiet Lantern", "Atlas Meadow", "Lunar Quay", "Vesper Lamp", "Cassia Sky",
+    "Tidewater Star", "Evening Ledger", "Pearl Comet", "Harbor Lamp", "Fallow Moon",
+    "Gilded Sail", "Moonwake Bay", "Ferrous Dusk", "Brass Compass", "Sextant Bay",
+    "Chart Room", "Northwind Pier", "Tallow Moon", "Sky Ledger", "Fjord Lantern",
+    "Starboard Hour", "Sleeping Bell", "Glimmer Cove", "Whisper Reef", "Cairn Light",
+    "Tern Lantern", "Harbor Atlas", "Dew Meridian", "Amber Orbit", "Ringwood Pass",
+    "Hearth Star", "Ivory Lantern", "Pilot House", "Snowdrift Bay", "Starling Light",
+    "Hollow Compass", "Lodge Meadow", "Carnelian Bay", "Mariner Rest", "Lamplit Shore",
+    "Ocean Lantern", "Sable Meridian", "Driftglass Cove", "Cedar Compass", "Lighthouse Hill",
+    "Ferry Meridian", "Wisteria Sky", "Opal Harbor", "Milkweed Dusk", "Starfield Quay",
+    "Rowboat Light", "Evening Compass", "Heron Meridian", "Gilt Horizon", "Feather Bay",
+    "Quarry Star",
+]
+
+
 def fresh_main(argv: list[str]) -> int:
     started = time.monotonic()
     seed = int(argv[argv.index("--fresh") + 1])
     count = int(argv[argv.index("--count") + 1]) if "--count" in argv else 20
     shipped = shipped_levels()
     shipped_keys = {canonical(lv["regions"], lv["size"]) for lv in shipped}
-    shipped_titles = {lv["title"].lower() for lv in shipped}
+    shipped_titles = {lv["title"].lower() for lv in shipped} | {name.lower() for name in NAMES}
+    lowered = [name.lower() for name in FRESH_NAMES]
+    if len(set(lowered)) != len(lowered):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    titles = [name for name in FRESH_NAMES if name.lower() not in shipped_titles]
+    if len(titles) < count:
+        print("FRESH star-atlas needs %d unused titles, has %d" % (count, len(titles)))
+        return 1
     rng = random.Random(seed)
-    # Every shipped title is already in NAMES, so fresh titles pair the first and second
-    # words of the existing names (no new vocabulary).
-    words_a = sorted({name.split()[0] for name in NAMES})
-    words_b = sorted({name.split()[1] for name in NAMES})
-    titles = [f"{a} {b}" for a in words_a for b in words_b]
-    titles = [t for t in titles if t.lower() not in shipped_titles]
-    rng.shuffle(titles)
     sizes = [5, 6, 7, 8]
     seen = set(shipped_keys)
     boards = []

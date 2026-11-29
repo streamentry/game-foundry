@@ -502,20 +502,33 @@ def shipped_boards():
     return starts, names
 
 
-def pick_fresh_names(rng, count, taken):
-    pool = sorted({"The %s %s" % (a, n) for a in ADJECTIVES for n in NOUNS}
-                  | {"%s %s" % (a, n) for a in ADJECTIVES for n in NOUNS})
-    rng.shuffle(pool)
+# Names for fresh boards only, in order, skipping every shipped name (compared lower case).
+FRESH_NAMES = [
+    "Pulley Garden", "Rowan Gate", "Tandem Lane", "Gilded Abacus", "Lamplit Stair",
+    "Moth Cabinet", "Ribbon Spindle", "Sparrow Latch", "Stitch Counter", "Pebble Abacus",
+    "Juniper Crank", "Tallow Spool", "Hedgerow Pin", "Marrow Gear", "Thistle Hinge",
+    "Lichen Ratchet", "Kiln Winch", "Ferry Capstan", "Driftwood Trolley", "Pewter Sprocket",
+    "Sundial Clasp", "Honeycomb Lock", "Walnut Bobbin", "Bellows Hinge", "Chalkboard Gate",
+    "Garnet Lantern", "Cobbler Bench", "Harrow Pulley", "Spindle Court", "Mill Sprocket",
+    "Canvas Winch", "Nettle Spool", "Ivory Tumbler", "Parcel Crank", "Teasel Bobbin",
+    "Ember Latch", "Lilac Tumbler", "Sable Winch", "Pearl Ratchet", "Iron Tumbler",
+    "Porcelain Hinge", "Wicket Latch", "Cider Crank", "Tinsmith Gate", "Fennel Sprocket",
+    "Marigold Spool", "Dovetail Pulley", "Quarry Bobbin", "Basket Latch", "Clover Hinge",
+    "Gable Crank", "Kestrel Winch", "Mallard Spindle", "Orchard Abacus", "Plum Tumbler",
+    "Foxglove Pulley", "Sorrel Ratchet", "Barley Hinge", "Cairn Spool", "Hollyhock Latch",
+    "Harbour Crank", "Quiet Abacus",
+]
+
+
+def pick_fresh_names(count, taken):
+    """The first `count` FRESH_NAMES that no shipped name (lower case) uses."""
+    if len({name.lower() for name in FRESH_NAMES}) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
     seen = set(taken)
-    names = []
-    for name in pool:
-        if name.lower() in seen:
-            continue
-        seen.add(name.lower())
-        names.append(name)
-        if len(names) == count:
-            return names
-    raise SystemExit("not enough unique fresh names")
+    names = [name for name in FRESH_NAMES if name.lower() not in seen]
+    if len(names) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(names)))
+    return names[:count]
 
 
 def make_fresh(seed, count, dist, parent):
@@ -529,7 +542,7 @@ def make_fresh(seed, count, dist, parent):
             pools.setdefault(d, []).append(state)
     for d in pools:
         pools[d].sort()
-    names = pick_fresh_names(rng, count, {n.lower() for n in shipped_names})
+    names = pick_fresh_names(count, {n.lower() for n in shipped_names})
     boards, used, attempts = [], set(), 0
     while len(boards) < count and attempts < count * 500:
         attempts += 1

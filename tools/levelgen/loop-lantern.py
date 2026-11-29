@@ -908,6 +908,24 @@ def shipped_keys():
     return keys
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Lamp Loop", "Ribbon Turn", "Garden Loop", "Snail Turn", "Looping Lane",
+    "Tangle Ring", "Brass Hoop", "Wicker Ring", "Looped Ribbon", "Coil Lantern",
+    "Kettle Loop", "Hedge Hoop", "Tidy Circuit", "Spiral Lane", "Quiet Turn",
+    "Ribbon Hook", "Hollow Ring", "Orchard Coil", "Ferry Loop", "Wrap Lantern",
+    "Thread Loop", "Chain Lantern", "Curl Path", "Halfway Hoop", "Bend Lantern",
+    "Wind Ring", "Nettle Loop", "Hearth Coil", "Tin Hoop", "Winding Lamp",
+    "Twist Lane", "Loop Garden", "Latch Hook", "Lantern Ring", "Lacing Path",
+    "Rolling Hoop", "Garland Turn", "Pulley Loop", "Bracket Lane", "Hitch Lantern",
+    "Cord Lantern", "Rope Lantern", "Lasso Lane", "Ring Garden", "Tether Turn",
+    "Cradle Loop", "Gentle Hook", "Plait Lane", "Hitched Ring", "Marsh Loop",
+    "Stile Hook", "Gate Coil", "Spool Lantern", "Quoit Lane", "Bell Loop",
+    "Thimble Ring", "Dapple Coil", "Lamp Hoop", "Tassel Lane", "Mooring Ring",
+    "Orbit Lamp", "Wren Loop", "Sparrow Coil",
+]
+
+
 def fresh_boards(seed, count):
     """Up to `count` boards for new seeds, spread over the sides. Each candidate comes
     from the generator's own candidate search (unique by solver), is skipped when its
@@ -917,6 +935,12 @@ def fresh_boards(seed, count):
     wanted = {n: count // len(FRESH_SIDES) + (1 if i < count % len(FRESH_SIDES) else 0)
               for i, n in enumerate(FRESH_SIDES)}
     allowed = set(TAG_ORDER)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    shipped_names = set(NAMES) | {f["name"] for f in read_existing()}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(name_pool)))
     boards = []
     duplicates = 0
     attempts = 0
@@ -937,7 +961,7 @@ def fresh_boards(seed, count):
                 duplicates += 1
                 continue
             seen.add(key)
-            boards.append({"name": "Fresh %dx%d %03d" % (n, n, len(boards) + 1),
+            boards.append({"name": name_pool[len(boards)],
                            "clues": list(clues), "solution": list(solution)})
             made += 1
     return boards, duplicates, attempts

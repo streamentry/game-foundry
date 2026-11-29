@@ -566,14 +566,35 @@ def shipped_boards() -> tuple:
     return keys, names
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Ridgeway Stile", "Hushed Terrace", "Moss Stairway", "Foxglove Climb", "Kestrel Brow",
+    "Blackthorn Lane", "Drovers Ridge", "Heath Crossing", "Turnstile Hill", "Scree Path",
+    "Dew Pasture", "Upland Track", "Hollow Stile", "Larch Ascent", "Stony Brow",
+    "Bracken Rise", "Winding Cairn", "Shepherd Stile", "Gate Spiral", "Chalk Ascent",
+    "Summer Scarp", "Lark Brae", "Ferny Scarp", "Cliff Garden", "Harebell Bank",
+    "Tor Lantern", "Coombe Path", "Dales Stair", "Moorland Loop", "Hilltop Gate",
+    "Limestone Walk", "Hazel Brow", "Cairn Stair", "Nettle Brae", "Sundial Brow",
+    "Juniper Scarp", "Pebble Crest", "Gentian Rise", "Ash Crest", "Thrush Brae",
+    "Crow Scarp", "Barley Brow", "Plover Crest", "Old Packway", "Pilgrim Brae",
+    "Corrie Walk", "Wether Hill", "Kestrel Scarp", "Kite Crest", "Oakwood Rise",
+    "Scarlet Brae", "Quarry Brow", "Mistral Stair", "Glen Ascent", "Mossy Scarp",
+    "Lantern Brae", "Gorse Crest", "Lilac Brow", "Otter Scarp", "Hazel Crest",
+    "Rowan Brae", "Heather Rise", "Dove Brow", "Thistle Scarp", "Bell Crest",
+    "Summit Lantern", "Foxhill Brae", "Cloud Stair", "Bilberry Walk", "Sparrow Brow",
+]
+
+
 def build_fresh(seed: int, count: int, shipped_keys: set, shipped_names: set) -> list:
     """Up to `count` new boards from `seed`, built with try_board() and the shipped checks.
 
     Stops early (fewer boards returned) when a board cannot be built in 3000 tries."""
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
     rng = random.Random(seed)
-    combos = list(dict.fromkeys(f"{a} {n}" for a in ADJECTIVES for n in NOUNS))
-    combos = [c for c in combos if 8 <= len(c) <= 17 and c not in shipped_names]
-    rng.shuffle(combos)
+    pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(pool)))
     banned = set(shipped_keys)
     boards: list = []
     for k in range(count):
@@ -594,10 +615,10 @@ def build_fresh(seed: int, count: int, shipped_keys: set, shipped_names: set) ->
             break
         path, givens, key = made
         banned.add(key)
-        boards.append({"name": combos[k], "size": side,
+        boards.append({"name": pool[k], "size": side,
                        "givens": [[num, givens[num]] for num in sorted(givens)],
                        "solution": path})
-        print("fresh %3d %-18s %dx%d clues=%2d" % (k + 1, combos[k], side, side, len(givens)),
+        print("fresh %3d %-18s %dx%d clues=%2d" % (k + 1, pool[k], side, side, len(givens)),
               file=sys.stderr)
     return boards
 

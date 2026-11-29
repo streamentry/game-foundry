@@ -653,6 +653,25 @@ def shipped_keys() -> set:
     return keys
 
 
+# Names for fresh boards only, given in order and skipping any shipped name. Same tone as
+# NAMES: first word capitalised, the rest lower case.
+FRESH_NAMES = [
+    "Chapel steps", "Mossy bridge", "Lantern lane", "Wild meadow", "Pebble beach",
+    "Heron pond", "Cedar trail", "Quilt corner", "Oat field", "Rowan grove",
+    "Still lake", "Thrush hill", "Candle nook", "Honey cottage", "Hazel glade",
+    "Bramble lane", "Clover patch", "Fox trail", "Lamp post", "Tea garden",
+    "Sleepy cove", "Snow lantern", "Maple shade", "Stone bench", "Pine lodge",
+    "Willow gate", "Hollow bank", "Gentle slope", "Reed marsh", "Wool blanket",
+    "Plum orchard", "Cosy hearth", "Twilight dell", "Sheltered glen", "Kettle lane",
+    "Lark meadow", "Juniper knoll", "Mill pond", "Quiet clearing", "Dove cottage",
+    "Ferny ledge", "Orchard path", "Sunlit gap", "Barley field", "Larch copse",
+    "Valley spring", "Warm rock", "Moss hollow", "Chestnut grove", "Foxglove dell",
+    "Holly corner", "Sparrow bank", "Harbour cove", "Nettle patch", "Snug bothy",
+    "Ash hill", "Teasel lane", "Thatch barn", "Beech wood", "Lantern glade",
+    "Creek bend",
+]
+
+
 def fresh(seed: int, count: int, out: Path | None) -> int:
     """Make `count` new boards from `seed`, each through verify() and the deduction check, and
     rejecting any board whose canonical key is a shipped board or already picked."""
@@ -679,8 +698,18 @@ def fresh(seed: int, count: int, out: Path | None) -> int:
             continue
         seen.add(key)
         verified.append(level)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    name_pool = [name for name in FRESH_NAMES if name not in set(NAMES)]
+    if len(name_pool) < len(verified):
+        print("not enough unused fresh names: need %d, have %d" % (len(verified), len(name_pool)))
+        return 1
+    for level, name in zip(verified, name_pool):
+        level["name"] = name
     if out is not None:
         boards = [{
+            "name": e["name"],
             "n": e["n"],
             "trees": [[t // e["n"], t % e["n"]] for t in e["trees"]],
             "tents": [[t // e["n"], t % e["n"]] for t in e["tents"]],

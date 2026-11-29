@@ -629,6 +629,26 @@ def _fresh_task(task):
     return (n, nums, marks)
 
 
+# Names for fresh boards only, given in order and skipping any shipped name. Two words each,
+# none starting with a FIRST_WORDS entry, so no fresh name is a recombination of shipped words.
+FRESH_NAMES = [
+    "Tarn Lane", "Heath Gate", "Bluebell Walk", "Fox Hollow", "Otter Bend",
+    "Kestrel Ridge", "Badger Stile", "Thrush Meadow", "Heron Pond", "Pebble Bridge",
+    "Larkspur Glen", "Yarrow Garden", "Crane Ferry", "Hawthorn Well", "Foxglove Hedge",
+    "Gorse Trail", "Iron Kettle", "Copper Stile", "Ivory Gate", "Marigold Path",
+    "Blue Hedge", "Lilac Bridge", "Tallow Well", "Nutmeg Garden", "Russet Lane",
+    "Quarry Pond", "Snowdrop Ridge", "Ashen Meadow", "Brindle Glen", "Cobble Path",
+    "Dove Ferry", "Scarlet Gate", "Tern Ferry", "Harebell Trail", "Rushy Pond",
+    "Marl Lane", "Peat Bridge", "Moorland Path", "Beacon Hedge", "Cobweb Meadow",
+    "Wicket Gate", "Fallow Trail", "Stonewall Lane", "Tinker Ford", "Chapel Stile",
+    "Dapple Garden", "Otter Ferry", "Sorrel Well", "Pewter Bend", "Bramble Ridge",
+    "Honey Glen", "Sparrow Pond", "Shingle Bend", "Cress Garden", "Hazel Ridge",
+    "Moth Trail", "Tansy Meadow", "Plover Path", "Ash Hedge", "Hush Lane",
+    "Gentian Gate", "Rowan Bridge", "Nettle Glen", "Foxhill Stile", "Teasel Well",
+    "Robin Pond", "Mallow Ferry", "Cairn Bend", "Lark Meadow", "Heron Trail",
+]
+
+
 def build_fresh(seed, count, shipped_keys, shipped_names):
     """Up to `count` new boards from `seed`. Each must pass the shipped checks: exactly one
     answer, the answer is the generated shade set, the deduction rules decide every square
@@ -639,8 +659,12 @@ def build_fresh(seed, count, shipped_keys, shipped_names):
         tasks.append((n, seed * 1000003 + k * 7919 + n))
     with ProcessPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as ex:
         results = list(ex.map(_fresh_task, tasks, chunksize=1))
-    name_rng = random.Random(seed)
-    names = iter(pick_names(count, shipped_names, name_rng))
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(name_pool)))
+    names = iter(name_pool)
     banned = set(shipped_keys)
     boards = []
     for res in results:

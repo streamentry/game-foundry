@@ -421,6 +421,24 @@ def plan(pools: dict) -> list:
     raise SystemExit("no plan found in 200 attempts")
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Brass Path", "Little Bridge", "Sleepy Boat", "Gentle Kettle", "Lemon Sparrow",
+    "Pine Brook", "Morning Tulip", "Velvet Quilt", "Cozy Lantern", "Tall Poppy",
+    "Evening Pebble", "Silver Gate", "Sunny Bridge", "Golden Porch", "Bright Spoon",
+    "Copper Ferry", "Willow Stile", "Heather Bench", "Ember Pot", "Thimble Hill",
+    "Quiet Orchard", "Rustic Gate", "Barley Lane", "Pewter Dish", "Hollow Oak",
+    "Mellow Harbor", "Juniper Bell", "Honey Path", "Amber Hedge", "Clover Shed",
+    "Dapple Pond", "Nimble Fox", "Snug Hearth", "Feather Quilt", "Ribbon Road",
+    "Plum Blossom", "Wicker Basket", "Maple Pier", "Linen Parlour", "Sorrel Field",
+    "Tidy Garden", "Kindly Lamp", "Fresh Cabbage", "Paper Lantern", "Sage Meadow",
+    "Lilac Stairs", "Mossy Kettle", "Rosy Harbor", "Sparrow Path", "Thistle Cove",
+    "Wool Carpet", "Gentle Thimble", "Pickled Plum", "Cobbler Lane", "Birch Teapot",
+    "Brisk Morning", "Dewy Lawn", "Hazel Bridge", "Quince Jelly", "Tangerine Gate",
+    "Violet Shelf", "Spruce Lodge", "Pebble Walk", "Kingfisher Lamp", "Drowsy Orchard",
+]
+
+
 def make_names(count: int, taken: set, rng: random.Random) -> list:
     combos = ["%s %s" % (a, n) for a in ADJECTIVES for n in NOUNS]
     rng.shuffle(combos)
@@ -666,10 +684,16 @@ def fresh_main(argv: list) -> int:
         3: generate(3, 3, rng, base_limit=10 ** 9, tries=3),
         4: generate(4, 2, rng, base_limit=3000, tries=3),
     }
-    names = iter(make_names(count, {b["name"] for b in shipped}, random.Random(seed + 1)))
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    shipped_names = {b["name"] for b in shipped}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
     used_keys, used_syms, seconds = set(shipped_keys), set(shipped_syms), set(shipped_seconds)
     fresh: list = []
     for index in range(count):
+        if len(fresh) >= len(name_pool):
+            break
         # Alternate 3x3 and 4x4 boards; fresh boards do not follow the shipped idea schedule.
         size = 3 if index % 2 else 4
         options = list(pools[size])
@@ -691,7 +715,7 @@ def fresh_main(argv: list) -> int:
         if size == 4:
             seconds.add(pick["second"])
         usage.update(pick["words"])
-        fresh.append({"name": next(names), "size": size, "words": pick["words"],
+        fresh.append({"name": name_pool[len(fresh)], "size": size, "words": pick["words"],
                       "reference": pick["reference"]})
 
     made = len(fresh)

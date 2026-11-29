@@ -598,6 +598,26 @@ def check_plan(levels):
 FRESH_POOL = 12
 FRESH_SLOT = 2   # any slot that is not board 1 or a breather: the mid-pool pick applies
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Wheelwright Yard", "Rookery Steps", "Kiln Court", "Hayloft Row", "Sundial Walk",
+    "Lock Keeper", "Ferry Landing", "Orchard Gate", "Tidal Stair", "Quarry Lane",
+    "Pottery Row", "Chapel Green", "Weavers Walk", "Dovecote Yard", "Foundry Steps",
+    "Mill Race", "Beech Hollow", "Rush Cottage", "Ashgrove", "Cove Lantern",
+    "Lamplighter Way", "Shingle Beach", "Starling Hill", "Fieldstone Wall", "Garden Shed",
+    "Sheep Walk", "Pewter Court", "Summer House", "Coal Wharf", "Juniper Walk",
+    "Harrow Lane", "Thimble Row", "Parsley Lane", "Willow Ferry", "Marsh Gate",
+    "Steeple Close", "Tallow Row", "Haystack Field", "Peat Cottage", "Morning Quay",
+    "Clay Pit Lane", "Chimney Row", "Bellflower Court", "Crocus Bank", "Wayside Cottage",
+    "Long Acre", "Glebe Field", "Bridle Path", "Cloister Walk", "Cornflower Lane",
+    "Stillwater Steps", "Sandpiper Quay", "Lichgate Row", "Orchard Hill", "Barley Yard",
+    "Pilgrim Road", "Nightjar Wood", "Greenhouse Row", "Honeysuckle Way", "Gable End",
+    "Hop Garden", "Blackberry Lane", "Ferny Brook", "Crow Hill", "Larkspur Court",
+    "Mistle Wood", "Foxhollow Steps", "Kingfisher Quay", "Sunken Garden", "Little Orchard",
+    "Coppice Walk", "Duckpond Lane", "Wicket Gate", "Ivory Steps", "Pennant Row",
+    "Scullery Lane", "Kite Field",
+]
+
 
 def shipped_keys():
     """Canonical keys of the shipped boards, read from level_data.gd (one entry per line)."""
@@ -627,6 +647,10 @@ def fresh_main(argv):
 
     started = time.time()
     shipped = shipped_keys()
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates", file=sys.stderr)
+        return 1
+    name_pool = [name for name in FRESH_NAMES if name not in set(NAMES)]
     rng = random.Random(seed)
     allowed = {tag for _, tag in INTRO}
     made = []
@@ -647,6 +671,7 @@ def fresh_main(argv):
     boards = []
     verified = 0
     for i, cand in enumerate(made, start=1):
+        cand["name"] = name_pool[i - 1] if i <= len(name_pool) else None
         givens = {int(p): int(v) for p, v in cand["entry"]["givens"]}
         ok = True
         try:
@@ -655,10 +680,12 @@ def fresh_main(argv):
             ok = False
             print(error, file=sys.stderr)
         verified += ok
-        boards.append({"rooms": cand["rooms"], "givens": cand["entry"]["givens"],
+        boards.append({"name": cand["name"], "rooms": cand["rooms"], "givens": cand["entry"]["givens"],
                        "solution": cand["solution"], "verified": ok,
                        "tags": sorted(tags_of(cand["rooms"], givens))})
     shipped_duplicates = sum(1 for cand in made if cand["key"] in shipped)
+    named = sum(1 for cand in made if cand["name"] is not None)
+    name_reuse = sum(1 for cand in made if cand["name"] in set(NAMES))
 
     if out is not None:
         Path(out).write_text(json.dumps({"slug": "ripple-rooms", "seed": seed,
@@ -666,7 +693,9 @@ def fresh_main(argv):
     seconds = time.time() - started
     print("FRESH ripple-rooms seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
           % (seed, len(made), verified, shipped_duplicates, seconds))
-    return 0 if len(made) == verified == count and shipped_duplicates == 0 else 1
+    ok = (len(made) == verified == count and shipped_duplicates == 0
+          and named == len(made) and name_reuse == 0)
+    return 0 if ok else 1
 
 
 def main():

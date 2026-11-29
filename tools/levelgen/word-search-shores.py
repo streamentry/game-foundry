@@ -611,6 +611,24 @@ def main() -> int:
 FRESH_NUMBERS = tuple(range(TOTAL + 1, TOTAL + 10))   # 181..189: no breathers, no intros
 FRESH_DEFAULT = 20
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Jam Jar Row", "Sunday Porch", "Tea Caddy", "Linen Basket", "Rolling Pin",
+    "Apple Cellar", "Sea Glass Bay", "Puffin Watch", "Lighthouse Walk", "Sailcloth Dock",
+    "Tulip Border", "Beehive Corner", "Thyme Bed", "Woodland Trail", "Frost Garden",
+    "Snowy Terrace", "Thunder Ridge", "Morning Mist", "Drizzle Corner", "Signal Box",
+    "Depot Cafe", "Timetable Row", "Carriage Yard", "Night Train", "Guard Room",
+    "Violin Studio", "Cello Corner", "Organ Loft", "Drum Room", "Hymn Chapel",
+    "Ukulele Porch", "Lyric Sheet", "Rhythm Room", "Recital Hall", "Fiddle Lane",
+    "Mandolin Gate", "Metronome Row", "Croquet Lawn", "Bowls Green", "Picnic Basket",
+    "Pebble Beach", "Lantern Market", "Spice Stall", "Cheese Board", "Biscuit Tin",
+    "Honeycomb Hall", "Quilting Bee", "Sewing Basket", "Button Box", "Mending Room",
+    "Ribbon Counter", "Hat Shop", "Stationer Row", "Ink Well", "Postcard Desk",
+    "Letter Rack", "Reading Nook", "Map Drawer", "Compass Hall", "Atlas Corner",
+    "Telescope Hill", "Moth Window", "Fern Court", "Orchard Path", "Quince Tree",
+    "Plum Lane",
+]
+
 
 def shipped_fixtures() -> list:
     """The shipped boards, read from the level factory file (one JSON entry per line)."""
@@ -621,16 +639,6 @@ def shipped_fixtures() -> list:
     if len(fixtures) != TOTAL:
         raise SystemExit("expected %d shipped boards in %s, found %d" % (TOTAL, FACTORY, len(fixtures)))
     return fixtures
-
-
-def fresh_name(rng: random.Random, theme: str, taken: set):
-    """A name made from two title words of one theme (a naming pass is still needed)."""
-    titles = THEMES[theme]["titles"]
-    options = sorted({"%s %s" % (a.split()[0], b.split()[-1])
-                      for a in titles for b in titles}
-                     - taken)
-    rng.shuffle(options)
-    return options[0] if options else None
 
 
 def fresh_main(argv: list) -> int:
@@ -670,19 +678,21 @@ def fresh_main(argv: list) -> int:
 
     rng = random.Random(seed)
     fresh: list = []
-    taken = set(shipped_names)
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    taken = set(shipped_names) | {title for theme in THEMES.values() for title in theme["titles"]}
+    name_pool = [name for name in FRESH_NAMES if name not in taken]
     for index in range(count):
         number = FRESH_NUMBERS[index % len(FRESH_NUMBERS)]
-        theme = THEME_ORDER[(number - 1) % len(THEME_ORDER)]
         try:
             fx, _tags, _score = draw_board(number, rng, usage, set(IDEA_ORDER), [], None)
         except SystemExit:
             break
-        name = fresh_name(rng, theme, taken)
-        if name is None:
+        if index >= len(name_pool):
             break
-        fx["name"] = name
-        taken.add(name)
+        fx["name"] = name_pool[index]
+        taken.add(fx["name"])
         for w in fx["words"]:
             usage[w] = usage.get(w, 0) + 1
         USED_SETS.add(frozenset(fx["words"]))

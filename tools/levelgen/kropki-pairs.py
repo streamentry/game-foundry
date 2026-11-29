@@ -574,6 +574,23 @@ def shipped_fixtures() -> list[dict]:
     return boards
 
 
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Lantern Cross", "Dovecote Hill", "Honey Square", "Chapel Dots", "Plum Lattice",
+    "Orchard Grid", "Pebble Court", "Willow Rows", "Mill Terrace", "Thimble Ring",
+    "Harbour Line", "Clover Plot", "Gable Field", "Kiln Square", "Heron Bend",
+    "Quiet Quarter", "Cobble Steps", "Juniper Court", "Lark Plot", "Tallow Row",
+    "Sable Lattice", "Ember Square", "Linen Grid", "Otter Terrace", "Brook Lines",
+    "Sparrow Court", "Cedar Rounds", "Hazel Plot", "Foxglove Cross", "Quince Field",
+    "Thrush Square", "Basket Grid", "Ferry Terrace", "Gilded Rows", "Maple Court",
+    "Pewter Plot", "Rooftop Lattice", "Garden Ring", "Wicket Square", "Barley Row",
+    "Stone Lattice", "Mossy Court", "Velvet Rings", "Quarry Dots", "Bramble Cross",
+    "Silver Plot", "Marsh Square", "Sage Terrace", "Lilac Rows", "Dune Court",
+    "Pilgrim Grid", "Nutmeg Square", "Tern Lattice", "Ivy Plot", "Copper Court",
+    "Snowdrop Rows", "Beacon Square", "Heath Lattice", "Kettle Ring", "Driftwood Grid",
+]
+
+
 def fresh_main(argv):
     """--fresh SEED [--count N] [--out PATH]: new verified boards that are not shipped boards.
 
@@ -630,6 +647,17 @@ def fresh_main(argv):
             print("reject (verify)", file=sys.stderr)
             continue
         verified.append(entry)
+
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        raise SystemExit(1)
+    shipped_names = set(NAMES_ALL) | {e["name"] for e in shipped}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < len(verified):
+        print("not enough unused fresh names: need %d, have %d" % (len(verified), len(name_pool)))
+        raise SystemExit(1)
+    for entry, name in zip(verified, name_pool):
+        entry["name"] = name
 
     shipped_duplicates = sum(
         1 for e in verified

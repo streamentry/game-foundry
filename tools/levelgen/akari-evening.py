@@ -607,14 +607,32 @@ def fresh_size(i):
     return size_of_board((i * FRESH_SIZE_STRIDE) % TARGET_COUNT + 1)
 
 
+# Names for fresh boards only, in order, skipping every shipped name. Written by hand, not
+# recombined from shipped name words.
+FRESH_NAMES = [
+    "Dusk Veranda", "Quiet Porch", "Paper Dusk", "Hearth Hour", "Windowsill Light",
+    "Last Glow", "Candle Hour", "Garden Lamp", "Dimmed Parlour", "Lantern Supper",
+    "Tea Time Glow", "Hallway Dusk", "Stair Light", "Kitchen Dusk", "Shade Garden",
+    "Lamplit Porch", "Ember Veranda", "Sunset Parlour", "Evening Pantry", "Warm Veranda",
+    "Tallow Window", "Late Garden", "Nightfall Porch", "Fireside Hall", "Gloaming Hall",
+    "Twilight Porch", "Quiet Lantern", "Still Dusk", "Shutter Hour", "Bedtime Garden",
+    "Paper Lantern", "Pearl Dusk", "Honey Porch", "Cricket Hour", "Moth Veranda",
+    "Lilac Dusk", "Storm Lamp", "Cottage Glow", "Pantry Light", "Sundown Steps",
+    "Orchard Glow", "Firefly Lane", "Corner Lantern", "Moonrise Garden", "Parlour Hush",
+    "Dim Staircase", "Cloud Veranda", "Waiting Room", "Attic Glow", "Dusky Corridor",
+    "Garden Gate Glow", "Table Lamp", "Rushlight Hall", "Rain Veranda", "Gaslight Court",
+    "Hearth Corner", "Winter Dusk", "Soft Staircase", "Mantel Glow", "Plum Dusk",
+    "Lantern Gallery", "Evening Court", "Sconce Corridor", "Glass Veranda", "Brass Lantern",
+]
+
+
 def fresh_names(seed, count):
-    """Names built from the first and last words of the shipped names, never a shipped name."""
-    firsts = sorted({name.split()[0] for name in NAMES_ALL})
-    lasts = sorted({name.split()[-1] for name in NAMES_ALL})
-    pool = [a + " " + b for a in firsts for b in lasts if a + " " + b not in NAMES_ALL]
-    random.Random(seed).shuffle(pool)
+    """The first `count` FRESH_NAMES that no shipped name uses, in list order."""
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        sys.exit("FRESH_NAMES contains duplicates")
+    pool = [name for name in FRESH_NAMES if name not in set(NAMES_ALL)]
     if count > len(pool):
-        sys.exit("not enough name pairs for %d boards" % count)
+        sys.exit("not enough unused fresh names: need %d, have %d" % (count, len(pool)))
     return pool[:count]
 
 

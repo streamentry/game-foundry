@@ -549,6 +549,25 @@ def gd_list(values) -> str:
     return "[" + ",".join(str(v) if isinstance(v, int) else '"%s"' % v for v in values) + "]"
 
 
+# Names for fresh boards only, given in order and skipping any shipped name (18 characters max).
+FRESH_NAMES = [
+    "Rain Barrel", "Water Meadow", "Cistern Walk", "Spring Head", "Hose Reel",
+    "Garden Sluice", "Brook Gutter", "Ferny Duct", "Moss Channel", "Lily Pool",
+    "Rill Garden", "Stream Lattice", "Copper Spout", "Mill Leat", "Watercress Bed",
+    "Sprinkler Row", "Bellwater", "Dripstone Way", "Pump House", "Ginger Spring",
+    "Fountain Court", "Rose Trough", "Gutter Lane", "Dew Runnel", "Willow Sluice",
+    "Sedge Duct", "Hazel Conduit", "Slate Cistern", "Lantern Weir", "Tidy Culvert",
+    "Wicker Spout", "Terrace Rill", "Quince Leat", "Plum Trough", "Walled Garden",
+    "Oakum Spout", "Heron Weir", "Marsh Sluice", "Kettle Spring", "Tin Runnel",
+    "Beacon Leat", "Thrush Culvert", "Juniper Spring", "Orchard Duct", "Bluebell Weir",
+    "Cress Channel", "Rainwater Path", "Ash Trough", "Gravel Cistern", "Foxglove Leat",
+    "Mossy Runnel", "Iron Spigot", "Lark Gutter", "Ferry Sluice", "Nettle Weir",
+    "Cobble Spout", "Hollow Runnel", "Sunny Cistern", "Quiet Spout", "Pear Leat",
+    "Velvet Duct", "Morning Weir", "Harbour Spout", "Last Trough", "Honey Culvert",
+    "Gilded Sluice", "Dusk Runnel",
+]
+
+
 def fresh_main(argv: list[str]) -> int:
     """`--fresh SEED [--count N] [--out PATH]`: new boards from another seed, with the same
     layout enumeration and scramble sampler. A board is rejected when its layout equals a
@@ -606,6 +625,17 @@ def fresh_main(argv: list[str]) -> int:
                 and count_solutions(types, 2) == 1 and complete(types, sol)
                 and not complete(types, init) and init != sol
                 and all(1 <= v <= orientation_count(types[k]) for k, v in enumerate(init)))
+
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        print("FRESH_NAMES contains duplicates")
+        return 1
+    shipped_names = set(names_for(shipped))
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < len(fresh):
+        print("not enough unused fresh names: need %d, have %d" % (len(fresh), len(name_pool)))
+        return 1
+    for board, name in zip(fresh, name_pool):
+        board["name"] = name
 
     verified = sum(1 for b in fresh if passes(b))
     shipped_duplicates = sum(1 for b in fresh if canonical(b["types"]) in shipped_keys)
