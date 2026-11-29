@@ -9,6 +9,7 @@ const MIN_POS := Vector2(120, 190)
 const MAX_POS := Vector2(600, 1090)
 const RUN_SECONDS := 60.0
 const CONVERSION_SECONDS := 0.6
+const RELEASE_RECOVERY := 2.0
 const DESTINATIONS: Array[Vector2] = [
 	Vector2(83, 410), Vector2(637, 390),
 	Vector2(82, 885), Vector2(638, 910)
@@ -29,6 +30,11 @@ var elapsed := 0.0
 var spawn_clock := 0.0
 var rng := RandomNumberGenerator.new()
 var gentle := false
+var recovery := 0.0
+var ended_early := false
+var homes := PackedInt32Array()
+var arrived := PackedInt32Array([0, 0, 0, 0])
+var settled := PackedByteArray()
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
@@ -36,6 +42,11 @@ func reset(seed_value: int = 42) -> void:
 	exposure.clear()
 	destinations.clear()
 	cooldowns.clear()
+	homes.clear()
+	settled.clear()
+	arrived = PackedInt32Array([0, 0, 0, 0])
+	recovery = 0.0
+	ended_early = false
 	player = START
 	followers = 0
 	freed = 0
@@ -65,19 +76,24 @@ func add_npc(pos: Vector2) -> void:
 	exposure.append(0.0)
 	destinations.append(Vector2.ZERO)
 	cooldowns.append(0.0)
+	homes.append(-1)
+	settled.append(0)
 
 func radius() -> float:
-	return minf(164.0, 58.0 + sqrt(float(followers)) * 9.0)
+	return minf(164.0, 58.0 + sqrt(float(followers)) * 9.0) * lerpf(1.0, 0.45, recovery / RELEASE_RECOVERY)
 
 func finished() -> bool:
-	return elapsed >= RUN_SECONDS
+	return ended_early or elapsed >= RUN_SECONDS
+
+func finish_walk() -> void:
+	ended_early = true
 
 func speed() -> float:
 	# A large crowd is leverage but makes walking harder.
 	return (145.0 if gentle else 195.0) * lerpf(1.0, 0.48, pressure / 100.0)
 
 func release() -> int:
-	if followers == 0 or finished():
+	if followers == 0 or finished() or recovery > 0.0:
 		return 0
 	var count := followers
 	for i in states.size():
@@ -88,10 +104,12 @@ func release() -> int:
 		# Each person walks to a nearby ordinary place, rather than orbiting us.
 		var side := 0 if positions[i].x < 360.0 else 1
 		var section := 0 if positions[i].y < 640.0 else 2
-		var anchor := DESTINATIONS[side + section]
+		homes[i] = side + section
+		var anchor := DESTINATIONS[homes[i]]
 		destinations[i] = anchor + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-55.0, 55.0))
 	followers = 0
 	releases += 1
+	recovery = RELEASE_RECOVERY
 	pressure = 0.0
 	return count
 
@@ -111,6 +129,7 @@ func step(dt: float, direction: Vector2) -> void:
 		return
 	dt = minf(dt, RUN_SECONDS - elapsed)
 	elapsed += dt
+	recovery = maxf(0.0, recovery - dt)
 	player += direction.limit_length() * speed() * dt
 	player = player.clamp(MIN_POS, MAX_POS)
 	var quiet := radius()
@@ -135,7 +154,7 @@ func step(dt: float, direction: Vector2) -> void:
 					continue
 				var pursue_speed := (43.0 if gentle else 58.0) + float(i % 4) * 6.0
 				positions[i] += offset.normalized() * minf(dist, pursue_speed * dt)
-				if positions[i].distance_to(player) <= quiet:
+				if recovery <= 0.0 and positions[i].distance_to(player) <= quiet:
 					exposure[i] += dt
 					if exposure[i] >= CONVERSION_SECONDS:
 						states[i] = FOLLOW
@@ -149,7 +168,12 @@ func step(dt: float, direction: Vector2) -> void:
 				var target := (player + Vector2.from_angle(angle) * ring).clamp(MIN_POS, MAX_POS)
 				positions[i] = positions[i].move_toward(target, 155.0 * dt)
 			FREE:
-				positions[i] = positions[i].move_toward(destinations[i], 105.0 * dt)
+				if settled[i] == 0:
+					positions[i] = positions[i].move_toward(destinations[i], 105.0 * dt)
+					if positions[i].distance_squared_to(destinations[i]) < 0.01:
+						positions[i] = destinations[i]
+						settled[i] = 1
+						arrived[homes[i]] += 1
 	# The warning is long enough for a deliberate release, even at high density.
 	if followers > 0:
 		var gain := minf(9.0, float(followers) * 0.30)
