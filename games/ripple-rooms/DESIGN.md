@@ -1,5 +1,11 @@
 # Ripple Rooms — design system (v0.2, feel pass)
 
+## Promise
+
+Ripple Rooms gives a calm 4×4 puzzle of irregular rooms to a player who likes to reason about
+spacing: each room takes 1 through its size once, and equal numbers in one row or column must
+have room between them. Audience: adults 40+; primary band to test: 50–64, unverified.
+
 ## 1. Positioning and emotional promise
 
 A calm pond of rooms: each irregular room fills with its numbers, and each finished room ripples outward. No timer, no streaks, no health or cognition claims, no age stereotypes. Picking a square and a number should feel quiet and deliberate, and a completed room should feel like a small, earned ripple.
@@ -37,7 +43,7 @@ Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFD
 - accent on surface 4.99:1 (kicker text)
 - focus on bg 5.51:1; rule on surface 3.20:1 (non-text border, meets 3:1)
 
-**State is never color-only:** a given is a 2 px ink border plus a locked control; the selected cell gets a 3 px accent border; conflict and solved are carried by status text ("Duplicate room digit...", "Complete!"), not only by the status color.
+**State is never color-only:** a given is a 2 px ink border, a locked control and the word "fixed" in its caption (`2 fixed`); the selected cell gets a 3 px accent border; room edges are 3 px where a room ends and 1 px between squares of the same room, so room shapes read without colour; room tints are also named by the letter in each caption; conflict and solved are carried by status text ("Duplicate room digit...", "Complete!"), not only by the status color.
 
 ## 3. Typography scale
 
@@ -64,7 +70,7 @@ The default theme font is used with no custom font files (regular weight).
 
 ## 5. Components
 
-- **Board cell:** room-tint background, 1 px `rule` border, 12 px corner. Given: 2 px `ink` border, disabled, keeps tint. Editable: 1 px border, hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border. Focus: 3 px `focus` ring.
+- **Board cell:** room-tint background, 12 px corner, `rule` border with room edges: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. Given: `ink` border at least 2 px, disabled, keeps tint, caption says "fixed". Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
 - **Keypad digits 1 to 4 (primary):** `accent` fill, `accent_ink` label, 12 px corners, raised 4 px shadow (ink at 22 %). Hover +6 % lightness; pressed −8 % lightness with the shadow removed; focus ring; disabled blends 45 % toward `bg`.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` label, 1 px `rule` border, no shadow. Same hover, pressed, focus and disabled rules.
 - **Next puzzle (primary):** as keypad primary; disabled until the current board is solved.
@@ -138,4 +144,96 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 | next / previous level | quiet airy sweep | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Core loop
+
+```
+ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
+ (room letters   (tap a       (keypad 1-4,       (status line,   (Complete!,      (Next puzzle,
+  and sizes,      square;      Erase, Undo,       room sweep,     badge line,      or Today's
+  thick room      inspector    Restart, Hint      shake on a      sweep of all     board)
+  edges, givens   names the    twice)             conflict)       squares)
+  marked fixed)   room)
+   ^                                                                                  |
+   '----------------------------------------------------------------------------------'
+```
+
+## Level plan
+
+All 60 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has one solution under
+the full rules (counted by an independent solver in this QA pass, capped at 3; `test_levels.gd`
+checks the structure and the reference answer). Difficulty is set by the number of givens (fewer
+is harder) and the room count. Both are rough proxies; no board has been timed.
+
+| Levels | Givens per board | Rooms per board | Notes |
+| --- | --- | --- | --- |
+| 1–10 | 5–9 (avg 7.1) | 4–6 (avg 4.9) | Level 1: 7 givens, 5 rooms; boards 2–5 have 4 rooms (4 squares each) |
+| 11–20 | 7–8 (avg 7.2) | 5–6 (avg 5.3) | Most givens per board in the catalogue |
+| 21–30 | 6 | 5 | |
+| 31–40 | 5 | 5–6 | |
+| 41–50 | 4–5 (avg 4.1) | 4–6 (avg 5.0) | Board 45 has 5 givens; the rest 4 |
+| 51–60 | 3 | 5–6 | Fewest givens: only the room shapes and the distance rule remain |
+
+**Rules and twists, first appearance.** Two rules: the room rule (1 through the room size, once
+each) and the distance rule (two equal numbers in one row or column need more than k squares
+between them). Both appear together on board 1. The distance rule is never taught alone: with the
+room rule only, every one of the 60 boards has more than one solution, so the distance rule is
+needed on all 60. Twists are the room count (4 to 6) and the givens, which fall in steps from 9
+(board 2) to 3 (levels 51–60).
+
+**Gap against introduce → test → combine.** Not met. Board 1 already combines both rules, and
+the order has no introductory board with fewer rules. A fix needs new boards from the generator
+(`tools/levelgen/ripple-rooms.py`), which is outside this pass; not done. Each candidate would
+need to pass `test_levels.gd` and a unique-solution check first.
+
+**Breathers.** Not met. A board with more givens than the board before it is the only local
+sign of an easier board: levels 2, 4, 5, 7 and 45. None falls in an 8–10 level rhythm after
+level 7; level 45 is the only one after level 7 (5 givens against 4 on its neighbours).
+
+**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 or 3 words each (average 2.0).
+
+## Content runway
+
+- Estimate, not measured: about 6 minutes per first solve on a 4×4 board with 3 to 9 givens.
+- 60 boards × 6 min ≈ **6 hours** of first solves.
+- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 4 hours**, or
+  about 40 more boards at the same length.
+- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
+  content to the runway. Hints and Undo do not add runway.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a
+  board either points at a digit that differs from the solution ("mistake") or highlights the
+  empty square with the fewest possible digits (the room or distance reason is given in the
+  text, "nudge"). The second press on the same board fills that one square through the normal
+  move path, so Undo takes it back. Reveals are counted per board and shown only in the solve
+  message ("Solved with 2 hints."). Nothing is scored.
+- **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Next /
+  Previous. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local
+  date. Opening it does not change the journey level, the unlocked boards or the journey
+  entries; Next and Previous are off while it is open; `Back to my boards` returns to the
+  journey board. Today's entries are kept in memory for the app session only. A solve calls
+  `Daily.record_solve`, and the label under the button reads "Today's board is solved." (with
+  the streak once it is two or more). Hints on today's board use `Daily.level_key(today)`.
+- **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
+  streak are saved in `user://daily.json`.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
+  board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board
+  (all 60). The line under the heading shows earned badges and the next goal, joined by
+  "  •  ". A badge is never removed, even if a solve is undone.
+
+## Events
+
+The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
+makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: `Progress.load_saved()` returns a fresh state when `user://ripple_rooms_v1.json` does not exist |
+| Level start | `main.gd` `_load_level()` (journey boards, Today's board, Next, Previous, `?level=` links) |
+| Level solve | `main.gd` `_set_entry()` when the board first becomes complete (also reached by a Hint reveal); `_on_solved()` records the badge or the daily solve |
+| Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
+| Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
+| Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
 

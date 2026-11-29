@@ -8,6 +8,8 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const MODE: String = "ripple-rooms"
 const TITLE: String = "Ripple Rooms"
@@ -45,6 +47,18 @@ var undo_button: Button
 var hint_button: Button
 var next_button: Button
 var prev_button: Button
+var journey_label: Label
+var daily_button: Button
+var daily_label: Label
+## Today's board session. While open, the journey (state["level"], state["entries"],
+## state["unlocked"]) is untouched; the daily board keeps its own entries.
+var daily_session: bool = false
+var daily_date: String = ""
+var daily_index: int = -1
+var daily_entries: Array = []
+var daily_entries_date: String = ""
+## Extra line for the solve message (a newly earned badge), shown while solved.
+var solve_message: String = ""
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -81,11 +95,17 @@ func _label(value: String, px: int, color: Color = INK, center: bool = false) ->
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     return item
 
-func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false) -> void:
+func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = []) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = background
     normal.border_color = ACCENT if active else (INK if given else RULE)
     normal.set_border_width_all(3 if active else (2 if given else 1))
+    # Room edges (ripple-rooms): [left, top, right, bottom] widths, thicker where the room ends.
+    if edges.size() == 4 and not active:
+        normal.border_width_left = maxi(int(edges[0]), 2 if given else 1)
+        normal.border_width_top = maxi(int(edges[1]), 2 if given else 1)
+        normal.border_width_right = maxi(int(edges[2]), 2 if given else 1)
+        normal.border_width_bottom = maxi(int(edges[3]), 2 if given else 1)
     normal.set_corner_radius_all(12)
     if raised:
         normal.shadow_color = Color(INK, 0.22)
@@ -155,6 +175,8 @@ func _build_ui() -> void:
     column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    journey_label = _label("", 16, INK)
+    column.add_child(journey_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -195,6 +217,11 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK)
+    column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     reduce_check = CheckButton.new()
     reduce_check.text = "Reduce motion"
@@ -222,8 +249,9 @@ func _add_cell(index: int) -> void:
         selected = index
 
 func _load_level() -> void:
-    level = Factory.make(int(state["level"]))
+    level = Factory.make(_board_index())
     selected = -1
+    solve_message = ""
     history.clear()
     HintLog.reset_pending()
     for old in grid.get_children():
@@ -273,36 +301,41 @@ func _tap(index: int) -> void:
 func _enter(value: int) -> void:
     if MODE not in ["kropki-pairs", "ripple-rooms"]:
         return
-    if selected < 0 or int(state["entries"][selected]) == value:
+    if selected < 0 or int(_entries()[selected]) == value:
         return
     _set_entry(selected, value)
 
 ## The one move path for typed digits, the keypad and Hint reveals (undoable).
 func _set_entry(index: int, value: int) -> void:
-    var rooms_before: Array = _completed_rooms(state["entries"])
-    var conflict_before: bool = Rules.conflicts(level, state["entries"])
-    history.append(state["entries"].duplicate())
+    var before: Array = _entries().duplicate()
+    var rooms_before: Array = _completed_rooms(before)
+    var conflict_before: bool = Rules.conflicts(level, before)
+    history.append(before.duplicate())
     if history.size() > 60:
         history.pop_front()
-    if not Progress.update(state, index, value):
+    if not _place(index, value):
         history.pop_back()
         return
+    if Rules.complete(level, _entries()) and not Rules.complete(level, before):
+        var line: String = _on_solved()
+        if line != "":
+            solve_message = line
     _save()
     _refresh()
     _react_to_entry(index, rooms_before, conflict_before)
 
 func _react_to_entry(index: int, rooms_before: Array, conflict_before: bool) -> void:
     var cell: Control = cells[index]
-    if Rules.complete(level, state["entries"]):
+    if Rules.complete(level, _entries()):
         motion.pop(cell)
         motion.sweep(cells, GLOW)
         motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, CREAM])
         return
-    if not conflict_before and Rules.conflicts(level, state["entries"]):
+    if not conflict_before and Rules.conflicts(level, _entries()):
         motion.shake(cell)
         return
     motion.pop(cell)
-    for room in _completed_rooms(state["entries"]):
+    for room in _completed_rooms(_entries()):
         if not rooms_before.has(room):
             motion.sweep(_room_cells(room), GLOW)
 
@@ -327,14 +360,13 @@ func _room_cells(room: int) -> Array:
 ## Hint: the first press points at a wrong digit or at the room to look at; the
 ## second press (same board) fills in one square through _set_entry, so Undo works.
 func _hint() -> void:
-    var index: int = int(state["level"])
-    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
-    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    var hint: Dictionary = Hints.next_hint(level, _entries(), Factory.reference_solution(_board_index()))
+    var action: String = HintLog.step(_hint_key(), str(_entries()), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         selected = cell_index
         _set_entry(cell_index, int(hint["value"]))
-        if not Rules.complete(level, state["entries"]):
+        if not Rules.complete(level, _entries()):
             _say(str(hint["reveal_text"]))
         cells[cell_index].grab_focus()
         return
@@ -358,7 +390,7 @@ func _say(text: String) -> void:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    _store_entries(history.pop_back())
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -366,13 +398,65 @@ func _undo() -> void:
 func _restart() -> void:
     history.clear()
     HintLog.reset_pending()
-    state["entries"] = Rules.blank(level)
+    _store_entries(Rules.blank(level))
     _save()
     _refresh()
     motion.stagger_in(cells)
 
+## Today's board. Opening it keeps the journey level; "Back to my boards" returns to it.
+## Today's entries are kept in memory for the day (not saved between launches).
+func _toggle_daily() -> void:
+    if daily_session:
+        daily_session = false
+    else:
+        var today: String = Daily.today()
+        if daily_entries_date != today:
+            daily_entries = []
+            daily_entries_date = today
+        daily_session = true
+        daily_date = today
+        daily_index = Daily.index_for(today, Factory.COUNT)
+        if daily_entries.is_empty():
+            daily_entries = Rules.blank(Factory.make(daily_index))
+    _load_level()
+
+func _board_index() -> int:
+    return daily_index if daily_session else int(state["level"])
+
+func _hint_key() -> String:
+    return Daily.level_key(daily_date) if daily_session else str(int(state["level"]))
+
+func _entries() -> Array:
+    return daily_entries if daily_session else state["entries"]
+
+func _store_entries(entries: Array) -> void:
+    if daily_session:
+        daily_entries = entries
+    else:
+        state["entries"] = entries
+
+func _place(index: int, value: int) -> bool:
+    if daily_session:
+        return Progress.place(daily_entries, level, index, value)
+    return Progress.update(state, index, value)
+
+## Solve bookkeeping for the board just completed. Returns a line for the solve message.
+func _on_solved() -> String:
+    if daily_session:
+        Daily.record_solve(daily_date)
+        return ""
+    return Milestones.record(str(int(state["level"])), Factory.COUNT)
+
+## "Badges: ...  •  N more boards to the ... badge." for the level heading.
+func _journey_text() -> String:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    return "  •  ".join(parts)
+
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if daily_session or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -380,12 +464,25 @@ func _next() -> void:
     motion.slide_swap(board_holder, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if daily_session or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
     motion.slide_swap(board_holder, -1)
+
+## Ripple-rooms border widths [left, top, right, bottom]: 3 px where a room ends
+## (another room or the board edge), 1 px between squares of the same room.
+func _room_edges(index: int) -> Array:
+    var map: Array = Rules.room_map(level)
+    var room: int = int(map[index])
+    var row: int = int(index / 4)
+    var col: int = index % 4
+    var widths: Array = []
+    for other in [index - 1 if col > 0 else -1, index - 4 if row > 0 else -1,
+            index + 1 if col < 3 else -1, index + 4 if row < 3 else -1]:
+        widths.append(1 if other >= 0 and int(map[int(other)]) == room else 3)
+    return widths
 
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
@@ -408,7 +505,10 @@ func _cell_caption(index: int, value: int) -> String:
                 region = i
                 size = level["rooms"][i].size()
                 break
-        return (str(value) if value > 0 else "·") + "\n" + char(65 + region) + str(size)
+        var digit: String = str(value) if value > 0 else "·"
+        if _lookup_fixed(index):
+            digit = str(value) + " fixed"
+        return digit + "\n" + char(65 + region) + str(size)
     if MODE == "battleship-harbor":
         return ("SHIP" if value == 1 else ("WATER" if value == 2 else "·"))
     if MODE == "kuromasu-windows":
@@ -446,14 +546,18 @@ func _cell_colors(index: int, value: int) -> Array:
 
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if daily_session:
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "PUZZLE %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    journey_label.text = _journey_text()
     var filled: int = 0
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
     var current_cols: Array = [0,0,0,0,0]
     for index in range(cells.size()):
-        var value: int = int(state["entries"][index])
+        var value: int = int(_entries()[index])
         if value != 0:
             filled += 1
         if MODE == "battleship-harbor" and value == 1:
@@ -465,7 +569,8 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], false, fixed)
+        var edges: Array = _room_edges(index) if MODE == "ripple-rooms" else []
+        _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], false, fixed, edges)
         item.accessibility_name = "Row %d, column %d, %s%s" % [
             int(index / n) + 1, index % n + 1,
             "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
@@ -500,17 +605,23 @@ func _refresh() -> void:
             int(selected / 4) + 1, selected % 4 + 1, room_name]
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
-    var status_text: String = Rules.status(level, state["entries"])
-    var solved: bool = Rules.complete(level, state["entries"])
-    var clash: bool = Rules.conflicts(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        status_text += " " + HintLog.solved_note(str(int(state["level"])))
+    var status_text: String = Rules.status(level, _entries())
+    var solved: bool = Rules.complete(level, _entries())
+    var clash: bool = Rules.conflicts(level, _entries())
+    if solved:
+        if solve_message != "":
+            status_text += " " + solve_message
+        if HintLog.used(_hint_key()) > 0:
+            status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
+    daily_button.text = "Back to my boards" if daily_session else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_label.text = Daily.status_text(Daily.today())
     hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = daily_session or not Progress.can_advance(state)
+    prev_button.disabled = daily_session or int(state["level"]) == 0
 
 func _load_settings() -> void:
     reduced_motion = false
