@@ -4,7 +4,6 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const VERSION:int=1
 const FILE_PATH:String="user://word_square_studio_v1.json"
-const MAX_VALUE:int=3
 
 static func fresh()->Dictionary:
     return {"version":VERSION,"level":0,"unlocked":1,
@@ -54,7 +53,7 @@ static func set_level(state:Dictionary,index:int)->void:
 static func update(state:Dictionary,index:int,value:int)->bool:
     var board:Dictionary=Factory.make(int(state["level"]))
     var empty:Array=Rules.blank(board)
-    if index<0 or index>=empty.size() or value<0 or value>MAX_VALUE:return false
+    if index<0 or index>=empty.size() or value<0:return false
     if int(empty[index])!=0:return false
     var previous:int=int(state["entries"][index])
     state["entries"][index]=value

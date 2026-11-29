@@ -36,7 +36,10 @@ func _run()->void:
     var board:Dictionary=app.level
     var answer:Array=Factory.reference_solution(0)
     var before:Array=app.state["entries"].duplicate()
-    expect(app.choices.get_child_count()==3,"three word card choices appear")
+    var visible_cards:int=0
+    for card in app.choice_buttons:
+        if card.visible:visible_cards+=1
+    expect(visible_cards==3,"three word card choices appear on a 3x3 level")
     app._choose(int(answer[0]))
     expect(int(app.state["entries"][0])==int(answer[0]),"first square row chosen")
     app._undo()
@@ -54,6 +57,17 @@ func _run()->void:
     app._previous()
     await process_frame
     expect(app.state["level"]==0,"Previous returns to first level")
+    Progress.set_level(app.state,30)
+    app._load_level(0)
+    await process_frame
+    var big:Dictionary=app.level
+    expect(int(big["size"])==4 and big["words"].size()==5,"level 31 is 4x4 with one unused card")
+    expect(app.choice_buttons.filter(func(c): return c.visible).size()==5,"five word cards appear on level 31")
+    for word_id in Factory.reference_solution(30):
+        app._choose(int(word_id))
+    expect(Rules.complete(big,app.state["entries"]),"4x4 level solved through player controls, decoy unused")
+    app._restart()
+    expect(app.state["entries"]==Rules.blank(big),"Restart clears a 4x4 board")
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):

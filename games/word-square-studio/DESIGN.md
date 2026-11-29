@@ -2,7 +2,7 @@
 
 ## 1. Positioning and emotional promise
 
-A calm, confident word puzzle for competent adults: three three-letter words stacked into a square
+A calm, confident word puzzle for competent adults: three or four common words stacked into a square
 that reads the same across and down. The promise is a clean "it fits" moment, earned by the
 player's own reasoning, never by a timer or a penalty. The look is the app icon brought in-game:
 a royal purple field, cream letter tiles, and one gold diagonal that marks a finished square.
@@ -61,7 +61,7 @@ border shape.
 | Row labels | 23 px | regular | Text list for screen readers and recovery |
 | Button label | 19 px | regular | Buttons are 58 px tall |
 | Toggle label | 17 px | regular | |
-| Tile letter | 60 px | regular (default face) | Tiles are 104 × 104 px; letters are the largest type on screen |
+| Tile letter | 60 px on 3×3, 44 px on 4×4 | regular (default face) | Tiles are 104 × 104 px on 3×3 and 84 × 84 px on 4×4; letters are the largest type on screen |
 
 Godot's default face is used for all text. No second family is needed for this prototype.
 
@@ -70,26 +70,28 @@ Godot's default face is used for all text. No second family is needed for this p
 - **Base unit:** 8 px. Column rhythm 13 px; row gaps 8 px.
 - **Safe margins:** 20 px left and right, 24 px top and bottom, inside a scroll container so the
   full stack is reachable on 320 px-tall content.
-- **Board:** 3 × 3 grid, 10 px gaps, tiles 104 px. Board width 332 px fits the 374 px content
-  width at 414 px.
+- **Board:** 3 × 3 grid with 104 px tiles (board 332 px), or 4 × 4 grid with 84 px tiles
+  (board 366 px); 10 px gaps. Both fit the 374 px content width at 414 px. No tile is below 44 px.
 - **Touch targets:** every button is 58 px tall (minimum 48 px). The motion toggle row is a full
   `CheckButton` row.
 
 ## 5. Components
 
-- **Letter tile (board cell):** 104 × 104 px `Panel`, 14 px corner radius, 2 px border.
+- **Letter tile (board cell):** 104 × 104 px on 3 × 3, 84 × 84 px on 4 × 4 `Panel`, 14 px corner radius, 2 px border.
   - Empty: `surface_alt` fill, `ink_muted` outline (the cell is always visible).
-  - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px.
+  - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px (44 px on 4 × 4).
   - Solved diagonal: `accent` fill, `accent_pressed` outline.
-- **Word cards (choice buttons):** primary style, gold, `accent_ink` text. One per word, shown
-  only while that word is still legal. Tap to place it in the next empty row.
+- **Word cards (choice buttons):** primary style, gold, `accent_ink` text. Up to six, one per
+  card on the level, shown only while that card is still unplaced. Tap to place it in the next
+  empty row. A decoy card (levels 12 on, one or two per level) is never needed and stays unused;
+  the board is solved by any symmetric square made from placed cards.
 - **Primary button (Next):** gold. Normal / hover `#F4C863` / pressed `#D39B33` / disabled
   `surface` with `ink_muted` text. Focus: 3 px `focus` ring.
 - **Secondary buttons (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill with `ink`
   text. Hover `#5E36A0`, pressed `surface`, disabled `surface` with `ink_muted` text.
 - **Panels:** the screen field is a single `bg` rect; no nested cards.
 - **Status banner:** plain text under the word cards. It always states the next action or the
-  completion, for example "Arrange the three words: every column must match its row."
+  completion, for example "Arrange the words: every column must match its row."
 - **Motion toggle:** `CheckButton` labelled "Reduce motion" in the controls area, saved to
   `user://settings.json`.
 
@@ -142,7 +144,7 @@ The setting is read on launch and written when toggled.
   offers it, with the feature off under reduced motion.
 - **Sound:** none.
 - **Accessibility checklist:**
-  - every tile letter is 60 px and high-contrast;
+  - every tile letter is 60 px (3 × 3) or 44 px (4 × 4) and high-contrast; nothing is below 16 px;
   - word cards and buttons are 58 px tall and reachable by keyboard focus (3 px ring);
   - row labels repeat the board as text for screen readers;
   - no colour-only cue; the diagonal is paired with text;
@@ -165,7 +167,7 @@ The setting is read on launch and written when toggled.
 2. Reduce motion on: placement leaves every cell at rest scale with no running tweens.
 3. Reduce motion off: after 0.6 s every cell returns to rest.
 4. Solve: diagonal cells 1, 5, 9 are gold; off-diagonal stay cream; celebration pieces are freed.
-5. Each tile letter reads at 60 px on a 414 × 896 screen; no clipped letters.
+5. Each tile letter reads at 60 px (3 × 3) or 44 px (4 × 4) on a 414 × 896 screen; no clipped letters.
 6. Every control keeps a 58 px target and a visible focus ring with keyboard navigation.
 7. The palette matches the icon in the store listing and on the launcher.
 8. Rules, levels, solutions and save semantics are unchanged (test_rules, test_progress pass).

@@ -1,7 +1,8 @@
 extends Control
-## Word Square Studio: arrange three provided 3-letter words so each column
-## reads as its row. Rules, levels, saves and solutions are unchanged; this
-## file only adds the letter-tile board, theme and motion hooks.
+## Word Square Studio: arrange the shown words so each column reads as its
+## row. Squares are 3x3 or 4x4; some levels show a card that is not needed.
+## Rules, saves and solutions are unchanged in meaning; this file adds the
+## letter-tile board for each size, theme and motion hooks.
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
@@ -25,8 +26,8 @@ const ACCENT_PRESSED:Color=Color("#D39B33")
 const ACCENT_INK:Color=Color("#2E1656")
 const SUCCESS:Color=Color("#A8E6B8")
 const FOCUS:Color=Color("#FFE08A")
-const TILE_PX:int=104
-const TILE_FONT:int=60
+# Most cards any level shows (4x4 with two decoys).
+const MAX_CARDS:int=6
 
 var state:Dictionary={}
 var level:Dictionary={}
@@ -39,6 +40,7 @@ var tile_labels:Array=[]
 var choice_buttons:Array=[]
 var shown_words:VBoxContainer
 var choices:GridContainer
+var intro:Label
 var heading:Label
 var status_label:Label
 var guidance:Label
@@ -46,6 +48,14 @@ var next_button:Button
 var prev_button:Button
 var undo_button:Button
 var motion_toggle:CheckButton
+
+## 3x3 keeps 104 px tiles; 4x4 uses 84 px (4 * 84 + 3 * 10 = 366 px fits 374 px).
+static func tile_px(size:int)->int:
+    return 104 if size<=3 else 84
+
+## Letter size: 60 px on 3x3, 44 px on 4x4. Never below 16 px.
+static func tile_font(size:int)->int:
+    return 60 if size<=3 else 44
 
 func _ready()->void:
     motion.owner=self
@@ -129,31 +139,16 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",13)
     column.add_child(_label("WORD SQUARE STUDIO / VERTICAL MEETS HORIZONTAL",12,ACCENT))
     column.add_child(_label("Make every letter agree.",28))
-    column.add_child(_label("Arrange three different three-letter words from top row to bottom. Every column, read downward, must spell the same word as its corresponding row.",15,INK_MUTED))
+    intro=_label("",15,INK_MUTED)
+    column.add_child(intro)
     heading=_label("",16)
     column.add_child(heading)
     board_grid=GridContainer.new()
-    board_grid.columns=3
     board_grid.add_theme_constant_override("h_separation",10)
     board_grid.add_theme_constant_override("v_separation",10)
     var board_center:=CenterContainer.new()
     column.add_child(board_center)
     board_center.add_child(board_grid)
-    for k in 9:
-        var tile:=Panel.new()
-        tile.custom_minimum_size=Vector2(TILE_PX,TILE_PX)
-        tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
-        var letter:=Label.new()
-        letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        letter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-        letter.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-        letter.add_theme_font_size_override("font_size",TILE_FONT)
-        letter.add_theme_color_override("font_color",TILE_INK)
-        letter.mouse_filter=Control.MOUSE_FILTER_IGNORE
-        tile.add_child(letter)
-        board_grid.add_child(tile)
-        tiles.append(tile)
-        tile_labels.append(letter)
     shown_words=VBoxContainer.new()
     shown_words.add_theme_constant_override("separation",6)
     column.add_child(shown_words)
@@ -164,14 +159,14 @@ func _build_ui()->void:
     choices.add_theme_constant_override("h_separation",10)
     choices.add_theme_constant_override("v_separation",10)
     column.add_child(choices)
-    for i in 3:
+    for i in MAX_CARDS:
         var card:=_button("",Callable(),true)
         card.pressed.connect(_choose.bind(i+1,card))
         choices.add_child(card)
         choice_buttons.append(card)
     status_label=_label("",15)
     column.add_child(status_label)
-    column.add_child(_label("Tap the three word cards in order. The rules compare rows and columns, not a hidden answer arrangement.",14,INK_MUTED))
+    column.add_child(_label("Tap word cards in row order. The rules compare rows and columns, not a hidden answer arrangement. A card that is not needed can stay unused.",14,INK_MUTED))
     var commands:=_row()
     undo_button=_button("Undo",_undo)
     commands.add_child(undo_button)
@@ -193,9 +188,34 @@ func _build_ui()->void:
     column.add_child(motion_toggle)
     column.add_child(_button("Copy challenge",_share))
 
+## Rebuilds the tile grid for the square size of the current level.
+func _build_board(size:int)->void:
+    for child in board_grid.get_children():
+        board_grid.remove_child(child)
+        child.queue_free()
+    tiles.clear()
+    tile_labels.clear()
+    board_grid.columns=size
+    for _k in size*size:
+        var tile:=Panel.new()
+        tile.custom_minimum_size=Vector2(tile_px(size),tile_px(size))
+        tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        var letter:=Label.new()
+        letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        letter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        letter.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+        letter.add_theme_font_size_override("font_size",tile_font(size))
+        letter.add_theme_color_override("font_color",TILE_INK)
+        letter.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        tile.add_child(letter)
+        board_grid.add_child(tile)
+        tiles.append(tile)
+        tile_labels.append(letter)
+
 func _load_level(direction:int=0)->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    _build_board(int(level["size"]))
     _refresh()
     if direction==0:
         motion.stagger_in(tiles)
@@ -203,6 +223,7 @@ func _load_level(direction:int=0)->void:
         motion.slide_swap(board_grid,direction)
 
 func _choose(index:int,source:Control=null)->void:
+    var size:int=int(level["size"])
     var position:int=state["entries"].find(0)
     if position<0 or not Rules.options(level,state["entries"]).has(index):return
     history.append(state["entries"].duplicate())
@@ -213,8 +234,8 @@ func _choose(index:int,source:Control=null)->void:
         return
     if source!=null:
         motion.press(source)
-    for c in 3:
-        motion.pop(tiles[position*3+c])
+    for c in size:
+        motion.pop(tiles[position*size+c])
     _save()
     if Rules.complete(level,state["entries"]):
         motion.sweep(tiles,ACCENT)
@@ -247,30 +268,37 @@ func _previous()->void:
     _load_level(-1)
 
 func _refresh()->void:
+    var size:int=int(level["size"])
+    var cards:int=level["words"].size()
+    var extra:String=" Some cards are not needed." if cards>size else ""
+    intro.text="Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s"%[size,size,extra]
     heading.text="CHALLENGE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
     for child in shown_words.get_children():
         shown_words.remove_child(child)
         child.queue_free()
     var filled:int=0
-    for id in range(3):
+    for id in size:
         var value:int=int(state["entries"][id])
         if value>0:filled+=1
         var word:String=str(level["words"][value-1]) if value>0 else "___"
         shown_words.add_child(_label("Row %d    %s"%[id+1,word],23))
-    guidance.text="Rows = columns.  %d of 3 words placed."%filled
+    guidance.text="Rows = columns.  %d of %d rows placed."%[filled,size]
     var solved:bool=Rules.complete(level,state["entries"])
-    for r in 3:
+    for r in size:
         var value:int=int(state["entries"][r])
-        var word:String=str(level["words"][value-1]) if value>0 else ""
-        for c in 3:
-            var k:int=r*3+c
+        var word:String=""
+        if value>0:word=str(level["words"][value-1])
+        for c in size:
+            var k:int=r*size+c
             tile_labels[k].text=word.substr(c,1)
             _set_tile(tiles[k],value>0,solved and r==c)
     var allowed:Array=Rules.options(level,state["entries"])
-    for i in 3:
+    for i in choice_buttons.size():
         var card:Button=choice_buttons[i]
-        card.visible=allowed.has(i+1)
-        card.text=str(level["words"][i])
+        var in_play:bool=i<cards
+        card.visible=in_play and allowed.has(i+1)
+        card.text=""
+        if in_play:card.text=str(level["words"][i])
         card.accessibility_name=card.text
     if allowed.is_empty() and not solved:
         guidance.text+="\nNo legal continuation. Undo your last choice."
