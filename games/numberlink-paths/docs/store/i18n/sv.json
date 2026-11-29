@@ -1,8 +1,8 @@
 {
- "lang": "sv",
- "status": "machine translation — native review pending",
- "subtitle": "Koppla ihop matchande par",
- "keywords": "flöde,koppla,par,rutter,linje,logik,bokstäver,rutnät,pussel,väg",
- "short_description": "Förbind varje bokstavspar med en väg som fyller hela rutnätet.",
- "description": "Koppla varje par av matchande bokstäver med en väg längs rutorna i ett 4×4-rutnät. Vägarna får inte korsas eller grena sig, och tillsammans måste de två vägarna täcka varje ruta.\n\nTryck på tomma rutor för att växla mellan väg A, väg B och tom. Fasta ändpunkter markeras med cirklar, och varje väg har sin egen bokstav och färg.\n\nSex originala banor; varje bana låser upp nästa när den är löst. Ångra och Starta om finns alltid tillgängliga, det finns ingen timer, och dina framsteg sparas på den här enheten. Fungerar offline. Inga annonser, inget konto, ingen datainsamling."
+  "lang": "sv",
+  "status": "machine translation — native review pending",
+  "subtitle": "Koppla ihop matchande par",
+  "keywords": "flöde,koppla,par,rutter,linje,logik,bokstäver,rutnät,pussel,väg",
+  "short_description": "Förbind varje bokstavspar med en väg som fyller hela rutnätet.",
+  "description": "Förbind varje numrerat par av ändpunkter med en rutt längs rutorna i ett rutnät från 4×4 till 7×7. Rutterna får inte korsa, grena sig eller röra sig själva, och tillsammans måste de täcka varje ruta.\n\nVälj ett numrerat pennchip och tryck sedan på rutor för att färglägga dem med den pennan. Att trycka på en ruta som färgats med samma penna rensar den. Fasta ändpunkter är markerade med cirklar, och varje rutt har sitt eget nummer och sin egen färg.\n\n60 originala banor; varje bana låser upp nästa när den är löst. Ångra och Starta om finns alltid tillgängliga, det finns ingen timer, och dina framsteg sparas på den här enheten. Fungerar offline. Inga annonser, inget konto, ingen datainsamling."
 }
