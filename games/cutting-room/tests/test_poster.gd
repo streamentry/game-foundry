@@ -21,6 +21,13 @@ func expect(ok: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 
+func _latin1_only(text: String) -> bool:
+	for i in range(text.length()):
+		if text.unicode_at(i) > 255:
+			return false
+	return true
+
+
 func board_of(ids: Array) -> Array:
 	var board: Array = []
 	for i in range(Rules.CELLS):
@@ -73,9 +80,10 @@ func _check_stars() -> void:
 	expect(is_equal_approx(Poster.rating_for(100000, 0), 5.0), "rating is capped at 5")
 	expect(Poster.stars_for(Poster.rating_for(0, 12)) == 1, "clamped low rating shows one star")
 	expect(Poster.stars_for(Poster.rating_for(99999, 0)) == 5, "clamped high rating shows five stars")
-	expect(Poster.star_text(2) == "★★☆☆☆ (2/5)", "star text format, got %s" % Poster.star_text(2))
-	expect(Poster.star_text(5) == "★★★★★ (5/5)", "five-star text")
-	expect(Poster.star_text(1) == "★☆☆☆☆ (1/5)", "one-star text")
+	expect(Poster.star_text(2) == "2/5 stars", "star text is plain text, got %s" % Poster.star_text(2))
+	expect(Poster.star_text(5) == "5/5 stars", "five-star text")
+	expect(Poster.star_text(1) == "1/5 stars", "one-star text")
+	expect(_latin1_only(Poster.star_text(3)), "star text uses only Latin-1 characters")
 	var lonely: Array = board_of(["setup", "hero", "chase", "romance"])
 	expect(Rules.loose_threads(lonely) == 4, "four unpaired base beats are four loose threads")
 	var tied: Array = board_of(["setup", "payoff", "hero", "flaw"])
@@ -133,6 +141,7 @@ func _check_share_text() -> void:
 	expect(text.contains(str(poster["title"])), "share text has the title")
 	expect(text.contains(str(poster["genre"])), "share text has the genre")
 	expect(text.contains(Poster.star_text(int(poster["stars"]))), "share text has the star line")
+	expect(_latin1_only(text), "share text is ASCII plus Latin-1 only")
 	expect(text.contains("Score 1240"), "share text has the score")
 	expect(text.split("\n").size() == 4, "share text is four short plain lines")
 	expect(not text.contains("[") and not text.contains("<"), "share text is plain text")

@@ -8,13 +8,25 @@ const VERSION: int = 1
 const FILE_PATH: String = "user://cutting-room_v1.json"
 const MAX_POSTERS: int = 5
 const MAX_NUMBER: int = 1000000000
+## Text size choices (scale on every UI font). Older saves without the key use 1.0.
+const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 
 
 static func fresh(seed_value: int) -> Dictionary:
 	return {
 		"version": VERSION, "best": 0, "posters": [], "reduce_motion": false,
-		"game": Rules.new_game(seed_value),
+		"text_scale": 1.0, "game": Rules.new_game(seed_value),
 	}
+
+
+## One of TEXT_SCALES. Anything else (missing, wrong type, unknown value) is 1.0.
+static func valid_text_scale(raw: Variant) -> float:
+	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
+		return 1.0
+	for choice in TEXT_SCALES:
+		if is_equal_approx(float(raw), float(choice)):
+			return float(choice)
+	return 1.0
 
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
@@ -102,7 +114,8 @@ static func validated(raw: Variant, seed_value: int) -> Dictionary:
 		posters = posters.slice(posters.size() - MAX_POSTERS)
 	return {
 		"version": VERSION, "best": int(d["best"]), "posters": posters,
-		"reduce_motion": bool(d["reduce_motion"]), "game": game,
+		"reduce_motion": bool(d["reduce_motion"]), "text_scale": valid_text_scale(d.get("text_scale")),
+		"game": game,
 	}
 
 

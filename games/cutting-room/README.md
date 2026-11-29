@@ -9,15 +9,47 @@ Spec: `docs/ideas/merge-grid-variants-2026-11-29.md` section 3.5. Shared contrac
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/cutting-room --editor --import --quit
-$G --headless --path games/cutting-room --script res://tests/test_rules.gd
-$G --headless --path games/cutting-room --script res://tests/test_poster.gd
-$G --headless --path games/cutting-room --script res://tests/test_progress.gd
-$G --headless --path games/cutting-room --script res://tests/test_scene.gd
-$G --headless --path games/cutting-room --script res://tests/test_safe_area.gd
-$G --headless --path games/cutting-room --script res://tests/test_sim.gd
+for t in test_rules test_poster test_progress test_scene test_touch test_access \
+         test_glyphs test_labels test_autoplay test_safe_area test_sim test_greedy_sim; do
+  $G --headless --path games/cutting-room --script res://tests/$t.gd
+done
 ```
 
+| Test | Checks |
+| --- | --- |
+| `test_rules.gd` | Recipes, slides, Montage and cut to black, spawns, undo, game over |
+| `test_poster.gd` | Genre, star formula, titles, film-title denylist, plain share text |
+| `test_progress.gd` | Save round trip, corrupt and tampered files, text size validation |
+| `test_scene.gd` | Scene builds, arrows, keys, swipes, undo, restart, poster, text size, reduce motion |
+| `test_touch.gd` | Touch swipes through `Input.parse_input_event`: board moves, page never scrolls from a board swipe |
+| `test_access.gd` | Every visible button and board cell has a screen-reader name; names follow the board |
+| `test_glyphs.gd` | Every displayed codepoint exists in Godot's fallback font (prints the glyph set) |
+| `test_labels.gd` | Every tile has hand-chosen display lines at both text sizes; every line fits its cell at 100%, 125% and 150% with the real font |
+| `test_autoplay.gd` | QA autoplay is inert without `QA_AUTOPLAY`; `QA_AUTOPLAY=4` makes exactly four moves |
+| `test_safe_area.gd` | Safe-area inset math and the root scroll wiring |
+| `test_sim.gd` | 200 seeded random-policy games; every state valid |
+| `test_greedy_sim.gd` | 200 seeded one-ply greedy games and the random policy, with medians |
+
 Icon: `python3 games/cutting-room/tools/make_icon.py` (writes `icon.png`).
+
+Layout capture (windowed, not headless; writes the 20 PNGs in `docs/screenshots/`):
+
+```bash
+$G --path games/cutting-room --script res://tools/qa_capture.gd -- --out=$PWD/games/cutting-room/docs/screenshots
+```
+
+Contact sheets: `python3 tools/qa_contact_sheet.py games/cutting-room/docs/screenshots <out.png> t100` (and `t150`).
+
+iOS Simulator smoke check: `tools/godot_ios_sim_check.sh cutting-room`. The debug build reads `QA_AUTOPLAY` and writes `user://qa_autoplay_done.txt`.
+
+### Measured medians (200 seeded games, current rules)
+
+| Policy | Median moves (min-max) | Median score | Games reaching tier 3 / 4 / 5 | Stars 1..5 |
+| --- | --- | --- | --- | --- |
+| Random | 23 (16-39) | 105 | 139 / 15 / 0 | 103 / 80 / 11 / 6 / 0 |
+| Greedy (optimistic) | 32 (19-69) | 375 | 192 / 104 / 9 | 20 / 58 / 44 / 48 / 30 |
+
+The greedy policy values recipe pairs and empty cells only; it does not look for Montage pairs.
 
 ## Controls
 
@@ -54,7 +86,7 @@ The greedy heuristic (`tests/test_greedy_sim.gd`) still values recipe pairs only
 
 ## Known risks, not verified on devices
 
-- The star glyph (U+2605) and the title glyphs are not in Godot's default font. Stars depend on system font fallback (expected on iOS/macOS, unverified on Android). Tile glyphs use Latin-1 marks that the default font has.
-- Long names (for example "Cliffhanger") wrap mid-word at 16 px in a four-column board on a 414 pt screen.
-- Board swipes sit inside a ScrollContainer; a touch drag may scroll the page instead on a real device.
+- The layout is checked in the windowed capture at 320, 375, 414, 768 and 1024 px wide, portrait and landscape, at 100%, 125% and 150% text. No real phone has been checked.
+- Tile names break only where the hand-chosen splits in `scripts/tile_labels.gd` say so (hyphens inside a word, spaces between words). Each line is its own label with autowrap off, and `tests/test_labels.gd` measures every line with the real font at each text size.
+- At 125% and 150% the board cells are taller and the page scrolls. The cells keep four columns, at least 48 px wide.
 - Export signing identifiers are blank (no provisioning profile was copied from another game).
