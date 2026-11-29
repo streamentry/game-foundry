@@ -6,6 +6,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 const MODE: String = "battleship-harbor"
 const TITLE: String = "Battleship Harbor"
@@ -44,6 +46,7 @@ var status_label: Label
 var progress_label: Label
 var info_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 
@@ -208,6 +211,9 @@ func _build_ui() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one ship square."
+    actions.add_child(hint_button)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
@@ -252,6 +258,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -286,15 +293,20 @@ func _tap(index: int) -> void:
         _refresh()
         return
     motion.press(cells[index])
+    var next_value: int = (int(state["entries"][index]) + 1) % 3
+    _set_entry(index, next_value)
+
+## The one move path for taps and Hint reveals (undoable, saved, celebrated).
+## Returns false when the square is fixed or the move is refused.
+func _set_entry(index: int, value: int) -> bool:
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = (int(state["entries"][index]) + 1) % 3
     var was_solved: bool = Rules.complete(level, state["entries"])
     var done_before: Array = _done_groups()
-    if not Progress.update(state, index, next_value):
+    if not Progress.update(state, index, value):
         history.pop_back()
-        return
+        return false
     _save()
     motion.pop(cells[index])
     if Rules.status(level, state["entries"]).to_lower().contains("too many"):
@@ -308,6 +320,33 @@ func _tap(index: int) -> void:
             if not done_before.has(group):
                 motion.sweep(_group_cells(group), MINT)
     _refresh()
+    return true
+
+## Hint: the first press points at a wrong mark or at the line to look at; the second
+## press (same board) places one ship square through _set_entry, so Undo works.
+func _hint() -> void:
+    if Rules.complete(level, state["entries"]):
+        return
+    var index: int = int(state["level"])
+    var solution: Array = Rules.ship_cells(Factory.reference_solution(index))
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+    if action != "none":
+        Feedback.play("tap", self)
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
 
 ## Row and column keys ("r0".."r4", "c0".."c4") whose ship count equals the clue.
 func _done_groups() -> Array:
@@ -346,11 +385,13 @@ func _undo() -> void:
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
@@ -395,7 +436,9 @@ func _cell_caption(index: int, value: int) -> String:
                 break
         return (str(value) if value > 0 else "·") + "\n" + char(65 + region) + str(size)
     if MODE == "battleship-harbor":
-        return ("SHIP" if value == 1 else ("WATER" if value == 2 else "·"))
+        # "~" keeps the 6-column board within the phone width at Larger text;
+        # the word WATER is still spoken (see _refresh).
+        return ("SHIP" if value == 1 else ("~" if value == 2 else "·"))
     if MODE == "kuromasu-windows":
         if _lookup_fixed(index):
             for pair in level["clues"]:
@@ -451,9 +494,12 @@ func _refresh() -> void:
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], false, SECONDARY)
+        var spoken: String = item.text.replace("\n", " ")
+        if MODE == "battleship-harbor" and value == 2:
+            spoken = "WATER"
         item.accessibility_name = "Row %d, column %d, %s%s" % [
             int(index / n) + 1, index % n + 1,
-            "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
+            "fixed " if fixed else "editable ", spoken]
         item.accessibility_description = (
             "Tap to select, then use keypad" if MODE in ["kropki-pairs","ripple-rooms"]
             else "Tap to cycle marks; fixed endpoints or numbered clues cannot change")
@@ -486,14 +532,18 @@ func _refresh() -> void:
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
     var status_text: String = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        status_text += " " + HintLog.solved_note(str(int(state["level"])))
     status_label.text = status_text
     var status_color: Color = INK
-    if Rules.complete(level, state["entries"]):
+    if solved:
         status_color = SUCCESS
     elif status_text.to_lower().contains("too many"):
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

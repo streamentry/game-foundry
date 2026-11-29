@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH:String="user://settings.json"
 const TITLE:String="Word Ladder Lane"
 # Palette matched to icon.png: warm brown ground, wooden rails, cream tiles, gold change.
@@ -40,6 +42,7 @@ var guidance:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -113,7 +116,7 @@ func _row()->HBoxContainer:
 
 func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     var tile:=PanelContainer.new()
-    tile.custom_minimum_size=TILE_SIZE
+    tile.custom_minimum_size=Vector2(40,TILE_SIZE.y)
     tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
     var shape:=StyleBoxFlat.new()
@@ -138,8 +141,7 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
     var tag:=_label(caption,16,SURFACE_ALT,true)
-    tag.custom_minimum_size=Vector2(56,0)
-    tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+    tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     row.add_child(tag)
     var tiles:Array=[]
@@ -211,6 +213,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     commands.add_child(undo_button)
     commands.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one step."
+    commands.add_child(hint_button)
     column.add_child(commands)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -257,6 +262,7 @@ func _on_reduce_toggled(on:bool)->void:
 func _load_level(direction:int=0)->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     _refresh()
     _stagger_board()
     if direction!=0:motion.slide_swap(board_box,direction)
@@ -296,6 +302,24 @@ func _celebrate()->void:
     motion.sweep(cells,ACCENT)
     motion.celebrate(self,board_box.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
 
+## Hint: the first press points at a mistake or at the letter to change next;
+## the second press on the same board plays one step through the normal card choice.
+func _hint()->void:
+    var key:=str(int(state["level"]))
+    var hint:Dictionary=Hints.next_hint(level,state["entries"])
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        _choose(int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+        return
+    status_label.text=str(hint["text"])
+    Feedback.play("tap",self)
+    if not hint["cells"].is_empty():
+        var row:Array=ladder_rows[int(hint["cells"][0])+1]
+        for i in hint["area"]:
+            motion.pulse(row[int(i)],0.08)
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
@@ -304,6 +328,7 @@ func _undo()->void:
 
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
@@ -356,8 +381,12 @@ func _refresh()->void:
     if allowed.is_empty() and not Rules.complete(level,state["entries"]):
         guidance.text+="\nNo legal continuation. Undo your last choice."
     status_label.text=Rules.status(level,state["entries"])
-    if Rules.complete(level,state["entries"]):
+    var key:=str(int(state["level"]))
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved:
         status_label.text="Solved! "+status_label.text
+        if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
+    hint_button.disabled=solved
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0
     undo_button.disabled=history.is_empty()

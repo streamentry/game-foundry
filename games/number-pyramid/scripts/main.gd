@@ -6,6 +6,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH:String="user://settings.json"
 const MODE:String="pyramid"
 const TITLE:String="Number Pyramid"
@@ -39,6 +41,7 @@ var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -194,6 +197,9 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one bottom stone."
+    actions.add_child(hint_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
@@ -280,19 +286,44 @@ func _select(index:int)->void:
 
 func _enter(value:int)->void:
     if selected<0 or selected>=state["entries"].size():return
-    if int(state["entries"][selected])==value:return
+    _set_entry(selected,value)
+
+func _set_entry(index:int,value:int)->bool:
+    if index<0 or index>=state["entries"].size():return false
+    if int(state["entries"][index])==value:return false
     history.append(state["entries"].duplicate())
     if history.size()>60:history.pop_front()
-    var cell:Control=cells[selected] if selected<cells.size() else null
-    if not Progress.update(state,selected,value):
+    var cell:Control=cells[index] if index<cells.size() else null
+    if not Progress.update(state,index,value):
         history.pop_back()
         if cell!=null:motion.shake(cell)
-        return
+        return false
     _save()
     _refresh()
     if cell!=null:motion.pop(cell)
     if Rules.complete(level,state["entries"]):
         _celebrate()
+    return true
+
+func _hint()->void:
+    var index:int=int(state["level"])
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
+    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    if action=="reveal":
+        var stone:int=int(hint["cells"][0])
+        _set_entry(stone,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            feedback.text=str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color",ACCENT)
+        cells[stone].grab_focus()
+        return
+    feedback.text=str(hint["text"])
+    feedback.add_theme_color_override("font_color",ACCENT)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(upper_cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        cells[int(hint["cells"][0])].grab_focus()
 
 func _celebrate()->void:
     # Foundation first, then the wave climbs the pyramid row by row.
@@ -366,7 +397,9 @@ func _refresh()->void:
             var item:Button=upper_cells[i]
             var number:int=int(all[i])
             var visible:bool=true
-            if i>=4:
+            if i<4:
+                visible=int(state["entries"][i])>0
+            else:
                 if i<=6:
                     visible=int(state["entries"][i-4])>0 and int(state["entries"][i-3])>0
                 elif i<=8:
@@ -374,14 +407,18 @@ func _refresh()->void:
                     visible=int(state["entries"][a])>0 and int(state["entries"][a+1])>0 and int(state["entries"][a+2])>0
                 else:
                     visible=not state["entries"].has(0)
-            item.text=str(known[i]) if known.has(i) else (str(number) if visible else "?")
+            item.text=str(known[i]) if known.has(i) else (str(number) if visible else ("·" if i<4 else "?"))
             item.disabled=i>=4 or known.has(i)
             item.accessibility_name="Stone %d, %s%s"%[i,item.text," clue" if known.has(i) else ""]
             _style(item,SURFACE_ALT if known.has(i) else SURFACE,INK,i==selected)
         progress_label.text="%d/4 bottom stones filled"%filled
         preview.text="The pyramid uses adjacent sums; numbers above update as you build."
     feedback.text=Rules.status(level,state["entries"])
-    feedback.add_theme_color_override("font_color",SUCCESS if Rules.complete(level,state["entries"]) else INK)
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved and HintLog.used(str(int(state["level"])))>0:
+        feedback.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    feedback.add_theme_color_override("font_color",SUCCESS if solved else INK)
+    hint_button.disabled=solved
     undo_button.disabled=history.is_empty()
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0

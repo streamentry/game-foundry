@@ -9,6 +9,8 @@ const Progress = preload("res://scripts/progress.gd")
 const ShotBoard = preload("res://scripts/shot_board.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
 # DESIGN.md section 2 tokens.
 const PAPER = Color("#F7F2E8")        # bg
@@ -19,6 +21,7 @@ const MUTED = Color("#4F5878")        # ink_muted
 const ACCENT = Color("#F2B45B")       # accent
 const ACCENT_INK = Color("#14213D")   # accent_ink
 const ACCENT_PRESSED = Color("#D99A3F")
+const ACCENT_TEXT = Color("#8A5A14")   # amber for text on paper (5.3:1)
 const SUCCESS = Color("#2E7A5A")      # success
 const CORAL = Color("#E8674F")        # coral (celebration tile)
 const FOCUS = Color("#1C2A47")        # focus
@@ -39,6 +42,7 @@ var fire_button: Button
 var again_button: Button
 var next_button: Button
 var back_button: Button
+var hint_button: Button
 
 
 func _ready() -> void:
@@ -186,7 +190,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 16, ACCENT))
+    column.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 16, ACCENT_TEXT))
     column.add_child(_text("One shot. Clear them all.", 29, INK))
     column.add_child(_text("Aim the ball through the round targets. Blue bars reflect it. No timer.", 16, MUTED))
 
@@ -204,15 +208,24 @@ func _build_ui() -> void:
 
     aim_label = _text("", 16, INK, true)
     column.add_child(aim_label)
-    var aim_controls := _row()
-    for instruction in [
-        ["Turn −5°", -5.0], ["Fine −1°", -1.0], ["Fine +1°", 1.0], ["Turn +5°", 5.0]
+    # Coarse and fine steps each get a row of two, so the buttons never need more
+    # width than a phone has, even with Larger text.
+    for row_steps in [
+        [["Turn −5°", -5.0], ["Turn +5°", 5.0]],
+        [["Fine −1°", -1.0], ["Fine +1°", 1.0]],
     ]:
-        var btn := _button(instruction[0], _turn.bind(instruction[1]))
-        btn.accessibility_description = "Adjust the shot by %s degrees" % str(instruction[1])
-        aim_controls.add_child(btn)
-        aim_buttons.append(btn)
-    column.add_child(aim_controls)
+        var aim_row := _row()
+        for instruction in row_steps:
+            var btn := _button(instruction[0], _turn.bind(instruction[1]))
+            btn.accessibility_description = "Adjust the shot by %s degrees" % str(instruction[1])
+            btn.set_meta("aim_step", instruction[1])
+            aim_row.add_child(btn)
+            aim_buttons.append(btn)
+        column.add_child(aim_row)
+
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows which way to turn the aim. Press again to move the aim one step."
+    column.add_child(hint_button)
 
     status = _text("", 18, INK, true)
     column.add_child(status)
@@ -241,6 +254,7 @@ func _build_ui() -> void:
 func _load_level() -> void:
     current = Factory.make(state["level"])
     result = {}
+    HintLog.reset_pending()
     board.set_board(current, state["angle"])
     _refresh()
 
@@ -253,10 +267,43 @@ func _aim_changed(degrees: float) -> void:
 func _turn(delta: float) -> void:
     if not result.is_empty():
         return
-    Progress.set_angle(state, float(state["angle"]) + delta)
+    _set_angle(float(state["angle"]) + delta)
+
+
+## Every aim change, from a button, the keyboard or a hint, goes through here.
+func _set_angle(degrees: float) -> void:
+    Progress.set_angle(state, degrees)
     board.set_aim(float(state["angle"]))
     _save()
     _refresh()
+
+
+func _aim_button(delta: float) -> Button:
+    for button in aim_buttons:
+        if is_equal_approx(float(button.get_meta("aim_step")), delta):
+            return button
+    return null
+
+
+func _hint() -> void:
+    if bool(result.get("won", false)):
+        return
+    if not result.is_empty():
+        _retry()
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(current, float(state["angle"]), Factory.authored_angle(index))
+    var action: String = HintLog.step(str(index), str(state["angle"]), hint)
+    if action == "reveal":
+        _set_angle(float(hint["value"]))
+        status.text = str(hint["reveal_text"])
+        motion.pulse(board, 0.04)
+        return
+    status.text = str(hint["text"])
+    Feedback.play("tap", self)
+    if action == "nudge":
+        var button := _aim_button(float(hint["step"]))
+        motion.pulse(button, 0.08)
+        button.grab_focus()
 
 
 func _fire() -> void:
@@ -306,6 +353,7 @@ func _refresh() -> void:
     again_button.disabled = result.is_empty()
     next_button.disabled = not Progress.can_advance(state, bool(result.get("won", false)))
     back_button.disabled = state["level"] <= 0
+    hint_button.disabled = bool(result.get("won", false))
 
     if result.is_empty():
         status.text = "Plan your shot"
@@ -315,6 +363,9 @@ func _refresh() -> void:
     var total: int = int(result["total"])
     if result["won"]:
         status.text = "All %d targets cleared!" % total
+        var note: String = HintLog.solved_note(str(int(state["level"])))
+        if not note.is_empty():
+            status.text += " " + note
         detail.text = "Solved in %d attempts. %d reflections. Nice judgment." % [
             state["attempts"], result["reflections"]]
     else:

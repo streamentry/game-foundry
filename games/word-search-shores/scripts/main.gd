@@ -7,6 +7,8 @@ const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const Capsules=preload("res://scripts/capsule_layer.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the icon: sea teal ground, sand-gold highlight, cream letters.
 const BG=Color("#17525F")
@@ -19,7 +21,9 @@ const ACCENT_INK=Color("#0C3440")
 const SUCCESS=Color("#A7E8C4")
 const FOCUS=Color("#A6E3EC")
 const CLEAR:=Color(0,0,0,0)
-const CELL_SIZE:=Vector2(58,58)
+const CELL_MAX:=58.0      # largest square letter cell, in points
+const MARGIN_X:=28.0      # 14 pt side margin on each side of the column
+const BOARD_PAD:=18.0     # 9 pt padding on each side of the board panel
 const GAP:=4
 
 var state:Dictionary={}
@@ -35,6 +39,10 @@ var motion:=Motion.new()
 var capsules
 var board:PanelContainer
 var grid:GridContainer
+var board_area:Control
+var scroll:ScrollContainer
+var cell_side:float=CELL_MAX
+var hint_button:Button
 var heading:Label
 var result:Label
 var chips:HFlowContainer
@@ -49,6 +57,8 @@ func _ready()->void:
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     capsules.reduced_motion=motion.reduced_motion
+    _fit_board()
+    get_viewport().size_changed.connect(_fit_board)
     _load_level()
 
 func _label(message:String,px:int,color:Color=INK)->Label:
@@ -102,7 +112,7 @@ func _build_ui()->void:
     bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var scroll:=ScrollContainer.new()
+    scroll=ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -127,8 +137,7 @@ func _build_ui()->void:
     board.add_theme_stylebox_override("panel",panel)
     board.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
     column.add_child(board)
-    var board_area:=Control.new()
-    board_area.custom_minimum_size=Vector2(6*CELL_SIZE.x+5*GAP,6*CELL_SIZE.y+5*GAP)
+    board_area=Control.new()
     board.add_child(board_area)
     capsules=Capsules.new()
     board_area.add_child(capsules)
@@ -161,6 +170,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to mark one word found."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -170,6 +182,21 @@ func _build_ui()->void:
     column.add_child(nav)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",16,INK_MUTED))
+
+## Sizes the letter cells so the 6x6 board fits the visible width (safe area
+## included), up to CELL_MAX. Re-run whenever the viewport changes size.
+func _fit_board()->void:
+    if board_area==null:return
+    var view:=get_viewport()
+    var insets:=SafeArea.insets(view)
+    # A ScrollContainer's minimum width includes its (hidden) vertical bar.
+    var bar:float=scroll.get_v_scroll_bar().get_combined_minimum_size().x if scroll!=null else 0.0
+    var column:float=view.get_visible_rect().size.x-float(insets["left"])-float(insets["right"])-MARGIN_X-bar
+    cell_side=clampf(floorf((column-BOARD_PAD-5*GAP)/6.0),1.0,CELL_MAX)
+    var span:=6*cell_side+5*GAP
+    board_area.custom_minimum_size=Vector2(span,span)
+    for cell in cells:
+        (cell as Button).custom_minimum_size=Vector2(cell_side,cell_side)
 
 func _build_chips()->void:
     for child in chips.get_children():
@@ -192,6 +219,7 @@ func _load_level()->void:
     level=Factory.make(int(state["level"]))
     selected=-1
     history.clear()
+    HintLog.reset_pending()
     word_ends.clear()
     word_cells.clear()
     for word in level["words"]:
@@ -205,7 +233,7 @@ func _load_level()->void:
     for id in range(36):
         var item:=Button.new()
         item.text=str(level["letters"])[id]
-        item.custom_minimum_size=CELL_SIZE
+        item.custom_minimum_size=Vector2(cell_side,cell_side)
         item.add_theme_font_size_override("font_size",28)
         item.focus_mode=Control.FOCUS_ALL
         item.pressed.connect(_tap.bind(id))
@@ -227,33 +255,67 @@ func _tap(index:int)->void:
     var word_index:int=Rules.matched_word(level,selected,index)
     var found_now:int=-1
     if word_index>=0 and int(state["entries"][word_index])==0:
-        history.append(state["entries"].duplicate())
-        if history.size()>24:history.pop_front()
-        if Progress.update(state,word_index,1):
-            _save()
+        if _mark_found(word_index,selected,index):
             found_now=word_index
-            note.text="Found "+str(level["words"][word_index])+"! Choose another word."
-            motion.pop(cells[selected])
-            motion.pop(cells[index])
-            var line:Array=[]
-            for cell in word_cells[word_index]:
-                line.append(cells[int(cell)])
-            motion.sweep(line,ACCENT)
-            if Rules.complete(level,state["entries"]):
-                motion.sweep(cells,ACCENT)
-                motion.celebrate(self,board.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
-        else:
-            history.pop_back()
     else:
         note.text="Those endpoints do not identify a new target word. Try another starting letter."
         motion.shake(cells[index])
     selected=-1
     _refresh(found_now)
 
+## The one way a word becomes found, from a tap pair or from a hint reveal.
+## Records undo history, saves, and plays the found effects. Returns false if
+## the word was already found or the move is not valid.
+func _mark_found(word_index:int,first:int,last:int)->bool:
+    history.append(state["entries"].duplicate())
+    if history.size()>24:history.pop_front()
+    if not Progress.update(state,word_index,1):
+        history.pop_back()
+        return false
+    _save()
+    note.text="Found "+str(level["words"][word_index])+"! Choose another word."
+    motion.pop(cells[first])
+    motion.pop(cells[last])
+    var line:Array=[]
+    for cell in word_cells[word_index]:
+        line.append(cells[int(cell)])
+    motion.sweep(line,ACCENT)
+    if Rules.complete(level,state["entries"]):
+        motion.sweep(cells,ACCENT)
+        motion.celebrate(self,board.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
+    return true
+
+## Two presses on the same board. The first ("nudge") changes nothing on the
+## board: it points at a stray first letter, or at the line where the next word
+## starts. The second reveals one word through _mark_found, so Undo still works.
+func _hint()->void:
+    var index:int=int(state["level"])
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_paths(index),selected)
+    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    if action=="reveal":
+        var word:int=int(hint["cells"][0])
+        var ends:Array=word_cells[word]
+        selected=-1
+        if not _mark_found(word,int(ends[0]),int(ends[ends.size()-1])):
+            return
+        _refresh(word)
+        if not Rules.complete(level,state["entries"]):
+            note.text=str(hint["reveal_text"])
+        (cells[int(hint["focus"])] as Button).grab_focus()
+        return
+    note.text=str(hint["text"])
+    if action!="none":
+        Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)],0.08)
+    if int(hint["focus"])>=0:
+        (cells[int(hint["focus"])] as Button).grab_focus()
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
     selected=-1
+    HintLog.reset_pending()
     _save()
     _refresh()
 
@@ -295,7 +357,11 @@ func _refresh(animate_word:int=-1)->void:
         _style_cell(button,solved,selected==i)
         button.accessibility_name=_cell_name(i,solved)
     _sync_capsules(animate_word)
+    var is_solved:bool=Rules.complete(level,state["entries"])
     result.text=Rules.status(level,state["entries"])
+    if is_solved and HintLog.used(str(int(state["level"])))>0:
+        result.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    hint_button.disabled=is_solved
     undo_button.disabled=history.is_empty()
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0
