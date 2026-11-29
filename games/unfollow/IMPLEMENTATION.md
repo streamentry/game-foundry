@@ -25,3 +25,6 @@ The 1,000 NPC limit is a data cap, not a tested performance claim. Code presence
 
 ## Next gate
 Run the workflow. Then observe five people with no coaching, including intended age bands. Test whether the pressure/release decision feels meaningful or simply rewards frequent button taps. If it does not, change one core mechanic, not the amount of content. Compare against the protocol in VALIDATION.md. Do not begin 3D migration, bosses or art production until core feel is supported by evidence.
+
+## Art direction update
+Founder chose Bangkok for the first district on 2026-11-29. The existing procedural renderer remains generic; the new key art is concept reference only. See art/README.md for provenance and pending source-image import. No runtime art integration or new gameplay changes in this documentation pass.
