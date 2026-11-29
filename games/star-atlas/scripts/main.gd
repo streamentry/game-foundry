@@ -7,6 +7,8 @@ const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const StarMark = preload("res://scripts/star_mark.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Night-sky tokens (see DESIGN.md section 2).
@@ -47,6 +49,7 @@ var progress_label: Label
 var prev_button: Button
 var next_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
@@ -215,6 +218,9 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one star."
+    buttons.add_child(hint_button)
     column.add_child(buttons)
     var nav := _row()
     prev_button = _button("Previous", _previous)
@@ -290,10 +296,13 @@ func _load_level() -> void:
 
 
 func _tap(index: int) -> void:
+    _set_entry(index, (int(state["entries"][index]) + 1) % 3)
+
+
+func _set_entry(index: int, next: int) -> void:
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
-    var next: int = (int(state["entries"][index]) + 1) % 3
     if not Progress.update(state, index, next):
         history.pop_back()
         return
@@ -367,6 +376,28 @@ func _draw_regions(canvas: Control) -> void:
             canvas.draw_line(Vector2(rect.position.x - half, rect.position.y), Vector2(rect.end.x + half, rect.position.y), ACCENT, OUTLINE_WIDTH)
 
 
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = str(index)
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_stars(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+
+
 func _undo() -> void:
     if history.is_empty():
         return
@@ -425,9 +456,12 @@ func _refresh() -> void:
     progress_label.text = "%d of %d stars placed" % [selected, n]
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(str(int(state["level"]))) > 0:
+        status_label.text += " " + HintLog.solved_note(str(int(state["level"])))
     var clash: bool = not Rules._valid_set(level, Rules.stars(state["entries"]))
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 
