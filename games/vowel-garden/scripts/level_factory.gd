@@ -1,8 +1,69 @@
 extends RefCounted
-## Six original short, thematic phrases. This is curated-answer wordplay:
-## other legitimate English phrases may fit the same consonant skeleton.
-const COUNT:int=6
-const FIXTURES:Array=[{"name":"Gentle Weather","pattern":"_ Q___T M_RN_NG","answer":[1,5,3,2,4,3],"theme":"Gentle Weather"},{"name":"Simple Joys","pattern":"SL_W ST_PS BR_NG J_Y","answer":[4,2,3,4],"theme":"Simple Joys"},{"name":"At Home","pattern":"W_RM L_GHT F_LLS TH_ R__M","answer":[1,3,3,2,4,4],"theme":"At Home"},{"name":"On the Road","pattern":"T_K_ TH_ SC_N_C R__T_","answer":[1,2,2,2,3,4,5,2],"theme":"On the Road"},{"name":"In the Garden","pattern":"FR_SH __R CL__RS TH_ M_ND","answer":[2,1,3,2,1,2,3],"theme":"In the Garden"},{"name":"A Short Note","pattern":"K_ND W_RDS G_ _ L_NG W_Y","answer":[3,4,4,1,4,1],"theme":"A Short Note"}]
+## Sixty original short, thematic phrases. Words are checked against the
+## accept list in accept_words.gd; the authored answer is always accepted.
+const COUNT:int=60
+const FIXTURES:Array=[
+{"name":"Gentle Weather","pattern":"_ Q___T M_RN_NG","answer":[1,5,3,2,4,3],"theme":"Gentle Weather"},
+{"name":"Simple Joys","pattern":"SL_W ST_PS BR_NG J_Y","answer":[4,2,3,4],"theme":"Simple Joys"},
+{"name":"At Home","pattern":"W_RM L_GHT F_LLS TH_ R__M","answer":[1,3,3,2,4,4],"theme":"At Home"},
+{"name":"On the Road","pattern":"T_K_ TH_ SC_N_C R__T_","answer":[1,2,2,2,3,4,5,2],"theme":"On the Road"},
+{"name":"In the Garden","pattern":"FR_SH __R CL__RS TH_ M_ND","answer":[2,1,3,2,1,2,3],"theme":"In the Garden"},
+{"name":"A Short Note","pattern":"K_ND W_RDS G_ _ L_NG W_Y","answer":[3,4,4,1,4,1],"theme":"A Short Note"},
+{"name":"Morning Walk","pattern":"S_NNY M_RN_NG W_LK","answer":[5,4,3,1],"theme":"Morning Walk"},
+{"name":"Birds at Dusk","pattern":"B_RDS SL__P BY D_SK","answer":[3,2,2,5],"theme":"Birds at Dusk"},
+{"name":"Snow Shed","pattern":"SN_W T_PS TH_ SH_D","answer":[4,1,2,2],"theme":"Snow Shed"},
+{"name":"Candle Night","pattern":"C_NDL_S GL_W BY N_GHT","answer":[1,2,4,3],"theme":"Candle Night"},
+{"name":"Sleepy Cat","pattern":"C_T N_PS BY TH_ B_D","answer":[1,1,2,2],"theme":"Sleepy Cat"},
+{"name":"Kind Smiles","pattern":"G_V_ K_ND SM_L_S","answer":[3,2,3,3,2],"theme":"Kind Smiles"},
+{"name":"Little Steps","pattern":"L_TTL_ ST_PS C__NT","answer":[3,2,2,4,5],"theme":"Little Steps"},
+{"name":"Stair Creak","pattern":"TH_ ST__R CR__KS","answer":[2,1,3,2,1],"theme":"Stair Creak"},
+{"name":"Winter Sunset","pattern":"W_NT_R S_NS_T GL_W","answer":[3,2,5,2,4],"theme":"Winter Sunset"},
+{"name":"Butter Jam","pattern":"FR_SH B_TT_R _ND J_M","answer":[2,5,2,1,1],"theme":"Butter Jam"},
+{"name":"Garden Path","pattern":"TH_ G_RD_N P_TH T_RNS","answer":[2,1,2,1,5],"theme":"Garden Path"},
+{"name":"Quiet Meadow","pattern":"Q___T M__D_W","answer":[5,3,2,2,1,4],"theme":"Quiet Meadow"},
+{"name":"Water Moon","pattern":"M__N _V_R W_T_R","answer":[4,4,4,2,1,2],"theme":"Water Moon"},
+{"name":"Carrot Juice","pattern":"FR_SH C_RR_T J__C_","answer":[2,1,4,5,3,2],"theme":"Carrot Juice"},
+{"name":"Open Gate","pattern":"G_RD_N G_T_ _P_N","answer":[1,2,1,2,4,2],"theme":"Open Gate"},
+{"name":"Window Cocoa","pattern":"C_C__ BY TH_ W_ND_W","answer":[4,4,1,2,3,4],"theme":"Window Cocoa"},
+{"name":"Kitchen Sink","pattern":"P__NT TH_ K_TCH_N S_NK","answer":[1,3,2,3,2,3],"theme":"Kitchen Sink"},
+{"name":"Garden Wake","pattern":"B_RDS W_K_ TH_ G_RD_N","answer":[3,1,2,2,1,2],"theme":"Garden Wake"},
+{"name":"Lemon Honey","pattern":"FR_SH L_M_N W_TH H_N_Y","answer":[2,2,4,3,4,2],"theme":"Lemon Honey"},
+{"name":"Tulip Days","pattern":"T_L_PS BL__M _LL D_Y","answer":[5,3,4,4,1,1],"theme":"Tulip Days"},
+{"name":"Coffee Time","pattern":"C_FF__ _ND TH_ N_WS","answer":[4,2,2,1,2,2],"theme":"Coffee Time"},
+{"name":"Drifting Clouds","pattern":"CL__DS R_LL _V_R H_LLS","answer":[4,5,4,4,2,3],"theme":"Drifting Clouds"},
+{"name":"Tulip Spring","pattern":"T_L_PS BL__M TH_S SPR_NG","answer":[5,3,4,4,3,3],"theme":"Tulip Spring"},
+{"name":"Candle Cocoa","pattern":"C_C__ BY TH_ C_NDL_","answer":[4,4,1,2,1,2],"theme":"Candle Cocoa"},
+{"name":"Shared Kindness","pattern":"K_NDN_SS GR_WS WH_N SH_R_D","answer":[3,2,4,2,1,2],"theme":"Shared Kindness"},
+{"name":"Clean Sheets","pattern":"CL__N SH__TS BY TH_ B_D","answer":[2,1,2,2,2,2],"theme":"Clean Sheets"},
+{"name":"Story Hearth","pattern":"ST_RY SH_R_D BY TH_ H__RTH","answer":[4,1,2,2,2,1],"theme":"Story Hearth"},
+{"name":"Noon Kettle","pattern":"TH_ K_TTL_ H_MS BY N__N","answer":[2,2,2,5,4,4],"theme":"Noon Kettle"},
+{"name":"Blue Sky","pattern":"BL__ SKY _ND G_LD_N S_N","answer":[5,2,1,4,2,5],"theme":"Blue Sky"},
+{"name":"Soft Snow","pattern":"S_FT SN_W T_PS TH_ W_ND_W","answer":[4,4,1,2,3,4],"theme":"Soft Snow"},
+{"name":"Planting Shed","pattern":"W_ PL_NT T_L_PS BY TH_ SH_D","answer":[2,1,5,3,2,2],"theme":"Planting Shed"},
+{"name":"Sweater Weather","pattern":"SW__T_RS _ND C_C__","answer":[2,1,2,1,4,4,1],"theme":"Sweater Weather"},
+{"name":"Frost Meadow","pattern":"FR_ST C__TS TH_ M__D_W","answer":[4,4,1,2,2,1,4],"theme":"Frost Meadow"},
+{"name":"Toast Time","pattern":"B_K_D B__NS W_TH T__ST","answer":[1,2,2,1,3,4,1],"theme":"Toast Time"},
+{"name":"Maple Drift","pattern":"M_PL_ L__V_S DR_FT SL_WLY","answer":[1,2,2,1,2,3,4],"theme":"Maple Drift"},
+{"name":"Lemon Cake","pattern":"L_M_N C_K_ W_TH G__STS","answer":[2,4,1,2,3,5,2],"theme":"Lemon Cake"},
+{"name":"Plain Joys","pattern":"PL__N J_YS _R_ G__D","answer":[1,3,4,1,2,4,4],"theme":"Plain Joys"},
+{"name":"Smile Neighbor","pattern":"SM_L_ _T TH_ N__GHB_R","answer":[3,2,1,2,2,3,4],"theme":"Smile Neighbor"},
+{"name":"Knit Scarves","pattern":"KN_TT_NG SC_RV_S BY TH_ H__RTH","answer":[3,3,1,2,2,2,1],"theme":"Knit Scarves"},
+{"name":"Gentle Pond","pattern":"G_NTL_ BR__Z_ BY TH_ P_ND","answer":[2,2,2,2,2,2,4],"theme":"Gentle Pond"},
+{"name":"Ripe Tomatoes","pattern":"T_M_T__S GR_W BY TH_ SH_D","answer":[4,1,4,2,4,2,2],"theme":"Ripe Tomatoes"},
+{"name":"Recipe Book","pattern":"S_V_ TH_ R_C_P_ B__K","answer":[1,2,2,2,3,2,4,4],"theme":"Recipe Book"},
+{"name":"Autumn Leaves","pattern":"L__V_S T_RN G_LD BY __T_MN","answer":[2,1,2,5,4,1,5,5],"theme":"Autumn Leaves"},
+{"name":"Sweet Peas","pattern":"SW__T P__S CL_MB TH_ F_NC_","answer":[2,2,2,1,3,2,2,2],"theme":"Sweet Peas"},
+{"name":"Teapot Table","pattern":"T__P_T BY TH_ K_TCH_N T_BL_","answer":[2,1,4,2,3,2,1,2],"theme":"Teapot Table"},
+{"name":"Long Walks","pattern":"T_K_ L_NG W_LKS _FT_R D_NN_R","answer":[1,2,4,1,1,2,3,2],"theme":"Long Walks"},
+{"name":"Early Flowers","pattern":"FL_W_RS BL__M __RLY TH_S SPR_NG","answer":[4,2,4,4,2,1,3,3],"theme":"Early Flowers"},
+{"name":"Friends Gate","pattern":"FR__NDS L__GH _T TH_ G_T_","answer":[3,2,1,5,1,2,1,2],"theme":"Friends Gate"},
+{"name":"Cookie Bed","pattern":"C__K__S _ND M_LK BY TH_ B_D","answer":[4,4,3,2,1,3,2,2],"theme":"Cookie Bed"},
+{"name":"Grandma Lamp","pattern":"GR_NDM_ T_LLS ST_R__S BY TH_ L_MP","answer":[1,1,2,4,3,2,2,1],"theme":"Grandma Lamp"},
+{"name":"Cup of Cocoa","pattern":"C_P _F C_C__ B_F_R_ B_D","answer":[5,4,4,4,1,2,4,2,2],"theme":"Cup of Cocoa"},
+{"name":"Fresh Coffee","pattern":"FR_SH C_FF__ _ND G__D B__KS","answer":[2,4,2,2,1,4,4,4,4],"theme":"Fresh Coffee"},
+{"name":"Sunshine Room","pattern":"G_NTL_ S_NSH_N_ SP_LLS _CR_SS TH_ R__M","answer":[2,2,5,3,2,3,1,4,2,4,4],"theme":"Sunshine Room"},
+{"name":"Evening Breeze","pattern":"_V_N_NG BR__Z_ THR__GH TH_ H__S_","answer":[2,2,3,2,2,2,4,5,2,4,5,2],"theme":"Evening Breeze"}
+]
 static func make(index:int)->Dictionary:
     var x:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]
     return {"name":x["name"],"theme":x["theme"],"pattern":x["pattern"],"size":x["answer"].size()}

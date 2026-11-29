@@ -1,10 +1,21 @@
 extends RefCounted
-## A,E,I,O,U fill the missing-vowel positions in a curated original
-## phrase. The authored completion is a target, not proof of uniqueness
-## across all English expressions.
+## A,E,I,O,U fill the missing-vowel positions of a short original phrase.
+## A fill is accepted when every completed word is in the curated accept list
+## (accept_words.gd). Words are checked one at a time, so any valid combination
+## is accepted; the authored answer is always one of them.
 
+const Words=preload("res://scripts/accept_words.gd")
 const VOWELS:String="AEIOU"
-const Factory=preload("res://scripts/level_factory.gd")
+const STATUS_DONE:String="The phrase is complete. Well done!"
+
+static var _accept:Dictionary={}
+static var _ordered:Array=[]
+
+static func _load()->void:
+    if not _accept.is_empty():return
+    for word in Words.TEXT.replace("\n"," ").split(" ",false):
+        _accept[word]=true
+        _ordered.append(word)
 
 static func blank(level:Dictionary)->Array:
     var out:Array=[]
@@ -41,29 +52,67 @@ static func reveal(level:Dictionary,entries:Array)->String:
         else:out+=ch
     return out
 
+## True when every word is filled and every completed word is in the accept list.
 static func complete(level:Dictionary,entries:Array)->bool:
     if not valid_entries(level,entries) or entries.has(0):return false
-    var answer:Array=[]
-    # Independent test uses the canonical authored vowel sequence provided
-    # to the game's factory for this named phrase; no external dictionary.
-    for item in Factory.FIXTURES:
-        if item["pattern"]==level["pattern"] and item["name"]==level["name"]:
-            answer=item["answer"]
-            break
-    return not answer.is_empty() and entries==answer
+    _load()
+    for word in reveal(level,entries).split(" "):
+        if not _accept.has(word):return false
+    return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "The authored phrase is complete. Well done!"
+    if complete(level,entries):return STATUS_DONE
     if not valid_entries(level,entries):return "Use only A E I O U at the missing positions."
     var filled:int=0
     for v in entries:
         if int(v)>0:filled+=1
     return "%d/%d vowels added. The topic is %s."%[filled,int(level["size"]),str(level["theme"])]
 
-static func count_solutions(level:Dictionary,limit:int=2)->int:
-    # Count accepted authored sequences, NOT natural-language uniqueness.
+static func _fits(token:String,word:String)->bool:
+    if token.length()!=word.length():return false
+    for i in range(token.length()):
+        var t:String=token.substr(i,1)
+        var w:String=word.substr(i,1)
+        if t=="_":
+            if VOWELS.find(w)<0:return false
+        elif t!=w:return false
+    return true
+
+## Exact number of valid fills. Words fill independently, so the count is the
+## product over the pattern's words of the accept words that fit each one.
+static func fill_count(level:Dictionary)->int:
     if not valid_level(level):return 0
-    for item in Factory.FIXTURES:
-        if item["pattern"]==level["pattern"] and item["name"]==level["name"]:
-            return 1 if limit>0 else 0
-    return 0
+    _load()
+    var total:int=1
+    for token in str(level["pattern"]).split(" "):
+        var n:int=0
+        for word in _ordered:
+            if _fits(token,word):n+=1
+        total*=n
+    return total
+
+## Capped fill count, kept for the existing test API.
+static func count_solutions(level:Dictionary,limit:int=2)->int:
+    return mini(fill_count(level),limit)
+
+## Another accepted fill that changes one word, or an empty array if none exists.
+static func alternative_fill(level:Dictionary,answer:Array)->Array:
+    if not complete(level,answer):return []
+    _load()
+    var words:Array=reveal(level,answer).split(" ")
+    var tokens:Array=str(level["pattern"]).split(" ")
+    var slot_start:int=0
+    for k in range(tokens.size()):
+        var token:String=tokens[k]
+        var blanks:int=token.count("_")
+        for word in _ordered:
+            if word!=words[k] and _fits(token,word):
+                var entries:Array=answer.duplicate()
+                var slot:int=slot_start
+                for i in range(token.length()):
+                    if token.substr(i,1)=="_":
+                        entries[slot]=VOWELS.find(word.substr(i,1))+1
+                        slot+=1
+                return entries
+        slot_start+=blanks
+    return []

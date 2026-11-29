@@ -53,6 +53,7 @@ line of text, not only a glow.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Side margin 16 px; section gap 12 px; tile gutter 3 px horizontal, 4 px vertical.
+- Levels 1–60: 4–16 vowel slots; the longest word is 8 letters, which keeps every word on one row at the 40 px minimum tile.
 - Vowel grid: 7 columns, tiles 50×60 px (7 × 50 + 6 × 3 = 368 px, fits 414 px minus margins).
 - Keypad: 5 columns, 7 px gaps. Buttons min 56 px high. Min touch target **48 px**.
 - Content scrolls on short screens; no horizontal scroll at 320–430 px width.
@@ -86,7 +87,7 @@ line of text, not only a glow.
   banner keeps its text cue.
 - **Word complete:** every tile of that word sweeps left to right, gold glow.
 - **Solved:** all tiles sweep, a short celebration of soft tiles plays, and the banner reads
-  "The authored phrase is complete."
+  "The phrase is complete. Well done!"
 
 ## 7. Motion system
 
