@@ -1218,3 +1218,22 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 **Implementation note:** the ten projects were built in parallel by Haiku subagents against one shared contract, then reviewed and test-run by the lead session.
 
 **Actual outcome (build, 2026-11-29):** all ten projects import in Godot 4.7.2 and pass 51 headless test files (rules, persistence, scene, safe area, 200-game seeded simulation) with no script errors. Random-policy simulation medians, in moves: Heat Run 108 · Twin Frames 29 · Made by Hand 37 · Stomplands 164 · Cutting Room 20 · Spark & Ore 39 · Orbit Decay 114 · Right of Way 51 · Attention Span 25 (Gentle 31) · Monsoon Arcology 64. **Twin Frames, Cutting Room and Attention Span (Standard) fall under the 30-move gate.** A random policy is a weak stand-in for a person, so these three get a greedy-policy simulation and a human check before any parking decision. The first Orbit Decay simulation never ended, because rotation always counts as a move. The spec now ends the game only on a full board with no thrust change at any reachable alignment. **Model update:** "breaks the corner" is easy to build; whether these rules stay readable for adults 40+ is still entirely untested. **Not verified:** no screenshots, device runs, VoiceOver, font-glyph coverage on Android, or trademark search.
+
+## 2026-11-29 — Greedy-policy check of the three merge-grid variants under the 30-move gate
+
+**Decision:** Twin Frames passes. Attention Span passes narrowly on Standard. **Cutting Room still fails.** No rules were changed.
+
+**Method:** each game gets a new `tests/test_greedy_sim.gd`. It runs the same 200 seeds under (a) the random policy and (b) a one-ply greedy policy with a game-specific heuristic. The greedy look-ahead calls the real move function, so it sees the seeded next spawn. That makes it **optimistic**: it plays better than a person can.
+
+| Game | Random median | Greedy median | Notes |
+| --- | --- | --- | --- |
+| Twin Frames | 29 | **61** | median best tier only 3 (Flare) under both |
+| Cutting Room | 20 | **29** | 6/200 greedy runs reach Masterpiece; stars 32/71/39/35/23 |
+| Attention Span, Standard | 25 | **34** | median best tier 3; 12 of 16 cells are Doomscroll at the end |
+| Attention Span, Gentle | 31 | **54** | median best tier 5 (first focus tile) |
+
+**Reading:** Cutting Room fails even with a player who can see the next spawn. The likely cause is that 10 base beat types share 16 cells and identical beats only bump, so the board clogs before pairs meet. Attention Span Standard technically passes, but even greedy runs rarely reach a focus tile, so its central "focus aura" rule hardly shows up. Gentle may need to be the default.
+
+**Fix:** Twin Frames' original `test_sim.gd` shuffled with the unseeded global RNG, so its median changed between runs. It now uses the seeded per-game RNG; the median is a repeatable 29.
+
+**Next:** decide on a Cutting Room rule change before its human playtest, e.g. fewer base beat types, a higher partner-spawn bias, or identical beats merging into a low-value Montage. Consider making Gentle the default in Attention Span. The human 5-player check still decides.

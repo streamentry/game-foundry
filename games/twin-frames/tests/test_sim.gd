@@ -43,7 +43,12 @@ func play(seed_value: int) -> int:
             expect(lost == 1 or lost == 2, "game %d: expose removes one or two tiles" % seed_value)
         else:
             var order: Array = Rules.DIRECTIONS.duplicate()
-            order.shuffle()
+            # Seeded Fisher-Yates so every run gives the same median.
+            for i in range(order.size() - 1, 0, -1):
+                var j: int = policy.randi() % (i + 1)
+                var swap: Variant = order[i]
+                order[i] = order[j]
+                order[j] = swap
             var moved: Dictionary = {}
             for d in order:
                 var candidate: Dictionary = Rules.apply_move(state, d)
