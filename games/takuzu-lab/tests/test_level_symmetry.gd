@@ -2,7 +2,7 @@ extends SceneTree
 ## No duplicate levels (QA checklist L3). Each fixed level gets a canonical key that is
 ## the same for all eight square symmetries (4 rotations, with and without a mirror)
 ## and for swapping the two token values, because 0 and 1 are interchangeable in
-## Takuzu. Every one of the 60 keys must be distinct. Digits are not relabelled
+## Takuzu. Every one of the 120 keys must be distinct. Digits are not relabelled
 ## anywhere else: the clue grid is compared exactly, blanks included.
 const Factory = preload("res://scripts/puzzle_factory.gd")
 

@@ -1,6 +1,6 @@
 # Takuzu Lab — game design spec
 
-Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 60 fixed levels (levels 1–12 at 4×4, 13–60 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
+Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 120 fixed boards (boards 1–12 at 4×4, 13–120 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
 
 ## 1. Positioning & emotional promise
 
@@ -187,22 +187,54 @@ next: Next level (journey), Daily 4×4 (one shared board a day), New 4×4 or 6×
 
 ## Level plan
 
-Sixty fixed levels, read from `scripts/level_data.gd` (every one has exactly one solution, checked in `tests/test_levels.gd`). The rules are the same from level 1: equal 0s and 1s in each line, no three equal in a row, and no two finished lines alike. Only the board size and the number of starting clues change.
+120 fixed boards, read from `scripts/level_data.gd`. Every board has exactly one solution under the three rules, checked by the in-game solver (`tests/test_levels.gd`) and by the generator. The rules are the same from board 1; the game's validator always enforces all three. What the player meets one at a time are the **ideas** a board needs. Each idea is computed from the board data by `ideas_in()` in `scripts/level_plan.gd` (mirrored by `idea_tags()` in `tools/levelgen/takuzu-lab.py`):
 
-| Levels | Size | Starting clues | What changes |
+- a rule the board's unique solution needs: the solver is run with that rule switched off, and the board counts as using the rule when the count is not 1;
+- a feature of the clues (size, corner, centre, clue count, uniform tokens, an empty or crowded line).
+
+Board 1 uses no idea: a 4×4 board whose unique solution needs only the balance rule (equal 0s and 1s in each line). The no-three rule is redundant on 4×4 (balance already forbids it), so it is first met on 6×6.
+
+**Idea schedule** (introduce → test → combine; the test is checked in `tests/test_level_plan.gd`, which also prints the schedule):
+
+| Board | New idea | What it means |
+| --- | --- | --- |
+| 2 | identical | two finished lines may not match |
+| 13 | size6 | the first 6×6 board |
+| 25 | triple | no three equal tokens in a row |
+| 37 | corner | a clue in a corner square |
+| 49 | centre | a clue in one of the four centre squares of a 6×6 board |
+| 61 | few_clues | 5 or fewer clues on 4×4, 10 or fewer on 6×6 |
+| 73 | many_clues | 20 or more clues on 6×6 |
+| 85 | uniform | every clue has the same token |
+| 97 | empty_line | a row or column with no clue |
+| 109 | crowded_line | 5 or more clues in one row or column of a 6×6 board |
+
+- Each new idea appears on the next two boards too (the test step), then is mixed with the earlier ideas.
+- No board introduces two ideas. The gaps between introductions are 11 or 12 boards; the last idea falls at board 109, after the cut-off at board 108 (N − 12).
+- **Size 8×8 is not added.** At 414 pt width the board panel has 324 pt for the grid; eight cells with 6 pt gaps would be 35 pt each, below the 44 pt minimum, so the UI does not fit it. Eight-by-eight would need a layout change first.
+- The game's rules are not taught by a separate screen. The hint text may name a rule that the board does not need; this is not checked.
+
+**Breathers** (QA L6): boards 9, 18, 27, …, 117 (13 of them). Each breather is the lowest-effort board of its pool. Effort is the solver's effort for the board: row placements made by a full search that stops only at the end (`LevelPlan.effort`, the same search as `solve()` in the generator). It is a proxy, not a measured solve time. A breather is below the mean of the four boards before it and below the board after it. Board 1 is the easiest board of all 120 by effort (rank 1).
+
+| Breather | Effort | Mean of 4 before | Next |
 | --- | --- | --- | --- |
-| 1–12 | 4×4 | 10 falling to 6 | Teaching range. All three rules apply at once from level 1. |
-| 13–60 | 6×6 | 20 falling to 12 | Board size changes at level 13. No rule is added after that. |
+| 9 | 4 | 7.00 | 6 |
+| 18 | 7 | 25.50 | 40 |
+| 27 | 10 | 34.50 | 51 |
+| 36 | 10 | 37.25 | 51 |
+| 45 | 14 | 45.50 | 76 |
+| 54 | 15 | 36.75 | 47 |
+| 63 | 14 | 74.00 | 52 |
+| 72 | 11 | 35.50 | 14 |
+| 81 | 10 | 51.00 | 28 |
+| 90 | 18 | 32.25 | 22 |
+| 99 | 7 | 44.25 | 40 |
+| 108 | 6 | 76.00 | 16 |
+| 117 | 7 | 53.25 | 130 |
 
-- **Introduce → test → combine:** not met. The rules are not introduced one at a time; all three apply from level 1, and the 6×6 board arrives at level 13 with no step between.
-- **Breathers:** designated at levels 9, 18, 27, 36, 45 and 54 (checked in `tests/test_breathers.gd`). The order is a fixed permutation of the 60 boards made by `breather_order()` in `tools/levelgen/takuzu-lab.py`; board content and names are unchanged.
-  - **Score:** size × 100 + blank cells (`difficulty_score`). It is a proxy only, not a validated difficulty rating. The spread is narrow: 4×4 boards score 406–410 and 6×6 boards 616–624, so a breather is only 1–3 blank cells easier than its neighbours.
-  - **Placement:** board 1 stays first. Within each size band, the lowest-scored boards fill the breather slots in ascending order, and the rest fill the other slots in ascending score.
-  - **Scores at each breather (score / mean of the 4 before / next):** 9 = 406 / 408.5 / 410; 18 = 616 / 617.25 / 618; 27 = 616 / 618.75 / 619; 36 = 616 / 620.0 / 620; 45 = 617 / 621.25 / 622; 54 = 617 / 622.75 / 623.
-  - **Old → new board number:** 1→1, 2→9, 3→2, 4→3, 5→4, 6→5, 7→6, 8→7, 9→8, 10→10, 11→11, 12→12, 13→18, 14→27, 15→36, 16→45, 17→54, 18→13, 19→14, 20→15, 21→16, 22→17, 23→19, 24→20, 25→21, 26→22, 27→23, 28→24, 29→25, 30→26, 31→28, 32→29, 33→30, 34→31, 35→32, 36→33, 37→34, 38→35, 39→37, 40→38, 41→39, 42→40, 43→41, 44→42, 45→43, 46→44, 47→46, 48→47, 49→48, 50→49, 51→50, 52→51, 53→52, 54→53, 55–60 unchanged. Level 1 is unchanged, so the journey and badge flows are unaffected.
-- **Daily and free play:** not affected. They use `Factory.for_day` and `Factory.make(seed, size)`, not the level table.
-- **Depth (one new idea every 8–12 levels):** met once, at level 13 (board size). Not met from level 14 to 60: 47 boards with no new idea.
-- **Names:** 60 names, all distinct (checked in `tests/test_levels.gd`), 7–13 characters, drawn from places, weather and plants (Small Start, Fogbell, Last Ember).
+- The effort score replaces the earlier size × blanks score, which was too flat (6×6 boards scored 616–624).
+- **Daily and free play:** not affected. They use `Factory.for_day` and `Factory.make`, not the level table.
+- **Names:** 120 names, all distinct (checked in `tests/test_levels.gd`), drawn from places, weather and plants.
 
 ## Content runway
 
@@ -211,16 +243,16 @@ Estimates only; no solve time has been measured in play.
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
 | 4×4 | 12 | 3 | 36 min |
-| 6×6 | 48 | 6 | 288 min |
-| **Total** | **60** | | **324 min ≈ 5.4 hours** |
+| 6×6 | 108 | 6 | 648 min |
+| **Total** | **120** | | **684 min ≈ 11.4 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** by about 276 minutes (4.6 hours) on these estimates. At 15 minutes a day, the 60 boards last about 22 days. Matching the target at the 6×6 estimate needs about 46 more 6×6 boards. Daily 4×4 and free play are generated rather than authored, so they are not counted here.
+The checklist target (L7) is about 600 minutes. **The runway is over the target by about 84 minutes (684 against 600)** on these estimates. The estimates were not changed to meet the target. At 15 minutes a day the 120 boards last about 46 days. Daily 4×4 and free play are generated, so they are not counted here.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `main.gd` `_hint()`): two presses on the same board. Press one names a mistake (the wrong token is shown; the board does not change), or the rule that forces the next square ("no three in a row", "already has two 0s"), or else the line with the fewest empty squares. Press two fills in one correct square through the normal move path, so Undo removes it. Hint is disabled on a solved board. Reveals are counted per board key: `level-N` for journey levels, `daily-YYYY-MM-DD` for the daily board (`Daily.level_key`), and size and seed for free play. The solve line reads "Solved with N hints."
 - **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
-- **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, 60)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Re-solving a board earns nothing new.
+- **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, Factory.COUNT)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Re-solving a board earns nothing new.
 
 ## Events
 

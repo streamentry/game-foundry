@@ -89,7 +89,7 @@ func _open_daily() -> void:
     _begin_puzzle()
 
 
-## level is 1-based and matches the on-screen "LEVEL n of 60" text.
+## level is 1-based and matches the on-screen "LEVEL n of COUNT" text.
 func _open_level(level: int) -> void:
     mode = "level"
     day = ""
