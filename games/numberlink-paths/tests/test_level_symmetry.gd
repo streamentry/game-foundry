@@ -4,7 +4,7 @@ extends SceneTree
 ## 4 reflections) and any relabelling of pen numbers. Pen numbers are interchangeable, so each
 ## transformed board is relabelled by order of first appearance (reading order) before its key
 ## is built; the smallest key over the 8 symmetries is the board's canonical key.
-## All 60 keys must be distinct. Any duplicate pair is printed, and the levels are not changed.
+## All 110 keys must be distinct. Any duplicate pair is printed, and the levels are not changed.
 const Factory = preload("res://scripts/level_factory.gd")
 var checks: int = 0
 var failures: int = 0
@@ -76,7 +76,7 @@ func _initialize() -> void:
             seen[key] = i
     for line in duplicates:
         print("DUPLICATE: " + line)
-    expect(count == 60, "target is 60 levels, got %d" % count)
+    expect(count == 110, "target is 110 levels, got %d" % count)
     expect(duplicates.is_empty(), "no board repeats under symmetry and pen relabelling (%d repeats)" % duplicates.size())
     expect(seen.size() == count, "all %d boards have distinct canonical keys (got %d)" % [count, seen.size()])
     print("Level symmetry: %d checks, %d failures" % [checks, failures])

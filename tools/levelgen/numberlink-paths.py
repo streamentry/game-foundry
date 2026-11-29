@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate and verify the Numberlink Paths boards (levels 1..60).
+"""Generate and verify the Numberlink Paths boards (levels 1..110).
 
 Stdlib only and deterministic: fixed seeds drive every board, so the same
 command always prints the same GDScript. Levels 1..2 are the kept original boards,
-copied verbatim; levels 3..60 are generated here.
+copied verbatim; levels 3..110 are generated here.
 
 Rules (match games/numberlink-paths/scripts/rules.gd):
   * square board of size n, cell p = row * n + col
@@ -20,20 +20,27 @@ A board is accepted only when the solver finds exactly one solution and that
 solution is the generated colouring. Boards equal up to the eight square
 symmetries and pair relabelling are rejected as duplicates.
 
-Breather order (QA checklist L6): each plan step (board size, pair count) keeps its
-place in the ascending ramp. Inside a step the boards at BREATHERS (1-based) are the
-step's easiest boards by solver effort, see difficulty() and breather_order(). Only
-the order changes; the boards and their names are the same.
+Level plan (DESIGN.md, Level plan): the board list is a ladder of steps (board size,
+pair count) that ascend, and ideas arrive one at a time. Each idea is a tag computed
+from the board data (endpoints and the reference solution), see idea_tags() and
+IDEA_NAMES in scripts/level_plan.gd, which mirrors it. INTRO gives the board where
+each idea first appears; BREATHERS are the easier boards. plan_check() asserts the
+schedule and the breather rule before anything is written.
 
 Usage:
   python3 tools/levelgen/numberlink-paths.py > games/numberlink-paths/scripts/level_factory.gd
-The summary (sizes, pair counts, solver effort, breathers) goes to stderr.
+  python3 tools/levelgen/numberlink-paths.py --write
+The summary (sizes, pair counts, solver effort, ideas, breathers) goes to stderr.
 """
 import random
 import sys
+import os
+import collections
 
 SEED = 20261201
-TOTAL_LEVELS = 60
+# Board 1 must be among the three easiest boards, so no generated board is easier.
+BOARD1_EFFORT = 64
+TOTAL_LEVELS = 110
 
 # Levels 1..2: the original 4x4 two-pair boards, one per symmetry class, kept exactly as
 # they were. The other four originals (Distant Shores, Quiet Corner, Tangled Garden,
@@ -46,10 +53,51 @@ EXISTING = [
      [1, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 1, 1, 1, 2]),
 ]
 
-# Ramp: (board size, pairs, new boards). Smaller and fewer pairs first.
-# 5x5 with two pairs has only three distinct layouts, so it takes all three.
-# 2 kept originals + 58 new = 60.
-PLAN: list[tuple[int, int, int]] = [(5, 2, 3), (5, 3, 17), (6, 3, 9), (6, 4, 9), (7, 4, 10), (7, 5, 10)]
+# Ladder: (board size, pairs, new boards). Steps ascend by size, then by pair count, and
+# each step changes at most one idea. The 4x4 two-pair boards are the two originals, so
+# the 4x4 three-pair step follows at once. Sum of new boards: TOTAL_LEVELS - 2.
+PLAN: list[tuple[int, int, int]] = [
+    (4, 3, 5),
+    (5, 3, 11), (5, 4, 44),
+    (6, 3, 23), (6, 5, 12),
+    (7, 4, 8), (7, 5, 5),
+]
+
+# Ideas: board (1-based) -> the idea first used there. Board 1 holds only the core
+# (CORE below); board 2 is the original Garden Crossing, which already has adjacent
+# ends of two pairs. Gaps between introductions are at most 12 and the last one is at
+# board 98 (TOTAL_LEVELS - 12). Each introduced idea is used on the next two boards.
+CORE = ("corner",)
+INTRO: dict[int, str] = {
+    2: "touch",     # adjacent ends of two different pairs (kept original, board 2)
+    3: "pairs3",    # a third pair (first board of the 4x4 three-pair step)
+    8: "big5",      # a 5x5 board
+    19: "pairs4",   # a fourth pair (first board of the 5x5 four-pair step)
+    30: "sameside", # a pair with both ends on one outer side (before hug, which implies it)
+    41: "centre",   # a route end in the middle of a 5x5 or larger board
+    52: "hug",      # a route covering a whole outer side with both ends on it
+    63: "big6",     # a 6x6 board
+    74: "long",     # a route of at least three squares per side
+    86: "pairs5",   # a fifth pair
+    98: "big7",     # a 7x7 board
+}
+# 1-based breather boards: one per 9 boards, nudged off step starts and intro boards.
+BREATHERS = [9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99, 108]
+
+IDEA_NAMES = {
+    "corner": "a route end on a corner square",
+    "touch": "ends of two different routes side by side",
+    "pairs3": "a third pair",
+    "pairs4": "a fourth pair",
+    "pairs5": "a fifth pair",
+    "big5": "a 5x5 board",
+    "big6": "a 6x6 board",
+    "big7": "a 7x7 board",
+    "centre": "a route end in the middle of a 5x5 or larger board",
+    "hug": "a route that covers a whole outer side with both its ends on that side",
+    "long": "a long route: at least three squares per side of the board",
+    "sameside": "a pair with both ends on one outer side",
+}
 
 # Names are built from these pools, never copied; the generator checks uniqueness.
 FIRST_WORDS = [
@@ -297,10 +345,6 @@ def gd_ints(values: list[int]) -> str:
     return "[" + ",".join(str(v) for v in values) + "]"
 
 
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
-
-
 def difficulty(n: int, pairs: list[tuple[int, int]]) -> int:
     """Solver effort: search nodes of the exhaustive route solver. Every accepted board
     has exactly one solution, so the search runs to the end of the tree and the count
@@ -308,149 +352,305 @@ def difficulty(n: int, pairs: list[tuple[int, int]]) -> int:
     return solve(n, pairs, 2)[2]
 
 
-def band_key(row: tuple) -> tuple[int, int]:
-    """A plan step: board size and pair count. Each step changes one of them."""
-    _, pairs, _, n, _ = row
-    return (n, len(pairs))
+def idea_tags(n: int, pairs: list[tuple[int, int]], owner: list[int]) -> set[str]:
+    """Ideas one board uses, from its endpoints and reference solution. Mirrors
+    idea_tags in scripts/level_plan.gd; the two must agree."""
+    tags: set[str] = set()
+    ends: dict[int, int] = {}
+    ends_of: dict[int, list[int]] = {}
+    for colour, (a, b) in enumerate(pairs, start=1):
+        ends[a] = colour
+        ends[b] = colour
+        ends_of[colour] = [a, b]
+    if {0, n - 1, n * (n - 1), n * n - 1} & set(ends):
+        tags.add("corner")
+    for p, colour in ends.items():
+        if any(q in ends and ends[q] != colour for q in neighbors(p, n)):
+            tags.add("touch")
+            break
+    k = len(pairs)
+    if k >= 3:
+        tags.add("pairs3")
+    if k >= 4:
+        tags.add("pairs4")
+    if k >= 5:
+        tags.add("pairs5")
+    if n >= 5:
+        tags.add("big5")
+    if n >= 6:
+        tags.add("big6")
+    if n >= 7:
+        tags.add("big7")
+    if n >= 5:
+        if n % 2:
+            mid = (n // 2) * n + n // 2
+            middle = {mid}
+        else:
+            h = n // 2
+            middle = {(h - 1) * n + h - 1, (h - 1) * n + h, h * n + h - 1, h * n + h}
+        if middle & set(ends):
+            tags.add("centre")
+        sides = [
+            [c for c in range(n)],
+            [(n - 1) * n + c for c in range(n)],
+            [r * n for r in range(n)],
+            [r * n + n - 1 for r in range(n)],
+        ]
+        for side in sides:
+            colours = {owner[p] for p in side}
+            if len(colours) == 1 and all(e in side for e in ends_of[owner[side[0]]]):
+                tags.add("hug")
+    if n >= 5:
+        for side in sides:
+            if any(a in side and b in side for a, b in pairs):
+                tags.add("sameside")
+                break
+        counts = collections.Counter(owner)
+        if counts and max(counts.values()) >= 3 * n:
+            tags.add("long")
+    return tags
 
 
-def bands(rows: list[tuple]) -> list[tuple[int, int]]:
-    """Contiguous (start, end) slot ranges of equal plan step. Steps must ascend."""
-    spans = []
-    start = 0
-    for i in range(1, len(rows) + 1):
-        if i == len(rows) or band_key(rows[i]) != band_key(rows[start]):
-            spans.append((start, i))
-            start = i
-    keys = [band_key(rows[s]) for s, _ in spans]
-    assert keys == sorted(set(keys)), "plan steps must ascend by size, then pair count"
-    return spans
+def core_and_intro_at(p: int) -> set[str]:
+    """Ideas a board at 1-based position p may use: the core plus every idea introduced
+    at or before p."""
+    allowed = set(CORE)
+    for q, tag in INTRO.items():
+        if q <= p:
+            allowed.add(tag)
+    return allowed
 
 
-def breather_order(rows: list[tuple]) -> tuple[list[tuple], list[int]]:
-    """Fixed permutation that keeps every plan step in place. Board 1 stays first when it
-    is among the three easiest boards; otherwise the easiest board of the first step
-    becomes board 1. Inside each step the easiest remaining boards fill that step's
-    breather slots, and the rest keep ascending score order in the free slots. Ties
-    break by original index. Returns the reordered rows and their scores (in new order)."""
-    scores = [difficulty(row[3], row[1]) for row in rows]
-    spans = bands(rows)
-    ordered: list = [None] * len(rows)
-    first = 0
-    if scores[0] > sorted(scores)[2]:
-        start, end = spans[0]
-        first = min(range(start, end), key=lambda i: (scores[i], i))
-    ordered[0] = rows[first]
-    for start, end in spans:
-        members = [i for i in range(start, end) if i != first]
-        slots = [s for s in range(start, end) if s != 0]
-        breather_slots = [p - 1 for p in BREATHERS if start <= p - 1 < end]
-        members.sort(key=lambda i: (scores[i], i))
-        for slot, idx in zip(breather_slots, members):
-            ordered[slot] = rows[idx]
-        free = [s for s in slots if s not in breather_slots]
-        for slot, idx in zip(free, members[len(breather_slots):]):
-            ordered[slot] = rows[idx]
-    assert all(row is not None for row in ordered), "every slot filled"
-    new_scores = [difficulty(row[3], row[1]) for row in ordered]
-    check_breathers(ordered, new_scores, spans)
-    return ordered, new_scores
+def required_at(p: int) -> set[str]:
+    """Ideas that must appear on board p: the idea introduced one or two boards earlier."""
+    need: set[str] = set()
+    for q, tag in INTRO.items():
+        if p in (q + 1, q + 2):
+            need.add(tag)
+    return need
 
 
-def check_breathers(rows: list[tuple], scores: list[int], spans: list[tuple[int, int]]) -> None:
-    """Board 1 is among the three easiest. Each breather scores below the mean of the up
-    to four same-step boards before it, and below the board after it."""
+def feasible(tags: set[str], p: int) -> bool:
+    if not tags <= core_and_intro_at(p):
+        return False
+    if not required_at(p) <= tags:
+        return False
+    if p in INTRO and INTRO[p] not in tags:
+        return False
+    return True
+
+
+def fill_plan(steps: list[tuple[int, int, int, list[dict]]], rng: random.Random) -> list[dict]:
+    """Assign pool boards to positions. Breathers are filled first with the easiest
+    feasible boards; the rest follow a rising ramp across each step's pool."""
+    chosen_all: list[dict] = []
+    position = 3  # board 1 and 2 are the originals
+    for n, k, count, pool in steps:
+        positions = list(range(position, position + count))
+        position += count
+        for _attempt in range(200):
+            picks = _fill_step(pool, positions, rng)
+            if picks is not None:
+                break
+        else:
+            raise SystemExit("no feasible board order for %dx%d/%d pairs" % (n, n, k))
+        chosen_all.extend(picks)
+    return chosen_all
+
+
+def _fill_step(pool: list[dict], positions: list[int], rng: random.Random) -> list[dict] | None:
+    order = sorted(pool, key=lambda c: c["nodes"])
+    used: set[int] = set()
+    picks: dict[int, dict] = {}
+    for p in positions:
+        if p not in BREATHERS:
+            continue
+        for idx, cand in enumerate(order):
+            if idx not in used and feasible(cand["tags"], p):
+                used.add(idx)
+                picks[p] = cand
+                break
+        else:
+                return None
+    ramp = [p for p in positions if p not in BREATHERS]
+    lo, hi = int(0.1 * len(order)), int(0.9 * len(order))
+    for j, p in enumerate(ramp):
+        target = lo + (hi - lo) * j // max(1, len(ramp) - 1)
+        best = None
+        for idx, cand in enumerate(order):
+            if idx in used or not feasible(cand["tags"], p):
+                continue
+            if best is None or abs(idx - target) < abs(best[0] - target):
+                best = (idx, cand)
+        if best is None:
+            return None
+        used.add(best[0])
+        picks[p] = best[1]
+    return [picks[p] for p in positions]
+
+
+def plan_check(rows: list[tuple], scores: list[int]) -> None:
+    """Asserts the idea schedule and the breather rule (QA checklist L5, L6, L7)."""
+    count = len(rows)
+    tags = [r["tags"] for r in rows]
+    fewest = min(len(t) for t in tags)
+    assert len(tags[0]) == fewest, "board 1 must have the fewest ideas"
+    seen: set[str] = set(CORE)
+    intro_boards = []
+    for index, t in enumerate(tags, start=1):
+        fresh = t - seen
+        assert len(fresh) <= 1, "board %d adds more than one idea: %s" % (index, sorted(fresh))
+        if fresh:
+            intro_boards.append((index, fresh.pop()))
+        seen |= t
+    assert intro_boards[0][0] <= 12, "first idea must arrive by board 12"
+    for a, b in zip(intro_boards, intro_boards[1:]):
+        assert b[0] - a[0] <= 12, "ideas more than 12 boards apart before board %d" % b[0]
+    assert intro_boards[-1][0] >= count - 12, "last new idea must fall at or after board %d" % (count - 12)
+    for board, tag in intro_boards:
+        for follow in range(board + 1, min(board + 2, count) + 1):
+            assert tag in tags[follow - 1], "idea %s from board %d is missing on board %d" % (tag, board, follow)
+    for t in tags:
+        for tag in t:
+            assert tag in IDEA_NAMES, "idea %s has no name" % tag
+    assert [b for b, _ in intro_boards] == sorted(INTRO), "intro schedule differs from INTRO"
+    check_breathers(rows, scores)
+
+
+def check_breathers(rows: list[tuple], scores: list[int]) -> None:
+    """Each breather scores below the mean of the up to four same-step boards before it,
+    and below the board after it. Board 1 is among the three easiest."""
+    keys = [(r["n"], len(r["pairs"])) for r in rows]
     assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
     for p in BREATHERS:
         b = p - 1
-        start, end = next(s for s in spans if s[0] <= b < s[1])
-        assert b + 1 < end, "breather %d needs a same-step board after it" % p
-        before = scores[max(start, b - 4):b]
+        assert b + 1 < len(rows) and keys[b + 1] == keys[b], "breather %d needs a same-step board after it" % p
+        first = b
+        while first > 0 and keys[first - 1] == keys[b] and b - first < 4:
+            first -= 1
+        before = scores[first:b]
         assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
         assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
 
 
+def build_pool(n: int, k: int, want: int, seen: set, rng: random.Random) -> list[dict]:
+    """Unique boards of one step, each with its solver effort and ideas."""
+    pool: list[dict] = []
+    tries = 0
+    while len(pool) < want and tries < 400000:
+        tries += 1
+        layout = grow_layout(n, k, rng)
+        if layout is None:
+            continue
+        pairs, owner = layout
+        key = canonical(n, pairs)
+        if key in seen:
+            continue
+        count, answer, nodes = solve(n, pairs, 2)
+        if count != 1 or answer != owner or nodes <= BOARD1_EFFORT:
+            continue
+        seen.add(key)
+        pool.append({"n": n, "pairs": pairs, "owner": owner, "nodes": nodes,
+                     "tags": idea_tags(n, pairs, owner)})
+    if len(pool) < want:
+        raise SystemExit("pool for %dx%d/%d pairs has %d boards, needs %d" % (n, n, k, len(pool), want))
+    return pool
+
+
 def main() -> None:
-    rows: list[tuple[str, list[tuple[int, int]], list[int], int, int | None]] = []
+    write = "--write" in sys.argv[1:]
     seen: set[tuple[int, tuple]] = set()
-    taken: set[str] = set()
+    originals: list[dict] = []
     for name, ends, solution in EXISTING:
         n = int(round(len(solution) ** 0.5))
         pairs = [(ends[0][0], ends[1][0]), (ends[2][0], ends[3][0])]
         if not is_valid_colouring(n, pairs, solution):
             raise SystemExit("existing board %r is not a valid colouring" % name)
-        count, answer, _ = solve(n, pairs, 2)
+        count, answer, nodes = solve(n, pairs, 2)
         if count != 1 or answer != solution:
             raise SystemExit("existing board %r does not have exactly one solution" % name)
         seen.add(canonical(n, pairs))
-        taken.add(name)
-        rows.append((name, pairs, list(solution), n, None))
+        originals.append({"name": name, "n": n, "pairs": pairs, "owner": list(solution),
+                          "nodes": nodes, "tags": idea_tags(n, pairs, list(solution))})
 
+    steps = []
     for n, k, how_many in PLAN:
-        name_rng = random.Random(SEED + n * 7919 + k)
-        names = pick_names(how_many, taken, name_rng)
-        block = []
-        for index in range(how_many):
-            rng = random.Random(SEED + n * 100003 + k * 9176 + index * 31)
-            pairs, owner, nodes = build_level(n, k, seen, rng)
-            block.append((nodes, names[index], pairs, owner, n))
-        block.sort(key=lambda item: item[0])  # within a block: less solver effort first
-        for nodes, name, pairs, owner, size in block:
-            taken.add(name)
-            rows.append((name, pairs, owner, size, nodes))
+        pool_rng = random.Random(SEED + n * 7919 + k * 131)
+        want = {(4, 3): 5, (5, 3): 120, (5, 4): 400, (6, 3): 120, (6, 5): 120, (7, 4): 60, (7, 5): 60}[(n, k)]
+        pool = build_pool(n, k, max(want, how_many), seen, pool_rng)
+        steps.append((n, k, how_many, pool))
+    if sum(s[2] for s in steps) + len(originals) != TOTAL_LEVELS:
+        raise SystemExit("plan does not add up to %d levels" % TOTAL_LEVELS)
 
-    if len(rows) != TOTAL_LEVELS:
-        raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(rows)))
-    if len({r[0] for r in rows}) != len(rows):
+    plan_rng = random.Random(SEED + 17)
+    new_rows = fill_plan(steps, plan_rng)
+    rows = originals + new_rows
+
+    name_rng = random.Random(SEED + 5)
+    names = pick_names(len(new_rows), {o["name"] for o in originals}, name_rng)
+    for row, name in zip(new_rows, names):
+        row["name"] = name
+
+    if len({r["name"] for r in rows}) != len(rows):
         raise SystemExit("duplicate level names")
-    # Every board, original or new, must be distinct under symmetry and pair relabelling.
-    all_keys = [canonical(r[3], r[1]) for r in rows]
+    all_keys = [canonical(r["n"], r["pairs"]) for r in rows]
     if len(set(all_keys)) != len(all_keys):
         raise SystemExit("duplicate boards up to symmetry and pair relabelling")
 
-    # Re-verify every final level from scratch.
-    for index, (name, pairs, col, n, _) in enumerate(rows, start=1):
-        count, answer, _ = solve(n, pairs, 3)
-        if count != 1 or answer != col or not is_valid_colouring(n, pairs, col):
-            raise SystemExit("level %d (%s) failed verification" % (index, name))
-
-    # Breather order (QA checklist L6): reorders boards only, never their contents.
-    before = sorted((r[0], tuple(r[1]), tuple(r[2]), r[3]) for r in rows)
-    rows, scores = breather_order(rows)
-    assert sorted((r[0], tuple(r[1]), tuple(r[2]), r[3]) for r in rows) == before, "reorder changed contents"
+    # Re-verify every final level from scratch, and the plan.
+    for index, r in enumerate(rows, start=1):
+        count, answer, _ = solve(r["n"], r["pairs"], 3)
+        if count != 1 or answer != r["owner"] or not is_valid_colouring(r["n"], r["pairs"], r["owner"]):
+            raise SystemExit("level %d (%s) failed verification" % (index, r["name"]))
+        r["tags"] = idea_tags(r["n"], r["pairs"], r["owner"])
+    scores = [difficulty(r["n"], r["pairs"]) for r in rows]
+    plan_check(rows, scores)
 
     lines = []
     sizes: dict[str, int] = {}
-    for index, ((name, pairs, col, n, _), score) in enumerate(zip(rows, scores), start=1):
-        key = "%dx%d/%d pairs" % (n, n, len(pairs))
+    for index, (r, score) in enumerate(zip(rows, scores), start=1):
+        key = "%dx%d/%d pairs" % (r["n"], r["n"], len(r["pairs"]))
         sizes[key] = sizes.get(key, 0) + 1
-        breather = "  breather" if index in BREATHERS else ""
-        lines.append("level %2d  %dx%d  %d pairs  score %8d%s  %s" % (
-            index, n, n, len(pairs), score, breather, name))
+        mark = "  breather" if index in BREATHERS else ""
+        new = INTRO.get(index, "")
+        lines.append("level %3d  %dx%d  %d pairs  score %8d%s  %-8s %s" % (
+            index, r["n"], r["n"], len(r["pairs"]), score, mark, new, r["name"]))
     sys.stderr.write("\n".join(lines) + "\n")
     sys.stderr.write("levels %d; boards %s; every level has exactly 1 solution\n" % (
         len(rows), ", ".join("%s x%d" % (k, v) for k, v in sorted(sizes.items()))))
+    sys.stderr.write("idea schedule: %s\n" % ", ".join("%d %s" % (b, t) for b, t in sorted(INTRO.items())))
 
     body = []
-    for name, pairs, col, n, _ in rows:
-        ends = endpoints_list(pairs)
+    for r in rows:
+        ends = endpoints_list(r["pairs"])
         body.append('\t{"name":"%s","endpoints":[%s],"solution":%s}' % (
-            name, ",".join("[%d,%d]" % (p, c) for p, c in ends), gd_ints(col)))
-    print('extends RefCounted')
-    print('## Numberlink Paths boards in ramp order: the original 4x4 boards, then 5x5 to 7x7')
-    print('## boards with 2 to 5 pairs. Each solution is the only one; tools/levelgen/numberlink-paths.py')
-    print('## proves it with an exhaustive route solver, and tests recount every board.')
-    print('const COUNT: int = %d' % TOTAL_LEVELS)
-    print('const FIXTURES: Array = [')
-    print(",\n".join(body))
-    print(']')
-    print('static func make(index: int) -> Dictionary:')
-    print('    var fixture: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]')
-    print('    var size: int = int(round(sqrt(float(fixture["solution"].size()))))')
-    print('    return {"name": fixture["name"], "size": size,')
-    print('        "endpoints": fixture["endpoints"].duplicate(true)}')
-    print('static func reference_solution(index: int) -> Array:')
-    print('    return FIXTURES[clampi(index, 0, COUNT - 1)]["solution"].duplicate()')
+            r["name"], ",".join("[%d,%d]" % (p, c) for p, c in ends), gd_ints(r["owner"])))
+    text = "\n".join([
+        'extends RefCounted',
+        '## Numberlink Paths boards in ramp order: the original 4x4 boards, then 4x4 to 7x7',
+        '## boards with 2 to 5 pairs. Each solution is the only one; tools/levelgen/numberlink-paths.py',
+        '## proves it with an exhaustive route solver, and tests recount every board.',
+        'const COUNT: int = %d' % TOTAL_LEVELS,
+        'const FIXTURES: Array = [',
+        ",\n".join(body),
+        ']',
+        'static func make(index: int) -> Dictionary:',
+        '    var fixture: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]',
+        '    var size: int = int(round(sqrt(float(fixture["solution"].size()))))',
+        '    return {"name": fixture["name"], "size": size,',
+        '        "endpoints": fixture["endpoints"].duplicate(true)}',
+        'static func reference_solution(index: int) -> Array:',
+        '    return FIXTURES[clampi(index, 0, COUNT - 1)]["solution"].duplicate()',
+        '',
+    ])
+    if write:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                            "games", "numberlink-paths", "scripts", "level_factory.gd")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        sys.stderr.write("wrote %s\n" % os.path.normpath(path))
+    else:
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":

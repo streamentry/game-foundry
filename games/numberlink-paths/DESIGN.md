@@ -183,22 +183,31 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd`. The rules never change: one route per pair, every square covered, no branches, no route touching itself, and routes never sharing squares. Each board has exactly one solution (checked by `tests/test_levels.gd` and the generator in `tools/levelgen/numberlink-paths.py`).
+One hundred and ten authored boards, read from `scripts/level_factory.gd`: the two kept 4×4 originals and 108 generated boards. The rules never change: one route per pair, every square covered, no branches, no route touching itself, and routes never sharing squares. Each board has exactly one solution (checked by `tests/test_levels.gd` and by the generator in `tools/levelgen/numberlink-paths.py`).
 
-| Boards | Size | Pairs | What is new |
-| --- | --- | --- | --- |
-| 1–2 | 4×4 | 2 | Smallest boards; the only 4×4 boards. |
-| 3–5 | 5×5 | 2 | Board size steps up alone; still two pairs. |
-| 6–22 | 5×5 | 3 | Pair count steps up alone; 17 boards at this step. |
-| 23–31 | 6×6 | 3 | Board size steps up alone. |
-| 32–40 | 6×6 | 4 | Pair count steps up alone. |
-| 41–50 | 7×7 | 4 | Board size steps up alone. |
-| 51–60 | 7×7 | 5 | Pair count steps up alone; the largest and most combined boards. |
+**Ideas.** An idea is a board feature computed from the board data (endpoints, size and the reference solution) by `ideas_in()` in `scripts/level_plan.gd`, which mirrors `idea_tags()` in the generator. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
 
-- **Introduce → test → combine:** each step changes one thing: size (boards 3, 23, 41) or pair count (6, 32, 51). Size and pair count are never introduced together. The combined case is the last band (7×7 with 5 pairs), which is the hardest. Testing whether a combined step is easier to learn is not done here.
-- **Difficulty score:** solver effort, the number of search nodes of the exhaustive route solver (`difficulty()` in `tools/levelgen/numberlink-paths.py`; `tests/test_breathers.gd` counts the same nodes). Every board has one solution, so the count is the whole search tree. A board's score is compared only with boards in the same plan step (same size and pair count).
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 are breathers. Each is the easiest board of its step by score, or the second or third easiest where a step has several breathers. Scores: 9 = 150 (steps 6–22 at 5×5/3 pairs, before 174, 180, 181; after 223), 18 = 168 (before 253–281; after 283), 27 = 2482 (6×6/3 pairs, before 3150–3581; after 4159), 36 = 733 (6×6/4 pairs, before 1250–1510; after 1637), 45 = 24706 (7×7/4 pairs, before 37006–42211; after 46361), 54 = 9551 (7×7/5 pairs, before 11025–13115; after 14332). Board 1 stays the easiest 4×4 board (score 64). The step order is unchanged: boards are only reordered inside their steps, and names travel with their boards. The order is set by `breather_order()` in the generator, so the generator output is the source of truth.
-- **Names:** 60 names, all distinct (counted from `scripts/level_factory.gd`), 9 to 15 characters, drawn from path, place and weather words (Two Trails, Quiet Bridge, Winter Hedge).
+| Board | New idea | What it adds |
+| --- | --- | --- |
+| 1 | core | 4×4, two pairs, a route end on a corner (core: both kept originals have corner ends) |
+| 2 | touch | ends of two different routes side by side (kept original Garden Crossing) |
+| 3 | third pair | the first three-pair board, on 4×4 |
+| 8 | 5×5 board | board size steps up alone |
+| 19 | fourth pair | pair count steps up alone (5×5) |
+| 30 | same side | a pair with both ends on one outer side (5×5 and larger) |
+| 41 | centre | a route end in the middle of a 5×5 or larger board |
+| 52 | hug | a route covers a whole outer side and both its ends lie on that side |
+| 63 | 6×6 board | board size steps up alone |
+| 74 | long | a route of at least three squares per side |
+| 86 | fifth pair | pair count steps up alone (6×6) |
+| 98 | 7×7 board | board size steps up alone; the last new idea, board 98 = N − 12 |
+
+- **Gaps:** 1, 5, 11, 11, 11, 11, 11, 11, 12, 12 boards between introductions. Every introduced idea appears again on the next two boards. Ideas 2 and 3 come close together because the two kept 4×4 boards leave no room for a 4×4 two-pair board after board 2, and no other 4×4 board is harder than board 1 (see breathers).
+- **Ladder (steps by size, then pair count; each step changes one thing):** 4×4 three pairs (boards 3–7), 5×5 three pairs (8–18), 5×5 four pairs (19–62), 6×6 three pairs (63–85), 6×6 five pairs (86–97), 7×7 four pairs (98–105), 7×7 five pairs (106–110). The 4×4 four-pair and 5×5 five-pair steps are not used: no 4×4 four-pair board is harder than board 1, and the 5×5 five-pair boards are not needed for the schedule.
+- **Breathers:** boards 9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99 and 108. Each scores below the mean of the up to four earlier boards in its step and below the board after it (solver effort, see below). Scores: 9 = 147 (5×5/3, before 197–294), 17 = 194, 27 = 66, 36 = 66, 45 = 65, 54 = 72 (5×5/4), 64 = 1823, 72 = 2485, 81 = 2716 (6×6/3), 90 = 153 (6×6/5), 99 = 15290, 108 = 2800 (7×7).
+- **Board 1 among the three easiest:** board 1 scores 64 (the solver effort of Two Trails). The generator only accepts boards from later steps that score above 64, which is why the 4×4 four-pair step is not used.
+- **Difficulty score:** solver effort, the number of search nodes of the exhaustive route solver (`difficulty()` in `tools/levelgen/numberlink-paths.py`; `tests/test_breathers.gd` counts the same nodes). Every board has one solution, so the count is the whole search tree. A breather is compared only with boards in the same step (same size and pair count).
+- **Names:** 110 names, all distinct (checked by the generator and by `tests/test_levels.gd`), built from path, place and weather words (Two Trails, Quiet Bridge, Winter Hedge).
 
 ## Content runway
 
@@ -206,19 +215,19 @@ Estimates only; no solve time has been measured in play. Estimated minutes per b
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 4×4 | 2 | 2 | 4 min |
-| 5×5 | 20 | 4 | 80 min |
-| 6×6 | 18 | 6 | 108 min |
-| 7×7 | 20 | 8 | 160 min |
-| **Total** | **60** | | **352 min ≈ 5.9 hours** |
+| 4×4 | 7 | 2 | 14 min |
+| 5×5 | 55 | 4 | 220 min |
+| 6×6 | 35 | 6 | 210 min |
+| 7×7 | 13 | 8 | 104 min |
+| **Total** | **110** | | **548 min ≈ 9.1 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 248 minutes (4.1 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. Matching the target at this mix would need about 31 more 7×7 boards at the estimated 8 minutes each. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 52 minutes (0.9 hours) short on these estimates. At 15 minutes a day, the 110 boards last about 37 days. Reaching 600 minutes would need about 7 more 7×7 boards at 8 minutes each, which would also change the schedule. Today's board draws from the same 110, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press changes nothing on the board. A wrong pen on a square is pointed out first; otherwise the route end with the fewest open neighbours is highlighted and named, with the number of open squares. The second press on the same board paints that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state and plays the daily board in that copy, with Previous and Next disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save` writes the journey copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve` once; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 110)`. Pressing it copies the journey state and plays the daily board in that copy, with Previous and Next disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save` writes the journey copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve` once; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 110)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 110 boards (Every Board). Daily solves do not count toward badges.
 - **Solves are recorded once.** A solve counts when it happens. Undo afterwards restores the board but does not remove the solve, its badge count, or the daily streak.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked; the badge count also stays. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` keeps at least two squares empty before every move, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
 

@@ -48,7 +48,7 @@ func _canonical(level: Dictionary) -> String:
 func _initialize() -> void:
     var count: int = Factory.COUNT
     expect(count >= 50, "at least 50 levels, got %d" % count)
-    expect(count == 60, "target is 60 levels, got %d" % count)
+    expect(count == 110, "target is 110 levels, got %d" % count)
     var names: Dictionary = {}
     var data: Dictionary = {}
     var canonical: Dictionary = {}
