@@ -95,7 +95,7 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 **Not used:** `sweep` (there are no completed rows, regions or words to sweep), a board-tap press (a drag would pulse constantly; the line moves at once instead), and camera shake or hit-stop (no impact event; the cut is a reveal).
 
-**Signature moment:** the split. The seam opens from zero to 7 px while the numbers appear; no flash, no sound.
+**Signature moment:** the split. The seam opens from zero to 7 px while the numbers appear; no flash; the solve chime plays unless Sound is off.
 
 ## 8. Reduced motion
 A visible "Reduce motion" toggle sits in the controls area and persists to `user://settings.json` as `{"reduced_motion": bool}`. When on, every call applies its final state instantly: no press, pop, shake, intro, slide or split animation, and no celebration pieces. The round, cut, score and all controls work identically. No flashing at any setting; the celebration pieces fade rather than flash.

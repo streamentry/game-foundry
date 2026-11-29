@@ -1,5 +1,32 @@
 # Nonogram Canvas — visual and interaction system v0.2
 
+## Promise
+
+A calm, offline picture-cross: you work out a small picture from its row and column numbers and watch it appear, with no timer, account or ads. For adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+ read clues (runs of filled squares in each row and column)
+      |
+      v
+ decide: which line is forced? (Hint shows the line; the board does not change)
+      |
+      v
+ act: tap a square (filled -> crossed empty -> unknown), Undo, Restart, Next
+      |
+      v
+ feedback: the square pops; a line that matches its clue sweeps once;
+           "n/10 clue lines match" (n/12 on 6x6) updates
+      |
+      v
+ solve: every line matches -> "Picture revealed!", burst, then the streak
+           (Today's board) or badge line (journey)
+      |
+      v
+ next: the next unlocked board, or Back to my boards   ----> read clues
+```
+
 ## 1. Positioning and emotional promise
 
 A quiet picture-cross for competent adults: you deduce a small picture from its row and column numbers and watch it appear. The promise is calm certainty. Every line you finish is confirmed in place, and nothing punishes a wrong mark, so exploring stays cheap. No health, memory or cognitive claims.
@@ -106,9 +133,9 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped, none planned for v0.2. Any future haptic would fire only on solved and only with a settings toggle.
+- **Haptics:** light patterns for tap, place, mistakes and solve, with a Vibration switch; see § Sound and haptics.
 - **Sound:** none.
-- **Accessibility checklist:** every square has an `accessibility_name` with row, column and glyph state; all controls have focus rings; touch targets ≥48 px; type ≥14 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
+- **Accessibility checklist:** every square has an `accessibility_name` with row, column and state in words ("filled", "crossed empty", "unknown"); all controls have focus rings; touch targets ≥48 px; type ≥14 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
 - **Icon:** keep the icon as-is (coral tiles, cream card, slate ground). The palette above is its in-game counterpart; do not change the icon files.
 - **Screenshots (store, later):** initial board with clue headers; a legal intermediate state with crossed squares; a line-locked state showing the count; the solved state with "Picture revealed!".
 
@@ -122,6 +149,46 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 6. Focus ring visible on every button and square when navigated by keyboard.
 7. Every text pair in section 2 still meets its ratio after any color change (recompute).
 8. Headless tests (`test_rules`, `test_progress`, `test_scene`, `test_motion`) exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
+
+## Level plan
+
+Source: `scripts/level_data.gd`, 60 boards in play order (25 at 5×5, boards 1–25; 35 at 6×6, boards 26–60). "Rounds" is a proxy measured on the data, not player data: how many passes of line-by-line deduction from a blank board reach the answer. One round = one pass solves it.
+
+| Boards | Size | Rounds (proxy) | Notes |
+|---|---|---|---|
+| 1–25 | 5×5 | 1–3 | One round: 2, 6, 10, 14, 21, 25. Three rounds: 9, 12, 16, 18, 22. Board 24 (Anchor) is not finished by line logic alone. |
+| 26–60 | 6×6 | 1–3 | One round: 28, 33, 40, 41, 43, 45, 48, 50–54, 56, 58, 59. Three rounds: 31, 34. Boards 35 (Cupcake), 44 (Turtle) and 60 (Rainbow) are not finished by line logic alone. |
+
+- **Rule introduction.** There is one rule (runs of filled squares, separated by at least one empty square) from board 1, and it never changes. Nothing is taught in stages; the progression is size and clue complexity only.
+- **Clue complexity, first appearances.** A full-length clue first appears on board 1 (Tiny Tree). A two-run clue first appears on board 2 (Little Cabin). A three-run clue first appears on board 4 (Lantern). Three-run clues in the 5×5 band sit on 4, 6, 21, 23 and 25; in the 6×6 band they cluster at 41–60.
+- **Order.** The 6×6 band does not climb. It opens at 26 (two rounds), 28 (one round) and 31 (three rounds), and boards 40–59 are mostly one-round by this proxy, so the late game is not harder on this measure. This is a real gap for the 40+ promise, and the order should be revisited before the content is extended.
+- **Breathers.** None are designed in. There is no easier board every 8–10 levels; the one-round boards are not on a schedule. The candidates above are the easiest boards, not a plan.
+- **Symmetry.** Under the eight rotations and reflections (filled and empty not interchangeable), all 60 pictures are distinct: `tests/test_level_symmetry.gd` reports 0 duplicate pairs. `tests/test_levels.gd` checks the same rule.
+- **Names.** 60 names, all distinct, 3 to 13 characters (`tests/test_levels.gd` checks uniqueness).
+
+## Content runway
+
+- Estimates, not measured: 3 minutes per 5×5 board and 6 minutes per 6×6 board. 25 × 3 + 35 × 6 = 285 minutes, about 4.75 hours.
+- Checklist target: 10 hours at 15 minutes a day. **This falls short by about 5 hours.** At the 6×6 estimate, about 53 more 6×6 boards would reach it.
+
+## Hints, daily board and badges
+
+- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). For the four boards that line logic cannot finish, the reveal falls back to the most open line with no line reason, so those reveals are not explained.
+- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 60)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 60)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 60 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
+
+## Events
+
+The game collects no analytics and sends no events off the device. Measurement uses App Store Connect and Play Console reports only. The points where each checklist event happens in code:
+
+| Event | Where |
+|---|---|
+| First launch | `_ready()` in `scripts/main.gd`; `Progress.load_saved()` returns a fresh state when `user://nonogram_canvas_v1.json` does not exist (`scripts/progress.gd`) |
+| Level start | `_load_level()` in `scripts/main.gd`, called on launch, Next, Previous and Today's board |
+| Level solve | `_set_entry()`: the board changes from unsolved to solved, then `_record_solve()` |
+| Level quit | Not implemented. The game saves after every change (`_save()` in `_set_entry`, `_undo`, `_restart`, `_next`, `_previous`); there is no quit event |
+| Hint | `_hint()`, through `HintLog.step()` (nudge or reveal) |
+| Daily play | `_daily_pressed()` on entering Today's board; `Daily.record_solve` in `_record_solve()` on a daily solve |
 
 ## Sound and haptics
 

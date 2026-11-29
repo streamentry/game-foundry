@@ -116,7 +116,7 @@ the banner text.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. No sound by default.
+- **Haptics and sound:** both ship, each with its own switch; see § Sound and haptics.
 - **Accessibility checklist:** tiles ≥ 50×60 px; letters 30 px; keypad 56 px; focus ring visible on
   every focusable control; labels on every button (`accessibility_name`); no color-only state; no
   timer; Reduce motion toggle visible; text wraps at 200 % text size (needs device audit).

@@ -111,7 +111,7 @@ A visible "Reduce motion" toggle sits at the bottom of the screen and persists i
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped; no sound by default.
+- **Haptics and sound:** both ship, each with its own switch; see § Sound and haptics.
 - **Accessibility checklist:** tiles and buttons have accessible names (`accessibility_name`); rows read as "STEP n WORD"; focus rings on every control; 48 px minimum targets; no timers; changed letter identified by colour plus outline plus caption; text at 13 px or larger.
 - **Icon:** unchanged (`icon.png`, `icon_bg.png`, `icon_fg.png` are not edited here). The in-game palette is taken from it: brown ground, rails, cream tiles, gold change.
 - **Screenshots (to capture on real devices):** start board with GOAL row; a legal intermediate rung showing the gold letter; the dead-end message; the solved sweep; the reduce-motion toggle on.

@@ -116,8 +116,7 @@ Game state updates immediately on every tap; motion only follows.
 
 ## 8. Haptics and sound
 
-No haptics and no sound are shipped. Any future haptic must be a single short tap on completion
-only, and must respect the same reduced-motion setting where the OS exposes one.
+Sound and light haptics ship with separate Sound and Vibration switches (see § Sound and haptics). The solve haptic is the strongest; tile turns get only a light tick.
 
 ## 9. Accessibility checklist, icon and screenshots
 
