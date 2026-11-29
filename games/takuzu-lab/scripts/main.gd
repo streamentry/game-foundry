@@ -11,6 +11,8 @@ const Store = preload("res://scripts/progress_store.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -49,6 +51,12 @@ var reduced_toggle: CheckButton
 var level_prev: Button
 var level_next: Button
 var hint_button: Button
+var undo_button: Button
+var daily_button: Button
+var daily_label: Label
+var badge_label: Label
+## Milestone line for the level just solved; shown in its solve message until the board changes.
+var last_milestone: String = ""
 
 
 func _ready() -> void:
@@ -112,6 +120,7 @@ func _begin_puzzle() -> void:
     undo_stack.clear()
     redo_stack.clear()
     HintLog.reset_pending()
+    last_milestone = ""
     _build_view()
     motion.slide_swap(board_grid, 1)
     _refresh()
@@ -170,6 +179,9 @@ func _build_view() -> void:
     puzzle_label = _label("", 16, INK)
     panel_column.add_child(puzzle_label)
 
+    badge_label = _label("", 16, INK_MUTED)
+    panel_column.add_child(badge_label)
+
     board_grid = GridContainer.new()
     var size: int = puzzle["size"]
     board_grid.columns = size
@@ -194,7 +206,8 @@ func _build_view() -> void:
     var actions := HBoxContainer.new()
     actions.add_theme_constant_override("separation", 7)
     column.add_child(actions)
-    actions.add_child(_action("Undo", _undo))
+    undo_button = _action("Undo", _undo)
+    actions.add_child(undo_button)
     actions.add_child(_action("Redo", _redo))
     hint_button = _action("Hint", _hint)
     hint_button.accessibility_description = "First press shows where to look. Press again to fill in one square."
@@ -204,9 +217,13 @@ func _build_view() -> void:
     var modes := HBoxContainer.new()
     modes.add_theme_constant_override("separation", 7)
     column.add_child(modes)
-    modes.add_child(_action("Daily 4×4", _open_daily))
+    daily_button = _action("Daily 4×4", _open_daily)
+    modes.add_child(daily_button)
     modes.add_child(_action("New 4×4", _open_practice.bind(4)))
     modes.add_child(_action("New 6×6", _open_practice.bind(6)))
+
+    daily_label = _label("", 16, INK_ON_BG)
+    column.add_child(daily_label)
 
     var levels := HBoxContainer.new()
     levels.add_theme_constant_override("separation", 7)
@@ -311,6 +328,7 @@ func _apply_move(r: int, c: int, value: int) -> void:
         undo_stack.pop_front()
     redo_stack.clear()
     board[r][c] = value
+    _record_completion()
     _refresh()
     var cell := _cell_at(r, c)
     if value != -1:
@@ -323,6 +341,17 @@ func _apply_move(r: int, c: int, value: int) -> void:
     else:
         _sweep_completed_lines(r, c)
     _save()
+
+
+## Records a finished board once. A daily board feeds the forgiving streak; a journey
+## level feeds the badges, and any new milestone line joins its solve message.
+func _record_completion() -> void:
+    if not Rules.is_solved(board):
+        return
+    if mode == "daily":
+        Daily.record_solve(day)
+    elif mode == "level":
+        last_milestone = Milestones.record(str(int(puzzle["level"])), Factory.COUNT)
 
 
 func _sweep_completed_lines(r: int, c: int) -> void:
@@ -395,10 +424,22 @@ func _hint() -> void:
 ## Hint counts are kept per board: the day, the level number, or size and seed for free play.
 func _hint_key() -> String:
     if mode == "daily":
-        return "daily-" + day
+        return Daily.level_key(day)
     if mode == "level":
         return "level-%d" % int(puzzle["level"])
     return "free-%d-%d" % [int(puzzle["size"]), int(puzzle["seed"])]
+
+
+## Badges earned and the next goal on one line, e.g. "Badges: First Ten  •  9 more boards ...".
+func _progress_line() -> String:
+    var parts: Array[String] = []
+    var badges: String = Milestones.badges_text(Factory.COUNT)
+    var next_goal: String = Milestones.next_text(Factory.COUNT)
+    if not badges.is_empty():
+        parts.append(badges)
+    if not next_goal.is_empty():
+        parts.append(next_goal)
+    return "  •  ".join(parts)
 
 
 func _set_status(message: String, color: Color) -> void:
@@ -463,9 +504,16 @@ func _refresh() -> void:
             _style_token(cell, board[r][c], given, size)
 
     hint_button.disabled = Rules.is_solved(board)
+    daily_label.text = Daily.status_text(Daily.today())
+    badge_label.text = _progress_line()
     if Rules.is_solved(board):
+        var parts: Array[String] = ["Complete. Every constraint is satisfied."]
         var note: String = HintLog.solved_note(_hint_key())
-        status_label.text = "Complete. Every constraint is satisfied." + (" " + note if not note.is_empty() else "")
+        if not note.is_empty():
+            parts.append(note)
+        if not last_milestone.is_empty():
+            parts.append(last_milestone)
+        status_label.text = " ".join(parts)
         status_label.add_theme_color_override("font_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
         status_label.text = "Contradiction: this board cannot be completed. Undo or change a cell."

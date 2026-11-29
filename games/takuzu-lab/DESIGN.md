@@ -158,3 +158,74 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Takuzu Lab gives an adult who enjoys quiet logic a calm, exact 4×4 and 6×6 board with one fair answer, no timer and no guessing, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the clues and the row or column  (fixed clues have a cream inner ring)
+        |
+        v
+decide: pick an empty square  --->  Hint names the rule that forces it
+        |                           (no three in a row, or a line already half full)
+        v
+act: tap cycles blank -> 0 -> 1 -> blank; Undo, Redo, Restart
+        |
+        v
+feedback: the token pops; a broken rule shakes and reads "Contradiction";
+          a finished row or column glows
+        |
+        v
+solve: every square filled and every rule holds  --->  "Complete.", sweep, burst
+        |
+        v
+next: Next level (journey), Daily 4×4 (one shared board a day), New 4×4 or 6×6
+```
+
+## Level plan
+
+Sixty fixed levels, read from `scripts/level_data.gd` (every one has exactly one solution, checked in `tests/test_levels.gd`). The rules are the same from level 1: equal 0s and 1s in each line, no three equal in a row, and no two finished lines alike. Only the board size and the number of starting clues change.
+
+| Levels | Size | Starting clues | What changes |
+| --- | --- | --- | --- |
+| 1–12 | 4×4 | 10 falling to 6 | Teaching range. All three rules apply at once from level 1. |
+| 13–60 | 6×6 | 20 falling to 12 | Board size changes at level 13. No rule is added after that. |
+
+- **Introduce → test → combine:** not met. The rules are not introduced one at a time; all three apply from level 1, and the 6×6 board arrives at level 13 with no step between.
+- **Breathers:** none are designated. The clue count falls almost steadily from 20 (level 13) to 12 (level 60), so the order has no easier board every 8–10 levels. Clue count is a proxy only, not a validated difficulty score.
+- **Depth (one new idea every 8–12 levels):** met once, at level 13 (board size). Not met from level 14 to 60: 47 boards with no new idea.
+- **Names:** 60 names, all distinct (checked in `tests/test_levels.gd`), 7–13 characters, drawn from places, weather and plants (Small Start, Fogbell, Last Ember).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 12 | 3 | 36 min |
+| 6×6 | 48 | 6 | 288 min |
+| **Total** | **60** | | **324 min ≈ 5.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** by about 276 minutes (4.6 hours) on these estimates. At 15 minutes a day, the 60 boards last about 22 days. Matching the target at the 6×6 estimate needs about 46 more 6×6 boards. Daily 4×4 and free play are generated rather than authored, so they are not counted here.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `main.gd` `_hint()`): two presses on the same board. Press one names a mistake (the wrong token is shown; the board does not change), or the rule that forces the next square ("no three in a row", "already has two 0s"), or else the line with the fewest empty squares. Press two fills in one correct square through the normal move path, so Undo removes it. Hint is disabled on a solved board. Reveals are counted per board key: `level-N` for journey levels, `daily-YYYY-MM-DD` for the daily board (`Daily.level_key`), and size and seed for free play. The solve line reads "Solved with N hints."
+- **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
+- **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, 60)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Re-solving a board earns nothing new.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: no saved progress from `Store.restore()`, so the board opens as today's daily 4×4. |
+| Level start | `main.gd` `_open_level()` (launch, Previous and Next) via `_begin_puzzle()`. |
+| Level solve | `main.gd` `_apply_move()` calls `_record_completion()` once the board is solved (also reached from a Hint reveal). |
+| Level quit | No hook. The game has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: mistake, nudge or reveal. |
+| Daily play | `main.gd` `_open_daily()` (start) and `_record_completion()` in daily mode (solve, `Daily.record_solve`). |
