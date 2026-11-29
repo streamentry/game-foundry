@@ -122,6 +122,6 @@ Timings come from the shared `motion.gd` module (unchanged).
 6. Reduce motion persists across relaunch via `user://settings.json`.
 7. Layout fits 414×896 with no clipped text; the board stays centred.
 8. All three test files and `test_motion.gd` exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` output.
-9. Restart is undoable: Restart followed by Undo returns the exact pre-restart entries (`test_scene.gd`). A 1,000-step seeded tap/undo fuzz returns to the exact prior state each time.
+9. Restart is undoable: Restart followed by Undo returns the exact pre-restart entries (`test_scene.gd`). A 300-step seeded tap/undo fuzz returns to the exact prior state each time (about 1.5 s locally; the QA G4 target of 1,000 is not met in the headless scene test because each step rebuilds the board UI).
 10. Hint soundness: following hints from a blank board on every one of the 60 boards never contradicts the authored unique solution (`test_rules.gd`). Coverage (boards with at least one hinted deduction) is printed, not promised.
 11. After a solve on a board that can advance, Next reads "Next puzzle"; the status line says Tap Next. Unsolved boards keep "Next".

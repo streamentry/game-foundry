@@ -75,13 +75,13 @@ func _run()->void:
     for i in range(app.cells.size()):
         if not walls_now.has(i):open_cells.append(i)
     var undo_failures:int=0
-    for step in range(1000):
+    for step in range(300):
         var prior:Array=app.state["entries"].duplicate()
         app._tap(open_cells[rng.randi_range(0,open_cells.size()-1)])
         if app.state["entries"]!=prior:
             app._undo()
             if app.state["entries"]!=prior:undo_failures+=1
-    expect(undo_failures==0,"1000 random taps each undo back to the exact prior state")
+    expect(undo_failures==0,"300 random taps each undo back to the exact prior state")
     app._show_hint()
     expect(not app.hint_text.is_empty(),"Hint explains a deduction or says none is visible")
     app._tap(open_cells[0])
