@@ -1,37 +1,30 @@
 #!/usr/bin/env python3
-"""Word Square Studio level generator and verifier (Python 3 stdlib only, fixed seed).
+"""Word Square Studio level generator, planner and verifier (Python 3 stdlib only, fixed seed).
 
-Keeps the six shipped 3x3 squares verbatim as levels 1..6 and appends 54 generated
-levels (7..60) with this challenge curve:
-
-    levels  7-11   3x3, 3 cards
-    levels 12-20   3x3, 4 cards (one decoy card that is never needed)
-    levels 21-30   4x4, 4 cards
-    levels 31-45   4x4, 5 cards (one decoy)
-    levels 46-60   4x4, 6 cards (two decoys)
-
-A level is solved when its rows (chosen from the cards, each card at most once)
+Boards 1..81 are 3x3 squares (3 to 6 cards); boards 82..190 are 4x4 squares (4 to 6
+cards). A board is solved when its rows (chosen from the cards, each card at most once)
 read as a symmetric word square: row n equals column n. This is the rule in
 games/word-square-studio/scripts/rules.gd complete().
 
-Uniqueness: every level is proven by exhaustive search over all ordered choices of
+Uniqueness: every board is proven by exhaustive search over all ordered choices of
 `size` distinct cards from its full card list (mirrors rules.gd count_solutions()).
 Exactly one such choice may form a symmetric square.
 
-Ramp inside each block: candidates are ranked by near misses (non-solution
-placements whose rows differ in exactly one mirrored cell pair). Fewer near misses
-come first, so later levels in a block are the more deceptive ones.
+Ideas: a board's idea tags are computed from its data by the same rules as ideas_in()
+in games/word-square-studio/scripts/level_plan.gd. The planner introduces one idea at a
+time at the boards listed in INTROS. Ideas arrive at most MAX_GAP boards apart, and the
+last one is at or after board COUNT - MAX_GAP.
+
+Breathers: boards in BREATHERS score below the mean of the four boards before them and
+below the board after them (same band). Board 1 is Cat in the Corner, with no ideas.
+
+Other checks: word reuse cap (every shown card), no two boards with the same card set or
+the same square under the eight symmetries, distinct second rows in 4x4, and no
+blocklisted card.
 
 Word pools are hand-curated: common words a general adult uses every day,
 inoffensive, with no abbreviations, proper nouns or borderline words. Nothing is
-read from a system dictionary. Names are hand-written.
-
-Breather order (after the build, breather_order()): boards are reordered, never
-changed. Difficulty = decoy cards + alternative valid squares among the cards + rare
-letters (Q, X, Z, J, K, V count 1 each over all shown cards). Within each square-size
-band, boards rise by that score (ties by name) with a breather at boards 9, 18, 27,
-36, 45 and 54: a board scoring below the mean of the four before it and below the
-board after it. Board 1 stays first when it is among the three easiest.
+read from a system dictionary. Names are generated from curated word lists.
 
 Default: print the complete games/word-square-studio/scripts/level_factory.gd to
 stdout. --write: rewrite that factory file in place. The summary goes to stderr.
@@ -46,11 +39,17 @@ from itertools import permutations
 from pathlib import Path
 
 SEED = 20261129
-COUNT = 60
+COUNT = 190
+THREE_BOARDS = 81  # boards 1..81 are 3x3, boards 82..190 are 4x4
+MAX_GAP = 12
+REUSE_CAP = 3  # no word on more than this many boards (every shown card counts)
+RARE_LETTERS = "QXZJKV"
+BLOCKLIST = ["ASS", "DAMN", "HELL", "CRAP", "PISS", "SHIT", "FUCK", "DICK",
+             "COCK", "SLUT", "BITCH", "RAPE", "NAZI", "SEXY", "NUDE", "KILL",
+             "DUDE", "GUY", "GUYS", "YEAH", "SWOT", "LIAR", "LEER", "COPS", "GODS", "AMEN", "BOT"]
 FACTORY = Path(__file__).resolve().parents[2] / "games/word-square-studio/scripts/level_factory.gd"
 
-# The six original 3x3 squares, levels 1..6 (level 4 replaced 2026-11-29 to cap word reuse).
-# reference = 1-based card ids in row order.
+# The six original 3x3 squares (kept verbatim). reference = 1-based card ids in row order.
 SHIPPED = [
     {"name": "Cat in the Corner", "words": ["CAT", "TEN", "ARE"], "reference": [1, 3, 2]},
     {"name": "A Little Bat", "words": ["ARE", "BAT", "TEN"], "reference": [2, 1, 3]},
@@ -59,99 +58,154 @@ SHIPPED = [
     {"name": "Tiny Pig", "words": ["PIG", "GEM", "ICE"], "reference": [1, 3, 2]},
     {"name": "Sunlit Square", "words": ["USE", "SUN", "NET"], "reference": [2, 1, 3]},
 ]
+PINNED_NAME = "Cat in the Corner"  # board 1 is the shipped square with no ideas
 
-# (size, cards) for generated levels, in blocks. Level numbers are 1-based.
-BLOCKS = [
-    (7, 11, 3, 3),
-    (12, 20, 3, 4),
-    (21, 30, 4, 4),
-    (31, 45, 4, 5),
-    (46, 60, 4, 6),
+# Boards that must be breathers. 80 stands in for 81, the last 3x3 board, so that
+# the window 80-82 keeps its four boards before it in the same band.
+BREATHERS = [9, 18, 27, 36, 45, 54, 63, 72, 80,
+             90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189]
+BREATHER_SET = set(BREATHERS)
+
+# (board, idea): the one idea a board adds for the first time. Gaps are 12 or less.
+INTROS = [
+    (5, "decoy_1"), (17, "double_letter"), (29, "shared_end"), (41, "rare_Z"),
+    (53, "decoy_3"), (65, "decoy_2"), (77, "shared_start"),
+    (82, "size4"), (94, "answer_double"), (106, "diag_repeat"), (118, "rare_J"),
+    (130, "rare_K"), (142, "decoy_top"), (154, "rare_V"), (166, "rare_X"),
+    (178, "rare_Q"),
 ]
+INTRO_AT = dict(INTROS)
+
+IDEA_NAMES = {
+    "size4": "4x4 squares",
+    "decoy_1": "one spare card",
+    "decoy_2": "two spare cards",
+    "decoy_3": "three spare cards",
+    "decoy_top": "a spare card that starts like the top row",
+    "double_letter": "a word with a double letter",
+    "diag_repeat": "a repeated letter on the diagonal",
+    "answer_double": "a double letter in the answer",
+    "shared_start": "two cards that start with the same letter",
+    "shared_end": "two cards that end with the same letter",
+    "rare_J": "the letter J",
+    "rare_K": "the letter K",
+    "rare_Q": "the letter Q",
+    "rare_V": "the letter V",
+    "rare_X": "the letter X",
+    "rare_Z": "the letter Z",
+}
 
 # Hand-curated pool of three-letter words a general adult uses every day.
 POOL_3_TEXT = """
-ADD AGE AID AIM AIR ALL ANY ARE ART ASK ATE BAR BAT BAY BED BIG BIN BIT BOW BOX BOY
-BUG BUN BUS BUY CAN CAP CAR CAT COW CUP CUT DAY DEN DOG DOT DRY DUE EAR EAT EGG END
-FAR FED FEW FIG FIT FIX FLY FOG FOR FOX FRY FUN FUR GEM GET GOT GUM GUT GUY HAD HAM
-HAT HAY HEN HER HIM HIP HIS HIT HOG HOP HOT HOW HUB HUG HUM HUT ICE ICY INK INN ITS
-JAM JAR JAW JET JOB JOG JOY JUG KEY KID KIT LAB LAD LAP LAW LAY LEG LET LID LIE LIP
-LIT LOG LOT LOW MAD MAN MAP MAT MAY MEN MET MIX MOM MOP MUD MUG NAP NET NEW NOD NOT
-NOW OAK OAR OAT ODD OFF OIL OLD ONE OUR OUT OWL OWN PAD PAN PAT PAW PAY PEA PEG PEN
-PET PIE PIG PIN PIT POP POT PUP PUT RAG RAM RAN RAP RAT RAW RAY RED RIB RID RIM RIP
-ROD ROW RUG RUN RUT SAD SAT SAW SAY SEA SEE SET SEW SHE SHY SIP SIR SIT SIX SKI SKY
-SON SUN TAB TAG TAN TAP TAX TEA TEN THE TIE TIN TIP TOE TON TOP TOY TRY TUB TUG TWO
-USE VAN VOW WAX WAY WEB WED WET WHO WHY WIN WON WOW YES YET YOU ZIP ZOO
+ACE ADD ADS AGE AID AIL AIM AIR ALL ANY APE APT ARE ARK ARM ART ASH ASK ATE AWE AXE
+BAD BAN BAR BAT BAY BED BEE BEG BET BIG BIN BIT BOG BOW BOX BOY BUD BUG BUN BUS BUT
+BUY CAB CAN CAP CAR CAT COD COG COP COT COW COY CRY CUB CUE CUP CUT DAY DEN DEW DIG
+DIM DIP DOE DOG DOT DRY DUE DUG DUO EAR EAT EBB EGG ELF ELK ELM END EYE FAN FAR FAT
+FAX FED FEE FEW FIG FIN FIR FIT FIX FLY FOG FOR FOX FRY FUN FUR GAP GAS GEL GEM GET
+GIN GOT GUM GUT GYM HAD HAM HAS HAT HAY HEM HEN HER HEW HID HIM HIP HIS HIT HOE HOG
+HOP HOT HOW HUB HUE HUG HUM HUT ICE ICY INK INN ITS IVY JAM JAR JAW JET JOB JOG JOT
+JOY JUG KEG KEY KID KIT LAB LAD LAP LAW LAY LEG LET LID LIE LIP LIT LOG LOT LOW MAD
+MAN MAP MAT MAY MEN MET MIX MOM MOO MOP MOW MUD MUG NAP NET NEW NIP NOD NOT NOW OAK
+OAR OAT ODD OFF OIL OLD ONE OUR OUT OWE OWL OWN PAD PAL PAN PAT PAW PAY PEA PEG PEN
+PET PIE PIG PIN PIT POP POT PUB PUN PUP PUT RAG RAM RAN RAP RAT RAW RAY RED RIB RID
+RIG RIM RIP ROD ROE ROT ROW RUB RUG RUM RUN RUT RYE SAD SAT SAW SAY SEA SEE SET SEW
+SHE SHY SIP SIR SIT SIX SKI SKY SLY SON SOY SPY SUB SUM SUN TAB TAG TAN TAP TAX TEA
+TEN THE TIE TIN TIP TOE TON TOP TOT TOW TOY TRY TUB TUG TWO USE VAN VET VOW WAG WAR
+WAX WAY WEB WED WET WHO WHY WIG WIN WOK WON WOW YAK YAM YEN YES YET YOU ZIP ZOO
 """
 
 # Hand-curated pool of four-letter words a general adult uses every day.
-POOL_4_TEXT = """ABLE ACHE AGED ALSO ARCH AREA ARMS ARMY ARTS AUNT AWAY BABY BACK BAIT BAKE
-BALL BAND BANK BARE BARK BARN BASE BASH BATH BEAD BEAM BEAN BEAR BEAT BEEN
-BEER BELL BELT BEND BEST BIKE BILL BIRD BITE BLOW BLUE BOAT BODY BOIL BOLD
-BOLT BOND BONE BOOK BOOT BORN BOSS BOTH BOWL BUMP BURN BUSH BUSY CAKE CALL
-CALM CAME CAMP CARD CARE CART CASE CASH CAST CAVE CELL CHAT CHEF CHIN CHIP
-CHOP CITY CLAM CLAP CLAW CLAY CLIP CLUB CLUE COAL COAT CODE COIL COIN COLD
-COME CONE COOK COOL COPY CORE CORK CORN COST COZY CRAB CREW CROW CUBE CURE
-CUTE DAMP DARE DARK DATE DAWN DEAL DEAR DEBT DECK DEED DEEP DEER DESK DIAL
-DICE DIET DIME DINE DIRT DISH DIVE DOCK DOLL DOME DONE DOOR DOVE DOWN DRAG
-DRAW DREW DRIP DROP DRUM DUCK DUMP DUNE DUSK DUST DUTY EACH EARN EASE EAST
-EASY EDGE EDIT ELSE ENVY EVEN EVER EXAM FACE FACT FADE FAIL FAIR FAKE FALL
-FARM FAST FATE FEAR FEAT FEED FEEL FEET FELL FELT FILE FILL FILM FIND FINE
-FIRE FIRM FISH FIST FIVE FLAG FLAT FLIP FLOW FOAM FOLD FOLK FOND FOOD FOOL
-FOOT FORK FORM FORT FOUR FREE FROG FROM FUEL FULL FUND FUSE FUSS GAIN GALE
-GAME GASP GATE GAVE GEAR GIFT GIRL GIVE GLAD GLOW GLUE GOAL GOAT GOLD GOLF
-GONE GOOD GRAB GRAY GREW GRIN GRIP GROW GUST HAIL HAIR HALF HALL HALO HAND
-HANG HARD HARM HAUL HAWK HAZE HEAD HEAL HEAP HEAR HEAT HELD HELP HERD HERE
-HERO HIDE HIGH HIKE HILL HINT HIRE HIVE HOLD HOLE HOME HOOD HOOK HOOP HOPE
-HORN HOUR HOWL HUGE HULL HUNG HUNK HUNT IDEA INCH IRON ISLE JACK JOIN JOKE
-JUMP JUST KALE KEEL KEEP KEPT KICK KIND KING KISS KITE KNEE KNEW KNOT KNOW
-LACE LACK LADY LAKE LAMB LAMP LAND LANE LAST LATE LAWN LAZY LEAD LEAF LEAK
-LEAN LEAP LEFT LEND LESS LIFT LIKE LIMB LIME LINE LINK LION LIST LIVE LOAD
-LOAF LOAN LOCK LOFT LONG LOOK LOOP LORD LOSE LOST LOUD LOVE LUCK LUMP LUNG
-MADE MAIL MAIN MAKE MALE MALL MANE MANY MARK MASH MASK MASS MATE MAZE MEAL
-MEAN MEAT MEET MELT MENU MESH MILD MILE MILK MILL MIND MINE MINT MISS MIST
-MOAN MOLD MOLE MOOD MOON MOST MOVE MUST NAIL NAME NEAR NEAT NECK NEED NEST
-NEWS NEXT NICE NINE NOSE NOTE OBEY ONCE ONLY OPEN OVAL OVEN OVER PACE PACK
-PAGE PAID PAIL PAIN PAIR PALE PALM PANT PARK PART PASS PAST PATH PAVE PEAK
-PEAR PEEK PEEL PICK PIER PILE PINE PINK PINT PIPE PLAN PLAY PLOT PLOW PLUG
-PLUM POLE POLL POND POOL POOR PORK PORT POST POUR PRAY PULL PUMP PURE PUSH
-QUIT RACE RAFT RAIL RAIN RAKE RAMP RANG RANK RARE RASH RATE RAVE READ REAL
-REAR REED REIN RENT REST RICE RICH RIDE RIFT RING RIPE RISE ROAD ROAM ROAR
-ROCK ROLE ROLL ROOF ROOM ROOT ROPE ROSE ROWS RULE RUNG RUSH RUST SAFE SAGE
-SAID SAIL SALE SALT SAME SAND SANG SEAL SEAM SEAT SEED SEEK SEEM SELF SELL
-SEND SENT SHED SHIP SHOE SHOP SHOT SHOW SHUT SICK SIDE SIGN SILK SING SINK
-SIZE SKIN SKIP SLAB SLAM SLED SLIP SLOW SLUG SNAP SNIP SNOW SOAK SOAP SOAR
-SOCK SOFA SOFT SOIL SOLD SOLE SOME SONG SOON SORT SOUL SOUP SPAN SPIN SPOT
-STAR STAY STEM STEP STEW STIR STOP STUB SUCH SUIT SUNG SURE SURF SWAN SWAY
-SWIM TACK TAIL TAKE TALE TALK TALL TAME TANK TAPE TASK TEAM TEAR TELL TEND
-TENT TEST TEXT THAN THAT THEM THEN THEY THIN THIS TIDE TIDY TIED TILE TILT
-TIME TINY TIRE TOIL TOLD TOLL TONE TOOK TOOL TORN TOSS TOWN TRAP TRAY TREE
-TRIM TRIO TRIP TROT TRUE TUBE TUNA TUNE TURF TURN TWIG TWIN TYPE UNIT USED
-VASE VAST VEIL VEST VIEW VINE VOTE WAGE WAIT WAKE WALK WALL WARM WARN WASH
-WAVE WEAK WEAR WEED WEEK WEEP WELL WENT WEST WHAT WHEN WHIP WIDE WIFE WILD
-WILL WIND WINE WING WINK WIRE WISE WISH WOKE WOLF WOOD WOOL WORD WORE WORK
-WORM WRAP YARD YARN YAWN YEAR YELL YOUR ZERO ZONE
+POOL_4_TEXT = """
+ABLE ACHE AGED ALSO ARCH AREA ARMS ARMY ARTS AUNT AWAY BABY BACK BAIT BAKE BALL BAND
+BANK BARE BARK BARN BASE BASH BATH BEAD BEAM BEAN BEAR BEAT BEEN BEER BELL BELT BEND
+BEST BIKE BILL BIRD BITE BLOW BLUE BOAT BODY BOIL BOLD BOLT BOND BONE BOOK BOOT BORN
+BOSS BOTH BOWL BUMP BURN BUSH BUSY CAKE CALL CALM CAME CAMP CARD CARE CART CASE CASH
+CAST CAVE CELL CHAT CHEF CHIN CHIP CHOP CITY CLAM CLAP CLAW CLAY CLIP CLUB CLUE COAL
+COAT CODE COIL COIN COLD COME CONE COOK COOL COPY CORE CORK CORN COST COZY CRAB CREW
+CROW CUBE CURE CUTE DAMP DARE DARK DATE DAWN DEAL DEAR DEBT DECK DEED DEEP DEER DESK
+DIAL DICE DIET DIME DINE DIRT DISH DIVE DOCK DOLL DOME DONE DOOR DOVE DOWN DRAG DRAW
+DREW DRIP DROP DRUM DUCK DUMP DUNE DUSK DUST DUTY EACH EARN EASE EAST EASY EDGE EDIT
+ELSE ENVY EVEN EVER EXAM FACE FACT FADE FAIL FAIR FAKE FALL FARM FAST FATE FEAR FEAT
+FEED FEEL FEET FELL FELT FILE FILL FILM FIND FINE FIRE FIRM FISH FIST FIVE FLAG FLAT
+FLIP FLOW FOAM FOLD FOLK FOND FOOD FOOL FOOT FORK FORM FORT FOUR FREE FROG FROM FUEL
+FULL FUND FUSE FUSS GAIN GALE GAME GASP GATE GAVE GEAR GIFT GIRL GIVE GLAD GLOW GLUE
+GOAL GOAT GOLD GOLF GONE GOOD GRAB GRAY GREW GRIN GRIP GROW GUST HAIL HAIR HALF HALL
+HALO HAND HANG HARD HARM HAUL HAWK HAZE HEAD HEAL HEAP HEAR HEAT HELD HELP HERD HERE
+HERO HIDE HIGH HIKE HILL HINT HIRE HIVE HOLD HOLE HOME HOOD HOOK HOOP HOPE HORN HOUR
+HOWL HUGE HULL HUNG HUNK HUNT IDEA INCH IRON ISLE JACK JOIN JOKE JUMP JUST KALE KEEL
+KEEP KEPT KICK KIND KING KISS KITE KNEE KNEW KNOT KNOW LACE LACK LADY LAKE LAMB LAMP
+LAND LANE LAST LATE LAWN LAZY LEAD LEAF LEAK LEAN LEAP LEFT LEND LESS LIFT LIKE LIMB
+LIME LINE LINK LION LIST LIVE LOAD LOAF LOAN LOCK LOFT LONG LOOK LOOP LORD LOSE LOST
+LOUD LOVE LUCK LUMP LUNG MADE MAIL MAIN MAKE MALE MALL MANE MANY MARK MASH MASK MASS
+MATE MAZE MEAL MEAN MEAT MEET MELT MENU MESH MILD MILE MILK MILL MIND MINE MINT MISS
+MIST MOAN MOLD MOLE MOOD MOON MOST MOVE MUST NAIL NAME NEAR NEAT NECK NEED NEST NEWS
+NEXT NICE NINE NOSE NOTE OBEY ONCE ONLY OPEN OVAL OVEN OVER PACE PACK PAGE PAID PAIL
+PAIN PAIR PALE PALM PANT PARK PART PASS PAST PATH PAVE PEAK PEAR PEEK PEEL PICK PIER
+PILE PINE PINK PINT PIPE PLAN PLAY PLOT PLOW PLUG PLUM POLE POLL POND POOL POOR PORK
+PORT POST POUR PRAY PULL PUMP PURE PUSH QUIT RACE RAFT RAIN RAKE RAMP RANG RANK RARE
+RASH RATE RAVE READ REAL REAR REED REIN RENT REST RICE RICH RIDE RIFT RING RIPE RISE
+ROAD ROAM ROAR ROCK ROLE ROLL ROOF ROOM ROOT ROPE ROSE ROWS RULE RUNG RUSH RUST SAFE
+SAGE SAID SAIL SALE SALT SAME SAND SANG SEAL SEAM SEAT SEED SEEK SEEM SELF SELL SEND
+SENT SHED SHIP SHOE SHOP SHOT SHOW SHUT SICK SIDE SIGN SILK SING SINK SIZE SKIN SKIP
+SLAB SLAM SLED SLIP SLOW SLUG SNAP SNIP SNOW SOAK SOAP SOAR SOCK SOFA SOFT SOIL SOLD
+SOLE SOME SONG SOON SORT SOUL SOUP SPAN SPIN SPOT STAR STAY STEM STEP STEW STIR STOP
+STUB SUCH SUIT SUNG SURE SURF SWAN SWAY SWIM TACK TAIL TAKE TALE TALK TALL TAME TANK
+TAPE TASK TEAM TEAR TELL TEND TENT TEST TEXT THAN THAT THEM THEN THEY THIN THIS TIDE
+TIDY TIED TILE TILT TIME TINY TIRE TOIL TOLD TOLL TONE TOOK TOOL TORN TOSS TOWN TRAP
+TRAY TREE TRIM TRIO TRIP TROT TRUE TUBE TUNA TUNE TURF TURN TWIG TWIN TYPE UNIT USED
+VASE VAST VEIL VEST VIEW VINE VOTE WAGE WAIT WAKE WALK WALL WARM WARN WASH WAVE WEAK
+WEAR WEED WEEK WEEP WELL WENT WEST WHAT WHEN WHIP WIDE WIFE WILD WILL WIND WINE WING
+WINK WIRE WISE WISH WOKE WOLF WOOD WOOL WORD WORE WORK WORM WRAP YARD YARN YAWN YEAR
+YELL YOUR ZERO ZONE
 """
 
-# Original names in the game's tone, one per generated level (levels 7..60).
-NAMES = [
-    "Morning Post", "Quiet Corner", "Ferry Crossing", "Garden Gate", "Apple Orchard",
-    "Winter Cabin", "Warm Kitchen", "Lighthouse Lane", "River Bend", "Copper Kettle",
-    "Harvest Table", "Sleepy Harbor", "Cedar Path", "Bluebird Hill", "Paper Lantern",
-    "Thimble Shop", "Tea Garden", "Evening Walk", "Honey Jar", "Stone Bridge",
-    "Silver Spoon", "Pocket Watch", "Mossy Wall", "Garden Bench", "Sunny Porch",
-    "Tall Ladder", "Glass Window", "Velvet Chair", "Woolen Blanket", "Pebble Beach",
-    "Market Stall", "Clover Field", "Maple Leaf", "Lantern Hall", "Fishing Boat",
-    "Ginger Cat", "Hay Wagon", "Quilt Corner", "Autumn Gate", "Hidden Garden",
-    "Violet Tea", "Bright Morning", "Open Door", "Copper Coin", "Blue Harbor",
-    "Soft Pillow", "Cozy Cottage", "Kite Field", "Wooden Bridge", "Mellow Meadow",
-    "Lemon Tree", "Carrot Patch", "Acorn Trail", "Sparrow Yard", "Teapot Shelf",
-    "Ribbon Knot", "Lilac Lane", "Pine Hollow", "Button Box", "Harbor Lights",
-]
+# More common four-letter words (added in round L5 so that 4x4 boards have enough distinct
+# second rows; checked: no blocklisted word, no proper nouns, no abbreviations).
+POOL_4_EXTRA_TEXT = """
+ACRE ACTS ADDS ALES ALLY ANTS APES ARCS ARID ATOM AUTO AVID AXES AXIS BAGS BALM BANG
+BARS BEAK BEEP BEGS BIDS BLIP BLOB BLOC BLOG BLOT BOAR BOGS BOOM BOOS BOUT BRAN BREW
+BRIM BROW BUDS BUGS BULB BULK BULL BUNK BUNS BURP BUST BUZZ CABS CAFE CAGE CALF CANE
+CANS CAPE CARP CARS CASK CATS CHAP CHEW CHUG CITE CLAD CLAN CLOT COAX COBS COLA COMB
+COPE CORD COTS COUP COVE COWS CRAM CRIB CUBS CUPS CURB CURL CURT DAIS DAME DANK DARN
+DART DASH DAUB DAZE DEFT DEMO DENS DENT DEWS DIGS DIMS DIPS DISC DOES DOLE DOSE DOTS
+DOZE DRAB DUAL DUEL DUES DUKE DULL DUNK DUOS DYES EAVE EBBS ECHO EELS EGGS EGOS ELMS
+EMIT ENDS EPIC ERAS ERRS EXIT EYED EYES FADS FANS FARE FAWN FEES FEND FERN FEUD FIBS
+FIGS FINS FIRS FIZZ FLAK FLAP FLAW FLEA FLED FLEW FLEX FLIT FLOP FLUE FOAL FOES FOGS
+FOIL FONT FOUL FOXY FRAY FRET FUME FUNK GABS GALA GANG GAPE GARB GAZE GEMS GERM GILD
+GILL GINS GLEE GLIB GLOB GLUM GNAT GOES GOOF GORE GOWN GRAM GRID GRIM GRIT GROG GULF
+GULP GUMS GUSH HALT HAMS HARP HASH HATE HAVE HAZY HEEL HEFT HELM HEMP HERB HERS HILT
+HIND HIPS HOAX HOLY HONE HOOF HOPS HOSE HOST HUED HUFF HUGS HYMN ICON IDLE IDOL INTO
+IRIS JADE JAIL JAMS JAZZ JEAN JEER JILT JINX JOBS JOLT JOTS JUGS JUNK JURY KEGS KELP
+KILN KNOB LAID LAIR LAPS LARK LASS LAVA LEEK LENS LENT LEST LEVY LIDS LIEU LIFE LIMP
+LOBE LONE LOOM LOON LORE LOSS LURE LURK LUSH LYRE MACE MALT MARE MATH MEAD MEEK MEMO
+MERE MESS MICE MIME MIRE MOAT MOCK MODE MOOR MOPE MORE MOSS MOTH MUDS MUFF MULE MUSE
+MUSH MUSK MUTE MYTH NAVY NEON NEWT NODE NOOK NORM NOSY NUTS OAKS OARS OATH OATS OBOE
+OMEN OPAL OPTS ORAL OWED OWLS OWNS PACT PADS PALS PANE PANS PATS PEAS PEAT PECK PEEP
+PERK PEST PIES PIGS PILL PINS PITS PLEA PLOD PLOP PLOY PLUS POEM POKE PONY POSE POUT
+PREY PROD PROM PROP PUBS PUFF PULP PUNT PUPS RACK RAGE RAID RANT RAZE REEF RELY REND
+RIBS RIFE RIND RINK RIOT RISK ROBE ROBS RODE ROOK ROTE ROUT ROVE RUDE RUGS RUIN RUMP
+RUNE RUNT RUSE RUTS SACK SAGA SANE SASH SAVE SCAR SEAS SECT SEEN SEES SEWN SHIN SHOO
+SHUN SIGH SILO SILT SIRE SITE SKIM SLAP SLIM SLOT SMOG SNAG SNUG SOBS SODA SOLO SOOT
+SOUR SOWN SPAT SPEW SPUD SPUN STOW STUD STUN SWAB SWAP SWAT SWIG TACO TAGS TAPS TARP
+TART TAUT TEAK TEAL TEAS TEES TEMP TERM THAW THUD TICK TILL TOAD TOMB TONS TORE TOTE
+TOUR TRAM TROD TUBA TUCK TUFT TUSK UGLY UNDO UPON URGE USER VANE VARY VEAL VEIN VENT
+VERB VERY VIAL VILE VOID VOLT WADE WAFT WAGS WAIL WAND WARD WARP WARY WAXY WHIM WHOM
+WICK WILT WIPE WITH WREN YANK YOGA YOLK ZANY ZEAL ZEST ZINC ZOOM
+"""
+
+ADJECTIVES = ["Quiet", "Gentle", "Golden", "Silver", "Copper", "Morning", "Evening", "Sunny",
+              "Misty", "Mossy", "Warm", "Cozy", "Little", "Tall", "Bright", "Soft", "Hidden",
+              "Sleepy", "Blue", "Green", "Amber", "Violet", "Ivory", "Velvet", "Honey",
+              "Lemon", "Pine", "Maple", "Brass", "Rustic"]
+NOUNS = ["Lantern", "Kettle", "Harbor", "Meadow", "Orchard", "Bridge", "Lane", "Garden",
+         "Window", "Cottage", "Path", "Hill", "Brook", "Barn", "Gate", "Table", "Shelf",
+         "Basket", "Boat", "Kite", "Bench", "Porch", "Pond", "Field", "Hearth", "Quilt",
+         "Teapot", "Spoon", "Button", "Thimble", "Ribbon", "Pebble", "Clover", "Willow",
+         "Acorn", "Sparrow", "Robin", "Tulip", "Poppy", "Lily"]
 
 POOLS = {
     3: sorted(set(POOL_3_TEXT.split())),
-    4: sorted(set(POOL_4_TEXT.split())),
+    4: sorted(set((POOL_4_TEXT + POOL_4_EXTRA_TEXT).split())),
 }
 
 
@@ -160,6 +214,8 @@ def check_pools() -> None:
         for w in words:
             if len(w) != size or w != w.upper() or not w.isalpha():
                 raise SystemExit("pool entry is not a %d-letter capital word: %s" % (size, w))
+            if w in BLOCKLIST or w[::-1] in BLOCKLIST:
+                raise SystemExit("blocklisted pool word: " + w)
 
 
 def is_square(rows: tuple) -> bool:
@@ -168,28 +224,15 @@ def is_square(rows: tuple) -> bool:
     return all(rows[r][c] == rows[c][r] for r in range(n) for c in range(n))
 
 
-def mismatch_pairs(rows: tuple) -> int:
-    n = len(rows)
-    return sum(1 for i in range(n) for j in range(i + 1, n) if rows[i][j] != rows[j][i])
-
-
-def placements(cards: list, size: int) -> list:
-    """Every ordered choice of `size` distinct cards that forms a symmetric square."""
-    return [p for p in permutations(cards, size) if is_square(p)]
-
-
-def near_misses(cards: list, size: int) -> tuple:
-    """(near-miss count, total mismatched pairs) over all non-solution placements."""
-    near = 0
-    total = 0
+def unique_placement(cards: list, size: int) -> bool:
+    """True when exactly one ordered choice of `size` cards forms a symmetric square."""
+    found = 0
     for p in permutations(cards, size):
         if is_square(p):
-            continue
-        m = mismatch_pairs(p)
-        total += m
-        if m == 1:
-            near += 1
-    return near, total
+            found += 1
+            if found > 1:
+                return False
+    return found == 1
 
 
 def squares(pool: list, size: int) -> list:
@@ -215,227 +258,279 @@ def squares(pool: list, size: int) -> list:
     return out
 
 
-def check_level(level: dict, size: int, cards_count: int, pool_set: set) -> None:
-    words = level["words"]
-    ref = level["reference"]
-    name = level["name"]
-    if len(words) != cards_count or len(set(words)) != cards_count:
-        raise SystemExit("level %s: needs %d different cards" % (name, cards_count))
-    if len(ref) != size or len(set(ref)) != size:
-        raise SystemExit("level %s: reference needs %d distinct cards" % (name, size))
-    for w in words:
-        if len(w) != size or w not in pool_set:
-            raise SystemExit("level %s: card %s is outside the %d-letter pool" % (name, w, size))
-    rows = tuple(words[r - 1] for r in ref)
-    if not is_square(rows):
-        raise SystemExit("level %s: reference is not a symmetric square" % name)
-    found = placements(words, size)
-    if len(found) != 1:
-        raise SystemExit("level %s: %d solutions, need exactly 1" % (name, len(found)))
+def _maps(r: int, c: int, last: int) -> list:
+    return [(r, c), (c, last - r), (last - r, last - c), (last - c, r),
+            (r, last - c), (last - r, c), (c, r), (last - c, last - r)]
 
 
-# No word may appear on more than this many levels (decoys included; QA L10).
-REUSE_CAP = 3
+def square_key(rows: tuple) -> str:
+    """Smallest row-set key over the eight symmetries (port of tests/test_level_symmetry.gd)."""
+    n = len(rows)
+    last = n - 1
+    cells = [rows[r][c] for r in range(n) for c in range(n)]
+    best = None
+    for t in range(8):
+        out = [""] * (n * n)
+        for i in range(n * n):
+            r, c = divmod(i, n)
+            mr, mc = _maps(r, c, last)[t]
+            out[mr * n + mc] = cells[i]
+        key = ",".join(sorted("".join(out[r * n + c] for c in range(n)) for r in range(n)))
+        if best is None or key < best:
+            best = key
+    return best
 
 
-def card_free(word: str, size: int, usage: Counter) -> bool:
-    return usage[word] < REUSE_CAP
+def ideas_of(words: list, size: int, rows: list) -> frozenset:
+    """Idea tags of one board. Must match ideas_in() in scripts/level_plan.gd."""
+    solution = set(rows)
+    decoys = [w for w in words if w not in solution]
+    tags = set()
+    if size == 4:
+        tags.add("size4")
+    spare = len(words) - size
+    if 1 <= spare <= 3:
+        tags.add("decoy_%d" % spare)
+    if any(w[0] == rows[0][0] for w in decoys):
+        tags.add("decoy_top")
+    if any(w[i] == w[i + 1] for w in words for i in range(len(w) - 1)):
+        tags.add("double_letter")
+    if any(w[i] == w[i + 1] for w in rows for i in range(len(w) - 1)):
+        tags.add("answer_double")
+    diag = "".join(rows[i][i] for i in range(size))
+    if len(set(diag)) < size:
+        tags.add("diag_repeat")
+    if len({w[0] for w in words}) < len(words):
+        tags.add("shared_start")
+    if len({w[-1] for w in words}) < len(words):
+        tags.add("shared_end")
+    for ch in RARE_LETTERS:
+        if any(ch in w for w in words):
+            tags.add("rare_" + ch)
+    return frozenset(tags)
 
 
-def outward(target: int, n: int):
-    """Indices nearest to target first, so picks stay spread along the ramp."""
-    yield target
-    for d in range(1, n):
-        for j in (target + d, target - d):
-            if 0 <= j < n:
-                yield j
+def difficulty(words: list, size: int) -> int:
+    """Decoy cards + rare letters over all shown cards (alternative squares are 0: unique)."""
+    rare = sum(1 for w in words for ch in w if ch in RARE_LETTERS)
+    return (len(words) - size) + rare
 
 
-def build_block(size: int, cards_count: int, need: int, rng: random.Random, used: set,
-                usage: Counter, second_rows: set) -> list:
+def candidate(size: int, rows: tuple, shown: list, name: str = "") -> dict:
+    words = list(shown)
+    return {
+        "name": name,
+        "size": size,
+        "words": words,
+        "reference": [words.index(w) + 1 for w in rows],
+        "rows": list(rows),
+        "tags": ideas_of(words, size, list(rows)),
+        "score": difficulty(words, size),
+        "cards_key": (size, tuple(sorted(words))),
+        "sym": square_key(rows),
+        "second": rows[1],
+    }
+
+
+def generate(size: int, max_decoys: int, rng: random.Random, base_limit: int, tries: int) -> list:
+    """Candidate boards: every base square (or a sample) with 0..max_decoys spare cards."""
     pool = POOLS[size]
-    decoys = cards_count - size
     bases = squares(pool, size)
     rng.shuffle(bases)
-    found = []
-    seen = set()
-    for base in bases:
-        key = tuple(sorted(base))
-        if key in used or key in seen:
-            continue
-        if not all(card_free(w, size, usage) for w in base):
-            continue
-        if size == 4 and base[1] in second_rows:
-            continue
-        seen.add(key)
-        if decoys == 0:
-            cards = list(base)
-            if len(placements(cards, size)) == 1:
-                found.append((base, cards))
-        else:
-            extras = [w for w in pool if w not in base and card_free(w, size, usage)]
-            for _ in range(200):
-                if len(extras) < decoys:
-                    break
-                cards = list(base) + rng.sample(extras, decoys)
-                if len(placements(cards, size)) == 1:
-                    found.append((base, cards))
-                    break
-        if len(found) >= need * 30:
-            break
-    scored = []
-    for base, cards in found:
-        near, total = near_misses(cards, size)
-        scored.append(((near, -total), base, cards))
-    scored.sort(key=lambda item: item[0])
-    n = len(scored)
-    if n < need:
-        raise SystemExit("only %d squares for size %d with %d cards, need %d"
-                         % (n, size, cards_count, need))
     out = []
-    taken = set()
-    for i in range(need):
-        target = round(i * (n - 1) / (need - 1)) if need > 1 else 0
-        for j in outward(target, n):
-            if j in taken:
-                continue
-            _, base, cards = scored[j]
-            # Usage and second rows change as picks are made, so re-check each pick.
-            if not all(card_free(w, size, usage) for w in cards):
-                continue
-            if size == 4 and base[1] in second_rows:
-                continue
-            taken.add(j)
-            shown = list(cards)
-            rng.shuffle(shown)
-            out.append({"words": shown, "reference": [shown.index(w) + 1 for w in base]})
-            used.add(tuple(sorted(base)))
-            usage.update(cards)
-            if size == 4:
-                second_rows.add(base[1])
-            break
-        else:
-            raise SystemExit("no pick left for size %d block (need %d)" % (size, need))
+    for base in bases[:base_limit]:
+        extras = [w for w in pool if w not in base]
+        for d in range(max_decoys + 1):
+            for _ in range(1 if d == 0 else tries):
+                cards = list(base) + (rng.sample(extras, d) if d else [])
+                if unique_placement(cards, size):
+                    shown = cards[:]
+                    rng.shuffle(shown)
+                    out.append(candidate(size, base, shown))
+                    break
     return out
 
 
-def build_levels() -> list:
-    check_pools()
-    rng = random.Random(SEED)
-    pool_sets = {size: set(words) for size, words in POOLS.items()}
-    for s in SHIPPED:
-        check_level(s, 3, len(s["words"]), pool_sets[3])
-    used = {tuple(sorted(s["words"])) for s in SHIPPED}
+def target_score(p: int) -> int:
+    """Gentle rise: 0 to 3 across the 3x3 boards, 1 to 5 across the 4x4 boards."""
+    if p <= THREE_BOARDS:
+        return round(3 * (p - 1) / (THREE_BOARDS - 1))
+    return round(1 + 4 * (p - THREE_BOARDS - 1) / (COUNT - THREE_BOARDS - 1))
+
+
+def plan_once(pools: dict, rng: random.Random):
+    """One greedy pass over positions 1..COUNT. Returns the ordered boards, or None."""
+    shuffled = {s: rng.sample(v, len(v)) for s, v in pools.items()}
+    seen = set()
+    used_cards = set()
+    used_sym = set()
+    seconds = set()
     usage = Counter()
-    for s in SHIPPED:
-        usage.update(s["words"])
-    second_rows = set()
-
-    levels = [dict(s) for s in SHIPPED]
-    name_iter = iter(NAMES)
-    for first, last, size, cards_count in BLOCKS:
-        need = last - first + 1
-        block = build_block(size, cards_count, need, rng, used, usage, second_rows)
-        for item in block:
-            level = {"name": next(name_iter), "words": item["words"], "reference": item["reference"]}
-            check_level(level, size, cards_count, pool_sets[size])
-            levels.append(level)
-
-    if len(levels) != COUNT:
-        raise SystemExit("expected %d levels, got %d" % (COUNT, len(levels)))
-    seen_names = set()
-    seen_cards = set()
-    for level in levels:
-        if level["name"] in seen_names:
-            raise SystemExit("duplicate name " + level["name"])
-        seen_names.add(level["name"])
-        key = (len(level["words"][0]), tuple(sorted(level["words"])))
-        if key in seen_cards:
-            raise SystemExit("duplicate level " + str(key))
-        seen_cards.add(key)
-    # Reuse cap and second-row rule, proven over the final levels.
-    counts = Counter(w for level in levels for w in level["words"])
-    if max(counts.values()) > REUSE_CAP:
-        raise SystemExit("word reused more than %d times: %s" % (
-            REUSE_CAP, sorted(w for w, n in counts.items() if n > REUSE_CAP)))
-    seconds = [level["words"][level["reference"][1] - 1] for level in levels[20:]]
-    if len(set(seconds)) != len(seconds):
-        raise SystemExit("two 4x4 levels share a second row")
-    print("max four-letter reuse: %d; distinct second rows: %d" % (max(counts.values()), len(set(seconds))),
-          file=sys.stderr)
-    return levels
-
-
-RARE_LETTERS = "QXZJKV"
-# 1-based board numbers that must be breathers (windows 8-10, 17-19, 26-28, 35-37, 44-46, 53-55).
-BREATHERS = [9, 18, 27, 36, 45, 54]
-
-
-def difficulty(level: dict) -> int:
-    """Decoy cards + alternative valid squares among the cards + rare letters."""
-    cards = level["words"]
-    size = len(cards[0])
-    decoys = len(cards) - size
-    alternatives = len(placements(cards, size)) - 1
-    rare = sum(1 for w in cards for ch in w if ch in RARE_LETTERS)
-    return decoys + alternatives + rare
-
-
-def _band_order(band: list, scores: list, levels: list, breathers: list, pin) -> list:
-    """Lowest-score-first depth-first order of one size band with breather constraints.
-
-    Candidates are tried by (score, name), so the order rises as far as the breather
-    rule allows. A breather at local position b (1-based) must score below the mean of
-    the four boards before it and below the board after it.
-    """
-    cand = sorted(band, key=lambda i: (scores[i], levels[i]["name"]))
-    seq: list = []
-    used: set = set()
-
-    def fits() -> bool:
-        for b in breathers:
-            if b >= 5 and len(seq) > b:
-                s = scores[seq[b - 1]]
-                before = sum(scores[seq[k]] for k in range(b - 5, b - 1))
-                if not (4 * s < before and s < scores[seq[b]]):
-                    return False
-        return True
-
-    def search() -> bool:
-        if len(seq) == len(band):
-            return True
-        for i in cand:
-            if i in used or (not seq and pin is not None and i != pin):
+    seq = []
+    for p in range(1, COUNT + 1):
+        size = 3 if p <= THREE_BOARDS else 4
+        prev = seq[-1] if seq else None
+        breather = p in BREATHER_SET
+        target = max(0, target_score(p) - 2) if breather else target_score(p)
+        need = INTRO_AT.get(p)
+        best = None
+        best_pen = None
+        for c in shuffled[size]:
+            if p == 1 and c["name"] != PINNED_NAME:
                 continue
-            used.add(i)
-            seq.append(i)
-            if fits() and search():
-                return True
-            seq.pop()
-            used.discard(i)
-        return False
-
-    if not search():
-        raise SystemExit("no breather order fits a band of %d boards" % len(band))
+            if c["cards_key"] in used_cards or c["sym"] in used_sym:
+                continue
+            if size == 4 and c["second"] in seconds:
+                continue
+            if any(usage[w] >= REUSE_CAP for w in c["words"]):
+                continue
+            new = c["tags"] - seen
+            if need is None:
+                if new:
+                    continue
+            elif new != {need}:
+                continue
+            if prev is not None:
+                if len(set(c["words"]) & set(prev["words"])) > 1:
+                    continue
+                if prev["breather"] and c["score"] <= prev["score"]:
+                    continue
+            if breather:
+                if len(seq) < 4 or 4 * c["score"] >= sum(x["score"] for x in seq[-4:]):
+                    continue
+            pen = (abs(c["score"] - target), sum(usage[w] for w in c["words"]))
+            if best is None or pen < best_pen:
+                best, best_pen = c, pen
+        if best is None:
+            return None
+        seq.append(dict(best, breather=breather, board=p))
+        seen |= best["tags"]
+        used_cards.add(best["cards_key"])
+        used_sym.add(best["sym"])
+        usage.update(best["words"])
+        if size == 4:
+            seconds.add(best["second"])
     return seq
 
 
-def breather_order(levels: list) -> list:
-    """Pure: return the same boards in breather order, bands kept in ascending size."""
-    scores = [difficulty(level) for level in levels]
-    board_one_easy = scores[0] <= sorted(scores)[2]
-    order: list = []
-    start = 0
-    while start < len(levels):
-        size = len(levels[start]["words"][0])
-        end = start
-        while end < len(levels) and len(levels[end]["words"][0]) == size:
-            end += 1
-        local = [g - start for g in BREATHERS if start < g <= end]
-        pin = 0 if start == 0 and board_one_easy else None
-        order += _band_order(list(range(start, end)), scores, levels, local, pin)
-        start = end
-    return [dict(levels[i]) for i in order]
+def plan(pools: dict) -> list:
+    for attempt in range(200):
+        seq = plan_once(pools, random.Random(SEED + attempt))
+        if seq is not None:
+            return seq
+    raise SystemExit("no plan found in 200 attempts")
+
+
+def make_names(count: int, taken: set, rng: random.Random) -> list:
+    combos = ["%s %s" % (a, n) for a in ADJECTIVES for n in NOUNS]
+    rng.shuffle(combos)
+    names = []
+    for combo in combos:
+        if combo in taken:
+            continue
+        names.append(combo)
+        if len(names) == count:
+            return names
+    raise SystemExit("not enough generated names")
+
+
+def build_plan() -> list:
+    check_pools()
+    rng = random.Random(SEED)
+    pools = {
+        3: generate(3, 3, rng, base_limit=10 ** 9, tries=3),
+        4: generate(4, 2, rng, base_limit=3000, tries=3),
+    }
+    shipped = []
+    for s in SHIPPED:
+        rows = tuple(s["words"][r - 1] for r in s["reference"])
+        if not is_square(rows) or not unique_placement(s["words"], 3):
+            raise SystemExit("shipped board is not a unique square: " + s["name"])
+        shipped.append(candidate(3, rows, s["words"], s["name"]))
+    # A generated board with the same cards or square as a shipped one is dropped.
+    keys = {c["cards_key"] for c in shipped} | {c["sym"] for c in shipped}
+    pools[3] = [c for c in pools[3] if c["cards_key"] not in keys and c["sym"] not in keys]
+    pools[3] += shipped
+    seq = plan(pools)
+    taken = {s["name"] for s in SHIPPED}
+    names = iter(make_names(COUNT, taken, random.Random(SEED + 1)))
+    levels = []
+    for board in seq:
+        name = board["name"] or next(names)
+        levels.append({"name": name, "words": board["words"], "reference": board["reference"],
+                       "size": board["size"], "breather": board["breather"],
+                       "tags": board["tags"], "score": board["score"]})
+    verify(levels)
+    return levels
+
+
+def verify(levels: list) -> None:
+    """Every plan and content rule, checked over the final order. Raises SystemExit."""
+    if len(levels) != COUNT:
+        raise SystemExit("expected %d boards, got %d" % (COUNT, len(levels)))
+    seen = set()
+    for p, b in enumerate(levels, start=1):
+        size = b["size"]
+        rows = tuple(b["words"][r - 1] for r in b["reference"])
+        if not is_square(rows):
+            raise SystemExit("board %d: reference is not a symmetric square" % p)
+        if not unique_placement(b["words"], size):
+            raise SystemExit("board %d: not exactly one solution" % p)
+        if (3 if p <= THREE_BOARDS else 4) != size:
+            raise SystemExit("board %d: wrong size %d" % (p, size))
+        if not (size <= len(b["words"]) <= 6):
+            raise SystemExit("board %d: card count %d" % (p, len(b["words"])))
+        if any(w in BLOCKLIST or w[::-1] in BLOCKLIST for w in b["words"]):
+            raise SystemExit("board %d: blocklisted card" % p)
+        tags = ideas_of(b["words"], size, list(rows))
+        if tags != b["tags"]:
+            raise SystemExit("board %d: tag mismatch" % p)
+        new = tags - seen
+        want = {INTRO_AT[p]} if p in INTRO_AT else set()
+        if new != want:
+            raise SystemExit("board %d: new ideas %s, schedule says %s" % (p, sorted(new), sorted(want)))
+        seen |= tags
+    if len(levels[0]["tags"]) > min(len(b["tags"]) for b in levels):
+        raise SystemExit("board 1 does not have the fewest ideas")
+    intro_boards = [p for p, b in enumerate(levels, start=1) if INTRO_AT.get(p)]
+    gaps = [intro_boards[0]] + [b - a for a, b in zip(intro_boards, intro_boards[1:])]
+    if max(gaps) > MAX_GAP or intro_boards[-1] < COUNT - MAX_GAP:
+        raise SystemExit("idea gaps %s or last idea %d breaks the schedule" % (gaps, intro_boards[-1]))
+    for p in sorted(BREATHER_SET):
+        b = levels[p - 1]
+        before = levels[p - 5:p - 1]
+        nxt = levels[p]
+        if any(x["size"] != b["size"] for x in before + [nxt]):
+            raise SystemExit("breather %d: crosses a size band" % p)
+        if not (4 * b["score"] < sum(x["score"] for x in before) and b["score"] < nxt["score"]):
+            raise SystemExit("breather %d is not below its four predecessors and next board" % p)
+    for k in range(1, COUNT // 9 + 1):
+        window = range(9 * k - 1, 9 * k + 2)
+        if not any(w in BREATHER_SET for w in window if 1 <= w <= COUNT):
+            raise SystemExit("no breather in boards %d-%d" % (window[0], window[-1]))
+    counts = Counter(w for b in levels for w in b["words"])
+    if max(counts.values()) > REUSE_CAP:
+        raise SystemExit("word reused more than %d times" % REUSE_CAP)
+    card_keys = [(b["size"], tuple(sorted(b["words"]))) for b in levels]
+    if len(set(card_keys)) != COUNT:
+        raise SystemExit("two boards share a card set")
+    sym_keys = [square_key(tuple(b["words"][r - 1] for r in b["reference"])) for b in levels]
+    if len(set(sym_keys)) != COUNT:
+        raise SystemExit("two boards are the same square under symmetry")
+    seconds = [b["words"][b["reference"][1] - 1] for b in levels if b["size"] == 4]
+    if len(set(seconds)) != len(seconds):
+        raise SystemExit("two 4x4 boards share a second row")
+    names = [b["name"] for b in levels]
+    if len(set(names)) != COUNT:
+        raise SystemExit("duplicate board names")
+
+
+def schedule_text(levels: list) -> str:
+    rows = []
+    for p, b in enumerate(levels, start=1):
+        if INTRO_AT.get(p):
+            rows.append("%d: %s" % (p, INTRO_AT[p]))
+    return ", ".join(rows)
 
 
 def gd_level(level: dict) -> str:
@@ -447,8 +542,8 @@ def gd_level(level: dict) -> str:
 
 
 FACTORY_TEMPLATE = """extends RefCounted
-## Original word-square arrangements: 3x3 levels 1-20 and 4x4 levels 21-60.
-## Some levels show a card that is not needed. Size is the length of each card.
+## Original word-square arrangements: 3x3 levels 1-81 and 4x4 levels 82-190.
+## Some levels show spare cards that are not needed. Size is the length of each card.
 ## Generated by tools/levelgen/word-square-studio.py; do not edit by hand.
 const COUNT:int=%(count)d
 const FIXTURES:Array=[
@@ -469,10 +564,9 @@ def render(levels: list) -> str:
 
 
 def main(argv: list) -> None:
-    levels = build_levels()
-    levels = breather_order(levels)
-    scores = [difficulty(level) for level in levels]
-    print("breathers: " + ", ".join("%d (score %d)" % (b, scores[b - 1]) for b in BREATHERS),
+    levels = build_plan()
+    print("idea schedule (board: idea): " + schedule_text(levels), file=sys.stderr)
+    print("breathers: " + ", ".join("%d (score %d)" % (b, levels[b - 1]["score"]) for b in BREATHERS),
           file=sys.stderr)
     text = render(levels)
     if "--write" in argv:
@@ -480,7 +574,7 @@ def main(argv: list) -> None:
         print("wrote %s" % FACTORY, file=sys.stderr)
     else:
         sys.stdout.write(text)
-    print("pools: %d three-letter, %d four-letter words; levels=%d"
+    print("pools: %d three-letter, %d four-letter words; boards=%d"
           % (len(POOLS[3]), len(POOLS[4]), len(levels)), file=sys.stderr)
 
 

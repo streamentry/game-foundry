@@ -5,7 +5,7 @@ extends SceneTree
 ## reference squares hold the same words under a rotation or reflection of the square.
 ## A word square's transpose is the same square, so it is covered by the same key.
 ## Letters are not interchangeable labels here, so no relabelling is applied, and no
-## digits appear. All 60 card keys and all 60 square keys must be distinct.
+## digits appear. Every board's card key and square key must be distinct.
 ##
 ## L10: no word appears in the reference squares of more than 3 boards (reuse cap),
 ## and no card is on the offensive blocklist below, read forwards or backwards.
@@ -13,7 +13,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 
 ## Short blocklist of offensive words. Checked as whole cards, forwards and backwards.
 const BLOCKLIST: Array = ["ASS", "DAMN", "HELL", "CRAP", "PISS", "SHIT", "FUCK", "DICK",
-    "COCK", "SLUT", "BITCH", "RAPE", "NAZI", "SEXY", "NUDE", "KILL"]
+    "COCK", "SLUT", "BITCH", "RAPE", "NAZI", "SEXY", "NUDE", "KILL",
+	"DUDE", "GUY", "GUYS", "YEAH", "SWOT", "LIAR", "LEER", "COPS", "GODS", "AMEN", "BOT"]
 const REUSE_CAP: int = 3
 
 var checks: int = 0

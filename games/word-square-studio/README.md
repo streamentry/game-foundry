@@ -6,7 +6,7 @@
 
 Arrange 3 or 4 common English words, each 3 or 4 letters long, so each vertical column matches the corresponding horizontal row. From level 12 some levels show an extra card that is not needed.
 
-**Interaction:** Tap the unplaced word cards in top-to-bottom order; the board shows row positions immediately. **Content:** 60 original levels, generated and verified by `tools/levelgen/word-square-studio.py`: levels 1-20 are 3x3 squares (3 cards, then 4 cards with one unused decoy from level 12); levels 21-60 are 4x4 squares (4 cards, then 5 cards with one decoy from level 31, and 6 cards with two decoys from level 46). Every level has exactly one symmetric square among all placements of its cards. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap the unplaced word cards in top-to-bottom order; the board shows row positions immediately. **Content:** 190 original levels, generated and verified by `tools/levelgen/word-square-studio.py`: levels 1-81 are 3x3 squares (3 cards, with spare cards from level 5); levels 82-190 are 4x4 squares (4 cards, with up to two spare cards). The ideas arrive in order: one new idea per level, at least every 12 levels (`scripts/level_plan.gd`). Every level has exactly one symmetric square among all placements of its cards. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

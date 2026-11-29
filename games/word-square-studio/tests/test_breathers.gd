@@ -3,13 +3,13 @@ extends SceneTree
 ## cards + alternative valid squares among its cards + rare letters (Q, X, Z, J, K, V
 ## count 1 each over all shown cards). The same formula is `difficulty()` in
 ## tools/levelgen/word-square-studio.py. Board 1 must be among the 3 easiest, and each
-## window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a breather: a board scoring
+## window 9k-1 to 9k+1 (k = 1..21, boards 8-10 up to 188-190) must hold a breather: a board scoring
 ## below the mean of the four boards before it (same band) and below the board after it.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 
 const RARE: String = "QXZJKV"
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55], [62, 64], [71, 73], [80, 82], [89, 91], [98, 100], [107, 109], [116, 118], [125, 127], [134, 136], [143, 145], [152, 154], [161, 163], [170, 172], [179, 181], [188, 190]]
 
 var count: int = 0
 var errors: int = 0

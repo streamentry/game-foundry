@@ -2,7 +2,7 @@
 
 ## Promise
 
-A calm word puzzle that gives adults 40+ a clear, fair "it fits" moment on 60 original
+A calm word puzzle that gives adults 40+ a clear, fair "it fits" moment on 190 original
 boards and one shared board each day. Primary band to test: 50–64, unverified.
 
 ## Core loop
@@ -21,44 +21,82 @@ read the shown words and the rows already placed
 
 ## Level plan
 
-Source: `scripts/level_factory.gd` (60 fixtures, checked by `tests/test_levels.gd`).
+Source: `scripts/level_factory.gd` (190 fixtures, checked by `tests/test_levels.gd`). Written by
+`tools/levelgen/word-square-studio.py --write`, which checks every rule below before it writes.
 
-| Levels | Square | Cards shown | Decoy cards | Role |
+| Boards | Square | Cards shown | Spare cards | Role |
 | --- | --- | --- | --- | --- |
-| 1–20 | 3×3 | 3 or 4 | 0 or 1 | Learn the rule; the decoy appears on some small boards |
-| 21–60 | 4×4 | 4 to 6 | 0 to 2 | The bigger square; more cards and decoys as the order rises |
+| 1–81 | 3×3 | 3 to 6 | 0 to 3 | Learn the rule; spare cards from board 5 |
+| 82–190 | 4×4 | 4 to 6 | 0 to 2 | The bigger square, from board 82 |
 
-- **Order (checklist L6):** boards are reordered, never edited. `tools/levelgen/word-square-studio.py`
-  (`breather_order()`, applied on `--write`) sets the order.
-- **Difficulty score:** decoy cards + alternative valid squares among the shown cards + rare
-  letters (Q, X, Z, J, K, V count 1 each over all shown cards). Alternative squares are
-  counted by exhaustive search; uniqueness makes this 0 on every board. Within each square-size
-  band the boards rise by score, ties broken by name, so the 3×3 boards come first.
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 (scores 0, 0, 0, 1, 2 and 3 on the current
-  order). Each scores below the mean of the four boards before it and below the board after it,
-  within its band. `tests/test_breathers.gd` checks one breather in each window 8–10, 17–19,
-  26–28, 35–37, 44–46 and 53–55, and that board 1 is among the three easiest (score 0).
-- Card counts interleave inside each band now, because the score mixes decoys with rare
-  letters. The old curve (3 cards to 6 cards by level block) no longer holds by level number.
-- Board 1 is Cat in the Corner (unchanged). The first place a breather can sit is board 9, so
-  boards 1–8 are the opening run.
-- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`). 58 are two words;
-  "A Little Bat" and "Cat in the Corner" are longer. Themes repeat: "Garden" in four names
-  (Garden Gate, Tea Garden, Garden Bench, Hidden Garden), "Harbor" in two (Sleepy Harbor,
-  Blue Harbor), "Copper" in two (Copper Kettle, Copper Coin).
-- **Word reuse:** `tests/test_level_symmetry.gd` counts how many boards' reference squares
-  hold each word. The cap is three boards per word (checklist L10), enforced by the generator
-  (`REUSE_CAP`) and by that test, which passes.
+Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 with three; 4×4 has
+5 with none, 28 with one and 76 with two.
+
+- **Ideas (checklist L5, G6).** `scripts/level_plan.gd` (`ideas_in`, `IDEA_NAMES`) reads each
+  board's cards and unique square and returns its idea tags. Board 1 has none (Cat in the
+  Corner). Each later board adds at most one idea not met before, and each idea is introduced
+  at the board below:
+
+| Board | New idea |
+| --- | --- |
+| 5 | one spare card |
+| 17 | a word with a double letter |
+| 29 | two cards that end with the same letter |
+| 41 | the letter Z |
+| 53 | three spare cards (3×3 only: six cards is the limit) |
+| 65 | two spare cards |
+| 77 | two cards that start with the same letter |
+| 82 | 4×4 squares |
+| 94 | a double letter in the answer |
+| 106 | a repeated letter on the diagonal |
+| 118 | the letter J |
+| 130 | the letter K |
+| 142 | a spare card that starts like the top row |
+| 154 | the letter V |
+| 166 | the letter X |
+| 178 | the letter Q |
+
+  Sixteen ideas over 190 boards: gaps of 12 boards or less (the largest is 12), and the last idea
+  at board 178, which is 190 − 12. `tests/test_level_plan.gd` checks one new idea per board, the
+  gap, the last idea and that every idea has a name. The spacing is 12 rather than the 9–10
+  target: the game has 16 ideas it can show with its current rules. The idea "a square whose
+  diagonal is a word" was dropped: it occurs on one 3×3 candidate and on no 4×4 candidate. 5×5
+  boards are not used; `rules.gd` supports 3×3 and 4×4 only, and the runway does not need them.
+- **Why board 5.** A breather must score below the mean of the four boards before it, and every
+  board before board 5 scores 0 (no spare cards, no rare letters). Spare cards from board 5 give
+  board 9 something to be easier than.
+- **Difficulty score:** spare cards + alternative valid squares among the shown cards + rare
+  letters (Q, X, Z, J, K, V count 1 each over all shown cards). Uniqueness makes the alternatives
+  0 on every board, so the score is spare cards plus rare letters.
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72 and 80 (3×3; 80 stands in for 81, the last
+  3×3 board), and 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189 (4×4). Each scores
+  below the mean of the four boards before it and below the board after it, within its size band.
+  Scores: 0 at boards 9–63 and 90–117; 1 at 72, 80, 126, 135 and 144; 2 at 153, 162 and 171;
+  3 at 180 and 189. `tests/test_breathers.gd` checks one breather in each window
+  9k−1 to 9k+1 for k = 1 to 21, and that board 1 is among the three easiest.
+- **Rise:** the planner aims each board at a target score that rises across each band (0 to 3 on
+  3×3, 1 to 5 on 4×4), so the curve stays gentle between breathers.
+- **Names:** 190 names, all distinct, built from curated adjective and noun lists in the generator
+  (checked by `tests/test_levels.gd`). Board 1 keeps "Cat in the Corner".
+- **Word reuse:** every shown card counts, spare cards included, and no word is on more than three
+  boards (`REUSE_CAP`). The generator checks this, and `tests/test_levels.gd` and
+  `tests/test_level_symmetry.gd` check it on the built file. The pools are 314 three-letter and
+  1,173 four-letter words; the 4-letter pool was extended by 489 common words, and the 3-letter
+  pool by 88, so that 190 boards fit with the cap and distinct second rows. Slangy or loaded words
+  are left out of both pools (DUDE, GUY, GUYS, YEAH, SWOT, LIAR, LEER, COPS, GODS, AMEN, BOT), and
+  so is RAIL, which reads backwards as LIAR; the blocklist check reads cards backwards too.
+- **Other checks:** each board has exactly one symmetric square among all placements of its cards;
+  no two boards share a card set or a square under the eight symmetries; no two 4×4 boards share
+  a second row; no card is on the blocklist (offensive words, forwards or backwards, plus the slang list above).
 
 ## Content runway
 
 Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards about 4 minutes each.
 
-- 20 boards × 2 min = 40 min; 40 boards × 4 min = 160 min; total about 200 min, or 3.3 hours.
-- Target: 10 hours at 15 minutes a day (600 minutes, about 40 days).
-- **Falls short by about 6.7 hours** (about 400 minutes). The Today's board feature repeats the
-  same 60 boards, so it does not add runway. More boards are needed before the store launch
-  promise of "10 hours" can be made.
+- 81 boards × 2 min = 162 min; 109 boards × 4 min = 436 min; total 598 min, about 10 hours.
+- Target: 10 hours at 15 minutes a day (600 minutes, about 40 days). The schedule reaches it
+  within 2 minutes.
+- Today's board repeats the same 190 boards, so it does not add runway.
 
 ## Hints, daily board and badges
 
@@ -68,7 +106,7 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
   fills in that one row through the normal move path, so Undo and the solve still apply. Hints
   are free and unlimited, and a reveal is counted per board (`HintLog`); the solve line then says
   "Solved with N hints." Hints are disabled once the square is solved.
-- **Today's board.** `Daily.index_for(today, 60)` picks one board for the local date. Pressing
+- **Today's board.** `Daily.index_for(today, Factory.COUNT)` picks one board for the local date. Pressing
   "Today's board" saves the journey copy and plays the daily board on a copy of the state; the
   same button then reads "Back to my boards" and returns to the journey board. Previous and Next
   are paused while the daily board is open. A daily solve records the date and the streak
@@ -76,7 +114,7 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
   or "Today's board is solved." with the streak. A daily solve never unlocks journey boards and
   never counts toward badges.
 - **Badges and the journey.** A journey solve calls `Milestones.record` once per board. Badges:
-  First Ten (10), Quarter Hundred (25), Half Hundred (50), and Every Board (60). The badge line
+  First Ten (10), Quarter Hundred (25), Half Hundred (50), and Every Board (all 190). The badge line
   and the next-goal line sit under the heading, for example "9 more boards to the First Ten
   badge." Milestones are kept on this device only.
 - **Known gap (G4).** A move that completes a board unlocks the next board, and Undo does not
