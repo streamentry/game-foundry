@@ -189,18 +189,28 @@ next: Next (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd`. Every board is 4 × 4. The rules never change: each row and column uses 1–4 once, and every inequality holds. Each board has one solution (checked by `tests/test_levels.gd`).
+Sixty authored boards, read from `scripts/level_factory.gd`. Every board is 4 × 4. The rules never change: each row and column uses 1–4 once, and every inequality holds. Each board has one solution (checked by `tests/test_levels.gd`). The order comes from `tools/levelgen/futoshiki-terrace.py` (`breather_order`, run by `--write`), so the generator stays the source of truth. Board contents and names are unchanged; only the order moved.
 
-| Boards | Givens (fixed numbers) | Inequalities | Board size | What changes |
-| --- | --- | --- | --- | --- |
-| 1–4, 6 | 4 | 10–12 | 4 × 4 | Most numbers are given; the chevrons do the work. |
-| 5, 7–14 | 3 | 10–11 | 4 × 4 | One fewer given. Board 6 is an easier board in this run. |
-| 15–25 | 2 | 10 | 4 × 4 | Two givens. |
-| 26–41 | 1 | 8–10 | 4 × 4 | One given. |
-| 42–60 | 0 | 7–9 | 4 × 4 | No givens: every number comes from the chevrons and the Latin rule. |
+**Difficulty score (solver effort).** `effort(level)` counts the search nodes of a backtracking solver over the whole board: cells in row-major order, digits 1 to 4 tried in order, every try counted (including tries rejected by a given, a repeated digit in the row or column, or an inequality whose other end is already filled). It stops only when the search ends, so it measures effort, not a clue count. `tests/test_breathers.gd` computes the same score in GDScript and prints it. Ties break by board name, so the order depends only on the set of boards.
 
-- **Introduce → test → combine:** not met as the checklist describes. Inequalities appear on board 1, so no rule is introduced alone and then combined. The only dials are the number of givens (4 down to 0) and the number of inequalities (12 down to 7), and they move together.
-- **Breathers:** none are designated. The checklist asks for an easier board every 8–10 levels, and the order does not have that. Board 6 (4 givens, 10 inequalities) and board 14 (10 inequalities against 11 on board 13) are easier than their neighbours, but they are not spaced as breathers.
+**Order rules.** Board 1 is among the 3 easiest boards (the current board 1 is kept only if it already is; otherwise the easiest board goes first). Boards 9, 18, 27, 36, 45 and 54 are breathers: the easiest boards still unplaced take those slots, so each breather scores below the average of the 4 boards before it and below the board after it. The other boards rise by score within each block. Old board 1 (First Steps, score 224) is now board 3.
+
+**Breathers** (scores from `effort`):
+
+| Breather board | Score | Average of 4 before | Next board (score) |
+| --- | --- | --- | --- |
+| 9 (Gull Harbor) | 172 | 254 | 264 (The Courtyard) |
+| 18 (Tulip Stair) | 172 | 349 | 368 (Wicker Court) |
+| 27 (Brook Gate) | 176 | 490 | 568 (Cinder Garden) |
+| 36 (Pine Terrace) | 176 | 682 | 720 (Marble Quay) |
+| 45 (Velvet Step) | 192 | 936 | 1052 (Bramble Path) |
+| 54 (Plum Garden) | 196 | 1463 | 2028 (Dune Terrace) |
+
+Each window (8–10, 17–19, 26–28, 35–37, 44–46, 53–55) holds its breather. `tests/test_breathers.gd` asserts this.
+
+**Givens and inequalities are no longer grouped by board range.** The 60 boards hold 19 boards with 0 givens, 16 with 1, 11 with 2, 9 with 3 and 5 with 4 (the same counts as before the reorder). Inequalities range from 7 to 12. Because the order follows effort, not givens, a board with no givens can sit before one with givens, and the later blocks (boards 47–60) have the highest scores, from about 1,100 to 3,300.
+
+- **Introduce → test → combine:** not met as the checklist describes. Inequalities appear on board 1, so no rule is introduced alone and then combined.
 - **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 9 to 16 characters, for example "First Steps", "Mint Terrace" and "Stillwater Court". Names are plain and short but not all short.
 
 ## Content runway

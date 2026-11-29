@@ -1,6 +1,7 @@
 extends SceneTree
 const Motion = preload("res://scripts/motion.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Rules = preload("res://scripts/rules.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 var count: int = 0
 var errors: int = 0
@@ -10,6 +11,13 @@ func expect(ok: bool, message: String) -> void:
     if not ok:
         errors += 1
         push_error("FAIL: " + message)
+
+func _first_open(level: Dictionary) -> int:
+    var known: Dictionary = Rules.givens(level)
+    for index in range(16):
+        if not known.has(index):
+            return index
+    return 0
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -38,10 +46,11 @@ func _run() -> void:
     expect(app.reduced_motion and app.motion.reduced_motion, "saved reduce-motion setting applies on launch")
 
     # Reduced motion on: select and place must leave the cell at rest with no running tweens.
-    app._select(0)
+    var open_cell: int = _first_open(app.level)
+    app._select(open_cell)
     app._enter(1)
-    var cell: Button = app.cells[0]
-    expect(app.state["entries"][0] == 1, "state updates immediately with reduced motion")
+    var cell: Button = app.cells[open_cell]
+    expect(app.state["entries"][open_cell] == 1, "state updates immediately with reduced motion")
     expect(Motion.running(cell) == 0, "reduced motion starts no tweens on select or place")
     expect(cell.offset_transform_scale == Vector2.ONE, "reduced motion leaves cell at rest scale")
 
@@ -50,7 +59,7 @@ func _run() -> void:
     expect(not app.motion.reduced_motion, "toggle turns motion back on")
     expect(app._load_settings() == false, "toggle persists the choice to user settings")
     app._enter(2)
-    expect(app.state["entries"][0] == 2, "state updates immediately with motion on")
+    expect(app.state["entries"][open_cell] == 2, "state updates immediately with motion on")
     expect(Motion.running(cell) > 0, "motion on starts a placement tween")
     await create_timer(0.6).timeout
     expect(Motion.running(cell) == 0, "placement tween finishes within 0.6 s")

@@ -186,6 +186,85 @@ def build_level(rng, n_givens, n_ineqs, seen, tries=40):
     return best[2]
 
 
+BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
+
+
+def effort(level):
+    """Difficulty score: backtracking nodes over the whole board (no early stop).
+
+    Cells are filled row-major. A node is one digit tried at the current cell
+    (1..4 in order). A try is rejected by a given, a repeat in the row or column
+    so far, or an inequality whose other end is already filled. Every node counts,
+    so the score is the search effort, not a clue count. Mirrored in
+    games/futoshiki-terrace/tests/test_breathers.gd.
+    """
+    givens = {c: d for c, d in level["givens"]}
+    # inequality checked when its later cell (b) is placed: (a, sign)
+    later = {}
+    for a, b, sign in level["inequalities"]:
+        later.setdefault(max(a, b), []).append((min(a, b), a, b, sign))
+    grid = [0] * (N * N)
+    count = 0
+
+    def place(pos):
+        nonlocal count
+        if pos == N * N:
+            return
+        r, c = divmod(pos, N)
+        for d in range(1, N + 1):
+            count += 1
+            if pos in givens and givens[pos] != d:
+                continue
+            if any(grid[r * N + k] == d for k in range(c)):
+                continue
+            if any(grid[k * N + c] == d for k in range(r)):
+                continue
+            grid[pos] = d
+            ok = True
+            for _, a, b, sign in later.get(pos, []):
+                if (grid[a] < grid[b]) != (sign == "<"):
+                    ok = False
+                    break
+            if ok:
+                place(pos + 1)
+            grid[pos] = 0
+
+    place(0)
+    return count
+
+
+def breather_order(levels):
+    """Fixed permutation: easiest board first, breathers at BREATHERS, rest rising.
+
+    Score ties break by name, so the order depends only on the set of boards.
+    Board 1 keeps its current board if that board is among the 3 easiest.
+    """
+    scores = {lv["name"]: effort(lv) for lv in levels}
+    rank = sorted(range(len(levels)), key=lambda i: (scores[levels[i]["name"]], levels[i]["name"]))
+    easiest = rank[:3]
+    first = 0 if 0 in easiest else rank[0]
+    queue = [i for i in rank if i != first]
+    slots = [None] * len(levels)
+    slots[0] = first
+    # breathers take the easiest remaining boards first, then the rest rise
+    breather_slots = [p - 1 for p in BREATHERS if p - 1 < len(levels)]
+    queue_iter = iter(queue)
+    for s in breather_slots:
+        slots[s] = next(queue_iter)
+    rest = [i for i in queue if i not in {slots[s] for s in breather_slots}]
+    free = [s for s in range(len(levels)) if slots[s] is None]
+    for s, i in zip(free, rest):
+        slots[s] = i
+    ordered = [levels[i] for i in slots]
+    assert len(ordered) == len(levels) and len(set(slots)) == len(levels)
+    scored = [scores[lv["name"]] for lv in ordered]
+    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        before = scored[p - 5:p - 1]
+        assert scored[p - 1] < sum(before) / 4 and scored[p - 1] < scored[p], "no breather at %d" % p
+    return ordered
+
+
 def schedule(j, total):
     """Clue targets for generated level j (0-based) of total. Fewer givens later."""
     f = j / max(1, total - 1)
@@ -235,7 +314,7 @@ def main():
         rows.append((len(existing) + j + 1, name, len(level["givens"]),
                      len(level["inequalities"]), "generated"))
 
-    fixtures = existing + new_levels
+    fixtures = breather_order(existing + new_levels)
     assert len(fixtures) == TARGET_COUNT
 
     # Final independent checks over the whole set.
@@ -269,7 +348,7 @@ def main():
         text = FACTORY.read_text()
         text = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % TARGET_COUNT, text)
         text = re.sub(r"const FIXTURES: Array = \[.*?^\]\n",
-                      lambda _m: fixtures_text + "\n\n", text, count=1, flags=re.S | re.M)
+                      lambda _m: fixtures_text + "\n", text, count=1, flags=re.S | re.M)
         FACTORY.write_text(text)
         print("wrote %s" % FACTORY, file=sys.stderr)
     else:

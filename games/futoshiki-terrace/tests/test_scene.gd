@@ -11,6 +11,13 @@ func expect(ok: bool, message: String) -> void:
         errors += 1
         push_error("FAIL: " + message)
 
+func _first_open(level: Dictionary) -> int:
+    var known: Dictionary = Rules.givens(level)
+    for index in range(16):
+        if not known.has(index):
+            return index
+    return 0
+
 func _initialize() -> void:
     call_deferred("_run")
 
@@ -27,13 +34,15 @@ func _run() -> void:
     await process_frame
     expect(app.state["level"] == 0 and app.level["size"] > 0, "first puzzle opens")
     expect(app.next_button.disabled, "unsolved puzzle cannot advance")
-    expect(app.cells.size() == 16 and app.selected == 0, "4x4 inequality grid is interactive")
+    expect(app.cells.size() == 16 and app.selected == _first_open(app.level), "4x4 inequality grid is interactive")
     expect(app.cells[0].custom_minimum_size.y >= 48, "large digit cells")
     expect(app.inspector.text.contains("possible:"), "inequality inspector visible")
+    var open_cell: int = _first_open(app.level)
+    app._select(open_cell)
     app._enter(3)
-    expect(app.state["entries"][0] == 3, "player can enter digit")
+    expect(app.state["entries"][open_cell] == 3, "player can enter digit")
     app._undo()
-    expect(app.state["entries"][0] == 0, "undo restores empty cell")
+    expect(app.state["entries"][open_cell] == 0, "undo restores empty cell")
     app._restart()
     for index in range(16):
         if not Rules.givens(app.level).has(index):
