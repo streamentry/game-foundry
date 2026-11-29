@@ -105,7 +105,7 @@ Timings use the shared `motion.gd` module without change.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped; no vibration is planned for the first build.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** squares carry row/column/state accessibility names; buttons are 48 px or more; focus ring on every control with contrast partner; reduce-motion toggle; no timer; state never color-only; text reflows.
 - **Icon:** deep blue sea field with warm sand islands and a single large numeral, matching the palette above. Do not add copied iconography.
 - **Screenshots (planned):** untouched numbered shore; an island reaching its number mid-sweep; a 2×2 conflict message; the solved bay.
@@ -134,4 +134,70 @@ Timings use the shared `motion.gd` module without change.
 | next / previous level | quiet airy sweep | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Nurikabe Bay gives players 60 solver-checked island puzzles with no timer and no penalty, so adults 40+ who enjoy careful reasoning can solve one calm bay at a time (adults 40+; primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+ read the board (numbers fixed, rules line)
+        |
+        v
+ decide one square: sea, island, or leave it blank
+        |  tap (cycles sea -> island -> blank; Undo steps back)
+        v
+ feedback: count line, rule message, or a sweep when an island reaches its number
+        |
+        v
+ solved? --no--> read the board again   (Hint: nudge, then reveal one square)
+        |
+       yes
+        v
+ "Solved!" + hint note + badge line + streak line --> Next bay, or Today's board
+```
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (60 fixtures; every board is proven to have one solution).
+
+| Bays | Board | Clues per board | Island squares | Largest clue |
+|---|---|---|---|---|
+| 1–14 | 4×4 | 2–4 | 5–7 | 2–5 |
+| 15–48 | 5×5 | 3–4 | 9–11 | 3–7 |
+| 49–60 | 6×6 | 4–6 | 12–15 | 3–6 |
+
+- **Introduce, test, combine: not met.** The order is set by board size and then by a solver check, not by rule. All four rules (island size, one number per island, connected sea, no 2×2 all-sea block) apply from bay 1, and none is taught on its own first. A rule-by-rule order is a follow-up, not something this pass changes.
+- **Breathers: none placed.** The order has no easier board every 8–10 bays. As an unmeasured proxy (fewest clues and island squares), the easiest boards are bays 10 and 11 (4×4), and bays 22, 35 and 48 (5×5 with three clues). No 6×6 board is a breather. Nothing here has been playtested.
+- **Names:** 60 distinct names, all two words except "Fern Hollow Bay" (bay 35) and "Sea Lantern Cove" (bay 38). `tests/test_levels.gd` checks that names are unique.
+- **Duplicates:** `tests/test_level_symmetry.gd` checks the 60 boards under the 8 rotations and reflections. All 60 are distinct. Clue numbers are island sizes and are never relabelled.
+
+## Content runway
+
+Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 min per bay.
+
+- 14 × 2 min + 34 × 5 min + 12 × 10 min = 318 min, about **5.3 hours** of content.
+- Checklist target: 10 hours at 15 min per day. **Falls short by about 4.7 hours.**
+- Today's board repeats the same 60 bays, so it adds no new content. Each bay comes up once every 60 days.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a mistake is named first ("This sea square is part of an island"). Otherwise the first press nudges toward the next forced square (a numbered island with one open square left, a square no island can reach, and so on). A second press on the same board fills in that one square through the normal undoable tap. Hints are free and unlimited. The count of reveals is kept per bay on the device and shown as "Solved with N hints." after the solve, never scored.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd`): the same bay for everyone on a given date, from `Daily.index_for`. Pressing **Today's board** swaps to that bay on a copy of the journey save; the journey save is never written while it is open. **Back to my boards** returns to the journey bay with its saved position and unlocks unchanged. Hints on today's board use the key `daily-YYYY-MM-DD`. A solve calls `Daily.record_solve` and updates the status line ("Today's board is solved." plus a streak after two days). One missed day keeps the streak; two or more restart it. A daily solve earns no journey badge.
+- **Badges** (`scripts/milestones.gd`): each journey bay solved counts once. Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and all 60 (Every Board). The line under the heading shows earned badges and the next goal, for example "9 more boards to the First Ten badge."
+- **Undo** also takes back the unlock of a bay that the undone move solved, so Next never skips an unsolved bay.
+
+## Events
+
+The checklist events, with where each happens in code. Nothing is sent anywhere. The game collects no analytics; measurement uses App Store Connect and Play Console reports.
+
+| Event | Where in code | Notes |
+|---|---|---|
+| First launch | `scripts/progress.gd` `load_saved()` returns `fresh()` when no save file exists | Inferred from the missing save file; no separate flag. |
+| Level start | `scripts/main.gd` `_load_level()` | Runs on launch, Next, Previous, Today's board and Back to my boards. |
+| Level solve | `scripts/main.gd` `_set_entry()` through `_record_solve()` | Fires only on the move that first completes the board. |
+| Level quit | not instrumented | No quit hook; the last `_save()` is the only record. |
+| Hint | `scripts/main.gd` `_hint()` | Covers the nudge and the reveal, keyed by bay or by the daily key. |
+| Daily play | `scripts/main.gd` `_start_daily()` | Opening today's board. The solve is `Daily.record_solve`. |
 

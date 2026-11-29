@@ -8,7 +8,11 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
+const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
+const BACK_HELP: String = "Returns to your place in the bays. Your progress is unchanged."
 const CONFLICT_PREFIXES: Array = ["A 2×2", "Two numbered islands", "An island has more"]
 const PAPER = Color("#F7F6EE")
 const SURFACE = Color("#FFFFFF")
@@ -42,8 +46,15 @@ var undo_button: Button
 var hint_button: Button
 var next_button: Button
 var prev_button: Button
+var daily_button: Button
+var daily_label: Label
+var badge_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
+## Today's board runs on a copy of the journey save that is never written to disk.
+## `journey_state` keeps the journey position and unlocks while it is active.
+var daily_active: bool = false
+var journey_state: Dictionary = {}
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -165,6 +176,8 @@ func _build_ui() -> void:
     column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board_grid = GridContainer.new()
@@ -200,6 +213,11 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = DAILY_HELP
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 16, INK_MUTED))
 
@@ -252,20 +270,62 @@ func _tap(id: int) -> void:
 func _set_entry(id: int, value: int) -> void:
     var was_complete: bool = Rules.complete(level, state["entries"])
     var before_islands: Dictionary = Rules.sized_islands(level, state["entries"])
-    history.append(state["entries"].duplicate())
+    history.append({"entries": state["entries"].duplicate(), "unlocked": int(state["unlocked"])})
     if history.size() > 50:
         history.pop_front()
     if not Progress.update(state, id, value):
         history.pop_back()
         return
+    var milestone: String = _record_solve(Rules.complete(level, state["entries"]) and not was_complete)
     _save()
     _refresh()
+    if milestone != "":
+        feedback.text += " " + milestone
     motion.pop(cells[id])
     _react(id, was_complete, before_islands)
 
+## A newly solved board: a daily board updates the streak, a journey board
+## updates the badges. Returns the badge line to show, or "".
+func _record_solve(newly_solved: bool) -> String:
+    if not newly_solved:
+        return ""
+    if daily_active:
+        Daily.record_solve(Daily.today())
+        return ""
+    return Milestones.record(str(int(state["level"])), Factory.COUNT)
+
+## Key for hints and solve notes: the daily key on today's board, else the bay index.
+func _level_key() -> String:
+    if daily_active:
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+func _toggle_daily() -> void:
+    if daily_active:
+        _back_to_journey()
+    else:
+        _start_daily()
+
+## Plays today's board without touching the journey save. The board index is
+## computed from the date, so every device shows the same board.
+func _start_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = journey_state.duplicate(true)
+    daily_active = true
+    HintLog.reset_pending()
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_level()
+
+func _back_to_journey() -> void:
+    daily_active = false
+    HintLog.reset_pending()
+    state = journey_state
+    journey_state = {}
+    _load_level()
+
 func _hint() -> void:
     var index: int = int(state["level"])
-    var key: String = str(index)
+    var key: String = _level_key()
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
     var action: String = HintLog.step(key, str(state["entries"]), hint)
     if action == "reveal":
@@ -312,7 +372,10 @@ func _is_conflict(message: String) -> bool:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var past: Dictionary = history.pop_back()
+    state["entries"] = past["entries"]
+    # Undoing the solving move also re-locks the next bay, so Next never skips an unsolved board.
+    state["unlocked"] = past["unlocked"]
     _save()
     _refresh()
 
@@ -324,7 +387,7 @@ func _restart() -> void:
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if daily_active or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -332,7 +395,7 @@ func _next() -> void:
     motion.slide_swap(board_grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if daily_active or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -340,8 +403,11 @@ func _previous() -> void:
     motion.slide_swap(board_grid, -1)
 
 func _refresh() -> void:
-    heading.text = "BAY %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if daily_active:
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "BAY %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
     for id in range(side * side):
@@ -366,17 +432,36 @@ func _refresh() -> void:
     progress_label.text = "%d of %d squares classified" % [decided, side * side]
     var message: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        message += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key()) > 0:
+        message += " " + HintLog.solved_note(_level_key())
     feedback.text = message
     var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(message) else INK)
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    prev_button.disabled = int(state["level"]) == 0
-    next_button.disabled = not Progress.can_advance(state)
+    prev_button.disabled = daily_active or int(state["level"]) == 0
+    next_button.disabled = daily_active or not Progress.can_advance(state)
+    _refresh_daily_and_badges()
+
+## Today's board button, its streak line, and the badge and next-goal line.
+func _refresh_daily_and_badges() -> void:
+    daily_button.text = "Back to my boards" if daily_active else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_description = BACK_HELP if daily_active else DAILY_HELP
+    daily_label.text = Daily.status_text(Daily.today())
+    var parts := PackedStringArray()
+    var badges: String = Milestones.badges_text(Factory.COUNT)
+    if badges != "":
+        parts.append(badges)
+    var goal: String = Milestones.next_text(Factory.COUNT)
+    if goal != "":
+        parts.append(goal)
+    badge_label.text = "  •  ".join(parts)
+    badge_label.visible = badge_label.text != ""
 
 func _save() -> void:
+    if daily_active:
+        return   # Today's board is never written, so the journey save stays exactly as it was.
     if not Progress.save(state):
         push_warning("Nurikabe Bay progress could not be saved locally.")
 
