@@ -53,7 +53,7 @@ The default theme font is used with no custom font files (regular weight).
 | --- | --- |
 | Kicker (`RIPPLE ROOMS / DISTANCE`) | 12 |
 | Title ("Every number leaves space.") | 28 |
-| Heading (`PUZZLE n OF 60 • name`) | 16 |
+| Heading (`PUZZLE n OF 100 • name`) | 16 |
 | Body and rule copy | 15 |
 | Info line (selected room) | 14 |
 | Helper and footnote | 13 to 14 |
@@ -160,55 +160,67 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 
 ## Level plan
 
-All 60 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has one solution under
-the full rules (counted by an independent solver in this QA pass, capped at 3; `test_levels.gd`
-checks the structure and the reference answer). The board order is set by solver effort (see
-**Breathers** below), not by the number of givens. Givens and room count are rough proxies; no
-board has been timed.
+All 100 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has exactly one
+solution under the full rules (exhaustive count in `tools/levelgen/ripple-rooms.py`; `test_levels.gd`
+re-checks the structure and the reference answer). The generator is the source of truth:
+`python3 tools/levelgen/ripple-rooms.py --write` rebuilds `scripts/level_data.gd` deterministically
+(seed 20261129) and runs the plan, breather, uniqueness and symmetry checks before writing.
 
-| Boards (new order) | Givens per board | Rooms per board | Notes |
+| Boards | Givens per board | Rooms per board | Solver score |
 | --- | --- | --- | --- |
-| 1–10 | 3–8 (avg 5.5) | 5–6 (avg 5.9) | Board 1 (Lamp Lane, 8 givens, 6 rooms) is the easiest by solver effort; board 9 is the first breather |
-| 11–20 | 3–7 (avg 5.8) | 5–6 (avg 5.1) | Board 18 is the second breather |
-| 21–30 | 4–8 (avg 6.3) | 5 | Board 27 is the third breather |
-| 31–40 | 4–8 (avg 5.1) | 4–5 (avg 4.9) | Board 36 is the fourth breather |
-| 41–50 | 3–8 (avg 4.6) | 4–6 (avg 5.0) | Board 45 is the fifth breather |
-| 51–60 | 3–9 (avg 5.1) | 4–6 (avg 4.8) | Board 54 is the sixth breather |
+| 1–10 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 19–34 |
+| 11–20 | 6–8 (avg 7.0) | 6–6 (avg 6.0) | 20–61 |
+| 21–30 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 21–52 |
+| 31–40 | 4–8 (avg 5.9) | 6–6 (avg 6.0) | 21–45 |
+| 41–50 | 4–5 (avg 4.7) | 5–6 (avg 5.5) | 24–65 |
+| 51–60 | 2–5 (avg 3.5) | 5–6 (avg 5.3) | 32–129 |
+| 61–70 | 3–4 (avg 3.5) | 4–6 (avg 5.1) | 20–260 |
+| 71–80 | 0–4 (avg 2.5) | 5–5 (avg 5.0) | 33–638 |
+| 81–90 | 0–4 (avg 2.9) | 5–6 (avg 5.2) | 29–226 |
+| 91–100 | 3–4 (avg 3.3) | 4–6 (avg 5.1) | 34–406 |
 
-**Rules and twists, first appearance.** Two rules: the room rule (1 through the room size, once
-each) and the distance rule (two equal numbers in one row or column need more than k squares
-between them). Both appear together on board 1. The distance rule is never taught alone: with the
-room rule only, every one of the 60 boards has more than one solution, so the distance rule is
-needed on all 60. Twists are the room count (4 to 6) and the givens (3 to 9 across the catalogue).
+**Core (board 1).** The room rule (1 through the room size, once each) and the distance rule (two
+equal numbers in one row or column need more than k squares between them), on rooms of 2 and 3
+squares, six or more givens. With the room rule alone no board has one solution, so the two rules
+are taught together as one idea.
 
-**Gap against introduce → test → combine.** Not met. Board 1 already combines both rules, and
-the order has no introductory board with fewer rules. A fix needs new boards from the generator
-(`tools/levelgen/ripple-rooms.py`), which is outside this pass; not done. Each candidate would
-need to pass `test_levels.gd` and a unique-solution check first.
+**Ideas, one at a time (QA L5, G6).** `scripts/level_plan.gd` computes each board's idea tags from
+its rooms and givens. Each idea arrives on the board right after a breather, is required on that
+board and the next two (test), and is then mixed with earlier ideas. `tests/test_level_plan.gd`
+checks that board 1 has the fewest tags, each board adds at most one new tag, gaps between new ideas
+are at most 12 boards, the last idea lands at board 88 or later, and every tag has a name.
 
-**Breathers.** Met (QA checklist L6). Difficulty is solver effort: `difficulty()` in
-`tools/levelgen/ripple-rooms.py` counts the legal partial placements of a row-major backtracking
-search over the whole board, with no early stop. A digit is legal when no earlier cell in its room
-holds it, no earlier equal digit breaks the distance rule in its row or column, and it matches a
-given. The same count is in `tests/test_breathers.gd`. The order is a fixed permutation written by
-`python3 tools/levelgen/ripple-rooms.py --reorder`: board 1 is the easiest board (or the easiest of
-the three easiest), the six breathers take the next six easiest boards, and the remaining boards
-keep ascending score order. Names travel with their boards, and no board content changed.
+| Board | Idea | Meaning |
+| --- | --- | --- |
+| 10 | `room4` | a room of four squares |
+| 19 | `clue4` | a given digit 4 |
+| 28 | `double4` | two or more rooms of four squares |
+| 37 | `sparse` | five or fewer given digits |
+| 46 | `few_rooms` | five or fewer rooms |
+| 55 | `very_sparse` | three or fewer given digits |
+| 67 | `triple4` | three or more rooms of four squares |
+| 79 | `no_givens` | no given digits: the board starts empty |
+| 91 | `corner` | a given digit in a corner square |
 
-Breathers and their scores (board: nodes), each below the mean of the four boards before it and
-below the board after it: 9 (20), 18 (21), 27 (21), 36 (23), 45 (23), 54 (23). Board 1 scores 20.
-The scores rise from 20 to 266 across the rest of the order.
+Seven or more rooms (mostly rooms of two) was tried as an idea and dropped: almost no such 4×4
+layout has a unique ripple solution. A straight four-square room was dropped for the same reason.
 
-**Names.** 60 names, all distinct (asserted in `test_levels.gd`), 2 or 3 words each (average 2.0).
+**Breathers (QA L6).** Difficulty is solver effort: `difficulty()` counts the legal partial
+placements of a row-major backtracking search (capped at 5,000), and `tests/test_breathers.gd`
+recomputes it. Boards 9, 18, …, 99 take the easiest board of their pool; each scores below the
+mean of the four boards before it and below the board after it (the generator keeps the board
+after a breather harder). Breathers (board: nodes): 9 (20), 18 (20), 27 (21), 36 (21), 45 (24), 54 (32), 63 (20), 72 (33), 81 (29), 90 (46), 99 (34). Board 1 scores 19. Between
+breathers the pick rises from the 20th to the 80th percentile of a 12-board pool.
+
+**Names.** 100 names, all distinct (asserted by the generator and `test_levels.gd`).
 
 ## Content runway
 
-- Estimate, not measured: about 6 minutes per first solve on a 4×4 board with 3 to 9 givens.
-- 60 boards × 6 min ≈ **6 hours** of first solves.
-- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Falls short by about 4 hours**, or
-  about 40 more boards at the same length.
-- Today's board repeats the same 60 boards (the index cycles every 60 days), so it adds no new
-  content to the runway. Hints and Undo do not add runway.
+- Estimate, not measured: about 6 minutes per first solve on a 4×4 board.
+- 100 boards × 6 min ≈ **600 minutes (10 hours)** of first solves, meeting the L7 target of
+  10 hours at 15 minutes a day.
+- Today's board repeats boards from the same 100 (`Daily.index_for(today, Factory.COUNT)`), so it
+  adds no new content. Hints and Undo do not add runway.
 
 ## Hints, daily board and badges
 
@@ -219,7 +231,7 @@ The scores rise from 20 to 266 across the rest of the order.
   move path, so Undo takes it back. Reveals are counted per board and shown only in the solve
   message ("Solved with 2 hints."). Nothing is scored.
 - **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Next /
-  Previous. It opens the board `Daily.index_for(today, 60)`, the same for everyone on that local
+  Previous. It opens the board `Daily.index_for(today, Factory.COUNT)`, the same for everyone on that local
   date. Opening it does not change the journey level, the unlocked boards or the journey
   entries; Next and Previous are off while it is open; `Back to my boards` returns to the
   journey board. Today's entries are kept in memory for the app session only. A solve calls
@@ -228,8 +240,8 @@ The scores rise from 20 to 266 across the rest of the order.
 - **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
   streak are saved in `user://daily.json`.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
-  board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board
-  (all 60). The line under the heading shows earned badges and the next goal, joined by
+  board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50), Full Hundred
+  (100) and Every Board (all 100). The line under the heading shows earned badges and the next goal, joined by
   "  •  ". A badge is never removed, even if a solve is undone.
 
 ## Events

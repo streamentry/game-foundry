@@ -1,14 +1,16 @@
 extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is the number of
-## legal partial placements a row-major backtracking search makes over the whole board
-## (no early stop), the same count as tools/levelgen/ripple-rooms.py `difficulty()`.
-## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, 26-28, 35-37,
-## 44-46, 53-55 must hold a breather: a board scoring below the mean of the four
-## boards before it and below the board after.
+## legal partial placements a row-major backtracking search makes over the whole board,
+## capped at CAP nodes (the same count and cap as tools/levelgen/ripple-rooms.py `difficulty()`).
+## Board 1 must be among the 3 easiest, and each window 8-10, 17-19, ..., 98-100 (around
+## the breathers at 9, 18, ..., 99) must hold a breather: a board scoring below the mean of
+## the four boards before it and below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
 const N: int = 4
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const CAP: int = 5000
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55],
+    [62, 64], [71, 73], [80, 82], [89, 91], [98, 100]]
 
 var count: int = 0
 var errors: int = 0
@@ -47,7 +49,7 @@ func _clash(i: int, v: int) -> bool:
 
 
 func _place(i: int) -> void:
-    if i == N * N:
+    if i == N * N or nodes >= CAP:
         return
     for v in range(1, int(size_of[i]) + 1):
         if _clash(i, v):
@@ -58,6 +60,8 @@ func _place(i: int) -> void:
         nodes += 1
         _place(i + 1)
         grid[i] = 0
+        if nodes >= CAP:
+            return
 
 
 func _board_nodes(board: Dictionary) -> int:
@@ -79,7 +83,7 @@ func _board_nodes(board: Dictionary) -> int:
         grid.append(0)
     nodes = 0
     _place(0)
-    return nodes
+    return mini(nodes, CAP)
 
 
 func _scores() -> Array:

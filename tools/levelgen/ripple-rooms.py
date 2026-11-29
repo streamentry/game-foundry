@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and verify the 60 fixed Ripple Rooms levels (stdlib only, deterministic).
+"""Generate and verify the 100 fixed Ripple Rooms boards (stdlib only, deterministic).
 
 Puzzle model (matches games/ripple-rooms/scripts/rules.gd):
   - 4x4 grid, cells indexed row-major 0..15.
@@ -8,25 +8,22 @@ Puzzle model (matches games/ripple-rooms/scripts/rules.gd):
   - Ripple: two equal digits k in the same row or column need |distance| > k.
   - givens: [cell, digit] pairs that are part of the puzzle.
 
-Levels 1..6 are copied verbatim from the FIXTURES in
-games/ripple-rooms/scripts/level_factory.gd. Levels 7..60 are generated here with a
-fixed seed. Every level is checked by an exhaustive solver: the reference solution
-must satisfy the rules, the clue set must admit exactly one solution, and no two
-levels may match under the 8 grid symmetries.
+Board plan (DESIGN.md § Level plan, QA L5 and G6):
+  - Board 1 is the core: rooms of 2 and 3 squares (6 rooms), 6 to 8 givens, no idea tags.
+    Rooms of 2 only cannot satisfy the ripple rule on 4x4, so the core needs size-3 rooms.
+  - Ten ideas, each introduced on the board after a breather (10, 19, ..., 91). Every
+    introduced idea is present on the next two boards, then mixed with earlier ideas.
+  - Breathers at 9, 18, ..., 99: the easiest candidate of their pool.
+  - Other boards rise gently in solver effort inside each breather cycle.
+  - Ideas are computed from the board data by tags_of(), mirrored in
+    games/ripple-rooms/scripts/level_plan.gd. Keep the two in step.
 
-Output: the GDScript source for games/ripple-rooms/scripts/level_data.gd on stdout.
-A short report goes to stderr.
-
-Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather" boards.
 Difficulty is solver effort from `difficulty()`: the number of legal partial placements a
-row-major backtracking search makes over the whole board (no early stop). `breather_order()`
-is a fixed permutation of the 60 boards; names travel with their boards.
+row-major backtracking search makes over the whole board (no early stop).
 
 Usage (from the worktree root):
-  python3 tools/levelgen/ripple-rooms.py > games/ripple-rooms/scripts/level_data.gd
-  python3 tools/levelgen/ripple-rooms.py --reorder
-                                                  # only reorder the 60 LEVELS already in
-                                                  # scripts/level_data.gd; contents unchanged
+  python3 tools/levelgen/ripple-rooms.py > /dev/null          # verify and report only
+  python3 tools/levelgen/ripple-rooms.py --write              # write level_data.gd and COUNT
 """
 import json
 import random
@@ -36,29 +33,52 @@ from pathlib import Path
 
 N = 4
 CELLS = N * N
-TOTAL_LEVELS = 60
+TOTAL_LEVELS = 100
 SEED = 20261129
+MAX_GAP = 12
 ROOT = Path(__file__).resolve().parents[2]
-FACTORY = ROOT / "games" / "ripple-rooms" / "scripts" / "level_factory.gd"
-LEVEL_DATA = ROOT / "games" / "ripple-rooms" / "scripts" / "level_data.gd"
-# One level per line in level_data.gd, each ending with "},".
-LEVEL_LINE_RE = re.compile(r'^\{"name".*\},$', re.M)
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
+GAME = ROOT / "games" / "ripple-rooms"
+FACTORY = GAME / "scripts" / "level_factory.gd"
+LEVEL_DATA = GAME / "scripts" / "level_data.gd"
+CORNERS = (0, 3, 12, 15)
 
-# Original names in the game's tone. Levels 1..6 keep their existing names.
+# 1-based breather boards (QA checklist L6): 9, 18, ..., 99.
+BREATHERS = list(range(9, TOTAL_LEVELS, 9))
+# Idea schedule: board -> idea introduced there. Each sits on the board after a breather.
+INTRO = [
+    (10, "room4"),
+    (19, "clue4"),
+    (28, "double4"),
+    (37, "sparse"),
+    (46, "few_rooms"),
+    (55, "very_sparse"),
+    (67, "triple4"),
+    (79, "no_givens"),
+    (91, "corner"),
+]
+INTRO_AT = dict(INTRO)
+
 NAMES = [
-    "Still Water", "Lamp Lane", "Mossy Steps", "Pebble Row", "Willow Court",
-    "Kettle House", "Reed Bank", "Heron Pond", "Cedar Yard", "Fern Gate",
-    "Pine Hollow", "Clover Field", "Harbor Light", "Maple Lane", "Thistle Path",
-    "Old Mill", "Sparrow Hill", "Linen Room", "Foxglove Walk", "Ivy Corner",
-    "Lantern Row", "Milk Churn", "Quarry Edge", "Bramble Bend", "Cinder Hall",
-    "Honey Cellar", "Plum Terrace", "Juniper Shelf", "Copper Weir", "Tallow Yard",
-    "Moss Garden", "Dove Cottage", "Salt Marsh", "Wren Cove", "Stone Stairs",
-    "Ember Court", "Bell Tower", "Hazel Wood", "Puddle Lane", "Quiet Wharf",
-    "Cobble Square", "Lilac Gardens", "Bracken Hill", "Attic Rooms", "Orchid House",
-    "Brass Pier", "Tern Island", "Lichen Wall", "Silver Brook", "Gull Terrace",
-    "Marigold Lane", "Hearth Step", "Cloud Meadow", "Pearl Orchard",
+    "Lamp Lane", "Clover Field", "Gull Terrace", "Pine Hollow", "Wren Cove",
+    "Marigold Lane", "Pebble Row", "Honey Cellar", "Bell Tower", "Copper Weir",
+    "Salt Marsh", "Harbor Light", "Tallow Yard", "Brass Pier", "Foxglove Walk",
+    "Heron Pond", "Bramble Bend", "Reed Bank", "Thistle Path", "Sparrow Hill",
+    "Milk Churn", "Bracken Hill", "Moss Garden", "Linen Room", "Ripple Meadow",
+    "Willow Court", "Maple Lane", "Old Mill", "Cedar Yard", "Fern Gate",
+    "Lilac Gardens", "Quiet Wharf", "Stone Stairs", "Lantern Row", "Quarry Edge",
+    "Still Water", "Juniper Shelf", "Ember Court", "Tide in Numbers", "Dove Cottage",
+    "Hazel Wood", "Orchid House", "Lichen Wall", "Plum Terrace", "Mossy Steps",
+    "After the Rain", "Cinder Hall", "The Orchard", "Silver Brook", "Tern Island",
+    "Cobble Square", "Ivy Corner", "Attic Rooms", "Kettle House", "Hearth Step",
+    "Pearl Orchard", "Quiet Rooms", "Cloud Meadow", "Round House", "Puddle Lane",
+    "Glass Quay", "Shell Bank", "Dusk Ferry", "Otter Bend", "Beacon Croft",
+    "Larch Stile", "Chalk Hollow", "Wicker Gate", "Ashen Field", "Tin Roof Lane",
+    "Amber Steps", "Sedge Pond", "Hollyhock Row", "Driftwood Cove", "Iron Bridge Road",
+    "Meadow Gate", "Nettle Corner", "Rowan Yard", "Lark Rise", "Gorse Hill",
+    "Teasel Court", "Bluebell Wood", "Cider House", "Wagtail Mill", "Kestrel Field",
+    "Anchor Quay", "Lamplight Terrace", "Holly Bank", "Thatch Cottage", "Owl Hollow",
+    "Juniper Bend", "Starling Way", "Fennel Gardens", "Mallow Steps", "Plover Marsh",
+    "Nutmeg Row", "Oakum Wharf", "Sorrel Lane", "Heather Close", "Quince Garden",
 ]
 
 
@@ -116,90 +136,98 @@ def valid_rooms(rooms):
     return all(2 <= len(room) <= 4 and connected(room) for room in rooms)
 
 
-def local_ok(rooms, mp, entries, p):
+def local_ok(mp, entries, p, ripple=True):
     v = entries[p]
     for q in range(CELLS):
         if q == p or entries[q] == 0:
             continue
-        if entries[q] == v and (mp[q] == mp[p] or ripple_conflict(p, q, v)):
+        if entries[q] == v and (mp[q] == mp[p] or (ripple and ripple_conflict(p, q, v))):
             return False
     return True
 
 
-def count_solutions(rooms, givens, limit=2):
-    """Exhaustive count of complete legal fillings, stopping once `limit` are found."""
+COUNT_BUDGET = 2000
+SOLUTION_BUDGET = 2000
+
+
+def _solve(rooms, givens, ripple, limit, rng=None, budget=COUNT_BUDGET):
+    """Forward-checking search over digit bitmasks (bit v set = digit v still possible).
+
+    Counts complete fillings, stopping once `limit` are found. A fresh cell with the fewest
+    options is filled first. With rng, digit order is shuffled and the first filling is kept.
+    Returns (count, first_filling_or_None). Once the step budget runs out the count is set to
+    `limit`, so the caller treats the board as not unique and keeps or rejects it.
+    """
     mp = room_map(rooms)
-    entries = [0] * CELLS
-    for p, v in givens.items():
-        entries[p] = v
-    for p in givens:
-        if not local_ok(rooms, mp, entries, p):
-            return 0
-    found = [0]
+    dom = []
+    for p in range(CELLS):
+        size = len(rooms[mp[p]])
+        if p in givens:
+            v = int(givens[p])
+            dom.append((1 << v) if 1 <= v <= size else 0)
+        else:
+            dom.append(sum(1 << v for v in range(1, size + 1)))
+    result = {"count": 0, "filling": None}
+    steps = [budget]
 
-    def search():
-        best, best_opts = None, None
-        for p in range(CELLS):
-            if entries[p]:
-                continue
-            opts = []
-            for v in range(1, len(rooms[mp[p]]) + 1):
-                entries[p] = v
-                if local_ok(rooms, mp, entries, p):
-                    opts.append(v)
-                entries[p] = 0
-            if not opts:
-                return
-            if best_opts is None or len(opts) < len(best_opts):
-                best, best_opts = p, opts
-        if best is None:
-            found[0] += 1
+    def rec(domains, assigned):
+        steps[0] -= 1
+        if steps[0] < 0:
+            result["count"] = limit
             return
-        for v in best_opts:
-            entries[best] = v
-            search()
-            entries[best] = 0
-            if found[0] >= limit:
+        best, best_n = -1, 99
+        for p in range(CELLS):
+            if assigned[p]:
+                continue
+            n = bin(domains[p]).count("1")
+            if n == 0:
+                return
+            if n < best_n:
+                best, best_n = p, n
+        if best < 0:
+            result["count"] += 1
+            if result["filling"] is None:
+                result["filling"] = [domains[p].bit_length() - 1 for p in range(CELLS)]
+            return
+        p = best
+        values = [v for v in range(1, 5) if domains[p] >> v & 1]
+        if rng is not None:
+            rng.shuffle(values)
+        for v in values:
+            nxt = list(domains)
+            na = list(assigned)
+            na[p] = True
+            nxt[p] = 1 << v
+            ok = True
+            for q in range(CELLS):
+                if q == p or na[q]:
+                    continue
+                if mp[q] == mp[p] or (ripple and ripple_conflict(p, q, v)):
+                    nxt[q] &= ~(1 << v)
+                    if nxt[q] == 0:
+                        ok = False
+                        break
+            if ok:
+                rec(nxt, na)
+            if result["count"] >= limit:
                 return
 
-    search()
-    return found[0]
+    rec(dom, [False] * CELLS)
+    return result["count"], result["filling"]
+
+
+def count_fillings(rooms, givens, limit=2, ripple=True):
+    """Exhaustive count of complete legal fillings, stopping once `limit` are found."""
+    return _solve(rooms, givens, ripple, limit)[0]
 
 
 def random_solution(rooms, rng):
-    mp = room_map(rooms)
-    entries = [0] * CELLS
-
-    def search():
-        best, best_opts = None, None
-        for p in range(CELLS):
-            if entries[p]:
-                continue
-            opts = []
-            for v in range(1, len(rooms[mp[p]]) + 1):
-                entries[p] = v
-                if local_ok(rooms, mp, entries, p):
-                    opts.append(v)
-                entries[p] = 0
-            if not opts:
-                return False
-            if best_opts is None or len(opts) < len(best_opts):
-                best, best_opts = p, opts
-        if best is None:
-            return True
-        rng.shuffle(best_opts)
-        for v in best_opts:
-            entries[best] = v
-            if search():
-                return True
-            entries[best] = 0
-        return False
-
-    return list(entries) if search() else None
+    """One random legal filling, or None when the layout has none within the budget."""
+    count, filling = _solve(rooms, {}, True, 1, rng=rng, budget=SOLUTION_BUDGET)
+    return filling if count >= 1 else None
 
 
-def random_rooms(rng, weights):
-    sizes = [2, 3, 4]
+def sample_rooms(rng, sizes, weights):
     for _ in range(20000):
         unassigned = set(range(CELLS))
         rooms = []
@@ -226,62 +254,172 @@ def random_rooms(rng, weights):
     raise RuntimeError("could not sample a room layout")
 
 
-def targets(level_number):
-    """Givens aimed for at each level number (1-based). Fewer givens = harder."""
-    if level_number <= 12:
-        givens = 8
-    elif level_number <= 20:
-        givens = 7
-    elif level_number <= 30:
-        givens = 6
-    elif level_number <= 40:
-        givens = 5
-    elif level_number <= 50:
-        givens = 4
+# ---- idea tags (mirror of scripts/level_plan.gd ideas_in) ----------------------------
+
+def room_tags(rooms):
+    tags = set()
+    fours = 0
+    for room in rooms:
+        if len(room) == 4:
+            tags.add("room4")
+            fours += 1
+    if fours >= 2:
+        tags.add("double4")
+    if len(rooms) <= 5:
+        tags.add("few_rooms")
+    if fours >= 3:
+        tags.add("triple4")
+    return tags
+
+
+def tags_of(rooms, givens):
+    """Idea tags of one board. givens is a dict cell -> digit."""
+    tags = room_tags(rooms)
+    if any(v == 4 for v in givens.values()):
+        tags.add("clue4")
+    if any(p in CORNERS for p in givens):
+        tags.add("corner")
+    if not givens:
+        tags.add("no_givens")
+    if len(givens) <= 5:
+        tags.add("sparse")
+    if len(givens) <= 3:
+        tags.add("very_sparse")
+    return tags
+
+
+def allowed_at(k):
+    return {tag for board, tag in INTRO if board <= k}
+
+
+def required_at(k):
+    """The idea introduced on board k, and on the next two boards (test)."""
+    req = set()
+    for board, tag in INTRO:
+        if board <= k <= board + 2:
+            req.add(tag)
+    return req
+
+
+def size_plan(allowed, required):
+    # Rooms of 2 only cannot satisfy the ripple rule on 4x4, so the core mixes sizes 2 and 3.
+    if "room4" in allowed:
+        sizes, weights = [2, 3, 4], [0.3, 0.35, 0.35]
     else:
-        givens = 3
-    weights = [0.5, 0.4, 0.1] if level_number <= 20 else [0.2, 0.45, 0.35]
-    return givens, weights
+        sizes, weights = [2, 3], [0.3, 0.7]
+    if "few_rooms" in required:
+        sizes, weights = [2, 3, 4], [0.02, 0.28, 0.70]
+    elif "triple4" in required:
+        sizes, weights = [2, 3, 4], [0.15, 0.15, 0.7]
+    elif "double4" in required:
+        sizes, weights = [2, 3, 4], [0.1, 0.3, 0.6]
+    return sizes, weights
 
 
-def make_generated(rng, level_number):
-    givens_target, weights = targets(level_number)
-    while True:
-        rooms = random_rooms(rng, weights)
-        solution = random_solution(rooms, rng)
-        if solution is not None:
-            break
+def givens_choices(allowed, required):
+    if "no_givens" in required:
+        return [0]
+    if "very_sparse" in required:
+        return [2, 3]
+    if "sparse" in required:
+        return [4, 5]
+    if "very_sparse" in allowed:
+        return [2, 3, 3, 4]
+    if "sparse" in allowed:
+        return [4, 5, 5]
+    return [6, 7, 8]
+
+
+def reduce_givens(rng, rooms, solution, target, allowed):
+    """Drop givens while the board stays unique. Clues that an idea not yet introduced would
+    show (a corner given, a digit 4 without the clue4 idea) are dropped first."""
     givens = {p: solution[p] for p in range(CELLS)}
     order = list(range(CELLS))
     rng.shuffle(order)
-    for p in order:
-        if len(givens) <= givens_target:
-            break
+    forbidden = [p for p in order
+                 if (p in CORNERS and "corner" not in allowed)
+                 or (solution[p] == 4 and "clue4" not in allowed)]
+    for p in forbidden:
         trial = dict(givens)
         del trial[p]
-        if count_solutions(rooms, trial, 2) == 1:
+        if count_fillings(rooms, trial, 2) == 1:
             givens = trial
-    return rooms, givens, solution
+    for p in order:
+        if len(givens) <= target:
+            break
+        if p not in givens:
+            continue
+        trial = dict(givens)
+        del trial[p]
+        if count_fillings(rooms, trial, 2) == 1:
+            givens = trial
+    return givens
 
 
-def verify(label, rooms, givens, solution):
-    if not valid_rooms(rooms):
-        raise AssertionError(label + ": invalid room layout")
-    mp = room_map(rooms)
-    entries = list(solution)
-    for p in range(CELLS):
-        if not 1 <= entries[p] <= len(rooms[mp[p]]):
-            raise AssertionError(label + ": solution digit outside its room")
-        if not local_ok(rooms, mp, entries, p):
-            raise AssertionError(label + ": solution breaks a rule")
-    for p, v in givens.items():
-        if solution[p] != v:
-            raise AssertionError(label + ": given disagrees with solution")
-    found = count_solutions(rooms, givens, 3)
-    if found != 1:
-        raise AssertionError("%s: %d solutions found, need exactly 1" % (label, found))
-    return found
+# ---- difficulty and breathers --------------------------------------------------------
 
+DIFFICULTY_CAP = 5000
+
+
+def difficulty(entry):
+    """Solver effort: legal partial placements in a row-major backtracking search, capped at
+    DIFFICULTY_CAP so that boards with few clues stay cheap to score.
+
+    Cells are filled 0..15 in order; digit v is tried from 1 up to the size of the cell's
+    room. A digit is legal when no earlier cell in the same room holds it, no earlier cell
+    in the same row or column breaks the ripple rule, and it matches a given on its cell.
+    Every legal placement counts one node. The search stops once DIFFICULTY_CAP nodes are
+    counted. games/ripple-rooms/tests/test_breathers.gd counts the same nodes with the same cap.
+    """
+    room_of = [-1] * CELLS
+    size_of = [0] * CELLS
+    for ri, room in enumerate(entry["rooms"]):
+        for p in room:
+            room_of[int(p)] = ri
+            size_of[int(p)] = len(room)
+    givens = {int(p): int(v) for p, v in entry["givens"]}
+    grid = [0] * CELLS
+    nodes = 0
+
+    def clash(i, v):
+        for q in range(i):
+            if grid[q] == v and (room_of[q] == room_of[i] or ripple_conflict(q, i, v)):
+                return True
+        return False
+
+    def place(i):
+        nonlocal nodes
+        if i == CELLS or nodes >= DIFFICULTY_CAP:
+            return
+        for v in range(1, size_of[i] + 1):
+            if clash(i, v):
+                continue
+            if i in givens and givens[i] != v:
+                continue
+            grid[i] = v
+            nodes += 1
+            place(i + 1)
+            grid[i] = 0
+            if nodes >= DIFFICULTY_CAP:
+                return
+
+    place(0)
+    return min(nodes, DIFFICULTY_CAP)
+
+
+def check_breathers(entries):
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(e) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+    return scores
+
+
+# ---- symmetry and verification -------------------------------------------------------
 
 def _transform(p, swap, flip_r, flip_c):
     r, c = divmod(p, N)
@@ -309,179 +447,181 @@ def canonical(rooms, givens):
     return best
 
 
+def canonical_rooms(rooms):
+    best = None
+    for swap, fr, fc in SYMMETRIES:
+        key = tuple(sorted(tuple(sorted(_transform(p, swap, fr, fc) for p in room)) for room in rooms))
+        if best is None or key < best:
+            best = key
+    return best
+
+
+def verify(label, rooms, givens, solution):
+    if not valid_rooms(rooms):
+        raise AssertionError(label + ": invalid room layout")
+    mp = room_map(rooms)
+    entries = list(solution)
+    for p in range(CELLS):
+        if not 1 <= entries[p] <= len(rooms[mp[p]]):
+            raise AssertionError(label + ": solution digit outside its room")
+        if not local_ok(mp, entries, p):
+            raise AssertionError(label + ": solution breaks a rule")
+    for p, v in givens.items():
+        if solution[p] != v:
+            raise AssertionError(label + ": given disagrees with solution")
+    found = count_fillings(rooms, givens, 3)
+    if found != 1:
+        raise AssertionError("%s: %d solutions found, need exactly 1" % (label, found))
+
+
 def gdscript_entry(level):
     return json.dumps(level, separators=(",", ":"), ensure_ascii=False)
 
 
-def difficulty(entry):
-    """Solver effort: legal partial placements in a row-major backtracking search.
+# ---- generation ----------------------------------------------------------------------
 
-    Cells are filled 0..15 in order; digit v is tried from 1 up to the size of the cell's
-    room. A digit is legal when no earlier cell in the same room holds it, no earlier cell
-    in the same row or column breaks the ripple rule, and it matches a given on its cell.
-    Every legal placement counts one node. The search runs over the whole board (no early
-    stop). games/ripple-rooms/tests/test_breathers.gd counts the same nodes.
-    """
-    room_of = [-1] * CELLS
-    size_of = [0] * CELLS
-    for ri, room in enumerate(entry["rooms"]):
-        for p in room:
-            room_of[int(p)] = ri
-            size_of[int(p)] = len(room)
-    givens = {int(p): int(v) for p, v in entry["givens"]}
-    grid = [0] * CELLS
-    nodes = 0
-
-    def clash(i, v):
-        for q in range(i):
-            if grid[q] == v and (room_of[q] == room_of[i] or ripple_conflict(q, i, v)):
-                return True
-        return False
-
-    def place(i):
-        nonlocal nodes
-        if i == CELLS:
-            return
-        for v in range(1, size_of[i] + 1):
-            if clash(i, v):
-                continue
-            if i in givens and givens[i] != v:
-                continue
-            grid[i] = v
-            nodes += 1
-            place(i + 1)
-            grid[i] = 0
-
-    place(0)
-    return nodes
+def quantile_for(k):
+    """Gentle rise inside a breather cycle: positions 1..8 go from 0.2 to 0.8 of the pool."""
+    pos = k % 9
+    return 0.2 + 0.6 * (pos - 1) / 7
 
 
-def breather_order(entries):
-    """Fixed permutation: board 1 is the easiest, breathers take the next easiest.
-
-    The remaining boards keep their score order, so each breather drops below the
-    boards before and after it. Board 1 keeps its place only when it is already among
-    the three easiest boards.
-    """
-    count = len(entries)
-    scores = [difficulty(e) for e in entries]
-    rank = sorted(range(count), key=lambda i: (scores[i], i))
-    first = 0 if 0 in rank[:3] else rank[0]
-    rest = [i for i in rank if i != first]
-    breather_slots = [p - 1 for p in BREATHERS]
-    slot_of = {first: 0}
-    for slot, idx in zip(breather_slots, rest):
-        slot_of[idx] = slot
-    free = [s for s in range(1, count) if s not in breather_slots]
-    remaining = [i for i in rest if i not in slot_of]
-    for slot, idx in zip(free, remaining):
-        slot_of[idx] = slot
-    ordered = [None] * count
-    for idx, slot in slot_of.items():
-        ordered[slot] = entries[idx]
-    assert all(e is not None for e in ordered), "every slot filled"
-    return ordered
+TRIES_PER_BOARD = 400000
 
 
-def check_breathers(entries):
-    """Board 1 is among the three easiest; each breather is below the mean of the four
-    boards before it and below the board after it."""
-    scores = [difficulty(e) for e in entries]
-    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
-    for p in BREATHERS:
-        b = p - 1
-        before = sum(scores[b - 4:b]) / 4
-        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
-    return scores
+def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1):
+    """Pick one board for slot k from up to pool_size distinct candidates. Early slots allow
+    few distinct layouts, so the pool may be smaller than asked after TRIES_PER_BOARD tries."""
+    pool = []
+    seen_keys = set()
+    tries = 0
+    while len(pool) < pool_size and tries < TRIES_PER_BOARD:
+        tries += 1
+        sizes, weights = size_plan(allowed, required)
+        rooms = sample_rooms(rng, sizes, weights)
+        if not room_tags(rooms) <= allowed:
+            continue
+        if prev_rooms_key is not None and canonical_rooms(rooms) == prev_rooms_key:
+            continue
+        solution = random_solution(rooms, rng)
+        if solution is None:
+            continue
+        target = rng.choice(givens_choices(allowed, required))
+        givens = reduce_givens(rng, rooms, solution, target, allowed)
+        tags = tags_of(rooms, givens)
+        if not tags <= allowed or not required <= tags:
+            continue
+        key = canonical(rooms, givens)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        pool.append({"rooms": rooms, "givens": givens, "solution": solution,
+                     "key": key, "rooms_key": canonical_rooms(rooms)})
+    if not pool:
+        raise RuntimeError("board %d: no candidate found in %d tries" % (k, TRIES_PER_BOARD))
+    for cand in pool:
+        cand["entry"] = {"rooms": cand["rooms"],
+                         "givens": [[p, cand["givens"][p]] for p in sorted(cand["givens"])]}
+        cand["score"] = difficulty(cand["entry"])
+    pool.sort(key=lambda c: (c["score"], c["key"]))
+    # The board after a breather must be harder than the breather (QA L6).
+    harder = [c for c in pool if c["score"] > floor]
+    if harder:
+        pool = harder
+    if k == 1 or k in BREATHERS:
+        return pool[0]
+    return pool[int(round(quantile_for(k) * (len(pool) - 1)))]
 
 
-def reorder_only():
-    """Reorder the 60 LEVELS already in level_data.gd. Each level line is kept byte-for-byte
-    except for its position; every board is re-verified before the file is written."""
-    text = LEVEL_DATA.read_text(encoding="utf-8")
-    matches = list(LEVEL_LINE_RE.finditer(text))
-    if len(matches) != TOTAL_LEVELS:
-        raise SystemExit("expected %d level lines, found %d" % (TOTAL_LEVELS, len(matches)))
-    entries = [json.loads(m.group(0)[:-1]) for m in matches]
-    for entry, m in zip(entries, matches):
-        if gdscript_entry(entry) + "," != m.group(0):
-            raise SystemExit("level line is not in generator format: " + entry["name"])
-    for entry in entries:
-        verify(entry["name"], entry["rooms"],
-               {int(p): int(v) for p, v in entry["givens"]}, entry["solution"])
-    ordered = breather_order(entries)
-    before = sorted(gdscript_entry(e) for e in entries)
-    assert before == sorted(gdscript_entry(e) for e in ordered), "contents changed"
-    scores = check_breathers(ordered)
-    print("difficulty (board: nodes): " + ", ".join(f"{i + 1}: {s}" for i, s in enumerate(scores)))
-    print("breathers at: " + ", ".join(f"{p}({scores[p - 1]})" for p in BREATHERS))
-    lines = iter([gdscript_entry(e) + "," for e in ordered])
-    new_text = LEVEL_LINE_RE.sub(lambda _: next(lines), text)
-    LEVEL_DATA.write_text(new_text, encoding="utf-8")
-    print(f"reordered {LEVEL_DATA}")
+def build_levels():
+    rng = random.Random(SEED)
+    levels = []
+    used = set()
+    prev_rooms_key = None
+    prev_score = -1
+    for k in range(1, TOTAL_LEVELS + 1):
+        allowed = allowed_at(k)
+        required = required_at(k)
+        if k == 1:
+            pool_size = 30
+        elif k in BREATHERS:
+            pool_size = 20
+        else:
+            pool_size = 12
+        floor = prev_score if (k - 1) in BREATHERS else -1
+        cand = make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor)
+        prev_score = cand["score"]
+        print("board %d: pool %d, score %d" % (k, pool_size, difficulty(cand["entry"])), file=sys.stderr, flush=True)
+        if cand["key"] in used:
+            raise AssertionError("board %d repeats an earlier board" % k)
+        used.add(cand["key"])
+        prev_rooms_key = cand["rooms_key"]
+        levels.append({"rooms": cand["rooms"],
+                       "givens": [[p, cand["givens"][p]] for p in sorted(cand["givens"])],
+                       "solution": cand["solution"]})
+    return levels
+
+
+def check_plan(levels):
+    """The idea schedule, one new idea per board, gaps, reuse and breathers. Returns scores."""
+    assert len(NAMES) == TOTAL_LEVELS and len(set(NAMES)) == TOTAL_LEVELS, "names must be unique"
+    seen = set()
+    intro = []
+    tags_by_board = []
+    for k, lv in enumerate(levels, start=1):
+        givens = {int(p): int(v) for p, v in lv["givens"]}
+        tags = tags_of(lv["rooms"], givens)
+        tags_by_board.append(tags)
+        new = tags - seen
+        expected = {INTRO_AT[k]} if k in INTRO_AT else set()
+        assert new == expected, "board %d adds %s, plan says %s" % (k, sorted(new), sorted(expected))
+        if new:
+            intro.append((k, next(iter(new))))
+        seen |= tags
+    counts = [len(t) for t in tags_by_board]
+    assert all(counts[0] <= c for c in counts), "board 1 must have the fewest ideas"
+    gaps = [intro[0][0] - 1] + [intro[i][0] - intro[i - 1][0] for i in range(1, len(intro))]
+    assert max(gaps) <= MAX_GAP, "idea gap above %d" % MAX_GAP
+    assert intro[-1][0] >= TOTAL_LEVELS - MAX_GAP, "last idea too early"
+    for number, tag in intro:
+        for follow in range(number + 1, min(number + 2, TOTAL_LEVELS) + 1):
+            assert tag in tags_by_board[follow - 1], "%s not reused on board %d" % (tag, follow)
+    return intro
 
 
 def main():
-    if "--reorder" in sys.argv:
-        return reorder_only()
-    factory_text = FACTORY.read_text(encoding="utf-8")
-    match = re.search(r"^const FIXTURES: Array = (.*)$", factory_text, re.M)
-    if match is None:
-        raise SystemExit("FIXTURES constant not found in " + str(FACTORY))
-    existing = json.loads(match.group(1))
-    if len(existing) != 6:
-        raise SystemExit("expected the 6 existing levels, found %d" % len(existing))
+    levels = build_levels()
+    for k, lv in enumerate(levels):
+        verify("board %d" % (k + 1), lv["rooms"], {int(p): int(v) for p, v in lv["givens"]}, lv["solution"])
+    intro = check_plan(levels)
+    scores = check_breathers(levels)
+    for lv, name in zip(levels, NAMES):
+        lv["name"] = name
+    ordered = [{"name": lv["name"], "rooms": lv["rooms"], "givens": lv["givens"],
+                "solution": lv["solution"]} for lv in levels]
+    body = [
+        "## Generated by tools/levelgen/ripple-rooms.py. Do not edit by hand.",
+        "## Each entry: name, rooms (cell lists), givens ([cell, digit]), solution (16 digits).",
+        "extends RefCounted",
+        "const LEVELS: Array = [",
+    ] + [gdscript_entry(lv) + "," for lv in ordered] + ["]"]
+    text = "\n".join(body) + "\n"
 
-    levels = []
-    for fx in existing:
-        givens = {int(p): int(v) for p, v in fx["givens"]}
-        verify(fx["name"], fx["rooms"], givens, fx["solution"])
-        levels.append({"name": fx["name"], "rooms": fx["rooms"],
-                       "givens": [[int(p), int(v)] for p, v in fx["givens"]],
-                       "solution": fx["solution"]})
+    print("idea schedule (board: new idea): " + ", ".join("%d: %s" % (b, t) for b, t in intro))
+    print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS))
+    print("board 1 score %d, boards=%d, ideas=%d" % (scores[0], len(ordered), len(intro)), file=sys.stderr)
+    print("all %d boards: rules satisfied, exactly one solution (exhaustive), "
+          "no duplicates under symmetry, plan checks pass" % len(ordered), file=sys.stderr)
 
-    if len(NAMES) != TOTAL_LEVELS - len(existing) or len(set(NAMES)) != len(NAMES):
-        raise SystemExit("name list must hold %d unique names" % (TOTAL_LEVELS - len(existing)))
-    used_names = {lv["name"] for lv in levels}
-    if used_names & set(NAMES):
-        raise SystemExit("generated names clash with existing levels")
-
-    seen = {canonical(lv["rooms"], {p: v for p, v in lv["givens"]}) for lv in levels}
-    rng = random.Random(SEED)
-    report = []
-    for number in range(len(levels) + 1, TOTAL_LEVELS + 1):
-        while True:
-            rooms, givens, solution = make_generated(rng, number)
-            key = canonical(rooms, givens)
-            if key not in seen:
-                break
-        seen.add(key)
-        verify("level %d" % number, rooms, givens, solution)
-        name = NAMES[number - 7]
-        levels.append({"name": name, "rooms": rooms,
-                       "givens": [[p, givens[p]] for p in sorted(givens)],
-                       "solution": solution})
-        sizes = sorted(len(r) for r in rooms)
-        report.append("%2d %-16s givens=%d rooms=%d sizes=%s" % (
-            number, name, len(givens), len(rooms), "".join(str(s) for s in sizes)))
-
-    if len(levels) != TOTAL_LEVELS:
-        raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(levels)))
-
-    print("## Generated by tools/levelgen/ripple-rooms.py. Do not edit by hand.")
-    print("## Each entry: name, rooms (cell lists), givens ([cell, digit]), solution (16 digits).")
-    print("extends RefCounted")
-    print("const LEVELS: Array = [")
-    for level in levels:
-        print(gdscript_entry(level) + ",")
-    print("]")
-
-    givens_counts = [len(lv["givens"]) for lv in levels]
-    print("levels=%d" % len(levels), file=sys.stderr)
-    print("\n".join(report), file=sys.stderr)
-    print("givens per level: %s" % givens_counts, file=sys.stderr)
-    print("all %d levels: rules satisfied, exactly one solution (exhaustive), "
-          "no duplicates under symmetry" % len(levels), file=sys.stderr)
+    if "--write" in sys.argv:
+        LEVEL_DATA.write_text(text, encoding="utf-8")
+        factory = FACTORY.read_text(encoding="utf-8")
+        factory = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % TOTAL_LEVELS, factory)
+        factory = re.sub(r"progression: \d+ levels", "progression: %d levels" % TOTAL_LEVELS, factory)
+        FACTORY.write_text(factory, encoding="utf-8")
+        print("wrote %s and COUNT in %s" % (LEVEL_DATA, FACTORY), file=sys.stderr)
+    else:
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":
