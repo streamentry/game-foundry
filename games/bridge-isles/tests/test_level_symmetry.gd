@@ -18,7 +18,7 @@ func expect(ok: bool, note: String) -> void:
 
 
 func _initialize() -> void:
-    expect(Factory.COUNT == 60, "the catalogue has 60 boards (got %d)" % Factory.COUNT)
+    expect(Factory.COUNT == 180, "the catalogue has 180 boards (got %d)" % Factory.COUNT)
     var keys: Dictionary = {}
     for index in range(Factory.COUNT):
         var board: Dictionary = Factory.make(index)

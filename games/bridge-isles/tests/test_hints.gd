@@ -71,12 +71,13 @@ func _run() -> void:
         expect(reveals == steps, "level %d: one reveal per bridge (%d of %d)" % [index + 1, reveals, steps])
         if not forced:
             plain_levels.append(index)
-    # Levels 17 (Tern Steps) and 57 (Nightjar Reach) need a connectivity argument (a pair
-    # grown to full would cut islands off), which the local counting rules do not cover;
-    # their nudge is a plain step. Indices follow the breather order (QA L6), so these
-    # were levels 8 and 52 before it. Any other change to this list means the deduction
-    # rules changed.
-    expect(plain_levels == [16, 56], "only levels 17 and 57 use a plain (not forced) nudge: %s" % str(plain_levels))
+    # These levels need a connectivity argument (a pair grown to full would cut islands
+    # off), which the local counting rules do not cover; their nudge is a plain step.
+    # Round N=180 (Mallow Mere first, see tools/levelgen/bridge-isles.py): boards 14-17,
+    # 84, 92, 94, 96, 137, 142, 143, 166, 167, 179 and 180. Any other change to this list
+    # means the deduction rules or the board order changed.
+    expect(plain_levels == [13, 14, 15, 16, 83, 91, 93, 95, 136, 141, 142, 165, 166, 178, 179],
+        "the plain (not forced) nudges are at levels 14-17, 84, 92, 94, 96, 137, 142, 143, 166, 167, 179, 180: %s" % str(plain_levels))
 
     # Pure: a wrong bridge is pointed out and the board is left alone.
     var over := Factory.make(0)

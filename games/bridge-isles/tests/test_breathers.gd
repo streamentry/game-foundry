@@ -3,12 +3,17 @@ extends SceneTree
 ## number of search nodes an exhaustive solver visits on the whole board, plus the total
 ## bridges in the reference answer as a tie-break. The same score is computed by
 ## tools/levelgen/bridge-isles.py `breather_score()`. Board 1 must be among the 3 easiest,
-## and each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a breather: a board
-## scoring below the mean of the four boards before it and below the board after it.
+## and each window 9k-1 to 9k+1 (k = 1..19, so 8-10 up to 170-172) must hold a breather:
+## a board scoring below the mean of the four boards before it and below the board after it.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+## Breathers sit at boards 9, 18, ..., 171 (every 9th board up to COUNT - 9).
+static func _windows(total: int) -> Array:
+    var out: Array = []
+    for k in range(1, total / 9):
+        out.append([9 * k - 1, 9 * k + 1])
+    return out
 
 var count: int = 0
 var errors: int = 0
@@ -105,7 +110,7 @@ func _initialize() -> void:
     expect(int(scores[0]) <= int(ascending[2]), "board 1 is among the 3 easiest (score %d)" % int(scores[0]))
 
     var found: Array = []
-    for window in WINDOWS:
+    for window in _windows(scores.size()):
         var hit: int = -1
         for number in range(window[0], window[1] + 1):
             if _is_breather(scores, number - 1):
