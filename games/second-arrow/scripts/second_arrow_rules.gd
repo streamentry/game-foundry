@@ -82,6 +82,10 @@ const SECOND_LABELS: Array = [
 	"Regret", "Grudge", "Dread", "Shame", "Envy",
 ]
 const WAVE_LABEL_POOL: int = 4
+const MAX_WAVES: int = 30
+## Losses of the same stage before the first hint, and before the plainer hint.
+const HINT_LOSSES: int = 2
+const PLAIN_HINT_LOSSES: int = 4
 
 const LCG_MULTIPLIER: int = 1103515245
 const LCG_INCREMENT: int = 12345
@@ -127,12 +131,19 @@ static func landing_bounds(stance: String) -> Vector2i:
 
 
 static func new_run(seed_value: int, pace: String) -> Dictionary:
+	return new_run_with(seed_value, pace, default_config())
+
+
+## A run with its own stage settings (see stages.gd). Missing or invalid config
+## values fall back to the defaults; out-of-range numbers are clamped.
+static func new_run_with(seed_value: int, pace: String, config: Variant) -> Dictionary:
 	var chosen: String = pace if valid_pace(pace) else PACE_NORMAL
 	var base: int = seed_value & LCG_MASK
 	return {
 		"version": VERSION,
 		"seed": seed_value,
 		"pace": chosen,
+		"config": normalized_config(config),
 		"rng": base,
 		"arrow_rng": ((base ^ ARROW_SALT) * LCG_MULTIPLIER + LCG_INCREMENT) & LCG_MASK,
 		"time": 0.0,
@@ -155,6 +166,98 @@ static func new_run(seed_value: int, pace: String) -> Dictionary:
 			"low": STEADINESS_MAX,
 		},
 	}
+
+
+static func default_config() -> Dictionary:
+	return {
+		"waves": WAVES, "gap_scale": 1.0, "speed_scale": 1.0, "spawn_bonus": 0,
+		"curve_chance": CURVE_CHANCE, "wobble_chance": WOBBLE_CHANCE,
+	}
+
+
+static func normalized_config(config: Variant) -> Dictionary:
+	if typeof(config) != TYPE_DICTIONARY:
+		return default_config()
+	var data: Dictionary = config
+	return {
+		"waves": clampi(int(_number(data, "waves", float(WAVES))), 1, MAX_WAVES),
+		"gap_scale": clampf(_number(data, "gap_scale", 1.0), 0.5, 2.0),
+		"speed_scale": clampf(_number(data, "speed_scale", 1.0), 0.5, 2.0),
+		"spawn_bonus": clampi(int(_number(data, "spawn_bonus", 0.0)), 0, 3),
+		"curve_chance": clampf(_number(data, "curve_chance", CURVE_CHANCE), 0.0, 1.0),
+		"wobble_chance": clampf(_number(data, "wobble_chance", WOBBLE_CHANCE), 0.0, 1.0),
+	}
+
+
+static func _number(data: Dictionary, key: String, fallback: float) -> float:
+	var value: Variant = data.get(key)
+	if not _is_num(value):
+		return fallback
+	return float(value)
+
+
+## Hint tiers after repeated losses of the same stage: 0 none, 1 a question,
+## 2 a plainer nudge. The first hint waits for HINT_LOSSES losses.
+static func hint_tier(losses: int) -> int:
+	if losses >= PLAIN_HINT_LOSSES:
+		return 2
+	if losses >= HINT_LOSSES:
+		return 1
+	return 0
+
+
+static func total_waves(state: Dictionary) -> int:
+	return int((state["config"] as Dictionary)["waves"])
+
+
+## A copy of the run that is safe to store: the event trace is dropped.
+static func for_save(state: Dictionary) -> Dictionary:
+	var copy: Dictionary = state.duplicate(true)
+	copy["events"] = []
+	return copy
+
+
+## True when saved data has the shape and value ranges of a run this build can
+## continue. Anything else is rejected, and the caller starts a fresh run.
+static func is_saved_run(data: Variant) -> bool:
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = data
+	if not _is_num(d.get("version")) or int(d["version"]) != VERSION:
+		return false
+	if not valid_pace(d.get("pace")) or typeof(d.get("config")) != TYPE_DICTIONARY:
+		return false
+	if d.get("status") not in [STATUS_PLAYING, STATUS_LOST, STATUS_WON]:
+		return false
+	if d.get("stance") not in [STANCE_NONE, STANCE_ABSORB, STANCE_DODGE]:
+		return false
+	if typeof(d.get("incoming")) != TYPE_BOOL or typeof(d.get("arrows")) != TYPE_ARRAY:
+		return false
+	if typeof(d.get("events")) != TYPE_ARRAY or typeof(d.get("stats")) != TYPE_DICTIONARY:
+		return false
+	if typeof(d.get("pool")) != TYPE_ARRAY:
+		return false
+	for key in ["seed", "time", "steadiness", "started", "landed", "next_wave_at", "incoming_at",
+			"incoming_label", "next_id", "rng", "arrow_rng"]:
+		if not _is_num(d.get(key)):
+			return false
+	var steadiness: float = float(d["steadiness"])
+	if steadiness < 0.0 or steadiness > STEADINESS_MAX:
+		return false
+	for arrow in d["arrows"]:
+		if typeof(arrow) != TYPE_DICTIONARY:
+			return false
+		var a: Dictionary = arrow
+		for key in ["id", "label", "r", "a", "base", "speed", "curve", "wob", "wph"]:
+			if not _is_num(a.get(key)):
+				return false
+		if typeof(a.get("hot")) != TYPE_BOOL:
+			return false
+	return true
+
+
+static func _is_num(value: Variant) -> bool:
+	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value))
 
 
 ## Advances time by dt seconds, in fixed substeps. Long hitches are capped.
@@ -278,9 +381,31 @@ static func _index_of(arrows: Array, arrow_id: int) -> int:
 
 
 ## Internal helpers below mutate the private work copy made by a public function.
+static func _cfg(work: Dictionary, key: String) -> Variant:
+	return (work["config"] as Dictionary)[key]
+
+
+static func _waves(work: Dictionary) -> int:
+	return int(_cfg(work, "waves"))
+
+
+## Landing spawn bounds for this run: the stance bounds plus the stage's Normal bonus.
+## The bonus applies on Normal only, so Slow keeps the same stage winnable.
+static func _landing(work: Dictionary, stance: String) -> Vector2i:
+	var base: Vector2i = landing_bounds(stance)
+	var bonus: int = int(_cfg(work, "spawn_bonus")) if work["pace"] == PACE_NORMAL else 0
+	return Vector2i(base.x + bonus, base.y + bonus)
+
+
+## Second Arrow drift per second. Slow is fixed; Normal scales with the stage.
+static func _drift(work: Dictionary) -> float:
+	if work["pace"] == PACE_NORMAL:
+		return NORMAL_SPEED * float(_cfg(work, "speed_scale"))
+	return SLOW_SPEED
+
 static func _advance(work: Dictionary, h: float) -> void:
 	work["time"] = float(work["time"]) + h
-	if not work["incoming"] and int(work["started"]) < WAVES \
+	if not work["incoming"] and int(work["started"]) < _waves(work) \
 			and float(work["time"]) >= float(work["next_wave_at"]):
 		_telegraph(work)
 	if work["incoming"] and float(work["time"]) >= float(work["incoming_at"]):
@@ -304,7 +429,7 @@ static func _telegraph(work: Dictionary) -> void:
 static func _land(work: Dictionary) -> void:
 	var stance: String = work["stance"]
 	var stats: Dictionary = work["stats"]
-	var bounds: Vector2i = landing_bounds(stance)
+	var bounds: Vector2i = _landing(work, stance)
 	var spawns: int = bounds.x + _pick(work, SCHEDULE_STREAM, bounds.y - bounds.x + 1)
 	match stance:
 		STANCE_ABSORB:
@@ -336,7 +461,7 @@ static func _interval(work: Dictionary) -> float:
 	elif band >= 1.0 - LULL_CHANCE:
 		low = LULL_INTERVAL_MIN
 		high = LULL_INTERVAL_MAX
-	return lerpf(low, high, _roll_from(work, SCHEDULE_STREAM)) * pace_scale(pace)
+	return lerpf(low, high, _roll_from(work, SCHEDULE_STREAM)) * pace_scale(pace) * float(_cfg(work, "gap_scale"))
 
 
 ## Four distinct second-arrow labels for this wave, drawn from the larger pool.
@@ -374,10 +499,10 @@ static func _new_arrow(work: Dictionary, hot: bool) -> Dictionary:
 	arrow["speed"] = _speed(work, hot)
 	var turn_roll: float = _roll_from(work, ARROW_STREAM)
 	var turn_sign: float = _roll_from(work, ARROW_STREAM) * 2.0 - 1.0
-	arrow["curve"] = turn_sign * CURVE_MAX if turn_roll < CURVE_CHANCE else 0.0
+	arrow["curve"] = turn_sign * CURVE_MAX if turn_roll < float(_cfg(work, "curve_chance")) else 0.0
 	var wobble_roll: float = _roll_from(work, ARROW_STREAM)
 	var wobble_amp: float = _roll_from(work, ARROW_STREAM) * WOBBLE_MAX
-	arrow["wob"] = wobble_amp if wobble_roll < WOBBLE_CHANCE else 0.0
+	arrow["wob"] = wobble_amp if wobble_roll < float(_cfg(work, "wobble_chance")) else 0.0
 	arrow["wph"] = _roll_from(work, ARROW_STREAM) * TAU
 	_aim(arrow, float(work["time"]))
 	return arrow
@@ -400,7 +525,7 @@ static func _aim(arrow: Dictionary, time: float) -> void:
 ## Drifts Second Arrows inward. An arrow that reaches the centre costs steadiness
 ## and spawns more arrows at the rim (the spiral).
 static func _move_arrows(work: Dictionary, h: float) -> void:
-	var speed: float = pace_speed(work["pace"])
+	var speed: float = _drift(work)
 	var arrows: Array = work["arrows"]
 	var time: float = float(work["time"])
 	var survivors: Array = []
@@ -436,7 +561,7 @@ static func _resolve(work: Dictionary) -> void:
 	var before: String = work["status"]
 	if steadiness <= 0.0:
 		work["status"] = STATUS_LOST
-	elif int(work["landed"]) >= WAVES and not work["incoming"] \
+	elif int(work["landed"]) >= _waves(work) and not work["incoming"] \
 			and (work["arrows"] as Array).is_empty():
 		work["status"] = STATUS_WON
 	if work["status"] != before:
