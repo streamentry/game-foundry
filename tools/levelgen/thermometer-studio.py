@@ -17,11 +17,17 @@ search that mirrors count_solutions() in rules.gd. Each board is checked for
 topology, row/column sum agreement, that it is not already solved at launch,
 that no two boards match under the eight symmetries, and that names are unique.
 
+Breathers (QA checklist L6): boards 9, 18, 27, 36, 45, 54 are easier "breather"
+boards. Difficulty is solver effort: nodes visited by solver_effort() (see
+difficulty()). breather_order() is a fixed permutation of the 60 boards.
+
 Default: print the complete FIXTURES block to stdout.
---write: rewrite games/thermometer-studio/scripts/level_factory.gd in place.
+--write: regenerate and rewrite games/thermometer-studio/scripts/level_factory.gd.
+--reorder: only reorder the 60 FIXTURES already in that file (no regeneration);
+contents are unchanged.
 The summary goes to stderr.
 
-Run from anywhere:  python3 tools/levelgen/thermometer-studio.py [--write]
+Run from anywhere:  python3 tools/levelgen/thermometer-studio.py [--write | --reorder]
 """
 import itertools
 import random
@@ -30,6 +36,8 @@ from pathlib import Path
 
 SEED = 20261129
 COUNT = 60
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = [9, 18, 27, 36, 45, 54]
 SIZE = 4
 CELLS = SIZE * SIZE
 TUBES = CELLS // 2
@@ -260,6 +268,85 @@ def gdscript_entry(board):
                "[" + ",".join(str(v) for v in board["solution"]) + "]"))
 
 
+def difficulty(board):
+    """Solver effort: nodes visited by solver_effort() over the whole search.
+
+    games/thermometer-studio/tests/test_breathers.gd counts the same nodes.
+    """
+    return solver_effort(board["tubes"], list(board["rows"]), list(board["cols"]))[1]
+
+
+def breather_order(entries):
+    """Fixed permutation of the boards (QA checklist L6). Names travel with boards.
+
+    Board 1 keeps its place when it is among the three easiest, else the easiest board
+    moves to slot 1. The six breathers take the next six easiest boards at the breather
+    slots BREATHERS; the rest fill the free slots in ascending score order. Ties break
+    by board name, so rerunning on an ordered list is a no-op.
+    """
+    count = len(entries)
+    scores = [difficulty(e) for e in entries]
+    key = lambda i: (scores[i], entries[i]["name"])
+    rank = sorted(range(count), key=key)
+    first = 0 if 0 in rank[:3] else rank[0]
+    rest = [i for i in rank if i != first]
+    breather_slots = [p - 1 for p in BREATHERS]
+    slot_of = {first: 0}
+    for slot, idx in zip(breather_slots, rest):
+        slot_of[idx] = slot
+    free = [s for s in range(1, count) if s not in breather_slots]
+    remaining = [i for i in rest if i not in slot_of]
+    for slot, idx in zip(free, remaining):
+        slot_of[idx] = slot
+    ordered = [None] * count
+    for idx, slot in slot_of.items():
+        ordered[slot] = entries[idx]
+    assert all(e is not None for e in ordered), "every slot filled"
+    return ordered
+
+
+def check_breathers(entries):
+    """Board 1 is among the three easiest; each breather is below the mean of the four
+    boards before it and below the board after it."""
+    scores = [difficulty(e) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        assert scores[b] < before and scores[b] < scores[b + 1], "no breather at board %d" % p
+    return scores
+
+
+FIXTURES_RE = r"const FIXTURES: Array = (\[.*?\])\s*\n(?=static func)"
+
+
+def reorder_only():
+    """Reorder the 60 FIXTURES already in level_factory.gd. Contents are not changed."""
+    import json
+    import re
+    text = FACTORY.read_text()
+    arr = re.search(FIXTURES_RE, text, re.S)
+    if not arr:
+        raise SystemExit("FIXTURES block not found")
+    entries = json.loads(arr.group(1))
+    assert len(entries) == COUNT, "expected %d boards" % COUNT
+    for entry in entries:
+        ok, reason = verify(entry)
+        if not ok:
+            raise SystemExit("level %s fails: %s" % (entry["name"], reason))
+    before = sorted(json.dumps(e, sort_keys=True) for e in entries)
+    ordered = breather_order(entries)
+    assert before == sorted(json.dumps(e, sort_keys=True) for e in ordered), "contents changed"
+    scores = check_breathers(ordered)
+    print("difficulty (board: nodes): " + ", ".join("%d: %d" % (i + 1, s) for i, s in enumerate(scores)),
+          file=sys.stderr)
+    print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS), file=sys.stderr)
+    block = "const FIXTURES: Array = [" + ",\n".join(gdscript_entry(e) for e in ordered) + "]"
+    new_text = re.sub(FIXTURES_RE, lambda _: block + "\n", text, count=1, flags=re.S)
+    FACTORY.write_text(new_text)
+    print("reordered %s" % FACTORY, file=sys.stderr)
+
+
 def build():
     rng = random.Random(SEED)
     summary = []
@@ -352,8 +439,13 @@ def factory_text(final):
 
 
 def main():
+    if "--reorder" in sys.argv:
+        return reorder_only()
     final, summary, _ = build()
     check_final(final)
+    final = breather_order(final)
+    scores = check_breathers(final)
+    print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS), file=sys.stderr)
     efforts = [b["effort"] for b in final]
     print("levels=%d" % len(final), file=sys.stderr)
     print("solver nodes min=%d max=%d" % (min(efforts), max(efforts)), file=sys.stderr)

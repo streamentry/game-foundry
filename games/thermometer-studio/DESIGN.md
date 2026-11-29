@@ -185,20 +185,24 @@ All 60 boards are 4 × 4 with eight thermometers (16 cells), so difficulty comes
 
 | Levels | Mean total liquid | Mean full (two-segment) tubes | Mean zero-total lines | Mean full-total lines |
 | --- | --- | --- | --- | --- |
-| 1–10 | 6.4 | 1.8 | 1.8 | 0.5 |
-| 11–20 | 5.8 | 1.8 | 1.8 | 0.4 |
-| 21–30 | 6.9 | 2.2 | 1.2 | 0.3 |
-| 31–40 | 8.6 | 3.2 | 0.6 | 0.8 |
-| 41–50 | 9.5 | 3.5 | 0.2 | 1.5 |
-| 51–60 | 11.6 | 4.6 | 0.0 | 2.5 |
+| 1–10 | 5.2 | 1.4 | 2.2 | 0.3 |
+| 11–20 | 6.5 | 1.9 | 1.4 | 0.2 |
+| 21–30 | 8.1 | 3.0 | 1.1 | 0.7 |
+| 31–40 | 8.2 | 3.0 | 0.5 | 1.0 |
+| 41–50 | 9.9 | 3.6 | 0.2 | 1.9 |
+| 51–60 | 10.9 | 4.2 | 0.2 | 1.9 |
+
+The table is for the breather order (L6, below). Its values are block means of the figures above, counted from `scripts/level_factory.gd`.
 
 **Rules and where they first appear.** Bulb-first fill is in every board. A zero-total line (forced empties) first appears at level 2, mixed in with other rules. A full-total line (forced fills) and a full two-segment tube both first appear at level 1, mixed in. Levels 7–10 are the only run where a rule is taught alone: empties are the whole deduction on level 7 (one thermometer to fill, six zero totals) and on levels 8–10 (three thermometers). Full-total lines are never isolated. Combined rules appear from level 2 on, and the mix grows steadily toward level 60. The order is therefore not an introduce, test, combine ladder; see the gap noted below.
 
-**Breathers (L6).** Level 7, North Chamber, is the clear breather: one thermometer to fill. Levels 8–10 are also easy (three thermometers each). After level 10 no board is clearly easier than its neighbours; levels 11 and 17 (total liquid 4) are the lightest after that, and they are mild dips. The checklist target of a breather every 8–10 levels is met for levels 1–10 only and is not met from level 11 to level 60.
+**Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The board order is a fixed permutation, `breather_order()`, applied by `--write` and by `--reorder`, which reorders the existing FIXTURES without regenerating them. Board 1 is the easiest board (score 25, North Chamber, formerly level 7). The six breathers sit at boards 9, 18, 27, 36, 45 and 54 with scores 58, 79, 97, 115, 133 and 157. Each is below the mean of the four boards before it and below the board after it (for example, board 9 at 58 is below the 280 mean of boards 5–8 and below board 10 at 346). The other boards rise in ascending score order between breathers, so each block is harder than the one before. Ties are broken by board name. Board contents are unchanged; only the order moved.
 
 **Names (L9).** 60 level names, all distinct, each two words (for example "Copper Glass", "Winter Workshop", "North Chamber"). The names carry loose themes (metals, weather, river and garden words), but the data has no pack structure, so the journey does not yet feel like chapters.
 
-**Gaps to resolve, not changed in this pass:** no isolated introduction for full-total lines, no breather after level 10, and no themed packs. Reordering or re-authoring levels is a level-design change and needs its own review.
+The rule-introduction paragraph above describes the order before the L6 reorder, and it has not been re-audited for the new order.
+
+**Gaps to resolve, not changed in this pass:** no isolated introduction for full-total lines, and no themed packs. Reordering or re-authoring levels is a level-design change and needs its own review.
 
 ## Content runway
 
