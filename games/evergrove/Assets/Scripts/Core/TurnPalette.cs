@@ -15,12 +15,16 @@ namespace Evergrove.Core
         // sat at 1.22:1 against sage and honey at 1.25:1 against sky. These two colours are the
         // fewest changes that lift every pair under Normal, protanopia, deuteranopia and tritanopia
         // to at least 1.36:1 (smallest pair now 1.365:1, honey-sky under protanopia).
+        // Vision run 20261129-1601 idea 3: rose 0.56,0.37,0.40 -> 0.555,0.365,0.400 (#8E5D66) so sage/rose
+        // reach 0.15 under deuteranopia (was 0.145, #8C8670 vs #726F65; now 0.152). Found by a scan of rose
+        // within 0.08 per channel: this is the smallest Euclidean change that also keeps every pair at 1.36:1
+        // or more under all four visions and rose red-led. The smallest pair is still honey-sky under protanopia.
         private static readonly float[][] Colours =
         {
             new float[] { 0.42f, 0.57f, 0.43f }, // sage
             new float[] { 1.00f, 0.91f, 0.62f }, // honey
             new float[] { 0.64f, 0.77f, 0.91f }, // sky
-            new float[] { 0.56f, 0.37f, 0.40f }, // rose
+            new float[] { 0.555f, 0.365f, 0.400f }, // rose
         };
 
         /// <summary>RGB in 0..1 for a turn index; wraps around. Returns a fresh copy.</summary>

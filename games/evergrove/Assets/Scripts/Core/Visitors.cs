@@ -20,7 +20,64 @@ namespace Evergrove.Core
         public static bool Welcomes(WorldModel world, Visitor visitor)
         {
             if (world == null || world.Mode != PlayMode.Living) return false;
-            int flowers = 0, trees = 0;
+            Count(world, out int flowers, out int trees);
+            switch (visitor)
+            {
+                case Visitor.Heron: return world.HasPairing(Pairing.ByTheWater);   // I374
+                case Visitor.Hedgehog: return world.HasPairing(Pairing.Sheltered); // I374
+                case Visitor.Owl: return world.HasPairing(Pairing.Grove);          // I374
+                case Visitor.Kingfisher: return world.HasPairing(Pairing.Waterside); // I382
+                // Checklist 49: every open stretch has its night creature; they come once the garden has been played.
+                case Visitor.Moths: return world.PuzzlesSolved > 0 || flowers + trees > 0;
+                case Visitor.Frogs: return world.PuzzlesSolved > 0 || flowers + trees > 0;
+                case Visitor.Bees: return flowers >= BeesNeedFlowers;
+                case Visitor.Birds: return trees >= BirdsNeedTrees;
+                default: return flowers >= 1;
+            }
+        }
+
+        /// <summary>
+        /// Vision run 20261129-1601 idea 2: the truthful reason a welcome visitor came, counted from
+        /// the save exactly as Welcomes counts it, in English like Why. Null when not welcomed.
+        /// </summary>
+        public static string CameFor(WorldModel world, Visitor visitor)
+        {
+            if (!Welcomes(world, visitor)) return null;
+            Count(world, out int flowers, out int trees);
+            switch (visitor)
+            {
+                case Visitor.Bees: return "They came for the " + CountWord(flowers) + " flowers you grow.";
+                case Visitor.Butterflies:
+                    return flowers == 1 ? "They came for the flower you grow." : "They came for the " + CountWord(flowers) + " flowers you grow.";
+                case Visitor.Birds: return "They came for the " + CountWord(trees) + " trees you tend.";
+                case Visitor.Heron: return "It came for what you built by the water.";
+                case Visitor.Hedgehog: return "It came for the flower you sheltered by a tree.";
+                case Visitor.Owl: return "It came for your grove.";
+                case Visitor.Kingfisher: return "It came for your waterside flower.";
+                default: // Moths, Frogs
+                    return world.PuzzlesSolved > 0 ? "They came when you brought the water back." : "They came when your garden began to grow.";
+            }
+        }
+
+        /// <summary>
+        /// Vision run 20261129-1601 idea 5: the almanac row text. Unseen rows say so in words, so
+        /// the difference is not only ink: "Not seen yet. " then why it comes. Seen rows say why,
+        /// then the truthful reason it came when CameFor has one. `seen` is the device's own
+        /// visitor log. English only; pure, and null-safe for the world.
+        /// </summary>
+        public static string Row(WorldModel world, Visitor visitor, bool seen)
+        {
+            if (!seen) return "Not seen yet. " + Why(visitor);
+            string line = Why(visitor);
+            string came = CameFor(world, visitor); // null for a null world: Welcomes guards it
+            return came != null ? line + " " + came : line;
+        }
+
+        /// <summary>The flowers and tended trees the garden has, from the save: the one count Welcomes and CameFor share.</summary>
+        private static void Count(WorldModel world, out int flowers, out int trees)
+        {
+            flowers = 0;
+            trees = 0;
             int[] made = world.Choices;
             for (int i = 0; i < made.Length; i++)
             {
@@ -35,19 +92,17 @@ namespace Evergrove.Core
                 if (family == VillageChoice.Flowers) flowers++;
                 if (family == VillageChoice.ShadeTree && world.BoughtSolved(k)) trees++;
             }
-            switch (visitor)
-            {
-                case Visitor.Heron: return world.HasPairing(Pairing.ByTheWater);   // I374
-                case Visitor.Hedgehog: return world.HasPairing(Pairing.Sheltered); // I374
-                case Visitor.Owl: return world.HasPairing(Pairing.Grove);          // I374
-                case Visitor.Kingfisher: return world.HasPairing(Pairing.Waterside); // I382
-                // Checklist 49: every open stretch has its night creature; they come once the garden has been played.
-                case Visitor.Moths: return world.PuzzlesSolved > 0 || flowers + trees > 0;
-                case Visitor.Frogs: return world.PuzzlesSolved > 0 || flowers + trees > 0;
-                case Visitor.Bees: return flowers >= BeesNeedFlowers;
-                case Visitor.Birds: return trees >= BirdsNeedTrees;
-                default: return flowers >= 1;
-            }
+        }
+
+        private static readonly string[] CountWords =
+        {
+            "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"
+        };
+
+        /// <summary>A count as an English word, one to twelve; digits above.</summary>
+        private static string CountWord(int n)
+        {
+            return n >= 1 && n <= 12 ? CountWords[n] : n.ToString();
         }
 
         /// <summary>Whether a welcome visitor is out now: by season and hour, never in the dark.</summary>
