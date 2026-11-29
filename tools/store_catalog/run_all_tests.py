@@ -59,7 +59,7 @@ def main(argv: list[str]) -> int:
         results = list(pool.map(run_game, slugs))
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     lines = [f"# Godot catalog test run · {dt.date.today().isoformat()}", "",
-             f"Godot `{Path(GODOT).parent.parent.parent.name}` headless, commit `{commit}` plus working tree. "
+             f"Godot `{Path(GODOT).parents[3].name}` headless, commit `{commit}` plus working tree. "
              "Every game: `--import`, then every `tests/test_*.gd`. A test passes with exit code 0 and no "
              "`SCRIPT ERROR` / `Parse Error` lines.", ""]
     total = sum(len(r["rows"]) - 1 for r in results)

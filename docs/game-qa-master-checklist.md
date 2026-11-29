@@ -238,8 +238,8 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 
 Honest snapshot so the checklist is used, not admired:
 
-- **Passing today:** 60 verified levels per game with no duplicates (L1–L4); original per-game sound sets and haptics with separate Sound and Vibration switches (S1–S3, in code and tests; not yet heard or felt on a real device); safe-area insets in code (U1, code half); text ≥ 16 px (U2, enforced by a scene test in all 33 games since 2026-11-29: the earlier grep missed sizes passed through label helpers in Battleship Harbor, Numberlink Paths, Star Atlas and Word Ladder Lane); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
-- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
+- **Re-scored 2026-11-29 (r2):** 44 of 99 checks pass on source and headless tests in all 33 Godot games, 8 more pass in code pending a device check, 7 are partly met, 7 fail and 32 need people, devices or the account owner. Hints, today's board, badges, Larger text and High contrast, contrast/size/touch/undo/duplicate tests are in every game. See [the r2 audit](qa/godot-catalog-audit-2026-11-29-r2.md).
+- **Still failing:** level plans (L5 teach one rule first, L6 breathers, L7 10-hour runway, G6 depth), the Apple review recording (R2), native translation review (Z3), in-game localization (Z4); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
 
 ## Sources
 
