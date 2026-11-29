@@ -1,12 +1,12 @@
 extends SceneTree
-## Breather boards (QA checklist L6). Every 8-10 boards the player meets one board that is
-## easier than the boards around it. Difficulty mirrors tools/levelgen/odd-bloom.py difficulty():
+## Breather boards (QA checklist L6). Every 9th board (within one board) is easier than the
+## boards around it. The windows run to the last board.
+## Difficulty mirrors tools/levelgen/odd-bloom.py difficulty():
 ## count * 1000 + subtle * 10 + variety, where subtle = 100 - gap * 100 / span and variety counts
 ## fields where the distractor flowers differ from the default motif. Higher is harder.
 
 const Factory = preload("res://scripts/pattern_factory.gd")
 
-const BREATHER_WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
 const SPANS: Dictionary = {"petals": 5, "rings": 1, "leaves": 3, "style": 1, "mark": 1}
 const DEFAULT_MOTIF: Dictionary = {"petals": 5, "rings": 1, "leaves": 1, "style": 0, "mark": 0}
 
@@ -77,7 +77,11 @@ func _run() -> void:
     expect(board_one_rank >= 0 and board_one_rank < 3,
         "board 1 is among the 3 easiest (rank %d)" % (board_one_rank + 1))
 
-    for window in BREATHER_WINDOWS:
+    # One window around every 9th board (9k - 1 to 9k + 1), up to the last board.
+    var windows: Array = []
+    for k in range(1, Factory.COUNT / 9 + 1):
+        windows.append([9 * k - 1, mini(9 * k + 1, Factory.COUNT)])
+    for window in windows:
         var found: Array[int] = []
         for board in range(window[0], window[1] + 1):
             if _is_breather(board - 1):

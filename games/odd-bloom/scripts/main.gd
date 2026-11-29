@@ -11,6 +11,7 @@ const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const Practice = preload("res://scripts/practice.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Tokens from games/odd-bloom/DESIGN.md section 2.
@@ -41,9 +42,13 @@ var hint_button: Button
 var journey_label: Label
 var daily_button: Button
 var daily_status: Label
+var practice_button: Button
 ## True while today's board is on screen. `state` (the journey) is never changed by it.
 var in_daily: bool = false
 var daily_state: Dictionary = {}
+## True while Practice rounds are on screen. Practice has its own state and never touches `state`.
+var in_practice: bool = false
+var practice_state: Dictionary = {}
 ## Board fingerprint at the time a wrong choice was pointed out; "" when none.
 var _mistake_pointed: String = ""
 var reduce_toggle: CheckButton
@@ -231,6 +236,9 @@ func _build_view() -> void:
     column.add_child(daily_button)
     daily_status = _label("", 16, MUTED)
     column.add_child(daily_status)
+    practice_button = _button("Practice", _toggle_practice)
+    practice_button.accessibility_description = "Endless rounds from the same rules. Does not change your progress."
+    column.add_child(practice_button)
 
     retry_button = _button("Try this pattern again", _restart)
     column.add_child(retry_button)
@@ -269,16 +277,27 @@ func _card_style(button: Button) -> void:
 ## direction 0 = fresh pattern or replay (board intro); +1 / -1 = next / previous slide.
 ## The session on screen: the journey (`state`) or today's board (`daily_state`).
 func _play() -> Dictionary:
+    if in_practice:
+        return practice_state
     return daily_state if in_daily else state
 
 
-## Key for hints and solve notes: one per journey board, one per local date for today's board.
+## Key for hints and solve notes: one per journey board, one per local date for today's board,
+## one per seed for a practice round.
 func _play_key() -> String:
+    if in_practice:
+        return Practice.hint_key(board)
     return Daily.level_key(Daily.today()) if in_daily else str(state["round"])
 
 
+func _make_board() -> Dictionary:
+    if in_practice:
+        return Practice.round_for(int(practice_state["round"]))
+    return Factory.make(int(_play()["round"]))
+
+
 func _load_round(direction: int = 0) -> void:
-    board = Factory.make(_play()["round"])
+    board = _make_board()
     HintLog.reset_pending()
     _mistake_pointed = ""
     for child in card_grid.get_children():
@@ -286,7 +305,7 @@ func _load_round(direction: int = 0) -> void:
         child.queue_free()
     cards.clear()
     card_grid.columns = board["columns"]
-    var side: int = 103 if board["columns"] == 3 else 76
+    var side: int = 103 if board["columns"] == 3 else (76 if board["columns"] == 4 else 60)
     for i in range(board["count"]):
         var tile = Card.new()
         tile.custom_minimum_size = Vector2(side, side)
@@ -309,7 +328,7 @@ func _choose(index: int) -> void:
         return
     motion.press(cards[index])
     var play: Dictionary = _play()
-    var choice: Dictionary = Progress.choose(play, index)
+    var choice: Dictionary = Progress.pick(play, board, index) if in_practice else Progress.choose(play, index)
     if not choice["accepted"]:
         return
     _save()
@@ -330,6 +349,8 @@ func _choose(index: int) -> void:
 
 ## A journey board counts toward the badges once. Today's board counts toward the streak.
 func _record_solve() -> String:
+    if in_practice:
+        return ""
     if in_daily:
         Daily.record_solve(Daily.today())
         return ""
@@ -341,13 +362,35 @@ func _toggle_daily() -> void:
     if in_daily:
         in_daily = false
     else:
+        in_practice = false
         in_daily = true
         daily_state = Progress.fresh()
         Progress.set_round(daily_state, Daily.index_for(Daily.today(), Factory.COUNT))
     _load_round()
 
 
+## Practice is a side trip too; its round is remembered for the rest of the session.
+func _toggle_practice() -> void:
+    if in_practice:
+        in_practice = false
+    else:
+        in_daily = false
+        in_practice = true
+        if practice_state.is_empty():
+            practice_state = {"round": 0, "tried": [], "solved": false}
+    _load_round()
+
+
+func _reset_attempts(play: Dictionary) -> void:
+    play["tried"] = []
+    play["solved"] = false
+
+
 func _restart() -> void:
+    if in_practice:
+        _reset_attempts(practice_state)
+        _load_round()
+        return
     var play: Dictionary = _play()
     Progress.set_round(play, int(play["round"]))
     _save()
@@ -355,6 +398,12 @@ func _restart() -> void:
 
 
 func _next() -> void:
+    if in_practice:
+        if practice_state["solved"]:
+            practice_state["round"] = int(practice_state["round"]) + 1
+            _reset_attempts(practice_state)
+            _load_round(1)
+        return
     if in_daily or not Progress.can_next(state):
         return
     Progress.set_round(state, int(state["round"]) + 1)
@@ -363,7 +412,7 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if in_daily or int(state["round"]) == 0:
+    if in_daily or in_practice or int(state["round"]) == 0:
         return
     Progress.set_round(state, int(state["round"]) - 1)
     _save()
@@ -372,8 +421,11 @@ func _previous() -> void:
 
 func _refresh(message: String = "") -> void:
     var play: Dictionary = _play()
-    heading.text = "%sPATTERN %d OF %d   •   %s" % [
-        "TODAY'S BOARD   •   " if in_daily else "", int(play["round"]) + 1, Factory.COUNT, board["name"]]
+    if in_practice:
+        heading.text = "PRACTICE   •   ROUND %d" % (int(play["round"]) + 1)
+    else:
+        heading.text = "%sPATTERN %d OF %d   •   %s" % [
+            "TODAY'S BOARD   •   " if in_daily else "", int(play["round"]) + 1, Factory.COUNT, board["name"]]
     progress_label.text = "%d blooms  •  %d %s" % [
         board["count"], play["tried"].size(),
         "attempt" if play["tried"].size() == 1 else "attempts"]
@@ -385,12 +437,17 @@ func _refresh(message: String = "") -> void:
         card.disabled = play["solved"] or incorrect
         var cue: String = ", matches the others" if incorrect else (", the odd one, found" if correct else "")
         card.accessibility_name = "Flower card %d of %d%s" % [i + 1, board["count"], cue]
-    prev_button.disabled = in_daily or int(state["round"]) == 0
-    next_button.disabled = in_daily or not Progress.can_next(state)
+    prev_button.disabled = in_daily or in_practice or int(state["round"]) == 0
+    if in_practice:
+        next_button.disabled = not play["solved"]
+    else:
+        next_button.disabled = in_daily or not Progress.can_next(state)
     retry_button.disabled = play["tried"].is_empty()
     hint_button.disabled = play["solved"]
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = daily_button.text
+    practice_button.text = "Back to my boards" if in_practice else "Practice"
+    practice_button.accessibility_name = practice_button.text
     daily_status.text = Daily.status_text(Daily.today())
     var goals: String = ""
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
@@ -442,7 +499,7 @@ func _save() -> void:
 func _share() -> void:
     var round_number: int = int(_play()["round"]) + 1
     var message: String = "Odd Bloom: can you find the different flower in pattern %d?" % round_number
-    if OS.has_feature("web"):
+    if OS.has_feature("web") and not in_practice:
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?round=" + str(round_number)

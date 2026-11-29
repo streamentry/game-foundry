@@ -33,7 +33,8 @@ func _initialize() -> void:
         var signature: String = str(board["cards"]) + str(board["answer"])
         expect(signature != previous, "round %d not a duplicate of previous" % i)
         previous = signature
-        expect(board["columns"] in [3, 4], "round %d keeps large columns" % i)
+        expect(board["columns"] == Factory.columns_for(board["count"]), "round %d uses its column count" % i)
+        expect(board["count"] <= 25, "round %d fits the phone grid" % i)
     expect(seen_features.size() == Factory.FIELDS.size(), "all five visual difference families covered")
     expect(grid_sizes.has(6) and grid_sizes.has(9) and grid_sizes.has(12) and grid_sizes.has(16),
         "four progressive board sizes covered")
