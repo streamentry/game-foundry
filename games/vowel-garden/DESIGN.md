@@ -179,20 +179,29 @@ next: Next puzzle (journey), or Today's board (the same board for everyone today
 
 Sixty authored phrases, read from `scripts/level_factory.gd` (counts checked by `tests/test_levels.gd`). The only rule is that every completed word is in `scripts/accept_words.gd` (2,082 words). That rule never changes.
 
+Boards are listed in the breather order (see Difficulty and breathers below). Each row is one block of nine boards, or a single breather.
+
 | Boards | Vowel blanks | Words per phrase | Longest word | Boards with 2+ accepted fills |
 | --- | --- | --- | --- | --- |
-| 1–10 | 4–8 | 3–6 | 4–7 letters | 1, 2, 3, 5, 6, 8 |
-| 11–17 | 4–5 | 3–5 | 4–6 letters | 12, 13 |
-| 18–37 | 6 | 2–6 | 5–8 letters | 21, 24, 35 |
-| 38–47 | 7 | 3–5 | 5–8 letters | 41, 44, 47 |
-| 48–58 | 8–9 | 4–6 | 5–7 letters | 54, 57 |
-| 59–60 | 11–12 | 5–6 | 7–8 letters | none |
+| 1–8 | 4–6 | 3–6 | 4–6 letters | 5 |
+| 9 (breather) | 4 | 4 | 4 letters | none |
+| 10–17 | 5–7 | 3–5 | 5–7 letters | 12, 14, 15 |
+| 18 (breather) | 4 | 4 | 5 letters | 18 |
+| 19–26 | 5–7 | 2–6 | 5–6 letters | 26 |
+| 27 (breather) | 4 | 4 | 7 letters | none |
+| 28–35 | 6–7 | 3–5 | 6–8 letters | 28, 30, 31, 33 |
+| 36 (breather) | 4 | 3 | 7 letters | none |
+| 37–44 | 6–8 | 3–5 | 5–8 letters | 44 |
+| 45 (breather) | 4 | 4 | 5 letters | 45 |
+| 46–53 | 7–8 | 4–6 | 6–8 letters | 46, 48, 50, 52 |
+| 54 (breather) | 5 | 4 | 6 letters | none |
+| 55–60 | 7–12 | 4–6 | 6–8 letters | 55, 57 |
 
-- **Introduce → test → combine:** the rule does not change, so there is no new rule to teach. The twists appear in this order: multiple accepted fills first at board 1 (A or I), with 4 and 6 fills at boards 3 and 5; three blanks in one word first at board 1; a four-blank word first at board 47; an 8-letter word first at board 31; six words in one phrase first at board 6; 11 and 12 blanks first at boards 59 and 60.
-- **Breathers:** none designated. The lightest boards are 2 and 7–11 (4 blanks each). After board 11, no board has fewer blanks than the board before it, so the order has no easier board every 8–10 levels. Difficulty is measured by blank count and fill count only; it has not been measured with players.
+- **Introduce → test → combine:** the rule does not change, so there is no new rule to teach. Boards with 2+ accepted fills first appear at board 5 (A Short Note). The 12-blank board is board 59 (Evening Breeze), the hardest by score.
+- **Difficulty and breathers:** score = blanks + words with more than one accepted fill + words of 6 or more letters; ties break by name. Board 1 is the easiest board (Sleepy Cat, score 4). Breathers sit at boards 9, 18, 27, 36, 45 and 54 with scores 4, 5, 5, 5, 5 and 6. Each breather is easier than the four boards before it and the board after it. The order is a fixed permutation from `breather_order()` in `tools/levelgen/vowel-garden.py` (run with `--reorder`), and `tests/test_breathers.gd` checks it in GDScript. The score is a count, not solver effort, and has not been measured with players.
 - **Names:** 60 names, all distinct (checked by `tests/test_level_symmetry.gd`), 7 to 15 characters, drawn from everyday phrase titles (Gentle Weather, Simple Joys, Snow Shed).
-- **Duplicates (L3):** none. All 60 phrases are distinct, and all 60 consonant skeletons with their accepted fills are distinct. Symmetries do not apply to a word game. Near-repeats share a frame: boards 22 and 30 both read "C_C__ BY TH_", and boards 26 and 29 both begin "T_L_PS BL__M"; they are different phrases.
-- **Word reuse (L10):** reported, not changed. "the" appears in 30 phrases, "by" in 16, "and" in 6, "fresh" in 5, and "bed" and "cocoa" in 4 each. This is above the cap of 3 in `tests/test_level_symmetry.gd`; the function words are the main cause and the content words need a rewrite pass before the cap can pass.
+- **Duplicates (L3):** none. All 60 phrases are distinct, and all 60 consonant skeletons with their accepted fills are distinct. Symmetries do not apply to a word game. Near-repeats share a frame: boards 6 and 24 both read "C_C__ BY TH_", and boards 23 and 39 both begin "T_L_PS BL__M"; they are different phrases.
+- **Word reuse (L10):** reported, not changed. "the" appears in 29 phrases, "by" in 15, and "and" in 6. This is above the cap of 3 in `tests/test_level_symmetry.gd`; the function words are the main cause and the content words need a rewrite pass before the cap can pass.
 
 ## Content runway
 

@@ -4,6 +4,8 @@
 Stdlib only and deterministic. Two outputs:
   python3 tools/levelgen/vowel-garden.py         -> scripts/level_factory.gd
   python3 tools/levelgen/vowel-garden.py --words -> scripts/accept_words.gd
+  python3 tools/levelgen/vowel-garden.py --reorder -> scripts/level_factory.gd with
+      the breather order (the shipped order; see breather_order())
 
 Model (matches games/vowel-garden/scripts/rules.gd):
   * a phrase is words separated by single spaces; every vowel A, E, I, O, U is
@@ -354,6 +356,48 @@ def build():
     return rows
 
 
+## Difficulty score per board (higher is harder): blanks + words with more than one
+## accepted fill (ambiguity) + words of LONG_WORD letters or more. Ties break by name.
+LONG_WORD = 6
+BREATHER_EVERY = 9
+
+
+def difficulty(row):
+    name, pattern = row[0], row[1]
+    words = pattern.split(" ")
+    ambiguous = sum(1 for w in words if len(candidates(w)) > 1)
+    long_words = sum(1 for w in words if len(w) >= LONG_WORD)
+    return pattern.count("_") + ambiguous + long_words
+
+
+def breather_order(rows):
+    """Fixed permutation of the 60 boards (no randomness).
+
+    Board 1 is the easiest board. The next six easiest boards are the breathers, one
+    per window, placed at positions 9, 18, 27, 36, 45 and 54. The other 54 boards
+    rise in order in six runs of eight, each run followed by its breather, and the
+    six hardest of them close the game at positions 55-60. Every breather is easier
+    than the four boards before it and than the board after it (checked below).
+    """
+    ranked = sorted(rows, key=lambda r: (difficulty(r), r[0]))
+    board_one, breathers = ranked[0], ranked[1:7]
+    regular = [board_one] + ranked[7:]
+    order = []
+    for run in range(6):
+        order += regular[8 * run: 8 * run + 8]
+        order.append(breathers[run])
+    order += regular[48:]
+    assert len(order) == COUNT, "breather order must keep all 60 boards"
+    assert sorted(r[0] for r in order) == sorted(r[0] for r in rows), "breather order must be a permutation"
+    scores = [difficulty(r) for r in order]
+    assert order[0] is ranked[0], "board 1 must be the easiest board"
+    for p in range(BREATHER_EVERY, COUNT - 5, BREATHER_EVERY):
+        before = scores[p - 5:p - 1]
+        assert scores[p - 1] < sum(before) / len(before), f"board {p} is not easier than the 4 before it"
+        assert scores[p - 1] < scores[p], f"board {p} is not easier than board {p + 1}"
+    return order
+
+
 def factory_text(rows):
     lines = [
         "extends RefCounted",
@@ -394,6 +438,15 @@ def main():
         sys.stdout.write(words_text())
         return
     rows = build()
+    if "--reorder" in sys.argv[1:]:
+        rows = breather_order(rows)
+        print("# level  score  blanks  fills  name", file=sys.stderr)
+        for index, row in enumerate(rows, 1):
+            name, _pattern, _answer, slots, fills, origin = row
+            mark = " (authored)" if origin == "authored" else ""
+            print(f"# {index:2d}  {difficulty(row):5d}  {slots:6d}  {fills:5d}  {name}{mark}", file=sys.stderr)
+        sys.stdout.write(factory_text(rows))
+        return
     print("# level  blanks  fills  name", file=sys.stderr)
     for index, (name, _pattern, _answer, slots, fills, origin) in enumerate(rows, 1):
         mark = " (authored)" if origin == "authored" else ""

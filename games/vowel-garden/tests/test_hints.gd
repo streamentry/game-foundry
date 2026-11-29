@@ -8,6 +8,8 @@ const Rules = preload("res://scripts/rules.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Progress = preload("res://scripts/progress.gd")
+## Gentle Weather (its lone "_" takes A or I) is board 31 in the breather order.
+const GENTLE_WEATHER: int = 30
 var checks: int = 0
 var failures: int = 0
 
@@ -62,8 +64,8 @@ func _run() -> void:
     expect(widest <= 8, "no word has more than 8 blanks (found %d)" % widest)
 
     # Pure: a vowel no accepted word can hold is pointed out and the board is left alone.
-    var level0 := Factory.make(0)
-    var solution0 := Factory.reference_solution(0)
+    var level0 := Factory.make(GENTLE_WEATHER)
+    var solution0 := Factory.reference_solution(GENTLE_WEATHER)
     var wrong := Rules.blank(level0)
     wrong[0] = 4  # O: no accepted word is a lone "O"
     var before := wrong.duplicate()
