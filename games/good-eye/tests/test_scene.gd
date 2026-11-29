@@ -84,7 +84,7 @@ func _run() -> void:
     app.board.offset = reference["offset"]
     app._cut_shape()
     expect(Model.level_passed(app.state, 0), "reachable reference cut passes level one")
-    expect(not app.next_button.disabled and app.next_button.text == "Next level", "next unlocks after a pass")
+    expect(not app.next_button.disabled and app.next_button.text == "Next: " + Model.level_name(1), "next unlocks after a pass")
     app._next_shape()
     expect(app.state["level_index"] == 1 and not Model.revealed(app.state), "level two opens")
     expect(app.board.shape.size() == Factory.make_level(1).size(), "level two outline")
