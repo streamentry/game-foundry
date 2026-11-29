@@ -1,16 +1,31 @@
 extends Control
 ## Futoshiki Terrace: four-value inequality Latin puzzle, no timer.
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Motion = preload("res://scripts/motion.gd")
+const SETTINGS_PATH: String = "user://settings.json"
+const GAP: int = 14
+const BOARD_PX: int = 4 * 70 + 3 * 14
 
-const PAPER = Color("#F7F5E9")
-const INK = Color("#3B4035")
-const ACCENT = Color("#5B7452")
-const PALE = Color("#E4EAD6")
-const CHALK = Color("#FFFDF6")
-const FIXED = Color("#E2D8B9")
-const ACTIVE = Color("#C9E4C5")
+# Tokens from DESIGN.md section 2 (drawn from the icon's olive, gold and ivory).
+const PAPER = Color("#F8F2DC")
+const INK = Color("#262E10")
+const INK_MUTED = Color("#4F5536")
+const ACCENT = Color("#3F5A17")
+const ACCENT_HOVER = Color("#2E4410")
+const ACCENT_PRESSED = Color("#243610")
+const PALE = Color("#E3E9C8")
+const PALE_HOVER = Color("#D0DEB0")
+const PALE_PRESSED = Color("#C4D49C")
+const CHALK = Color("#FFFBEA")
+const FIXED = Color("#EADFB8")
+const ACTIVE = Color("#E3E9C8")
+const CELL_BORDER = Color("#B5C3AC")
+const GOLD = Color("#DAB047")
+const SUCCESS = Color("#2F6018")
+const ERROR = Color("#9E3E40")
 const WHITE = Color("#FFFFFF")
 
 var state: Dictionary = {}
@@ -19,6 +34,8 @@ var selected: int = -1
 var history: Array = []
 var cells: Array = []
 var grid: GridContainer
+var board_overlay: Control
+var board_holder: CenterContainer
 var heading: Label
 var inspector: Label
 var feedback: Label
@@ -26,12 +43,17 @@ var progress_label: Label
 var next_button: Button
 var prev_button: Button
 var undo_button: Button
+var reduce_toggle: CheckButton
+var reduced_motion: bool = false
+var motion := Motion.new()
 
 func _ready() -> void:
     state = Progress.load_saved()
     var linked: int = _query_level()
     if linked >= 0:
         Progress.set_level(state, linked)
+    reduced_motion = _load_settings()
+    motion.reduced_motion = reduced_motion
     _build_ui()
     _load_level()
 
@@ -58,6 +80,23 @@ func _label(value: String, size_px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_color", color)
     return item
 
+func _focus_box(radius: int) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = Color.TRANSPARENT
+    box.border_color = ACCENT
+    box.set_border_width_all(3)
+    box.set_corner_radius_all(radius)
+    return box
+
+func _raised(color: Color, shadow: int = 4) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = color
+    box.set_corner_radius_all(12)
+    box.shadow_size = shadow
+    box.shadow_color = Color(0, 0, 0, 0.12)
+    box.shadow_offset = Vector2(0, 2)
+    return box
+
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = value
@@ -65,21 +104,14 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 17)
-    var style := StyleBoxFlat.new()
-    style.bg_color = ACCENT if primary else PALE
-    style.set_corner_radius_all(12)
-    var hover: StyleBoxFlat = style.duplicate()
-    hover.bg_color = Color("#435B3F") if primary else Color("#D0DEC7")
-    for mode in ["normal", "hover", "pressed"]:
-        item.add_theme_stylebox_override(mode, style if mode == "normal" else hover)
+    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else PALE))
+    item.add_theme_stylebox_override("hover", _raised(ACCENT_HOVER if primary else PALE_HOVER))
+    item.add_theme_stylebox_override("pressed", _raised(ACCENT_PRESSED if primary else PALE_PRESSED, 0))
+    item.add_theme_stylebox_override("disabled", _raised(PALE if primary else FIXED, 0))
+    item.add_theme_stylebox_override("focus", _focus_box(12))
     for mode in ["font_color", "font_hover_color", "font_pressed_color"]:
         item.add_theme_color_override(mode, WHITE if primary else INK)
-    var focus := StyleBoxFlat.new()
-    focus.bg_color = Color.TRANSPARENT
-    focus.border_color = ACCENT
-    focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
-    item.add_theme_stylebox_override("focus", focus)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
     item.pressed.connect(callback)
     return item
 
@@ -97,6 +129,7 @@ func _build_ui() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     scroll.add_child(margin)
@@ -106,21 +139,31 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_label("FUTOSHIKI TERRACE / ORDER & BALANCE", 12, ACCENT))
+    column.add_child(_label("FUTOSHIKI TERRACE / ORDER & BALANCE", 16, ACCENT))
     column.add_child(_label("Every number has its place.", 27))
-    column.add_child(_label("Fill 1–4 once per row and column. Each inequality points from the smaller number toward the larger, like 2 < 3.", 15))
+    column.add_child(_label("Fill 1–4 once per row and column. Each inequality points from the smaller number toward the larger, like 2 < 3.", 16))
     heading = _label("", 16)
     column.add_child(heading)
-    var centered := CenterContainer.new()
-    column.add_child(centered)
+    board_holder = CenterContainer.new()
+    column.add_child(board_holder)
+    var board := Control.new()
+    board.custom_minimum_size = Vector2(BOARD_PX, BOARD_PX)
+    board_holder.add_child(board)
     grid = GridContainer.new()
     grid.columns = 4
-    grid.add_theme_constant_override("h_separation", 5)
-    grid.add_theme_constant_override("v_separation", 5)
-    centered.add_child(grid)
-    progress_label = _label("", 15)
+    grid.add_theme_constant_override("h_separation", GAP)
+    grid.add_theme_constant_override("v_separation", GAP)
+    grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    board.add_child(grid)
+    board_overlay = Control.new()
+    board_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    board_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    board_overlay.draw.connect(_on_overlay_draw.bind(board_overlay))
+    board.add_child(board_overlay)
+    grid.resized.connect(board_overlay.queue_redraw)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    inspector = _label("", 15)
+    inspector = _label("", 16)
     column.add_child(inspector)
     var digits := _row()
     for digit in range(1, 5):
@@ -132,16 +175,28 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    reduce_toggle = CheckButton.new()
+    reduce_toggle.text = "Reduce motion"
+    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.custom_minimum_size = Vector2(0, 48)
+    reduce_toggle.add_theme_font_size_override("font_size", 16)
+    reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_color", INK)
+    reduce_toggle.add_theme_color_override("font_pressed_color", INK)
+    reduce_toggle.add_theme_stylebox_override("focus", _focus_box(8))
+    reduce_toggle.set_pressed_no_signal(reduced_motion)
+    reduce_toggle.toggled.connect(_set_reduced_motion)
+    column.add_child(reduce_toggle)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next", _next, true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    feedback = _label("", 14)
+    feedback = _label("", 16)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("A small → or ↓ inequality inside a square compares it with the adjacent square to its right or below. Select a square to read all its relationships.", 13))
+    column.add_child(_label("A chevron between two squares points toward the smaller number. Gold: not yet known. Green: satisfied. Red: broken. Select a square to read its relationships.", 16))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -161,21 +216,17 @@ func _load_level() -> void:
         if selected < 0 and not Rules.givens(level).has(i):
             selected = i
     _refresh()
+    motion.stagger_in(cells)
 
 func _style_cell(item: Button, fixed: bool, active: bool) -> void:
     var surface := StyleBoxFlat.new()
     surface.bg_color = ACTIVE if active else (FIXED if fixed else CHALK)
-    surface.border_color = ACCENT if active else Color("#B5C3AC")
+    surface.border_color = ACCENT if active else CELL_BORDER
     surface.set_border_width_all(3 if active else 1)
-    surface.set_corner_radius_all(9)
+    surface.set_corner_radius_all(12)
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
-    var focus := StyleBoxFlat.new()
-    focus.bg_color = Color.TRANSPARENT
-    focus.border_color = ACCENT
-    focus.set_border_width_all(3)
-    focus.set_corner_radius_all(9)
-    item.add_theme_stylebox_override("focus", focus)
+    item.add_theme_stylebox_override("focus", _focus_box(12))
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, INK)
     item.add_theme_font_size_override("font_size", 19)
@@ -185,18 +236,67 @@ func _select(index: int) -> void:
         return
     selected = index
     _refresh()
+    motion.press(cells[index])
 
 func _enter(digit: int) -> void:
     if selected < 0 or int(state["entries"][selected]) == digit:
         return
-    history.append(state["entries"].duplicate())
+    var index: int = selected
+    var before: Array = state["entries"].duplicate()
+    history.append(before)
     if history.size() > 64:
         history.pop_front()
-    if not Progress.update(state, selected, digit):
+    if not Progress.update(state, index, digit):
         history.pop_back()
         return
     _save()
     _refresh()
+    _react_to_entry(before, index)
+
+## Visual feedback only: state has already changed above, these tweens follow it.
+func _react_to_entry(before: Array, index: int) -> void:
+    var now: Array = state["entries"]
+    motion.pop(cells[index])
+    if Rules.complete(level, now):
+        motion.sweep(cells)
+        motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, CHALK])
+        return
+    if Rules.conflicting(level, now) and not Rules.conflicting(level, before):
+        motion.shake(cells[index])
+    var done_before: Array = _finished_groups(before)
+    for group in _finished_groups(now):
+        if not done_before.has(group):
+            motion.sweep(_cells_of(group), GOLD)
+
+func _groups() -> Array:
+    var all: Array = []
+    for r in range(4):
+        all.append([r * 4, r * 4 + 1, r * 4 + 2, r * 4 + 3])
+    for c in range(4):
+        all.append([c, c + 4, c + 8, c + 12])
+    return all
+
+## Rows and columns that are fully filled with four distinct values.
+func _finished_groups(values: Array) -> Array:
+    var done: Array = []
+    for group in _groups():
+        var seen: Dictionary = {}
+        var full: bool = true
+        for i in group:
+            var value: int = int(values[i])
+            if value == 0 or seen.has(value):
+                full = false
+                break
+            seen[value] = true
+        if full:
+            done.append(group)
+    return done
+
+func _cells_of(group: Array) -> Array:
+    var picked: Array = []
+    for i in group:
+        picked.append(cells[i])
+    return picked
 
 func _undo() -> void:
     if history.is_empty():
@@ -210,6 +310,7 @@ func _restart() -> void:
     state["entries"] = Rules.blank(level)
     _save()
     _refresh()
+    motion.stagger_in(cells)
 
 func _next() -> void:
     if not Progress.can_advance(state):
@@ -217,6 +318,7 @@ func _next() -> void:
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
     _load_level()
+    motion.slide_swap(board_holder, 1)
 
 func _previous() -> void:
     if int(state["level"]) == 0:
@@ -224,6 +326,7 @@ func _previous() -> void:
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
+    motion.slide_swap(board_holder, -1)
 
 func _refresh() -> void:
     heading.text = "TERRACE %d OF %d  •  %s" % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
@@ -237,12 +340,10 @@ func _refresh() -> void:
         var entry: int = int(state["entries"][i])
         if entry > 0:
             filled += 1
-        var comparison: PackedStringArray = []
-        for relation in level["inequalities"]:
-            if int(relation[0]) == i:
-                comparison.append(("→" if int(relation[1]) == i + 1 else "↓") + str(relation[2]))
-        cell.text = (str(entry) if entry != 0 else "·") + ("\n" + " ".join(comparison) if not comparison.is_empty() else "")
-        cell.accessibility_description = ("Fixed clue" if fixed else "Editable") + ", value " + (str(entry) if entry > 0 else "empty")
+        var phrases: PackedStringArray = _relation_phrases(i)
+        cell.text = str(entry) if entry != 0 else "·"
+        cell.tooltip_text = "; ".join(phrases)
+        cell.accessibility_description = ("Fixed clue" if fixed else "Editable") + ", value " + (str(entry) if entry > 0 else "empty") + ("; " + "; ".join(phrases) if not phrases.is_empty() else "")
     progress_label.text = "%d of 16 numbers filled" % filled
     var connections: PackedStringArray = []
     for relation in level["inequalities"]:
@@ -256,13 +357,101 @@ func _refresh() -> void:
         str(Rules.candidates(level, state["entries"], selected)),
         "   ".join(connections) if not connections.is_empty() else "No inequality on this square"]
     feedback.text = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    var conflict: bool = Rules.conflicting(level, state["entries"])
+    feedback.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if conflict else INK))
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
+    board_overlay.queue_redraw()
+
+## Chevrons drawn in the gap between each related pair, from the cells' live rects.
+func _on_overlay_draw(overlay: Control) -> void:
+    if cells.size() != 16:
+        return
+    var origin: Vector2 = overlay.get_global_rect().position
+    var values: Array = state["entries"]
+    for relation in level["inequalities"]:
+        var a: int = int(relation[0])
+        var b: int = int(relation[1])
+        var sign_text: String = str(relation[2])
+        var rect_a: Rect2 = cells[a].get_global_rect()
+        rect_a.position -= origin
+        var rect_b: Rect2 = cells[b].get_global_rect()
+        rect_b.position -= origin
+        var reach: float = 0.13 * rect_a.size.x  # half of ~26 % of the cell size
+        var depth: float = 5.5
+        var points := PackedVector2Array()
+        if b == a + 1:
+            var x: float = (rect_a.end.x + rect_b.position.x) / 2.0
+            var y: float = rect_a.get_center().y
+            var apex_x: float = x - depth if sign_text == "<" else x + depth
+            var back_x: float = x + depth if sign_text == "<" else x - depth
+            points = PackedVector2Array([Vector2(back_x, y - reach), Vector2(apex_x, y), Vector2(back_x, y + reach)])
+        else:
+            var cx: float = rect_a.get_center().x
+            var gap_y: float = (rect_a.end.y + rect_b.position.y) / 2.0
+            var apex_y: float = gap_y - depth if sign_text == "<" else gap_y + depth
+            var back_y: float = gap_y + depth if sign_text == "<" else gap_y - depth
+            points = PackedVector2Array([Vector2(cx - reach, back_y), Vector2(cx, apex_y), Vector2(cx + reach, back_y)])
+        var fill: Color = GOLD
+        var edge: Color = Color("#6E5414")
+        var va: int = int(values[a])
+        var vb: int = int(values[b])
+        if va != 0 and vb != 0:
+            if (va < vb) == (sign_text == "<"):
+                fill = SUCCESS
+                edge = Color("#1B3A0C")
+            else:
+                fill = ERROR
+                edge = Color("#5E2224")
+        overlay.draw_polyline(points, edge, 6.5, true)
+        overlay.draw_polyline(points, fill, 4.5, true)
+
+func _relation_phrases(index: int) -> PackedStringArray:
+    var phrases: PackedStringArray = []
+    for relation in level["inequalities"]:
+        var a: int = int(relation[0])
+        var b: int = int(relation[1])
+        var sign_text: String = str(relation[2])
+        if a == index:
+            phrases.append("%s %s" % ["less than" if sign_text == "<" else "greater than", _square_name(b)])
+        elif b == index:
+            phrases.append("%s %s" % ["greater than" if sign_text == "<" else "less than", _square_name(a)])
+    return phrases
+
+func _square_name(index: int) -> String:
+    return "row %d, column %d" % [int(index / 4) + 1, index % 4 + 1]
 
 func _save() -> void:
     if not Progress.save(state):
         push_warning("Futoshiki Terrace could not save progress.")
+
+func _load_settings() -> bool:
+    if not FileAccess.file_exists(SETTINGS_PATH):
+        return false
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+    if file == null:
+        return false
+    var parser := JSON.new()
+    if parser.parse(file.get_as_text()) != OK or typeof(parser.data) != TYPE_DICTIONARY:
+        return false
+    var value: Variant = parser.data.get("reduced_motion", false)
+    return typeof(value) == TYPE_BOOL and bool(value)
+
+func _save_settings() -> void:
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+    if file == null:
+        push_warning("Futoshiki Terrace could not save settings.")
+        return
+    file.store_string(JSON.stringify({"reduced_motion": reduced_motion}))
+    file.close()
+
+func _set_reduced_motion(on: bool) -> void:
+    reduced_motion = on
+    motion.reduced_motion = on
+    reduce_toggle.set_pressed_no_signal(on)
+    _save_settings()
 
 func _share() -> void:
     var challenge: String = "Futoshiki Terrace: can you solve board %d?" % (int(state["level"]) + 1)

@@ -1,0 +1,8 @@
+{
+  "lang": "vi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Nối các cặp giống nhau",
+  "keywords": "nối,cặp,tuyến,lộ trình,logic,chữ cái,lưới,câu đố",
+  "short_description": "Nối từng cặp chữ bằng một tuyến lấp đầy toàn bộ lưới.",
+  "description": "Nối mỗi cặp điểm đầu cuối có số bằng một đường đi qua các ô của lưới từ 4×4 đến 7×7. Các đường đi không được cắt nhau, rẽ nhánh hoặc chạm vào chính nó, và cùng nhau phải phủ kín mọi ô.\n\nChọn một đầu bút có số, rồi chạm vào các ô để tô bằng bút đó. Chạm vào ô đã tô bằng cùng bút sẽ xóa ô đó. Các điểm đầu cố định được đánh dấu bằng vòng tròn, và mỗi đường có số và màu riêng.\n\n60 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản, không thu thập dữ liệu."
+}

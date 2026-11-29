@@ -1,5 +1,5 @@
 extends SceneTree
-## A real reflection and hit-test suite, including all eight authored boards.
+## A real reflection and hit-test suite, including all authored boards.
 
 const Rules = preload("res://scripts/ray_rules.gd")
 const Factory = preload("res://scripts/board_factory.gd")

@@ -1,14 +1,20 @@
 extends RefCounted
 ## One star per row, column and connected region; no touching in 8 directions.
+## A board is square: `size` x `size` cells (5 to 8), `size` regions of `size` cells.
 
-static func blank(_level: Dictionary) -> Array:
+static func side(level: Dictionary) -> int:
+    return int(level.get("size", 0))
+
+static func blank(level: Dictionary) -> Array:
     var entries: Array = []
-    entries.resize(25)
+    var total: int = side(level) * side(level)
+    entries.resize(total)
     entries.fill(0)
     return entries
 
-static func valid_entries(_level: Dictionary, raw: Variant) -> bool:
-    if typeof(raw) != TYPE_ARRAY or raw.size() != 25:
+static func valid_entries(level: Dictionary, raw: Variant) -> bool:
+    var total: int = side(level) * side(level)
+    if total <= 0 or typeof(raw) != TYPE_ARRAY or raw.size() != total:
         return false
     for value in raw:
         if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
@@ -18,26 +24,33 @@ static func valid_entries(_level: Dictionary, raw: Variant) -> bool:
             return false
     return true
 
-static func _neighbors(index: int) -> Array:
+static func _neighbors(index: int, n: int) -> Array:
     var out: Array = []
-    var r: int = int(index / 5)
-    var c: int = index % 5
+    var r: int = int(index / n)
+    var c: int = index % n
     for delta in [[-1,0],[1,0],[0,-1],[0,1]]:
         var rr: int = r + int(delta[0])
         var cc: int = c + int(delta[1])
-        if rr >= 0 and rr < 5 and cc >= 0 and cc < 5:
-            out.append(rr * 5 + cc)
+        if rr >= 0 and rr < n and cc >= 0 and cc < n:
+            out.append(rr * n + cc)
     return out
 
 static func valid_level(level: Dictionary) -> bool:
-    if int(level.get("size", -1)) != 5 or typeof(level.get("regions")) != TYPE_ARRAY or level["regions"].size() != 25:
+    var n: int = side(level)
+    if n < 5 or n > 8 or typeof(level.get("regions")) != TYPE_ARRAY or level["regions"].size() != n * n:
         return false
-    for id in range(5):
+    for value in level["regions"]:
+        if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+            return false
+        if int(value) < 0 or int(value) >= n:
+            return false
+    for id in range(n):
         var members: Array = []
-        for index in range(25):
+        for index in range(n * n):
             if int(level["regions"][index]) == id:
                 members.append(index)
-        if members.size() != 5:
+        # Standard one-star rules: n connected regions of any size (at least one cell).
+        if members.is_empty():
             return false
         var visited: Dictionary = {}
         var stack: Array = [int(members[0])]
@@ -46,10 +59,10 @@ static func valid_level(level: Dictionary) -> bool:
             if visited.has(node):
                 continue
             visited[node] = true
-            for nearby in _neighbors(node):
-                if level["regions"][nearby] == id and not visited.has(nearby):
+            for nearby in _neighbors(node, n):
+                if int(level["regions"][nearby]) == id and not visited.has(nearby):
                     stack.append(nearby)
-        if visited.size() != 5:
+        if visited.size() != members.size():
             return false
     return true
 
@@ -60,17 +73,18 @@ static func stars(entries: Array) -> Array:
             out.append(i)
     return out
 
-static func touching(a: int, b: int) -> bool:
-    return absi(int(a / 5) - int(b / 5)) <= 1 and absi(a % 5 - b % 5) <= 1
+static func touching(a: int, b: int, n: int) -> bool:
+    return absi(int(a / n) - int(b / n)) <= 1 and absi(a % n - b % n) <= 1
 
 static func _valid_set(level: Dictionary, selected: Array) -> bool:
+    var n: int = side(level)
     var rows: Dictionary = {}
     var cols: Dictionary = {}
     var regions: Dictionary = {}
     for i in range(selected.size()):
         var index: int = int(selected[i])
-        var row: int = int(index / 5)
-        var col: int = index % 5
+        var row: int = int(index / n)
+        var col: int = index % n
         var region: int = int(level["regions"][index])
         if rows.has(row) or cols.has(col) or regions.has(region):
             return false
@@ -78,7 +92,7 @@ static func _valid_set(level: Dictionary, selected: Array) -> bool:
         cols[col] = true
         regions[region] = true
         for j in range(i):
-            if touching(index, int(selected[j])):
+            if touching(index, int(selected[j]), n):
                 return false
     return true
 
@@ -86,17 +100,18 @@ static func complete(level: Dictionary, entries: Array) -> bool:
     if not valid_entries(level, entries):
         return false
     var chosen: Array = stars(entries)
-    return chosen.size() == 5 and _valid_set(level, chosen)
+    return chosen.size() == side(level) and _valid_set(level, chosen)
 
 static func status(level: Dictionary, entries: Array) -> String:
+    var n: int = side(level)
     var chosen: Array = stars(entries)
     if complete(level, entries):
-        return "Five stars, one per row, column and region. Beautiful."
-    if chosen.size() > 5:
-        return "There are too many stars. Only five are needed."
+        return "%d stars, one per row, column and region. Beautiful." % n
+    if chosen.size() > n:
+        return "There are too many stars. Only %d are needed." % n
     if not _valid_set(level, chosen):
         return "Check: no touching stars, or two in one row, column or region."
-    return "%d of 5 stars. Every lettered region needs exactly one." % chosen.size()
+    return "%d of %d stars. Every lettered region needs exactly one." % [chosen.size(), n]
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
@@ -107,14 +122,15 @@ static func count_solutions(level: Dictionary, limit: int = 2) -> int:
 
 static func _search(level: Dictionary, row: int, placed: Array,
         solutions: Dictionary, limit: int) -> void:
+    var n: int = side(level)
     if int(solutions["count"]) >= limit:
         return
-    if row == 5:
-        if placed.size() == 5 and _valid_set(level, placed):
+    if row == n:
+        if placed.size() == n and _valid_set(level, placed):
             solutions["count"] = int(solutions["count"]) + 1
         return
-    for col in range(5):
-        var index: int = row * 5 + col
+    for col in range(n):
+        var index: int = row * n + col
         var next: Array = placed.duplicate()
         next.append(index)
         if _valid_set(level, next):

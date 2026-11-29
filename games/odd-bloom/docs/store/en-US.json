@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "odd-bloom",
+  "source_commit": "37422f1",
+  "source_note": "Visual playtest prototype; desirability and repeat play remain unmeasured.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Odd Bloom",
+    "subtitle": "Find the different bloom",
+    "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 16 flowers across 60 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
+    "keywords": "flower,pattern,visual,logic,spot difference,puzzle",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/odd-bloom/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Odd Bloom",
+    "short_description": "Find the flower with the different structure.",
+    "full_description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 16 flowers across 60 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/odd-bloom/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.oddbloom",
+    "package_id": "com.streamentry.oddbloom",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "requested",
+    "audience_fit_45_plus": "unknown",
+    "apple_id": "6840300322",
+    "play_app_id": null
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Model = preload("res://scripts/game_state.gd")
+const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 var checks := 0
 var failures := 0
@@ -25,10 +26,11 @@ func _run() -> void:
     var app = packed.instantiate()
     root.add_child(app)
     await process_frame
-    expect(app.state["mode"] == "practice", "first launch practice")
+    expect(app.state["mode"] == "levels", "first launch shows Levels")
     expect(app.board.shape.size() >= 3, "original shape shown")
     expect(app.cut_button.custom_minimum_size.y >= 48.0, "large cut button")
     expect(not app.cut_button.disabled and app.next_button.disabled, "first round ready")
+    app._switch_mode("practice")
     var square := PackedVector2Array([
         Vector2(-0.5, -0.5), Vector2(0.5, -0.5),
         Vector2(0.5, 0.5), Vector2(-0.5, 0.5)
@@ -69,6 +71,25 @@ func _run() -> void:
     expect(app.state["daily_percents"].size() == 1, "daily result stored")
     app._next_shape()
     expect(app.state["daily_index"] == 1 and not Model.revealed(app.state), "daily round two ready")
+
+    app._switch_mode("levels")
+    expect(app.state["mode"] == "levels", "levels tab switches")
+    expect(app.board.shape.size() == Factory.make_level(0).size(), "level one loads its outline")
+    expect(app.previous_button.visible and app.previous_button.disabled, "first level has no previous")
+    expect(app.next_button.disabled and app.retry_button.disabled, "next and retry stay locked before a cut")
+    expect(app.status_label.text == "Adjust the line, then cut. Retry after the result to try again.",
+        "levels keep the first cut blind")
+    var reference: Dictionary = Factory.reference_solution(0)
+    app.board.angle_degrees = reference["angle"]
+    app.board.offset = reference["offset"]
+    app._cut_shape()
+    expect(Model.level_passed(app.state, 0), "reachable reference cut passes level one")
+    expect(not app.next_button.disabled and app.next_button.text == "Next level", "next unlocks after a pass")
+    app._next_shape()
+    expect(app.state["level_index"] == 1 and not Model.revealed(app.state), "level two opens")
+    expect(app.board.shape.size() == Factory.make_level(1).size(), "level two outline")
+    app._previous_level()
+    expect(app.state["level_index"] == 0 and Model.level_passed(app.state, 0), "previous level keeps progress")
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Save.SAVE_PATH):

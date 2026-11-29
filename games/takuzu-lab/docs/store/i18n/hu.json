@@ -1,0 +1,8 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Napi bináris rejtvények",
+ "keywords": "bináris,binairo,logika,számrejtvény,napi,rács",
+ "short_description": "Oldj meg bináris rácsokat tippekkel és helyi haladással.",
+ "description": "Játssz 60 állandó táblát: az első tizenkettő 4×4-es rácson, a többi 6×6-osban, vagy a napi 4×4-es rejtvényt. A sorok és oszlopok legyenek kiegyensúlyozottak, ne legyen három azonos szám egymás mellett, és ne legyen két azonos kész sor. Használj tippeket, visszavonást, ismétlést és újrakezdést. A haladás helyben mentődik."
+}

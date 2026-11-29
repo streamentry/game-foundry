@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "kakuro-compass",
+  "source_commit": "37422f1",
+  "source_note": "Search-led proof-of-play candidate; not a production greenlight.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Kakuro Compass",
+    "subtitle": "Clear crossing clues",
+    "description": "Fill each Kakuro run with digits 1–9 so its total matches the clue; do not repeat a digit within a run. Solve 60 original 5×5–7×7 boards to unlock the next. The Compass inspector shows across and down totals and locally feasible digits for the selected cell. Undo, erase, restart, and local progress are included.",
+    "keywords": "number cross,sums,logic,arithmetic,grid,puzzle",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/kakuro-compass/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Kakuro Compass",
+    "short_description": "Solve crossing sums with a clear cell inspector.",
+    "full_description": "Fill each Kakuro run with digits 1–9 so its total matches the clue; do not repeat a digit within a run. Solve 60 original 5×5–7×7 boards to unlock the next. The Compass inspector shows across and down totals and locally feasible digits for the selected cell. Undo, erase, restart, and local progress are included.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/kakuro-compass/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.kakurocompass",
+    "package_id": "com.streamentry.kakurocompass",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "requested",
+    "audience_fit_45_plus": "unknown",
+    "apple_id": "6840299757",
+    "play_app_id": "4973576986328695357"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

@@ -34,7 +34,7 @@ The eight games are distinct prototypes, not eight approved products. Check Appl
 
 ## 2. Build truthful English master listings
 
-Keep one versioned source per game, for example `store/metadata/<game-slug>/en-US.json`, with:
+Keep one versioned source per game beside its code: `games/<game-slug>/docs/store/en-US.json` (Mosselora: `store/metadata/evergrove/en-US.json`), with translations in `docs/store/i18n/<lang>.json` and a generated `docs/store/STORE.md`, with:
 
 - App name, subtitle (Apple), short description (Google Play), full description, keywords and support URL.
 - Feature claims tied to a current build. No health, memory or cognition claims without suitable evidence.
@@ -83,6 +83,8 @@ Creating a record is separate from creating a binary. Upload the iOS build with 
 ## 6. Complete platform declarations and submit
 
 Prepare privacy, data-safety, encryption/export, content-rating, ads, age-group, copyright and contact details from the actual binary and SDK inventory. The account owner must personally confirm declarations that certify legal or business facts. No data collection in current prototype source is not proof that the final signed binaries or future SDKs collect none.
+
+**Google Play trader status (account owner's standing answer, 2026-11-28).** The developer account is declared a trader, and each new app inherits that, but Play still asks for an app-level confirmation (Dashboard → Set up your app → Trader status, i.e. `app-content/trader-status`). For every StreamEntry/CJS app, the owner's answer is **"Yes, my trader status applies to this app"** with Terms of Service URL **`https://cjs.vn/terms/`**. Until this is saved, Publishing overview keeps "Send app for review" disabled. A draft app's first release cannot be sent through the Android Publisher API ("Only releases with status draft may be created on draft app"): stage it as a `draft` via the API, then in Play Console open the production release → Next → Save → Publishing overview → Send changes for review. Later releases can use status `completed` through the API.
 
 Before submitting, verify the final artifact checksum, app identifier, version/build, target SDK, signing identity, screenshots, localization state, policy declarations and review instructions. Submit one game at a time. Read back the exact App Store Connect and Play Console status and any review message before moving to the next game.
 

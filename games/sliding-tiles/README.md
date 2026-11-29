@@ -6,7 +6,7 @@
 
 Slide numbered tiles orthogonally into the empty square to reconstruct the ordered 1–8 board.
 
-**Interaction:** Tap only a tile adjacent to the blank; Undo and Restart are always available. **Content:** 6 original scrambled starts with verified shortest solution depths of 4,6,8,10,12 and 14 moves. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap only a tile adjacent to the blank; Undo and Restart are always available. **Content:** 60 original scrambled starts with verified shortest solution depths from 4 up to 28 moves. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

@@ -1,0 +1,8 @@
+{
+  "lang": "gl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Une os pares iguais",
+  "keywords": "fluxo,conectar,pares,rutas,liña,lóxica,letras,crebacabezas",
+  "short_description": "Une cada par de letras cunha ruta que cubra toda a cuadrícula.",
+  "description": "Une cada par numerado de extremos cunha ruta polas casillas dunha cuadrícula de 4×4 a 7×7. As rutas non se poden cruzar, bifurcar nin tocar a si mesmas, e entre todas deben cubrir cada casilla.\n\nEscolle unha ficha de lapis numerada e logo toca as casillas para pintalas con ese lapis. Tocar unha casilla pintada co mesmo lapis bórraa. Os extremos fixos márcanse con círculos, e cada ruta ten o seu propio número e cor.\n\n60 taboleiros orixinais, e cada un desbloquea o seguinte ao resolverse. Desfacer e Reiniciar están sempre dispoñibles, non hai cronómetro e o progreso gárdase neste dispositivo. Funciona sen conexión. Sen anuncios, sen conta e sen recompilación de datos."
+}

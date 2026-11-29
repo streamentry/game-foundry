@@ -20,7 +20,8 @@ func _initialize() -> void:
     cleanup()
     var day := "2026-11-21"
     var state: Dictionary = Model.fresh(day, 12345)
-    expect(state["mode"] == "practice", "first launch practice")
+    expect(state["mode"] == "levels", "first launch shows Levels")
+    Model.switch_mode(state, "practice", day)
     expect(Model.current_seed(state) == 12345, "initial practice seed")
     expect(not Model.advance(state, 999), "unplayed shape cannot advance")
     expect(Model.record_cut(state, 48.2, 10.0, 0.04), "practice cut accepted")

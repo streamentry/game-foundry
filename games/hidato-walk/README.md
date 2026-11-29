@@ -4,9 +4,9 @@
 
 ## Play
 
-Place numbers 1–16 exactly once so every consecutive pair touches horizontally, vertically or diagonally, while preserving given numbers.
+Place every number from 1 to the board's last number (16 on 4×4, 25 on 5×5, 36 on 6×6) exactly once so every consecutive pair touches horizontally, vertically or diagonally, while preserving given numbers.
 
-**Controls:** Tap an editable cell, choose a number on the 4×4 keypad, or use Undo, Erase and Restart. There are six original uniquely solvable 4×4 walking paths, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Tap an editable cell, choose a number on the keypad, or use Undo, Erase and Restart. There are sixty original uniquely solvable walking paths: levels 1–15 on 4×4 boards, 16–35 on 5×5 and 36–60 on 6×6, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/hidato-walk/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 
@@ -25,6 +25,6 @@ The solver is required to show **exactly one valid solution** on every board; sc
 
 ## Evidence and stop rule
 
-**Testable advantage:** A generous number pad and explicit diagonal adjacency feedback reduce Hidato's first-entry friction. **Strongest objection:** Sixteen buttons plus sixteen cells may require scrolling on small screens; only actual device observation can confirm comfort. Real iOS/Android visual/contrast/VoiceOver QA, age-45+ preferences, voluntary return, direct competitor comparison, official search demand, organic installs and conversion **remain unverified**. One measured real-player comparison is worth more than creating 100 extra levels.
+**Testable advantage:** A generous number pad and explicit diagonal adjacency feedback reduce Hidato's first-entry friction. **Strongest objection:** Up to 36 buttons plus 36 cells on 6×6 boards may require scrolling on small screens; only actual device observation can confirm comfort. Real iOS/Android visual/contrast/VoiceOver QA, age-45+ preferences, voluntary return, direct competitor comparison, official search demand, organic installs and conversion **remain unverified**. One measured real-player comparison is worth more than creating 100 extra levels.
 
 See [standalone design system](DESIGN.md), [research decision and stopping gates](../../docs/research/game-experiments-13-to-17-2026-11-22.md), and [browser troubleshooting](../../docs/web-networkerror.md).

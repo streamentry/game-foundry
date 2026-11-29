@@ -6,7 +6,7 @@
 
 Change exactly one letter at a time, using only available word cards, to reach a given goal in an exact shortest move budget.
 
-**Interaction:** Tap an eligible next-word card; each move shows the current ladder, goal and step count. **Content:** 6 original small curated word graphs with one accepted shortest path each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap an eligible next-word card; each move shows the current ladder, goal and step count. **Content:** 60 original small curated word graphs with one accepted shortest path each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 
@@ -17,6 +17,7 @@ godot --headless --path games/word-ladder-lane --editor --import --quit
 godot --headless --path games/word-ladder-lane --script res://tests/test_rules.gd
 godot --headless --path games/word-ladder-lane --script res://tests/test_progress.gd
 godot --headless --path games/word-ladder-lane --script res://tests/test_scene.gd
+godot --headless --path games/word-ladder-lane --script res://tests/test_levels.gd
 ```
 
 The [Word Ladder Lane Web preview workflow](../../.github/workflows/word-ladder-lane-preview.yml) exports an independent single-threaded **downloadable** WebGL2 ZIP, bundled with an HTTP `serve.py` helper, not a public website. Download and extract the entire Actions artifact; from inside the extracted folder, run `python3 serve.py` and visit `http://127.0.0.1:8000/`. `python3 serve.py --smoke` verifies the assets. Opening `index.html` through `file://` can cause NetworkError.

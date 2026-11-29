@@ -27,7 +27,11 @@ func _run() -> void:
     await process_frame
     expect(app.state["level"] == 0, "first puzzle launches")
     expect(app.cells.size() == app.level["size"] * app.level["size"],"full board is rendered")
-    expect(app.cells[0].custom_minimum_size.x >= 48, "touch targets at least 48 px")
+    expect(app.cells[0].custom_minimum_size.x >= 44, "cells at least 44 px")
+    expect(app.palette_row.get_child_count() == Rules.pair_count(app.level), "one pen chip per pair")
+    for chip in app.palette_row.get_children():
+        expect(chip.custom_minimum_size.y >= 44, "pen chip at least 44 px tall")
+        expect(chip.get_theme_font_size("font_size") >= 16, "pen chip text at least 16 px")
     expect(app.next_button.disabled, "no skip before first win")
     var original: Array = Rules.blank(app.level)
     var answer: Array = Factory.reference_solution(0)
@@ -37,32 +41,43 @@ func _run() -> void:
             first_editable = p
             break
     expect(first_editable >= 0, "editable cell exists")
+    var endpoint: int = int(app.level["endpoints"][0][0])
+    app._tap(endpoint)
+    expect(app.state["entries"] == original, "fixed endpoint cannot be painted over")
+    app._select_pen(1)
     app._tap(first_editable)
-    expect(int(app.state["entries"][first_editable])==1,"tap assigns route A")
+    expect(int(app.state["entries"][first_editable]) == 1, "tap paints with the selected pen")
     app._tap(first_editable)
-    expect(int(app.state["entries"][first_editable])==2,"second tap assigns route B")
-    app._undo()
-    expect(int(app.state["entries"][first_editable])==1,"Undo cycles to first route")
-    app._undo()
-    expect(app.state["entries"] == original,"second undo restores start")
+    expect(int(app.state["entries"][first_editable]) == 0, "same pen on a painted square clears it")
+    app._select_pen(2)
     app._tap(first_editable)
-
-    expect(FileAccess.file_exists(Progress.FILE_PATH),"first move saved to disk")
+    expect(int(app.state["entries"][first_editable]) == 2, "switching pen repaints with the new pen")
     app._undo()
-    expect(app.state["entries"] == original,"Undo restores the initial board")
+    expect(int(app.state["entries"][first_editable]) == 0, "Undo steps back one paint")
+    app._undo()
+    expect(int(app.state["entries"][first_editable]) == 1, "second Undo steps back again")
+    app._undo()
+    expect(app.state["entries"] == original, "undo restores the start")
+    app._select_pen(1)
+    app._tap(first_editable)
+    expect(FileAccess.file_exists(Progress.FILE_PATH), "first move saved to disk")
+    app._undo()
+    expect(app.state["entries"] == original, "Undo restores the initial board")
+    app._tap(first_editable)
     app._restart()
-    expect(app.state["entries"] == original,"Restart preserves givens only")
+    expect(app.state["entries"] == original, "Restart preserves givens only")
 
     for p in range(answer.size()):
-        if int(original[p])==0:
-            for k in range(int(answer[p])):
-                app._tap(p)
+        if int(original[p]) == 0:
+            app._select_pen(int(answer[p]))
+            app._tap(p)
 
-    expect(Rules.complete(app.level,app.state["entries"]),"actual taps/keypad solve first puzzle")
+    expect(Rules.complete(app.level,app.state["entries"]),"actual pen taps solve first puzzle")
     expect(not app.next_button.disabled,"valid win unlocks second puzzle")
     app._next()
     await process_frame
     expect(app.state["level"] == 1,"next independently authored board loads")
+    expect(app.palette_row.get_child_count() == Rules.pair_count(app.level), "palette rebuilt for the new board")
     app._previous()
     await process_frame
     expect(app.state["level"] == 0,"Previous returns to first board")

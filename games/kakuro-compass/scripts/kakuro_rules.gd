@@ -38,7 +38,7 @@ static func valid_entries(level: Dictionary, raw: Variant) -> bool:
 
 static func valid_level(level: Dictionary) -> bool:
     var n: int = int(level.get("size", 0))
-    if n != 5 or level["mask"].size() != n:
+    if n < 5 or n > 7 or level["mask"].size() != n:
         return false
     var seen: Dictionary = {}
     var clues: Dictionary = {}
@@ -48,6 +48,13 @@ static func valid_level(level: Dictionary) -> bool:
             return false
         var key: String = "%s:%s" % [str(run["direction"]), str(run["clue"])]
         if clues.has(key) or open_cell(level, int(run["clue"])):
+            return false
+        # The clue cell must sit directly before the first cell, inside the grid.
+        var first: int = int(cells[0])
+        var expected_clue: int = first - 1 if str(run["direction"]) == "A" else first - n
+        if (str(run["direction"]) == "A" and first % n == 0) or (str(run["direction"]) == "D" and first < n):
+            return false
+        if int(run["clue"]) != expected_clue:
             return false
         clues[key] = true
         var max_possible: int = 0

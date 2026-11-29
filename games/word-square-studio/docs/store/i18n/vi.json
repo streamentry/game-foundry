@@ -1,0 +1,8 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Đọc từ theo hai chiều",
+ "keywords": "ô chữ,chữ cái,lưới,từ vựng,chính tả,tiếng Anh,đối xứng,câu đố",
+ "short_description": "Xếp từ sao cho các hàng và cột khớp nhau.",
+ "description": "Xếp các từ tiếng Anh vào một hình vuông sao cho mỗi cột đọc cùng một từ với hàng tương ứng. 20 bảng đầu dùng hình vuông 3×3 gồm các từ ba chữ cái, còn 40 bảng sau dùng hình vuông 4×4 gồm các từ bốn chữ cái. Một số bảng thêm các thẻ gây nhiễu.\n\nChạm vào các thẻ từ chưa đặt theo thứ tự từ trên xuống dưới; bảng hiển thị từng hàng khi bạn đặt từ vào.\n\n60 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản, không thu thập dữ liệu."
+}

@@ -31,7 +31,7 @@ func _initialize() -> void:
     altered[1] = 1
     expect(not Rules.complete(first, altered), "adjacent stars rejected")
     expect(not Rules.valid_entries(first, [2, 1]), "invalid save length")
-    expect(Rules.touching(0, 6) and not Rules.touching(0, 14),
+    expect(Rules.touching(0, 6, 5) and not Rules.touching(0, 14, 5),
         "diagonal contact and distant independence")
     print("Star Atlas rules: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

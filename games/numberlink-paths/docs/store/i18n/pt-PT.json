@@ -1,0 +1,8 @@
+{
+  "lang": "pt-PT",
+  "status": "machine translation — native review pending",
+  "subtitle": "Ligue os pares iguais",
+  "keywords": "fluxo,ligar,pares,percursos,linha,lógica,letras,grelha,puzzle,caminho",
+  "short_description": "Una cada par de letras com um percurso que preencha toda a grelha.",
+  "description": "Ligue cada par numerado de extremidades com uma rota pelas casas de uma grelha de 4×4 a 7×7. As rotas não podem cruzar-se, ramificar-se nem tocar-se a si próprias, e juntas têm de cobrir todas as casas.\n\nEscolha uma peça de caneta numerada e toque em casas para as pintar com essa caneta. Tocar numa casa pintada com a mesma caneta limpa-a. As extremidades fixas estão marcadas com círculos, e cada rota tem o seu próprio número e cor.\n\n60 tabuleiros originais, cada um desbloqueia o seguinte depois de resolvido. Anular e Reiniciar estão sempre disponíveis, não há temporizador e o progresso é guardado neste dispositivo. Funciona offline. Sem anúncios, sem conta, sem recolha de dados."
+}

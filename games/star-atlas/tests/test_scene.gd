@@ -27,8 +27,9 @@ func _run() -> void:
     await process_frame
     expect(app.state["level"] == 0 and app.level["size"] > 0, "first puzzle opens")
     expect(app.next_button.disabled, "unsolved puzzle cannot advance")
-    expect(app.cells.size() == 25, "5x5 star regions presented")
-    expect(app.cells[0].custom_minimum_size.x >= 48, "large touch targets")
+    var side: int = int(app.level["size"])
+    expect(app.cells.size() == side * side, "square star regions presented")
+    expect(app.cells[0].custom_minimum_size.x >= 44, "large touch targets")
     var first: int = int(Factory.reference_stars(0)[0])
     app._tap(first)
     expect(app.state["entries"][first] == 1, "tap places star")

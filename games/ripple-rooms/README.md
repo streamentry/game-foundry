@@ -6,7 +6,7 @@
 
 Fill irregular connected rooms with 1 through the room size, ensuring any repeated k in the same row or column has at least k cells between it.
 
-**Controls:** Tap a square and enter 1–4 using large buttons; each cell displays its room letter and size alongside the number. Includes **6 original irregular-room 4×4 unique puzzles**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Controls:** Tap a square and enter 1–4 using large buttons; each cell displays its room letter and size alongside the number. Includes **60 original irregular-room 4×4 unique puzzles**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 

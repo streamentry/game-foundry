@@ -6,7 +6,7 @@
 
 Fill liquid from each tube's bulb toward its tip only. Row and column totals constrain all eight disjoint two-cell thermometers.
 
-**Controls:** Tap a bulb to fill its first segment or a tip to fill both; tap the same target again to empty the tube. Undo and Restart recover mistakes. There are six original uniquely solvable 4×4 thermometer layouts, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Tap a bulb to fill its first segment or a tip to fill both; tap the same target again to empty the tube. Undo and Restart recover mistakes. There are sixty original uniquely solvable 4×4 thermometer layouts, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/thermometer-studio/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 

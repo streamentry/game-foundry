@@ -1,16 +1,28 @@
 extends RefCounted
 ## Hitori: unshaded numbers must be unique within rows and columns,
 ## shaded cells never share an edge, all unshaded cells form one component.
-## Mark 2 is optional note "keep"; it counts as unshaded, not victory.
+## Boards are square, 4x4 through 7x7; the side is read from the level or
+## from the entry count. Mark 2 is optional note "keep"; it counts as
+## unshaded, not victory.
 
-static func blank(_level: Dictionary) -> Array:
+const MIN_SIDE: int = 4
+const MAX_SIDE: int = 7
+
+static func side_of(count: int) -> int:
+    return int(round(sqrt(float(count))))
+
+static func blank(level: Dictionary) -> Array:
+    var n: int = int(level.get("size", MIN_SIDE))
     var out: Array = []
-    out.resize(16)
+    out.resize(n * n)
     out.fill(0)
     return out
 
-static func valid_entries(_level: Dictionary, raw: Variant) -> bool:
-    if typeof(raw) != TYPE_ARRAY or raw.size() != 16:
+static func valid_entries(level: Dictionary, raw: Variant) -> bool:
+    var n: int = int(level.get("size", -1))
+    if n < MIN_SIDE or n > MAX_SIDE:
+        return false
+    if typeof(raw) != TYPE_ARRAY or raw.size() != n * n:
         return false
     for value in raw:
         if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
@@ -21,40 +33,43 @@ static func valid_entries(_level: Dictionary, raw: Variant) -> bool:
     return true
 
 static func valid_level(level: Dictionary) -> bool:
-    if int(level.get("size", -1)) != 4 or typeof(level.get("numbers")) != TYPE_ARRAY or level["numbers"].size() != 16:
+    var n: int = int(level.get("size", -1))
+    if n < MIN_SIDE or n > MAX_SIDE or typeof(level.get("numbers")) != TYPE_ARRAY or level["numbers"].size() != n * n:
         return false
     for digit in level["numbers"]:
-        if int(digit) < 1 or int(digit) > 4:
+        if int(digit) < 1 or int(digit) > n:
             return false
     return true
 
-static func _neighbors(index: int) -> Array:
-    var row: int = int(index / 4)
-    var col: int = index % 4
+static func _neighbors(index: int, n: int) -> Array:
+    var row: int = int(index / n)
+    var col: int = index % n
     var out: Array = []
     for vector in [[-1,0],[1,0],[0,-1],[0,1]]:
         var rr: int = row + int(vector[0])
         var cc: int = col + int(vector[1])
-        if rr >= 0 and rr < 4 and cc >= 0 and cc < 4:
-            out.append(rr * 4 + cc)
+        if rr >= 0 and rr < n and cc >= 0 and cc < n:
+            out.append(rr * n + cc)
     return out
 
 static func no_adjacent_shades(entries: Array) -> bool:
-    for i in range(16):
+    var n: int = side_of(entries.size())
+    for i in range(entries.size()):
         if int(entries[i]) != 1:
             continue
-        for neighbor in _neighbors(i):
+        for neighbor in _neighbors(i, n):
             if int(entries[neighbor]) == 1:
                 return false
     return true
 
 static func no_repeated_whites(level: Dictionary, entries: Array) -> bool:
-    for row in range(4):
+    var n: int = int(level["size"])
+    for row in range(n):
         var row_seen: Dictionary = {}
         var col_seen: Dictionary = {}
-        for col in range(4):
-            var a: int = row * 4 + col
-            var b: int = col * 4 + row
+        for col in range(n):
+            var a: int = row * n + col
+            var b: int = col * n + row
             if int(entries[a]) != 1:
                 var value: int = int(level["numbers"][a])
                 if row_seen.has(value):
@@ -68,9 +83,10 @@ static func no_repeated_whites(level: Dictionary, entries: Array) -> bool:
     return true
 
 static func whites_connected(entries: Array) -> bool:
+    var n: int = side_of(entries.size())
     var whites: int = 0
     var start: int = -1
-    for i in range(16):
+    for i in range(entries.size()):
         if int(entries[i]) != 1:
             whites += 1
             if start < 0:
@@ -84,7 +100,7 @@ static func whites_connected(entries: Array) -> bool:
         if visited.has(here):
             continue
         visited[here] = true
-        for neighbor in _neighbors(here):
+        for neighbor in _neighbors(here, n):
             if int(entries[neighbor]) != 1 and not visited.has(neighbor):
                 stack.append(neighbor)
     return visited.size() == whites
@@ -102,18 +118,43 @@ static func status(level: Dictionary, entries: Array) -> String:
         return "The remaining white squares must stay connected."
     return "Shade duplicate numbers; keep white numbers unique and connected."
 
+# Exhaustive row-major search over shade sets (0 = white, 1 = shaded). A cell
+# is shaded only if its upper and left neighbours are unshaded; a white cell
+# only if no earlier white in its row or column has the same number. Both
+# checks read decided cells only, so pruning is exact. Connectivity is checked
+# on complete sets. Stops once `limit` answers are found.
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
         return 0
-    # Only 4x4 boards: all 65,536 potential shade sets can be verified, and
-    # distinct placements are counted regardless of optional pencil marks.
-    var found: int = 0
+    var n: int = int(level["size"])
     var marks: Array = blank(level)
-    for mask in range(65536):
-        for i in range(16):
-            marks[i] = int((mask >> i) & 1)
-        if complete(level, marks):
-            found += 1
-            if found >= limit:
-                return found
-    return found
+    var found: Array = [0]
+    _search(level, marks, 0, limit, found)
+    return found[0]
+
+static func _search(level: Dictionary, marks: Array, index: int, limit: int, found: Array) -> void:
+    if found[0] >= limit:
+        return
+    var n: int = int(level["size"])
+    var total: int = n * n
+    if index == total:
+        if whites_connected(marks):
+            found[0] += 1
+        return
+    var row: int = int(index / n)
+    var col: int = index % n
+    var can_shade: bool = not (col > 0 and int(marks[index - 1]) == 1) and not (row > 0 and int(marks[index - n]) == 1)
+    if can_shade:
+        marks[index] = 1
+        _search(level, marks, index + 1, limit, found)
+        marks[index] = 0
+    var value: int = int(level["numbers"][index])
+    var clash: bool = false
+    for cc in range(col):
+        if int(marks[row * n + cc]) == 0 and int(level["numbers"][row * n + cc]) == value:
+            clash = true
+    for rr in range(row):
+        if int(marks[rr * n + col]) == 0 and int(level["numbers"][rr * n + col]) == value:
+            clash = true
+    if not clash:
+        _search(level, marks, index + 1, limit, found)

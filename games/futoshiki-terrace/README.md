@@ -6,7 +6,7 @@
 
 Fill a 4×4 Latin grid using 1–4 exactly once in each row and column, while satisfying directional inequalities.
 
-**Controls:** Tap an editable number cell, then one of four large digit buttons. Undo, Erase, Restart and Next are visible. There are **six reproducible small boards**, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
+**Controls:** Tap an editable number cell, then one of four large digit buttons. Undo, Erase, Restart and Next are visible. There are **sixty reproducible 4×4 boards**, ramping from three givens to none, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
 
 ## Run and test
 
@@ -17,6 +17,7 @@ godot --headless --path games/futoshiki-terrace --editor --import --quit
 godot --headless --path games/futoshiki-terrace --script res://tests/test_rules.gd
 godot --headless --path games/futoshiki-terrace --script res://tests/test_progress.gd
 godot --headless --path games/futoshiki-terrace --script res://tests/test_scene.gd
+godot --headless --path games/futoshiki-terrace --script res://tests/test_levels.gd
 ```
 
 **Correctness checked:** One valid solution per authored 4×4 board; no row/column duplicates; all inequalities true. Tests also attempt gameplay via the actual scene, save/resume and malformed-save rejection. Puzzle reference answers are for testing only, not player-validated ratings of difficulty.

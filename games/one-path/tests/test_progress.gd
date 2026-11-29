@@ -36,13 +36,13 @@ func _initialize() -> void:
     Progress.set_level(resumed, 1)
     expect(resumed["level"] == 1 and resumed["path"].is_empty(), "new puzzle has empty route")
     expect(not Progress.can_advance(resumed), "new unsolved level gated")
-    Progress.set_level(resumed, 7)
-    var last: Dictionary = Factory.make(7)
-    for node in Factory.reference_trail(7):
+    Progress.set_level(resumed, Factory.COUNT - 1)
+    var last: Dictionary = Factory.make(Factory.COUNT - 1)
+    for node in Factory.reference_trail(Factory.COUNT - 1):
         expect(Rules.attempt(last, resumed["path"], int(node))["ok"],
             "final level known trail step")
     Progress.record_win(resumed)
-    expect(resumed["unlocked"] == 8 and not Progress.can_advance(resumed),
+    expect(resumed["unlocked"] == Factory.COUNT and not Progress.can_advance(resumed),
         "all levels complete without phantom ninth")
 
     var damaged: Dictionary = resumed.duplicate(true)
@@ -54,7 +54,7 @@ func _initialize() -> void:
 
     expect(Progress.save(resumed), "full completion persisted")
     var restored: Dictionary = Progress.load_saved()
-    expect(restored["level"] == 7 and Rules.complete(last, restored["path"]),
+    expect(restored["level"] == Factory.COUNT - 1 and Rules.complete(last, restored["path"]),
         "completed trail is restored exactly")
     _cleanup()
     print("One Path progression: %d checks, %d failures" % [checks, failures])

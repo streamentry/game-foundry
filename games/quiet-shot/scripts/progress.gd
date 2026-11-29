@@ -2,7 +2,7 @@ extends RefCounted
 ## Minimal persisted progression; unlike source playtest data this contains no PII.
 
 const VERSION: int = 1
-const COUNT: int = 8
+const COUNT: int = 60
 const FILE_PATH: String = "user://quiet_shot_v1.json"
 
 

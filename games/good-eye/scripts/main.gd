@@ -1,22 +1,32 @@
 extends Control
 ## Playable Good Eye experiment. Independent Godot project, no login or network.
 
+const SafeArea = preload("res://scripts/safe_area.gd")
 const Model = preload("res://scripts/game_state.gd")
 const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 const ShapeBoard = preload("res://scripts/shape_board.gd")
+const Motion = preload("res://scripts/motion.gd")
+const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
 const INK = Color("#223D35")
 const MUTED = Color("#52675E")
 const ACCENT = Color("#24786D")
+const ACCENT_HOVER = Color("#1B5E54")
 const CREAM = Color("#EAE3D3")
+const CREAM_HOVER = Color("#E0D6C4")
 const DISABLED = Color("#DFE0D9")
+const SUCCESS = Color("#2E6B45")
+const ERROR = Color("#9E3E40")
 const WHITE = Color("#FFFFFF")
 
 var state: Dictionary = {}
 var board
+var motion := Motion.new()
 var _rng := RandomNumberGenerator.new()
+var reduce_motion_toggle: CheckButton
+var _intro_controls: Array = []
 
 var round_label: Label
 var result_label: Label
@@ -24,7 +34,10 @@ var detail_label: Label
 var status_label: Label
 var cut_button: Button
 var next_button: Button
+var previous_button: Button
 var retry_button: Button
+var share_button: Button
+var levels_button: Button
 var daily_button: Button
 var practice_button: Button
 
@@ -39,8 +52,45 @@ func _ready() -> void:
         state["practice_seed"] = shared_seed
         state["practice_percent"] = -1.0
         Save.write(state)
+    else:
+        # Levels is the first screen on every launch; Practice and Daily are one tap away.
+        state["mode"] = "levels"
+    motion.reduced_motion = _read_reduce_motion()
     _build_view()
+    reduce_motion_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_round()
+
+
+## Player setting, kept separate from round progress: user://settings.json {"reduced_motion": bool}.
+func _read_reduce_motion() -> bool:
+    if not FileAccess.file_exists(SETTINGS_PATH):
+        return false
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+    if file == null:
+        return false
+    var json := JSON.new()
+    if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
+        return false
+    return bool(json.data.get("reduced_motion", false))
+
+
+func _write_reduce_motion(value: bool) -> void:
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+    if file == null:
+        push_warning("Good Eye motion setting could not be saved.")
+        return
+    file.store_string(JSON.stringify({"reduced_motion": value}))
+    file.close()
+
+
+func _on_reduce_motion_toggled(value: bool) -> void:
+    motion.reduced_motion = value
+    _write_reduce_motion(value)
+
+
+func _set_status(text_value: String, is_error: bool = false) -> void:
+    status_label.text = text_value
+    status_label.add_theme_color_override("font_color", ERROR if is_error else MUTED)
 
 
 func _today_utc() -> String:
@@ -92,6 +142,7 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
     _style_button(item, primary)
+    item.pressed.connect(motion.press.bind(item))
     item.pressed.connect(callback)
     return item
 
@@ -102,12 +153,21 @@ func _style_button(item: Button, primary: bool) -> void:
     normal.set_corner_radius_all(14)
     normal.content_margin_left = 8.0
     normal.content_margin_right = 8.0
+    normal.shadow_color = Color(INK, 0.18)
+    normal.shadow_size = 3
+    normal.shadow_offset = Vector2(0, 2)
     item.add_theme_stylebox_override("normal", normal)
 
     var hover: StyleBoxFlat = normal.duplicate()
-    hover.bg_color = Color("#1B5E54") if primary else Color("#E0D6C4")
+    hover.bg_color = ACCENT_HOVER if primary else CREAM_HOVER
     item.add_theme_stylebox_override("hover", hover)
-    item.add_theme_stylebox_override("pressed", hover)
+
+    # Pressed sits lower on the surface: no shadow, a deeper fill.
+    var pressed: StyleBoxFlat = normal.duplicate()
+    pressed.bg_color = ACCENT_HOVER if primary else CREAM_HOVER
+    pressed.shadow_size = 0
+    pressed.shadow_offset = Vector2.ZERO
+    item.add_theme_stylebox_override("pressed", pressed)
 
     var disabled := StyleBoxFlat.new()
     disabled.bg_color = DISABLED
@@ -138,6 +198,7 @@ func _build_view() -> void:
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 
@@ -154,18 +215,20 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("GOOD EYE  /  A SMALL TEST OF JUDGMENT", 12, ACCENT))
+    column.add_child(_label("GOOD EYE  /  A SMALL TEST OF JUDGMENT", 16, ACCENT))
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
     var modes := _row()
     column.add_child(modes)
+    levels_button = _button("Levels", _switch_mode.bind("levels"))
     practice_button = _button("Practice", _switch_mode.bind("practice"))
     daily_button = _button("Daily five", _switch_mode.bind("daily"))
+    modes.add_child(levels_button)
     modes.add_child(practice_button)
     modes.add_child(daily_button)
 
-    round_label = _label("", 14, MUTED)
+    round_label = _label("", 16, MUTED)
     column.add_child(round_label)
 
     board = ShapeBoard.new()
@@ -179,7 +242,7 @@ func _build_view() -> void:
 
     result_label = _label("", 24, INK, true)
     column.add_child(result_label)
-    detail_label = _label("", 14, MUTED, true)
+    detail_label = _label("", 16, MUTED, true)
     column.add_child(detail_label)
 
     var fine_controls := _row()
@@ -208,18 +271,40 @@ func _build_view() -> void:
 
     var secondary_actions := _row()
     column.add_child(secondary_actions)
+    previous_button = _button("Previous level", _previous_level)
     retry_button = _button("Retry shape", _retry_shape)
+    share_button = _button("Share challenge", _share_challenge)
+    secondary_actions.add_child(previous_button)
     secondary_actions.add_child(retry_button)
-    secondary_actions.add_child(_button("Share challenge", _share_challenge))
+    secondary_actions.add_child(share_button)
 
-    status_label = _label("", 13, MUTED, true)
+    status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
-    column.add_child(_label("Practice lets you retry the same shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 14, MUTED))
+
+    reduce_motion_toggle = CheckButton.new()
+    reduce_motion_toggle.text = "Reduce motion"
+    reduce_motion_toggle.accessibility_name = "Reduce motion"
+    reduce_motion_toggle.accessibility_description = "Turns off the small movements and the split animation. Results and controls are unchanged."
+    reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
+    reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
+    reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
+    reduce_motion_toggle.add_theme_color_override("font_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_hover_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
+    reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
+    column.add_child(reduce_motion_toggle)
+    _intro_controls = [levels_button, practice_button, daily_button, move_back, turn_back, turn_forward,
+        move_forward, cut_button, next_button, previous_button, retry_button, share_button]
+
+    column.add_child(_label("Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 16, MUTED))
 
 
 func _load_round() -> void:
-    board.set_round(Factory.make(Model.current_seed(state)))
+    if Model.is_levels(state):
+        board.set_round(Factory.make_level(state["level_index"]))
+    else:
+        board.set_round(Factory.make(Model.current_seed(state)))
     if Model.revealed(state):
         var previous_cut: Array = Model.current_cut(state)
         board.angle_degrees = float(previous_cut[0])
@@ -227,29 +312,52 @@ func _load_round() -> void:
     board.revealed = Model.revealed(state)
     board.queue_redraw()
     _refresh()
+    # Level load or restart: controls rise in reading order. The board is excluded so this
+    # intro never fights the slide_swap used for Next shape.
+    motion.stagger_in(_intro_controls)
 
 
 func _refresh() -> void:
+    var levels: bool = Model.is_levels(state)
     var daily: bool = state["mode"] == "daily"
+    var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
-    if daily:
+    if levels:
+        round_label.text = "LEVEL %d OF %d  •  %d PASSED" % [
+            state["level_index"] + 1, Factory.COUNT, Model.passed_count(state)]
+    elif daily:
         round_label.text = "DAILY  •  ROUND %d OF %d  •  UTC %s" % [
             state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
 
-    _style_button(practice_button, not daily)
+    _style_button(levels_button, levels)
+    _style_button(practice_button, practice)
     _style_button(daily_button, daily)
-    practice_button.add_theme_color_override("font_color", WHITE if not daily else INK)
+    levels_button.add_theme_color_override("font_color", WHITE if levels else INK)
+    practice_button.add_theme_color_override("font_color", WHITE if practice else INK)
     daily_button.add_theme_color_override("font_color", WHITE if daily else INK)
 
     cut_button.disabled = finished
-    next_button.disabled = not finished or (daily and Model.daily_complete(state))
-    retry_button.disabled = daily or not finished
+    if levels:
+        next_button.disabled = not Model.can_advance(state)
+        previous_button.disabled = not Model.can_go_back(state)
+        retry_button.disabled = not finished
+    else:
+        next_button.disabled = not finished or (daily and Model.daily_complete(state))
+        retry_button.disabled = daily or not finished
+        previous_button.disabled = true
+    previous_button.visible = levels
+    share_button.visible = not levels
+    next_button.text = "Next level" if levels else "Next shape"
+    next_button.accessibility_name = next_button.text
 
     if not finished:
         result_label.text = "Your cut is ready"
-        detail_label.text = "The exact split appears after the cut."
+        if levels:
+            detail_label.text = "Target: within %.1f points of an even split. The exact split appears after the cut." % Model.current_target(state)
+        else:
+            detail_label.text = "The exact split appears after the cut."
         _update_aim_feedback()
         return
 
@@ -257,34 +365,52 @@ func _refresh() -> void:
     var error: float = absf(50.0 - pct)
     result_label.text = "A  %.1f%%    /    B  %.1f%%" % [pct, 100.0 - pct]
     detail_label.text = "%.1f points from perfect  •  Eye score %.1f / 100" % [error, 100.0 - 2.0 * error]
-    if daily and Model.daily_complete(state):
-        status_label.text = "Daily five complete. Average score %.1f / 100. Come back tomorrow." % Model.average_daily_score(state)
+    if levels:
+        _refresh_level_result(error)
+    elif daily and Model.daily_complete(state):
+        _set_status("Daily five complete. Average score %.1f / 100. Come back tomorrow." % Model.average_daily_score(state))
     elif daily:
-        status_label.text = "First attempt saved. Ready for the next shape?"
+        _set_status("First attempt saved. Ready for the next shape?")
     else:
-        status_label.text = "Try the same shape again, or move on."
+        _set_status("Try the same shape again, or move on.")
+
+
+func _refresh_level_result(error: float) -> void:
+    var index: int = state["level_index"]
+    var target: float = Model.current_target(state)
+    if error <= target:
+        if index < Factory.COUNT - 1:
+            _set_status("Passed. Level %d is unlocked." % (index + 2))
+        else:
+            _set_status("Passed. That was the last level. All %d are open." % Factory.COUNT)
+        detail_label.text += "  •  Target %.1f: passed" % target
+    elif Model.level_passed(state, index):
+        _set_status("This try missed the target, but the level stays passed. Retry to practice.")
+    else:
+        _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
 
 
 func _update_aim_feedback() -> void:
     if status_label == null or state.is_empty() or Model.revealed(state):
         return
-    if state["mode"] == "daily":
-        status_label.text = "Adjust the line before your first cut."
+    if state["mode"] == "daily" or Model.is_levels(state):
+        _set_status("Adjust the line, then cut. Retry after the result to try again." if Model.is_levels(state)
+            else "Adjust the line before your first cut.")
         return
 
     var calculation: Dictionary = board.measure()
     if not calculation.get("valid", false):
-        status_label.text = "Keep the line crossing the shape."
+        _set_status("Keep the line crossing the shape.", true)
         return
 
     var percent_a: float = float(calculation["percent_a"])
     var error: float = absf(50.0 - percent_a)
     if error <= 2.0:
-        status_label.text = "Almost even. Cut when you're ready."
+        _set_status("Almost even. Cut when you're ready.")
     elif percent_a > 50.0:
-        status_label.text = "A side is larger. Try Move + to bring it closer to half."
+        _set_status("A side is larger. Try Move + to bring it closer to half.")
     else:
-        status_label.text = "B side is larger. Try Move − to bring it closer to half."
+        _set_status("B side is larger. Try Move − to bring it closer to half.")
 
 
 func _cut_shape() -> void:
@@ -292,21 +418,33 @@ func _cut_shape() -> void:
         return
     var calculation: Dictionary = board.measure()
     if not calculation.get("valid", false):
-        status_label.text = "Move the line so it crosses the shape and try again."
+        _set_status("Move the line so it crosses the shape and try again.", true)
+        motion.shake(board)
         return
     if Model.record_cut(state, float(calculation["percent_a"]), board.angle_degrees, board.offset):
         board.revealed = true
+        board.reveal_split(0.0 if motion.reduced_motion else Motion.SWEEP_MS / 1000.0)
         board.queue_redraw()
+        var error: float = absf(50.0 - float(calculation["percent_a"]))
+        # Celebrate only a near-perfect cut (eye score 98+), never every result.
+        if error <= 1.0:
+            motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, PAPER])
         _persist()
         _refresh()
 
 
 func _move(amount: float) -> void:
+    var before: float = board.offset
     board.move_line(amount)
+    if board.offset != before:
+        motion.pop(board, 0.4)
 
 
 func _rotate(degrees: float) -> void:
+    var before: float = board.angle_degrees
     board.rotate_line(degrees)
+    if board.angle_degrees != before:
+        motion.pop(board, 0.4)
 
 
 func _switch_mode(mode: String) -> void:
@@ -319,6 +457,14 @@ func _next_shape() -> void:
     if Model.advance(state, _random_seed()):
         _persist()
         _load_round()
+        motion.slide_swap(board, 1)
+
+
+func _previous_level() -> void:
+    if Model.level_previous(state):
+        _persist()
+        _load_round()
+        motion.slide_swap(board, -1)
 
 
 func _retry_shape() -> void:
@@ -348,13 +494,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.keycode:
         KEY_LEFT:
-            board.rotate_line(-10.0)
+            _rotate(-10.0)
         KEY_RIGHT:
-            board.rotate_line(10.0)
+            _rotate(10.0)
         KEY_UP:
-            board.move_line(-0.03)
+            _move(-0.03)
         KEY_DOWN:
-            board.move_line(0.03)
+            _move(0.03)
         KEY_ENTER, KEY_KP_ENTER:
             _cut_shape()
         _:

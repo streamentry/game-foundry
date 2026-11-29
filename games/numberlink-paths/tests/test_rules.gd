@@ -32,7 +32,7 @@ func _initialize() -> void:
 
     var first_board: Dictionary = Factory.make(0)
     var reference: Array = Factory.reference_solution(0)
-    expect(Rules.neighbors(0).has(1) and not Rules.neighbors(0).has(5),
+    expect(Rules.neighbors(0, 4).has(1) and not Rules.neighbors(0, 4).has(5),
         "Numberlink routes must move orthogonally only")
     var broken: Array = reference.duplicate()
     broken[4] = 0

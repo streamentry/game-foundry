@@ -1,0 +1,8 @@
+{
+ "lang": "de",
+ "status": "machine translation — native review pending",
+ "subtitle": "Zahlenpfad-Rätsel",
+ "keywords": "Hidoku,Zahlenpfad,Kette,aufeinanderfolgend,Reihenfolge,Gitter,Logik,Rätsel",
+ "short_description": "Setze die Zahlen als Kette, in der jede Zahl die nächste berührt.",
+ "description": "Setze die Zahlen 1 bis zur letzten Zahl jedes Rätsels jeweils genau einmal auf Gitter von 4×4 bis 6×6, sodass sich jedes aufeinanderfolgende Paar waagerecht, senkrecht oder diagonal berührt. Die bereits vorgegebenen Zahlen müssen an ihrem Platz bleiben.\n\nTippe auf ein bearbeitbares Feld und wähle auf dem Ziffernblock eine Zahl. „Löschen“ leert ein Feld.\n\n60 eigens entworfene Rätsel, jedes wird durch das Lösen des vorherigen freigeschaltet. Rückgängig und Neustart sind jederzeit verfügbar, es gibt keinen Timer, und dein Fortschritt wird auf diesem Gerät gespeichert. Funktioniert offline. Keine Werbung, kein Konto, keine Datenerfassung."
+}

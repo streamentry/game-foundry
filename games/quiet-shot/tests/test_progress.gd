@@ -33,13 +33,13 @@ func _initialize() -> void:
     expect(s["level"] == 1 and s["attempts"] == 0 and s["angle"] == -45.0,
         "next board resets its aiming state")
     expect(not Progress.can_advance(s, false), "later unsolved board remains gated")
-    Progress.set_level(s, 7)
+    Progress.set_level(s, Progress.COUNT - 1)
     Progress.register_shot(s, true)
-    expect(s["unlocked"] == 8 and not Progress.can_advance(s, true),
+    expect(s["unlocked"] == Progress.COUNT and not Progress.can_advance(s, true),
         "final board ends cleanly")
     expect(Progress.save(s), "atomic local save")
     var restored: Dictionary = Progress.load_saved()
-    expect(restored["level"] == 7 and restored["unlocked"] == 8, "progress survives restart")
+    expect(restored["level"] == Progress.COUNT - 1 and restored["unlocked"] == Progress.COUNT, "progress survives restart")
     expect(restored["attempts"] == 1, "attempts survive restart")
     var invalid: Dictionary = s.duplicate(true)
     invalid["angle"] = INF

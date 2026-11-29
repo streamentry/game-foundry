@@ -1,6 +1,6 @@
 # Shikaku Garden — an original rectangle-logic playtest
 
-**Status:** a standalone Godot **4.7.2 stable** prototype, not a launched game. Based on generic Shikaku mathematical rules; eight original numbered boards were generated and audited for exactly one full solution.
+**Status:** a standalone Godot **4.7.2 stable** prototype, not a launched game. Based on generic Shikaku mathematical rules; sixty original numbered boards, from 4×4 to 7×7, were generated and audited for exactly one full solution.
 
 ## Play
 
@@ -21,7 +21,7 @@ godot --headless --path games/shikaku-garden --script res://tests/test_progress.
 godot --headless --path games/shikaku-garden --script res://tests/test_scene.gd
 ```
 
-The tests verify **eight exact-cover unique solutions**, playable reference rectangles, invalid moves, save/resume and the actual screen. [Shikaku Garden Web Playtest](../../.github/workflows/shikaku-garden-preview.yml) exports the single-threaded WebGL2 build as a downloadable GitHub Actions artifact; it does not publish a website. Extract and serve the artifact using `python3 -m http.server 8000`, then open `http://localhost:8000`.
+The tests verify **sixty exact-cover unique solutions**, with no board repeated under rotation or reflection, playable reference rectangles, invalid moves, save/resume and the actual screen. [Shikaku Garden Web Playtest](../../.github/workflows/shikaku-garden-preview.yml) exports the single-threaded WebGL2 build as a downloadable GitHub Actions artifact; it does not publish a website. Extract and serve the artifact using `python3 -m http.server 8000`, then open `http://localhost:8000`.
 
 
 

@@ -2,9 +2,8 @@ extends RefCounted
 ## Local-only JSON state, validated before rendering, atomic file rename.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
-const VERSION: int = 1
-const FILE_PATH: String = "user://numberlink_paths_v1.json"
-const MAX_VALUE: int = 2
+const VERSION: int = 2
+const FILE_PATH: String = "user://numberlink_paths_v2.json"
 
 static func fresh() -> Dictionary:
     return {"version":VERSION,"level":0,"unlocked":1,
@@ -61,7 +60,7 @@ static func set_level(state:Dictionary,index:int)->void:
 static func update(state:Dictionary,index:int,new_value:int)->bool:
     var board:Dictionary=Factory.make(int(state["level"]))
     var original:Array=Rules.blank(board)
-    if index<0 or index>=original.size() or new_value<0 or new_value>MAX_VALUE:
+    if index<0 or index>=original.size() or new_value<0 or new_value>Rules.pair_count(board):
         return false
     if int(original[index])!=0:
         return false
