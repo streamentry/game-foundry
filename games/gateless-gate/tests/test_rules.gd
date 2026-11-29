@@ -1,15 +1,11 @@
 extends SceneTree
-## Rules checks for The Gateless Gate: paradox solutions, goal-seeking traps,
-## stillness timing, invalid input, hints and determinism.
+## Rules checks for The Gateless Gate: each koan feature, refusals and attempts,
+## stillness progress, pace, hints, invalid input, determinism, and the twist policy
+## comparison per level (goal-seeking policy against letting-go policy).
 
 const Rules = preload("res://scripts/rules.gd")
 const RoomData = preload("res://scripts/room_data.gd")
-
-## Presses a player can make in the search: everything except SIT. Time passes
-## only through the wait_time verb, which is a full WAIT_NORMAL of stillness.
-const MOVE_VERBS: Array = ["up", "down", "left", "right"]
-const NON_SIT_VERBS: Array = ["up", "down", "left", "right", "put_down", "open_chest",
-	"close_chest", "wait_time"]
+const Search = preload("res://tests/room_search.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -22,12 +18,36 @@ func expect(ok: bool, what: String) -> void:
 		push_error("FAIL: " + what)
 
 
-func _play(index: int, steps: Array, slow: bool = false) -> Dictionary:
-	var state: Dictionary = Rules.new_room(index, slow)
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_check_structure()
+	_check_gate()
+	_check_return()
+	_check_stillness()
+	_check_echoes()
+	_check_mirror()
+	_check_rotate()
+	_check_key()
+	_check_chest()
+	_check_guardian()
+	_check_invalid_input()
+	_check_hints()
+	_check_pace()
+	_check_determinism()
+	_check_twist_policies()
+	print("Gateless Gate rules: %d checks, %d failures" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _play(index: int, steps: Array, gentle: bool = false) -> Dictionary:
+	var state: Dictionary = Rules.new_room(index, gentle)
 	var refused: int = 0
 	for step in steps:
 		var verb: String = str(step[0])
-		if verb == "step":
+		if verb == "tick":
 			state = Rules.step(state, float(step[1]))
 			continue
 		var arg: Variant = step[1] if step.size() > 1 else null
@@ -38,361 +58,215 @@ func _play(index: int, steps: Array, slow: bool = false) -> Dictionary:
 	return {"state": state, "refused": refused}
 
 
-func _solved(index: int, steps: Array) -> bool:
-	return Rules.is_solved(_play(index, steps)["state"])
-
-
-func _paradox_sequences() -> Array:
-	return [
-		[["down"], ["up"], ["up"]],
-		[["right"], ["right"], ["put_down"], ["sit"], ["up"], ["up"], ["up"], ["up"]],
-		[["step", 6.0], ["right"], ["right"], ["right"], ["right"], ["up"], ["up"], ["up"], ["up"]],
-		[["step", 1.0], ["sit"], ["up"], ["up"], ["up"], ["up"], ["right"], ["right"], ["right"], ["right"]],
-		[["down"], ["right"], ["right"], ["up"], ["up"], ["up"], ["up"]],
-		[["down"], ["down"]],
-	]
-
-
-func _goal_sequences() -> Array:
-	return [
-		[["up"], ["up"], ["up"]],
-		[["right"], ["right"], ["up"], ["up"], ["up"], ["up"]],
-		[["right"], ["step", 1.0], ["up"], ["step", 1.0], ["right"], ["step", 1.0], ["up"],
-			["step", 1.0], ["right"], ["step", 1.0], ["up"], ["step", 1.0], ["right"],
-			["step", 1.0], ["up"]],
-		[["right"], ["right"], ["right"], ["right"], ["up"], ["up"], ["up"], ["up"]],
-		[["open_chest"], ["down"], ["right"], ["right"], ["up"], ["up"], ["up"], ["up"]],
-		[["left"], ["left"], ["up"], ["up"], ["right"], ["right"], ["right"], ["right"],
-			["down"], ["down"]],
-	]
-
-
-func _apply_verb(state: Dictionary, verb: String) -> Dictionary:
-	if verb == "wait_time":
-		return Rules.act(Rules.step(state, Rules.WAIT_NORMAL), "wait")
-	return Rules.act(state, verb)
-
-
-func _state_key(state: Dictionary) -> String:
-	return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [state["pos"], state["held"], state["staff"],
-		state["guardian"], state["mirror_off"], state["gate_open"], state["revealed"],
-		state["chest_open"], state["left_chest"], state["bowed"]]
-
-
-## Breadth-first search over every reachable player state from `start`, using only
-## `verbs`. Returns the cells the figure can stand on, the number of distinct states,
-## and the shortest verb list that solves the room (empty when no route does).
-func _search(start: Dictionary, verbs: Array) -> Dictionary:
-	var seen: Dictionary = {_state_key(start): true}
-	var cells: Dictionary = {start["pos"]: true}
-	var queue: Array = [{"state": start, "path": []}]
-	var head: int = 0
-	while head < queue.size():
-		var node: Dictionary = queue[head]
-		head += 1
-		for verb in verbs:
-			var next: Dictionary = _apply_verb(node["state"], str(verb))["state"]
-			var key: String = _state_key(next)
-			if seen.has(key):
-				continue
-			seen[key] = true
-			var path: Array = node["path"] + [verb]
-			cells[next["pos"]] = true
-			if Rules.is_solved(next):
-				return {"cells": cells, "states": seen.size(), "solved_path": path}
-			queue.append({"state": next, "path": path})
-	return {"cells": cells, "states": seen.size(), "solved_path": []}
-
-
-func _words(verbs: Array) -> String:
-	var text: String = ""
-	for verb in verbs:
-		text += str(verb) + " "
-	return text.strip_edges()
-
-
-func _initialize() -> void:
-	_check_structure()
-	_check_gate_room()
-	_check_guardian_room()
-	_check_stillness_room()
-	_check_mirror_room()
-	_check_all_rooms()
-	_check_chest_room()
-	_check_entrance_room()
-	_check_invalid_input()
-	_check_clock_and_hints()
-	_check_sequences()
-	print("Gateless Gate rules: %d checks, %d failures" % [checks, failures])
-	quit(0 if failures == 0 else 1)
-
-
 func _check_structure() -> void:
-	expect(Rules.room_count() == 6, "six rooms in the gate")
-	expect(RoomData.count() == Rules.room_count(), "room data and rules agree on count")
-	var all_start_ok: bool = true
-	var all_exit_ok: bool = true
+	expect(Rules.room_count() == 24, "twenty-four rooms")
+	expect(Rules.new_room(99)["room"] == 23, "room index clamps high")
+	expect(Rules.new_room(-3)["room"] == 0, "room index clamps low")
 	for index in range(Rules.room_count()):
 		var state: Dictionary = Rules.new_room(index)
-		all_start_ok = all_start_ok and state["pos"] == state["start"] and not bool(state["solved"])
-		var exit_cell: Vector2i = state["exit"]
-		all_exit_ok = all_exit_ok and exit_cell.x >= 0 and exit_cell.y >= 0 \
-			and exit_cell.x < RoomData.SIZE and exit_cell.y < RoomData.SIZE \
-			and not state["walls"].has(exit_cell) and not state["mirror_walls"].has(exit_cell)
-	expect(all_start_ok, "every room starts unsolved at its start cell")
-	expect(all_exit_ok, "every exit is on the board and not inside a wall")
-	expect(Rules.new_room(3)["mirror_walls"].size() == 5, "the mirror room has its reflected wall line")
-	expect((Rules.new_room(0)["mirror_walls"] as Array).is_empty(), "only the mirror room has reflected walls")
-	expect(Rules.new_room(99)["room"] == 5, "room index clamps high")
-	expect(Rules.new_room(-3)["room"] == 0, "room index clamps low")
+		expect(state["pos"] == state["start"] and not Rules.is_solved(state),
+			"room %d starts unsolved at its start" % (index + 1))
+	expect(Rules.mirror_active(Rules.new_room(5)), "mirror room starts with the glass up")
+	expect(not Rules.mirror_active(Rules.new_room(0)), "gate room has no glass")
 
 
-func _check_gate_room() -> void:
-	expect(not _solved(0, _goal_sequences()[0]), "gate: pushing at the gate does not solve it")
-	var refused: int = _play(0, _goal_sequences()[0])["refused"]
-	expect(refused == 3, "gate: each push at the shut gate is refused")
-	expect(_solved(0, _paradox_sequences()[0]), "gate: walk away, step back, pass solves it")
-	expect(_play(0, _paradox_sequences()[0])["refused"] == 0, "gate: paradox has no refused step")
-	expect(_solved(0, [["left"], ["right"], ["up"]]), "gate: a sideways walk away also opens it")
-	expect(bool(_play(0, [["down"]])["state"]["gate_open"]),
-		"gate: stepping away opens the gate")
-	expect(bool(_play(0, [["down"], ["up"]])["state"]["gate_open"]),
-		"gate: standing next to the gate keeps it open")
-	var approach: Dictionary = _play(0, [["down"], ["left"], ["up"]])["state"]
-	expect(not bool(approach["gate_open"]), "gate: walking back toward it from afar closes it")
-	var closed_walk: Dictionary = _play(0, [["down"], ["left"], ["up"], ["right"], ["up"]])
-	expect(not Rules.is_solved(closed_walk["state"]) and closed_walk["refused"] == 1,
-		"gate: a closed gate refuses the final step after an approach")
+func _check_gate() -> void:
+	var shut: Dictionary = _play(0, [["up"]])
+	expect(not bool(shut["state"]["solved"]) and shut["refused"] == 1, "gate: pushing at the shut gate is refused")
+	expect(int(shut["state"]["failures"]) == 1, "gate: a refused push at the gate counts as an attempt")
+	expect(bool(_play(0, [["down"]])["state"]["gate_open"]), "gate: walking away opens it")
+	expect(bool(_play(0, [["down"], ["up"]])["state"]["gate_open"]), "gate: standing near it keeps it open")
+	var closing: Dictionary = _play(0, [["down"], ["left"], ["up"]])["state"]
+	expect(not bool(closing["gate_open"]), "gate: approaching from two squares away closes it")
+	expect(Rules.is_solved(_play(0, [["down"], ["up"], ["up"]])["state"]), "gate: walk away, return, pass")
 
 
-func _check_guardian_room() -> void:
-	var grasp: Dictionary = _play(1, [["right"], ["right"]])["state"]
-	expect(grasp["held"] == "staff", "guardian: stepping onto the staff picks it up")
-	expect(not _solved(1, _goal_sequences()[1]), "guardian: grasping and pushing does not solve it")
-	expect(_play(1, _goal_sequences()[1])["refused"] == 4,
-		"guardian: every push while holding the staff is refused")
-	expect(not bool(_play(1, [["right"], ["right"], ["sit"]])["state"]["bowed"]),
-		"guardian: sitting while holding the staff does not bow the guardian")
-	var lowered: Dictionary = _play(1, [["right"], ["right"], ["put_down"], ["up"], ["up"]])["state"]
-	expect(Vector2i(lowered["pos"]) == Vector2i(2, 3), "guardian: put down alone still stops at the guardian")
-	expect(not Rules.is_solved(lowered), "guardian: putting the staff down alone is not enough")
-	var bowed: Dictionary = _play(1, [["right"], ["right"], ["put_down"], ["sit"]])["state"]
-	expect(bool(bowed["bowed"]) and bowed["guardian"] == Rules.NONE,
-		"guardian: put down, then sit, makes it bow aside")
-	expect(_solved(1, _paradox_sequences()[1]), "guardian: put down and sit solves it")
-	expect(_play(1, _paradox_sequences()[1])["refused"] == 0, "guardian: paradox has no refused step")
-	var first: Dictionary = _play(1, _paradox_sequences()[1])["state"]
-	var second: Dictionary = _play(1, _paradox_sequences()[1])["state"]
-	expect(first == second, "guardian: same actions give the same state")
+func _check_return() -> void:
+	var first: Dictionary = _play(1, [["up"]])["state"]
+	expect(not bool(first["returned"]), "return: leaving the start is not yet a return")
+	var back: Dictionary = _play(1, [["down"], ["up"]])["state"]
+	expect(bool(back["returned"]), "return: stepping back onto the start counts")
+	expect(not Rules.exit_open(_play(1, [["up"], ["up"]])["state"]), "return: the way stays shut without a return")
 
 
-func _check_stillness_room() -> void:
+func _check_stillness() -> void:
+	expect(not bool(_play(2, [["tick", 5.9]])["state"]["revealed"]), "stillness: 5.9 seconds is not enough")
+	expect(bool(_play(2, [["tick", 6.0]])["state"]["revealed"]), "stillness: six idle seconds reveal the way")
+	expect(bool(_play(2, [["tick", 6.0], ["right"]])["state"]["revealed"]), "stillness: the reveal stays once it happens")
 	var fight: Array = []
 	for verb in ["right", "up", "right", "up", "right", "up", "right", "up"]:
 		fight.append([verb])
-		fight.append(["step", 1.0])
-	var fought: Dictionary = _play(2, fight)["state"]
-	expect(not bool(fought["revealed"]) and not Rules.is_solved(fought),
-		"stillness: pressing every second never reveals the way")
-	expect(not _solved(2, _goal_sequences()[2]), "stillness: searching the open exit is refused")
-	expect(not bool(_play(2, [["step", 5.9]])["state"]["revealed"]), "stillness: 5.9 seconds is not enough")
-	expect(bool(_play(2, [["step", 3.0], ["wait"], ["step", 3.0]])["state"]["revealed"]),
-		"stillness: WAIT does not reset the count")
-	expect(bool(_play(2, [["step", 3.0], ["fly"], ["step", 3.0]])["state"]["revealed"]),
-		"stillness: an unknown press does not reset the count")
-	expect(bool(_play(2, [["step", 3.0], ["left"], ["step", 3.0]])["state"]["revealed"]),
-		"stillness: a refused wall press does not reset the count")
-	expect(not bool(_play(2, [["step", 5.0], ["right"], ["step", 5.0]])["state"]["revealed"]),
-		"stillness: a real move starts the count again")
-	expect(not bool(_play(2, [["step", 6.0]], true)["state"]["revealed"]),
-		"stillness: slow pace asks for longer stillness")
-	expect(_solved(2, _paradox_sequences()[2]), "stillness: stillness reveals the way, then it is walked")
-	expect(bool(_play(2, [["step", 6.0]])["state"]["revealed"]) and _play(2, [["step", 6.0]])["refused"] == 0,
-		"stillness: reveal stays latched and costs no refusal")
+		fight.append(["tick", 1.0])
+	expect(not bool(_play(2, fight)["state"]["revealed"]), "stillness: pressing every second never reveals the way")
+	var wait_only: Dictionary = _play(2, [["tick", 3.0], ["wait"], ["tick", 3.0]])["state"]
+	expect(bool(wait_only["revealed"]), "stillness: WAIT does not reset the count")
+	var refused_tap: Dictionary = _play(2, [["tick", 3.0], ["left"], ["tick", 3.0]])["state"]
+	expect(bool(refused_tap["revealed"]), "stillness: a refused wall press does not reset the count")
+	var moved: Dictionary = _play(2, [["tick", 5.0], ["right"], ["tick", 5.0]])["state"]
+	expect(not bool(moved["revealed"]), "stillness: an accepted move starts the count again")
+	var gentle: Dictionary = _play(2, [["tick", 4.0]], true)["state"]
+	expect(bool(gentle["revealed"]), "stillness: gentle pace needs less stillness")
+	var last: float = -1.0
+	var rises: bool = true
+	var idle: Dictionary = Rules.new_room(2)
+	for _tick in range(5):
+		idle = Rules.step(idle, 1.0)
+		var fraction: float = Rules.still_fraction(idle)
+		rises = rises and fraction > last
+		last = fraction
+	expect(rises, "stillness: the ring fills while idle")
+	var reset: Dictionary = Rules.act(idle, "right")["state"]
+	expect(Rules.still_fraction(reset) == 0.0, "stillness: an accepted press empties the ring")
+	expect(not Rules.has_kind(Rules.new_room(0), "stillness") and Rules.still_fraction(Rules.new_room(0)) == 0.0,
+		"stillness: rooms without idle time show no ring")
+	expect(Rules.seconds_left(Rules.new_room(2)) == Rules.WAIT_STANDARD, "stillness: the full count shows before any idle time")
 
 
-func _check_mirror_room() -> void:
-	expect(not _solved(3, _goal_sequences()[3]), "mirror: pressing the obvious way does not solve it")
-	expect(_play(3, _goal_sequences()[3])["refused"] == 8, "mirror: every obvious press is reversed into a wall")
-	var manual: Dictionary = Rules.new_room(3)
+func _check_echoes() -> void:
+	var first: Dictionary = _play(8, [["right"]])["state"]
+	expect(bool(first["echo_loud"]), "echoes: a move makes the room loud")
+	var blocked: Dictionary = _play(8, [["right"], ["right"], ["right"]])
+	expect(int(blocked["refused"]) == 2 and Vector2i(blocked["state"]["pos"]) == Vector2i(1, 2),
+		"echoes: a crowded square refuses entry while loud")
+	var passed: Dictionary = _play(8, [["right"], ["tick", 1.0], ["right"]])["state"]
+	expect(Vector2i(passed["pos"]) == Vector2i(2, 2), "echoes: idle time quiets the crowd and lets you through")
+
+
+func _check_mirror() -> void:
+	var manual: Dictionary = Rules.new_room(5)
 	manual["pos"] = Vector2i(2, 4)
 	expect(Vector2i(Rules.act(manual, "right")["state"]["pos"]) == Vector2i(1, 4),
-		"mirror: right moves the figure left while the mirror holds")
-	var facing_glass: Dictionary = Rules.new_room(3)
-	facing_glass["pos"] = Vector2i(0, 3)
-	var glass_refusal: Dictionary = Rules.act(facing_glass, "down")
-	expect(not bool(glass_refusal["ok"]) and str(glass_refusal["reason"]).find("glass") != -1,
-		"mirror: a press into the reflected wall is refused and says the glass shows it")
-	expect(not bool(Rules.act(_play(3, [["up"]])["state"], "sit")["ok"]),
-		"mirror: sitting straight after a press is refused")
-	expect(_play(3, [["up"], ["sit"]])["refused"] == 2, "mirror: a sit that comes too soon is refused")
-	_check_mirror_hold()
-	var rested: Dictionary = _play(3, [["step", 1.0], ["sit"]])["state"]
-	expect(bool(rested["mirror_off"]) and not Rules.mirror_active(rested),
-		"mirror: stopping and sitting clears the glass")
-	expect(Rules.blocking_walls(rested).is_empty(), "mirror: sitting clears the reflected wall with it")
-	expect(Vector2i(Rules.act(rested, "right")["state"]["pos"]) == Vector2i(1, 4),
-		"mirror: after sitting, right moves the figure right")
-	_check_mirror_straight_path(rested)
-	expect(_solved(3, _paradox_sequences()[3]), "mirror: rest, sit, then walk straight solves it")
-	expect(_play(3, _paradox_sequences()[3])["refused"] == 0, "mirror: paradox has no refused step")
+		"mirror: right moves the figure left while the glass is up")
+	var facing: Dictionary = Rules.new_room(5)
+	facing["pos"] = Vector2i(0, 3)
+	var glass_block: Dictionary = Rules.act(facing, "down")
+	expect(not bool(glass_block["ok"]) and str(glass_block["reason"]).find("glass") != -1,
+		"mirror: a press into the glass wall is refused and says so")
+	expect(int(glass_block["state"]["failures"]) == 1, "mirror: a glass refusal counts as an attempt")
+	expect(not bool(Rules.act(_play(5, [["up"]])["state"], "sit")["ok"]), "mirror: sitting straight after a press is refused")
+	expect(bool(_play(5, [["tick", 1.0], ["sit"]])["state"]["mirror_off"]),
+		"mirror: rest, then sit, clears the glass")
+	var cleared: Dictionary = _play(5, [["tick", 1.0], ["sit"]])["state"]
+	expect(Rules.blocking_walls(cleared).is_empty(), "mirror: sitting clears the glass wall with it")
+	expect(Vector2i(Rules.act(cleared, "right")["state"]["pos"]) == Vector2i(1, 4),
+		"mirror: after sitting, right moves right")
 
 
-## While the glass is up, the exit is unreachable by any press except SIT.
-func _check_mirror_hold() -> void:
-	var start: Dictionary = Rules.new_room(3)
-	var exit_cell: Vector2i = start["exit"]
-	expect(Rules.mirror_active(start), "mirror: the glass is up when the room opens")
-	expect(Rules.blocking_walls(start).size() == 5 and Rules.blocking_walls(start).has(Vector2i(2, 2)),
-		"mirror: the reflected wall line runs across the room while the glass is up")
-	expect(not start["mirror_walls"].has(exit_cell), "mirror: the exit itself is not part of the reflected wall")
-	var moves_only: Dictionary = _search(start, MOVE_VERBS)
-	expect(not (moves_only["cells"] as Dictionary).has(exit_cell) and (moves_only["solved_path"] as Array).is_empty(),
-		"mirror: moves alone never reach the exit while the glass is up")
-	var held_back: Dictionary = _search(start, NON_SIT_VERBS)
-	expect(not (held_back["cells"] as Dictionary).has(exit_cell),
-		"mirror: no sequence of moves, puts, chests or waiting reaches the exit")
-	expect((held_back["solved_path"] as Array).is_empty(), "mirror: no sequence without SIT passes the room")
-	var lower_rows_only: bool = true
-	for cell in (held_back["cells"] as Dictionary).keys():
-		lower_rows_only = lower_rows_only and Vector2i(cell).y >= 3
-	expect(lower_rows_only and (held_back["cells"] as Dictionary).size() == 10,
-		"mirror: while the glass is up the figure is confined to the lower two rows")
-	print("mirror room, glass up: %d states, %d reachable cells, exit reachable: false" % [
-		int(held_back["states"]), (held_back["cells"] as Dictionary).size()])
+func _check_rotate() -> void:
+	var turned: Dictionary = _play(6, [["right"], ["right"]])
+	expect(int(turned["refused"]) == 1 and Vector2i(turned["state"]["pos"]) == Vector2i(1, 4),
+		"rotate: after one step the same press turns and meets the edge")
+	var rotated: Dictionary = _play(6, [["tick", 0.5]])["state"]
+	expect(bool(rotated["rotating"]), "rotate: the floor keeps turning until sitting")
+	var still: Dictionary = _play(6, [["sit"], ["right"]])["state"]
+	expect(not bool(still["rotating"]) and Vector2i(still["pos"]) == Vector2i(1, 4),
+		"rotate: sitting stops the turning, so a press goes where it points")
 
 
-## After SIT the glass and its wall are gone; the shortest route is eight straight steps.
-func _check_mirror_straight_path(rested: Dictionary) -> void:
-	var straight: Dictionary = _search(rested, MOVE_VERBS)
-	var path: Array = straight["solved_path"]
-	var only_up_and_right: bool = true
-	for verb in path:
-		only_up_and_right = only_up_and_right and (verb == "up" or verb == "right")
-	expect(path.size() == 8 and only_up_and_right,
-		"mirror: after sitting, the shortest route is eight straight up and right steps")
-	var replay: Dictionary = rested
-	var all_accepted: bool = true
-	for verb in path:
-		var moved: Dictionary = Rules.act(replay, str(verb))
-		all_accepted = all_accepted and bool(moved["ok"])
-		replay = moved["state"]
-	expect(all_accepted and Rules.is_solved(replay), "mirror: replaying that straight route solves the room")
+func _check_key() -> void:
+	var picked: Dictionary = _play(7, [["right"], ["right"]])["state"]
+	expect(String(picked["held"]) == "key" and picked["key"] == Rules.NONE, "key: stepping onto it picks it up")
+	var carried: Dictionary = _play(7, [["right"], ["right"], ["up"], ["up"], ["up"], ["up"]])["state"]
+	expect(not Rules.exit_open(carried), "key: carrying it to the pad does not open the way")
+	var dropped: Dictionary = _play(7, [["right"], ["right"], ["up"], ["up"], ["up"], ["up"], ["put_down"]])["state"]
+	expect(Vector2i(dropped["key"]) == Vector2i(2, 0) and String(dropped["held"]) == "",
+		"key: putting it down on the pad leaves it there")
+	expect(Rules.exit_open(dropped), "key: a key that lies on the pad opens the way")
+	expect(not bool(Rules.act(Rules.new_room(7), "put_down")["ok"]), "key: putting down with empty hands is refused")
 
 
-## Every room, goal-seeking presses only (never SIT). The expected column is the
-## designed koan route: the gate's walk away, the stillness wait, the chest left shut,
-## and the way back in. Rooms guardian and mirror must stay closed without SIT.
-func _check_all_rooms() -> void:
-	var expected_reachable: Array = [true, false, true, false, true, true]
-	for index in range(Rules.room_count()):
-		var start: Dictionary = Rules.new_room(index)
-		var found: Dictionary = _search(start, NON_SIT_VERBS)
-		var path: Array = found["solved_path"]
-		var reached: bool = not path.is_empty()
-		print("room %d (%s): %d states, exit reachable without SIT: %s, shortest: %s" % [
-			index + 1, RoomData.definition(index)["name"], int(found["states"]), str(reached), _words(path)])
-		expect(reached == bool(expected_reachable[index]),
-			"room %d: goal-seeking presses without SIT match the designed route" % (index + 1))
-	var still: Dictionary = _search(Rules.new_room(2), MOVE_VERBS)
-	expect((still["solved_path"] as Array).is_empty(),
-		"stillness: moves alone, with no time passing, never reveal the way")
-
-
-func _check_chest_room() -> void:
-	expect(not _solved(4, _goal_sequences()[4]), "chest: opening the chest and leaving does not solve it")
-	expect(_play(4, _goal_sequences()[4])["refused"] == 1, "chest: the exit is refused after opening")
-	expect(_solved(4, _paradox_sequences()[4]), "chest: leave the lid shut, then walk out")
-	expect(_play(4, _paradox_sequences()[4])["refused"] == 0, "chest: paradox has no refused step")
-	var far_open: Dictionary = Rules.new_room(4)
-	far_open["pos"] = Vector2i(0, 0)
-	expect(not bool(Rules.act(far_open, "open_chest")["ok"]), "chest: cannot open it from afar")
-	var toggled: Dictionary = _play(4, [["open_chest"], ["close_chest"]])["state"]
+func _check_chest() -> void:
+	var far: Dictionary = Rules.new_room(3)
+	far["pos"] = Vector2i(0, 0)
+	expect(not bool(Rules.act(far, "open_chest")["ok"]), "chest: cannot open it from afar")
+	var toggled: Dictionary = _play(3, [["open_chest"], ["close_chest"]])["state"]
 	expect(not bool(toggled["chest_open"]) and bool(toggled["key_seen"]),
-		"chest: the key is seen when the lid is lifted, and the lid can be closed")
-	expect(_solved(4, [["open_chest"], ["close_chest"], ["down"], ["right"], ["right"],
-			["up"], ["up"], ["up"], ["up"]]),
-		"chest: closing the lid again restores the way out")
+		"chest: lifting the lid shows the key, and the lid can be shut again")
+	expect(not bool(_play(3, [["open_chest"], ["right"], ["right"], ["up"], ["up"], ["up"], ["up"]])["state"]["solved"]),
+		"chest: an open lid keeps the way shut")
+	expect(Rules.is_solved(_play(3, [["open_chest"], ["close_chest"], ["right"], ["up"], ["up"], ["up"], ["right"]])["state"]),
+		"chest: shut the lid, walk off, and the way opens")
 
 
-func _check_entrance_room() -> void:
-	expect(not _solved(5, _goal_sequences()[5]), "entrance: searching the corners does not solve it")
-	expect(_solved(5, _paradox_sequences()[5]), "entrance: stepping back onto the way in solves it")
+func _check_guardian() -> void:
+	var grasp: Dictionary = _play(4, [["right"], ["right"]])["state"]
+	expect(String(grasp["held"]) == "staff", "guardian: stepping onto the staff picks it up")
+	expect(not bool(Rules.act(grasp, "sit")["ok"]), "guardian: sitting while holding the staff is refused")
+	var held_refused: Dictionary = _play(4, [["right"], ["right"], ["up"]])
+	expect(int(held_refused["refused"]) == 1, "guardian: a press while carrying the staff is refused")
+	var bowed: Dictionary = _play(4, [["sit"]])["state"]
+	expect(bool(bowed["bowed"]) and bowed["guardian"] == Rules.NONE, "guardian: sitting empty-handed bows it aside")
 
 
 func _check_invalid_input() -> void:
 	var before: Dictionary = Rules.new_room(0)
 	var snapshot: Dictionary = before.duplicate(true)
 	var unknown: Dictionary = Rules.act(before, "jump")
-	expect(not bool(unknown["ok"]) and unknown["state"] == snapshot, "unknown action changes nothing")
-	expect(before == snapshot, "acting does not mutate the input dictionary")
-	var nothing: Dictionary = Rules.act(before, "put_down")
-	expect(not bool(nothing["ok"]) and nothing["state"] == snapshot, "putting down nothing is refused")
-	var wall: Dictionary = Rules.new_room(0)
-	wall["pos"] = Vector2i(0, 3)
-	var into_wall: Dictionary = Rules.act(wall, "up")
-	expect(not bool(into_wall["ok"]) and into_wall["state"] == wall, "walking into a wall is refused")
+	expect(not bool(unknown["ok"]) and unknown["state"] == snapshot, "an unknown press changes nothing")
+	expect(before == snapshot, "acting does not mutate the input")
+	expect(not bool(Rules.act(before, "tap", "two")["ok"]), "a tap without a square is refused")
 	var edge: Dictionary = Rules.new_room(1)
-	var off_board: Dictionary = Rules.act(edge, "left")
-	expect(not bool(off_board["ok"]) and off_board["state"] == edge, "leaving the board is refused")
-	var bad_tap: Dictionary = Rules.act(before, "tap", "two")
-	expect(not bool(bad_tap["ok"]), "a tap without a square is refused")
-	var self_tap: Dictionary = Rules.act(before, "tap", Vector2i(2, 3))
-	expect(not bool(self_tap["ok"]), "tapping the figure's own square is refused")
-	var entrance: Dictionary = Rules.new_room(5)
-	var tapped: Dictionary = Rules.act(entrance, "tap", Vector2i(2, 4))
-	expect(Vector2i(tapped["state"]["pos"]) == Vector2i(2, 3), "tap steps one square toward the target")
-	var solved_room: Dictionary = _play(5, _paradox_sequences()[5])["state"]
-	var after_solve: Dictionary = Rules.act(solved_room, "up")
-	expect(not bool(after_solve["ok"]) and after_solve["state"] == solved_room,
-		"a passed room accepts no further moves")
+	edge["pos"] = Vector2i(0, 0)
+	expect(not bool(Rules.act(edge, "left")["ok"]), "leaving the board is refused")
 	expect(Rules.step(before, NAN) == before, "a NaN time step changes nothing")
 	expect(Rules.step(before, -1.0) == before, "a negative time step changes nothing")
-	expect(is_equal_approx(float(Rules.step(before, 1000.0)["elapsed"]), Rules.MAX_DT),
-		"one huge time step is capped")
-	expect(Rules.step(solved_room, 5.0) == solved_room, "a passed room stops its clock")
+	expect(is_equal_approx(float(Rules.step(before, 1000.0)["elapsed"]), Rules.MAX_DT), "one huge step is capped")
+	var passed: Dictionary = _play(0, [["down"], ["up"], ["up"]])["state"]
+	expect(not bool(Rules.act(passed, "up")["ok"]), "a passed room accepts no further presses")
+	expect(Rules.step(passed, 5.0) == passed, "a passed room stops its clock")
 
 
-func _check_clock_and_hints() -> void:
+func _check_hints() -> void:
 	var fresh: Dictionary = Rules.new_room(0)
-	expect(not bool(Rules.hint(fresh)["ok"]), "hint is not offered at the start")
-	var tried: Dictionary = _play(0, [["down"], ["left"], ["right"], ["left"], ["right"], ["left"]])["state"]
-	expect(int(tried["attempts"]) == 6 and Rules.hint_ready(tried), "hint is offered after several tries")
-	var nudged: Dictionary = Rules.hint(tried)["state"]
-	var first_text: String = Rules.hint_text(nudged)
-	expect(first_text != "" and first_text != str(RoomData.definition(0)["tip"]),
-		"the first hint is a nudge, not an empty line")
-	expect(int(nudged["attempts"]) == 6 and float(nudged["still"]) == float(tried["still"]),
-		"a hint does not count as a move or reset the clock")
-	var second: Dictionary = Rules.hint(nudged)["state"]
-	expect(Rules.hint_text(second) != first_text, "the second hint goes further")
-	expect(not Rules.hint_ready(second) and not bool(Rules.hint(second)["ok"]), "hints stop at two")
-	var waited: Dictionary = fresh
-	for _tick in range(5):
-		waited = Rules.step(waited, 10.0)
-	expect(Rules.hint_ready(waited), "waiting a long while also offers a hint")
-	var solved: Dictionary = _play(5, _paradox_sequences()[5])["state"]
-	expect(not bool(Rules.hint(solved)["ok"]), "no hint is needed once a room is passed")
+	expect(not Rules.hint_ready(fresh) and not bool(Rules.hint(fresh)["ok"]), "no hint at the start")
+	var three: Dictionary = _play(0, [["up"], ["up"], ["up"]])["state"]
+	expect(int(three["failures"]) == 3 and not Rules.hint_ready(three), "no hint after three failed attempts")
+	var four: Dictionary = _play(0, [["up"], ["up"], ["up"], ["up"]])["state"]
+	expect(Rules.hint_ready(four), "a hint is offered after four failed attempts")
+	var nudged: Dictionary = Rules.hint(four)["state"]
+	expect(Rules.hint_text(nudged) != "" and int(nudged["hints"]) == 1, "the first hint shows a nudge")
+	expect(Rules.hint_text(nudged) != Rules.hint_text(Rules.hint(nudged)["state"]), "the second hint goes further")
+	expect(not Rules.hint_ready(Rules.hint(nudged)["state"]), "hints stop at the limit")
+	var wandering: Dictionary = Rules.new_room(3)
+	for _move in range(Rules.HINT_STUCK_MOVES + 2):
+		wandering = Rules.act(wandering, "right" if _move % 2 == 0 else "left")["state"]
+	expect(Rules.hint_ready(wandering), "forty moves without progress also offer a hint (first step sets a milestone)")
+	var progress: Dictionary = _play(4, [["open_chest"], ["close_chest"]])["state"]
+	expect(int(progress["stuck"]) == 0, "a real change of the room resets the no-progress count")
 
 
-func _check_sequences() -> void:
-	var paradoxes: Array = _paradox_sequences()
-	var all_solved: bool = true
-	var all_clean: bool = true
-	for index in range(paradoxes.size()):
-		var result: Dictionary = _play(index, paradoxes[index])
-		all_solved = all_solved and Rules.is_solved(result["state"])
-		all_clean = all_clean and int(result["refused"]) == 0
-	expect(all_solved, "every room is passed by its paradox sequence")
-	expect(all_clean, "no paradox sequence needs a refused step")
-	var goals: Array = _goal_sequences()
-	var none_solved: bool = true
-	for index in range(goals.size()):
-		none_solved = none_solved and not _solved(index, goals[index])
-	expect(none_solved, "no room is passed by the obvious goal-seeking presses")
-	expect(_play(0, paradoxes[0])["state"] == _play(0, paradoxes[0])["state"],
-		"gate: determinism holds for repeated play")
-	expect(Rules.set_pace(Rules.new_room(2), true)["state"]["wait_needed"] == Rules.WAIT_SLOW,
-		"slow pace raises the stillness requirement")
-	expect(Rules.set_pace(Rules.new_room(2), false)["state"]["wait_needed"] == Rules.WAIT_NORMAL,
-		"normal pace uses the standard stillness requirement")
+func _check_pace() -> void:
+	var never_stricter: bool = true
+	for index in range(Rules.room_count()):
+		never_stricter = never_stricter and Rules.wait_for(true) <= Rules.wait_for(false)
+	expect(never_stricter and Rules.WAIT_GENTLE < Rules.WAIT_STANDARD, "gentle pace is never stricter than standard")
+	expect(Rules.set_pace(Rules.new_room(2), true)["state"]["wait_needed"] == Rules.WAIT_GENTLE,
+		"set_pace applies the gentle count")
+	expect(Rules.set_pace(Rules.new_room(2), false)["state"]["wait_needed"] == Rules.WAIT_STANDARD,
+		"set_pace returns to the standard count")
+
+
+func _check_determinism() -> void:
+	var sequence: Array = [["right"], ["right"], ["up"], ["up"], ["up"], ["up"], ["put_down"]]
+	expect(_play(7, sequence)["state"] == _play(7, sequence)["state"], "the same presses give the same state")
+	expect(_play(2, [["tick", 6.0]])["state"] == _play(2, [["tick", 6.0]], false)["state"],
+		"time passes the same way for the same pace")
+
+
+## Twist evidence, per level: the goal-seeking policy (goal-only presses) against the
+## letting-go policy (the presses that actually pass the room). Asserted per level.
+func _check_twist_policies() -> void:
+	var goal_passes: int = 0
+	var letting_go_passes: int = 0
+	for index in range(Rules.room_count()):
+		var start: Dictionary = Rules.new_room(index)
+		var goal: Array = Search.search(start, true, Search.GOAL_VERBS)["path"]
+		var letting: Array = Search.search(start, false, Search.ALL_VERBS)["path"]
+		if not goal.is_empty():
+			goal_passes += 1
+		if not letting.is_empty():
+			letting_go_passes += 1
+		expect(goal.is_empty(), "level %d: the goal-seeking policy does not pass it" % (index + 1))
+		expect(not letting.is_empty(), "level %d: the letting-go policy passes it" % (index + 1))
+	print("twist evidence: goal-seeking policy passes %d of %d levels; letting-go policy passes %d of %d"
+		% [goal_passes, Rules.room_count(), letting_go_passes, Rules.room_count()])
