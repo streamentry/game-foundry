@@ -2,7 +2,7 @@ extends SceneTree
 ## No duplicate levels (QA checklist L3). A board's key is its wall layout with each
 ## wall's number, taken as the smallest key over the 8 rotations and reflections of
 ## the square grid. Wall numbers are not interchangeable (a 3 is not a 2), so they
-## are compared as they are. All 60 keys must be distinct; a clash is reported as a
+## are compared as they are. All 100 keys must be distinct; a clash is reported as a
 ## pair of level numbers and is never fixed by changing the levels here.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")

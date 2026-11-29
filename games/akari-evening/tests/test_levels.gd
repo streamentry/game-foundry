@@ -12,7 +12,7 @@ func expect(ok:bool,what:String)->void:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"at least 50 levels, got %d"%Factory.COUNT)
-    expect(Factory.COUNT==60,"target is 60 levels, got %d"%Factory.COUNT)
+    expect(Factory.COUNT==100,"target is 100 levels, got %d"%Factory.COUNT)
     var names:Dictionary={}
     var data:Dictionary={}
     for index in range(Factory.COUNT):

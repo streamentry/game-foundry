@@ -42,7 +42,7 @@ Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp 
 | --- | --- | --- | --- |
 | Kicker (eyebrow) | 16 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
 | Title | 28 px | Bold | "Light every open square." |
-| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 60` line |
+| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 100` line |
 | Body / instructions | 16 px | Regular | line wrap on |
 | Button label | 17 px | Bold | min 54 px tall |
 | Caption / hint | 16 px | Regular | `ink_muted` |
@@ -55,7 +55,7 @@ Fallback Godot font; no custom font shipped.
 
 - **Base unit:** 4 px. Vertical rhythm 8–12 px between blocks.
 - **Safe margins:** 16 px sides, 20 px top, 24 px bottom; the column scrolls on short screens.
-- **Grid:** square boards from 4×4 (levels 1–12) to 7×7 (levels 37–60), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
+- **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
 
@@ -168,21 +168,39 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd`. Each board has exactly one solution, checked by the solver in `scripts/rules.gd` (`count_solutions`) for all 60 levels. The rules never change: lamps light their row and column until a wall, no two lamps may see each other, and each numbered wall counts its lamps among its open sides. The order changes board size, clue density and lamp count.
+One hundred authored boards, read from `scripts/level_factory.gd`. The generator `tools/levelgen/akari-evening.py --write` writes that file deterministically, so it is the source of truth; never edit the boards by hand. Each board has exactly one solution, proven by the exhaustive solver in `scripts/rules.gd` (`count_solutions`) and checked for all 100 boards in `tests/test_levels.gd`. The rules never change: lamps light their row and column until a wall, no two lamps may see each other, and each numbered wall counts its lamps among its open sides.
 
-| Boards | Size | Open squares | Numbered walls | Lamps | What is new |
-| --- | --- | --- | --- | --- | --- |
-| 1–12 | 4×4 | 7–12 | 4–9 | 3–6 | Board 1 (Teacup Hour) uses clues 0 to 2 only. Clue 3 first appears at board 2 (Reading Nook). Breather at 9 (Paper Moon). |
-| 13–22 | 5×5 | 15–20 | 5–10 | 5–7 | Board size steps up at 13 (Hearth Stones). Clues stay 0 to 3. Breather at 18 (Tallow Lane). |
-| 23–36 | 6×6 | 24–30 | 6–12 | 5–9 | Board size steps up at 23 (Blue Hour Market). Breathers at 27 (Brass Clock) and 36 (Ember Gate). |
-| 37–60 | 7×7 | 32–40 | 9–17 | 8–13 | Board size steps up at 37 (Thistle Path). The clue 4 returns at 39 (Tin Teapot). Breathers at 45 (Cobble Glow) and 54 (Maple Lane). |
+**Sizes (size bands):** 4×4 for boards 1–18, 5×5 for 19–40, 6×6 for 41–84, 7×7 for 85–100. The size starts are fixed by the breather rule below.
 
-- **Clue 4 first appears** at board 17 (Fireside Quilt), then at 21 (Window Seat) and 39 (Tin Teapot). Boards 1 to 16 never use it.
-- **Introduce → test → combine:** not met. Board 1 uses the rules, clues 0 to 2 and the lamp rule together; clue 3 arrives at board 2. Each size step arrives with a fresh layout, not a separate teaching board. First Light, the old board 1 that carried all four clue values, is now board 3: by the difficulty score below it was not among the three easiest, so the rule moved the easiest board to the front. This removes the one-board tutorial that taught every clue at once.
-- **Difficulty score and breathers** (`tests/test_breathers.gd`): score = open squares (size × size minus numbered walls) + lamps in the solution. Lower is easier. Inside each size band the boards are sorted by score, ascending, except six breathers, which are the easiest boards of their band. Breathers at 9 (Paper Moon, score 13; the four boards before it average 14.75), 18 (Tallow Lane, 22; average 22.75), 27 (Brass Clock, 30; average 33.25), 36 (Ember Gate, 31; average 36.50), 45 (Cobble Glow, 42; average 45.75) and 54 (Maple Lane, 43; average 47.50). Each breather scores below the average of the four boards before it and below the board after it. The margin at 18 is 0.75 points, so that breather is marginal. The score is a count from the data, not a playtested difficulty.
-- **Depth (one new idea every 8–12 levels):** new ideas arrive at 13 (5×5), 17 (clue 4), 23 (6×6) and 37 (7×7). The gap from 17 to 23 is 6 boards, from 23 to 37 it is 14, which is one board too long. After 37 nothing new arrives: boards 37 to 60 change only the layout.
-- **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 17 characters, drawn from evening, household and seasonal things (lantern, candle, kettle, orchard, harbor). The data has no named packs, so there is no chapter structure yet.
-- **No duplicate boards (L3):** `tests/test_level_symmetry.gd` finds no pair equal under the 8 rotations and reflections, with the wall numbers compared as they are. All 60 keys are distinct.
+**Ideas (one at a time, L5):** `scripts/level_plan.gd` (`LevelPlan.ideas_in`) computes each board's ideas from the board data: its size, its numbered walls and its reference lamps. Board 1 has none (4×4, clues 1 and 2 only). Every later board adds at most one idea not seen before. Each new idea is used again on the next two boards, then mixed with earlier ideas.
+
+| Board | New idea | What it is | Used again on |
+| ---: | --- | --- | --- |
+| 2 | corner | a numbered wall in a corner square | 3, 4 |
+| 10 | zero | a numbered wall with 0 (no lamp may touch it) | 11, 12 |
+| 19 | big5 | the first 5×5 board | 20, 21 |
+| 25 | touch | two numbered walls side by side | 26, 27 |
+| 31 | three | a numbered wall with 3 lamps around it | 32, 33 |
+| 37 | isolated | a white square boxed in by walls or the edge; its lamp is forced | 38, 39 |
+| 41 | big6 | the first 6×6 board | 42, 43 |
+| 47 | four | a numbered wall with 4 lamps around it | 48, 49 |
+| 53 | corridor | a full row or column with no walls | 54, 55 |
+| 59 | crowded | ten or more numbered walls | 60, 61 |
+| 65 | many | eight or more lamps in the solution | 66, 67 |
+| 77 | centre | a numbered wall in the middle 2×2 of a 6×6 or 7×7 board | 78, 79 |
+| 85 | big7 | the first 7×7 board | 86, 87 |
+| 97 | very_crowded | sixteen or more numbered walls | 98, 99 |
+
+- **Gaps:** 8, 9, 6, 6, 6, 4, 6, 6, 6, 6, 12, 8, 12. No gap is above 12, and the last new idea (board 97) falls after board 88.
+- **Not an idea:** unnumbered walls. The rules need every wall to carry a number, so that would be a rule change and is not in this round. A border wall is not an idea either, since on a 4×4 board every non-corner wall is on the border, and making it an idea would leave the first boards with no legal layout.
+- **Supply:** the 4×4 band is small. The sampler finds 2 distinct tag-free boards, 12 with corners only, and about 65 with corners and zeros (counted up to the 8 symmetries). That is why the first idea arrives at board 2 and the second at board 10.
+- **Breathers (QA checklist L6):** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99.
+  - Difficulty score (`LevelPlan`, `tests/test_breathers.gd`): open squares + lamps + 2 per idea. Lower is easier. Board 1 scores 16, among the three easiest.
+  - A breather scores below the mean of the four boards before it in the same size band, and below the board after it. Breathers and idea-introducing boards take the lowest-scoring candidate of their pool, while the other boards take the highest, so the easy boards form troughs.
+  - Scores: 9 (17), 18 (18), 27 (29), 36 (28), 45 (42), 54 (45), 63 (42), 72 (43), 81 (43), 90 (60), 99 (52).
+  - The score counts the data; it is not a playtested difficulty. In the 4×4 band it separates boards little (16 to 19), so the breathers at 9 and 18 are the weakest.
+- **Names:** 100 names, each distinct (checked in `tests/test_levels.gd`), drawn from evening, household and seasonal things.
+- **No duplicate boards (L3):** `tests/test_level_symmetry.gd` finds no pair equal under the 8 rotations and reflections, with the wall numbers compared as they are. All 100 keys are distinct.
 
 ## Content runway
 
@@ -190,19 +208,19 @@ Estimates only; no solve time has been measured in play.
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 4×4 | 12 | 3 | 36 min |
-| 5×5 | 10 | 5 | 50 min |
-| 6×6 | 14 | 8 | 112 min |
-| 7×7 | 24 | 10 | 240 min |
-| **Total** | **60** | | **438 min ≈ 7.3 hours** |
+| 4×4 | 18 | 3 | 54 min |
+| 5×5 | 22 | 5 | 110 min |
+| 6×6 | 44 | 8 | 352 min |
+| 7×7 | 16 | 10 | 160 min |
+| **Total** | **100** | | **676 min ≈ 11.3 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 2.7 hours (roughly 162 minutes) short on these estimates. At 15 minutes a day, the 60 boards last about 29 days. Matching the target would need about 17 more 7×7 boards at the estimated 10 minutes each. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway is about 76 minutes over the target** on these estimates. The 5×5 and 6×6 starts (19 and 41) are the earliest the breather rule allows, and moving the 7×7 start anywhere in its allowed range (82 to 86) changes the total by under 10 minutes, so the gap is not a scheduling choice. Closing it needs cheaper per-board estimates or fewer boards, which the data does not support. At 15 minutes a day the 100 boards last about 45 days. Today's board draws from the same 100, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one names a mistake (a lamp off the solution, or a cross on a lamp square) or points at the numbered wall or dark square to look at; the board does not change. Press again on the same board and one correct lamp is placed through the normal tap path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)` (`_level_key()` in `main.gd`).
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; `_save()` writes the saved journey while the daily board is open, so its position and unlocked boards are never moved. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not reachable with 60 boards, so Every Board stands in for it.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; `_save()` writes the saved journey while the daily board is open, so its position and unlocked boards are never moved. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges. Every Board is the 100-board milestone of the checklist: it is earned only by solving all 100 boards.
 
 ## Events
 
@@ -217,4 +235,4 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
 | Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
 
-- **Source of the order:** the breather order lives in `scripts/level_factory.gd`; `tools/levelgen/akari-evening.py --gdscript` still prints the original order, so reapply the order (see `tests/test_breathers.gd`) after any regeneration.
+- **Source of the order:** `tools/levelgen/akari-evening.py --write` writes `scripts/level_factory.gd` (boards and `COUNT`). Run it without `--write` to verify: unique solutions, no duplicate under the 8 symmetries, the idea schedule, the gaps and the breather rule. Its output is the schedule and runway shown above.
