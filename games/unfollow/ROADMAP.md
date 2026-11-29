@@ -1,5 +1,5 @@
 # Evidence-gated roadmap
-Status 2026-11-29: M0 source authored; no runtime, device or player evidence. Each gate is sequential unless independent; stop expanding when a gate fails.
+Status 2026-11-29: M0 first playable source and regression/preview workflow authored. Local runtime execution blocked; no device or player evidence. See IMPLEMENTATION.md. Each gate is sequential unless independent; stop expanding when a gate fails.
 | Gate | Deliverable | Evidence required |
 |---|---|---|
 | M0 | Graybox | Headless import + rule tests + runtime smoke; fix input defects |
