@@ -8,8 +8,8 @@ const Actors = preload("res://render/crowd_renderer.gd")
 const FIELD = preload("res://render/quiet_field.gdshader")
 var world_view: SubViewport
 var camera: Camera3D
-var city: Node3D
-var actors: Node3D
+var city: City
+var actors: Actors
 var quiet_field: MeshInstance3D
 var release_wave: MeshInstance3D
 var conversion_wave: MeshInstance3D
@@ -26,6 +26,7 @@ func _ready() -> void:
 	world_view.own_world_3d = true
 	world_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	world_view.msaa_3d = Viewport.MSAA_2X
+	world_view.gui_disable_input = true
 	add_child(world_view)
 	var scene := Node3D.new()
 	scene.name = "District"
