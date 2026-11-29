@@ -8,6 +8,8 @@ const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const Hints=preload("res://scripts/hints.gd")
 const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
 const MODE:String="vowel"
 const TITLE:String="Vowel Garden"
 const SETTINGS_PATH:String="user://settings.json"
@@ -35,6 +37,12 @@ var grid:HFlowContainer
 var tiles_by_char:Array=[]
 var holder:VBoxContainer
 var heading:Label
+var milestone_label:Label
+var daily_button:Button
+var daily_label:Label
+var daily_mode:bool=false
+var journey:Dictionary={}
+var daily_state:Dictionary={}
 var feedback:Label
 var progress_label:Label
 var preview:Label
@@ -64,7 +72,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     var shape:=StyleBoxFlat.new()
     shape.bg_color=background
     shape.border_color=INK if focused else edge
-    shape.set_border_width_all(4 if focused else edge_px)
+    shape.set_border_width_all(6 if focused else edge_px)
     shape.set_corner_radius_all(11)
     var raised:bool=background.a>0.0
     if raised:
@@ -134,6 +142,8 @@ func _build_ui()->void:
     column.add_child(_label("Sixty original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.",16))
     heading=_label("",16)
     column.add_child(heading)
+    milestone_label=_label("",16)
+    column.add_child(milestone_label)
     holder=VBoxContainer.new()
     holder.add_theme_constant_override("separation",7)
     holder.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -194,6 +204,11 @@ func _build_ui()->void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label=_label("",16)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
@@ -283,20 +298,58 @@ func _set_entry(index:int,value:int)->void:
     if index<0 or index>=state["entries"].size():return
     if int(state["entries"][index])==value:return
     var before:Array=state["entries"].duplicate()
-    history.append(state["entries"].duplicate())
+    history.append({"entries":before.duplicate(),"unlocked":int(state["unlocked"])})
     if history.size()>60:history.pop_front()
     if not Progress.update(state,index,value):
         history.pop_back()
         _reject(index)
         return
     _save()
+    var note:String=""
+    if Rules.complete(level,state["entries"]):note=_record_solve()
     _refresh()
+    if note!="":feedback.text+=" "+note
     _play_entry(index,before,value)
+
+## Records a solve for the open session. A journey solve may return a badge line.
+func _record_solve()->String:
+    if daily_mode:
+        Daily.record_solve(Daily.today())
+        return ""
+    return Milestones.record(str(int(state["level"])),Factory.COUNT)
+
+## Today's board (QA checklist P3): the journey state is set aside, not saved.
+func _toggle_daily()->void:
+    if daily_mode:_leave_daily()
+    else:_enter_daily()
+
+func _enter_daily()->void:
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    journey=state
+    if daily_state.is_empty() or int(daily_state["level"])!=index:
+        daily_state={"version":Progress.VERSION,"level":index,"unlocked":1,
+            "entries":Rules.blank(Factory.make(index))}
+    state=daily_state
+    daily_mode=true
+    HintLog.reset_pending()
+    _load_level()
+    motion.slide_swap(holder,1)
+
+func _leave_daily()->void:
+    daily_state=state
+    state=journey
+    daily_mode=false
+    HintLog.reset_pending()
+    _load_level()
+    motion.slide_swap(holder,-1)
+
+func _hint_key()->String:
+    return Daily.level_key(Daily.today()) if daily_mode else str(int(state["level"]))
 
 ## Hint: first press points at a wrong vowel or at the next word to look at;
 ## second press fills in one vowel through _set_entry.
 func _hint()->void:
-    var key:String=str(int(state["level"]))
+    var key:String=_hint_key()
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(int(state["level"])))
     var action:String=HintLog.step(key,str(state["entries"]),hint)
     if action=="reveal":
@@ -421,9 +474,12 @@ func _save_reduced_motion(on:bool)->void:
     file.store_string(JSON.stringify({"reduced_motion":on}))
     file.close()
 
+## Restores the board and the unlocked count the move changed (QA checklist G4).
 func _undo()->void:
     if history.is_empty():return
-    state["entries"]=history.pop_back()
+    var snapshot:Dictionary=history.pop_back()
+    state["entries"]=snapshot["entries"]
+    state["unlocked"]=snapshot["unlocked"]
     _save()
     _refresh()
 
@@ -435,21 +491,23 @@ func _restart()->void:
     motion.stagger_in(_all_tiles())
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if daily_mode or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level()
     motion.slide_swap(holder,1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if daily_mode or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level()
     motion.slide_swap(holder,-1)
 
 func _refresh()->void:
-    heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if daily_mode:heading.text="TODAY'S BOARD  •  %s"%str(level["name"])
+    else:heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    _refresh_daily_controls()
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
@@ -474,7 +532,7 @@ func _refresh()->void:
             var item:Button=cells[i]
             var id:int=int(state["entries"][i])
             item.text=Rules.VOWELS[id-1] if id>0 else "_"
-            item.accessibility_name="Missing vowel %d, %s"%[i+1,item.text]
+            item.accessibility_name="Missing vowel %d, %s%s"%[i+1,item.text,", selected" if i==selected else ""]
             item.add_theme_font_size_override("font_size",30 if id>0 else 24)
             if id>0:_style(item,ACCENT,INK,i==selected)
             else:_style(item,SURFACE,INK,i==selected,ACCENT,3)
@@ -503,16 +561,30 @@ func _refresh()->void:
         preview.text="The pyramid uses adjacent sums; numbers above update as you build."
     feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
-    var key:String=str(int(state["level"]))
+    var key:String=_hint_key()
     if solved and HintLog.used(key)>0:
         feedback.text+=" "+HintLog.solved_note(key)
     feedback.add_theme_color_override("font_color",INK)
     undo_button.disabled=history.is_empty()
     hint_button.disabled=solved
-    next_button.disabled=not Progress.can_advance(state)
-    prev_button.disabled=int(state["level"])==0
+    next_button.disabled=daily_mode or not Progress.can_advance(state)
+    prev_button.disabled=daily_mode or int(state["level"])==0
 
+## Today's board button, its status line and the badge line (QA checklist P2, P3, P4).
+func _refresh_daily_controls()->void:
+    daily_button.text="Back to my boards" if daily_mode else "Today's board"
+    daily_button.accessibility_name=daily_button.text
+    daily_button.accessibility_description=("Returns to your place in the journey. Your daily progress is kept."
+        if daily_mode else "Plays the same board as everyone today. Does not change your progress.")
+    daily_label.text=Daily.status_text(Daily.today())
+    var parts:Array[String]=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    milestone_label.text="  •  ".join(parts)
+
+## The journey file is never written while today's board is open.
 func _save()->void:
+    if daily_mode:return
     if not Progress.save(state):push_warning(TITLE+" could not save its offline progress.")
 
 func _share()->void:

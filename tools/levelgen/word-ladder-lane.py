@@ -25,6 +25,7 @@ SEED = 20261129
 COUNT = 60
 MAX_CARDS = 9  # progress.gd MAX_VALUE: a card number must be one digit
 MIN_MOVES, MAX_MOVES = 2, 6  # rules.gd valid_level bounds
+MAX_REUSE = 3  # QA L10: no word appears (as endpoint or card) on more than 3 boards
 FACTORY = Path(__file__).resolve().parents[2] / "games/word-ladder-lane/scripts/level_factory.gd"
 
 # The six shipped ladders, kept verbatim as levels 1..6 (sorted card lists).
@@ -156,6 +157,10 @@ def generate() -> list:
     used_pairs = {(s["start"], s["goal"]) for s in SHIPPED}
     used_names = {s["name"] for s in SHIPPED}
     used_sets = {tuple(sorted(s["words"])) for s in SHIPPED}
+    uses = {}
+    for s in SHIPPED:
+        for w in set(s["words"]) | {s["start"], s["goal"]}:
+            uses[w] = uses.get(w, 0) + 1
     generated = []
     new_count = COUNT - len(SHIPPED)
     for k in range(new_count):
@@ -184,6 +189,8 @@ def generate() -> list:
             words = sorted(cards)
             if tuple(words) in used_sets:
                 continue
+            if any(uses.get(w, 0) >= MAX_REUSE for w in set(words) | {start, goal}):
+                continue
             candidate = {
                 "name": f"{start.title()} to {goal.title()}",
                 "start": start,
@@ -203,6 +210,8 @@ def generate() -> list:
         used_pairs.add((level["start"], level["goal"]))
         used_names.add(level["name"])
         used_sets.add(tuple(level["words"]))
+        for w in set(level["words"]) | {level["start"], level["goal"]}:
+            uses[w] = uses.get(w, 0) + 1
         generated.append(level)
     return generated
 
@@ -237,6 +246,12 @@ def main() -> None:
     assert len(signatures) == COUNT, "levels must be distinct"
     for level in levels:
         check_level(level)
+    reuse = {}
+    for level in levels:
+        for w in set(level["words"]) | {level["start"], level["goal"]}:
+            reuse[w] = reuse.get(w, 0) + 1
+    over = {w: n for w, n in reuse.items() if n > MAX_REUSE}
+    assert not over, f"words on more than {MAX_REUSE} boards: {over}"
     text = factory_text(levels)
     summary = [f"levels={COUNT} pool={len(POOL)} words"]
     for number, level in enumerate(levels, start=1):

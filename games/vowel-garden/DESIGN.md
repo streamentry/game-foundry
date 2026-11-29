@@ -33,8 +33,8 @@ Derived from the icon: forest green ground, cream letter tiles, warm gold vowel 
 `surface` on `surface_alt` **8.8:1** · `ink_muted` on `bg` **5.1:1** · `focus` on `bg` **5.4:1**.
 
 **State is never color-only.** A filled vowel changes letter and tile color together; an empty slot
-shows "_"; a selected slot has a 3 px gold ring plus a larger tile; a completed word is a banner
-line of text, not only a glow.
+shows "_"; a selected slot has a 6 px ink border (against 3 px gold or 1 px edges) and "selected" in its
+accessible name; a completed word is a banner line of text, not only a glow.
 
 ## 3. Typography scale (Godot fallback face)
 
@@ -65,7 +65,7 @@ line of text, not only a glow.
 - **Vowel slot, empty:** cream `surface` tile with a 3 px solid gold `accent` outline and a small
   `ink` "_" (24 px). Tappable. Hover lightens 6 %; pressed darkens 8 %.
 - **Vowel slot, filled:** solid `accent` gold tile, `ink` 30 px letter, 11 px radius, shadow.
-- **Selected slot:** a 4 px `ink` ring on whichever tile it is.
+- **Selected slot:** a 6 px `ink` border on whichever tile it is.
 - **Word layout:** each word is its own row (never split); words flow in an `HFlowContainer` with a
   16 px word gap and 10 px row gap; spaces are gaps, not tiles. Tile size is the largest that lets
   the longest word fit the 382 px column, clamped to 40–50 px wide (height 1.2 × width).
@@ -81,7 +81,7 @@ line of text, not only a glow.
 ## 6. States
 
 - **Idle:** all empty slots at `surface_alt`.
-- **Selected:** 3 px `focus` ring, tile lifts with a 90 ms press dip.
+- **Selected:** 6 px `ink` border (section 5), tile lifts with a 90 ms press dip.
 - **Related / peer:** not used (one phrase is on screen at a time).
 - **Conflict:** a rule-violating entry does not change state; the selected tile shakes 260 ms and the
   banner keeps its text cue.
@@ -149,3 +149,81 @@ the banner text.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Vowel Garden gives an adult who likes word puzzles a calm phrase to restore, one vowel at a time, with a topic clue and no timer, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the phrase: consonants in place, underscores for vowels, the topic as a clue
+        |
+        v
+decide: which vowel fits this word? (A E I O U)
+        |
+        v
+act: tap an underscore, tap a vowel key; or Erase, Undo, Restart, Hint
+        |
+        v
+feedback: the filled vowel blooms gold; a finished word sweeps; the status line counts vowels
+        |
+        v
+solve: every word is an accepted English word  -->  banner, celebration, badge line
+        |
+        v
+next: Next puzzle (journey), or Today's board (the same board for everyone today)
+```
+
+## Level plan
+
+Sixty authored phrases, read from `scripts/level_factory.gd` (counts checked by `tests/test_levels.gd`). The only rule is that every completed word is in `scripts/accept_words.gd` (2,082 words). That rule never changes.
+
+| Boards | Vowel blanks | Words per phrase | Longest word | Boards with 2+ accepted fills |
+| --- | --- | --- | --- | --- |
+| 1–10 | 4–8 | 3–6 | 4–7 letters | 1, 2, 3, 5, 6, 8 |
+| 11–17 | 4–5 | 3–5 | 4–6 letters | 12, 13 |
+| 18–37 | 6 | 2–6 | 5–8 letters | 21, 24, 35 |
+| 38–47 | 7 | 3–5 | 5–8 letters | 41, 44, 47 |
+| 48–58 | 8–9 | 4–6 | 5–7 letters | 54, 57 |
+| 59–60 | 11–12 | 5–6 | 7–8 letters | none |
+
+- **Introduce → test → combine:** the rule does not change, so there is no new rule to teach. The twists appear in this order: multiple accepted fills first at board 1 (A or I), with 4 and 6 fills at boards 3 and 5; three blanks in one word first at board 1; a four-blank word first at board 47; an 8-letter word first at board 31; six words in one phrase first at board 6; 11 and 12 blanks first at boards 59 and 60.
+- **Breathers:** none designated. The lightest boards are 2 and 7–11 (4 blanks each). After board 11, no board has fewer blanks than the board before it, so the order has no easier board every 8–10 levels. Difficulty is measured by blank count and fill count only; it has not been measured with players.
+- **Names:** 60 names, all distinct (checked by `tests/test_level_symmetry.gd`), 7 to 15 characters, drawn from everyday phrase titles (Gentle Weather, Simple Joys, Snow Shed).
+- **Duplicates (L3):** none. All 60 phrases are distinct, and all 60 consonant skeletons with their accepted fills are distinct. Symmetries do not apply to a word game. Near-repeats share a frame: boards 22 and 30 both read "C_C__ BY TH_", and boards 26 and 29 both begin "T_L_PS BL__M"; they are different phrases.
+- **Word reuse (L10):** reported, not changed. "the" appears in 30 phrases, "by" in 16, "and" in 6, "fresh" in 5, and "bed" and "cocoa" in 4 each. This is above the cap of 3 in `tests/test_level_symmetry.gd`; the function words are the main cause and the content words need a rewrite pass before the cap can pass.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Boards | Vowel blanks | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 1–20 | 4–6 | 4 | 80 min |
+| 21–40 | 6–7 | 5 | 100 min |
+| 41–50 | 7–8 | 6 | 60 min |
+| 51–60 | 8–12 | 7 | 70 min |
+| **Total** | | | **310 min ≈ 5.2 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 290 minutes (4.8 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 21 days. Matching the target at this average would need about 116 boards, so about 56 more. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong vowel is pointed out first, otherwise the word with the fewest open underscores is highlighted and named. The second press on the same board fills one vowel through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it sets the journey state aside in memory and plays the daily board in its own state. Previous and Next are off there. The saved journey file is never written while the daily board is open, so the journey position and unlocked boards are unchanged. **Back to my boards** returns to the journey board. Partial daily work is kept only for this app session, not across restarts. The label under the button shows `Daily.status_text`, refreshed after each solve; a solve calls `Daily.record_solve`, and the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`; a new milestone adds a line to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Undo (G4):** Undo restores the board and the unlocked count that the move changed. Badges and the daily streak are recorded on the device and are not taken back, because badges are never lost. `tests/test_undo_fuzz.gd` makes 1,000 random moves on the real scene, undoes each one that changed the state, and checks the full saved state (board, level and unlocked count) against the snapshot. It includes 112 moves that solved a board.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: with no save file, `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` finds `Rules.complete` and calls `_record_solve()`; the solved branch of `_refresh()` shows the banner. |
+| Level quit | No hook. The app has no quit handler, and Previous, Next and Today's board change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and `_record_solve()` in its daily branch (solve, `Daily.record_solve`). |

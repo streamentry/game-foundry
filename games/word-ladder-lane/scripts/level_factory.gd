@@ -50,20 +50,20 @@ const FIXTURES:Array=[
 {"name":"Kind to Wish","start":"KIND","goal":"WISH","words":["BOOK","DINE","KING","MIND","WINE","WING","WISE","WISH"],"moves":5,"reference":[3,6,5,7,8]},
 {"name":"Shed to Wear","start":"SHED","goal":"WEAR","words":["BIKE","HIRE","SAIL","SEED","WEAK","WEAR","WEED","WEEK"],"moves":5,"reference":[4,7,8,5,6]},
 {"name":"Wood to Sore","start":"WOOD","goal":"SORE","words":["FOLD","KNOT","MOLD","MOOD","ROLE","SOLD","SOLE","SORE"],"moves":5,"reference":[4,3,6,7,8]},
-{"name":"Less to Hand","start":"LESS","goal":"HAND","words":["HAND","HANG","LEND","LENS","LUCK","RAGE","SAND","SEND"],"moves":5,"reference":[4,3,8,7,1]},
 {"name":"Feed to Heat","start":"FEED","goal":"HEAT","words":["FEET","FELT","HEAL","HEAT","MEAT","MELT","NEED","SEED"],"moves":5,"reference":[1,2,6,5,4]},
-{"name":"Crow to Tram","start":"CROW","goal":"TRAM","words":["CROP","DRIP","DROP","TEAM","TRAM","TRAY","TRIM","TRIP"],"moves":6,"reference":[1,3,2,8,7,5]},
-{"name":"Feel to Tall","start":"FEEL","goal":"TALL","words":["BALL","BELL","BELT","FALL","FEET","FELT","TALL","ZONE"],"moves":6,"reference":[5,6,3,2,1,7]},
-{"name":"Sand to File","start":"SAND","goal":"FILE","words":["BAND","FILE","LAND","LANE","LINE","MILE","MINE","TILE"],"moves":6,"reference":[3,4,5,7,6,2]},
+{"name":"Warn to Loud","start":"WARN","goal":"LOUD","words":["CAKE","EARN","LORD","LOUD","SHED","WARM","WORD","WORM"],"moves":5,"reference":[6,8,7,3,4]},
 {"name":"Pipe to Dock","start":"PIPE","goal":"DOCK","words":["DOCK","PIER","PINE","PINK","SICK","SINK","SOCK","WRAP"],"moves":6,"reference":[3,4,6,5,7,1]},
 {"name":"Lawn to Coin","start":"LAWN","goal":"COIN","words":["COIN","CORN","DAWN","DOWN","HARD","MANY","TORN","TOWN"],"moves":6,"reference":[3,4,8,7,2,1]},
-{"name":"Hole to Tile","start":"HOLE","goal":"TILE","words":["HEAP","HOPE","HOSE","PILE","PIPE","RIPE","ROPE","TILE","TINY"],"moves":6,"reference":[2,7,6,5,4,8]},
-{"name":"Lens to Post","start":"LENS","goal":"POST","words":["CAST","LESS","LOST","MASS","MESS","PASS","PAST","PORT","POST"],"moves":6,"reference":[2,5,4,6,7,9]},
-{"name":"Trim to Clay","start":"TRIM","goal":"CLAY","words":["CLAP","CLAY","GRIP","PLAY","PRAY","TOOL","TRAP","TRAY","TRIP"],"moves":6,"reference":[9,7,8,5,4,2]},
-{"name":"Tail to Hill","start":"TAIL","goal":"HILL","words":["CALL","FELL","FILE","FILL","HILL","TALL","TOWN","WALL","WELL"],"moves":6,"reference":[6,8,9,2,4,5]},
-{"name":"Zone to Feed","start":"ZONE","goal":"FEED","words":["BEND","BIND","BOND","BONE","FEED","POND","SEED","SEND","SHED"],"moves":6,"reference":[4,3,1,8,7,5]},
+{"name":"Soft to Sold","start":"SOFT","goal":"SOLD","words":["FOLD","FOOD","FOOT","FORT","MANY","MOLD","SOLD","SORT"],"moves":6,"reference":[8,4,3,2,1,7]},
+{"name":"Wool to Hold","start":"WOOL","goal":"HOLD","words":["FOLD","HOLD","HOLE","POLL","POOL","ROLE","ROLL","SLIM"],"moves":6,"reference":[5,4,7,6,3,2]},
+{"name":"Wide to Hunt","start":"WIDE","goal":"HUNT","words":["HUNG","HUNT","RING","RUNG","STEP","WINE","WING","WISE"],"moves":6,"reference":[6,7,3,4,1,2]},
 {"name":"Tell to Form","start":"TELL","goal":"FORM","words":["BALL","BELL","BILL","CELL","FILL","FILM","FIRM","FORM","PAIR"],"moves":6,"reference":[2,3,5,6,7,8]},
-{"name":"Soon to Bolt","start":"SOON","goal":"BOLT","words":["BOLT","BOOT","FOOD","FOOT","MOOD","MOON","POLE","ROOT","WADE"],"moves":6,"reference":[6,5,3,4,2,1]}
+{"name":"Soon to Bolt","start":"SOON","goal":"BOLT","words":["BOLT","BOOT","FOOD","FOOT","MOOD","MOON","POLE","ROOT","WADE"],"moves":6,"reference":[6,5,3,4,2,1]},
+{"name":"Size to Mine","start":"SIZE","goal":"MINE","words":["EAST","FINE","MINE","NICE","NINE","RICE","RIDE","RISE","SIDE"],"moves":6,"reference":[9,7,6,4,5,3]},
+{"name":"Kite to Hero","start":"KITE","goal":"HERO","words":["BIKE","BITE","FALL","HERD","HERE","HERO","HIKE","HIRE","SEEN"],"moves":6,"reference":[2,1,7,8,5,6]},
+{"name":"Rain to Tray","start":"RAIN","goal":"TRAY","words":["DECK","GAIN","GRIN","GRIP","MAIN","TRAP","TRAY","TRIP","WAIT"],"moves":6,"reference":[2,3,4,8,6,7]},
+{"name":"Rich to Live","start":"RICH","goal":"LIVE","words":["HIDE","HIKE","LAKE","LIKE","LIVE","RACE","RICE","RIDE","WIDE"],"moves":6,"reference":[7,8,1,2,4,5]},
+{"name":"Soon to Loop","start":"SOON","goal":"LOOP","words":["DOWN","FOOD","HOOD","HOOK","LOOK","LOOP","MOLD","MOOD","MOON"],"moves":6,"reference":[9,8,3,4,5,6]}
 ]
 static func make(index:int)->Dictionary:
     var item:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]
