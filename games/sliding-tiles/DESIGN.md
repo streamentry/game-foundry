@@ -167,15 +167,19 @@ next: Next board (journey), or Today's board (one shared board a day)
 
 Sixty authored 3×3 starts, read from `scripts/level_factory.gd`. The board size never changes, and there is only one rule (slide an orthogonal neighbour into the gap), so no twist arrives alone or combined. The only thing that changes across the order is the verified shortest solution depth.
 
+Play order is set by `breather_order()` in `tools/levelgen/sliding-tiles.py`. The score of a board is its stored shortest solution depth (the hint test checks it against the solver).
+
 | Boards | Shortest solution (moves) | What changes |
 | --- | --- | --- |
-| 1–6 | 4, 6, 8, 10, 12, 14 | Teaching range: each board is two moves longer than the one before. |
-| 7–31 | 15 to 20 | Plateaus of four or five boards at each depth, rising one move per step. |
-| 32–59 | 21 to 27 | Four boards at each depth, longer walks to the goal. |
+| 1–8 | 4, 8, 12, 15, 15, 15, 16, 16 | Opening: board 1 (First Shift, 4 moves) is the easiest. Steps of four moves, then three, reach 15. |
+| 9, 18, 27, 36, 45, 54 | 6, 10, 14, 15, 15, 16 | Breathers. Each is about 6 to 10 moves below the mean of the four boards before it, and below the board after it. |
+| Other boards (10–59, excluding breathers) | 15 to 27, ascending | Plateaus of four or five boards at each depth, rising one move per step. |
 | 60 | 28 | Longest board, Silver Lantern. |
 
 - **Introduce → test → combine:** not applicable. The rule is the same from board 1; the only step is depth.
-- **Breathers:** none. Depth never falls from one board to the next (the largest step is two moves), so the order has no easier board every 8–10 levels. The 4–5 board plateaus slow the rise but are not rests.
+- **Breathers (QA checklist L6):** boards 9, 18, 27, 36, 45 and 54 are breathers. `tests/test_breathers.gd` checks that board 1 is among the 3 easiest and that a breather sits in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55. A breather scores below the mean of the four boards before it and below the board after it. The score is the stored depth, so `breather_order()` never changes a board's content.
+  - Trade-off: no step of the non-breather order is more than four moves (the opening steps are 4, 4, 3). A step of two or less at every position was not possible: the best breather margin was −0.5 moves under that cap. Four moves gives a margin of 5.75.
+  - The breather margin is about 6 to 10 moves (see the table above), so breathers are clearly easier than the boards around them.
 - **Names:** 60 names, each distinct (checked in `tests/test_levels.gd`), 9 to 18 characters, built from everyday places, plants and objects (Harbor, Willow, Lantern, Hedge). The names are longer than the 8–14 characters the other games aim for. The data has no named packs.
 - **Duplicates (L3):** `tests/test_level_symmetry.gd` finds 60 distinct starts and 60 distinct keys. The key takes the start and the goal through all eight rotations and reflections together. Only the identity fixes the goal, so a mirrored start is a different puzzle. Tile numbers are not interchangeable, so no relabelling is applied. No duplicate pairs were found.
 

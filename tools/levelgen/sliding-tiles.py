@@ -2,9 +2,14 @@
 """Generate and verify Sliding Tiles levels (3x3 eight puzzle, stdlib only).
 
 Deterministic: fixed seed, no runtime data files. The six original fixtures
-are kept verbatim as levels 1..6. New levels are exact-depth starts picked from
+are kept verbatim (content unchanged). New levels are exact-depth starts picked from
 a complete breadth-first table of every reachable board (181,440 states), so
 each new level's shortest solution length is known exactly, not estimated.
+
+Play order: breather_order() places a breather (QA checklist L6) at boards
+9, 18, 27, 36, 45 and 54. The score is the stored shortest depth. Each breather is
+the earliest unused board of its target depth (6, 10, 14, 15, 15, 16); the other
+boards keep ascending depth order. Board names and starts are not changed.
 
 Depth ramp: the six originals run 4..14 moves; new levels rise gently from
 15 to 28 moves. The 3x3 maximum is 31, so 28 leaves a margin.
@@ -33,6 +38,12 @@ GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
 NEW_COUNT = 54
 DEPTH_LOW = 15
 DEPTH_HIGH = 28
+
+# QA checklist L6: breather boards sit at these 1-based play positions.
+BREATHER_SLOTS = (9, 18, 27, 36, 45, 54)
+# Target depth of the breather at each slot (chosen by search so each breather is
+# at least 5 moves below the mean of the four boards before it and below the next).
+BREATHER_DEPTHS = (6, 10, 14, 15, 15, 16)
 
 # Verbatim from the shipped factory, levels 1..6. Do not edit.
 EXISTING = [
@@ -211,6 +222,36 @@ def pick_names(rng):
     raise SystemExit("not enough unique names")
 
 
+def breather_order(levels):
+    """Pure reorder of the boards so the breather positions dip (QA checklist L6).
+
+    Score = stored shortest depth. Board 1 (depth 4) stays first. The breathers are
+    the earliest unused boards of BREATHER_DEPTHS; the rest keep ascending depth order
+    (stable, so ties keep the input order). Raises if the rule is not met.
+    """
+    ranked = sorted(range(len(levels)), key=lambda i: (levels[i]["depth"], i))
+    chosen = set()
+    breathers = []
+    for target in BREATHER_DEPTHS:
+        pick = next(i for i in ranked if i not in chosen and levels[i]["depth"] == target)
+        chosen.add(pick)
+        breathers.append(pick)
+    rest = [i for i in ranked if i not in chosen]
+    order = []
+    for position in range(1, len(levels) + 1):
+        if position in BREATHER_SLOTS:
+            order.append(breathers[BREATHER_SLOTS.index(position)])
+        else:
+            order.append(rest.pop(0))
+    ordered = [levels[i] for i in order]
+    scores = [lv["depth"] for lv in ordered]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    for p in BREATHER_SLOTS:
+        before = scores[p - 5:p - 1]
+        assert scores[p - 1] < sum(before) / 4 and scores[p - 1] < scores[p], "no breather at %d" % p
+    return ordered
+
+
 def verify(levels):
     seen_boards = set()
     seen_canon = set()
@@ -249,7 +290,8 @@ def render(levels):
     lines = [
         "extends RefCounted",
         "## %s original reversible 3x3 sliding tile starts, verified shortest" % "Sixty",
-        "## solution depths: 4,6,8,10,12,14, then rising gently to 28. No hidden or",
+        "## solution depths rise gently to 28, with breathers at boards 9, 18, 27, 36,",
+        "## 45 and 54 (see tools/levelgen/sliding-tiles.py breather_order). No hidden or",
         "## impossible scrambles.",
         "const COUNT:int=%d" % total,
         "const FIXTURES:Array=[",
@@ -286,6 +328,7 @@ def main():
             "reference": reference_path(state, parent),
             "depth": depth,
         })
+    levels = breather_order(levels)
     rows = verify(levels)
     for number, name, depth, shortest, ways in rows:
         print("%2d %-22s depth=%2d forward_shortest=%2d shortest_sequences=%d" % (
