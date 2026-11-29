@@ -12,6 +12,7 @@ const SWIPE_MIN: float = 40.0
 const ROMAN: Array = ["I", "II", "III", "IV"]
 # Latin-1 marks only: the default Godot font has them on every platform.
 const GLYPHS: Array = ["", "•", "+", "×", "÷", "*"]
+const MONTAGE_GLYPH: String = "¦"
 const KEY_DIRS: Dictionary = {
 	KEY_LEFT: "left", KEY_A: "left", KEY_RIGHT: "right", KEY_D: "right",
 	KEY_UP: "up", KEY_W: "up", KEY_DOWN: "down", KEY_S: "down",
@@ -32,6 +33,8 @@ const TIER_FILL: Array = [
 	Color("#2A2830"), Color("#E9DFC9"), Color("#D9C27A"),
 	Color("#E08A4B"), Color("#7FB7C9"), Color("#F2B233"),
 ]
+# Montage is tier 1 but reads apart from base beats: steel fill and a broken-bar glyph.
+const MONTAGE_FILL: Color = Color("#B9C7D3")
 
 var data: Dictionary = {}
 var game: Dictionary = {}
@@ -113,7 +116,7 @@ func _build_ui() -> void:
 func _add_header() -> void:
 	page.add_child(_label("CUTTING ROOM · FILM IN FOUR ACTS", 16, ACCENT))
 	page.add_child(_label("Cut story beats into a hit.", 28))
-	page.add_child(_label("Swipe, or use the arrows, to slide every beat toward one edge. Two beats merge only when the recipe book says they make a scene.", 16, MUTED))
+	page.add_child(_label("Swipe, or use the arrows, to slide every beat toward one edge. Two beats merge only when the recipe book says they make a scene, or when they are two identical base beats.", 16, MUTED))
 
 
 func _add_stats() -> void:
@@ -246,8 +249,8 @@ func _add_howto() -> void:
 	column.add_theme_constant_override("separation", 8)
 	howto_panel.add_child(column)
 	column.add_child(_label("How a cut works", 20))
-	column.add_child(_label("Beats slide toward the edge you swipe. Two neighbouring beats merge only if the recipe book pairs them, and each beat merges at most once per swipe. Otherwise they bump and stop. Each swipe that moves something adds one beat: half the time it is the partner of an unpaired beat already on the board.", 16, MUTED))
-	column.add_child(_label("Merge points: Tier 2 = 10, Tier 3 = 40, Tier 4 = 160, Tier 5 = 640.", 16, MUTED))
+	column.add_child(_label("Beats slide toward the edge you swipe. Two neighbouring beats merge only if the recipe book pairs them, or if they are two identical base beats, which make a Montage. Each beat merges at most once per swipe. Two Montages cut to black and both leave the board. Anything else bumps and stops. Each swipe that moves something adds one beat: half the time it is the partner of an unpaired beat already on the board.", 16, MUTED))
+	column.add_child(_label("Merge points: Tier 2 = 10, Tier 3 = 40, Tier 4 = 160, Tier 5 = 640. Montage and cut to black = 5.", 16, MUTED))
 	column.add_child(_label("Recipe book", 20))
 	var book := GridContainer.new()
 	book.columns = 2
@@ -258,6 +261,10 @@ func _add_howto() -> void:
 		var result: String = str(row["result"])
 		book.add_child(_label(pair, 16))
 		book.add_child(_label("= %s (Tier %d)" % [Rules.NAMES[result], Rules.tier_of(result)], 16, ACCENT))
+	book.add_child(_label("Two same base beats", 16))
+	book.add_child(_label("= Montage (+5)", 16, ACCENT))
+	book.add_child(_label("Montage + Montage", 16))
+	book.add_child(_label("= Cut to black (+5)", 16, ACCENT))
 	column.add_child(book)
 	column.add_child(_label("The wrap comes when no swipe changes the board. Then the film gets a genre, a title and a star rating. Share copies the plain text.", 16, MUTED))
 	page.add_child(howto_panel)
@@ -350,10 +357,13 @@ func _paint_cell(index: int, id: String) -> void:
 		panel.accessibility_name = where + ": empty"
 		return
 	var tier: int = Rules.tier_of(id)
-	panel.add_theme_stylebox_override("panel", _panel_style(TIER_FILL[tier], TIER_EDGE, 10, 6))
+	var is_montage: bool = id == Rules.MONTAGE
+	var fill: Color = MONTAGE_FILL if is_montage else TIER_FILL[tier]
+	var glyph: String = MONTAGE_GLYPH if is_montage else GLYPHS[tier]
+	panel.add_theme_stylebox_override("panel", _panel_style(fill, TIER_EDGE, 10, 6))
 	name_label.text = str(Rules.NAMES[id])
 	name_label.add_theme_color_override("font_color", DARK_INK)
-	mark.text = "%s Tier %d" % [GLYPHS[tier], tier]
+	mark.text = "%s Tier %d" % [glyph, tier]
 	panel.accessibility_name = "%s: %s, tier %d" % [where, Rules.NAMES[id], tier]
 
 
@@ -390,7 +400,8 @@ func _on_direction(direction: String) -> void:
 		status_label.text = "This film is wrapped. Start a new film to play again."
 		return
 	var before: Array = (game["board"] as Array).duplicate()
-	var merges: int = int(Rules.slide_board(before, direction)["merges"])
+	var slid: Dictionary = Rules.slide_board(before, direction)
+	var merges: int = int(slid["merges"])
 	var next: Dictionary = Rules.apply_move(game, direction)
 	if not bool(next["changed"]):
 		status_label.text = "Nothing moves %s. Try another way." % direction
@@ -401,6 +412,10 @@ func _on_direction(direction: String) -> void:
 	if bool(game["over"]):
 		data = Progress.record_poster(data, Poster.make(game))
 		status_label.text = "No swipe changes the board. The film is wrapped."
+	elif int(slid["blackouts"]) > 0:
+		status_label.text = "Cut to black! Two Montages leave the board. +%d points." % gained
+	elif int(slid["montages"]) > 0:
+		status_label.text = "Montage! Two identical beats cut together. +%d points." % gained
 	elif merges > 0:
 		status_label.text = "Cut! Two beats became a scene. +%d points." % gained
 	else:

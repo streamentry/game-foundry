@@ -107,7 +107,8 @@ Two 4×4 frames, **A** and **B**, shown one above the other in portrait.
 The 4×4 board is a film timeline: rows are **Acts I–IV**, columns are **Beats 1–4**.
 
 - **Base beats** (spawned): Setup, Payoff, Hero, Flaw, Chase, Explosion, Romance, Rival, Mystery, Clue.
-- **Recipes** (unordered pairs; anything else, including two identical tiles, bumps):
+- **Montage** (added 2026-11-29 after the board clogged in simulation; the greedy median was 29 moves): two **identical base beats** merge into a **Montage** (+5). Montage + Montage cuts to black: both are removed (+5). A Montage never combines with anything else, has no genre tags, and is not a loose thread.
+- **Recipes** (unordered pairs; any other pair, including two identical non-base tiles, bumps):
   - Tier 2: Setup + Payoff → Plot Twist · Hero + Flaw → Character Arc · Chase + Explosion → Set Piece · Romance + Rival → Love Triangle · Mystery + Clue → Reveal
   - Tier 3: Plot Twist + Reveal → Mind-Bender · Character Arc + Love Triangle → Heartbreaker · Set Piece + Character Arc → Showdown · Plot Twist + Set Piece → Cliffhanger
   - Tier 4: Mind-Bender + Heartbreaker → Cult Classic · Showdown + Cliffhanger → Blockbuster

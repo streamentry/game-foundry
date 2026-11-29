@@ -64,7 +64,7 @@ func _run() -> void:
 	expect(not app.howto_panel.visible, "how-to panel starts closed")
 	expect(app.howto_panel.find_children("*", "Label", true, false).size() >= 12 * 2, "recipe book lists every recipe")
 	var font: Font = ThemeDB.fallback_font
-	for glyph in app.GLYPHS.slice(1):
+	for glyph in app.GLYPHS.slice(1) + [app.MONTAGE_GLYPH]:
 		expect(font.has_char(str(glyph).unicode_at(0)), "default font has tile glyph %s" % glyph)
 
 	var before: Array = app.game["board"].duplicate()

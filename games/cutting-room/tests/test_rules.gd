@@ -20,6 +20,14 @@ func empty_board() -> Array:
 	return board
 
 
+## Board with the given ids in the first cells, the rest empty.
+func line(ids: Array) -> Array:
+	var board: Array = empty_board()
+	for i in range(ids.size()):
+		board[i] = str(ids[i])
+	return board
+
+
 func row0(a: String, b: String, c: String = "", d: String = "") -> Array:
 	var board: Array = empty_board()
 	board[0] = a
@@ -43,6 +51,7 @@ func _initialize() -> void:
 	_check_recipes_both_orders()
 	_check_bumps()
 	_check_merge_once()
+	_check_montage()
 	_check_scores()
 	_check_leading_edge_and_directions()
 	_check_no_change_move()
@@ -77,6 +86,8 @@ func _check_recipe_table() -> void:
 	expect(Rules.recipe("setup", "payoff") == "plot_twist", "Setup + Payoff makes Plot Twist")
 	expect(Rules.recipe("payoff", "setup") == "plot_twist", "recipe lookup is order free")
 	expect(Rules.recipe("setup", "setup") == "", "identical tiles have no recipe")
+	expect(Rules.combine("setup", "setup") == "montage", "identical base beats combine into a Montage")
+	expect(Rules.combine("plot_twist", "plot_twist") == "", "identical non-base tiles do not combine")
 
 
 func _check_recipes_both_orders() -> void:
@@ -92,9 +103,9 @@ func _check_recipes_both_orders() -> void:
 
 
 func _check_bumps() -> void:
-	var same: Dictionary = Rules.slide_board(row0("setup", "setup", "hero"), "left")
-	expect(same["board"] == row0("setup", "setup", "hero"), "identical tiles bump and stay")
-	expect(int(same["gained"]) == 0 and int(same["merges"]) == 0, "identical bump scores nothing")
+	var same: Dictionary = Rules.slide_board(row0("plot_twist", "plot_twist", "hero"), "left")
+	expect(same["board"] == row0("plot_twist", "plot_twist", "hero"), "identical non-base tiles bump and stay")
+	expect(int(same["gained"]) == 0 and int(same["merges"]) == 0, "identical non-base bump scores nothing")
 	var pair: Dictionary = Rules.slide_board(row0("setup", "hero"), "left")
 	expect(pair["board"] == row0("setup", "hero"), "non-recipe pair bumps")
 	var chase: Dictionary = Rules.slide_board(row0("setup", "chase"), "left")
@@ -110,6 +121,53 @@ func _check_merge_once() -> void:
 	expect(twice["board"] == row0("plot_twist", "plot_twist") and int(twice["merges"]) == 2, "two separate merges in one slide")
 	var tier3: Dictionary = Rules.slide_board(row0("setup", "payoff", "reveal"), "left")
 	expect(tier3["board"] == row0("plot_twist", "reveal"), "a tier-2 result does not chain into a tier-3 in one move")
+
+
+func _check_montage() -> void:
+	expect(Rules.MONTAGE == "montage" and Rules.MONTAGE_SCORE == 5, "Montage id and score are 'montage' and 5")
+	expect(Rules.is_tile("montage") and Rules.tier_of("montage") == 1, "Montage is a tier 1 tile")
+	expect(not Rules.BASE_IDS.has("montage"), "Montage is not a base beat")
+	expect(Rules.tags_of("montage").is_empty(), "Montage has no genre tags")
+	expect(Rules.NAMES["montage"] == "Montage", "Montage has a display name")
+	for base in Rules.BASE_IDS:
+		var made: Dictionary = Rules.slide_board(row0(base, base), "left")
+		expect(made["board"] == line(["montage"]), "two %s make a Montage sliding left" % base)
+		expect(int(made["gained"]) == 5 and int(made["merges"]) == 1 and int(made["montages"]) == 1, "a Montage from %s scores 5 once" % base)
+		var from_right: Dictionary = Rules.slide_board(row0(base, base), "right")
+		expect(from_right["board"][3] == "montage", "two %s make a Montage sliding right" % base)
+	var cut: Dictionary = Rules.slide_board(row0("montage", "montage"), "left")
+	expect(cut["board"] == empty_board(), "two Montages cut to black and both leave the board")
+	expect(int(cut["gained"]) == 5 and int(cut["merges"]) == 1 and int(cut["blackouts"]) == 1, "a cut to black scores 5 once")
+	var cut_right: Dictionary = Rules.slide_board(row0("montage", "montage"), "right")
+	expect(cut_right["board"] == empty_board(), "cut to black works sliding right")
+	var compact: Dictionary = Rules.slide_board(row0("montage", "montage", "hero"), "left")
+	expect(compact["board"] == line(["hero"]), "the line compacts past a cut, so the next beat slides left")
+	var freed: Dictionary = Rules.slide_board(row0("montage", "montage", "setup", "setup"), "left")
+	expect(freed["board"] == line(["montage"]), "a beat that slides into the freed space can merge in the same move")
+	expect(int(freed["gained"]) == 10 and int(freed["merges"]) == 2, "cut plus a new Montage score 10")
+	var chain: Dictionary = Rules.slide_board(row0("setup", "montage", "montage", "setup"), "left")
+	expect(chain["board"] == line(["montage"]) and int(chain["gained"]) == 10, "after a cut the earlier beat can meet the next one in the same move")
+	var four: Dictionary = Rules.slide_board(row0("setup", "setup", "setup", "setup"), "left")
+	expect(four["board"] == row0("montage", "montage"), "four identical Setups make two Montages, not one that is cut at once")
+	expect(int(four["merges"]) == 2 and int(four["montages"]) == 2 and int(four["blackouts"]) == 0, "four Setups score two Montages")
+	var fresh: Dictionary = Rules.slide_board(row0("setup", "setup", "montage"), "left")
+	expect(fresh["board"] == row0("montage", "montage") and int(fresh["blackouts"]) == 0, "a Montage made this move cannot be cut this move")
+	for other in ["hero", "setup", "plot_twist", "mind_bender"]:
+		var bump: Dictionary = Rules.slide_board(row0("montage", other), "left")
+		expect(bump["board"] == row0("montage", other) and int(bump["merges"]) == 0, "Montage bumps with %s" % other)
+		var reverse: Dictionary = Rules.slide_board(row0(other, "montage"), "left")
+		expect(reverse["board"] == row0(other, "montage"), "%s bumps with a Montage" % other)
+	expect(Rules.slide_board(row0("montage", "payoff"), "left")["merges"] == 0, "a Montage does not pair with a recipe partner")
+	var twin: Dictionary = Rules.slide_board(row0("plot_twist", "plot_twist"), "left")
+	expect(twin["board"] == row0("plot_twist", "plot_twist") and int(twin["merges"]) == 0, "identical Plot Twists still bump")
+	expect(Rules.slide_board(row0("mind_bender", "mind_bender"), "left")["merges"] == 0, "identical Mind-Benders still bump")
+	var spawned: Dictionary = {}
+	for i in range(600):
+		var placed: Dictionary = Rules.spawn(empty_board(), Rules.seed_rng(i * 131 + 7))
+		spawned[str(placed["tile"])] = true
+	expect(not spawned.has("montage"), "Montage is never spawned")
+	expect(Rules.unpaired_bases(line(["montage"])).is_empty() and Rules.loose_threads(line(["montage"])) == 0, "Montage is never a loose thread")
+	expect(Rules.is_tile("montage") and not Rules.is_tile("montag") and not Rules.is_tile("Montage"), "validation accepts only the exact id")
 
 
 func _check_scores() -> void:

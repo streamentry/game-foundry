@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_check_fresh()
 	_check_round_trip()
 	_check_tampering()
+	_check_montage_save()
 	_check_posters_and_best()
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
@@ -116,6 +117,28 @@ func _check_tampering() -> void:
 	raw["posters"] = [{"title": "X", "genre": "Action", "tagline": "t", "stars": 9, "score": 1}]
 	write_raw(JSON.stringify(raw))
 	expect(Progress.load_saved(7)["posters"].is_empty(), "poster with a star count out of range is rejected")
+
+
+## Version 1 saves keep working: a board with Montage tiles loads, a misspelt id does not.
+func _check_montage_save() -> void:
+	var data: Dictionary = Progress.fresh(8)
+	var board: Array = data["game"]["board"]
+	board[0] = "montage"
+	board[1] = "montage"
+	board[2] = "setup"
+	board[3] = "hero"
+	data["game"]["board"] = board
+	data["game"]["over"] = not Rules.has_move(board)
+	expect(Progress.save(data), "a board with Montage tiles saves")
+	expect(int(Progress.load_saved(8)["version"]) == Progress.VERSION, "a Montage save keeps version 1")
+	expect((Progress.load_saved(8)["game"]["board"] as Array).slice(0, 4) == ["montage", "montage", "setup", "hero"],
+		"Montage tiles resume exactly")
+	Progress.save(data)
+	var raw: Dictionary = read_json()
+	raw["game"]["board"][0] = "montag"
+	write_raw(JSON.stringify(raw))
+	expect(int(Progress.load_saved(8)["game"]["moves"]) == 0, "a misspelt Montage id is rejected")
+	_cleanup()
 
 
 func _check_posters_and_best() -> void:

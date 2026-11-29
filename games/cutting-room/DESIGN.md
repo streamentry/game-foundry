@@ -34,6 +34,7 @@ No text is smaller than 16 px (checked in `tests/test_scene.gd`).
 | Amber | #F2B233 | accent, primary button, Tier 5 |
 | Focus | #FFD35C | keyboard focus ring |
 | Tier 1 | #E9DFC9 | base beats |
+| Montage | #B9C7D3 | Montage (tier 1 value, steel fill and a broken-bar glyph) |
 | Tier 2 | #D9C27A | Plot Twist and friends |
 | Tier 3 | #E08A4B | Mind-Bender and friends |
 | Tier 4 | #7FB7C9 | Cult Classic, Blockbuster |
@@ -50,6 +51,7 @@ No text is smaller than 16 px (checked in `tests/test_scene.gd`).
 | Muted on empty cell | 8.6 | 4.5 |
 | Amber on booth | 9.2 | 4.5 |
 | Booth on Tier 1 / 2 / 3 / 4 / 5 | 13.1 / 9.8 / 6.5 / 7.8 / 9.2 | 4.5 |
+| Booth on Montage | 10.0 | 4.5 |
 
 ## Spacing
 
@@ -65,7 +67,7 @@ None.
 
 ## Puzzle feedback
 
-Every swipe that moves something gets a status line: "Cut! +N points" for a merge, "Beats slid and bumped. No recipe matched." for a plain slide, "Nothing moves" for a no-op. Tiles show name, a shape glyph and the tier, so no meaning depends on colour alone.
+Every swipe that moves something gets a status line: "Cut! +N points" for a recipe merge, "Montage! Two identical beats cut together. +N points" for a Montage, "Cut to black! Two Montages leave the board. +N points" for a cut, "Beats slid and bumped. No recipe matched." for a plain slide, "Nothing moves" for a no-op. A cut takes precedence over a Montage, and both over a recipe merge, when one swipe does several. Tiles show name, a shape glyph and the tier, so no meaning depends on colour alone.
 
 ## Icon brief
 
