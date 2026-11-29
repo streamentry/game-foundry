@@ -4,5 +4,5 @@
  "subtitle": "Ikdienas binārās mīklas",
  "keywords": "binārs,binairo,loģika,ciparu mīkla,ikdienas,režģis",
  "short_description": "Atrisini bināros režģus ar mājieniem un lokālu progresu.",
- "description": "Spēlē 60 pastāvīgas tāfeles: pirmās divpadsmit 4×4 režģos, pārējās 6×6, vai šodienas ikdienas 4×4 mīklu. Rindām un kolonnām jābūt līdzsvarotām, nedrīkst būt trīs vienādi cipari pēc kārtas, un pabeigtas rindas nedrīkst atkārtoties. Izmanto mājienus, atsaukšanu, atkārtošanu un restartu. Progress tiek saglabāts lokāli."
+ "description": "Spēlē 120 pastāvīgas tāfeles: pirmās divpadsmit 4×4 režģos, pārējās 6×6, vai šodienas ikdienas 4×4 mīklu. Rindām un kolonnām jābūt līdzsvarotām, nedrīkst būt trīs vienādi cipari pēc kārtas, un pabeigtas rindas nedrīkst atkārtoties. Izmanto mājienus, atsaukšanu, atkārtošanu un restartu. Progress tiek saglabāts lokāli."
 }

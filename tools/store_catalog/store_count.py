@@ -35,7 +35,8 @@ def main(argv: list[str]) -> int:
         old = int(args[i + 1])
         del args[i:i + 2]
     # ASCII-only neighbours: hashes like "a60f" are skipped, CJK "60个" still matches.
-    pattern = re.compile(rf"(?<![0-9A-Za-z.,]){old}(?![0-9A-Za-z.,]|\s*[x×])")
+    # A count right after a JSON "\\n" escape also counts as standalone.
+    pattern = re.compile(rf"(?:(?<=\\n)|(?<![0-9A-Za-z.,\\])){old}(?![0-9A-Za-z.,]|\s*[x×])")
     total_files = 0
     for game in select(args):
         game_dir = ROOT / "games" / game.slug

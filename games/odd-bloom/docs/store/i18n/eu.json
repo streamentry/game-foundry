@@ -4,5 +4,5 @@
  "subtitle": "Aurkitu lore desberdina",
  "keywords": "lorea,patroia,ikusmena,logika,desberdintasuna,puzzlea",
  "short_description": "Aurkitu egitura desberdina duen lorea.",
- "description": "Aurkitu lore jatorrizko bakarra, gainerakoen egitura desberdina duena. Taulak 6tik 16ra lore hazten dira 60 txanda deterministatan. Sakatu hautatzeko, aurreko txandetara itzuli, patroia errepikatu eta aurrerapena gailu honetan gorde. Ez dago denborarik, puntuazio-zigorrik ez errepikatzeko derrigorrik."
+ "description": "Aurkitu lore jatorrizko bakarra, gainerakoen egitura desberdina duena. Taulak 6tik 16ra lore hazten dira 200 txanda deterministatan. Sakatu hautatzeko, aurreko txandetara itzuli, patroia errepikatu eta aurrerapena gailu honetan gorde. Ez dago denborarik, puntuazio-zigorrik ez errepikatzeko derrigorrik."
 }

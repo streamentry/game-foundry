@@ -4,5 +4,5 @@
   "subtitle": "Seštevaj do vrha piramide",
   "keywords": "vsote,seštevanje,matematika,aritmetika,kamni,logika,števke,mreža,uganka",
   "short_description": "Iz nekaj razpršenih namigov sestavi piramido števil.",
-  "description": "Poišči štiri števke od 1 do 9 vzdolž spodnjega dela piramide. Vsak od šestih kamnov nad njimi je enak vsoti dveh neposredno pod njim, nekaj oznak pa je fiksiranih kot namigi.\n\nIzberi spodnji kamen in vnesi števko; kamni nad njim med igranjem prikazujejo svoje vsote.\n\n60 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
+  "description": "Poišči štiri števke od 1 do 9 vzdolž spodnjega dela piramide. Vsak od šestih kamnov nad njimi je enak vsoti dveh neposredno pod njim, nekaj oznak pa je fiksiranih kot namigi.\n\nIzberi spodnji kamen in vnesi števko; kamni nad njim med igranjem prikazujejo svoje vsote.\n\n200 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
 }

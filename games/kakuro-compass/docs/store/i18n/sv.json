@@ -4,5 +4,5 @@
   "subtitle": "Tydliga korsade ledtrådar",
   "keywords": "talkorsord,summor,logik,räkning,rutnät,pussel",
   "short_description": "Lös korsande summor med en tydlig cellinspektör.",
-  "description": "Fyll varje Kakuro-led med siffrorna 1–9 så att summan stämmer med ledtråden; upprepa inte en siffra inom samma led. Lös 60 originalbanor på 5×5–7×7 för att låsa upp nästa. Compass-inspektören visar tvärgående och lodräta summor samt lokalt möjliga siffror för vald ruta. Ångra, radera, starta om och lokala framsteg ingår."
+  "description": "Fyll varje Kakuro-led med siffrorna 1–9 så att summan stämmer med ledtråden; upprepa inte en siffra inom samma led. Lös 120 originalbanor på 5×5–7×7 för att låsa upp nästa. Compass-inspektören visar tvärgående och lodräta summor samt lokalt möjliga siffror för vald ruta. Ångra, radera, starta om och lokala framsteg ingår."
 }

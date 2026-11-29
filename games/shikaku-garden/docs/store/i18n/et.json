@@ -4,5 +4,5 @@
  "subtitle": "Ristkülikute loogikamõistatus",
  "keywords": "alad,pindala,geomeetria,loogika,ruudustik",
  "short_description": "Jaga ruudustik vihjete suuruste järgi ristkülikuteks.",
- "description": "Jaga ruudustik ristkülikuteks. Iga ristkülik peab jääma laua sisse, sisaldama täpselt ühte vihjet ja katma selle vihje näitamise arvu ruute. Lahenda 60 algupärast lauda puudutusega nurkade valimise, tagasivõtu, uuesti alustamise, avanenud edenemise ja kohalike salvestustega. Taimerit ei ole."
+ "description": "Jaga ruudustik ristkülikuteks. Iga ristkülik peab jääma laua sisse, sisaldama täpselt ühte vihjet ja katma selle vihje näitamise arvu ruute. Lahenda 100 algupärast lauda puudutusega nurkade valimise, tagasivõtu, uuesti alustamise, avanenud edenemise ja kohalike salvestustega. Taimerit ei ole."
 }

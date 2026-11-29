@@ -4,5 +4,5 @@
  "subtitle": "Łamigłówka prostokątów",
  "keywords": "prostokąt,łamigłówka liczbowa,logika,siatka,pole,geometria",
  "short_description": "Podziel siatkę na prostokąty o rozmiarach zgodnych ze wskazówkami.",
- "description": "Podziel siatkę na prostokąty. Każdy prostokąt musi mieścić się w planszy, zawierać dokładnie jedną wskazówkę i obejmować tyle pól, ile wskazuje ta wskazówka. Rozwiąż 60 oryginalnych plansz, dotykając rogów, aby je zaznaczyć, z cofaniem, restartem, odblokowywanym postępem i lokalnym zapisem. Nie ma zegara."
+ "description": "Podziel siatkę na prostokąty. Każdy prostokąt musi mieścić się w planszy, zawierać dokładnie jedną wskazówkę i obejmować tyle pól, ile wskazuje ta wskazówka. Rozwiąż 100 oryginalnych plansz, dotykając rogów, aby je zaznaczyć, z cofaniem, restartem, odblokowywanym postępem i lokalnym zapisem. Nie ma zegara."
 }
