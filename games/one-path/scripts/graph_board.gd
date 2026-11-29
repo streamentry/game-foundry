@@ -95,6 +95,12 @@ func _draw() -> void:
         var is_current: bool = i == current
         draw_circle(center, 22.0 if is_current else 20.0, INK)
         draw_circle(center, 17.0 if is_current else 16.0, CURRENT if is_current else WARM)
+        # Shape cues, so the current and start dots differ by more than colour:
+        # the current dot has an outer ring; the start dot has a square frame.
+        if is_current:
+            draw_arc(center, 29.0, 0.0, TAU, 48, INK, 2.5, true)
+        if not path.is_empty() and i == int(path[0]):
+            draw_rect(Rect2(center - Vector2.ONE * 26.0, Vector2.ONE * 52.0), INK, false, 3.0)
         var label: String = char(65 + i)
         var font: Font = ThemeDB.fallback_font
         var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19)

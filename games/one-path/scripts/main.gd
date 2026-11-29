@@ -10,6 +10,8 @@ const GraphBoard = preload("res://scripts/graph_board.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Design tokens (games/one-path/DESIGN.md section 2).
@@ -39,9 +41,17 @@ var undo_button: Button
 var restart_button: Button
 var hint_button: Button
 var back_button: Button
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
 var motion := Motion.new()
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_line: String = ""
 
 
 func _ready() -> void:
@@ -161,6 +171,8 @@ func _build_ui() -> void:
     column.add_child(_label("You can revisit dots, but never reuse a line. No timer.", 16, MUTED))
     name_label = _label("", 16, INK)
     column.add_child(name_label)
+    badge_label = _label("", 16, MUTED)
+    column.add_child(badge_label)
 
     board = GraphBoard.new()
     board.custom_minimum_size = Vector2(0, 338)
@@ -209,6 +221,12 @@ func _build_ui() -> void:
     travel.add_child(next_button)
     column.add_child(travel)
 
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, MUTED)
+    column.add_child(daily_label)
+
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
     reduce_motion_toggle.accessibility_name = "Reduce motion"
@@ -228,6 +246,7 @@ func _load_level() -> void:
     graph = Factory.make(state["level"])
     board.show_graph(graph, state["path"])
     HintLog.reset_pending()
+    solve_line = ""
     for i in range(node_buttons.size()):
         node_buttons[i].visible = i < graph["nodes"].size()
     motion.stagger_in(_visible_dots())
@@ -245,12 +264,23 @@ func _select_node(index: int) -> void:
         if dot != null:
             motion.pop(dot)
         if Rules.complete(graph, state["path"]):
-            Progress.record_win(state)
+            _on_solved()
             _celebrate()
         _save()
     else:
         motion.shake(board)
     _refresh(str(result["message"]), not result["ok"])
+
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_line = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        Progress.record_win(state)
+        solve_line = Milestones.record(str(int(state["level"])), Factory.COUNT)
 
 
 func _undo() -> void:
@@ -275,7 +305,7 @@ func _restart() -> void:
 ## the second press draws that one line through the normal tap path (undoable).
 func _hint() -> void:
     var hint: Dictionary = Hints.next_hint(graph, state["path"])
-    var action: String = HintLog.step(str(state["level"]), str(state["path"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["path"]), hint)
     if action == "reveal":
         var dot_index: int = int(hint["cells"][0])
         _select_node(dot_index)
@@ -301,7 +331,7 @@ func _hint() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, state["level"] + 1)
     _save()
@@ -310,12 +340,44 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if state["level"] <= 0:
+    if _in_daily() or state["level"] <= 0:
         return
     Progress.set_level(state, state["level"] - 1)
     _save()
     _load_level()
     motion.slide_swap(board, -1)
+
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_level()
+
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    _load_level()
 
 
 func _dot(index: int) -> Control:
@@ -361,20 +423,29 @@ func _set_reduced_motion(on: bool) -> void:
 
 
 func _refresh(message: String = "", is_error: bool = false) -> void:
-    name_label.text = "PUZZLE %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, graph["name"]]
+    if _in_daily():
+        name_label.text = "TODAY'S BOARD  •  %s" % graph["name"]
+    else:
+        name_label.text = "PUZZLE %d OF %d  •  %s" % [state["level"] + 1, Factory.COUNT, graph["name"]]
+    _refresh_badges()
+    _refresh_daily()
     var done: int = maxi(0, state["path"].size() - 1)
     progress_label.text = "%d of %d lines connected" % [done, graph["edges"].size()]
+    if not state["path"].is_empty():
+        progress_label.text += "  •  Trail starts at dot %s" % Hints.letter(int(state["path"][0]))
     undo_button.disabled = state["path"].is_empty()
     restart_button.disabled = state["path"].is_empty()
     hint_button.disabled = Rules.complete(graph, state["path"])
-    next_button.disabled = not Progress.can_advance(state)
-    back_button.disabled = state["level"] == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    back_button.disabled = _in_daily() or state["level"] == 0
     var color: Color = MUTED
     if Rules.complete(graph, state["path"]):
         status_label.text = "Complete! Every line used exactly once."
-        var note: String = HintLog.solved_note(str(state["level"]))
+        var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status_label.text += " " + note
+        if not solve_line.is_empty():
+            status_label.text += " " + solve_line
         color = SUCCESS
     elif not message.is_empty():
         status_label.text = message
@@ -391,8 +462,25 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     status_label.add_theme_color_override("font_color", color)
 
 
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
+
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("One Path progress could not be saved; the puzzle remains playable.")
 
 
