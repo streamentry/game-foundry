@@ -4,9 +4,9 @@
 
 ## Game
 
-Find three target words in a 6×6 original letter grid by tapping their start and end along a straight horizontal, vertical or diagonal line.
+Find three target words in each of 60 original 6×6 letter grids by tapping their start and end along a straight horizontal, vertical or diagonal line.
 
-**Interaction:** Tap the first and last letters of a target word, in either direction; found words become visibly highlighted. **Content:** 6 original 6×6 boards; each target word appears exactly once in the accepted straight-line directions. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap the first and last letters of a target word, in either direction; found words become visibly highlighted. **Content:** 60 original 6×6 boards built from everyday word themes (kitchen, garden, weather, travel, music, sea, home, animals, stars); each target word appears exactly once in the accepted straight-line directions. Each puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 
@@ -17,6 +17,7 @@ godot --headless --path games/word-search-shores --editor --import --quit
 godot --headless --path games/word-search-shores --script res://tests/test_rules.gd
 godot --headless --path games/word-search-shores --script res://tests/test_progress.gd
 godot --headless --path games/word-search-shores --script res://tests/test_scene.gd
+godot --headless --path games/word-search-shores --script res://tests/test_levels.gd
 ```
 
 The [Word Search Shores Web preview workflow](../../.github/workflows/word-search-shores-preview.yml) exports an independent single-threaded **downloadable** WebGL2 ZIP, bundled with an HTTP `serve.py` helper, not a public website. Download and extract the entire Actions artifact; from inside the extracted folder, run `python3 serve.py` and visit `http://127.0.0.1:8000/`. `python3 serve.py --smoke` verifies the assets. Opening `index.html` through `file://` can cause NetworkError.

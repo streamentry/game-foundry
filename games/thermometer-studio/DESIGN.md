@@ -46,7 +46,7 @@ System font, two weights only (regular and bold where the platform offers them).
 | --- | --- | --- | --- |
 | Kicker (eyebrow) | 12 | bold | Uppercase, `accent` on `bg` is not used; cream on red |
 | Title | 29 | bold | "Fill from the bulb." |
-| Heading (experiment line) | 16 | bold | "EXPERIMENT 1 OF 6 · Copper Glass" |
+| Heading (experiment line) | 16 | bold | "EXPERIMENT 1 OF 60 · Copper Glass" |
 | Body / rule text | 15 | regular | Intro sentence, status |
 | Button label | 16 | bold | Minimum 54 px tall |
 | Counter (row/col totals) | 14 | bold | Fits 65 × 65 cell, "3/3 OK" |
