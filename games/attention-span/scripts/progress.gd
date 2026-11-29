@@ -5,11 +5,23 @@ extends RefCounted
 const Rules = preload("res://scripts/rules.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://attention-span_v1.json"
+const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 
 
 static func fresh() -> Dictionary:
 	return {"version": VERSION, "best": 0, "pace": Rules.DEFAULT_PACE,
-		"reduced_motion": false, "game": null}
+		"reduced_motion": false, "text_scale": 1.0, "game": null}
+
+
+## Saves from before the Text size control have no key: they get 100%.
+## Any other value is also reset to 100% without discarding the rest of the save.
+static func text_scale_from(v: Variant) -> float:
+	if typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT:
+		return 1.0
+	for allowed in TEXT_SCALES:
+		if is_equal_approx(float(v), float(allowed)):
+			return float(allowed)
+	return 1.0
 
 
 ## JSON numbers arrive as floats. Accept only whole numbers and return an int,
@@ -76,7 +88,8 @@ static func validated(raw: Variant) -> Dictionary:
 	if typeof(game) == TYPE_DICTIONARY and (game as Dictionary).has("invalid"):
 		return fresh()
 	return {"version": VERSION, "best": int(best), "pace": str(pace),
-		"reduced_motion": bool(reduced), "game": game}
+		"reduced_motion": bool(reduced), "text_scale": text_scale_from(d.get("text_scale", null)),
+		"game": game}
 
 
 static func load_saved() -> Dictionary:

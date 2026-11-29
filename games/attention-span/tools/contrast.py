@@ -19,7 +19,7 @@ pairs = [
     ("AURA_INK", "#7A3E06", "NOISE2", "#F7DCC4"),
     ("AURA_INK", "#7A3E06", "NOISE3", "#F1C7C0"),
     ("INK", "#1F2933", "FOCUS5", "#9FD3C6"),
-    ("WHITE", "#FFFFFF", "FOCUS6", "#3C8A7B"),
+    ("INK", "#1F2933", "FOCUS6", "#5FA89A"),
     ("WHITE", "#FFFFFF", "FOCUS7", "#2A7568"),
     ("WHITE", "#FFFFFF", "FOCUS8", "#0F5E58"),
     ("DOOM_INK", "#2F2A24", "DOOM", "#BDB6A8"),
@@ -28,7 +28,7 @@ pairs = [
     ("INK", "#1F2933", "EMPTY", "#ECE7DB"),
     ("INK", "#1F2933", "BTN", "#FFFFFF"),
     ("ACCENT_TEXT", "#0F5E58", "BG", "#F4F1E9"),
-    ("AURA_EDGE", "#B45309", "SURFACE", "#E6E0D2"),
+    ("AURA_EDGE", "#9A4A07", "SURFACE", "#E6E0D2"),
 ]
 for name, fg, bgname, bg in pairs:
     print("%-16s %-8s on %-12s %-8s %.2f" % (name, fg, bgname, bg, ratio(fg, bg)))

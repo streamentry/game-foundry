@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "attention-span",
+  "source_commit": "working tree, merge-grid branch (not committed)",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts. Describes only implemented behavior; it makes no health or attention-improvement claim.",
+  "status": "draft, not submitted: research prototype (GF-109) awaiting owner review",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Attention Span",
+    "subtitle": "Merge noise into focus",
+    "description": "Attention Span is a quiet sliding merge puzzle about noise that rots and work that lasts.\n\nSwipe to slide every tile on the 4 by 4 board. Two equal noise tiles (Clip, Meme or Hot Take) merge into the next tier. Noise tiles count down with each move that changes the board. A tile that reaches zero rots into a dead Doomscroll block that never moves again.\n\nFocus tiles, from Essay upward, pause the countdown on the noise beside them. Making one clears the dead blocks next to it for points.\n\nNothing moves unless you move, and there is no timer. Undo is unlimited and Restart asks first. Gentle pace (the default) gives noise 6 moves; Standard gives 4. Text size can be 100, 125 or 150 percent. Swipe, the arrow buttons and the arrow keys all work.\n\nA run ends when no swipe changes the board. Your best score and your run are kept on this device. Plays offline. No ads, no account, no data collection.\n\nThis is a puzzle about the feed. It makes no claims about memory, attention or health.",
+    "keywords": "sliding merge,merge puzzle,swipe,tiles,offline,calm,logic,countdown",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Attention Span",
+    "short_description": "Merge noise into lasting focus in a calm sliding puzzle.",
+    "full_description": "Attention Span is a quiet sliding merge puzzle about noise that rots and work that lasts.\n\nSwipe to slide every tile on the 4 by 4 board. Two equal noise tiles (Clip, Meme or Hot Take) merge into the next tier. Noise tiles count down with each move that changes the board. A tile that reaches zero rots into a dead Doomscroll block that never moves again.\n\nFocus tiles, from Essay upward, pause the countdown on the noise beside them. Making one clears the dead blocks next to it for points.\n\nNothing moves unless you move, and there is no timer. Undo is unlimited and Restart asks first. Gentle pace (the default) gives noise 6 moves; Standard gives 4. Text size can be 100, 125 or 150 percent. Swipe, the arrow buttons and the arrow keys all work.\n\nA run ends when no swipe changes the board. Your best score and your run are kept on this device. Plays offline. No ads, no account, no data collection.\n\nThis is a puzzle about the feed. It makes no claims about memory, attention or health.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.attentionspan",
+    "package_id": "com.streamentry.attentionspan",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free (planned, not set)",
+    "territories": "not set",
+    "age_rating": "not answered; owner to complete the questionnaire",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs, no network); owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "age fit not validated",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}
