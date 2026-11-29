@@ -34,7 +34,10 @@ var detail_label: Label
 var status_label: Label
 var cut_button: Button
 var next_button: Button
+var previous_button: Button
 var retry_button: Button
+var share_button: Button
+var levels_button: Button
 var daily_button: Button
 var practice_button: Button
 
@@ -49,6 +52,9 @@ func _ready() -> void:
         state["practice_seed"] = shared_seed
         state["practice_percent"] = -1.0
         Save.write(state)
+    else:
+        # Levels is the first screen on every launch; Practice and Daily are one tap away.
+        state["mode"] = "levels"
     motion.reduced_motion = _read_reduce_motion()
     _build_view()
     reduce_motion_toggle.set_pressed_no_signal(motion.reduced_motion)
@@ -209,18 +215,20 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("GOOD EYE  /  A SMALL TEST OF JUDGMENT", 12, ACCENT))
+    column.add_child(_label("GOOD EYE  /  A SMALL TEST OF JUDGMENT", 16, ACCENT))
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
     var modes := _row()
     column.add_child(modes)
+    levels_button = _button("Levels", _switch_mode.bind("levels"))
     practice_button = _button("Practice", _switch_mode.bind("practice"))
     daily_button = _button("Daily five", _switch_mode.bind("daily"))
+    modes.add_child(levels_button)
     modes.add_child(practice_button)
     modes.add_child(daily_button)
 
-    round_label = _label("", 14, MUTED)
+    round_label = _label("", 16, MUTED)
     column.add_child(round_label)
 
     board = ShapeBoard.new()
@@ -234,7 +242,7 @@ func _build_view() -> void:
 
     result_label = _label("", 24, INK, true)
     column.add_child(result_label)
-    detail_label = _label("", 14, MUTED, true)
+    detail_label = _label("", 16, MUTED, true)
     column.add_child(detail_label)
 
     var fine_controls := _row()
@@ -263,11 +271,14 @@ func _build_view() -> void:
 
     var secondary_actions := _row()
     column.add_child(secondary_actions)
+    previous_button = _button("Previous level", _previous_level)
     retry_button = _button("Retry shape", _retry_shape)
+    share_button = _button("Share challenge", _share_challenge)
+    secondary_actions.add_child(previous_button)
     secondary_actions.add_child(retry_button)
-    secondary_actions.add_child(_button("Share challenge", _share_challenge))
+    secondary_actions.add_child(share_button)
 
-    status_label = _label("", 13, MUTED, true)
+    status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
 
@@ -283,14 +294,17 @@ func _build_view() -> void:
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
-    _intro_controls = [practice_button, daily_button, move_back, turn_back, turn_forward,
-        move_forward, cut_button, next_button, retry_button]
+    _intro_controls = [levels_button, practice_button, daily_button, move_back, turn_back, turn_forward,
+        move_forward, cut_button, next_button, previous_button, retry_button, share_button]
 
-    column.add_child(_label("Practice lets you retry the same shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 14, MUTED))
+    column.add_child(_label("Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 16, MUTED))
 
 
 func _load_round() -> void:
-    board.set_round(Factory.make(Model.current_seed(state)))
+    if Model.is_levels(state):
+        board.set_round(Factory.make_level(state["level_index"]))
+    else:
+        board.set_round(Factory.make(Model.current_seed(state)))
     if Model.revealed(state):
         var previous_cut: Array = Model.current_cut(state)
         board.angle_degrees = float(previous_cut[0])
@@ -304,26 +318,46 @@ func _load_round() -> void:
 
 
 func _refresh() -> void:
+    var levels: bool = Model.is_levels(state)
     var daily: bool = state["mode"] == "daily"
+    var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
-    if daily:
+    if levels:
+        round_label.text = "LEVEL %d OF %d  •  %d PASSED" % [
+            state["level_index"] + 1, Factory.COUNT, Model.passed_count(state)]
+    elif daily:
         round_label.text = "DAILY  •  ROUND %d OF %d  •  UTC %s" % [
             state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
 
-    _style_button(practice_button, not daily)
+    _style_button(levels_button, levels)
+    _style_button(practice_button, practice)
     _style_button(daily_button, daily)
-    practice_button.add_theme_color_override("font_color", WHITE if not daily else INK)
+    levels_button.add_theme_color_override("font_color", WHITE if levels else INK)
+    practice_button.add_theme_color_override("font_color", WHITE if practice else INK)
     daily_button.add_theme_color_override("font_color", WHITE if daily else INK)
 
     cut_button.disabled = finished
-    next_button.disabled = not finished or (daily and Model.daily_complete(state))
-    retry_button.disabled = daily or not finished
+    if levels:
+        next_button.disabled = not Model.can_advance(state)
+        previous_button.disabled = not Model.can_go_back(state)
+        retry_button.disabled = not finished
+    else:
+        next_button.disabled = not finished or (daily and Model.daily_complete(state))
+        retry_button.disabled = daily or not finished
+        previous_button.disabled = true
+    previous_button.visible = levels
+    share_button.visible = not levels
+    next_button.text = "Next level" if levels else "Next shape"
+    next_button.accessibility_name = next_button.text
 
     if not finished:
         result_label.text = "Your cut is ready"
-        detail_label.text = "The exact split appears after the cut."
+        if levels:
+            detail_label.text = "Target: within %.1f points of an even split. The exact split appears after the cut." % Model.current_target(state)
+        else:
+            detail_label.text = "The exact split appears after the cut."
         _update_aim_feedback()
         return
 
@@ -331,7 +365,9 @@ func _refresh() -> void:
     var error: float = absf(50.0 - pct)
     result_label.text = "A  %.1f%%    /    B  %.1f%%" % [pct, 100.0 - pct]
     detail_label.text = "%.1f points from perfect  •  Eye score %.1f / 100" % [error, 100.0 - 2.0 * error]
-    if daily and Model.daily_complete(state):
+    if levels:
+        _refresh_level_result(error)
+    elif daily and Model.daily_complete(state):
         _set_status("Daily five complete. Average score %.1f / 100. Come back tomorrow." % Model.average_daily_score(state))
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
@@ -339,11 +375,27 @@ func _refresh() -> void:
         _set_status("Try the same shape again, or move on.")
 
 
+func _refresh_level_result(error: float) -> void:
+    var index: int = state["level_index"]
+    var target: float = Model.current_target(state)
+    if error <= target:
+        if index < Factory.COUNT - 1:
+            _set_status("Passed. Level %d is unlocked." % (index + 2))
+        else:
+            _set_status("Passed. That was the last level. All %d are open." % Factory.COUNT)
+        detail_label.text += "  •  Target %.1f: passed" % target
+    elif Model.level_passed(state, index):
+        _set_status("This try missed the target, but the level stays passed. Retry to practice.")
+    else:
+        _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
+
+
 func _update_aim_feedback() -> void:
     if status_label == null or state.is_empty() or Model.revealed(state):
         return
-    if state["mode"] == "daily":
-        _set_status("Adjust the line before your first cut.")
+    if state["mode"] == "daily" or Model.is_levels(state):
+        _set_status("Adjust the line, then cut. Retry after the result to try again." if Model.is_levels(state)
+            else "Adjust the line before your first cut.")
         return
 
     var calculation: Dictionary = board.measure()
@@ -406,6 +458,13 @@ func _next_shape() -> void:
         _persist()
         _load_round()
         motion.slide_swap(board, 1)
+
+
+func _previous_level() -> void:
+    if Model.level_previous(state):
+        _persist()
+        _load_round()
+        motion.slide_swap(board, -1)
 
 
 func _retry_shape() -> void:

@@ -41,14 +41,14 @@ System font fallback, no custom font files. Sizes in px.
 
 | Role | Size | Weight | Used for |
 | --- | --- | --- | --- |
-| Eyebrow | 12 | regular | "GOOD EYE / A SMALL TEST OF JUDGMENT" |
+| Eyebrow | 16 | regular | "GOOD EYE / A SMALL TEST OF JUDGMENT" |
 | Title | 30 | regular | "How close to half?" |
-| Result / cell digits | 24 | regular | A %, B % result line |
+| Result | 24 | regular | A %, B % result line |
 | Body / buttons | 16 | regular | Instructions, button labels |
-| Caption | 14 | regular | Round line, detail, footer hint |
-| Status | 13 | regular | Live aim status |
+| Caption | 16 | regular | Level or round line, target, detail, footer hint |
+| Status | 16 | regular | Live aim status and pass or retry message |
 
-Pairing: one family, four distinct sizes for hierarchy. No second typeface.
+Floor: no text in the game is smaller than 16 px. Pairing: one family, four distinct sizes for hierarchy. No second typeface.
 
 ## 4. Spacing and layout
 - Base unit 4 px; section gap 12 px; action gap 8 px.
@@ -64,16 +64,20 @@ Pairing: one family, four distinct sizes for hierarchy. No second typeface.
   - normal: `accent` · hover: `accent_hover` · pressed: `accent_hover`, no shadow · focus: 3 px `focus` ring · disabled: `disabled` fill with `ink_muted` label.
 - **Secondary button:** fill `surface_alt`, label `ink`, same radius and shadow.
   - hover: `surface_alt_hover` · pressed: same, no shadow · focus: ring · disabled: `disabled`.
-- **Mode toggle:** primary style for the active mode.
+  - Levels shows Previous level, Retry shape and Share challenge is hidden; Practice and Daily show Retry shape and Share challenge.
+- **Primary action in Levels:** Cut shape, then Next level (enabled only after a passing result).
+- **Mode toggle:** three equal buttons (Levels, Practice, Daily five); the active mode uses the primary style.
 - **Reduce motion toggle:** CheckButton, 48 px high, 16 px label, `ink`.
-- **Status banner:** 13 px `ink_muted` line under the board; `error` colour when the aim is invalid.
+- **Status banner:** 16 px `ink_muted` line under the board; `error` colour when the aim is invalid or a level is not yet passed.
 
 ## 6. States
-- **Idle:** shape uncut, guide line in `ink`.
-- **Selected / aimed:** guide line moves; status line describes the imbalance ("A side is larger…").
+- **Idle:** shape uncut, guide line in `ink`. In Levels the target appears under the board ("within X points of an even split") and the first cut is blind, as in Daily five.
+- **Selected / aimed:** guide line moves. Practice describes the imbalance ("A side is larger…"); Levels and Daily stay silent about direction.
 - **Related / peer highlight:** none (single shape, no peers).
 - **Conflict (invalid aim):** the line does not cross the shape; status line turns `error`, the text says what to do, the board shakes.
-- **Completed group:** not applicable; there are no groups.
+- **Level passed:** the result line shows the score and "Target X: passed"; the next level unlocks and Next level is enabled. A passed level stays passed on a later, worse try.
+- **Level not yet passed:** the status line says the target and offers Retry shape; Next level stays disabled.
+- **Locked:** levels above the first unpassed level cannot be reached. Previous level only moves back through unlocked levels.
 - **Solved (revealed):** parts shown in `part_a` and `part_b` with the split animation; near-perfect cuts (error ≤ 1 point) also celebrate.
 
 ## 7. Motion system
@@ -102,14 +106,14 @@ A visible "Reduce motion" toggle sits in the controls area and persists to `user
   - every button has text and a screen-reader name;
   - the board has an accessible name and description;
   - keyboard: arrows plus Enter, the same actions as the buttons;
-  - 48 px minimum touch targets; text at least 13 px, body 16 px;
+  - 48 px minimum touch targets; text at least 16 px everywhere;
   - reduced-motion toggle; no timers; no colour-only state.
   - Not yet verified on physical phones with VoiceOver or TalkBack.
 - **Icon:** the existing icon (cream field, cobalt blob, coral slash) is kept. The in-game palette shares its cool-to-warm pairing: teal accent beside an ochre shape.
 - **Screenshots:** `01` launch state (cut ready), `02` after taps (aim status). Captured at 414×896 @ 3×.
 
 ## 10. QA checklist
-1. `test_geometry`, `test_state`, `test_scene` pass with 0 failures.
+1. `test_geometry`, `test_state`, `test_scene`, `test_levels` pass with 0 failures. `test_levels` proves every level's best button-reachable cut is within its target, names and shapes are unique, and unlock and save work.
 2. `test_motion` passes: reduced motion leaves no tween running and rest scale ONE; normal motion settles to rest within 0.6 s.
 3. Headless import and test runs print no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
 4. Screenshots at 414×896 show no clipped labels and no overlap; the toggle sits below the fold and scrolls.

@@ -1,16 +1,20 @@
 extends RefCounted
-## Pure rules for practice and a five-round UTC daily set.
+## Pure rules for Levels, practice and a five-round UTC daily set.
 ## Daily percentages are append-only for that day's scored first attempts.
+## Levels unlock in order: level N+1 opens once level N is passed. Best error per level is kept.
+
+const LevelData = preload("res://scripts/level_data.gd")
 
 const VERSION: int = 2
 const DAILY_ROUNDS: int = 5
 const MAX_SEED: int = 2000000000
+const COUNT: int = LevelData.COUNT
 
 
 static func fresh(day: String, practice_seed: int) -> Dictionary:
     return {
         "version": VERSION,
-        "mode": "practice",
+        "mode": "levels",
         "practice_seed": clampi(practice_seed, 1, MAX_SEED),
         "practice_percent": -1.0,
         "practice_cut": [0.0, 0.0],
@@ -18,6 +22,9 @@ static func fresh(day: String, practice_seed: int) -> Dictionary:
         "daily_index": 0,
         "daily_percents": [],
         "daily_cuts": [],
+        "level_index": 0,
+        "level_best": _unset_levels(),
+        "level_attempt": [],
     }
 
 
@@ -28,7 +35,7 @@ static func restore(raw: Variant, day: String, fallback_seed: int) -> Dictionary
     var saved: Dictionary = raw
     if saved.get("version", 0) != VERSION:
         return fallback
-    if saved.get("mode", "") not in ["daily", "practice"]:
+    if saved.get("mode", "") not in ["levels", "daily", "practice"]:
         return fallback
     if not _valid_whole(saved.get("practice_seed", null), 1, MAX_SEED):
         return fallback
@@ -70,7 +77,51 @@ static func restore(raw: Variant, day: String, fallback_seed: int) -> Dictionary
         saved["daily_index"] = 0
         saved["daily_percents"] = []
         saved["daily_cuts"] = []
+    _restore_levels(saved)
     return saved
+
+
+## Saves written before Levels existed have no level fields. Missing or bad level data
+## resets only the level path; practice and daily progress are kept.
+static func _restore_levels(saved: Dictionary) -> void:
+    var raw_best: Variant = saved.get("level_best", null)
+    var best: Array = []
+    for i in range(COUNT):
+        var value: float = -1.0
+        if typeof(raw_best) == TYPE_ARRAY and raw_best.size() == COUNT and _valid_error(raw_best[i]):
+            value = float(raw_best[i])
+        best.append(value)
+    saved["level_best"] = best
+
+    var attempt: Array = []
+    var raw_attempt: Variant = saved.get("level_attempt", null)
+    if typeof(raw_attempt) == TYPE_ARRAY and raw_attempt.size() == 3 \
+            and _valid_percent(raw_attempt[0]) and _valid_cut([raw_attempt[1], raw_attempt[2]]):
+        attempt = [float(raw_attempt[0]), float(raw_attempt[1]), float(raw_attempt[2])]
+
+    var index: int = 0
+    if _valid_whole(saved.get("level_index", null), 0, COUNT - 1):
+        index = int(saved["level_index"])
+    if index > frontier_index(saved):
+        # A saved index past the unlock frontier is not reachable by play; clamp it.
+        index = frontier_index(saved)
+        attempt = []
+    saved["level_index"] = index
+    saved["level_attempt"] = attempt
+
+
+static func _unset_levels() -> Array:
+    var values: Array = []
+    for i in range(COUNT):
+        values.append(-1.0)
+    return values
+
+
+static func _valid_error(value: Variant) -> bool:
+    if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
+        return false
+    var number: float = float(value)
+    return is_finite(number) and number >= 0.0 and number <= 50.0
 
 
 static func _valid_whole(value: Variant, minimum: int, maximum: int) -> bool:
@@ -107,13 +158,22 @@ static func daily_seed(day: String, index: int) -> int:
     return int(day.replace("-", "")) * 73 + index * 65537 + 41
 
 
+static func is_levels(state: Dictionary) -> bool:
+    return state["mode"] == "levels"
+
+
+## Levels use fixed shapes from level_data.gd, not a seed. Returns 0 for them.
 static func current_seed(state: Dictionary) -> int:
+    if state["mode"] == "levels":
+        return 0
     if state["mode"] == "daily":
         return daily_seed(state["daily_day"], state["daily_index"])
     return state["practice_seed"]
 
 
 static func revealed(state: Dictionary) -> bool:
+    if state["mode"] == "levels":
+        return state["level_attempt"].size() == 3
     if state["mode"] == "practice":
         return state["practice_percent"] >= 0.0
     return state["daily_percents"].size() > state["daily_index"]
@@ -122,6 +182,8 @@ static func revealed(state: Dictionary) -> bool:
 static func current_percent(state: Dictionary) -> float:
     if not revealed(state):
         return -1.0
+    if state["mode"] == "levels":
+        return float(state["level_attempt"][0])
     if state["mode"] == "daily":
         return float(state["daily_percents"][state["daily_index"]])
     return float(state["practice_percent"])
@@ -130,6 +192,8 @@ static func current_percent(state: Dictionary) -> float:
 static func current_cut(state: Dictionary) -> Array:
     if not revealed(state):
         return [0.0, 0.0]
+    if state["mode"] == "levels":
+        return [state["level_attempt"][1], state["level_attempt"][2]]
     if state["mode"] == "daily":
         return state["daily_cuts"][state["daily_index"]]
     return state["practice_cut"]
@@ -138,7 +202,15 @@ static func current_cut(state: Dictionary) -> Array:
 static func record_cut(state: Dictionary, percentage: float, angle: float = 0.0, offset: float = 0.0) -> bool:
     if revealed(state) or not _valid_percent(percentage) or not _valid_cut([angle, offset]):
         return false
-    if state["mode"] == "daily":
+    if state["mode"] == "levels":
+        state["level_attempt"] = [percentage, angle, offset]
+        var error: float = absf(50.0 - percentage)
+        var best: Array = state["level_best"]
+        var index: int = state["level_index"]
+        if best[index] < 0.0 or error < best[index]:
+            best[index] = error
+        state["level_best"] = best
+    elif state["mode"] == "daily":
         var results: Array = state["daily_percents"]
         results.append(percentage)
         state["daily_percents"] = results
@@ -150,7 +222,7 @@ static func record_cut(state: Dictionary, percentage: float, angle: float = 0.0,
 
 
 static func switch_mode(state: Dictionary, mode: String, day: String) -> void:
-    if mode not in ["daily", "practice"]:
+    if mode not in ["levels", "daily", "practice"]:
         return
     if state["daily_day"] != day:
         state["daily_day"] = day
@@ -160,10 +232,63 @@ static func switch_mode(state: Dictionary, mode: String, day: String) -> void:
     state["mode"] = mode
 
 
+## Target for a level: the largest allowed distance from an even split, in points.
+static func target_for(index: int) -> float:
+    return float(LevelData.LEVELS[clampi(index, 0, COUNT - 1)]["target"])
+
+
+static func current_target(state: Dictionary) -> float:
+    return target_for(state["level_index"])
+
+
+static func level_passed(state: Dictionary, index: int) -> bool:
+    var best: float = state["level_best"][index]
+    return best >= 0.0 and best <= target_for(index)
+
+
+static func passed_count(state: Dictionary) -> int:
+    var count: int = 0
+    for index in range(COUNT):
+        if level_passed(state, index):
+            count += 1
+    return count
+
+
+## First level not yet passed, capped at the last level. Levels above it stay locked.
+static func frontier_index(state: Dictionary) -> int:
+    for index in range(COUNT):
+        if not level_passed(state, index):
+            return index
+    return COUNT - 1
+
+
+static func can_go_back(state: Dictionary) -> bool:
+    return state["mode"] == "levels" and state["level_index"] > 0
+
+
+## Next is offered only after a shown result that passes (or a level already passed).
+static func can_advance(state: Dictionary) -> bool:
+    return state["mode"] == "levels" and revealed(state) \
+        and level_passed(state, state["level_index"]) and state["level_index"] < COUNT - 1
+
+
+static func level_previous(state: Dictionary) -> bool:
+    if not can_go_back(state):
+        return false
+    state["level_index"] -= 1
+    state["level_attempt"] = []
+    return true
+
+
 static func advance(state: Dictionary, next_seed: int) -> bool:
     if not revealed(state):
         return false
-    if state["mode"] == "daily":
+    if state["mode"] == "levels":
+        if not can_advance(state):
+            return false
+        state["level_index"] += 1
+        state["level_attempt"] = []
+    elif state["mode"] == "daily":
         if state["daily_index"] == DAILY_ROUNDS - 1:
             return false
         state["daily_index"] += 1
@@ -175,6 +300,11 @@ static func advance(state: Dictionary, next_seed: int) -> bool:
 
 
 static func retry(state: Dictionary) -> bool:
+    if state["mode"] == "levels":
+        if not revealed(state):
+            return false
+        state["level_attempt"] = []
+        return true
     if state["mode"] != "practice" or not revealed(state):
         return false
     state["practice_percent"] = -1.0
