@@ -1172,3 +1172,9 @@ Follow-up to the 2026-11-28 entry. Read back from the live App Store Connect and
 - **Store copy:** every game's English master and 76 translations now live in `games/<slug>/docs/store/` (JSON plus generated `STORE.md`); `check_i18n.py` reports 2508 files, 0 limit problems. Translations are machine-made; native review is pending.
 - **Not established:** review approval, public availability, any physical-device or 40+ player test, and any demand evidence. Approval does not validate organic demand.
 - **Next:** create the 19 Play apps after the weekly limit resets, apply the same declarations, upload build 3 and the localized listings via the API, then send each first release from Play Console.
+
+### 2026-11-29 update — App Store rejected all 33 build-3 submissions
+
+App Store Connect API read-back: all 33 versions are `REJECTED`; each review submission is `UNRESOLVED_ISSUES` with its single item `REJECTED`. Apple's notification emails (00:39–00:54 UTC) name no guideline and point to the App Review page. Their wording ("we appreciate your enthusiasm … a highly curated App Store") is the template Apple usually uses for guideline 4.3 (spam / many similar apps), the risk recorded on 2026-11-28. This is an inference until the Resolution Center text is read; the API does not expose it and the console session needs the owner's sign-in. Play: 14 apps remain in review (`production:completed`), 19 not created.
+
+**Decision pending:** if the reason is 4.3, resubmitting 33 separate apps is unlikely to pass. The likely remedy is to consolidate into one (or a few) multi-puzzle apps. That is a product decision for the founder, not a metadata fix.
