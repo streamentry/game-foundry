@@ -4,7 +4,7 @@ extends SceneTree
 ## reflection of the square turns one into the other: the trees move, and each count moves
 ## with its line (a row can become a column). Tents, grass and blanks are not relabelled,
 ## and the digits are counts, not interchangeable symbols. Each clearing gets the smallest
-## key over the eight symmetries; all 60 keys must be distinct.
+## key over the eight symmetries; all keys must be distinct (one per clearing).
 const Factory = preload("res://scripts/level_factory.gd")
 
 var checks: int = 0

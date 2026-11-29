@@ -3,12 +3,13 @@ extends SceneTree
 ## tent placements a tree-by-tree backtracking search makes over the whole board (no early
 ## stop), the same count as tools/levelgen/quiet-camp.py `difficulty()`. Trees are searched in
 ## the order the board lists them. Board 1 must be among the 3 easiest. Each window 8-10,
-## 17-19, 26-28, 35-37, 44-46, 53-55 must hold a breather: a board scoring below the mean of
-## the up to four boards before it in the same size band (fewer when the band is shorter),
-## and below the board after it.
+## 17-19, ..., 107-109 (the windows around 9, 18, ..., 108) must hold a breather: a board
+## scoring below the mean of the up to four boards before it in the same size band (fewer when
+## the band is shorter), and below the board after it.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55],
+    [62, 64], [71, 73], [80, 82], [89, 91], [98, 100], [107, 109]]
 const DIRS: Array = [[-1, 0], [1, 0], [0, -1], [0, 1]]
 
 var count: int = 0

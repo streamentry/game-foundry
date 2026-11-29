@@ -237,9 +237,11 @@ func _build_ui() -> void:
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 
-func _count_cell(value: String, side: int) -> Label:
+func _count_cell(value: String, side: int, narrow: bool = false) -> Label:
     var item := _text(value, 19, INK, true)
-    item.custom_minimum_size = Vector2(side, side)
+    # Count labels are not tap targets, so on 7×7 the right-hand column is
+    # narrower and the squares keep the full 44 pt (QA U3).
+    item.custom_minimum_size = Vector2(28 if narrow else side, side)
     item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     return item
 
@@ -256,9 +258,9 @@ func _load_level() -> void:
     right_counts.clear()
 
     var n: int = int(level["size"])
-    var side: int = 56 if n == 5 else 49
+    var side: int = 56 if n == 5 else (49 if n == 6 else 44)
     grid.columns = n + 1
-    grid.add_child(_count_cell("", side))
+    grid.add_child(_count_cell("", side, n >= 7))
     for c in range(n):
         var header: Label = _count_cell("", side)
         grid.add_child(header)
@@ -272,7 +274,7 @@ func _load_level() -> void:
             item.pressed.connect(_tap.bind(index))
             grid.add_child(item)
             cells.append(item)
-        var count_label: Label = _count_cell("", side)
+        var count_label: Label = _count_cell("", side, n >= 7)
         grid.add_child(count_label)
         right_counts.append(count_label)
     _refresh()

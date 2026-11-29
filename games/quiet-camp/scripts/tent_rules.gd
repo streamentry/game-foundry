@@ -12,7 +12,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 
 static func valid_level(level: Dictionary) -> bool:
     var n: int = int(level.get("size", 0))
-    if n not in [5, 6] or typeof(level.get("trees", null)) != TYPE_ARRAY:
+    if n not in [5, 6, 7] or typeof(level.get("trees", null)) != TYPE_ARRAY:
         return false
     if typeof(level.get("rows", null)) != TYPE_ARRAY or typeof(level.get("cols", null)) != TYPE_ARRAY:
         return false
@@ -23,7 +23,7 @@ static func valid_level(level: Dictionary) -> bool:
         if not _whole(tree, 0, n * n - 1) or unique.has(int(tree)):
             return false
         unique[int(tree)] = true
-    if unique.size() < 3 or unique.size() > 6:
+    if unique.size() < 3 or unique.size() > n:
         return false
     var sum_rows: int = 0
     var sum_cols: int = 0

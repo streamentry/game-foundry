@@ -33,8 +33,8 @@ func _run() -> void:
     expect(app.cells.size() == 25 and app.top_counts.size() == 5 and app.right_counts.size() == 5,
         "board, rows and columns rendered")
     expect(app.cells[0].custom_minimum_size.x >= 48, "large touch targets")
-    expect(app.cells[3].disabled, "tree is visibly fixed")
-    expect(app.cells[3].accessibility_name.contains("tree"), "tree is semantically labeled")
+    expect(app.cells[12].disabled, "tree is visibly fixed")
+    expect(app.cells[12].accessibility_name.contains("tree"), "tree is semantically labeled")
     expect(app.next_button.disabled, "next remains gated on launch")
     var tent: int = int(Factory.reference_tents(0)[0])
     app._tap(tent)

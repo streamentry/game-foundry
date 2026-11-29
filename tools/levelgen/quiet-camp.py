@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""Generate and verify Quiet Camp (Tents & Trees) levels 9..60 (stdlib only, deterministic).
+"""Generate and verify the Quiet Camp (Tents & Trees) board list: 110 boards, 5x5 to 7x7.
 
 Model (matches games/quiet-camp/scripts/tent_rules.gd):
-  - Square board, n in {5, 6}. Trees are fixed cells; each tree needs exactly one
-    tent on an orthogonal neighbour, tents are distinct, and no two tents touch,
-    diagonals included. Row and column tent counts must match the clues.
-  - A solution is a DISTINCT set of tent cells (tree/tent matchings are not counted).
+  - Square board, n in {5, 6, 7}. Trees are fixed cells; each tree needs a tent on an
+    orthogonal neighbour, tents are distinct and form a one-to-one pairing with the trees,
+    no two tents touch (diagonals included), and row and column tent counts match the clues.
+  - A solution is a DISTINCT set of tent cells (pairings are not counted).
 
-Uniqueness: an exhaustive backtracking solver, a mirror of tent_rules.gd
-count_solutions, counts distinct tent sets and stops at 2. A level is accepted only
-when exactly one set exists and it equals the generated answer. Existing levels
-1..8 are re-checked by the same solver and must also pass.
+Uniqueness: an exhaustive backtracking solver (mirror of tent_rules.gd count_solutions)
+counts distinct tent sets and stops at 2. A board is accepted only when exactly one set
+exists and it equals the generated answer.
 
-Ramp: tiers go from small, sparse boards to larger or denser ones. Within a tier,
-levels are random (fixed seed) and rejected when they duplicate any earlier level
-under the 8 board symmetries.
+Ideas (games/quiet-camp/scripts/level_plan.gd mirrors ideas_in()): a board's ideas are
+the solving techniques its deduction solver cannot do without (ablation, the same test as
+games/hitori-grove), plus data properties of the board: the size, the tree count, and a
+row or column that must hold two tents ("double"). Technique rules, all sound:
+  core     touch elimination around a tent, a tree with one open neighbour takes its
+           tent, and a row or column whose count is met (or zero) is all grass
+  fill     a row or column needing exactly as many tents as it has open squares
+  reserve  a tree whose open squares all lie in one row (or column) that needs one more
+           tent: the other open squares in that line are grass
+
+Introduction schedule (ARRIVALS): one idea every 11 boards, the first on board 1, the last
+on board 100. A board may add at most one idea not seen before, and the two boards after
+an arrival use that idea again. Sizes ascend: 5x5 to board 44, 6x6 to board 88, 7x7 after.
+Tree counts follow the same ramp (trees4 from board 34, trees5 from 67, ...).
+
+Difficulty: solver effort, the number of tent placements a tree-by-tree backtracking search
+makes over the whole board (no early stop). Breathers (QA checklist L6) sit at 9, 18, ...,
+108 (+-1) and score below the mean of up to four same-band boards before them and below the
+board after. games/quiet-camp/tests/test_breathers.gd counts the same placements.
 
 Usage:
-  python3 tools/levelgen/quiet-camp.py > scratch.txt
-      report to stderr; stdout is GDScript entries for levels 9..60 to paste into
-      the LEVELS array of games/quiet-camp/scripts/level_factory.gd
-      (needs the original 8-board file; it stops on the reordered 60-board file)
-  python3 tools/levelgen/quiet-camp.py --reorder
-      rewrites the LEVELS array of level_factory.gd in place with the breather order
-      (QA checklist L6). Entries move as whole text; the set of boards, their solutions
-      and the breather checks are verified before the file is written.
+  python3 tools/levelgen/quiet-camp.py
+      report to stderr only (schedule, breathers, runway); nothing is written.
+  python3 tools/levelgen/quiet-camp.py --write
+      writes LEVELS and COUNT of games/quiet-camp/scripts/level_factory.gd after every check
+      has passed. The output is deterministic (fixed seed).
 """
 from __future__ import annotations
 
@@ -36,10 +48,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games/quiet-camp/scripts/level_factory.gd"
 SEED = 20261129
-TARGET_COUNT = 60
+TARGET_COUNT = 110
+POOL_PER_TIER = 1500  # deducible candidates kept per (size, tree count)
 
-# (board size, tree count, levels in tier), easiest first.
-TIERS = [(5, 3, 6), (5, 4, 8), (5, 5, 6), (6, 4, 8), (6, 5, 12), (6, 6, 12)]
+# (size, tree count range) pools, inclusive.
+TIERS = [(5, 3, 5), (6, 3, 6), (7, 4, 7)]
+
+# (board number, idea tag): board numbers are 1-based. Each idea arrives on its board and is
+# used again on the next two boards. Sizes switch at size6 and size7.
+ARRIVALS = [
+    (1, "core"), (12, "double"), (23, "reserve"), (34, "trees4"), (45, "size6"),
+    (56, "fill"), (67, "trees5"), (78, "trees6"), (89, "size7"), (100, "trees7"),
+]
+TECHNIQUES = ["core", "fill", "reserve"]
+IDEA_NAMES = {
+    "core": "the basic rule: tents never touch, a tree with one open neighbour takes its tent, and a finished row or column is all grass",
+    "fill": "a row or column needs as many tents as it has open squares, so every open square takes one",
+    "reserve": "a tree whose open squares all lie in one row or column that needs one more tent, so the rest of that line is grass",
+    "double": "a row or column that must hold two tents",
+    "size6": "a 6 by 6 clearing",
+    "size7": "a 7 by 7 clearing",
+    "trees4": "four or more trees",
+    "trees5": "five or more trees",
+    "trees6": "six or more trees",
+    "trees7": "seven trees",
+}
+MAX_GAP = 12
+BREATHERS = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108]
 
 NAMES = [
     "Lantern path", "Pinecone hill", "River bend", "Quiet hollow", "Owl perch",
@@ -53,12 +88,22 @@ NAMES = [
     "Songbird wood", "Granite steps", "Sunny bank", "Tea by the tent", "Ridge walk",
     "Snowline", "Driftwood beach", "Old orchard", "Heather rise", "Quiet compass",
     "Harvest field", "Last light",
+    "Juniper hollow", "Clover bend", "Pinecone path", "Sparrow glen", "Mossy stones",
+    "Amber creek", "Fallen log", "Spruce knoll", "Reed bank", "Sleepy cove",
+    "Hazel thicket", "Cricket field", "Lichen rock", "Moonrise bay", "Warm kettle",
+    "Owl hollow", "Cobble lane", "Wild thyme", "Foxglove edge", "Cornfield",
+    "Thimble hill", "Larch grove", "Dappled path", "Gentle slope", "Poplar row",
+    "Sunflower rim", "Brook side", "Cozy hearth", "Lupine meadow", "Hemlock bend",
+    "Plum orchard", "Rowan stand", "Bluebell dell", "Honey bee wood", "Stone stile",
+    "Wren nook", "Puddle ford", "Thistle top", "Creek mouth", "Ivy wall",
+    "Saddle back", "Ember ridge", "Tall grass", "Wheat ridge", "Willow weir",
+    "Birch stand", "Aspen glade", "Marsh light", "Cairn hill", "Heron pond",
+    "Quiet cove", "Lantern bay", "Hollow oak", "Sage field", "Otter bend",
+    "Cedar lane", "Briar gate", "Shepherd rest", "Garden shed", "Fern hollow",
+    "Stillwater", "Mist meadow", "Copper hill",
 ]
 
-ENTRY = re.compile(
-    r'\{"name": "(?P<name>[^"]+)", "n": (?P<n>\d+),\s*'
-    r'"trees": (?P<trees>\[.*?\]\]), "rows":(?P<rows>\[[^\]]*\]), "cols":(?P<cols>\[[^\]]*\]),\s*'
-    r'"answer":(?P<answer>\[.*?\]\])\}')
+NAME_PAT = re.compile(r'\{"name": "(?P<name>[^"]+)", "n": (?P<n>\d+),\s*')
 
 
 def neighbors(n: int, cell: int) -> list[int]:
@@ -117,8 +162,6 @@ def solve(n: int, trees: list[int], rows: list[int], cols: list[int], limit: int
 
 
 def symmetries(n: int):
-    def make(f):
-        return lambda cell: f(*divmod(cell, n))[0] * n + f(*divmod(cell, n))[1]
     maps = [
         lambda r, c: (r, c),
         lambda r, c: (c, n - 1 - r),
@@ -129,6 +172,10 @@ def symmetries(n: int):
         lambda r, c: (c, r),
         lambda r, c: (n - 1 - c, n - 1 - r),
     ]
+
+    def make(f):
+        return lambda cell: f(*divmod(cell, n))[0] * n + f(*divmod(cell, n))[1]
+
     return [make(m) for m in maps]
 
 
@@ -191,29 +238,8 @@ def random_level(rng: random.Random, n: int, k: int, keys: set) -> dict | None:
         if key in keys:
             continue
         keys.add(key)
-        return {"n": n, "trees": trees, "tents": tents, "rows": rows, "cols": cols,
-                "solutions": len(solutions)}
+        return {"n": n, "trees": trees, "tents": tents, "rows": rows, "cols": cols}
     return None
-
-
-def parse_existing(text: str) -> list[dict]:
-    levels = []
-    for m in ENTRY.finditer(text):
-        n = int(m.group("n"))
-        trees = [r * n + c for r, c in _pairs(m.group("trees"))]
-        answer = [r * n + c for r, c in _pairs(m.group("answer"))]
-        levels.append({"name": m.group("name"), "n": n, "trees": sorted(trees),
-                       "tents": sorted(answer),
-                       "rows": _ints(m.group("rows")), "cols": _ints(m.group("cols"))})
-    return levels
-
-
-def _pairs(text: str) -> list[tuple[int, int]]:
-    return [(int(a), int(b)) for a, b in re.findall(r"\[(\d+),(\d+)\]", text)]
-
-
-def _ints(text: str) -> list[int]:
-    return [int(x) for x in re.findall(r"\d+", text)]
 
 
 def gd_entry(name: str, level: dict) -> str:
@@ -230,8 +256,8 @@ def gd_entry(name: str, level: dict) -> str:
 def verify(level: dict) -> None:
     n, trees, tents = level["n"], level["trees"], level["tents"]
     k = len(trees)
-    assert n in (5, 6), "board size outside the UI's 5 and 6"
-    assert 3 <= k <= 6, "tree count outside 3..6"
+    assert n in (5, 6, 7), "board size outside the UI's 5, 6 and 7"
+    assert 3 <= k <= n, "tree count outside 3..n"
     assert len(set(trees)) == k and len(set(tents)) == k, "duplicate cells"
     assert not set(trees) & set(tents), "tent on a tree"
     assert sum(level["rows"]) == k and sum(level["cols"]) == k, "clue totals"
@@ -242,20 +268,154 @@ def verify(level: dict) -> None:
     assert solutions == [tuple(tents)], f"expected exactly one tent set, found {len(solutions)}"
 
 
-# 1-based board numbers that must be breathers (QA checklist L6).
-BREATHERS = [9, 18, 27, 36, 45, 54]
-LEVELS_OPEN = "const LEVELS: Array = [\n"
-LEVELS_CLOSE = "\n]\n\n\nstatic func make("
+# ---------------------------------------------------------------- deduction (ideas)
 
+def deduce(n: int, trees: list[int], rows: list[int], cols: list[int], techs: list[str]):
+    """Sound deduction with the given techniques. Returns the cell states (1 tent, 2 grass,
+    3 tree) when every open square is decided and the counts are met, else None. Mirrors
+    games/quiet-camp/scripts/level_plan.gd _deduce; keep the two in step."""
+    total = n * n
+    tree_set = set(trees)
+    st = [0] * total
+    for t in tree_set:
+        st[t] = 3
+    need_r = list(rows)
+    need_c = list(cols)
+
+    def orth(i: int) -> list[int]:
+        return neighbors(n, i)
+
+    def all_nb(i: int) -> list[int]:
+        r, c = divmod(i, n)
+        out = []
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if (dr or dc) and 0 <= r + dr < n and 0 <= c + dc < n:
+                    out.append((r + dr) * n + c + dc)
+        return out
+
+    def put(i: int, v: int) -> int:
+        """1 when set, 0 when already v, -1 on a contradiction."""
+        if st[i] == v:
+            return 0
+        if st[i] != 0:
+            return -1
+        r, c = divmod(i, n)
+        if v == 1:
+            if need_r[r] <= 0 or need_c[c] <= 0:
+                return -1
+            need_r[r] -= 1
+            need_c[c] -= 1
+        st[i] = v
+        return 1
+
+    def open_cands(t: int) -> list[int]:
+        return [q for q in orth(t) if st[q] == 0 and need_r[q // n] > 0 and need_c[q % n] > 0]
+
+    def covered(t: int) -> bool:
+        return any(st[q] == 1 for q in orth(t))
+
+    def lines() -> list[list[int]]:
+        out = [[r * n + c for c in range(n)] for r in range(n)]
+        out += [[r * n + c for r in range(n)] for c in range(n)]
+        return out
+
+    changed = True
+    while changed:
+        changed = False
+        if "core" in techs:
+            for i in range(total):
+                if st[i] == 1:
+                    for q in all_nb(i):
+                        if st[q] == 3:
+                            continue
+                        if st[q] == 1:
+                            return None
+                        r = put(q, 2)
+                        if r < 0:
+                            return None
+                        changed = changed or r == 1
+            for t in sorted(tree_set):
+                if covered(t):
+                    continue
+                cs = open_cands(t)
+                if not cs:
+                    return None
+                if len(cs) == 1:
+                    r = put(cs[0], 1)
+                    if r < 0:
+                        return None
+                    changed = changed or r == 1
+            for li, line in enumerate(lines()):
+                need = need_r[li] if li < n else need_c[li - n]
+                if need == 0:
+                    for q in line:
+                        if st[q] == 0:
+                            changed = changed or put(q, 2) == 1
+        if "fill" in techs:
+            for li, line in enumerate(lines()):
+                need = need_r[li] if li < n else need_c[li - n]
+                unknown = [q for q in line if st[q] == 0]
+                if need > 0 and need == len(unknown):
+                    for q in unknown:
+                        r = put(q, 1)
+                        if r < 0:
+                            return None
+                        changed = changed or r == 1
+        if "reserve" in techs:
+            for t in sorted(tree_set):
+                if covered(t):
+                    continue
+                cs = open_cands(t)
+                if not cs:
+                    continue
+                cand_set = set(cs)
+                if len({q // n for q in cs}) == 1:
+                    r0 = cs[0] // n
+                    if need_r[r0] == 1:
+                        for q in range(r0 * n, r0 * n + n):
+                            if st[q] == 0 and q not in cand_set:
+                                changed = changed or put(q, 2) == 1
+                if len({q % n for q in cs}) == 1:
+                    c0 = cs[0] % n
+                    if need_c[c0] == 1:
+                        for q in range(c0, total, n):
+                            if st[q] == 0 and q not in cand_set:
+                                changed = changed or put(q, 2) == 1
+    if any(st[i] == 0 for i in range(total)):
+        return None
+    if any(need_r) or any(need_c):
+        return None
+    return st
+
+
+def tags_of(n: int, trees: list[int], rows: list[int], cols: list[int]) -> set[str] | None:
+    """Ideas a board uses, or None when the techniques do not decide every square."""
+    if deduce(n, trees, rows, cols, TECHNIQUES) is None:
+        return None
+    out: set[str] = set()
+    for tech in TECHNIQUES:
+        rest = [t for t in TECHNIQUES if t != tech]
+        if deduce(n, trees, rows, cols, rest) is None:
+            out.add(tech)
+    if any(x >= 2 for x in rows + cols):
+        out.add("double")
+    if n >= 6:
+        out.add("size%d" % n)
+    for k in (4, 5, 6, 7):
+        if len(trees) >= k:
+            out.add("trees%d" % k)
+    return out
+
+
+# ---------------------------------------------------------------- difficulty and breathers
 
 def difficulty(n: int, trees: list[int], rows: list[int], cols: list[int]) -> int:
-    """Solver effort: tent placements a tree-by-tree backtracking search makes.
+    """Solver effort: tent placements a tree-by-tree backtracking search makes (no early stop).
 
-    Same search as tent_rules.gd _search, in the same order: trees in the order the
-    board lists them, candidates in neighbour order (up, down, left, right). A candidate
-    counts when it passes the touching and row/column capacity checks. The whole tree is
-    searched (no early stop, no solution limit). games/quiet-camp/tests/test_breathers.gd
-    counts the same placements.
+    Same search as tent_rules.gd _search, in the same order: trees in the order the board
+    lists them, candidates in neighbour order (up, down, left, right). games/quiet-camp/
+    tests/test_breathers.gd counts the same placements.
     """
     tree_set = set(trees)
     options = []
@@ -291,6 +451,17 @@ def difficulty(n: int, trees: list[int], rows: list[int], cols: list[int]) -> in
     return nodes[0]
 
 
+def size_of_slot(number: int) -> int:
+    """Board size for a 1-based board number, from the size arrivals."""
+    size = 5
+    for arrival, tag in ARRIVALS:
+        if tag == "size6" and number >= arrival:
+            size = 6
+        if tag == "size7" and number >= arrival:
+            size = 7
+    return size
+
+
 def bands(sizes: list[int]) -> list[tuple[int, int]]:
     """Contiguous (start, end) slot ranges of equal board size, in list order."""
     spans = []
@@ -303,59 +474,25 @@ def bands(sizes: list[int]) -> list[tuple[int, int]]:
 
 
 def breather_slots(spans: list[tuple[int, int]]) -> list[int]:
-    """0-based slots of the breathers, one per BREATHERS entry.
-
-    A breather sits on its BREATHERS board. When that board is the first of its size band
-    it has no same-band board before it to compare with, so the breather moves one board
-    later (still inside its 8-10, 17-19, ... window) and is checked against the one board
-    before it. The same slots are used by breather_order() and check_breathers().
-    """
+    """0-based slots of the breathers. A breather that would be the first board of its size
+    band moves one board later; one that would be the last moves one board earlier, so each
+    keeps a same-band board on both sides for the comparison."""
     slots = []
     for p in BREATHERS:
         b = p - 1
         start, end = next(s for s in spans if s[0] <= b < s[1])
         if b == start:
             b += 1
-        assert b + 1 < end, "breather %d needs a same-band board after it" % p
+        if b + 1 >= end:
+            b -= 1
+        assert b > start and b + 1 < end, "breather %d needs a same-band board on both sides" % p
         slots.append(b)
     return slots
 
 
-def breather_order(entries: list[dict]) -> list[dict]:
-    """Fixed permutation of the boards (QA checklist L6), with each board's contents kept.
-
-    Board 1 stays first when it is among the three easiest boards; otherwise the easiest
-    board of the first size band becomes board 1. Inside each band of equal board size
-    the easiest remaining boards fill that band's breather slots (breather_slots), and the
-    rest keep ascending score order in the free slots. Ties break by board name, so a second run changes nothing.
-    """
-    scores = [difficulty(e["n"], e["trees"], e["rows"], e["cols"]) for e in entries]
-    ordered: list = [None] * len(entries)
-    spans = bands([e["n"] for e in entries])
-    all_breathers = breather_slots(spans)
-    first = 0
-    if scores[0] > sorted(scores)[2]:
-        start, end = spans[0]
-        first = min(range(start, end), key=lambda i: (scores[i], entries[i]["name"]))
-    ordered[0] = entries[first]
-    for start, end in spans:
-        members = [i for i in range(start, end) if i != first]
-        slots = [s for s in range(start, end) if s != 0]
-        in_band = [s for s in all_breathers if start <= s < end]
-        members.sort(key=lambda i: (scores[i], entries[i]["name"]))
-        for slot, idx in zip(in_band, members):
-            ordered[slot] = entries[idx]
-        free = [s for s in slots if s not in in_band]
-        for slot, idx in zip(free, members[len(in_band):]):
-            ordered[slot] = entries[idx]
-    assert all(e is not None for e in ordered), "every slot filled"
-    return ordered
-
-
 def check_breathers(entries: list[dict]) -> list[int]:
-    """Board 1 is among the three easiest. Each breather scores below the mean of the up
-    to four same-band boards before it (fewer when the band is shorter) and below the board
-    after it."""
+    """Board 1 is among the three easiest. Each breather scores below the mean of the up to
+    four same-band boards before it and below the board after it."""
     scores = [difficulty(e["n"], e["trees"], e["rows"], e["cols"]) for e in entries]
     assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
     spans = bands([e["n"] for e in entries])
@@ -367,107 +504,152 @@ def check_breathers(entries: list[dict]) -> list[int]:
     return scores
 
 
-def parse_factory_raw(text: str) -> list[tuple[str, dict]]:
-    """Every LEVELS entry as (raw GDScript text, parsed level), in file order.
+# ---------------------------------------------------------------- pool and schedule
 
-    Trees keep the order written in the file, because the solver effort depends on it.
-    """
-    start = text.index(LEVELS_OPEN) + len(LEVELS_OPEN)
-    stop = text.index(LEVELS_CLOSE)
-    block = text[start:stop]
-    out = []
-    for m in ENTRY.finditer(block):
-        n = int(m.group("n"))
-        trees_xy = _pairs(m.group("trees"))
-        answer_xy = _pairs(m.group("answer"))
-        level = {"name": m.group("name"), "n": n,
-                 "trees": [r * n + c for r, c in trees_xy],
-                 "tents": sorted(r * n + c for r, c in answer_xy),
-                 "rows": _ints(m.group("rows")), "cols": _ints(m.group("cols"))}
-        out.append((m.group(0), level))
-    if len(out) != len(re.findall(r'\{"name"', block)):
-        raise SystemExit("could not parse every LEVELS entry in the factory file")
-    return out
+def build_pool(rng: random.Random) -> list[dict]:
+    keys: set = set()
+    pool = []
+    for n, kmin, kmax in TIERS:
+        for k in range(kmin, kmax + 1):
+            kept = 0
+            tries = 0
+            while kept < POOL_PER_TIER and tries < 20 * POOL_PER_TIER:
+                tries += 1
+                level = random_level(rng, n, k, keys)
+                if level is None:
+                    break
+                tags = tags_of(n, level["trees"], level["rows"], level["cols"])
+                if tags is None:
+                    continue
+                level["tags"] = tags
+                level["score"] = difficulty(n, level["trees"], level["rows"], level["cols"])
+                pool.append(level)
+                kept += 1
+            sys.stderr.write("pool %dx%d, %d trees: %d decidable boards from %d tries\n" % (n, n, k, kept, tries))
+    return pool
 
 
-def reorder_factory() -> int:
-    """Reorder the boards already in level_factory.gd. Entries are moved as whole raw
-    text, so no board's contents change: the multiset of entries is compared before and
-    after, every board is re-solved, and the breather checks must pass before writing."""
+def schedule(pool: list[dict]) -> list[dict]:
+    """Pick one board per number, 1..TARGET_COUNT, under the idea and difficulty rules."""
+    arrival_at = {number: tag for number, tag in ARRIVALS}
+    arrival_slots = sorted(arrival_at)
+    introduced: set[str] = set()
+    chosen: list[dict] = []
+    used: set[int] = set()
+    scores_by_size: dict[int, list[int]] = {}
+    for level in pool:
+        scores_by_size.setdefault(level["n"], []).append(level["score"])
+    lo_hi = {}
+    for size, values in scores_by_size.items():
+        values.sort()
+        lo_hi[size] = (values[len(values) // 4], values[(len(values) * 9) // 10])
+    spans = bands([size_of_slot(i) for i in range(1, TARGET_COUNT + 1)])
+    breathers = set(breather_slots(spans))
+
+    for number in range(1, TARGET_COUNT + 1):
+        slot = number - 1
+        size = size_of_slot(number)
+        arrival = arrival_at.get(number)
+        if arrival:
+            introduced.add(arrival)
+        reuse = {tag for a, tag in ARRIVALS if number in (a + 1, a + 2)}
+        required = ({arrival} if arrival else set()) | reuse
+        start, end = next(s for s in spans if s[0] <= slot < s[1])
+        lo, hi = lo_hi[size]
+        frac = (slot - start + 1) / (end - start + 1)
+        target = lo + (hi - lo) * frac
+        if slot in breathers:
+            target = lo - 1
+        if number == 1:
+            target = -1
+        best = None
+        for idx, level in enumerate(pool):
+            if idx in used or level["n"] != size:
+                continue
+            if not level["tags"] <= introduced or not required <= level["tags"]:
+                continue
+            if number == 1 and level["tags"] != {"core"}:
+                continue
+            key = (abs(level["score"] - target), level["score"], idx)
+            if best is None or key < best[0]:
+                best = (key, idx)
+        if best is None:
+            raise SystemExit("no board for number %d (size %d, required %s)" % (number, size, sorted(required)))
+        used.add(best[1])
+        chosen.append(pool[best[1]])
+    return chosen
+
+
+def schedule_report(entries: list[dict]) -> list[str]:
+    seen: set[str] = set()
+    lines = []
+    for number, level in enumerate(entries, start=1):
+        new = sorted(level["tags"] - seen)
+        seen |= level["tags"]
+        if new:
+            lines.append("%d:%s" % (number, ",".join(new)))
+    return lines
+
+
+def check_plan(entries: list[dict]) -> None:
+    """Board 1 uses the fewest ideas; each board adds at most one idea; the gap between idea
+    arrivals is at most MAX_GAP until the last idea; the last one arrives at or after N-12;
+    every idea has a name; the two boards after an arrival use it again."""
+    count = len(entries)
+    tags_by_board = [e["tags"] for e in entries]
+    fewest = min(len(t) for t in tags_by_board)
+    assert len(tags_by_board[0]) == fewest and tags_by_board[0] == {"core"}, "board 1 is core only"
+    seen: set[str] = set()
+    arrivals: list[tuple[int, str]] = []
+    for index, tags in enumerate(tags_by_board, start=1):
+        new = tags - seen
+        assert len(new) <= 1, "board %d adds %d ideas" % (index, len(new))
+        if new:
+            arrivals.append((index, new.pop()))
+        seen |= tags
+    assert all(tag in IDEA_NAMES for tag in seen), "every idea has a name"
+    assert arrivals[0][0] <= MAX_GAP, "first idea arrives within %d boards" % MAX_GAP
+    for (a, _), (b, _) in zip(arrivals, arrivals[1:]):
+        assert b - a <= MAX_GAP, "ideas arrive %d boards apart" % (b - a)
+    assert arrivals[-1][0] >= count - MAX_GAP, "last idea arrives at or after board %d" % (count - MAX_GAP)
+    for board, tag in arrivals:
+        for later in (board + 1, board + 2):
+            if later <= count:
+                assert tag in tags_by_board[later - 1], "%s from board %d not used again at %d" % (tag, board, later)
+
+
+def write_factory(entries: list[dict], names: list[str]) -> None:
     text = FACTORY.read_text(encoding="utf-8")
-    raw_entries = parse_factory_raw(text)
-    levels = [level for _, level in raw_entries]
-    raw_by_name = {level["name"]: raw for raw, level in raw_entries}
-    assert len(raw_by_name) == len(levels) == TARGET_COUNT, "expected %d uniquely named boards" % TARGET_COUNT
-    for index, level in enumerate(levels, start=1):
-        assert verify_level(level), "board %d failed verification before reorder" % index
-    ordered = breather_order(levels)
-    assert sorted(l["name"] for l in ordered) == sorted(l["name"] for l in levels), "reorder changed boards"
-    for index, level in enumerate(ordered, start=1):
-        assert verify_level(level), "board %d failed verification" % index
-    scores = check_breathers(ordered)
-    body = ",\n    ".join(raw_by_name[level["name"]] for level in ordered)
-    start = text.index(LEVELS_OPEN) + len(LEVELS_OPEN)
-    stop = text.index(LEVELS_CLOSE)
-    new_text = text[:start] + "    " + body + text[stop:]
-    FACTORY.write_text(new_text, encoding="utf-8")
-    for index, (level, score) in enumerate(zip(ordered, scores), start=1):
-        sys.stderr.write("board %2d  %dx%d  trees %d  score %8d  %s\n" % (
-            index, level["n"], level["n"], len(level["trees"]), score, level["name"]))
-    sys.stderr.write("wrote %s\n" % FACTORY)
-    return 0
-
-
-def verify_level(level: dict) -> bool:
-    """True when the level passes verify() (used by --reorder, which reports rather than raises)."""
-    try:
-        verify(level)
-    except AssertionError:
-        return False
-    return True
+    body = ",\n".join(gd_entry(names[i], level) for i, level in enumerate(entries))
+    open_mark = "const LEVELS: Array = [\n"
+    close_mark = "\n]\n\n\nstatic func make("
+    start = text.index(open_mark) + len(open_mark)
+    stop = text.index(close_mark)
+    text = text[:start] + body + text[stop:]
+    text = re.sub(r"const COUNT: int = \d+", "const COUNT: int = %d" % len(entries), text, count=1)
+    FACTORY.write_text(text, encoding="utf-8")
 
 
 def main() -> int:
-    if "--reorder" in sys.argv[1:]:
-        return reorder_factory()
-    factory_text = FACTORY.read_text(encoding="utf-8")
-    existing = parse_existing(factory_text)
-    assert len(existing) == 8, f"expected 8 existing levels, parsed {len(existing)}"
-    keys: set = set()
-    for level in existing:
-        verify(level)
-        key = canonical(level["n"], level["trees"], level["tents"])
-        assert key not in keys, "existing levels already contain a symmetric duplicate"
-        keys.add(key)
-    print(f"existing levels 1..{len(existing)} re-verified: one tent set each", file=sys.stderr)
-
-    total_new = sum(count for _, _, count in TIERS)
-    assert len(existing) + total_new == TARGET_COUNT, "tier sizes do not reach the target"
-    assert len(NAMES) == total_new, "one name per new level"
-    names_seen = {level["name"] for level in existing}
-    assert len(names_seen | set(NAMES)) == TARGET_COUNT, "level names must be unique"
-
     rng = random.Random(SEED)
-    new_levels: list[dict] = []
-    for n, k, count in TIERS:
-        made = 0
-        while made < count:
-            level = random_level(rng, n, k, keys)
-            if level is None:
-                raise SystemExit(f"could not generate a unique {n}x{n} level with {k} trees")
-            verify(level)
-            new_levels.append(level)
-            made += 1
-        print(f"tier {n}x{n}, {k} trees: {count} levels", file=sys.stderr)
-
-    entries = []
-    for offset, level in enumerate(new_levels):
-        number = len(existing) + offset + 1
-        entries.append(gd_entry(NAMES[offset], level))
-        print(f"level {number:2d} {NAMES[offset]!r}: {level['n']}x{level['n']}, "
-              f"{len(level['trees'])} trees, solutions={level['solutions']}", file=sys.stderr)
-    print(f"total levels after expansion: {len(existing) + len(new_levels)}", file=sys.stderr)
-    print(",\n".join(entries))
+    pool = build_pool(rng)
+    entries = schedule(pool)
+    for number, level in enumerate(entries, start=1):
+        verify(level)
+        assert deduce(level["n"], level["trees"], level["rows"], level["cols"], TECHNIQUES) is not None
+    keys = [canonical(e["n"], e["trees"], e["tents"]) for e in entries]
+    assert len(set(keys)) == len(keys), "two boards repeat under symmetry"
+    check_plan(entries)
+    scores = check_breathers(entries)
+    names = NAMES[:TARGET_COUNT]
+    assert len(set(names)) == TARGET_COUNT and all(7 <= len(x) <= 18 for x in names), "names"
+    for number, (level, score) in enumerate(zip(entries, scores), start=1):
+        sys.stderr.write("board %3d  %dx%d  trees %d  score %8d  ideas %s\n" % (
+            number, level["n"], level["n"], len(level["trees"]), score, ",".join(sorted(level["tags"]))))
+    sys.stderr.write("idea schedule: %s\n" % ", ".join(schedule_report(entries)))
+    if "--write" in sys.argv[1:]:
+        write_factory(entries, names)
+        sys.stderr.write("wrote %s\n" % FACTORY)
     return 0
 
 

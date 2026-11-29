@@ -38,8 +38,8 @@ func _initialize() -> void:
         fingerprints[key] = true
 
     var first: Dictionary = Factory.make(0)
-    expect(Rules.candidate_tents(first, 3).has(2), "orthogonal neighbor is a legal tent candidate")
-    expect(not Rules.candidate_tents(first, 3).has(1), "two squares away is not adjacent")
+    expect(Rules.candidate_tents(first, 12).has(7), "orthogonal neighbor is a legal tent candidate")
+    expect(not Rules.candidate_tents(first, 12).has(10), "two squares away is not adjacent")
     expect(Rules.touching(first, 0, 6), "diagonal tents touch")
     expect(not Rules.touching(first, 0, 10), "distant tents do not touch")
     var marks: Array = Rules.blank_marks(first)
@@ -51,10 +51,10 @@ func _initialize() -> void:
 
     # Matches all row and column totals and avoids touching, yet no tree can
     # be matched to a distinct orthogonally adjacent tent. This must NOT win.
-    # Board 1 has no such example, so this uses board 2 ("First clearing"), where it does.
+    # Board 1 has no such example, so this uses board 2 ("Pinecone hill"), where it does.
     var second: Dictionary = Factory.make(1)
     marks = Rules.blank_marks(second)
-    for id in [2, 14, 23]:
+    for id in [0, 11, 24]:
         marks[id] = 1
     expect(Rules.line_counts(second, Rules.tents_from_marks(marks))["rows"] == second["rows"],
         "false-positive example matches all row sums")
@@ -65,7 +65,7 @@ func _initialize() -> void:
     expect(not Rules.complete(second, marks), "unpaired arrangement never scores a win")
 
     var invalid: Array = Rules.blank_marks(first)
-    invalid[3] = 1
+    invalid[12] = 1
     expect(not Rules.valid_marks(first, invalid), "saved tree cell cannot be overwritten")
     expect(not Rules.valid_marks(first, [1, 0]), "wrong saved-mark length rejected")
     print("Quiet Camp rules: %d checks, %d failures" % [checks, failures])
