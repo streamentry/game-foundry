@@ -1,9 +1,14 @@
 extends RefCounted
-## Handmade village scenarios for Ripples (MM-007). Original names and layout.
+## Ripples scenarios (MM-007). Indices 0-2 are handmade; 3 onward are generated
+## from trouble threads (karma_generator.gd) using accepted attempts in karma_attempts.gd.
 ## Cells are [x, y] on a 7 x 7 square. The well is an impassable wall.
 ## Each scene lists one known untangling placement (solution) for tests and hints.
 
-const COUNT: int = 3
+const Generator = preload("res://scripts/karma_generator.gd")
+
+const HANDMADE: int = 3
+const GENERATED: int = 60
+const COUNT: int = HANDMADE + GENERATED
 
 
 static func scene(index: int) -> Dictionary:
@@ -14,7 +19,9 @@ static func scene(index: int) -> Dictionary:
 			return _rain_at_well()
 		2:
 			return _fair_day()
-	return {}
+	if index < 0 or index >= COUNT:
+		return {}
+	return Generator.build(index, Generator.attempt_for(index))
 
 
 static func _bread_day() -> Dictionary:
@@ -22,6 +29,8 @@ static func _bread_day() -> Dictionary:
 		"title": "Bread Day",
 		"walls": [[3, 3]],
 		"villagers": _cast({}),
+		"family": "hold_insult",
+		"threads": ["first speaker", "walker", "second pair"],
 		"solution": {"villager": "tobin", "kind": "hold_insult", "tick": 2},
 	}
 
@@ -44,6 +53,8 @@ static func _rain_at_well() -> Dictionary:
 			"pell": {"route": [[3, 4, 5]], "tension": 1},
 			"wren": {"route": [[4, 5, 0], [4, 3, 5]], "tension": 1},
 		}),
+		"family": "patience",
+		"threads": ["north lane bump", "well queue", "tinder cluster"],
 		"solution": {"villager": "mara", "kind": "patience", "tick": 0},
 	}
 
@@ -57,6 +68,8 @@ static func _fair_day() -> Dictionary:
 			"hesk": {"tension": 2},
 			"ilse": {"tension": 2, "route": [[1, 2, 2], [3, 2, 16], [5, 2, 0]]},
 		}),
+		"family": "hold_door",
+		"threads": ["well queue", "tinder cluster"],
 		"solution": {"villager": "ilse", "kind": "hold_door", "tick": 4},
 	}
 
