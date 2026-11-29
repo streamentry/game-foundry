@@ -1,37 +1,86 @@
 # Empty Boat
 
-Godot 4.7.2 prototype for research, not a release; demand and 40+ age fit not validated.
+Godot 4.7.2 prototype (MM-005) for research, not a release. Demand, age fit for adults 40+, and any effect on wellbeing are **not validated**. No playtest has been run.
 
-Empty Boat is a small river run about letting go. Your boat starts loaded with five pieces of ego cargo. Each piece makes the boat wider and heavier, so every bump spins it further off course. You reach the river mouth by letting cargo go, and letting go takes stillness: you cannot shed everything at the start.
+Empty Boat is a river run about letting go. The boat starts loaded with five pieces of cargo. Pieces can only be let go when the boat is calm, and each drop needs stillness first, so you cannot shed everything at once. Sixty stretches of river get busier as you go.
 
 ## How to play
 
-- Hold **< Left** or **Right >** to nudge the boat across the river. You can also press and drag on the river.
-- A **Drop** button works only when the boat is calm. The line above the buttons says why it is not. Calm means:
-  - **Fluster is 20 or lower.**
-  - **You have released the controls for 1.5 s** (Slow pace: 1.2 s). Any steering restarts that wait.
-  - **The last drop has cooled down.** After each drop, the next one waits 3 s (Slow: 2.5 s). The bar under the line shows the wait.
-- Dropping is permanent for the run and makes the boat narrower and lighter. Dropping all five at the start does nothing: each drop needs stillness first.
-- Each bump raises **Fluster**. Heavy boats fill it faster. Reach the **River mouth** before Fluster reaches 100. Pace can be Slow or Normal; changing it starts a new run.
+- Hold **< Left** or **Right >** to steer, or press and drag on the river. Gestures on the river never scroll the page.
+- The **piece buttons** drop one piece each. A dropped piece becomes a "left behind" chip, so the grid never moves. A piece button works when the message above the river says the boat is ready. When it is not, that message says why:
+  - *Steering* — release the controls for the drift window (1.5 s on Normal, 1.2 s on Slow). The stillness bar fills while you wait.
+  - *Wait* — the cooldown after a drop (3 s on Normal, 2.5 s on Slow). The cooldown bar fills.
+  - *Too flustered* — Fluster must fall to 20 or less.
+- **Calm water** is a band of river with no boats in it. Drifting there is safe.
+- Each bump with another boat raises **Fluster**; heavier cargo raises it more. Reach the **river mouth** before Fluster reaches 100.
+- Finish a stretch to open the next. After two losses on the same stretch a hint appears; the first hint is a question.
+- Header: **Pause** (after a win it becomes **Next stretch**; after a loss, **Try again**) and **Menu**. Restart is in the menu and asks you to confirm first.
+- Settings: pace (Normal or Slow), text size (100%, 125%, 150%) and reduce motion (stops the scrolling ripples and the bump pulse; the rules do not change).
+
+## Content and difficulty
+
+Sixty stretches are generated from their index (`scripts/stretches.gd`) and are the same every time. Calm water comes first, then traffic.
+
+Ramp measured by `tests/test_levels.gd` on Normal, averaged over each 12-stretch bucket. *Bumps* are the drifting policy's bumps. *Margin* is 100 minus the highest Fluster the drifter reached (higher is safer).
+
+| Stretches | Drifter bumps (avg) | Drifter margin (avg) |
+| --- | --- | --- |
+| 1–12 | 0.25 | 98.9 |
+| 13–24 | 0.17 | 98.9 |
+| 25–36 | 0.33 | 98.4 |
+| 37–48 | 0.42 | 97.9 |
+| 49–60 | 1.75 | 95.1 |
+
+The ramp rises overall: the last bucket has the most bumps and the lowest margin. The middle buckets rise slowly and the final bucket is the first to rise sharply, so the ramp is not yet smooth. This is a policy measurement, not a human difficulty curve.
+
+## Twist evidence
+
+For every stretch, on both Normal and Slow, `tests/test_levels.gd` checks:
+
+- keep-everything (autopilot, never lets go) **loses**;
+- constant steering (never leaves the controls alone) **loses**;
+- letting go when calm, with all five pieces dropped, **wins**;
+- the drifter's margin on Slow is never below Normal's, compared in whole Fluster points.
+
+These use scripted policies in `tests/policy.gd`. They show the rules admit this play; they do not show that a person finds it.
 
 ## Verify
 
 ```sh
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
-cd /Volumes/SANDISK-Data/game-foundry/games/empty-boat
+cd /Volumes/SANDISK-Data/mm-wt/empty-boat/games/empty-boat
 timeout 180 $G --headless --path . --editor --import --quit
-timeout 180 $G --headless --path . --script res://tests/test_rules.gd
-timeout 180 $G --headless --path . --script res://tests/test_progress.gd
-timeout 180 $G --headless --path . --script res://tests/test_scene.gd
+for t in tests/test_*.gd; do timeout 300 $G --headless --path . --script res://$t; echo "exit $?"; done
 ```
 
-Each test prints a summary line such as `Empty Boat rules: N checks, M failures` and exits 0 only when M is 0.
+Each test prints a summary line and exits 0 only when it has no failures. Screenshots (not headless, about two minutes):
 
-## Not built yet
+```sh
+timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- $PWD/docs/screenshots
+```
 
-- Phone-width layout check on a real device, and landscape or large-text tours.
-- Accessibility pass: screen reader labels, reduced-motion option, and a contrast check of the disabled button text.
-- Sound, and any art beyond original shapes.
-- Grudge: an item that re-attaches after a bump. Left out to keep the rule small.
-- Tuning beyond the six test seeds, and a playtest with adults 40+. Slow pace is more forgiving than Normal on the seeds tried (see `tests/test_rules.gd`).
-- Store metadata, icons and export presets.
+Last run for this build (all exit 0; the import step runs first):
+
+- `test_rules`: 73 checks, 0 failures
+- `test_progress`: 27 checks, 0 failures
+- `test_scene`: 50 checks, 0 failures
+- `test_copy`: 13 checks, 0 failures
+- `test_contrast`: 12 checks, 0 failures
+- `test_fold`: 254 checks, 0 failures
+- `test_layout`: 310 checks, 0 failures
+- `test_levels`: 903 checks, 0 failures
+
+## Files
+
+- `scripts/` — rules (`river_rules.gd`), stretches (`stretches.gd`), board (`river_view.gd`), screen (`main.gd`), saves (`progress.gd`), palette and theme (`palette.gd`), copy and hints (`copy.gd`), UI helpers (`ui.gd`), safe area (`safe_area.gd`).
+- `tests/` — the tests above, plus the shared kit files (`test_layout.gd`, `test_fold.gd`, `test_contrast.gd`, `capture_screens.gd`) and `policy.gd` (test-only policies).
+- `docs/` — `game-qa-master-checklist.md` (status per item), `playtest.md` (not run), `store/` (draft listing), `screenshots/`.
+- `export_presets.cfg` — Web playtest preset only.
+
+## Not validated
+
+- Demand, search terms, competitors.
+- Whether adults 40+ find the rule, enjoy it, or can read and tap it at real sizes.
+- Anything about calm, stress, memory, health or wellbeing. The game makes no such claim.
+- Device behaviour: launch time, safe area on a notch, touch feel. The Godot 4.7.2 iOS Simulator library is x86_64-only, so device checks are blocked.
+- Store listing: English only, not reviewed by the account owner, no icon, no store screenshots.
