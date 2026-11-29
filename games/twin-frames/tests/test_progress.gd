@@ -93,6 +93,19 @@ func _initialize() -> void:
     write_raw(JSON.stringify(valid_raw))
     expect(int(Progress.load_saved(77)["best"]) == 50, "a valid file written by hand loads")
 
+    # Text size: the three offered sizes survive; old saves and odd values are 100%.
+    var scaled: Dictionary = valid_raw.duplicate(true)
+    scaled["text_scale"] = 1.5
+    expect(is_equal_approx(float(Progress.validated(scaled, 77)["text_scale"]), 1.5), "a saved 150% text size loads")
+    expect(is_equal_approx(float(Progress.validated(valid_raw, 77)["text_scale"]), 1.0), "a save without a text size defaults to 100%")
+    scaled["text_scale"] = 3.0
+    expect(is_equal_approx(float(Progress.validated(scaled, 77)["text_scale"]), 1.0), "an unsupported text size falls back to 100%")
+    scaled["text_scale"] = "large"
+    expect(is_equal_approx(float(Progress.validated(scaled, 77)["text_scale"]), 1.0), "a non-numeric text size falls back to 100%")
+    expect(is_equal_approx(Progress.valid_scale(1.25), 1.25) and is_equal_approx(Progress.valid_scale(0.9), 1.0), "valid_scale keeps 125% and rejects 90%")
+    expect(Progress.save(40, false, game, 1.25), "a save with a text size succeeds")
+    expect(is_equal_approx(float(Progress.load_saved(77)["text_scale"]), 1.25), "a saved 125% text size comes back on load")
+
     cleanup()
     expect(good.has("state"), "load_saved always returns a state")
     print("Progress: %d checks, %d failures" % [checks, failures])

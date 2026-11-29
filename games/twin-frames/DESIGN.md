@@ -4,6 +4,8 @@
 
 A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no analytics.
 
+Audience: adults aged 40 and older (age band not yet measured; no 40+ player has tested it).
+
 Promise: the rule fits in one sentence, and every tap is a decision.
 
 ## Three adjectives
@@ -12,7 +14,7 @@ Quiet. Exact. Legible.
 
 ## Type scale
 
-System default font (Godot default). Minimum body size 16 px.
+System default font (Godot default). Minimum body size 16 px at 100%. Text size can be set to 125% or 150%; every size scales from its base, so 100% is the floor.
 
 | Role | Size | Weight |
 | --- | --- | --- |
@@ -77,7 +79,23 @@ WCAG ratios, computed from the hex values above.
 
 ## Spacing
 
-4 px grid. Screen margins 16 px sides, 12 px top, 20 px bottom. Column gap 8 px; frame gap 10 px; grid gap 4 px; frame inner padding 6 px. Tile size 88 x 56 px (above the 48 px minimum).
+4 px grid where it matters, tuned to fit 375 x 812 and 414 x 896 at 100% text without scrolling (checked by `tools/qa_capture.gd`). Screen margins 16 px sides, 10 px top, 14 px bottom. Column gap 6 px; frame gap 6 px; grid gap 4 px; frame title gap 4 px; frame padding 2 px plus a 2 px border. Cell size 88 x 48 px (the 48 px minimum). Buttons are 48 px tall; button rows are grids: four arrows in one row and three action buttons in one row at 100% and 125%, two per row at 150%.
+
+## Touch
+
+- A touch or drag that starts on the board is a board gesture. The release decides: a drag of at least 40 px is a swipe on its dominant axis; a shorter touch is a tap and goes to the cell.
+- Drags that belong to a board gesture are consumed in the input stage, so the page never scrolls under a swipe. Drags that start outside the board are left alone and never move a frame.
+- A tap needs no drag, so every cell works with one tap.
+
+## Text size and larger text
+
+- Text size is 100%, 125% or 150%, set under How to play and saved with the game. An unknown or missing value is 100%.
+- At 125% and 150% the tier name is left out of each cell (glyph, number and LINK stay). The name remains in the cell's spoken name. This keeps 88 px cells from overflowing.
+- Above 125% the button rows change to two columns, and the page scrolls when the content is taller than the screen.
+
+## Glyphs
+
+Every character the game shows exists in Godot's built-in fallback font (checked by `tests/test_glyphs.gd`). Tier glyphs are Latin-1 (`·`, `*`, `+`, `o`, `%`, `~`, `@`, `#`). No SystemFont is used.
 
 ## Motion
 
