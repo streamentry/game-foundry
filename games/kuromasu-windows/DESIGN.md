@@ -165,3 +165,79 @@ Game state updates before any motion starts; animations only follow.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Promise
+
+Kuromasu Windows gives an adult who enjoys exact logic a calm window puzzle with one answer per board, no timer and no account, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 4 to 7 squares a side, numbers show how far each window sees
+        |
+        v
+decide: shade or keep white? black squares may not touch, white must connect,
+        and each number counts the white squares it can see, including itself
+        |
+        v
+act: tap a blank square (black -> white -> unknown), or Hint, Undo, Restart
+        |
+        v
+feedback: the tapped square flicks; a black next to black shakes and the status
+          line names the clash; a count that disagrees is named in words
+        |
+        v
+solve: every rule holds on the board  --> sweep, celebration, badge line updates
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd`. The three rules (no two black squares share an edge, white stays connected, each number sees exactly its count) never change. Each board has exactly one solution (checked by `tests/test_levels.gd` and the solver in `tools/levelgen/`).
+
+| Boards | Size | Clues per board | Clues ÷ squares | What is new |
+| --- | --- | --- | --- | --- |
+| 1–14 | 4×4 | 3–8 | 0.19–0.50 | Teaching range. All three rules are present from board 1. |
+| 15–30 | 5×5 | 8–11 | 0.32–0.44 | 5×5 first appears at board 15. |
+| 31–47 | 6×6 | 10–15 | 0.28–0.42 | 6×6 first appears at board 31; clue numbers reach 11. |
+| 48–60 | 7×7 | 14–19 | 0.29–0.39 | 7×7 first appears at board 48; clue numbers reach 13. |
+
+- **Introduce → test → combine:** not met. The rules never change and all three apply from board 1, so no rule is taught alone first. The only steps are board size and clue count. Each new size starts at its band's first board.
+- **Breathers:** none are designated, and the order has no easier board every 8–10 levels. Boards with the fewest clues (by clue count, not measured difficulty) are 6 (3 clues), 25 (8 clues), 35 and 47 (10 clues each), and 53, 56 and 60 (14 clues each, 7×7). After board 6 the next low-clue board is 19 boards later.
+- **Names:** 60 names, all distinct (counted from `scripts/level_factory.gd`), 8 to 18 characters, drawn from window, light and garden words (Quiet Sight, Window Watch, Evening Light).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 14 | 2 | 28 min |
+| 5×5 | 16 | 4 | 64 min |
+| 6×6 | 17 | 7 | 119 min |
+| 7×7 | 13 | 10 | 130 min |
+| **Total** | **60** | | **341 min ≈ 5.7 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 259 minutes (4.3 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 23 days. At this size mix, matching the target would need about 106 boards. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong mark is pointed out first; otherwise a clue whose sight line is full (the next square must be black) or whose open squares all have to be white is named; then a white square beside a black one; last, the clue with the fewest open squares. The second press on the same board fills in that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day. The daily board's marks are kept only for the session (as in Star Atlas); the solve itself is saved in `user://daily.json`.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct squares committed (leaving at least two open), so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the move that completes a board; `_refresh()` shows the solve message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: mistake, nudge or reveal. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+

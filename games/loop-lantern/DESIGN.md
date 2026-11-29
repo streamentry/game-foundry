@@ -145,3 +145,77 @@ Signature moment: the solve sparks, which are the only large motion in the game.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Adults 40+ get one calm, untimed Slitherlink-style loop puzzle with sixty verified boards that works offline with no account; the primary age band to test is 50–64, unverified.
+
+## Core loop
+
+```
+read the clue numbers
+        |
+        v
+decide which sides belong to the one loop
+        |
+        v
+act: tap a square, then Top / Right / Bottom / Left (draws or erases that side)
+        |
+        v
+feedback: the status line names a conflict (board shakes) or,
+          when complete, "One closed loop" with the solve sparks
+        |
+        v
+solve: badge or streak line updates under the heading
+        |
+        v
+Next loop (journey)  or  Back to my boards (today's board)
+        ^
+        |__ Undo, Restart and Hint can return to any earlier step
+```
+
+## Level plan
+
+Read from `scripts/level_factory.gd` (60 boards; sizes are square grids, clues 0 to 3 on the board; the `4` clue is never used).
+
+| Boards | Grid | Count | Unclued squares | Notes |
+| --- | --- | --- | --- | --- |
+| 1–14 | 3 × 3 | 14 | 2–5 | Clue 3 and unclued squares from board 1; a 0 clue first at board 4 |
+| 15–26 | 4 × 4 | 12 | 6–8 | First 4 × 4 at board 15 |
+| 27–40 | 5 × 5 | 14 | 11–14 | First 5 × 5 at board 27 |
+| 41–52 | 6 × 6 | 12 | 18–21 | First 6 × 6 at board 41 |
+| 53–60 | 7 × 7 | 8 | 25–30 | First 7 × 7 at board 53 |
+
+- **Introduce, test, combine: not followed.** Each band is a size step; the rules that make a board harder (unclued squares, 0 and 3 clues) are already present on board 1 or appear at board 4 alongside existing features. No board isolates one new rule.
+- **Breathers (L6): none designed.** The order has no marked easier board every 8–10 levels, and no reward picture or theme at rest points. As an unmeasured proxy (clued squares as a share of the grid), boards 7 and 8 have the most clues in the 3 × 3 band and are the only candidates. None falls in the 4 × 4 to 7 × 7 bands.
+- **Milestones (P4):** badges at 10, 25, 50 and all 60 boards (see the badges section).
+- **Names:** 60 names, all distinct, the longest 14 characters and at most two words (for example "Copper Window", "Great Circuit").
+- **Distinct boards:** all 60 clue grids differ under the eight rotations and reflections (`tests/test_level_symmetry.gd`); no duplicate pairs were found.
+
+## Content runway
+
+Estimates are **unmeasured**, set by grid size for planning only: 3 × 3 about 3 min, 4 × 4 about 5 min, 5 × 5 about 8 min, 6 × 6 about 12 min, 7 × 7 about 18 min.
+
+- 14 × 3 + 12 × 5 + 14 × 8 + 12 × 12 + 8 × 18 = 502 min, about **8.4 hours** of play for the 60 journey boards.
+- Target (checklist L7): 10 hours at 15 minutes a day, which is 600 min.
+- **Falls short by about 100 minutes** (roughly five or six more 7 × 7 boards at the estimate). Today's board draws from the same 60 boards, so it adds days of variety but no new runway.
+- Replace these estimates with the median solve time from real play before relying on them.
+
+## Hints, daily board and badges
+
+- **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.
+- **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 60)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
+- **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 60)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(60)` and `Milestones.next_text(60)` with "  •  ".
+
+## Events
+
+Measured in App Store Connect and Play Console reports. The game collects no analytics and has no event-logging code.
+
+| Event (E2) | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()` on a fresh install: `Progress.load_saved()` finds no `user://loop_lantern_v1.json` and returns the first-board state |
+| Level start | `main.gd` `_load_level()` (journey, next, previous, daily entry) |
+| Level solve | `main.gd` `_set_entry()` when `Rules.complete` turns true, which calls `_on_solved()` |
+| Level quit | No explicit event. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`; closing the app is not hooked |
+| Hint | `main.gd` `_hint()`, nudge and reveal through `HintLog.step()` |
+| Daily play | `main.gd` `_enter_daily()` and `_leave_daily()`; the solve is recorded in `_on_solved()` through `Daily.record_solve` |
