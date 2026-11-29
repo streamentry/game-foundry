@@ -16,7 +16,8 @@ const Factory = preload("res://scripts/level_factory.gd")
 const MAX_BOARDS_PER_WORD := 3
 const BLOCKED: Array = ["ANAL", "ANUS", "ARSE", "BITCH", "COCK", "CRAP", "CUNT", "DAMN",
     "DICK", "FART", "FUCK", "HELL", "NAZI", "PISS", "PORN", "RAPE", "SHIT", "SLUT",
-    "TITS", "TWAT", "WANK", "WHOR"]
+    "TITS", "TWAT", "WANK", "WHOR",
+    "GORE", "BILE", "VILE", "BURP", "BRAT", "OAFS", "NERD", "SPAM", "YEAH", "SCAB", "BLAB"]
 
 var checks: int = 0
 var failures: int = 0

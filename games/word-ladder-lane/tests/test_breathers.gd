@@ -3,12 +3,18 @@ extends SceneTree
 ## moves * 10 + shown cards + dead-end cards, where a dead-end card is a shown card that
 ## is not on the reference (shortest) route. The same formula is `score()` in
 ## tools/levelgen/word-ladder-lane.py. Board 1 must be among the 3 easiest, and each
-## window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a breather: a board with the
-## same move count that scores below the mean of the four boards before it and below
-## the board after.
+## window 9k-1 .. 9k+1 (k = 1..22, so 8-10 up to 197-199) must hold a breather: a board
+## with the same move count that scores below the mean of the four boards before it and
+## below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+
+## One window per breather board 9, 18, ..., 198.
+func _windows() -> Array:
+    var out: Array = []
+    for k in range(1, 23):
+        out.append([9 * k - 1, 9 * k + 1])
+    return out
 
 var count: int = 0
 var errors: int = 0
@@ -66,7 +72,7 @@ func _initialize() -> void:
     expect(int(scores[0]) <= int(ascending[2]), "board 1 is among the 3 easiest (score %d)" % int(scores[0]))
 
     var found: Array = []
-    for window in WINDOWS:
+    for window in _windows():
         var hit: int = -1
         for number in range(window[0], window[1] + 1):
             if _is_breather(scores, number - 1):
