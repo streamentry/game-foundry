@@ -2,12 +2,12 @@ extends SceneTree
 ## Breather boards (QA checklist L6). The difficulty score of a board is its open
 ## squares: 25 minus the clues shown (givens), the same count as
 ## tools/levelgen/battleship-harbor.py `difficulty()`. Board 1 must be among the 3
-## easiest, and each window 8-10, 17-19, 26-28, 35-37, 44-46, 53-55 must hold a
-## breather: a board scoring below the mean of the four boards before it and below
-## the board after.
+## easiest, and each window around a breather position (9, 18, 27, ... up to the board
+## count, +-1) must hold a breather: a board scoring below the mean of the four boards
+## before it and below the board after.
 const Factory = preload("res://scripts/level_factory.gd")
 
-const WINDOWS: Array = [[8, 10], [17, 19], [26, 28], [35, 37], [44, 46], [53, 55]]
+const STEP: int = 9
 const SQUARES: int = 25
 
 var count: int = 0
@@ -51,8 +51,14 @@ func _initialize() -> void:
     ascending.sort()
     expect(int(scores[0]) <= int(ascending[2]), "board 1 is among the 3 easiest (score %d)" % int(scores[0]))
 
+    var windows: Array = []
+    var centre: int = STEP
+    while centre <= scores.size():
+        windows.append([centre - 1, mini(centre + 1, scores.size())])
+        centre += STEP
+    expect(windows.size() == scores.size() / STEP, "%d breather windows for %d boards" % [windows.size(), scores.size()])
     var found: Array = []
-    for window in WINDOWS:
+    for window in windows:
         var hit: int = -1
         for number in range(window[0], window[1] + 1):
             if _is_breather(scores, number - 1):

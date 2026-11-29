@@ -11,6 +11,14 @@ Solver: every valid fleet is enumerated exhaustively once. A board's solution
 set is the fleets that match its row/column totals and clues. A board is
 accepted only when that set has exactly one member.
 
+Level plan (mirrors scripts/level_plan.gd): a board's ideas are read from its
+row totals, column totals and clues only. Boards are scheduled slot by slot:
+  - board 1 has the fewest ideas (one: a shown water square);
+  - each board adds at most one idea not seen on an earlier board;
+  - a new idea arrives at least every MAX_GAP (12) boards, on the arrival board
+    itself, and the next two boards use it again;
+  - breathers (every 9th board) carry one more clue than the run around them.
+
 Usage:
   python3 tools/levelgen/battleship-harbor.py            # print report
   python3 tools/levelgen/battleship-harbor.py --write FACTORY_PATH
@@ -22,45 +30,54 @@ import re
 import sys
 from collections import defaultdict
 
-SEED = 20261129
+SEED = 20261130
+TRIES = 40
+SAMPLE = 400
 SIZE = 5
 FLEET = (3, 2, 1)
+COUNT = 150
+BREATHER_STEP = 9
+MAX_GAP = 12
+CORNERS = {0, 4, 20, 24}
+CENTRE = 12
 
-# The six original boards, copied verbatim from the previous factory.
-# Level order is fixed: these stay as levels 1..6.
-EXISTING = [
-    ("Tiny Harbor", [1, 2, 1, 2, 0], [3, 0, 3, 0, 0], [[0, 2]],
-     [2, 5, 7, 10, 15, 17]),
-    ("Quiet Anchorage", [3, 0, 0, 1, 2], [1, 2, 1, 0, 2], [],
-     [0, 1, 2, 19, 21, 24]),
-    ("Pine Fleet", [0, 0, 3, 1, 2], [3, 0, 0, 2, 1], [],
-     [10, 13, 14, 15, 20, 23]),
-    ("Blue Crossing", [1, 2, 0, 0, 3], [2, 1, 1, 1, 1], [[2, 2], [7, 2], [20, 1]],
-     [0, 8, 9, 20, 21, 22]),
-    ("Old Lighthouse", [4, 0, 0, 2, 0], [1, 1, 2, 1, 1],
-     [[2, 1], [3, 1], [5, 2], [10, 2], [14, 2], [23, 2]],
-     [0, 2, 3, 4, 16, 17]),
-    ("Last Voyage", [1, 1, 1, 3, 0], [3, 0, 0, 1, 2], [],
-     [4, 5, 10, 15, 18, 19]),
+# Ideas, in the order they are introduced (board number, tag). Every idea is a
+# feature of the board data. Board 1 uses only "water_given" (no corner or centre
+# water, no touching squares, no ship clue). Every fleet on 5x5 leaves an empty row
+# or column and always shows a three-ship line, so those are core rules, not ideas.
+ARRIVALS = [
+    (1, "water_given"),      # a shown water square
+    (13, "ship_inner"),      # a shown ship square away from the edge
+    (25, "water_corner"),    # a shown water square in a corner
+    (37, "ship_corner"),     # a shown ship square in a corner
+    (49, "ship_edge"),       # a shown ship square on the outer edge, not a corner
+    (61, "water_centre"),    # a shown water square in the centre
+    (73, "ship_centre"),     # a shown ship square in the centre
+    (85, "line4_row"),       # a row whose ship total is four
+    (97, "line4_col"),       # a column whose ship total is four
+    (109, "adjacent_water"), # two shown water squares touching side by side
+    (121, "adjacent_ship"),  # two shown ship squares touching side by side
+    (133, "mixed_touch"),    # a shown ship touching a shown water square side by side
+    (145, "mixed_diag"),     # a shown ship and a shown water square touching only diagonally
 ]
+ARRIVAL_AT = dict(ARRIVALS)
 
-# Clue count per new level (levels 7..60), gentlest first. Fewer clues = harder.
-# 3x7, 4x6, 5x5, 6x4, 7x3 are not used; tiers below sum to 54 new levels.
-TARGETS = [7] * 3 + [6] * 4 + [5] * 5 + [4] * 6 + [3] * 8 + [2] * 8 + [1] * 10 + [0] * 10
+# Clues per run of eight boards (the ninth board is the breather of that run).
+# Run b covers boards 9b+1..9b+8; the breather at board 9b+9 has one more clue.
+BLOCK_BASE = [5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1]
 
-# Original harbour-tone names. Must be unique and distinct from EXISTING.
-NAMES = [
-    "Gull Point", "Salt Pier", "Low Tide", "Foghorn Bay", "Copper Buoy",
-    "Driftwood Quay", "Moonlit Slip", "Windward Dock", "Kelp Cove", "Tern Rock",
-    "Harbor Chain", "Sailcloth Row", "Signal Flag", "Lantern Mole", "Breakwater",
-    "Eastern Berth", "Morning Mast", "Stone Jetty", "Fog Bell", "Anchor Hill",
-    "Wren Harbor", "Tidewater Way", "Cable Reach", "Rope Walk", "Pilot House",
-    "Seaglass Inlet", "Ember Quay", "Hollow Keel", "Sandbar Lane", "Crab Pot",
-    "North Slip", "Gannet Bay", "Coral Steps", "Ferry Light", "Cormorant Reach",
-    "Driftline", "Smooth Water", "Saltmarsh", "Patchwork Dock", "Paper Boats",
-    "Shell Harbor", "Bell Buoy", "Quayside Dawn", "Cliffside Mooring",
-    "Little Fleet", "Still Lagoon", "Brass Compass", "Oyster Bank", "Tall Ships",
-    "Rain Pier", "Heron Wharf", "Driftless Bay", "Second Dock", "Last Light Pier",
+# Original harbour-tone name parts; each board gets a distinct combination.
+NAME_FIRST = [
+    "Gull", "Salt", "Low", "Foghorn", "Copper", "Driftwood", "Moonlit", "Windward",
+    "Kelp", "Tern", "Harbor", "Sailcloth", "Signal", "Lantern", "Eastern", "Morning",
+    "Stone", "Fog", "Anchor", "Wren", "Tidewater", "Cable", "Rope", "Pilot",
+    "Seaglass", "Ember", "Hollow", "Sandbar", "Crab", "North", "Gannet", "Coral",
+    "Ferry", "Cormorant", "Smooth", "Patchwork", "Paper", "Shell", "Bell", "Cliffside",
+    "Little", "Still", "Brass", "Oyster", "Tall", "Rain", "Heron", "Second",
+]
+NAME_SECOND = [
+    "Point", "Pier", "Quay", "Bay", "Wharf", "Slip", "Cove", "Jetty", "Berth",
+    "Mooring", "Reach", "Lane",
 ]
 
 # The eight symmetries of the square board, used to detect mirrored layouts.
@@ -208,20 +225,205 @@ class Solver:
         return out
 
 
-def minimal_clues(solver, fleet, rng):
-    """Greedy random removal of clues while the board stays uniquely solvable."""
-    rows, cols = signature(fleet)
-    clues = {p: (1 if p in fleet else 2) for p in range(SIZE * SIZE)}
-    removed = []
-    order = list(range(SIZE * SIZE))
-    rng.shuffle(order)
-    for p in order:
-        trial = dict(clues)
-        del trial[p]
-        if len(solver.solutions(rows, cols, sorted(trial.items()), limit=2)) == 1:
-            clues = trial
-            removed.append(p)
-    return clues, removed
+def is_border(p):
+    return p // SIZE in (0, SIZE - 1) or p % SIZE in (0, SIZE - 1)
+
+
+def ideas_in(rows, cols, clues):
+    """Idea tags of a board, from its row totals, column totals and clues only.
+    Mirrors ideas_in() in scripts/level_plan.gd: keep the two definitions in step."""
+    ship = {p for p, v in clues if v == 1}
+    water = {p for p, v in clues if v == 2}
+    tags = set()
+    if water:
+        tags.add("water_given")
+    for i in range(SIZE):
+        if rows[i] == 4:
+            tags.add("line4_row")
+        if cols[i] == 4:
+            tags.add("line4_col")
+    for p in water:
+        if p in CORNERS:
+            tags.add("water_corner")
+        if p == CENTRE:
+            tags.add("water_centre")
+    for p in ship:
+        if p in CORNERS:
+            tags.add("ship_corner")
+        elif is_border(p):
+            tags.add("ship_edge")
+        else:
+            tags.add("ship_inner")
+        if p == CENTRE:
+            tags.add("ship_centre")
+    for p in range(SIZE * SIZE):
+        r, c = p // SIZE, p % SIZE
+        partners = []
+        if c + 1 < SIZE:
+            partners.append((p + 1, "side"))
+        if r + 1 < SIZE:
+            partners.append((p + SIZE, "side"))
+        if r + 1 < SIZE and c + 1 < SIZE:
+            partners.append((p + SIZE + 1, "diag"))
+        if r + 1 < SIZE and c - 1 >= 0:
+            partners.append((p + SIZE - 1, "diag"))
+        for q, kind in partners:
+            if kind == "side":
+                if p in water and q in water:
+                    tags.add("adjacent_water")
+                if p in ship and q in ship:
+                    tags.add("adjacent_ship")
+                if (p in ship and q in water) or (p in water and q in ship):
+                    tags.add("mixed_touch")
+            elif (p in ship and q in water) or (p in water and q in ship):
+                tags.add("mixed_diag")
+    return tags
+
+
+TWO_CLUE_IDEAS = {"adjacent_water", "adjacent_ship", "mixed_touch", "mixed_diag"}
+
+
+def clue_targets():
+    """Clue count per board, indexed by 1-based slot.
+
+    A run of boards shares its base count. Breathers (every ninth board) sit one above
+    their run and above the board after them. Boards where a two-clue idea arrives or
+    is used again (arrival and the next two) show at least two clues. Board 1 sits one
+    above its run, so it is among the three easiest boards.
+    """
+    t = [0] * (COUNT + 2)
+    for slot in range(1, COUNT + 1):
+        run = (slot - 1) // BREATHER_STEP
+        t[slot] = BLOCK_BASE[run] + (1 if slot % BREATHER_STEP == 0 else 0)
+    t[1] = BLOCK_BASE[0] + 1
+    for arrival, tag in ARRIVALS:
+        if tag in TWO_CLUE_IDEAS:
+            for slot in (arrival, arrival + 1, arrival + 2):
+                if slot <= COUNT:
+                    t[slot] = max(t[slot], 2)
+    for slot in range(BREATHER_STEP, COUNT + 1, BREATHER_STEP):
+        if t[slot] <= t[slot + 1]:
+            t[slot] = t[slot + 1] + 1
+    return t
+
+
+def add_candidate(pool, key, fleet, rows, cols, clues, solver):
+    """Record a board if its clues give exactly one solution."""
+    if len(solver.solutions(rows, cols, clues, limit=2)) != 1:
+        return
+    pool[len(clues)].append({
+        "class": key, "rows": list(rows), "cols": list(cols),
+        "clues": clues, "solution": sorted(fleet),
+        "tags": frozenset(ideas_in(rows, cols, clues)),
+    })
+
+
+def build_candidates(fleets, rng, solver):
+    """Unique boards per fleet class: pool[clue count] -> list of candidate boards."""
+    classes = defaultdict(list)
+    for f in fleets:
+        classes[canonical(f)].append(f)
+    pool = defaultdict(list)
+    for key in sorted(classes):
+        members = classes[key]
+        for fleet in rng.sample(members, min(3, len(members))):
+            rows, cols = signature(fleet)
+            truth = {p: (1 if p in fleet else 2) for p in range(SIZE * SIZE)}
+            water_cells = [p for p in range(SIZE * SIZE) if p not in fleet]
+            for count in range(0, 8):
+                if count > len(water_cells):
+                    break
+                for _ in range(TRIES):
+                    if rng.random() < 0.5:
+                        cells = rng.sample(water_cells, count)
+                    else:
+                        cells = rng.sample(range(SIZE * SIZE), count)
+                    clues = sorted((p, truth[p]) for p in cells)
+                    add_candidate(pool, key, fleet, rows, cols, clues, solver)
+            # Ship and water squares touching only diagonally: the mixed_diag idea.
+            for p in sorted(fleet):
+                for q in water_cells:
+                    if abs(p // SIZE - q // SIZE) == 1 and abs(p % SIZE - q % SIZE) == 1:
+                        others = [x for x in range(SIZE * SIZE) if x not in (p, q)]
+                        for extra_count in range(0, 4):
+                            for _ in range(8):
+                                cells = [p, q] + rng.sample(others, extra_count)
+                                clues = sorted((x, truth[x]) for x in cells)
+                                add_candidate(pool, key, fleet, rows, cols, clues, solver)
+    return pool
+
+
+def required_tags(slot):
+    """Tags the board must carry because an idea arrived one or two boards earlier."""
+    need = set()
+    for arrival, tag in ARRIVALS:
+        if slot in (arrival + 1, arrival + 2):
+            need.add(tag)
+    return need
+
+
+def schedule(pool, rng):
+    seen = set()
+    used = set()
+    boards = []
+    targets = clue_targets()
+    for slot in range(1, COUNT + 1):
+        arrival_tag = ARRIVAL_AT.get(slot)
+        allowed_new = {arrival_tag} if arrival_tag else set()
+        need = required_tags(slot)
+        if arrival_tag:
+            need = need | {arrival_tag}
+        allowed = seen | allowed_new
+        options = []
+        for cand in pool[targets[slot]]:
+            if cand["class"] in used:
+                continue
+            if not cand["tags"] <= allowed:
+                continue
+            if not need <= cand["tags"]:
+                continue
+            options.append(cand)
+            if len(options) >= SAMPLE:
+                break
+        if not options:
+            raise RuntimeError("no board for slot %d (clues %d, new idea %s)"
+                               % (slot, targets[slot], arrival_tag))
+        pick = rng.choice(options)
+        used.add(pick["class"])
+        seen |= pick["tags"]
+        boards.append(pick)
+    return boards
+
+
+def build():
+    rng = random.Random(SEED)
+    fleets = enumerate_fleets()
+    solver = Solver(fleets)
+    pool = build_candidates(fleets, rng, solver)
+    counts = {k: len(v) for k, v in sorted(pool.items())}
+    print("candidate boards by clue count: %s" % counts, file=sys.stderr)
+    last = None
+    last = None
+    for attempt in range(300):
+        sched_rng = random.Random(SEED + 1 + attempt)
+        try:
+            boards = schedule(pool, sched_rng)
+        except RuntimeError as err:
+            last = err
+            continue
+        names = name_boards(sched_rng)
+        levels = []
+        for board, name in zip(boards, names):
+            levels.append((name, board["rows"], board["cols"],
+                           [tuple(x) for x in board["clues"]], board["solution"]))
+        return levels, len(fleets), attempt
+    raise SystemExit("schedule failed after 300 attempts: %s" % last)
+
+
+def name_boards(rng):
+    pool = ["%s %s" % (a, b) for a in NAME_FIRST for b in NAME_SECOND]
+    rng.shuffle(pool)
+    return pool[:COUNT]
 
 
 def gd_level(entry):
@@ -237,61 +439,13 @@ def gd_level(entry):
 def verify(entry, solver):
     name, rows, cols, clues, solution = entry
     fleet = frozenset(solution)
-    count = len(solver.solutions(rows, cols, sorted(map(tuple, clues))))
-    if count != 1:
-        raise SystemExit("FAIL %s: %d solutions" % (name, count))
-    if solver.solutions(rows, cols, sorted(map(tuple, clues)))[0] != fleet:
+    found = solver.solutions(rows, cols, sorted(map(tuple, clues)))
+    if len(found) != 1:
+        raise SystemExit("FAIL %s: %d solutions" % (name, len(found)))
+    if found[0] != fleet:
         raise SystemExit("FAIL %s: stored solution is not the unique one" % name)
     if not rules_complete(rows, cols, sorted(map(tuple, clues)), fleet):
         raise SystemExit("FAIL %s: rules_complete rejects the solution" % name)
-
-
-def build():
-    rng = random.Random(SEED)
-    fleets = enumerate_fleets()
-    solver = Solver(fleets)
-    used = set()
-    levels = []
-    for name, rows, cols, clues, solution in EXISTING:
-        entry = (name, rows, cols, [tuple(x) for x in clues], sorted(solution))
-        verify(entry, solver)
-        used.add(canonical(frozenset(solution)))
-        levels.append(entry)
-
-    pool = list(fleets)
-    rng.shuffle(pool)
-    cache = {}
-    names = iter(NAMES)
-    for target in TARGETS:
-        chosen = None
-        for fleet in pool:
-            key = canonical(fleet)
-            if key in used:
-                continue
-            if fleet not in cache:
-                cache[fleet] = minimal_clues(solver, fleet, rng)
-            clues, removed = cache[fleet]
-            if len(clues) > target:
-                continue
-            chosen = (fleet, clues, removed)
-            break
-        if chosen is None:
-            raise SystemExit("no unused fleet can meet clue target %d" % target)
-        fleet, clues, removed = chosen
-        used.add(canonical(fleet))
-        rng.shuffle(removed)
-        clues = dict(clues)
-        for p in removed:
-            if len(clues) >= target:
-                break
-            clues[p] = 1 if p in fleet else 2
-        rows, cols = signature(fleet)
-        name = next(names)
-        entry = (name, list(rows), list(cols),
-                 [(p, clues[p]) for p in sorted(clues)], sorted(fleet))
-        verify(entry, solver)
-        levels.append(entry)
-    return levels, len(fleets)
 
 
 def factory_fixtures(levels):
@@ -310,14 +464,13 @@ def patch_factory(path, levels):
                        "const COUNT: int = %d" % len(levels), text, flags=re.M)
     text, n2 = re.subn(r"^const FIXTURES: Array = \[.*?^\]$",
                        lambda _m: factory_fixtures(levels), text, flags=re.M | re.S)
-    text, n3 = re.subn(r"^## (?:Six|Sixty) original ", "## Sixty original ", text, flags=re.M)
+    text, n3 = re.subn(r"^## .* original 5x5 exact-fleet boards.*$",
+                       "## %d original 5x5 exact-fleet boards, ship lengths 3+2+1."
+                       % len(levels), text, flags=re.M)
     if (n1, n2, n3) != (1, 1, 1):
         raise SystemExit("factory patch anchors not found: %r" % ((n1, n2, n3),))
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
-
-
-BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
 
 
 def difficulty(entry):
@@ -325,49 +478,55 @@ def difficulty(entry):
     return SIZE * SIZE - len(entry[3])
 
 
-def breather_order(levels):
-    """Reorder the boards so the BREATHERS positions dip below their neighbours.
-
-    Board 1 is the easiest board. Each breather takes the easiest board not yet
-    placed; the remaining boards fill the other slots in ascending score (ties by
-    build order). The order is a pure function of the data.
-    """
+def check_plan(levels):
+    """Mirror of tests/test_level_plan.gd and tests/test_breathers.gd."""
+    tags = [ideas_in(e[1], e[2], e[3]) for e in levels]
+    fewest = min(len(t) for t in tags)
+    assert len(tags[0]) == fewest, "board 1 must have the fewest ideas"
+    seen = set()
+    arrivals = []
+    for i, t in enumerate(tags):
+        new = t - seen
+        assert len(new) <= 1, "board %d adds %s" % (i + 1, sorted(new))
+        if new:
+            arrivals.append((i + 1, new.pop()))
+        seen |= t
+    assert arrivals[0][0] <= MAX_GAP
+    for (a, _), (b, _) in zip(arrivals, arrivals[1:]):
+        assert b - a <= MAX_GAP, "gap %d-%d" % (a, b)
+    assert arrivals[-1][0] >= COUNT - MAX_GAP, "last idea too early"
+    for board, tag in arrivals:
+        for later in (board + 1, board + 2):
+            if later <= COUNT:
+                assert tag in tags[later - 1], "%s not reused at %d" % (tag, later)
     scores = [difficulty(e) for e in levels]
-    rank = sorted(range(len(levels)), key=lambda i: (scores[i], i))
-    slot_of = {rank[0]: 0}  # board 1 is the easiest board overall
-    free = list(range(1, len(levels)))
-    queue = rank[1:]
-    for s in free:  # breathers take the easiest boards first
-        if s + 1 in BREATHERS:
-            slot_of[queue.pop(0)] = s
-    for s in free:  # the rest rise in score order
-        if s + 1 not in BREATHERS:
-            slot_of[queue.pop(0)] = s
-    assert not queue, "every board must get a slot"
-    ordered = [levels[i] for i in sorted(slot_of, key=lambda i: slot_of[i])]
-    scored = [difficulty(e) for e in ordered]
-    assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
-    for p in BREATHERS:
-        before = scored[p - 5:p - 1]
-        assert 4 * scored[p - 1] < sum(before) and scored[p - 1] < scored[p], f"no breather at {p}"
-    return ordered
+    ascending = sorted(scores)
+    assert scores[0] <= ascending[2], "board 1 must be among the 3 easiest"
+    centre = BREATHER_STEP
+    while centre <= COUNT:
+        b = centre - 1
+        before = sum(scores[b - 4:b])
+        assert 4 * scores[b] < before and scores[b] < scores[b + 1], "no breather at %d" % centre
+        centre += BREATHER_STEP
+    return arrivals
 
 
 def main(argv):
-    levels, fleet_total = build()
-    levels = breather_order(levels)
+    levels, fleet_total, attempt = build()
+    assert len(levels) == COUNT, len(levels)
     names = [e[0] for e in levels]
+    assert len(set(names)) == len(names), "duplicate names"
     canon_keys = {canonical(frozenset(e[4])) for e in levels}
     boards = {(tuple(e[1]), tuple(e[2]), tuple(map(tuple, e[3]))) for e in levels}
-    assert len(levels) == 60, len(levels)
-    assert len(set(names)) == len(names), "duplicate names"
     assert len(canon_keys) == len(levels), "mirrored or duplicate solutions"
     assert len(boards) == len(levels), "duplicate boards"
-    final_solver = Solver(enumerate_fleets_cached())
+    final_solver = Solver(enumerate_fleets())
     for e in levels:
         verify(e, final_solver)
-    print("valid fleets enumerated: %d" % fleet_total, file=sys.stderr)
-    print("levels: %d (existing 6 + generated %d)" % (len(levels), len(levels) - 6),
+    arrivals = check_plan(levels)
+    print("valid fleets enumerated: %d (attempt %d)" % (fleet_total, attempt), file=sys.stderr)
+    print("boards: %d" % len(levels), file=sys.stderr)
+    print("idea schedule (board:idea): %s" % ", ".join("%d:%s" % a for a in arrivals),
           file=sys.stderr)
     print("clue counts: %s" % [len(e[3]) for e in levels], file=sys.stderr)
     if "--write" in argv:
@@ -375,16 +534,6 @@ def main(argv):
         print("factory written", file=sys.stderr)
     else:
         print(factory_fixtures(levels))
-
-
-_FLEET_CACHE = None
-
-
-def enumerate_fleets_cached():
-    global _FLEET_CACHE
-    if _FLEET_CACHE is None:
-        _FLEET_CACHE = enumerate_fleets()
-    return _FLEET_CACHE
 
 
 if __name__ == "__main__":

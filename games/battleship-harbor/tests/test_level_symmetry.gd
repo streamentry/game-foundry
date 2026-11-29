@@ -4,7 +4,7 @@ extends SceneTree
 ## levels are the same puzzle when one becomes the other under a rotation or a
 ## reflection of the 5x5 square. Ship lengths (3, 2, 1) are part of the shape of the
 ## ships, so no relabelling is needed. Each level gets the smallest key over all eight
-## symmetries; all 60 keys must be distinct.
+## symmetries; every level's key must be distinct (all Factory.COUNT of them).
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const N: int = 5

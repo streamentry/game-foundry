@@ -36,7 +36,7 @@ func _initialize() -> void:
     expect(Rules.king_touch(0,6) and not Rules.king_touch(0,10),
         "diagonal touching is detected and distant ships are allowed")
     var damaged: Array = reference.duplicate()
-    damaged[2] = 0
+    damaged[Rules.ship_cells(reference)[0]] = 0
     expect(not Rules.complete(board,damaged),"missing ship cell cannot win")
     var unmarked_water: Array = reference.duplicate()
     for i in range(25):
