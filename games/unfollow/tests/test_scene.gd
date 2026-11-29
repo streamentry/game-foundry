@@ -24,6 +24,7 @@ func run_checks() -> void:
 	check(game.model.followers > 0 and not game.release_button.disabled, "conversion enables release")
 	game.release_group()
 	check(game.model.freed > 0 and game.wave_time > 0.0, "release creates visual feedback")
+	check(game.release_button.disabled and game.model.recovery > 0.0, "recovery blocks repeated release")
 	game.toggle_pause()
 	var elapsed: float = game.model.elapsed
 	game._physics_process(1.0)
@@ -32,9 +33,9 @@ func run_checks() -> void:
 	game.toggle_motion()
 	game.toggle_sound()
 	check(game.model.gentle and game.reduced_motion and not game.audio.enabled, "accessibility settings apply")
-	game.toggle_pause()
-	game.model.elapsed = 60.0
-	game.update_ui()
+	check(game.finish_button.visible, "pause offers voluntary end")
+	game.finish_walk()
+	check(game.model.finished() and not game.paused, "voluntary end shows recap")
 	check(game.restart_button.visible and game.release_button.disabled, "end offers replay")
 	game.restart()
 	check(not game.started and not game.paused and game.model.elapsed == 0.0 and game.model.freed == 0, "restart clears session")
