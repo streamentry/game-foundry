@@ -39,7 +39,7 @@ Derived from `icon.png`: brown ground, wooden rails, cream letter tiles, gold fo
 - `surface` on `frame` = 11.01:1
 - `focus` on `bg` = 7.02:1
 
-State is never colour-only. The changed letter is gold **and** carries a dark 2 px outline plus the caption line "The gold letter is the one that changed." Solved is shown as the word "Solved!" in the status line. Empty slots are shown as `_` glyphs in outlined tiles.
+State is never colour-only. The changed letter is gold **and** carries a dark 2 px outline plus the caption line "The outlined gold letter is the one that changed." Solved is shown as the word "Solved!" in the status line. Empty slots are shown as `_` glyphs in outlined tiles.
 
 ## 3. Typography scale
 
@@ -143,3 +143,70 @@ A visible "Reduce motion" toggle sits at the bottom of the screen and persists i
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Every board is a short ladder of four-letter words where each step changes one letter and Undo is always there, so adults 40+ (primary band to test: 50–64, unverified) can finish a puzzle they fully understand.
+
+## Core loop
+
+```
+read board (GOAL, START, shown word cards)
+  -> decide: which card changes exactly one letter from the last rung
+  -> act: tap a card (a STEP row is added); or Undo, Restart, Hint
+  -> feedback: the rung pops in, the changed letter turns gold and outlined,
+               "n/m moves used" updates; an illegal tap shakes and changes nothing
+  -> solve: the last rung reaches GOAL -> tiles sweep, "Solved!", badge line updates
+  -> next: Next opens the next board (Next unlocks on solve), or Today's board
+```
+
+## Level plan
+
+Source: `scripts/level_factory.gd`, 60 boards. Every board has exactly one legal ladder and no board has a second route (checked by a solver during QA). A "trap" is a shown card that is one letter from START but cannot lead to GOAL. "Spare" cards are shown cards beyond the moves needed.
+
+| Levels | Moves | Shown cards | Spare cards | Traps (wrong first card) |
+| --- | --- | --- | --- | --- |
+| 1–7 | 3–5 | 5–7 | 2 | every board has at least one; levels 1, 15, 32 and 48 have two |
+| 8–13 | 3 | 5 | 2 | none |
+| 14–16 | 3 | 6 | 3 at 14–16 | 15 only (two traps, combined with 3 spare cards) |
+| 17–26 | 4 | 6 | 2 | 18, 23, 25 |
+| 27–32 | 4 | 7 | 3 | 28, 32 |
+| 33–40 | 5 | 7 | 2 | none |
+| 41–48 | 5 | 8 | 3 | 42, 44, 48 |
+| 49–60 | 6 | 8–9 | 2 at 49–53, 3 at 54–60 | 51, 54, 59 |
+
+- **Introduce (1–7):** the one-letter rule with traps, at 3–5 moves. Level 1 is the first board and has two traps.
+- **Test (8–13):** the same rule with no traps and plain spare cards, at 3 moves.
+- **Combine (14–16):** the first extra-card twist (3 spare) and then traps together with it at 15.
+- **Repeat and grow (17–60):** the move count steps up 4 → 5 → 6 in blocks; traps and spare cards come back in combination.
+- **Breathers:** none at an 8–10 level spacing. The easiest run is 3-move boards at 6–16, which is early and continuous, not spaced. From level 17 the move count never drops back below the band before it, so levels 17–60 have no breather. Suggested fix for a later content pass (not applied here): a 3-move, 5-card board near 26, 35, 44 and 53.
+- **Names:** 60 level names, all distinct (uniqueness is checked by `tests/test_levels.gd`), each 3–4 words, mostly in the form "X to Y".
+
+## Content runway
+
+- Boards: 60 (`Factory.COUNT`). Daily boards reuse these 60 and add no new content.
+- Estimated minutes per board: about 2.5 min (3–6 moves plus reading the cards). **This estimate is unmeasured**; no player solve times exist yet.
+- Estimated total: 60 × 2.5 min ≈ 150 min ≈ **2.5 hours**.
+- Checklist L7 target: at least 10 hours for a player who plays 15 minutes a day. At 15 minutes a day, 2.5 hours lasts about 10 days, against the roughly 40 days the target implies.
+- **Plainly: the runway falls short.** At the same estimate, 10 hours needs about 240 boards. The gap is 180 boards, not a rounding error.
+
+## Hints, daily board and badges
+
+- **Hints:** one Hint button, two presses on the same unchanged board. The first press uses `Hints.next_hint()`: either a mistake (a rung that can no longer reach GOAL in the moves left; the text names STEP n and how many Undo moves) or a nudge that names the letter slot to change and pulses that row. Nothing changes. The second press on the same board fills in one step through the normal card tap, so Undo takes it back. Reveals are counted per board in `HintLog` (key is the board number, or `daily-YYYY-MM-DD` on today's board), and the solve line reads "Solved with N hints." Hints are free, unlimited and never scored. Hint is disabled once the board is solved.
+- **Today's board:** the button sits under Previous and Next. It plays `Daily.index_for(Daily.today(), 60)`. Entering it copies the journey state into `journey_state`, which is the only thing written to the journey file while the daily board is open, and Previous and Next are disabled. Solving calls `Daily.record_solve`; the solve does not unlock journey boards or count toward badges. `Daily.status_text` sits under the button and shows a streak from 2 days, forgiving one missed day. "Back to my boards" restores the journey copy and returns to the same board.
+- **Badges:** each first solve of a journey board calls `Milestones.record(level number, 60)`. Badges are First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board (60). The badge line under the heading shows `Milestones.badges_text` and `Milestones.next_text`, joined with "•". Badges are never lost and never sold.
+
+## Events
+
+Checklist E2 events, with where each one happens in code (`scripts/main.gd` unless stated):
+
+| Event | Where it happens | Notes |
+| --- | --- | --- |
+| First launch | `_ready()` → `Progress.load_saved()` returns `fresh()` when no save file exists | no event is sent |
+| Level start | `_load_level()`, from first launch, `_next()`, `_previous()`, `_enter_daily()` and `_leave_daily()` | |
+| Level solve | `_choose()` → `_on_solved()` the first time `Rules.complete()` becomes true | journey solves go to `Milestones.record`; daily solves go to `Daily.record_solve` |
+| Level quit | no explicit handler; leaving a board happens in `_next()`, `_previous()`, `_enter_daily()` or `_leave_daily()` | not logged |
+| Hint | `_hint()`: the nudge, and the reveal through `_choose()` | reveals are counted by `HintLog.add()` |
+| Daily play | `_enter_daily()` | the solve is recorded in `Daily.record_solve()` |
+
+The game collects **no analytics**: it has no SDK, no network call and sends no events. Measurement uses App Store Connect and Play Console reports (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.
