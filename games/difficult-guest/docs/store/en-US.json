@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "game_slug": "difficult-guest",
+  "source_commit": "not yet committed",
+  "source_note": "Dialogue-based research prototype (MM-010); demand and age fit not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "The Difficult Guest",
+    "subtitle": "Tea stall conversations",
+    "description": "A late-night tea stall. Guests come one at a time, and each visit is a short conversation. Choose one of two replies at each beat, pour tea when you want a quiet moment, and see who opens up. Three nights, fifteen original guests, and regulars who remember how the last visit ended. Offline, no account, no ads, no tracking. Free to play.",
+    "keywords": "tea,conversation,dialogue,stall,night,guests,choices,story,offline,short story",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/difficult-guest/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "The Difficult Guest",
+    "short_description": "Serve tea to late-night guests, one conversation at a time.",
+    "full_description": "A late-night tea stall. Guests come one at a time, and each visit is a short conversation. Choose one of two replies at each beat, pour tea when you want a quiet moment, and see who opens up. Three nights, fifteen original guests, and regulars who remember how the last visit ended. Offline, no account, no ads, no tracking. Free to play.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/difficult-guest/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.difficultguest",
+    "package_id": "com.streamentry.difficultguest",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "apple_id": null,
+    "play_app_id": null,
+    "audience_fit_45_plus": "unknown",
+    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested"
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}
