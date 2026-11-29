@@ -149,9 +149,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 11)
-    column.add_child(_label("THERMOMETER STUDIO / CALM EXPERIMENTS", 12, Palette.ACCENT))
+    column.add_child(_label("THERMOMETER STUDIO / CALM EXPERIMENTS", 16, Palette.ACCENT))
     column.add_child(_label("Fill from the bulb.", 29))
-    column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 15))
+    column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -182,7 +182,7 @@ func _build_ui() -> void:
     card_column.add_child(progress_label)
     feedback = _label("", 16, Palette.INK)
     card_column.add_child(feedback)
-    column.add_child(_label("Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.", 14))
+    column.add_child(_label("Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -204,10 +204,10 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.", 13))
+    column.add_child(_label("Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.", 16))
 
 func _count_cell() -> Label:
-    var item := _label("", 14, Palette.TEXT_ON_BG, true)
+    var item := _label("", 16, Palette.TEXT_ON_BG, true)
     item.custom_minimum_size = Vector2(CELL, CELL)
     return item
 

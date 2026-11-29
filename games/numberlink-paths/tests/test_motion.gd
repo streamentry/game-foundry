@@ -43,14 +43,15 @@ func _run() -> void:
 	app.set_reduced_motion(true)
 	expect(app.motion.reduced_motion, "motion follows the reduced-motion setting")
 	app._tap(cell_index)
-	expect(int(app.state["entries"][cell_index]) == 1, "reduced motion: first tap still assigns route A")
+	expect(int(app.state["entries"][cell_index]) == 1, "reduced motion: first tap still paints with pen 1")
 	expect(Motion.running(cell) == 0, "reduced motion: no tween runs on the placed cell")
 	expect(cell.offset_transform_scale == Vector2.ONE, "reduced motion: cell is at rest, scale 1")
 
 	# Reduced motion off: a placement animates, then settles back at rest.
 	app.set_reduced_motion(false)
+	app._select_pen(2)
 	app._tap(cell_index)
-	expect(int(app.state["entries"][cell_index]) == 2, "motion on: second tap assigns route B")
+	expect(int(app.state["entries"][cell_index]) == 2, "motion on: painting with pen 2 animates")
 	expect(cell.offset_transform_scale != Vector2.ONE, "motion on: pop overshoots right after placement")
 	await _wait(0.6)
 	expect(Motion.running(cell) == 0, "motion on: tween finished within 0.6 s")

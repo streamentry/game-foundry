@@ -237,11 +237,11 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 10)
     margin.add_child(column)
 
-    column.add_child(_label("KAKURO COMPASS  /  CROSSING CLUES", 12, INK_MUTED))
+    column.add_child(_label("KAKURO COMPASS  /  CROSSING CLUES", 16, INK_MUTED))
     column.add_child(_label("Two clues. One number.", 29, INK, false, true))
-    column.add_child(_label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 15, INK_MUTED))
+    column.add_child(_label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 16, INK_MUTED))
 
-    heading = _label("", 15, INK)
+    heading = _label("", 16, INK)
     column.add_child(heading)
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -254,7 +254,7 @@ func _build_ui() -> void:
     board_grid.add_theme_constant_override("v_separation", 3)
     board_frame.add_child(board_grid)
 
-    progress_label = _label("", 15, INK, true)
+    progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
 
     var inspector_card := PanelContainer.new()
@@ -265,9 +265,9 @@ func _build_ui() -> void:
     inspector_card.add_child(inspector)
     inspector_title = _label("", 17, INK, false, true)
     inspector.add_child(inspector_title)
-    inspector_across = _label("", 15, INK_MUTED)
+    inspector_across = _label("", 16, INK_MUTED)
     inspector.add_child(inspector_across)
-    inspector_down = _label("", 15, INK_MUTED)
+    inspector_down = _label("", 16, INK_MUTED)
     inspector.add_child(inspector_down)
     inspector_both = _label("", 16, INK)
     inspector.add_child(inspector_both)
@@ -302,12 +302,12 @@ func _build_ui() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 13, INK_MUTED))
+    column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 16, INK_MUTED))
 
-    feedback = _label("", 14, INK_MUTED, true)
+    feedback = _label("", 16, INK_MUTED, true)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Tap a light square. The Compass shows digits that can still satisfy each crossing sum. Green candidates pass both LOCAL constraints; they are not a revealed solution.", 13, INK_MUTED))
+    column.add_child(_label("Tap a light square. The Compass shows digits that can still satisfy each crossing sum. Green candidates pass both LOCAL constraints; they are not a revealed solution.", 16, INK_MUTED))
 
 
 func _clue_description(index: int) -> Dictionary:
@@ -526,7 +526,7 @@ func _refresh() -> void:
             if sums["A"] > 0:
                 mark.append("→%d" % sums["A"])
             item.text = "\n".join(mark)
-            item.add_theme_font_size_override("font_size", 15)
+            item.add_theme_font_size_override("font_size", 16)
             item.accessibility_name = "Clue row %d, col %d: down %d, across %d" % [
                 int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]]
 

@@ -151,9 +151,9 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("SHIKAKU GARDEN   /   A QUIET LOGIC PUZZLE", 12, GREEN))
+    column.add_child(_label("SHIKAKU GARDEN   /   A QUIET LOGIC PUZZLE", 16, GREEN))
     column.add_child(_label("Make room for every number.", 27))
-    column.add_child(_label("Select two opposite corners. Each rectangle must contain exactly one number, equal to its area.", 15, MUTED))
+    column.add_child(_label("Select two opposite corners. Each rectangle must contain exactly one number, equal to its area.", 16, MUTED))
 
     heading = _label("", 16, INK)
     column.add_child(heading)
@@ -169,7 +169,7 @@ func _build_view() -> void:
 
     progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
-    status = _label("", 15, MUTED, true)
+    status = _label("", 16, MUTED, true)
     column.add_child(status)
 
     var actions := _row()
@@ -198,7 +198,7 @@ func _build_view() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
 
-    column.add_child(_label("No clock, no guessing: make rectangles that do not overlap. Undo is always available.", 13, MUTED))
+    column.add_child(_label("No clock, no guessing: make rectangles that do not overlap. Undo is always available.", 16, MUTED))
 
 
 func _load_puzzle() -> void:

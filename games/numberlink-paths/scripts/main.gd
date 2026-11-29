@@ -22,6 +22,8 @@ const ERROR: Color = Color("#A23B2C")     # error, conflict outline
 const BORDER: Color = Color("#7A9493")    # idle cell and control outline
 const RADIUS: int = 12
 const CELL_SIDE: int = 76
+## Pen colours, one per pair. Every chip and painted square also shows its number.
+const PEN_COLOURS: Array = [Color("#1E5F68"), Color("#A6520E"), Color("#5B3F9E"), Color("#A8345E"), Color("#4C6B12")]
 
 var state: Dictionary = {}
 var motion := Motion.new()
@@ -30,6 +32,8 @@ var reduce_check: CheckButton
 var level: Dictionary = {}
 var history: Array = []
 var selected: int = -1
+var pen: int = 1
+var palette_row: HBoxContainer
 var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
@@ -142,10 +146,12 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
     column.add_child(_label("NUMBERLINK PATHS / CONNECTION", 12, ACCENT))
-    column.add_child(_label("Two paths, one clear board.", 28))
-    column.add_child(_label("Join each matching A/A and B/B endpoint by a single orthogonal path. Cover every square. Paths never branch or share cells.", 15))
+    column.add_child(_label("Join every pair.", 28))
+    column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 15))
     heading = _label("", 16)
     column.add_child(heading)
+    palette_row = _row()
+    column.add_child(palette_row)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -168,7 +174,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Tap an empty square to cycle A → B → empty. Endpoint circles stay fixed. This is a full-coverage variant.", 14))
+    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed.", 14))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -194,15 +200,47 @@ func _build_ui() -> void:
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
 
+## Pen chips: one per pair, each labelled with its number so colour is never the only cue.
+func _build_palette() -> void:
+    for old in palette_row.get_children():
+        palette_row.remove_child(old)
+        old.queue_free()
+    for colour in range(1, Rules.pair_count(level) + 1):
+        var chip := Button.new()
+        chip.text = "Pen %d" % colour
+        chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        chip.custom_minimum_size = Vector2(0, 54)
+        chip.add_theme_font_size_override("font_size", 16)
+        chip.pressed.connect(_select_pen.bind(colour))
+        palette_row.add_child(chip)
+
+func _chip_style(item: Button, colour: Color, selected: bool) -> void:
+    _style(item, colour, WHITE, false)
+    if selected:
+        var ring := _box(colour, INK, 4, true)
+        item.add_theme_stylebox_override("normal", ring)
+        item.add_theme_stylebox_override("hover", ring)
+
+func _select_pen(colour: int) -> void:
+    pen = colour
+    _refresh()
+
 func _clue() -> Label:
     var item := _label("", 14, INK, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 
+## Cell side for an n x n board: 76 px up to 4 columns, shrinking so that the
+## usable width (414-px phone minus 16-px gutters, 4-px gaps) keeps every cell
+## at 44 px or more; 8 columns is the largest board the layout supports.
+func _cell_side(n: int) -> int:
+    return clampi(int((382.0 - 4.0 * (n - 1)) / n), 44, CELL_SIDE)
+
 func _add_cell(index: int) -> void:
     var item := Button.new()
-    item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
-    item.add_theme_font_size_override("font_size", 17 if MODE in ["kropki-pairs", "ripple-rooms", "battleship-harbor"] else 21)
+    var side: int = _cell_side(int(level["size"]))
+    item.custom_minimum_size = Vector2(side, side)
+    item.add_theme_font_size_override("font_size", 21 if side >= 64 else 16)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
     grid.add_child(item)
@@ -213,6 +251,8 @@ func _add_cell(index: int) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
+    pen = 1
+    _build_palette()
     history.clear()
     for old in grid.get_children():
         grid.remove_child(old)
@@ -244,6 +284,9 @@ func _tap(index: int) -> void:
     if int(Rules.blank(level)[index]) != 0:
         return
     motion.press(cells[index])
+    if MODE == "numberlink-paths":
+        _paint(index)
+        return
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         selected = index
         _refresh()
@@ -263,6 +306,20 @@ func _tap(index: int) -> void:
 ## Which routes (colour 1 and 2) currently form a complete single path.
 func _route_states(entries: Array) -> Array:
     return [Rules.route_complete(level, entries, 1), Rules.route_complete(level, entries, 2)]
+
+## Paint with the selected pen; the same pen on a painted square clears it.
+func _paint(index: int) -> void:
+    var before: Array = _route_states(state["entries"])
+    history.append(state["entries"].duplicate())
+    if history.size() > 60:
+        history.pop_front()
+    var next_value: int = 0 if int(state["entries"][index]) == pen else pen
+    if not Progress.update(state, index, next_value):
+        history.pop_back()
+        return
+    _save()
+    _refresh()
+    _animate_change(index, before)
 
 ## Feedback after a placed mark. Game state is already final; this only animates it.
 ## Solved: sweep the whole board and celebrate. Branch: shake the cell. A route newly
@@ -297,7 +354,7 @@ func _route_cells(color: int) -> Array:
         ordered.append(cells[here])
         seen[here] = true
         var next_cell: int = -1
-        for other in Rules.neighbors(here):
+        for other in Rules.neighbors(here, int(level["size"])):
             if int(entries[other]) == color and not seen.has(other):
                 next_cell = other
                 break
@@ -353,7 +410,8 @@ func _lookup_fixed(index: int) -> bool:
 
 func _cell_caption(index: int, value: int) -> String:
     if MODE == "numberlink-paths":
-        return ("A" if value == 1 else ("B" if value == 2 else "·")) + ("\n● END" if _lookup_fixed(index) else "")
+        var text: String = str(value) if value > 0 else ""
+        return text + ("\n●" if _lookup_fixed(index) else "")
     if MODE == "kropki-pairs":
         var arrows: PackedStringArray = []
         for dot in level["dots"]:
@@ -382,11 +440,9 @@ func _cell_caption(index: int, value: int) -> String:
 
 func _cell_colors(index: int, value: int) -> Array:
     if MODE == "numberlink-paths":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [SECONDARY, WHITE]
-        return [WHITE, INK]
+        if value > 0:
+            return [PEN_COLOURS[value - 1], WHITE]
+        return [SOFT if _lookup_fixed(index) else WHITE, INK]
     if MODE == "ripple-rooms":
         var palette: Array = [Color("#E2F0D9"), Color("#F5E6D7"),
             Color("#E1E6F2"), Color("#F1DDEB"), Color("#EBE9CE")]
@@ -435,15 +491,19 @@ func _refresh() -> void:
             int(index / n) + 1, index % n + 1,
             "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
         item.accessibility_description = (
-            "Tap to select, then use keypad" if MODE in ["kropki-pairs","ripple-rooms"]
-            else "Tap to cycle marks; fixed endpoints or numbered clues cannot change")
+            "Fixed endpoint, cannot change" if fixed else
+            "Tap to paint with the selected pen; tap again with the same pen to clear")
+    for i in range(palette_row.get_child_count()):
+        var chip: Button = palette_row.get_child(i)
+        _chip_style(chip, PEN_COLOURS[i], i + 1 == pen)
+        chip.accessibility_name = "Pen %d%s" % [i + 1, ", selected" if i + 1 == pen else ""]
     if MODE == "battleship-harbor":
         for i in range(5):
             top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
             right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
         progress_label.text = "%d of 6 ship squares marked" % ships
     else:
-        progress_label.text = "%d of 16 cells decided" % filled
+        progress_label.text = "%d of %d cells decided" % [filled, n * n]
     if MODE == "kropki-pairs":
         var details: PackedStringArray = []
         for dot in level["dots"]:
@@ -463,6 +523,8 @@ func _refresh() -> void:
                 room_name = "%s, %d squares" % [char(65 + i), level["rooms"][i].size()]
         info_label.text = "Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column." % [
             int(selected / 4) + 1, selected % 4 + 1, room_name]
+    elif MODE == "numberlink-paths":
+        info_label.text = "Pen %d selected. Changes are reversible." % pen
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
     status_label.text = Rules.status(level, state["entries"])

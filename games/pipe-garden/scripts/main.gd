@@ -133,9 +133,9 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("PIPE GARDEN / ONE CONTINUOUS FLOW",12,ACCENT))
+    column.add_child(_label("PIPE GARDEN / ONE CONTINUOUS FLOW",16,ACCENT))
     column.add_child(_label("Turn the pipes into one path.",28))
-    column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",15))
+    column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",16))
     heading=_label("",16)
     column.add_child(heading)
     var center:=CenterContainer.new()
@@ -144,11 +144,11 @@ func _build_ui()->void:
     grid.add_theme_constant_override("h_separation",4)
     grid.add_theme_constant_override("v_separation",4)
     center.add_child(grid)
-    progress_label=_label("",15)
+    progress_label=_label("",16)
     column.add_child(progress_label)
-    status_label=_label("",15)
+    status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.",14))
+    column.add_child(_label("Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.",16))
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
@@ -172,14 +172,14 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy challenge",_share))
-    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",13))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _new_clue(text_value:String)->Button:
     var button:=Button.new()
     button.text=text_value
     button.disabled=true
     button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",13)
+    button.add_theme_font_size_override("font_size",16)
     _style(button,SOFT,INK)
     return button
 

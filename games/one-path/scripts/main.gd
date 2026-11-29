@@ -151,9 +151,9 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 11)
     margin.add_child(column)
 
-    column.add_child(_label("ONE PATH  /  A QUIET LOGIC CHALLENGE", 12, ACCENT))
+    column.add_child(_label("ONE PATH  /  A QUIET LOGIC CHALLENGE", 16, ACCENT))
     column.add_child(_label("Connect every line, once.", 29, INK))
-    column.add_child(_label("You can revisit dots, but never reuse a line. No timer.", 15, MUTED))
+    column.add_child(_label("You can revisit dots, but never reuse a line. No timer.", 16, MUTED))
     name_label = _label("", 16, INK)
     column.add_child(name_label)
 
@@ -167,12 +167,12 @@ func _build_ui() -> void:
     board.node_selected.connect(_select_node)
     column.add_child(board)
 
-    progress_label = _label("", 15, INK, true)
+    progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
-    status_label = _label("", 15, MUTED, true)
+    status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
 
-    var node_instructions := _label("Choose a dot (A–H). The letter buttons also work without dragging.", 13, MUTED)
+    var node_instructions := _label("Choose a dot (A–H). The letter buttons also work without dragging.", 16, MUTED)
     column.add_child(node_instructions)
     var node_grid := GridContainer.new()
     node_grid.columns = 4
@@ -213,7 +213,7 @@ func _build_ui() -> void:
     column.add_child(reduce_motion_toggle)
 
     column.add_child(_button("Copy challenge", _share))
-    column.add_child(_label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 13, MUTED))
+    column.add_child(_label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 16, MUTED))
 
 
 func _load_level() -> void:

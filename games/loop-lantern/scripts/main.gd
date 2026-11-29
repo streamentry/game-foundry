@@ -134,9 +134,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_label("LOOP LANTERN  /  FIND THE WAY AROUND", 12, ACCENT))
+    column.add_child(_label("LOOP LANTERN  /  FIND THE WAY AROUND", 16, ACCENT))
     column.add_child(_label("One line. One complete loop.", 27))
-    column.add_child(_label("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.", 15))
+    column.add_child(_label("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     board = LoopBoard.new()
@@ -148,9 +148,9 @@ func _build_ui() -> void:
     column.add_child(board)
     progress_label = _label("", 16)
     column.add_child(progress_label)
-    feedback = _label("", 15)
+    feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures.", 13))
+    column.add_child(_label("Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures.", 16))
     var controls := _row()
     for name in ["Top", "Right", "Bottom", "Left"]:
         var side := _button(name, _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)), true)
@@ -181,7 +181,7 @@ func _build_ui() -> void:
     reduce_motion_toggle.button_pressed = motion.reduced_motion
     reduce_motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_motion_toggle)
-    column.add_child(_label("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win.", 13))
+    column.add_child(_label("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win.", 16))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))

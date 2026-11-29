@@ -174,9 +174,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("HIDATO WALK / NUMBER TRAILS", 12, ACCENT))
+    column.add_child(_label("HIDATO WALK / NUMBER TRAILS", 16, ACCENT))
     column.add_child(_label("Every step touches the next.", 27))
-    intro = _label("", 15)
+    intro = _label("", 16)
     column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
@@ -187,9 +187,9 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
     centered.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    feedback = _label("", 15)
+    feedback = _label("", 16)
     column.add_child(feedback)
     pad = GridContainer.new()
     pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -221,7 +221,7 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    footnote = _label("", 13)
+    footnote = _label("", 16)
     column.add_child(footnote)
 
 func _clue(label: String) -> Label:

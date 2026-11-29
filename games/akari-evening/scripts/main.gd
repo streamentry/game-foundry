@@ -138,9 +138,9 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("AKARI EVENING / LAMPS IN THE DARK",12,INK_MUTED))
+    column.add_child(_label("AKARI EVENING / LAMPS IN THE DARK",16,INK_MUTED))
     column.add_child(_label("Light every open square.",28))
-    column.add_child(_label("Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.",15))
+    column.add_child(_label("Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.",16))
     heading=_label("",16)
     column.add_child(heading)
     var center:=CenterContainer.new()
@@ -149,11 +149,11 @@ func _build_ui()->void:
     grid.add_theme_constant_override("h_separation",4)
     grid.add_theme_constant_override("v_separation",4)
     center.add_child(grid)
-    progress_label=_label("",15)
+    progress_label=_label("",16)
     column.add_child(progress_label)
-    status_label=_label("",15)
+    status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.",14))
+    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.",16))
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
     reduce_check.accessibility_name="Reduce motion"
@@ -175,14 +175,14 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy challenge",_share))
-    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",13))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _new_clue(text_value:String)->Button:
     var button:=Button.new()
     button.text=text_value
     button.disabled=true
     button.custom_minimum_size=Vector2(53,53)
-    button.add_theme_font_size_override("font_size",13)
+    button.add_theme_font_size_override("font_size",16)
     _style(button,SURFACE_ALT,INK)
     return button
 

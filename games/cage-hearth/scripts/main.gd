@@ -176,9 +176,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("CAGE HEARTH / QUIET ARITHMETIC", 12, ACCENT))
+    column.add_child(_label("CAGE HEARTH / QUIET ARITHMETIC", 16, ACCENT))
     column.add_child(_label("Numbers that belong together.", 27))
-    column.add_child(_label("Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.", 15))
+    column.add_child(_label("Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -189,9 +189,9 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
     centered.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    feedback = _label("", 15)
+    feedback = _label("", 16)
     column.add_child(feedback)
     var pad := GridContainer.new()
     pad.columns = 4
@@ -224,7 +224,7 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Colored cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.", 13, INK_MUTED))
+    column.add_child(_label("Colored cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.", 16, INK_MUTED))
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)

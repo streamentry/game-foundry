@@ -165,9 +165,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("BATTLESHIP HARBOR / FLEET LOGIC", 12, ACCENT))
+    column.add_child(_label("BATTLESHIP HARBOR / FLEET LOGIC", 16, ACCENT))
     column.add_child(_label("Find the hidden fleet.", 28))
-    column.add_child(_label("Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.", 15))
+    column.add_child(_label("Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -187,11 +187,11 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     grid.add_theme_constant_override("v_separation", 4)
     board_box.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    status_label = _label("", 15)
+    status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 14, INK)
+    info_label = _label("", 16, INK)
     column.add_child(info_label)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         var keypad := GridContainer.new()
@@ -202,7 +202,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 14))
+    column.add_child(_label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -228,10 +228,10 @@ func _build_ui() -> void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:
-    var item := _label("", 14, PAPER, true)
+    var item := _label("", 16, PAPER, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 

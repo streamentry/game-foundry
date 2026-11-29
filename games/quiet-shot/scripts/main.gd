@@ -184,9 +184,9 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 12, ACCENT))
+    column.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 16, ACCENT))
     column.add_child(_text("One shot. Clear them all.", 29, INK))
-    column.add_child(_text("Aim the ball through the round targets. Blue bars reflect it. No timer.", 15, MUTED))
+    column.add_child(_text("Aim the ball through the round targets. Blue bars reflect it. No timer.", 16, MUTED))
 
     heading = _text("", 16, INK)
     column.add_child(heading)
@@ -214,7 +214,7 @@ func _build_ui() -> void:
 
     status = _text("", 18, INK, true)
     column.add_child(status)
-    detail = _text("", 14, MUTED, true)
+    detail = _text("", 16, MUTED, true)
     column.add_child(detail)
 
     var actions := _row()
@@ -233,7 +233,7 @@ func _build_ui() -> void:
     column.add_child(travel)
     column.add_child(_button("Copy challenge", _copy_challenge))
     column.add_child(_motion_toggle())
-    column.add_child(_text("Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.", 13, MUTED))
+    column.add_child(_text("Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.", 16, MUTED))
 
 
 func _load_level() -> void:

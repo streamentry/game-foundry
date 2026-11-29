@@ -178,9 +178,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("KUROMASU WINDOWS / WHITE SPACE", 12, INK_MUTED))
+    column.add_child(_label("KUROMASU WINDOWS / WHITE SPACE", 16, INK_MUTED))
     column.add_child(_label("See around the corners.", 28))
-    column.add_child(_label("Shade black cells without black neighbors sharing an edge. All white squares stay connected. Each number counts visible white squares in its row and column, including itself.", 15))
+    column.add_child(_label("Shade black cells without black neighbors sharing an edge. All white squares stay connected. Each number counts visible white squares in its row and column, including itself.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     board_holder = CenterContainer.new()
@@ -190,11 +190,11 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     grid.add_theme_constant_override("v_separation", 4)
     board_holder.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    status_label = _label("", 15)
+    status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 14, INK)
+    info_label = _label("", 16, INK)
     column.add_child(info_label)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         var keypad := GridContainer.new()
@@ -205,7 +205,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Tap blank cells: black → white → unknown. Numbered squares are fixed white.", 14))
+    column.add_child(_label("Tap blank cells: black → white → unknown. Numbered squares are fixed white.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -231,10 +231,10 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:
-    var item := _label("", 14, INK, true)
+    var item := _label("", 16, INK, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 
@@ -249,9 +249,7 @@ func _cell_font(n: int) -> int:
         return 21
     if n == 5:
         return 17
-    if n == 6:
-        return 15
-    return 13
+    return 16
 
 func _add_cell(index: int) -> void:
     var n: int = int(level["size"])

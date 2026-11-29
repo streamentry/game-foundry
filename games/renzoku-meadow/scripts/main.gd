@@ -143,9 +143,9 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("RENZOKU / THE SPACES BETWEEN",12,ACCENT))
+    column.add_child(_label("RENZOKU / THE SPACES BETWEEN",16,ACCENT))
     column.add_child(_label("Every neighbor tells a story.",27))
-    column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",15))
+    column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",16))
     heading=_label("",16)
     column.add_child(heading)
     var centered:=CenterContainer.new()
@@ -160,9 +160,9 @@ func _build_ui()->void:
     holder.add_child(grid)
     preview=_label("",16,ACCENT)
     column.add_child(preview)
-    progress_label=_label("",15)
+    progress_label=_label("",16)
     column.add_child(progress_label)
-    feedback=_label("",15)
+    feedback=_label("",16)
     column.add_child(feedback)
     var keypad:=GridContainer.new()
     keypad.columns=5 if MODE=="vowel" else (3 if MODE=="pyramid" else 4)
@@ -174,7 +174,7 @@ func _build_ui()->void:
     for i in range(labels.size()):
         keypad.add_child(_button(str(labels[i]),_enter.bind(i+1),true))
     column.add_child(keypad)
-    column.add_child(_label("A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit.",13))
+    column.add_child(_label("A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit.",16))
     var reduce:=CheckButton.new()
     reduce.text="Reduce motion"
     reduce.accessibility_name="Reduce motion"

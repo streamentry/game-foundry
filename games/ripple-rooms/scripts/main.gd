@@ -145,9 +145,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("RIPPLE ROOMS / DISTANCE", 12, ACCENT))
+    column.add_child(_label("RIPPLE ROOMS / DISTANCE", 16, ACCENT))
     column.add_child(_label("Every number leaves space.", 28))
-    column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 15))
+    column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -158,11 +158,11 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     grid.add_theme_constant_override("v_separation", 4)
     centered.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    status_label = _label("", 15)
+    status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 14, INK)
+    info_label = _label("", 16, INK)
     column.add_child(info_label)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         var keypad := GridContainer.new()
@@ -173,7 +173,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Tap a square, then a number. The colored room letters remain visible; there is no timer.", 14))
+    column.add_child(_label("Tap a square, then a number. The colored room letters remain visible; there is no timer.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -195,10 +195,10 @@ func _build_ui() -> void:
     reduce_check.button_pressed = reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:
-    var item := _label("", 14, INK, true)
+    var item := _label("", 16, INK, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 

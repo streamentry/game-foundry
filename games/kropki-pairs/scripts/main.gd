@@ -175,9 +175,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("KROPKI PAIRS / DOT LOGIC", 12, ACCENT))
+    column.add_child(_label("KROPKI PAIRS / DOT LOGIC", 16, ACCENT))
     column.add_child(_label("Numbers in conversation.", 28))
-    column.add_child(_label("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.", 15))
+    column.add_child(_label("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     var centered := CenterContainer.new()
@@ -187,11 +187,11 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 14)
     grid.add_theme_constant_override("v_separation", 14)
     centered.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    status_label = _label("", 15)
+    status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 14, INK)
+    info_label = _label("", 16, INK)
     column.add_child(info_label)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         var keypad := GridContainer.new()
@@ -202,7 +202,7 @@ func _build_ui() -> void:
         for digit in range(1, 5):
             keypad.add_child(_button(str(digit), _enter.bind(digit), true))
         column.add_child(keypad)
-    column.add_child(_label("Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.", 14, INK_MUTED))
+    column.add_child(_label("Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.", 16, INK_MUTED))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -228,7 +228,7 @@ func _build_ui() -> void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 13, INK_MUTED))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16, INK_MUTED))
     dot_overlay = DotOverlay.new()
     dot_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dot_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -269,7 +269,7 @@ func _relation_text(index: int) -> String:
     return "; ".join(parts)
 
 func _clue() -> Label:
-    var item := _label("", 14, INK, true)
+    var item := _label("", 16, INK, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
     return item
 

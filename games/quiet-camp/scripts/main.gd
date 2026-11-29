@@ -160,11 +160,11 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 11)
     margin.add_child(column)
 
-    column.add_child(_text("QUIET CAMP  /  TENTS AND TREES", 12, ACCENT))
+    column.add_child(_text("QUIET CAMP  /  TENTS AND TREES", 16, ACCENT))
     column.add_child(_text("Find a place for every tent.", 27))
-    column.add_child(_text("One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows.", 15, MUTED))
+    column.add_child(_text("One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows.", 16, MUTED))
 
-    heading = _text("", 15, INK)
+    heading = _text("", 16, INK)
     column.add_child(heading)
 
     var center := CenterContainer.new()
@@ -177,9 +177,9 @@ func _build_ui() -> void:
 
     progress_label = _text("", 16, INK, true)
     column.add_child(progress_label)
-    status_label = _text("", 15, MUTED, true)
+    status_label = _text("", 16, MUTED, true)
     column.add_child(status_label)
-    column.add_child(_text("Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.", 14, MUTED))
+    column.add_child(_text("Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.", 16, MUTED))
 
     var actions := _row()
     undo_button = _button("Undo", _undo)
@@ -208,7 +208,7 @@ func _build_ui() -> void:
     column.add_child(navigation)
 
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 13, MUTED))
+    column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 
 func _count_cell(value: String, side: int) -> Label:

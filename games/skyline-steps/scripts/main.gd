@@ -159,9 +159,9 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("SKYLINE STEPS / VISIBLE HEIGHTS", 12, INK_MUTED))
+    column.add_child(_label("SKYLINE STEPS / VISIBLE HEIGHTS", 16, INK_MUTED))
     column.add_child(_label("See the city from every side.", 27))
-    column.add_child(_label("Each row and column has buildings 1–4. Taller buildings hide smaller ones behind them. Numbers around the edge say how many you can see.", 15))
+    column.add_child(_label("Each row and column has buildings 1–4. Taller buildings hide smaller ones behind them. Numbers around the edge say how many you can see.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     board_box = CenterContainer.new()
@@ -172,9 +172,9 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
     board_box.add_child(grid)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    feedback = _label("", 15)
+    feedback = _label("", 16)
     column.add_child(feedback)
     var pad := GridContainer.new()
     pad.columns = 4
@@ -206,7 +206,7 @@ func _build_ui() -> void:
     reduced_motion_toggle.button_pressed = motion.reduced_motion
     reduced_motion_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduced_motion_toggle)
-    column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 13, INK_MUTED))
+    column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED))
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)

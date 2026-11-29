@@ -179,7 +179,7 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("ODD BLOOM  /  A SIMPLE GAME OF NOTICING", 12, ACCENT))
+    column.add_child(_label("ODD BLOOM  /  A SIMPLE GAME OF NOTICING", 16, ACCENT))
     column.add_child(_label("One flower is different.", 29))
     column.add_child(_label("Look closely. Tap the flower that doesn't quite match the others. No timer.", 16, MUTED))
     heading = _label("", 16)
@@ -194,7 +194,7 @@ func _build_view() -> void:
     card_grid.add_theme_constant_override("v_separation", 7)
     center.add_child(card_grid)
 
-    progress_label = _label("", 15, INK, true)
+    progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
     status = _label("", 16, MUTED, true)
     column.add_child(status)
@@ -221,7 +221,7 @@ func _build_view() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Petal shapes, number of petals, leaves and center marks can differ. The right answer is never based on color alone.", 13, MUTED))
+    column.add_child(_label("Petal shapes, number of petals, leaves and center marks can differ. The right answer is never based on color alone.", 16, MUTED))
 
 
 func _card_style(button: Button) -> void:

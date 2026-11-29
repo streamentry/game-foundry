@@ -133,9 +133,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 11)
-    column.add_child(_label("BRIDGE ISLES  /  STILL WATERS", 12, ACCENT))
+    column.add_child(_label("BRIDGE ISLES  /  STILL WATERS", 16, ACCENT))
     column.add_child(_label("Connect the islands.", 29))
-    column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 15))
+    column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     board = HarborBoard.new()
@@ -145,11 +145,11 @@ func _build_ui() -> void:
     board.accessibility_name = "Island board with bridge totals"
     board.island_pressed.connect(_select_island)
     column.add_child(board)
-    progress_label = _label("", 15)
+    progress_label = _label("", 16)
     column.add_child(progress_label)
-    feedback = _label("", 15)
+    feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 13, INK_MUTED))
+    column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
     var island_grid := GridContainer.new()
     island_grid.columns = 4
     island_grid.add_theme_constant_override("h_separation", 8)
@@ -181,7 +181,7 @@ func _build_ui() -> void:
     reduced_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduced_check)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 13, INK_MUTED))
+    column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))

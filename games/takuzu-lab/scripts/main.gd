@@ -149,9 +149,9 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 17)
     center.add_child(column)
 
-    column.add_child(_label("TAKUZU LAB", 13, INK_ON_BG))
+    column.add_child(_label("TAKUZU LAB", 16, INK_ON_BG))
     column.add_child(_label("Small squares. Clear mind.", 25, INK_ON_BG))
-    column.add_child(_label("Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.", 14, INK_ON_BG))
+    column.add_child(_label("Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.", 16, INK_ON_BG))
 
     var board_panel := PanelContainer.new()
     board_panel.add_theme_stylebox_override("panel", _panel_box())
@@ -161,7 +161,7 @@ func _build_view() -> void:
     panel_column.add_theme_constant_override("separation", 12)
     board_panel.add_child(panel_column)
 
-    puzzle_label = _label("", 15, INK)
+    puzzle_label = _label("", 16, INK)
     panel_column.add_child(puzzle_label)
 
     board_grid = GridContainer.new()
@@ -182,7 +182,7 @@ func _build_view() -> void:
             board_grid.add_child(button)
             cell_buttons.append(button)
 
-    status_label = _label("", 14, INK_MUTED)
+    status_label = _label("", 16, INK_MUTED)
     panel_column.add_child(status_label)
 
     var actions := HBoxContainer.new()
@@ -218,7 +218,7 @@ func _build_view() -> void:
     reduced_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduced_toggle)
 
-    column.add_child(_label("Tap: blank → 0 → 1 → blank. Saves locally, plays offline, and has no timer.", 13, BG_MUTED))
+    column.add_child(_label("Tap: blank → 0 → 1 → blank. Saves locally, plays offline, and has no timer.", 16, BG_MUTED))
 
     motion.stagger_in(cell_buttons)
 

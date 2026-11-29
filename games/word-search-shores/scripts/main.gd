@@ -114,9 +114,9 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("WORD SEARCH SHORES / FIND WHAT IS HIDDEN",12,ACCENT))
+    column.add_child(_label("WORD SEARCH SHORES / FIND WHAT IS HIDDEN",16,ACCENT))
     column.add_child(_label("Three words, one little shore.",27))
-    column.add_child(_label("Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.",15,INK_MUTED))
+    column.add_child(_label("Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.",16,INK_MUTED))
     heading=_label("",16)
     column.add_child(heading)
     var panel:=_box(SURFACE,CLEAR,0,18,10)
@@ -141,7 +141,7 @@ func _build_ui()->void:
     chips.add_theme_constant_override("h_separation",14)
     chips.add_theme_constant_override("v_separation",6)
     column.add_child(chips)
-    note=_label("Choose a first and last letter. The line will be checked.",15,INK_MUTED)
+    note=_label("Choose a first and last letter. The line will be checked.",16,INK_MUTED)
     column.add_child(note)
     result=_label("",16)
     column.add_child(result)
@@ -167,7 +167,7 @@ func _build_ui()->void:
     nav.add_child(next_button)
     column.add_child(nav)
     column.add_child(_button("Copy challenge",_share))
-    column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",13,INK_MUTED))
+    column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",16,INK_MUTED))
 
 func _build_chips()->void:
     for child in chips.get_children():

@@ -155,7 +155,7 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 13)
-    column.add_child(_label("NURIKABE BAY / ISLANDS & SEA", 12, INK_MUTED))
+    column.add_child(_label("NURIKABE BAY / ISLANDS & SEA", 16, INK_MUTED))
     column.add_child(_label("Let every island find its shore.", 28))
     column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
@@ -171,7 +171,7 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.", 14, INK_MUTED))
+    column.add_child(_label("Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED))
     var controls := _row()
     undo_button = _button("Undo", _undo)
     controls.add_child(undo_button)
@@ -193,7 +193,7 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 13, INK_MUTED))
+    column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 16, INK_MUTED))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
