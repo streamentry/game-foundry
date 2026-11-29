@@ -1,0 +1,27 @@
+# UNFOLLOW — implementation status
+Date: 2026-11-29. Branch: unfollow/first-playable, PR #211.
+Founder-approved north star: **The goal is not to build the biggest game AI can produce. It is to build the smallest game that creates an unmistakably original feeling — and then scale what players actually love.**
+
+## Current slice
+- One fictional, portrait 720x1280 street, 60-second session clock starts on first action.
+- Touch/mouse target movement and desktop keyboard. Pause on application focus loss; pause menu supports gentle pace, reduced effects and sound toggle; settings persist during session only.
+- Packed-array seeded model, local pursuit and distant drift, proximity-based exposure, temporary crowd, pressure-based slowdown/spawn, recoverable overload, voluntary release, independent destinations, no reconversion of freed NPCs.
+- Visual response: distinct phone/coat silhouettes, y-depth ordering, layered buildings, street furniture and shadows, quiet field, conversion ripple, release wave, gradually warmer environment. This is 2D depth illusion, not the final orthographic 3D renderer.
+- Minimal original synthesized audio cues and pressure-dependent background tone. No asset downloads, no telemetry, no ads, no account, no payment. No claims of health or spiritual benefit.
+- Neutral end summary with replay. No moral score or leaderboard. No boss, build cards, open world, multiplayer or new cities.
+
+## Tests
+| Check | Evidence |
+|---|---|
+| Model regression | Authored: conversion threshold, radius, release and destination, idempotence, no reconversion, discovery, pressure slowdown, overload, bounds, cap, seed and clock |
+| Scene regression | Authored: first action start, release availability and ripple, pause freeze, settings, end and replay |
+| Local headless import/test/smoke | NOT RUN: Godot executable absent; download attempt blocked by DNS |
+| GitHub Actions | Workflow added, execution result not asserted here; check latest PR checks |
+| Web export / HTTP smoke | Configured in CI; result not asserted |
+| Real browser, mobile builds and physical devices | NOT RUN |
+| Real players and market | NOT RUN |
+
+The 1,000 NPC limit is a data cap, not a tested performance claim. Code presence is not proof of compilation, visual quality, fun or readiness. Test all paths on the pinned engine, repair failures before merging, and record actual results. A successful export is not a public URL or App Store release.
+
+## Next gate
+Run the workflow. Then observe five people with no coaching, including intended age bands. Test whether the pressure/release decision feels meaningful or simply rewards frequent button taps. If it does not, change one core mechanic, not the amount of content. Compare against the protocol in VALIDATION.md. Do not begin 3D migration, bosses or art production until core feel is supported by evidence.
