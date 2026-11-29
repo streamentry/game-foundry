@@ -34,15 +34,16 @@ func _run() -> void:
     expect(not app.next_button.disabled and app.state["level"] > 0 or app.next_button.disabled,
         "initial next is properly gated")
 
-    app._select_node(1)
-    expect(app.state["path"].is_empty(), "invalid starting vertex rejected")
-    app._select_node(0)
-    expect(app.state["path"] == [0], "tap start vertex")
+    # Board 1 is a closed square (0-1-2-3-0): every dot can start it.
+    app._select_node(2)
+    expect(app.state["path"] == [2], "tap start vertex")
     expect(FileAccess.file_exists(Progress.FILE_PATH), "move saved")
+    app._select_node(0)
+    expect(app.state["path"] == [2], "dot not joined to the route is rejected")
     app._select_node(1)
-    expect(app.state["path"] == [0, 1], "letter button action creates edge")
+    expect(app.state["path"] == [2, 1], "letter button action creates edge")
     app._undo()
-    expect(app.state["path"] == [0], "undo removes an edge")
+    expect(app.state["path"] == [2], "undo removes an edge")
     app._restart()
     expect(app.state["path"].is_empty(), "restart clears route")
     for node in Factory.reference_trail(0):

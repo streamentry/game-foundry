@@ -3,7 +3,7 @@ extends SceneTree
 ## one can be turned into the other by a rotation or reflection of the unit square
 ## that holds the dots. Dot letters are interchangeable labels, so a board is
 ## identified by its set of lines drawn between dot positions, and the canonical key
-## is the smallest such key over the eight symmetries. All 60 keys must be distinct.
+## is the smallest such key over the eight symmetries. Every board key must be distinct.
 ## Only geometric symmetry is used: two boards that are merely isomorphic as graphs
 ## with different dot positions are different boards here.
 const Factory = preload("res://scripts/graph_factory.gd")

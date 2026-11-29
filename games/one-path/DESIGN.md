@@ -49,7 +49,7 @@ System sans fallback, no custom font files (keeps the APK small).
 | --- | --- | --- | --- |
 | Kicker | 12 | Bold | "ONE PATH / A QUIET LOGIC CHALLENGE" |
 | Title | 29 | Bold | "Connect every line, once." |
-| Heading (puzzle name) | 16 | Semibold | "PUZZLE n OF 60 • name" |
+| Heading (puzzle name) | 16 | Semibold | "PUZZLE n OF 190 • name" |
 | Body | 15–16 | Regular | status, progress, instructions |
 | Button | 16 | Semibold | all buttons (min height 54 px) |
 | Caption | 13 | Regular | helper notes |
@@ -147,7 +147,7 @@ One Path gives an adult who likes quiet logic a calm dot-and-line trail to trace
 ## Core loop
 
 ```
-read the board: 4 to 8 dots and 3 to 15 lines; highlighted end dots mark an open trail
+read the board: 4 to 8 dots and 4 to 13 lines; highlighted end dots mark an open trail
         |
         v
 decide: which connected dot keeps every unused line reachable?
@@ -168,43 +168,50 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/graph_factory.gd`. The rules never change: trace every line exactly once, dots may be revisited, and a crossing with no dot is never a turn. Every board has a reference trail (checked by `tests/test_levels.gd`). Counts below come from the authored data.
+190 authored boards, read from `scripts/graph_factory.gd`, which `tools/levelgen/one-path.py --write` regenerates. The rules never change: trace every line exactly once, dots may be revisited, and a crossing with no dot is never a turn. Every board has a reference trail (checked by `tests/test_levels.gd`).
 
-| Boards | Dots | Lines | Mean lines | Open trail / closed loop | What is new |
-| --- | --- | --- | --- | --- | --- |
-| 1–10 | 4–8 | 3–10 | 6.5 | 6 / 4 | Teaching band. 1 starts at a highlighted end; 2 loops back to its start; 3 adds a tail after a loop; 4 says dots may be revisited; 5 asks you to choose a bridge; 6 shows a crossing with no dot; 7 has three loops; 8 combines loops and a tail. |
-| 11–20 | 4–6 | 5–8 | 6.3 | 7 / 3 | Smaller boards. Seven of the ten are open trails whose start is limited to the two highlighted end dots (for example 13, 14 and 16). |
-| 21–30 | 5–7 | 6–11 | 8.3 | 5 / 5 | First 11-line board at 28. |
-| 31–40 | 6–7 | 8–10 | 8.8 | 5 / 5 | Longer routes with more loops; no new rule. |
-| 41–50 | 7 | 10–13 | 11.2 | 5 / 5 | First 12-line board at 43; first 13-line board at 46. |
-| 51–60 | 7–8 | 11–15 | 12.6 | 5 / 5 | Eight dots on boards 53–60; the largest board (15 lines) is 53. |
+**Ideas** are the tags `scripts/level_plan.gd` `ideas_in()` computes from each board's dots and lines (the generator's `ideas_of()` is the same rule): `closed` and `open` (parity: 0 or 2 dots with an odd number of lines), `dead_end` (a dot with one line), `hub` (a dot with four or more lines, passed twice), `bridge` (a line between two dots of degree 2 or more whose removal disconnects the board), `crossing` (two lines cross with no dot), `dotsK` (K dots or more, K = 5 to 8) and `linesK` (K lines or more, K = 6 to 15).
 
-- **Introduce → test → combine:** boards 1–8 introduce one twist at a time (start at an end, loop, tail, revisits, bridge, crossing, several loops) and then combine them: board 3 joins a loop and a tail, and board 8 joins loops, a tail and revisits. After board 8 the rules stay the same and the only step is size (more dots and lines), so no new twist is introduced on its own.
-- **Breathers:** easy boards (6 lines or fewer) are 1, 2, 3, 4, 9, 11, 12, 14, 15, 16 and 22. Board 9 is the clearest step down (5 lines after the 10-line board 8). **After board 22 the order has none:** boards 23–60 have 7 to 15 lines, and from board 24 on the minimum is 8. So from board 23 on there is no easier board every 8–10 levels. Line count is a proxy; difficulty has not been measured.
-- **Names:** 60 names, all distinct (checked by `tests/test_levels.gd`), 8 to 17 characters, drawn from everyday places and small objects (First steps, Lantern walk, Harvest ring). Tips repeat across boards (13 distinct tips), which is fine because tips are guidance, not names.
-- **Duplicates (L3):** `tests/test_level_symmetry.gd` finds no duplicate board under the eight square symmetries, with dot letters treated as interchangeable labels. All 60 keys are distinct.
+**Idea schedule** (board → idea it introduces; board 1 is the base idea `closed`, a 4-dot square, the smallest board):
+
+| Board | New idea | Board | New idea |
+| --- | --- | --- | --- |
+| 2 | open (diamond: start at an odd dot) | 77 | 8 lines |
+| 4 | dead end (a 4-dot paw) | 88 | 9 lines |
+| 6 | 5 dots | 100 | 10 lines |
+| 8 | 6 lines | 111 | 7 dots |
+| 19 | crossing | 123 | 11 lines |
+| 31 | hub | 134 | 12 lines |
+| 42 | 6 dots | 146 | 8 dots |
+| 53 | 7 lines | 157 | 13 lines |
+| 65 | bridge | 169 | 14 lines |
+| | | 179 | 15 lines |
+
+- **Introduce → test → combine:** each new idea is used again on the next two boards that are not breathers (`tests/test_level_plan.gd`). Breathers never introduce an idea. Gaps between introductions are 2, 2, 2, 11, 12, 11, 11, 12, 12, 11, 12, 11, 12, 11, 12, 11, 12 and 10 (at most 12); the last idea lands on board 179, which is at least N − 12.
+- **Early variety:** boards 2 to 5 are 4-dot shapes (diamond, paw, square); from board 6 on the boards have 5 dots. Boards 10 to 17 all have degrees 3, 3, 2, 2, 2 with six lines (house or K2,3), because a dead end on 5 dots with six lines forces a hub, and the hub is not introduced until board 31. Across all 190 boards, only 4 boards repeat the topology of the board before (boards 3 and 5 and two others), and 98 distinct topologies appear.
+- **Breathers (L6):** boards 9, 18, 27, … 189 (21 boards). Difficulty score = lines + 2 per idea. A breather scores below the mean of the 4 boards before it, and below the board after it (`tests/test_breathers.gd`). Scores: 9:9, 18:9, 27:9, 36:9, 45:14, 54:14, 63:14, 72:18, 81:14, 90:19, 99:19, 108:22, 117:24, 126:27, 135:30, 144:32, 153:32, 162:35, 171:40, 180:41, 189:43. Board 1 (score 6) is among the 3 easiest. Breathers may drop back below a new line count (the test looks past them).
+- **Duplicates (L3):** `tests/test_level_symmetry.gd` finds no duplicate under the eight square symmetries (positions and lines). The generator also prefers layouts whose graph shape is not yet used, but the same shape at a different position is allowed.
+- **Names:** 190 names, all distinct (`tests/test_levels.gd`): name i is `PREFIXES[i mod 19]` + `SUFFIXES[i mod 10]` (for example Lantern walk, Orchard ring). Tips are reused, which is fine because tips are guidance, not names.
 
 ## Content runway
 
-Estimates only; no solve time has been measured in play. Minutes per board come from line count: 6 lines or fewer about 2 minutes; 7–9 lines about 3; 10–12 lines about 4; 13–15 lines about 5.
+Estimates only; no solve time has been measured in play. Minutes per board come from line count: 6 lines or fewer about 2 minutes; 7–9 lines about 3; 10–12 about 4; 13–15 about 5; 16–18 about 6; 19 or more about 7 (no board has more than 15 lines).
 
 | Boards | Estimated minutes (unmeasured) |
 | --- | --- |
-| 1–10 | 26 |
-| 11–20 | 25 |
-| 21–30 | 31 |
-| 31–40 | 32 |
-| 41–50 | 41 |
-| 51–60 | 44 |
-| **Total** | **199 min ≈ 3.3 hours** |
+| 1–50 | 100 |
+| 51–100 | 145 |
+| 101–150 | 197 |
+| 151–190 | 192 |
+| **Total** | **634 min ≈ 10.6 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 401 minutes (6.7 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 13 days. Matching the target at this mix would need about 181 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). The runway is about 34 minutes over that target. At 15 minutes a day, the 190 boards last about 42 days. Today's board draws from the same 190, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: the start hint names a dot to begin from (an end dot for an open trail), and the next-line hint names the next dot that keeps every unused line reachable. A mistake highlights the line to undo. The second press on the same board draws that one line through `_select_node`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`, `_enter_daily`, `_leave_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state into `journey_state`, then plays the daily board in `state`. While it is open, `_save` writes only `journey_state`, so the saved journey, its position and its unlocked boards are never written by the daily board. **Back to my boards** restores the copy, including the journey's route. Previous and Next are disabled. The label under the button shows `Daily.status_text`, refreshed by every `_refresh()`. A solve calls `Daily.record_solve` from `_on_solved()`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`, `_on_solved()`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`, `_enter_daily`, `_leave_daily`): one board per local date, `Daily.index_for(today, Factory.COUNT)`. Pressing it copies the journey state into `journey_state`, then plays the daily board in `state`. While it is open, `_save` writes only `journey_state`, so the saved journey, its position and its unlocked boards are never written by the daily board. **Back to my boards** restores the copy, including the journey's route. Previous and Next are disabled. The label under the button shows `Daily.status_text`, refreshed by every `_refresh()`. A solve calls `Daily.record_solve` from `_on_solved()`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`, `_on_solved()`): each journey solve calls `Milestones.record(board number, Factory.COUNT)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 190 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the route, but not the unlocked count, so the next board stays unlocked. Undo restores the route in every other case. `tests/test_undo_fuzz.gd` never picks a move that completes a board, so its 1,000 moves do not reach this case. Not changed here.
 
 ## Events

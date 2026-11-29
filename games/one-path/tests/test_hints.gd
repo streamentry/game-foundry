@@ -33,6 +33,29 @@ func _clean() -> void:
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
 
 
+## First board and move (start dot, next dot) whose line strands other lines, as a
+## Hint mistake on that line. Empty when no board has one.
+func _find_stranding() -> Dictionary:
+    for index in range(Factory.COUNT):
+        var level := Factory.make(index)
+        var odd := Rules.odd_vertices(level)
+        for s in range(level["nodes"].size()):
+            if odd.size() == 2 and not odd.has(s):
+                continue
+            for edge in level["edges"]:
+                var v: int = -1
+                if int(edge[0]) == s:
+                    v = int(edge[1])
+                elif int(edge[1]) == s:
+                    v = int(edge[0])
+                else:
+                    continue
+                var hint := Hints.next_hint(level, [s, v])
+                if hint["kind"] == "mistake" and hint["edge"] == [s, v]:
+                    return {"index": index, "start": s, "next": v}
+    return {}
+
+
 func _run() -> void:
     _clean()
     # Pure: hints alone trace every line of every level. The first reveal places the
@@ -60,15 +83,20 @@ func _run() -> void:
         expect(reveals == lines + 1, "level %d: one reveal per line plus the start dot (%d)" % [index + 1, reveals])
 
     # Pure: a line that strands other lines is pointed out and the trail is left alone.
-    # In "One way out" the line 0-4 is a bridge to the tail 4-5; going 0 -> 4 strands the loop.
-    var level2 := Factory.make(2)
+    # The first board with such a line is found by search (its dots are not fixed here).
+    var strand := _find_stranding()
+    expect(not strand.is_empty(), "some board has a line that strands other lines")
+    var sidx: int = int(strand.get("index", 0))
+    var sstart: int = int(strand.get("start", 0))
+    var snext: int = int(strand.get("next", 1))
+    var level2 := Factory.make(sidx)
     var trail: Array = []
-    expect(Rules.attempt(level2, trail, 0)["ok"], "start dot accepted on level 3")
-    expect(Rules.attempt(level2, trail, 4)["ok"], "bridge line is a legal move")
+    expect(Rules.attempt(level2, trail, sstart)["ok"], "start dot accepted on the stranding board")
+    expect(Rules.attempt(level2, trail, snext)["ok"], "stranding line is a legal move")
     var before := trail.duplicate()
     var hint := Hints.next_hint(level2, trail)
     expect(hint["kind"] == "mistake", "a stranding line is reported as a mistake")
-    expect(hint["cells"] == [0, 4] and hint["edge"] == [0, 4], "the mistake points at the line 0-4")
+    expect(hint["edge"] == [sstart, snext], "the mistake points at the stranding line")
     expect(str(hint["text"]).contains("Undo this line"), "the mistake suggests Undo")
     expect(trail == before, "pointing out a mistake changes nothing")
 
@@ -85,14 +113,14 @@ func _run() -> void:
         expect(hint_button.custom_minimum_size.y >= 44.0, "Hint button is at least 44 pt tall")
 
         # A stranding line on level 3 is the first thing the Hint points at.
-        Progress.set_level(scene.state, 2)
+        Progress.set_level(scene.state, sidx)
         scene._load_level()
-        scene._select_node(0)
-        scene._select_node(4)
+        scene._select_node(sstart)
+        scene._select_node(snext)
         var with_mistake: Array = scene.state["path"].duplicate()
         hint_button.pressed.emit()
         expect(scene.state["path"] == with_mistake, "a mistake press leaves the trail unchanged")
-        expect(scene.status_label.text.begins_with("The line A to E"), "a mistake press names the line")
+        expect(scene.status_label.text.begins_with("The line "), "a mistake press names the line")
         hint_button.pressed.emit()
         expect(scene.state["path"] == with_mistake, "a second press on a mistake still changes nothing")
         scene._undo()
