@@ -11,3 +11,5 @@ D008: work on existing PR #211; no merge or release requested in this turn. All 
 Can conversion compete with destruction on pure game feel? Does release produce meaningful choice or spam? Is pressure readable rather than punitive? Do older players find action comfortable? Can mobile rendering sustain crowd density? Can honest gameplay clips acquire users economically? Can name and assets clear rights? None resolved.
 ## Evidence ledger
 Repository source and prior discussion support concept and current implementation. No external market data or runtime benchmarks collected for this documentation pass. All success thresholds are experimental choices. Record future evidence with date, build SHA, device, cohort/sample, method, result and decision; never overwrite failures with later successes.
+
+D009 (founder-approved): The goal is not to build the biggest game AI can produce. It is to build the smallest game that creates an unmistakably original feeling — and then scale what players actually love. Limit implementation to one street, one session, one satisfying loop until player evidence supports expansion.
