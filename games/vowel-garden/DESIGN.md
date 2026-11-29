@@ -70,7 +70,7 @@ line of text, not only a glow.
   16 px word gap and 10 px row gap; spaces are gaps, not tiles. Tile size is the largest that lets
   the longest word fit the 382 px column, clamped to 40–50 px wide (height 1.2 × width).
 - **Space:** no tile.
-- **Keypad (A E I O U):** primary buttons, gold `accent` fill, `accent_ink` 24 px letters, 12 px
+- **Keypad (A E I O U):** primary buttons, gold `accent` fill, `accent_ink` 24 px letters, 16 px
   radius. Hover/pressed/focus/disabled as above.
 - **Primary button (Next):** gold fill. **Secondary buttons (Undo, Erase, Restart, Previous, Copy
   challenge):** `surface_alt` fill with `surface` text, 12 px radius, 1 px `#4F8A66` border.

@@ -51,14 +51,14 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Eyebrow | 12 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
+| Eyebrow | 16 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
 | Title | 27 px | bold (default) | Puzzle headline |
 | Heading | 16 px | regular | "PUZZLE n OF 60 • name" and preview |
-| Body / instruction | 15 px | regular, `ink` | Rules paragraph, status line |
+| Body / instruction | 16 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |
 | Cell digit | 21 px | regular | Board tiles (digit only) |
-| Hint | 13 px | regular, `ink_muted` | Edge-bar legend |
+| Hint | 16 px | regular, `ink_muted` | Edge-bar legend |
 
 ## 4. Spacing and layout
 

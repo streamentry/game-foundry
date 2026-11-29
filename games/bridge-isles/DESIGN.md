@@ -93,7 +93,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
   hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled as above.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
   placed under the navigation row.
-- **Status banner (feedback label):** 15 px `ink` text with a leading word that states the state
+- **Status banner (feedback label):** 16 px `ink` text with a leading word that states the state
   ("Solved", "Cannot connect", "Island B selected"). Never a color-only indicator.
 
 ## 6. States
@@ -140,7 +140,7 @@ held for the sweep duration only.
 
 - **Haptics:** none shipped. No vibration API is called; no haptic intent is planned without opt-in player testing.
 - **Sound:** none shipped.
-- **Accessibility checklist:** all text ≥ 13 px and ≥ 4.5:1 except disabled controls (exempt by WCAG); buttons ≥ 48 px; accessibility names on board, islands, buttons and toggle; focus rings ≥ 3:1; no timer; Reduce motion toggle; no information by color alone.
+- **Accessibility checklist:** all text ≥ 16 px and ≥ 4.5:1 except disabled controls (exempt by WCAG); buttons ≥ 48 px; accessibility names on board, islands, buttons and toggle; focus rings ≥ 3:1; no timer; Reduce motion toggle; no information by color alone.
 - **Icon:** the existing `icon.png` is a deep teal ground with four gold numbered islands in a square (3 and 3 on top, 2 and 2 below) joined by gold bridges, the top pair doubled. The in-game palette uses the same teal ground and gold island language. Do not change the icon files in this upgrade.
 - **Screenshots:** (1) first harbor with island letters and bridges empty; (2) two bridges placed with a pop; (3) a completed harbor showing "Solved". Capture only real in-engine scenes; native-device captures are still pending.
 

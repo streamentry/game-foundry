@@ -40,12 +40,12 @@ Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp 
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker (eyebrow) | 12 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
+| Kicker (eyebrow) | 16 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
 | Title | 28 px | Bold | "Light every open square." |
 | Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 60` line |
-| Body / instructions | 15 px | Regular | line wrap on |
+| Body / instructions | 16 px | Regular | line wrap on |
 | Button label | 17 px | Bold | min 54 px tall |
-| Caption / hint | 13–14 px | Regular | `ink_muted` |
+| Caption / hint | 16 px | Regular | `ink_muted` |
 | Cell digit (wall) | 19 px | Bold | fixed numbers |
 | Cell glyph (lamp / note) | 19 px | Regular | ☀ and × |
 

@@ -8,6 +8,8 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const GAP: int = 14
 const BOARD_PX: int = 4 * 70 + 3 * 14
@@ -50,6 +52,14 @@ var hint_button: Button
 var reduce_toggle: CheckButton
 var reduced_motion: bool = false
 var motion := Motion.new()
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -149,6 +159,8 @@ func _build_ui() -> void:
     column.add_child(_label("Fill 1–4 once per row and column. Each inequality points from the smaller number toward the larger, like 2 < 3.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    badge_label = _label("", 16)
+    column.add_child(badge_label)
     board_holder = CenterContainer.new()
     column.add_child(board_holder)
     var board := Control.new()
@@ -203,15 +215,21 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16)
+    column.add_child(daily_label)
     feedback = _label("", 16)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("A chevron between two squares points toward the smaller number. Gold: not yet known. Green: satisfied. Red: broken. Select a square to read its relationships.", 16))
+    column.add_child(_label("A chevron between two squares points toward the smaller number. Solid gold: not yet known. Solid green with a pale centre line: satisfied. Dashed red: broken. Select a square to read its relationships.", 16))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
+    solve_note = ""
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -232,8 +250,8 @@ func _load_level() -> void:
 func _style_cell(item: Button, fixed: bool, active: bool) -> void:
     var surface := StyleBoxFlat.new()
     surface.bg_color = ACTIVE if active else (FIXED if fixed else CHALK)
-    surface.border_color = ACCENT if active else CELL_BORDER
-    surface.set_border_width_all(3 if active else 1)
+    surface.border_color = ACCENT if active else (INK if fixed else CELL_BORDER)
+    surface.set_border_width_all(3 if active else (2 if fixed else 1))
     surface.set_corner_radius_all(12)
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
@@ -257,6 +275,7 @@ func _enter(digit: int) -> void:
 func _set_entry(index: int, digit: int) -> void:
     if int(state["entries"][index]) == digit:
         return
+    var was_solved: bool = Rules.complete(level, state["entries"])
     var before: Array = state["entries"].duplicate()
     history.append(before)
     if history.size() > 64:
@@ -264,6 +283,10 @@ func _set_entry(index: int, digit: int) -> void:
     if not Progress.update(state, index, digit):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
     _refresh()
     _react_to_entry(before, index)
@@ -333,7 +356,7 @@ func _restart() -> void:
 func _hint() -> void:
     var index: int = int(state["level"])
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_answer(index))
-    var action: String = HintLog.step(str(index), str(state["entries"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         selected = cell_index
@@ -355,7 +378,7 @@ func _hint() -> void:
         cells[selected].grab_focus()
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -363,7 +386,7 @@ func _next() -> void:
     motion.slide_swap(board_holder, 1)
 
 func _previous() -> void:
-    if int(state["level"]) == 0:
+    if _in_daily() or int(state["level"]) == 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -371,7 +394,12 @@ func _previous() -> void:
     motion.slide_swap(board_holder, -1)
 
 func _refresh() -> void:
-    heading.text = "TERRACE %d OF %d  •  %s" % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    if _in_daily():
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "TERRACE %d OF %d  •  %s" % [int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    _refresh_badges()
+    _refresh_daily()
     var known: Dictionary = Rules.givens(level)
     var filled: int = 0
     for i in range(16):
@@ -400,14 +428,16 @@ func _refresh() -> void:
         "   ".join(connections) if not connections.is_empty() else "No inequality on this square"]
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key()) > 0:
+        feedback.text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        feedback.text += " " + solve_note
     var conflict: bool = Rules.conflicting(level, state["entries"])
     feedback.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if conflict else INK))
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
     board_overlay.queue_redraw()
 
 ## Chevrons drawn in the gap between each related pair, from the cells' live rects.
@@ -439,19 +469,22 @@ func _on_overlay_draw(overlay: Control) -> void:
             var apex_y: float = gap_y - depth if sign_text == "<" else gap_y + depth
             var back_y: float = gap_y + depth if sign_text == "<" else gap_y - depth
             points = PackedVector2Array([Vector2(cx - reach, back_y), Vector2(cx, apex_y), Vector2(cx + reach, back_y)])
-        var fill: Color = GOLD
-        var edge: Color = Color("#6E5414")
+        # Three states, told apart by shape as well as colour: solid gold (not yet
+        # known), solid green with a pale centre line (satisfied), dashed red (broken).
         var va: int = int(values[a])
         var vb: int = int(values[b])
+        var chevron_state: String = "unknown"
         if va != 0 and vb != 0:
-            if (va < vb) == (sign_text == "<"):
-                fill = SUCCESS
-                edge = Color("#1B3A0C")
-            else:
-                fill = ERROR
-                edge = Color("#5E2224")
+            chevron_state = "satisfied" if (va < vb) == (sign_text == "<") else "broken"
+        if chevron_state == "broken":
+            _dashed(overlay, points, ERROR, 4.5)
+            continue
+        var fill: Color = SUCCESS if chevron_state == "satisfied" else GOLD
+        var edge: Color = Color("#1B3A0C") if chevron_state == "satisfied" else Color("#6E5414")
         overlay.draw_polyline(points, edge, 6.5, true)
         overlay.draw_polyline(points, fill, 4.5, true)
+        if chevron_state == "satisfied":
+            overlay.draw_polyline(points, CHALK, 1.5, true)
 
 func _relation_phrases(index: int) -> PackedStringArray:
     var phrases: PackedStringArray = []
@@ -469,7 +502,8 @@ func _square_name(index: int) -> String:
     return "row %d, column %d" % [int(index / 4) + 1, index % 4 + 1]
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Futoshiki Terrace could not save progress.")
 
 func _load_settings() -> bool:
@@ -506,3 +540,75 @@ func _share() -> void:
             challenge += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(challenge)
     feedback.text = "Challenge text prepared, where clipboard access is allowed."
+
+
+## Daily board, badges and journey helpers (QA checklist P2, P3, P4).
+
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = state.duplicate(true)
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_level()
+
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    _load_level()
+
+
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption: String = "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
+
+## Dashed polyline: the broken-chevron shape, so the state does not depend on red alone.
+func _dashed(overlay: Control, points: PackedVector2Array, color: Color, width: float) -> void:
+    for k in range(points.size() - 1):
+        var from_point: Vector2 = points[k]
+        var to_point: Vector2 = points[k + 1]
+        var length: float = from_point.distance_to(to_point)
+        var start: float = 0.0
+        while start < length:
+            var stop: float = minf(start + 3.0, length)
+            overlay.draw_line(from_point.lerp(to_point, start / length),
+                from_point.lerp(to_point, stop / length), color, width, true)
+            start += 6.0

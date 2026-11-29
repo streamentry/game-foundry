@@ -86,6 +86,10 @@ Text scales with the system setting; do not shrink critical type to fit.
 ## 6. States
 
 - **Idle:** empty cell `surface`; tinted cage background shows membership.
+- **Cage edge:** a square whose neighbour is in another cage, or that sits on the board edge,
+  has a 3 px border; squares inside one cage have 1 px. Cell borders use `ink_muted`, so cage
+  groups read by shape as well as by tint and by the target label on the first square.
+  Selected squares take a 3 px `ink` outline on all four sides.
 - **Selected:** `selected` fill, 3 px `ink` outline, keypad enabled.
 - **Related / peer highlight:** the other cells of the selected cell's cage share a 1 px
   `ink_muted` inner outline (no fill change, so cage tint still reads).
@@ -161,3 +165,80 @@ cages, so it fires once per cage, not on every tap.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Promise
+
+Cage Hearth gives adults who like a quiet arithmetic puzzle sixty fair 4×4 boards, each with one answer, no timer and no score, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: a 4×4 grid of coloured cages, each with a clue such as 6× or 2÷
+        |
+        v
+decide: which number fits this square, given its row, its column and its cage?
+        |
+        v
+act: tap a square, then 1–4 or Erase; or Hint (press twice), Undo, Restart
+        |
+        v
+feedback: a repeated number or impossible cage total shows a red sentence and shakes
+          the square; a cage whose clue is met gets a warm seal sweep; the status line
+          says what is true now
+        |
+        v
+solve: every row, column and cage agrees  --> "A complete little mosaic!" and celebration
+        |
+        v
+next: Next puzzle (journey), or Today's board (the shared board for the date)
+```
+
+## Level plan
+
+Sixty authored boards, read from `scripts/level_factory.gd` (cage layouts and clues only; the reference solutions are checked by `tests/test_levels.gd`). Every board is 4×4, so board size never changes. Difficulty steps through the number of cages and through how many single-square `=` clues a board gives.
+
+| Boards | Cages per board | Single-square `=` clues | What is new |
+| --- | --- | --- | --- |
+| 1–6 | 7–9 (8, 7, 8, 8, 9, 8) | 1–3 | Board 1 introduces all five operators (+ × − ÷ =) and cages of one to three squares at once. |
+| 7–15 | 9 | 3–5 | Most clues are single squares and 9-cage layouts; no new operator. |
+| 16–33 | 8 | 1–3 | Cages step down to 8. |
+| 34–51 | 7 | 0–2 | Cages step down to 7. Board 38 has no single-square clue. |
+| 52–60 | 6 | 0–1 | Cages step down to 6, with two- and three-square cages only; boards 52–54, 56 and 58 have no single-square clue. |
+
+- **Introduce → test → combine:** not met. All five operators and both cage sizes appear on board 1, so no rule is introduced alone and then combined. The only staging is the drop in cage count (9 → 8 → 7 → 6) and the thinning of single-square clues.
+- **Breathers:** none designated. The order has no board that is clearly easier than the one before every 8–10 levels; the cage count only falls, so the later bands are harder by layout. Difficulty has not been measured beyond cage count and clue mix.
+- **Names:** 60 names, all distinct (checked from `scripts/level_factory.gd`), 8 to 15 characters, one to three words (e.g. "First Ember", "Hearthlight", "Hayloft Warmth").
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Cages per board | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 9 | 10 | 6 | 60 min |
+| 8 | 22 | 5 | 110 min |
+| 7 | 19 | 4 | 76 min |
+| 6 | 9 | 5 | 45 min |
+| **Total** | **60** | | **291 min ≈ 4.9 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 309 minutes (5.1 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 19 to 20 days. Matching the target at this mix would need about 124 boards, roughly 64 more. Today's board draws from the same 60, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint on the same board. The first press changes nothing: a wrong number is pointed out first; otherwise the empty square with the fewest numbers still allowed by its row, column and cage is chosen, and its cage is named ("Look at the cage marked 6× in the top row…"). The second press fills that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key (`_level_key()`); daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. `_enter_daily` copies the journey state and plays the daily board in that copy. Previous and Next are disabled while it is open, `_save` writes only the journey copy, and **Back to my boards** (`_leave_daily`) restores the journey board with its unlocked boards unchanged. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; `_set_entry` resets `unlocked` to the journey value, so a daily board never unlocks journey boards. The streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 60)` once per journey board, and a new milestone line is added to the solve message. The line under the heading (`badge_label`) shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo restores the squares, not the unlocked count, the streak or a badge. So undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` starts each random board with at most 14 of its 16 squares correct, so none of its 1,000 moves completes a board and it does not reach this case. Undo also does not restore the selected square. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the move that completes the board; the solved branch of `_refresh()` shows it. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

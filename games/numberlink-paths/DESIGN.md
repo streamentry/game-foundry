@@ -79,7 +79,7 @@ carries "Solved!".
   pressed (12 % darker, flush), focus (3 px `focus` ring), disabled (surface_alt, muted label).
 - **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, same states.
 - **Reduce-motion switch:** a `CheckButton` labelled "Reduce motion", 54 px tall, in the controls.
-- **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 15 px.
+- **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 16 px.
   Neutral `ink` normally; `error` while a route branches.
 
 ## 6. States

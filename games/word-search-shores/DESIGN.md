@@ -107,7 +107,7 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 
 - **Haptics:** none shipped. Taps and finds may gain haptics later, after a device check.
 - **Sound:** none.
-- **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 12 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
+- **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 16 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
 - **Icon:** the existing icon already matches this system (teal ground, sand capsule, cream letters, aqua wave). The in-game palette was chosen to match it.
 - **Screenshots:** 01 shows the initial board. 02 shows a selected cell. A found-word capture is still to be taken on a real phone.
 

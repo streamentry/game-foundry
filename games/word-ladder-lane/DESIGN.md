@@ -71,7 +71,7 @@ Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
 ## 5. Components
 
 - **Ladder tile:** cream `surface`, 12 px radius, 3 px shadow at 25 % black, bold letter 34 px in `ink`. Changed: `accent` fill, `accent_ink` 2 px outline and letter. Empty: `surface_alt`, 2 px `ink_muted` outline, `_` glyph.
-- **Ladder row:** caption (56 px wide, 13 px bold) then four tiles. Rows: GOAL, START, STEP 1…n.
+- **Ladder row:** caption (56 px wide, 16 px bold) then four tiles. Rows: GOAL, START, STEP 1…n.
 - **Ladder frame:** `frame` fill, 16 px radius, `rail` 10 px left and right edges, 6 px shadow.
 - **Choice card (tile variant):** `surface` fill, 2 px `#C9B28A` edge, 64 px tall, 26 px bold word. States: normal `surface`, hover `#FBF3E0`→`surface_alt`, pressed `#E8D5AE`, disabled `#D8CBB0`, focus 3 px `ink` ring.
 - **Primary button (Next):** `accent` fill, `accent_ink` label; hover `#F6C864`, pressed `#D9A23E`, disabled `#CDB98F`; focus 3 px `surface` ring.

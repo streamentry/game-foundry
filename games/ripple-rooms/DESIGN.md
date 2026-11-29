@@ -69,7 +69,7 @@ The default theme font is used with no custom font files (regular weight).
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` label, 1 px `rule` border, no shadow. Same hover, pressed, focus and disabled rules.
 - **Next puzzle (primary):** as keypad primary; disabled until the current board is solved.
 - **Panels:** no card chrome; sections are separated by 12 px rhythm on the `bg`.
-- **Status banner:** 15 px line under the progress count. `ink` by default, `error` on a conflict, `success` when solved. Always carries text.
+- **Status banner:** 16 px line under the progress count. `ink` by default, `error` on a conflict, `success` when solved. Always carries text.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", stored in `user://settings.json` as `{"reduced_motion": bool}`.
 
 ## 6. States

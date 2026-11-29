@@ -110,7 +110,7 @@ Shared module timings from `scripts/motion.gd` (unchanged).
 ## 9. Haptics, accessibility, icon and screenshots
 
 - **Haptics:** none shipped. Intent: none until playtests ask for it; never on every tap.
-- **Accessibility checklist:** dots reachable by 54 px letter buttons; screen-reader names on every control; reduce-motion toggle; text sizes ≥ 12 px; contrast ≥ 4.5:1 for text; no timer; Undo and Restart work without precision.
+- **Accessibility checklist:** dots reachable by 54 px letter buttons; screen-reader names on every control; reduce-motion toggle; text sizes ≥ 16 px; contrast ≥ 4.5:1 for text; no timer; Undo and Restart work without precision.
 - **Icon:** the existing teal/gold icon is kept. Palette keeps teal and warm gold family in the game.
 - **Screenshots:** first trail board, a branch with the current dot visible, the solved state, and the letter-button grid (future device captures).
 

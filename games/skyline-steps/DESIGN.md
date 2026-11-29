@@ -84,7 +84,7 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 - **Secondary button (Undo, Erase, Restart, Previous, Copy):** `surface` fill, `ink` text,
   same radii and shadow rules as primary.
 - **Panel:** the screen itself is the only panel; no nested cards.
-- **Status banner:** the feedback line under the board, 15 px; colour changes with the message
+- **Status banner:** the feedback line under the board, 16 px; colour changes with the message
   (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning.
 
 ## 6. States

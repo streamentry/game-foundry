@@ -85,7 +85,7 @@ completed garden is a sentence plus the progress line.
   focus 3 px `accent` ring; disabled `surface_alt` at 55% alpha with `ink_muted` text.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", 48 px minimum height,
   `ink` text, placed under the controls.
-- **Status banner:** `ink` text on `bg`, 15 px, one line of current feedback. Errors use the
+- **Status banner:** `ink` text on `bg`, 16 px, one line of current feedback. Errors use the
   words "does not"/"overlaps" so the cue reads without colour.
 
 ## 6. States

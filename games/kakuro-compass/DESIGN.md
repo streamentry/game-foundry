@@ -138,7 +138,7 @@ the board; nothing flashes.
 - **Sound:** none shipped.
 - **Accessibility checklist:** each cell has a text label with row, column and digit; each clue
   has direction and target; focus rings on every control; keyboard digits and Backspace; no
-  timers; contrast figures in section 2; reduce-motion toggle; text sized to 15 px minimum for
+  timers; contrast figures in section 2; reduce-motion toggle; text sized to 16 px minimum for
   body.
 - **Icon:** keep the existing icon; it is the palette reference (navy, cream, gold).
 - **Screenshots:** untouched board showing the selected cell and both run inspectors; a

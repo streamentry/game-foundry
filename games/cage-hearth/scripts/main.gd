@@ -8,6 +8,8 @@ const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
 const INK = Color("#4A1E14")
@@ -28,13 +30,21 @@ var level: Dictionary = {}
 var selected: int = -1
 var history: Array = []
 var cells: Array = []
+## The saved journey while today's board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Milestone line for the latest journey solve, added to the solve message once.
+var solve_note: String = ""
 var grid: GridContainer
 var heading: Label
+var badge_label: Label
 var progress_label: Label
 var feedback: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
+var daily_button: Button
+var daily_label: Label
 var reduce_toggle: CheckButton
 var hint_button: Button
 var motion := Motion.new()
@@ -134,15 +144,43 @@ func _style_button(item: Button, background: Color, foreground: Color, primary: 
     item.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(item, foreground, INK_MUTED)
 
-func _style_cell(cell: Button, background: Color, selected_cell: bool) -> void:
-    var border: Color = INK if selected_cell else BORDER
-    var width: int = 3 if selected_cell else 1
-    cell.add_theme_stylebox_override("normal", _box(background, border, width, false))
-    cell.add_theme_stylebox_override("hover", _box(background.darkened(0.05), border, width, false))
-    cell.add_theme_stylebox_override("pressed", _box(background.darkened(0.10), border, width, false))
-    cell.add_theme_stylebox_override("disabled", _box(background, border, width, false))
+## Per-side borders: cage edges (a neighbour in another cage, or the board edge) are
+## thick, so cage groups read by shape as well as by tint and by the target label.
+func _edge_box(fill: Color, border: Color, widths: Array) -> StyleBoxFlat:
+    var box := _box(fill, border, 1, false)
+    box.border_width_top = int(widths[0])
+    box.border_width_right = int(widths[1])
+    box.border_width_bottom = int(widths[2])
+    box.border_width_left = int(widths[3])
+    return box
+
+func _style_cell(cell: Button, background: Color, selected_cell: bool, edges: Array) -> void:
+    var border: Color = INK if selected_cell else INK_MUTED
+    var sides: Array = [3, 3, 3, 3] if selected_cell else edges
+    cell.add_theme_stylebox_override("normal", _edge_box(background, border, sides))
+    cell.add_theme_stylebox_override("hover", _edge_box(background.darkened(0.05), border, sides))
+    cell.add_theme_stylebox_override("pressed", _edge_box(background.darkened(0.10), border, sides))
+    cell.add_theme_stylebox_override("disabled", _edge_box(background, border, sides))
     cell.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(cell, INK, INK)
+
+## Top, right, bottom, left: 3 px where the neighbour is another cage or off the board.
+func _cage_edges(id: int, owners: Array) -> Array:
+    var row: int = int(id / 4)
+    var col: int = id % 4
+    var sides: Array = []
+    for near in [[row - 1, col], [row, col + 1], [row + 1, col], [row, col - 1]]:
+        var r: int = int(near[0])
+        var c: int = int(near[1])
+        var same: bool = r >= 0 and r < 4 and c >= 0 and c < 4 and owners[r * 4 + c] == owners[id]
+        sides.append(1 if same else 3)
+    return sides
+
+func _cage_owners() -> Array:
+    var owners: Array = []
+    for id in range(16):
+        owners.append(level["cages"].find(_cage_at(id)))
+    return owners
 
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
@@ -186,6 +224,8 @@ func _build_ui() -> void:
     column.add_child(_label("Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -223,6 +263,11 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
@@ -255,6 +300,7 @@ func _add_cell(index: int) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
+    solve_note = ""
     history.clear()
     HintLog.reset_pending()
     for child in grid.get_children():
@@ -292,10 +338,23 @@ func _set_entry(index: int, digit: int) -> void:
     if not Progress.update(state, index, digit):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not solved_before and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
     _refresh()
     motion.pop(cells[index])
     _entry_motion(index, conflict_before, solved_before, done_before)
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
 
 ## Visual feedback only: runs after the state has already changed.
 func _entry_motion(index: int, conflict_before: bool, solved_before: bool, done_before: Array) -> void:
@@ -328,9 +387,8 @@ func _cage_cells(cage: Dictionary) -> Array:
 ## same board fills in one square through _set_entry, so Undo works on it.
 func _hint() -> void:
     var index: int = int(state["level"])
-    var key: String = str(index)
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
-    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         selected = cell_index
@@ -369,7 +427,7 @@ func _restart() -> void:
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -377,7 +435,7 @@ func _next() -> void:
     motion.slide_swap(grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -391,8 +449,12 @@ func _cage_at(id: int) -> Dictionary:
     return {}
 
 func _refresh() -> void:
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if _in_daily():
+        heading.text = "TODAY'S BOARD  •  %s" % str(level["name"])
+    else:
+        heading.text = "PUZZLE %d OF %d  •  %s" % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    var owners: Array = _cage_owners()
     var filled: int = 0
     for id in range(16):
         var cell: Button = cells[id]
@@ -417,17 +479,21 @@ func _refresh() -> void:
         if id == selected:
             background = SELECTED if not fixed else FIXED
         cell.text = caption + (str(digit) if digit > 0 else "·")
-        cell.accessibility_name = "Row %d, column %d, %s" % [
+        cell.accessibility_name = "Row %d, column %d, %s%s%s" % [
             int(id / 4) + 1, id % 4 + 1,
-            str(digit) if digit > 0 else "empty"]
+            str(digit) if digit > 0 else "empty",
+            ", fixed clue" if fixed else "",
+            ", selected" if id == selected else ""]
         cell.accessibility_description = "Cage target %d %s, %d cells" % [
             int(cage["target"]), str(cage["op"]), cage["cells"].size()]
-        _style_cell(cell, background, id == selected)
+        _style_cell(cell, background, id == selected, _cage_edges(id, owners))
     progress_label.text = "%d of 16 squares filled" % filled
     feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
-    if solved and HintLog.used(str(int(state["level"]))) > 0:
-        feedback.text += " " + HintLog.solved_note(str(int(state["level"])))
+    if solved and HintLog.used(_level_key()) > 0:
+        feedback.text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        feedback.text += " " + solve_note
     hint_button.disabled = solved
     var status_color: Color = INK
     if Rules.complete(level, state["entries"]):
@@ -436,11 +502,56 @@ func _refresh() -> void:
         status_color = ERROR
     feedback.add_theme_color_override("font_color", status_color)
     undo_button.disabled = history.is_empty()
-    prev_button.disabled = int(state["level"]) == 0
-    next_button.disabled = not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    _refresh_badges()
+    _refresh_daily()
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: Array[String] = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+## Hint bookkeeping key: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = state.duplicate(true)
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _load_level()
+
+func _leave_daily() -> void:
+    state = journey_state
+    journey_state = {}
+    _load_level()
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Cage Hearth could not save locally.")
 
 func _share() -> void:

@@ -121,7 +121,7 @@ Sound and light haptics ship with separate Sound and Vibration switches (see § 
 ## 9. Accessibility checklist, icon and screenshots
 
 - Accessibility: every tile has an accessible name with row, column and shape; every control is
-  focusable with a 3 px ring; text is 12 px minimum; no timers; no color-only cues.
+  focusable with a 3 px ring; text is 16 px minimum; no timers; no color-only cues.
 - Icon: deep forest green field, cream tiles, copper pipe, leaf sprigs. The in-game palette uses
   the same greens, cream and copper so the app and icon read as one family.
 - Screenshots to capture on real devices: initial board, mid-route with a rotation, the completed

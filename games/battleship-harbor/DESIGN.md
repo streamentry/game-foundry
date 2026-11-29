@@ -52,13 +52,13 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 | Role | Size | Weight | Color |
 | --- | --- | --- | --- |
-| Eyebrow (`BATTLESHIP HARBOR / FLEET LOGIC`) | 12 px | bold | `accent` |
+| Eyebrow (`BATTLESHIP HARBOR / FLEET LOGIC`) | 16 px | bold | `accent` |
 | Title (`Find the hidden fleet.`) | 28 px | bold | `ink` |
 | Heading (puzzle name line) | 16 px | semibold | `ink` |
-| Body / rule text | 15 px | regular | `ink` |
-| Caption / helper | 13–14 px | regular | `ink_muted` |
+| Body / rule text | 16 px | regular | `ink` |
+| Caption / helper | 16 px | regular | `ink_muted` |
 | Button label | 16 px | semibold | per button |
-| Row/column clue | 14 px | bold | `clue` |
+| Row/column clue | 16 px | bold | `clue` |
 | Cell caption (`SHIP` / `WATER`) | 17 px | bold | `ink` |
 
 ## 4. Spacing and layout
@@ -71,7 +71,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 ## 5. Components
 
-- **Board cell (ship / water / empty):** rounded 10 px. Empty = `surface`, water = `surface_alt` with `WATER`, ship = `ship` with `SHIP`. Clue cells draw the total on the navy chart, not in a cell.
+- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`, water = `surface_alt` with `WATER`, ship = `ship` with `SHIP`. Clue cells draw the total on the navy chart, not in a cell.
 - **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
 - **Row/column clue:** `clue` text on `chart`; shows `current/target`. Completed lines keep the text and gain a `✓`-free sweep only (no checkmark glyph added, so colour and text carry the state).
 - **Primary button** (Next puzzle, keypad): `accent` fill, `accent_ink` label, radius 12, raised shadow.
@@ -83,7 +83,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 - **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
-- **Status banner:** plain text under the chart, 15 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
+- **Status banner:** plain text under the chart, 16 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
 
 ## 6. States
 
@@ -124,7 +124,7 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 - **Accessibility checklist:**
   - every square has an accessibility name with row, column, state (`fixed` or `editable`) and text state;
   - the reduce-motion switch is reachable by keyboard and gamepad (native `CheckButton`);
-  - all text is at least 13 px and contrast-checked above;
+  - all text is at least 16 px and contrast-checked above;
   - no timer; no information lives only in colour;
   - real-device VoiceOver and TalkBack checks remain **not run**.
 - **Icon and screenshot:** the icon is the source for the palette (navy chart, coral ships, mint accent). Screenshots should show an empty chart with totals, a completed row sweep, and a solved board. No real-phone screenshots have been taken for this upgrade.

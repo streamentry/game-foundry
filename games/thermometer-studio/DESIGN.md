@@ -79,7 +79,7 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 
 **Panels.** One cream status card holds the feedback sentence and progress line (radius 14, shadow size 4 px, `ink` text). The rest of the screen is flat `bg`.
 
-**Status banner.** Cream card, 15 px text. Conflict messages begin "Too much liquid in…" in `error`; solved begins "All thermometers…" in `success`.
+**Status banner.** Cream card, 16 px text. Conflict messages begin "Too much liquid in…" in `error`; solved begins "All thermometers…" in `success`.
 
 ## 6. States
 

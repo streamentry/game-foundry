@@ -54,9 +54,9 @@ border shape.
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker | 12 px | regular | Gold, uppercase |
+| Kicker | 16 px | regular | Gold, uppercase |
 | Title | 28 px | regular | Screen headline |
-| Body / instructions | 15 px | regular | Line height from theme |
+| Body / instructions | 16 px | regular | Line height from theme |
 | Heading (challenge) | 16 px | regular | |
 | Row labels | 23 px | regular | Text list for screen readers and recovery |
 | Button label | 19 px | regular | Buttons are 58 px tall |

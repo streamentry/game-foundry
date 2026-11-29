@@ -79,7 +79,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | Clue number | 16 | regular | fits three numbers in 48 px (6×6) and 55 px (5×5) |
 | Cell glyph | 22 | regular | ■ × · on 55 px (5×5) or 48 px (6×6) squares |
 
-Type is never below 14 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
+Type is never below 16 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
 
 ## 4. Spacing and layout
 
@@ -135,7 +135,7 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, with a Vibration switch; see § Sound and haptics.
 - **Sound:** none.
-- **Accessibility checklist:** every square has an `accessibility_name` with row, column and state in words ("filled", "crossed empty", "unknown"); all controls have focus rings; touch targets ≥48 px; type ≥14 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
+- **Accessibility checklist:** every square has an `accessibility_name` with row, column and state in words ("filled", "crossed empty", "unknown"); all controls have focus rings; touch targets ≥48 px; type ≥16 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
 - **Icon:** keep the icon as-is (coral tiles, cream card, slate ground). The palette above is its in-game counterpart; do not change the icon files.
 - **Screenshots (store, later):** initial board with clue headers; a legal intermediate state with crossed squares; a line-locked state showing the count; the solved state with "Picture revealed!".
 

@@ -51,9 +51,9 @@ Godot's default face, with the weights the engine gives it.
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
 | Title ("Bring the numbers home.") | 28 px | Bold | Two lines allowed |
-| Heading (puzzle name line) | 16 px | Regular | Caps only for the kicker line (12 px) |
-| Body | 15 px | Regular | Instructions, status |
-| Caption | 13–14 px | Regular | Footnotes, the privacy line |
+| Heading (puzzle name line) | 16 px | Regular | Caps only for the kicker line (16 px) |
+| Body | 16 px | Regular | Instructions, status |
+| Caption | 16 px | Regular | Footnotes, the privacy line |
 | Button label | 17 px | Bold-ish (default) | Min 54 px tall |
 | Tile numeral | 25 px | Bold | Tile 96 px square |
 

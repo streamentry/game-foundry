@@ -54,12 +54,12 @@ System face (no bundled fonts).
 
 | Role | Size | Weight | Use |
 | --- | --- | --- | --- |
-| Eyebrow | 12 px | regular, uppercase | "QUIET CAMP / TENTS AND TREES" |
+| Eyebrow | 16 px | regular, uppercase | "QUIET CAMP / TENTS AND TREES" |
 | Title | 27 px | regular | "Find a place for every tent." |
-| Heading | 15 px | regular | Clearing name line |
-| Body | 15 px | regular | Instruction paragraph, status line |
+| Heading | 16 px | regular | Clearing name line |
+| Body | 16 px | regular | Instruction paragraph, status line |
 | Feedback | 16 px | regular | Progress totals line, button labels |
-| Caption / rule note | 13–14 px | regular | Footnotes |
+| Caption / rule note | 16 px | regular | Footnotes |
 | Cell digit (counts) | 19 px | regular | Row and column counts |
 
 ## 4. Spacing & layout
