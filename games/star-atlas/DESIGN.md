@@ -164,20 +164,40 @@ next: Next puzzle (journey), or Today's board (one shared board a day)
 
 ## Level plan
 
-Sixty authored boards, read from `scripts/level_factory.gd`. The only rules are one star per row, column and region, and no touching, and they never change. Each board has exactly one solution (checked by `tests/test_levels.gd`).
+One hundred authored boards, read from `scripts/level_factory.gd` (round N = 100, see `tools/levelgen/star-atlas.py`). The only rules are one star per row, column and region, and no touching, and they never change. Each board has exactly one solution (checked by `tests/test_levels.gd`).
 
 | Boards | Size | Smallest region (cells) | Largest region (cells) | What is new |
 | --- | --- | --- | --- | --- |
-| 1–10 | 5×5 | 2–5 | 5–12 | Teaching range. 5×5 is the only size here. |
-| 11–25 | 6×6 | 2–3 | 10–14 | 6×6 first appears at board 11. |
-| 26–42 | 7×7 | 3–4 | 12–20 | 7×7 first appears at board 26; no region is smaller than 3 cells from here. |
-| 43–60 | 8×8 | 3–4 | 14–25 | 8×8 first appears at board 43 (the largest board). |
+| 1–18 | 5×5 | 2 | 9 | Board 1 is the bare board (no idea beyond its size). Two originals (North Lights, Driftwood) sit in this band. |
+| 19–50 | 6×6 | 2 | 11 | 6×6 first appears at board 19. |
+| 51–80 | 7×7 | 3 | 19 | 7×7 first appears at board 51; no 2-square regions from here. |
+| 81–100 | 8×8 | 3 | 25 | 8×8 first appears at board 81 (the largest board). A 9×9 board is not used: 9 cells a side in the 378 pt board width gives cells of at most 42 pt even with no gaps, below the 44 pt touch target. |
 
-- **Introduce → test → combine:** not met as the checklist describes. The rules are constant, so no twist is introduced alone and then combined. Board size is the only step, and each new size starts at its band's first board, with its region layouts already new.
+**Ideas.** An idea is a board size or a shape a region has. `ideas_in()` in `scripts/level_plan.gd` reads each board's ideas from its data alone (the generator's `ideas()` mirrors it). `IDEA_NAMES` gives the plain description of each tag.
+
+| Board | Idea arrives | Plain description |
+| --- | --- | --- |
+| 1 | size5 | the 5×5 board, the core rule alone |
+| 2 | tiny | a region of two squares |
+| 10 | edge | a region lying only along the outer border |
+| 19 | size6 | the 6×6 board |
+| 29 | bar | a straight region of three or more squares in one row or column |
+| 40 | l_shape | an L-shaped region of three squares |
+| 51 | size7 | the 7×7 board |
+| 60 | inland | a region that does not touch the border |
+| 70 | large | a region of at least twice the board's side in squares |
+| 81 | size8 | the 8×8 board |
+| 90 | t_shape | a T-shaped region of four squares |
+
+- **Rules checked by `tests/test_level_plan.gd`:** board 1 has the fewest ideas; each board adds at most one idea not seen before; the gap between arrivals is at most 12 (largest gap here: 11, boards 29 to 40, 40 to 51, 70 to 81); the last arrival (board 90) is at or after board 88; every idea has a name. The test also checks that the two boards after each arrival use that idea again.
+- **Introduce → test → combine:** each idea arrives on an easy board of its band, the next two boards use it again (test), and from board 10 on, 85 boards combine two or more of the non-size ideas.
+- **Unused idea:** `block` (a 2×2 region) is named in `IDEA_NAMES` but not in the plan, so no board uses it.
 - **Difficulty score:** the number of search nodes a row-by-row solver visits over the whole board (each legal star placement tried, one star per row, column and region, no touching; no early stop). It is a pure function of the board. `tools/levelgen/star-atlas.py` `difficulty()` and `tests/test_breathers.gd` compute the same count. It is measured solver effort, not a played-time measure.
-- **Breathers:** boards 9, 18, 27, 36, 45 and 54 are breathers. Each scores below the mean of the four boards before it and below the board after it. Board 1 is the easiest board overall, with a score of 16. The order is fixed by `breather_order()` in the generator: within each size band, each breather is the easiest board not yet placed in that band, and the rest rise in score. Scores at the breathers: board 9 = 22, 18 = 32, 27 = 69, 36 = 127, 45 = 212, 54 = 692. Board 9 (score 22) is the second-easiest board in the 5×5 band after board 1. `tests/test_breathers.gd` checks board 1 is among the 3 easiest and a breather exists in each window 8–10, 17–19, 26–28, 35–37, 44–46 and 53–55.
-- **Reorder note:** this changed which board sits at each number. Board 1 is now Harbor Beacon (it was North Lights). Saved progress and badges keyed by board number now point at different boards for players who already have them.
-- **Names:** 60 names, all distinct (checked by counting from `scripts/level_factory.gd`), 8 to 13 characters, drawn from sky, water and weather words (North Lights, Quiet Orbit, Blue Hour).
+- **Floor:** board 1 is the bare 5×5 board with score 23. Generated boards score at least 23, so board 1 is among the three easiest. The originals (scores 26 and 34) are the only exceptions and are not below 23.
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99. Each scores below the mean of the four boards before it and below the board after it. Scores at the breathers: 9 = 23 (before-mean 30.5, after 34), 18 = 23 (34.8, 40), 27 = 37 (58.2, 67), 36 = 36 (82.2, 91), 45 = 35 (108.0, 121), 54 = 63 (114.5, 181), 63 = 64 (223.2, 271), 72 = 24 (352.2, 404), 81 = 91 (520.2, 300), 90 = 57 (626.2, 876), 99 = 76 (1522.5, 2297). `tests/test_breathers.gd` checks board 1 is among the 3 easiest and a breather exists in each window 8–10, 17–19, …, 98–100 (eleven windows).
+- **Schedule and order:** `schedule()` in the generator places boards 1 to 100 in one pass: at arrival boards it chooses from boards that add exactly the planned idea, at other boards it uses only ideas already seen, breathers take the easiest eligible board of their band, and the rest follow a difficulty ramp within their band. `verify()` asserts the plan, the breathers and the uniqueness rules, so `--write` fails if any rule breaks.
+- **Reorder note:** this changed which board sits at each number, and board 1 is no longer North Lights. Saved progress and badges keyed by board number now point at different boards for anyone who played an earlier build.
+- **Names:** 100 names for the 98 generated boards, plus North Lights and Driftwood. All distinct (checked by `verify()` and `tests/test_levels.gd`), 8 to 13 characters, drawn from sky, water and weather words.
 
 ## Content runway
 
@@ -185,19 +205,19 @@ Estimates only; no solve time has been measured in play.
 
 | Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 5×5 | 10 | 3 | 30 min |
-| 6×6 | 15 | 5 | 75 min |
-| 7×7 | 17 | 7 | 119 min |
-| 8×8 | 18 | 9 | 162 min |
-| **Total** | **60** | | **386 min ≈ 6.4 hours** |
+| 5×5 | 18 | 3 | 54 min |
+| 6×6 | 32 | 5 | 160 min |
+| 7×7 | 30 | 7 | 210 min |
+| 8×8 | 20 | 9 | 180 min |
+| **Total** | **100** | | **604 min ≈ 10.1 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 214 minutes (3.6 hours) short on these estimates. At 15 minutes a day, the 60 boards last about 26 days. Matching the target at this mix would need about 93 boards. Today's board draws from the same 60, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets it:** 604 minutes at these estimates. At 15 minutes a day, the 100 boards last about 40 days. Today's board draws from the same 100, so it adds no new content.
 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first, otherwise the region with the fewest squares that can still hold its star is highlighted and named. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
-- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 60)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 60)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board). Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
 
 ## Events

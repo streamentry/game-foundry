@@ -2,7 +2,7 @@ extends SceneTree
 ## No duplicate boards (QA checklist L3). Two boards are the same puzzle when one can
 ## be turned into the other by a rotation or reflection of the square, followed by
 ## renaming the region letters (they are interchangeable labels). Each board gets a
-## canonical key: the smallest relabelled key over all eight symmetries. All 60 keys
+## canonical key: the smallest relabelled key over all eight symmetries. Every key
 ## must be distinct. Digits are not relevant here: Star Atlas has no digits.
 const Factory = preload("res://scripts/level_factory.gd")
 

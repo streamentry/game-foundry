@@ -17,22 +17,23 @@ Method (constructive repair, always makes progress):
      two stars in R' and is no longer a solution; S is untouched because c is not
      a star of S. Restart from step 1 if no legal move exists.
   4. Verify exactly one solution, reject duplicates under the 8 grid symmetries
-     (with region relabelling), and order each size band by solver effort.
+     (with region relabelling).
 
-Ramp: 5x5 boards at 1-10, 6x6 at 11-25, 7x7 at 26-42, 8x8 at 43-60. The two
-original 5x5 boards are kept exactly (the third original, Lantern Lake, was a
-reflection of Driftwood and is dropped); breather_order() reorders boards within
-each size band, so they may sit at other positions in the band.
-
+Ideas (level plan, mirrored by scripts/level_plan.gd `ideas_in`): every board is
+tagged with the shapes and sizes it uses. Board 1 uses only the core rule on the
+5x5 board. Schedule (see schedule()):
+  - each board adds at most one idea not seen on an earlier board;
+  - a new idea arrives at least every MAX_GAP (12) boards, and the last one at or
+    after board N - 12 (ideas keep arriving to the end);
+  - the two boards after an idea's arrival use that idea again (test);
+  - breathers at 9, 18, ..., 99 take the easiest eligible board of their size band;
+  - other boards follow a difficulty ramp inside their size band.
+Board 1 is the bare 5x5 board (no idea beyond its size). Generated boards score at least
+as much as board 1, so it is among the three easiest; the two originals are the only
+exception. Arrivals are fixed in INTRO_PLAN; schedule() fills in the rest.
 Difficulty score: the number of search nodes the row-by-row solver visits on the
 whole board (every legal star placement it tries, no early stop). It is a pure
 function of the board, and tests/test_breathers.gd recomputes it in GDScript.
-
-Breathers: positions 9, 18, 27, 36, 45, 54 (1-based). Board 1 is the easiest
-board. Within each size band, each breather is the easiest board not yet placed
-in that band, and the other boards fill the remaining slots in ascending score.
-Every breather scores below the mean of the four boards before it and below
-the board after it; this is asserted when the order is built.
 
 Usage (from the worktree root):
   python3 tools/levelgen/star-atlas.py --write   # rewrites the game's level_factory.gd
@@ -51,7 +52,37 @@ ORIGINALS = [
     {"title": "North Lights", "size": 5, "regions": [0, 0, 0, 4, 4, 0, 4, 4, 4, 3, 0, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2], "stars": [0, 7, 14, 16, 23]},
     {"title": "Driftwood", "size": 5, "regions": [1, 1, 1, 3, 3, 1, 0, 0, 3, 2, 1, 0, 3, 3, 2, 0, 0, 4, 4, 2, 4, 4, 4, 2, 2], "stars": [0, 8, 11, 19, 22]},
 ]
-PLAN = [(5, 8), (6, 15), (7, 17), (8, 18)]  # (size, new boards) after the originals
+# Boards per size band, in play order: 5x5 (the two originals are included), 6x6, 7x7, 8x8.
+PLAN = [(5, 18), (6, 32), (7, 30), (8, 20)]
+N = sum(count for _, count in PLAN)
+# Candidate boards built per size before scheduling (originals not counted).
+POOL = {5: 40000, 6: 800, 7: 400, 8: 300}
+BAND = [n for n, count in PLAN for _ in range(count)]  # size of board k is BAND[k - 1]
+BAND_START = {}
+for _k, _n in enumerate(BAND, 1):
+    BAND_START.setdefault(_n, _k)
+BAND_LEN = dict(PLAN)
+BREATHERS = tuple(range(9, N + 1, 9))  # 1-based: 9, 18, ..., 99
+MAX_GAP = 12
+# Idea arrivals (board -> idea). Board 1 is the core rule alone; sizes arrive at their band start.
+INTRO_PLAN = {1: "size5", 2: "tiny", 10: "edge", 19: "size6", 29: "bar", 40: "l_shape",
+              51: "size7", 60: "inland", 70: "large", 81: "size8", 90: "t_shape"}
+MINUTES = {5: 3, 6: 5, 7: 7, 8: 9}  # estimated minutes per board (DESIGN.md content runway)
+
+IDEA_NAMES = {
+    "size5": "the 5x5 board, the core rule alone",
+    "size6": "the 6x6 board",
+    "size7": "the 7x7 board",
+    "size8": "the 8x8 board",
+    "tiny": "a region of two squares",
+    "bar": "a straight region of three or more squares in one row or column",
+    "l_shape": "an L-shaped region of three squares",
+    "block": "a 2x2 square region",
+    "t_shape": "a T-shaped region of four squares",
+    "edge": "a region lying only along the outer border",
+    "inland": "a region that does not touch the border",
+    "large": "a region of at least twice the board's side in squares",
+}
 
 NAMES = [
     "Harbor Beacon", "Quiet Orbit", "Silver Reed", "Night Ferry", "Amber Drift", "Cedar Sky",
@@ -65,6 +96,13 @@ NAMES = [
     "Iris Cove", "Jasper Line", "Kelp Garden", "Lark Meadow", "Moss Compass", "Nectar Sky",
     "Oak Lantern", "Pebble Shore", "Reed Crossing", "Saffron Bay", "Tern Island",
     "Violet Pass", "Wren Orchard",
+    "Juniper Ferry", "Harrow Bluff", "Mirror Cove", "Solace Field", "Thrush Light", "Opaline Hour",
+    "Carrow Mere", "Elm Signal", "Lodestar Quay", "Pennant Hill", "Nightjar Ring", "Moth Harbor",
+    "Ember Quarry", "Halcyon Reach", "Heather Bank", "Coral Lantern", "Alder Crest", "Foxglove Lane",
+    "Crane Harbor", "Tidal Glass", "Frost Ember", "Sea Lantern", "Hollow Sky", "Dawn Ledger",
+    "Moonwort Bay", "Sable Lamp", "Quartz Field", "Cobalt Reach", "Ash Meridian", "Wind Orchard",
+    "Drift Anchor", "Lumen Shore", "Sparrow Bend", "Nimbus Gate", "Aurora Pier", "Cinder Lake",
+    "Mistral Row", "Brook Lantern", "Starling Vale", "Tamarack Hill", "Vesper Path",
 ]
 
 
@@ -225,7 +263,6 @@ def relabel(regions: list[int], stars: list[int]) -> list[int]:
     return [order[r] for r in regions]
 
 
-BREATHERS = (9, 18, 27, 36, 45, 54)  # 1-based board numbers
 
 
 def difficulty(level: dict) -> int:
@@ -233,68 +270,205 @@ def difficulty(level: dict) -> int:
     return solve(level["regions"], level["size"], 10**9)[1]
 
 
-def breather_order(levels: list[dict]) -> list[dict]:
-    """Reorder boards inside their size bands so the BREATHERS positions dip."""
-    scores = [difficulty(lv) for lv in levels]
-    rank = sorted(range(len(levels)), key=lambda i: (scores[i], i))
-    slot_of: dict[int, int] = {rank[0]: 0}  # board 1 is the easiest board overall
-    start = 0
-    while start < len(levels):
-        n = levels[start]["size"]
-        end = start
-        while end < len(levels) and levels[end]["size"] == n:
-            end += 1
-        taken = set(slot_of.values())
-        free = [s for s in range(start, end) if s not in taken]
-        queue = [i for i in rank if levels[i]["size"] == n and i not in slot_of]
-        for s in free:  # breathers take the easiest boards of the band first
-            if s + 1 in BREATHERS:
-                slot_of[queue.pop(0)] = s
-        for s in free:  # the rest rise in score order
-            if s + 1 not in BREATHERS:
-                slot_of[queue.pop(0)] = s
-        assert not queue, "band slots do not match band boards"
-        start = end
-    ordered = [levels[i] for i in sorted(slot_of, key=lambda i: slot_of[i])]
-    assert len(ordered) == len(levels)
-    scored = [difficulty(lv) for lv in ordered]
+def _degree(regions: list[int], n: int, i: int) -> int:
+    """Orthogonal neighbours of cell i that share its region."""
+    r, c = divmod(i, n)
+    total = 0
+    for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+        if 0 <= rr < n and 0 <= cc < n and regions[rr * n + cc] == regions[i]:
+            total += 1
+    return total
+
+
+def ideas(level: dict) -> frozenset[str]:
+    """Idea tags a board uses, from its data alone (mirrors scripts/level_plan.gd)."""
+    n = int(level["size"])
+    regions = level["regions"]
+    last = n - 1
+    out = {f"size{n}"}
+    for rid in range(n):
+        cells = [i for i in range(n * n) if regions[i] == rid]
+        size = len(cells)
+        rows = {i // n for i in cells}
+        cols = {i % n for i in cells}
+        ring = [i // n in (0, last) or i % n in (0, last) for i in cells]
+        if size == 2:
+            out.add("tiny")
+        if size >= 3 and (len(rows) == 1 or len(cols) == 1):
+            out.add("bar")
+        if size == 3 and len(rows) == 2 and len(cols) == 2:
+            out.add("l_shape")
+        if size == 4 and len(rows) == 2 and len(cols) == 2:
+            out.add("block")
+        if size == 4 and any(_degree(regions, n, i) == 3 for i in cells):
+            out.add("t_shape")
+        if all(ring):
+            out.add("edge")
+        if not any(ring):
+            out.add("inland")
+        if size >= 2 * n:
+            out.add("large")
+    return frozenset(out)
+
+
+def build_pool(rng: random.Random, n: int, count: int, seen: set, extra: list[dict]) -> list[dict]:
+    """Unique boards of one size, plus any fixed boards, ranked by difficulty within the size."""
+    band = list(extra)
+    for lv in extra:
+        seen.add(canonical(lv["regions"], n))
+    while len(band) < count + len(extra):
+        built = build_one(rng, n)
+        if built is None:
+            continue
+        regions, stars, _ = built
+        key = canonical(regions, n)
+        if key in seen:
+            continue
+        seen.add(key)
+        level = {"size": n, "regions": relabel(regions, stars), "stars": sorted(stars)}
+        band.append(level)
+    for lv in band:
+        lv.setdefault("score", difficulty(lv))
+        lv.setdefault("tags", ideas(lv))
+        lv.setdefault("must", False)
+    return band
+
+
+def rank_pool(band: list[dict]) -> list[dict]:
+    """Sort a size band by difficulty and give each board its rank as `pct` (0 easiest, 1 hardest)."""
+    band.sort(key=lambda lv: (lv["score"], lv["stars"]))
+    for rank, lv in enumerate(band):
+        lv["pct"] = rank / max(1, len(band) - 1)
+    return band
+
+
+def schedule(pools: dict, rng: random.Random) -> tuple[list[dict], list[tuple[int, str]]] | None:
+    """Place boards 1..N. Returns (boards in play order, idea arrivals) or None if stuck.
+
+    At an arrival board the candidate must add exactly the planned idea; every other board
+    may use only ideas already seen. The two boards after an arrival must use that idea.
+    Breathers take the easiest candidate of their band; other boards follow a ramp."""
+    left = {n: list(pool) for n, pool in pools.items()}
+    for n in left:
+        rng.shuffle(left[n])
+    first = min(pools[5], key=lambda lv: (len(lv["tags"]), lv["score"]))
+    left[5].remove(first)
+    placed = [first]
+    seen = set(first["tags"])
+    intros = [(1, INTRO_PLAN[1])]
+    if seen != {INTRO_PLAN[1]}:
+        return None
+    need: dict[int, str] = {}
+    for p in range(2, N + 1):
+        n = BAND[p - 1]
+        bpos = p - BAND_START[n]
+        target = 0.0 if p in BREATHERS else 0.1 + 0.8 * bpos / (BAND_LEN[n] - 1)
+        arrival = INTRO_PLAN.get(p)
+        if arrival is not None and arrival in seen:
+            return None
+        req = need.get(p)
+        cands = []
+        for e in left[n]:
+            new = e["tags"] - seen
+            if arrival is None:
+                if new:
+                    continue
+            elif new != {arrival}:
+                continue
+            if req is not None and req not in e["tags"]:
+                continue
+            cands.append(e)
+        if n == 5 and p >= 15:
+            urgent = [e for e in cands if e["must"]]
+            cands = urgent or cands
+        if not cands:
+            return None
+        pick = min(cands, key=lambda e: (abs(e["pct"] - target), e["score"]))
+        left[n].remove(pick)
+        placed.append(pick)
+        if arrival is not None:
+            seen.add(arrival)
+            intros.append((p, arrival))
+            for q in (p + 1, p + 2):
+                if q <= N and BAND[q - 1] == n:
+                    need[q] = arrival
+    if any(e["must"] for e in left[5]):
+        return None
+    return placed, intros
+
+
+def generate() -> tuple[list[dict], list[tuple[int, str]]]:
+    rng = random.Random(SEED)
+    seen: set = set()
+    fixed = []
+    for o in ORIGINALS:
+        fixed.append({"size": 5, "regions": list(o["regions"]), "stars": sorted(o["stars"]),
+                      "title": o["title"], "must": True})
+    pools = {}
+    for n, _ in PLAN:
+        pools[n] = build_pool(rng, n, POOL[n], seen, fixed if n == 5 else [])
+    # Board 1 is the bare 5x5 board (the only board with no idea beyond its size). It must
+    # also be among the three easiest, so no generated board may score below it.
+    first = min(pools[5], key=lambda lv: (len(lv["tags"]), lv["score"]))
+    assert len(first["tags"]) == 1, "the bare 5x5 board is needed for board 1"
+    floor = first["score"]
+    for n in pools:
+        pools[n] = rank_pool([lv for lv in pools[n] if lv["must"] or lv["score"] >= floor])
+    for attempt in range(2000):
+        result = schedule(pools, random.Random(SEED + attempt))
+        if result is not None:
+            break
+    else:
+        raise SystemExit("no schedule found; widen POOL or change INTRO_PLAN")
+    placed, intros = result
+    names = iter(NAMES)
+    levels = []
+    for lv in placed:
+        if "title" not in lv:
+            lv["title"] = next(names)
+        levels.append({"size": lv["size"], "regions": lv["regions"], "stars": lv["stars"], "title": lv["title"]})
+    print(f"schedule found on attempt {attempt + 1}", file=sys.stderr)
+    return levels, intros
+
+
+def breather_checks(levels: list[dict]) -> None:
+    scored = [difficulty(lv) for lv in levels]
     assert scored[0] <= sorted(scored)[2], "board 1 must be among the 3 easiest"
     for p in BREATHERS:
         before = scored[p - 5:p - 1]
         assert scored[p - 1] < sum(before) / 4 and scored[p - 1] < scored[p], f"no breather at {p}"
-    return ordered
 
 
-def generate() -> list[dict]:
-    rng = random.Random(SEED)
-    seen = {canonical(o["regions"], o["size"]) for o in ORIGINALS}
-    levels = [dict(o) for o in ORIGINALS]
-    names = iter(NAMES)
-    for n, count in PLAN:
-        band = []
-        while len(band) < count:
-            built = build_one(rng, n)
-            if built is None:
-                continue
-            regions, stars, nodes = built
-            key = canonical(regions, n)
-            if key in seen:
-                continue
-            seen.add(key)
-            band.append({"size": n, "regions": relabel(regions, stars), "stars": stars, "effort": nodes})
-            print(f"  {n}x{n}: {len(band)}/{count}", file=sys.stderr)
-        band.sort(key=lambda b: b["effort"])
-        for b in band:
-            b["title"] = next(names)
-            del b["effort"]
-            levels.append(b)
-    return levels
+def plan_checks(levels: list[dict]) -> list[tuple[int, str]]:
+    """Mirror of tests/test_level_plan.gd: returns the idea arrivals."""
+    tagged = [ideas(lv) for lv in levels]
+    assert len(tagged[0]) == min(len(t) for t in tagged), "board 1 must have the fewest ideas"
+    seen: set = set()
+    arrivals = []
+    for k, tags in enumerate(tagged, 1):
+        new = tags - seen
+        assert len(new) <= 1, f"board {k} adds {len(new)} ideas"
+        if new:
+            arrivals.append((k, next(iter(new))))
+        seen |= tags
+    assert all(t in IDEA_NAMES for t in seen), "every idea needs a name"
+    for (a, _), (b, _) in zip(arrivals, arrivals[1:]):
+        assert b - a <= MAX_GAP, f"ideas {a} and {b} are more than {MAX_GAP} boards apart"
+    assert arrivals[-1][0] >= N - MAX_GAP, "the last idea arrives too early"
+    for k, tag in arrivals:
+        for q in (k + 1, k + 2):
+            if q <= N and BAND[q - 1] == BAND[k - 1]:
+                assert tag in tagged[q - 1], f"idea {tag} from board {k} is not used again at board {q}"
+    return arrivals
 
 
-def verify(levels: list[dict]) -> None:
+def verify(levels: list[dict]) -> list[tuple[int, str]]:
     titles = set()
+    keys = set()
+    assert len(levels) == N, f"expected {N} boards, got {len(levels)}"
     for k, lv in enumerate(levels, 1):
         n, regions = lv["size"], lv["regions"]
+        assert BAND[k - 1] == n, f"board {k} is in the wrong size band"
         assert sorted(set(regions)) == list(range(n)), f"level {k} regions"
         for rid in range(n):
             cells = [i for i in range(n * n) if regions[i] == rid]
@@ -313,7 +487,13 @@ def verify(levels: list[dict]) -> None:
         assert len(sols) == 1 and sorted(sols[0]) == sorted(lv["stars"]), f"level {k} not unique"
         assert lv["title"] not in titles, f"level {k} title repeats"
         titles.add(lv["title"])
+        key = canonical(regions, n)
+        assert key not in keys, f"level {k} repeats an earlier board under symmetry"
+        keys.add(key)
+    arrivals = plan_checks(levels)
+    breather_checks(levels)
     print(f"verified {len(levels)} levels, each with exactly one solution", file=sys.stderr)
+    return arrivals
 
 
 def render(levels: list[dict]) -> str:
@@ -323,7 +503,7 @@ def render(levels: list[dict]) -> str:
         for lv in levels)
     return (
         "extends RefCounted\n"
-        "## Sixty original one-star Star Battle boards, 5x5 to 8x8, each with exactly one\n"
+        f"## {N} original one-star Star Battle boards, 5x5 to 8x8, each with exactly one\n"
         "## solution. Generated by tools/levelgen/star-atlas.py; do not edit by hand.\n\n"
         f"const COUNT: int = {len(levels)}\n\n"
         f"const LEVELS: Array = [\n{rows}\n]\n\n\n"
@@ -337,8 +517,13 @@ def render(levels: list[dict]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    levels = breather_order(generate())
-    verify(levels)
+    levels, _ = generate()
+    arrivals = verify(levels)
+    for k, tag in arrivals:
+        print(f"  board {k:3d}  {tag:8s}  {IDEA_NAMES[tag]}", file=sys.stderr)
+    print("  breathers:", ", ".join(str(p) for p in BREATHERS), file=sys.stderr)
+    runway = sum(MINUTES[n] for n in BAND)
+    print(f"  runway: {N} boards, {runway} minutes (estimate)", file=sys.stderr)
     text = render(levels)
     if "--write" in argv:
         FACTORY.write_text(text)
