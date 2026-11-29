@@ -9,6 +9,8 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
 const MODE:String="square"
 const TITLE:String="Word Square Studio"
 const SETTINGS_PATH:String="user://settings.json"
@@ -48,6 +50,7 @@ var guidance:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var motion_toggle:CheckButton
 
 ## 3x3 keeps 104 px tiles; 4x4 uses 84 px (4 * 84 + 3 * 10 = 366 px fits 374 px).
@@ -173,6 +176,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     commands.add_child(undo_button)
     commands.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to fill in one row."
+    commands.add_child(hint_button)
     column.add_child(commands)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -244,6 +250,26 @@ func _choose(index:int,source:Control=null)->void:
         motion.celebrate(self,board_grid.get_global_rect().get_center(),[ACCENT,SUCCESS,TILE])
     _refresh()
 
+## First press nudges (highlights a row, or names a wrong one); second press fills in
+## one row through _choose, so Undo, saving and the solve celebration still apply.
+func _hint()->void:
+    var index:int=int(state["level"])
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
+    var action:String=HintLog.step(str(index),str(state["entries"]),hint)
+    if action=="reveal":
+        _choose(int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color",ACCENT)
+        if not undo_button.disabled:undo_button.grab_focus()
+        return
+    status_label.text=str(hint["text"])
+    status_label.add_theme_color_override("font_color",ACCENT)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(tiles[int(i)],0.08)
+    if action=="mistake" and not undo_button.disabled:undo_button.grab_focus()
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
@@ -305,6 +331,9 @@ func _refresh()->void:
     if allowed.is_empty() and not solved:
         guidance.text+="\nNo legal continuation. Undo your last choice."
     status_label.text=Rules.status(level,state["entries"])
+    if solved and HintLog.used(str(int(state["level"])))>0:
+        status_label.text+=" "+HintLog.solved_note(str(int(state["level"])))
+    hint_button.disabled=solved
     next_button.disabled=not Progress.can_advance(state)
     prev_button.disabled=int(state["level"])==0
     undo_button.disabled=history.is_empty()
