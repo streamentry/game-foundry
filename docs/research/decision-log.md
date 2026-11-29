@@ -1214,7 +1214,14 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 
 - **Trigger:** founder goal "improve all games to make qa audit score max then commit push", after the first catalog audit held sign-off for all 33 games.
 - **Done (source + headless tests):** two-press hints, today's board with a forgiving streak, milestone badges, Larger text and High contrast switches, contrast/size/touch/undo/duplicate tests, colour-plus-shape cues, design-doc sections (promise, loop, level plan, runway, events), word-reuse caps in the word-game generators, release checks, asset register, icon sheet and a launch measurement plan. Real bugs fixed on the way: white text on switches that are on (8 games), 31-pt switches (5 games), layout overflow at some phone widths (4 games), Shikaku Garden undo removing the wrong rectangle, Number Pyramid showing 0 for empty stones, a duplicate word set in Word Search Shores.
-- **Evidence:** `docs/qa/test-run-2026-11-29.md` — 33/33 games clean, 529/529 Godot test files; 162 Python tests; `qa_checks.py` 33/33; `check_i18n.py` 2508 files, 0 problems.
+- **Evidence:** `docs/qa/test-run-2026-11-29.md` — 33/33 games clean, 561/561 Godot test files; 162 Python tests; `qa_checks.py` 33/33; `check_i18n.py` 2508 files, 0 problems.
 - **Score (r2):** 44/99 checks pass on source, 8 pass in code pending a device check, 7 partly met, 7 fail, 32 need people, devices or the owner. Details: `docs/qa/godot-catalog-audit-2026-11-29-r2.md`.
 - **Still open:** level plans (teach one rule first, breathers, 10-hour runway — estimated 1–8.4 h per game), Apple's device recording, native translation review, in-game localization, playtests with adults 40+, VoiceOver/TalkBack, device timings, Apple 4.3 portfolio review, owner declarations, and an App Store Connect key with analytics access.
 - **Build 6:** the upload loop was paused before any build-6 upload landed, because the binaries predate this pass; all 33 games must be rebuilt before uploading.
+
+### 2026-11-29 update — breather boards in all 33 games (QA L6)
+
+- Each game's 60 boards are reordered (content and names unchanged) so boards 9, 18, 27, 36, 45 and 54 (±1) are easier than the four before and the one after, using a solver-effort score where one exists; board 1 is among the three easiest. Several games got a new, easier board 1 (e.g. Kakuro Compass, Cage Hearth, Futoshiki Terrace).
+- Side effects worth knowing: Bridge Isles now opens with single bridges only and Cage Hearth introduces operators gradually (partial L5); Shikaku Garden's size bands now ascend; Vowel Garden's four reuse-capped phrases now actually ship (its generator only printed before); Takuzu Lab and Word Ladder Lane dips are small; Word Search Shores checks within direction tiers.
+- Evidence: `tests/test_breathers.gd` in every game; full run 33/33 games, 561/561 test files. Board order changes are safe because no build with these boards has been released (1.0 build 4 has 6-12 boards).
+- Audit r2 now 45/99 pass on source; L5, L7, G6 remain for a level-design round.

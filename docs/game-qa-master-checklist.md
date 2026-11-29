@@ -238,8 +238,8 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 
 Honest snapshot so the checklist is used, not admired:
 
-- **Re-scored 2026-11-29 (r2):** 44 of 99 checks pass on source and headless tests in all 33 Godot games, 8 more pass in code pending a device check, 7 are partly met, 7 fail and 32 need people, devices or the account owner. Hints, today's board, badges, Larger text and High contrast, contrast/size/touch/undo/duplicate tests are in every game. See [the r2 audit](qa/godot-catalog-audit-2026-11-29-r2.md).
-- **Still failing:** level plans (L5 teach one rule first, L6 breathers, L7 10-hour runway, G6 depth), the Apple review recording (R2), native translation review (Z3), in-game localization (Z4); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
+- **Re-scored 2026-11-29 (r2):** 45 of 99 checks pass on source and headless tests in all 33 Godot games, 8 more pass in code pending a device check, 7 are partly met, 6 fail and 32 need people, devices or the account owner. Hints, today's board, badges, Larger text and High contrast, contrast/size/touch/undo/duplicate tests are in every game. See [the r2 audit](qa/godot-catalog-audit-2026-11-29-r2.md).
+- **Still failing:** level plans (L5 teach one rule first, L7 10-hour runway, G6 depth), the Apple review recording (R2), native translation review (Z3), in-game localization (Z4); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
 
 ## Sources
 

@@ -11,13 +11,18 @@ Goal: in `games/<slug>/`, every 8–10 boards the player meets one clearly **eas
    `tools/levelgen/<slug>.py` if one exists.
 2. Define a deterministic **difficulty score** per board from the data (e.g. board
    size, number of givens/clues, blanks to fill, solver steps or nodes if the
-   tests already compute them, word length, moves). Document the formula.
+   tests already compute them, word length, moves). Prefer a **solver-effort** score
+   (search nodes, deduction steps, rounds of line logic) over a plain count, so a
+   breather is really easier, not one blank fewer. Document the formula. Reference:
+   `tools/levelgen/star-atlas.py` `difficulty()` / `breather_order()` and
+   `games/star-atlas/tests/test_breathers.gd`.
 3. Choose a new order (a permutation of the 60 boards) such that:
    - board 1 stays the easiest board (lowest score; keep the current board 1 if it
      is already among the 3 easiest);
    - boards at positions 9, 18, 27, 36, 45, 54 (±1 is fine) are breathers: their
      score is lower than **both** the average of the 4 boards before it and the
      board right after it;
+     at a board-size band boundary, compare only boards of the same band;
    - otherwise the order still rises gently (sort the non-breather boards by score
      within each block of size bands, keeping board-size bands in ascending order
      where the game has them);
