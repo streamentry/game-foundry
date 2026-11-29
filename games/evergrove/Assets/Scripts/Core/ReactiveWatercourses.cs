@@ -20,7 +20,8 @@ namespace Evergrove.Core
             if (variant < 1 || variant > 3 || chapter == 0)
                 throw new ArgumentOutOfRangeException(nameof(variant));
 
-            RotateBoard(source, variant, out PipeKind[] transformedKinds, out int[] initial, out int[] solution);
+            int turns = variant;
+            RotateBoard(source, turns, out PipeKind[] transformedKinds, out int[] initial, out int[] solution);
 
             int chosenTile = -1;
             int offset = (chapter * 7 + variant * 5) % source.CellCount;
