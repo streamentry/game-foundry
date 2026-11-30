@@ -52,11 +52,46 @@ Listen and Witty replies look the same: same card, same border, same size, and n
 
 A guest's openness moves on each beat: listening replies raise it by one, witty replies lower it by one or two. Pour tea spends no beat and softens the next witty reply. The openness track shows a diamond where the guest opens up and a dark cell at the far left where they walk out. Those shapes, not colour alone, carry the state.
 
+## Motion and endings (run 20261201-0403)
+
+- After each reply the track pointer glides to the new openness (cubic ease-out, 0.25 s, `scripts/feel.gd`) and ends exactly on the cell. Reduce motion snaps it. The glide never gates input.
+- When a visit ends, the board shows a still picture by shape: opened up = a second cup opposite the first, both steaming; walked out = an empty stool; left = the guest smaller, at the edge, seen from behind. No flashes and no colour-only cue (`StallBoard.scene_for`, `tests/test_feel.gd`).
+- At night end the board shows one cup per visit in visit order: full and steaming (opened up), upturned (walked out), empty outline (left). The line and the board's accessible name add a plain tally sentence ("Tonight four guests opened up, one walked out and one left."). It describes; it never scores (`Rules.tally_sentence`, `tests/test_rules.gd`).
+- A small "You said: ..." line above the guest's words repeats the player's last reply in the visit. It clears with the next guest and survives a reload (`last_reply` in the run save; older saves without it still load).
+
+## Hints
+
+Hints appear only after early exits in a row (a visit that ends without the guest opening up). Three: a question about the last exchange. Four: point at the track ("Watch the marker above the guest after each reply. Which way did it move?"). Five or more: the plain rule. None of them is in How to play (`tests/test_rules.gd` checks the hidden-rule word list).
+
+## Night plan
+
+| Night | Name | Introduces | Rest beat | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | The easy hour | The loop: four replies, Pour tea, endings. A friend, three strangers and two regulars; 4 to 6 beats needed. | Pour tea (no turn) | `tests/test_guests.gd`, `tests/test_plan.gd` |
+| 2 | Strangers | Strangers who need longer (5 to 7 beats); the first returning regular (Corin), whose opener depends on how night 1 ended. | Pour tea | `tests/test_plan.gd` (returning guest, new faces) |
+| 3 | The regulars | Two returning regulars (Harlan, Bea) remember their last visit; three new regulars and the longest visits (6 to 7 beats). | Pour tea | `tests/test_plan.gd` (two returning, openers exist) |
+
+The mean beats needed never falls from one night to the next, every guest needs 4 to 7, and no guest line, reply or ledger line repeats word for word anywhere in the roster (`tests/test_plan.gd`).
+
+## Events (design only; nothing is recorded or sent)
+
+The game has no analytics and no network code. These names exist so playtest notes and any future, consented measurement talk about the same moments:
+
+| Event | When | Fields a playtest note would record |
+| --- | --- | --- |
+| first_launch | First start, intro shown | none |
+| visit_start | A guest's first line appears | night, guest |
+| reply | A reply is tapped | night, guest, beat (never the reply kind on screen) |
+| tea | Pour tea is pressed | night, guest |
+| visit_end | Opened up, walked out or left | night, guest, outcome, beats |
+| hint_shown | A hint line first appears | tier (question, track, plain) |
+| night_end | Last visit of a night ends | night, tally |
+
 ## Accessibility notes
 
 - Every button has text or an accessible name; the board has an accessible name that updates.
 - No timers. Typing speed is set in the Menu; tapping the line finishes it.
-- Reduce motion turns off the lantern glow and makes lines appear whole. Outcomes are identical with it on or off (`tests/test_scene.gd`).
+- Reduce motion turns off the lantern glow and the pointer glide, and makes lines appear whole. Outcomes are identical with it on or off (`tests/test_scene.gd`).
 - Gestures never scroll the page (`tests/test_scene.gd`, touch section); the board consumes them.
 - Text is plain adult English. Not validated with adults 40+ or with screen readers.
 - The game makes no claims about mood, stress, cognition, mental health or emotional regulation.

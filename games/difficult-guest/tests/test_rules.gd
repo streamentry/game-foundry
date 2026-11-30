@@ -26,6 +26,8 @@ func _initialize() -> void:
 	_check_typing()
 	_check_resume()
 	_check_memory()
+	_check_tally()
+	_check_echo()
 	print("Difficult Guest rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -113,8 +115,14 @@ func _check_hints() -> void:
 		expect(Rules.hint(state) == "", "no hint after %d early exits" % streak)
 	state["streak"] = Rules.HINT_AFTER
 	expect(Rules.hint(state) == Copy.HINT_QUESTION, "the first hint is a question after three early exits")
+	state["streak"] = 4
+	expect(Rules.hint(state) == Copy.HINT_TRACK, "the evidence hint comes after four early exits")
 	state["streak"] = Rules.PLAIN_HINT_AFTER
 	expect(Rules.hint(state) == Copy.HINT_PLAIN and Copy.HINT_PLAIN != Copy.HINT_QUESTION, "a plainer hint comes later")
+	state["streak"] = 9
+	expect(Rules.hint(state) == Copy.HINT_PLAIN, "the plain hint holds after more early exits")
+	expect(Rules.HINT_AFTER < Rules.TRACK_HINT_AFTER and Rules.TRACK_HINT_AFTER < Rules.PLAIN_HINT_AFTER, "hint thresholds rise in order")
+	expect(Copy.HINT_QUESTION != Copy.HINT_TRACK and Copy.HINT_TRACK != Copy.HINT_PLAIN and Copy.HINT_QUESTION != Copy.HINT_PLAIN, "the three hint strings are different")
 	var streak_state: Dictionary = Rules.new_night(1)
 	for _guest in range(3):
 		streak_state = Rules.choose(streak_state, _first_of_kind(Rules.options(streak_state), "react"))["state"]
@@ -135,6 +143,11 @@ func _check_copy() -> void:
 		expect(not text.contains(String(phrase).to_lower()), "how to play does not give away: %s" % phrase)
 	expect(Copy.HIDDEN_RULE_WORDS.size() >= 5, "hidden-rule word list is populated")
 	expect(Copy.HINT_QUESTION.ends_with("?") and not Copy.HINT_PLAIN.is_empty(), "hints have text")
+	expect(Copy.HINT_TRACK.ends_with("?"), "the evidence hint is a question")
+	var track: String = Copy.HINT_TRACK.to_lower()
+	for phrase in Copy.HIDDEN_RULE_WORDS:
+		expect(not track.contains(String(phrase).to_lower()), "the evidence hint does not give away: %s" % phrase)
+	expect(not Copy.HINT_TRACK.contains("\t"), "the evidence hint has no tabs")
 	expect(not Copy.HOW_TO_PLAY.contains("\t"), "how to play has no tabs")
 
 
@@ -191,3 +204,101 @@ func _check_memory() -> void:
 	expect(String(stormed["memory"]["corin"]) == String(stormed["outcome"]), "the night remembers how each regular left")
 	var next_visit: Dictionary = Rules.new_night(2, stormed["revealed"], stormed["memory"])
 	expect(String(next_visit["memory"]["corin"]) == String(stormed["outcome"]), "memory is carried into the next night")
+
+
+static func _tally_of(revealed: int, stormed: int, left: int) -> Dictionary:
+	var outcomes: Array = []
+	for _i in range(revealed):
+		outcomes.append("revealed")
+	for _i in range(stormed):
+		outcomes.append("stormed")
+	for _i in range(left):
+		outcomes.append("left")
+	return {"outcomes": outcomes, "revealed": revealed, "stormed": stormed, "left": left}
+
+
+func _check_tally() -> void:
+	var fresh: Dictionary = Rules.night_tally(Rules.new_night(1))
+	expect(Array(fresh["outcomes"]).is_empty() and int(fresh["revealed"]) == 0 and int(fresh["stormed"]) == 0 \
+		and int(fresh["left"]) == 0, "a fresh night has an empty tally")
+	expect(Rules.tally_sentence(fresh) == "Nobody came to the stall tonight.", "an empty night gets the nobody-came sentence")
+
+	var state: Dictionary = Rules.new_night(1)
+	var visits: int = 0
+	while not Rules.is_night_over(state) and visits < 20:
+		state = Rules.next_guest(_listen_to_end(state))["state"]
+		visits += 1
+	var tally: Dictionary = Rules.night_tally(state)
+	var ledger_outcomes: Array = []
+	for entry in state["ledger"]:
+		ledger_outcomes.append(String(entry["outcome"]))
+	expect(tally["outcomes"] == ledger_outcomes and Array(tally["outcomes"]).size() == 6, "the tally lists every visit in ledger order")
+	expect(int(tally["revealed"]) == 6, "listening through night one reveals all six guests")
+
+	var cases: Array = [
+		[_tally_of(6, 0, 0), "Tonight six guests opened up."],
+		[_tally_of(4, 1, 1), "Tonight four guests opened up, one walked out and one left."],
+		[_tally_of(0, 2, 0), "Tonight two guests walked out."],
+		[_tally_of(1, 0, 5), "Tonight one guest opened up and five left."],
+		[_tally_of(0, 1, 2), "Tonight one guest walked out and two left."],
+	]
+	var all_sentences: Array = [Rules.tally_sentence(fresh)]
+	for pair in cases:
+		var sentence: String = Rules.tally_sentence(pair[0])
+		expect(sentence == String(pair[1]), "tally sentence: %s (got %s)" % [pair[1], sentence])
+		all_sentences.append(sentence)
+	for sentence in all_sentences:
+		var lower: String = String(sentence).to_lower()
+		for word in ["fail", "lost", "wrong", "score"]:
+			expect(not lower.contains(word), "the tally never says %s: %s" % [word, sentence])
+
+	var bogus: Dictionary = {"ledger": [
+		{"guest": "tomas", "outcome": "revealed", "line": ""},
+		{"guest": "corin", "outcome": "bogus", "line": ""},
+	]}
+	var cleaned: Dictionary = Rules.night_tally(bogus)
+	expect(Array(cleaned["outcomes"]).size() == 1 and int(cleaned["revealed"]) == 1 and int(cleaned["left"]) == 0,
+		"a ledger entry with an unknown outcome is ignored")
+
+
+static func _text_of_kind(options: Array, kind: String) -> String:
+	for raw in options:
+		var option: Dictionary = raw
+		if String(option["kind"]) == kind:
+			return String(option["text"])
+	return ""
+
+
+func _check_echo() -> void:
+	var fresh: Dictionary = Rules.new_night(1)
+	expect(String(fresh["last_reply"]) == "" and Rules.echo_text(fresh) == "", "a fresh night has no echo")
+
+	var said: String = _text_of_kind(Rules.options(fresh), "listen")
+	var replied: Dictionary = Rules.choose(fresh, _first_of_kind(Rules.options(fresh), "listen"))["state"]
+	expect(not said.is_empty() and String(replied["last_reply"]) == said, "choosing a reply records its text")
+	var echo: String = Rules.echo_text(replied)
+	expect(echo.begins_with("You said: ") and echo.contains(said), "the echo repeats the last reply")
+	expect(String(Rules.pour_tea(replied)["state"]["last_reply"]) == said, "pouring tea keeps the echo")
+
+	var ending: Dictionary = fresh
+	var last_said: String = ""
+	var guard: int = 0
+	while String(ending["phase"]) != "done" and guard < 20:
+		last_said = _text_of_kind(Rules.options(ending), "listen")
+		ending = Rules.choose(ending, _first_of_kind(Rules.options(ending), "listen"))["state"]
+		guard += 1
+	expect(String(ending["phase"]) == "done" and not last_said.is_empty() and String(ending["last_reply"]) == last_said,
+		"a reply that ends the visit keeps the echo")
+	expect(Rules.echo_text(ending).begins_with("You said: "), "the echo stays on screen while the visit is done")
+
+	var advanced: Dictionary = Rules.next_guest(ending)["state"]
+	expect(String(advanced["last_reply"]) == "" and Rules.echo_text(advanced) == "", "the next guest clears the echo")
+
+	var saved: Dictionary = Rules.snapshot(replied)
+	expect(String(saved["last_reply"]) == said, "the snapshot keeps the echo")
+	var back: Dictionary = Rules.resume(saved, replied["revealed"], replied["memory"], int(replied["streak"]))
+	expect(bool(back["ok"]) and String(back["state"]["last_reply"]) == said, "resume restores the echo")
+	var old_save: Dictionary = saved.duplicate(true)
+	old_save.erase("last_reply")
+	var old_back: Dictionary = Rules.resume(old_save, replied["revealed"], replied["memory"], int(replied["streak"]))
+	expect(bool(old_back["ok"]) and String(old_back["state"]["last_reply"]) == "", "a save without the echo still resumes")
