@@ -15,6 +15,8 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
+	# UNFOLLOW_LOCALE=ja (any shipped locale) captures the translated UI; default English.
+	TranslationServer.set_locale(OS.get_environment("UNFOLLOW_LOCALE") if OS.has_environment("UNFOLLOW_LOCALE") else "en")
 	call_deferred("run")
 
 func shot(label: String, allow_pause: bool = false) -> void:
