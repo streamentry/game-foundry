@@ -26,15 +26,16 @@ func _ready() -> void:
     resized.connect(queue_redraw)
 
 ## sides: top, right, bottom, left; true where the neighbour is in another cage or off the board.
-func show_cell(boundary: Array, is_selected: bool, target_text: String, ink: Color) -> void:
+## ink colours the outline and frame; text_ink colours the target (always full ink for contrast).
+func show_cell(boundary: Array, is_selected: bool, target_text: String, ink: Color, text_ink: Color) -> void:
     sides = boundary
     selected = is_selected
     line_color = ink
     caption.text = target_text
     caption.visible = target_text != ""
-    caption.add_theme_color_override("font_color", ink)
-    caption.add_theme_color_override("font_focus_color", ink)
-    caption.add_theme_color_override("font_hover_pressed_color", ink)
+    caption.add_theme_color_override("font_color", text_ink)
+    caption.add_theme_color_override("font_focus_color", text_ink)
+    caption.add_theme_color_override("font_hover_pressed_color", text_ink)
     queue_redraw()
 
 func _draw() -> void:

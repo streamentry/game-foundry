@@ -13,6 +13,7 @@ const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const CageArt = preload("res://scripts/cage_art.gd")
+const HearthWall = preload("res://scripts/hearth_wall.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
 const CAGE_EMBER = Color("#F3CDB0")
@@ -34,6 +35,7 @@ const SEAL_GLOW = Color("#FFEBB0")
 var state: Dictionary = {}
 var level: Dictionary = {}
 var selected: int = -1
+## Undo steps, newest last: each is {"entries": squares, "selected": square index}.
 var history: Array = []
 var cells: Array = []
 var arts: Array = []
@@ -53,6 +55,8 @@ var prev_button: Button
 var next_button: Button
 var daily_button: Button
 var daily_label: Label
+var wall_label: Label
+var wall: Control
 var reduce_toggle: CheckButton
 var hint_button: Button
 var motion := Motion.new()
@@ -163,12 +167,23 @@ func _flat_box(fill: Color) -> StyleBoxFlat:
     box.set_corner_radius_all(0)
     return box
 
-## Cells carry no borders: the cage outline is drawn by cage_art.gd on the cage's edge only.
-func _style_cell(cell: Button, background: Color) -> void:
-    cell.add_theme_stylebox_override("normal", _flat_box(background))
-    cell.add_theme_stylebox_override("hover", _flat_box(background.darkened(0.05)))
-    cell.add_theme_stylebox_override("pressed", _flat_box(background.darkened(0.10)))
-    cell.add_theme_stylebox_override("disabled", _flat_box(background))
+func _cell_box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
+    var box := _flat_box(fill)
+    box.border_color = border
+    box.set_border_width_all(width)
+    return box
+
+## The cage outline is drawn by cage_art.gd on the cage's edge only. The cell's own box
+## records its state in its border colour: full ink for the selected square and its cage
+## mates, muted ink otherwise. A clashing square gets a 3 px error frame, a shape the
+## cage outline never makes, and is announced as clashing.
+func _style_cell(cell: Button, background: Color, border: Color, clashing: bool) -> void:
+    var width: int = 3 if clashing else 0
+    var color: Color = ERROR if clashing else border
+    cell.add_theme_stylebox_override("normal", _cell_box(background, color, width))
+    cell.add_theme_stylebox_override("hover", _cell_box(background.darkened(0.05), color, width))
+    cell.add_theme_stylebox_override("pressed", _cell_box(background.darkened(0.10), color, width))
+    cell.add_theme_stylebox_override("disabled", _cell_box(background, color, width))
     cell.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(cell, INK, INK)
 
@@ -279,6 +294,10 @@ func _build_ui() -> void:
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
+    wall_label = _label("", 16, INK_MUTED)
+    column.add_child(wall_label)
+    wall = HearthWall.new()
+    column.add_child(wall)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -349,9 +368,7 @@ func _set_entry(index: int, digit: int) -> void:
     var conflict_before: bool = Rules.has_conflict(level, state["entries"])
     var solved_before: bool = Rules.complete(level, state["entries"])
     var done_before: Array = _done_cages()
-    history.append(state["entries"].duplicate())
-    if history.size() > 50:
-        history.pop_front()
+    _push_history()
     if not Progress.update(state, index, digit):
         history.pop_back()
         return
@@ -436,16 +453,34 @@ func _hint() -> void:
     feedback.add_theme_color_override("font_focus_color", ACCENT)
     feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
 
+## One undo step: the squares and the selected square before the change.
+func _push_history() -> void:
+    history.append({"entries": state["entries"].duplicate(), "selected": selected})
+    if history.size() > 50:
+        history.pop_front()
+
+func _has_entries() -> bool:
+    for value in state["entries"]:
+        if int(value) != 0:
+            return true
+    return false
+
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var item: Dictionary = history.pop_back()
+    state["entries"] = item["entries"]
+    selected = int(item["selected"])
     HintLog.reset_pending()
     _save()
     _refresh()
 
+## Clearing the board is one undoable step, so an accidental Restart can be undone.
+## A board that is already empty has nothing to clear and adds no step.
 func _restart() -> void:
-    history.clear()
+    if not _has_entries():
+        return
+    _push_history()
     HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
@@ -487,6 +522,14 @@ func _refresh() -> void:
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var owners: Array = _cage_owners()
+    var clash: Dictionary = {}
+    for found in Rules.problems(level, state["entries"]):
+        for id in found["cells"]:
+            # Only squares holding a number are marked; an empty square is never "wrong".
+            if int(state["entries"][int(id)]) != 0:
+                clash[int(id)] = true
+    # Squares of the selected square's cage, which the other squares of that cage mark.
+    var focus_cells: Array = _cage_at(selected).get("cells", []) if selected >= 0 else []
     var filled: int = 0
     for id in range(16):
         var cell: Button = cells[id]
@@ -512,15 +555,24 @@ func _refresh() -> void:
         cell.text = str(digit) if digit > 0 else ""
         cell.set_meta(&"blank", digit == 0)
         cell.queue_redraw()
+        var clashing: bool = clash.has(id)
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
             str(digit) if digit > 0 else tr("empty"),
             tr(", fixed clue") if fixed else "",
-            tr(", selected") if id == selected else ""]
-        cell.accessibility_description = tr("Cage target %d %s, %d cells") % [
+            tr(", selected") if id == selected else ""] + (tr(", clashes") if clashing else "")
+        var cage_mate: bool = id != selected and focus_cells.has(id)
+        var description: String = tr("Cage target %d %s, %d cells") % [
             int(cage["target"]), str(cage["op"]), cage["cells"].size()]
-        _style_cell(cell, background)
-        arts[id].show_cell(_cage_edges(id, owners), id == selected, caption, INK)
+        if Rules.cage_done(cage, state["entries"]):
+            description += tr(", met")
+        if cage_mate:
+            description += tr(", in the selected cage")
+        cell.accessibility_description = description
+        var in_focus: bool = id == selected or cage_mate
+        var line: Color = INK if in_focus else INK_MUTED
+        _style_cell(cell, background, line, clashing)
+        arts[id].show_cell(_cage_edges(id, owners), id == selected, caption, line, INK)
     progress_label.text = tr("%d of 16 squares filled") % filled
     feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
@@ -542,6 +594,16 @@ func _refresh() -> void:
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     _refresh_badges()
     _refresh_daily()
+    _refresh_wall()
+
+## Hearth wall: one tile per journey board. Daily boards are not journey tiles, so no tile is current then.
+func _refresh_wall() -> void:
+    var count: int = Factory.COUNT
+    var keys: Dictionary = HearthWall.solved_keys()
+    var current: int = -1 if _in_daily() else int(state["level"])
+    wall.set_tiles(HearthWall.tiles(keys, current, count))
+    wall_label.text = tr("Hearth wall: %d of %d tiles laid") % [mini(keys.size(), count), count]
+    wall.accessibility_name = wall_label.text
 
 ## Badges earned and the next goal, joined on one line under the heading.
 func _refresh_badges() -> void:

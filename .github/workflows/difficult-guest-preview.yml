@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          godot --headless --path games/difficult-guest --editor --import --quit
+          bash tools/godot_import.sh games/difficult-guest
           for t in games/difficult-guest/tests/test_*.gd; do
             name=$(basename "$t")
             echo "::group::$name"

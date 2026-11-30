@@ -44,7 +44,7 @@ def set_app_info(game: Game, app_id: str, meta: dict) -> None:
     asc.patch("apps", f"/v1/apps/{app_id}", app_id, {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"})
     info = [i for i in asc.get(f"/v1/apps/{app_id}/appInfos")["data"]
             if i["attributes"].get("state") != "READY_FOR_DISTRIBUTION"][0]
-    sub = "GAMES_WORD" if game.slug in WORD_GAMES else "GAMES_PUZZLE"
+    sub = meta["apple"].get("subcategory") or ("GAMES_WORD" if game.slug in WORD_GAMES else "GAMES_PUZZLE")
     asc.patch("appInfos", f"/v1/appInfos/{info['id']}", info["id"], relationships={
         "primaryCategory": asc.rel("appCategories", "GAMES"),
         "primarySubcategoryOne": asc.rel("appCategories", sub)})
@@ -71,7 +71,7 @@ def set_version(app_id: str, meta: dict, contact: dict) -> str:
               {"description": a["description"], "keywords": a["keywords"], "supportUrl": a["support_url"],
                "marketingUrl": SITE})
     detail = asc.request("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail", ok=(200, 404)).get("data")
-    attrs = {**contact, "demoAccountRequired": False, "notes": REVIEW_NOTES}
+    attrs = {**contact, "demoAccountRequired": False, "notes": a.get("review_notes", REVIEW_NOTES)}
     if detail:
         asc.patch("appStoreReviewDetails", f"/v1/appStoreReviewDetails/{detail['id']}", detail["id"], attrs)
     else:

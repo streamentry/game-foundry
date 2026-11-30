@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          godot --headless --path games/second-arrow --editor --import --quit
+          bash tools/godot_import.sh games/second-arrow
           for t in games/second-arrow/tests/test_*.gd; do
             name=$(basename "$t")
             echo "::group::$name"

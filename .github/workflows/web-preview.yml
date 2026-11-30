@@ -46,7 +46,7 @@ jobs:
       - name: Import project and verify rule + gameplay tests
         run: |
           set -euo pipefail
-          godot --headless --path games/takuzu-lab --editor --import --quit
+          bash tools/godot_import.sh games/takuzu-lab
           godot --headless --path games/takuzu-lab --script res://tests/test_rules.gd
           godot --headless --path games/takuzu-lab --script res://tests/test_factory.gd
           godot --headless --path games/takuzu-lab --script res://tests/test_progress.gd

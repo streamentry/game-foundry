@@ -37,6 +37,23 @@ func _run() -> void:
     expect(app.state["entries"][0] == answer[0], "cage keypad enters number")
     app._undo()
     expect(app.state["entries"][0] == 0, "undo can erase arithmetic entry")
+    var depth: int = app.history.size()
+    app._restart()
+    expect(app.history.size() == depth, "restart on an empty board adds no undo step")
+    app._select(0)
+    app._enter(int(answer[0]))
+    app._select(1)
+    app._enter(int(answer[1]))
+    app._select(5)
+    var chosen: int = app.selected
+    app._restart()
+    expect(app.state["entries"].count(0) == 16, "restart clears every square")
+    expect(not app.undo_button.disabled, "undo is enabled after restart")
+    app._undo()
+    expect(app.state["entries"][0] == answer[0] and app.state["entries"][1] == answer[1],
+        "undo after restart brings back the squares")
+    expect(app.state["entries"].count(0) == 14, "undo after restart restores only the filled squares")
+    expect(app.selected == chosen, "undo after restart restores the selected square")
     app._restart()
     for i in range(16):
         app._select(i)

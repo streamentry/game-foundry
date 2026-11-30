@@ -48,7 +48,7 @@ jobs:
           sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
           godot --version
       - name: Import scene in headless editor
-        run: godot --headless --path games/takuzu-lab --editor --import --quit
+        run: bash tools/godot_import.sh games/takuzu-lab
       - name: Run deterministic game rules tests
         run: godot --headless --path games/takuzu-lab --script res://tests/test_rules.gd
       - name: Validate deterministic generated puzzle uniqueness
@@ -58,7 +58,7 @@ jobs:
       - name: Smoke test playable scene and player flows
         run: godot --headless --path games/takuzu-lab --script res://tests/test_scene.gd
       - name: Import Good Eye scene in headless editor
-        run: godot --headless --path games/good-eye --editor --import --quit
+        run: bash tools/godot_import.sh games/good-eye
       - name: Verify Good Eye geometric clipping and deterministic shapes
         run: godot --headless --path games/good-eye --script res://tests/test_geometry.gd
       - name: Verify Good Eye local progress and daily first-attempt rules
@@ -66,7 +66,7 @@ jobs:
       - name: Smoke test Good Eye scene and first play
         run: godot --headless --path games/good-eye --script res://tests/test_scene.gd
       - name: Import Quiet Shot independently
-        run: godot --headless --path games/quiet-shot --editor --import --quit
+        run: bash tools/godot_import.sh games/quiet-shot
       - name: Validate Quiet Shot physical trajectories and authored boards
         run: godot --headless --path games/quiet-shot --script res://tests/test_ray.gd
       - name: Verify Quiet Shot progression and save recovery
@@ -74,7 +74,7 @@ jobs:
       - name: Smoke test Quiet Shot scene, fire, retry and advance
         run: godot --headless --path games/quiet-shot --script res://tests/test_scene.gd
       - name: Import One Path independently
-        run: godot --headless --path games/one-path --editor --import --quit
+        run: bash tools/godot_import.sh games/one-path
       - name: Validate One Path graph theory and eight original puzzle routes
         run: godot --headless --path games/one-path --script res://tests/test_rules.gd
       - name: Verify One Path save, resume and guarded progression
@@ -82,7 +82,7 @@ jobs:
       - name: Smoke test One Path board, letter controls, undo and advance
         run: godot --headless --path games/one-path --script res://tests/test_scene.gd
       - name: Import Shikaku Garden independent project
-        run: godot --headless --path games/shikaku-garden --editor --import --quit
+        run: bash tools/godot_import.sh games/shikaku-garden
       - name: Verify Shikaku exact-cover uniqueness and rules
         run: godot --headless --path games/shikaku-garden --script res://tests/test_rules.gd
       - name: Verify Shikaku local progress and restoration
@@ -90,7 +90,7 @@ jobs:
       - name: Smoke test Shikaku Garden playable scene and navigation
         run: godot --headless --path games/shikaku-garden --script res://tests/test_scene.gd
       - name: Import Odd Bloom independent project
-        run: godot --headless --path games/odd-bloom --editor --import --quit
+        run: bash tools/godot_import.sh games/odd-bloom
       - name: Verify exactly one structural visual difference per round
         run: godot --headless --path games/odd-bloom --script res://tests/test_patterns.gd
       - name: Verify Odd Bloom first-attempt progression and local save
@@ -98,7 +98,7 @@ jobs:
       - name: Smoke test Odd Bloom round selection and replay
         run: godot --headless --path games/odd-bloom --script res://tests/test_scene.gd
       - name: Import Kakuro Compass independently
-        run: godot --headless --path games/kakuro-compass --editor --import --quit
+        run: bash tools/godot_import.sh games/kakuro-compass
       - name: Verify Kakuro intersections and exact puzzle uniqueness
         run: godot --headless --path games/kakuro-compass --script res://tests/test_rules.gd
       - name: Verify Kakuro entries, local save and progression
@@ -106,7 +106,7 @@ jobs:
       - name: Smoke test Kakuro inspector, keypad, undo and scene
         run: godot --headless --path games/kakuro-compass --script res://tests/test_scene.gd
       - name: Import Quiet Camp independently
-        run: godot --headless --path games/quiet-camp --editor --import --quit
+        run: bash tools/godot_import.sh games/quiet-camp
       - name: Validate Quiet Camp matching, constraints and unique boards
         run: godot --headless --path games/quiet-camp --script res://tests/test_rules.gd
       - name: Verify Quiet Camp local save and progression
@@ -115,7 +115,7 @@ jobs:
         run: godot --headless --path games/quiet-camp --script res://tests/test_scene.gd
 
       - name: Import standalone Futoshiki Terrace
-        run: godot --headless --path games/futoshiki-terrace --editor --import --quit
+        run: bash tools/godot_import.sh games/futoshiki-terrace
       - name: Validate Futoshiki Terrace rules and unique original puzzles
         run: godot --headless --path games/futoshiki-terrace --script res://tests/test_rules.gd
       - name: Verify Futoshiki Terrace save, corruption recovery and progression
@@ -123,7 +123,7 @@ jobs:
       - name: Smoke test Futoshiki Terrace player input, undo and win
         run: godot --headless --path games/futoshiki-terrace --script res://tests/test_scene.gd
       - name: Import standalone Star Atlas
-        run: godot --headless --path games/star-atlas --editor --import --quit
+        run: bash tools/godot_import.sh games/star-atlas
       - name: Validate Star Atlas rules and unique original puzzles
         run: godot --headless --path games/star-atlas --script res://tests/test_rules.gd
       - name: Verify Star Atlas save, corruption recovery and progression
@@ -131,7 +131,7 @@ jobs:
       - name: Smoke test Star Atlas player input, undo and win
         run: godot --headless --path games/star-atlas --script res://tests/test_scene.gd
       - name: Import standalone Bridge Isles
-        run: godot --headless --path games/bridge-isles --editor --import --quit
+        run: bash tools/godot_import.sh games/bridge-isles
       - name: Validate Bridge Isles rules and unique original puzzles
         run: godot --headless --path games/bridge-isles --script res://tests/test_rules.gd
       - name: Verify Bridge Isles save, corruption recovery and progression
@@ -139,7 +139,7 @@ jobs:
       - name: Smoke test Bridge Isles player input, undo and win
         run: godot --headless --path games/bridge-isles --script res://tests/test_scene.gd
       - name: Import standalone Loop Lantern
-        run: godot --headless --path games/loop-lantern --editor --import --quit
+        run: bash tools/godot_import.sh games/loop-lantern
       - name: Validate Loop Lantern rules and unique original puzzles
         run: godot --headless --path games/loop-lantern --script res://tests/test_rules.gd
       - name: Verify Loop Lantern save, corruption recovery and progression
@@ -147,7 +147,7 @@ jobs:
       - name: Smoke test Loop Lantern player input, undo and win
         run: godot --headless --path games/loop-lantern --script res://tests/test_scene.gd
       - name: Import standalone Hitori Grove
-        run: godot --headless --path games/hitori-grove --editor --import --quit
+        run: bash tools/godot_import.sh games/hitori-grove
       - name: Validate Hitori Grove rules and unique original puzzles
         run: godot --headless --path games/hitori-grove --script res://tests/test_rules.gd
       - name: Verify Hitori Grove save, corruption recovery and progression
@@ -155,7 +155,7 @@ jobs:
       - name: Smoke test Hitori Grove player input, undo and win
         run: godot --headless --path games/hitori-grove --script res://tests/test_scene.gd
       - name: Import Nurikabe Bay independent Godot project
-        run: godot --headless --path games/nurikabe-bay --editor --import --quit
+        run: bash tools/godot_import.sh games/nurikabe-bay
       - name: Verify Nurikabe Bay mathematical rules and unique puzzles
         run: godot --headless --path games/nurikabe-bay --script res://tests/test_rules.gd
       - name: Verify Nurikabe Bay safe save and progress
@@ -163,7 +163,7 @@ jobs:
       - name: Smoke test Nurikabe Bay player inputs and win
         run: godot --headless --path games/nurikabe-bay --script res://tests/test_scene.gd
       - name: Import Hidato Walk independent Godot project
-        run: godot --headless --path games/hidato-walk --editor --import --quit
+        run: bash tools/godot_import.sh games/hidato-walk
       - name: Verify Hidato Walk mathematical rules and unique puzzles
         run: godot --headless --path games/hidato-walk --script res://tests/test_rules.gd
       - name: Verify Hidato Walk safe save and progress
@@ -171,7 +171,7 @@ jobs:
       - name: Smoke test Hidato Walk player inputs and win
         run: godot --headless --path games/hidato-walk --script res://tests/test_scene.gd
       - name: Import Skyline Steps independent Godot project
-        run: godot --headless --path games/skyline-steps --editor --import --quit
+        run: bash tools/godot_import.sh games/skyline-steps
       - name: Verify Skyline Steps mathematical rules and unique puzzles
         run: godot --headless --path games/skyline-steps --script res://tests/test_rules.gd
       - name: Verify Skyline Steps safe save and progress
@@ -179,7 +179,7 @@ jobs:
       - name: Smoke test Skyline Steps player inputs and win
         run: godot --headless --path games/skyline-steps --script res://tests/test_scene.gd
       - name: Import Thermometer Studio independent Godot project
-        run: godot --headless --path games/thermometer-studio --editor --import --quit
+        run: bash tools/godot_import.sh games/thermometer-studio
       - name: Verify Thermometer Studio mathematical rules and unique puzzles
         run: godot --headless --path games/thermometer-studio --script res://tests/test_rules.gd
       - name: Verify Thermometer Studio safe save and progress
@@ -187,7 +187,7 @@ jobs:
       - name: Smoke test Thermometer Studio player inputs and win
         run: godot --headless --path games/thermometer-studio --script res://tests/test_scene.gd
       - name: Import Cage Hearth independent Godot project
-        run: godot --headless --path games/cage-hearth --editor --import --quit
+        run: bash tools/godot_import.sh games/cage-hearth
       - name: Verify Cage Hearth mathematical rules and unique puzzles
         run: godot --headless --path games/cage-hearth --script res://tests/test_rules.gd
       - name: Verify Cage Hearth safe save and progress
@@ -195,7 +195,7 @@ jobs:
       - name: Smoke test Cage Hearth player inputs and win
         run: godot --headless --path games/cage-hearth --script res://tests/test_scene.gd
       - name: Import Numberlink Paths independent project
-        run: godot --headless --path games/numberlink-paths --editor --import --quit
+        run: bash tools/godot_import.sh games/numberlink-paths
       - name: Verify Numberlink Paths exact rule and uniqueness tests
         run: godot --headless --path games/numberlink-paths --script res://tests/test_rules.gd
       - name: Verify Numberlink Paths saved progress
@@ -203,7 +203,7 @@ jobs:
       - name: Smoke test Numberlink Paths real UI playthrough
         run: godot --headless --path games/numberlink-paths --script res://tests/test_scene.gd
       - name: Import Kropki Pairs independent project
-        run: godot --headless --path games/kropki-pairs --editor --import --quit
+        run: bash tools/godot_import.sh games/kropki-pairs
       - name: Verify Kropki Pairs exact rule and uniqueness tests
         run: godot --headless --path games/kropki-pairs --script res://tests/test_rules.gd
       - name: Verify Kropki Pairs saved progress
@@ -211,7 +211,7 @@ jobs:
       - name: Smoke test Kropki Pairs real UI playthrough
         run: godot --headless --path games/kropki-pairs --script res://tests/test_scene.gd
       - name: Import Ripple Rooms independent project
-        run: godot --headless --path games/ripple-rooms --editor --import --quit
+        run: bash tools/godot_import.sh games/ripple-rooms
       - name: Verify Ripple Rooms exact rule and uniqueness tests
         run: godot --headless --path games/ripple-rooms --script res://tests/test_rules.gd
       - name: Verify Ripple Rooms saved progress
@@ -219,7 +219,7 @@ jobs:
       - name: Smoke test Ripple Rooms real UI playthrough
         run: godot --headless --path games/ripple-rooms --script res://tests/test_scene.gd
       - name: Import Battleship Harbor independent project
-        run: godot --headless --path games/battleship-harbor --editor --import --quit
+        run: bash tools/godot_import.sh games/battleship-harbor
       - name: Verify Battleship Harbor exact rule and uniqueness tests
         run: godot --headless --path games/battleship-harbor --script res://tests/test_rules.gd
       - name: Verify Battleship Harbor saved progress
@@ -227,7 +227,7 @@ jobs:
       - name: Smoke test Battleship Harbor real UI playthrough
         run: godot --headless --path games/battleship-harbor --script res://tests/test_scene.gd
       - name: Import Kuromasu Windows independent project
-        run: godot --headless --path games/kuromasu-windows --editor --import --quit
+        run: bash tools/godot_import.sh games/kuromasu-windows
       - name: Verify Kuromasu Windows exact rule and uniqueness tests
         run: godot --headless --path games/kuromasu-windows --script res://tests/test_rules.gd
       - name: Verify Kuromasu Windows saved progress
@@ -235,7 +235,7 @@ jobs:
       - name: Smoke test Kuromasu Windows real UI playthrough
         run: godot --headless --path games/kuromasu-windows --script res://tests/test_scene.gd
       - name: Import Renzoku Meadow independent project
-        run: timeout 90s godot --headless --path games/renzoku-meadow --editor --import --quit
+        run: bash tools/godot_import.sh games/renzoku-meadow 90s
       - name: Verify Renzoku Meadow exact rules or authored content
         run: timeout 90s godot --headless --path games/renzoku-meadow --script res://tests/test_rules.gd
       - name: Verify Renzoku Meadow saved progress and recovery
@@ -243,7 +243,7 @@ jobs:
       - name: Smoke test Renzoku Meadow UI playthrough
         run: timeout 30s godot --headless --path games/renzoku-meadow --script res://tests/test_scene.gd
       - name: Import Word Ladder Lane independent project
-        run: timeout 90s godot --headless --path games/word-ladder-lane --editor --import --quit
+        run: bash tools/godot_import.sh games/word-ladder-lane 90s
       - name: Verify Word Ladder Lane exact rules or authored content
         run: timeout 90s godot --headless --path games/word-ladder-lane --script res://tests/test_rules.gd
       - name: Verify Word Ladder Lane saved progress and recovery
@@ -251,7 +251,7 @@ jobs:
       - name: Smoke test Word Ladder Lane UI playthrough
         run: timeout 30s godot --headless --path games/word-ladder-lane --script res://tests/test_scene.gd
       - name: Import Word Square Studio independent project
-        run: timeout 90s godot --headless --path games/word-square-studio --editor --import --quit
+        run: bash tools/godot_import.sh games/word-square-studio 90s
       - name: Verify Word Square Studio exact rules or authored content
         run: timeout 90s godot --headless --path games/word-square-studio --script res://tests/test_rules.gd
       - name: Verify Word Square Studio saved progress and recovery
@@ -259,7 +259,7 @@ jobs:
       - name: Smoke test Word Square Studio UI playthrough
         run: timeout 30s godot --headless --path games/word-square-studio --script res://tests/test_scene.gd
       - name: Import Vowel Garden independent project
-        run: timeout 90s godot --headless --path games/vowel-garden --editor --import --quit
+        run: bash tools/godot_import.sh games/vowel-garden 90s
       - name: Verify Vowel Garden exact rules or authored content
         run: timeout 90s godot --headless --path games/vowel-garden --script res://tests/test_rules.gd
       - name: Verify Vowel Garden saved progress and recovery
@@ -267,7 +267,7 @@ jobs:
       - name: Smoke test Vowel Garden UI playthrough
         run: timeout 30s godot --headless --path games/vowel-garden --script res://tests/test_scene.gd
       - name: Import Word Search Shores independent project
-        run: timeout 90s godot --headless --path games/word-search-shores --editor --import --quit
+        run: bash tools/godot_import.sh games/word-search-shores 90s
       - name: Verify Word Search Shores exact rules or authored content
         run: timeout 90s godot --headless --path games/word-search-shores --script res://tests/test_rules.gd
       - name: Verify Word Search Shores saved progress and recovery
@@ -275,7 +275,7 @@ jobs:
       - name: Smoke test Word Search Shores UI playthrough
         run: timeout 30s godot --headless --path games/word-search-shores --script res://tests/test_scene.gd
       - name: Import Nonogram Canvas independent project
-        run: timeout 90s godot --headless --path games/nonogram-canvas --editor --import --quit
+        run: bash tools/godot_import.sh games/nonogram-canvas 90s
       - name: Verify Nonogram Canvas exact rules or authored content
         run: timeout 90s godot --headless --path games/nonogram-canvas --script res://tests/test_rules.gd
       - name: Verify Nonogram Canvas saved progress and recovery
@@ -283,7 +283,7 @@ jobs:
       - name: Smoke test Nonogram Canvas UI playthrough
         run: timeout 30s godot --headless --path games/nonogram-canvas --script res://tests/test_scene.gd
       - name: Import Akari Evening independent project
-        run: timeout 90s godot --headless --path games/akari-evening --editor --import --quit
+        run: bash tools/godot_import.sh games/akari-evening 90s
       - name: Verify Akari Evening exact rules or authored content
         run: timeout 90s godot --headless --path games/akari-evening --script res://tests/test_rules.gd
       - name: Verify Akari Evening saved progress and recovery
@@ -291,7 +291,7 @@ jobs:
       - name: Smoke test Akari Evening UI playthrough
         run: timeout 30s godot --headless --path games/akari-evening --script res://tests/test_scene.gd
       - name: Import Pipe Garden independent project
-        run: timeout 90s godot --headless --path games/pipe-garden --editor --import --quit
+        run: bash tools/godot_import.sh games/pipe-garden 90s
       - name: Verify Pipe Garden exact rules or authored content
         run: timeout 90s godot --headless --path games/pipe-garden --script res://tests/test_rules.gd
       - name: Verify Pipe Garden saved progress and recovery
@@ -299,7 +299,7 @@ jobs:
       - name: Smoke test Pipe Garden UI playthrough
         run: timeout 30s godot --headless --path games/pipe-garden --script res://tests/test_scene.gd
       - name: Import Sliding Tiles independent project
-        run: timeout 90s godot --headless --path games/sliding-tiles --editor --import --quit
+        run: bash tools/godot_import.sh games/sliding-tiles 90s
       - name: Verify Sliding Tiles exact rules or authored content
         run: timeout 90s godot --headless --path games/sliding-tiles --script res://tests/test_rules.gd
       - name: Verify Sliding Tiles saved progress and recovery
@@ -307,7 +307,7 @@ jobs:
       - name: Smoke test Sliding Tiles UI playthrough
         run: timeout 30s godot --headless --path games/sliding-tiles --script res://tests/test_scene.gd
       - name: Import Number Pyramid independent project
-        run: timeout 90s godot --headless --path games/number-pyramid --editor --import --quit
+        run: bash tools/godot_import.sh games/number-pyramid 90s
       - name: Verify Number Pyramid exact rules or authored content
         run: timeout 90s godot --headless --path games/number-pyramid --script res://tests/test_rules.gd
       - name: Verify Number Pyramid saved progress and recovery

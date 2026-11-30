@@ -31,7 +31,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          timeout 120s godot --headless --path games/heat-run --editor --import --quit
+          bash tools/godot_import.sh games/heat-run 120s
           status=0
           for test in games/heat-run/tests/test_*.gd; do
             name=$(basename "$test")

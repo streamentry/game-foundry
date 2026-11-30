@@ -318,3 +318,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - A saved step-1 or step-2 hint restores and finishes on its stored tile, never a recomputed one. Tests: `HintCarryTests`.
 - **Finding, dropped:** preferring a deducible tile for the hint changes nothing: the old pick already is one in all 45 openings, 1,814 one-tile-off states and 466 hint-walk steps, because local deduction alone fixes every non-anchored tile on every board (272 by the edge, 268 by neighbours). The hint cannot teach a deeper step because the boards hold none.
 - **Finding:** take-turns exists only in the tree puzzles; the water board has no table. Needs a spec, not a 20-minute change.
+
+## Vision run 20261130-2001 (outside the v1 checklist)
+
+- **Finding:** all 276 distinct 4×4 single-stream layouts have exactly one solution and are solved by neighbour deduction alone. None needs a one-tile trial, so depth can't come from more 4×4 stream boards (`StreamCensus`, not wired). Tests: `StreamCensusTests`.
+- Every village choice opens a different next board: 33 pairs over 11 chapters, all differing in starting turns. **Finding, not fixed:** catalog index 3, ShadeTree vs Flowers, is the same puzzle (same layout and protected cell) with a different shuffle. Tests: `ChoiceChangesBoardTests`.
+- Everyone at the take-turns table gets a first move: starts stay within one per seat across 200 seeded sessions with 2,113 resizes, and the next starter is kept whenever their seat remains. Tests: `TableFairnessTests`.
+- Pipe, hint-ring and axle inks stay ≥ 3:1 on the still shade at every mix weight under all four colour-vision simulations (lowest about 3.45:1, SolvedPipe, protanopia). Tests: `StillShadeInkTests`. On-screen look: not checked.
+- The fullest reachable garden exports to 12,865 bytes (1.23% of the 1 MiB cap), imports with the same summary and re-exports byte for byte. Tests: `FullGardenFileTests`. Restore on device: not run.

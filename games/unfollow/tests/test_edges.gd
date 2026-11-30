@@ -15,6 +15,7 @@ func check(condition: bool, label: String) -> void:
 		push_error(label)
 
 func _initialize() -> void:
+	TranslationServer.set_locale("en")  # tests assert English text
 	call_deferred("run_checks")
 
 func scripted_direction(frame: int) -> Vector2:

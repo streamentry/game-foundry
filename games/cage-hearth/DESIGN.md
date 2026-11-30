@@ -91,15 +91,22 @@ Text scales with the system setting; do not shrink critical type to fit.
 ## 6. States
 
 - **Idle:** empty cell on its cage tint, with a faint drawn dot grid (`ink` at 30 %, no glyph); the tint shows membership.
-- **Cage outline:** one 4 px `cage_line` outline runs around each cage on the sides that border
-  another cage or the board edge. Squares inside a cage have no borders between them, so the
-  outline reads as one continuous shape. Cage groups are therefore distinguishable in grayscale
-  by outline alone, and the target (for example `6×`) sits in the top-left square of its cage.
+- **Cage outline:** one 4 px outline runs around each cage on the sides that border another cage
+  or the board edge, drawn in `ink_muted`. Squares inside a cage have no borders between them,
+  so the outline reads as one continuous shape. Cage groups are therefore distinguishable in
+  grayscale by outline alone, and the target (for example `6×`) sits in the top-left square.
 - **Selected:** `selected` fill with a 3 px inner `ink` frame inset in the square. The frame is a
   different shape from a cage outline, so selection never reads as a cage edge.
+- **Related / peer highlight:** the selected square's cage draws its outline in full `ink`
+  instead of `ink_muted` (fill and outline shape unchanged). Spoken descriptions add ", in the
+  selected cage" and, when the cage clue is satisfied, ", met".
 - **Fixed clue:** keeps its cage tint and outline, disabled; a selected fixed clue uses `fixed`.
-- **Conflict:** the new entry that repeats a row or column value, or breaks a cage total, shows
-  the `error` status line; the entered cell shakes once (only when the conflict is new).
+- **Clash:** a square holding a number that repeats in its row or column, or sits in a cage that
+  cannot meet its clue, gets a 3 px `error` frame on all sides of the square (a shape the cage
+  outline never makes) and ", clashes" in its spoken name; the status line names the first
+  problem (for example "Two 3s in row 2.").
+- **Conflict:** the new entry that creates a clash shows the `error` status line; the entered
+  cell shakes once (only when the conflict is new).
 - **Completed cage:** the cage seal sweep (see §7); the status line names it.
 - **Solved:** the status line reads "A complete little mosaic!"; all cells sweep and a restrained
   ember tile burst plays from the board center.
@@ -227,6 +234,8 @@ Board 1 has one tag (`add`) and is the easiest board by score. Each later board 
 
 **Difficulty score (solver effort).** A row-major backtracking search fills cells 0–15 in order, trying values 1–4. A value is legal when it repeats nothing in its row or column and, if it completes a cage, that cage holds. Each legal placement counts one node. The search runs over the whole board with no early stop. The score is the node count. `difficulty()` in the generator and `tests/test_breathers.gd` compute the same count.
 
+**Deduction path (G3).** `scripts/deduce.gd` solves a board without guessing: candidates 1–4 per square, removing digits already in the row or column and digits the square's cage could not use with its other squares' candidates, then placing one naked single or hidden single (row or column) at a time. `tests/test_deduce.gd` checks that every placed digit matches the reference solution. On 2026-11-30, **120 of 130** boards solve this way; boards 35, 56, 77, 92, 101, 109, 112, 115, 119 and 126 stall and need a stronger step (for example a pair, or a cage combination across two lines). They are still unique by the brute-force check. The test fails if fewer than 120 solve.
+
 **Breathers.** Boards 9, 18, 27, …, 126 (14 of them, one per 9 boards). Each one scores below the mean of the four boards before it and below the board after it, and sits in its window (9k − 1 to 9k + 1). Checked by `tests/test_breathers.gd`, which also requires board 1 to be among the three easiest.
 
 | Breather | Score | Mean of previous four | Next board |
@@ -272,7 +281,8 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint on the same board. The first press changes nothing: a wrong number is pointed out first; otherwise the empty square with the fewest numbers still allowed by its row, column and cage is chosen, and its cage is named ("Look at the cage marked 6× in the top row…"). The second press fills that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key (`_level_key()`); daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 130)`. `_enter_daily` copies the journey state and plays the daily board in that copy. Previous and Next are disabled while it is open, `_save` writes only the journey copy, and **Back to my boards** (`_leave_daily`) restores the journey board with its unlocked boards unchanged. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; `_set_entry` resets `unlocked` to the journey value, so a daily board never unlocks journey boards. The streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 130)` once per journey board, and a new milestone line is added to the solve message. The line under the heading (`badge_label`) shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 130 boards (Every Board). Daily solves do not count toward badges.
-- **Known gap (G4):** Undo restores the squares, not the unlocked count, the streak or a badge. So undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` starts each random board with at most 14 of its 16 squares correct, so none of its 1,000 moves completes a board and it does not reach this case. Undo also does not restore the selected square. Not changed here.
+- **Undo and Restart (G4):** each undo step stores the squares and the selected square, so Undo brings both back. Restart is one undoable step (a board that is already empty adds no step); changing board or opening Today's board starts a fresh history. Undo does not restore the unlocked count, the streak or a badge: undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` runs 1,000 seeded moves with Restart mixed in (about 1 in 15) and compares state, undo depth and selection after every undo; it starts each board with at most 14 correct squares, so no move completes a board.
+- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
 
 ## Events
 

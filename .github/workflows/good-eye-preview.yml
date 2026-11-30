@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/good-eye --editor --import --quit
+          bash tools/godot_import.sh games/good-eye
           godot --headless --path games/good-eye --script res://tests/test_geometry.gd
           godot --headless --path games/good-eye --script res://tests/test_state.gd
           godot --headless --path games/good-eye --script res://tests/test_scene.gd
