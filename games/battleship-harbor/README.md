@@ -6,7 +6,7 @@
 
 Find a fleet of exactly one length-3, one length-2, and one single-cell ship on a 5×5 chart, with no ship touching another even diagonally and exact line totals.
 
-**Controls:** Tap a square ship → optional water note → blank; current/target row and column totals remain visible; only six ship cells need placing. Includes **60 original 5×5 unique fleet layouts**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Controls:** Tap a square ship → optional water note → blank; current/target row and column totals remain visible; only six ship cells need placing. Includes **150 original 5×5 unique fleet layouts**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 

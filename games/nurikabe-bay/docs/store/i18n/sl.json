@@ -4,5 +4,5 @@
   "subtitle": "Otoki in morske uganke",
   "keywords": "otoki,morje,kopno,povezano,logika,številke,mreža,uganka,voda",
   "short_description": "Razvrsti mrežo 4×4–6×6 na morje in točno velike otoke.",
-  "description": "Vsako polje mreže 4×4–6×6 označi kot morje ali kopno. Vsak oštevilčeni otok ima točno toliko polj, kolikor kaže številka, in vsebuje en namig; morje tvori eno povezano celoto, noben blok 2×2 pa ne sme biti samo morje.\n\nTapni prazno polje, da preklapljaš med morjem, kopnom in praznim poljem. Polja z namigi so fiksna.\n\n60 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
+  "description": "Vsako polje mreže 4×4–6×6 označi kot morje ali kopno. Vsak oštevilčeni otok ima točno toliko polj, kolikor kaže številka, in vsebuje en namig; morje tvori eno povezano celoto, noben blok 2×2 pa ne sme biti samo morje.\n\nTapni prazno polje, da preklapljaš med morjem, kopnom in praznim poljem. Polja z namigi so fiksna.\n\n100 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
 }

@@ -1,12 +1,19 @@
 extends Control
 ## Word ladder: choose one-letter-step words from the shown cards to reach the goal.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const SETTINGS_PATH:String="user://settings.json"
-const TITLE:String="Word Ladder Lane"
+const TITLE:String="Word Ladder Lane" # z4: not ui
 # Palette matched to icon.png: warm brown ground, wooden rails, cream tiles, gold change.
 const GROUND:Color=Color("#66401F")
 const RAIL:Color=Color("#C68B4F")
@@ -22,6 +29,11 @@ const SECONDARY:Color=Color("#84592F")
 const TILE_SIZE:Vector2=Vector2(64,68)
 
 var state:Dictionary={}
+## The saved journey while today's board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state:Dictionary={}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note:String=""
 var level:Dictionary={}
 var history:Array=[]
 var motion:=Motion.new()
@@ -34,11 +46,16 @@ var choices:GridContainer
 var choice_buttons:Dictionary={}
 var reduce_toggle:CheckButton
 var heading:Label
+var chapter_label:Label
+var badge_label:Label
+var daily_button:Button
+var daily_label:Label
 var status_label:Label
 var guidance:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -48,6 +65,8 @@ func _ready()->void:
     _build_ui()
     _load_settings()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _label(message:String,px:int,color:Color=SURFACE,weight_bold:bool=false)->Label:
     var item:=Label.new()
@@ -93,7 +112,7 @@ func _button(message:String,callback:Callable,variant:String="secondary")->Butto
     item.custom_minimum_size=Vector2(0,58)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",19)
-    item.accessibility_name=message
+    item.accessibility_name=tr(message)
     _style(item,variant)
     item.pressed.connect(callback)
     return item
@@ -112,7 +131,7 @@ func _row()->HBoxContainer:
 
 func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     var tile:=PanelContainer.new()
-    tile.custom_minimum_size=TILE_SIZE
+    tile.custom_minimum_size=Vector2(40,TILE_SIZE.y)
     tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
     var shape:=StyleBoxFlat.new()
@@ -136,9 +155,8 @@ func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
 func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
-    var tag:=_label(caption,13,SURFACE_ALT,true)
-    tag.custom_minimum_size=Vector2(56,0)
-    tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+    var tag:=_label(caption,16,SURFACE_ALT,true)
+    tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     row.add_child(tag)
     var tiles:Array=[]
@@ -148,7 +166,7 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
         var tile:=_tile(letter,changed,empty)
         row.add_child(tile)
         tiles.append(tile)
-    row.accessibility_name="%s %s"%[caption,word if not empty else "not filled yet"]
+    row.accessibility_name="%s %s"%[caption,word if not empty else tr("not filled yet")]
     shown_words.add_child(row)
     return tiles
 
@@ -162,6 +180,7 @@ func _build_ui()->void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
     var margin:=MarginContainer.new()
     scroll.add_child(margin)
@@ -176,6 +195,10 @@ func _build_ui()->void:
     column.add_child(_label("Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.",16))
     heading=_label("",16,SURFACE,true)
     column.add_child(heading)
+    chapter_label=_label("",16,SURFACE_ALT)
+    column.add_child(chapter_label)
+    badge_label=_label("",16,SURFACE)
+    column.add_child(badge_label)
     board_box=PanelContainer.new()
     var frame:=StyleBoxFlat.new()
     frame.bg_color=FRAME
@@ -209,6 +232,9 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     commands.add_child(undo_button)
     commands.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one step.")
+    commands.add_child(hint_button)
     column.add_child(commands)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -216,11 +242,16 @@ func _build_ui()->void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label=_label("",16,SURFACE_ALT)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.custom_minimum_size=Vector2(0,48)
-    reduce_toggle.accessibility_name="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
     reduce_toggle.add_theme_font_size_override("font_size",17)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
         reduce_toggle.add_theme_color_override(mode,SURFACE)
@@ -255,6 +286,8 @@ func _on_reduce_toggled(on:bool)->void:
 func _load_level(direction:int=0)->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    solve_note=""
+    HintLog.reset_pending()
     _refresh()
     _stagger_board()
     if direction!=0:motion.slide_swap(board_box,direction)
@@ -272,16 +305,76 @@ func _choose(index:int)->void:
         motion.shake(board_box)
         return
     if choice_buttons.has(index):motion.press(choice_buttons[index])
+    var was_solved:bool=Rules.complete(level,state["entries"])
     history.append(state["entries"].duplicate())
     if history.size()>32:history.pop_front()
     if not Progress.update(state,position,index):
         history.pop_back()
         motion.shake(board_box)
         return
+    if _in_daily():state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level,state["entries"]):_on_solved()
     _save()
     _refresh()
     _pop_row(position)
     if Rules.complete(level,state["entries"]):_celebrate()
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved()->void:
+    solve_note=""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        var board:int=int(state["level"])+1
+        var parts:PackedStringArray=[]
+        if Chapters.is_last_in_chapter(board,Factory.COUNT):
+            parts.append(tr("Chapter complete: %s.")%Chapters.name_of(board))
+        var badge:String=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        if badge!="":parts.append(badge)
+        solve_note=" ".join(parts)
+
+func _in_daily()->bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key()->String:
+    if _in_daily():return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily()->void:
+    if _in_daily():_leave_daily()
+    else:_enter_daily()
+
+func _enter_daily()->void:
+    journey_state=state.duplicate(true)
+    state=state.duplicate(true)
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    Progress.set_level(state,index)
+    state["entries"]=_restored_entries(index)
+    _load_level()
+    _save()   # today's board is open: a closed app comes back to it
+
+## Today's saved entries when they belong to this board and pass the save check.
+## The probe copy only raises the daily copy's unlocked count for that check; the
+## journey's unlocked count is never taken from the daily copy.
+func _restored_entries(index:int)->Array:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if not saved.is_empty():
+        var probe:Dictionary=saved.duplicate()
+        probe["unlocked"]=index+1
+        var checked:Dictionary=Progress.validated(probe)
+        if int(checked["level"])==index:
+            return (checked["entries"] as Array).duplicate()
+    return Rules.blank(Factory.make(index))
+
+func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
+    state=journey_state
+    journey_state={}
+    _load_level()
 
 func _pop_row(position:int)->void:
     # ladder_rows[0] is START, so entry `position` lives in row position+1.
@@ -294,6 +387,24 @@ func _celebrate()->void:
     motion.sweep(cells,ACCENT)
     motion.celebrate(self,board_box.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
 
+## Hint: the first press points at a mistake or at the letter to change next;
+## the second press on the same board plays one step through the normal card choice.
+func _hint()->void:
+    var key:=_level_key()
+    var hint:Dictionary=Hints.next_hint(level,state["entries"])
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        _choose(int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+        return
+    status_label.text=str(hint["text"])
+    Feedback.play("tap",self)
+    if not hint["cells"].is_empty():
+        var row:Array=ladder_rows[int(hint["cells"][0])+1]
+        for i in hint["area"]:
+            motion.pulse(row[int(i)],0.08)
+
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
@@ -302,19 +413,20 @@ func _undo()->void:
 
 func _restart()->void:
     history.clear()
+    HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
     _refresh()
     _stagger_board()
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if _in_daily() or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level(1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if _in_daily() or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level(-1)
@@ -325,7 +437,16 @@ func _clear(node:Node)->void:
         child.queue_free()
 
 func _refresh()->void:
-    heading.text="CHALLENGE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if _in_daily():
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
+        chapter_label.text=""
+        chapter_label.visible=false
+    else:
+        heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
+    _refresh_badges()
+    _refresh_daily()
     _clear(shown_words)
     _clear(choices)
     choice_buttons.clear()
@@ -340,11 +461,11 @@ func _refresh()->void:
         if value>0:
             filled+=1
             var word:String=str(level["words"][value-1])
-            ladder_rows.append(_word_row("STEP %d"%(id+1),word,previous,false))
+            ladder_rows.append(_word_row(tr("STEP %d")%(id+1),word,previous,false))
             previous=word
         else:
-            ladder_rows.append(_word_row("STEP %d"%(id+1),"",previous,true))
-    guidance.text="%d/%d moves used. The gold letter is the one that changed."%[filled,int(level["moves"])]
+            ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
+    guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
     var allowed:Array=Rules.options(level,state["entries"])
     for id in allowed:
         var label:String=str(level["words"][int(id)-1])
@@ -352,22 +473,51 @@ func _refresh()->void:
         choices.add_child(button)
         choice_buttons[int(id)]=button
     if allowed.is_empty() and not Rules.complete(level,state["entries"]):
-        guidance.text+="\nNo legal continuation. Undo your last choice."
+        guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
-    if Rules.complete(level,state["entries"]):
-        status_label.text="Solved! "+status_label.text
-    next_button.disabled=not Progress.can_advance(state)
-    prev_button.disabled=int(state["level"])==0
+    var key:=_level_key()
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved:
+        status_label.text=tr("Solved! %s")%status_label.text
+        if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
+        if solve_note!="":status_label.text+=" "+solve_note
+    hint_button.disabled=solved
+    next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    prev_button.disabled=_in_daily() or int(state["level"])==0
     undo_button.disabled=history.is_empty()
 
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges()->void:
+    var parts:PackedStringArray=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    badge_label.text="  •  ".join(parts)
+
+func _refresh_daily()->void:
+    var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")
+    daily_button.text=caption
+    daily_button.accessibility_name=caption
+    daily_label.text=Daily.status_text(Daily.today())
+
+## Board content on screen that is not UI text: the board name and its word cards.
+func localization_exempt()->Array:
+    var out:Array=[]
+    if level.is_empty():return out
+    for item in [level.get("name",""),level.get("start",""),level.get("goal","")]+level.get("words",[]):
+        if str(item)!="":out.append(str(item))
+    return out
+
 func _save()->void:
-    if not Progress.save(state):push_warning(TITLE+" failed to save progress locally.")
+    if _in_daily() and not DailyBoard.save(Daily.today(),true,state):
+        push_warning(TITLE+" could not save today's board.")
+    var saved:Dictionary=journey_state if _in_daily() else state
+    if not Progress.save(saved):push_warning(TITLE+" failed to save progress locally.")
 
 func _share()->void:
-    var message:String=TITLE+": can you solve challenge %d?"%(int(state["level"])+1)
+    var message:String=tr("%s: can you solve challenge %d?")%[TITLE,int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=tr("Challenge text prepared where clipboard access allows.")

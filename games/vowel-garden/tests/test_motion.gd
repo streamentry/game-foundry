@@ -1,6 +1,7 @@
 extends SceneTree
 const Motion=preload("res://scripts/motion.gd")
 const Progress=preload("res://scripts/progress.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
 var checks:int=0
 var failures:int=0
 
@@ -25,6 +26,7 @@ func _wait_ms(ms:int)->void:
         await process_frame
 
 func _run()->void:
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var packed:PackedScene=load("res://scenes/main.tscn")

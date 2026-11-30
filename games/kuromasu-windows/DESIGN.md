@@ -46,7 +46,7 @@ a dot, clues show their number, and violations show a sentence in the status lin
 | Role | Size | Weight |
 | --- | --- | --- |
 | Title (puzzle line "See around the corners.") | 28 | 700 |
-| Heading (PUZZLE n OF 60 • name) | 16 | 600 |
+| Heading (PUZZLE n OF 110 • name) | 16 | 600 |
 | Body and rules | 15 | 400 |
 | Status line | 15 | 600 |
 | Button label | 16 | 600 |
@@ -125,7 +125,7 @@ Game state updates before any motion starts; animations only follow.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Possible future opt-in tick on a tap; not tested.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** 48 px minimum targets (54 px buttons, 76 px cells); contrast
   table above; no timers; color never the only cue; accessibility names on every cell
   ("Row r, column c, fixed/editable, state"); keyboard and gamepad focus ring on every button;
@@ -148,3 +148,125 @@ Game state updates before any motion starts; animations only follow.
 6. Every button and cell can be reached with keyboard or gamepad focus; focus ring visible.
 7. No overflow or clipped text at 320, 375, 414 px widths; no horizontal scroll.
 8. Headless tests pass: rules, progress, scene and motion.
+
+## Sound and haptics
+
+- **Voice:** glass bell in E major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Kuromasu Windows gives an adult who enjoys exact logic a calm window puzzle with one answer per board, no timer and no account, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 4 to 7 squares a side, numbers show how far each window sees
+        |
+        v
+decide: shade or keep white? black squares may not touch, white must connect,
+        and each number counts the white squares it can see, including itself
+        |
+        v
+act: tap a blank square (black -> white -> unknown), or Hint, Undo, Restart
+        |
+        v
+feedback: the tapped square flicks; a black next to black shakes and the status
+          line names the clash; a count that disagrees is named in words
+        |
+        v
+solve: every rule holds on the board  --> sweep, celebration, badge line updates
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+110 authored boards, read from `scripts/level_factory.gd`. The three rules (no two black squares share an edge, white stays connected, each number sees exactly its count) never change. Each board has exactly one solution (checked by `tests/test_levels.gd` and the solver in `tools/levelgen/kuromasu-windows.py`, which also writes the file).
+
+Size bands run in ascending order, one band per size:
+
+| Boards | Size | Clues per board | Clues ÷ squares | What is new |
+| --- | --- | --- | --- | --- |
+| 1–20 | 4×4 | 6–8 | 0.38–0.50 | Teaching range. Board 1 has no idea beyond the three rules. |
+| 21–50 | 5×5 | 8–12 | 0.32–0.48 | 5×5 first appears at board 21. |
+| 51–85 | 6×6 | 11–15 | 0.31–0.42 | 6×6 first appears at board 51. |
+| 86–110 | 7×7 | 13–19 | 0.27–0.39 | 7×7 first appears at board 86. |
+
+**Ideas (L5, G6).** An idea is a rule the board's unique solution needs, a clue type, a density or a board size. `scripts/level_plan.gd` `ideas_in()` computes each board's ideas from its size and clues, with the same solver as the generator. A rule idea is set when the solver with that rule switched off finds more than one answer. Eleven ideas, one introduced per board at most:
+
+| Board | Idea introduced | Meaning |
+| --- | --- | --- |
+| 2 | clue2 | a clue of 2 (both neighbours are forced) |
+| 10 | corner | a clue in a corner square |
+| 16 | dense | half or more of the squares carry a clue |
+| 21 | size5 | the 5×5 board |
+| 31 | no_touch | black squares may not touch; the solution needs this rule |
+| 41 | big_clue | a clue of n + 2 or more (a long sight line) |
+| 51 | size6 | the 6×6 board |
+| 62 | full_cross | a clue that sees its whole row and column (no black needed in its cross) |
+| 74 | connected | white squares must form one region; the solution needs this rule |
+| 86 | size7 | the 7×7 board |
+| 98 | sparse | 30% or fewer of the squares carry a clue |
+
+- Board 1 (Pale Pane, 4×4) has no idea. Board 1 has the fewest ideas of any board.
+- "A clue that sees exactly its line" and "a clue at maximum reach" are one idea here: every square's maximum reach is its whole row and column, so a clue equal to 2n − 1 is both. Merged, not counted twice.
+- Gaps between introductions: 8, 6, 5, 10, 10, 10, 11, 12, 12, 12. The largest is 12 and the last idea arrives at board 98 (N − 12). `tests/test_level_plan.gd` checks these rules, and the generator checks them too.
+- **Introduce → test → combine:** each new idea is used on the next board in 10 of 11 cases; sparse is used on board 100, since board 99 is a breather. Later boards mix earlier ideas.
+- Dense boards exist only on 4×4 and 5×5, sparse boards mostly on 7×7, and full crosses need a clue of n + 2 or more, which is why big_clue is introduced first. These placements follow the boards each idea can appear on.
+
+**Breathers (L6).** Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99 and 108 are breathers, one in each window 8–10, 17–19, …, 107–109. Difficulty is solver effort: `difficulty()` in `tools/levelgen/kuromasu-windows.py` counts the legal partial placements of a row-major backtracking search over the whole board (clue cells fixed white, black refused beside black, a placement kept when every clue in its row or column can still reach its count; no early stop). A breather scores below the mean of the up to four same-band boards before it and below the next board. Scores: 9 = 12, 18 = 12, 27 = 14, 36 = 14, 45 = 13, 54 = 21, 63 = 21, 72 = 22, 81 = 22, 90 = 35, 99 = 35, 108 = 35. Board 1 scores 12 and is among the three easiest; the schedule keeps every later board at or above that score. `tests/test_breathers.gd` recomputes every score in GDScript and checks each window.
+
+- **Names:** 110 names, all distinct (counted from `scripts/level_factory.gd`), 8 to 19 characters, drawn from window, light and garden words.
+- **Original boards:** the six boards from the 60-board round are candidates in the generator, but none is in the 110-board schedule.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 20 | 2 | 40 min |
+| 5×5 | 30 | 4 | 120 min |
+| 6×6 | 35 | 7 | 245 min |
+| 7×7 | 25 | 10 | 250 min |
+| **Total** | **110** | | **655 min ≈ 10.9 hours** |
+
+The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). The runway is 55 minutes (9%) over that target. At 15 minutes a day, the 110 boards last about 44 days. Today's board draws from the same 110, so it adds no new content.
+
+## Content pipeline (L8)
+
+New boards: `python3 tools/levelgen/kuromasu-windows.py --fresh SEED [--count 20] [--out PATH]`. It uses the same board builder and checks as the shipped set (unique solution re-proven, canonical duplicates against shipped and earlier boards rejected), skips any board equal to a shipped one, and writes nothing under `games/`; `--out PATH` writes JSON to that path only. The last line is `FRESH kuromasu-windows seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, with exit 0 only when made equals verified equals N. Fresh boards are not placed on the idea schedule, and their names ("Fresh 5x5 001") are placeholders for the content team.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong mark is pointed out first; otherwise a clue whose sight line is full (the next square must be black) or whose open squares all have to be white is named; then a white square beside a black one; last, the clue with the fewest open squares. The second press on the same board fills in that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 110)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day. The daily board's marks are kept only for the session (as in Star Atlas); the solve itself is saved in `user://daily.json`.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 110)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 110 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct squares committed (leaving at least two open), so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the move that completes a board; `_refresh()` shows the solve message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: mistake, nudge or reveal. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+

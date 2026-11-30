@@ -99,7 +99,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
 | U1 | SHIP | Safe area respected | Nothing important under the notch, Dynamic Island, rounded corners or home indicator; background may bleed. | `test_safe_area.gd` + screenshots on a notched device. |
-| U2 | SHIP | Text ≥ 16 px (canvas units at 414 px width) everywhere | All labels, clues and digits are 16 px or larger; key text 18 px+. | Font-size grep; screenshots. |
+| U2 | SHIP | Text ≥ 16 px (canvas units at 414 px width) everywhere | All labels, clues and digits are 16 px or larger; key text 18 px+. | `tests/test_text_size.gd` in every game walks the real scene at 390 pt and fails on any text control under 16 px or any horizontal scroll; screenshots. |
 | U3 | SHIP | Touch targets ≥ 44 pt | Every interactive element is at least 44 × 44 pt, with spacing so neighbors are not hit by mistake. | Layout test; cell size printed per board size. |
 | U4 | SHIP | Contrast | Text and key symbols ≥ 4.5:1 against their background (3:1 for large text and icons). | Contrast script on the palette. |
 | U5 | SHIP | Works at every size we ship | No clipping or overlap at 375×667, 414×896, largest iPhone, and (if supported) iPad and landscape; 150% system text if supported. | Size-sweep screenshots. |
@@ -238,8 +238,9 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 
 Honest snapshot so the checklist is used, not admired:
 
-- **Passing today:** 60 verified levels per game with no duplicates (L1–L4); safe-area insets in code (U1, code half); text ≥ 16 px (U2); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
-- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
+- **Re-scored 2026-11-30 (r2, after the level round, QA pass 2, localization, screen review and monkey test):** 58 of 98 checks pass in all 33 Godot games, 4 more pass in code pending a phone or players (S2 sound, S3 haptics, P1 low storage, G7 board times), 1 is partly met (L7 runway, needs measured solve times), 2 fail (R2 Apple recording, Z3 native translation review) and 32 need people, devices or the account owner. 728/728 test files pass; 30-minute monkey test 33/33 clean.
+- **Partly met:** L7 runway — 25 journeys reach about 10 hours at unmeasured per-board estimates; Hitori Grove, Sliding Tiles, Numberlink Paths, Vowel Garden, Word Search Shores and Word Ladder Lane fall 0.1–1.7 h short, and Good Eye (6.7 h) and Odd Bloom (3.3 h) rely on an endless Practice mode.
+- **Still failing:** the Apple review recording (R2) and native review of the 76 store translations (Z3); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
 
 ## Sources
 

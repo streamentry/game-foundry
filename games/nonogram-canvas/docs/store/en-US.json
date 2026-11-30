@@ -8,7 +8,7 @@
   "apple": {
     "name": "Nonogram Canvas",
     "subtitle": "Reveal the picture",
-    "description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n130 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "picross,griddler,hanjie,paint by numbers,picture,pixel,logic,grid,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/nonogram-canvas/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Nonogram Canvas",
     "short_description": "Use row and column clues to reveal a hidden 5×5–6×6 picture.",
-    "full_description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n130 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/nonogram-canvas/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

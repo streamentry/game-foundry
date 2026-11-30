@@ -2,6 +2,11 @@ extends RefCounted
 ## Euler trails: every EDGE exactly once. Vertices may be revisited;
 ## crossings without vertices are never graph junctions.
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func _edge_key(a: int, b: int) -> String:
     return "%d:%d" % [mini(a, b), maxi(a, b)]
 
@@ -70,26 +75,26 @@ static func graph_valid(level: Dictionary) -> bool:
 
 static func attempt(level: Dictionary, path: Array, node: int) -> Dictionary:
     if node < 0 or node >= level["nodes"].size():
-        return {"ok": false, "message": "That dot is outside the board."}
+        return {"ok": false, "message": _t("That dot is outside the board.")}
     if path.is_empty():
         var odd: Array = odd_vertices(level)
         if odd.size() == 2 and node not in odd:
-            return {"ok": false, "message": "Start at one of the highlighted end dots."}
+            return {"ok": false, "message": _t("Start at one of the highlighted end dots.")}
         path.append(node)
-        return {"ok": true, "message": "First dot selected."}
+        return {"ok": true, "message": _t("First dot selected.")}
     if complete(level, path):
-        return {"ok": false, "message": "Complete! Go to the next board."}
+        return {"ok": false, "message": _t("Complete! Go to the next board.")}
     var current: int = path[path.size() - 1]
     if not _has_edge(level, current, node):
-        return {"ok": false, "message": "No connection from this dot to that one."}
+        return {"ok": false, "message": _t("No connection from this dot to that one.")}
     if _used(path, current, node):
-        return {"ok": false, "message": "That line has already been used. Try another."}
+        return {"ok": false, "message": _t("That line has already been used. Try another.")}
     path.append(node)
     if complete(level, path):
-        return {"ok": true, "message": "Every line connected exactly once!"}
+        return {"ok": true, "message": _t("Every line connected exactly once!")}
     if available(level, path).is_empty():
-        return {"ok": true, "message": "Dead end: Undo a step and try another route."}
-    return {"ok": true, "message": "Nice. Choose your next connected dot."}
+        return {"ok": true, "message": _t("Dead end: Undo a step and try another route.")}
+    return {"ok": true, "message": _t("Nice. Choose your next connected dot.")}
 
 
 static func available(level: Dictionary, path: Array) -> Array:

@@ -1,5 +1,32 @@
 # Nonogram Canvas — visual and interaction system v0.2
 
+## Promise
+
+A calm, offline picture-cross: you work out a small picture from its row and column numbers and watch it appear, with no timer, account or ads. For adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+ read clues (runs of filled squares in each row and column)
+      |
+      v
+ decide: which line is forced? (Hint shows the line; the board does not change)
+      |
+      v
+ act: tap a square (filled -> crossed empty -> unknown), Undo, Restart, Next
+      |
+      v
+ feedback: the square pops; a line that matches its clue sweeps once;
+           "n/10 clue lines match" (n/12 on 6x6) updates
+      |
+      v
+ solve: every line matches -> "Picture revealed!", burst, then the streak
+           (Today's board) or badge line (journey)
+      |
+      v
+ next: the next unlocked board, or Back to my boards   ----> read clues
+```
+
 ## 1. Positioning and emotional promise
 
 A quiet picture-cross for competent adults: you deduce a small picture from its row and column numbers and watch it appear. The promise is calm certainty. Every line you finish is confirmed in place, and nothing punishes a wrong mark, so exploring stays cheap. No health, memory or cognitive claims.
@@ -45,14 +72,14 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | --- | --- | --- | --- |
 | Eyebrow | 14 | regular | `ink_muted`, uppercase |
 | Title | 28 | regular | "Let the picture appear." |
-| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 60 • name` |
+| Heading (puzzle name) | 16 | regular | `PUZZLE n OF 130 • name` |
 | Body / status | 15 | regular | instructions and status |
 | Button label | 17 | regular | min height 54 |
 | Caption | 14 | regular | tap rule, footer |
 | Clue number | 16 | regular | fits three numbers in 48 px (6×6) and 55 px (5×5) |
 | Cell glyph | 22 | regular | ■ × · on 55 px (5×5) or 48 px (6×6) squares |
 
-Type is never below 14 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
+Type is never below 16 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
 
 ## 4. Spacing and layout
 
@@ -106,9 +133,9 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped, none planned for v0.2. Any future haptic would fire only on solved and only with a settings toggle.
+- **Haptics:** light patterns for tap, place, mistakes and solve, with a Vibration switch; see § Sound and haptics.
 - **Sound:** none.
-- **Accessibility checklist:** every square has an `accessibility_name` with row, column and glyph state; all controls have focus rings; touch targets ≥48 px; type ≥14 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
+- **Accessibility checklist:** every square has an `accessibility_name` with row, column and state in words ("filled", "crossed empty", "unknown"); all controls have focus rings; touch targets ≥48 px; type ≥16 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
 - **Icon:** keep the icon as-is (coral tiles, cream card, slate ground). The palette above is its in-game counterpart; do not change the icon files.
 - **Screenshots (store, later):** initial board with clue headers; a legal intermediate state with crossed squares; a line-locked state showing the count; the solved state with "Picture revealed!".
 
@@ -122,3 +149,95 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 6. Focus ring visible on every button and square when navigated by keyboard.
 7. Every text pair in section 2 still meets its ratio after any color change (recompute).
 8. Headless tests (`test_rules`, `test_progress`, `test_scene`, `test_motion`) exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
+
+## Level plan
+
+Source: `scripts/level_data.gd`, 130 boards in play order, written by `python3 tools/levelgen/nonogram-canvas.py --write`. Boards 1–60 are 5×5, boards 61–130 are 6×6. Every board has exactly one solution, and line logic alone solves it (no guessing; the hint solver finishes every board, so every reveal has a line reason). No two boards match under rotation or reflection; names are distinct (`tests/test_levels.gd`, `tests/test_level_symmetry.gd`).
+
+**Pool and selection.** The generator checks about 146 candidate 5×5 pictures and 133 candidate 6×6 pictures (unique, line-solvable, distinct) and chooses 130 with a seeded search over plans (deterministic: the same command gives the same file). Board 1 is the easiest board that uses only the core idea.
+
+**Ideas.** An idea is what a board asks the player to handle. `scripts/level_plan.gd` `ideas_in()` derives the tags from each board's clues (and solution, for corner and hollow); `tools/levelgen/nonogram-canvas.py` `tags_of()` is the same rule set. Line logic is the core: `overlap` is board 1's only idea, and full lines and two-block lines are part of it, not separate ideas. The 13 ideas arrive at a fixed 9–10 board grid from board 10 to board 118:
+
+| Board | Idea introduced | Meaning |
+| --- | --- | --- |
+| 1 | overlap | Flag — core line logic: a clue alone fixes some filled squares (full lines included) |
+| 10 | dense | Spade — 60 % or more filled |
+| 19 | long_block | Stairs — a block of four or more squares |
+| 28 | edge_filled | Saucepan — an end square fixed by a clue that is not a full line |
+| 37 | three_block | Cactus Small — a line with three blocks |
+| 46 | zero_line | Hat Small — an empty line (clue 0, shown as "0") |
+| 55 | sparse | Exclaim — 30 % or less filled |
+| 61 | size6 | Balloon Pair — first 6×6 board |
+| 73 | wide_block | Cloud Six — a block of five or more squares |
+| 85 | paired_blocks | Rose — a line with two blocks of two or more |
+| 97 | several_rounds | Fish — line logic needs three passes |
+| 109 | corner | Snowman — a corner square filled (6×6 only) |
+| 118 | hollow | Hot Cocoa — the centre squares empty |
+
+Gaps between introductions: 9, 9, 9, 9, 9, 9, 6, 12, 12, 12, 12, 9 boards. Each introduced idea is used again on later boards (test, then combine). Boards between introductions use only ideas already seen.
+
+**Breathers.** Boards 9, 18, 27, …, 126 each score lower than the mean of the 4 boards before them in the same size band and lower than the board after. Score = size × 1000 + line rounds × 100 + clue runs + 20 × ideas (lower is easier). The per-idea term is new this round: without it, five boards with empty or long lines are easier than any line-logic-only board, so board 1 could not be among the three easiest.
+
+| Position | Score | Same-band prior-4 mean | Next board |
+| --- | --- | --- | --- |
+| 9 | 5130 | 5182 | 5250 |
+| 18 | 5154 | 5231 | 5170 |
+| 27 | 5150 | 5236 | 5254 |
+| 36 | 5150 | 5242 | 5172 |
+| 45 | 5152 | 5184 | 5174 |
+| 54 | 5169 | 5190 | 5186 |
+| 63 | 6194 | 6255 | 6275 |
+| 72 | 6192 | 6290 | 6273 |
+| 81 | 6194 | 6277 | 6292 |
+| 90 | 6216 | 6264 | 6277 |
+| 99 | 6216 | 6319 | 6310 |
+| 108 | 6152 | 6308 | 6214 |
+| 117 | 6192 | 6224 | 6379 |
+| 126 | 6192 | 6243 | 6200 |
+
+**Not done: 7×7.** `rules.gd` caps boards at 6×6 and the layout (`main.gd` `_cell_px`) gives 48 px squares. A 7×7 board needs 44 px squares, a narrower clue column and clue stacks of up to three numbers at 16 px, which is a layout change in the shared display code. Not attempted this round.
+
+## Content runway
+
+- Estimates, not measured: 3 minutes per 5×5 board and 6 minutes per 6×6 board. 60 × 3 + 70 × 6 = 180 + 420 = 600 minutes, about 10 hours.
+- Checklist target: 10 hours at 15 minutes a day. **Met on the estimate**, not measured.
+
+## Content pipeline (L8)
+
+New boards: `python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count 20] [--out PATH]`. Fresh boards come from `RESERVE_PICTURES` in the generator: 16 hand-drawn 5x5 and 16 hand-drawn 6x6 pictures, each with its own Title Case name (for example "Dinner Fork", "Fire Hydrant"). They are drawn in an order shuffled by SEED, and no squares are flipped. Each picture must pass the same checks as the shipped set: playable, a unique solution by exhaustive search, line-logic solvable, distinct under symmetry from every shipped picture, and the stored-board verification. A picture that fails any check is skipped, and a picture whose name matches a shipped board is refused at start-up. The command writes nothing under `games/`; `--out PATH` writes JSON to that path only. The last line is `FRESH nonogram-canvas seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, with exit 0 only when made equals verified equals N. The reserve pictures are not art-reviewed; review them before use. Adding more reserve pictures is the way to get more fresh boards.
+
+## Hints, daily board and badges
+
+- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). Every board is finished by line logic, so every reveal names a line and its clue.
+- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 130)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 130 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
+
+## Events
+
+The game collects no analytics and sends no events off the device. Measurement uses App Store Connect and Play Console reports only. The points where each checklist event happens in code:
+
+| Event | Where |
+|---|---|
+| First launch | `_ready()` in `scripts/main.gd`; `Progress.load_saved()` returns a fresh state when `user://nonogram_canvas_v1.json` does not exist (`scripts/progress.gd`) |
+| Level start | `_load_level()` in `scripts/main.gd`, called on launch, Next, Previous and Today's board |
+| Level solve | `_set_entry()`: the board changes from unsolved to solved, then `_record_solve()` |
+| Level quit | Not implemented. The game saves after every change (`_save()` in `_set_entry`, `_undo`, `_restart`, `_next`, `_previous`); there is no quit event |
+| Hint | `_hint()`, through `HintLog.step()` (nudge or reveal) |
+| Daily play | `_daily_pressed()` on entering Today's board; `Daily.record_solve` in `_record_solve()` on a daily solve |
+
+## Sound and haptics
+
+- **Voice:** soft piano in D♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

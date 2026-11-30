@@ -12,7 +12,7 @@ func expect(ok: bool, message: String) -> void:
 
 func _initialize() -> void:
     expect(Factory.COUNT >= 50, "at least 50 levels (have %d)" % Factory.COUNT)
-    expect(Factory.COUNT == 60, "brief target is 60 levels (have %d)" % Factory.COUNT)
+    expect(Factory.COUNT == 110, "brief target is 110 levels (have %d)" % Factory.COUNT)
     expect(Factory.FIXTURES.size() == Factory.COUNT, "FIXTURES matches COUNT")
     var names: Dictionary = {}
     var layouts: Dictionary = {}

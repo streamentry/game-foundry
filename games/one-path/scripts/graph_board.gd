@@ -17,12 +17,31 @@ const HINT = Color("#2A6F68")
 var graph: Dictionary = {}
 var path: Array = []
 var _last_hover: int = -1
+var hint_nodes: Array = []
+var hint_edge: Array = []
 
 
 func show_graph(new_graph: Dictionary, new_path: Array) -> void:
     graph = new_graph
     path = new_path.duplicate()
     _last_hover = -1
+    hint_nodes = []
+    hint_edge = []
+    queue_redraw()
+
+
+## Hint highlight: rings around the named dots and a teal line between hint_edge's two dots.
+func show_hint(nodes: Array, edge: Array) -> void:
+    hint_nodes = nodes.duplicate()
+    hint_edge = edge.duplicate()
+    queue_redraw()
+
+
+func clear_hint() -> void:
+    if hint_nodes.is_empty() and hint_edge.is_empty():
+        return
+    hint_nodes = []
+    hint_edge = []
     queue_redraw()
 
 
@@ -62,6 +81,9 @@ func _draw() -> void:
         var used: bool = _edge_used(edge[0], edge[1])
         draw_line(_point(graph["nodes"][edge[0]]), _point(graph["nodes"][edge[1]]),
             TRAIL if used else OUTLINE, 7.0 if used else 4.0, true)
+    if hint_edge.size() == 2:
+        draw_line(_point(graph["nodes"][hint_edge[0]]), _point(graph["nodes"][hint_edge[1]]),
+            HINT, 10.0, true)
 
     var endpoints: Array = Rules.odd_vertices(graph)
     var current: int = int(path[path.size() - 1]) if not path.is_empty() else -1
@@ -73,11 +95,19 @@ func _draw() -> void:
         var is_current: bool = i == current
         draw_circle(center, 22.0 if is_current else 20.0, INK)
         draw_circle(center, 17.0 if is_current else 16.0, CURRENT if is_current else WARM)
+        # Shape cues, so the current and start dots differ by more than colour:
+        # the current dot has an outer ring; the start dot has a square frame.
+        if is_current:
+            draw_arc(center, 29.0, 0.0, TAU, 48, INK, 2.5, true)
+        if not path.is_empty() and i == int(path[0]):
+            draw_rect(Rect2(center - Vector2.ONE * 26.0, Vector2.ONE * 52.0), INK, false, 3.0)
         var label: String = char(65 + i)
         var font: Font = ThemeDB.fallback_font
         var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19)
         draw_string(font, center + Vector2(-text_size.x / 2.0, text_size.y / 3.0), label,
             HORIZONTAL_ALIGNMENT_LEFT, -1, 19, WHITE if is_current else INK)
+    for hint_index in hint_nodes:
+        draw_arc(_point(graph["nodes"][int(hint_index)]), 30.0, 0.0, TAU, 48, HINT, 4.0, true)
 
 
 func _select_nearest(at: Vector2) -> void:

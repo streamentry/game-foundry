@@ -128,16 +128,20 @@ static func complete(level: Dictionary, entries: Array) -> bool:
             return false
     return true
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All %d pairs joined, every square covered. Solved!" % pair_count(level)
+        return _t("All %d pairs joined, every square covered. Solved!") % pair_count(level)
     var known: Dictionary = endpoint_map(level)
     for index in range(entries.size()):
         if int(entries[index]) == 0:
             continue
         if _degree(entries, index) > (1 if known.has(index) else 2):
-            return "A route branches or loops back into an endpoint. Clear a square."
-    return "Join each pair with one route. Cover every square without branches."
+            return _t("A route branches or loops back into an endpoint. Clear a square.")
+    return _t("Join each pair with one route. Cover every square without branches.")
 
 ## Read-only queries for feedback (motion and conflict colour). They never change
 ## what counts as a solution; `complete` and `status` remain the only verdicts.

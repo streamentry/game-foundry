@@ -85,7 +85,7 @@ completed garden is a sentence plus the progress line.
   focus 3 px `accent` ring; disabled `surface_alt` at 55% alpha with `ink_muted` text.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", 48 px minimum height,
   `ink` text, placed under the controls.
-- **Status banner:** `ink` text on `bg`, 15 px, one line of current feedback. Errors use the
+- **Status banner:** `ink` text on `bg`, 16 px, one line of current feedback. Errors use the
   words "does not"/"overlaps" so the cue reads without colour.
 
 ## 6. States
@@ -93,10 +93,10 @@ completed garden is a sentence plus the progress line.
 | State | Visual | Text cue |
 | --- | --- | --- |
 | Idle | white cell, grid stroke | none |
-| Selected (first corner) | `accent` fill, white digit, 3 px border | "First corner selected…" |
+| Selected (first corner) | `accent` fill, white digit, 3 px border, and a dot after the number (or alone on an empty cell) | "First corner selected…"; accessibility name "selected first corner" |
 | Related / peer | no peer highlight in v0.2 (intentionally not added) | — |
 | Conflict (invalid bed) | cell shakes; status text names the rule | "That area overlaps…", "Every rectangle needs exactly one number.", etc. |
-| Covered bed | bed colour fill | progress line "N of M squares filled" |
+| Covered bed | bed colour fill, 3 px ink outline on the bed's outer edges (inner edges open), so two neighbouring beds with the same colour still read as two shapes | progress line "N of M squares filled"; accessibility name "covered" |
 | Completed bed | sweep glow across the bed's cells | "A good rectangle…" |
 | Solved garden | sweep across all cells, celebration burst, status line | "Beautifully done. Every square is covered." |
 
@@ -128,7 +128,7 @@ is read on launch and applied the moment the toggle changes.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Any future haptic must be tied to the same events and be optional.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:**
   - touch targets ≥ 48 px; two-tap corners instead of drag precision;
@@ -156,3 +156,137 @@ is read on launch and applied the moment the toggle changes.
 6. Contrast of every text token pair stays ≥ 4.5:1 after any colour change.
 7. Motion never exceeds three flashes per second and never animates layout-bound properties.
 8. Each palette token above is the only colour source; no inline colours are added outside tokens.
+
+## Promise
+
+Adults 40+ get a quiet logic puzzle in which every number earns its own rectangular bed: the
+rules are fair, there is no clock, and the board always says why a move is not allowed.
+Primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+read garden (size, numbers, beds already placed)
+  -> decide which number to close next (Hint shows where to look)
+  -> act: tap corner A, then the opposite corner B
+  -> feedback: accepted -> bed sweeps, "A good rectangle..."
+               rejected -> cells shake, status names the rule (overlap, no number, wrong area)
+  -> solve: every number has its bed -> celebration, "Beautifully done", badge line
+  -> next: Next garden (journey) or Today's board
+```
+
+Undo and Restart work at any point. Undo returns the exact previous state: the board, a pending
+first corner, and the unlocked-garden count (up to 64 steps per garden). Restart clears the
+undo history. A rejected second tap changes nothing.
+
+## Level plan
+
+Source: `scripts/level_factory.gd`, 100 gardens with 100 distinct names (9 to 15 characters), sides
+4 to 7, written by `tools/levelgen/shikaku-garden.py --write`. No two gardens are the same under
+rotation or reflection (`tests/test_level_symmetry.gd`). Each garden's ideas are computed from its
+size and clues by `ideas_in()` in `scripts/level_plan.gd` (mirrored by `tags_of()` in the generator)
+and checked by `tests/test_level_plan.gd`.
+
+- **Core (garden 1).** Each rectangle holds one number, and its area equals that number. Garden 1 is
+  4x4 with numbers 2 and 6 only, and uses no other idea.
+- **Idea schedule.** A garden uses only the ideas introduced so far; each new idea is introduced
+  once, then reused on the next boards, then mixed with earlier ideas.
+
+| Garden | Idea introduced | What the player meets |
+| --- | --- | --- |
+| 1 | core | 4x4 with numbers 2 and 6 |
+| 4 | strip | a number of 3, 5 or 7: only a straight strip covers it |
+| 10 | 5x5 | the first 5x5 garden |
+| 19 | 6x6 | the first 6x6 garden |
+| 28 | square | a square number: 4, 9, 16, 25, 36 or 49 |
+| 37 | large | a number of 8 or more |
+| 46 | 7x7 | the first 7x7 garden |
+| 55 | corner | a number on a corner square |
+| 66 | only one | a number with exactly one rectangle it can take |
+| 77 | elimination | a rectangle forced once other numbers' rectangles are ruled out |
+| 88 | many | ten or more numbers on one garden |
+
+  The gaps between introductions are 6, 9, 9, 9, 9, 9, 9, 11, 11 and 11 gardens; the last idea
+  arrives at garden 88 (at or after N - 12 = 88). The strip idea comes before 5x5 because every
+  5x5 and 7x7 garden needs an odd area, which is a strip, square or large number. The size ideas
+  come early so that most gardens are 6x6 or 7x7 (the runway below).
+- **Breathers.** Gardens 8, 17, 27, 36, 44, 54, 63, 72, 81, 90 and 99 (one in each window 9k-1 to
+  9k+1; a breather is never the last garden of its band, so 18 and 45 are not used). Each is below the mean of the up to four same-band gardens before it and below the next
+  garden. Difficulty score: the number of rectangle placements a full exact-cover search tries,
+  choosing the open number with the fewest legal rectangles, ties to the lower number (`difficulty()`
+  in `tools/levelgen/shikaku-garden.py`, counted again in `tests/test_breathers.gd`). Breathers score
+  5 to 9; the mean of the four same-band gardens before them runs from 6.25 to 15.5.
+- **Band order.** Sizes ascend: 4x4 gardens 1 to 9, 5x5 gardens 10 to 18, 6x6 gardens 19 to 45,
+  7x7 gardens 46 to 100. A breather is never the last garden of its band.
+- **Gap to fix in content, not in play.** If the 40+ playtest finds the 17 to 30 band too steep, check
+  the breathers at gardens 17 and 27 first, then add a breather with fewer numbers rather than changing
+  these levels.
+
+## Content runway
+
+Estimates are **unmeasured**; they are a planning guess per board size: 4x4 about 3 min, 5x5 about
+3 min, 6x6 about 5 min, 7x7 about 8 min.
+
+- 9 x 3 + 9 x 3 + 27 x 5 + 55 x 8 = 629 min, about **10.5 hours** for 100 gardens. This meets
+  the target of about 600 min.
+  Solving and playtesting will show whether the estimates hold.
+
+## Hints, daily board and badges
+
+- **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses per step. The first press nudges
+  without changing the board: a wrong bed is pointed out, otherwise the number with the fewest beds
+  that can still fit is named and its area highlighted. The second press reveals that one bed through
+  the same placement path as a tap, so Undo takes it back. Hints are free and unlimited. Reveals are
+  counted per garden and shown as "Solved with N hints." Nothing is scored or penalised.
+- **Today's board.** `Daily.index_for(today, COUNT)` (100) picks one garden for everyone on that date. Pressing
+  **Today's board** saves the journey in `journey_state` and plays a copy of the state. Nothing is
+  written to the journey while the daily board is open, and placing rectangles does not unlock
+  gardens. **Back to my boards** returns to the journey garden. A daily solve calls
+  `Daily.record_solve`, which feeds the streak (one missed day is forgiven). The label shows
+  `Daily.status_text`. Hints on the daily board use the key `daily-YYYY-MM-DD`.
+- **Badges.** Each journey solve calls `Milestones.record` with the garden index. Badges come at 10,
+  25 and 50 solved gardens and at all 100 ("Every Board"). The line under the heading joins
+  `badges_text` and `next_text` with "  •  ", and refreshes on every solve and garden change. A new
+  badge adds one line to the solve message.
+
+## Events
+
+Measured by store reports only. The game sends no analytics events and makes no network calls
+(the web share link is text, not a request). Store measurement uses App Store Connect and Play
+Console reports.
+
+| Event | Where in code | Notes |
+| --- | --- | --- |
+| First launch | `main.gd` `_ready()` with no `user://shikaku_garden_v1.json` | Fresh save created on first change |
+| Level start | `main.gd` `_load_puzzle()` (called from `_ready`, `_next`, `_previous`, `_enter_daily`, `_leave_daily`) | Journey or daily board |
+| Level solve | `main.gd` `_place()`, then `_on_solved()` when the board first becomes complete | Journey: `Milestones.record`; daily: `Daily.record_solve` |
+| Level quit | No handler. `_save()` runs after every change, so progress survives an exit | Not measured in-app |
+| Hint | `main.gd` `_hint()` via `HintLog.step` returning "nudge" or "reveal" | Reveals counted per garden |
+| Daily play | `main.gd` `_enter_daily()` (Today's board press) | Solve recorded in `_on_solved()` |
+
+## Sound and haptics
+
+- **Voice:** wooden marimba in A major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/shikaku-garden.py --fresh 777 --count 20` makes 20 new boards from seed 777 with the
+generator's own pools and checks (exactly one solution by exhaustive search, no single-square rectangles,
+no symmetry duplicates). Boards equal to a shipped board are rejected, nothing is
+written under `games/`, and `--out PATH` writes JSON only to a path the caller gives. The fresh boards take
+names from the 17 spare entries of `NAME_POOL`; boards past those carry no name. The last line of the run is
+`FRESH shikaku-garden seed=777 made=20 verified=20 shipped_duplicates=0 seconds=96.6`; the exit code is 0 only
+when made == verified == count. The default run (no `--fresh`) still writes the same `level_factory.gd`.

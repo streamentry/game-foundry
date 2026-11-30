@@ -105,7 +105,7 @@ Timings use the shared `motion.gd` module without change.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped; no vibration is planned for the first build.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** squares carry row/column/state accessibility names; buttons are 48 px or more; focus ring on every control with contrast partner; reduce-motion toggle; no timer; state never color-only; text reflows.
 - **Icon:** deep blue sea field with warm sand islands and a single large numeral, matching the palette above. Do not add copied iconography.
 - **Screenshots (planned):** untouched numbered shore; an island reaching its number mid-sweep; a 2×2 conflict message; the solved bay.
@@ -118,3 +118,132 @@ Timings use the shared `motion.gd` module without change.
 4. Every tile remains readable at 414 × 896 with no clipped text, in both states of the reduce-motion toggle.
 5. Focus ring is visible on sea squares (white) and on sand or white squares (accent) when navigating with a keyboard.
 6. Physical-phone checks (VoiceOver, device safe areas, 200% text) are **not yet done**; they require real hardware.
+
+## Sound and haptics
+
+- **Voice:** kalimba in D♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Nurikabe Bay gives players 100 solver-checked island puzzles with no timer and no penalty, so adults 40+ who enjoy careful reasoning can solve one calm bay at a time (adults 40+; primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+ read the board (numbers fixed, rules line)
+        |
+        v
+ decide one square: sea, island, or leave it blank
+        |  tap (cycles sea -> island -> blank; Undo steps back)
+        v
+ feedback: count line, rule message, or a sweep when an island reaches its number
+        |
+        v
+ solved? --no--> read the board again   (Hint: nudge, then reveal one square)
+        |
+       yes
+        v
+ "Solved!" + hint note + badge line + streak line --> Next bay, or Today's board
+```
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (100 fixtures), written by `python3 tools/levelgen/nurikabe-bay.py --write`
+(seed 20261129, deterministic). The generator proves each board has exactly one solution, rejects
+boards equal under the 8 rotations and reflections, and runs the idea-plan and breather checks
+before writing. Tests re-check every board.
+
+| Bays | Board | Clues per board | Island squares | Solver score |
+|---|---|---|---|---|
+| 1–27 | 4×4 | 2–3 | 5–6 | 21–126 |
+| 28–63 | 5×5 | 4–5 | 9–10 | 33–292 |
+| 64–100 | 6×6 | 5–6 | 12–16 | 41–1858 |
+
+- **Ideas, one at a time (QA L5, G6).** An idea is either a solving technique a board *requires*
+  (the deduction solver cannot finish the board without it) or a visible feature (board size, a clue
+  of 1, many islands, a dense answer, a big clue). `scripts/level_plan.gd` computes each board's tags
+  from its clues; `tests/test_level_plan.gd` checks that board 1 uses only the core, each board adds
+  at most one new idea, a new idea arrives every 12 boards, and the last one lands at board 88 or later.
+  The schedule is fixed in the generator (`FORCED`):
+
+| Bay | Idea | Meaning |
+|---|---|---|
+| 1 | `core` | the basic island rule (finished islands, one open neighbour, exact fit, no 2×2 sea, connected sea) |
+| 4 | `ones` | a clue of 1: a one-square island |
+| 16 | `reach` | a square no numbered island can reach is sea |
+| 28 | `size5` | a 5×5 bay |
+| 40 | `many` | five or more numbered islands |
+| 52 | `between` | a square touching two different islands is sea |
+| 64 | `size6` | a 6×6 bay |
+| 76 | `dense` | the answer is at least 42% island |
+| 88 | `big` | a clue of 6 or more |
+
+  "Many islands" follows the 5×5 bay because most 5×5 and 6×6 boards have five or more islands.
+  Six of the nine ideas are used again on one of the next two bays (a preference, not a check).
+- **Breathers (QA L6)** at bays 9, 18, 26, 36, 45, 54, 62, 72, 81, 90 and 99 (26 and 62 move one bay
+  earlier because 27 and 63 end a size band). Difficulty score = solver effort: the search nodes of
+  the full exhaustive solver search (row-major, land before sea, each partial board checked by the
+  rules, no early stop), the same count as `difficulty()` in the generator and `tests/test_breathers.gd`.
+  Each breather scores below the mean of up to four earlier boards in its band and below the next board:
+  - bay 9 Gannet Point: 21 (next 48)
+  - bay 18 Ash Harbor: 33 (next 63)
+  - bay 26 Skiff Cove: 57 (next 126)
+  - bay 36 Sunken Dune: 33 (next 62)
+  - bay 45 Boathouse Reach: 51 (next 88)
+  - bay 54 Lamp Isle: 72 (next 145)
+  - bay 62 Lark Reach: 101 (next 292)
+  - bay 72 Gull Crossing: 41 (next 198)
+  - bay 81 Frost Reach: 140 (next 351)
+  - bay 90 Willowmere: 227 (next 714)
+  - bay 99 Lugger Harbor: 474 (next 1858)
+
+  Between breathers the pick rises gently through the band's pool. The score is a solver-effort
+  proxy, not playtest data.
+- **Names:** 100 distinct names (shores, bays, islands), checked by `tests/test_levels.gd`.
+- **Duplicates:** `tests/test_level_symmetry.gd` checks the 100 boards under the 8 rotations and
+  reflections. All 100 are distinct.
+
+## Content runway
+
+Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 min per bay.
+
+- 27 × 2 min + 36 × 5 min + 37 × 10 min = 604 min, about **10.1 hours** of content, meeting the
+  L7 target of 10 hours at 15 min per day.
+- Today's board repeats bays from the same 100, so it adds no new content.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/nurikabe-bay.py --fresh 20261201 --count 20` makes 20 new bays from a seed the shipped set does not use. Each bay passes the same checks as the shipped bays (the deduction rules decide every square, and the solution is the only one), and any bay equal to a shipped one up to symmetry is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH nurikabe-bay seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=103.1`. The generator exits 0 only when made = verified = count. It uses a small pool (4,000 seeds per size) and does not follow the idea schedule. Names come from the existing name lists, minus the shipped names.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a mistake is named first ("This sea square is part of an island"). Otherwise the first press nudges toward the next forced square (a numbered island with one open square left, a square no island can reach, and so on). A second press on the same board fills in that one square through the normal undoable tap. Hints are free and unlimited. The count of reveals is kept per bay on the device and shown as "Solved with N hints." after the solve, never scored.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd`): the same bay for everyone on a given date, from `Daily.index_for`. Pressing **Today's board** swaps to that bay on a copy of the journey save; the journey save is never written while it is open. **Back to my boards** returns to the journey bay with its saved position and unlocks unchanged. Hints on today's board use the key `daily-YYYY-MM-DD`. A solve calls `Daily.record_solve` and updates the status line ("Today's board is solved." plus a streak after two days). One missed day keeps the streak; two or more restart it. A daily solve earns no journey badge.
+- **Badges** (`scripts/milestones.gd`): each journey bay solved counts once. Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and all 100 (Every Board). The line under the heading shows earned badges and the next goal, for example "9 more boards to the First Ten badge."
+- **Undo** also takes back the unlock of a bay that the undone move solved, so Next never skips an unsolved bay.
+
+## Events
+
+The checklist events, with where each happens in code. Nothing is sent anywhere. The game collects no analytics; measurement uses App Store Connect and Play Console reports.
+
+| Event | Where in code | Notes |
+|---|---|---|
+| First launch | `scripts/progress.gd` `load_saved()` returns `fresh()` when no save file exists | Inferred from the missing save file; no separate flag. |
+| Level start | `scripts/main.gd` `_load_level()` | Runs on launch, Next, Previous, Today's board and Back to my boards. |
+| Level solve | `scripts/main.gd` `_set_entry()` through `_record_solve()` | Fires only on the move that first completes the board. |
+| Level quit | not instrumented | No quit hook; the last `_save()` is the only record. |
+| Hint | `scripts/main.gd` `_hint()` | Covers the nudge and the reveal, keyed by bay or by the daily key. |
+| Daily play | `scripts/main.gd` `_start_daily()` | Opening today's board. The solve is `Daily.record_solve`. |
+

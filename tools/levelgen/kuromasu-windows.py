@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate and verify the Kuromasu Windows boards (levels 1..60).
+"""Generate and verify the Kuromasu Windows boards (levels 1..110).
 
-Stdlib only and deterministic: one fixed seed plus a per-level seed drive every
-board, so the same command always prints the same GDScript. Levels 1..6 are the
-original boards and are copied verbatim; levels 7..60 are generated here.
+Stdlib only and deterministic: one fixed seed drives the candidate pools and the
+schedule, so the same command always prints the same GDScript. Every board comes from
+a candidate pool (the six original boards are candidates too); schedule() places one
+board per slot so that the idea schedule (DESIGN.md § Level plan) holds.
 
 Board model (matches games/kuromasu-windows/scripts/rules.gd):
   * square grid of side n (4..7), cells p = row * n + col
@@ -13,24 +14,43 @@ Board model (matches games/kuromasu-windows/scripts/rules.gd):
     counted left, right, up and down until a black square or the edge
 
 Uniqueness is proven by an exhaustive row-major backtracking solver over every
-black/white assignment. Pruning only uses decided cells (adjacent blacks, and
-the lower/upper bound of each sight line through a changed cell), so it never
-discards a valid answer. The solver stops after two answers, so a board is
-accepted only when it reports exactly one answer and that answer is the
-generated solution.
+black/white assignment. Pruning only uses decided cells, so it never discards a valid
+answer. The solver stops after two answers, so a board is accepted only when it
+reports exactly one answer and that answer is the generated solution.
+
+Ideas (scripts/level_plan.gd ideas_in must agree with ideas() here): a board's tags are
+computed from its clues and its size. A rule tag (no_touch, connected) is set when the
+solver with that rule switched off finds more than one solution, so the rule is needed.
+
+Schedule (QA checklist L5, G6, L6, L7): board 1 has no tags; each board adds at most
+one tag the player has not met; a new tag arrives at least every MAX_GAP boards and
+the last one falls at or after board N - MAX_GAP; breathers sit at 9, 18, ..., 108 and
+score below the mean of up to four same-band boards before them and below the next board.
 
 Usage:
-  python3 tools/levelgen/kuromasu-windows.py > games/kuromasu-windows/scripts/level_factory.gd
-The summary (sizes, clue counts, solver effort) goes to stderr.
+  python3 tools/levelgen/kuromasu-windows.py                      (prints the factory to stdout)
+  python3 tools/levelgen/kuromasu-windows.py --write               (writes scripts/level_factory.gd)
+  python3 tools/levelgen/kuromasu-windows.py --fresh SEED [--count N] [--out PATH]
+      (QA checklist L8) makes N new boards (default 20) from SEED with the same board
+      builder and checks, skipping any board equal to a shipped one. It writes nothing
+      under games/; --out PATH writes the boards as JSON to that path only. Fresh boards
+      are not placed on the idea schedule. Final line: FRESH kuromasu-windows seed=...
+The summary (idea schedule, scores, sizes) goes to stderr.
 """
+import argparse
+import json
 import random
 import sys
 import time
+from pathlib import Path
+from typing import NamedTuple
 
+ROOT = Path(__file__).resolve().parents[2]
 SEED = 20261129
-TOTAL_LEVELS = 60
+TOTAL_LEVELS = 110
+MAX_GAP = 12
 
-# Levels 1..6: original boards, kept exactly as they were in level_factory.gd.
+# Original boards (4x4). They are candidates in the pool like any other board.
 # "solution" is a bit mask: bit p set means black (shaded), clear means white.
 EXISTING = [
     ("Quiet Sight", [[1, 7], [4, 3], [5, 5], [9, 6], [11, 5]], 33088),
@@ -41,47 +61,112 @@ EXISTING = [
     ("Evening Light", [[1, 2], [14, 4], [15, 2]], 10276),
 ]
 
-# Ramp: new boards per side, smallest first. 6 existing 4x4 + 8 + 16 + 17 + 13.
-# Side 7 is the largest that keeps cells at or above 44 px on a 414-px screen
-# (main.gd computes the cell side from the board side).
-PLAN = [(4, 8), (5, 16), (6, 17), (7, 13)]
+# Generated boards per side (the six existing boards are 4x4 and count toward that band).
+SIZE_PLAN = {4: 14, 5: 30, 6: 35, 7: 25}
+BAND = {4: len(EXISTING) + SIZE_PLAN[4], 5: SIZE_PLAN[5], 6: SIZE_PLAN[6], 7: SIZE_PLAN[7]}
+# Candidates generated per side before scheduling. More candidates give the scheduler room.
+POOL = {4: 1200, 5: 1000, 6: 800, 7: 400}
 
-# Clue density window (clued white squares as a fraction of all white squares),
-# easing from generous to sparse across each side's block.
+# Clue density window (clued white squares as a fraction of all white squares).
 CLUE_DENSITY = {4: (0.72, 0.55), 5: (0.62, 0.46), 6: (0.56, 0.42), 7: (0.52, 0.38)}
 
 # Black-square density window per side.
 BLACK_DENSITY = {4: (0.25, 0.40), 5: (0.25, 0.38), 6: (0.25, 0.36), 7: (0.24, 0.34)}
 
-# Original names in the game's tone (windows, light, sight, rooms). Checked for
-# uniqueness against each other and against the existing names.
+# Density tags, as a fraction of all cells that carry a clue.
+SPARSE_MAX = 0.30
+DENSE_MIN = 0.50
+
+# Idea schedule: the board where each idea first appears. A size tag arrives with the first
+# board of its size band; the others are placed where a board can carry them alone
+# (dense boards exist only on 4x4 and 5x5, sparse ones on 7x7, connected and big clues on 6x6).
+INTRO_TAGS = {
+    2: "clue2",
+    10: "corner",
+    16: "dense",
+    21: "size5",
+    31: "no_touch",
+    41: "big_clue",
+    51: "size6",
+    62: "full_cross",  # a full cross always needs a clue of n + 2 or more, so big_clue comes first
+    74: "connected",
+    86: "size7",
+    98: "sparse",
+}
+INTRO_SLOTS = sorted(INTRO_TAGS)
+SIZE_TAG = {5: "size5", 6: "size6", 7: "size7"}
+
+IDEA_NAMES = {
+    "size5": "the 5 by 5 board",
+    "size6": "the 6 by 6 board",
+    "size7": "the 7 by 7 board",
+    "clue2": "a clue of 2 (both neighbours of its cell are forced)",
+    "big_clue": "a clue of n + 2 or more (a long sight line)",
+    "corner": "a clue in a corner square",
+    "full_cross": "a clue that sees its whole row and column (no black needed)",
+    "no_touch": "black squares may not touch (the solution needs this rule)",
+    "connected": "white squares must form one region (the solution needs this rule)",
+    "sparse": "few starting clues (30% or fewer of the cells)",
+    "dense": "many starting clues (half or more of the cells)",
+}
+
+# 1-based board numbers that must be breathers (QA checklist L6).
+BREATHERS = list(range(9, TOTAL_LEVELS - 1, 9))
+BREATHER_SET = set(BREATHERS)
+FACTORY = ROOT / "games" / "kuromasu-windows" / "scripts" / "level_factory.gd"
+FACTORY_MARKER = "const FIXTURES:Array="
+
+# Original names in the game's tone. Checked for uniqueness against each other.
 NAMES = {
     4: [
         "Pale Pane", "Afternoon Frame", "Corner Glass", "Half Shutter",
         "Hallway Light", "Open Ledge", "Sill and Shade", "Dusk Casement",
+        "North Pane", "Shutter Pair", "Quiet Ledge", "Narrow Glass",
+        "Second Pane", "Frosted Corner", "Lamp Sill", "Glazed Nook",
+        "Shadow Casement", "Window Ledge", "Evening Pane", "Little Shutter",
     ],
     5: [
         "Mirror Lane", "Blue Hour Pane", "Quiet Corridor", "Lamp Across Street",
         "Tall Windows", "Staircase Light", "Rain on Glass", "Garden Gate View",
         "Night Shutter", "Morning Sill", "Glass Alley", "Long Sightline",
         "Courtyard Window", "Stone Facade", "Lantern Terrace", "Shuttered Attic",
+        "Cobble Lane Window", "Quiet Balcony View", "Harbour Shutter", "Garden Sightline",
+        "Skylight Row", "Iron Balustrade", "Stairwell Glass", "Corner Terrace",
+        "Old Market Panes", "Shuttered Lane", "Hilltop Glazing", "Twin Casements",
+        "Parlour Window", "Chapel Glass",
     ],
     6: [
         "Balcony Count", "Terrace Watch", "Hidden Lounge", "Second Floor",
         "Tiled Balcony", "Porch Lantern", "Study Window", "Market Facade",
         "Hall of Panes", "Slate Roof", "Neighbor Lights", "Carriage House",
         "Seaside Glazing", "Orchard Windows", "Brass Frame", "Attic Light",
-        "Tower Room",
+        "Tower Room", "Lantern Gallery", "Upper Terrace", "Gable Windows",
+        "Arcade Light", "Veranda Count", "Clockhouse Panes", "Harbor Gallery",
+        "Rooftop Sightline", "Mezzanine Glass", "Painted Shutters", "Courtyard Count",
+        "Garden Pavilion", "Ivy Facade", "Copper Roof Windows", "Ferry House Lights",
+        "Bell Tower Glass", "Square Lodge", "Linen House Panes",
     ],
     7: [
         "Grand Hall Windows", "Cathedral Glass", "Long Gallery", "Observatory",
         "Watchtower", "Harbor Lights", "Panorama", "Lighthouse Keep",
         "Glasshouse", "Skylight Court", "Moonlit Facade", "Final Vista",
-        "Window Garden",
+        "Window Garden", "Crystal Atrium", "Sunroom Panorama", "Glass Tower",
+        "High Gallery", "Vaulted Hall", "Winter Garden Glass", "Beacon Window",
+        "Dome Lights", "Parade Facade", "Mirror Hall", "Clearview Court",
+        "Northern Vista",
     ],
 }
 
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+class Candidate(NamedTuple):
+    n: int
+    clues: dict
+    mask: int
+    tags: frozenset
+    score: int
+    name: str  # set for the existing boards only; "" for generated ones
 
 
 def neighbors(p, n):
@@ -170,11 +255,12 @@ def _clue_possible(state, n, clue_map, p):
     return low <= clue_map[p] <= high
 
 
-def count_solutions(n, clue_map, limit=2):
+def count_solutions(n, clue_map, limit=2, touch=True, connect=True):
     """Exhaustive count of solutions, stopping once `limit` are found.
 
-    state: 0 undecided, 1 black, 2 white. Returns (solutions, search_nodes),
-    solutions as lists of 1/2 entries in the same encoding as rules.gd.
+    state: 0 undecided, 1 black, 2 white. touch=False drops the no-black-neighbour rule
+    and connect=False drops the white-connectivity rule (used to tag ideas only).
+    Returns (solutions, search_nodes), solutions as lists of 1/2 entries.
     """
     total = n * n
     state = [0] * total
@@ -195,11 +281,11 @@ def count_solutions(n, clue_map, limit=2):
             i += 1
         if i == total:
             black = [s == 1 for s in state]
-            if white_connected(n, black):
+            if not connect or white_connected(n, black):
                 found.append(state[:])
             return
         for value in (2, 1):
-            if value == 1 and any(state[q] == 1 for q in neighbors(i, n)):
+            if value == 1 and touch and any(state[q] == 1 for q in neighbors(i, n)):
                 continue
             state[i] = value
             if all(_clue_possible(state, n, clue_map, q) for q in lines[i]):
@@ -278,28 +364,105 @@ def canonical(n, clues):
                 c = n - 1 - c
             if transform & 2:
                 r = n - 1 - r
-            pairs.append(r * n + c)
-            pairs[-1] = (pairs[-1], value)
+            pairs.append((r * n + c, value))
         key = tuple(sorted(pairs))
         if best is None or key < best:
             best = key
     return (n, best)
 
 
-def gd_clues(clues):
-    return "[" + ",".join("[%d,%d]" % (p, v) for p, v in sorted(clues.items())) + "]"
-
-
 def mask_of(black):
     return sum(1 << p for p, is_black in enumerate(black) if is_black)
 
 
-def main():
-    started = time.time()
-    rows = []
-    seen = set()
-    names_taken = set()
+def difficulty(n, clue_list):
+    """Solver effort: legal partial placements in a row-major backtracking search.
 
+    Cells 0..n*n-1 are filled in order. Clue cells are fixed white. An open cell is
+    tried white, then black; black is refused next to a black square, and a placement
+    counts when every clue sharing its row or column can still reach its count. The
+    whole tree is searched (no early stop). games/kuromasu-windows/tests/
+    test_breathers.gd counts the same placements.
+    """
+    total = n * n
+    clue_map = {p: v for p, v in clue_list}
+    state = [0] * total
+    for p in clue_map:
+        state[p] = 2
+    lines = {
+        p: [q for q in clue_map if q // n == p // n or q % n == p % n]
+        for p in range(total)
+    }
+    nodes = [0]
+
+    def place(i):
+        while i < total and state[i] != 0:
+            i += 1
+        if i == total:
+            return
+        for value in (2, 1):
+            if value == 1 and any(state[q] == 1 for q in neighbors(i, n)):
+                continue
+            state[i] = value
+            if all(_clue_possible(state, n, clue_map, q) for q in lines[i]):
+                nodes[0] += 1
+                place(i + 1)
+            state[i] = 0
+
+    if all(_clue_possible(state, n, clue_map, q) for q in clue_map):
+        place(0)
+    return nodes[0]
+
+
+def ideas(n, clues):
+    """Idea tags of a board (mirrors scripts/level_plan.gd ideas_in)."""
+    tags = set()
+    if n in SIZE_TAG:
+        tags.add(SIZE_TAG[n])
+    last = n - 1
+    for p, value in clues.items():
+        r, c = divmod(p, n)
+        if value == 2:
+            tags.add("clue2")
+        if value >= n + 2:
+            tags.add("big_clue")
+        if r in (0, last) and c in (0, last):
+            tags.add("corner")
+        if value == 2 * n - 1:
+            tags.add("full_cross")
+    if len(count_solutions(n, clues, 2, touch=False)[0]) != 1:
+        tags.add("no_touch")
+    if len(count_solutions(n, clues, 2, connect=False)[0]) != 1:
+        tags.add("connected")
+    fraction = len(clues) / (n * n)
+    if fraction <= SPARSE_MAX:
+        tags.add("sparse")
+    if fraction >= DENSE_MIN:
+        tags.add("dense")
+    return frozenset(tags)
+
+
+def make_pool(n, how_many, seen_keys, base_seed):
+    """Unique generated boards for one side. Density varies across the window."""
+    lo, hi = CLUE_DENSITY[n]
+    rng = random.Random(base_seed)
+    out = []
+    for k in range(how_many):
+        density = rng.uniform(hi, lo)
+        seed = base_seed + (k + 1) * 7919
+        clues, black, _ = build_level(n, seed, (density, density))
+        key = canonical(n, clues)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        clue_list = sorted(clues.items())
+        out.append(Candidate(n, clues, mask_of(black), ideas(n, clues),
+                             difficulty(n, clue_list), ""))
+    return out
+
+
+def existing_candidates(seen_keys):
+    out = []
     for name, clue_list, mask in EXISTING:
         n = 4
         clues = {p: v for p, v in clue_list}
@@ -308,93 +471,337 @@ def main():
         truth = [1 if b else 2 for b in black]
         if len(found) != 1 or found[0] != truth or not valid_solution(n, clues, black):
             raise SystemExit("existing board %r is not uniquely solved by its mask" % name)
-        if canonical(n, clues) in seen:
+        key = canonical(n, clues)
+        if key in seen_keys:
             raise SystemExit("existing board %r duplicates another" % name)
-        seen.add(canonical(n, clues))
-        names_taken.add(name)
-        rows.append((name, n, clues, mask, 0, 0))
+        seen_keys.add(key)
+        out.append(Candidate(n, clues, mask, ideas(n, clues),
+                             difficulty(n, sorted(clues.items())), name))
+    return out
 
-    level_index = len(EXISTING)
-    report = []
-    for n, how_many in PLAN:
+
+def slot_sides():
+    sides = []
+    for n in (4, 5, 6, 7):
+        sides += [n] * BAND[n]
+    assert len(sides) == TOTAL_LEVELS, "bands must cover every board"
+    return sides
+
+
+def schedule(pools):
+    """Place one candidate per slot. Returns the chosen candidates in board order."""
+    sides = slot_sides()
+    starts = {}
+    for slot, n in enumerate(sides, start=1):
+        starts.setdefault(n, slot)
+    for n in (5, 6, 7):
+        assert INTRO_TAGS.get(starts[n]) == SIZE_TAG[n], "size %d must be introduced on its first board" % n
+    assert set(INTRO_TAGS.values()) == set(IDEA_NAMES), "every idea has exactly one intro slot"
+
+    remaining = {n: list(pools[n]) for n in pools}
+    seen = set()
+    rng = random.Random(SEED + 17)
+    chosen = []
+    prev_breather_score = None
+    floor = None  # board 1's effort: no later board may be easier (board 1 stays among the 3 easiest)
+    recent_tag, recent_slot = None, 0  # the idea most recently introduced, and where
+    breather_set = set(BREATHERS)
+
+    for slot in range(1, TOTAL_LEVELS + 1):
+        n = sides[slot - 1]
+        pool = remaining[n]
+        fresh_tag = INTRO_TAGS.get(slot)
+        if fresh_tag is not None:
+            recent_tag, recent_slot = fresh_tag, slot
+
+        if slot == 1:
+            eligible = [i for i, c in enumerate(pool) if not c.tags]
+        elif fresh_tag is not None:
+            eligible = [i for i, c in enumerate(pool) if c.tags - seen == {fresh_tag}]
+        else:
+            eligible = [i for i, c in enumerate(pool) if not (c.tags - seen)]
+
+        if floor is not None:
+            eligible = [i for i in eligible if pool[i].score >= floor]
+        # Test: the two boards after an introduction reuse that idea when a board allows it.
+        if recent_tag is not None and slot - recent_slot in (1, 2) and slot not in BREATHER_SET:
+            reuse = [i for i in eligible if recent_tag in pool[i].tags]
+            if reuse:
+                eligible = reuse
+        if (slot - 1) in breather_set:
+            eligible = [i for i in eligible if pool[i].score > prev_breather_score]
+        if not eligible:
+            raise SystemExit("no board fits slot %d (side %d, intro %s)" % (slot, n, fresh_tag))
+
+        if slot == 1 or slot in breather_set:
+            pick = min(eligible, key=lambda i: (pool[i].score, i))
+            prev_breather_score = pool[pick].score
+        else:
+            pick = rng.choice(eligible)
+
+        candidate = pool.pop(pick)
+        if slot == 1:
+            floor = candidate.score
+        seen |= candidate.tags
+        chosen.append(candidate)
+    return chosen
+
+
+def gd_entries(chosen):
+    """Name and order the chosen boards for the factory file."""
+    counters = {4: 0, 5: 0, 6: 0, 7: 0}
+    taken = set()
+    entries = []
+    for c in chosen:
+        if c.name:
+            name = c.name
+        else:
+            name = NAMES[c.n][counters[c.n]]
+            counters[c.n] += 1
+        if name in taken:
+            raise SystemExit("duplicate level name %r" % name)
+        taken.add(name)
+        entry = {"name": name, "clues": [[p, v] for p, v in sorted(c.clues.items())],
+                 "solution": c.mask}
+        if not c.name:
+            entry["size"] = c.n
+        entries.append(entry)
+    return entries
+
+
+def side_of(entry):
+    return int(entry.get("size", 4))
+
+
+def parse_fixtures(text):
+    start = text.index(FACTORY_MARKER) + len(FACTORY_MARKER)
+    entries, _ = json.JSONDecoder().raw_decode(text, start)
+    for entry in entries:
+        entry["clues"] = sorted([p, v] for p, v in entry["clues"])
+    return entries
+
+
+def verify_entry(entry):
+    n = side_of(entry)
+    clues = {p: v for p, v in entry["clues"]}
+    black = [bool((entry["solution"] >> p) & 1) for p in range(n * n)]
+    found, _ = count_solutions(n, clues, 3)
+    truth = [1 if b else 2 for b in black]
+    return len(found) == 1 and found[0] == truth and valid_solution(n, clues, black)
+
+
+def check_plan(entries):
+    """The idea schedule (QA checklist L5, G6), recomputed from the board data."""
+    tags = [ideas(side_of(e), {p: v for p, v in e["clues"]}) for e in entries]
+    fewest = min(len(t) for t in tags)
+    assert len(tags[0]) == fewest, "board 1 must have the fewest ideas"
+    seen = set()
+    intro = {}
+    for index, t in enumerate(tags, start=1):
+        fresh = t - seen
+        assert len(fresh) <= 1, "board %d adds more than one idea: %s" % (index, sorted(fresh))
+        if fresh:
+            intro[index] = next(iter(fresh))
+        seen |= t
+    boards = sorted(intro)
+    gaps = [b - a for a, b in zip(boards, boards[1:])]
+    assert max(gaps) <= MAX_GAP, "gap of %d boards between new ideas" % max(gaps)
+    assert boards[-1] >= TOTAL_LEVELS - MAX_GAP, "last new idea too early (board %d)" % boards[-1]
+    assert set(seen) <= set(IDEA_NAMES), "every idea needs a name"
+    return intro
+
+
+def check_breathers(entries):
+    """Board 1 is among the 3 easiest. Each breather scores below the mean of up to four
+    same-band boards before it and below the board after it."""
+    scores = [difficulty(side_of(e), sorted([p, v] for p, v in e["clues"])) for e in entries]
+    assert scores[0] <= sorted(scores)[2], "board 1 must be among the 3 easiest"
+    sides = [side_of(e) for e in entries]
+    for p in BREATHERS:
+        b = p - 1
+        first = b
+        while first > 0 and sides[first - 1] == sides[b] and b - first < 4:
+            first -= 1
+        before = scores[first:b]
+        assert b + 1 < len(entries) and sides[b + 1] == sides[b], "breather %d needs a same-band board after it" % p
+        assert before and scores[b] * len(before) < sum(before), "no breather at board %d" % p
+        assert scores[b] < scores[b + 1], "breather %d is not below board %d" % (p, p + 1)
+    return scores
+
+
+def factory_text(entries):
+    body = []
+    for e in entries:
+        clue_text = "[" + ",".join("[%d,%d]" % (p, v) for p, v in e["clues"]) + "]"
+        if "size" in e:
+            body.append('\t{"name":"%s","size":%d,"clues":%s,"solution":%d}' % (
+                e["name"], e["size"], clue_text, e["solution"]))
+        else:
+            body.append('\t{"name":"%s","clues":%s,"solution":%d}' % (
+                e["name"], clue_text, e["solution"]))
+    lines = [
+        "extends RefCounted",
+        "## Original Kuromasu Windows boards, 4x4 through 7x7, in idea-schedule order. Each",
+        "## board's solution was proven the only one by an exhaustive solver in",
+        "## tools/levelgen/kuromasu-windows.py; tests re-check every board.",
+        "const COUNT:int=%d" % len(entries),
+        FACTORY_MARKER + "[",
+        ",\n".join(body),
+        "]",
+        "static func make(index:int)->Dictionary:",
+        "    var fixture:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]",
+        '    return {"name":fixture["name"],"size":int(fixture.get("size",4)),',
+        '        "clues":fixture["clues"].duplicate(true)}',
+        "static func reference_solution(index:int)->Array:",
+        "    var fixture:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]",
+        '    var cells:int=int(fixture.get("size",4))*int(fixture.get("size",4))',
+        '    var mask:int=int(fixture["solution"])',
+        "    var entries:Array=[]",
+        "    for p in range(cells):",
+        "        entries.append(1 if (mask & (1<<p))!=0 else 2)",
+        "    return entries",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    started = time.time()
+    seen_keys = set()
+    pools = {4: [], 5: [], 6: [], 7: []}
+    pools[4] += existing_candidates(seen_keys)
+    for n in (4, 5, 6, 7):
+        pools[n] += make_pool(n, POOL[n], seen_keys, SEED + n * 1000003)
+    sys.stderr.write("pools: %s; %.1f s\n" % (
+        ", ".join("%dx%d %d" % (n, n, len(pools[n])) for n in pools), time.time() - started))
+
+    chosen = schedule(pools)
+    entries = gd_entries(chosen)
+    for index, e in enumerate(entries, start=1):
+        assert verify_entry(e), "board %d failed verification" % index
+
+    intro = check_plan(entries)
+    scores = check_breathers(entries)
+    for index, (e, score) in enumerate(zip(entries, scores), start=1):
+        new = intro.get(index, "")
+        sys.stderr.write("board %3d  %dx%d  clues %2d  score %8d  %-22s %s\n" % (
+            index, side_of(e), side_of(e), len(e["clues"]), score, new, e["name"]))
+    sizes = {}
+    for e in entries:
+        sizes[side_of(e)] = sizes.get(side_of(e), 0) + 1
+    sys.stderr.write("levels %d; sizes %s; every level has exactly 1 solution (checked with limit 3); "
+                     "idea plan and breathers checked; %.1f s\n" % (
+                         len(entries), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())),
+                         time.time() - started))
+    text = factory_text(entries)
+    if "--write" in sys.argv[1:]:
+        FACTORY.write_text(text, encoding="utf-8")
+        sys.stderr.write("wrote %s\n" % FACTORY)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def shipped_keys():
+    """Canonical keys of every board in the shipped factory file."""
+    text = FACTORY.read_text(encoding="utf-8")
+    return {canonical(side_of(e), {p: v for p, v in e["clues"]}) for e in parse_fixtures(text)}
+
+
+def fresh_boards(seed, count):
+    """Up to `count` verified boards for new seeds, spread over the four sides.
+
+    Each candidate goes through build_level (unique solution, checked by the solver),
+    is skipped when its canonical key matches a shipped board or an earlier fresh
+    board, and is re-verified with verify_entry before it is kept.
+    Returns (boards, duplicates_skipped, attempts).
+    """
+    seen = shipped_keys()
+    sides = (4, 5, 6, 7)
+    wanted = {n: count // len(sides) + (1 if i < count % len(sides) else 0)
+              for i, n in enumerate(sides)}
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    shipped_names = {name for group in NAMES.values() for name in group}
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(name_pool)))
+    boards = []
+    duplicates = 0
+    attempts = 0
+    for n in sides:
+        rng = random.Random(seed + n * 1000003)
         lo, hi = CLUE_DENSITY[n]
-        block = []
-        for k in range(how_many):
-            density = (lo + (hi - lo) * k / max(1, how_many - 1),
-                       lo + (hi - lo) * k / max(1, how_many - 1))
-            seed = SEED + (level_index + len(block) + 1) * 7919
-            clues, black, nodes = build_level(n, seed, density)
+        made = 0
+        tries = 0
+        while made < wanted[n] and tries < 60 * wanted[n] + 60:
+            tries += 1
+            attempts += 1
+            density = rng.uniform(hi, lo)
+            clues, black, _ = build_level(n, seed + n * 1000003 + tries * 7919, (density, density))
             key = canonical(n, clues)
             if key in seen:
-                raise SystemExit("duplicate board generated at side %d index %d" % (n, k))
+                duplicates += 1
+                continue
             seen.add(key)
-            block.append((nodes, clues, black))
-        # Ramp inside each side: the boards that need less solver effort come first.
-        block.sort(key=lambda item: item[0])
-        for offset, (nodes, clues, black) in enumerate(block):
-            name = NAMES[n][offset]
-            if name in names_taken:
-                raise SystemExit("duplicate level name %r" % name)
-            names_taken.add(name)
-            rows.append((name, n, clues, mask_of(black), nodes, len(black) - sum(black)))
-            level_index += 1
-            report.append((level_index, n, len(clues), sum(black), nodes))
+            boards.append({"name": name_pool[len(boards)], "size": n,
+                           "clues": [[p, v] for p, v in sorted(clues.items())],
+                           "solution": mask_of(black)})
+            made += 1
+    return boards, duplicates, attempts
 
-    if len(rows) != TOTAL_LEVELS:
-        raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(rows)))
 
-    # Re-verify every final board from scratch: exactly one solution, equal to the
-    # stored mask, and the stored layout satisfies every rule.
-    for index, (name, n, clues, mask, _, _) in enumerate(rows, start=1):
-        black = [bool((mask >> p) & 1) for p in range(n * n)]
-        found, _ = count_solutions(n, clues, 3)
-        truth = [1 if b else 2 for b in black]
-        if len(found) != 1 or found[0] != truth or not valid_solution(n, clues, black):
-            raise SystemExit("level %d failed verification" % index)
+# Names for fresh boards only, given in order and skipping any shipped name.
+FRESH_NAMES = [
+    "Window Seat", "Lattice Sill", "Sun Porch", "Quiet Sash", "Gable Pane",
+    "Hall Transom", "Mullion Row", "Leaded Light", "Ivy Window", "Pantry Sash",
+    "Oriel Corner", "Balcony Pane", "Dormer Sill", "Garret Light", "Bay Casement",
+    "Ribbed Glass", "Lamp Window", "Hayloft Pane", "Crooked Sash", "Ledge Window",
+    "Cottage Pane", "Tiled Sill", "Kitchen Sash", "Quiet Oriel", "Morning Pane",
+    "Dove Window", "Greenhouse Pane", "Tallow Sash", "Hushed Window", "Wicker Sill",
+    "Street Oriel", "Harbour Sash", "Cellar Glass", "Rainy Pane", "Snug Transom",
+    "Wood Casement", "Lantern Sash", "Muntin Row", "Frosted Sill", "Tower Window",
+    "Vestry Pane", "Solar Glass", "Brick Sash", "Marsh Pane", "Starlit Sash",
+    "Bell Window", "Chapel Sill", "Meadow Glass", "Hillside Sash", "Ferry Window",
+    "Orchard Pane", "Pebble Sill", "Terrace Sash", "Shingle Pane", "Foxglove Sill",
+    "Juniper Glass", "Parchment Sash", "Morning Oriel", "Canal Window", "Limewash Sill",
+    "Smoked Pane", "Copper Sash", "Sundial Sill", "Harbor Oriel", "Fern Transom",
+    "Shutter Lane",
+]
 
-    for index, (name, n, clues, mask, nodes, whites) in enumerate(rows, start=1):
-        if index <= len(EXISTING):
-            sys.stderr.write("level %2d  %dx%d  clues %2d  existing  %s\n" % (index, n, n, len(clues), name))
-    for level, n, clued, black_count, nodes in report:
-        sys.stderr.write("level %2d  %dx%d  clues %2d  black %2d  solver nodes %8d\n" % (
-            level, n, n, clued, black_count, nodes))
-    sizes = {}
-    for _, n, _, _, _, _ in rows:
-        sizes[n] = sizes.get(n, 0) + 1
-    sys.stderr.write("levels %d; sizes %s; every level has exactly 1 solution (checked with limit 3); %.1f s\n" % (
-        len(rows), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())),
-        time.time() - started))
 
-    body = []
-    for name, n, clues, mask, _, _ in rows:
-        clue_text = ",".join("[%d,%d]" % (p, v) for p, v in sorted(clues.items()))
-        clue_text = "[" + clue_text + "]"
-        if n == 4 and name in [e[0] for e in EXISTING]:
-            body.append('\t{"name":"%s","clues":%s,"solution":%d}' % (name, clue_text, mask))
-        else:
-            body.append('\t{"name":"%s","size":%d,"clues":%s,"solution":%d}' % (name, n, clue_text, mask))
+def fresh_main(argv):
+    started = time.time()
+    parser = argparse.ArgumentParser(prog="kuromasu-windows.py --fresh")
+    parser.add_argument("--fresh", type=int, required=True, metavar="SEED")
+    parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.count < 1:
+        raise SystemExit("--count must be at least 1")
+    if args.out is not None:
+        target = args.out.resolve()
+        if (ROOT / "games").resolve() in target.parents or target.parent == (ROOT / "games").resolve():
+            raise SystemExit("--out must not point inside games/")
 
-    print("extends RefCounted")
-    print("## Original Kuromasu Windows boards, 4x4 through 7x7, in ramp order. Each board's")
-    print("## solution was proven the only one by an exhaustive solver in")
-    print("## tools/levelgen/kuromasu-windows.py; tests re-check every board.")
-    print("const COUNT:int=%d" % TOTAL_LEVELS)
-    print("const FIXTURES:Array=[")
-    print(",\n".join(body))
-    print("]")
-    print("static func make(index:int)->Dictionary:")
-    print("    var fixture:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]")
-    print('    return {"name":fixture["name"],"size":int(fixture.get("size",4)),')
-    print('        "clues":fixture["clues"].duplicate(true)}')
-    print("static func reference_solution(index:int)->Array:")
-    print("    var fixture:Dictionary=FIXTURES[clampi(index,0,COUNT-1)]")
-    print('    var cells:int=int(fixture.get("size",4))*int(fixture.get("size",4))')
-    print('    var mask:int=int(fixture["solution"])')
-    print("    var entries:Array=[]")
-    print("    for p in range(cells):")
-    print("        entries.append(1 if (mask & (1<<p))!=0 else 2)")
-    print("    return entries")
+    boards, duplicates, attempts = fresh_boards(args.fresh, args.count)
+    made = len(boards)
+    verified_boards = [b for b in boards if verify_entry(b)]
+    verified = len(verified_boards)
+    shipped_duplicates = sum(
+        1 for b in verified_boards
+        if canonical(side_of(b), {p: v for p, v in b["clues"]}) in shipped_keys())
+    sys.stderr.write("fresh seed %d: %d attempts, %d shipped or repeated layouts skipped\n"
+                     % (args.fresh, attempts, duplicates))
+    if args.out is not None:
+        args.out.write_text(json.dumps(verified_boards, indent=1) + "\n", encoding="utf-8")
+        sys.stderr.write("wrote %s\n" % args.out)
+    seconds = time.time() - started
+    print("FRESH kuromasu-windows seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f" % (
+        args.fresh, made, verified, shipped_duplicates, seconds))
+    return 0 if made == verified == args.count and shipped_duplicates == 0 else 1
 
 
 if __name__ == "__main__":
-    main()
+    if "--fresh" in sys.argv[1:]:
+        sys.exit(fresh_main(sys.argv[1:]))
+    sys.exit(main())

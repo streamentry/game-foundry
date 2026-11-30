@@ -6,7 +6,7 @@
 
 4×4 full Renzoku: fill 1–4 once per row/column, with marked consecutive edges and unmarked nonconsecutive edges.
 
-**Interaction:** Select a square, enter a digit 1–4; in-cell arrows identify marked right/below edges. **Content:** 60 independently generated Latin/dot layouts with exactly one solution each; the generator and its exhaustive solver live in `tools/levelgen/renzoku-meadow.py`. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Select a square, enter a digit 1–4; in-cell arrows identify marked right/below edges. **Content:** 120 independently generated Latin/dot layouts with exactly one solution each; the generator and its exhaustive solver live in `tools/levelgen/renzoku-meadow.py`. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

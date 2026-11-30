@@ -74,16 +74,25 @@ static func complete(level: Dictionary, entries: Array) -> bool:
     var amounts: Dictionary = counts(level, entries)
     return amounts["rows"] == level["rows"] and amounts["cols"] == level["cols"]
 
+## True when some row or column holds more liquid than its total. Language-free, so
+## the screen can react to it whatever language the status line is shown in.
+static func over_target(level: Dictionary, entries: Array) -> bool:
+    var amounts: Dictionary = counts(level, entries)
+    for i in range(4):
+        if int(amounts["rows"][i]) > int(level["rows"][i]) or int(amounts["cols"][i]) > int(level["cols"][i]):
+            return true
+    return false
+
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All thermometers and both sets of totals agree."
+        return str(TranslationServer.translate("All thermometers and both sets of totals agree."))
     var amounts: Dictionary = counts(level, entries)
     for i in range(4):
         if int(amounts["rows"][i]) > int(level["rows"][i]):
-            return "Too much liquid in row %d." % (i + 1)
+            return str(TranslationServer.translate("Too much liquid in row %d.")) % (i + 1)
         if int(amounts["cols"][i]) > int(level["cols"][i]):
-            return "Too much liquid in column %d." % (i + 1)
-    return "Tap a bulb or tip. Liquid always fills from the bulb."
+            return str(TranslationServer.translate("Too much liquid in column %d.")) % (i + 1)
+    return str(TranslationServer.translate("Tap a bulb or tip. Liquid always fills from the bulb."))
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

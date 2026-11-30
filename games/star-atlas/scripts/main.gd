@@ -1,11 +1,18 @@
 extends Control
 ## Independently branded and controlled GDScript Star Atlas research prototype.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const StarMark = preload("res://scripts/star_mark.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Night-sky tokens (see DESIGN.md section 2).
@@ -29,6 +36,12 @@ const OUTLINE_WIDTH: float = 4.0
 const BOARD_MAX: int = 380
 
 var state: Dictionary = {}
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+var daily_index: int = -1
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 var level: Dictionary = {}
 var gap: int = 6
 var cell_px: int = CELL_SIZE
@@ -41,11 +54,16 @@ var board: Control
 var grid: GridContainer
 var outline: Control
 var heading: Label
+var chapter_label: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var status_label: Label
 var progress_label: Label
 var prev_button: Button
 var next_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
@@ -56,6 +74,8 @@ func _ready() -> void:
     motion.reduced_motion = _load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _query_level() -> int:
     if not OS.has_feature("web"):
@@ -137,7 +157,7 @@ func _text(message: String, size_px: int, color: Color = INK) -> Label:
 func _headline(message: String) -> Label:
     var item := _text(message, 27)
     var serif := SystemFont.new()
-    serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+    serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])  # z4: not ui
     serif.font_weight = 700
     item.add_theme_font_override("font", serif)
     return item
@@ -146,7 +166,7 @@ func _headline(message: String) -> Label:
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = message
-    item.accessibility_name = message
+    item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -178,6 +198,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     scroll.add_child(margin)
@@ -187,11 +208,15 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_text("STAR ATLAS / QUIET CONSTELLATIONS", 12, ACCENT))
+    column.add_child(_text("STAR ATLAS / QUIET CONSTELLATIONS", 16, ACCENT))
     column.add_child(_headline("Stars. A little order."))
-    column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 15))
+    column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 16))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
+    chapter_label = _text("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _text("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board = Control.new()
@@ -207,12 +232,15 @@ func _build_ui() -> void:
     grid.resized.connect(outline.queue_redraw)
     progress_label = _text("", 16)
     column.add_child(progress_label)
-    status_label = _text("", 15)
+    status_label = _text("", 16)
     column.add_child(status_label)
     var buttons := _row()
     undo_button = _button("Undo", _undo)
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one star.")
+    buttons.add_child(hint_button)
     column.add_child(buttons)
     var nav := _row()
     prev_button = _button("Previous", _previous)
@@ -220,18 +248,23 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label = _text("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _share))
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
-    reduce_toggle.add_theme_font_size_override("font_size", 15)
+    reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 13, INK_MUTED))
+    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 16, INK_MUTED))
 
 
 func _style_cell(cell: Button, tint: Color) -> void:
@@ -244,6 +277,7 @@ func _style_cell(cell: Button, tint: Color) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    solve_note = ""
     var n: int = int(level["size"])
     gap = 6 if n <= 6 else 4
     cell_px = mini(CELL_SIZE, int((BOARD_MAX - (n - 1) * gap) / float(n)))
@@ -288,13 +322,21 @@ func _load_level() -> void:
 
 
 func _tap(index: int) -> void:
+    _set_entry(index, (int(state["entries"][index]) + 1) % 3)
+
+
+func _set_entry(index: int, next: int) -> void:
+    var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
-    var next: int = (int(state["entries"][index]) + 1) % 3
     if not Progress.update(state, index, next):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     var cell: Button = cells[index]
     motion.press(cell)
     motion.pop(cell)
@@ -310,6 +352,20 @@ func _tap(index: int) -> void:
             var region: int = int(level["regions"][index])
             if _stars_in_region(region) == 1:
                 motion.sweep(_cells_in_region(region))
+
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        var board: int = int(state["level"]) + 1
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(board, Factory.COUNT):
+            var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(board)
+            solve_note = (solve_note + " " + chapter_note).strip_edges()
 
 
 func _clashes(index: int) -> bool:
@@ -365,6 +421,27 @@ func _draw_regions(canvas: Control) -> void:
             canvas.draw_line(Vector2(rect.position.x - half, rect.position.y), Vector2(rect.end.x + half, rect.position.y), ACCENT, OUTLINE_WIDTH)
 
 
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_stars(index))
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+
+
 func _undo() -> void:
     if history.is_empty():
         return
@@ -382,7 +459,7 @@ func _restart() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -391,12 +468,65 @@ func _next() -> void:
 
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
     motion.slide_swap(board, -1)
+
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
+    state = state.duplicate(true)
+    Progress.set_level(state, daily_index)
+    var resumed: Array = _saved_daily_entries(daily_index)
+    if not resumed.is_empty():
+        state["entries"] = resumed
+    _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+
+## Entries of today's board saved before the app closed, or [] to start fresh.
+## The saved copy is checked with the game's own validation; a board for another
+## index is ignored.
+func _saved_daily_entries(index: int) -> Array:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty() or int(raw.get("level", -1)) != index:
+        return []
+    var clean: Dictionary = Progress.validated(raw)
+    if int(clean["level"]) != index:
+        return []
+    return clean["entries"]
+
+
+func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
+    state = journey_state
+    journey_state = {}
+    daily_index = -1
+    _load_level()
 
 
 func _on_reduce_toggled(on: bool) -> void:
@@ -406,38 +536,78 @@ func _on_reduce_toggled(on: bool) -> void:
 
 
 func _refresh() -> void:
-    heading.text = "ROUND %d OF %d   •   %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if _in_daily():
+        heading.text = tr("TODAY'S BOARD   •   %s") % str(level["name"])
+        chapter_label.text = ""
+        chapter_label.visible = false
+    else:
+        heading.text = tr("ROUND %d OF %d   •   %s") % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+        chapter_label.visible = true
+    _refresh_badges()
+    _refresh_daily()
     var n: int = int(level["size"])
     for index in range(cells.size()):
         var cell: Button = cells[index]
         var region: int = int(level["regions"][index])
         var value: int = int(state["entries"][index])
         (letters[index] as Label).text = char(65 + region)
-        cell.accessibility_name = "Row %d, column %d, region %s, %s" % [
+        cell.accessibility_name = tr("Row %d, column %d, region %s, %s") % [
             int(index / n) + 1, index % n + 1, char(65 + region),
-            "star" if value == 1 else ("dot" if value == 2 else "empty")]
+            tr("star") if value == 1 else (tr("dot") if value == 2 else tr("empty"))]
         (marks[index] as StarMark).show_state(value, motion.reduced_motion)
     outline.queue_redraw()
     var selected: int = Rules.stars(state["entries"]).size()
-    progress_label.text = "%d of %d stars placed" % [selected, n]
+    progress_label.text = tr("%d of %d stars placed") % [selected, n]
     status_label.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(_level_key()) > 0:
+        status_label.text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        status_label.text += " " + solve_note
     var clash: bool = not Rules._valid_set(level, Rules.stars(state["entries"]))
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
     undo_button.disabled = history.is_empty()
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    hint_button.disabled = solved
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
+
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
 
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Star Atlas could not save locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
+
+## Board content on screen that is not UI text: the current round's name.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]
+
 
 func _share() -> void:
-    var message: String = "Star Atlas: can you solve round %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Star Atlas: can you solve round %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status_label.text = "Challenge text copied where clipboard access is allowed."
+    status_label.text = tr("Challenge text copied where clipboard access is allowed.")

@@ -4,5 +4,5 @@
  "subtitle": "Najděte skrytou flotilu",
  "keywords": "bitva lodí,lodě,flotila,námořní,mapa,logika,mřížka,hádanka,sonar",
  "short_description": "Najděte skrytou flotilu na mapě 5×5 pomocí součtů řádků a sloupců.",
- "description": "Najděte malou flotilu na mapě 5×5: jednu loď dlouhou tři pole, jednu dlouhou dvě a jednu o jednom poli. Žádné dvě lodě se nesmějí dotýkat, ani úhlopříčně, a každý součet řádku a sloupce musí sedět.\n\nKlepnutím na pole označíte loď, dalším klepnutím vodu a třetím políčko vymažete. Aktuální a cílové součty jsou vidět vedle každého řádku a sloupce.\n\n60 původních hracích plánů; každý odemkne další po vyřešení. Zpět a Začít znovu jsou vždy k dispozici, časovač není a váš postup se ukládá v tomto zařízení. Funguje offline. Bez reklam, bez účtu, bez sběru dat."
+ "description": "Najděte malou flotilu na mapě 5×5: jednu loď dlouhou tři pole, jednu dlouhou dvě a jednu o jednom poli. Žádné dvě lodě se nesmějí dotýkat, ani úhlopříčně, a každý součet řádku a sloupce musí sedět.\n\nKlepnutím na pole označíte loď, dalším klepnutím vodu a třetím políčko vymažete. Aktuální a cílové součty jsou vidět vedle každého řádku a sloupce.\n\n150 původních hracích plánů; každý odemkne další po vyřešení. Zpět a Začít znovu jsou vždy k dispozici, časovač není a váš postup se ukládá v tomto zařízení. Funguje offline. Bez reklam, bez účtu, bez sběru dat."
 }

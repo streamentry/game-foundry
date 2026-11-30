@@ -122,19 +122,33 @@ static func complete(level:Dictionary,entries:Array)->bool:
             return false
     return true
 
-static func status(level:Dictionary,entries:Array)->String:
+## Language-free state of the board: "solved", "touching", "disconnected", "wrong_window"
+## or "open". The status text and the status colour both follow from this code.
+static func verdict(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return "All numbered sight lines agree. The white area connects!"
+        return "solved"
     if not no_adjacent_black(entries):
-        return "Two black squares touch along an edge."
+        return "touching"
     var has_unknown:bool=false
     for value in entries:
         if int(value)==0:
             has_unknown=true
     if not has_unknown and not white_connected(entries):
-        return "All white squares must remain connected."
+        return "disconnected"
     if not has_unknown:
         for p in clue_map(level):
             if visible(entries,int(p))!=int(clue_map(level)[p]):
-                return "One numbered window sees the wrong white-square total."
-    return "Count white squares horizontally + vertically, including the clue."
+                return "wrong_window"
+    return "open"
+
+static func status(level:Dictionary,entries:Array)->String:
+    var code: String = verdict(level,entries)
+    if code == "solved":
+        return str(TranslationServer.translate("All numbered sight lines agree. The white area connects!"))
+    if code == "touching":
+        return str(TranslationServer.translate("Two black squares touch along an edge."))
+    if code == "disconnected":
+        return str(TranslationServer.translate("All white squares must remain connected."))
+    if code == "wrong_window":
+        return str(TranslationServer.translate("One numbered window sees the wrong white-square total."))
+    return str(TranslationServer.translate("Count white squares horizontally + vertically, including the clue."))

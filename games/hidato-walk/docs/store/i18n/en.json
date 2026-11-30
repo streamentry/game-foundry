@@ -4,5 +4,5 @@
  "subtitle": "Number path puzzles",
  "keywords": "hidoku,number path,chain,consecutive,sequence,grid,logic,puzzle",
  "short_description": "Place the numbers in a chain where each touches the next.",
- "description": "Place the numbers from 1 up to each board's last number on grids from 4×4 to 6×6, each exactly once, so that every consecutive pair touches horizontally, vertically or diagonally. The numbers already given must stay where they are.\n\nTap an editable cell and choose a number on the keypad. Erase clears a cell.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection."
+ "description": "Place the numbers from 1 up to each board's last number on grids from 4×4 to 6×6, each exactly once, so that every consecutive pair touches horizontally, vertically or diagonally. The numbers already given must stay where they are.\n\nTap an editable cell and choose a number on the keypad. Erase clears a cell.\n\n130 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection."
 }

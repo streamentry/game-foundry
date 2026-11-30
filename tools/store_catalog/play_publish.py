@@ -24,7 +24,8 @@ def upload_image(base: str, image_type: str, png: Path) -> None:
               "?uploadType=media", raw=png.read_bytes(), content_type="image/png")
 
 
-def publish(game, out: Path, status: str, version_code: int) -> str:
+def publish(game, out: Path, status: str, version_code: int, name: str = "1.0.0",
+            notes: str = "First release.") -> str:
     pkg = game.app_id
     meta = game.metadata()["google_play"]
     edit = play.call("POST", f"{play.BASE}/{pkg}/edits", {})["id"]
@@ -49,8 +50,8 @@ def publish(game, out: Path, status: str, version_code: int) -> str:
         if bundle["versionCode"] != version_code:
             raise play.PlayError(f"uploaded versionCode {bundle['versionCode']} != expected {version_code}")
     codes = [version_code]
-    release = {"name": "1.0.0", "versionCodes": [str(c) for c in codes], "status": status,
-               "releaseNotes": [{"language": LANG, "text": "First release."}]}
+    release = {"name": name, "versionCodes": [str(c) for c in codes], "status": status,
+               "releaseNotes": [{"language": LANG, "text": notes}]}
     play.call("PUT", f"{play.BASE}/{base}/tracks/production", {"track": "production", "releases": [release]})
     play.call("POST", f"{play.BASE}/{base}:commit")
     track = play.call("GET", f"{play.BASE}/{pkg}/edits/{play.call('POST', f'{play.BASE}/{pkg}/edits', {})['id']}"
@@ -62,12 +63,14 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--status", choices=("draft", "completed"), required=True)
     ap.add_argument("--version-code", type=int, default=1)
+    ap.add_argument("--release-name", default="1.0.0")
+    ap.add_argument("--notes", default="First release.")
     ap.add_argument("slugs", nargs="*")
     args = ap.parse_args(argv)
     out = Path(os.environ["STORE_OUT"])
     for game in select(args.slugs):
         try:
-            print(game.slug, publish(game, out, args.status, args.version_code), flush=True)
+            print(game.slug, publish(game, out, args.status, args.version_code, args.release_name, args.notes), flush=True)
         except play.PlayError as err:
             print(game.slug, "FAIL", str(err)[:500], flush=True)
     return 0

@@ -1,12 +1,20 @@
 extends Control
 ## Nurikabe Bay: no-timer sea/island deduction with true flood-fill rules.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
-const CONFLICT_PREFIXES: Array = ["A 2×2", "Two numbered islands", "An island has more"]
+const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
+const BACK_HELP: String = "Returns to your place in the bays. Your progress is unchanged."
 const PAPER = Color("#F7F6EE")
 const SURFACE = Color("#FFFFFF")
 const INK = Color("#304543")
@@ -36,10 +44,19 @@ var heading: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
+var daily_button: Button
+var daily_label: Label
+var badge_label: Label
+var chapter_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
+## Today's board runs on a copy of the journey save that is never written to disk.
+## `journey_state` keeps the journey position and unlocks while it is active.
+var daily_active: bool = false
+var journey_state: Dictionary = {}
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -50,6 +67,9 @@ func _ready() -> void:
     _build_ui()
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (QA G7).
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -109,7 +129,7 @@ func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = value
-    item.accessibility_name = value
+    item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -146,6 +166,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -160,6 +181,10 @@ func _build_ui() -> void:
     column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board_grid = GridContainer.new()
@@ -176,10 +201,13 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     controls.add_child(undo_button)
     controls.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
+    controls.add_child(hint_button)
     column.add_child(controls)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -192,6 +220,11 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = DAILY_HELP
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 16, INK_MUTED))
 
@@ -238,22 +271,110 @@ func _tap(id: int) -> void:
     if Rules.clues_by_cell(level).has(id):
         return
     motion.press(cells[id])
+    _set_entry(id, (int(state["entries"][id]) + 1) % 3)
+
+## One classification change through the undo history. Taps and hints both use it.
+func _set_entry(id: int, value: int) -> void:
     var was_complete: bool = Rules.complete(level, state["entries"])
     var before_islands: Dictionary = Rules.sized_islands(level, state["entries"])
-    history.append(state["entries"].duplicate())
+    history.append({"entries": state["entries"].duplicate(), "unlocked": int(state["unlocked"])})
     if history.size() > 50:
         history.pop_front()
-    var next_value: int = (int(state["entries"][id]) + 1) % 3
-    if not Progress.update(state, id, next_value):
+    if not Progress.update(state, id, value):
         history.pop_back()
         return
+    var milestone: String = _record_solve(Rules.complete(level, state["entries"]) and not was_complete)
     _save()
     _refresh()
+    if milestone != "":
+        feedback.text += " " + milestone
     motion.pop(cells[id])
     _react(id, was_complete, before_islands)
 
+## A newly solved board: a daily board updates the streak, a journey board
+## updates the badges. Returns the badge line to show, or "".
+func _record_solve(newly_solved: bool) -> String:
+    if not newly_solved:
+        return ""
+    if daily_active:
+        Daily.record_solve(Daily.today())
+        return ""
+    var note: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+        note = (note + " " + (tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"])))).strip_edges()
+    return note
+
+## Key for hints and solve notes: the daily key on today's board, else the bay index.
+func _level_key() -> String:
+    if daily_active:
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+func _toggle_daily() -> void:
+    if daily_active:
+        _back_to_journey()
+    else:
+        _start_daily()
+
+## Plays today's board without touching the journey save. The board index is
+## computed from the date, so every device shows the same board.
+func _start_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = journey_state.duplicate(true)
+    daily_active = true
+    HintLog.reset_pending()
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    var saved: Dictionary = _saved_daily(index)
+    if not saved.is_empty():
+        state["entries"] = saved["entries"]
+    _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+## Today's saved entries for board `index`, when they pass the journey's own save
+## validation (never trusted as read). Returns {} otherwise, so the board starts fresh.
+func _saved_daily(index: int) -> Dictionary:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return {}
+    raw["unlocked"] = Factory.COUNT   # validation only; the journey's unlocked is kept
+    var checked: Dictionary = Progress.validated(raw)
+    # validated() falls back to fresh() (unlocked 1) when the save is not valid.
+    if int(checked["unlocked"]) != Factory.COUNT or int(checked["level"]) != index:
+        return {}
+    return checked
+
+func _back_to_journey() -> void:
+    DailyBoard.save(Daily.today(), false, state)
+    daily_active = false
+    HintLog.reset_pending()
+    state = journey_state
+    journey_state = {}
+    _load_level()
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = _level_key()
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+
 func _react(id: int, was_complete: bool, before_islands: Dictionary) -> void:
-    if _is_conflict(Rules.status(level, state["entries"])):
+    if _is_conflict(Rules.status_code(level, state["entries"])):
         motion.shake(cells[id])
     if Rules.complete(level, state["entries"]):
         if not was_complete:
@@ -271,16 +392,17 @@ func _cells_for(ids: Array) -> Array:
         result.append(cells[int(id)])
     return result
 
-func _is_conflict(message: String) -> bool:
-    for prefix in CONFLICT_PREFIXES:
-        if message.begins_with(prefix):
-            return true
-    return false
+## True for the three rule-breaking status codes from rules.gd (language-free).
+func _is_conflict(code: String) -> bool:
+    return code in ["block", "touching", "too_big"]
 
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var past: Dictionary = history.pop_back()
+    state["entries"] = past["entries"]
+    # Undoing the solving move also re-locks the next bay, so Next never skips an unsolved board.
+    state["unlocked"] = past["unlocked"]
     _save()
     _refresh()
 
@@ -292,7 +414,7 @@ func _restart() -> void:
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if daily_active or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -300,7 +422,7 @@ func _next() -> void:
     motion.slide_swap(board_grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if daily_active or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -308,8 +430,13 @@ func _previous() -> void:
     motion.slide_swap(board_grid, -1)
 
 func _refresh() -> void:
-    heading.text = "BAY %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if daily_active:
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
+    else:
+        heading.text = tr("BAY %d OF %d  •  %s") % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.visible = not daily_active
+    chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
     for id in range(side * side):
@@ -327,29 +454,59 @@ func _refresh() -> void:
             decided += 1
         item.disabled = fixed
         item.text = str(known[id]) if fixed else ("≈" if v == 1 else ("◆" if v == 2 else "·"))
-        item.accessibility_name = "Row %d, column %d, %s" % [
+        item.accessibility_name = tr("Row %d, column %d, %s") % [
             int(id / side) + 1, id % side + 1,
-            ("fixed island %d" % known[id]) if fixed else ("sea" if v == 1 else ("island" if v == 2 else "empty"))]
+            (tr("fixed island %d") % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
         _tile_style(item, fill, ink)
-    progress_label.text = "%d of %d squares classified" % [decided, side * side]
-    var message: String = Rules.status(level, state["entries"])
-    feedback.text = message
+    progress_label.text = tr("%d of %d squares classified") % [decided, side * side]
+    var code: String = Rules.status_code(level, state["entries"])
+    var message: String = Rules.status_text(code)
     var solved: bool = Rules.complete(level, state["entries"])
-    var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(message) else INK)
+    if solved and HintLog.used(_level_key()) > 0:
+        message += " " + HintLog.solved_note(_level_key())
+    feedback.text = message
+    var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(code) else INK)
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
-    prev_button.disabled = int(state["level"]) == 0
-    next_button.disabled = not Progress.can_advance(state)
+    hint_button.disabled = solved
+    prev_button.disabled = daily_active or int(state["level"]) == 0
+    next_button.disabled = daily_active or not Progress.can_advance(state)
+    _refresh_daily_and_badges()
+
+## Today's board button, its streak line, and the badge and next-goal line.
+func _refresh_daily_and_badges() -> void:
+    daily_button.text = tr("Back to my boards") if daily_active else tr("Today's board")
+    daily_button.accessibility_name = daily_button.text
+    daily_button.accessibility_description = tr(BACK_HELP) if daily_active else tr(DAILY_HELP)
+    daily_label.text = Daily.status_text(Daily.today())
+    var parts := PackedStringArray()
+    var badges: String = Milestones.badges_text(Factory.COUNT)
+    if badges != "":
+        parts.append(badges)
+    var goal: String = Milestones.next_text(Factory.COUNT)
+    if goal != "":
+        parts.append(goal)
+    badge_label.text = "  •  ".join(parts)
+    badge_label.visible = badge_label.text != ""
 
 func _save() -> void:
+    if daily_active:
+        # Today's board is never written to the journey save; only its own daily save is kept (QA G7).
+        DailyBoard.save(Daily.today(), true, state)
+        return
     if not Progress.save(state):
         push_warning("Nurikabe Bay progress could not be saved locally.")
 
+func localization_exempt() -> Array:
+    if level.has("name"):
+        return [str(level["name"])]
+    return []
+
 func _share() -> void:
-    var message: String = "Nurikabe Bay: solve island puzzle %d!" % (int(state["level"]) + 1)
+    var message: String = tr("Nurikabe Bay: solve island puzzle %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared. Browser clipboard access may vary."
+    feedback.text = tr("Challenge text prepared. Browser clipboard access may vary.")

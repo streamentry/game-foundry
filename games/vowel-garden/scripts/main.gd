@@ -1,11 +1,17 @@
 extends Control
 ## Standalone numeric/letter puzzle: distinct rules and art direction per game.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
-const MODE:String="vowel"
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 const TITLE:String="Vowel Garden"
 const SETTINGS_PATH:String="user://settings.json"
 const BG:Color=Color("#2A6446")
@@ -27,17 +33,24 @@ var level:Dictionary={}
 var history:Array=[]
 var selected:int=-1
 var cells:Array=[]
-var upper_cells:Dictionary={}
 var grid:HFlowContainer
 var tiles_by_char:Array=[]
 var holder:VBoxContainer
 var heading:Label
+var chapter_label:Label
+var milestone_label:Label
+var daily_button:Button
+var daily_label:Label
+var daily_mode:bool=false
+var journey:Dictionary={}
+var daily_state:Dictionary={}
 var feedback:Label
 var progress_label:Label
 var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var hint_button:Button
 var reduce_toggle:CheckButton
 var motion:=Motion.new()
 
@@ -47,6 +60,8 @@ func _ready()->void:
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _label(value:String,px:int,color:Color=SURFACE)->Label:
     var item:=Label.new()
@@ -60,7 +75,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     var shape:=StyleBoxFlat.new()
     shape.bg_color=background
     shape.border_color=INK if focused else edge
-    shape.set_border_width_all(4 if focused else edge_px)
+    shape.set_border_width_all(6 if focused else edge_px)
     shape.set_corner_radius_all(11)
     var raised:bool=background.a>0.0
     if raised:
@@ -92,7 +107,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
 func _button(value:String,action:Callable,primary:bool=false)->Button:
     var item:=Button.new()
     item.text=value
-    item.accessibility_name=value
+    item.accessibility_name=tr(value)
     item.custom_minimum_size=Vector2(0,56)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",18)
@@ -105,6 +120,13 @@ func _row()->HBoxContainer:
     row.add_theme_constant_override("separation",8)
     return row
 
+## Wraps a button row onto a second line when the text is too wide (Larger text, long translations).
+func _flow()->HFlowContainer:
+    var row:=HFlowContainer.new()
+    row.add_theme_constant_override("h_separation",8)
+    row.add_theme_constant_override("v_separation",8)
+    return row
+
 func _build_ui()->void:
     var bg:=ColorRect.new()
     bg.color=BG
@@ -115,6 +137,7 @@ func _build_ui()->void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
     var margin:=MarginContainer.new()
     scroll.add_child(margin)
@@ -126,9 +149,13 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("VOWEL GARDEN / WORDS BETWEEN THE LINES",16,INK_MUTED))
     column.add_child(_label("Find the missing sound.",27))
-    column.add_child(_label("Sixty original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.",16))
+    column.add_child(_label(tr("%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.") % Factory.COUNT,16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,Color("#FFE08A"))
+    column.add_child(chapter_label)
+    milestone_label=_label("",16)
+    column.add_child(milestone_label)
     holder=VBoxContainer.new()
     holder.add_theme_constant_override("separation",7)
     holder.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -152,27 +179,29 @@ func _build_ui()->void:
     banner.add_child(feedback)
     column.add_child(banner)
     var keypad:=GridContainer.new()
-    keypad.columns=5 if MODE=="vowel" else (3 if MODE=="pyramid" else 4)
+    keypad.columns=5
     keypad.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     keypad.add_theme_constant_override("h_separation",7)
     keypad.add_theme_constant_override("v_separation",7)
-    var labels:Array=["A","E","I","O","U"] if MODE=="vowel" else (
-        ["1","2","3","4","5","6","7","8","9"] if MODE=="pyramid" else ["1","2","3","4"])
+    var labels:Array=["A","E","I","O","U"]
     for i in range(labels.size()):
         var key:=_button(str(labels[i]),_enter.bind(i+1),true)
         key.add_theme_font_size_override("font_size",24)
         keypad.add_child(key)
     column.add_child(keypad)
     column.add_child(_label("Every completed word must be a common English word. Any fill that passes this check is accepted.",16,INK_MUTED))
-    var actions:=_row()
+    var actions:=_flow()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one vowel.")
+    actions.add_child(hint_button)
     column.add_child(actions)
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
-    reduce_toggle.accessibility_name="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
     reduce_toggle.button_pressed=motion.reduced_motion
     reduce_toggle.custom_minimum_size=Vector2(0,48)
     reduce_toggle.add_theme_font_size_override("font_size",17)
@@ -186,15 +215,19 @@ func _build_ui()->void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label=_label("",16)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
 
-func _cell(label:String,size_px:int,action:Callable)->Button:
+func _cell(label:String,size_px:int)->Button:
     var item:=Button.new()
     item.text=label
-    item.custom_minimum_size=Vector2(76,76) if MODE!="vowel" else Vector2(50,60)
+    item.custom_minimum_size=Vector2(50,60)
     item.add_theme_font_size_override("font_size",size_px)
     item.accessibility_name=label
-    if action.is_valid():item.pressed.connect(action)
     return item
 
 func _load_level()->void:
@@ -207,87 +240,146 @@ func _load_level()->void:
     grid=_new_grid()
     holder.add_child(grid)
     cells.clear()
-    upper_cells.clear()
     tiles_by_char.clear()
-    if MODE=="renzoku":
-        var fixed:Dictionary={}
-        for i in range(16):
-            var item:Button=_cell("",21,_select.bind(i))
-            item.disabled=fixed.has(i)
-            grid.add_child(item)
+    var vowel_index:int=0
+    var tile:=_tile_size()
+    var row:HBoxContainer=null
+    for ch in str(level["pattern"]):
+        if ch==" ":
+            row=null
+            tiles_by_char.append(null)
+            continue
+        if row==null:
+            row=HBoxContainer.new()
+            row.add_theme_constant_override("separation",3)
+            grid.add_child(row)
+        var item:Button=_cell("",30)
+        item.custom_minimum_size=tile
+        if ch=="_":
+            item.pressed.connect(_select.bind(vowel_index))
             cells.append(item)
-            if selected<0 and not fixed.has(i):selected=i
-    elif MODE=="vowel":
-        var vowel_index:int=0
-        var tile:=_tile_size()
-        var row:HBoxContainer=null
-        for ch in str(level["pattern"]):
-            if ch==" ":
-                row=null
-                tiles_by_char.append(null)
-                continue
-            if row==null:
-                row=HBoxContainer.new()
-                row.add_theme_constant_override("separation",3)
-                grid.add_child(row)
-            var item:Button=_cell("",30,Callable())
-            item.custom_minimum_size=tile
-            if ch=="_":
-                item.pressed.connect(_select.bind(vowel_index))
-                cells.append(item)
-                vowel_index+=1
-            else:
-                item.disabled=true
-                item.text=ch
-                _style(item,SURFACE,INK)
-            row.add_child(item)
-            tiles_by_char.append(item)
-        selected=0
-    else:
-        for r in [[9],[7,8],[4,5,6],[0,1,2,3]]:
-            var row:=_row()
-            row.alignment=BoxContainer.ALIGNMENT_CENTER
-            holder.add_child(row)
-            for pos in r:
-                var item:Button=_cell("",19,_select.bind(pos))
-                item.custom_minimum_size=Vector2(69,65)
-                if int(pos)>=4:item.disabled=true
-                row.add_child(item)
-                upper_cells[int(pos)]=item
-                if int(pos)<4:cells.append(item)
-        selected=Rules.blank(level).find(0)
-        if selected<0:selected=0
+            vowel_index+=1
+        else:
+            item.disabled=true
+            item.text=ch
+            _style(item,SURFACE,INK)
+        row.add_child(item)
+        tiles_by_char.append(item)
+    selected=0
     _refresh()
     motion.stagger_in(_all_tiles())
 
 func _select(index:int)->void:
-    if MODE=="pyramid" and (index>=4 or {}.has(index)):return
-    if MODE=="renzoku" and {}.has(index):return
     selected=index
-    if MODE=="vowel" and index<cells.size():motion.press(cells[index])
+    if index<cells.size():motion.press(cells[index])
     _refresh()
 
 func _enter(value:int)->void:
-    if selected<0 or selected>=state["entries"].size():return
-    if int(state["entries"][selected])==value:return
+    _set_entry(selected,value)
+
+## The one move path for taps and hints, so Undo and saving cover both.
+func _set_entry(index:int,value:int)->void:
+    if index<0 or index>=state["entries"].size():return
+    if int(state["entries"][index])==value:return
     var before:Array=state["entries"].duplicate()
-    history.append(state["entries"].duplicate())
+    history.append({"entries":before.duplicate(),"unlocked":int(state["unlocked"])})
     if history.size()>60:history.pop_front()
-    if not Progress.update(state,selected,value):
+    if not Progress.update(state,index,value):
         history.pop_back()
-        _reject(selected)
+        _reject(index)
         return
     _save()
+    var note:String=""
+    if Rules.complete(level,state["entries"]):note=_record_solve()
     _refresh()
-    _play_entry(before,value)
+    if note!="":feedback.text+=" "+note
+    _play_entry(index,before,value)
+
+## Records a solve for the open session. A journey solve may return a badge line.
+func _record_solve()->String:
+    if daily_mode:
+        Daily.record_solve(Daily.today())
+        return ""
+    var board:int=int(state["level"])+1
+    var parts:PackedStringArray=[]
+    if Chapters.is_last_in_chapter(board,Factory.COUNT):
+        parts.append(tr("Chapter complete: %s.")%Chapters.name_of(board))
+    var badge:String=Milestones.record(str(int(state["level"])),Factory.COUNT)
+    if badge!="":parts.append(badge)
+    return " ".join(parts)
+
+## Today's board (QA checklist P3): the journey state is set aside, not saved.
+func _toggle_daily()->void:
+    if daily_mode:_leave_daily()
+    else:_enter_daily()
+
+func _enter_daily()->void:
+    var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+    journey=state
+    if daily_state.is_empty() or int(daily_state["level"])!=index:
+        daily_state=_restored_daily(index)
+    state=daily_state
+    daily_mode=true
+    HintLog.reset_pending()
+    _load_level()
+    _save()   # today's board is open: a closed app comes back to it
+    motion.slide_swap(holder,1)
+
+## Today's saved board when it is for this date and index and passes the save check;
+## otherwise a fresh daily board.
+func _restored_daily(index:int)->Dictionary:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if not saved.is_empty():
+        # The daily copy's own unlocked count is internal (never the journey's); it is
+        # raised to the minimum this board needs so the save check accepts it.
+        saved["unlocked"]=index+1
+        var checked:Dictionary=Progress.validated(saved)
+        if int(checked["level"])==index:
+            return checked
+    return {"version":Progress.VERSION,"level":index,"unlocked":1,
+        "entries":Rules.blank(Factory.make(index))}
+
+func _leave_daily()->void:
+    daily_state=state
+    DailyBoard.save(Daily.today(),false,state)
+    state=journey
+    daily_mode=false
+    HintLog.reset_pending()
+    _load_level()
+    motion.slide_swap(holder,-1)
+
+func _hint_key()->String:
+    return Daily.level_key(Daily.today()) if daily_mode else str(int(state["level"]))
+
+## Hint: first press points at a wrong vowel or at the next word to look at;
+## second press fills in one vowel through _set_entry.
+func _hint()->void:
+    var key:String=_hint_key()
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(int(state["level"])))
+    var action:String=HintLog.step(key,str(state["entries"]),hint)
+    if action=="reveal":
+        var index:int=int(hint["cells"][0])
+        _set_entry(index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            feedback.text=str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color",INK)
+        cells[index].grab_focus()
+        return
+    feedback.text=str(hint["text"])
+    feedback.add_theme_color_override("font_color",INK)
+    Feedback.play("tap",self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)],0.08)
+    if not hint["cells"].is_empty():
+        cells[int(hint["cells"][0])].grab_focus()
 
 func _reject(index:int)->void:
     if index<cells.size():motion.shake(cells[index])
-    feedback.text="That slot already has a vowel. Tap Erase, then choose another letter."
+    feedback.text=tr("That slot already has a vowel. Tap Erase, then choose another letter.")
     feedback.add_theme_color_override("font_color",ERROR)
 
-func _play_entry(before:Array,value:int)->void:
-    var slot:Button=cells[selected]
+func _play_entry(index:int,before:Array,value:int)->void:
+    var slot:Button=cells[index]
     if value==0:
         motion.press(slot)
         return
@@ -387,9 +479,12 @@ func _save_reduced_motion(on:bool)->void:
     file.store_string(JSON.stringify({"reduced_motion":on}))
     file.close()
 
+## Restores the board and the unlocked count the move changed (QA checklist G4).
 func _undo()->void:
     if history.is_empty():return
-    state["entries"]=history.pop_back()
+    var snapshot:Dictionary=history.pop_back()
+    state["entries"]=snapshot["entries"]
+    state["unlocked"]=snapshot["unlocked"]
     _save()
     _refresh()
 
@@ -401,86 +496,81 @@ func _restart()->void:
     motion.stagger_in(_all_tiles())
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if daily_mode or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level()
     motion.slide_swap(holder,1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if daily_mode or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level()
     motion.slide_swap(holder,-1)
 
 func _refresh()->void:
-    heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    if daily_mode:
+        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
+        chapter_label.text=""
+        chapter_label.visible=false
+    else:
+        heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
+        chapter_label.visible=true
+    _refresh_daily_controls()
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
-    if MODE=="renzoku":
-        var dots:Dictionary={}
-        for pair in level["dots"]:
-            dots["%d-%d"%[int(pair[0]),int(pair[1])]]=true
-        for i in range(16):
-            var item:Button=cells[i]
-            var marks:PackedStringArray=[]
-            if i%4<3 and dots.has("%d-%d"%[i,i+1]):marks.append("→•")
-            if i<12 and dots.has("%d-%d"%[i,i+4]):marks.append("↓•")
-            var val:int=int(state["entries"][i])
-            item.text=(str(val) if val>0 else "·")+("\n"+" ".join(marks) if not marks.is_empty() else "")
-            item.accessibility_name="Row %d column %d, %s%s"%[
-                int(i/4)+1,i%4+1,str(val) if val>0 else "empty",", consecutive neighbors "+str(marks)]
-            _style(item,SURFACE_ALT if item.disabled else SURFACE,INK,i==selected)
-        progress_label.text="%d/16 numbers entered"%filled
-        preview.text="Selected row %d, column %d. Dots indicate difference 1."%[int(selected/4)+1,selected%4+1]
-    elif MODE=="vowel":
-        for i in range(cells.size()):
-            var item:Button=cells[i]
-            var id:int=int(state["entries"][i])
-            item.text=Rules.VOWELS[id-1] if id>0 else "_"
-            item.accessibility_name="Missing vowel %d, %s"%[i+1,item.text]
-            item.add_theme_font_size_override("font_size",30 if id>0 else 24)
-            if id>0:_style(item,ACCENT,INK,i==selected)
-            else:_style(item,SURFACE,INK,i==selected,ACCENT,3)
-        progress_label.text="%d/%d vowel slots filled"%[filled,level["size"]]
-        preview.text=Rules.reveal(level,state["entries"])
-    else:
-        var all:Array=[]
-        var known:Dictionary={}
-        for i in range(10):
-            var item:Button=upper_cells[i]
-            var number:int=int(all[i])
-            var visible:bool=true
-            if i>=4:
-                if i<=6:
-                    visible=int(state["entries"][i-4])>0 and int(state["entries"][i-3])>0
-                elif i<=8:
-                    var a:int=i-7
-                    visible=int(state["entries"][a])>0 and int(state["entries"][a+1])>0 and int(state["entries"][a+2])>0
-                else:
-                    visible=not state["entries"].has(0)
-            item.text=str(known[i]) if known.has(i) else (str(number) if visible else "?")
-            item.disabled=i>=4 or known.has(i)
-            item.accessibility_name="Stone %d, %s%s"%[i,item.text," clue" if known.has(i) else ""]
-            _style(item,SURFACE_ALT if known.has(i) else SURFACE,INK,i==selected)
-        progress_label.text="%d/4 bottom stones filled"%filled
-        preview.text="The pyramid uses adjacent sums; numbers above update as you build."
+    for i in range(cells.size()):
+        var item:Button=cells[i]
+        var id:int=int(state["entries"][i])
+        item.text=Rules.VOWELS[id-1] if id>0 else "_"
+        item.accessibility_name=(tr("Missing vowel %d, %s, selected") if i==selected else tr("Missing vowel %d, %s"))%[i+1,item.text]
+        item.add_theme_font_size_override("font_size",30 if id>0 else 24)
+        if id>0:_style(item,ACCENT,INK,i==selected)
+        else:_style(item,SURFACE,INK,i==selected,ACCENT,3)
+    progress_label.text=tr("%d/%d vowel slots filled")%[filled,level["size"]]
+    preview.text=Rules.reveal(level,state["entries"])
     feedback.text=Rules.status(level,state["entries"])
+    var solved:bool=Rules.complete(level,state["entries"])
+    var key:String=_hint_key()
+    if solved and HintLog.used(key)>0:
+        feedback.text+=" "+HintLog.solved_note(key)
     feedback.add_theme_color_override("font_color",INK)
     undo_button.disabled=history.is_empty()
-    next_button.disabled=not Progress.can_advance(state)
-    prev_button.disabled=int(state["level"])==0
+    hint_button.disabled=solved
+    next_button.disabled=daily_mode or not Progress.can_advance(state)
+    prev_button.disabled=daily_mode or int(state["level"])==0
 
+## Today's board button, its status line and the badge line (QA checklist P2, P3, P4).
+func _refresh_daily_controls()->void:
+    daily_button.text=tr("Back to my boards") if daily_mode else tr("Today's board")
+    daily_button.accessibility_name=daily_button.text
+    daily_button.accessibility_description=(tr("Returns to your place in the journey. Your daily progress is kept.")
+        if daily_mode else tr("Plays the same board as everyone today. Does not change your progress."))
+    daily_label.text=Daily.status_text(Daily.today())
+    var parts:Array[String]=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    milestone_label.text="  •  ".join(parts)
+
+## The journey file is never written while today's board is open.
 func _save()->void:
+    if daily_mode:
+        if not DailyBoard.save(Daily.today(),true,state):push_warning(TITLE+" could not save today's board.")
+        return
     if not Progress.save(state):push_warning(TITLE+" could not save its offline progress.")
 
 func _share()->void:
-    var message:String=TITLE+": try puzzle %d"%(int(state["level"])+1)
+    var message:String=tr("%s: try puzzle %d")%[tr(TITLE),int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
-    feedback.text="Challenge text prepared (clipboard permission may vary)."
+    feedback.text=tr("Challenge text prepared (clipboard permission may vary).")
+
+## Board content on screen that is not UI text: the board's name, its topic and its phrase.
+func localization_exempt()->Array:
+    return [str(level["name"]),str(level["theme"]),str(level["pattern"])]

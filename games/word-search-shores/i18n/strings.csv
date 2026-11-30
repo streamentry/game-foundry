@@ -1,0 +1,83 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+Driftwood Edge,Driftwood Edge
+Low Tide Flats,Low Tide Flats
+Sandbar Walk,Sandbar Walk
+Gull Point,Gull Point
+Shell Ridge,Shell Ridge
+Kelp Cove,Kelp Cove
+Reef Passage,Reef Passage
+Lighthouse Bend,Lighthouse Bend
+Rocky Inlet,Rocky Inlet
+Salt Meadow,Salt Meadow
+Noon Shallows,Noon Shallows
+Sunlit Harbor,Sunlit Harbor
+Breakwater Row,Breakwater Row
+Sea Fog Bank,Sea Fog Bank
+Evening Tide,Evening Tide
+Dunes at Dusk,Dunes at Dusk
+Moonrise Beach,Moonrise Beach
+Starlit Shore,Starlit Shore
+WORD SEARCH SHORES / FIND WHAT IS HIDDEN,WORD SEARCH SHORES / FIND WHAT IS HIDDEN
+"Three words, one little shore.","Three words, one little shore."
+"Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.","Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works."
+Choose a first and last letter. The line will be checked.,Choose a first and last letter. The line will be checked.
+Reduce motion,Reduce motion
+Undo,Undo
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next puzzle,Next puzzle
+Copy challenge,Copy challenge
+First press shows where to look. Press again to mark one word found.,First press shows where to look. Press again to mark one word found.
+"Every target has one intended straight-line location. No timers, hidden penalties or account.","Every target has one intended straight-line location. No timers, hidden penalties or account."
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+SHORE %d OF %d  •  %s,SHORE %d OF %d  •  %s
+"First letter at row %d, column %d. Tap its last letter.","First letter at row %d, column %d. Tap its last letter."
+Found %s! Choose another word.,Found %s! Choose another word.
+Those endpoints do not identify a new target word. Try another starting letter.,Those endpoints do not identify a new target word. Try another starting letter.
+"Row %d, column %d, letter %s","Row %d, column %d, letter %s"
+", first letter chosen, tap its last letter",", first letter chosen, tap its last letter"
+", part of a found word",", part of a found word"
+Word Search Shores: find three words on shore %d,Word Search Shores: find three words on shore %d
+Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
+Every word is found.,Every word is found.
+This first letter does not start a word still to find. Try another first letter.,This first letter does not start a word still to find. Try another first letter.
+Look along %s for a word that starts with %s. Tap Hint again to see it.,Look along %s for a word that starts with %s. Tap Hint again to see it.
+"Found %s: it runs from row %d, column %d to row %d, column %d.","Found %s: it runs from row %d, column %d to row %d, column %d."
+row %d,row %d
+column %d,column %d
+"the diagonal through row %d, column %d","the diagonal through row %d, column %d"
+All three original words discovered. Well done!,All three original words discovered. Well done!
+%d/%d words found. Tap a start letter and end letter.,%d/%d words found. Tap a start letter and end letter.

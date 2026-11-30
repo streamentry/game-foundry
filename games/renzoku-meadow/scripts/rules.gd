@@ -96,9 +96,13 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return _partial(level,entries)
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "Every marked AND unmarked edge agrees. Solved!"
-    if not _partial(level,entries):return "Check a row/column repeat or a consecutive-edge contradiction."
-    return "Dot: difference one. No dot: NOT consecutive."
+    if complete(level,entries):return _t("Every marked AND unmarked edge agrees. Solved!")
+    if not _partial(level,entries):return _t("Check a row/column repeat or a consecutive-edge contradiction.")
+    return _t("Dot: difference one. No dot: NOT consecutive.")
+
+## True when status() reports a row, column or edge conflict (not the solved or plain-progress cues).
+static func conflicting(level:Dictionary,entries:Array)->bool:
+    return not complete(level,entries) and not _partial(level,entries)
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0
@@ -129,3 +133,6 @@ static func _search(level:Dictionary,entries:Array,out:Dictionary,limit:int)->vo
         _search(level,entries,out,limit)
         entries[best]=0
         if int(out["count"])>=limit:return
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

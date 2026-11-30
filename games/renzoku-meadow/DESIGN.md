@@ -42,8 +42,10 @@ Derived from the icon: olive field, cream number tiles, gold bridges, dark charc
   primary buttons. Re-measure on device before claiming 3:1.
 
 **State is never colour-only:** selection uses a 3 px `accent` border plus the "Selected row …,
-column …" sentence; conflict uses the word "Check …"; solved uses "Solved!"; given clues are
-disabled and announced as such; an entered value is the digit itself, with no colour code.
+column …" sentence; conflict uses the word "Check …"; solved uses "Solved!"; a given clue shows the
+word "clue" on its tile, is disabled and is announced as "clue, locked"; a player's digit is plain
+digit text on a `surface` tile. Edge bars differ by shape as well as colour: open is one solid bar,
+satisfied is solid with a white centre dot, broken is split into two pieces (see § 5).
 
 ## 3. Typography scale
 
@@ -51,14 +53,14 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Eyebrow | 12 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
+| Eyebrow | 16 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
 | Title | 27 px | bold (default) | Puzzle headline |
-| Heading | 16 px | regular | "PUZZLE n OF 60 • name" and preview |
-| Body / instruction | 15 px | regular, `ink` | Rules paragraph, status line |
+| Heading | 16 px | regular | "PUZZLE n OF 120 • name" and preview |
+| Body / instruction | 16 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |
-| Cell digit | 21 px | regular | Board tiles (digit only) |
-| Hint | 13 px | regular, `ink_muted` | Edge-bar legend |
+| Cell digit | 21 px | regular | Board tiles (digit; a clue tile adds the word "clue" under it) |
+| Hint | 16 px | regular, `ink_muted` | Edge-bar legend |
 
 ## 4. Spacing and layout
 
@@ -71,13 +73,15 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 ## 5. Components
 
 - **Board cell:** `surface` fill, 1 px `EDGE` (`#BFC4A2`) border, 11 px corner radius, shadow
-  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `surface_alt` fill, disabled.
-  The tile shows only its digit; no glyphs.
+  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `surface_alt` fill, disabled, and
+  its tile reads "N" over "clue". A player digit is the digit alone.
 - **Edge bars (overlay):** a 12 px gap separates tiles. Each dotted edge draws a rounded bar
   (7 px thick, 21 px long, 1 px darker outline) centred in its gap: a vertical bar between
-  horizontal neighbours, a horizontal bar between vertical neighbours. Bar colour: `gold` while
-  either tile is empty, `success` when both are filled and consecutive, `error` when both are
-  filled and inconsistent. An undotted pair that is consecutive is drawn as an `error` bar.
+  horizontal neighbours, a horizontal bar between vertical neighbours. Bar states, each with its
+  own shape: `gold` solid bar while either tile is empty (open); `success` solid bar with a 2 px
+  white centre dot when both are filled and consecutive (satisfied); `error` bar split into two
+  pieces with a 5 px gap when both are filled and inconsistent (broken). An undotted pair that is
+  consecutive is drawn as a broken `error` bar.
 - **Keypad (digits 1–4):** primary style (`accent` fill, `accent_ink` text), 54 px high.
 - **Secondary buttons** (Undo, Erase, Restart, Previous, Copy challenge): `surface_alt` fill.
 - **Primary Next:** `accent` fill.
@@ -130,7 +134,7 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped, by design (no vibration).
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every tile has an accessibility name with row, column, value and consecutive neighbours;
   - keypad and actions are native `Button`s with focus;
@@ -160,3 +164,133 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
 with positive-dot Kropki, which is another studio prototype. Real demand, age fit, replay,
 competitor advantage, acquisition and monetisation are unmeasured. No automatic App Store
 release.
+
+## Promise
+
+Renzoku Meadow gives a calm 4×4 number puzzle to a player who likes exact rules: every neighbouring
+pair is answered by a dot (consecutive) or by no dot (not consecutive), and the game explains a
+broken rule instead of punishing it. Audience: adults 40+; primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
+ (dots, one      (tap a square;  (keypad 1-4,       (status line,   (row/column        (Next, or
+  clue per        read the        Erase, Undo,       bar shape:      sweep, "Solved!", Today's
+  board)          preview line)   Hint twice)        open/ok/broken; badge line)       board)
+                                                     shake, pop)
+   ^                                                                              |
+   '------------------------------------------------------------------------------'
+```
+
+## Level plan
+
+All 120 boards are 4×4 with one unique solution (`test_levels.gd`), so board size never changes.
+The board space is widened to one, two or three givens (`tools/levelgen/renzoku-meadow.py`
+`make_candidates()`): a board is any dot pattern with 1–3 givens whose solution is unique under
+the full rules. Boards with no givens are impossible: every dot pattern is shared by two or four
+complete grids, so a pattern alone never fixes the answer.
+
+**Core.** Every board has the Latin rule and "a dot means the two digits differ by one". Board 1
+uses one given and no idea. Features covering 60% or more of the candidates are core, not ideas:
+endpoint (a 1 or 4 given on a dotted square, 71%), a straight run of two dots (68%), a square
+touched by three dots (66%), three givens (80%), and a run of three dots in a line (68%).
+
+**Ideas.** An idea is a tag a board carries from its data (`scripts/level_plan.gd` `ideas_in()`,
+mirrored in `tools/levelgen/renzoku-meadow.py` `tags_of()`). Twelve ideas are below the 60%
+threshold. `negative` is ablation-checked: the board has two or more solutions when the no-dot
+rule is removed, so the player must use it. The other eleven are data features (density bands,
+given positions, and dot patterns); they are not ablation-checked.
+
+| Board | Idea introduced | Meaning |
+| --- | --- | --- |
+| 4 | two_givens | two given digits |
+| 14 | corner_given | a given digit in a corner square |
+| 23 | centre_given | a given digit in a central square |
+| 33 | negative | the no-dot rule is needed (ablation) |
+| 43 | three_chains | three straight runs of two dots |
+| 52 | two_junctions | two squares each touched by three dots |
+| 62 | sparse | eight or fewer dots |
+| 71 | border_dense | eight or more dots along the outer edge |
+| 81 | centre_dots3 | three or more dots joining central squares |
+| 91 | dense | fourteen or more dots |
+| 100 | very_sparse | six or fewer dots |
+| 110 | very_dense | eighteen or more dots |
+
+Boards 1–3 use no idea. Each introduced idea appears on the next two boards (`test_level_plan.gd`).
+Introductions are 9 to 10 boards apart, and the last is at board 110 (within the last 12). Boards
+1 to 3 are the only ones with no idea; the plan has a 12-board gap limit, which the 9–10 spacing
+meets.
+
+**Breathers.** Boards 9, 18, …, 117 (13 of them) score 22, the easiest in the catalogue, and each is
+below the mean of the four boards before it and below the board after it (`test_breathers.gd`,
+windows 8–10 through 116–118). Board 1 scores 22 and is among the three easiest.
+
+**Ramp.** Non-breather boards rise from about 23 to 56 nodes in order of solver effort, with no
+single jump. Two consecutive boards share a dot pattern in two places (44 and 45); the strict
+variety rule could not be kept there because the ideas introduced so far fit only that pattern.
+
+**Names.** 120 names, all distinct (asserted in `test_levels.gd`), two words each.
+
+## Content runway
+
+- Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
+- 120 boards × 5 min = **600 minutes** (10 hours) of first solves. This meets the L7 target.
+- Today's board repeats the same 120 boards (the index cycles every 120 days), so it adds no new
+  content to the runway.
+
+**Content pipeline (L8):** `python3 tools/levelgen/renzoku-meadow.py --fresh 990077 --count 20 --out <path>` makes 20 new boards from a seed. Candidates come from the same builder as the shipped boards, minus every shipped board under the symmetry key, and each one passes the exhaustive solver (exactly one solution, equal to the stored answer). It writes nothing under `games/`. Its last line is `FRESH renzoku-meadow seed=990077 made=20 verified=20 shipped_duplicates=0 seconds=56.1` (exit 0 only when made == verified == N). Fresh boards use the existing pool and add no new text; they are not placed on the idea schedule or the breathers.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a
+  board either points at a wrong digit ("mistake", the cell pulses and takes focus) or names the
+  empty square with the fewest possible digits and highlights its row and column ("nudge", with
+  the count of digits that can still go there). The second press on the same board fills that one
+  square through the normal move path, so Undo takes it back. Reveals are counted per board and
+  shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
+- **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Previous /
+  Next. It opens the board `Daily.index_for(today, 120)`, the same for everyone on that local date.
+  Opening it does not change the journey level, the unlocked boards or the journey entries; Next
+  and Previous are off while it is open; `Back to my boards` returns to the journey board.
+  Today's entries are kept in memory for the app session only. A solve calls `Daily.record_solve`,
+  and the label under the button reads "Today's board is solved." (with the streak once it is two
+  or more). Hints on today's board use `Daily.level_key(today)`.
+- **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
+  streak are saved in `user://daily.json`.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
+  board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board
+  (all 120). Checklist P4 lists 100; the 120-board catalogue can now reach it, but no 100 badge exists, so Every Board stands in.
+  The line under the heading shows earned badges and the next goal, joined by "  •  ". A badge is
+  never removed, even if a solve is undone.
+
+## Events
+
+The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
+makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: `Progress.load_saved()` returns a fresh state when `user://renzoku_meadow_v1.json` does not exist |
+| Level start | `main.gd` `_load_level()` (journey boards, Today's board, Next, Previous) |
+| Level solve | `main.gd` `_set_entry()` when the board first becomes complete (also reached by a Hint reveal); `_on_solved()` records the badge or the daily solve |
+| Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
+| Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
+| Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
+
+## Sound and haptics
+
+- **Voice:** wooden marimba in G major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

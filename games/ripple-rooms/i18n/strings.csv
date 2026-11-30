@@ -1,0 +1,80 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+RIPPLE ROOMS / DISTANCE,RIPPLE ROOMS / DISTANCE
+Every number leaves space.,Every number leaves space.
+Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.,Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.
+Undo,Undo
+Erase,Erase
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next puzzle,Next puzzle
+Copy this challenge,Copy this challenge
+Reduce motion,Reduce motion
+"Tap a square, then a number. The colored room letters remain visible; there is no timer.","Tap a square, then a number. The colored room letters remain visible; there is no timer."
+"No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
+First press shows where to look. Press again to fill in one number.,First press shows where to look. Press again to fill in one number.
+"Tap to select, then use keypad","Tap to select, then use keypad"
+fixed,fixed
+editable,editable
+"Row %d, column %d, %s %s","Row %d, column %d, %s %s"
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+%d of 16 cells decided,%d of 16 cells decided
+"%s, %d squares","%s, %d squares"
+Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.,Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.
+%s: can you solve puzzle %d?,%s: can you solve puzzle %d?
+Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
+and,and
+"This number does not belong here. Select it, then tap another number or Erase.","This number does not belong here. Select it, then tap another number or Erase."
+Every square is in place.,Every square is in place.
+Tap Hint again to see it.,Tap Hint again to see it.
+"Row %d, column %d is %d.","Row %d, column %d is %d."
+"Look at room %s: it has %d squares and already uses %s, so its last square is %d.","Look at room %s: it has %d squares and already uses %s, so its last square is %d."
+"Look at room %s: this square can only be %d, because the same digit is too close in its row or column.","Look at room %s: this square can only be %d, because the same digit is too close in its row or column."
+"Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square.","Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square."
+Every room and ripple distance matches. Complete!,Every room and ripple distance matches. Complete!
+"Duplicate room digit, or two equal ripples too close.","Duplicate room digit, or two equal ripples too close."
+Every room uses 1..its size. A repeated k needs k gaps.,Every room uses 1..its size. A repeated k needs k gaps.
+Ripple Rooms,Ripple Rooms
+Front Hall,Front Hall
+Morning Kitchen,Morning Kitchen
+Sunroom,Sunroom
+Reading Nook,Reading Nook
+Garden Room,Garden Room
+Long Gallery,Long Gallery
+Music Room,Music Room
+Lamplit Study,Lamplit Study
+Attic Window,Attic Window
+Quiet Bedroom,Quiet Bedroom

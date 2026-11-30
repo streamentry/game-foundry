@@ -67,11 +67,23 @@ static func change_level(data: Dictionary, index: int) -> void:
     data["marks"] = Rules.blank_marks(Factory.make(int(data["level"])))
 
 
+static func _editable(board: Dictionary, index: int) -> bool:
+    return index >= 0 and index < int(board["size"]) * int(board["size"]) and not board["trees"].has(index)
+
+
 static func cycle(data: Dictionary, index: int) -> bool:
     var board: Dictionary = Factory.make(int(data["level"]))
-    if index < 0 or index >= int(board["size"]) * int(board["size"]) or board["trees"].has(index):
+    if not _editable(board, index):
         return false
-    data["marks"][index] = (int(data["marks"][index]) + 1) % 3
+    return update(data, index, (int(data["marks"][index]) + 1) % 3)
+
+
+## Set a square to blank (0), tent (1) or grass (2). Hints use this too.
+static func update(data: Dictionary, index: int, value: int) -> bool:
+    var board: Dictionary = Factory.make(int(data["level"]))
+    if not _editable(board, index) or value < 0 or value > 2:
+        return false
+    data["marks"][index] = value
     if Rules.complete(board, data["marks"]):
         data["unlocked"] = maxi(int(data["unlocked"]), mini(Factory.COUNT, int(data["level"]) + 2))
     return true

@@ -8,7 +8,7 @@
   "apple": {
     "name": "Bridge Isles",
     "subtitle": "Link islands with bridges",
-    "description": "Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges cross, and every island is joined into one network.\n\nTap one island and then another to cycle the bridge between them. Large island-letter controls offer an alternative to tapping precisely on the board.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges cross, and every island is joined into one network.\n\nTap one island and then another to cycle the bridge between them. Large island-letter controls offer an alternative to tapping precisely on the board.\n\n180 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "hashi,hashiwokakero,bridges,islands,connect,logic,number,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/bridge-isles/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Bridge Isles",
     "short_description": "Join numbered islands with bridges so each number is met.",
-    "full_description": "Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges cross, and every island is joined into one network.\n\nTap one island and then another to cycle the bridge between them. Large island-letter controls offer an alternative to tapping precisely on the board.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges cross, and every island is joined into one network.\n\nTap one island and then another to cycle the bridge between them. Large island-letter controls offer an alternative to tapping precisely on the board.\n\n180 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/bridge-isles/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

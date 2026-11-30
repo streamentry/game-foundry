@@ -1,5 +1,143 @@
 # Word Square Studio — visual and interaction system v0.2
 
+## Promise
+
+A calm word puzzle that gives adults 40+ a clear, fair "it fits" moment on 190 original
+boards and one shared board each day. Primary band to test: 50–64, unverified.
+
+## Core loop
+
+```
+read the shown words and the rows already placed
+  -> decide which word card fits the next empty row (rows must equal columns)
+  -> act: tap a word card (it goes into the next row), or Hint twice for help
+  -> feedback: the row's letter tiles fill, the row list updates, a rejected card shakes
+     and the status line names the next step
+  -> solve: all rows equal columns; the diagonal turns gold and the status reads
+     "Square complete!"
+  -> next: Next (journey board), or Back to my boards after Today's board
+  (Undo at any step returns to the last state; Restart clears the square)
+```
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (190 fixtures, checked by `tests/test_levels.gd`). Written by
+`tools/levelgen/word-square-studio.py --write`, which checks every rule below before it writes.
+
+| Boards | Square | Cards shown | Spare cards | Role |
+| --- | --- | --- | --- | --- |
+| 1–81 | 3×3 | 3 to 6 | 0 to 3 | Learn the rule; spare cards from board 5 |
+| 82–190 | 4×4 | 4 to 6 | 0 to 2 | The bigger square, from board 82 |
+
+Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 with three; 4×4 has
+5 with none, 28 with one and 76 with two.
+
+- **Ideas (checklist L5, G6).** `scripts/level_plan.gd` (`ideas_in`, `IDEA_NAMES`) reads each
+  board's cards and unique square and returns its idea tags. Board 1 has none (Cat in the
+  Corner). Each later board adds at most one idea not met before, and each idea is introduced
+  at the board below:
+
+| Board | New idea |
+| --- | --- |
+| 5 | one spare card |
+| 17 | a word with a double letter |
+| 29 | two cards that end with the same letter |
+| 41 | the letter Z |
+| 53 | three spare cards (3×3 only: six cards is the limit) |
+| 65 | two spare cards |
+| 77 | two cards that start with the same letter |
+| 82 | 4×4 squares |
+| 94 | a double letter in the answer |
+| 106 | a repeated letter on the diagonal |
+| 118 | the letter J |
+| 130 | the letter K |
+| 142 | a spare card that starts like the top row |
+| 154 | the letter V |
+| 166 | the letter X |
+| 178 | the letter Q |
+
+  Sixteen ideas over 190 boards: gaps of 12 boards or less (the largest is 12), and the last idea
+  at board 178, which is 190 − 12. `tests/test_level_plan.gd` checks one new idea per board, the
+  gap, the last idea and that every idea has a name. The spacing is 12 rather than the 9–10
+  target: the game has 16 ideas it can show with its current rules. The idea "a square whose
+  diagonal is a word" was dropped: it occurs on one 3×3 candidate and on no 4×4 candidate. 5×5
+  boards are not used; `rules.gd` supports 3×3 and 4×4 only, and the runway does not need them.
+- **Why board 5.** A breather must score below the mean of the four boards before it, and every
+  board before board 5 scores 0 (no spare cards, no rare letters). Spare cards from board 5 give
+  board 9 something to be easier than.
+- **Difficulty score:** spare cards + alternative valid squares among the shown cards + rare
+  letters (Q, X, Z, J, K, V count 1 each over all shown cards). Uniqueness makes the alternatives
+  0 on every board, so the score is spare cards plus rare letters.
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72 and 80 (3×3; 80 stands in for 81, the last
+  3×3 board), and 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189 (4×4). Each scores
+  below the mean of the four boards before it and below the board after it, within its size band.
+  Scores: 0 at boards 9–63 and 90–117; 1 at 72, 80, 126, 135 and 144; 2 at 153, 162 and 171;
+  3 at 180 and 189. `tests/test_breathers.gd` checks one breather in each window
+  9k−1 to 9k+1 for k = 1 to 21, and that board 1 is among the three easiest.
+- **Rise:** the planner aims each board at a target score that rises across each band (0 to 3 on
+  3×3, 1 to 5 on 4×4), so the curve stays gentle between breathers.
+- **Names:** 190 names, all distinct, built from curated adjective and noun lists in the generator
+  (checked by `tests/test_levels.gd`). Board 1 keeps "Cat in the Corner".
+- **Word reuse:** every shown card counts, spare cards included, and no word is on more than three
+  boards (`REUSE_CAP`). The generator checks this, and `tests/test_levels.gd` and
+  `tests/test_level_symmetry.gd` check it on the built file. The pools are 314 three-letter and
+  1,173 four-letter words; the 4-letter pool was extended by 489 common words, and the 3-letter
+  pool by 88, so that 190 boards fit with the cap and distinct second rows. Slangy or loaded words
+  are left out of both pools (DUDE, GUY, GUYS, YEAH, SWOT, LIAR, LEER, COPS, GODS, AMEN, BOT), and
+  so is RAIL, which reads backwards as LIAR; the blocklist check reads cards backwards too.
+- **Other checks:** each board has exactly one symmetric square among all placements of its cards;
+  no two boards share a card set or a square under the eight symmetries; no two 4×4 boards share
+  a second row; no card is on the blocklist (offensive words, forwards or backwards, plus the slang list above).
+
+## Content runway
+
+Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards about 4 minutes each.
+
+- 81 boards × 2 min = 162 min; 109 boards × 4 min = 436 min; total 598 min, about 10 hours.
+- Target: 10 hours at 15 minutes a day (600 minutes, about 40 days). The schedule reaches it
+  within 2 minutes.
+- Today's board repeats the same 190 boards, so it does not add runway.
+
+**Content pipeline (L8).** `python3 tools/levelgen/word-square-studio.py --fresh SEED [--count 20] [--out PATH]` makes new squares with the same generator, uniqueness check, blocklist and reuse cap as the shipped set. The reuse cap of three boards per word is counted across shipped and fresh boards, no card set or square is repeated, and 4x4 second rows stay distinct. Fresh boards are written only to `--out` (never to `games/`), and the shipped file is not changed. The run ends with a line such as `FRESH word-square-studio seed=424242 made=20 verified=20 shipped_duplicates=0 seconds=1.4`; the exit code is 0 only when made equals verified equals the count. Fresh boards alternate 3x3 and 4x4 and do not follow the idea schedule. Their names come from the existing name lists, so a naming pass is still needed before any are shipped. The default generator run is unchanged (byte-identical factory output).
+
+## Hints, daily board and badges
+
+- **Hint (two presses per step).** The first press names the next step without changing the
+  board: it pulses the next empty row and says which letters the row must start with, from the
+  rows above, and how many shown words fit. A wrong row is named as a mistake. The second press
+  fills in that one row through the normal move path, so Undo and the solve still apply. Hints
+  are free and unlimited, and a reveal is counted per board (`HintLog`); the solve line then says
+  "Solved with N hints." Hints are disabled once the square is solved.
+- **Today's board.** `Daily.index_for(today, Factory.COUNT)` picks one board for the local date. Pressing
+  "Today's board" saves the journey copy and plays the daily board on a copy of the state; the
+  same button then reads "Back to my boards" and returns to the journey board. Previous and Next
+  are paused while the daily board is open. A daily solve records the date and the streak
+  (one missed day is forgiven). The label under the button reads "A new board is ready today."
+  or "Today's board is solved." with the streak. A daily solve never unlocks journey boards and
+  never counts toward badges.
+- **Badges and the journey.** A journey solve calls `Milestones.record` once per board. Badges:
+  First Ten (10), Quarter Hundred (25), Half Hundred (50), and Every Board (all 190). The badge line
+  and the next-goal line sit under the heading, for example "9 more boards to the First Ten
+  badge." Milestones are kept on this device only.
+- **Known gap (G4).** A move that completes a board unlocks the next board, and Undo does not
+  re-lock it or remove the solve from the badge count. `tests/test_undo_fuzz.gd` therefore uses
+  only moves that cannot finish a board; the completing case is not covered by Undo.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports.
+These are the checklist events, with where each one happens in code (names are for the team's
+review, nothing is sent):
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `_ready()` finds no `user://word_square_studio_v1.json`, so `Progress.load_saved()` returns a fresh save |
+| Level start | `_load_level()` (a journey move and Today's board rebuild the board here; Restart clears the entries in `_restart()`) |
+| Level solve | `_choose()` when `Rules.complete()` first becomes true, then `_on_solved()` |
+| Level quit | no quit hook; progress is written on every move by `_save()`, so the last move is kept |
+| Hint | `_hint()`: a nudge, a reveal, or a mistake, decided by `HintLog.step()` |
+| Daily play | `_enter_daily()` opens the board; `_on_solved()` calls `Daily.record_solve()` on a daily solve |
+
 ## 1. Positioning and emotional promise
 
 A calm, confident word puzzle for competent adults: three or four common words stacked into a square
@@ -31,6 +169,7 @@ not for a "senior" look.
 | `success` | `#A8E6B8` | Completion particles (paired with the words "Square complete!") |
 | `error` | `#FFB0A8` | Reserved for the conflict text cue (paired with words) |
 | `focus` | `#FFE08A` | 3 px focus ring |
+| `disabled_edge` | `#6F5A9A` | Border of disabled word cards |
 
 **WCAG contrast ratios (computed):**
 
@@ -54,9 +193,9 @@ border shape.
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker | 12 px | regular | Gold, uppercase |
+| Kicker | 16 px | regular | Gold, uppercase |
 | Title | 28 px | regular | Screen headline |
-| Body / instructions | 15 px | regular | Line height from theme |
+| Body / instructions | 16 px | regular | Line height from theme |
 | Heading (challenge) | 16 px | regular | |
 | Row labels | 23 px | regular | Text list for screen readers and recovery |
 | Button label | 19 px | regular | Buttons are 58 px tall |
@@ -80,10 +219,13 @@ Godot's default face is used for all text. No second family is needed for this p
 - **Letter tile (board cell):** 104 × 104 px on 3 × 3, 84 × 84 px on 4 × 4 `Panel`, 14 px corner radius, 2 px border.
   - Empty: `surface_alt` fill, `ink_muted` outline (the cell is always visible).
   - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px (44 px on 4 × 4).
-  - Solved diagonal: `accent` fill, `accent_pressed` outline.
+  - Solved diagonal: `accent` fill, `accent_pressed` outline at 4 px (2 px elsewhere), so the
+    diagonal is also a shape, not only gold.
+  - Row list (text): a placed row reads "(placed)", the next empty row reads "(next)" and
+    later rows read "___" with no cue; the active row is named in words, not only in colour.
 - **Word cards (choice buttons):** primary style, gold, `accent_ink` text. Up to six, one per
   card on the level, shown only while that card is still unplaced. Tap to place it in the next
-  empty row. A decoy card (levels 12 on, one or two per level) is never needed and stays unused;
+  empty row. A decoy card (on some levels, one or two per level) is never needed and stays unused;
   the board is solved by any symmetric square made from placed cards.
 - **Primary button (Next):** gold. Normal / hover `#F4C863` / pressed `#D39B33` / disabled
   `surface` with `ink_muted` text. Focus: 3 px `focus` ring.
@@ -140,7 +282,7 @@ The setting is read on launch and written when toggled.
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Intent: at most a light tap on solve, and only if the platform
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   offers it, with the feature off under reduced motion.
 - **Sound:** none.
 - **Accessibility checklist:**
@@ -171,3 +313,20 @@ The setting is read on launch and written when toggled.
 6. Every control keeps a 58 px target and a visible focus ring with keyboard navigation.
 7. The palette matches the icon in the store listing and on the launcher.
 8. Rules, levels, solutions and save semantics are unchanged (test_rules, test_progress pass).
+
+## Sound and haptics
+
+- **Voice:** soft piano in G♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+

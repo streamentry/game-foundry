@@ -23,6 +23,30 @@ func _crossing(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool:
     return u > 0.01 and u < 0.99 and v > 0.01 and v < 0.99
 
 
+## First pair of lines that cross in the drawing without sharing a dot, as [a, b, c, d].
+func _first_crossing(level: Dictionary) -> Array:
+    var nodes: PackedVector2Array = level["nodes"]
+    var edges: Array = level["edges"]
+    for i in range(edges.size()):
+        for j in range(i + 1, edges.size()):
+            var a: int = int(edges[i][0])
+            var b: int = int(edges[i][1])
+            var c: int = int(edges[j][0])
+            var d: int = int(edges[j][1])
+            if a == c or a == d or b == c or b == d:
+                continue
+            if _crossing(nodes[a], nodes[b], nodes[c], nodes[d]):
+                return [a, b, c, d]
+    return []
+
+
+func _adjacent(level: Dictionary, a: int, b: int) -> bool:
+    for edge in level["edges"]:
+        if (int(edge[0]) == a and int(edge[1]) == b) or (int(edge[0]) == b and int(edge[1]) == a):
+            return true
+    return false
+
+
 func _initialize() -> void:
     var keys: Dictionary = {}
     var revisits: int = 0
@@ -46,7 +70,8 @@ func _initialize() -> void:
             revisits += 1
     expect(revisits >= 4, "several puzzles genuinely require node revisits")
 
-    var square: Dictionary = Factory.make(1)
+    # Board 1 is the closed square 0-1-2-3-0.
+    var square: Dictionary = Factory.make(0)
     var walk: Array = []
     expect(Rules.attempt(square, walk, 0)["ok"], "valid square start")
     expect(Rules.attempt(square, walk, 1)["ok"], "adjacent square edge")
@@ -57,26 +82,48 @@ func _initialize() -> void:
     expect(Rules.undo(walk) and walk.is_empty(), "undo removes starting node")
     expect(not Rules.undo(walk), "cannot undo below zero")
 
-    var open: Dictionary = Factory.make(0)
+    # Board 2 is an open trail: only its two odd dots can start it.
+    var open_index: int = 1
+    var open: Dictionary = Factory.make(open_index)
+    var open_trail: Array = Factory.reference_trail(open_index)
+    var odd: Array = Rules.odd_vertices(open)
+    var wrong_start: int = -1
+    for i in range(open["nodes"].size()):
+        if not odd.has(i):
+            wrong_start = i
+            break
+    expect(wrong_start >= 0, "open board has a dot that cannot start the trail")
     walk = []
-    expect(not Rules.attempt(open, walk, 1)["ok"], "open trail forbids wrong starting dot")
+    expect(not Rules.attempt(open, walk, wrong_start)["ok"], "open trail forbids wrong starting dot")
     expect(walk.is_empty(), "invalid start has no side effect")
-    expect(Rules.valid_walk(open, [0, 1]), "valid partial walk can be resumed")
-    expect(not Rules.valid_walk(open, [0, 1, 0]), "reused edge rejected in saved walk")
-    expect(not Rules.valid_walk(open, [0, 1.5]), "fractional node ID rejected")
+    var t0: int = int(open_trail[0])
+    var t1: int = int(open_trail[1])
+    expect(Rules.valid_walk(open, [t0, t1]), "valid partial walk can be resumed")
+    expect(not Rules.valid_walk(open, [t0, t1, t0]), "reused edge rejected in saved walk")
+    expect(not Rules.valid_walk(open, [t0, 1.5]), "fractional node ID rejected")
     expect(not Rules.valid_walk(open, [999]), "out-of-bounds node ID rejected")
 
-    # Board six explicitly crosses two edges in the drawing. The intersection
-    # is NOT a node and therefore cannot be a legal turn.
-    var crossings: Dictionary = Factory.make(5)
-    var nodes: PackedVector2Array = crossings["nodes"]
-    expect(_crossing(nodes[0], nodes[1], nodes[2], nodes[3]),
-        "crossroads has a real non-junction edge crossing")
-    walk = []
-    expect(Rules.attempt(crossings, walk, 0)["ok"], "crossroads start 0 allowed")
-    expect(not Rules.attempt(crossings, walk, 2)["ok"], "cannot teleport at crossing")
+    # A board whose drawing has two lines crossing where no dot sits. The crossing
+    # point is NOT a node and therefore cannot be a legal turn.
+    var crossing_index: int = -1
+    for index in range(Factory.COUNT):
+        if not _first_crossing(Factory.make(index)).is_empty():
+            crossing_index = index
+            break
+    expect(crossing_index >= 0, "some board has a real non-junction edge crossing")
+    if crossing_index >= 0:
+        var crossings: Dictionary = Factory.make(crossing_index)
+        var start: int = int(Factory.reference_trail(crossing_index)[0])
+        walk = []
+        expect(Rules.attempt(crossings, walk, start)["ok"], "crossing board start is allowed")
+        var far: int = -1
+        for i in range(crossings["nodes"].size()):
+            if i != start and not _adjacent(crossings, start, i):
+                far = i
+                break
+        expect(far >= 0 and not Rules.attempt(crossings, walk, far)["ok"], "cannot teleport at crossing")
 
-    var broken: Dictionary = Factory.make(1)
+    var broken: Dictionary = Factory.make(0)
     broken["edges"].append(broken["edges"][0].duplicate())
     expect(not Rules.graph_valid(broken), "duplicate graph edge rejected")
     print("One Path graph rules: %d checks, %d failures" % [checks, failures])

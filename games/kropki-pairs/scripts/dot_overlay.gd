@@ -32,8 +32,14 @@ func _draw() -> void:
 			center = Vector2(ra.get_center().x, (ra.end.y + rb.position.y) * 0.5)
 		var radius: float = minf(ra.size.x, ra.size.y) * DOT_SCALE * 0.5
 		var status: int = _status(a, b, kind)
-		if status != 0:
-			draw_arc(center, radius + 4.0, 0.0, TAU, 32, SUCCESS if status == 1 else ERROR, 3.0, true)
+		if status == 1:
+			# Satisfied: one solid green ring.
+			draw_arc(center, radius + 4.0, 0.0, TAU, 32, SUCCESS, 3.0, true)
+		elif status == -1:
+			# Violated: a dashed red ring, so the error is a shape as well as a colour.
+			for k in range(8):
+				var start: float = TAU * k / 8.0
+				draw_arc(center, radius + 4.0, start, start + TAU / 16.0, 8, ERROR, 3.0, true)
 		if kind == "W":
 			draw_circle(center, radius, CREAM)
 			draw_arc(center, radius, 0.0, TAU, 32, INK, 2.0, true)

@@ -55,7 +55,7 @@ func _map_cell(r: int, c: int, n: int, swap: bool, flip_r: bool, flip_c: bool) -
 
 func _initialize() -> void:
     expect(Factory.COUNT >= 50, "at least 50 levels (found %d)" % Factory.COUNT)
-    expect(Factory.COUNT == 60, "exactly 60 levels (found %d)" % Factory.COUNT)
+    expect(Factory.COUNT == 120, "exactly 120 levels (found %d)" % Factory.COUNT)
     expect(Factory.FIXTURES.size() == Factory.COUNT, "fixture list matches COUNT")
     var names: Dictionary = {}
     var exact: Dictionary = {}

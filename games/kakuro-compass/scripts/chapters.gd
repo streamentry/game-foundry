@@ -1,37 +1,47 @@
 extends RefCounted
-## Pure chapter grouping and milestone wording. Six chapters of ten boards each.
-## No nodes, no timers: messages appear only when a board is solved.
+## Themed chapters of ten journey boards each (L9). The names read as a journey through
+## one day and one season: dawn, morning, noon, dusk, night, then winter. Today's board
+## is not in a chapter. Messages appear only when a journey board is solved.
 
-const Factory = preload("res://scripts/level_factory.gd")
-
-const SIZE: int = 10
-const NAMES: Array = ["Harbor Mornings", "Lantern Streets", "Orchard Rows", "Mill and Market", "Ridge and Ferry", "Lighthouse Evenings"]
-
-
-static func chapter_of(level_index: int) -> int:
-    return clampi(int(level_index / SIZE), 0, NAMES.size() - 1)
-
-
-static func position_in_chapter(level_index: int) -> int:
-    return clampi(level_index, 0, Factory.COUNT - 1) % SIZE + 1
+const SIZE := 10
+const NAMES := [
+    "First Light", "Morning Shore", "Salt Wind", "Harbor Lights", "Long Noon",
+    "Afternoon Dunes", "Golden Hour", "Evening Tide", "Lantern Row", "Blue Hour",
+    "Winter Pier", "Last Snow",
+]
 
 
-static func heading(level_index: int) -> String:
-    var chapter: int = chapter_of(level_index)
-    return "Chapter %d · %s  •  board %d of %d" % [
-        chapter + 1, NAMES[chapter], position_in_chapter(level_index), SIZE]
+## Chapter index (0-based) for a 1-based journey board number.
+static func index_of(level: int) -> int:
+    return maxi(level - 1, 0) / SIZE
 
 
-## Returns a message only when the count of solved boards crosses a multiple of 10.
-static func milestone(unlocked_before: int, unlocked_after: int) -> String:
-    var before: int = unlocked_before - 1
-    var after: int = unlocked_after - 1
-    if after <= before or after % SIZE != 0 or after < SIZE or after > (NAMES.size() - 1) * SIZE:
+static func name_of(level: int) -> String:
+    return str(TranslationServer.translate(NAMES[mini(index_of(level), NAMES.size() - 1)]))
+
+
+## Label for a journey board, e.g. "Chapter 2 of 12 · Morning Shore".
+static func line(level: int, count: int) -> String:
+    var total: int = (count + SIZE - 1) / SIZE
+    return str(TranslationServer.translate("Chapter %d of %d · %s")) % [index_of(level) + 1, total, name_of(level)]
+
+
+## True for the tenth board of a chapter and for the final board of the journey.
+static func is_last_in_chapter(level: int, count: int) -> bool:
+    return level > 0 and (level % SIZE == 0 or level == count)
+
+
+## Solve note for a journey board (1-based number): "" unless the board ends a chapter.
+## The final board gets the whole-journey message instead.
+static func completion_note(level: int, count: int) -> String:
+    if level == count:
+        return final_message(count)
+    if not is_last_in_chapter(level, count):
         return ""
-    var finished: int = after / SIZE - 1
-    return "✓ Chapter complete: %s. %d crossings solved; %s is open." % [
-        NAMES[finished], after, NAMES[finished + 1]]
+    return str(TranslationServer.translate("Chapter complete: %s. %s is open.")) % [
+        name_of(level), name_of(level + 1)]
 
 
-static func final_message() -> String:
-    return "✓ All six chapters complete. Sixty crossings solved. Every board stays open to replay."
+static func final_message(count: int) -> String:
+    var total: int = (count + SIZE - 1) / SIZE
+    return str(TranslationServer.translate("All %d chapters complete. Every board stays open to replay.")) % total

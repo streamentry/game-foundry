@@ -56,12 +56,16 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if int(all[int(p)])!=int(clues(level)[p]):return false
     return true
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text:String)->String:
+    return str(TranslationServer.translate(text))
+
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "All ten sums match every printed clue!"
+    if complete(level,entries):return _t("All ten sums match every printed clue!")
     var filled:int=0
     for n in entries:
         if int(n)>0:filled+=1
-    return "Bottom %d/4. Every higher number is the sum of two below."%filled
+    return _t("Bottom %d/4. Every higher number is the sum of two below.")%filled
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

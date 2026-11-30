@@ -1,0 +1,95 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+First Light,First Light
+Tram Line,Tram Line
+Market Street,Market Street
+Noon Plaza,Noon Plaza
+Bridge Steps,Bridge Steps
+Harbour Quay,Harbour Quay
+Lantern Quarter,Lantern Quarter
+Evening Terrace,Evening Terrace
+Night Tower,Night Tower
+City Lights,City Lights
+SKYLINE STEPS / VISIBLE HEIGHTS,SKYLINE STEPS / VISIBLE HEIGHTS
+See the city from every side.,See the city from every side.
+Each row and column has buildings 1–4. Taller buildings hide smaller ones behind them. Numbers around the edge say how many you can see.,Each row and column has buildings 1–4. Taller buildings hide smaller ones behind them. Numbers around the edge say how many you can see.
+Undo,Undo
+Erase,Erase
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next puzzle,Next puzzle
+Copy this challenge,Copy this challenge
+Reduce motion,Reduce motion
+First press shows where to look. Press again to fill in one height.,First press shows where to look. Press again to fill in one height.
+Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.,Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+"Row %d, column %d, %s%s%s%s","Row %d, column %d, %s%s%s%s"
+empty,empty
+", given",", given"
+", selected",", selected"
+", same row or column as selected",", same row or column as selected"
+%d of 16 squares filled,%d of 16 squares filled
+Skyline Steps: can you solve puzzle %d?,Skyline Steps: can you solve puzzle %d?
+Challenge text prepared where browser clipboard access is allowed.,Challenge text prepared where browser clipboard access is allowed.
+This height does not belong here. Select it and tap another height.,This height does not belong here. Select it and tap another height.
+Every height is in place.,Every height is in place.
+Tap Hint again to see it.,Tap Hint again to see it.
+"Row %d, column %d is %d.","Row %d, column %d is %d."
+column %d,column %d
+row %d,row %d
+column,column
+row,row
+and,and
+or,or
+"%s, and %s","%s, and %s"
+"row %d, column %d","row %d, column %d"
+row %d already has %s,row %d already has %s
+column %d already has %s,column %d already has %s
+"Look at %s: all %d heights still fit, so start here.","Look at %s: all %d heights still fit, so start here."
+"Look at %s: %s, so only %s can go here.","Look at %s: %s, so only %s can go here."
+the %d on the %s of %s,the %d on the %s of %s
+top,top
+bottom,bottom
+left,left
+right,right
+"Look at %s: the %s must rise 1, 2, 3, 4.","Look at %s: the %s must rise 1, 2, 3, 4."
+"Look at %s: the tallest building must stand first, so this one is %d.","Look at %s: the tallest building must stand first, so this one is %d."
+"Look at %s: the tallest building must stand first, so %d cannot go here.","Look at %s: the tallest building must stand first, so %d cannot go here."
+Look at %s: the first square can hold at most %d.,Look at %s: the first square can hold at most %d.
+Every height and visible skyline matches. Complete!,Every height and visible skyline matches. Complete!
+"Each row and column must contain 1, 2, 3, 4 exactly once.","Each row and column must contain 1, 2, 3, 4 exactly once."
+A complete row or column does not match its skyline clue.,A complete row or column does not match its skyline clue.
+Taller towers hide shorter ones. Blank edge clues are unused.,Taller towers hide shorter ones. Blank edge clues are unused.

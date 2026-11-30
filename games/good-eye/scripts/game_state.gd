@@ -337,6 +337,24 @@ static func retry(state: Dictionary) -> bool:
     return true
 
 
+## The uncut line saved for today's round, as [angle, offset], or [] when the saved line
+## is for another round index or shape seed, or is not a reachable line. Never trusted as is.
+static func pending_line(raw: Dictionary, index: int, seed: int) -> Array:
+    if not _valid_whole(raw.get("daily_index", null), 0, DAILY_ROUNDS - 1) or int(raw["daily_index"]) != index:
+        return []
+    if not _valid_whole(raw.get("seed", null), 1, MAX_SEED) or int(raw["seed"]) != seed:
+        return []
+    var angle: Variant = raw.get("angle", null)
+    var offset: Variant = raw.get("offset", null)
+    if typeof(angle) not in [TYPE_INT, TYPE_FLOAT] or typeof(offset) not in [TYPE_INT, TYPE_FLOAT]:
+        return []
+    if not is_finite(float(angle)) or not is_finite(float(offset)):
+        return []
+    if absf(float(angle)) > 90.0 or absf(float(offset)) > 0.26 + 0.000001:
+        return []
+    return [float(angle), float(offset)]
+
+
 static func daily_complete(state: Dictionary) -> bool:
     return state["daily_percents"].size() == DAILY_ROUNDS
 

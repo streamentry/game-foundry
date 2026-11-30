@@ -2,6 +2,7 @@ extends SceneTree
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
 var checks:int=0
 var failures:int=0
 
@@ -21,6 +22,7 @@ func _watchdog()->void:
     quit(1)
 
 func _run()->void:
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var packed:PackedScene=load("res://scenes/main.tscn")
@@ -57,15 +59,23 @@ func _run()->void:
     app._previous()
     await process_frame
     expect(app.state["level"]==0,"Previous returns to first level")
-    Progress.set_level(app.state,30)
+    var spare_index:int=-1
+    for index in range(Factory.COUNT):
+        var candidate:Dictionary=Factory.make(index)
+        if int(candidate["size"])==4 and candidate["words"].size()>4:
+            spare_index=index
+            break
+    expect(spare_index>=0,"a 4x4 level with a spare card exists")
+    Progress.set_level(app.state,spare_index)
     app._load_level(0)
     await process_frame
     var big:Dictionary=app.level
-    expect(int(big["size"])==4 and big["words"].size()==5,"level 31 is 4x4 with one unused card")
-    expect(app.choice_buttons.filter(func(c): return c.visible).size()==5,"five word cards appear on level 31")
-    for word_id in Factory.reference_solution(30):
+    var shown:int=big["words"].size()
+    expect(int(big["size"])==4 and shown>4,"first 4x4 level with a spare card is 4x4 with spare cards")
+    expect(app.choice_buttons.filter(func(c): return c.visible).size()==shown,"every card of the 4x4 level appears")
+    for word_id in Factory.reference_solution(spare_index):
         app._choose(int(word_id))
-    expect(Rules.complete(big,app.state["entries"]),"4x4 level solved through player controls, decoy unused")
+    expect(Rules.complete(big,app.state["entries"]),"4x4 level solved through player controls, spare card unused")
     app._restart()
     expect(app.state["entries"]==Rules.blank(big),"Restart clears a 4x4 board")
     app.queue_free()

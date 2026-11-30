@@ -8,7 +8,7 @@
   "apple": {
     "name": "Nurikabe Bay",
     "subtitle": "Islands and sea puzzles",
-    "description": "Mark every square of a 4×4–6×6 bay as sea or land. Each numbered island has exactly that many squares and contains one clue, the sea forms a single connected body, and no 2×2 block may be all sea.\n\nTap a blank square to cycle sea, land and empty. Clue squares are fixed.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Mark every square of a 4×4–6×6 bay as sea or land. Each numbered island has exactly that many squares and contains one clue, the sea forms a single connected body, and no 2×2 block may be all sea.\n\nTap a blank square to cycle sea, land and empty. Clue squares are fixed.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "islands,sea,land,connected,logic,number,grid,puzzle,water",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/nurikabe-bay/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Nurikabe Bay",
     "short_description": "Sort a 4×4–6×6 bay into sea and exactly sized islands.",
-    "full_description": "Mark every square of a 4×4–6×6 bay as sea or land. Each numbered island has exactly that many squares and contains one clue, the sea forms a single connected body, and no 2×2 block may be all sea.\n\nTap a blank square to cycle sea, land and empty. Clue squares are fixed.\n\n60 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Mark every square of a 4×4–6×6 bay as sea or land. Each numbered island has exactly that many squares and contains one clue, the sea forms a single connected body, and no 2×2 block may be all sea.\n\nTap a blank square to cycle sea, land and empty. Clue squares are fixed.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/nurikabe-bay/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

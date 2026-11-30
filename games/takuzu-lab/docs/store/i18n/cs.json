@@ -4,5 +4,5 @@
  "subtitle": "Denní binární hádanky",
  "keywords": "binární,binairo,logika,číselná hádanka,denní,mřížka",
  "short_description": "Řešte binární mřížky s nápovědami a místním postupem.",
- "description": "Hrajte 60 pevných desek: prvních dvanáct na mřížkách 4×4, zbytek na 6×6, nebo denní hádanku 4×4. Řádky a sloupce musí být vyvážené, nesmí být tři stejné číslice za sebou a dokončené řádky se nesmějí opakovat. Používejte nápovědy, zpět, znovu a restart. Postup se ukládá lokálně."
+ "description": "Hrajte 120 pevných desek: prvních dvanáct na mřížkách 4×4, zbytek na 6×6, nebo denní hádanku 4×4. Řádky a sloupce musí být vyvážené, nesmí být tři stejné číslice za sebou a dokončené řádky se nesmějí opakovat. Používejte nápovědy, zpět, znovu a restart. Postup se ukládá lokálně."
 }

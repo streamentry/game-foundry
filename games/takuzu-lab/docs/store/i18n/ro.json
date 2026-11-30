@@ -4,5 +4,5 @@
  "subtitle": "Puzzle-uri binare zilnice",
  "keywords": "binar,binairo,logică,puzzle numeric,zilnic,grilă",
  "short_description": "Rezolvă grile binare cu indicii și progres local.",
- "description": "Joacă 60 de table fixe: primele douăsprezece pe grile 4×4, restul pe 6×6, sau puzzle-ul zilnic 4×4. Rândurile și coloanele trebuie să fie echilibrate, fără trei cifre identice una după alta, iar liniile complete nu se pot repeta. Folosește indicii, anulare, refacere și repornire. Progresul se salvează local."
+ "description": "Joacă 120 de table fixe: primele douăsprezece pe grile 4×4, restul pe 6×6, sau puzzle-ul zilnic 4×4. Rândurile și coloanele trebuie să fie echilibrate, fără trei cifre identice una după alta, iar liniile complete nu se pot repeta. Folosește indicii, anulare, refacere și repornire. Progresul se salvează local."
 }

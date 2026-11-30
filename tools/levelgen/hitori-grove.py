@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate and verify the Hitori Grove boards (levels 1..60).
+"""Generate, schedule and verify the Hitori Grove boards (levels 1..84).
 
-Stdlib only and deterministic: one fixed seed plus a per-level seed drive every
-board, so the same command always prints the same GDScript. Levels 1..6 are the
-original boards and are copied verbatim; levels 7..60 are generated here.
+Stdlib only and deterministic: fixed seeds build a candidate pool of unique,
+uniquely solved boards per size; a fixed schedule then picks 84 of them in
+order. The same command always prints the same GDScript.
 
 Board model (matches games/hitori-grove/scripts/rules.gd):
   * square grid of size n (4..7), cells p = row * n + col
@@ -16,33 +16,88 @@ shade set obeying the local rules. The solver stops only after two answers, so
 a board is accepted only when it reports exactly one answer and that answer is
 the generated shade set.
 
+Ideas are solving techniques (games/hitori-grove/scripts/level_plan.gd mirrors
+ideas_of(); keep the two in step). A deduction solver applies sound rules until
+nothing changes. A board's ideas are the techniques it needs: remove one and the
+deduction solver no longer decides every square. Plus its size tag and "dense"
+(the solution shades at least 33% of the squares). Rules, all sound:
+  core     a shaded square has no shaded neighbour (its neighbours are white);
+           a white number makes its other copies in its row and column shaded;
+           an unshaded square whose shading would cut the known white squares
+           apart is white (connectivity is part of the basic rules)
+  sandwich x a x in a line: the middle a stays white
+  pair     two adjacent equal numbers in a line: one of them is white, so every
+           other copy of that number in the line is shaded
+
 Usage:
   python3 tools/levelgen/hitori-grove.py > games/hitori-grove/scripts/level_factory.gd
-The summary (sizes, solution counts, solver effort) goes to stderr.
+      Builds the pool (slow: the 7x7 candidates dominate), prints the GDScript;
+      schedule, breather and plan report go to stderr.
+  python3 tools/levelgen/hitori-grove.py --write
+      Same, and writes games/hitori-grove/scripts/level_factory.gd.
+  python3 tools/levelgen/hitori-grove.py --fresh SEED [--count N] [--out PATH]
+      N (default 20) new boards from SEED, sizes 4, 5 and 6 in turn, each with the
+      shipped checks (one answer, deduction decides every square, no shipped board under
+      rotation or reflection, unused names). Never writes games/; --out writes JSON only
+      to the path given. Prints one FRESH line; exit 0 only when made == verified == N.
+
+Breather difficulty is the solver effort of the uniqueness proof (search nodes of
+solve(n, numbers, 2)), computed from the board alone, so tests/test_breathers.gd
+recounts the same number in GDScript.
 """
+import os
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FACTORY = ROOT / "games" / "hitori-grove" / "scripts" / "level_factory.gd"
 
 SEED = 20261129
-TOTAL_LEVELS = 60
-
-# Levels 1..6: original boards, kept exactly as they were in level_factory.gd.
-EXISTING = [
-    ("Simple Shade", [3, 4, 1, 3, 2, 4, 4, 3, 3, 2, 3, 1, 1, 3, 2, 3], [3, 5, 8, 15]),
-    ("Corner Light", [1, 2, 2, 1, 1, 3, 2, 4, 1, 1, 1, 3, 3, 4, 1, 4], [0, 2, 8, 10, 15]),
-    ("Autumn Rows", [3, 3, 1, 4, 1, 4, 3, 4, 3, 4, 4, 1, 1, 1, 4, 3], [0, 3, 5, 10, 12]),
-    ("Quiet Ink", [2, 3, 2, 1, 1, 3, 3, 4, 4, 1, 2, 3, 3, 3, 1, 3], [2, 5, 13, 15]),
-    ("Soft Contrast", [2, 1, 3, 2, 1, 4, 2, 2, 4, 3, 4, 4, 3, 2, 4, 1], [0, 7, 8, 10]),
-    ("Final Page", [3, 2, 4, 4, 2, 2, 4, 1, 1, 4, 3, 2, 4, 2, 2, 1], [2, 5, 13, 15]),
-]
-
-# Ramp: new boards per size, smallest first. 10 + 14 + 16 + 14 = 54 new levels.
-# Size 7 is the largest that keeps cells at or above 44 px on a 414-px screen
-# (see main.gd: the cell side is computed from the grid size).
-PLAN = [(4, 10), (5, 14), (6, 16), (7, 14)]
+TOTAL_LEVELS = 84
+MAX_GAP = 12
+DENSE_PERCENT = 33
+TECHS = ("core", "sandwich", "pair")
+# Breathers every 9 boards: 9, 18, ..., 81. A breather needs earlier boards of its own band.
+BREATHERS = (9, 18, 27, 36, 45, 54, 63, 72, 81)
+# Size bands, smallest first: (side, boards). Runway: 11*2 + 12*4 + 36*7 + 25*10 = 572 min.
+BANDS = ((4, 11), (5, 12), (6, 36), (7, 25))
+# Ideas by board (1-based); each board adds at most one idea not seen before.
+ARRIVALS = {
+    1: "core",
+    12: "size5",
+    24: "size6",
+    36: "sandwich",
+    48: "dense",
+    60: "size7",
+    72: "pair",
+}
+# Candidate attempts per size and window (unique boards are kept).
+POOL_PLAN = (
+    (4, 1500, "default"), (4, 400, "dense"),
+    (5, 600, "default"), (5, 300, "dense"),
+    (6, 300, "default"), (6, 300, "dense"),
+    (7, 120, "default"), (7, 120, "dense"),
+)
+# Breather aimed this far below the ramp, as a fraction of the band's score range.
+BREATHER_DROP = 0.45
 
 # Wall-free shading density window (fraction of cells shaded) per size.
-DENSITY = {4: (0.31, 0.44), 5: (0.28, 0.38), 6: (0.25, 0.35), 7: (0.22, 0.32)}
+DENSITY = {
+    "default": {4: (0.31, 0.44), 5: (0.28, 0.38), 6: (0.25, 0.35), 7: (0.22, 0.32)},
+    "dense": {4: (0.33, 0.44), 5: (0.34, 0.42), 6: (0.34, 0.40), 7: (0.34, 0.42)},
+}
+
+IDEA_NAMES = {
+    "core": "the basic rule: shaded squares never touch, a white number shades its other copies in its row and column, and the white squares stay connected",
+    "sandwich": "a number between two matching numbers in a line stays white",
+    "pair": "two matching numbers side by side in a line: every other copy in that line is shaded",
+    "size5": "a 5 by 5 board",
+    "size6": "a 6 by 6 board",
+    "size7": "a 7 by 7 board",
+    "dense": "the answer shades at least a third of the squares",
+}
 
 # Original two-word names in the game's tone. Built from these pools, never
 # from a copied title list; the generator checks each name is unique.
@@ -138,8 +193,8 @@ def solve(n, nums, limit=2):
     return len(found), (found[0] if found else None), nodes[0]
 
 
-def random_shade_set(n, rng):
-    low, high = DENSITY[n]
+def random_shade_set(n, rng, window):
+    low, high = DENSITY[window][n]
     total = n * n
     for _ in range(5000):
         marks = [0] * total
@@ -230,10 +285,10 @@ def canonical(n, nums):
     return (n, best)
 
 
-def build_level(n, seed):
+def build_level(n, seed, window="default"):
     rng = random.Random(seed)
     for _ in range(400):
-        marks = random_shade_set(n, rng)
+        marks = random_shade_set(n, rng, window)
         nums = assign_numbers(n, marks, rng)
         if nums is None or not valid_answer(n, nums, marks):
             continue
@@ -264,50 +319,432 @@ def gd_list(values):
     return "[" + ",".join(str(v) for v in values) + "]"
 
 
-def main():
-    report = []
+def _size(numbers):
+    return int(round(len(numbers) ** 0.5))
+
+
+def difficulty(numbers):
+    """Solver effort: search nodes of the uniqueness proof, from the board only."""
+    n = _size(numbers)
+    _, _, nodes = solve(n, numbers, 2)
+    return nodes
+
+
+def _lines(n):
+    out = []
+    for r in range(n):
+        out.append([r * n + c for c in range(n)])
+    for c in range(n):
+        out.append([r * n + c for r in range(n)])
+    return out
+
+
+class _Contradiction(Exception):
+    pass
+
+
+def deduce(n, nums, techs):
+    """Apply the sound rules named in `techs` until nothing changes.
+
+    Returns the list of states (0 unknown, 1 shaded, 2 white), or None when the
+    rules reach a contradiction. Every rule only adds facts, so the result does
+    not depend on the order the rules run in.
+    """
+    total = n * n
+    st = [0] * total
+    lines = _lines(n)
+
+    def put(p, v):
+        if st[p] == v:
+            return False
+        if st[p] != 0:
+            raise _Contradiction()
+        st[p] = v
+        return True
+
+    try:
+        changed = True
+        while changed:
+            changed = False
+            if "core" in techs:
+                for p in range(total):
+                    if st[p] == 1:
+                        for q in neighbors(p, n):
+                            changed |= put(q, 2)
+                    if st[p] == 2:
+                        r, c = divmod(p, n)
+                        for q in [r * n + k for k in range(n)] + [k * n + c for k in range(n)]:
+                            if q != p and nums[q] == nums[p]:
+                                changed |= put(q, 1)
+            if "sandwich" in techs:
+                for line in lines:
+                    for i in range(len(line) - 2):
+                        a, b, z = line[i], line[i + 1], line[i + 2]
+                        if nums[a] == nums[z] and nums[b] != nums[a]:
+                            changed |= put(b, 2)
+            if "pair" in techs:
+                for line in lines:
+                    for i in range(len(line) - 1):
+                        p, q = line[i], line[i + 1]
+                        if nums[p] == nums[q]:
+                            for x in line:
+                                if x != p and x != q and nums[x] == nums[p]:
+                                    changed |= put(x, 1)
+            if "core" in techs:
+                whites = [p for p in range(total) if st[p] == 2]
+                if len(whites) >= 2:
+                    for p in range(total):
+                        if st[p] != 0:
+                            continue
+                        reach = _reach(n, st, whites[0], p)
+                        if any(w not in reach for w in whites):
+                            changed |= put(p, 2)
+                            whites = [w for w in whites] + [p]
+    except _Contradiction:
+        return None
+    return st
+
+
+def _reach(n, st, start, blocked):
+    """Cells reachable from `start` through cells that are not shaded and not `blocked`."""
+    seen = {start}
+    stack = [start]
+    while stack:
+        p = stack.pop()
+        for q in neighbors(p, n):
+            if q != blocked and st[q] != 1 and q not in seen:
+                seen.add(q)
+                stack.append(q)
+    return seen
+
+
+def solved_by(n, nums, techs):
+    st = deduce(n, nums, techs)
+    if st is None or any(s == 0 for s in st):
+        return None
+    return st
+
+
+def ideas_of(n, nums):
+    """Ideas of a board, or None when the deduction rules do not decide every square."""
+    full = solved_by(n, nums, TECHS)
+    if full is None:
+        return None
+    ideas = set()
+    for t in TECHS:
+        if solved_by(n, nums, [u for u in TECHS if u != t]) is None:
+            ideas.add(t)
+    if n in (5, 6, 7):
+        ideas.add("size%d" % n)
+    shaded = sum(1 for s in full if s == 1)
+    if shaded * 100 >= DENSE_PERCENT * n * n:
+        ideas.add("dense")
+    return ideas
+
+
+def _pool_task(task):
+    n, k, window = task
+    seed = SEED + n * 100003 + k * 9176 + (0 if window == "default" else 7919)
+    try:
+        nums, marks, nodes = build_level(n, seed, window)
+    except RuntimeError:
+        return None
+    return (n, nums, marks, nodes)
+
+
+def build_pool():
+    """Unique, uniquely solved, deduction-solvable boards per size.
+
+    Candidates are built in parallel but kept in task order, so the pool is deterministic."""
+    tasks = [(n, k, window) for n, count, window in POOL_PLAN for k in range(count)]
+    with ProcessPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as ex:
+        results = list(ex.map(_pool_task, tasks, chunksize=2))
+    pool = {n: [] for n, _, _ in POOL_PLAN}
     seen_canon = set()
-    names_taken = set()
-    for name, numbers, shades in EXISTING:
-        n = int(round(len(numbers) ** 0.5))
-        count, answer, nodes = solve(n, numbers, 2)
+    for res in results:
+        if res is None:
+            continue
+        n, nums, marks, nodes = res
+        key = canonical(n, nums)
+        if key in seen_canon:
+            continue
+        seen_canon.add(key)
+        ideas = ideas_of(n, nums)
+        if ideas is None:
+            continue
+        pool[n].append({"nums": nums, "marks": marks, "nodes": nodes, "ideas": ideas})
+    return pool
+
+
+def band_table():
+    """Slot -> (side, first board, last board) for the size bands."""
+    table = {}
+    lo = 1
+    for n, count in BANDS:
+        for slot in range(lo, lo + count):
+            table[slot] = (n, lo, lo + count - 1)
+        lo += count
+    if lo - 1 != TOTAL_LEVELS:
+        raise SystemExit("bands cover %d boards, expected %d" % (lo - 1, TOTAL_LEVELS))
+    return table
+
+
+def select_boards(pool):
+    """Greedy, in board order. A board must add no idea beyond the one its slot
+    introduces, carry the idea introduced two or fewer boards before it, and sit
+    near the score ramp of its band (a breather sits lower)."""
+    bands = band_table()
+    need = {}
+    for b, idea in ARRIVALS.items():
+        for k in (b + 1, b + 2):
+            if k <= TOTAL_LEVELS and idea not in ("core",):
+                need.setdefault(k, set()).add(idea)
+    sorted_nodes = {n: sorted(c["nodes"] for c in pool[n]) for n in pool}
+    seen = set()
+    used = set()
+    chosen = []
+    for slot in range(1, TOTAL_LEVELS + 1):
+        n, lo, hi = bands[slot]
+        span = hi - lo
+        j = slot - lo
+        if slot == 1:
+            q = 0.0
+        else:
+            q = 0.1 + 0.75 * j / span if span else 0.5
+        if slot in BREATHERS:
+            q = max(0.0, q - BREATHER_DROP)
+        nodes_here = sorted_nodes[n]
+        target = nodes_here[int(round(q * (len(nodes_here) - 1)))]
+        arrival = ARRIVALS.get(slot)
+        allowed = {arrival} if arrival else set()
+        required = need.get(slot, set())
+        best = None
+        for idx, cand in enumerate(pool[n]):
+            if (n, idx) in used:
+                continue
+            ideas = cand["ideas"]
+            if slot == 1:
+                if ideas != {"core"}:
+                    continue
+                key = (cand["nodes"], idx)
+            else:
+                if not (ideas - seen) <= allowed:
+                    continue
+                if arrival and arrival not in ideas:
+                    continue
+                if required - ideas:
+                    continue
+                key = (abs(cand["nodes"] - target), cand["nodes"], idx)
+            if best is None or key < best[0]:
+                best = (key, idx, cand)
+        if best is None:
+            raise SystemExit("no board fits slot %d (side %d, arrival %s)" % (slot, n, arrival))
+        _, idx, cand = best
+        used.add((n, idx))
+        seen |= cand["ideas"]
+        chosen.append((n, cand))
+    return chosen
+
+
+def check_plan(rows):
+    """Plan checks, mirroring tests/test_level_plan.gd and tests/test_breathers.gd."""
+    total = len(rows)
+    ideas = []
+    for n, nums, _, _ in rows:
+        found = ideas_of(n, nums)
+        if found is None:
+            raise SystemExit("a board is not decided by the deduction rules")
+        ideas.append(found)
+    fewest = min(len(t) for t in ideas)
+    if len(ideas[0]) != fewest:
+        raise SystemExit("board 1 does not have the fewest ideas")
+    seen = set()
+    arrivals = []
+    for i, t in enumerate(ideas):
+        new = t - seen
+        if len(new) > 1:
+            raise SystemExit("board %d adds %d ideas" % (i + 1, len(new)))
+        if new:
+            arrivals.append((i + 1, new.pop()))
+        seen |= t
+    for tag in seen:
+        if tag not in IDEA_NAMES:
+            raise SystemExit("idea %s has no name" % tag)
+    if arrivals[0][0] > MAX_GAP:
+        raise SystemExit("first new idea later than %d" % MAX_GAP)
+    for (a, _), (b, _) in zip(arrivals, arrivals[1:]):
+        if b - a > MAX_GAP:
+            raise SystemExit("ideas %d and %d are %d boards apart" % (a, b, b - a))
+    if arrivals[-1][0] < total - MAX_GAP:
+        raise SystemExit("last new idea before board %d" % (total - MAX_GAP))
+    if dict(arrivals) != ARRIVALS:
+        raise SystemExit("arrival schedule differs from ARRIVALS: %s" % (arrivals,))
+    for b, idea in arrivals:
+        for later in (b + 1, b + 2):
+            if later <= total and idea not in ideas[later - 1]:
+                raise SystemExit("idea %s from board %d is not used again at board %d" % (idea, b, later))
+    scores = [difficulty(nums) for _, nums, _, _ in rows]
+    sizes = [n for n, _, _, _ in rows]
+    for b in BREATHERS:
+        i = b - 1
+        first = i
+        while first > 0 and sizes[first - 1] == sizes[i] and b - first < 4:
+            first -= 1
+        prior = scores[first:i]
+        if not prior or scores[i] * len(prior) >= sum(prior):
+            raise SystemExit("board %d is not below its earlier band boards" % b)
+        if i + 1 >= total or sizes[i + 1] != sizes[i] or scores[i] >= scores[i + 1]:
+            raise SystemExit("board %d is not below the next board" % b)
+    if scores[0] not in sorted(scores)[:3]:
+        raise SystemExit("board 1 is not among the 3 easiest boards")
+    return arrivals, scores, ideas
+
+
+FRESH_DEFAULT = 20
+FRESH_SIZES = (4, 5, 6)          # sizes cycle; 7x7 candidates are too slow for a quick run
+FRESH_TRIES = 3                  # candidates per wanted board, taken in task order
+
+
+def shipped_boards():
+    """Canonical keys and names of the shipped boards, read from the factory file only."""
+    import json
+    keys = set()
+    names = set()
+    for line in FACTORY.read_text().splitlines():
+        if line.startswith('\t{"name":'):
+            entry = json.loads(line.strip().rstrip(","))
+            keys.add(canonical(_size(entry["numbers"]), entry["numbers"]))
+            names.add(entry["name"])
+    if len(keys) != TOTAL_LEVELS:
+        raise SystemExit("could not read the %d shipped boards" % TOTAL_LEVELS)
+    return keys, names
+
+
+def _fresh_task(task):
+    n, seed = task
+    try:
+        nums, marks, nodes = build_level(n, seed)
+    except RuntimeError:
+        return None
+    return (n, nums, marks)
+
+
+# Names for fresh boards only, given in order and skipping any shipped name. Two words each,
+# none starting with a FIRST_WORDS entry, so no fresh name is a recombination of shipped words.
+FRESH_NAMES = [
+    "Tarn Lane", "Heath Gate", "Bluebell Walk", "Fox Hollow", "Otter Bend",
+    "Kestrel Ridge", "Badger Stile", "Thrush Meadow", "Heron Pond", "Pebble Bridge",
+    "Larkspur Glen", "Yarrow Garden", "Crane Ferry", "Hawthorn Well", "Foxglove Hedge",
+    "Gorse Trail", "Iron Kettle", "Copper Stile", "Ivory Gate", "Marigold Path",
+    "Blue Hedge", "Lilac Bridge", "Tallow Well", "Nutmeg Garden", "Russet Lane",
+    "Quarry Pond", "Snowdrop Ridge", "Ashen Meadow", "Brindle Glen", "Cobble Path",
+    "Dove Ferry", "Scarlet Gate", "Tern Ferry", "Harebell Trail", "Rushy Pond",
+    "Marl Lane", "Peat Bridge", "Moorland Path", "Beacon Hedge", "Cobweb Meadow",
+    "Wicket Gate", "Fallow Trail", "Stonewall Lane", "Tinker Ford", "Chapel Stile",
+    "Dapple Garden", "Otter Ferry", "Sorrel Well", "Pewter Bend", "Bramble Ridge",
+    "Honey Glen", "Sparrow Pond", "Shingle Bend", "Cress Garden", "Hazel Ridge",
+    "Moth Trail", "Tansy Meadow", "Plover Path", "Ash Hedge", "Hush Lane",
+    "Gentian Gate", "Rowan Bridge", "Nettle Glen", "Foxhill Stile", "Teasel Well",
+    "Robin Pond", "Mallow Ferry", "Cairn Bend", "Lark Meadow", "Heron Trail",
+]
+
+
+def build_fresh(seed, count, shipped_keys, shipped_names):
+    """Up to `count` new boards from `seed`. Each must pass the shipped checks: exactly one
+    answer, the answer is the generated shade set, the deduction rules decide every square
+    to that answer, no shipped board under rotation or reflection, unique names."""
+    tasks = []
+    for k in range(count * FRESH_TRIES):
+        n = FRESH_SIZES[k % len(FRESH_SIZES)]
+        tasks.append((n, seed * 1000003 + k * 7919 + n))
+    with ProcessPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as ex:
+        results = list(ex.map(_fresh_task, tasks, chunksize=1))
+    if len(set(FRESH_NAMES)) != len(FRESH_NAMES):
+        raise SystemExit("FRESH_NAMES contains duplicates")
+    name_pool = [name for name in FRESH_NAMES if name not in shipped_names]
+    if len(name_pool) < count:
+        raise SystemExit("not enough unused fresh names: need %d, have %d" % (count, len(name_pool)))
+    names = iter(name_pool)
+    banned = set(shipped_keys)
+    boards = []
+    for res in results:
+        if len(boards) == count:
+            break
+        if res is None:
+            continue
+        n, nums, marks = res
+        key = canonical(n, nums)
+        if key in banned:
+            continue
+        shades = [p for p in range(n * n) if marks[p]]
+        if solve(n, nums, 2)[0] != 1 or not valid_answer(n, nums, marks):
+            continue
+        deduced = solved_by(n, nums, TECHS)
+        if deduced is None or any((deduced[p] == 1) != (marks[p] == 1) for p in range(n * n)):
+            continue
+        banned.add(key)
+        boards.append({"name": next(names), "size": n, "numbers": nums, "shades": shades})
+        sys.stderr.write("fresh %3d %-18s %dx%d\n" % (len(boards), boards[-1]["name"], n, n))
+    return boards
+
+
+def fresh_main(argv):
+    import json
+    import time
+    started = time.monotonic()
+    seed = int(option(argv, "--fresh"))
+    count = int(option(argv, "--count", str(FRESH_DEFAULT)))
+    out = option(argv, "--out")
+    shipped_keys, shipped_names = shipped_boards()
+    boards = build_fresh(seed, count, shipped_keys, shipped_names)
+    verified = 0
+    shipped_duplicates = 0
+    seen = set()
+    for board in boards:
+        n = board["size"]
+        key = canonical(n, board["numbers"])
+        if key in shipped_keys:
+            shipped_duplicates += 1
+            continue
+        if key in seen:
+            continue
         marks = [0] * (n * n)
-        for p in shades:
+        for p in board["shades"]:
             marks[p] = 1
-        if count != 1 or answer != marks:
-            raise SystemExit("existing board %r is not uniquely solved by its shades" % name)
-        seen_canon.add(canonical(n, numbers))
-        names_taken.add(name)
+        if solve(n, board["numbers"], 3)[0] != 1 or not valid_answer(n, board["numbers"], marks):
+            continue
+        seen.add(key)
+        verified += 1
+    if out is not None:
+        Path(out).write_text(json.dumps(boards, ensure_ascii=False, indent=1))
+    seconds = time.monotonic() - started
+    print("FRESH hitori-grove seed=%d made=%d verified=%d shipped_duplicates=%d seconds=%.1f"
+          % (seed, len(boards), verified, shipped_duplicates, seconds))
+    return 0 if len(boards) == verified == count and shipped_duplicates == 0 else 1
 
-    rows = [(name, numbers, shades, 4) for name, numbers, shades in EXISTING]
-    level_index = len(EXISTING)
-    for n, how_many in PLAN:
-        block = []
-        name_rng = random.Random(SEED + n * 7919)
-        names = pick_names(how_many, names_taken, name_rng)
-        for k in range(how_many):
-            seed = SEED + n * 100003 + k * 9176
-            nums, marks, nodes = build_level(n, seed)
-            key = canonical(n, nums)
-            if key in seen_canon:
-                raise SystemExit("duplicate board generated at size %d index %d" % (n, k))
-            seen_canon.add(key)
-            shades = [p for p in range(n * n) if marks[p]]
-            block.append((nodes, names[k], nums, shades, n))
-        # Ramp inside each size: less solver effort first, i.e. easier boards first.
-        block.sort(key=lambda item: item[0])
-        for nodes, name, nums, shades, n in block:
-            names_taken.add(name)
-            rows.append((name, nums, shades, n))
-            report.append((level_index + 1, n, len(shades), nodes))
-            level_index += 1
 
-    if len(rows) != TOTAL_LEVELS:
-        raise SystemExit("expected %d levels, built %d" % (TOTAL_LEVELS, len(rows)))
+def option(argv, flag, default=None):
+    if flag not in argv:
+        return default
+    index = argv.index(flag)
+    if index + 1 >= len(argv):
+        raise SystemExit("%s needs a value" % flag)
+    return argv[index + 1]
+
+
+def main():
+    if "--fresh" in sys.argv:
+        sys.exit(fresh_main(sys.argv))
+    write = "--write" in sys.argv
+    pool = build_pool()
+    chosen = select_boards(pool)
+    name_rng = random.Random(SEED)
+    names = iter(pick_names(TOTAL_LEVELS, set(), name_rng))
+    rows = []
+    for n, cand in chosen:
+        rows.append((next(names), cand["nums"], [p for p in range(n * n) if cand["marks"][p]], n))
     if len({r[0] for r in rows}) != len(rows):
         raise SystemExit("duplicate level names")
-
-    # Re-verify every final level from scratch, independent of the generator path.
     for index, (name, nums, shades, n) in enumerate(rows, start=1):
         marks = [0] * (n * n)
         for p in shades:
@@ -315,36 +752,47 @@ def main():
         count, answer, _ = solve(n, nums, 3)
         if count != 1 or answer != marks or not valid_answer(n, nums, marks):
             raise SystemExit("level %d failed verification" % index)
-
-    for index, (name, nums, shades, n) in enumerate(rows, start=1):
-        if index <= len(EXISTING):
-            sys.stderr.write("level %2d  %dx%d  existing  %s\n" % (index, n, n, name))
-    for level, n, shaded, nodes in report:
-        sys.stderr.write("level %2d  %dx%d  shaded %2d  solver nodes %6d\n" % (level, n, n, shaded, nodes))
+        deduced = solved_by(n, nums, TECHS)
+        if deduced is None or any((deduced[p] == 1) != (marks[p] == 1) for p in range(n * n)):
+            raise SystemExit("level %d deduction disagrees with its answer" % index)
+    arrivals, scores, ideas = check_plan([(r[3], r[1], r[2], r[0]) for r in rows])
+    for b, idea in arrivals:
+        sys.stderr.write("idea  board %3d  %-9s %s\n" % (b, idea, IDEA_NAMES[idea]))
+    for b in BREATHERS:
+        sys.stderr.write("breather %3d  effort %7d  next %7d\n" % (b, scores[b - 1], scores[b]))
     sizes = {}
     for _, _, _, n in rows:
         sizes[n] = sizes.get(n, 0) + 1
-    sys.stderr.write("levels %d; sizes %s; every level has exactly 1 answer\n" % (
-        len(rows), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items()))))
+    minutes = sum(v * {4: 2, 5: 4, 6: 7, 7: 10}[k] for k, v in sizes.items())
+    sys.stderr.write("levels %d; sizes %s; runway %d min; every level has exactly 1 answer\n" % (
+        len(rows), ", ".join("%dx%d x%d" % (k, k, v) for k, v in sorted(sizes.items())), minutes))
 
     body = []
     for name, nums, shades, n in rows:
         body.append('\t{"name":"%s","numbers":%s,"shades":%s}' % (name, gd_list(nums), gd_list(shades)))
-    print('extends RefCounted')
-    print('## Original Hitori boards, 4x4 through 7x7, in ramp order. Each shade set')
-    print('## was proven to be the only answer by an exhaustive solver in')
-    print('## tools/levelgen/hitori-grove.py; tests recount every board.')
-    print('const COUNT: int = %d' % TOTAL_LEVELS)
-    print('const FIXTURES: Array = [')
-    print(",\n".join(body))
-    print(']')
-    print('static func make(index: int) -> Dictionary:')
-    print('    var data: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]')
-    print('    var size: int = int(round(sqrt(float(data["numbers"].size()))))')
-    print('    return {"name": data["name"], "size": size,')
-    print('        "numbers": data["numbers"].duplicate(true)}')
-    print('static func reference_shades(index: int) -> Array:')
-    print('    return FIXTURES[clampi(index, 0, COUNT - 1)]["shades"].duplicate()')
+    text = "\n".join([
+        'extends RefCounted',
+        '## Hitori boards, 4x4 through 7x7, in ramp order. Each shade set',
+        '## was proven to be the only answer by an exhaustive solver in',
+        '## tools/levelgen/hitori-grove.py; tests recount every board.',
+        'const COUNT: int = %d' % TOTAL_LEVELS,
+        'const FIXTURES: Array = [',
+        ",\n".join(body),
+        ']',
+        'static func make(index: int) -> Dictionary:',
+        '    var data: Dictionary = FIXTURES[clampi(index, 0, COUNT - 1)]',
+        '    var size: int = int(round(sqrt(float(data["numbers"].size()))))',
+        '    return {"name": data["name"], "size": size,',
+        '        "numbers": data["numbers"].duplicate(true)}',
+        'static func reference_shades(index: int) -> Array:',
+        '    return FIXTURES[clampi(index, 0, COUNT - 1)]["shades"].duplicate()',
+        '',
+    ])
+    if write:
+        FACTORY.write_text(text)
+        sys.stderr.write("wrote %s\n" % FACTORY)
+    else:
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":

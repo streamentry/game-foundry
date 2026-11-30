@@ -27,6 +27,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `focus` | `#0B2545` | 3 px focus ring on controls over `bg` |
 | `focus_chart` | `#F2C879` | 3 px focus ring on squares over `chart` (warm amber) |
 | `mint` | `#6BBFBB` | Completion sweep glow, decorative rule |
+| `border` | `#6F8799` | 1 px outline of buttons and other unselected controls (swapped for the amber `focus_chart` when active) |
 
 **WCAG 2.x contrast (computed):**
 
@@ -52,13 +53,13 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 | Role | Size | Weight | Color |
 | --- | --- | --- | --- |
-| Eyebrow (`BATTLESHIP HARBOR / FLEET LOGIC`) | 12 px | bold | `accent` |
+| Eyebrow (`BATTLESHIP HARBOR / FLEET LOGIC`) | 16 px | bold | `accent` |
 | Title (`Find the hidden fleet.`) | 28 px | bold | `ink` |
 | Heading (puzzle name line) | 16 px | semibold | `ink` |
-| Body / rule text | 15 px | regular | `ink` |
-| Caption / helper | 13–14 px | regular | `ink_muted` |
+| Body / rule text | 16 px | regular | `ink` |
+| Caption / helper | 16 px | regular | `ink_muted` |
 | Button label | 16 px | semibold | per button |
-| Row/column clue | 14 px | bold | `clue` |
+| Row/column clue | 16 px | bold | `clue` |
 | Cell caption (`SHIP` / `WATER`) | 17 px | bold | `ink` |
 
 ## 4. Spacing and layout
@@ -71,7 +72,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 ## 5. Components
 
-- **Board cell (ship / water / empty):** rounded 10 px. Empty = `surface`, water = `surface_alt` with `WATER`, ship = `ship` with `SHIP`. Clue cells draw the total on the navy chart, not in a cell.
+- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`, water = `surface_alt` with `WATER`, ship = `ship` with `SHIP`. Clue cells draw the total on the navy chart, not in a cell.
 - **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
 - **Row/column clue:** `clue` text on `chart`; shows `current/target`. Completed lines keep the text and gain a `✓`-free sweep only (no checkmark glyph added, so colour and text carry the state).
 - **Primary button** (Next puzzle, keypad): `accent` fill, `accent_ink` label, radius 12, raised shadow.
@@ -83,7 +84,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 - **Secondary button** (Undo, Hint, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
-- **Status banner:** plain text under the chart, 15 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
+- **Status banner:** plain text under the chart, 16 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
 
 ## 6. States
 
@@ -93,7 +94,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 | Selected / tapped | 53 px square, press dip (see motion) | none |
 | Related (row/column of a ship) | none (kept deliberately quiet) | counter shows current total |
 | Conflict | shake on the tapped square | status: "Row N has too many ship cells.", or, for a fleet-shape problem, "Ships touch at row R, column C…", "A ship bends…" or "A ship is too long…" (run 20261130-1203) |
-| Hint shown | amber 3 px border on one empty square | explanation under the board, e.g. "Row 2 already has its 2 ship squares, so the empty squares in row 2 are water." Hint never changes the marks |
+| Hint shown | amber 3 px border on the one empty square a clear deduction names (water deductions only point; a ship deduction is placed on the second press) | explanation in the status line, e.g. "Row 2 already has its 2 ship squares, so the empty squares in row 2 are water." Nothing changes on the first press |
 | Completed row / column | sweep across that line | counter text reads `target/target` |
 | Solved | sweep on all squares, celebration burst | "Fleet found: one ship of 3, one of 2, one of 1." |
 
@@ -121,11 +122,11 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped. Any future haptic must be opt-in and paired with the same text cue.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every square has an accessibility name with row, column, state (`fixed` or `editable`) and text state;
   - the reduce-motion switch is reachable by keyboard and gamepad (native `CheckButton`);
-  - all text is at least 13 px and contrast-checked above;
+  - all text is at least 16 px and contrast-checked above;
   - no timer; no information lives only in colour;
   - real-device VoiceOver and TalkBack checks remain **not run**.
 - **Icon and screenshot:** the icon is the source for the palette (navy chart, coral ships, mint accent). Screenshots should show an empty chart with totals, a completed row sweep, and a solved board. No real-phone screenshots have been taken for this upgrade.
@@ -141,10 +142,102 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 7. Text and focus contrast match the ratios above; focus is visible on the chart and on controls.
 8. Layout holds at 414 × 896 and at 320 px width with no horizontal scroll.
 
-## 11. Run 20261130-1203 changes (proposal, not player-validated)
+## Sound and haptics
 
-- **Restart is undoable:** Restart pushes the current marks onto undo history, so Undo brings them back. Restart on a blank board adds nothing.
-- **Fleet-shape messages:** `Rules.violation()` names a touching diagonal pair, a bent ship or a ship longer than three squares, in words, and uses the error colour.
-- **Hint:** `Rules.hint()` returns one sound deduction (diagonal-next-to-ship is water; a full row or column's empties are water; a row or column needing all its empties is ship). Tests check every hint against each board's unique solution.
-- **Harbors found:** the save gains an optional `solved` list (version stays 1). The info area shows "Harbors found: N of 60".
-- **Not done:** cell captions stay at 14 px. "WATER" at 16 px is 54 px wide, wider than a usable cell at the current 53 px grid, so the U2 16 px gate remains **Fail** for battleship captions.
+- **Voice:** kalimba in C major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+A calm fleet-logic chart for adults 40+ (primary band to test: 50–64, unverified): place one 3-, one 2- and one 1-square ship so every row and column total matches, with no timer, no account and water notes that stay optional.
+
+## Core loop
+
+```
+read board (row and column totals, any given squares)
+  -> decide where the next ship square goes
+  -> act: tap a square to cycle SHIP -> ~ (water note) -> empty
+  -> feedback: status line, "Row N has too many" shake, line sweep and
+     counter reading target/target, progress "N of 6 ship squares marked"
+  -> solve: "Fleet found: one ship of 3, one of 2, one of 1." + celebration
+  -> next: Next puzzle, Today's board, or Hint and Undo for help along the way
+```
+
+Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead end. Restart is undoable too: it puts the cleared marks on the undo history, so Undo brings them back; Restart on a board with no marks adds nothing.
+
+## Level plan
+
+Source: `scripts/level_factory.gd` (150 fixtures, read from the data; "givens" = the clues shown on the board). Generated by `tools/levelgen/battleship-harbor.py` (`--write` patches the factory); checked in `scripts/level_plan.gd` (ideas) and `tests/test_level_plan.gd`.
+
+- **Size and fleet:** all 150 boards are 5 × 5 with the same fleet (3 + 2 + 1, six ship squares). The 5 × 5 fleet has 493 layouts up to rotation and reflection, so 150 unique boards fit. A 6 × 6 board was not added: `rules.gd` and the layout hard-code 5 × 5 and six ship cells, and a bigger size would need rule, UI and hint changes.
+- **Core rule, not an idea:** every fleet leaves an empty row or column and always shows a three-ship line (the three-ship sits in one row or column). Those are part of the rule shown on every board, so they are not taught as ideas. Ships may not touch diagonally, so two shown ships can only touch sideways (one ship) and never diagonally; the diagonal idea is a ship and water square.
+- **Ideas (13), introduced one at a time:** board 1 uses only the first idea. Each board adds at most one idea the player has not met; the arrival board uses it, the next two boards use it again, then it mixes with earlier ideas. Arrivals are every 12 boards (the last at 145, so ideas arrive to the end):
+
+  | Board | Idea introduced | Meaning |
+  | --- | --- | --- |
+  | 1 | water_given | a shown water square (board 1, the only idea) |
+  | 13 | ship_inner | a shown ship away from the edge |
+  | 25 | water_corner | a shown water square in a corner |
+  | 37 | ship_corner | a shown ship in a corner |
+  | 49 | ship_edge | a shown ship on the outer edge, not a corner |
+  | 61 | water_centre | a shown water square in the centre |
+  | 73 | ship_centre | a shown ship in the centre |
+  | 85 | line4_row | a row whose ship total is four |
+  | 97 | line4_col | a column whose ship total is four |
+  | 109 | adjacent_water | two shown water squares side by side |
+  | 121 | adjacent_ship | two shown ship squares side by side |
+  | 133 | mixed_touch | a shown ship beside a shown water square |
+  | 145 | mixed_diag | a shown ship and water square touching only diagonally |
+
+  Thirteen ideas for 150 boards is one every 11.5 boards, short of the "roughly N / 10" target: the 5 × 5 board with this fleet has no more optional features that a board can show alone. Adding more would need a new rule or size.
+- **Difficulty score (breathers):** open squares = 25 − givens (the number of clues shown). Lower = easier. The clue count per board is set by `clue_targets()` in the generator; `tests/test_breathers.gd` recomputes the score in GDScript.
+- **Givens by range (average, from the data, new order):** 1–10: 5.2; 11–20: 5.1; 21–30: 4.8; 31–40: 4.1; 41–50: 4.1; 51–60: 3.5; 61–70: 3.1; 71–80: 3.1; 81–90: 2.3; 91–100: 2.1; 101–110: 2.1; 111–120: 1.2; 121–130: 1.4; 131–140: 1.3; 141–150: 1.5. Every board shows at least one clue, so every board has at least one idea.
+- **Board 1:** Heron Quay, six water squares, one idea (the fewest of any board), and among the three easiest boards (19 open squares).
+- **Breathers:** positions 9, 18, 27, …, 144 (16 boards, every ninth). Each one shows one more clue than the run around it, so it scores below the mean of the four boards before it and below the board after it. Breathers at 9–54 (open squares; mean of previous 4): 9: 19 (20.0), 18: 19 (20.0), 27: 19 (20.0), 36: 20 (21.0), 45: 20 (21.0), 54: 20 (21.0); at 117: 23 (24.0); at 144: 22 (24.0). `tests/test_breathers.gd` checks every window (±1 around each position, up to 150).
+- **Names:** 150 names, all distinct, generated from 48 first words and 12 second words (for example "Heron Quay", "Anchor Point").
+
+## Content runway
+
+- 150 boards × about 4 minutes per board (estimate, **unmeasured**) = 600 minutes = **10.0 hours** of journey play.
+- Checklist target: 10 hours at 15 minutes a day. At 15 minutes a day, 10.0 hours covers about 40 days.
+- Today's board draws from these same 150 boards, so it adds no new content.
+
+## Chapters (L9)
+
+Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 names, in order, such as Dawn Harbor, Breakwater Walk, Winter Pier). A journey board shows "Chapter N of 15 · name" in a small muted line under the heading; today's board shows none. The solve line of a chapter's last board (boards 10, 20, ... and 150) adds "Chapter complete: name." Checked by `tests/test_chapters.gd`.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/battleship-harbor.py --fresh SEED [--count 20] [--out PATH]` makes new boards from SEED with the same candidate builder and the same checks as the shipped set: unique solution, the rules mirror, and no repeat under symmetry. A fleet class that a shipped board already uses is never picked. Fresh boards do not follow the idea schedule. The mode writes nothing under `games/`; `--out` writes JSON only to the path given. Result for seed 20261201: `FRESH battleship-harbor seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=40.1`. Without `--fresh` the generator output is byte-identical to before.
+
+## Hints, daily board and badges
+
+- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint()`):** one Hint button, checked in this order. (1) A mistake first (a ship on water, or water on a ship). (2) A clear deduction from `Rules.hint()`: a square diagonally next to a ship is water; a row or column that already has its ship total makes its other empty squares water; a row or column that needs every empty square makes them ships. A ship deduction is two presses, like (3); a water deduction only points at its square, with an amber border, and never places water. (3) The row or column whose open squares must all be ships, otherwise the line with the fewest open squares. The second press on the same board, with the board unchanged, places one ship square through the normal move path, so Undo works. Water is never placed for the player. Nothing changes on the first press. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
+- **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), Factory.COUNT)` picks one of the 150 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve. Today's board survives closing the app: while it is open, its state is saved apart from the journey in `user://daily_board.json` (`scripts/daily_board.gd`) and reopens on launch with the same entries; "Back to my boards" saves it as closed.
+- **Harbors found:** the save keeps a `solved` list of journey boards (saved in the same file, version stays 1; older saves load with an empty list). The progress line reads "Harbors found: N of 150". A daily solve does not count, and a board counts once.
+- **Badges (`scripts/milestones.gd`):** only journey solves count. Each new distinct board calls `Milestones.record`, which returns a badge line at 10, 25, 50 and all 150 boards ("Every Board"). The badge label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ", refreshed on every solve and level change.
+
+## Events
+
+The game collects no analytics and sends no in-game events. Measurement uses App Store Connect and Play Console reports (installs, crashes, and retention as those consoles report them). The points where each checklist event would be recorded, if an event system is added later, are:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `scripts/main.gd` `_ready()` when `Progress.load_saved()` finds no progress file (it returns `fresh()`) |
+| Level start | `_load_level()`, which also runs for daily entry and exit |
+| Level solve | `_set_entry()` calling `_on_solved()` once, on the move that completes the fleet |
+| Level quit | leaving a board in `_next()`, `_previous()` or `_toggle_daily()`; closing the app is not hooked |
+| Hint | `_hint()`, with the nudge, reveal and mistake results from `HintLog.step` |
+| Daily play | `_enter_daily()` (start) and `_on_solved()` with `Daily.record_solve` (solve) |

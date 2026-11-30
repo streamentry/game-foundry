@@ -25,6 +25,8 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 | `focus` | `#223D35` | 3 px focus ring on every control |
 | `disabled` | `#DFE0D9` | Disabled button fill |
 | `shape` / `part_a` / `part_b` | `#DFC68F` / `#6FA99C` / `#DCA36D` | Uncut shape and revealed parts |
+| `outline` | `#27463D` | Shape outline on the board |
+| `cut` | `#203D36` | The player's cut line |
 
 **Contrast (WCAG 2.x, computed):**
 - `ink` on `bg` 10.87:1; `ink` on `surface` 9.95:1; `ink` on `surface_alt` 9.19:1.
@@ -34,7 +36,7 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 - `focus` (`ink`) on `bg` 10.87:1, above the 3:1 non-text minimum.
 - `disabled` text (`ink_muted` on `disabled`) 4.57:1. Disabled controls are exempt from contrast rules; the state is also shown by the label and the greyed fill.
 
-**State is never color-only:** correctness always appears as numbers (A %, B %, points from perfect, eye score). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence.
+**State is never color-only:** correctness always appears as numbers (A %, B %, points from perfect, eye score). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence. The two revealed parts are told apart by the letters **A** and **B** drawn on each part (24 px, `ink`, 4.4:1 on `part_a`), not only by `part_a` and `part_b`. The cut guide is a dark line with end dots, so it differs from the outline by shape as well as colour. Checked in the QA pass: every state (idle, aimed, invalid, passed, not passed, locked, revealed) has a words or numbers signal.
 
 ## 3. Typography scale
 System font fallback, no custom font files. Sizes in px.
@@ -95,13 +97,13 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 **Not used:** `sweep` (there are no completed rows, regions or words to sweep), a board-tap press (a drag would pulse constantly; the line moves at once instead), and camera shake or hit-stop (no impact event; the cut is a reveal).
 
-**Signature moment:** the split. The seam opens from zero to 7 px while the numbers appear; no flash, no sound.
+**Signature moment:** the split. The seam opens from zero to 7 px while the numbers appear; no flash; the solve chime plays unless Sound is off.
 
 ## 8. Reduced motion
 A visible "Reduce motion" toggle sits in the controls area and persists to `user://settings.json` as `{"reduced_motion": bool}`. When on, every call applies its final state instantly: no press, pop, shake, intro, slide or split animation, and no celebration pieces. The round, cut, score and all controls work identically. No flashing at any setting; the celebration pieces fade rather than flash.
 
 ## 9. Haptics, accessibility, icon and screenshots
-- **Haptics:** none shipped.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - every button has text and a screen-reader name;
   - the board has an accessible name and description;
@@ -122,10 +124,161 @@ A visible "Reduce motion" toggle sits in the controls area and persists to `user
 7. Keyboard arrows and Enter still drive the same actions, and the shake and pop fire on them.
 8. Real-device check (not yet done): VoiceOver/TalkBack reading order, large system text, and the split on a phone at 60 fps.
 
-## 6a. Journey, text size and feedback (run 20261130-0003)
+## Sound and haptics
 
-- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it). Replays do not. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
-- **Journey strip (Levels only):** 60 numbered cells from `Model.journey_marks`: passed (`✓` or ASCII `*` if the default font lacks the glyph), current (`▸` or `>`), open (number), locked (number, muted ink). Never colour-only.
-- **Larger text:** toggle saved as `larger_text` in `user://settings.json` next to `reduced_motion`. Sizes scale ×1.2 with a 16 px floor (`scripts/presentation.gd`).
+- **Voice:** glass bell in F major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Good Eye gives you one quiet test of judgment: cut a shape as close to half as your eye can, then see the exact split and how far off you were. It is for adults 40+ (primary band to test: 50–64, unverified; the 40–49 and 65+ bands have no evidence yet).
+
+## Core loop
+
+```
+read the shape (Levels shows its target: "within X points of an even split")
+  -> decide where the cut line should go
+  -> act: Move or Turn (one press each), or tap the board to place the line
+  -> feedback: the aim line updates; Practice names the larger side
+  -> solve: Cut shape -> A % / B %, points from perfect, eye score, split animation
+  -> pass: a level within target unlocks the next; Daily and Practice save the result
+  -> next: Next level / Next shape, or Retry shape to try the same shape again
+  -> loop (Hint can make the next press for you after a nudge)
+```
+
+## Level plan
+
+Source: `scripts/level_data.gd` (200 levels, generated by `tools/levelgen/good-eye.py --write`; the script without `--write` verifies the plan and prints the report). The ideas are read from each board's data by `scripts/level_plan.gd` (`ideas_in`), mirrored in the generator (`tags_of`), and checked by `tests/test_level_plan.gd`.
+
+The game's rule does not change: cut the shape as near to half as you can. What a board adds is an **idea**, a feature the player has not met before.
+
+**Ideas (18).** Board 1 uses the smallest set: a triangle at target 4.0.
+
+| Idea tag | Plain description |
+| --- | --- |
+| `corners_3` … `corners_12` | Vertex count: a triangle, then four, five, … twelve corners (one idea per count) |
+| `rect` | A rectangle: four right angles |
+| `long` | A long, thin shape: widest over narrowest width at least 2.0 |
+| `tol_3_5`, `tol_3_0`, `tol_2_5`, `tol_2_0`, `tol_1_75`, `tol_1_5` | Target at or below 3.5, 3.0, 2.5, 2.0, 1.75, 1.5 points. Each is one tighter step. A tighter board keeps the earlier tolerance ideas. |
+
+Not used: holes (the game has no hole cut), concave notches (the outline is convex and the split assumes it), and board sizes (the game has one size).
+
+**Idea schedule.** Each idea is first shown on its board, then used again on the next two boards, then mixed with earlier ideas. A board adds at most one idea.
+
+| Board | New idea | Board | New idea |
+| --- | --- | --- | --- |
+| 1 | `corners_3` (triangle at 4.0) | 100 | `corners_8` (eight corners) |
+| 12 | `corners_4` (four corners) | 111 | `long` (111–113, eight corners) |
+| 23 | `tol_3_5` (target 3.5) | 122 | `corners_9` |
+| 33 | `corners_5` | 133 | `tol_2_0` (target 2.0) |
+| 44 | `tol_3_0` (target 3.0) | 145 | `corners_10` |
+| 56 | `corners_6` | 155 | `corners_11` |
+| 67 | `rect` (67–69, four corners) | 166 | `tol_1_75` (target 1.75) |
+| 78 | `corners_7` | 177 | `corners_12` |
+| 89 | `tol_2_5` (target 2.5) | 188 | `tol_1_5` (target 1.5, the tightest) |
+
+The gap between new ideas is at most 12 boards (the largest gaps are 44 to 56 and 133 to 145). The last new idea falls at board 188, inside the last 12 boards. Ideas come in about every 11 boards, so 18 ideas over 200 boards is about one per 11 boards (the brief's rule is one at least every 12).
+
+**Breathers.** Twenty-two, at boards 9, 18, 27, …, 198 (every ninth board). Each breather is a **triangle at the current target**, so it uses only ideas already seen. Board 9 is the one exception: it is at target 4.5, because boards 5–8 are triangles at 4.0 and a breather must score below their mean. Breathers 9 and 18 are at 4.5 for the same reason. `tests/test_breathers.gd` checks one breather in each window 8–10, 17–19, …, 197–199.
+
+- **Difficulty score:** `corners + 2 × (4.0 − target)`, from `difficulty()` in `tools/levelgen/good-eye.py`. A proxy, not a measured difficulty; the score of a breather at 4.5 is below 4.0 for that reason.
+- **Breather rule:** a breather scores below the mean of the four boards before it and below the board after it. Checked for all 22.
+
+| Breather | Target | Score | Mean of 4 before | Board after |
+| --- | --- | --- | --- | --- |
+| 9 | 4.5 | 2.00 | 3.00 | 3.00 |
+| 18 | 4.5 | 2.00 | 4.00 | 4.00 |
+| 27 | 3.5 | 4.00 | 5.00 | 5.00 |
+| 36 | 3.5 | 4.00 | 5.75 | 6.00 |
+| 45 | 3.0 | 5.00 | 6.25 | 7.00 |
+| 54 | 3.0 | 5.00 | 7.00 | 7.00 |
+| 63 | 3.0 | 5.00 | 8.00 | 8.00 |
+| 72 | 3.0 | 5.00 | 7.00 | 8.00 |
+| 81 | 3.0 | 5.00 | 8.75 | 9.00 |
+| 90 | 2.5 | 6.00 | 9.25 | 10.00 |
+| 99 | 2.5 | 6.00 | 10.00 | 11.00 |
+| 108 | 2.5 | 6.00 | 11.00 | 11.00 |
+| 117 | 2.5 | 6.00 | 11.00 | 11.00 |
+| 126 | 2.5 | 6.00 | 12.00 | 12.00 |
+| 135 | 2.0 | 7.00 | 12.50 | 13.00 |
+| 144 | 2.0 | 7.00 | 13.00 | 14.00 |
+| 153 | 2.0 | 7.00 | 14.00 | 14.00 |
+| 162 | 2.0 | 7.00 | 15.00 | 15.00 |
+| 171 | 1.75 | 7.50 | 15.50 | 15.50 |
+| 180 | 1.75 | 7.50 | 16.25 | 16.50 |
+| 189 | 1.5 | 8.00 | 16.62 | 17.00 |
+| 198 | 1.5 | 8.00 | 17.00 | 17.00 |
+
+Board 1 (First Glance) is among the three easiest; with the 4.5 breathers, board 9 is the easiest of all.
+
+**Shape ramp (non-breather boards).** Corners and target rise together with the ideas:
+
+| Boards | Corners | Target | Notes |
+| --- | --- | --- | --- |
+| 1–22 | 3–4 | 4.0 | Triangles, then quadrilaterals |
+| 23–43 | 4–5 | 3.5 | Target tightens at 23 |
+| 44–66 | 5–6 | 3.0 | |
+| 67–69 | 4 | 3.0 | Rectangles (dip in corners, not a breather) |
+| 70–88 | 6–7 | 3.0 | |
+| 89–110 | 7–8 | 2.5 | |
+| 111–121 | 8 | 2.5 | Long, thin shapes at 111–113 |
+| 122–144 | 9 | 2.0–2.5 | |
+| 145–165 | 10–11 | 2.0 | |
+| 166–187 | 11–12 | 1.75 | |
+| 188–200 | 12 | 1.5 | Tightest target |
+
+- **Targets never loosen** outside breathers; `tests/test_levels.gd` checks it.
+- **Names:** 200 level names, all distinct and at most 24 characters (`test_levels.gd`).
+- **Duplicates:** none. Under the eight square symmetries (four quarter turns, each with or without a mirror), every outline gives its own key (`test_level_symmetry.gd`, 200 of 200 distinct).
+- **Passability:** every board's best button-reachable cut is within its target by at least 0.05. The worst best-reachable error is 0.23 points; the tightest target is 1.5.
+- **Gap to watch:** the difficulty score is a proxy. Real difficulty per board is unmeasured until players reach it.
+
+## Content runway
+
+- **Journey:** 200 boards. Estimate (unmeasured): about 2 minutes per board, including aim, cut and any retry. That is 200 × 2 = 400 minutes, about 6.7 hours.
+- **Daily five:** five boards a day, drawn from the same seed rule every day. Not extra journey content.
+- **Practice:** an endless seeded supply of new shapes. Practice adds unlimited play. Variety and quality are unmeasured.
+- **Checklist target:** 10 hours at 15 minutes a day. The 200 journey boards reach about 6.7 hours at the estimate, which is about 3.3 hours short of the checklist target. Practice and Daily cover the rest; they are not yet verified as enjoyable for many days.
+
+## Content pipeline (L8)
+
+`tools/levelgen/good-eye.py --fresh SEED [--count N] [--out PATH]` makes N new outlines (default 20) from a seed other than the shipped one, using the same shape builder and the same checks as the shipped set: convex outline with the stated corner count, area in range, a reachable cut (the game's 18 angles by 53 offsets) that passes the target with margin, re-measured from that cut, and no outline equal to a shipped one under rotation, reflection and translation. It writes nothing under `games/`; `--out` is only written to a path given on the command line. Its final line is `FRESH good-eye seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.2`, and it exits 0 only when made = verified = N. Fresh outlines are not in the idea schedule and are not shipped without a separate review. Running the generator without `--fresh` writes the same file as before.
+
+## Hints, daily board and badges
+
+- **Hints:** one Hint button. The first press nudges: it names the Move or Turn group to look at, and changes nothing on the board. A second press on the same unchanged line makes that one press (the reveal) through the normal Move or Turn handler; the opposite press reverses it. The per-shape hint count is kept on this device and shown in the solve message as "Solved with N hints" (never scored). Hints are free and unlimited. Logic is in `scripts/hints.gd`; counts and the nudge pairing are in `scripts/hint_log.gd`, keyed by level, round or Practice seed.
+- **Daily five:** the existing Daily mode (button "Daily five"). It uses five fixed shapes per UTC day, scores only the first cut of each round, and is blind (no retry). The day counts as solved once all five first attempts are scored; the shared forgiving streak (`scripts/daily.gd`, `Daily.record_solve`) then records it once per day, and a one-day gap does not break it. The label under the mode buttons shows `Daily.status_text`: "A new board is ready today." until the set is complete, then "Today's board is solved." with the streak when it is two days or more. Playing Daily never unlocks or changes the Levels position.
+- **Journey badges:** a passed Levels board calls `Milestones.record(str(level_index), Factory.COUNT)`, so the total is 200. The first pass of a board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Full Hundred at 100, Hundred and Fifty at 150, Two Hundred at 200, and Every Board at 200) adds its line to the solve message. The label under the level heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and level change.
+
+## Events
+
+Good Eye collects no analytics: no network calls, no identifiers, no tracking. Launch, level and daily counts come from App Store Connect and Play Console reports, not from in-game events. The points where each event happens in code are:
+
+| Event | Where in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()` when no save file exists (`local_store.gd` returns the fallback state). |
+| Level start | `main.gd` `_load_round()` in Levels mode (also after Next, Previous and Retry). |
+| Level solve (pass) | `main.gd` `_cut_shape()` then `_record_solve_rewards()`, when `Model.level_passed` is true. |
+| Level quit | No hook. The game saves on each cut and each change (`_persist()` in `_cut_shape`, `_switch_mode`, `_next_shape`, `_previous_level`, `_retry_shape`), so an unfinished round is kept, but leaving the app is not recorded. |
+| Hint | `main.gd` `_hint()` through `HintLog.step()`; a reveal adds to the per-shape count in `HintLog.add()`. |
+| Daily play | `main.gd` `_switch_mode("daily")` (entry) and `_cut_shape()` with `_record_solve_rewards()` (a complete set calls `Daily.record_solve`). |
+
+## Journey, first-pass feedback and best so far
+
+- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it), in addition to a near-perfect cut (eye score 98+). Replays do not celebrate a pass. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
+- **Journey strip (Levels only):** 60 numbered cells from `Model.journey_marks`, below the chapter and badge lines: passed (`✓` or ASCII `*` if the default font lacks the glyph), current (`▸` or `>`), open (number), locked (number, muted ink). Never colour-only. Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
 - **Best so far:** after a cut on a Level, the detail line adds "Best so far: X points" from the player's own past cuts. It is not shown before the first cut on that Level.
 - **Daily five:** on completion, the status lists "Round N: score" entries, then the average.
+- **Text size:** the only text-size setting is the shared "Larger text" switch in `scripts/display.gd` (x1.25, saved in `user://display.json`). The game has no separate larger-text toggle.

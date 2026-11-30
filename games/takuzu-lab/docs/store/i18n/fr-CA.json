@@ -4,5 +4,5 @@
  "subtitle": "Casse-tête binaires du jour",
  "keywords": "binaire,binairo,logique,casse-tête chiffré,quotidien,grille",
  "short_description": "Résolvez des grilles binaires avec indices et progression locale.",
- "description": "Jouez 60 grilles fixes : les douze premières en 4×4 et le reste en 6×6, ou le casse-tête quotidien 4×4. Les lignes et les colonnes doivent être équilibrées, éviter trois chiffres identiques de suite et éviter les lignes complètes en double. Utilisez les indices, annuler, rétablir et recommencer. La progression est enregistrée localement."
+ "description": "Jouez 120 grilles fixes : les douze premières en 4×4 et le reste en 6×6, ou le casse-tête quotidien 4×4. Les lignes et les colonnes doivent être équilibrées, éviter trois chiffres identiques de suite et éviter les lignes complètes en double. Utilisez les indices, annuler, rétablir et recommencer. La progression est enregistrée localement."
 }

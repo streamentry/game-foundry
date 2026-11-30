@@ -4,8 +4,8 @@
 
 A quiet street-level puzzle: the player reads a city from every side and places each height
 once per row and column. The promise is calm agency. Every move answers immediately, errors
-are explained in words, and nothing hurries the player. No timer, streak, ad, login or health
-claim. Accessible to adults 40+ by clear contrast, large targets and adjustable motion, not by
+are explained in words, and nothing hurries the player. No timer, guilt-based streak, ad, login
+or health claim. Today's board keeps a forgiving day streak (see Hints, daily board and badges). Accessible to adults 40+ by clear contrast, large targets and adjustable motion, not by
 simplified or "senior" styling.
 
 **Three adjectives:** architectural · spacious · legible.
@@ -84,7 +84,7 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 - **Secondary button (Undo, Erase, Restart, Previous, Copy):** `surface` fill, `ink` text,
   same radii and shadow rules as primary.
 - **Panel:** the screen itself is the only panel; no nested cards.
-- **Status banner:** the feedback line under the board, 15 px; colour changes with the message
+- **Status banner:** the feedback line under the board, 16 px; colour changes with the message
   (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning.
 
 ## 6. States
@@ -93,8 +93,8 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 | --- | --- | --- |
 | Idle | `surface` | "·" |
 | Selected | `selected` fill, 3 px `ink` border | label ends ", selected" |
-| Peer | `peer` fill (same row or column as selected) | none |
-| Given | `surface_alt`, disabled | label ends ", given" |
+| Peer | `peer` fill (same row or column as selected) | label ends ", same row or column as selected" |
+| Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |
 | Conflict | error text; selected square shakes once when a conflict first appears | rule sentence |
 | Completed line | transient glow wave on that line only (no persistent mark) | none |
 | Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete!" |
@@ -130,7 +130,7 @@ Game state never waits on motion: the entry is applied before any tween starts.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent is a single light tap on a conflict if a later build adds
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   it; off by default and never the only cue.
 - **Accessibility checklist:** every square has a label with row, column, value and
   given/selected state; focus ring on every control; non-colour explanations for every status;
@@ -152,3 +152,148 @@ Game state never waits on motion: the entry is applied before any tween starts.
 7. Nothing animates more than once per action; no flashing.
 8. Real iOS/Android phone check of contrast, touch and text size is still pending and
    unverified for the 40+ audience.
+
+## Sound and haptics
+
+- **Voice:** soft piano in D♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Adults 40+ get a calm, untimed 4x4 skyline puzzle they can finish at their own pace, with one
+new board each day, and nothing to buy (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the edge clues and any given heights
+        |
+        v
+decide: tap an empty square (_select) ---------------+
+        |                                             |
+        v                                             |
+act: tap a height 1-4 (_enter), Erase (0),            |
+     Undo, Restart, or Hint (_hint)                   |
+        |                                             |
+        v                                             |
+feedback: status line, pop/shake on a conflict,       |
+     sweep when a row or column settles               |
+        |                                             |
+        v                                             |
+solve: every height and clue matches -> "Complete!"   |
+        |                                             |
+        v                                             |
+next: Next puzzle (_next), or Today's board  <--------+
+     (_toggle_daily); the journey stays where it was
+```
+
+## Level plan
+
+All 100 journey boards are 4x4 (`scripts/level_factory.gd`, `COUNT = 100`). Every board has exactly
+one solution: `tools/levelgen/skyline-steps.py` counts solutions exactly over all 576 Latin squares of
+order 4 and writes the boards (`--write`). `tests/test_levels.gd` checks the names and solution
+uniqueness, `tests/test_level_symmetry.gd` checks that no two boards are the same under rotation or
+reflection, and `tests/test_level_plan.gd` checks the idea schedule below.
+
+**Core (board 1, no ideas):** all 16 edge clues, clue values 1, 2 and 3 only, and no givens. Clue 1
+and clue 3 are core, not ideas: no full-clue board without givens has a unique solution unless it uses
+both, so they appear on nearly every board. A clue of 4 forces a 1 on the opposite edge of its line
+when all edges are shown, so the 1-4 opposite pair is part of the clue-4 idea rather than a separate one.
+
+**Idea schedule (QA L5):** `ideas_in()` in `scripts/level_plan.gd` computes each board's ideas from its
+data. Each idea is introduced on one board, used again on the next two boards, then mixed with earlier
+ideas. No board adds more than one idea. The gap between introductions is 11 boards and the last idea
+falls on board 90 (at or after board 88).
+
+| Board | Idea introduced | What the player meets |
+| --- | --- | --- |
+| 2 | `clue4` | A clue of 4: the whole line shows, with a 1 on the far edge |
+| 13 | `given` | The first given height |
+| 24 | `clue2_next` | A clue of 2 with a given in its first two squares |
+| 35 | `sparse` | Some edge clues left blank (board 35 has 14 clues) |
+| 46 | `given_mid` | A given height in the centre 2x2 |
+| 57 | `givens2` | Two given heights |
+| 68 | `given_corner` | A given height in a corner square |
+| 79 | `givens3` | Three given heights |
+| 90 | `empty_side` | One whole edge with no clues |
+
+Nine ideas for 100 boards is one fewer than the N/10 target. The tenth candidate, a 5x5 board, is not
+built: `rules.gd`, `level_factory.gd`, the save format and the 4x4 grid in `main.gd` are fixed to 4x4.
+Two near-universal features were not counted as ideas: clue 1 and clue 3 (see Core above) and the
+no-givens board (board 1 and most of boards 1-12 already have none).
+
+**Breathers (QA L6):** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers. Solver effort
+is the number of legal partial placements in a row-major backtracking search over the whole board (no
+early stop). A placement is legal when it repeats no height in its row or column, matches a given, and,
+when it completes a sight line, the visible count equals that clue. Breather scores: 9 = 82, 18 = 115,
+27 = 147, 36 = 188, 45 = 240, 54 = 307, 63 = 392, 72 = 499, 81 = 591, 90 = 814, 99 = 1138. Each is below
+the mean of the four boards before it and below the board after it. Board 1 scores 121 and is the third
+easiest board. The formula is `difficulty()` in `tools/levelgen/skyline-steps.py`;
+`tests/test_breathers.gd` recomputes the same counts in GDScript, with windows that run to board 100.
+Between breathers the difficulty rises gently (a geometric target, from 120 at board 1 to about 1800 at
+board 100). The largest board in the set scores 2241.
+
+**Names:** 100 names, all distinct (checked by `tests/test_levels.gd`).
+
+## Content runway
+
+- Journey boards: 100. The daily board draws from the same 100, so it adds no new boards.
+- Estimate: about 6 minutes per board. **Unmeasured**; based on 6-16 clues on a 4x4 grid.
+- 100 boards x 6 min = 600 min, about **10 hours**. This meets the 10-hour target (15 min per day).
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): free and unlimited. The first press
+  is a nudge: a wrong height is named and pulsed, otherwise the empty square with the fewest
+  possible heights is highlighted with a sentence explaining why. A second press on the same
+  board fills in that one square through the normal move path, so Undo works. Reveals are
+  counted per board on this device and shown on the solve message ("Solved with N hints.").
+  They are never scored or penalised.
+- **Today's board** (`scripts/daily.gd`): `Daily.index_for(today, 100)` picks the same board for
+  everyone on a date. The button sits under Previous/Next and reads "Back to my boards" while
+  open. Opening it does not change the journey level, unlocks or badges. Today's entries are
+  kept in memory for the day only: they are not saved, so a relaunch starts today's board blank.
+  The label shows `Daily.status_text`. A solve calls `Daily.record_solve`.
+- **Streak**: the forgiving day streak from `Daily`. One missed day keeps it; two or more
+  start a new one. The label mentions it only from a 2-day streak. No countdown or guilt text.
+- **Badges** (`scripts/milestones.gd`): each new journey solve calls `Milestones.record`.
+  Badges at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and all boards (Every Board); at 100 boards the Every Board message replaces the Full Hundred message on the same solve (shared `milestones.gd`).
+  The heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ".
+  Daily solves do not count towards badges.
+
+## Events
+
+No analytics are collected. Measurement uses App Store Connect and Play Console reports only.
+The game has no event system, so nothing below is sent anywhere. Each moment is marked where it
+happens in code:
+
+| Event | Where it happens |
+| --- | --- |
+| First launch | `scripts/main.gd` `_ready()`; `Progress.load_saved()` returns a fresh state when no save exists (`scripts/progress.gd`). |
+| Level start | `scripts/main.gd` `_load_level()`, called from `_ready`, `_next`, `_previous` and `_toggle_daily`. |
+| Level solve | `scripts/main.gd` `_set_entry()` when `solved_now` is true, which calls `_record_solve()` (`Milestones.record` for the journey, `Daily.record_solve` for today's board). |
+| Level quit | No quit action exists in the game. The last save happens in `_save()` after each move. |
+| Hint | `scripts/main.gd` `_hint()`; `HintLog.step` returns "nudge" or "reveal", and a reveal is counted by `HintLog.add`. |
+| Daily play | `scripts/main.gd` `_toggle_daily()` when today's board opens; the solve is in `_record_solve()`. |
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/skyline-steps.py --fresh 777 --count 20` makes 20 new boards from seed 777 with the
+generator's own enumeration of all 576 Latin squares and its exact uniqueness check. Boards equal to a
+shipped board are rejected, nothing is written under `games/`, and `--out PATH` writes JSON only to a path the
+caller gives. The fresh boards have no names: all 100 shipped names are in use, so each fresh board needs a
+hand-written name before the game can show it. The last line of the run is
+`FRESH skyline-steps seed=777 made=20 verified=20 shipped_duplicates=0 seconds=0.1`; the exit code is 0 only
+when made == verified == count. The default run (no `--fresh`) still prints the same FIXTURES block.

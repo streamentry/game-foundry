@@ -4,5 +4,5 @@
   "subtitle": "Sumas cruzadas claras",
   "keywords": "cruce numérico,sumas,lóxica,aritmética,cuadrícula,crebacabezas",
   "short_description": "Resolve sumas cruzadas cun inspector de celas claro.",
-  "description": "Enche cada tramo de Kakuro cos díxitos do 1 ao 9 para que o total coincida coa pista; non repitas un díxito dentro dun tramo. Resolve 60 taboleiros orixinais de 5×5–7×7 para desbloquear o seguinte. O inspector Compass mostra os totais horizontais e verticais e os díxitos localmente posibles para a cela seleccionada. Incúléense desfacer, borrar, reiniciar e o progreso local."
+  "description": "Enche cada tramo de Kakuro cos díxitos do 1 ao 9 para que o total coincida coa pista; non repitas un díxito dentro dun tramo. Resolve 120 taboleiros orixinais de 5×5–7×7 para desbloquear o seguinte. O inspector Compass mostra os totais horizontais e verticais e os díxitos localmente posibles para a cela seleccionada. Incúléense desfacer, borrar, reiniciar e o progreso local."
 }

@@ -2,12 +2,18 @@ extends Control
 ## Playable Good Eye experiment. Independent Godot project, no login or network.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Model = preload("res://scripts/game_state.gd")
 const Factory = preload("res://scripts/shape_factory.gd")
 const Save = preload("res://scripts/local_store.gd")
 const ShapeBoard = preload("res://scripts/shape_board.gd")
 const Motion = preload("res://scripts/motion.gd")
-const Presentation = preload("res://scripts/presentation.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -27,12 +33,13 @@ var board
 var motion := Motion.new()
 var _rng := RandomNumberGenerator.new()
 var reduce_motion_toggle: CheckButton
-var larger_text_toggle: CheckButton
-var larger_text: bool = false
 var _intro_controls: Array = []
 
 var round_label: Label
+var chapter_label: Label
+var journey_label: Label
 var journey_strip: HFlowContainer
+var daily_status_label: Label
 var result_label: Label
 var detail_label: Label
 var status_label: Label
@@ -44,6 +51,9 @@ var share_button: Button
 var levels_button: Button
 var daily_button: Button
 var practice_button: Button
+var hint_button: Button
+var move_buttons: Array = []
+var turn_buttons: Array = []
 
 
 func _ready() -> void:
@@ -60,66 +70,44 @@ func _ready() -> void:
         # Levels is the first screen on every launch; Practice and Daily are one tap away.
         state["mode"] = "levels"
     motion.reduced_motion = _read_reduce_motion()
-    larger_text = _read_larger_text()
     _build_view()
     reduce_motion_toggle.set_pressed_no_signal(motion.reduced_motion)
-    larger_text_toggle.set_pressed_no_signal(larger_text)
     _load_round()
+    # Today's Daily Five was open when the app closed: open it again, as the button does.
+    if shared_seed <= 0 and DailyBoard.was_open(_today_utc()):
+        _switch_mode("daily")
 
 
-## Player settings, kept separate from round progress: user://settings.json {"reduced_motion": bool, "larger_text": bool}.
-func _read_settings() -> Dictionary:
+## Player setting, kept separate from round progress: user://settings.json {"reduced_motion": bool}.
+func _read_reduce_motion() -> bool:
     if not FileAccess.file_exists(SETTINGS_PATH):
-        return {}
+        return false
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
     if file == null:
-        return {}
+        return false
     var json := JSON.new()
     if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
-        return {}
-    return json.data
+        return false
+    return bool(json.data.get("reduced_motion", false))
 
 
-func _read_reduce_motion() -> bool:
-    return bool(_read_settings().get("reduced_motion", false))
-
-
-func _read_larger_text() -> bool:
-    return bool(_read_settings().get("larger_text", false))
-
-
-func _write_settings() -> void:
+func _write_reduce_motion(value: bool) -> void:
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
     if file == null:
-        push_warning("Good Eye settings could not be saved.")
+        push_warning("Good Eye motion setting could not be saved.")
         return
-    file.store_string(JSON.stringify({"reduced_motion": motion.reduced_motion, "larger_text": larger_text}))
+    file.store_string(JSON.stringify({"reduced_motion": value}))
     file.close()
 
 
 func _on_reduce_motion_toggled(value: bool) -> void:
     motion.reduced_motion = value
-    _write_settings()
+    _write_reduce_motion(value)
 
 
-func _on_larger_text_toggled(value: bool) -> void:
-    larger_text = value
-    _write_settings()
-    _apply_text_scale()
-
-
-## Scaled font size for a base size, per the Larger text setting.
-func _font(base: int) -> int:
-    return Presentation.scaled_size(base, larger_text)
-
-
-## Re-applies the font size to every Label and Button created with a base_font_size meta.
-func _apply_text_scale() -> void:
-    for node in find_children("*", "", true, false):
-        var control := node as Control
-        if control == null or not control.has_meta("base_font_size"):
-            continue
-        control.add_theme_font_size_override("font_size", _font(int(control.get_meta("base_font_size"))))
+## Board content on screen that is not UI text. Good Eye shows no level or shape name.
+func localization_exempt() -> Array:
+    return []
 
 
 func _set_status(text_value: String, is_error: bool = false) -> void:
@@ -156,8 +144,7 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
     var label := Label.new()
     label.text = value
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    label.add_theme_font_size_override("font_size", _font(font_size))
-    label.set_meta("base_font_size", font_size)
+    label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -167,12 +154,11 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = text_value
-    item.accessibility_name = text_value
+    item.accessibility_name = tr(text_value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.focus_mode = Control.FOCUS_ALL
-    item.add_theme_font_size_override("font_size", _font(16))
-    item.set_meta("base_font_size", 16)
+    item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
@@ -223,6 +209,13 @@ func _row() -> HBoxContainer:
     row.add_theme_constant_override("separation", 8)
     return row
 
+## Button row that wraps onto a second line when the text is longer (QA Z4).
+func _wrap_row() -> HFlowContainer:
+    var row := HFlowContainer.new()
+    row.add_theme_constant_override("h_separation", 8)
+    row.add_theme_constant_override("v_separation", 8)
+    return row
+
 
 func _build_view() -> void:
     var background := ColorRect.new()
@@ -235,6 +228,7 @@ func _build_view() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 
@@ -255,7 +249,7 @@ func _build_view() -> void:
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
-    var modes := _row()
+    var modes := _wrap_row()
     column.add_child(modes)
     levels_button = _button("Levels", _switch_mode.bind("levels"))
     practice_button = _button("Practice", _switch_mode.bind("practice"))
@@ -263,9 +257,15 @@ func _build_view() -> void:
     modes.add_child(levels_button)
     modes.add_child(practice_button)
     modes.add_child(daily_button)
+    daily_status_label = _label("", 16, MUTED)
+    column.add_child(daily_status_label)
 
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
+    chapter_label = _label("", 16, MUTED)
+    column.add_child(chapter_label)
+    journey_label = _label("", 16, MUTED)
+    column.add_child(journey_label)
 
     # Journey strip: one numbered cell per level. Cells are created once; _refresh_journey() restyles them.
     journey_strip = HFlowContainer.new()
@@ -276,8 +276,7 @@ func _build_view() -> void:
     for i in range(Factory.COUNT):
         var cell := Label.new()
         cell.text = str(i + 1)
-        cell.add_theme_font_size_override("font_size", _font(16))
-        cell.set_meta("base_font_size", 16)
+        cell.add_theme_font_size_override("font_size", 16)
         cell.autowrap_mode = TextServer.AUTOWRAP_OFF
         cell.custom_minimum_size = Vector2(36, 28)
         cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -288,8 +287,8 @@ func _build_view() -> void:
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = "Shape with adjustable dividing line"
-    board.accessibility_description = "Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut."
+    board.accessibility_name = tr("Shape with adjustable dividing line")
+    board.accessibility_description = tr("Tap on the board to place the cutting line. Move buttons shift it; Turn buttons rotate it. Practice provides a direction cue before you cut.")
     column.add_child(board)
 
     result_label = _label("", 24, INK, true)
@@ -297,20 +296,22 @@ func _build_view() -> void:
     detail_label = _label("", 16, MUTED, true)
     column.add_child(detail_label)
 
-    var fine_controls := _row()
+    var fine_controls := _wrap_row()
     column.add_child(fine_controls)
     var move_back := _button("Move −", _move.bind(-0.03))
-    move_back.accessibility_description = "Move the cut toward side B."
+    move_back.accessibility_description = tr("Move the cut toward side B.")
     var turn_back := _button("Turn −", _rotate.bind(-10.0))
-    turn_back.accessibility_description = "Rotate the cutting line ten degrees counterclockwise."
+    turn_back.accessibility_description = tr("Rotate the cutting line ten degrees counterclockwise.")
     var turn_forward := _button("Turn +", _rotate.bind(10.0))
-    turn_forward.accessibility_description = "Rotate the cutting line ten degrees clockwise."
+    turn_forward.accessibility_description = tr("Rotate the cutting line ten degrees clockwise.")
     var move_forward := _button("Move +", _move.bind(0.03))
-    move_forward.accessibility_description = "Move the cut toward side A."
+    move_forward.accessibility_description = tr("Move the cut toward side A.")
     fine_controls.add_child(move_back)
     fine_controls.add_child(turn_back)
     fine_controls.add_child(turn_forward)
     fine_controls.add_child(move_forward)
+    move_buttons = [move_back, move_forward]
+    turn_buttons = [turn_back, turn_forward]
 
     var primary_actions := _row()
     column.add_child(primary_actions)
@@ -321,7 +322,7 @@ func _build_view() -> void:
     primary_actions.add_child(cut_button)
     primary_actions.add_child(next_button)
 
-    var secondary_actions := _row()
+    var secondary_actions := _wrap_row()
     column.add_child(secondary_actions)
     previous_button = _button("Previous level", _previous_level)
     retry_button = _button("Retry shape", _retry_shape)
@@ -330,45 +331,36 @@ func _build_view() -> void:
     secondary_actions.add_child(retry_button)
     secondary_actions.add_child(share_button)
 
+    var hint_row := _row()
+    column.add_child(hint_row)
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.")
+    hint_row.add_child(hint_button)
+
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
 
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
-    reduce_motion_toggle.accessibility_name = "Reduce motion"
-    reduce_motion_toggle.accessibility_description = "Turns off the small movements and the split animation. Results and controls are unchanged."
+    reduce_motion_toggle.accessibility_name = tr("Reduce motion")
+    reduce_motion_toggle.accessibility_description = tr("Turns off the small movements and the split animation. Results and controls are unchanged.")
     reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
-    reduce_motion_toggle.add_theme_font_size_override("font_size", _font(16))
-    reduce_motion_toggle.set_meta("base_font_size", 16)
+    reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
-
-    larger_text_toggle = CheckButton.new()
-    larger_text_toggle.text = "Larger text"
-    larger_text_toggle.accessibility_name = "Larger text"
-    larger_text_toggle.accessibility_description = "Makes all text larger. Layout still scrolls on small phones."
-    larger_text_toggle.custom_minimum_size = Vector2(0, 48)
-    larger_text_toggle.focus_mode = Control.FOCUS_ALL
-    larger_text_toggle.add_theme_font_size_override("font_size", _font(16))
-    larger_text_toggle.set_meta("base_font_size", 16)
-    larger_text_toggle.add_theme_color_override("font_color", INK)
-    larger_text_toggle.add_theme_color_override("font_hover_color", INK)
-    larger_text_toggle.add_theme_color_override("font_pressed_color", INK)
-    larger_text_toggle.toggled.connect(_on_larger_text_toggled)
-    column.add_child(larger_text_toggle)
     _intro_controls = [levels_button, practice_button, daily_button, move_back, turn_back, turn_forward,
-        move_forward, cut_button, next_button, previous_button, retry_button, share_button]
+        move_forward, cut_button, next_button, previous_button, retry_button, share_button, hint_button]
 
     column.add_child(_label("Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.", 16, MUTED))
-    _apply_text_scale()
 
 
 func _load_round() -> void:
+    HintLog.reset_pending()
     if Model.is_levels(state):
         board.set_round(Factory.make_level(state["level_index"]))
     else:
@@ -377,6 +369,8 @@ func _load_round() -> void:
         var previous_cut: Array = Model.current_cut(state)
         board.angle_degrees = float(previous_cut[0])
         board.offset = float(previous_cut[1])
+    elif state["mode"] == "daily":
+        _restore_pending_line()
     board.revealed = Model.revealed(state)
     board.queue_redraw()
     _refresh()
@@ -391,13 +385,24 @@ func _refresh() -> void:
     var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
     if levels:
-        round_label.text = "LEVEL %d OF %d  •  %d PASSED" % [
+        round_label.text = tr("LEVEL %d OF %d  •  %d PASSED") % [
             state["level_index"] + 1, Factory.COUNT, Model.passed_count(state)]
     elif daily:
-        round_label.text = "DAILY  •  ROUND %d OF %d  •  UTC %s" % [
+        round_label.text = tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
             state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
     else:
         round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
+
+    daily_status_label.text = Daily.status_text(state["daily_day"])
+    var journey_parts: Array[String] = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if not str(line).is_empty():
+            journey_parts.append(str(line))
+    journey_label.text = "  •  ".join(journey_parts)
+    # Journey levels only: Practice and Daily Five have no chapter.
+    chapter_label.visible = levels
+    if levels:
+        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
     _refresh_journey()
 
     _style_button(levels_button, levels)
@@ -408,6 +413,7 @@ func _refresh() -> void:
     daily_button.add_theme_color_override("font_color", WHITE if daily else INK)
 
     cut_button.disabled = finished
+    hint_button.disabled = finished
     if levels:
         next_button.disabled = not Model.can_advance(state)
         previous_button.disabled = not Model.can_go_back(state)
@@ -419,15 +425,15 @@ func _refresh() -> void:
     previous_button.visible = levels
     share_button.visible = not levels
     if levels and Model.can_advance(state):
-        next_button.text = "Next: " + Model.level_name(state["level_index"] + 1)
+        next_button.text = tr("Next: %s") % Model.level_name(state["level_index"] + 1)
     else:
-        next_button.text = "Next level" if levels else "Next shape"
+        next_button.text = tr("Next level") if levels else tr("Next shape")
     next_button.accessibility_name = next_button.text
 
     if not finished:
         result_label.text = "Your cut is ready"
         if levels:
-            detail_label.text = "Target: within %.1f points of an even split. The exact split appears after the cut." % Model.current_target(state)
+            detail_label.text = tr("Target: within %.1f points of an even split. The exact split appears after the cut.") % Model.current_target(state)
         else:
             detail_label.text = "The exact split appears after the cut."
         _update_aim_feedback()
@@ -435,20 +441,43 @@ func _refresh() -> void:
 
     var pct: float = Model.current_percent(state)
     var error: float = absf(50.0 - pct)
-    result_label.text = "A  %.1f%%    /    B  %.1f%%" % [pct, 100.0 - pct]
-    detail_label.text = "%.1f points from perfect  •  Eye score %.1f / 100" % [error, 100.0 - 2.0 * error]
+    result_label.text = tr("A  %.1f%%    /    B  %.1f%%") % [pct, 100.0 - pct]
+    detail_label.text = tr("%.1f points from perfect  •  Eye score %.1f / 100") % [error, 100.0 - 2.0 * error]
     if levels:
         _refresh_level_result(error)
     elif daily and Model.daily_complete(state):
         var parts: Array = []
         var scores: Array = Model.daily_scores(state)
         for i in range(scores.size()):
-            parts.append("Round %d: %d" % [i + 1, scores[i]])
-        _set_status("Daily five complete. %s. Average %.1f / 100. Come back tomorrow." % [" · ".join(parts), Model.average_daily_score(state)])
+            parts.append(tr("Round %d: %d") % [i + 1, scores[i]])
+        _set_status(tr("Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.") % [" · ".join(parts), Model.average_daily_score(state)])
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
         _set_status("Try the same shape again, or move on.")
+    var note: String = HintLog.solved_note(_hint_key())
+    if not note.is_empty():
+        status_label.text += " " + note
+
+
+func _refresh_level_result(error: float) -> void:
+    var index: int = state["level_index"]
+    var target: float = Model.current_target(state)
+    if error <= target:
+        if index < Factory.COUNT - 1:
+            _set_status(tr("Passed. Level %d, %s, is unlocked.") % [index + 2, Model.level_name(index + 1)])
+        else:
+            _set_status(tr("Passed. That was the last level. All %d are open.") % Factory.COUNT)
+        detail_label.text += "  •  " + tr("Target %.1f: passed") % target
+    elif Model.level_passed(state, index):
+        _set_status("This try missed the target, but the level stays passed. Retry to practice.")
+    else:
+        _set_status(tr("Not yet. The target is within %.1f points. Retry, then move on once you pass.") % target, true)
+    var best: float = Model.level_best_error(state, index)
+    if best >= 0.0:
+        detail_label.text += "  •  " + tr("Best so far: %.1f points") % best
+    if Model.level_passed(state, index) and Chapters.is_last_in_chapter(index + 1, Factory.COUNT):
+        status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(index + 1)
 
 
 ## Restyles the journey strip cells. Glyphs fall back to ASCII when the default font lacks them.
@@ -479,24 +508,6 @@ func _refresh_journey() -> void:
             _:
                 cell.text = number
                 cell.add_theme_color_override("font_color", MUTED)
-
-
-func _refresh_level_result(error: float) -> void:
-    var index: int = state["level_index"]
-    var target: float = Model.current_target(state)
-    if error <= target:
-        if index < Factory.COUNT - 1:
-            _set_status("Passed. Level %d, %s, is unlocked." % [index + 2, Model.level_name(index + 1)])
-        else:
-            _set_status("Passed. That was the last level. All %d are open." % Factory.COUNT)
-        detail_label.text += "  •  Target %.1f: passed" % target
-    elif Model.level_passed(state, index):
-        _set_status("This try missed the target, but the level stays passed. Retry to practice.")
-    else:
-        _set_status("Not yet. The target is within %.1f points. Retry, then move on once you pass." % target, true)
-    var best: float = Model.level_best_error(state, index)
-    if best >= 0.0:
-        detail_label.text += "  •  Best so far: %.1f points" % best
 
 
 func _update_aim_feedback() -> void:
@@ -541,7 +552,21 @@ func _cut_shape() -> void:
         if first_pass or error <= 1.0:
             motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, PAPER])
         _persist()
+        var milestone: String = _record_solve_rewards()
         _refresh()
+        if not milestone.is_empty():
+            status_label.text += " " + milestone
+
+
+## A journey level passed counts as a solved board. A daily set counts as solved once all
+## five first attempts are scored. Both are recorded once; the returned line (if any) is a
+## new badge message for the solve.
+func _record_solve_rewards() -> String:
+    if Model.is_levels(state) and Model.level_passed(state, state["level_index"]):
+        return Milestones.record(str(state["level_index"]), Factory.COUNT)
+    if state["mode"] == "daily" and Model.daily_complete(state):
+        Daily.record_solve(state["daily_day"])
+    return ""
 
 
 func _move(amount: float) -> void:
@@ -549,6 +574,7 @@ func _move(amount: float) -> void:
     board.move_line(amount)
     if board.offset != before:
         motion.pop(board, 0.4)
+        _save_pending_line_if_daily()
 
 
 func _rotate(degrees: float) -> void:
@@ -556,12 +582,42 @@ func _rotate(degrees: float) -> void:
     board.rotate_line(degrees)
     if board.angle_degrees != before:
         motion.pop(board, 0.4)
+        _save_pending_line_if_daily()
+
+
+## Daily Five keeps its scored cuts in the save. The line placed for the current round but not
+## yet cut lives in the shared daily-board file, with its round index and shape seed.
+func _save_pending_line_if_daily() -> void:
+    if state["mode"] == "daily" and not Model.revealed(state):
+        _save_pending_line(true)
+
+
+func _save_pending_line(open: bool) -> void:
+    DailyBoard.save(state["daily_day"], open, {
+        "daily_index": state["daily_index"],
+        "seed": Model.current_seed(state),
+        "angle": board.angle_degrees,
+        "offset": board.offset,
+    })
+
+
+func _restore_pending_line() -> void:
+    var raw: Dictionary = DailyBoard.state_for(state["daily_day"])
+    var line: Array = Model.pending_line(raw, state["daily_index"], Model.current_seed(state))
+    if line.is_empty():
+        return
+    board.angle_degrees = float(line[0])
+    board.offset = float(line[1])
 
 
 func _switch_mode(mode: String) -> void:
+    if state["mode"] == "daily" and mode != "daily":
+        _save_pending_line(false)
     Model.switch_mode(state, mode, _today_utc())
     _persist()
     _load_round()
+    if state["mode"] == "daily":
+        _save_pending_line(true)
 
 
 func _next_shape() -> void:
@@ -591,13 +647,60 @@ func _persist() -> void:
 
 func _share_challenge() -> void:
     var seed: int = Model.current_seed(state)
-    var message: String = "Good Eye — can you split this shape more evenly? Challenge %d" % seed
+    var message: String = tr("Good Eye — can you split this shape more evenly? Challenge %d") % seed
     if OS.has_feature("web"):
         var origin: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(origin) == TYPE_STRING and str(origin).begins_with("http"):
             message += "\n" + str(origin) + "?seed=" + str(seed)
     DisplayServer.clipboard_set(message)
     status_label.text = "Challenge text prepared for sharing. Clipboard access depends on your browser."
+
+
+## One key per shape: each Levels level, each Daily round (per UTC day) and each Practice seed.
+func _hint_key() -> String:
+    if Model.is_levels(state):
+        return "level-%d" % (state["level_index"] + 1)
+    if state["mode"] == "daily":
+        return "daily-%s-%d" % [state["daily_day"], state["daily_index"] + 1]
+    return "practice-%d" % Model.current_seed(state)
+
+
+## First press points at the buttons for the next step (nudge). Second press on the same
+## line makes that one Move or Turn through the normal handlers (reveal). See scripts/hints.gd.
+func _hint() -> void:
+    if board == null or Model.revealed(state):
+        return
+    var hint: Dictionary = Hints.next_hint(board.shape, board.angle_degrees, board.offset)
+    var fingerprint: String = "%s|%s" % [str(board.angle_degrees), str(board.offset)]
+    var action: String = HintLog.step(_hint_key(), fingerprint, hint)
+    if action == "reveal":
+        var pressed: Button = _press_step(hint["step"])
+        pressed.grab_focus()
+        motion.pulse(pressed, 0.08)
+        Feedback.play("tap", self)
+        _set_status(str(hint["reveal_text"]))
+        return
+    if action == "nudge":
+        for control in _group_buttons(str(hint["group"])):
+            motion.pulse(control, 0.08)
+        Feedback.play("tap", self)
+    _set_status(str(hint["text"]))
+
+
+## Performs one press through the same handler the matching button calls.
+## Returns the button that stands for that press, so it can take focus.
+func _press_step(step: Dictionary) -> Button:
+    var amount: float = float(step["amount"])
+    var index: int = 1 if amount > 0.0 else 0
+    if step["kind"] == "turn":
+        _rotate(amount)
+        return turn_buttons[index]
+    _move(amount)
+    return move_buttons[index]
+
+
+func _group_buttons(group: String) -> Array:
+    return move_buttons if group == "move" else turn_buttons
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -7,7 +7,7 @@ const Rules = preload("res://scripts/binary_rules.gd")
 const LevelData = preload("res://scripts/level_data.gd")
 const SUPPORTED_SIZES: Array = [4, 6]
 ## Fixed progression levels (levels 1..COUNT), stored inline in level_data.gd.
-const COUNT: int = 60
+const COUNT: int = 120
 
 
 ## Fixed level by zero-based index. Returns {} for an out-of-range or inconsistent entry.

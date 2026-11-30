@@ -4,5 +4,5 @@
   "subtitle": "Selkeät ristikkovihjeet",
   "keywords": "numeroristikko,summat,logiikka,laskeminen,ruudukko,palapeli",
   "short_description": "Ratkaise ristikkäiset summat selkeällä solutarkastelijalla.",
-  "description": "Täytä jokainen Kakuro-jono numeroilla 1–9 niin, että summa vastaa vihjettä; älä toista numeroa samassa jonossa. Ratkaise 60 alkuperäistä 5×5–7×7-lautaa avataksesi seuraavan. Compass-tarkastelija näyttää vaaka- ja pystysummat sekä valitun ruudun paikallisesti mahdolliset numerot. Kumoa, tyhjennä, aloita alusta ja paikallinen edistyminen ovat mukana."
+  "description": "Täytä jokainen Kakuro-jono numeroilla 1–9 niin, että summa vastaa vihjettä; älä toista numeroa samassa jonossa. Ratkaise 120 alkuperäistä 5×5–7×7-lautaa avataksesi seuraavan. Compass-tarkastelija näyttää vaaka- ja pystysummat sekä valitun ruudun paikallisesti mahdolliset numerot. Kumoa, tyhjennä, aloita alusta ja paikallinen edistyminen ovat mukana."
 }
