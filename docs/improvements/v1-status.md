@@ -306,3 +306,7 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 
 - Every base water puzzle opens with at least two legal first moves (measured on all 12 base boards: 7 or 14 turnable tiles each, none fewer than two). A regression guard for future boards; not a new player feature. Tests: `FirstMoveChoiceTests`. Tour and device: not run.
 - Hand-off and turn lines (`TakeTurns`: table caption, spoken turn, back-to-turn, hint, solved-together) never use ranking or pressure words, checked for 1 to 5 seats in English. Tests: `HandOffWordsTests`. Tour and device: not run.
+
+## Vision run 20261130-1201 (outside the v1 checklist)
+
+- Every shipped base water puzzle (12 boards) is fingerprinted by a fixed 64-bit FNV-1a hash over its name, layout, opening, stored solution, anchor and environmental rule, so an update cannot silently change a puzzle a saved garden references. A durability guard; no visible change. Tests: `ShippedBoardPinTests`. Tour and device: not run.
