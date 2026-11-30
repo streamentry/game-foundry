@@ -3,6 +3,7 @@ const Crowd = preload("res://crowd.gd")
 const StreetView = preload("res://render/street_view.gd")
 const INK := Color("#18272e")
 const Soundscape = preload("res://soundscape.gd")
+const Playtest = preload("res://playtest.gd")
 const PAPER := Color("#f4e8d0")
 const SAGE := Color("#b9d8aa")
 const CORAL := Color("#ff7b91")
@@ -37,8 +38,15 @@ var player_delta := Vector2.ZERO
 var street: StreetView
 var overlay: Control
 var visual_time := 0.0
+var playtest := Playtest.new()
+var run_seed := 42
+var logged_conversion := false
+var logged_release := false
+var logged_end := false
 
 func _ready() -> void:
+	playtest.configure(Playtest.read_settings())
+	model.release_rule = playtest.release_rule()
 	add_child(audio)
 	street = StreetView.new()
 	add_child(street)
@@ -55,7 +63,7 @@ func _ready() -> void:
 	prompt = make_label(Vector2(26, 1120), Vector2(668, 44), 25, "")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button = make_button(Vector2(548, 21), Vector2(146, 92), "Pause", toggle_pause)
-	release_button = make_button(Vector2(24, 1170), Vector2(672, 90), "Let go", release_group)
+	release_button = make_button(Vector2(24, 1160), Vector2(672, 90), "Let go", release_group)
 	modal_title = make_label(Vector2(52, 408), Vector2(616, 76), 42, "")
 	modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_body = make_label(Vector2(70, 490), Vector2(580, 116), 28, "")
@@ -65,8 +73,11 @@ func _ready() -> void:
 	motion_button = make_button(Vector2(74, 718), Vector2(572, 86), "Effects: full", toggle_motion)
 	sound_button = make_button(Vector2(74, 816), Vector2(572, 86), "Sound: on", toggle_sound)
 	restart_button = make_button(Vector2(74, 914), Vector2(572, 86), "Walk again", restart)
-	finish_button = make_button(Vector2(74, 1012), Vector2(572, 78), "End walk", finish_walk)
+	finish_button = make_button(Vector2(74, 1010), Vector2(572, 86), "End walk", finish_walk)
 	restart()
+	# Debug-only frame-time probe; the file is not exported to release builds.
+	if OS.is_debug_build() and not OS.get_environment("UNFOLLOW_PERF").is_empty() and ResourceLoader.exists("res://debug/perf_probe.gd"):
+		add_child(load("res://debug/perf_probe.gd").new())
 
 func make_label(pos: Vector2, dimensions: Vector2, font_size: int, value: String) -> Label:
 	var label := Label.new()
@@ -105,7 +116,10 @@ func make_button(pos: Vector2, dimensions: Vector2, value: String, action: Calla
 	return button
 
 func restart() -> void:
-	model.reset(42 + run_number)
+	if run_number > 0 and started:
+		playtest.record("replay_requested", run_seed, model.elapsed, {"after_end": model.finished()})
+	run_seed = 42 + run_number
+	model.reset(run_seed)
 	run_number += 1
 	model.populate()
 	last_positions = model.positions.duplicate()
@@ -114,6 +128,9 @@ func restart() -> void:
 	visual_time = 0.0
 	started = false
 	paused = false
+	logged_conversion = false
+	logged_release = false
+	logged_end = false
 	wave_time = 0.0
 	conversion_flash = 0.0
 	notice_time = 0.0
@@ -127,6 +144,7 @@ func finish_walk() -> void:
 	if model.finished():
 		return
 	model.finish_walk()
+	log_progress()
 	paused = false
 	cancel_input()
 	audio.suspend()
@@ -168,6 +186,24 @@ func begin_walk() -> void:
 	if not started:
 		started = true
 		audio.begin()
+		playtest.begin_session()
+		playtest.record("session_started", run_seed, model.elapsed)
+
+func log_progress() -> void:
+	# Each milestone is logged once per walk (local only, opt-in).
+	if not logged_conversion and model.conversions > 0:
+		logged_conversion = true
+		playtest.record("first_conversion", run_seed, model.elapsed)
+	if not logged_release and model.releases > 0:
+		logged_release = true
+		playtest.record("first_release", run_seed, model.elapsed, {"freed": model.freed})
+	if not logged_end and model.finished():
+		logged_end = true
+		playtest.record("run_ended", run_seed, model.elapsed, {
+			"freed": model.freed, "freed_at_end": model.freed_at_end, "releases": model.releases, "overloads": model.overloads,
+			"conversions": model.conversions, "peels": model.peels, "ended_early": model.ended_early,
+			"npcs": model.positions.size(), "gentle": model.gentle, "reduced_effects": reduced_motion,
+		})
 
 func release_group() -> void:
 	if paused or model.finished() or not started:
@@ -176,6 +212,7 @@ func release_group() -> void:
 	var count: int = model.release()
 	if count == 0:
 		return
+	log_progress()
 	wave_origin = model.player
 	wave_extent = old_radius + minf(185.0, float(count) * 4.0)
 	wave_time = 0.85
@@ -251,6 +288,7 @@ func _physics_process(delta: float) -> void:
 				notice = "Too much attention. Try letting go."
 				notice_time = 3.0
 			audio.update_pressure(model.pressure, minf(1.0, float(model.freed) / 70.0))
+			log_progress()
 			if model.finished():
 				cancel_input()
 				audio.suspend()
@@ -271,8 +309,12 @@ func update_ui() -> void:
 	hud.text = "%02ds   ·   With you: %d" % [seconds, model.followers]
 	pause_button.text = "Resume" if paused else "Pause"
 	pause_button.disabled = ended
-	release_button.disabled = not started or paused or ended or model.followers == 0 or model.recovery > 0.0
-	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 else "Let go")
+	release_button.disabled = not started or paused or not model.can_release()
+	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 and not ended else "Let go")
+	if model.release_rule == Crowd.RULE_AUTO and not ended:
+		release_button.text = "People leave on their own" if model.followers > 0 else "Let go"
+	elif model.release_rule == Crowd.RULE_ZONES and model.followers > 0 and model.recovery <= 0.0 and not ended and not model.in_zone():
+		release_button.text = "Let go at a gathering place"
 	if not started:
 		prompt.text = "Hold the street to walk"
 	elif ended:
@@ -283,6 +325,10 @@ func update_ui() -> void:
 		prompt.text = "People are finding their own way"
 	elif notice_time > 0.0:
 		prompt.text = notice
+	elif model.release_rule == Crowd.RULE_ZONES and model.followers > 0 and not model.in_zone():
+		prompt.text = "Walk to a glowing gathering place"
+	elif model.release_rule == Crowd.RULE_AUTO and model.followers > 0:
+		prompt.text = "People drift off as attention builds"
 	elif model.pressure >= 72.0:
 		prompt.text = "Attention is high · Let go"
 	elif model.followers > 0:
