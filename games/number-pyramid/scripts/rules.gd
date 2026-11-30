@@ -61,11 +61,8 @@ static func _t(text:String)->String:
     return str(TranslationServer.translate(text))
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return _t("All ten sums match every printed clue!")
-    var filled:int=0
-    for n in entries:
-        if int(n)>0:filled+=1
-    return _t("Bottom %d/4. Every higher number is the sum of two below.")%filled
+    if complete(level,entries):return _t("All ten sums match every printed clue.")
+    return _t("Every higher stone is the sum of the two below it.")
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

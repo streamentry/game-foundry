@@ -15,21 +15,25 @@ const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 
 const TITLE: String = "Kropki Pairs"
-const PAPER: Color = Color("#F3F4F8")
-const INK: Color = Color("#242949")
-const INK_MUTED: Color = Color("#4A5170")
-const ACCENT: Color = Color("#4D547F")
-const FOCUS: Color = Color("#9A6A00")
+const NAVY: Color = Color("#242949")
+const INK: Color = Color("#FFF8E7")
+const INK_MUTED: Color = Color("#B9C0DA")
+const TILE: Color = Color("#4D547F")
+const TILE_EDGE: Color = Color("#6E77A3")
+const GIVEN: Color = Color("#E3E7F2")
+const ACCENT: Color = Color("#EABB3A")
 const GOLD: Color = Color("#EABB3A")
-const SUCCESS: Color = Color("#1E6B55")
-const ERROR: Color = Color("#A3322E")
-const SOFT: Color = Color("#E3E7F2")
-const WHITE: Color = Color("#FFFFFF")
+const FOCUS: Color = Color("#FFF8E7")
+const SUCCESS: Color = Color("#7FD1B0")
+const ERROR: Color = Color("#F08A84")
+const WHITE: Color = Color("#FFF8E7")
 const CELL_SIDE: int = 76
 const SETTINGS_PATH: String = "user://settings.json"
 
 var motion := Motion.new()
 var dot_overlay = null
+var title_face: SystemFont
+var bold_face: SystemFont
 var reduced_motion_pref: bool = false
 var state: Dictionary = {}
 var level: Dictionary = {}
@@ -60,6 +64,7 @@ var daily_entries_date: String = ""
 var solve_message: String = ""
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     _load_settings()
     motion.reduced_motion = reduced_motion_pref
@@ -130,16 +135,17 @@ func _box(fill: Color, border: Color, border_px: int, radius: int, shadow: int) 
     box.set_border_width_all(border_px)
     box.set_corner_radius_all(radius)
     if shadow > 0:
-        box.shadow_color = Color(INK, 0.25)
+        box.shadow_color = Color(NAVY, 0.6)
         box.shadow_size = shadow
         box.shadow_offset = Vector2(0, 2)
     return box
 
 ## Distinct normal / hover / pressed / focus / disabled looks. Raised surfaces (primary
 ## buttons, the selected cell) get a soft shadow; the pressed state drops it.
-func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false) -> void:
-    var border: Color = ACCENT if active else Color("#B5C2BE")
-    var border_px: int = 3 if active else 1
+func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, fixed: bool = false) -> void:
+    # A given is a lighter tile with a heavier navy frame and a bold numeral (no colour alone).
+    var border: Color = ACCENT if active else (NAVY if fixed else TILE_EDGE)
+    var border_px: int = 3 if (active or fixed) else 1
     var radius: int = 12 if raised else 10
     var shadow: int = 4 if (raised or active) else 0
     item.add_theme_stylebox_override("normal", _box(background, border, border_px, radius, shadow))
@@ -165,7 +171,7 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    _style(item, ACCENT if primary else SOFT, WHITE if primary else INK, false, primary)
+    _style(item, ACCENT if primary else TILE, NAVY if primary else INK, false, primary)
     item.pressed.connect(callback)
     return item
 
@@ -176,11 +182,12 @@ func _row() -> HBoxContainer:
 
 func _build_ui() -> void:
     var background := ColorRect.new()
-    background.color = PAPER
+    background.color = NAVY
     background.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -196,8 +203,16 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
     column.add_child(_label(tr("KROPKI PAIRS / DOT LOGIC"), 16, ACCENT))
-    column.add_child(_label(tr("Numbers in conversation."), 28))
-    column.add_child(_label(tr("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other."), 16))
+    title_face = SystemFont.new()
+    title_face.font_names = PackedStringArray(["Georgia", "Noto Serif", "serif"])  # z4: not ui
+    title_face.font_weight = 700
+    bold_face = SystemFont.new()
+    bold_face.font_names = PackedStringArray(["Avenir Next", "Roboto", "sans-serif"])  # z4: not ui
+    bold_face.font_weight = 700
+    var title := _label(tr("Numbers in conversation."), 28)
+    title.add_theme_font_override("font", title_face)
+    column.add_child(title)
+    column.add_child(_label(tr("Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other."), 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -225,7 +240,7 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         keypad.add_child(_button(str(digit), _enter.bind(digit), true))
     column.add_child(keypad)
-    column.add_child(_label(tr("Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant."), 16, INK_MUTED))
+    column.add_child(_label(tr("Each dot sits between the two squares it links. In this version, an edge without a dot has no rule."), 16, INK_MUTED))
     var actions := _row()
     undo_button = _button(tr("Undo"), _undo)
     actions.add_child(undo_button)
@@ -274,6 +289,28 @@ func _update_overlay() -> void:
     dot_overlay.dots = level["dots"]
     dot_overlay.entries = _entries()
     dot_overlay.queue_redraw()
+
+## One visible line for the selected square: which dots touch it, in plain words.
+func _dot_sentence(index: int) -> String:
+    var parts: PackedStringArray = []
+    for dot in level["dots"]:
+        var a: int = int(dot[0])
+        var b: int = int(dot[1])
+        if index != a and index != b:
+            continue
+        var other: int = b if index == a else a
+        var colour: String = tr("white dot") if str(dot[2]) == "W" else tr("black dot")
+        var side: String = tr("below it")
+        if other == index + 1:
+            side = tr("to its right")
+        elif other == index - 1:
+            side = tr("to its left")
+        elif other < index:
+            side = tr("above it")
+        parts.append(tr("a %s %s") % [colour, side])
+    if parts.is_empty():
+        return tr("No dot touches this square.")
+    return tr("This square has %s.") % (" %s " % tr("and")).join(parts)
 
 ## Plain-words relation for one cell, used for tooltip and screen readers.
 func _relation_text(index: int) -> String:
@@ -417,7 +454,7 @@ func _sweep_new_seals(before: Array, after: Array) -> void:
 
 func _celebrate() -> void:
     motion.sweep(cells, GOLD)
-    motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, WHITE])
+    motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, INK])
 
 ## Hint: the first press points at a wrong number or at the square to look at; the
 ## second press (same board) fills in one square through _set_entry, so Undo works.
@@ -556,13 +593,11 @@ func _previous() -> void:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
-func _cell_caption(index: int, value: int) -> String:
-    if value > 0 and _lookup_fixed(index):
-        return str(value) + "\n" + tr("fixed")
-    return str(value) if value > 0 else "·"
+func _cell_caption(_index: int, value: int) -> String:
+    return str(value) if value > 0 else ""
 
 func _cell_colors(index: int) -> Array:
-    return [SOFT if _lookup_fixed(index) else WHITE, INK]
+    return [GIVEN, NAVY] if _lookup_fixed(index) else [TILE, INK]
 
 func _refresh() -> void:
     var n: int = int(level["size"])
@@ -584,7 +619,11 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index)
-        _style(item, colors[0], colors[1], index == selected)
+        _style(item, colors[0], colors[1], index == selected, false, fixed)
+        if fixed:
+            item.add_theme_font_override("font", bold_face)
+        else:
+            item.remove_theme_font_override("font")
         item.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(index / n) + 1, index % n + 1,
             tr("fixed") + " " if fixed else tr("editable") + " ", item.text.replace("\n", " ")]
@@ -594,17 +633,7 @@ func _refresh() -> void:
         if relation != "":
             item.accessibility_description += ". " + relation
     progress_label.text = tr("%d of 16 cells decided") % filled
-    var details: PackedStringArray = []
-    for dot in level["dots"]:
-        if selected == int(dot[0]) or selected == int(dot[1]):
-            details.append(tr("r%dc%d %s r%dc%d (%s)") % [
-                int(int(dot[0]) / 4) + 1, int(dot[0]) % 4 + 1,
-                "→" if int(dot[1]) == int(dot[0]) + 1 else "↓",
-                int(int(dot[1]) / 4) + 1, int(dot[1]) % 4 + 1,
-                tr("consecutive") if dot[2] == "W" else tr("double")])
-    info_label.text = tr("Selected r%dc%d: %s") % [
-        int(selected / 4) + 1, selected % 4 + 1,
-        "; ".join(details) if not details.is_empty() else tr("No dot on this square")]
+    info_label.text = _dot_sentence(selected)
     _update_overlay()
     var solved: bool = Rules.complete(level, _entries())
     var status_text: String = Rules.status(level, _entries())
@@ -612,10 +641,10 @@ func _refresh() -> void:
     if sealed_count > 0 and not solved:
         status_text += " " + (tr("%d row or column sealed.") if sealed_count == 1 else tr("%d rows or columns sealed.")) % sealed_count
     if solved:
+        # "Solved" is said once: the hint count when hints were used, otherwise a plain "Solved.".
+        status_text += " " + (HintLog.solved_note(_hint_key()) if HintLog.used(_hint_key()) > 0 else tr("Solved."))
         if solve_message != "":
             status_text += " " + solve_message
-        if HintLog.used(_hint_key()) > 0:
-            status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
     daily_button.text = tr("Back to my boards") if daily_session else tr("Today's board")
     daily_button.accessibility_name = daily_button.text

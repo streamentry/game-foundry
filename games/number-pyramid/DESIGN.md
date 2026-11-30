@@ -73,7 +73,7 @@ Godot fallback sans-serif, bold for headings.
 | State | Visual |
 | --- | --- |
 | Idle | Stones at rest, no outline |
-| Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Selected: bottom stone N" |
+| Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Tap a number to fill in the selected bottom stone." |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
 | Conflict | The rejected stone shakes horizontally (the keypad currently cannot reach a rejected entry, so this is wired but rarely visible) |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
@@ -153,7 +153,7 @@ decide which bottom stone is still open      Hint: 1st press points, 2nd press f
 act: select a bottom stone, tap 1-9 (0 = Erase)     _select(), _enter(), Undo / Restart to step back
         |
         v
-feedback: sums above recompute, stone pops, "Bottom n/4" line     _set_entry(), _refresh()
+feedback: sums above recompute, stone pops, progress line     _set_entry(), _refresh()
         |
         v
 solve: every sum matches every printed clue     Rules.complete(); wave from foundation to apex
@@ -168,10 +168,10 @@ next: Next unlocks the following board; today's board is recorded     Progress.u
 
 All 200 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Each board has exactly one base answer (checked by brute force over 9^4 bases). The printed clues set the difficulty.
 
-**Ideas.** An idea is one feature a board can add: how many clues are printed, how many foundation digits are printed, a sum printed on a row, a large or small printed sum, or a printed 9 on the foundation. `ideas_in()` in `scripts/level_plan.gd` computes a board's idea tags from its clues, and `ideas_of()` in `tools/levelgen/number-pyramid.py` mirrors it. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
+**Ideas.** An idea is one feature a board can add: how many clues are printed, how many foundation digits are printed, a sum printed on a row, a large or small printed sum, or a printed 9 or 1 on the foundation. `ideas_in()` in `scripts/level_plan.gd` computes a board's idea tags from its clues, and `ideas_of()` in `tools/levelgen/number-pyramid.py` mirrors it. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
 
 - **Board 1** uses the base set only: four printed clues, one foundation digit and three middle-row sums (`four_clues`, `one_bottom`, `mid`, `mid_all`). Some later boards use three ideas (five clues, three foundation digits, two middle-row sums), so board 1 is at most the base size, not the strict minimum.
-- **One at a time.** Each later board adds at most one idea not seen on an earlier board. The 16 introductions come every 11 or 12 boards, and the last one is at board 188.
+- **One at a time.** Each later board adds at most one idea not seen on an earlier board. The first introduction is on board 2 (the second printed foundation digit, the gentlest step from board 1). The 17 introductions after board 1 come every 11 or 12 boards, and the last one is at board 192. The 17th idea (`bottom_one`, a printed 1 on the foundation) exists because 16 introductions could not reach board 188 from board 2 (2 + 15 × 12 = 182).
 - **Not used:** subtraction reasoning and two-step chains. These are solving techniques, and no board-data feature measures them without a deduction solver. Board difficulty is measured separately by the solver score below.
 
 **Idea schedule** (board → idea introduced):
@@ -179,28 +179,29 @@ All 200 boards share one shape: four editable bottom stones (digits 1–9), six 
 | Board | Idea introduced |
 | --- | --- |
 | 1 | Base set: four printed clues, one foundation digit, three middle-row sums |
-| 13 | A sum on the second row (`row2`) |
-| 24 | The top stone printed (`apex`) |
-| 36 | Two foundation digits printed (`two_bottom`); breather |
-| 48 | Five printed clues (`five_clues`) |
-| 59 | Three foundation digits printed (`three_bottom`) |
-| 71 | Six printed clues (`six_clues`) |
-| 83 | Both end foundation stones printed (`outer_pair`) |
-| 95 | Both second-row sums printed (`row2_both`) |
-| 106 | A middle-row sum of 4 or less (`small_mid`) |
-| 118 | A middle-row sum of 15 or more (`big_mid`) |
-| 130 | A second-row sum of 30 or more (`big_row2`) |
-| 141 | A top sum of 50 or more (`big_apex`) |
-| 153 | A top sum of 20 or less (`apex_small`); breather |
-| 165 | A foundation digit of 9 printed (`nine_bottom`) |
-| 176 | Seven printed clues (`seven_clues`) |
-| 188 | No foundation digit printed (`no_bottom`) |
+| 2 | Two foundation digits printed (`two_bottom`) |
+| 14 | A sum on the second row (`row2`) |
+| 26 | The top stone printed (`apex`) |
+| 38 | Five printed clues (`five_clues`) |
+| 50 | Three foundation digits printed (`three_bottom`) |
+| 61 | Six printed clues (`six_clues`) |
+| 73 | Both end foundation stones printed (`outer_pair`) |
+| 85 | Both second-row sums printed (`row2_both`) |
+| 97 | A middle-row sum of 4 or less (`small_mid`) |
+| 109 | A middle-row sum of 15 or more (`big_mid`) |
+| 121 | A second-row sum of 30 or more (`big_row2`) |
+| 133 | A top sum of 50 or more (`big_apex`) |
+| 144 | A top sum of 20 or less (`apex_small`); breather |
+| 156 | A foundation digit of 1 printed (`bottom_one`) |
+| 168 | A foundation digit of 9 printed (`nine_bottom`) |
+| 180 | Seven printed clues (`seven_clues`) |
+| 192 | No foundation digit printed (`no_bottom`) |
 
 **Difficulty score (solver effort).** A bottom-up backtracking search tries the four bottom digits in order x0..x3, values 1..9 ascending. A digit is legal when every printed clue whose stone is now fully determined holds; the digit each stone waits for is `DEPTH_OF` in `tools/levelgen/number-pyramid.py`. Every legal placement counts one node; the search runs over the whole tree with no early stop. The score is that node count, computed by `difficulty()` in the generator and by `tests/test_breathers.gd`. A board with a foundation digit at x0 scores 4; boards with no printed foundation digit or with only sums score higher.
 
-**Breathers.** Boards 9, 18, 27, …, 198 (every ninth board, 22 in all) score below the mean of the four boards before them and below the board after them (`tests/test_breathers.gd` checks all 22 windows). Breather scores run from 4 to 19, against neighbours from 12 to 145. Breathers carry no reward or theme change. Board 36 and board 153 are breathers that also introduce an idea.
+**Breathers.** Boards 9, 18, 27, …, 198 (every ninth board, 22 in all) score below the mean of the four boards before them and below the board after them (`tests/test_breathers.gd` checks all 22 windows). Breather scores run from 4 to 26, against neighbours from 12 to 127. Breathers carry no reward or theme change. Board 144 is a breather that also introduces an idea.
 
-**Ramp.** The generator aims at a geometric score curve from 12 (board 2) to 130 (board 200) and keeps each board in a band around that curve. The median score for each block of 20 boards is 12, 19, 20, 25, 28, 50, 60, 80, 92, 100. The rise is stepped, not smooth: the printed-clue patterns cluster at low scores (4–28) and at high scores (about 90–145), so the middle of the curve is thin. Eleven boards (83, 91–98, 100–101) needed the wider of the two bands to satisfy their idea.
+**Ramp.** The generator aims at a geometric score curve from 12 (board 2) to 130 (board 200) and keeps each board in a band around that curve. The median score for each block of 20 boards is 12, 19, 20, 28, 28, 50, 50, 80, 93, 100. The rise is stepped, not smooth: the printed-clue patterns cluster at low scores (4–28) and at high scores (about 90–145), so the middle of the curve is thin. Seven boards (73 and 91–96) needed the wider of the two bands to satisfy their idea. No board is a ramp spike (QA L4: harder than max(1.25 × the next five boards' top score, that top + 1)); the generator repairs and refuses any spike, and `tests/test_breathers.gd` prints `ramp spikes=0 worst_ratio=1.20`.
 
 ## Content runway
 

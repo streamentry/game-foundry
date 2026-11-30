@@ -25,7 +25,12 @@ family and mood carry across icon, board and buttons.
 | `surface` | `#FFFDF7` | Editable squares, secondary buttons |
 | `surface_alt` | `#EFE5CF` | Given (fixed) squares |
 | `peer` | `#F5EDDB` | Row and column of the selected square |
-| `selected` | `#FBD6A0` | Selected square fill (plus 3 px ink border) |
+| `height_1` | `#FFF6E2` | Filled square, height 1 (lightest tint) |
+| `height_2` | `#F6D9A8` | Filled square, height 2 (icon amber) |
+| `height_3` | `#EE8E45` | Filled square, height 3 (icon orange) |
+| `height_4` | `#1E2847` | Filled square, height 4 (night navy; digit in `bg`) |
+| `dusk` | `#2B3560` | Frame behind the board: clue numbers sit on it |
+| `dusk_far` | `#3A4670` | Sky of the skyline band above the board |
 | `ink` | `#1E2847` | Numbers, clues, headings (icon night navy) |
 | `ink_muted` | `#555C73` | Eyebrow, help text, control outlines |
 | `accent` | `#EE8E45` | Primary buttons (icon tower orange) |
@@ -37,7 +42,9 @@ family and mood carry across icon, board and buttons.
 Contrast (WCAG 2.2, computed):
 
 - `ink` on `bg` 13.22:1; `ink` on `surface` 14.24:1; `ink` on `surface_alt` 11.57:1;
-  `ink` on `peer` 12.43:1; `ink` on `selected` 10.50:1
+  `ink` on `peer` 12.43:1; `ink` on `height_1` 13.47:1; `ink` on `height_2` 10.63:1; `ink` on `height_3` 5.93:1;
+  `bg` on `height_4` 13.22:1; `bg` (clue numbers) on `dusk` 10.76:1; `bg` on `dusk_far` 8.37:1.
+- Height is also a shape cue by lightness: the four tints run light to dark, so grayscale keeps the order.
 - `accent_ink` on `accent` 5.93:1
 - `error` on `surface` 6.54:1; `success` on `surface` 5.90:1
 - `ink_muted` on `bg` 6.06:1
@@ -74,10 +81,10 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill, 1 px `ink_muted` border, no shadow, 0-radius
-  12 px radius, no shadow, so the board reads as one flat sheet. States below.
+- **Board cell (editable):** `surface` fill when empty, 1 px `ink_muted` border, 12 px radius, no shadow. A filled cell takes its height tint (`height_1` to `height_4`). States below.
 - **Given cell:** `surface_alt`, disabled (cannot be tapped), ink digit.
-- **Clue cell:** no fill, `ink` 18 px number or dash.
+- **Clue cell:** no fill of its own; it sits on the `dusk` frame with a `bg` 18 px number or dash.
+- **Skyline band:** a 28 px strip above the grid, `dusk_far` sky with ink building silhouettes and a few `height_2` lit windows. It is drawn only and carries no text.
 - **Digit pad / primary button:** `accent` fill, `accent_ink` text, 12 px radius, 3 px shadow
   at 18% ink. Hover +5% lightness; pressed −8% lightness, no shadow, 2 px border; focus 3 px
   `ink` ring; disabled = flat fill, no shadow.
@@ -92,8 +99,8 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 | State | Visual | Text / label |
 | --- | --- | --- |
 | Idle | `surface` | "·" |
-| Selected | `selected` fill, 3 px `ink` border | label ends ", selected" |
-| Peer | `peer` fill (same row or column as selected) | label ends ", same row or column as selected" |
+| Selected | the height tint (or `peer` if empty), 3 px `ink` border | label ends ", selected" |
+| Peer | empty cells use `peer`; filled cells keep their height tint; 2 px `ink_muted` outline on the row and column | label ends ", same row or column as selected" |
 | Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |
 | Conflict | error text; selected square shakes once when a conflict first appears | rule sentence |
 | Completed line | transient glow wave on that line only (no persistent mark) | none |

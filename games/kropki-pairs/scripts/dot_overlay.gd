@@ -1,13 +1,12 @@
 extends Control
 ## Draws Kropki dot markers in the gaps between board cells, using the cells' real rects.
-## W (consecutive) = cream fill with an ink outline; B (double) = solid ink fill.
+## W (consecutive) = hollow gold ring; B (double) = solid gold disc. Shape differs, so grayscale holds.
 ## Ring: success green when both cells are filled and the relation holds, error when
 ## violated, none while either cell is still empty. Visual only; mouse input is ignored.
 
-const CREAM: Color = Color("#FFF8E7")
-const INK: Color = Color("#242949")
-const SUCCESS: Color = Color("#1E6B55")
-const ERROR: Color = Color("#A3322E")
+const GOLD: Color = Color("#EABB3A")
+const SUCCESS: Color = Color("#7FD1B0")
+const ERROR: Color = Color("#F08A84")
 const DOT_SCALE: float = 0.2  # diameter as a fraction of the cell's shorter side
 
 var cells: Array = []
@@ -41,10 +40,9 @@ func _draw() -> void:
 				var start: float = TAU * k / 8.0
 				draw_arc(center, radius + 4.0, start, start + TAU / 16.0, 8, ERROR, 3.0, true)
 		if kind == "W":
-			draw_circle(center, radius, CREAM)
-			draw_arc(center, radius, 0.0, TAU, 32, INK, 2.0, true)
+			draw_arc(center, radius - 1.5, 0.0, TAU, 32, GOLD, 3.0, true)
 		else:
-			draw_circle(center, radius, INK)
+			draw_circle(center, radius, GOLD)
 
 
 func _local_rect(cell: Control, origin: Vector2) -> Rect2:

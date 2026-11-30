@@ -51,8 +51,11 @@ func _initialize() -> void:
 
     # Matches all row and column totals and avoids touching, yet no tree can
     # be matched to a distinct orthogonally adjacent tent. This must NOT win.
-    # Board 1 has no such example, so this uses board 2 ("Pinecone hill"), where it does.
-    var second: Dictionary = Factory.make(1)
+    # No shipped board has this example now (the double idea moved to board 2), so this uses a
+    # fixture, not level data: 5 by 5, trees at cells 1, 5 and 23, tents at 0, 11 and 24. The two
+    # trees at 1 and 5 share only the tent at 0, so the tents cannot pair with all trees.
+    var second: Dictionary = {"name": "false positive", "size": 5, "trees": [1, 5, 23],
+        "rows": [1, 0, 1, 0, 1], "cols": [1, 1, 0, 0, 1]}
     marks = Rules.blank_marks(second)
     for id in [0, 11, 24]:
         marks[id] = 1

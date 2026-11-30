@@ -31,7 +31,10 @@ NEXT: Next puzzle on the journey, or Today's board; back to READ
 
 130 boards, generated in order by `tools/levelgen/hidato-walk.py` (`--write` rewrites
 `scripts/level_factory.gd`). Sizes: 35 boards at 4 × 4 (levels 1–35), 43 at 5 × 5 and 52 at 6 × 6.
-Sizes mix from level 36 on, and `tests/test_level_plan.gd` checks the schedule from the data.
+Boards 36–62 are 5 × 5 and boards 63–66 are 6 × 6; from board 67 every board whose number is
+3 more than a multiple of 4 (67, 71, …, 127) is 5 × 5 (16 boards) and the rest are 6 × 6, so the
+size only drops on those planned 5 × 5 boards. `tests/test_level_plan.gd` checks the schedule
+from the data.
 
 **Ideas.** An idea is a rule or a thing a board can add. Each board's ideas are computed from
 its data (size, clues, reference path) by `ideas_of()` in the generator and `ideas_in()` in
@@ -39,33 +42,46 @@ its data (size, clues, reference path) by `ideas_of()` in the generator and `ide
 
 | Board | New idea | What the player meets |
 | --- | --- | --- |
-| 9 | diag | The path needs a diagonal step. |
-| 18 | gap2 | Two missing numbers in a row between clues. |
-| 27 | turnback | The path folds back along one axis. |
+| 2 | diag | The path needs a diagonal step. |
+| 9 | gap2 | Two missing numbers in a row between clues. |
+| 18 | turnback | The path folds back along one axis. |
+| 27 | corner | Number 1 sits in a corner square. |
 | 36 | size5 | A 5 × 5 board. |
-| 45 | corner | Number 1 sits in a corner square. |
-| 54 | clue_2 | Number 2 is shown as a clue. |
+| 45 | clue_2 | Number 2 is shown as a clue. |
+| 54 | corner_both | Number 1 and the last number both sit in corners. |
 | 63 | size6 | A 6 × 6 board. |
 | 72 | sparse | A third or fewer of the squares are clues. |
 | 81 | gap4 | Four missing numbers in a row between clues. |
 | 90 | gap6 | Six missing numbers in a row between clues. |
 | 99 | zigzag | Two diagonal steps in a row. |
 | 108 | clue_4 | Number 4 is shown as a clue. |
-| 117 | corner_both | Number 1 and the last number both sit in corners. |
-| 126 | clue_nm1 | The number before the last is shown as a clue. |
+| 120 | clue_nm1 | The number before the last is shown as a clue. |
 
 - **Board 1** ("Stone Orchard") uses no idea: 4 × 4, an orthogonal path, 13 clues, every gap one square.
-- **Introduce → test → combine.** Every introduction is a breather board, so the new idea is first
-  met on an easy board. Later boards reuse it and mix it with earlier ideas (for example, board 111,
-  a 5 × 5 board, uses `diag`, `gap2`, `gap4`, `turnback` and `zigzag` together).
-- **Spacing.** Each new idea arrives 9 boards after the last. The last one is at board 126, which
-  is within the last 12 boards (118–130).
-- **Breathers (L6).** Boards 9, 18, …, 126 (14 breathers, one per idea). Board 130 has no
-  breather; the next multiple of 9 is 135, past the end. Each breather scores below the average of
-  up to 4 earlier boards of its own size and below the next board. Scores (search nodes, see
-  below) at the breathers: 9 = 17, 18 = 17, 27 = 19, 36 = 58, 45 = 51, 54 = 120, 63 = 1058,
-  72 = 156, 81 = 90, 90 = 922, 99 = 117, 108 = 6777, 117 = 1127, 126 = 160.
-  Board 1 scores 17, among the 3 easiest.
+- **First idea on board 2 (QA H4).** The gentlest idea, a diagonal step (the king move every later
+  board relies on), comes right after the plain opening board, on a 4 × 4 board with 11 clues.
+  `tests/test_level_plan.gd` asserts that the first new idea is on board 2 or 3.
+- **Introduce → test → combine.** From board 9 to board 108 every introduction is a breather
+  board, so the new idea is first met on an easy board; the last idea arrives on board 120.
+  Later boards reuse each idea and mix it with earlier ones (for example, board 115, a 5 × 5
+  board, uses `diag`, `gap2`, `gap4`, `turnback` and `zigzag` together).
+- **Spacing.** Gaps between new ideas: 7, then 9 eleven times, then 12. The last one is at
+  board 120, within the last 12 boards (118–130). Fourteen ideas are enough
+  (2 + 12 × 13 = 158 ≥ 118), so no extra idea was added.
+- **Breathers (L6).** Boards 9, 18, …, 126 (14 breathers). Board 130 has no breather; the next
+  multiple of 9 is 135, past the end. Each breather scores below the average of up to 4 earlier
+  boards of its own size and below the next board. Scores (search nodes, see below) at the
+  breathers: 9 = 18, 18 = 20, 27 = 20, 36 = 53, 45 = 65, 54 = 113, 63 = 420, 72 = 477, 81 = 339,
+  90 = 275, 99 = 75, 108 = 171, 117 = 2214, 126 = 374. Board 1 scores 17, among the 3 easiest.
+- **Smooth ramp (QA L4).** No board scores more than max(1.25 × next, next + 1), where next is
+  the hardest of the five boards after it (`tests/test_breathers.gd`: no spikes, worst ratio
+  1.23). The generator picks each board from several verified candidates: it must reach the
+  board five places back divided by 1.25 when no board since then has, should cover every
+  earlier board still waiting, and may score at most 2 × the median of the last five boards
+  of its size, besides the breather rules. `fix_ramp()` then repairs any spike left, with a
+  new board for the same position, size, ideas and name: an easier spike, a harder board
+  among the five after it, or an easier breather just before it. Scores run 17–59 on 4 × 4,
+  41–315 on boards 36–62 and up to 9771 on 6 × 6.
 - **Not built.** Orthogonal-only steps, a hidden 1 or N, and void squares are not in the rules
   (the rules require 1 and N as clues and allow king steps only), so they are not ideas here.
   Adding any of them would be a rule change and needs its own tests.
@@ -145,40 +161,53 @@ without the sweep.
 
 ## 2. Colour tokens
 
-Palette sampled from the icon: deep violet background `#3E026D`, gold trail `#FECB38`,
-cream numerals `#FDF9D9`. The UI uses the same family, lightened for paper-like reading.
+The board is the icon: a deep violet plate `#3E026D` holds violet tiles, cream numerals
+`#FDF9D9` and a gold trail `#FECB38` that runs under the numerals, as on the icon. The page
+around the board stays cream paper, so the screen reads as a calm sheet with one object on it.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#FBF6E6` | Scene background (cream paper, from the numerals) |
-| `surface` | `#FFFDF6` | Editable cells, status panel |
-| `surface_alt` | `#E9DDF5` | Given/clue cells (lavender tint of the tile violet) |
-| `ink` | `#2B0A52` | Numbers, headings, body text (deep icon violet) |
+| `bg` | `#FBF6E6` | Scene background (cream paper) |
+| `surface` | `#FFFDF6` | Status panel |
+| `surface_alt` | `#E9DDF5` | Secondary buttons (Undo, Erase, Restart, Previous, Copy) |
+| `board` | `#3E026D` | The board plate behind the tiles (icon violet) |
+| `tile` | `#4B1487` | Empty and entered tiles |
+| `tile_selected` | `#5C2AA3` | The selected tile fill |
+| `given` | `#2B0A52` | Given (clue) tile fill, with a cream frame |
+| `numeral` | `#FDF9D9` | Numerals on tiles (cream, from the icon) |
+| `numeral_muted` | `#C9B8E6` | The dot on an empty tile |
+| `ink` | `#2B0A52` | Headings, body text (deep icon violet) |
 | `ink_muted` | `#5E4C7A` | Captions, disabled labels |
-| `accent` | `#4B1487` | Primary buttons, eyebrow label, focus ring |
+| `accent` | `#4B1487` | Primary buttons, eyebrow label |
 | `accent_ink` | `#FFF8E1` | Text on accent |
-| `trail` | `#FECB38` | Selected cell fill and solve sweep (always with a 3 px ink border) |
-| `trail_soft` | `#FFEFB0` | Editable cells once the path is solved |
+| `trail` | `#FECB38` | The gold trail, the selected tile's frame, the focus ring and the solve sweep |
 | `success` | `#1E6B45` | "Complete!" status text |
 | `error` | `#A3263A` | Conflict status text |
-| `focus` | `#4B1487` | 3 px focus ring on every control |
+| `focus` | `#FECB38` | 3 px focus ring on a tile (gold, on the violet board) |
 | `disabled_bg` | `#E2DAEA` | Disabled buttons (Next when locked, Undo with no history) |
 | `disabled_ink` | `#5E4C7A` | Disabled button text |
 | `border` | `#B9A8D0` | 1 px control borders |
 
 **Contrast (WCAG 2.x, computed):**
 
-- `ink` on `bg` 15.3:1; `ink` on `surface` 16.3:1; `ink` on `surface_alt` 12.7:1
+- `ink` on `bg` 15.3:1; `ink` on `surface` 16.3:1
+- `numeral` on `tile` 11.3:1; `numeral` on `board` 13.8:1; `numeral` on `given` 15.6:1
+- `numeral` on `tile_selected` 8.5:1; `numeral_muted` on `tile` 6.6:1
+- `trail` on `board` 9.6:1 (the trail is a shape cue too, not a text colour)
 - `accent_ink` on `accent` 11.3:1
-- `ink` on `trail` 9.3:1
 - `error` on `bg` 6.7:1; `error` on `surface` 7.1:1
 - `success` on `bg` 6.0:1
 - `disabled_ink` on `disabled_bg` 5.5:1
 - `ink_muted` on `bg` 7.0:1
 
-**Colour is never the only cue.** Selected = gold fill + 3 px ink border. Given = lavender
-fill + 2 px ink border + disabled (not tappable). Conflict = red text sentence naming the
-numbers. Solved = "Complete!" text, not just the colour change.
+The trail never crosses a numeral: connectors run from one square's border to the next, and
+the numerals keep their 4 px `board`-coloured outline on top.
+
+**Colour is never the only cue.** Selected = 3 px gold frame on a lighter tile. Given = dark
+`given` tile with a 3 px cream frame, and not tappable. Entered = plain tile, no frame. Empty =
+tile with a centre dot. Conflict = red text sentence naming the numbers. Trail = a line that
+joins only numbers one step apart and both placed, so a missing or wrong link shows as a gap.
+Solved = "Complete!" text, not just the colour change.
 
 ## 3. Typography (px, system font)
 
@@ -189,7 +218,7 @@ numbers. Solved = "Complete!" text, not just the colour change.
 | Heading (puzzle name) | 16 | regular | "PUZZLE n OF 130 • name" |
 | Body / status | 15 | regular | instructions, progress, status |
 | Button label | 17 | regular | keypad, actions |
-| Cell digit | 23 | regular | number inside a 71 px square |
+| Cell digit | 23 | regular | numeral inside a 71 px tile, 4 px `board` outline (60 px tiles on 6 × 6) |
 | Caption / help | 13 | regular | footer rule note |
 
 No bold face is shipped; hierarchy comes from scale and colour. Text reflows (autowrap) and the
@@ -206,12 +235,20 @@ screen scrolls rather than shrinking type.
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill, 1 px `border`, radius 12. Hover lifts shadow
-  (2 → 3 px) and lightens fill 5 %. Pressed darkens 8 % and drops shadow. Focus = 3 px
-  `focus` ring, transparent fill. Empty shows a middle dot `·`.
-- **Given / clue cell:** `surface_alt` fill, 2 px `ink` border, radius 12, always disabled
-  (not tappable), same disabled look in all states.
-- **Keypad (1 to the board's last number, 16/25/36) buttons:** primary style: `accent` fill, `accent_ink` text, radius 10.
+- **Board plate:** a `board` panel with radius 18, a 4 px shadow and 10 px inner padding around
+  the tile grid. The grid gutter is 3 px, so the trail reads across the gap.
+- **Board tile (editable, empty or entered):** `tile` fill, radius 12, no frame. Pressed darkens
+  8 %. Focus = 3 px `focus` ring, transparent fill. Empty shows a middle dot `·` in
+  `numeral_muted`; an entered number shows in `numeral`.
+- **Numeral:** a child label on each tile, so it draws above the trail; 23 px, `numeral`,
+  4 px `board` outline. Its accessibility name lives on the tile.
+- **Trail:** an 8 px `trail` connector per touching pair, drawn in the gap between the two
+  tiles. Each tile draws a stub from 7 px inside its own border across the 3 px gap, so no line
+  passes through a numeral. Diagonal pairs meet at the gap corner.
+- **Given / clue tile:** `given` fill, 3 px `numeral` frame, radius 12, always disabled (not
+  tappable), same look in all states.
+- **Selected tile:** `tile_selected` fill, 3 px `trail` frame.
+- **Keypad (1 to the board's last number, 16/25/36) buttons:** quiet secondary style: `surface_alt` fill, 1 px `border`, `ink` text, radius 10, at least 54 pt tall. The keypad supports the board and does not compete with it.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill,
   1 px `border`, `ink` text, radius 10.
 - **Primary navigation (Next puzzle):** primary style when available; `disabled_bg`/
@@ -227,13 +264,14 @@ screen scrolls rather than shrinking type.
 
 | State | Look | Non-colour cue |
 | --- | --- | --- |
-| Idle editable | `surface`, 1 px border | empty dot or number |
-| Selected | `trail` fill, 3 px ink border | border thickness |
+| Idle editable | `tile`, no frame | empty dot or number |
+| Selected | `tile_selected`, 3 px `trail` frame | frame |
+| Trail link | 8 px `trail` line between two placed numbers one step apart | a gap shows where the path does not yet touch |
 | Related / peer highlight | **not shipped**: the status sentence names the conflicting pair instead | text |
-| Conflict | status text in `error`; the entered cell shakes once | sentence naming the numbers |
+| Conflict | status text in `error`; the entered tile shakes once | sentence naming the numbers |
 | Completed group | not used. Completion is judged on the whole path | — |
-| Solved | non-given cells `trail_soft`, status "Complete!" in `success`; solve sweep plays once | text (the sentence "Complete!") |
-| Given | `surface_alt`, 2 px border, disabled | border + disabled |
+| Solved | status "Complete!" in `success`; the trail is whole and the solve sweep plays once | text (the sentence "Complete!") |
+| Given | `given`, 3 px `numeral` frame, disabled | frame + disabled |
 
 ## 7. Motion system
 
@@ -257,7 +295,7 @@ reading order. This is the only place the path itself is animated.
 A visible "Reduce motion" toggle persists in `user://settings.json` as
 `{"reduced_motion": bool}` and sets `motion.reduced_motion` on load and on change.
 With it on, every motion call applies its final state synchronously: no press, pop, shake,
-intro, slide, sweep, or celebration pieces. Solved state stays visible through `trail_soft`
+intro, slide, sweep, or celebration pieces. Solved state stays visible through the whole gold trail
 and "Complete!" text. Nothing flashes at any setting.
 
 ## 9. Haptics, accessibility, icon and screenshots

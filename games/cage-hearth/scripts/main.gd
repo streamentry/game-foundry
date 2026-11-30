@@ -12,8 +12,12 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const CageArt = preload("res://scripts/cage_art.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
+const CAGE_EMBER = Color("#F3CDB0")
+const CAGE_TERRACOTTA = Color("#E6A886")
+const CAGE_CHARCOAL = Color("#C9C3BC")
 const INK = Color("#4A1E14")
 const INK_MUTED = Color("#7A5246")
 const ACCENT = Color("#A8401E")
@@ -24,7 +28,7 @@ const SUCCESS = Color("#2E6B45")
 const ERROR = Color("#A31F1F")
 const FOCUS = Color("#4A1E14")
 const BORDER = Color("#C9B3A4")
-const SELECTED = Color("#C4E3DD")
+const SELECTED = Color("#FFF6DC")
 const SEAL_GLOW = Color("#FFEBB0")
 
 var state: Dictionary = {}
@@ -32,6 +36,7 @@ var level: Dictionary = {}
 var selected: int = -1
 var history: Array = []
 var cells: Array = []
+var arts: Array = []
 ## The saved journey while today's board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
 var journey_state: Dictionary = {}
@@ -53,6 +58,7 @@ var hint_button: Button
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var link: int = _linked_level()
@@ -149,27 +155,22 @@ func _style_button(item: Button, background: Color, foreground: Color, primary: 
     item.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(item, foreground, INK_MUTED)
 
-## Per-side borders: cage edges (a neighbour in another cage, or the board edge) are
-## thick, so cage groups read by shape as well as by tint and by the target label.
-func _edge_box(fill: Color, border: Color, widths: Array) -> StyleBoxFlat:
-    var box := _box(fill, border, 1, false)
-    box.border_width_top = int(widths[0])
-    box.border_width_right = int(widths[1])
-    box.border_width_bottom = int(widths[2])
-    box.border_width_left = int(widths[3])
+func _flat_box(fill: Color) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.set_corner_radius_all(0)
     return box
 
-func _style_cell(cell: Button, background: Color, selected_cell: bool, edges: Array) -> void:
-    var border: Color = INK if selected_cell else INK_MUTED
-    var sides: Array = [3, 3, 3, 3] if selected_cell else edges
-    cell.add_theme_stylebox_override("normal", _edge_box(background, border, sides))
-    cell.add_theme_stylebox_override("hover", _edge_box(background.darkened(0.05), border, sides))
-    cell.add_theme_stylebox_override("pressed", _edge_box(background.darkened(0.10), border, sides))
-    cell.add_theme_stylebox_override("disabled", _edge_box(background, border, sides))
+## Cells carry no borders: the cage outline is drawn by cage_art.gd on the cage's edge only.
+func _style_cell(cell: Button, background: Color) -> void:
+    cell.add_theme_stylebox_override("normal", _flat_box(background))
+    cell.add_theme_stylebox_override("hover", _flat_box(background.darkened(0.05)))
+    cell.add_theme_stylebox_override("pressed", _flat_box(background.darkened(0.10)))
+    cell.add_theme_stylebox_override("disabled", _flat_box(background))
     cell.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(cell, INK, INK)
 
-## Top, right, bottom, left: 3 px where the neighbour is another cage or off the board.
+## Top, right, bottom, left: true where the neighbour is another cage or off the board.
 func _cage_edges(id: int, owners: Array) -> Array:
     var row: int = int(id / 4)
     var col: int = id % 4
@@ -178,7 +179,7 @@ func _cage_edges(id: int, owners: Array) -> Array:
         var r: int = int(near[0])
         var c: int = int(near[1])
         var same: bool = r >= 0 and r < 4 and c >= 0 and c < 4 and owners[r * 4 + c] == owners[id]
-        sides.append(1 if same else 3)
+        sides.append(not same)
     return sides
 
 func _cage_owners() -> Array:
@@ -210,6 +211,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -238,8 +240,8 @@ func _build_ui() -> void:
     column.add_child(centered)
     grid = GridContainer.new()
     grid.columns = 4
-    grid.add_theme_constant_override("h_separation", 3)
-    grid.add_theme_constant_override("v_separation", 3)
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
     centered.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
@@ -299,6 +301,10 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 22)
     cell.pressed.connect(_select.bind(index))
+    var art := CageArt.new()
+    art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    cell.add_child(art)
+    arts.append(art)
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -314,6 +320,7 @@ func _load_level() -> void:
         grid.remove_child(child)
         child.queue_free()
     cells.clear()
+    arts.clear()
     for index in range(16):
         _add_cell(index)
 
@@ -487,16 +494,15 @@ func _refresh() -> void:
         var anchor: int = 16
         for member in cage["cells"]:
             anchor = mini(anchor, int(member))
-        var palette: Array = [Color("#EEDCD3"), Color("#F5E9D2"), Color("#E0E8D7"),
-            Color("#E3E4EE"), Color("#F1DFE7"), Color("#E6E2D9")]
+        var palette: Array = [CAGE_EMBER, CAGE_TERRACOTTA, CAGE_CHARCOAL]
         var serial: int = level["cages"].find(cage)
         background = palette[serial % palette.size()]
         if id == anchor:
-            caption = "%d%s\n" % [int(cage["target"]), str(cage["op"])]
+            caption = "%d%s" % [int(cage["target"]), str(cage["op"])]
 
         if id == selected:
             background = SELECTED if not fixed else FIXED
-        cell.text = caption + (str(digit) if digit > 0 else "·")
+        cell.text = str(digit) if digit > 0 else "·"
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
             str(digit) if digit > 0 else tr("empty"),
@@ -504,7 +510,8 @@ func _refresh() -> void:
             tr(", selected") if id == selected else ""]
         cell.accessibility_description = tr("Cage target %d %s, %d cells") % [
             int(cage["target"]), str(cage["op"]), cage["cells"].size()]
-        _style_cell(cell, background, id == selected, _cage_edges(id, owners))
+        _style_cell(cell, background)
+        arts[id].show_cell(_cage_edges(id, owners), id == selected, caption, INK)
     progress_label.text = tr("%d of 16 squares filled") % filled
     feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])

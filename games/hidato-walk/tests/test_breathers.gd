@@ -120,5 +120,20 @@ func _initialize() -> void:
             "a breather exists in boards %d-%d" % [window[0], window[1]])
         print("window %d-%d breathers: %s" % [window[0], window[1], str(found)])
 
+    # L4 ramp: no board may be a spike. Board i (1-based, with five boards after it) is a
+    # spike when score[i] > max(1.25 * next, next + 1), next = max(score[i+1..i+5]).
+    var spikes: Array = []
+    var worst_ratio: float = 0.0
+    for i in range(scores.size() - 5):
+        var next_max: int = 0
+        for k in range(1, 6):
+            next_max = maxi(next_max, int(scores[i + k]))
+        var bound: float = maxf(1.25 * next_max, float(next_max + 1))
+        if float(scores[i]) > bound:
+            spikes.append(i + 1)
+        worst_ratio = maxf(worst_ratio, float(scores[i]) / maxf(1.0, float(next_max)))
+    expect(spikes.is_empty(), "no ramp spikes (boards %s)" % str(spikes))
+    print("ramp spikes=%d worst_ratio=%.2f" % [spikes.size(), worst_ratio])
+
     print("Hidato breathers: %d boards, %d checks, %d failures" % [Factory.COUNT, checks, failures])
     quit(0 if failures == 0 else 1)

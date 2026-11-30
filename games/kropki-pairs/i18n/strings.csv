@@ -34,8 +34,8 @@ Chapter complete: %s.,Chapter complete: %s.
 Kropki Pairs,Kropki Pairs
 KROPKI PAIRS / DOT LOGIC,KROPKI PAIRS / DOT LOGIC
 Numbers in conversation.,Numbers in conversation.
-Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.,Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.
-Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.,Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.
+"Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other.","Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other."
+"Each dot sits between the two squares it links. In this version, an edge without a dot has no rule.","Each dot sits between the two squares it links. In this version, an edge without a dot has no rule."
 Undo,Undo
 Erase,Erase
 Restart,Restart
@@ -62,8 +62,6 @@ PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 "Row %d, column %d, %s%s","Row %d, column %d, %s%s"
 "Tap to select, then use keypad","Tap to select, then use keypad"
 %d of 16 cells decided,%d of 16 cells decided
-No dot on this square,No dot on this square
-Selected r%dc%d: %s,Selected r%dc%d: %s
 %d row or column sealed.,%d row or column sealed.
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 This number does not belong here. Select it and tap another number.,This number does not belong here. Select it and tap another number.
@@ -81,9 +79,8 @@ column %d already has %s,column %d already has %s
 %s: %d numbers can still go here.,%s: %d numbers can still go here.
 %s: %s.,%s: %s.
 ", and ",", and "
-All white/black dots and Latin rows agree. Solved!,All white/black dots and Latin rows agree. Solved!
 Repeated number or broken W/B dot rule.,Repeated number or broken W/B dot rule.
-White dot: consecutive. Black dot: double. Edges without a dot are unconstrained.,White dot: consecutive. Black dot: double. Edges without a dot are unconstrained.
+"White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule.","White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule."
 Early Dew,Early Dew
 Quiet Harbor,Quiet Harbor
 Second Tide,Second Tide
@@ -96,6 +93,14 @@ Hearth Night,Hearth Night
 Frost Line,Frost Line
 Snow Hour,Snow Hour
 Thaw Morning,Thaw Morning
-r%dc%d %s r%dc%d (%s),r%dc%d %s r%dc%d (%s)
 %d rows or columns sealed.,%d rows or columns sealed.
 %s: %d number can still go here.,%s: %d number can still go here.
+Every dot and every row agrees.,Every dot and every row agrees.
+Solved.,Solved.
+a %s %s,a %s %s
+This square has %s.,This square has %s.
+No dot touches this square.,No dot touches this square.
+to its right,to its right
+to its left,to its left
+above it,above it
+below it,below it

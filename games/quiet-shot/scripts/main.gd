@@ -57,6 +57,7 @@ var milestone_line: String = ""
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     settings = Settings.load_saved()
     motion.reduced_motion = bool(settings["reduced_motion"])
@@ -188,7 +189,7 @@ func _build_ui() -> void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
     add_child(scroll)
 
     var margin := MarginContainer.new()
@@ -220,7 +221,7 @@ func _build_ui() -> void:
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
     board.accessibility_name = tr("Ricochet puzzle with launch point, targets, and blue mirrors")
-    board.accessibility_description = tr("Tap or drag to aim; use angle buttons for precise aim, then activate Fire.")
+    board.accessibility_description = tr("Tap or drag to aim. Use the angle buttons for fine aim, then press Fire.")
     board.angle_changed.connect(_aim_changed)
     column.add_child(board)
 

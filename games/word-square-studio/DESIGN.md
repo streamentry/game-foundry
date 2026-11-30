@@ -11,7 +11,7 @@ boards and one shared board each day. Primary band to test: 50–64, unverified.
 read the shown words and the rows already placed
   -> decide which word card fits the next empty row (rows must equal columns)
   -> act: tap a word card (it goes into the next row), or Hint twice for help
-  -> feedback: the row's letter tiles fill, the row list updates, a rejected card shakes
+  -> feedback: the row's letter tiles fill, the next row's ring moves down, a rejected card shakes
      and the status line names the next step
   -> solve: all rows equal columns; the diagonal turns gold and the status reads
      "Square complete!"
@@ -26,11 +26,11 @@ Source: `scripts/level_factory.gd` (190 fixtures, checked by `tests/test_levels.
 
 | Boards | Square | Cards shown | Spare cards | Role |
 | --- | --- | --- | --- | --- |
-| 1–81 | 3×3 | 3 to 6 | 0 to 3 | Learn the rule; spare cards from board 5 |
+| 1–81 | 3×3 | 3 to 6 | 0 to 3 | Learn the rule; one spare card from board 3 |
 | 82–190 | 4×4 | 4 to 6 | 0 to 2 | The bigger square, from board 82 |
 
-Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 with three; 4×4 has
-5 with none, 28 with one and 76 with two.
+Spare-card mix: 3×3 has 14 boards with none, 47 with one, 6 with two and 14 with three; 4×4 has
+6 with none, 30 with one and 73 with two.
 
 - **Ideas (checklist L5, G6).** `scripts/level_plan.gd` (`ideas_in`, `IDEA_NAMES`) reads each
   board's cards and unique square and returns its idea tags. Board 1 has none (Cat in the
@@ -39,13 +39,13 @@ Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 wit
 
 | Board | New idea |
 | --- | --- |
-| 5 | one spare card |
-| 17 | a word with a double letter |
-| 29 | two cards that end with the same letter |
-| 41 | the letter Z |
-| 53 | three spare cards (3×3 only: six cards is the limit) |
-| 65 | two spare cards |
-| 77 | two cards that start with the same letter |
+| 3 | one spare card |
+| 15 | a word with a double letter |
+| 27 | two cards that end with the same letter |
+| 39 | the letter Z |
+| 50 | three spare cards (3×3 only: six cards is the limit) |
+| 62 | two spare cards |
+| 74 | two cards that start with the same letter |
 | 82 | 4×4 squares |
 | 94 | a double letter in the answer |
 | 106 | a repeated letter on the diagonal |
@@ -62,9 +62,10 @@ Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 wit
   target: the game has 16 ideas it can show with its current rules. The idea "a square whose
   diagonal is a word" was dropped: it occurs on one 3×3 candidate and on no 4×4 candidate. 5×5
   boards are not used; `rules.gd` supports 3×3 and 4×4 only, and the runway does not need them.
-- **Why board 5.** A breather must score below the mean of the four boards before it, and every
-  board before board 5 scores 0 (no spare cards, no rare letters). Spare cards from board 5 give
-  board 9 something to be easier than.
+- **Why board 3.** "One spare card" is the gentlest first idea: the same rule, plus one card the
+  player must leave out. It changes what the player does, so it meets H4 (the first new idea
+  on board 2 or 3). Boards 1 and 2 score 0 (no spare cards, no rare letters). Boards 3 to 8
+  aim at a score of at least 1, so the breather at board 9 has something to score below.
 - **Difficulty score:** spare cards + alternative valid squares among the shown cards + rare
   letters (Q, X, Z, J, K, V count 1 each over all shown cards). Uniqueness makes the alternatives
   0 on every board, so the score is spare cards plus rare letters.
@@ -72,10 +73,15 @@ Spare-card mix: 3×3 has 18 boards with none, 46 with one, 3 with two and 14 wit
   3×3 board), and 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189 (4×4). Each scores
   below the mean of the four boards before it and below the board after it, within its size band.
   Scores: 0 at boards 9–63 and 90–117; 1 at 72, 80, 126, 135 and 144; 2 at 153, 162 and 171;
-  3 at 180 and 189. `tests/test_breathers.gd` checks one breather in each window
+  3 at 180 and 189. The decoy-card intros sit beside breathers (50 and 62 next to 45 and 63), not on
+  them, because a breather must stay low on score. `tests/test_breathers.gd` checks one breather in each window
   9k−1 to 9k+1 for k = 1 to 21, and that board 1 is among the three easiest.
 - **Rise:** the planner aims each board at a target score that rises across each band (0 to 3 on
-  3×3, 1 to 5 on 4×4), so the curve stays gentle between breathers.
+  3×3, 1 to 5 on 4×4), so the curve stays gentle between breathers. Boards 3 to 8 aim at 1 or more.
+  No board is a ramp spike (QA L4: harder than max(1.25 × the next five boards' top score, that top + 1)).
+  The generator swaps a spike with a board in its next five, or with a board of the same size, and
+  keeps the swap only if every rule still holds; `tests/test_breathers.gd` checks zero spikes.
+  Names and card sets move with their boards, so each board keeps its name.
 - **Names:** 190 names, all distinct, built from curated adjective and noun lists in the generator
   (checked by `tests/test_levels.gd`). Board 1 keeps "Cat in the Corner".
 - **Word reuse:** every shown card counts, spare cards included, and no word is on more than three
@@ -170,6 +176,10 @@ not for a "senior" look.
 | `error` | `#FFB0A8` | Reserved for the conflict text cue (paired with words) |
 | `focus` | `#FFE08A` | 3 px focus ring |
 | `disabled_edge` | `#6F5A9A` | Border of disabled word cards |
+| `board_plate` | `#2A1252` | The dark tray the board's cells are cut into (same hex as `surface`) |
+| `well` | `#CDBFA0` | Empty cell: a cream well sunk into the tray (no letter) |
+| `well_shade` | `#5E4A2A` | Heavier top lip of an empty well, so it reads as sunk |
+| `active` | `#FFE08A` | Thick ring around the row to fill next (same hex as `focus`) |
 
 **WCAG contrast ratios (computed):**
 
@@ -197,10 +207,9 @@ border shape.
 | Title | 28 px | regular | Screen headline |
 | Body / instructions | 16 px | regular | Line height from theme |
 | Heading (challenge) | 16 px | regular | |
-| Row labels | 23 px | regular | Text list for screen readers and recovery |
 | Button label | 19 px | regular | Buttons are 58 px tall |
 | Toggle label | 17 px | regular | |
-| Tile letter | 60 px on 3×3, 44 px on 4×4 | regular (default face) | Tiles are 104 × 104 px on 3×3 and 84 × 84 px on 4×4; letters are the largest type on screen |
+| Tile letter | 60 px on 3×3, 44 px on 4×4 | regular (default face) | Tiles are 104 × 104 px on 3×3 and 82 × 82 px on 4×4; letters are the largest type on screen |
 
 Godot's default face is used for all text. No second family is needed for this prototype.
 
@@ -209,20 +218,20 @@ Godot's default face is used for all text. No second family is needed for this p
 - **Base unit:** 8 px. Column rhythm 13 px; row gaps 8 px.
 - **Safe margins:** 20 px left and right, 24 px top and bottom, inside a scroll container so the
   full stack is reachable on 320 px-tall content.
-- **Board:** 3 × 3 grid with 104 px tiles (board 332 px), or 4 × 4 grid with 84 px tiles
-  (board 366 px); 10 px gaps. Both fit the 374 px content width at 414 px. No tile is below 44 px.
+- **Board:** 3 × 3 grid with 104 px tiles (board 332 px), or 4 × 4 grid with 82 px tiles
+  (board 358 px); 10 px gaps. Both sit in an 8 px tray: 348 px and 374 px, which fits the 374 px content width at 414 px. No tile is below 44 px.
 - **Touch targets:** every button is 58 px tall (minimum 48 px). The motion toggle row is a full
   `CheckButton` row.
 
 ## 5. Components
 
-- **Letter tile (board cell):** 104 × 104 px on 3 × 3, 84 × 84 px on 4 × 4 `Panel`, 14 px corner radius, 2 px border.
-  - Empty: `surface_alt` fill, `ink_muted` outline (the cell is always visible).
-  - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px (44 px on 4 × 4).
-  - Solved diagonal: `accent` fill, `accent_pressed` outline at 4 px (2 px elsewhere), so the
-    diagonal is also a shape, not only gold.
-  - Row list (text): a placed row reads "(placed)", the next empty row reads "(next)" and
-    later rows read "___" with no cue; the active row is named in words, not only in colour.
+- **Board tray:** a `board_plate` rounded panel (20 px radius, 8 px padding, 8 px shadow) holds the grid, so the board reads as an object.
+- **Letter tile (board cell):** 104 × 104 px on 3 × 3, 82 × 82 px on 4 × 4 `Panel`, 14 px corner radius.
+  - Filled: `tile` fill, `tile_edge` outline, 6 px soft shadow, `tile_ink` letter at 60 px (44 px on 4 × 4). Raised.
+  - Empty: `well` fill, sunk into the tray with a 4 px `well_shade` top lip and 2 px sides; no letter. Not an outline.
+  - Row to fill next: the same empty well with a 4 px `active` ring. The status line names the row ("Row 2 is next.").
+  - Solved diagonal: `accent` fill, `accent_pressed` outline at 4 px (2 px elsewhere), so the diagonal is also a shape, not only gold.
+  - Each cell has an accessibility name, for example "Row 2, column 3: E" or "Row 2, column 3: empty". The text list of rows is removed; the letters on the board are the record.
 - **Word cards (choice buttons):** primary style, gold, `accent_ink` text. Up to six, one per
   card on the level, shown only while that card is still unplaced. Tap to place it in the next
   empty row. A decoy card (on some levels, one or two per level) is never needed and stays unused;
@@ -288,7 +297,7 @@ The setting is read on launch and written when toggled.
 - **Accessibility checklist:**
   - every tile letter is 60 px (3 × 3) or 44 px (4 × 4) and high-contrast; nothing is below 16 px;
   - word cards and buttons are 58 px tall and reachable by keyboard focus (3 px ring);
-  - row labels repeat the board as text for screen readers;
+  - each cell has an accessibility name with its row, column and letter;
   - no colour-only cue; the diagonal is paired with text;
   - Reduce motion is visible in the controls, not buried;
   - no timers, no penalties.

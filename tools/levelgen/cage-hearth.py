@@ -51,9 +51,9 @@ WINDOW = 12
 
 # 1-based board number -> idea introduced there (ideas keep arriving, gap <= 12).
 INTRODUCE = [
-    (1, "add"), (12, "eq"), (23, "mul"), (34, "sub"), (45, "div"), (56, "tri_add"),
-    (67, "tri_mul"), (78, "bigprod"), (89, "big_diff"), (100, "bigquot"),
-    (111, "sparse"), (122, "crowded"),
+    (1, "add"), (2, "eq"), (14, "mul"), (26, "sub"), (38, "div"), (50, "tri_add"),
+    (62, "tri_mul"), (74, "bigprod"), (86, "big_diff"), (98, "bigquot"),
+    (110, "sparse"), (122, "crowded"),
 ]
 IDEA_NAMES = {
     "add": "a two-square + cage (sum)",

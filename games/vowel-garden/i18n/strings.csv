@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 Vowel Garden,Vowel Garden
 VOWEL GARDEN / WORDS BETWEEN THE LINES,VOWEL GARDEN / WORDS BETWEEN THE LINES
 Find the missing sound.,Find the missing sound.
-"%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.","%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue."
+"%d original phrases have lost their vowels. Tap a blank, then supply A, E, I, O or U; use the topic as a clue.","%d original phrases have lost their vowels. Tap a blank, then supply A, E, I, O or U; use the topic as a clue."
 Every completed word must be a common English word. Any fill that passes this check is accepted.,Every completed word must be a common English word. Any fill that passes this check is accepted.
 Undo,Undo
 Erase,Erase
@@ -50,7 +50,7 @@ TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 "Missing vowel %d, %s","Missing vowel %d, %s"
 "Missing vowel %d, %s, selected","Missing vowel %d, %s, selected"
-%d/%d vowel slots filled,%d/%d vowel slots filled
+%d of %d vowels in place,%d of %d vowels in place
 Returns to your place in the journey. Your daily progress is kept.,Returns to your place in the journey. Your daily progress is kept.
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
 %s: try puzzle %d,%s: try puzzle %d
@@ -70,11 +70,11 @@ eleventh,eleventh
 twelfth,twelfth
 one vowel left,one vowel left
 %d vowels left,%d vowels left
-"Look at the %s word: %s, and one underscore has only one vowel that fits. Tap Hint again to see it.","Look at the %s word: %s, and one underscore has only one vowel that fits. Tap Hint again to see it."
+"Look at the %s word: %s, and one blank has only one vowel that fits. Tap Hint again to see it.","Look at the %s word: %s, and one blank has only one vowel that fits. Tap Hint again to see it."
 "Look at the %s word: %s, the fewest in the phrase. Tap Hint again to see one vowel.","Look at the %s word: %s, the fewest in the phrase. Tap Hint again to see one vowel."
-The %s word's %s underscore is %s.,The %s word's %s underscore is %s.
+The %s word's %s blank is %s.,The %s word's %s blank is %s.
 Use only A E I O U at the missing positions.,Use only A E I O U at the missing positions.
-%d/%d vowels added. The topic is %s.,%d/%d vowels added. The topic is %s.
+The topic is %s.,The topic is %s.
 The phrase is complete. Well done!,The phrase is complete. Well done!
 Seed Row,Seed Row
 Early Bloom,Early Bloom
@@ -88,3 +88,5 @@ Autumn Gate,Autumn Gate
 Fallen Leaves,Fallen Leaves
 First Frost,First Frost
 Winter Bed,Winter Bed
+"Blank %d, empty","Blank %d, empty"
+"Blank %d, empty, selected","Blank %d, empty, selected"

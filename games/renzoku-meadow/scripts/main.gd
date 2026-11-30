@@ -16,15 +16,18 @@ const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
 # Tokens (see DESIGN.md): paper/surface/soft from the icon's cream tiles and olive field.
+const MEADOW:Color=Color("#3E5A2A")
+const BED:Color=Color("#2B4220")
 const PAPER:Color=Color("#F6F1DE")
 const SURFACE:Color=Color("#FBF6E7")
+const GIVEN:Color=Color("#CBD6A8")
 const SOFT:Color=Color("#E6E9C9")
 const INK:Color=Color("#262C24")
-const INK_MUTED:Color=Color("#4F5643")
-const ACCENT:Color=Color("#5C6B25")
+const INK_MUTED:Color=Color("#D5DCC0")
+const ACCENT:Color=Color("#F2CC45")
 const WHITE:Color=Color("#FFFFFF")
-const SUCCESS:Color=Color("#33601F")
-const ERROR:Color=Color("#9A3324")
+const SUCCESS:Color=Color("#A8DC8A")
+const ERROR:Color=Color("#F2A190")
 const GOLD:Color=Color("#F2CC45")
 const EDGE:Color=Color("#BFC4A2")
 
@@ -40,6 +43,9 @@ var overlay:Control
 const BAR_LEN:float=21.0
 const BAR_THICK:float=7.0
 var holder:VBoxContainer
+var bed:PanelContainer
+var bold_face:SystemFont
+var title_face:SystemFont
 var heading:Label
 var feedback:Label
 var progress_label:Label
@@ -63,6 +69,7 @@ var daily_entries_date:String=""
 var solve_message:String=""
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_read_reduced_motion()
     _build_ui()
@@ -89,7 +96,7 @@ func _on_reduce_motion_toggled(on:bool)->void:
     file.store_string(JSON.stringify({"reduced_motion":on}))
     file.close()
 
-func _label(value:String,px:int,color:Color=INK)->Label:
+func _label(value:String,px:int,color:Color=PAPER)->Label:
     var item:=Label.new()
     item.text=value
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -100,10 +107,11 @@ func _label(value:String,px:int,color:Color=INK)->Label:
 ## `focused` here means the cell is the selected one (state, not keyboard focus).
 func _style(item:Button,background:Color,color:Color,focused:bool=false)->void:
     var raised:=not item.disabled
-    var normal:=_tile(background,ACCENT if focused else EDGE,3 if focused else 1,raised)
-    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,ACCENT,3 if focused else 2,raised)
-    var pressed:=_tile(background.darkened(0.08),ACCENT,3,false)
-    var disabled:=_tile(background,EDGE if not focused else ACCENT,1,false)
+    var normal:=_tile(background,INK if focused else EDGE,3 if focused else 1,raised)
+    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,INK,3 if focused else 2,raised)
+    var pressed:=_tile(background.darkened(0.08),INK,3,false)
+    # A given (disabled) tile has the heavy frame: its weight, not its tint alone, marks it.
+    var disabled:=_tile(background,INK,3,false)
     item.add_theme_stylebox_override("normal",normal)
     item.add_theme_stylebox_override("hover",hover)
     item.add_theme_stylebox_override("pressed",pressed)
@@ -138,7 +146,7 @@ func _button(value:String,action:Callable,primary:bool=false)->Button:
     item.custom_minimum_size=Vector2(0,54)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",17)
-    _style(item,ACCENT if primary else SOFT,WHITE if primary else INK)
+    _style(item,GOLD if primary else SOFT,INK)
     item.pressed.connect(action)
     return item
 
@@ -149,11 +157,12 @@ func _row()->HBoxContainer:
 
 func _build_ui()->void:
     var bg:=ColorRect.new()
-    bg.color=PAPER
+    bg.color=MEADOW
     bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -167,9 +176,17 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("RENZOKU / THE SPACES BETWEEN",16,ACCENT))
-    column.add_child(_label("Every neighbor tells a story.",27))
-    column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",16))
+    column.add_child(_label("RENZOKU MEADOW / THE SPACES BETWEEN",16,ACCENT))
+    title_face=SystemFont.new()
+    title_face.font_names=PackedStringArray(["Georgia","Noto Serif","serif"])  # z4: not ui
+    title_face.font_weight=700
+    bold_face=SystemFont.new()
+    bold_face.font_names=PackedStringArray(["Georgia","Noto Serif","serif"])  # z4: not ui
+    bold_face.font_weight=700
+    var title:=_label("Every neighbor tells a story.",28)
+    title.add_theme_font_override("font",title_face)
+    column.add_child(title)
+    column.add_child(_label("Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -180,7 +197,15 @@ func _build_ui()->void:
     column.add_child(centered)
     holder=VBoxContainer.new()
     holder.add_theme_constant_override("separation",7)
-    centered.add_child(holder)
+    bed=PanelContainer.new()
+    var bed_box:=StyleBoxFlat.new()
+    bed_box.bg_color=BED
+    bed_box.set_corner_radius_all(16)
+    bed_box.set_content_margin_all(12)
+    bed.add_theme_stylebox_override("panel",bed_box)
+    bed.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+    bed.add_child(holder)
+    centered.add_child(bed)
     grid=GridContainer.new()
     grid.columns=4
     grid.add_theme_constant_override("h_separation",3)
@@ -200,13 +225,13 @@ func _build_ui()->void:
     for digit in range(1,5):
         keypad.add_child(_button(str(digit),_enter.bind(digit),true))
     column.add_child(keypad)
-    column.add_child(_label("A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit.",16))
+    column.add_child(_label("Tap a square, then choose its digit.",16))
     var reduce:=CheckButton.new()
     reduce.text="Reduce motion"
     reduce.accessibility_name=tr("Reduce motion")
     reduce.custom_minimum_size=Vector2(0,48)
     reduce.add_theme_font_size_override("font_size",16)
-    reduce.add_theme_color_override("font_color",INK)
+    reduce.add_theme_color_override("font_color",PAPER)
     reduce.button_pressed=motion.reduced_motion
     reduce.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce)
@@ -351,7 +376,7 @@ func _load_level(direction:int=0)->void:
         cells.append(item)
         if selected<0 and not fixed.has(i):selected=i
     # Navigation slides the board in; first load and restart stagger the cells in reading order.
-    if direction!=0:motion.slide_swap(holder,direction)
+    if direction!=0:motion.slide_swap(bed,direction)
     else:motion.stagger_in(cells)
     _refresh()
 
@@ -412,6 +437,32 @@ static func _full(entries:Array,group:Array)->bool:
         if int(entries[index])==0:return false
     return true
 
+## Sides of square i that carry a gold bar (raw keys: right, left, below, above).
+func _bar_sides(i:int,dots:Dictionary)->PackedStringArray:
+    var out:PackedStringArray=[]
+    if i%4<3 and dots.has("%d-%d"%[i,i+1]):out.append("right")
+    if i%4>0 and dots.has("%d-%d"%[i-1,i]):out.append("left")
+    if i<12 and dots.has("%d-%d"%[i,i+4]):out.append("below")
+    if i>=4 and dots.has("%d-%d"%[i-4,i]):out.append("above")
+    return out
+
+func _side_words(sides:PackedStringArray)->PackedStringArray:
+    var out:PackedStringArray=[]
+    for side in sides:out.append(tr(side))
+    return out
+
+## One visible line about the selected square's gold bars, in plain words.
+func _bar_sentence(sides:PackedStringArray)->String:
+    if sides.is_empty():return tr("No gold bar touches this square.")
+    var phrases:PackedStringArray=[]
+    for side in sides:
+        match side:
+            "right":phrases.append(tr("to its right"))
+            "left":phrases.append(tr("to its left"))
+            "below":phrases.append(tr("below it"))
+            _:phrases.append(tr("above it"))
+    return tr("This square has a gold bar %s.")%(" %s "%tr("and")).join(phrases)
+
 ## Hint: the first press points at a wrong digit or at the row and column to look at;
 ## the second press (same board) fills in one digit through _set_entry.
 func _hint()->void:
@@ -438,7 +489,7 @@ func _hint()->void:
 ## Status line for hint text: ink colour, never the error colour.
 func _say(text:String)->void:
     feedback.text=text
-    feedback.add_theme_color_override("font_color",INK)
+    feedback.add_theme_color_override("font_color",PAPER)
 
 func _undo()->void:
     if history.is_empty():return
@@ -478,32 +529,36 @@ func _refresh()->void:
         if int(value)>0:filled+=1
     var dots:Dictionary={}
     var clues:Dictionary=Rules.givens(level)
+    var selected_marks:PackedStringArray=[]
     for pair in level["dots"]:
         dots["%d-%d"%[int(pair[0]),int(pair[1])]]=true
     for i in range(16):
         var item:Button=cells[i]
-        var marks:PackedStringArray=[]
-        if i%4<3 and dots.has("%d-%d"%[i,i+1]):marks.append(tr("right"))
-        if i<12 and dots.has("%d-%d"%[i,i+4]):marks.append(tr("below"))
+        var marks:PackedStringArray=_bar_sides(i,dots)
         var val:int=int(_entries()[i])
         var clue:bool=clues.has(i)
         # Markers are drawn by the overlay in the gaps; the tile shows its digit.
-        # A clue also says "clue" on the tile, so it differs from a player digit by more than colour.
-        item.text=(str(val)+"\n"+tr("clue") if clue else str(val)) if val>0 else ""
+        # A clue is a heavy frame with a bold numeral (no word on the tile), so it differs from a player digit by shape.
+        item.text=str(val) if val>0 else ""
+        if clue:item.add_theme_font_override("font",bold_face)
+        else:item.remove_theme_font_override("font")
         item.accessibility_name=tr("Row %d column %d, %s%s%s")%[
-            int(i/4)+1,i%4+1,str(val) if val>0 else tr("empty"),tr(", clue, locked") if clue else "",tr(", difference-one bars to ")+(", ".join(marks) if not marks.is_empty() else tr("none"))]
+            int(i/4)+1,i%4+1,str(val) if val>0 else tr("empty"),tr(", clue, locked") if clue else "",tr(", gold bars to ")+(", ".join(_side_words(marks)) if not marks.is_empty() else tr("none"))]
+        if i==selected:
+            selected_marks=marks
         item.tooltip_text=item.accessibility_name
-        _style(item,SOFT if item.disabled else SURFACE,INK,i==selected)
-    progress_label.text=tr("%d/16 numbers entered")%filled
-    preview.text=tr("Selected row %d, column %d. Dots indicate difference 1.")%[int(selected/4)+1,selected%4+1]
+        _style(item,GIVEN if item.disabled else SURFACE,INK,i==selected)
+    progress_label.text=tr("%d of %d numbers entered")%[filled,_entries().size()]
+    preview.text=_bar_sentence(selected_marks)
     var solved:bool=Rules.complete(level,_entries())
     var status_text:String=Rules.status(level,_entries())
     if solved:
+        # "Solved" is said once: the hint count when hints were used, otherwise a plain "Solved.".
+        status_text+=" "+(HintLog.solved_note(_hint_key()) if HintLog.used(_hint_key())>0 else tr("Solved."))
         if solve_message!="":status_text+=" "+solve_message
-        if HintLog.used(_hint_key())>0:status_text+=" "+HintLog.solved_note(_hint_key())
     feedback.text=status_text
     # Colour supports the text cue; the words alone already carry the meaning.
-    var tone:Color=INK
+    var tone:Color=PAPER
     if solved:tone=SUCCESS
     elif Rules.conflicting(level,_entries()):tone=ERROR
     feedback.add_theme_color_override("font_color",tone)
@@ -547,7 +602,7 @@ func _draw_markers()->void:
             var gap_y:float=(ra.end.y+rb.position.y)*0.5
             rect=Rect2(ra.get_center().x-BAR_LEN*0.5,gap_y-BAR_THICK*0.5,BAR_LEN,BAR_THICK)
         # The shape carries the state as well as the colour: open = one solid bar, satisfied = solid
-        # with a white centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
+        # with a dark centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
         var pieces:Array=[rect]
         if status=="bad":pieces=_broken_pieces(rect,b==a+1)
         for piece in pieces:
@@ -557,7 +612,7 @@ func _draw_markers()->void:
             shape.border_color=fill.darkened(0.45)
             shape.set_border_width_all(1)
             overlay.draw_style_box(shape,piece)
-        if status=="ok":overlay.draw_circle(rect.get_center(),2.0,WHITE)
+        if status=="ok":overlay.draw_circle(rect.get_center(),2.5,INK)
 
 ## A broken bar: the bar split into two pieces with a small gap in the middle.
 static func _broken_pieces(rect:Rect2,vertical:bool)->Array:

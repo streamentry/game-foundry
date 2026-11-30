@@ -41,6 +41,25 @@ func _is_breather(scores: Array, b: int) -> bool:
     return 4 * int(scores[b]) < before and int(scores[b]) < int(scores[b + 1])
 
 
+## Ramp rule (QA L4): board i is a spike when its score exceeds max(1.25 * next, next + 1),
+## where next is the hardest of the five boards after it. Boards with fewer than five after
+## them are not tested. Returns [spike count, worst score / limit ratio].
+func _ramp(scores: Array) -> Array:
+    var spikes: int = 0
+    var worst: float = 0.0
+    for i in range(scores.size() - 5):
+        var nxt: int = 0
+        for j in range(i + 1, i + 6):
+            nxt = maxi(nxt, int(scores[j]))
+        var limit: float = maxf(1.25 * nxt, float(nxt + 1))
+        var score: int = int(scores[i])
+        worst = maxf(worst, float(score) / limit)
+        if float(score) > limit:
+            spikes += 1
+            push_error("FAIL: board %d scores %d, next five hardest %d" % [i + 1, score, nxt])
+    return [spikes, worst]
+
+
 func _initialize() -> void:
     var scores: Array = _scores()
     print("sliding-tiles depth scores (board: moves): " + ", ".join(
@@ -60,6 +79,10 @@ func _initialize() -> void:
         expect(hit != -1, "a breather exists in boards %d-%d" % [window[0], window[1]])
         found.append(hit)
     print("sliding-tiles breathers found at boards: %s" % str(found))
+
+    var ramp: Array = _ramp(scores)
+    print("ramp spikes=%d worst_ratio=%.3f" % [ramp[0], ramp[1]])
+    expect(ramp[0] == 0, "no ramp spikes (found %d)" % ramp[0])
 
     print("sliding-tiles breathers: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

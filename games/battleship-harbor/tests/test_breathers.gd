@@ -68,5 +68,21 @@ func _initialize() -> void:
         found.append(hit)
     print("battleship-harbor breathers found at boards: %s" % str(found))
 
+    # Ramp (QA checklist L4): no board is a spike. Board i is a spike when its score is above
+    # max(1.25 * next, next + 1), next = the hardest of the five boards after it.
+    var spikes: int = 0
+    var worst: float = 0.0
+    for i in range(scores.size() - 5):
+        var next: int = 0
+        for k in range(1, 6):
+            next = maxi(next, int(scores[i + k]))
+        var score: int = int(scores[i])
+        worst = maxf(worst, float(score) / float(maxi(next, 1)))
+        if float(score) > maxf(1.25 * float(next), float(next + 1)):
+            spikes += 1
+            push_error("spike at board %d (score %d, next max %d)" % [i + 1, score, next])
+    print("battleship-harbor ramp spikes=%d worst_ratio=%.3f" % [spikes, worst])
+    expect(spikes == 0, "no ramp spike (%d found)" % spikes)
+
     print("battleship-harbor breathers: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

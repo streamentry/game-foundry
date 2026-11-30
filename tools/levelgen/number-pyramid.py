@@ -76,6 +76,7 @@ IDEA_NAMES = {
     "big_apex": "A top sum of 50 or more",
     "apex_small": "A top sum of 20 or less",
     "nine_bottom": "A foundation digit of 9 printed",
+    "bottom_one": "A foundation digit of 1 printed",
     "seven_clues": "Seven printed clues in all",
     "no_bottom": "No foundation digit printed; all four come from the sums",
 }
@@ -83,17 +84,20 @@ IDEA_NAMES = {
 BASE_IDEAS = ["four_clues", "one_bottom", "mid", "mid_all"]
 #: Ideas introduced after board 1, in order. Each one needs the ideas listed before it.
 INTRO_ORDER = [
-    "row2", "apex", "two_bottom", "five_clues", "three_bottom", "six_clues",
+    "two_bottom", "row2", "apex", "five_clues", "three_bottom", "six_clues",
     "outer_pair", "row2_both", "small_mid", "big_mid", "big_row2", "big_apex",
-    "apex_small", "nine_bottom", "seven_clues", "no_bottom",
+    "apex_small", "bottom_one", "nine_bottom", "seven_clues", "no_bottom",
 ]
 DENSITY = {4: "four_clues", 5: "five_clues", 6: "six_clues", 7: "seven_clues"}
 BOTTOM_COUNT = {0: "no_bottom", 1: "one_bottom", 2: "two_bottom", 3: "three_bottom"}
-#: Boards that introduce an idea, spaced evenly so no gap exceeds MAX_GAP and the last
-#: one lands at N - MAX_GAP or later (QA L5/G6).
+#: Boards that introduce an idea. The first one comes on board 2 (the gentlest idea, the
+#: second printed foundation digit). The rest are spaced evenly from there to board N - 8,
+#: so no gap exceeds MAX_GAP and the last one lands at N - MAX_GAP or later (QA L5/G6).
+#: With 16 ideas after board 1, the last could not reach N - 12 from board 2 (2 + 15 * 12
+#: = 182), which is why a 17th idea (bottom_one) exists.
 INTRO_BOARDS = {}
-for _k, _idea in enumerate(INTRO_ORDER, start=1):
-    _board = 1 + round(_k * (TARGET_COUNT - 1 - MAX_GAP) / len(INTRO_ORDER))
+for _k, _idea in enumerate(INTRO_ORDER):
+    _board = 2 + round(_k * (TARGET_COUNT - 8 - 2) / (len(INTRO_ORDER) - 1))
     INTRO_BOARDS[_board] = _idea
 ALL_IDEAS = set(BASE_IDEAS) | set(INTRO_ORDER)
 
@@ -129,6 +133,8 @@ def ideas_of(clues):
         tags.add("apex_small")
     if any(pos[p] == 9 for p in bottoms):
         tags.add("nine_bottom")
+    if any(pos[p] == 1 for p in bottoms):
+        tags.add("bottom_one")
     return tags
 
 
@@ -294,6 +300,92 @@ def build_boards(seed=SEED):
     return boards, scores
 
 
+def spike_positions(scores):
+    """0-based boards that are ramp spikes (QA L4): score > max(1.25 * next, next + 1),
+    where next is the maximum score of the five boards after it."""
+    found = []
+    for z in range(len(scores) - 5):
+        nxt = max(scores[z + 1:z + 6])
+        if scores[z] > max(1.25 * nxt, nxt + 1):
+            found.append(z)
+    return found
+
+
+def redraw_board(boards, scores, z, seed):
+    """A new board for 0-based z under the ramp ceiling from its next five boards. The number,
+    name, intro idea, allowed ideas, breather floor and uniqueness rules stay as in
+    sample_board(). Among the first valid draws it keeps the score closest to the ramp target.
+    Returns (clues, score) or None."""
+    number = z + 1
+    nxt = max(scores[z + 1:z + 6])
+    ceiling = max(1.25 * nxt, nxt + 1)
+    allowed = set(BASE_IDEAS) | {tag for n, tag in INTRO_BOARDS.items() if n <= number}
+    intro = INTRO_BOARDS.get(number)
+    low = max(5, scores[z - 1] + 1 if (z >= 1 and number - 1 in BREATHERS) else 5)
+    others = {canonical(b) for j, b in enumerate(boards) if j != z}
+    target = score_target(number)
+    rng = random.Random(seed * 1000 + number)
+    found = []
+    for _ in range(400000):
+        total = rng.choice([4, 5, 6, 7])
+        bottom_count = rng.choice([0, 1, 2, 3])
+        if total - bottom_count > 6:
+            continue
+        bottoms = rng.sample(range(4), bottom_count)
+        others_pos = rng.sample(range(4, 10), total - bottom_count)
+        positions = sorted(bottoms + others_pos)
+        values = stones(list(rng.choice(TUPLES)))
+        clues = [(p, values[p]) for p in positions]
+        tags = ideas_of(clues)
+        if not tags <= allowed or (intro and intro not in tags):
+            continue
+        if canonical(clues) in others:
+            continue
+        if solution_bits(clues).bit_count() != 1:
+            continue
+        score = difficulty(clues)
+        if low <= score <= ceiling:
+            found.append((abs(score - target), clues, score))
+            if len(found) >= 40:
+                break
+    if not found:
+        return None
+    _gap, clues, score = min(found, key=lambda f: f[0])
+    return clues, score
+
+
+def repair_spikes(boards, scores, tries=30):
+    """Replaces each spike board by a redrawn board, only when the spike count falls and
+    check_plan() and check_breathers() still pass. Boards keep their number and name."""
+    for _round in range(10):
+        spikes = spike_positions(scores)
+        if not spikes:
+            break
+        progressed = False
+        for z in spikes:
+            before = len(spike_positions(scores))
+            for seed in range(tries):
+                drawn = redraw_board(boards, scores, z, seed)
+                if drawn is None:
+                    continue
+                clues, score = drawn
+                trial_b = boards[:z] + [clues] + boards[z + 1:]
+                trial_s = scores[:z] + [score] + scores[z + 1:]
+                if len(spike_positions(trial_s)) >= before:
+                    continue
+                try:
+                    check_plan(trial_b)
+                    check_breathers(trial_s)
+                except AssertionError:
+                    continue
+                boards, scores = trial_b, trial_s
+                progressed = True
+                break
+        if not progressed:
+            break
+    return boards, scores
+
+
 def solve_bottom(clues):
     """The unique bottom tuple for a board (exhaustive, checked by verify_file)."""
     bits = solution_bits(clues)
@@ -322,6 +414,7 @@ def check_plan(boards):
     assert len(BASE_IDEAS) == 4
     schedule = idea_schedule(boards)
     introduced = [n for n, _ in schedule if n > 1]
+    assert introduced[0] in (2, 3), f"first new idea on board {introduced[0]}, needs 2 or 3"
     last = introduced[-1]
     gaps = [b - a for a, b in zip([1] + introduced, introduced)]
     assert max(gaps) <= MAX_GAP, f"gap {max(gaps)} > {MAX_GAP}"
@@ -484,6 +577,9 @@ def main():
         sys.exit(fresh_main(sys.argv[1:]))
     write = "--write" in sys.argv
     boards, scores = build_boards()
+    boards, scores = repair_spikes(boards, scores)
+    if spike_positions(scores):
+        raise SystemExit("ramp spikes remain at boards %s" % [z + 1 for z in spike_positions(scores)])
     solutions = [solve_bottom(b) for b in boards]
     entries = [{"name": n, "clues": [list(c) for c in b], "solution": s}
                for n, b, s in zip(make_names(TARGET_COUNT), boards, solutions)]

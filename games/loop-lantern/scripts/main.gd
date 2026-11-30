@@ -54,6 +54,7 @@ var daily_label: Label
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _query_level()
     if linked >= 0:
@@ -141,6 +142,7 @@ func _build_ui() -> void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -156,7 +158,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     column.add_child(_label(tr("LOOP LANTERN  /  FIND THE WAY AROUND"), 16, ACCENT))
     column.add_child(_label(tr("One line. One complete loop."), 27))
-    column.add_child(_label(tr("A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches."), 16))
+    column.add_child(_label(tr("Tap a square, then a side to draw or erase it. A number says how many of that square's four sides belong to the loop. Draw one closed line that never branches."), 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -174,7 +176,6 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label(tr("Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures."), 16))
     var controls := _row()
     for name in ["Top", "Right", "Bottom", "Left"]:
         var side := _button(tr(name), _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)), true)
@@ -417,8 +418,9 @@ func _refresh() -> void:
     for entry in state["entries"]:
         total += int(entry)
     var n: int = Rules.size_of(level)
-    progress_label.text = tr("%d line segment  •  selected square r%dc%d" if total == 1 else "%d line segments  •  selected square r%dc%d") % [
-        total, int(selected / n) + 1, selected % n + 1]
+    progress_label.text = (tr("%d line segment") if total == 1 else tr("%d line segments")) % total
+    # Coordinates are for screen readers only; the screen shows no row or column numbers.
+    board.accessibility_description = tr("Selected: row %d, column %d") % [int(selected / n) + 1, selected % n + 1]
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
     var key: String = _level_key()

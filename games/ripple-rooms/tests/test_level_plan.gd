@@ -50,6 +50,9 @@ func _initialize() -> void:
     # one in the last 12 boards.
     expect(not intro.is_empty() and int(intro[0][0]) - 1 <= MAX_GAP,
         "the first new idea appears within %d boards of board 1" % MAX_GAP)
+    # H4: the first new idea is on board 2 or 3, so a new player meets it at once.
+    expect(not intro.is_empty() and (int(intro[0][0]) == 2 or int(intro[0][0]) == 3),
+        "the first new idea is on board 2 or 3 (it is on board %s)" % str(intro[0][0] if not intro.is_empty() else "none"))
     for i in range(1, intro.size()):
         var gap: int = int(intro[i][0]) - int(intro[i - 1][0])
         expect(gap <= MAX_GAP, "idea %s (board %d) follows %s by %d boards (max %d)"

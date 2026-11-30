@@ -31,6 +31,12 @@ const FIXED = Color("#EADFB8")
 const ACTIVE = Color("#E3E9C8")
 const CELL_BORDER = Color("#B5C3AC")
 const GOLD = Color("#DAB047")
+const BAND = Color("#26350F")
+const STONE = Color("#D8CFB4")
+const STONE_EDGE = Color("#B9AE8E")
+const MOSS = Color("#4E7A22")
+const MOSS_EDGE = Color("#22380C")
+const SATISFIED_EDGE = Color("#1B3A0C")
 const SUCCESS = Color("#2F6018")
 const ERROR = Color("#9E3E40")
 const WHITE = Color("#FFFFFF")
@@ -43,6 +49,9 @@ var cells: Array = []
 var grid: GridContainer
 var board_overlay: Control
 var board_holder: CenterContainer
+var slab: PanelContainer
+var display_face: SystemFont
+var digit_face: SystemFont
 var heading: Label
 var chapter_label: Label
 var inspector: Label
@@ -65,6 +74,7 @@ var daily_button: Button
 var daily_label: Label
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _query_level()
     if linked >= 0:
@@ -90,6 +100,28 @@ func _query_level() -> int:
                 return index
     return -1
 
+
+## Display face for the headline and the fixed clues: system serif with fallbacks (no font file).
+func _make_faces() -> void:
+    display_face = SystemFont.new()
+    display_face.font_names = PackedStringArray(["Georgia", "Noto Serif", "serif"])  # z4: not ui
+    display_face.font_weight = 700
+    digit_face = SystemFont.new()
+    digit_face.font_names = PackedStringArray(["Georgia", "Noto Serif", "serif"])  # z4: not ui
+    digit_face.font_weight = 700
+
+func _slab(content: Control) -> PanelContainer:
+    var box := StyleBoxFlat.new()
+    box.bg_color = STONE
+    box.border_color = STONE_EDGE
+    box.set_border_width_all(2)
+    box.set_corner_radius_all(16)
+    box.set_content_margin_all(14)
+    var panel := PanelContainer.new()
+    panel.add_theme_stylebox_override("panel", box)
+    panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    panel.add_child(content)
+    return panel
 
 func _label(value: String, size_px: int, color: Color = INK) -> Label:
     var item := Label.new()
@@ -146,6 +178,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -159,9 +192,9 @@ func _build_ui() -> void:
     var column := VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation", 12)
-    column.add_child(_label("FUTOSHIKI TERRACE / ORDER & BALANCE", 16, ACCENT))
-    column.add_child(_label("Every number has its place.", 27))
-    column.add_child(_label("Fill 1–4 once per row and column. Each inequality points from the smaller number toward the larger, like 2 < 3.", 16))
+    _make_faces()
+    column.add_child(_band())
+    column.add_child(_label("Fill 1–4 once in each row and column. Each < or > sign points from the smaller number to the larger, like 2 < 3.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -169,7 +202,8 @@ func _build_ui() -> void:
     badge_label = _label("", 16)
     column.add_child(badge_label)
     board_holder = CenterContainer.new()
-    column.add_child(board_holder)
+    slab = _slab(board_holder)
+    column.add_child(slab)
     var board := Control.new()
     board.custom_minimum_size = Vector2(BOARD_PX, BOARD_PX)
     board_holder.add_child(board)
@@ -230,7 +264,7 @@ func _build_ui() -> void:
     feedback = _label("", 16)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("A chevron between two squares points toward the smaller number. Solid gold: not yet known. Solid green with a pale centre line: satisfied. Dashed red: broken. Select a square to read its relationships.", 16))
+    column.add_child(_label("A chevron between two squares points toward the smaller number. Solid moss green: not yet known. Solid green with a pale centre line: satisfied. Dashed red: broken. Select a square to read its relationships.", 16))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -258,7 +292,7 @@ func _style_cell(item: Button, fixed: bool, active: bool) -> void:
     var surface := StyleBoxFlat.new()
     surface.bg_color = ACTIVE if active else (FIXED if fixed else CHALK)
     surface.border_color = ACCENT if active else (INK if fixed else CELL_BORDER)
-    surface.set_border_width_all(3 if active else (2 if fixed else 1))
+    surface.set_border_width_all(3 if active else (3 if fixed else 1))
     surface.set_corner_radius_all(12)
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
@@ -266,6 +300,29 @@ func _style_cell(item: Button, fixed: bool, active: bool) -> void:
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, INK)
     item.add_theme_font_size_override("font_size", 19)
+    if fixed:
+        item.add_theme_font_override("font", digit_face)
+    else:
+        item.remove_theme_font_override("font")
+
+func _band() -> PanelContainer:
+    var box := StyleBoxFlat.new()
+    box.bg_color = BAND
+    box.set_corner_radius_all(16)
+    box.content_margin_left = 18
+    box.content_margin_right = 18
+    box.content_margin_top = 16
+    box.content_margin_bottom = 18
+    var panel := PanelContainer.new()
+    panel.add_theme_stylebox_override("panel", box)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation", 6)
+    panel.add_child(stack)
+    stack.add_child(_label("FUTOSHIKI TERRACE / ORDER & BALANCE", 16, GOLD))
+    var title := _label("Every number has its place.", 28, PAPER)
+    title.add_theme_font_override("font", display_face)
+    stack.add_child(title)
+    return panel
 
 func _select(index: int) -> void:
     if Rules.givens(level).has(index):
@@ -390,7 +447,7 @@ func _next() -> void:
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
     _load_level()
-    motion.slide_swap(board_holder, 1)
+    motion.slide_swap(slab, 1)
 
 func _previous() -> void:
     if _in_daily() or int(state["level"]) == 0:
@@ -398,7 +455,7 @@ func _previous() -> void:
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
-    motion.slide_swap(board_holder, -1)
+    motion.slide_swap(slab, -1)
 
 func _refresh() -> void:
     if _in_daily():
@@ -409,6 +466,7 @@ func _refresh() -> void:
     _refresh_daily()
     _refresh_chapter()
     var known: Dictionary = Rules.givens(level)
+    var fits: Array = Rules.candidates(level, state["entries"], selected)
     var filled: int = 0
     for i in range(16):
         var cell: Button = cells[i]
@@ -419,26 +477,21 @@ func _refresh() -> void:
         if entry > 0:
             filled += 1
         var phrases: PackedStringArray = _relation_phrases(i)
-        cell.text = str(entry) if entry != 0 else "·"
+        cell.text = str(entry) if entry > 0 else ""
         cell.tooltip_text = "; ".join(phrases)
         var state_text: String = tr("Fixed clue") if fixed else tr("Editable")
         var value_text: String = str(entry) if entry > 0 else tr("empty")
         var description: String = tr("%s, value %s") % [state_text, value_text]
+        if i == selected:
+            # Coordinates, sign relations and candidates live here for screen readers only.
+            description += "; " + _fit_sentence(fits)
+            if phrases.is_empty():
+                description += "; " + tr("No < or > sign on this square")
         if not phrases.is_empty():
             description += "; " + "; ".join(phrases)
         cell.accessibility_description = description
     progress_label.text = tr("%d of 16 numbers filled") % filled
-    var connections: PackedStringArray = []
-    for relation in level["inequalities"]:
-        if int(relation[0]) == selected or int(relation[1]) == selected:
-            var a: int = int(relation[0])
-            var b: int = int(relation[1])
-            connections.append(tr("r%dc%d %s r%dc%d") % [
-                int(a / 4) + 1, a % 4 + 1, str(relation[2]), int(b / 4) + 1, b % 4 + 1])
-    var relations_text: String = "   ".join(connections) if not connections.is_empty() else tr("No inequality on this square")
-    inspector.text = tr("Selected r%dc%d • possible: %s") % [
-        int(selected / 4) + 1, selected % 4 + 1,
-        str(Rules.candidates(level, state["entries"], selected))] + "\n" + relations_text
+    inspector.text = _fit_sentence(fits)
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -452,6 +505,19 @@ func _refresh() -> void:
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     board_overlay.queue_redraw()
+
+## One plain sentence saying which numbers can go in the selected square.
+func _fit_sentence(fits: Array) -> String:
+    if fits.is_empty():
+        return tr("Nothing fits here: check the row, column and signs.")
+    if fits.size() == 4:
+        return tr("Any of 1 to 4 fits here.")
+    var numbers: PackedStringArray = []
+    for value in fits:
+        numbers.append(str(value))
+    var head: String = ", ".join(numbers.slice(0, numbers.size() - 1))
+    var listed: String = tr("%s or %s") % [head, numbers[numbers.size() - 1]] if numbers.size() > 1 else numbers[0]
+    return tr("This square can be %s.") % listed
 
 ## Chevrons drawn in the gap between each related pair, from the cells' live rects.
 func _on_overlay_draw(overlay: Control) -> void:
@@ -482,8 +548,8 @@ func _on_overlay_draw(overlay: Control) -> void:
             var apex_y: float = gap_y - depth if sign_text == "<" else gap_y + depth
             var back_y: float = gap_y + depth if sign_text == "<" else gap_y - depth
             points = PackedVector2Array([Vector2(cx - reach, back_y), Vector2(cx, apex_y), Vector2(cx + reach, back_y)])
-        # Three states, told apart by shape as well as colour: solid gold (not yet
-        # known), solid green with a pale centre line (satisfied), dashed red (broken).
+        # Three states, told apart by shape as well as colour: solid moss (not yet
+        # known), dark green with a pale centre line (satisfied), dashed red (broken).
         var va: int = int(values[a])
         var vb: int = int(values[b])
         var chevron_state: String = "unknown"
@@ -492,8 +558,8 @@ func _on_overlay_draw(overlay: Control) -> void:
         if chevron_state == "broken":
             _dashed(overlay, points, ERROR, 4.5)
             continue
-        var fill: Color = SUCCESS if chevron_state == "satisfied" else GOLD
-        var edge: Color = Color("#1B3A0C") if chevron_state == "satisfied" else Color("#6E5414")
+        var fill: Color = SUCCESS if chevron_state == "satisfied" else MOSS
+        var edge: Color = SATISFIED_EDGE if chevron_state == "satisfied" else MOSS_EDGE
         overlay.draw_polyline(points, edge, 6.5, true)
         overlay.draw_polyline(points, fill, 4.5, true)
         if chevron_state == "satisfied":

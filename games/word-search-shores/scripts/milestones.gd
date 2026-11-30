@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Milestones and badges (QA checklist P2, P4), shared by every game.
 ##
 ## Counts distinct boards solved on this device and awards a named badge at
@@ -30,11 +31,8 @@ static func _load() -> void:
 
 
 static func _save() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Milestones could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify({"solved": _solved.keys()}))
+	if not SafeFile.write_text(PATH, JSON.stringify({"solved": _solved.keys()})):
+		push_warning("Milestones could not be saved.")
 
 
 static func solved_count() -> int:

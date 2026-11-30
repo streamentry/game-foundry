@@ -96,9 +96,9 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return _partial(level,entries)
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return _t("Every marked AND unmarked edge agrees. Solved!")
-    if not _partial(level,entries):return _t("Check a row/column repeat or a consecutive-edge contradiction.")
-    return _t("Dot: difference one. No dot: NOT consecutive.")
+    if complete(level,entries):return _t("Every gold bar and every gap is right.")
+    if not _partial(level,entries):return _t("Look for a number repeated in a row or column, or a gold bar that does not fit.")
+    return _t("Gold bar: the numbers differ by one. No bar: they don't.")
 
 ## True when status() reports a row, column or edge conflict (not the solved or plain-progress cues).
 static func conflicting(level:Dictionary,entries:Array)->bool:

@@ -62,6 +62,7 @@ var reduced_check: CheckButton
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _query_level()
     if linked >= 0:
@@ -143,6 +144,7 @@ func _build_ui() -> void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -176,7 +178,7 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
+    column.add_child(_label("You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges.", 16, INK_MUTED))
     var island_grid := HFlowContainer.new()
     island_grid.add_theme_constant_override("h_separation", 8)
     island_grid.add_theme_constant_override("v_separation", 8)
@@ -250,7 +252,7 @@ func _select_island(index: int) -> void:
     var edge: int = Rules.find_edge(level, a, index)
     if edge < 0:
         _refresh()
-        feedback.text = "Those islands cannot connect directly; choose a visible neighbor."
+        feedback.text = "Those islands can't be joined. Pick an island in a straight line with nothing in between."
         feedback.add_theme_color_override("font_color", ERROR)
         motion.shake(island_buttons[a])
         motion.shake(island_buttons[index])

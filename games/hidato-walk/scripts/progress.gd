@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Local-only versioned save. Fixed clues cannot be overwritten.
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
@@ -54,6 +55,8 @@ static func save(state: Dictionary) -> bool:
     file.store_string(JSON.stringify(state))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary, JSON.stringify(state)):
+        return false
     return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
         ProjectSettings.globalize_path(FILE_PATH)) == OK
 

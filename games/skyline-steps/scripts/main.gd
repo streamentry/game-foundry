@@ -19,7 +19,14 @@ const PAPER = Color("#FAF4E8")
 const SURFACE = Color("#FFFDF7")
 const SURFACE_ALT = Color("#EFE5CF")
 const PEER = Color("#F5EDDB")
-const SELECTED = Color("#FBD6A0")
+## Height tints, light to dark: a height reads by fill as well as by its digit (grayscale too).
+const HEIGHT_1 = Color("#FFF6E2")
+const HEIGHT_2 = Color("#F6D9A8")
+const HEIGHT_3 = Color("#EE8E45")
+const HEIGHT_4 = Color("#1E2847")
+## The dusk frame around the board: clue numbers sit on it, and a skyline band tops it.
+const DUSK = Color("#2B3560")
+const DUSK_FAR = Color("#3A4670")
 const INK = Color("#1E2847")
 const INK_MUTED = Color("#555C73")
 const ACCENT = Color("#EE8E45")
@@ -34,6 +41,8 @@ var selected: int = -1
 var history: Array = []
 var cells: Array = []
 var grid: GridContainer
+var frame: PanelContainer
+var skyline_band: Control
 var board_box: Control
 var heading: Label
 var chapter_label: Label
@@ -59,6 +68,7 @@ var reduced_motion_toggle: CheckButton
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var link: int = _linked_level()
     if link >= 0:
@@ -178,6 +188,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -208,7 +219,26 @@ func _build_ui() -> void:
     grid.columns = 6
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
-    board_box.add_child(grid)
+    # The board sits in a dusk frame: a skyline band on top, the clue numbers around the grid.
+    frame = PanelContainer.new()
+    var frame_style := StyleBoxFlat.new()
+    frame_style.bg_color = DUSK
+    frame_style.set_corner_radius_all(12)
+    frame_style.content_margin_left = 8.0
+    frame_style.content_margin_right = 8.0
+    frame_style.content_margin_top = 8.0
+    frame_style.content_margin_bottom = 8.0
+    frame.add_theme_stylebox_override("panel", frame_style)
+    board_box.add_child(frame)
+    var frame_column := VBoxContainer.new()
+    frame_column.add_theme_constant_override("separation", 6)
+    frame.add_child(frame_column)
+    skyline_band = Control.new()
+    skyline_band.custom_minimum_size = Vector2(0, 28)
+    skyline_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    skyline_band.draw.connect(_draw_skyline)
+    frame_column.add_child(skyline_band)
+    frame_column.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
@@ -253,8 +283,35 @@ func _build_ui() -> void:
     column.add_child(reduced_motion_toggle)
     column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED))
 
+## The skyline band: dusk sky, a row of building silhouettes in ink, and lit windows in amber.
+## Drawn only (no text), so it adds no copy and no colour-only meaning.
+func _draw_skyline() -> void:
+    var band := skyline_band
+    var w: float = band.size.x
+    var h: float = band.size.y
+    band.draw_rect(Rect2(Vector2.ZERO, band.size), DUSK_FAR, true)
+    var towers: Array = [0.45, 0.80, 0.60, 1.00, 0.70, 0.90, 0.50, 0.75, 0.95, 0.65, 0.85, 0.55]
+    var slot: float = w / float(towers.size())
+    for i in range(towers.size()):
+        var top: float = h * (1.0 - float(towers[i]))
+        var x: float = i * slot
+        band.draw_rect(Rect2(x, top, slot - 2.0, h - top), INK, true)
+        if i % 2 == 0 and h - top > 10.0:
+            band.draw_rect(Rect2(x + slot * 0.3, top + 6.0, 4.0, 4.0), HEIGHT_2, true)
+
+func _height_tint(height: int) -> Color:
+    match height:
+        1:
+            return HEIGHT_1
+        2:
+            return HEIGHT_2
+        3:
+            return HEIGHT_3
+        _:
+            return HEIGHT_4
+
 func _clue(label: String) -> Label:
-    var item := _label(label, 18, INK, true)
+    var item := _label(label, 18, PAPER, true)
     item.custom_minimum_size = Vector2(50, 50)
     return item
 
@@ -552,14 +609,19 @@ func _refresh() -> void:
         if digit > 0:
             filled += 1
         var peer: bool = selected >= 0 and (int(id / 4) == int(selected / 4) or id % 4 == selected % 4)
+        # A filled cell takes its height's tint (light to dark, the digit's ink flips on the darkest).
         var background: Color = SURFACE
-        if fixed:
+        var digit_ink: Color = INK
+        if digit > 0:
+            background = _height_tint(digit)
+            digit_ink = PAPER if digit == 4 else INK
+        elif fixed:
             background = SURFACE_ALT
-        elif id == selected:
-            background = SELECTED
         elif peer:
             background = PEER
         cell.disabled = fixed
+        cell.add_theme_color_override("font_color", digit_ink)
+        cell.add_theme_color_override("font_disabled_color", digit_ink)
         cell.text = str(digit) if digit > 0 else "·"
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
@@ -569,9 +631,10 @@ func _refresh() -> void:
             tr(", same row or column as selected") if peer and id != selected else ""]
         # Shape as well as colour: a given square has a heavier ink outline,
         # the selected square a thicker one, so no state rests on fill alone.
+        # The row and column of the selected square get a 2 px outline; the square itself 3 px.
         var outline: Color = INK if (id == selected or fixed) else BORDER
-        var outline_width: int = 3 if id == selected else (2 if fixed else 1)
-        _style_button(cell, background, INK, false, outline, outline_width)
+        var outline_width: int = 3 if id == selected else (2 if (fixed or peer) else 1)
+        _style_button(cell, background, digit_ink, false, outline, outline_width)
     progress_label.text = tr("%d of 16 squares filled") % filled
     var message: String = Rules.status(level, entries)
     var solved: bool = Rules.complete(level, entries)

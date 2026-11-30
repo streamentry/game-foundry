@@ -56,6 +56,7 @@ var journey_state:Dictionary={}
 var solve_note:String=""
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     _load_settings()
     _build_ui()
@@ -151,6 +152,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -393,15 +395,15 @@ func _refresh()->void:
                 visible=int(state["entries"][a])>0 and int(state["entries"][a+1])>0 and int(state["entries"][a+2])>0
             else:
                 visible=not state["entries"].has(0)
-        item.text=str(known[i]) if known.has(i) else (str(number) if visible else ("·" if i<4 else "?"))
+        item.text=str(known[i]) if known.has(i) else (str(number) if visible else ("" if i<4 else "?"))
         item.disabled=i>=4 or known.has(i)
         item.accessibility_name=(tr("Stone %d, %s clue") if known.has(i) else tr("Stone %d, %s"))%[i,item.text]
         _style(item,SURFACE_ALT if known.has(i) else SURFACE,INK,i==selected,known.has(i))
-    progress_label.text=tr("%d/4 bottom stones filled")%filled
+    progress_label.text=tr("%d of 4 bottom stones filled")%filled
     if selected>=0 and selected<4:
-        preview.text=tr("Selected: bottom stone %d. Tap a number to fill it in.")%(selected+1)
+        preview.text=tr("Tap a number to fill in the selected bottom stone.")
     else:
-        preview.text=tr("The pyramid uses adjacent sums; numbers above update as you build.")
+        preview.text=tr("Each stone is the sum of the two stones under it. Numbers above update as you build.")
     feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     if solved and HintLog.used(_level_key())>0:

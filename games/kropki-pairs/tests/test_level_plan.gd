@@ -46,6 +46,10 @@ func _initialize() -> void:
             "board 1 has the fewest ideas (board %d has %d, board 1 has %d)"
             % [index + 1, tags_by_board[index].size(), first_count])
 
+    # The first new idea after board 1 arrives on board 2 or 3.
+    expect(intro.size() > 1 and int(intro[1][0]) <= 3,
+        "the first new idea after board 1 is on board 2 or 3 (board %d)" % (int(intro[1][0]) if intro.size() > 1 else 0))
+
     # (c) new ideas keep arriving: gaps of at most 12, and the last one in the last 12 boards.
     for i in range(1, intro.size()):
         var gap: int = int(intro[i][0]) - int(intro[i - 1][0])

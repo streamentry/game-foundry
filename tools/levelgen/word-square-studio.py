@@ -68,8 +68,8 @@ BREATHER_SET = set(BREATHERS)
 
 # (board, idea): the one idea a board adds for the first time. Gaps are 12 or less.
 INTROS = [
-    (5, "decoy_1"), (17, "double_letter"), (29, "shared_end"), (41, "rare_Z"),
-    (53, "decoy_3"), (65, "decoy_2"), (77, "shared_start"),
+    (3, "decoy_1"), (15, "double_letter"), (27, "shared_end"), (39, "rare_Z"),
+    (50, "decoy_3"), (62, "decoy_2"), (74, "shared_start"),
     (82, "size4"), (94, "answer_double"), (106, "diag_repeat"), (118, "rare_J"),
     (130, "rare_K"), (142, "decoy_top"), (154, "rare_V"), (166, "rare_X"),
     (178, "rare_Q"),
@@ -352,9 +352,12 @@ def generate(size: int, max_decoys: int, rng: random.Random, base_limit: int, tr
 
 
 def target_score(p: int) -> int:
-    """Gentle rise: 0 to 3 across the 3x3 boards, 1 to 5 across the 4x4 boards."""
+    """Gentle rise: 0 to 3 across the 3x3 boards, 1 to 5 across the 4x4 boards.
+    From the first spare-card board to the first breather (boards 3 to 8) the target is at
+    least 1, so the breather at board 9 has something to score below."""
     if p <= THREE_BOARDS:
-        return round(3 * (p - 1) / (THREE_BOARDS - 1))
+        base = round(3 * (p - 1) / (THREE_BOARDS - 1))
+        return max(base, 1) if 3 <= p <= 8 else base
     return round(1 + 4 * (p - THREE_BOARDS - 1) / (COUNT - THREE_BOARDS - 1))
 
 
@@ -478,7 +481,61 @@ def build_plan() -> list:
         levels.append({"name": name, "words": board["words"], "reference": board["reference"],
                        "size": board["size"], "breather": board["breather"],
                        "tags": board["tags"], "score": board["score"]})
+    levels = repair_spikes(levels)
     verify(levels)
+    if spike_positions([b["score"] for b in levels]):
+        raise SystemExit("ramp spikes remain at boards %s" % [z + 1 for z in spike_positions([b["score"] for b in levels])])
+    return levels
+
+
+def spike_positions(scores: list) -> list:
+    """0-based boards that are ramp spikes (QA L4): score > max(1.25 * next, next + 1),
+    where next is the maximum score of the five boards after it."""
+    found = []
+    for z in range(len(scores) - 5):
+        nxt = max(scores[z + 1:z + 6])
+        if scores[z] > max(1.25 * nxt, nxt + 1):
+            found.append(z)
+    return found
+
+
+def ordering_ok(levels: list) -> bool:
+    """Every plan rule over the final order, plus neighbouring boards sharing at most one card."""
+    try:
+        verify(levels)
+    except SystemExit:
+        return False
+    return all(len(set(a["words"]) & set(b["words"])) <= 1 for a, b in zip(levels, levels[1:]))
+
+
+def repair_spikes(levels: list, budget: int = 60) -> list:
+    """Swaps a spike board, or one of the five boards after it, with another board of the same
+    size (board 1 stays put). verify() re-checks the idea schedule, breathers and band. Name and content move together, so every board keeps
+    its name. A swap is kept only when the spike count falls and every plan rule still holds."""
+    for _ in range(budget):
+        now = spike_positions([b["score"] for b in levels])
+        if not now:
+            return levels
+        best = None
+        for z in now:
+            # Lower the spike, or raise one of the five boards after it (a harder board there).
+            movers = [z] + list(range(z + 1, min(z + 6, len(levels))))
+            for a in movers:
+                if a == 0:
+                    continue
+                for j in range(1, len(levels)):
+                    if j == a or levels[j]["size"] != levels[a]["size"]:
+                        continue
+                    cand = list(levels)
+                    cand[a], cand[j] = cand[j], cand[a]
+                    left = len(spike_positions([b["score"] for b in cand]))
+                    if left >= len(now) or (best is not None and left >= best[0]):
+                        continue
+                    if ordering_ok(cand):
+                        best = (left, cand)
+        if best is None:
+            return levels
+        levels = best[1]
     return levels
 
 

@@ -130,5 +130,21 @@ func _initialize() -> void:
             "a breather exists in boards %d-%d" % [window[0], window[1]])
         print("window %d-%d breathers: %s" % [window[0], window[1], str(found)])
 
+    # Ramp (QA L4): no board is much harder than the hardest of the five boards after it.
+    # Board i is a spike when score[i] > max(1.25 * next, next + 1), next = max(score[i+1..i+5]).
+    var spikes: int = 0
+    var worst_ratio: float = 0.0
+    for i in range(scores.size() - 5):
+        var next: int = 0
+        for k in range(i + 1, i + 6):
+            next = maxi(next, int(scores[k]))
+        var own: int = int(scores[i])
+        if float(own) > maxf(1.25 * float(next), float(next + 1)):
+            spikes += 1
+            print("spike: board %d effort %d vs next-five max %d" % [i + 1, own, next])
+        worst_ratio = maxf(worst_ratio, float(own) / float(maxi(next, 1)))
+    expect(spikes == 0, "no board is a ramp spike (%d spikes)" % spikes)
+    print("ramp spikes=%d worst_ratio=%.2f" % [spikes, worst_ratio])
+
     print("Hitori breathers: %d boards, %d checks, %d failures" % [Factory.COUNT, checks, failures])
     quit(0 if failures == 0 else 1)

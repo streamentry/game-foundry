@@ -134,13 +134,13 @@ static func _t(text: String) -> String:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return _t("All %d pairs joined, every square covered. Solved!") % pair_count(level)
+        return _t("All %d pairs joined, every square covered.") % pair_count(level)
     var known: Dictionary = endpoint_map(level)
     for index in range(entries.size()):
         if int(entries[index]) == 0:
             continue
         if _degree(entries, index) > (1 if known.has(index) else 2):
-            return _t("A route branches or loops back into an endpoint. Clear a square.")
+            return _t("A route branches or loops back into a matching number. Clear a square.")
     return _t("Join each pair with one route. Cover every square without branches.")
 
 ## Read-only queries for feedback (motion and conflict colour). They never change

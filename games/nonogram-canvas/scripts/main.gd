@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const SquareArt = preload("res://scripts/square_art.gd")
 const TITLE:String="Nonogram Canvas"
 const SETTINGS_PATH:String="user://settings.json"
 const PAPER:Color=Color("#F7F0E1")
@@ -33,6 +34,7 @@ var state:Dictionary={}
 var level:Dictionary={}
 var history:Array=[]
 var cells:Array=[]
+var arts:Array=[]
 var grid:GridContainer
 var heading:Label
 var chapter_label:Label
@@ -56,6 +58,7 @@ var daily_date:String=""
 var milestone_line:String=""
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     _build_ui()
     _apply_reduced_motion(_load_settings())
@@ -131,6 +134,7 @@ func _build_ui()->void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -146,7 +150,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("NONOGRAM CANVAS / PICTURE IN NUMBERS",16,INK_MUTED))
     column.add_child(_label("Let the picture appear.",28))
-    column.add_child(_label("Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.",16))
+    column.add_child(_label("The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -229,11 +233,14 @@ func _load_level()->void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    arts.clear()
     var n:int=int(level["size"])
     grid.columns=n+1
     var px:int=_cell_px(n)
     var font:int=_clue_font(n)
-    grid.add_child(_new_clue("↘",px,font))
+    var corner:=_new_clue("",px,font)
+    _style(corner,PAPER,INK)
+    grid.add_child(corner)
     for col in range(n):
         grid.add_child(_new_clue(_format_clue(level["cols"][col]),px,font))
     for row in range(n):
@@ -245,6 +252,13 @@ func _load_level()->void:
             item.add_theme_font_size_override("font_size",22)
             item.focus_mode=Control.FOCUS_ALL
             item.pressed.connect(_tap.bind(id))
+            var art:=SquareArt.new()
+            art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+            art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+            item.add_child(art)
+            # Heavy rules: the board's outer frame, then every fifth line inside it.
+            art.configure([row%5==0, (col+1)%5==0 or col==n-1, (row+1)%5==0 or row==n-1, col%5==0], Color(BORDER,0.16), INK, INK_MUTED)
+            arts.append(art)
             grid.add_child(item)
             cells.append(item)
     _refresh()
@@ -420,19 +434,19 @@ func _refresh()->void:
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(entries[i])
-        var tile:String="■" if value==1 else ("×" if value==2 else "·")
         var background:Color=SURFACE
         var foreground:Color=INK
         if value==1:
             background=ACCENT
             foreground=WHITE
         if value>0:filled+=1
-        item.text=tile
+        item.text=""
+        arts[i].show_mark(value)
         var spoken:String=[tr("unknown"),tr("filled"),tr("crossed empty")][value]
         item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
         _style(item,background,foreground)
-    progress_label.text=tr("%d/%d squares marked")%[filled,int(level["size"])*int(level["size"])]
+    progress_label.text=tr("%d of %d squares marked")%[filled,int(level["size"])*int(level["size"])]
     status_label.text=Rules.status(level,entries)
     var solved:bool=Rules.complete(level,entries)
     if not solved:

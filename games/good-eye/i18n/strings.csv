@@ -31,7 +31,7 @@ Back to my boards,Back to my boards
 Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
-GOOD EYE  /  A SMALL TEST OF JUDGMENT,GOOD EYE  /  A SMALL TEST OF JUDGMENT
+GOOD EYE  /  A MATTER OF HALVES,GOOD EYE  /  A MATTER OF HALVES
 How close to half?,How close to half?
 Tap the shape to set the cut. Use Move and Turn to fine-tune it.,Tap the shape to set the cut. Use Move and Turn to fine-tune it.
 Levels,Levels
@@ -57,7 +57,7 @@ First press shows which buttons to look at. Press again to make one Move or Turn
 Reduce motion,Reduce motion
 Turns off the small movements and the split animation. Results and controls are unchanged.,Turns off the small movements and the split animation. Results and controls are unchanged.
 "Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter.","Levels unlock in order, each with a target. Practice retries one shape. Daily Five saves the first cut. Keyboard: arrows + Enter."
-LEVEL %d OF %d  •  %d PASSED,LEVEL %d OF %d  •  %d PASSED
+LEVEL %d OF %d,LEVEL %d OF %d
 DAILY  •  ROUND %d OF %d  •  UTC %s,DAILY  •  ROUND %d OF %d  •  UTC %s
 PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE,PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE
 Next level,Next level
@@ -66,17 +66,18 @@ Your cut is ready,Your cut is ready
 Target: within %.1f points of an even split. The exact split appears after the cut.,Target: within %.1f points of an even split. The exact split appears after the cut.
 The exact split appears after the cut.,The exact split appears after the cut.
 A  %.1f%%    /    B  %.1f%%,A  %.1f%%    /    B  %.1f%%
-%.1f points from perfect  •  Eye score %.1f / 100,%.1f points from perfect  •  Eye score %.1f / 100
-Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.,Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.
-Round %d: %d,Round %d: %d
+Daily five complete. %s. Come back tomorrow.,Daily five complete. %s. Come back tomorrow.
 First attempt saved. Ready for the next shape?,First attempt saved. Ready for the next shape?
 "Try the same shape again, or move on.","Try the same shape again, or move on."
-"Passed. Level %d, %s, is unlocked.","Passed. Level %d, %s, is unlocked."
-Passed. That was the last level. All %d are open.,Passed. That was the last level. All %d are open.
-Target %.1f: passed,Target %.1f: passed
+"Inside the target. Level %d, %s, is now open.","Inside the target. Level %d, %s, is now open."
+Inside the target. That was the last level. All %d are open.,Inside the target. That was the last level. All %d are open.
 Best so far: %.1f points,Best so far: %.1f points
-"This try missed the target, but the level stays passed. Retry to practice.","This try missed the target, but the level stays passed. Retry to practice."
-"Not yet. The target is within %.1f points. Retry, then move on once you pass.","Not yet. The target is within %.1f points. Retry, then move on once you pass."
+%.1f points off an even split,%.1f points off an even split
+Inside the target of %.1f points,Inside the target of %.1f points
+%.1f points outside the target of %.1f,%.1f points outside the target of %.1f
+Round %d: %.1f / %.1f,Round %d: %.1f / %.1f
+"This split is outside the target. The level stays open, so you can retry or move on.","This split is outside the target. The level stays open, so you can retry or move on."
+"Outside the target of %.1f points. Retry the shape to move on.","Outside the target of %.1f points. Retry the shape to move on."
 "Adjust the line, then cut. Retry after the result to try again.","Adjust the line, then cut. Retry after the result to try again."
 Adjust the line before your first cut.,Adjust the line before your first cut.
 Keep the line crossing the shape.,Keep the line crossing the shape.
@@ -115,3 +116,7 @@ Moonlit Shore,Moonlit Shore
 Starfield,Starfield
 Midnight Dock,Midnight Dock
 Dawn Again,Dawn Again
+"Level %d, done","Level %d, done"
+"Level %d, current","Level %d, current"
+"Level %d, open","Level %d, open"
+"Level %d, locked","Level %d, locked"

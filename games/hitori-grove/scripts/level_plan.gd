@@ -7,6 +7,7 @@ extends RefCounted
 
 const TECHS := ["core", "sandwich", "pair"]
 const DENSE_PERCENT := 33
+const SPARSE_PERCENT := 30
 
 const IDEA_NAMES := {
     "core": "the basic rule: shaded squares never touch, a white number shades its other copies in its row and column, and the white squares stay connected", # z4: not ui
@@ -16,6 +17,7 @@ const IDEA_NAMES := {
     "size6": "a 6 by 6 board", # z4: not ui
     "size7": "a 7 by 7 board", # z4: not ui
     "dense": "the answer shades at least a third of the squares", # z4: not ui
+    "sparse": "the answer shades at most three squares in ten", # z4: not ui
 }
 
 
@@ -44,6 +46,8 @@ static func ideas_in(level: Dictionary) -> Array:
             shaded += 1
     if shaded * 100 >= DENSE_PERCENT * n * n:
         out["dense"] = true
+    if shaded * 100 <= SPARSE_PERCENT * n * n:
+        out["sparse"] = true
     return out.keys()
 
 

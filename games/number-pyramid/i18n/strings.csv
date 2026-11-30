@@ -47,13 +47,10 @@ First press shows where to look. Press again to fill in one bottom stone.,First 
 The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.,The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
-%d/4 bottom stones filled,%d/4 bottom stones filled
-Selected: bottom stone %d. Tap a number to fill it in.,Selected: bottom stone %d. Tap a number to fill it in.
-The pyramid uses adjacent sums; numbers above update as you build.,The pyramid uses adjacent sums; numbers above update as you build.
+%d of 4 bottom stones filled,%d of 4 bottom stones filled
+Each stone is the sum of the two stones under it. Numbers above update as you build.,Each stone is the sum of the two stones under it. Numbers above update as you build.
 "Stone %d, %s","Stone %d, %s"
 "Stone %d, %s clue","Stone %d, %s clue"
-All ten sums match every printed clue!,All ten sums match every printed clue!
-Bottom %d/4. Every higher number is the sum of two below.,Bottom %d/4. Every higher number is the sum of two below.
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
 %s: try puzzle %d,%s: try puzzle %d
 This bottom number does not belong here. Tap it to choose another.,This bottom number does not belong here. Tap it to choose another.
@@ -88,3 +85,6 @@ Long Shadows,Long Shadows
 High Course,High Course
 Capstone Eve,Capstone Eve
 Summit Stone,Summit Stone
+Tap a number to fill in the selected bottom stone.,Tap a number to fill in the selected bottom stone.
+All ten sums match every printed clue.,All ten sums match every printed clue.
+Every higher stone is the sum of the two below it.,Every higher stone is the sum of the two below it.

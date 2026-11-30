@@ -20,7 +20,7 @@ Ideas are solving techniques (games/hitori-grove/scripts/level_plan.gd mirrors
 ideas_of(); keep the two in step). A deduction solver applies sound rules until
 nothing changes. A board's ideas are the techniques it needs: remove one and the
 deduction solver no longer decides every square. Plus its size tag and "dense"
-(the solution shades at least 33% of the squares). Rules, all sound:
+(the solution shades at least 33% of the squares), or "sparse" (at most 30%). Rules, all sound:
   core     a shaded square has no shaded neighbour (its neighbours are white);
            a white number makes its other copies in its row and column shaded;
            an unshaded square whose shading would cut the known white squares
@@ -58,6 +58,7 @@ SEED = 20261129
 TOTAL_LEVELS = 84
 MAX_GAP = 12
 DENSE_PERCENT = 33
+SPARSE_PERCENT = 30
 TECHS = ("core", "sandwich", "pair")
 # Breathers every 9 boards: 9, 18, ..., 81. A breather needs earlier boards of its own band.
 BREATHERS = (9, 18, 27, 36, 45, 54, 63, 72, 81)
@@ -66,10 +67,11 @@ BANDS = ((4, 11), (5, 12), (6, 36), (7, 25))
 # Ideas by board (1-based); each board adds at most one idea not seen before.
 ARRIVALS = {
     1: "core",
+    2: "sandwich",
     12: "size5",
     24: "size6",
-    36: "sandwich",
-    48: "dense",
+    36: "dense",
+    48: "sparse",
     60: "size7",
     72: "pair",
 }
@@ -82,6 +84,10 @@ POOL_PLAN = (
 )
 # Breather aimed this far below the ramp, as a fraction of the band's score range.
 BREATHER_DROP = 0.45
+# A band climbs from the 0.1 quantile of its pool to 0.1 + RAMP_SPAN. Each band ends below the
+# top of the pool so the first boards of the next (larger) band are not far easier than it:
+# the ramp rule compares a board with the hardest of the next five, across size bands too.
+RAMP_SPAN = 0.4
 
 # Wall-free shading density window (fraction of cells shaded) per size.
 DENSITY = {
@@ -97,6 +103,7 @@ IDEA_NAMES = {
     "size6": "a 6 by 6 board",
     "size7": "a 7 by 7 board",
     "dense": "the answer shades at least a third of the squares",
+    "sparse": "the answer shades at most three squares in ten",
 }
 
 # Original two-word names in the game's tone. Built from these pools, never
@@ -439,6 +446,8 @@ def ideas_of(n, nums):
     shaded = sum(1 for s in full if s == 1)
     if shaded * 100 >= DENSE_PERCENT * n * n:
         ideas.add("dense")
+    if shaded * 100 <= SPARSE_PERCENT * n * n:
+        ideas.add("sparse")
     return ideas
 
 
@@ -510,7 +519,7 @@ def select_boards(pool):
         if slot == 1:
             q = 0.0
         else:
-            q = 0.1 + 0.75 * j / span if span else 0.5
+            q = 0.1 + RAMP_SPAN * j / span if span else 0.5
         if slot in BREATHERS:
             q = max(0.0, q - BREATHER_DROP)
         nodes_here = sorted_nodes[n]

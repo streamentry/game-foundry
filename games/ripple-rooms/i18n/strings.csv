@@ -33,7 +33,6 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 RIPPLE ROOMS / DISTANCE,RIPPLE ROOMS / DISTANCE
 Every number leaves space.,Every number leaves space.
-Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.,Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.
 Undo,Undo
 Erase,Erase
 Restart,Restart
@@ -42,31 +41,28 @@ Previous,Previous
 Next puzzle,Next puzzle
 Copy this challenge,Copy this challenge
 Reduce motion,Reduce motion
-"Tap a square, then a number. The colored room letters remain visible; there is no timer.","Tap a square, then a number. The colored room letters remain visible; there is no timer."
+"Tap a square, then a number. Each room shows its letter in its top-left square; there is no timer.","Tap a square, then a number. Each room shows its letter in its top-left square; there is no timer."
 "No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
 First press shows where to look. Press again to fill in one number.,First press shows where to look. Press again to fill in one number.
 "Tap to select, then use keypad","Tap to select, then use keypad"
 fixed,fixed
 editable,editable
+empty,empty
+room %s,room %s
 "Row %d, column %d, %s %s","Row %d, column %d, %s %s"
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d of 16 cells decided,%d of 16 cells decided
-"%s, %d squares","%s, %d squares"
-Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.,Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 and,and
 "This number does not belong here. Select it, then tap another number or Erase.","This number does not belong here. Select it, then tap another number or Erase."
 Every square is in place.,Every square is in place.
 Tap Hint again to see it.,Tap Hint again to see it.
-"Row %d, column %d is %d.","Row %d, column %d is %d."
 "Look at room %s: it has %d squares and already uses %s, so its last square is %d.","Look at room %s: it has %d squares and already uses %s, so its last square is %d."
 "Look at room %s: this square can only be %d, because the same digit is too close in its row or column.","Look at room %s: this square can only be %d, because the same digit is too close in its row or column."
 "Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square.","Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square."
 Every room and ripple distance matches. Complete!,Every room and ripple distance matches. Complete!
-"Duplicate room digit, or two equal ripples too close.","Duplicate room digit, or two equal ripples too close."
-Every room uses 1..its size. A repeated k needs k gaps.,Every room uses 1..its size. A repeated k needs k gaps.
 Ripple Rooms,Ripple Rooms
 Front Hall,Front Hall
 Morning Kitchen,Morning Kitchen
@@ -78,3 +74,8 @@ Music Room,Music Room
 Lamplit Study,Lamplit Study
 Attic Window,Attic Window
 Quiet Bedroom,Quiet Bedroom
+Each room holds the numbers 1 up to its size. Two equal numbers in a row or column need at least as many squares between them as the number itself.,Each room holds the numbers 1 up to its size. Two equal numbers in a row or column need at least as many squares between them as the number itself.
+"This square is in room %s, which has %d squares.","This square is in room %s, which has %d squares."
+"A room repeats a number, or two equal numbers are too close.","A room repeats a number, or two equal numbers are too close."
+That square is %d.,That square is %d.
+"Fill each empty square so that every room, row and column stays clear.","Fill each empty square so that every room, row and column stays clear."

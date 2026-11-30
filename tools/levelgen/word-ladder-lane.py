@@ -39,7 +39,7 @@ FACTORY = Path(__file__).resolve().parents[2] / "games/word-ladder-lane/scripts/
 # Ideas in the order they first appear: (board number, tag). Board 1 has no idea.
 # Move and card ideas are cumulative: a 5-move board also carries m4, a 7-card board c6.
 SCHEDULE = [
-    (8, "trap"), (20, "m4"), (32, "last"), (44, "c6"), (56, "vv"), (68, "m5"),
+    (2, "dbl"), (8, "trap"), (20, "m4"), (32, "last"), (44, "c6"), (56, "vv"), (68, "m5"),
     (80, "vc"), (92, "cv"), (104, "decoy"), (116, "c7"), (128, "m6"), (140, "goal_trap"),
     (152, "c8"), (164, "goal_trap2"), (176, "trap2"), (188, "c9"),
 ]
@@ -60,8 +60,9 @@ IDEA_NAMES = {
     "vv": "a ladder step changes a vowel to a vowel",
     "vc": "a ladder step changes a vowel to a consonant",
     "cv": "a ladder step changes a consonant to a vowel",
+    "dbl": "a ladder card has two matching letters, such as the two Ls in a word",
 }
-PATH_TAGS = {"last", "vv", "vc", "cv"}
+PATH_TAGS = {"last", "vv", "vc", "cv", "dbl"}
 STRUCTURAL = {"trap", "trap2", "goal_trap", "goal_trap2", "decoy"} | PATH_TAGS
 
 # Hand-curated pool of common, everyday, inoffensive four-letter words (first batch).
@@ -158,10 +159,18 @@ def one_letter(a: str, b: str) -> bool:
     return len(a) == 4 and len(b) == 4 and sum(x != y for x, y in zip(a, b)) == 1
 
 
+def has_double(word: str) -> bool:
+    return any(word[i] == word[j] for i in range(4) for j in range(i + 1, 4))
+
+
 def step_tags(ladder: list) -> set:
-    """Path-level ideas: a step that changes the last letter, and vowel/consonant changes.
-    Steps that change the first, second or third letter (consonant to consonant) are the core."""
+    """Path-level ideas: a step that changes the last letter, vowel/consonant changes, and a ladder
+    card with two matching letters. Steps that change the first, second or third letter
+    (consonant to consonant) are the core."""
     out = set()
+    for card in ladder[1:]:
+        if has_double(card):
+            out.add("dbl")
     for a, b in zip(ladder, ladder[1:]):
         i = next(j for j in range(4) if a[j] != b[j])
         if i == 3:

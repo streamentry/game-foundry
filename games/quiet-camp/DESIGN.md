@@ -18,7 +18,7 @@ light sweep, so the player sees progress without a number changing alone.
 | --- | --- | --- |
 | `bg` | `#F4F8EF` | Page paper behind everything |
 | `surface` | `#FDFBF3` | Blank playable grass cells, celebration tiles |
-| `surface_alt` | `#E1ECDE` | Secondary buttons (light moss) |
+| `surface_alt` | `#F4DCCB` | Secondary buttons (tent tile, terracotta family) |
 | `ink` | `#273F37` | Headings, body text, rule notes, cell outline on focus-free states |
 | `ink_muted` | `#52665D` | Supporting text, disabled labels |
 | `accent` | `#2E6955` | Eyebrow, matched counts, primary button, focus ring |
@@ -34,7 +34,7 @@ light sweep, so the player sees progress without a number changing alone.
 | `cell_ink` | `#334C43` | Outlines drawn inside camp cells |
 
 Hover/pressed tints are derived, not separate brand colors: primary hover `#245341`, primary
-pressed `#1C4236`; secondary hover `#CFDDCA`, pressed `#BFD2BC`; disabled fill `#DCE4D9`; cell
+pressed `#1C4236`; secondary hover `#EFCDB8`, pressed `#E9BFA5`; disabled fill `#EADFD2`; cell
 hover `#F7F4E6`, pressed `#EEEAD8`; tent hover `#EFCDB8`, pressed `#E9BFA5`.
 
 **Contrast (WCAG 2.x, computed):**
@@ -45,12 +45,13 @@ hover `#F7F4E6`, pressed `#EEEAD8`; tent hover `#EFCDB8`, pressed `#E9BFA5`.
 | accent_ink on accent `#FFFFFF` / `#2E6955` | 6.43 : 1 | AA |
 | error on surface `#9A5244` / `#FDFBF3` | 5.53 : 1 | AA |
 | ink_muted on bg `#52665D` / `#F4F8EF` | 5.71 : 1 | AA |
-| disabled text `#52665D` on `#DCE4D9` | 4.72 : 1 | AA |
+| disabled text `#52665D` on `#EADFD2` | 4.68 : 1 | AA |
+| ink on `surface_alt` `#273F37` / `#F4DCCB` | 8.61 : 1 | AAA |
 | focus ring accent on bg | 5.97 : 1 | AA (non-text 3:1) |
 
 State is never color-only: a tent is a drawn triangle, grass is a three-tuft mark, a fixed tree
-is a drawn pine with a trunk, and every line count is printed. Matched counts also change text
-color and gain the word "ok" (the font has no check glyph), and the status line says "Camp complete" or names the conflict in words.
+is a drawn pine with a trunk, and every line count is printed. A count shows the target
+number alone; a met count also gets a drawn check in its corner (`_draw_count_check`) and the accent colour, and the progress line reads "4 tents, 3 needed" in words. The status line says "Camp complete" or names the conflict in words.
 
 ## 3. Typography scale
 
@@ -78,12 +79,12 @@ System face (no bundled fonts).
 
 - **Board cell** (`CampCell`, a `Button`): 10 px rounded rect, 1 px `#A7C0AB` border. Blank
   grass uses `surface`; tent uses `tent` tile; fixed tree uses the tree tile and is disabled.
-- **Count labels**: 19 px digits in a fixed square; accent when satisfied, ink otherwise.
+- **Count labels**: the target as 19 px digits in a fixed square, no slash; accent plus a drawn check when satisfied, ink otherwise.
 - **Primary button** ("Next clearing"): accent fill, white text, 12 px radius, 4 px soft shadow
   that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`, disabled uses the flat
   disabled fill.
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, ink text, same
-  radius and shadow. Hover `#CFDDCA`, pressed `#BFD2BC`.
+- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` tent-tile fill, ink text, same
+  radius and shadow. Hover `#EFCDB8`, pressed `#E9BFA5`.
 - **Reduce motion toggle** (`CheckButton`): 54 px tall, in the controls area under Undo and
   Restart, ink text.
 - **Focus** (all controls): 3 px accent ring drawn 3 px outside the control, no fill.
@@ -185,7 +186,7 @@ A calm Tents & Trees clearing where every pine gets its own tent and you can che
 ```
  read board  -->  decide  -->  act  -->  feedback  -->  solve  -->  next
  (trees,        (which        (tap: tent,   (tent pops; count    (all counts,     (Next
-  row and        square can    grass,        shows "ok"; line    no touching,     clearing
+  row and        square can    grass,        shows a check; line    no touching,     clearing
   column         hold a tent?) blank;        sweeps; conflict    pairing:         or
   counts)                      Undo,         shakes + text;      "Camp complete", Today's
                                Restart,      Hint nudges,        burst, badge)    board)
@@ -198,9 +199,9 @@ Source: the 110 entries in `scripts/level_factory.gd` (`COUNT` = 110), read dire
 
 | Boards | Size | Trees | What is new |
 | --- | --- | --- | --- |
-| 1–44 | 5 × 5 | 3 (boards 1–33), 4 (34–44) | Core rule only, then the ideas below. |
-| 45–88 | 6 × 6 | 3–6 | First 6 × 6 board (45). Five-tree boards from 67, six-tree boards from 78. |
-| 89–110 | 7 × 7 | 4–7 | First 7 × 7 board (89). First seven-tree board (100). |
+| 1–37 | 5 × 5 | 3–4 | Core rule only on board 1, then the ideas below. First four-tree board (26). |
+| 38–85 | 6 × 6 | 3–6 | First 6 × 6 board (38). Five-tree boards from 62, six-tree boards from 74. |
+| 86–110 | 7 × 7 | 4–7 | First 7 × 7 board (86). First seven-tree board (98). |
 
 **Ideas (L5 and G6).** An idea is a solving technique a board needs, or a property of the board. Each technique is tested by ablation: a board uses a technique when its deduction solver cannot decide every square without it (`ideas_in()` in `scripts/level_plan.gd`; `tags_of()` in the generator; both mirror the same deduction). Each idea is introduced on its board, used again on the next two boards, then mixed with earlier ideas. The core rule is on every board, so it is not an idea of its own; it is the rule set of board 1:
 
@@ -216,38 +217,38 @@ Schedule (board → idea introduced; each idea appears on its board and the next
 | Board | Idea introduced |
 | --- | --- |
 | 1 | core (board 1 uses core only) |
-| 12 | double |
-| 23 | reserve |
-| 34 | trees4 |
-| 45 | size6 |
-| 56 | fill |
-| 67 | trees5 |
-| 78 | trees6 |
-| 89 | size7 |
-| 100 | trees7 |
+| 2 | double |
+| 14 | reserve |
+| 26 | trees4 |
+| 38 | size6 |
+| 50 | fill |
+| 62 | trees5 |
+| 74 | trees6 |
+| 86 | size7 |
+| 98 | trees7 |
 
-Ten ideas arrive across 110 boards, one about every 11 boards, so no more than 11 boards pass without a new idea (the gap limit in the test is 12). The last idea arrives at board 100, within 12 boards of the end.
+Ten ideas (core and nine more) arrive across 110 boards. The first new idea is on board 2, and after that the nine ideas arrive every 12 boards, the limit in the test, so the last one lands on board 98 = 110 − 12. With nine ideas after board 1 and a gap of 12, board 2 is the only start that reaches board 98, so the schedule has no slack.
 
-**Breathers (L6).** The difficulty score of a board is solver effort: the number of tent placements a tree-by-tree backtracking search makes over the whole board, with no early stop, trees in the order the board lists them (`difficulty()` in `tools/levelgen/quiet-camp.py`; `tests/test_breathers.gd` counts the same placements). Breathers sit at boards 9, 18, 27, 36, 46, 54, 63, 72, 81, 90, 99 and 108 (board 46 instead of 45: board 45 is the first 6 × 6 board and has no same-band board before it to compare). Each breather scores below the mean of up to four same-band boards before it and below the board after it:
+**Breathers (L6).** The difficulty score of a board is solver effort: the number of tent placements a tree-by-tree backtracking search makes over the whole board, with no early stop, trees in the order the board lists them (`difficulty()` in `tools/levelgen/quiet-camp.py`; `tests/test_breathers.gd` counts the same placements). Breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99 and 108, each with a same-band board on both sides. Each breather scores below the mean of up to four same-band boards before it and below the board after it:
 
 | Breather | Score | Before (same band) | After |
 | --- | --- | --- | --- |
 | 9 | 3 | 5 (boards 5–8) | 5 |
 | 18 | 3 | 6 (boards 14–17) | 6 |
-| 27 | 3 | 6.25 (boards 23–26) | 7 |
-| 36 | 4 | 7 (boards 32–35) | 8 |
-| 46 | 3 | 4 (board 45 only) | 4 |
-| 54 | 3 | 5 (boards 50–53) | 6 |
-| 63 | 3 | 6.5 (boards 59–62) | 7 |
-| 72 | 3 | 8 (boards 68–71) | 9 |
-| 81 | 3 | 9.25 (boards 77–80) | 10 |
-| 90 | 4 | 5 (board 89 only) | 6 |
-| 99 | 4 | 8.5 (boards 95–98) | 10 |
-| 108 | 4 | 11.75 (boards 104–107) | 13 |
+| 27 | 4 | 6.5 (boards 23–26) | 8 |
+| 36 | 3 | 8.25 (boards 32–35) | 9 |
+| 45 | 3 | 9 (boards 41–44) | 9 |
+| 54 | 3 | 9 (boards 50–53) | 9 |
+| 63 | 5 | 9 (boards 59–62) | 9 |
+| 72 | 3 | 9 (boards 68–71) | 9 |
+| 81 | 3 | 10 (boards 77–80) | 10 |
+| 90 | 4 | 11 (boards 86–89) | 11 |
+| 99 | 7 | 11 (boards 95–98) | 11 |
+| 108 | 4 | 12.25 (boards 104–107) | 13 |
 
-Size bands run 5 × 5 (boards 1–44), 6 × 6 (45–88) and 7 × 7 (89–110). Bands are not re-sorted: they only ascend. Breathers are compared only within their band. Board 1 scores 3, among the three easiest. `tests/test_breathers.gd` checks the breathers in windows 8–10, 17–19, …, 107–109 and checks board 1. The generator writes the boards and checks the full plan: `python3 tools/levelgen/quiet-camp.py --write` (deterministic, fixed seed).
+Size bands run 5 × 5 (boards 1–37), 6 × 6 (38–85) and 7 × 7 (86–110). Bands are not re-sorted: they only ascend. The difficulty ramp never falls between boards except at a breather: a band starts at the score its predecessor reached, so no board is a spike (`tests/test_breathers.gd` checks that no board scores above both 1.25 times and one more than the highest of the five boards after it). Between breathers, boards 38–85 therefore hold at 9–10 rather than climbing from 3. Breathers are compared only within their band. Board 1 scores 3, among the three easiest. `tests/test_breathers.gd` checks the breathers in windows 8–10, 17–19, …, 107–109 and checks board 1. The generator writes the boards and checks the full plan: `python3 tools/levelgen/quiet-camp.py --write` (deterministic, fixed seed).
 
-Tests pinned boards by index. `test_rules.gd` now uses the tree at cell 12 (board 1), and its false-positive example is tents at cells 0, 11 and 24 on board 2. `test_progress.gd` and `test_scene.gd` use tree cell 12 on board 1.
+Tests pinned boards by index. `test_rules.gd` uses the tree at cell 12 (board 1). Its false-positive example (tents at cells 0, 11 and 24) no longer matches any shipped board, because board 2 now carries the double idea, so the test uses a small fixture instead (5 × 5, trees at cells 1, 5 and 23; a test input, not level data). `test_progress.gd` and `test_scene.gd` use tree cell 12 on board 1.
 
 **Names (L9).** 110 clearing names, all distinct, 7–15 characters each (for example "First clearing", "Tin mug", "Last light"). There are no themed packs yet (garden, harbor, winter).
 

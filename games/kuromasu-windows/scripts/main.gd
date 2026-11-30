@@ -18,8 +18,9 @@ const SETTINGS_PATH: String = "user://settings.json"
 ## Palette follows icon.png: plum ground, rose lit cells, dark shaded cells.
 const PAPER: Color = Color("#2A0A31")        # background
 const INK: Color = Color("#FFF4F8")          # text, 14.3:1 on SOFT
-const ACCENT: Color = Color("#F58DB9")       # lit (white) cell and primary fill
-const ACCENT_INK: Color = Color("#2A0A31")   # text on ACCENT and CLUE, 7.9:1
+const ACCENT: Color = Color("#F58DB9")       # primary button fill
+const PANE: Color = Color("#FFF1DC")         # lit window pane (white cell)
+const ACCENT_INK: Color = Color("#2A0A31")   # text on ACCENT and CLUE, 7.9:1; window frame
 const SECONDARY: Color = Color("#FFE3A3")    # focus ring (gold), never a state
 const SOFT: Color = Color("#3B1442")         # surface: unknown cells, secondary buttons
 const SURFACE_ALT: Color = Color("#4F1E57")
@@ -60,6 +61,7 @@ var journey_state: Dictionary = {}
 var solve_note: String = ""
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -179,6 +181,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -269,8 +272,21 @@ func _add_cell(index: int) -> void:
     item.add_theme_font_size_override("font_size", _cell_font(n))
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    item.draw.connect(_paint_cell.bind(item, index))
     grid.add_child(item)
     cells.append(item)
+
+## Draws what the stylebox cannot: a white cell is a lit pane with a window frame
+## and mullions. A black cell is a solid block (the stylebox alone); clue and
+## unknown cells keep their text.
+func _paint_cell(item: Button, index: int) -> void:
+    if _lookup_fixed(index) or int(state["entries"][index]) != 2:
+        return
+    var frame: Rect2 = Rect2(Vector2.ZERO, item.size).grow(-maxf(item.size.x * 0.11, 5.0))
+    var mid: Vector2 = frame.get_center()
+    item.draw_rect(frame, ACCENT_INK, false, 2.0)
+    item.draw_line(Vector2(mid.x, frame.position.y), Vector2(mid.x, frame.end.y), ACCENT_INK, 2.0)
+    item.draw_line(Vector2(frame.position.x, mid.y), Vector2(frame.end.x, mid.y), ACCENT_INK, 2.0)
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -447,7 +463,14 @@ func _cell_caption(index: int, value: int) -> String:
         for pair in level["clues"]:
             if int(pair[0]) == index:
                 return str(pair[1])
-    return tr("BLACK") if value == 1 else (tr("WHITE") if value == 2 else "·")
+    # Black and white cells draw their own state; only an unmarked cell shows a dot.
+    return "·" if value == 0 else ""
+
+## The state in words, for screen readers only; the cell itself draws the state.
+func _cell_word(index: int, value: int) -> String:
+    if _lookup_fixed(index):
+        return _cell_caption(index, value)
+    return tr("BLACK") if value == 1 else (tr("WHITE") if value == 2 else tr("unmarked"))
 
 func _cell_colors(index: int, value: int) -> Array:
     if _lookup_fixed(index):
@@ -455,7 +478,7 @@ func _cell_colors(index: int, value: int) -> Array:
     if value == 1:
         return [SHADE, INK]
     if value == 2:
-        return [ACCENT, ACCENT_INK]
+        return [PANE, ACCENT_INK]
     return [SOFT, INK]
 
 func _refresh() -> void:
@@ -480,12 +503,13 @@ func _refresh() -> void:
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1])
+        item.queue_redraw()
         item.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(index / n) + 1, index % n + 1,
-            tr("fixed") + " " if fixed else tr("editable") + " ", item.text.replace("\n", " ")]
-        item.accessibility_description = tr("Tap to cycle marks; fixed endpoints or numbered clues cannot change")
+            tr("fixed") + " " if fixed else tr("editable") + " ", _cell_word(index, value).replace("\n", " ")]
+        item.accessibility_description = tr("Tap to change the mark. Fixed squares and number clues stay as they are.")
     progress_label.text = tr("%d of %d cells decided") % [filled, cells.size()]
-    info_label.text = tr("Changes are reversible. No precision swipe is required.")
+    info_label.text = tr("Every change can be undone.")
     var solved: bool = Rules.complete(level, state["entries"])
     var message: String = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:

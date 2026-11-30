@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 NURIKABE BAY / ISLANDS & SEA,NURIKABE BAY / ISLANDS & SEA
 Let every island find its shore.,Let every island find its shore.
 A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
-Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.,Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.
+Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.,Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -43,11 +43,11 @@ Reduce motion,Reduce motion
 Previous,Previous
 Next bay,Next bay
 Copy this challenge,Copy this challenge
-Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.,Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.
+"Worth remembering: sea squares join side to side, and each island needs exactly one number. No timer, no penalty.","Worth remembering: sea squares join side to side, and each island needs exactly one number. No timer, no penalty."
 Returns to your place in the bays. Your progress is unchanged.,Returns to your place in the bays. Your progress is unchanged.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 BAY %d OF %d  •  %s,BAY %d OF %d  •  %s
-%d of %d squares classified,%d of %d squares classified
+%d of %d squares decided,%d of %d squares decided
 "Row %d, column %d, %s","Row %d, column %d, %s"
 fixed island %d,fixed island %d
 sea,sea
@@ -62,7 +62,7 @@ An island has more cells than its number.,An island has more cells than its numb
 Mark sea or island. Every island has one number; sea must connect.,Mark sea or island. Every island has one number; sea must connect.
 This sea square is part of an island. Tap it to change it.,This sea square is part of an island. Tap it to change it.
 This island square is sea. Tap it to change it.,This island square is sea. Tap it to change it.
-Every square is classified. This bay is solved.,Every square is classified. This bay is solved.
+Every square is decided. This bay is solved.,Every square is decided. This bay is solved.
 No hint is available here.,No hint is available here.
 "Row %d, column %d is %s.","Row %d, column %d is %s."
 "Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea.","Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea."

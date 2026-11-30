@@ -21,10 +21,10 @@ row or column that must hold two tents ("double"). Technique rules, all sound:
   reserve  a tree whose open squares all lie in one row (or column) that needs one more
            tent: the other open squares in that line are grass
 
-Introduction schedule (ARRIVALS): one idea every 11 boards, the first on board 1, the last
-on board 100. A board may add at most one idea not seen before, and the two boards after
-an arrival use that idea again. Sizes ascend: 5x5 to board 44, 6x6 to board 88, 7x7 after.
-Tree counts follow the same ramp (trees4 from board 34, trees5 from 67, ...).
+Introduction schedule (ARRIVALS): board 1 is core only; the first idea arrives on board 2 and the
+last on board 98, so every gap is 12 boards (the limit). A board may add at most one idea not seen before, and the two boards after
+an arrival use that idea again. Sizes ascend: 5x5 to board 37, 6x6 to board 85, 7x7 after.
+Tree counts follow the same ramp (trees4 from board 26, trees5 from 62, ...).
 
 Difficulty: solver effort, the number of tent placements a tree-by-tree backtracking search
 makes over the whole board (no early stop). Breathers (QA checklist L6) sit at 9, 18, ...,
@@ -65,8 +65,8 @@ TIERS = [(5, 3, 5), (6, 3, 6), (7, 4, 7)]
 # (board number, idea tag): board numbers are 1-based. Each idea arrives on its board and is
 # used again on the next two boards. Sizes switch at size6 and size7.
 ARRIVALS = [
-    (1, "core"), (12, "double"), (23, "reserve"), (34, "trees4"), (45, "size6"),
-    (56, "fill"), (67, "trees5"), (78, "trees6"), (89, "size7"), (100, "trees7"),
+    (1, "core"), (2, "double"), (14, "reserve"), (26, "trees4"), (38, "size6"),
+    (50, "fill"), (62, "trees5"), (74, "trees6"), (86, "size7"), (98, "trees7"),
 ]
 TECHNIQUES = ["core", "fill", "reserve"]
 IDEA_NAMES = {
@@ -555,6 +555,10 @@ def schedule(pool: list[dict]) -> list[dict]:
     spans = bands([size_of_slot(i) for i in range(1, TARGET_COUNT + 1)])
     breathers = set(breather_slots(spans))
 
+    # The ramp never falls between boards: a size band starts at the score its predecessor
+    # reached, not at its own low end, so no board is much harder than the five after it.
+    # Breathers are exempt: they are forced low on purpose.
+    ramp_floor = -1
     for number in range(1, TARGET_COUNT + 1):
         slot = number - 1
         size = size_of_slot(number)
@@ -566,9 +570,11 @@ def schedule(pool: list[dict]) -> list[dict]:
         start, end = next(s for s in spans if s[0] <= slot < s[1])
         lo, hi = lo_hi[size]
         frac = (slot - start + 1) / (end - start + 1)
-        target = lo + (hi - lo) * frac
+        target = max(lo + (hi - lo) * frac, ramp_floor)
         if slot in breathers:
             target = lo - 1
+        else:
+            ramp_floor = target
         if number == 1:
             target = -1
         best = None

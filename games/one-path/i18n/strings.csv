@@ -38,7 +38,7 @@ Graph of dots and connecting lines,Graph of dots and connecting lines
 Tap or drag along connected dots. For precise access use the named letter buttons underneath.,Tap or drag along connected dots. For precise access use the named letter buttons underneath.
 Dot %s,Dot %s
 Select dot %s,Select dot %s
-Choose a dot (A–H). The letter buttons also work without dragging.,Choose a dot (A–H). The letter buttons also work without dragging.
+Choose a dot by its letter. The letter buttons also work without dragging.,Choose a dot by its letter. The letter buttons also work without dragging.
 Undo,Undo
 Hint,Hint
 "First press shows where to look next, or which line to check. Press again to draw one line.","First press shows where to look next, or which line to check. Press again to draw one line."

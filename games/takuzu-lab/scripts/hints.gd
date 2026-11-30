@@ -51,11 +51,11 @@ static func _pattern_step(board: Array) -> Dictionary:
                 area.append(cells[pos])
             var text := ""
             if found["kind"] == "between":
-                text = _t("%s has a %d on each side of this square, so it must be %d.") % [line["label"], digit, forced]
+                text = _t("%s has a %s on each side of this square, so it must be %s.") % [line["label"], _bare(digit), _article(forced)]
             else:
-                text = _t("%s has two %ds in a row next to this square, so it must be %d.") % [line["label"], digit, forced]
+                text = _t("%s has two %s in a row next to this square, so it must be %s.") % [line["label"], _plural(digit), _article(forced)]
             return {"kind": "reveal", "cells": [target], "value": forced, "area": area,
-                "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
+                "text": text, "reveal_text": _t("%s is %s.") % [_where(n, target), _article(forced)]}
     return {}
 
 
@@ -102,11 +102,11 @@ static func _half_step(board: Array) -> Dictionary:
         var target: int = open_cells[0]
         var text := ""
         if open_cells.size() == 1:
-            text = _t("%s already has %s %ds, so its empty square is %d.") % [line["label"], _t(WORDS[half]), filled, forced]
+            text = _t("%s already has %s %s, so its empty square is %s.") % [line["label"], _t(WORDS[half]), _plural(filled), _article(forced)]
         else:
-            text = _t("%s already has %s %ds, so its empty squares are %ds.") % [line["label"], _t(WORDS[half]), filled, forced]
+            text = _t("%s already has %s %s, so its empty squares are %s.") % [line["label"], _t(WORDS[half]), _plural(filled), _plural(forced)]
         return {"kind": "reveal", "cells": [target], "value": forced, "area": cells,
-            "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
+            "text": text, "reveal_text": _t("%s is %s.") % [_where(n, target), _article(forced)]}
     return {}
 
 
@@ -132,7 +132,7 @@ static func _fewest_step(board: Array, solution: Array) -> Dictionary:
     var forced: int = _at(solution, target)
     return {"kind": "reveal", "cells": [target], "value": forced, "area": best_cells,
         "text": _t("%s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them.") % [best_label, best_open],
-        "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
+        "reveal_text": _t("%s is %s.") % [_where(n, target), _article(forced)]}
 
 
 ## Rows first, then columns; each line lists its square indices in reading order.
@@ -160,6 +160,19 @@ static func _at(grid: Array, cell: int) -> int:
 @warning_ignore("integer_division")
 static func _where(n: int, cell: int) -> String:
     return _t("Row %d, column %d") % [cell / n + 1, cell % n + 1]
+
+
+## Hints name the two tokens by shape, the same words the board shows: ring (0) and disc (1).
+static func _bare(value: int) -> String:
+    return _t("ring") if value == 0 else _t("disc")
+
+
+static func _plural(value: int) -> String:
+    return _t("rings") if value == 0 else _t("discs")
+
+
+static func _article(value: int) -> String:
+    return _t("a ring") if value == 0 else _t("a disc")
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.

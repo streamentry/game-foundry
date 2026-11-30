@@ -58,10 +58,14 @@ EXISTING = [
 # Ladder: (board size, pairs, new boards). Steps ascend by size, then by pair count, and
 # each step changes at most one idea. The 4x4 two-pair boards are the two originals, so
 # the 4x4 three-pair step follows at once. Sum of new boards: TOTAL_LEVELS - 2.
+# More pairs on the same size means shorter routes and less solver effort, so a pair step
+# up is a step down in effort. The 6x6 boards use four pairs, then five: 6x6 three-pair
+# boards (at least ~1950 nodes) all scored above 1.25x every 6x6 five-pair board that
+# could follow them, which made the last three-pair board a ramp spike (QA L4).
 PLAN: list[tuple[int, int, int]] = [
     (4, 3, 5),
     (5, 3, 11), (5, 4, 44),
-    (6, 3, 23), (6, 5, 12),
+    (6, 4, 23), (6, 5, 12),
     (7, 4, 8), (7, 5, 5),
 ]
 
@@ -82,6 +86,22 @@ INTRO: dict[int, str] = {
     74: "long",     # a route of at least three squares per side
     86: "pairs5",   # a fifth pair
     98: "big7",     # a 7x7 board
+}
+# Part of each step's pool (by solver effort, as fractions from easiest to hardest) that its
+# rising ramp walks through. A pair step up lowers the effort (see PLAN), so the step before it
+# ends low in its pool and the step after it starts high in its pool: then no board is more
+# than 1.25x the hardest of the five after it (QA L4). Other steps use DEFAULT_SPAN.
+DEFAULT_SPAN = (0.1, 0.9)
+# Boards generated per step before the plan is filled. The 5x5 three-pair and 6x6 four-pair
+# pools are large because few of their boards are allowed early (no idea before its board)
+# and the long-route boards for boards 74-76 are rare on 6x6 with four pairs.
+POOL_WANT: dict[tuple[int, int], int] = {
+    (4, 3): 5, (5, 3): 240, (5, 4): 400, (6, 4): 600, (6, 5): 300, (7, 4): 60, (7, 5): 60,
+}
+STEP_SPAN: dict[tuple[int, int], tuple[float, float]] = {
+    (5, 3): (0.0, 0.3), (5, 4): (0.6, 1.0),
+    (6, 4): (0.0, 0.15), (6, 5): (0.7, 1.0),
+    (7, 4): (0.0, 0.2), (7, 5): (0.6, 1.0),
 }
 # 1-based breather boards: one per 9 boards, nudged off step starts and intro boards.
 BREATHERS = [9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99, 108]
@@ -442,26 +462,219 @@ def feasible(tags: set[str], p: int) -> bool:
     return True
 
 
-def fill_plan(steps: list[tuple[int, int, int, list[dict]]], rng: random.Random) -> list[dict]:
+def fill_plan(steps: list[tuple[int, int, int, list[dict]]], rng: random.Random,
+              head: list[dict]) -> list[dict]:
     """Assign pool boards to positions. Breathers are filled first with the easiest
-    feasible boards; the rest follow a rising ramp across each step's pool."""
+    feasible boards; the rest follow a rising ramp across each step's pool. Then
+    repair_ramp() removes spikes. `head` holds the two original boards (positions 1-2)."""
     chosen_all: list[dict] = []
+    step_of: list[int] = []
     position = 3  # board 1 and 2 are the originals
-    for n, k, count, pool in steps:
+    for si, (n, k, count, pool) in enumerate(steps):
         positions = list(range(position, position + count))
         position += count
         for _attempt in range(200):
-            picks = _fill_step(pool, positions, rng)
+            picks = _fill_step(pool, positions, rng, STEP_SPAN.get((n, k), DEFAULT_SPAN))
             if picks is not None:
                 break
         else:
             raise SystemExit("no feasible board order for %dx%d/%d pairs" % (n, n, k))
         chosen_all.extend(picks)
+        step_of.extend([si] * count)
+    repair_ramp(head, chosen_all, step_of, steps)
     return chosen_all
 
 
-def _fill_step(pool: list[dict], positions: list[int], rng: random.Random) -> list[dict] | None:
-    order = sorted(pool, key=lambda c: c["nodes"])
+def is_spike(nodes: list[int], i: int) -> bool:
+    """L4 ramp rule (0-based i, needs five boards after it): nodes[i] > max(1.25 * next,
+    next + 1), next = largest of the five boards after it. Mirrored in test_breathers.gd."""
+    if i + 5 >= len(nodes):
+        return False
+    nxt = max(nodes[i + 1:i + 6])
+    return nodes[i] > max(1.25 * nxt, nxt + 1)
+
+
+def repair_ramp(head: list[dict], picks: list[dict], step_of: list[int], steps: list) -> None:
+    """Swap each spike board for an unused pool board of the same step (same size and
+    pair count, so the same ideas band). The replacement has at most the spike cap, is
+    feasible at its position (ideas, required ideas) and is not already on the plan. The
+    breather and idea checks in plan_check() run afterwards."""
+    for _round in range(50):
+        full = head + picks
+        nodes = [int(c["nodes"]) for c in full]
+        spikes = [i for i in range(len(nodes)) if is_spike(nodes, i)]
+        if not spikes:
+            return
+        for i in reversed(spikes):
+            nodes = [int(c["nodes"]) for c in head + picks]
+            if not is_spike(nodes, i):
+                continue
+            j = i - len(head)
+            if j < 0:
+                continue  # a spike among the originals cannot be repaired here
+            p = i + 1
+            nxt = max(nodes[i + 1:i + 6])
+            cap = max(1.25 * nxt, nxt + 1)
+            pool = steps[step_of[j]][3]
+            used = {id(c) for c, s in zip(picks, step_of) if s == step_of[j]}
+            best = None
+            for cand in pool:
+                if id(cand) in used or cand["nodes"] > cap or not feasible(cand["tags"], p):
+                    continue
+                if best is None or cand["nodes"] > best["nodes"]:
+                    best = cand
+            if best is not None:
+                picks[j] = best
+                continue
+            # Re-order inside the step: swap the spike with another board of its step when
+            # that lowers the total spike excess and keeps the ideas and breathers in place.
+            if reorder_step(head, picks, step_of, j):
+                continue
+            # No easier board fits this position: raise a board of the window instead, so
+            # the window maximum reaches the spike's level (idea and breather rules kept).
+            # The raised board must not become a spike itself.
+            need = nodes[i] / 1.25
+            for q in range(i + 1, i + 6):
+                qp = q + 1
+                qj = q - len(head)
+                if qj < 0 or qp in BREATHERS:
+                    continue
+                pool_q = steps[step_of[qj]][3]
+                used_q = {id(c) for c, s in zip(picks, step_of) if s == step_of[qj]}
+                own_cap = ramp_cap(nodes, q)
+                raise_to = None
+                for cand in pool_q:
+                    if id(cand) in used_q or cand["nodes"] < need or not feasible(cand["tags"], qp):
+                        continue
+                    if cand["nodes"] > own_cap:
+                        continue
+                    if raise_to is None or cand["nodes"] < raise_to["nodes"]:
+                        raise_to = cand
+                if raise_to is not None:
+                    picks[qj] = raise_to
+                    break
+            else:
+                # Neither fits: generate a fresh board for this position (same size and pair
+                # count, ideas allowed at p, score at most the cap), fully verified.
+                fresh = fresh_board_for(p, step_of[j], head, steps, 0, cap,
+                                        seed=SEED + 1000 * _round + p)
+                if fresh is not None:
+                    picks[j] = fresh
+                    continue
+                # Last resort: a fresh, harder board in the window, so its maximum reaches the spike.
+                for q in range(i + 1, i + 6):
+                    qp = q + 1
+                    qj = q - len(head)
+                    if qj < 0 or qp in BREATHERS:
+                        continue
+                    raised = fresh_board_for(qp, step_of[qj], head, steps, need, 4 * need,
+                                             seed=SEED + 1000 * _round + 7 * qp)
+                    if raised is not None:
+                        picks[qj] = raised
+                        break
+                else:
+                    sys.stderr.write("repair: no board for spike %d\n" % p)
+    if is_spike_any(head, picks):
+        raise SystemExit("ramp spikes remain after repair")
+
+
+def ramp_cap(nodes: list[int], i: int) -> float:
+    """Largest score board i (0-based) may have without being a spike (inf near the end)."""
+    if i + 5 >= len(nodes):
+        return float("inf")
+    nxt = max(nodes[i + 1:i + 6])
+    return max(1.25 * nxt, nxt + 1)
+
+
+def spike_excess(nodes: list[int]) -> float:
+    """Sum over spikes of score / cap - 1: zero when the ramp holds."""
+    return sum(nodes[i] / ramp_cap(nodes, i) - 1 for i in range(len(nodes)) if is_spike(nodes, i))
+
+
+def breathers_hold(keys: list[tuple[int, int]], nodes: list[int]) -> bool:
+    """The breather rule of check_breathers() as a yes/no answer."""
+    for p in BREATHERS:
+        b = p - 1
+        if b + 1 >= len(keys) or keys[b + 1] != keys[b]:
+            return False
+        first = b
+        while first > 0 and keys[first - 1] == keys[b] and b - first < 4:
+            first -= 1
+        before = nodes[first:b]
+        if not before or nodes[b] * len(before) >= sum(before) or nodes[b] >= nodes[b + 1]:
+            return False
+    return True
+
+
+def reorder_step(head: list[dict], picks: list[dict], step_of: list[int], j: int) -> bool:
+    """Swap pick j with the board of the same step whose swap lowers spike_excess() most,
+    keeping both boards' ideas allowed at their new positions, breather and introduction
+    boards in place and the breather rule true. Returns True when a swap was made."""
+    def nodes_now() -> list[int]:
+        return [int(c["nodes"]) for c in head + picks]
+
+    keys = [(c["n"], len(c["pairs"])) for c in head + picks]
+    base = spike_excess(nodes_now())
+    p_j = j + len(head) + 1
+    best = None
+    for m in range(len(picks)):
+        p_m = m + len(head) + 1
+        if m == j or step_of[m] != step_of[j]:
+            continue
+        if {p_m, p_j} & (set(BREATHERS) | set(INTRO)):
+            continue  # breathers and idea introductions keep their boards
+        if not feasible(picks[m]["tags"], p_j) or not feasible(picks[j]["tags"], p_m):
+            continue
+        picks[j], picks[m] = picks[m], picks[j]
+        nodes = nodes_now()
+        excess = spike_excess(nodes)
+        if excess < base - 1e-9 and breathers_hold(keys, nodes) and (best is None or excess < best[0]):
+            best = (excess, m)
+        picks[j], picks[m] = picks[m], picks[j]
+    if best is None:
+        return False
+    m = best[1]
+    picks[j], picks[m] = picks[m], picks[j]
+    return True
+
+
+def fresh_board_for(p: int, si: int, head: list[dict], steps: list, lo: float, hi: float,
+                    seed: int) -> dict | None:
+    """A new unique board of step si (its size and pair count) for 1-based position p:
+    solver effort in (BOARD1_EFFORT, cap], ideas allowed at p, not a duplicate of any board
+    already in a pool or on the plan. Verified like build_pool()."""
+    n, k = steps[si][0], steps[si][1]
+    seen = {canonical(c["n"], c["pairs"]) for _n, _k, _c, pool in steps for c in pool}
+    seen |= {canonical(h["n"], h["pairs"]) for h in head}
+    rng = random.Random(seed)
+    for _ in range(60000):
+        layout = grow_layout(n, k, rng)
+        if layout is None:
+            continue
+        pairs, owner = layout
+        key = canonical(n, pairs)
+        if key in seen:
+            continue
+        count, answer, nodes = solve(n, pairs, 2)
+        if count != 1 or answer != owner or nodes <= max(BOARD1_EFFORT, lo) or nodes > hi:
+            continue
+        tags = idea_tags(n, pairs, owner)
+        if not feasible(tags, p):
+            continue
+        return {"n": n, "pairs": pairs, "owner": owner, "nodes": nodes, "tags": tags}
+    return None
+
+
+def is_spike_any(head: list[dict], picks: list[dict]) -> bool:
+    nodes = [int(c["nodes"]) for c in head + picks]
+    return any(is_spike(nodes, i) for i in range(len(nodes)))
+
+
+def _fill_step(pool: list[dict], positions: list[int], rng: random.Random,
+               span: tuple[float, float] = DEFAULT_SPAN) -> list[dict] | None:
+    # Only boards allowed somewhere in this step count for the span.
+    order = sorted((c for c in pool if any(feasible(c["tags"], p) for p in positions)),
+                   key=lambda c: c["nodes"])
     used: set[int] = set()
     picks: dict[int, dict] = {}
     for p in positions:
@@ -475,7 +688,7 @@ def _fill_step(pool: list[dict], positions: list[int], rng: random.Random) -> li
         else:
                 return None
     ramp = [p for p in positions if p not in BREATHERS]
-    lo, hi = int(0.1 * len(order)), int(0.9 * len(order))
+    lo, hi = int(span[0] * (len(order) - 1)), int(span[1] * (len(order) - 1))
     for j, p in enumerate(ramp):
         target = lo + (hi - lo) * j // max(1, len(ramp) - 1)
         best = None
@@ -517,6 +730,8 @@ def plan_check(rows: list[tuple], scores: list[int]) -> None:
             assert tag in IDEA_NAMES, "idea %s has no name" % tag
     assert [b for b, _ in intro_boards] == sorted(INTRO), "intro schedule differs from INTRO"
     check_breathers(rows, scores)
+    spikes = [i + 1 for i in range(len(scores)) if is_spike(scores, i)]
+    assert not spikes, "ramp spikes at boards %s" % spikes  # QA L4
 
 
 def check_breathers(rows: list[tuple], scores: list[int]) -> None:
@@ -578,14 +793,13 @@ def main() -> None:
     steps = []
     for n, k, how_many in PLAN:
         pool_rng = random.Random(SEED + n * 7919 + k * 131)
-        want = {(4, 3): 5, (5, 3): 120, (5, 4): 400, (6, 3): 120, (6, 5): 120, (7, 4): 60, (7, 5): 60}[(n, k)]
-        pool = build_pool(n, k, max(want, how_many), seen, pool_rng)
+        pool = build_pool(n, k, max(POOL_WANT[(n, k)], how_many), seen, pool_rng)
         steps.append((n, k, how_many, pool))
     if sum(s[2] for s in steps) + len(originals) != TOTAL_LEVELS:
         raise SystemExit("plan does not add up to %d levels" % TOTAL_LEVELS)
 
     plan_rng = random.Random(SEED + 17)
-    new_rows = fill_plan(steps, plan_rng)
+    new_rows = fill_plan(steps, plan_rng, originals)
     rows = originals + new_rows
 
     name_rng = random.Random(SEED + 5)
@@ -661,7 +875,7 @@ FACTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                        "games", "numberlink-paths", "scripts", "level_factory.gd")
 GAMES_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "games"))
 #: Board sizes and pair counts for fresh boards, cycled in order (ramp steps of the plan).
-FRESH_STEPS = [(4, 3), (5, 3), (5, 4), (6, 3), (6, 5), (7, 4), (7, 5)]
+FRESH_STEPS = [(4, 3), (5, 3), (5, 4), (6, 4), (6, 5), (7, 4), (7, 5)]
 
 
 def pairs_of(endpoints: list[list[int]]) -> list[tuple[int, int]]:

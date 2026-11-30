@@ -23,12 +23,12 @@ Derived from `icon.png` (slate field, cream tiles, coral and dark-slate tokens).
 | `button_hover` | #F3EEE3 | Secondary button hover |
 | `given_tile` | #D5CBB8 | Fixed-clue tile (darker cream, ink 8.79 : 1) |
 | `tile_border` | #BFB39A | 1 px tile outline |
-| `ink` | #1C2D3A | Text on cream; dark-slate token value 0 fill is `bg` |
+| `ink` | #1C2D3A | Text on cream; fixed-clue tile border (3 px) |
 | `ink_muted` | #4A5B66 | Captions and helper text on cream |
 | `ink_on_bg` | #EFEADF | Title and helper text on slate |
 | `bg_muted` | #B7C3CB | Footnote text on slate |
-| `accent` | #EA6854 | Token value 1 (coral); primary button fill |
-| `accent_ink` | #14212B | Digit and label on `accent` |
+| `accent` | #EA6854 | Token value 1, the solid disc (coral); primary button fill |
+| `accent_ink` | #14212B | Label on `accent` (buttons; the disc has no text) |
 | `accent_soft` | #F6B8A6 | Completed row/column sweep glow (ink 8.30 : 1) |
 | `success` | #2E6B57 | Solved status text (paired with the word "Complete") |
 | `error` | #A33A2C | Contradiction status text (paired with the word "Contradiction") |
@@ -46,9 +46,9 @@ Contrast (WCAG 2.x, computed):
 - `ink_on_bg` on `bg`: **8.00 : 1**
 - `ink_muted` (light, #B7C3CB) on `bg`: **5.34 : 1**
 
-State is never color-only: a value is a filled token with a printed digit (0 or 1); a fixed clue has a cream inner ring plus a darker tile; a contradiction has text and a shake; a complete line has a glow plus the status word.
+State is never color-only: the two values are two shapes, a solid **disc** (1) and an open **ring** (0), so they differ by shape as well as colour; a fixed clue has a 3 px `ink` tile border plus the darker tile; a contradiction has text and a shake; a complete line has a glow plus the status word.
 
-Token colors: value 0 is `bg` (#2F4858) with a cream digit (8.00 : 1); value 1 is `accent` with an `accent_ink` digit (5.15 : 1).
+Token shapes and colours: value 0 is an open ring of `bg` (#2F4858, 6 px stroke) on the cream tile (6.91 : 1 on `surface_alt`, 5.97 : 1 on `given_tile`); value 1 is a solid `accent` disc (coral, 2.29 : 1 on `surface_alt`, 1.98 : 1 on `given_tile`). The disc is below the 3 : 1 non-text guideline; the shape difference carries the state, and the coral token is unchanged from the earlier build (open item). The words "ring" and "disc" name them in copy, and the accessibility names keep "zero" and "one".
 
 ## 3. Typography scale
 
@@ -56,14 +56,13 @@ Default Godot UI font (no bundled font yet), regular weight.
 
 | Role | Size (px) | Weight | Notes |
 |---|---|---|---|
-| Eyebrow (`TAKUZU LAB`) | 13 | regular | `ink_on_bg`, uppercase |
+| Eyebrow (`TAKUZU LAB  /  BALANCE IN EVERY LINE`) | 16 | regular | `ink_on_bg`, uppercase |
 | Title | 25 | regular | `ink_on_bg` |
-| Heading / puzzle line | 15 | regular | `ink` on `surface` |
-| Body (rules) | 14 | regular | `ink` on `surface` |
-| Caption (footer, helper) | 13 | regular | `ink_muted` |
-| Button label | 14 | regular | `ink` on `surface_alt` / `accent_ink` on `accent` |
-| Cell digit, 4×4 | 16 | regular | inside a 74 px cell's token |
-| Cell digit, 6×6 | 16 | regular | inside a 49 px cell's token (on-board text is 16 px or larger at both sizes) |
+| Heading / puzzle line | 16 | regular | `ink` on `surface` |
+| Body (rules) | 16 | regular | `ink` on `surface` |
+| Caption (footer, helper) | 16 | regular | `ink_muted` |
+| Button label | 16 | regular | `ink` on `surface_alt` / `accent_ink` on `accent` |
+| Hint and status text | 16 | regular | `ink` or `ink_muted`; the board has no text, only shapes |
 
 ## 4. Spacing & layout
 
@@ -77,10 +76,10 @@ Default Godot UI font (no bundled font yet), regular weight.
 
 - **Board panel:** cream `surface`, 16 px radius, 10 px padding, 1 px `#D5CBB8` border, shadow 6 px.
 - **Board cell (editable):** cream `surface` tile, 9 px radius. Empty shows no token. A placed value shows a circular token (diameter 70% of the cell, centred).
-  - Value 1: coral token, `accent_ink` digit.
-  - Value 0: dark-slate token (`bg`), cream digit.
+  - Value 1: solid coral disc (`accent`), no digit.
+  - Value 0: open ring (`bg` stroke, 6 px), no digit.
   - normal: as above. hover: tile tint `#F7F3EA`. pressed: token scale 0.92 (motion `press`). focus: 3 px `ink` ring. disabled: n/a for editable cells.
-- **Clue cell (given):** tile `surface_alt`, same token colours, plus a 3 px cream inner ring on the token. Always `disabled` (not focusable for input, still read by screen readers as "Fixed clue").
+- **Clue cell (given):** tile `given_tile` with a 3 px `ink` tile border, the same token shapes inside. Always `disabled` (not focusable for input, still read by screen readers as "Fixed clue").
 - **Controls / action row:** `Undo`, `Redo`, `Hint`, `Restart` as secondary buttons (fill `surface_alt`, `ink` label, 12 px radius, 48 px tall).
   - normal: `surface_alt`. hover: `#F3EEE3`. pressed: `#D5CBB8`. focus: 3 px `focus` ring. disabled: 40% opacity `ink`.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink_on_bg` text, in the actions area.
@@ -133,9 +132,9 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 
 ## 10. QA checklist
 
-1. Icon and in-game palette match: slate field, cream tiles, coral (1) and dark slate (0) tokens.
-2. Every token shows its digit at both 4×4 and 6×6, legible at 414×896.
-3. Fixed clues are distinguishable without color (inner ring and tile shade).
+1. Icon and in-game palette match: slate field, cream tiles, coral disc (1) and dark slate ring (0) tokens.
+2. Every token shows its shape (disc or ring) at both 4×4 and 6×6, legible at 414×896, and the two shapes read apart in grayscale.
+3. Fixed clues are distinguishable without color (3 px ink tile border and tile shade).
 4. Reduce-motion on: a select + place completes at rest with no tweens running.
 5. Reduce-motion off: a placed token returns to scale 1 within about 0.3 s.
 6. A contradiction shakes the cell and shows the "Contradiction" text.
@@ -166,13 +165,13 @@ Takuzu Lab gives an adult who enjoys quiet logic a calm, exact 4×4 and 6×6 boa
 ## Core loop
 
 ```
-read the clues and the row or column  (fixed clues have a cream inner ring)
+read the clues and the row or column  (fixed clues have a heavy ink tile border)
         |
         v
 decide: pick an empty square  --->  Hint names the rule that forces it
         |                           (no three in a row, or a line already half full)
         v
-act: tap cycles blank -> 0 -> 1 -> blank; Undo, Redo, Restart
+act: tap cycles blank -> ring (0) -> disc (1) -> blank; Undo, Redo, Restart
         |
         v
 feedback: the token pops; a broken rule shakes and reads "Contradiction";
@@ -182,7 +181,7 @@ feedback: the token pops; a broken rule shakes and reads "Contradiction";
 solve: every square filled and every rule holds  --->  "Complete.", sweep, burst
         |
         v
-next: Next level (journey), Daily 4×4 (one shared board a day), New 4×4 or 6×6
+next: Next level (journey), Today (one shared board a day), Small board or Large board (4×4 or 6×6)
 ```
 
 ## Level plan
@@ -218,20 +217,21 @@ Board 1 uses no idea: a 4×4 board whose unique solution needs only the balance 
 
 | Breather | Effort | Mean of 4 before | Next |
 | --- | --- | --- | --- |
-| 9 | 4 | 7.00 | 6 |
-| 18 | 7 | 25.50 | 40 |
-| 27 | 10 | 34.50 | 51 |
-| 36 | 10 | 37.25 | 51 |
-| 45 | 14 | 45.50 | 76 |
-| 54 | 15 | 36.75 | 47 |
-| 63 | 14 | 74.00 | 52 |
-| 72 | 11 | 35.50 | 14 |
-| 81 | 10 | 51.00 | 28 |
-| 90 | 18 | 32.25 | 22 |
-| 99 | 7 | 44.25 | 40 |
-| 108 | 6 | 76.00 | 16 |
-| 117 | 7 | 53.25 | 130 |
+| 9 | 6 | 6.50 | 8 |
+| 18 | 7 | 28.25 | 22 |
+| 27 | 10 | 41.25 | 20 |
+| 36 | 21 | 44.00 | 51 |
+| 45 | 43 | 44.00 | 90 |
+| 54 | 6 | 34.00 | 28 |
+| 63 | 14 | 42.50 | 53 |
+| 72 | 11 | 51.25 | 16 |
+| 81 | 23 | 23.75 | 27 |
+| 90 | 26 | 31.75 | 35 |
+| 99 | 7 | 49.25 | 69 |
+| 108 | 41 | 44.75 | 63 |
+| 117 | 17 | 67.00 | 147 |
 
+- **Ramp (L4):** no board's effort is above max(1.25 × next, next + 1) of the largest of the next five boards. Boards are reordered inside their size band (`tools/levelgen/takuzu-lab.py` `ramp_order`); the idea schedule, the breathers and board 1 are checked after every move.
 - The effort score replaces the earlier size × blanks score, which was too flat (6×6 boards scored 616–624).
 - **Daily and free play:** not affected. They use `Factory.for_day` and `Factory.make`, not the level table.
 - **Names:** 120 names, all distinct (checked in `tests/test_levels.gd`), drawn from places, weather and plants.
@@ -251,7 +251,7 @@ The checklist target (L7) is about 600 minutes. **The runway is over the target 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `main.gd` `_hint()`): two presses on the same board. Press one names a mistake (the wrong token is shown; the board does not change), or the rule that forces the next square ("no three in a row", "already has two 0s"), or else the line with the fewest empty squares. Press two fills in one correct square through the normal move path, so Undo removes it. Hint is disabled on a solved board. Reveals are counted per board key: `level-N` for journey levels, `daily-YYYY-MM-DD` for the daily board (`Daily.level_key`), and size and seed for free play. The solve line reads "Solved with N hints."
-- **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
+- **Today** (`scripts/daily.gd`, `main.gd` `_open_daily()`, heading "Today's board · 30 Nov" from `_short_date()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
 - **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, Factory.COUNT)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Re-solving a board earns nothing new.
 
 ## Content pipeline (L8)

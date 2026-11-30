@@ -72,7 +72,7 @@ System font (no bundled fonts; two-family limit respected).
 
 ## 5. Components
 
-- **Flower tile (`BloomCard`):** white `surface` panel, 2 px `#DDC8C6` border, 13 px radius.
+- **Flower tile (`BloomCard`):** a herbarium specimen plate: `surface` card with a 1 px `#DDC8C6` hairline border and 13 px radius. Inside it, a 1 px `ink` hairline frame at 22 % sits 6 px in, and a ground line at 86 % height holds the stem. The flower is thin-line: petals and leaves are washed fills (gold petals in `petal` at 38 %, brick petals in `center` at 22 % for the pointed style, olive leaves in `leaf` at 22 %) with 1 px `ink` or `leaf` outlines; the centre is a `center` wash with a hairline edge. Petal count, inner ring, leaf count, petal shape (round or pointed with a midrib) and centre mark carry the difference.
   Normal: as above. Hover: no change (touch-first). Pressed: uses the press motion. Focus:
   3 px `focus` ring, transparent fill. Disabled (tried or solved): fill stays `surface`, the
   tile is not tappable; a wrong tile keeps its cross.

@@ -40,7 +40,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var value := int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": area,
         "text": "%s %s" % [_reason(level, entries, best, best_options), _t("Tap Hint again to see it.")],
-        "reveal_text": _t("Row %d, column %d is %d.") % [best / SIZE + 1, best % SIZE + 1, value]}
+        "reveal_text": _t("That square is %d.") % value}
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.

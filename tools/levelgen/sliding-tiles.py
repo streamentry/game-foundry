@@ -13,8 +13,9 @@ from the board data (initial, minimum, reference). Depth ideas are the shortest
 solution reaching 12, 14, ..., 26 moves; structural ideas describe where the
 misplaced tiles sit or how the solution moves.
 
-Schedule: board 1 has no ideas. Ideas are introduced about every 11 boards
-(slots 10, 21, ..., 175), never on a breather. Between introductions only ideas
+Schedule: board 1 has no ideas. The first idea (depth_12) is introduced on board 2 (H4);
+the rest follow about every 11 boards from board 14 (slots 14, 25, 36, ..., 168; a slot that
+falls on a breather moves one board later), so no gap is over 12. Between introductions only ideas
 already seen may appear. Breathers sit at 9, 18, ..., 171 and 179: each scores
 6 or more moves below the mean of the four boards before it and below the board after.
 
@@ -25,6 +26,7 @@ Verification per board:
   - the stored reference moves replay legally from the start to the goal;
   - no two boards share a start under the eight rotations and reflections of the grid;
   - the idea schedule satisfies the plan checks (see check_plan).
+  - no board is a ramp spike (see ramp_spikes; RAMP_SWAPS orders boards 7 and 10).
 
 stdout: the complete games/sliding-tiles/scripts/level_factory.gd text.
 stderr: the verification report and the idea schedule.
@@ -53,6 +55,10 @@ GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
 COUNT = 180
 DEPTH_STEPS = tuple(range(12, 27, 2))  # 12, 14, ..., 26
 LONG_WAY = 10  # shortest moves minus summed tile distance
+# Ramp fix (QA L4). Greedy order gave board 2 a score of 12 but boards 3-7 at most 8, a spike.
+# Board 7 swaps with board 10 (score 12). Both boards carry only depth_12 (the only idea
+# introduced before board 14), so the swap moves no idea. Names travel with their boards.
+RAMP_SWAPS = ((7, 10),)
 
 # Idea introduced at each slot, in order. Slots: see intro_slots().
 IDEA_ORDER = (
@@ -247,7 +253,7 @@ def intro_slots():
     breathers = set(breather_boards())
     slots = []
     for i in range(len(IDEA_ORDER)):
-        s = 10 + 11 * i
+        s = 2 if i == 0 else 14 + 11 * (i - 1)
         while s in breathers:
             s += 1
         slots.append(s)
@@ -443,6 +449,19 @@ def breather_check(levels):
         assert scores[i] < scores[i + 1], "breather %d not below the board after" % b
 
 
+def ramp_spikes(depths):
+    """QA L4 ramp rule: board i is a spike when score > max(1.25 * next, next + 1), next being
+    the hardest of the five boards after it. Returns (spike boards, worst score/limit ratio)."""
+    spikes, worst = [], 0.0
+    for i in range(len(depths) - 5):
+        nxt = max(depths[i + 1:i + 6])
+        limit = max(1.25 * nxt, nxt + 1)
+        worst = max(worst, depths[i] / limit)
+        if depths[i] > limit:
+            spikes.append(i + 1)
+    return spikes, worst
+
+
 def runway_minutes(levels):
     total = 0
     for lv in levels:
@@ -611,6 +630,11 @@ def main():
             "reference": refs[k],
             "depth": depths[k],
         })
+    for a, b in RAMP_SWAPS:
+        levels[a - 1], levels[b - 1] = levels[b - 1], levels[a - 1]
+    spikes, worst = ramp_spikes([lv["depth"] for lv in levels])
+    print("ramp spikes=%d worst_ratio=%.3f" % (len(spikes), worst), file=sys.stderr)
+    assert not spikes, "ramp spikes at boards %s" % spikes
     breather_check(levels)
     rows = verify_and_plan(levels)
     schedule = check_plan(levels)

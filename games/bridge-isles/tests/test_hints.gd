@@ -73,11 +73,11 @@ func _run() -> void:
             plain_levels.append(index)
     # These levels need a connectivity argument (a pair grown to full would cut islands
     # off), which the local counting rules do not cover; their nudge is a plain step.
-    # Round N=180 (Mallow Mere first, see tools/levelgen/bridge-isles.py): boards 14-17,
-    # 84, 92, 94, 96, 137, 142, 143, 166, 167, 179 and 180. Any other change to this list
-    # means the deduction rules or the board order changed.
-    expect(plain_levels == [13, 14, 15, 16, 83, 91, 93, 95, 136, 141, 142, 165, 166, 178, 179],
-        "the plain (not forced) nudges are at levels 14-17, 84, 92, 94, 96, 137, 142, 143, 166, 167, 179, 180: %s" % str(plain_levels))
+    # Round N=180 (Gull Reach first, see tools/levelgen/bridge-isles.py): levels 14, 23, 37,
+    # 42, 46, 51, 56, 59, 75, 104, 114, 118, 148, 156, 158 and 168. Any other change to this
+    # list means the deduction rules or the board order changed.
+    expect(plain_levels == [13, 22, 36, 41, 45, 50, 55, 58, 74, 103, 113, 117, 147, 155, 157, 167],
+        "the plain (not forced) nudges are at levels 14, 23, 37, 42, 46, 51, 56, 59, 75, 104, 114, 118, 148, 156, 158, 168: %s" % str(plain_levels))
 
     # Pure: a wrong bridge is pointed out and the board is left alone.
     var over := Factory.make(0)

@@ -76,6 +76,7 @@ func _run() -> void:
 		expect(not Feedback.haptics_on, "turning Vibration off stops vibration")
 		sound.button_pressed = true
 		expect(Feedback.sound_on, "turning Sound on again works")
+	Feedback.arm()
 	Feedback.play("solve", scene)
 	var holder := scene.find_child("FeedbackAudio", true, false)
 	expect(holder != null and holder.get_child_count() == Feedback.PLAYERS, "audio players are created on first sound")

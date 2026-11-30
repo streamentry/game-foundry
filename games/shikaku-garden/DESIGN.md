@@ -27,9 +27,15 @@ cells lift and glow in reading order, like light crossing freshly turned soil.
 | `success` | `#2D6A4F` | Completion confirmation text (always with words) |
 | `error` | `#9E3E40` | Invalid-move status text (always with words) |
 | `focus` | `#293C36` | 3 px focus ring on board cells; buttons use `accent` ring |
-| `grid_stroke` | `#BDCFC1` | 1 px boundary of unfilled cells |
-| `glow` | `#FFF1B8` | Sweep tint on an accepted bed (self-modulate, transient) |
-| `bed_1..8` | `#D1E6CA`, `#F0D4AC`, `#D2E3ED`, `#ECD4D8`, `#DCCBEA`, `#F0E6B5`, `#C6E7DF`, `#E2DBCF` | Region fills, cycled by placement index |
+| `lawn` | `#C7D7B0` | Unclaimed squares: the darker lawn the garden is laid out on |
+| `lawn_mown` | `#D4E1C2` | Lighter mown stripe in the lawn texture (4 px bands, built in code) |
+| `stone` | `#F4F1E6` | Clue squares: raised stone tiles |
+| `stone_rim` | `#8F8A74` | Stone tile outline; the 4 px bottom rim makes the tile look raised |
+| `frame` | `#1E3F2E` | The garden border: a 4 px frame around the whole board (same as `hedge_edge`) |
+| `grid_stroke` | `#BDCFC1` | 1 px boundary of unclaimed lawn squares |
+| `hedge` | `#2F5E45` | Every finished rectangle: one merged hedge block, white numerals |
+| `hedge_edge` | `#1E3F2E` | Clipped-hedge outline around each finished rectangle (3 px, rounded at its corners) |
+| `glow` | `#FFF1B8` | Sweep tint on an accepted bed (self-modulate, transient); also the focus ring on a hedge square |
 
 **Contrast (WCAG 2.x, computed):**
 
@@ -43,7 +49,11 @@ cells lift and glow in reading order, like light crossing freshly turned soil.
 | accent_ink on accent_hover | 7.86:1 | pass |
 | error on surface | 6.53:1 | pass |
 | success on surface | 6.39:1 | pass |
-| ink on every bed fill | 7.68–9.30:1 | pass |
+| white on hedge | 7.5:1 | pass |
+| ink on lawn | 7.7:1 | pass |
+| ink on stone | 10.3:1 | pass |
+| ink on lawn_mown | 8.5:1 | pass |
+| glow focus ring on hedge | 6.6:1 | pass (non-text, 3:1 needed) |
 
 State is never color-only: a selected corner is white text on green with a 3 px border; an
 accepted bed is announced in text; an invalid move is announced in text beside the board; a
@@ -64,18 +74,17 @@ completed garden is a sentence plus the progress line.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Horizontal margin 18 px, top/bottom 22 px. Vertical rhythm 12 px.
-- Grid gap 4 px. Button gap 8 px. Controls stacked full-width below the board.
-- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6), 50 px (7×7). All ≥ the 48 px minimum touch target. A 7×7 board with 4 px gaps is 374 px wide, which fits a 414 px screen inside the 18 px margins.
+- Grid gap 0 px: squares touch so a finished rectangle reads as one block. Button gap 8 px. Controls stacked full-width below the board.
+- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6), 48 px (7×7). The board sits in a 4 px garden frame. All ≥ the 48 px minimum touch target. A 7×7 board with 4 px gaps is 374 px wide, which fits a 414 px screen inside the 18 px margins.
 - Layout target 414×896 (portrait phone). The board is centred; a vertical scroll absorbs
   compact heights. No horizontal scroll.
 - Safe margins: content keeps 18 px from the screen edge.
 
 ## 5. Components
 
-- **Board cell:** 7 px corner radius. Unfilled: `surface` fill, 1 px `grid_stroke`. Filled:
-  bed colour, 1 px `grid_stroke`. Selected: `accent` fill, `accent_ink` text, 3 px `accent`
+- **Board cell:** 7 px corner radius. Unclaimed: `lawn` fill with `lawn_mown` stripes and a 1 px `grid_stroke` edge (drawn in the texture), square corners. Covered: `hedge` fill with white numerals; inner edges have no stroke, outer edges a 3 px `hedge_edge` outline rounded at the rectangle's corners, so each rectangle is one block. Focus ring: 3 px `glow` on a covered square, `ink` on lawn. Selected: `accent` fill, `accent_ink` text, 3 px `accent`
   border. Focus: 3 px `focus` ring, inset.
-- **Clue cell:** same as board cell; the number is the only text, bold, ink.
+- **Clue cell:** a raised `stone` tile with a 4 px `stone_rim` bottom edge; the number is the only text, bold, ink. Covered clue squares take the `hedge` treatment with white numerals.
 - **Primary button (Next garden, Copy this challenge):** `accent` fill, 12 px radius, 2 px
   shadow in `shadow_color` black at 12%. Normal `accent`; hover and pressed `accent_hover`;
   focus 3 px `accent` ring with transparent fill; disabled `surface_alt` fill with `ink_muted`
@@ -96,7 +105,7 @@ completed garden is a sentence plus the progress line.
 | Selected (first corner) | `accent` fill, white digit, 3 px border, and a dot after the number (or alone on an empty cell) | "First corner selected…"; accessibility name "selected first corner" |
 | Related / peer | no peer highlight in v0.2 (intentionally not added) | — |
 | Conflict (invalid bed) | cell shakes; status text names the rule | "That area overlaps…", "Every rectangle needs exactly one number.", etc. |
-| Covered bed | bed colour fill, 3 px ink outline on the bed's outer edges (inner edges open), so two neighbouring beds with the same colour still read as two shapes | progress line "N of M squares filled"; accessibility name "covered" |
+| Covered bed | one merged `hedge` block with a 3 px `hedge_edge` outline around the whole rectangle (inner edges open); every bed has the same green, so the outline is what separates two neighbouring beds | progress line "N of M squares filled"; accessibility name "covered" |
 | Completed bed | sweep glow across the bed's cells | "A good rectangle…" |
 | Solved garden | sweep across all cells, celebration burst, status line | "Beautifully done. Every square is covered." |
 
@@ -195,7 +204,7 @@ and checked by `tests/test_level_plan.gd`.
 | Garden | Idea introduced | What the player meets |
 | --- | --- | --- |
 | 1 | core | 4x4 with numbers 2 and 6 |
-| 4 | strip | a number of 3, 5 or 7: only a straight strip covers it |
+| 2 | strip | a number of 3, 5 or 7: only a straight strip covers it |
 | 10 | 5x5 | the first 5x5 garden |
 | 19 | 6x6 | the first 6x6 garden |
 | 28 | square | a square number: 4, 9, 16, 25, 36 or 49 |
@@ -206,7 +215,7 @@ and checked by `tests/test_level_plan.gd`.
 | 77 | elimination | a rectangle forced once other numbers' rectangles are ruled out |
 | 88 | many | ten or more numbers on one garden |
 
-  The gaps between introductions are 6, 9, 9, 9, 9, 9, 9, 11, 11 and 11 gardens; the last idea
+  The gaps between introductions are 8, 9, 9, 9, 9, 9, 9, 11, 11 and 11 gardens; the last idea
   arrives at garden 88 (at or after N - 12 = 88). The strip idea comes before 5x5 because every
   5x5 and 7x7 garden needs an odd area, which is a strip, square or large number. The size ideas
   come early so that most gardens are 6x6 or 7x7 (the runway below).

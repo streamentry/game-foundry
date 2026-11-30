@@ -3,8 +3,8 @@ extends SceneTree
 ## Ideas are computed from each board's data by scripts/level_plan.gd. Checks:
 ##   (a) board 1 has the fewest ideas of all boards,
 ##   (b) every board adds at most one idea not seen on an earlier board,
-##   (c) consecutive boards that add an idea are at most 12 apart, the first is within
-##       board 12, and the last new idea is at or after board N - 12,
+##   (c) consecutive boards that add an idea are at most 12 apart, the first new idea after
+##       board 1 is on board 2 or 3, and the last new idea is at or after board N - 12,
 ##   (d) every idea has a plain description in IDEA_NAMES.
 ## Prints the schedule (board -> new idea) and the idea list.
 
@@ -60,6 +60,8 @@ func _run() -> void:
 
 	expect(not introductions.is_empty() and int(introductions[0]) <= GAP_LIMIT,
 		"first new idea is within board %d" % GAP_LIMIT)
+	expect(introductions.size() > 1 and (int(introductions[1]) == 2 or int(introductions[1]) == 3),
+		"the first new idea after board 1 (the gentlest) is on board 2 or 3")
 	for i in range(1, introductions.size()):
 		var gap: int = int(introductions[i]) - int(introductions[i - 1])
 		expect(gap <= GAP_LIMIT, "gap %d between boards %d and %d is at most %d" % [

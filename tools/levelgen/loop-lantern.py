@@ -865,11 +865,140 @@ def write_factory(fixtures):
     FACTORY.write_text(text, encoding="utf-8")
 
 
+# ---------------------------------------------------------------- ramp (L4)
+
+RAMP_RATIO = 1.25
+REORDER_STEPS = 300_000
+REPLACE_ROUNDS = 8
+
+
+def ramp_spike_slots(scores):
+    """0-based boards that are spikes: score > max(1.25 * next, next + 1), where next is
+    the max of the five boards after. Same rule as tests/test_breathers.gd."""
+    out = []
+    for i in range(len(scores) - 5):
+        nxt = max(scores[i + 1:i + 6])
+        if scores[i] > max(RAMP_RATIO * float(nxt), float(nxt + 1)):
+            out.append(i)
+    return out
+
+
+def breather_misses(scores, sizes):
+    return [w for w in WINDOWS
+            if not any(is_breather(scores, sizes, b - 1) for b in range(w[0], w[1] + 1))]
+
+
+def ramp_cost(scores, sizes):
+    spikes = len(ramp_spike_slots(scores))
+    misses = len(breather_misses(scores, sizes))
+    first_ok = 0 if scores[0] <= sorted(scores)[2] else 1
+    return 10 * (spikes + misses + first_ok)
+
+
+def reorder(fixtures, seed):
+    """Reorder boards inside each size band, keeping every board's content and name.
+
+    Slots of the idea schedule keep their intro board. A board may only sit at a slot
+    where all its ideas have arrived. Seeded annealing swaps two free slots of one band
+    until no spike, no missing breather and board 1 among the three easiest remain.
+    """
+    rng = random.Random(seed)
+    count = len(fixtures)
+    sizes = sizes_by_slot()
+    arrival = {tag: at for tag, at in IDEA_INTRO}
+    pinned = set(arrival.values())
+    tags = [tags_of(size_of(f["clues"]), f["clues"]) for f in fixtures]
+    own = [difficulty(f["clues"]) for f in fixtures]
+
+    def allowed(board, slot):
+        return all(arrival[t] <= slot for t in tags[board])
+
+    bands = {}
+    for k in range(1, count + 1):
+        if k not in pinned:
+            bands.setdefault(sizes[k - 1], []).append(k)
+    perm = list(range(count))
+
+    def scores_of(p):
+        return [own[p[k]] for k in range(count)]
+
+    cur = ramp_cost(scores_of(perm), sizes)
+    temp = 5.0
+    movable = [slots for slots in bands.values() if len(slots) > 1]
+    for step in range(REORDER_STEPS):
+        if cur == 0:
+            break
+        slots = rng.choice(movable)
+        a, b = rng.sample(slots, 2)
+        ia, ib = a - 1, b - 1
+        if not (allowed(perm[ia], b) and allowed(perm[ib], a)):
+            continue
+        perm[ia], perm[ib] = perm[ib], perm[ia]
+        new = ramp_cost(scores_of(perm), sizes)
+        if new <= cur or rng.random() < pow(2.718281828, -(new - cur) / temp):
+            cur = new
+        else:
+            perm[ia], perm[ib] = perm[ib], perm[ia]
+        temp = max(0.1, temp * 0.99997)
+    sys.stderr.write("reorder: cost %d after %d steps\n" % (cur, step + 1))
+    return [dict(fixtures[perm[k]]) for k in range(count)], scores_of(perm)
+
+
+def replace_slot(fixtures, scores, slot, seed):
+    """Regenerate the board at 1-based `slot` with the same size, ideas and name, scoring
+    at most the ramp limit set by the five boards after it. Returns True when replaced."""
+    i = slot - 1
+    nxt = max(scores[i + 1:i + 6])
+    limit = max(RAMP_RATIO * float(nxt), float(nxt + 1))
+    sizes = sizes_by_slot()
+    n = sizes[i]
+    band_lo, band_len = band_of(sizes, i)
+    allowed_tags = {tag for tag, at in IDEA_INTRO if at <= slot}
+    intro_at = {board: tag for tag, board in IDEA_INTRO}
+    intro = intro_at.get(slot)
+    want = want_visible(slot, n, band_lo, band_len, intro)
+    seen = {(size_of(f["clues"]), min(symmetries(f["clues"], size_of(f["clues"]))))
+            for j, f in enumerate(fixtures) if j != i}
+    best = None
+    rng = random.Random(seed)
+    for clues, solution in candidates(n, allowed_tags, intro, want, rng):
+        key = min(symmetries(clues, n))
+        if (n, key) in seen or not tags_of(n, clues):
+            continue
+        score = difficulty(clues)
+        if score <= limit and (best is None or score > best[2]):
+            best = (clues, solution, score)
+    if best is None:
+        return False
+    clues, solution, score = best
+    fixtures[i] = {"name": fixtures[i]["name"], "clues": clues, "solution": solution}
+    scores[i] = score
+    sys.stderr.write("replaced slot %d (%dx%d) with score %d (limit %.0f)\n" % (slot, n, n, score, limit))
+    return True
+
+
+def ramp_order(fixtures):
+    """Reorder, then replace boards that still spike, until the ramp and breathers hold."""
+    for round_no in range(REPLACE_ROUNDS):
+        fixtures, scores = reorder(fixtures, SEED + round_no)
+        sizes = [size_of(f["clues"]) for f in fixtures]
+        spikes = ramp_spike_slots(scores)
+        misses = breather_misses(scores, sizes)
+        if not spikes and not misses and scores[0] <= sorted(scores)[2]:
+            return fixtures
+        sys.stderr.write("round %d: %d spikes, %d breather windows missing\n"
+                         % (round_no, len(spikes), len(misses)))
+        for i in spikes:
+            replace_slot(fixtures, scores, i + 1, SEED * 7 + round_no * 1000 + i)
+    raise RuntimeError("ramp could not be satisfied within %d rounds" % REPLACE_ROUNDS)
+
+
 def main(argv):
     if "--selftest" in argv:
         return 0 if selftest() else 1
     started = time.time()
     fixtures, _ = build_all()
+    fixtures = ramp_order(fixtures)
     report = verify(fixtures)
     intro = check_plan(fixtures)
     scores = check_breathers(fixtures)

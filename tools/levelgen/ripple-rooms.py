@@ -11,8 +11,9 @@ Puzzle model (matches games/ripple-rooms/scripts/rules.gd):
 Board plan (DESIGN.md § Level plan, QA L5 and G6):
   - Board 1 is the core: rooms of 2 and 3 squares (6 rooms), 6 to 8 givens, no idea tags.
     Rooms of 2 only cannot satisfy the ripple rule on 4x4, so the core needs size-3 rooms.
-  - Ten ideas, each introduced on the board after a breather (10, 19, ..., 91). Every
-    introduced idea is present on the next two boards, then mixed with earlier ideas.
+  - Nine ideas. The first, a room of four squares, arrives on board 2. The rest come every 11 to
+    12 boards, the last on board 91.
+    Every introduced idea is present on the next two boards, then mixed with earlier ideas.
   - Breathers at 9, 18, ..., 99: the easiest candidate of their pool.
   - Other boards rise gently in solver effort inside each breather cycle.
   - Ideas are computed from the board data by tags_of(), mirrored in
@@ -29,6 +30,7 @@ Usage (from the worktree root):
       # under games/. Prints one final FRESH line. Exit 0 only when made == verified == N.
 """
 import json
+import math
 import random
 import re
 import sys
@@ -38,7 +40,7 @@ from pathlib import Path
 N = 4
 CELLS = N * N
 TOTAL_LEVELS = 100
-SEED = 20261129
+SEED = 20261202
 MAX_GAP = 12
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "games" / "ripple-rooms"
@@ -48,14 +50,15 @@ CORNERS = (0, 3, 12, 15)
 
 # 1-based breather boards (QA checklist L6): 9, 18, ..., 99.
 BREATHERS = list(range(9, TOTAL_LEVELS, 9))
-# Idea schedule: board -> idea introduced there. Each sits on the board after a breather.
+# Idea schedule: board -> idea introduced there. Gaps are 11 to 12 boards after board 12, and the
+# last idea is within the last 12 boards (91 of 100).
 INTRO = [
-    (10, "room4"),
-    (19, "clue4"),
-    (28, "double4"),
-    (37, "sparse"),
-    (46, "few_rooms"),
-    (55, "very_sparse"),
+    (2, "room4"),
+    (12, "clue4"),
+    (23, "double4"),
+    (34, "sparse"),
+    (45, "few_rooms"),
+    (56, "very_sparse"),
     (67, "triple4"),
     (79, "no_givens"),
     (91, "corner"),
@@ -493,9 +496,9 @@ def quantile_for(k):
 TRIES_PER_BOARD = 400000
 
 
-def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1, exclude=frozenset()):
-    """Pick one board for slot k from up to pool_size distinct candidates. Early slots allow
-    few distinct layouts, so the pool may be smaller than asked after TRIES_PER_BOARD tries."""
+def make_pool(rng, k, allowed, required, prev_rooms_key, pool_size, exclude=frozenset()):
+    """Up to pool_size distinct scored candidates for slot k, sorted by (score, key). Early slots
+    allow few distinct layouts, so the pool may be smaller than asked after TRIES_PER_BOARD tries."""
     pool = []
     seen_keys = set()
     tries = 0
@@ -528,6 +531,12 @@ def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1, e
                          "givens": [[p, cand["givens"][p]] for p in sorted(cand["givens"])]}
         cand["score"] = difficulty(cand["entry"])
     pool.sort(key=lambda c: (c["score"], c["key"]))
+    return pool
+
+
+def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1, exclude=frozenset()):
+    """Pick one board for slot k from its candidate pool."""
+    pool = make_pool(rng, k, allowed, required, prev_rooms_key, pool_size, exclude)
     # The board after a breather must be harder than the breather (QA L6).
     harder = [c for c in pool if c["score"] > floor]
     if harder:
@@ -535,6 +544,130 @@ def make_board(rng, k, allowed, required, prev_rooms_key, pool_size, floor=-1, e
     if k == 1 or k in BREATHERS:
         return pool[0]
     return pool[int(round(quantile_for(k) * (len(pool) - 1)))]
+
+
+# ---- ramp (QA L4) ----------------------------------------------------------------
+
+REPLACE_POOL = 30
+REORDER_STEPS = 60000
+
+
+def ramp_spikes(scores):
+    """Ramp spikes (QA checklist L4): (index, excess) for each board whose effort is above
+    max(1.25 * next, next + 1), where next is the largest of the five boards after it."""
+    spikes = []
+    for i in range(len(scores) - 5):
+        next_max = max(scores[i + 1:i + 6])
+        limit = max(1.25 * next_max, next_max + 1)
+        if scores[i] > limit:
+            spikes.append((i, scores[i] - limit))
+    return spikes
+
+
+def spike_cost(scores):
+    spikes = ramp_spikes(scores)
+    return 100.0 * len(spikes) + sum(excess for _, excess in spikes) / 10.0
+
+
+def order_is_valid(order, scores):
+    """The idea schedule (check_plan) and the board 1 and breather rules (check_breathers),
+    with the effort of each board in `scores`, aligned with `order`."""
+    try:
+        check_plan(order)
+    except AssertionError:
+        return False
+    if scores[0] > sorted(scores)[2]:
+        return False
+    for p in BREATHERS:
+        b = p - 1
+        before = sum(scores[b - 4:b]) / 4
+        if not (scores[b] < before and scores[b] < scores[b + 1]):
+            return False
+    return True
+
+
+def ramp_reorder(levels):
+    """Seeded annealing over board order: a move swaps or moves two boards, kept only while
+    order_is_valid holds. Boards are placed, never changed."""
+    rng = random.Random(SEED + 37)
+    effort = {id(lv): difficulty({"rooms": lv["rooms"], "givens": lv["givens"]}) for lv in levels}
+    order = list(levels)
+    current = spike_cost([effort[id(lv)] for lv in order])
+    start_temp, end_temp = 30.0, 0.5
+    for step in range(REORDER_STEPS):
+        if current == 0:
+            break
+        temp = start_temp * (end_temp / start_temp) ** (step / REORDER_STEPS)
+        i, j = rng.randrange(len(order)), rng.randrange(len(order))
+        if i == j:
+            continue
+        trial = list(order)
+        if rng.random() < 0.5:
+            trial[i], trial[j] = trial[j], trial[i]
+        else:
+            trial.insert(j, trial.pop(i))
+        trial_scores = [effort[id(lv)] for lv in trial]
+        if not order_is_valid(trial, trial_scores):
+            continue
+        trial_cost = spike_cost(trial_scores)
+        delta = trial_cost - current
+        if delta <= 0 or rng.random() < math.exp(-delta / temp):
+            order, current = trial, trial_cost
+    return order
+
+
+def ramp_replace(levels):
+    """A spike board that no reorder fixes is swapped for a newly generated, fully verified
+    board of the same slot with exactly the same idea tags and a lower effort. A swap is kept
+    only when the plan and breathers still hold and the spike cost falls. Returns (levels, slots)."""
+    levels = list(levels)
+    used = {canonical(lv["rooms"], {int(p): int(v) for p, v in lv["givens"]}) for lv in levels}
+    replaced = []
+    while True:
+        scores = [difficulty({"rooms": lv["rooms"], "givens": lv["givens"]}) for lv in levels]
+        if not ramp_spikes(scores):
+            break
+        best = None
+        for index, _ in ramp_spikes(scores):
+            k = index + 1
+            old_givens = {int(p): int(v) for p, v in levels[index]["givens"]}
+            tags = tags_of(levels[index]["rooms"], old_givens)
+            pool = make_pool(random.Random(SEED + 1000 * k + 7), k, allowed_at(k), required_at(k),
+                             None, REPLACE_POOL, frozenset(used))
+            for cand in pool:
+                if cand["score"] >= scores[index] or tags_of(cand["rooms"], cand["givens"]) != tags:
+                    continue
+                new_level = {"rooms": cand["rooms"], "givens": cand["entry"]["givens"],
+                             "solution": cand["solution"]}
+                trial = list(levels)
+                trial[index] = new_level
+                trial_scores = list(scores)
+                trial_scores[index] = cand["score"]
+                if not order_is_valid(trial, trial_scores):
+                    continue
+                trial_cost = spike_cost(trial_scores)
+                if trial_cost >= spike_cost(scores) or (best is not None and trial_cost >= best[0]):
+                    continue
+                try:
+                    verify("slot %d" % k, cand["rooms"], cand["givens"], cand["solution"])
+                except AssertionError:
+                    continue
+                best = (trial_cost, index, new_level, cand, old_givens)
+        if best is None:
+            break
+        _, index, new_level, cand, old_givens = best
+        used.discard(canonical(levels[index]["rooms"], old_givens))
+        used.add(cand["key"])
+        replaced.append(index + 1)
+        levels[index] = new_level
+    return levels, replaced
+
+
+def ramp_report(scores):
+    spikes = ramp_spikes(scores)
+    if spikes:
+        raise SystemExit("ramp spikes at boards %s" % [i + 1 for i, _ in spikes])
+    return "ramp: no board is a spike against the next five (effort above max(1.25 x, x + 1))"
 
 
 def build_levels():
@@ -701,11 +834,13 @@ def fresh_main(argv):
 def main():
     if "--fresh" in sys.argv:
         sys.exit(fresh_main(sys.argv))
-    levels = build_levels()
+    levels, replaced = ramp_replace(ramp_reorder(build_levels()))
     for k, lv in enumerate(levels):
         verify("board %d" % (k + 1), lv["rooms"], {int(p): int(v) for p, v in lv["givens"]}, lv["solution"])
     intro = check_plan(levels)
     scores = check_breathers(levels)
+    ramp_line = ramp_report(scores)
+    print("replaced slots (same ideas, lower effort): %s" % (replaced or "none"), file=sys.stderr)
     for lv, name in zip(levels, NAMES):
         lv["name"] = name
     ordered = [{"name": lv["name"], "rooms": lv["rooms"], "givens": lv["givens"],
@@ -721,6 +856,7 @@ def main():
     print("idea schedule (board: new idea): " + ", ".join("%d: %s" % (b, t) for b, t in intro))
     print("breathers at: " + ", ".join("%d(%d)" % (p, scores[p - 1]) for p in BREATHERS))
     print("board 1 score %d, boards=%d, ideas=%d" % (scores[0], len(ordered), len(intro)), file=sys.stderr)
+    print(ramp_line, file=sys.stderr)
     print("all %d boards: rules satisfied, exactly one solution (exhaustive), "
           "no duplicates under symmetry, plan checks pass" % len(ordered), file=sys.stderr)
 

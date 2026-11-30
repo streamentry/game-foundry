@@ -44,6 +44,8 @@ func _initialize() -> void:
 
 	expect(board_one_tags == fewest, "board 1 has the fewest ideas (%d, fewest %d)" % [board_one_tags, fewest])
 	expect(not introductions.is_empty() and int(introductions[0][0]) == 1, "board 1 introduces an idea")
+	expect(introductions.size() > 1 and int(introductions[1][0]) <= 3,
+		"the first new idea after board 1 is on board 2 or 3 (board %d)" % (int(introductions[1][0]) if introductions.size() > 1 else 0))
 
 	var previous: int = 0
 	for item in introductions:

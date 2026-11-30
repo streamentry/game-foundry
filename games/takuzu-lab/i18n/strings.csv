@@ -31,42 +31,36 @@ Back to my boards,Back to my boards
 Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
-TAKUZU LAB,TAKUZU LAB
-Small squares. Clear mind.,Small squares. Clear mind.
+TAKUZU LAB  /  BALANCE IN EVERY LINE,TAKUZU LAB  /  BALANCE IN EVERY LINE
+Small squares. Clean logic.,Small squares. Clean logic.
 "Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.","Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match."
 First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
 Undo,Undo
 Redo,Redo
 Hint,Hint
 Restart,Restart
-Daily 4×4,Daily 4×4
-New 4×4,New 4×4
-New 6×6,New 6×6
+Today,Today
+Small board,Small board
+Large board,Large board
 Previous level,Previous level
 Next level,Next level
 Reduce motion,Reduce motion
-"Tap: blank → 0 → 1 → blank. Saves locally, plays offline, and has no timer.","Tap: blank → 0 → 1 → blank. Saves locally, plays offline, and has no timer."
+"Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer.","Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."
 FREE PLAY,FREE PLAY
-DAILY %s,DAILY %s
 LEVEL %d of %d · %s,LEVEL %d of %d · %s
 %s • %d×%d • %d starting clues,%s • %d×%d • %d starting clues
-Complete. Every constraint is satisfied.,Complete. Every constraint is satisfied.
-Contradiction: this board cannot be completed. Undo or change a cell.,Contradiction: this board cannot be completed. Undo or change a cell.
+Complete. Every rule checks out.,Complete. Every rule checks out.
+This board can't be finished from here. Undo or change a square.,This board can't be finished from here. Undo or change a square.
 One move at a time. Every puzzle has exactly one solution.,One move at a time. Every puzzle has exactly one solution.
 "Row %d, column %d: %s","Row %d, column %d: %s"
 empty,empty
 Fixed clue,Fixed clue
-"Editable cell. Activate to cycle empty, zero, one.","Editable cell. Activate to cycle empty, zero, one."
+"Empty square you can change. Tap to switch between empty, ring (0) and disc (1).","Empty square you can change. Tap to switch between empty, ring (0) and disc (1)."
 "Row %d, column %d, %s","Row %d, column %d, %s"
 fixed clue,fixed clue
 editable,editable
 This token does not match the solution. Tap it to change it.,This token does not match the solution. Tap it to change it.
 Every square is in place.,Every square is in place.
-"%s has a %d on each side of this square, so it must be %d.","%s has a %d on each side of this square, so it must be %d."
-"%s has two %ds in a row next to this square, so it must be %d.","%s has two %ds in a row next to this square, so it must be %d."
-%s is %d.,%s is %d.
-"%s already has %s %ds, so its empty square is %d.","%s already has %s %ds, so its empty square is %d."
-"%s already has %s %ds, so its empty squares are %ds.","%s already has %s %ds, so its empty squares are %ds."
 %s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them.,%s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them.
 Row %d,Row %d
 Column %d,Column %d
@@ -92,3 +86,28 @@ Amber Dusk,Amber Dusk
 Night Slate,Night Slate
 Frost Window,Frost Window
 Quiet Dawn,Quiet Dawn
+Today's board · %s,Today's board · %s
+%d %s,%d %s
+Jan,Jan
+Feb,Feb
+Mar,Mar
+Apr,Apr
+May,May
+Jun,Jun
+Jul,Jul
+Aug,Aug
+Sep,Sep
+Oct,Oct
+Nov,Nov
+Dec,Dec
+"%s has a %s on each side of this square, so it must be %s.","%s has a %s on each side of this square, so it must be %s."
+"%s has two %s in a row next to this square, so it must be %s.","%s has two %s in a row next to this square, so it must be %s."
+%s is %s.,%s is %s.
+"%s already has %s %s, so its empty square is %s.","%s already has %s %s, so its empty square is %s."
+"%s already has %s %s, so its empty squares are %s.","%s already has %s %s, so its empty squares are %s."
+ring,ring
+rings,rings
+disc,disc
+discs,discs
+a ring,a ring
+a disc,a disc

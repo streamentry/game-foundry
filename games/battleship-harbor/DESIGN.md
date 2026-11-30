@@ -6,7 +6,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 
 **Three adjectives:** nautical · exact · unhurried.
 
-**Signature interaction:** the chart. Ship marks sit on a navy grid that mirrors the app icon's chart. Placing a ship pops its coral square; completing a row or column sweeps a soft mint wave across that line and its counter; solving the chart sends a short, restrained burst of harbor-coloured tiles from the board's centre.
+**Signature interaction:** the chart. Ship marks sit on a navy grid that mirrors the app icon's chart. Placing a ship pops its coral hull; completing a row or column sweeps a soft mint wave across that line and its counter; solving the chart sends a short, restrained burst of harbor-coloured tiles from the board's centre.
 
 ## 2. Color tokens
 
@@ -21,7 +21,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `clue` | `#EEF4F6` | Row and column totals drawn on `chart` |
 | `accent` | `#1F5F8B` | Primary buttons (white label), progress eyebrow |
 | `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `ship` | `#F0786F` | Ship squares (coral from the icon); label is `ink` |
+| `ship` | `#F0786F` | Ship hull drawn across its squares (coral from the icon); deck line is `ink` |
 | `success` | `#2E6F5E` | Solved banner text |
 | `error` | `#B3372F` | Rule-violation text |
 | `focus` | `#0B2545` | 3 px focus ring on controls over `bg` |
@@ -45,7 +45,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `focus` on `bg` (non-text) | 13.85:1 | exceeds 3:1 |
 | `focus_chart` on `chart` (non-text) | 9.75:1 | exceeds 3:1 |
 
-**State is never colour-only.** Ship squares carry the word "SHIP"; water notes carry "WATER"; a completed line gets a text counter that matches its target; errors are written in words ("Row 2 has too many ship cells"); a solved board says "Fleet found". The mint glow is an extra cue, never the only one.
+**State is never colour-only.** A ship is a hull shape: rounded bow and stern caps on the end squares, a plain hull block through the middle, and a dark deck line, so a ship reads as one object across its squares. A water note is a drawn wave mark on the pale square; an empty square is plain. The words "SHIP", "WATER" and "EMPTY" live only in the accessibility names. A completed line gets a drawn check and filled pips; errors are written in words ("Row 2 has too many ship cells"); a solved board says "Fleet found". The mint glow is an extra cue, never the only one.
 
 ## 3. Typography scale
 
@@ -60,7 +60,6 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 | Caption / helper | 16 px | regular | `ink_muted` |
 | Button label | 16 px | semibold | per button |
 | Row/column clue | 16 px | bold | `clue` |
-| Cell caption (`SHIP` / `WATER`) | 17 px | bold | `ink` |
 
 ## 4. Spacing and layout
 
@@ -72,9 +71,9 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 ## 5. Components
 
-- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`, water = `surface_alt` with `WATER`, ship = `ship` with `SHIP`. Clue cells draw the total on the navy chart, not in a cell.
+- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`; water = `surface_alt` with a drawn wave mark; ship = `surface` with a `ship` hull drawn over it (`scripts/cell_art.gd`). Clue cells draw the total on the navy chart, not in a cell.
 - **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
-- **Row/column clue:** `clue` text on `chart`; shows `current/target`. Completed lines keep the text and gain a `✓`-free sweep only (no checkmark glyph added, so colour and text carry the state).
+- **Row/column clue:** the target number alone, `clue` text on `chart`. Under it, one pip per ship cell the line needs: filled when placed, hollow while missing. A met line gets a drawn check in its corner (`scripts/main.gd` `_draw_clue`), so met and unmet differ by shape in grayscale. No slash, no fraction.
 - **Primary button** (Next puzzle, keypad): `accent` fill, `accent_ink` label, radius 12, raised shadow.
   - normal: fill `accent`, shadow 4 px navy at 22%
   - hover: fill lightened 8 %, shadow 6 px
@@ -92,9 +91,9 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 | --- | --- | --- |
 | Idle empty | white square | none |
 | Selected / tapped | 53 px square, press dip (see motion) | none |
-| Related (row/column of a ship) | none (kept deliberately quiet) | counter shows current total |
+| Related (row/column of a ship) | none (kept deliberately quiet) | pips show placed cells |
 | Conflict | shake on the tapped square | status: "Row N has too many ship cells." |
-| Completed row / column | sweep across that line | counter text reads `target/target` |
+| Completed row / column | sweep across that line | drawn check in the clue corner, all pips filled |
 | Solved | sweep on all squares, celebration burst | "Fleet found: one ship of 3, one of 2, one of 1." |
 
 ## 7. Motion system
@@ -123,7 +122,7 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
-  - every square has an accessibility name with row, column, state (`fixed` or `editable`) and text state;
+  - every square has an accessibility name with row, column, state (`fixed` or `editable`) and text state (`SHIP`, `WATER`, `EMPTY`);
   - the reduce-motion switch is reachable by keyboard and gamepad (native `CheckButton`);
   - all text is at least 16 px and contrast-checked above;
   - no timer; no information lives only in colour;
@@ -181,30 +180,32 @@ Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead 
 Source: `scripts/level_factory.gd` (150 fixtures, read from the data; "givens" = the clues shown on the board). Generated by `tools/levelgen/battleship-harbor.py` (`--write` patches the factory); checked in `scripts/level_plan.gd` (ideas) and `tests/test_level_plan.gd`.
 
 - **Size and fleet:** all 150 boards are 5 × 5 with the same fleet (3 + 2 + 1, six ship squares). The 5 × 5 fleet has 493 layouts up to rotation and reflection, so 150 unique boards fit. A 6 × 6 board was not added: `rules.gd` and the layout hard-code 5 × 5 and six ship cells, and a bigger size would need rule, UI and hint changes.
-- **Core rule, not an idea:** every fleet leaves an empty row or column and always shows a three-ship line (the three-ship sits in one row or column). Those are part of the rule shown on every board, so they are not taught as ideas. Ships may not touch diagonally, so two shown ships can only touch sideways (one ship) and never diagonally; the diagonal idea is a ship and water square.
-- **Ideas (13), introduced one at a time:** board 1 uses only the first idea. Each board adds at most one idea the player has not met; the arrival board uses it, the next two boards use it again, then it mixes with earlier ideas. Arrivals are every 12 boards (the last at 145, so ideas arrive to the end):
+- **Core rule, not an idea:** every fleet leaves an empty row or column (checked over all 3944 fleets), so an empty line is part of the rule shown on every board and is not taught as an idea. Every fleet also shows a row or column with total one, so that total alone is not an idea either. Ships may not touch diagonally, so two shown ships can only touch sideways (one ship) and never diagonally; the diagonal idea is a ship and water square.
+- **Ideas (14), introduced one at a time:** board 1 uses only the first idea. Each board adds at most one idea the player has not met; the arrival board uses it, the next two boards use it again, then it mixes with earlier ideas. The first new idea is the gentlest one, a shown ship away from the edge, on board 2. Arrivals are every 12 boards after that (the last at 146, so ideas arrive to the end):
 
   | Board | Idea introduced | Meaning |
   | --- | --- | --- |
   | 1 | water_given | a shown water square (board 1, the only idea) |
-  | 13 | ship_inner | a shown ship away from the edge |
-  | 25 | water_corner | a shown water square in a corner |
-  | 37 | ship_corner | a shown ship in a corner |
-  | 49 | ship_edge | a shown ship on the outer edge, not a corner |
-  | 61 | water_centre | a shown water square in the centre |
-  | 73 | ship_centre | a shown ship in the centre |
-  | 85 | line4_row | a row whose ship total is four |
-  | 97 | line4_col | a column whose ship total is four |
-  | 109 | adjacent_water | two shown water squares side by side |
-  | 121 | adjacent_ship | two shown ship squares side by side |
-  | 133 | mixed_touch | a shown ship beside a shown water square |
-  | 145 | mixed_diag | a shown ship and water square touching only diagonally |
+  | 2 | ship_inner | a shown ship away from the edge |
+  | 14 | water_corner | a shown water square in a corner |
+  | 26 | ship_corner | a shown ship in a corner |
+  | 38 | ship_edge | a shown ship on the outer edge, not a corner |
+  | 50 | line_done | a shown ship in a row or column whose total is one (the rest of that line is water) |
+  | 62 | water_centre | a shown water square in the centre |
+  | 74 | ship_centre | a shown ship in the centre |
+  | 86 | line4_row | a row whose ship total is four |
+  | 98 | line4_col | a column whose ship total is four |
+  | 110 | adjacent_water | two shown water squares side by side |
+  | 122 | adjacent_ship | two shown ship squares side by side |
+  | 134 | mixed_touch | a shown ship beside a shown water square |
+  | 146 | mixed_diag | a shown ship and water square touching only diagonally |
 
-  Thirteen ideas for 150 boards is one every 11.5 boards, short of the "roughly N / 10" target: the 5 × 5 board with this fleet has no more optional features that a board can show alone. Adding more would need a new rule or size.
+  Fourteen ideas for 150 boards is about one every 10.7 boards. The 5 × 5 board with this fleet has few optional features that a board can show alone; more would need a new rule or size.
 - **Difficulty score (breathers):** open squares = 25 − givens (the number of clues shown). Lower = easier. The clue count per board is set by `clue_targets()` in the generator; `tests/test_breathers.gd` recomputes the score in GDScript.
-- **Givens by range (average, from the data, new order):** 1–10: 5.2; 11–20: 5.1; 21–30: 4.8; 31–40: 4.1; 41–50: 4.1; 51–60: 3.5; 61–70: 3.1; 71–80: 3.1; 81–90: 2.3; 91–100: 2.1; 101–110: 2.1; 111–120: 1.2; 121–130: 1.4; 131–140: 1.3; 141–150: 1.5. Every board shows at least one clue, so every board has at least one idea.
-- **Board 1:** Heron Quay, six water squares, one idea (the fewest of any board), and among the three easiest boards (19 open squares).
-- **Breathers:** positions 9, 18, 27, …, 144 (16 boards, every ninth). Each one shows one more clue than the run around it, so it scores below the mean of the four boards before it and below the board after it. Breathers at 9–54 (open squares; mean of previous 4): 9: 19 (20.0), 18: 19 (20.0), 27: 19 (20.0), 36: 20 (21.0), 45: 20 (21.0), 54: 20 (21.0); at 117: 23 (24.0); at 144: 22 (24.0). `tests/test_breathers.gd` checks every window (±1 around each position, up to 150).
+- **Ramp (L4):** no board is a spike. Board i is a spike when its score is above max(1.25 × next, next + 1), next = the hardest of the five boards after it; `tests/test_breathers.gd` checks this and prints `ramp spikes=0 worst_ratio=1.000`.
+- **Givens by range (average, from the data, new order):** 1–10: 5.2; 11–20: 5.1; 21–30: 4.8; 31–40: 4.1; 41–50: 4.1; 51–60: 3.5; 61–70: 3.1; 71–80: 3.1; 81–90: 2.3; 91–100: 2.1; 101–110: 2.0; 111–120: 1.3; 121–130: 1.4; 131–140: 1.4; 141–150: 1.4. Every board shows at least one clue, so every board has at least one idea.
+- **Board 1:** Heron Quay, six shown water squares, one idea (the fewest of any board), and among the three easiest boards (19 open squares).
+- **Breathers:** positions 9, 18, 27, …, 144 (16 boards, every ninth). Each one shows one more clue than the run around it, so it scores below the mean of the four boards before it and below the board after it. Breathers at 9–54 (open squares; mean of previous 4): 9: 19 (20.0), 18: 19 (20.0), 27: 19 (20.0), 36: 20 (21.0), 45: 20 (21.0), 54: 20 (21.0); at 117: 23 (24.0); at 126: 23 (23.2); at 135: 22 (23.8); at 144: 23 (24.0). `tests/test_breathers.gd` checks every window (±1 around each position, up to 150).
 - **Names:** 150 names, all distinct, generated from 48 first words and 12 second words (for example "Heron Quay", "Anchor Point").
 
 ## Content runway

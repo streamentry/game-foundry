@@ -17,18 +17,21 @@ const BOARD_WIDTH:float=343.0
 const TITLE:String="Akari Evening"
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the app icon: night navy, amber tiles, lamp gold. See DESIGN.md section 2.
-const BG:Color=Color("#F6F1E3")
-const SURFACE:Color=Color("#FFFFFF")
-const SURFACE_ALT:Color=Color("#F1DFA6")
-const INK:Color=Color("#15034C")
-const INK_MUTED:Color=Color("#4A4670")
+const BG:Color=Color("#1C1A2B")
+const WELL:Color=Color("#15132A")
+const SURFACE:Color=Color("#2F3347")
+const LIT:Color=Color("#696763")
+const LAMP:Color=Color("#F1DFA6")
+const WALL:Color=Color("#F6F1E3")
+const INK:Color=Color("#1C1A2B")
+const PAPER:Color=Color("#F6F1E3")
+const INK_MUTED:Color=Color("#C9C2D9")
 const ACCENT:Color=Color("#AD7B3C")
-const ACCENT_INK:Color=Color("#15034C")
-const LAMP:Color=Color("#FCD454")
-const SUCCESS:Color=Color("#1F6B45")
-const ERROR:Color=Color("#A3262E")
-const FOCUS:Color=Color("#15034C")
-const DISABLED_BG:Color=Color("#E4DCC7")
+const ACCENT_INK:Color=Color("#1C1A2B")
+const SUCCESS:Color=Color("#9BE3B9")
+const ERROR:Color=Color("#F5A8A2")
+const FOCUS:Color=Color("#F6F1E3")
+const DISABLED_BG:Color=Color("#3A3E52")
 const HISTORY_LIMIT:int=60
 
 var state:Dictionary={}
@@ -61,6 +64,7 @@ var motion:=Motion.new()
 var solution:Array=[]
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
@@ -90,7 +94,7 @@ func _on_reduce_toggled(on:bool)->void:
     motion.reduced_motion=on
     _save_reduced_motion(on)
 
-func _label(value:String,px:int,color:Color=INK)->Label:
+func _label(value:String,px:int,color:Color=PAPER)->Label:
     var item:=Label.new()
     item.text=value
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -98,33 +102,38 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.add_theme_color_override("font_color",color)
     return item
 
-func _shape(fill:Color,edge:Color,width:int,shadow:int)->StyleBoxFlat:
+## glow: a candle halo drawn as the box shadow (lamps and lit squares only).
+func _shape(fill:Color,edge:Color,width:int,shadow:int,glow:Color=Color(0,0,0,0))->StyleBoxFlat:
     var box:=StyleBoxFlat.new()
     box.bg_color=fill
     box.border_color=edge
     box.set_border_width_all(width)
     box.set_corner_radius_all(11)
-    if shadow>0:
+    if glow.a>0.0:
+        box.shadow_size=12 if glow.a>0.5 else 8
+        box.shadow_color=glow
+    elif shadow>0:
         box.shadow_size=shadow
         box.shadow_color=Color(INK,0.18)
     return box
 
-func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,disabled_fill:Color=DISABLED_BG)->void:
-    var edge:Color=ACCENT if active else Color(INK,0.25)
+func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,disabled_fill:Color=DISABLED_BG,glow:Color=Color(0,0,0,0))->void:
+    var edge:Color=ACCENT if active else Color(PAPER,0.25)
     var width:int=3 if active else 1
     var shadow:int=3 if raised else 0
-    item.add_theme_stylebox_override("normal",_shape(bg,edge,width,shadow))
-    item.add_theme_stylebox_override("hover",_shape(bg.lerp(SURFACE,0.08),edge,width,shadow))
-    item.add_theme_stylebox_override("pressed",_shape(bg.lerp(INK,0.08),edge,width,0))
-    item.add_theme_stylebox_override("disabled",_shape(disabled_fill,edge,width,0))
+    item.add_theme_stylebox_override("normal",_shape(bg,edge,width,shadow,glow))
+    item.add_theme_stylebox_override("hover",_shape(bg.lerp(WALL,0.08),edge,width,shadow,glow))
+    item.add_theme_stylebox_override("pressed",_shape(bg.lerp(INK,0.08),edge,width,0,glow))
+    item.add_theme_stylebox_override("disabled",_shape(disabled_fill,edge,width,0,glow))
     var focus:=StyleBoxFlat.new()
     focus.bg_color=Color.TRANSPARENT
     focus.border_color=FOCUS
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(11)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color"]:
         item.add_theme_color_override(mode,ink)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
 
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
@@ -133,7 +142,7 @@ func _button(title:String,cb:Callable,primary:bool=false)->Button:
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
-    _style(button,ACCENT if primary else SURFACE_ALT,ACCENT_INK if primary else INK,false,true)
+    _style(button,ACCENT if primary else SURFACE,ACCENT_INK if primary else PAPER,false,true)
     button.pressed.connect(cb)
     return button
 
@@ -149,6 +158,7 @@ func _build_ui()->void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -164,19 +174,25 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("AKARI EVENING / LAMPS IN THE DARK",16,INK_MUTED))
     column.add_child(_label("Light every open square.",28))
-    column.add_child(_label("Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.",16))
+    column.add_child(_label("Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
     column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
-    var center:=CenterContainer.new()
-    column.add_child(center)
+    var well:=PanelContainer.new()
+    var well_box:=StyleBoxFlat.new()
+    well_box.bg_color=WELL
+    well_box.set_corner_radius_all(14)
+    well_box.set_content_margin_all(10)
+    well.add_theme_stylebox_override("panel",well_box)
+    well.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+    column.add_child(well)
     grid=GridContainer.new()
     grid.add_theme_constant_override("h_separation",4)
     grid.add_theme_constant_override("v_separation",4)
-    center.add_child(grid)
+    well.add_child(grid)
     progress_label=_label("",16)
     column.add_child(progress_label)
     status_label=_label("",16)
@@ -187,7 +203,7 @@ func _build_ui()->void:
     reduce_check.accessibility_name="Reduce motion"
     reduce_check.custom_minimum_size=Vector2(0,48)
     reduce_check.add_theme_font_size_override("font_size",17)
-    reduce_check.add_theme_color_override("font_color",INK)
+    reduce_check.add_theme_color_override("font_color",PAPER)
     reduce_check.set_pressed_no_signal(motion.reduced_motion)
     reduce_check.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_check)
@@ -448,31 +464,41 @@ func _refresh()->void:
         var tile:String=""
         var spoken:String=""
         var background:Color=SURFACE
-        var foreground:Color=INK
+        var foreground:Color=PAPER
+        var glow:Color=Color(0,0,0,0)
         var fixed:bool=value==3
         if fixed:
             for pair in level["walls"]:
                 if int(pair[0])==i:
-                    tile="▣ "+str(pair[1])
+                    tile=str(pair[1])
                     spoken=TranslationServer.translate("wall with number %d")%int(pair[1])
-            background=INK
-            foreground=SURFACE
+            background=WALL
+            foreground=INK
         else:
-            # Each state has its own glyph as well as its fill (DESIGN.md section 2, X1):
-            # lamp = sun, cross note = ×, lit with no lamp = dot, dark = no mark.
+            # Each state has its own glyph and shape as well as its fill (DESIGN.md section 2, X1):
+            # lamp = sun on a glowing square, cross note = ×, lit with no lamp = dot on a warm
+            # square with a faint halo, dark = no mark on the slate.
             var lit:bool=Rules.illuminated(level,state["entries"],i)
             tile="☀" if value==1 else ("×" if value==2 else ("•" if lit else ""))
             spoken=TranslationServer.translate("lamp") if value==1 else (TranslationServer.translate("cross note") if value==2 else (TranslationServer.translate("lit, no lamp") if lit else TranslationServer.translate("open, not lit")))
             if value==1:
                 background=LAMP
+                foreground=INK
+                glow=Color(LAMP,0.7)
+            elif value==2:
+                foreground=INK_MUTED
             elif lit:
-                background=SURFACE_ALT
+                background=LIT
+                glow=Color(LAMP,0.35)
         if i==hint_cell:spoken+=", "+TranslationServer.translate("hint")
         item.text=tile
         item.disabled=fixed
         item.accessibility_name=TranslationServer.translate("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken if spoken!="" else tile.replace("\n"," ")]
-        _style(item,background,foreground,i==hint_cell,false,background)
+        _style(item,background,foreground,i==hint_cell,false,background,glow)
+        if fixed:
+            # Walls are disabled so they cannot be tapped; their number still needs dark ink on the light block.
+            item.add_theme_color_override("font_disabled_color",INK)
     progress_label.text=TranslationServer.translate("%d lamps placed  •  %d of %d open squares lit")%[
         Rules.lamps(state["entries"]).size(),_lit_cells().size(),cells.size()-level["walls"].size()]
     var status:String=Rules.status(level,state["entries"])
@@ -488,7 +514,7 @@ func _refresh()->void:
     elif hint_text!="" and not done:
         status=hint_text
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
-    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else INK)))
+    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else PAPER)))
     undo_button.disabled=history.is_empty()
     hint_button.disabled=done
     prev_button.disabled=_in_daily() or int(state["level"])==0

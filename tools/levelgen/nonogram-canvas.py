@@ -664,12 +664,12 @@ def line_rounds(rows, cols):
 # board (INTRO), so boards between introductions carry only ideas already seen.
 INTRO = {
     1: "overlap",
-    10: "dense",
-    19: "long_block",
-    28: "edge_filled",
-    37: "three_block",
-    46: "zero_line",
-    55: "sparse",
+    2: "long_block",
+    12: "dense",
+    22: "edge_filled",
+    32: "three_block",
+    42: "zero_line",
+    52: "sparse",
     61: "size6",
     73: "wide_block",
     85: "paired_blocks",
@@ -902,6 +902,8 @@ def check_plan(order):
         seen |= set(new)
     if not adds or adds[0] > 12:
         problems.append("first new idea after board 12")
+    if len(adds) < 2 or adds[1] not in (2, 3):
+        problems.append("the first new idea after board 1 must come on board 2 or 3")
     for a, b in zip(adds, adds[1:]):
         if b - a > 12:
             problems.append("gap %d -> %d" % (a, b))

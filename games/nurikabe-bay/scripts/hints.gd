@@ -30,7 +30,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             return {"kind": "mistake", "cells": [i], "area": [i], "text": text}
     if _blank_cells(entries).is_empty():
         return {"kind": "none", "cells": [], "area": [],
-            "text": str(TranslationServer.translate("Every square is classified. This bay is solved."))}
+            "text": str(TranslationServer.translate("Every square is decided. This bay is solved."))}
     var islands := _islands(level, entries, n)
     var found := _forced(level, entries, n, islands)
     if found.is_empty():

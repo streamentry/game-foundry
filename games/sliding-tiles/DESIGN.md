@@ -169,22 +169,23 @@ next: Next board (journey), or Today's board (one shared board a day)
 
 **Ideas (16).** Eight depth steps: the shortest solution is 12, 14, …, 26 moves or more. Eight start structures: the gap starts on a middle edge or in the centre; an outer row or column is already in order; exactly 3, 4 or 5 squares are out of place (the gap counts); a tile already in its place has to leave it and come back on the shortest route; the solution is at least 10 moves longer than the tiles' distances. `scripts/level_plan.gd` (`ideas_in`) computes these tags from the board data only (start, stored minimum and reference moves). `tools/levelgen/sliding-tiles.py` (`idea_tags`) computes the same tags, and `tests/test_level_plan.gd` checks the schedule.
 
-**Idea schedule (board → idea introduced).** Each board adds at most one idea not seen earlier. Ideas arrive every 10–12 boards; the last one is at board 175, at or after N − 12 = 168.
+**Idea schedule (board → idea introduced).** Each board adds at most one idea not seen earlier. Ideas arrive every 10–12 boards (the first at board 2, then 14, 25, 37, …); the last one is at board 168, at or after N − 12 = 168.
 
 | Board | New idea | Board | New idea |
 | --- | --- | --- | --- |
-| 10 | 12+ moves | 98 | 18+ moves |
-| 21 | gap on a middle edge | 109 | long way round (10+ moves beyond the tile distances) |
-| 32 | 14+ moves | 120 | 20+ moves |
-| 43 | gap in the centre | 131 | 22+ moves |
-| 55 | a tile must leave its place and come back | 142 | exactly four squares out of place |
-| 65 | 16+ moves | 154 | 24+ moves |
-| 76 | exactly three squares out of place | 164 | exactly five squares out of place |
-| 87 | an outer row or column already in order | 175 | 26+ moves |
+| 2 | 12+ moves | 91 | 18+ moves |
+| 14 | gap on a middle edge | 102 | long way round (10+ moves beyond the tile distances) |
+| 25 | 14+ moves | 113 | 20+ moves |
+| 37 | gap in the centre | 124 | 22+ moves |
+| 47 | a tile must leave its place and come back | 136 | exactly four squares out of place |
+| 58 | 16+ moves | 146 | 24+ moves |
+| 69 | exactly three squares out of place | 157 | exactly five squares out of place |
+| 80 | an outer row or column already in order | 168 | 26+ moves |
 
 **Breathers (QA checklist L6).** Boards 9, 18, 27, …, 171 and 179 are breathers. Each scores strictly below the mean of the four boards before it and below the board after it. Margins below the mean of the four boards before are 5 moves (4.75 to 5.25 on some boards), 6 at board 18, and 2 at board 9, where the opening has only 6- and 8-move boards. Breather depths run from 6 to 21. `tests/test_breathers.gd` checks board 1 among the three easiest and a breather in every window, including 178–180.
 
-- **Gentle rise.** Between introductions, a board may only reach the highest depth already introduced plus one move. The depth ramp follows the depth steps: 6–8 moves at the start, then 12–13 (from board 10), 14–15 (32), 16–17 (65), 18–19 (98), 20–21 (120), 22–23 (131), 24–25 (154), and 26 from board 175.
+- **Ramp (QA L4).** No board is a spike: a board scoring more than max(1.25 × next, next + 1) moves, where next is the hardest of the five boards after it. Board 2 (12 moves) is followed by boards 3–7 of 8 moves, so board 7 swaps with board 10 (12 moves, using only the 12-move idea); board 10 becomes an 8-move board. The swap moves no idea, and the worst ratio is 0.80. `tests/test_breathers.gd` prints `ramp spikes=N worst_ratio=R`.
+- **Gentle rise.** Between introductions, a board may only reach the highest depth already introduced plus one move. The depth ramp follows the depth steps: 6–8 moves at the start, then 12–13 (from board 2), 14–15 (25), 16–17 (58), 18–19 (91), 20–21 (113), 22–23 (124), 24–25 (146), and 26 from board 168.
 - **Honest limits.** The three-, four- and five-square ideas come from far fewer starts than the depth steps (three squares out: 136 reachable starts in all, four: 450, five: 2,884), so their boards are chosen from small pools. The ideas describe start structure, not new rules. 4×4 boards are not in this round: the rules, the layout and the hint solver are written for nine cells and a 3×3 goal, and the 44 pt largest-board check is therefore not applicable.
 - **Names:** 180 names, each distinct (checked in `tests/test_levels.gd`), built from everyday places, plants and objects (Harbor, Willow, Lantern, Hedge).
 - **Duplicates (L3):** `tests/test_level_symmetry.gd` finds 180 distinct starts and 180 distinct keys. The generator checks a stricter test: no two starts are the same under the eight rotations and reflections of the grid.

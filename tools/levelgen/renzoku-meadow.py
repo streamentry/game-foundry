@@ -428,11 +428,13 @@ def build_pool() -> tuple[list[dict], dict[str, float]]:
 
 
 def intro_boards(count_ideas: int) -> list[int]:
-    """Board numbers that introduce ideas 1..K. The first intro is at board 4 (boards 1-3
-    use no idea), and the last is at COUNT - 10 or later, with gaps of at most MAX_GAP."""
+    """Board numbers that introduce ideas 1..K. The first intro is at board 2 (board 1 uses no
+    idea): only 12 candidates use no idea, and boards 2 and 3 cannot both be easy without one,
+    so a later first intro forces a spike. The last is at COUNT - 10 or later, with gaps of at
+    most MAX_GAP."""
     if count_ideas < 2:
         raise SystemExit("need at least two ideas")
-    start, last = 4, COUNT - 10
+    start, last = 2, COUNT - 10
     gap = (last - start) / (count_ideas - 1)
     if gap > MAX_GAP:
         raise SystemExit(f"{count_ideas} ideas cannot keep gaps at {MAX_GAP} or less")
@@ -450,6 +452,10 @@ def schedule(pool: list[dict], ideas: list[str]) -> tuple[list[dict], dict[int, 
     used: set[tuple] = set()
     chosen: list[dict] = []
     fallbacks: list[int] = []
+    # The ramp never falls between boards: a non-breather board's target is at least the rank
+    # of the last non-breather board, so no board is much harder than the five after it.
+    # Breathers are exempt: they are forced low on purpose.
+    floor_rank = 0
     for t in range(1, COUNT + 1):
         if t == 1:
             frac = 0.0
@@ -458,6 +464,8 @@ def schedule(pool: list[dict], ideas: list[str]) -> tuple[list[dict], dict[int, 
         else:
             frac = 0.30 + 0.65 * free_pos[t] / (len(free) - 1)
         target = frac * (total - 1)
+        if t not in breathers and t != 1:
+            target = max(target, floor_rank)
         new = intro_at.get(t)
         must = {intro_at[p] for p in (t - 1, t - 2) if p in intro_at}
         allowed_new = {new} if new else set()
@@ -494,6 +502,8 @@ def schedule(pool: list[dict], ideas: list[str]) -> tuple[list[dict], dict[int, 
         used.add(c["key"])
         seen |= c["tags"]
         chosen.append(c)
+        if t not in breathers and t != 1:
+            floor_rank = c["rank"]
     print(f"boards where the previous board's dot pattern could not be avoided: {fallbacks}", file=sys.stderr)
     return chosen, intro_at
 

@@ -10,6 +10,7 @@ const TECHS := ["core", "between", "reach"]
 const BIG_CLUE := 6
 const MANY_CLUES := 5
 const DENSE_PERCENT := 42
+const LINE_LENGTH := 4
 
 const IDEA_NAMES := {
     "core": "the basic island rule: a finished island's neighbours are sea, an island with one open neighbour grows into it, an island whose open squares are exactly the squares it still needs is completed, a 2 by 2 block is never all sea, the sea stays connected, and when every island is finished the rest is sea",  # z4: not ui
@@ -21,6 +22,7 @@ const IDEA_NAMES := {
     "big": "a clue of 6 or more",  # z4: not ui
     "many": "five or more numbered islands on the bay",  # z4: not ui
     "dense": "the answer is at least 42% island",  # z4: not ui
+    "line4": "an island of four or more squares in one straight row or column",  # z4: not ui
 }
 
 
@@ -62,7 +64,25 @@ static func ideas_in(level: Dictionary) -> Array:
             land += 1
     if land * 100 >= DENSE_PERCENT * n * n:
         out["dense"] = true
+    if _has_long_line(n, full, LINE_LENGTH):
+        out["line%d" % LINE_LENGTH] = true
     return out.keys()
+
+
+## True when an island of at least length squares lies in one row or one column of the
+## fully decided board st.
+static func _has_long_line(n: int, st: Array, length: int) -> bool:
+    for cells in _land_groups(n, st)["groups"]:
+        if cells.size() < length:
+            continue
+        var rows: Dictionary = {}
+        var cols: Dictionary = {}
+        for c in cells:
+            rows[int(c) / n] = true
+            cols[int(c) % n] = true
+        if rows.size() == 1 or cols.size() == 1:
+            return true
+    return false
 
 
 ## States after the rules in techs (0 unknown, 1 sea, 2 land), or null when the rules

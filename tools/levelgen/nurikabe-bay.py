@@ -28,7 +28,8 @@ needs: remove one and deduce() no longer decides every square. Rules, all sound:
   connect  an open square whose island would cut the sea apart is sea
 Clue and size ideas: ones (a clue of 1), size5, size6 (board side), big (a clue of
 BIG_CLUE or more), many (MANY_CLUES or more clues), dense (at least DENSE_PERCENT of
-squares are island).
+squares are island), line4 (an island of LINE_LENGTH or more squares in one straight row
+or column).
 
 Ideas arrive one at a time: board 1 uses core only, size5 and size6 arrive with the
 first board of their band (FORCED), and a search places the free ideas so that each
@@ -66,6 +67,7 @@ MIN_SIDE = 4
 MAX_SIDE = 6
 MAX_CLUES = 12
 MAX_CLUE_NUMBER = 9
+LINE_LENGTH = 4  # line4 idea: an island of this many squares or more in one straight line
 
 # (side, boards), smallest first. Runway: 20 x 2 + 50 x 5 + 30 x 10 = 590 minutes.
 BANDS = ((4, 27), (5, 36), (6, 37))
@@ -380,7 +382,35 @@ def ideas_of(n, clues):
     land = sum(1 for v in full if v == 2)
     if land * 100 >= DENSE_PERCENT * n * n:
         tags.add("dense")
+    if any(len(island) >= LINE_LENGTH and in_line(n, island) for island in land_islands(n, full)):
+        tags.add("line%d" % LINE_LENGTH)
     return tags
+
+
+def land_islands(n, st):
+    """Connected land squares of a decided board, each island a list of cells."""
+    seen = set()
+    out = []
+    for p in range(n * n):
+        if st[p] != 2 or p in seen:
+            continue
+        island = []
+        stack = [p]
+        seen.add(p)
+        while stack:
+            x = stack.pop()
+            island.append(x)
+            for q in neighbors(x, n):
+                if st[q] == 2 and q not in seen:
+                    seen.add(q)
+                    stack.append(q)
+        out.append(island)
+    return out
+
+
+def in_line(n, island):
+    """True when every square of the island is in one row or one column."""
+    return len({p // n for p in island}) == 1 or len({p % n for p in island}) == 1
 
 
 # ---------------------------------------------------------------- board checks
@@ -705,8 +735,8 @@ def target_for(slot):
 # A fixed idea schedule: one new idea every 12 boards (board 4, then 16, 28, ... 88), so
 # ideas keep arriving to the end. A size idea opens its band; "many" (five or more
 # islands) follows the 5x5 bay because most 5x5 and 6x6 boards have it.
-FORCED = {1: "core", 4: "ones", 16: "reach", 28: "size5", 40: "many", 52: "between",
-          64: "size6", 76: "dense", 88: "big"}
+FORCED = {1: "core", 2: "ones", 11: "reach", 23: "line4", 28: "size5", 40: "many",
+          52: "between", 64: "size6", 76: "dense", 88: "big"}
 # Ideas the search may place anywhere (none: the schedule above is complete).
 FREE_IDEAS = ()
 MIN_GAP = 3
@@ -714,13 +744,16 @@ MIN_SPACING = 8
 SEARCH_BUDGET = 40000
 
 
-def pick_board(ranked, side, slot, allowed, need, used):
-    """The unused board of this side whose ideas fit `allowed`, nearest the slot's target."""
+def pick_board(ranked, side, slot, allowed, need, used, floor=None):
+    """The unused board of this side whose ideas fit `allowed`, nearest the slot's target.
+    With `floor`, boards below that solver effort are not allowed (board 1 rule)."""
     pool = ranked[side]
     target = target_for(slot)
     best = None
     for rank, cand in enumerate(pool):
         if cand["key"] in used or not cand["tags"] <= allowed or not need <= cand["tags"]:
+            continue
+        if floor is not None and cand["nodes"] < floor:
             continue
         pct = rank / max(1, len(pool) - 1)
         score = (abs(pct - target), cand["nodes"], cand["key"])
@@ -745,6 +778,10 @@ def schedule(pools):
         budget[0] -= 1
         if budget[0] < 0:
             return None
+        # Board 1 must stay among the three easiest: at most two boards below its effort.
+        low_floor = None
+        if chosen and sum(1 for c in chosen if c["nodes"] < chosen[0]["nodes"]) >= 2:
+            low_floor = chosen[0]["nodes"]
         if slot > TOTAL_LEVELS:
             return chosen if not remaining else None
         side, _, _ = band_of(slot)
@@ -780,7 +817,7 @@ def schedule(pools):
                 need = set()
                 next_last, next_tag = last, last_tag
                 next_remaining = remaining
-            cand = pick_board(ranked, side, slot, allowed, need, used)
+            cand = pick_board(ranked, side, slot, allowed, need, used, low_floor)
             if cand is None:
                 continue
             found = dfs(slot + 1, used | {cand["key"]}, seen | cand["tags"],
@@ -870,6 +907,172 @@ def check_breathers(chosen):
     return scores
 
 
+# ------------------------------------------------------------ ramp order (L4)
+
+RAMP_RATIO = 1.25
+REORDER_STEPS = 300_000
+
+
+def ramp_spike_count(scores):
+    """Boards that are spikes: score > max(1.25 * next, next + 1), next = max of the five
+    after. Same rule as tests/test_breathers.gd."""
+    spikes = 0
+    for i in range(len(scores) - 5):
+        nxt = max(scores[i + 1:i + 6])
+        if scores[i] > max(RAMP_RATIO * float(nxt), float(nxt + 1)):
+            spikes += 1
+    return spikes
+
+
+def breather_fails(scores):
+    """Breather positions (1-based) that fail check_breathers' rule."""
+    spans = band_slots()
+    bad = 0
+    for p in BREATHERS:
+        b = p - 1
+        start, end = next((s, s + c) for _, s, c in spans if s <= p <= s + c - 1)
+        if b + 1 >= end:
+            bad += 1
+            continue
+        before = scores[max(start - 1, b - 4):b]
+        if not before or scores[b] * len(before) >= sum(before) or scores[b] >= scores[b + 1]:
+            bad += 1
+    return bad
+
+
+def ramp_cost(scores):
+    first = 1 if scores[0] > sorted(scores)[2] else 0
+    return 10 * (ramp_spike_count(scores) + breather_fails(scores) + first)
+
+
+def arrival_of(chosen):
+    """1-based board index where each idea first appears, in the given order."""
+    arrival = {}
+    for number, cand in enumerate(chosen, start=1):
+        for tag in cand["tags"]:
+            arrival.setdefault(tag, number)
+    return arrival
+
+
+def anneal(chosen):
+    """Reorder boards inside each size band; boards keep their content and names.
+
+    FORCED slots keep their intro board. A board may only move to a slot where all its
+    ideas have arrived (FORCED arrivals). Seeded annealing swaps two free slots of one band
+    until no spike, every breather holds and board 1 stays among the three easiest.
+    """
+    count = len(chosen)
+    arrival = arrival_of(chosen)
+    pinned = set(arrival.values())
+    sizes = [c["side"] for c in chosen]
+    scores_by = [c["nodes"] for c in chosen]
+    rng = random.Random(SEED)
+    bands = {}
+    for k in range(1, count + 1):
+        if k not in pinned:
+            bands.setdefault(sizes[k - 1], []).append(k)
+    movable = [slots for slots in bands.values() if len(slots) > 1]
+
+    def allowed(item, slot):
+        return all(t in arrival and arrival[t] <= slot for t in item["tags"])
+
+    perm = list(range(count))
+
+    def scores_of(p):
+        return [scores_by[p[k]] for k in range(count)]
+
+    cur = ramp_cost(scores_of(perm))
+    temp = 5.0
+    step = 0
+    for step in range(REORDER_STEPS):
+        if cur == 0:
+            break
+        slots = rng.choice(movable)
+        a, b = rng.sample(slots, 2)
+        ia, ib = a - 1, b - 1
+        if not (allowed(chosen[perm[ia]], b) and allowed(chosen[perm[ib]], a)):
+            continue
+        perm[ia], perm[ib] = perm[ib], perm[ia]
+        new = ramp_cost(scores_of(perm))
+        if new <= cur or rng.random() < pow(2.718281828, -(new - cur) / temp):
+            cur = new
+        else:
+            perm[ia], perm[ib] = perm[ib], perm[ia]
+        temp = max(0.1, temp * 0.99997)
+    sys.stderr.write("reorder: cost %d after %d steps\n" % (cur, step + 1))
+    return cur, [chosen[perm[k]] for k in range(count)]
+
+
+def reorder_chosen(chosen):
+    cur, arranged = anneal(chosen)
+    if cur != 0:
+        raise SystemExit("could not order boards: ramp or breather cost %d" % cur)
+    return arranged
+
+
+def min_next_for(score):
+    """Smallest next-five maximum that keeps a board of `score` from being a spike."""
+    n = 0
+    while max(RAMP_RATIO * float(n), float(n + 1)) < score:
+        n += 1
+    return n
+
+
+ORDER_ROUNDS = 12
+
+
+def hard_board_after(chosen, spare, spike):
+    """Cover the spike at 1-based board `spike`: put a board hard enough for it (score at
+    least min_next_for) into one of the five boards after it. The donor comes from `spare`,
+    the unused part of the pools, has the same size as its slot, and uses only ideas that
+    have arrived before that slot. Pinned slots (idea arrivals) and breathers are skipped.
+    The displaced board moves to `spare` and gives its name to the donor."""
+    need = min_next_for(chosen[spike - 1]["nodes"])
+    arrival = arrival_of(chosen)
+    pinned = set(arrival.values())
+    best = None
+    for k in range(spike + 1, min(spike + 5, len(chosen)) + 1):
+        if k in pinned or k in BREATHERS:
+            continue
+        side = band_of(k)[0]
+        arrived = {tag for tag, first in arrival.items() if first < k}
+        for index, donor in enumerate(spare):
+            if donor["side"] != side or donor["nodes"] < need or not donor["tags"] <= arrived:
+                continue
+            cand = (donor["nodes"], k, index)
+            if best is None or cand < best:
+                best = cand
+    if best is None:
+        return False
+    score, k, index = best
+    donor = spare.pop(index)
+    old = chosen[k - 1]
+    donor["name"] = old["name"]
+    old["name"] = ""
+    chosen[k - 1] = donor
+    spare.append(old)
+    sys.stderr.write("hard board: slot %d gets a score %d board (need %d) to cover the spike at %d\n"
+                     % (k, score, need, spike))
+    return True
+
+
+def order_boards(chosen, spare):
+    """Anneal the order; while a ramp spike remains, bring a hard spare board into the five
+    slots after it and anneal again (the breathers and board 1 are checked by anneal)."""
+    for _ in range(ORDER_ROUNDS):
+        cur, arranged = anneal(chosen)
+        if cur == 0:
+            return arranged
+        scores = [c["nodes"] for c in arranged]
+        spikes = [i + 1 for i in range(len(scores) - 5)
+                  if scores[i] > max(RAMP_RATIO * float(max(scores[i + 1:i + 6])), float(max(scores[i + 1:i + 6]) + 1))]
+        sys.stderr.write("order round: cost %d, spikes at %s\n" % (cur, spikes))
+        if not spikes or not hard_board_after(arranged, spare, spikes[0]):
+            raise SystemExit("could not order boards: cost %d, spikes %s" % (cur, spikes))
+        chosen = arranged
+    raise SystemExit("could not order boards within %d rounds" % ORDER_ROUNDS)
+
+
 def verify(chosen):
     for number, cand in enumerate(chosen, start=1):
         n = cand["side"]
@@ -931,6 +1134,9 @@ def main():
             side, side, len(pools[side]), time.time() - started))
     chosen = schedule(pools)
     assign_names(chosen, pools)
+    chosen_ids = {id(c) for c in chosen}
+    spare = [c for side in pools for c in pools[side] if id(c) not in chosen_ids]
+    chosen = order_boards(chosen, spare)
     verify(chosen)
     if len({canonical(c["side"], c["clues"]) for c in chosen}) != TOTAL_LEVELS:
         raise SystemExit("two boards are the same under the symmetries")

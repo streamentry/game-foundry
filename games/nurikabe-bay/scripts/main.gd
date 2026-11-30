@@ -28,6 +28,8 @@ const BORDER = Color("#BBC8BB")
 const LIT_SEA = Color(1.15, 1.2, 1.3)
 const PENDING = Color("#FFFFFF")
 const WHITE = Color("#FFFFFF")
+const SHORE = Color("#D2B07A")
+const RIPPLE = Color("#6E95AA")
 ## Board width budget for a 414-px phone after 18-px side gutters. Tiles shrink
 ## with the board side (never below 44 px) and tile numbers stay at least 16 px.
 const BOARD_WIDTH_BUDGET: float = 360.0
@@ -40,6 +42,7 @@ var side: int = 4
 var cells: Array = []
 var history: Array = []
 var board_grid: GridContainer
+var board_frame: PanelContainer
 var heading: Label
 var feedback: Label
 var progress_label: Label
@@ -59,6 +62,7 @@ var daily_active: bool = false
 var journey_state: Dictionary = {}
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -163,6 +167,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -187,16 +192,30 @@ func _build_ui() -> void:
     column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
+    # The board is one tray with the cells set edge to edge, so sea reads as one body of water.
+    board_frame = PanelContainer.new()
+    var tray := StyleBoxFlat.new()
+    tray.bg_color = INK
+    tray.set_corner_radius_all(14)
+    tray.shadow_color = Color(0.08, 0.16, 0.2, 0.28)
+    tray.shadow_size = 8
+    tray.shadow_offset = Vector2(0, 4)
+    tray.content_margin_left = 6
+    tray.content_margin_top = 6
+    tray.content_margin_right = 6
+    tray.content_margin_bottom = 6
+    board_frame.add_theme_stylebox_override("panel", tray)
+    centered.add_child(board_frame)
     board_grid = GridContainer.new()
     board_grid.columns = 4
-    board_grid.add_theme_constant_override("h_separation", 4)
-    board_grid.add_theme_constant_override("v_separation", 4)
-    centered.add_child(board_grid)
+    board_grid.add_theme_constant_override("h_separation", 0)
+    board_grid.add_theme_constant_override("v_separation", 0)
+    board_frame.add_child(board_grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED))
+    column.add_child(_label("Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED))
     var controls := _row()
     undo_button = _button("Undo", _undo)
     controls.add_child(undo_button)
@@ -226,7 +245,7 @@ func _build_ui() -> void:
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 16, INK_MUTED))
+    column.add_child(_label("Worth remembering: sea squares join side to side, and each island needs exactly one number. No timer, no penalty.", 16, INK_MUTED))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -237,7 +256,7 @@ func _load_level() -> void:
         child.queue_free()
     cells.clear()
     board_grid.columns = side
-    var tile: float = clampf(floorf((BOARD_WIDTH_BUDGET - 4.0 * (side - 1)) / side), TILE_MIN, TILE_MAX)
+    var tile: float = clampf(floorf(BOARD_WIDTH_BUDGET / side), TILE_MIN, TILE_MAX)
     var number_size: int = clampi(int(tile * 0.36), 16, 27)
     for i in range(side * side):
         var item := Button.new()
@@ -245,16 +264,42 @@ func _load_level() -> void:
         item.add_theme_font_size_override("font_size", number_size)
         item.focus_mode = Control.FOCUS_ALL
         item.pressed.connect(_tap.bind(i))
+        # Ripple lines for sea squares: a drawn child, shown only while the square is sea.
+        var ripple := Control.new()
+        ripple.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        ripple.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        ripple.visible = false
+        var phase: float = float(i) * 0.9
+        ripple.draw.connect(func() -> void: _draw_ripples(ripple, phase))
+        item.add_child(ripple)
+        item.set_meta(&"ripple", ripple)
         board_grid.add_child(item)
         cells.append(item)
     _refresh()
     motion.stagger_in(cells)
 
-func _tile_style(item: Button, color: Color, foreground: Color) -> void:
-    var surface := _raised(color, 2)
-    surface.border_color = BORDER
-    surface.set_border_width_all(2)
-    surface.set_corner_radius_all(12)
+## Two faint wave lines across a sea square. Each square starts at its own phase
+## so the water does not repeat in a visible pattern.
+func _draw_ripples(ripple: Control, phase: float) -> void:
+    var s: Vector2 = ripple.size
+    for k in range(2):
+        var y: float = s.y * (0.38 + 0.26 * float(k))
+        var points := PackedVector2Array()
+        for step in range(13):
+            var t: float = float(step) / 12.0
+            points.append(Vector2(s.x * (0.18 + 0.64 * t), y + sin(t * TAU * 1.5 + phase + float(k)) * 2.5))
+        ripple.draw_polyline(points, RIPPLE, 2.0, true)
+
+## Sea is a seamless body with ripples; land is raised sand with a light shore rim
+## on each side that faces water or an open square; open squares keep a hairline.
+func _tile_style(item: Button, color: Color, foreground: Color, edge: Color, widths: Array) -> void:
+    var surface := StyleBoxFlat.new()
+    surface.bg_color = color
+    surface.border_color = edge
+    surface.border_width_left = widths[0]
+    surface.border_width_top = widths[1]
+    surface.border_width_right = widths[2]
+    surface.border_width_bottom = widths[3]
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
     var focus := StyleBoxFlat.new()
@@ -262,10 +307,25 @@ func _tile_style(item: Button, color: Color, foreground: Color) -> void:
     # Focus ring must contrast with the tile it sits on: white on sea, accent elsewhere.
     focus.border_color = WHITE if color == SEA else ACCENT
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
+
+## Border widths (left, top, right, bottom) for a land square: a shore rim on each side
+## that faces water or an open square, none where the land continues.
+func _shore_widths(id: int, land_at: Array) -> Array:
+    var col: int = id % side
+    var row: int = int(id / side)
+    var steps: Array = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
+    var widths: Array = [0, 0, 0, 0]
+    for i in range(4):
+        var c: int = col + steps[i].x
+        var r: int = row + steps[i].y
+        if c < 0 or r < 0 or c >= side or r >= side:
+            continue
+        if not land_at[r * side + c]:
+            widths[i] = 4
+    return widths
 
 func _tap(id: int) -> void:
     if Rules.clues_by_cell(level).has(id):
@@ -419,7 +479,7 @@ func _next() -> void:
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
     _load_level()
-    motion.slide_swap(board_grid, 1)
+    motion.slide_swap(board_frame, 1)
 
 func _previous() -> void:
     if daily_active or int(state["level"]) <= 0:
@@ -427,7 +487,7 @@ func _previous() -> void:
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
-    motion.slide_swap(board_grid, -1)
+    motion.slide_swap(board_frame, -1)
 
 func _refresh() -> void:
     if daily_active:
@@ -439,26 +499,34 @@ func _refresh() -> void:
     chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
+    var land_at: Array = []
+    for id in range(side * side):
+        land_at.append(known.has(id) or int(state["entries"][id]) == 2)
     for id in range(side * side):
         var item: Button = cells[id]
         var fixed: bool = known.has(id)
         var v: int = int(state["entries"][id])
-        var fill: Color = PENDING
-        var ink: Color = INK
-        if v == 1:
-            fill = SEA
-            ink = WHITE
-        elif v == 2:
-            fill = SAND
+        var land: bool = fixed or v == 2
+        var fill: Color = SEA if v == 1 else (SAND if land else PENDING)
+        var ink: Color = WHITE if v == 1 else INK
         if v != 0:
             decided += 1
         item.disabled = fixed
-        item.text = str(known[id]) if fixed else ("≈" if v == 1 else ("◆" if v == 2 else "·"))
+        # Sea has no glyph: its ripple lines and dark fill mark it in grayscale.
+        item.text = str(known[id]) if fixed else ("" if v == 1 else ("◆" if v == 2 else "·"))
         item.accessibility_name = tr("Row %d, column %d, %s") % [
             int(id / side) + 1, id % side + 1,
             (tr("fixed island %d") % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
-        _tile_style(item, fill, ink)
-    progress_label.text = tr("%d of %d squares classified") % [decided, side * side]
+        var ripple: Control = item.get_meta(&"ripple")
+        ripple.visible = v == 1 and not fixed
+        ripple.queue_redraw()
+        if land:
+            _tile_style(item, fill, ink, SHORE, _shore_widths(id, land_at))
+        elif v == 1:
+            _tile_style(item, fill, ink, SEA, [0, 0, 0, 0])
+        else:
+            _tile_style(item, fill, ink, BORDER, [2, 2, 2, 2])
+    progress_label.text = tr("%d of %d squares decided") % [decided, side * side]
     var code: String = Rules.status_code(level, state["entries"])
     var message: String = Rules.status_text(code)
     var solved: bool = Rules.complete(level, state["entries"])

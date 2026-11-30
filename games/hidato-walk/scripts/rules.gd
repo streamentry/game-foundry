@@ -105,7 +105,7 @@ static func status(level: Dictionary, entries: Array) -> String:
     for n in range(1, total):
         if positions.has(n) and positions.has(n + 1) and not adjacent(positions[n], positions[n + 1], size):
             return str(TranslationServer.translate("%d and %d must touch, including diagonally.")) % [n, n + 1]
-    return str(TranslationServer.translate("Connect every number to the next, even around diagonal corners."))
+    return str(TranslationServer.translate("Link each number to the next one. A step can go corner to corner."))
 
 ## True when two equal numbers are placed, or two neighbouring numbers do not touch.
 static func conflicting(level: Dictionary, entries: Array) -> bool:

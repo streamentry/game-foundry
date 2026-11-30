@@ -29,6 +29,8 @@ const ERROR: Color = Color("#A23B2C")     # error, conflict outline
 const BORDER: Color = Color("#7A9493")    # idle cell and control outline
 const RADIUS: int = 12
 const CELL_SIDE: int = 76
+const CHIP_HEIGHT: int = 44
+const GAP: int = 4
 ## Pen colours, one per pair. Every chip and painted square also shows its number.
 const PEN_COLOURS: Array = [Color("#1E5F68"), Color("#A6520E"), Color("#5B3F9E"), Color("#A8345E"), Color("#4C6B12")]
 
@@ -62,6 +64,7 @@ var prev_button: Button
 var hint_button: Button
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     reduced_motion = _load_reduced_motion()
     motion.reduced_motion = reduced_motion
@@ -147,6 +150,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -163,7 +167,7 @@ func _build_ui() -> void:
     margin.add_child(column)
     column.add_child(_label("NUMBERLINK PATHS / CONNECTION", 16, ACCENT))
     column.add_child(_label("Join every pair.", 28))
-    column.add_child(_label("Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.", 16))
+    column.add_child(_label("Join each pair of matching numbers with one path that moves up, down, left or right. Cover every square. Paths never split, cross themselves or share a square.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, MUTED)
@@ -176,16 +180,24 @@ func _build_ui() -> void:
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 4)
-    grid.add_theme_constant_override("v_separation", 4)
-    centered.add_child(grid)
+    grid.add_theme_constant_override("h_separation", GAP)
+    grid.add_theme_constant_override("v_separation", GAP)
+    # The board is a soft plate; routes are drawn on it, so empty squares show as white tiles.
+    var plate := PanelContainer.new()
+    plate.add_theme_stylebox_override("panel", _box(SOFT, SOFT, 0, true))
+    centered.add_child(plate)
+    var plate_pad := MarginContainer.new()
+    for kv in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+        plate_pad.add_theme_constant_override(kv, 8)
+    plate.add_child(plate_pad)
+    plate_pad.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     status_label = _label("", 16)
     column.add_child(status_label)
     info_label = _label("", 16, INK)
     column.add_child(info_label)
-    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed.", 16))
+    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Each pair's two matching numbers are fixed.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -222,21 +234,37 @@ func _build_palette() -> void:
     for old in palette_row.get_children():
         palette_row.remove_child(old)
         old.queue_free()
+    palette_row.alignment = BoxContainer.ALIGNMENT_CENTER
     for colour in range(1, Rules.pair_count(level) + 1):
         var chip := Button.new()
         chip.text = tr("Pen %d") % colour
-        chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        chip.custom_minimum_size = Vector2(0, 54)
+        chip.custom_minimum_size = Vector2(88, CHIP_HEIGHT)
         chip.add_theme_font_size_override("font_size", 16)
         chip.pressed.connect(_select_pen.bind(colour))
         palette_row.add_child(chip)
 
+## A compact pill: filled with its pen colour when chosen (with a check mark), outlined in
+## that colour otherwise. The check mark and the "Pen N" words carry the state without colour.
 func _chip_style(item: Button, colour: Color, selected: bool) -> void:
-    _style(item, colour, WHITE)
-    if selected:
-        var ring := _box(colour, INK, 4, true)
-        item.add_theme_stylebox_override("normal", ring)
-        item.add_theme_stylebox_override("hover", ring)
+    var fill: Color = colour if selected else WHITE
+    var edge: Color = INK if selected else colour
+    var text_colour: Color = WHITE if selected else INK
+    item.text = ("✓ " if selected else "") + item.text.trim_prefix("✓ ")
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = fill.darkened(0.08) if mode == "pressed" else fill
+        box.border_color = edge
+        box.set_border_width_all(2)
+        box.set_corner_radius_all(CHIP_HEIGHT / 2)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = SECONDARY
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(CHIP_HEIGHT / 2)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, text_colour)
 
 func _select_pen(colour: int) -> void:
     pen = colour
@@ -252,10 +280,21 @@ func _add_cell(index: int) -> void:
     var item := Button.new()
     var side: int = _cell_side(int(level["size"]))
     item.custom_minimum_size = Vector2(side, side)
-    item.add_theme_font_size_override("font_size", 21 if side >= 64 else 16)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    item.draw.connect(_draw_routes.bind(index))
     grid.add_child(item)
+    # The caption is a child label, so it draws above the route lines.
+    var caption := Label.new()
+    caption.name = "Caption"
+    caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    caption.add_theme_font_size_override("font_size", 21 if side >= 64 else 16)
+    caption.add_theme_color_override("font_outline_color", SOFT)
+    caption.add_theme_constant_override("outline_size", 4)
+    item.add_child(caption)
     cells.append(item)
 
 func _load_level() -> void:
@@ -484,14 +523,77 @@ func _refresh_daily() -> void:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
+## Endpoints show their number and a dot line; route squares show only the line.
 func _cell_caption(index: int, value: int) -> String:
-    var text: String = str(value) if value > 0 else ""
-    return text + ("\n●" if _lookup_fixed(index) else "")
+    if value > 0 and _lookup_fixed(index):
+        return str(value) + "\n●"
+    return ""
 
-func _cell_colors(index: int, value: int) -> Array:
+## Endpoints are discs in their pen colour; route squares are transparent (the line shows);
+## empty squares are white tiles. Returns [fill, border, radius, text colour].
+func _cell_look(index: int, value: int) -> Array:
+    if value > 0 and _lookup_fixed(index):
+        return [PEN_COLOURS[value - 1], PEN_COLOURS[value - 1], 40, WHITE]
     if value > 0:
-        return [PEN_COLOURS[value - 1], WHITE]
-    return [SOFT if _lookup_fixed(index) else WHITE, INK]
+        return [Color(0, 0, 0, 0), Color(0, 0, 0, 0), RADIUS, INK]
+    return [WHITE, BORDER, RADIUS, INK]
+
+## One square's box: fill, border and corner radius, with the same look in every state
+## except pressed, which darkens the fill a little.
+func _cell_style(item: Button, fill: Color, border: Color, border_width: int, radius: int) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = fill.darkened(0.08) if mode == "pressed" and fill.a > 0.0 else fill
+        box.border_color = border
+        box.set_border_width_all(border_width)
+        box.set_corner_radius_all(radius)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = SECONDARY
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(RADIUS)
+    item.add_theme_stylebox_override("focus", focus)
+
+## The route lines of one square, drawn inside the square and its gap (the neighbour
+## draws its half). Each line joins this square to a neighbour of the same pen; an
+## endpoint's line starts at its disc's edge. Even pens are hollow (a paper core), so
+## they differ from odd pens in shape as well as colour, and the endpoints keep their numbers.
+func _draw_routes(index: int) -> void:
+    var value: int = int(state["entries"][index])
+    if value <= 0:
+        return
+    var n: int = int(level["size"])
+    var item: Button = cells[index]
+    var side: float = item.size.x
+    var middle := Vector2(side, side) * 0.5
+    var reach: float = side * 0.5 + GAP * 0.5
+    var width: float = clampf(side * 0.2, 8.0, 16.0)
+    var fixed: bool = _lookup_fixed(index)
+    var starts: Array = []
+    var ends: Array = []
+    var dirs: Array = []
+    for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+        var r2: int = int(index / n) + offset.y
+        var c2: int = index % n + offset.x
+        if r2 < 0 or r2 >= n or c2 < 0 or c2 >= n:
+            continue
+        if int(state["entries"][r2 * n + c2]) != value:
+            continue
+        var dir := Vector2(offset)
+        dirs.append(dir)
+        starts.append(middle + dir * (side * 0.5 - 1.0) if fixed else middle)
+        ends.append(middle + dir * reach)
+    if not fixed and not dirs.is_empty():
+        item.draw_circle(middle, width * 0.5, PEN_COLOURS[value - 1])
+    for i in range(dirs.size()):
+        item.draw_line(starts[i], ends[i], PEN_COLOURS[value - 1], width, true)
+    if value % 2 == 0:
+        # Hollow pens: a paper-coloured core along the same lines, drawn after the outer stroke.
+        if not fixed and not dirs.is_empty():
+            item.draw_circle(middle, width * 0.2, SOFT)
+        for i in range(dirs.size()):
+            item.draw_line(starts[i], ends[i], SOFT, width * 0.4, true)
 
 func _refresh() -> void:
     var n: int = int(level["size"])
@@ -517,15 +619,23 @@ func _refresh() -> void:
         var conflict: bool = Rules.branches_at(level, state["entries"], index)
         if conflict:
             conflicts += 1
-        item.text = _cell_caption(index, value) + (" !" if conflict else "")
-        var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], conflict)
+        var caption: Label = item.get_node("Caption")
+        caption.text = _cell_caption(index, value) + (" !" if conflict else "")
+        var look: Array = _cell_look(index, value)
+        var border: Color = ERROR if conflict else look[1]
+        var border_width: int = 3 if conflict else (0 if look[1].a == 0.0 else 1)
+        _cell_style(item, look[0], border, border_width, look[2])
+        caption.add_theme_color_override("font_color", look[3])
+        caption.add_theme_constant_override("outline_size", 4 if conflict else 0)
+        caption.add_theme_color_override("font_outline_color", SOFT)
+        var spoken: String = str(value) if value > 0 else tr("empty")
         item.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(index / n) + 1, index % n + 1,
-            (tr("fixed") if fixed else tr("editable")) + " ", item.text.replace("\n", " "),
+            (tr("fixed") if fixed else tr("editable")) + " ", spoken,
             (", " + tr("branch conflict")) if conflict else ""]
+        item.queue_redraw()
         item.accessibility_description = (
-            tr("Fixed endpoint, cannot change") if fixed else
+            tr("Fixed number, cannot change") if fixed else
             tr("Tap to paint with the selected pen; tap again with the same pen to clear"))
     for i in range(palette_row.get_child_count()):
         var chip: Button = palette_row.get_child(i)
@@ -535,8 +645,9 @@ func _refresh() -> void:
     info_label.text = tr("Pen %d selected. Changes are reversible.") % pen
     var solved: bool = Rules.complete(level, state["entries"])
     status_label.text = Rules.status(level, state["entries"])
-    if solved and HintLog.used(_level_key()) > 0:
-        status_label.text += " " + HintLog.solved_note(_level_key())
+    if solved:
+        # "Solved" is said once: the hint count when hints were used, otherwise a plain "Solved.".
+        status_label.text += " " + (HintLog.solved_note(_level_key()) if HintLog.used(_level_key()) > 0 else tr("Solved."))
     if solved and solve_note != "":
         status_label.text += " " + solve_note
     status_label.add_theme_color_override("font_color", ERROR if conflicts > 0 else INK)

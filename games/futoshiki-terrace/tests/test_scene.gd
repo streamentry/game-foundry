@@ -36,7 +36,7 @@ func _run() -> void:
     expect(app.next_button.disabled, "unsolved puzzle cannot advance")
     expect(app.cells.size() == 16 and app.selected == _first_open(app.level), "4x4 inequality grid is interactive")
     expect(app.cells[0].custom_minimum_size.y >= 48, "large digit cells")
-    expect(app.inspector.text.contains("possible:"), "inequality inspector visible")
+    expect(app.inspector.text.length() > 0 and not app.inspector.text.contains("Row ") and not app.inspector.text.contains("\n"), "inequality inspector shows one plain sentence")
     var open_cell: int = _first_open(app.level)
     app._select(open_cell)
     app._enter(3)

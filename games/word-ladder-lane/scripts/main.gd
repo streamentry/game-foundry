@@ -27,6 +27,7 @@ const ACCENT_INK:Color=Color("#2E1A0B")
 const SUCCESS:Color=Color("#2F6B2A")
 const SECONDARY:Color=Color("#84592F")
 const TILE_SIZE:Vector2=Vector2(64,68)
+const CAPTION_WIDTH:float=100.0 # room for "STEP 10" at Larger text
 
 var state:Dictionary={}
 ## The saved journey while today's board is open (empty otherwise). The journey is
@@ -58,6 +59,7 @@ var undo_button:Button
 var hint_button:Button
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     bold=FontVariation.new()
     bold.base_font=ThemeDB.fallback_font
@@ -139,15 +141,18 @@ func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     shape.set_corner_radius_all(12)
     shape.set_border_width_all(2 if (changed or empty) else 0)
     shape.border_color=ACCENT_INK if changed else INK_MUTED
-    shape.shadow_size=3
-    shape.shadow_color=Color(0,0,0,0.25)
-    shape.shadow_offset=Vector2(0,2)
+    # An empty step is an inset slot: no lift, no letter, only the frame.
+    if not empty:
+        shape.shadow_size=3
+        shape.shadow_color=Color(0,0,0,0.25)
+        shape.shadow_offset=Vector2(0,2)
     tile.add_theme_stylebox_override("panel",shape)
-    var glyph:=_label(letter if not empty else "_",34,ACCENT_INK if changed else (INK_MUTED if empty else INK),true)
-    glyph.autowrap_mode=TextServer.AUTOWRAP_OFF
-    glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    tile.add_child(glyph)
+    if not empty:
+        var glyph:=_label(letter,34,ACCENT_INK if changed else INK,true)
+        glyph.autowrap_mode=TextServer.AUTOWRAP_OFF
+        glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+        tile.add_child(glyph)
     return tile
 
 ## Adds one captioned word row to the ladder and returns its four tiles.
@@ -156,12 +161,14 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
     var tag:=_label(caption,16,SURFACE_ALT,true)
-    tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    # Fixed caption column: GOAL, START and "STEP 10" never wrap or sit under the tiles.
+    tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+    tag.custom_minimum_size=Vector2(CAPTION_WIDTH,0)
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     row.add_child(tag)
     var tiles:Array=[]
     for i in range(4):
-        var letter:String=word.substr(i,1) if not empty else "_"
+        var letter:String=word.substr(i,1) if not empty else ""
         var changed:bool=not empty and not previous.is_empty() and previous[i]!=word[i]
         var tile:=_tile(letter,changed,empty)
         row.add_child(tile)
@@ -177,6 +184,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -465,7 +473,7 @@ func _refresh()->void:
             previous=word
         else:
             ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
-    guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
+    guidance.text=tr("%d of %d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
     var allowed:Array=Rules.options(level,state["entries"])
     for id in allowed:
         var label:String=str(level["words"][int(id)-1])

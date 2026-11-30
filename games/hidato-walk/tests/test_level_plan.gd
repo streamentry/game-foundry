@@ -2,8 +2,8 @@ extends SceneTree
 ## Idea schedule (L5 introduce, test, combine; G6 ideas keep arriving). Walks boards 1..COUNT
 ## in order and checks the tags computed from each board's data by level_plan.gd.
 ## (a) board 1 has the fewest idea tags, (b) each board adds at most one tag not seen before,
-## (c) new ideas arrive at most 12 boards apart, the first within 12 boards, and the last one
-## at or after board COUNT - 12, (d) every tag has a name in IDEA_NAMES.
+## (c) new ideas arrive at most 12 boards apart, the first on board 2 or 3 (QA H4), and the
+## last one at or after board COUNT - 12, (d) every tag has a name in IDEA_NAMES.
 const Factory = preload("res://scripts/level_factory.gd")
 const LevelPlan = preload("res://scripts/level_plan.gd")
 
@@ -52,6 +52,9 @@ func _initialize() -> void:
     expect(introductions.size() > 0, "some idea is introduced")
     if introductions.size() > 0:
         expect(int(introductions[0][0]) <= MAX_GAP, "the first new idea arrives by board %d" % MAX_GAP)
+        # H4: the first new idea comes on board 2 or 3, right after the plain opening board.
+        expect(int(introductions[0][0]) in [2, 3],
+            "the first new idea arrives on board 2 or 3 (board %d)" % introductions[0][0])
         for k in range(1, introductions.size()):
             var gap: int = int(introductions[k][0]) - int(introductions[k - 1][0])
             expect(gap <= MAX_GAP, "gap before board %d is %d (max %d)" % [introductions[k][0], gap, MAX_GAP])

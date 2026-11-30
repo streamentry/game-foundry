@@ -43,7 +43,7 @@ Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFD
 - accent on surface 4.99:1 (kicker text)
 - focus on bg 5.51:1; rule on surface 3.20:1 (non-text border, meets 3:1)
 
-**State is never color-only:** a given is a 2 px ink border, a locked control and the word "fixed" in its caption (`2 fixed`); the selected cell gets a 3 px accent border; room edges are 3 px where a room ends and 1 px between squares of the same room, so room shapes read without colour; room tints are also named by the letter in each caption; conflict and solved are carried by status text ("Duplicate room digit...", "Complete!"), not only by the status color.
+**State is never color-only:** rooms are drawn as a floor plan. Walls are ink: 3 px on each side where a room ends (6 px where two rooms meet), 1 px between squares of the same room, and no gap between squares; room shape reads in grayscale. A given has a 3 px frame on every side and a bold numeral, so it reads without a word. The selected cell gets a 3 px accent border. Each room's letter (A, B, ...) is drawn in its first square in reading order, top-left, 16 px, `ink` on the room tint (8.8 to 10.4 : 1), so the hint and info copy can point to it on the board. The letter is also in the cell's accessibility name and the inspector line. The pale room tints are not the signal: the 3 px walls carry the room shape, so the rooms stay distinct in grayscale. Conflict and solved are carried by status text ("A room repeats a number, or two equal numbers are too close.", "Complete!"), not only by the status color.
 
 ## 3. Typography scale
 
@@ -58,19 +58,19 @@ The default theme font is used with no custom font files (regular weight).
 | Info line (selected room) | 14 |
 | Helper and footnote | 13 to 14 |
 | Button label | 16 |
-| Cell caption (value, then room letter and size) | 17 |
+| Cell caption (digit, or nothing when empty; givens bold) | 17 |
 
 ## 4. Spacing and layout
 
 - Base unit 4 px. Screen gutters 16 px left and right; top 20 px; bottom 24 px.
-- Column separation 12 px; keypad gap 7 px; action row gap 8 px; cell gap 4 px.
+- Column separation 12 px; keypad gap 7 px; action row gap 8 px; no gap between cells (rooms are divided by walls).
 - Cells 76 × 76 px (4 × 4 board). Buttons at least 54 px high (above the 48 px minimum).
 - Layout is a vertical scroll on short screens; nothing is shrunk to fit.
 - Verified at 414 × 896 logical px (portrait, with 1242 × 2688 store-scale capture).
 
 ## 5. Components
 
-- **Board cell:** room-tint background, 12 px corner, `rule` border with room edges: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. Given: `ink` border at least 2 px, disabled, keeps tint, caption says "fixed". Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
+- **Board cell:** room-tint background, 12 px corner, `ink` border with room walls: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. The room's first square (reading order) carries the room letter in its top-left corner. Given: `ink` border 3 px on every side, bold numeral, disabled, keeps tint, no word. Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
 - **Keypad digits 1 to 4 (primary):** `accent` fill, `accent_ink` label, 12 px corners, raised 4 px shadow (ink at 22 %). Hover +6 % lightness; pressed −8 % lightness with the shadow removed; focus ring; disabled blends 45 % toward `bg`.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` label, 1 px `rule` border, no shadow. Same hover, pressed, focus and disabled rules.
 - **Next puzzle (primary):** as keypad primary; disabled until the current board is solved.
@@ -84,7 +84,7 @@ The default theme font is used with no custom font files (regular weight).
 | --- | --- |
 | Idle | Room tint, rule border |
 | Selected | 3 px accent border, info line names room and size |
-| Related / peer | Same room letter in the caption; no extra highlight (kept minimal) |
+| Related / peer | The room's walls show its shape; no extra highlight (kept minimal) |
 | Conflict | `error` status text; the entered square shakes once (not persistent) |
 | Completed room | Sweep of that room's squares with `glow` |
 | Solved | Status "Complete!" in `success`, sweep of all squares, celebration burst, Next unlocked |
@@ -116,7 +116,7 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** touch targets at least 54 px; each cell has a row, column, fixed-or-editable and value accessibility name; focus rings on all controls; status conveyed by text as well as color; motion toggle present; no timer; no color-only state. Still to verify on device: VoiceOver and TalkBack reading order, 200% text scale, safe areas.
 - **Icon:** keep the navy-to-blue field, cream tiles and light-blue rings from `icon.png`. Any screenshot should use the same palette.
-- **Screenshots:** 01 (puzzle start with room letters and sizes), 02 (after taps, a room selected), then a completed room and the solved screen once a board is solved on a real device.
+- **Screenshots:** 01 (puzzle start with room walls and bold givens), 02 (after taps, a room selected), then a completed room and the solved screen once a board is solved on a real device.
 
 ## 10. QA checklist
 
@@ -149,11 +149,11 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 
 ```
  read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
- (room letters   (tap a       (keypad 1-4,       (status line,   (Complete!,      (Next puzzle,
-  and sizes,      square;      Erase, Undo,       room sweep,     badge line,      or Today's
-  thick room      inspector    Restart, Hint      shake on a      sweep of all     board)
-  edges, givens   names the    twice)             conflict)       squares)
-  marked fixed)   room)
+ (room walls,    (tap a       (keypad 1-4,       (status line,   (Complete!,      (Next puzzle,
+  bold givens,    square;      Erase, Undo,       room sweep,     badge line,      or Today's
+  no room codes) inspector    Restart, Hint      shake on a      sweep of all     board)
+                 names the    twice)             conflict)       squares)
+                 room)
    ^                                                                                  |
    '----------------------------------------------------------------------------------'
 ```
@@ -164,20 +164,23 @@ All 100 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has 
 solution under the full rules (exhaustive count in `tools/levelgen/ripple-rooms.py`; `test_levels.gd`
 re-checks the structure and the reference answer). The generator is the source of truth:
 `python3 tools/levelgen/ripple-rooms.py --write` rebuilds `scripts/level_data.gd` deterministically
-(seed 20261129) and runs the plan, breather, uniqueness and symmetry checks before writing.
+(seed 20261202) and runs the plan, breather, uniqueness and symmetry checks before writing.
 
 | Boards | Givens per board | Rooms per board | Solver score |
 | --- | --- | --- | --- |
-| 1–10 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 19–34 |
-| 11–20 | 6–8 (avg 7.0) | 6–6 (avg 6.0) | 20–61 |
-| 21–30 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 21–52 |
-| 31–40 | 4–8 (avg 5.9) | 6–6 (avg 6.0) | 21–45 |
-| 41–50 | 4–5 (avg 4.7) | 5–6 (avg 5.5) | 24–65 |
-| 51–60 | 2–5 (avg 3.5) | 5–6 (avg 5.3) | 32–129 |
-| 61–70 | 3–4 (avg 3.5) | 4–6 (avg 5.1) | 20–260 |
-| 71–80 | 0–4 (avg 2.5) | 5–5 (avg 5.0) | 33–638 |
-| 81–90 | 0–4 (avg 2.9) | 5–6 (avg 5.2) | 29–226 |
-| 91–100 | 3–4 (avg 3.3) | 4–6 (avg 5.1) | 34–406 |
+| 1–10 | 6–8 (avg 7.0) | 6–6 (avg 6.0) | 20–50 |
+| 11–20 | 6–8 (avg 7.5) | 6–6 (avg 6.0) | 20–45 |
+| 21–30 | 6–8 (avg 7.3) | 6–6 (avg 6.0) | 24–56 |
+| 31–40 | 4–8 (avg 5.3) | 6–6 (avg 6.0) | 22–66 |
+| 41–50 | 4–5 (avg 4.8) | 5–6 (avg 5.4) | 25–147 |
+| 51–60 | 2–5 (avg 3.8) | 5–6 (avg 5.1) | 31–195 |
+| 61–70 | 2–5 (avg 3.1) | 5–6 (avg 5.3) | 20–247 |
+| 71–80 | 0–5 (avg 2.7) | 5–6 (avg 5.2) | 31–309 |
+| 81–90 | 0–4 (avg 2.6) | 4–6 (avg 5.0) | 29–256 |
+| 91–100 | 2–5 (avg 3.1) | 4–6 (avg 5.0) | 73–369 |
+
+Boards are placed inside this plan by the generator's ordering step (`ramp_reorder`), so the decade
+ranges above describe the shipped order, not the build order.
 
 **Core (board 1).** The room rule (1 through the room size, once each) and the distance rule (two
 equal numbers in one row or column need more than k squares between them), on rooms of 2 and 3
@@ -188,16 +191,17 @@ are taught together as one idea.
 its rooms and givens. Each idea arrives on the board right after a breather, is required on that
 board and the next two (test), and is then mixed with earlier ideas. `tests/test_level_plan.gd`
 checks that board 1 has the fewest tags, each board adds at most one new tag, gaps between new ideas
-are at most 12 boards, the last idea lands at board 88 or later, and every tag has a name.
+are at most 12 boards, the last idea lands at board 88 or later, the first new idea is on board 2
+or 3 (H4: the first "aha" comes at once), and every tag has a name.
 
 | Board | Idea | Meaning |
 | --- | --- | --- |
-| 10 | `room4` | a room of four squares |
-| 19 | `clue4` | a given digit 4 |
-| 28 | `double4` | two or more rooms of four squares |
-| 37 | `sparse` | five or fewer given digits |
-| 46 | `few_rooms` | five or fewer rooms |
-| 55 | `very_sparse` | three or fewer given digits |
+| 2 | `room4` | a room of four squares |
+| 12 | `clue4` | a given digit 4 |
+| 23 | `double4` | two or more rooms of four squares |
+| 34 | `sparse` | five or fewer given digits |
+| 45 | `few_rooms` | five or fewer rooms |
+| 56 | `very_sparse` | three or fewer given digits |
 | 67 | `triple4` | three or more rooms of four squares |
 | 79 | `no_givens` | no given digits: the board starts empty |
 | 91 | `corner` | a given digit in a corner square |
@@ -209,7 +213,7 @@ layout has a unique ripple solution. A straight four-square room was dropped for
 placements of a row-major backtracking search (capped at 5,000), and `tests/test_breathers.gd`
 recomputes it. Boards 9, 18, …, 99 take the easiest board of their pool; each scores below the
 mean of the four boards before it and below the board after it (the generator keeps the board
-after a breather harder). Breathers (board: nodes): 9 (20), 18 (20), 27 (21), 36 (21), 45 (24), 54 (32), 63 (20), 72 (33), 81 (29), 90 (46), 99 (34). Board 1 scores 19. Between
+after a breather harder). Breathers (board: nodes): 9 (20), 18 (26), 27 (30), 36 (22), 45 (25), 54 (35), 63 (48), 72 (77), 81 (29), 90 (71), 99 (83). Board 1 scores 20. Between
 breathers the pick rises from the 20th to the 80th percentile of a 12-board pool.
 
 **Names.** 100 names, all distinct (asserted by the generator and `test_levels.gd`).

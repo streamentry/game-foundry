@@ -10,31 +10,34 @@ Akari Evening is an original Light Up / Akari puzzle for competent adults: place
 
 ## 2. Color tokens
 
-Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp gold `#FCD454`) so the frame reads as the same evening as the icon, while staying light for legibility.
+Palette is a dusk room lit by one lamp: the frame is night ink, unlit squares are dim slate, and the lamps glow candle gold `#F1DFA6`, so the screen reads as the same evening as the icon (night navy, amber, lamp gold). Walls are paper blocks, so the four things on the board (wall, lamp, lit, dark) differ in shape and value, not only hue.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F6F1E3` | Frame background (paper) |
-| `surface` | `#FFFFFF` | Open white squares, secondary panels |
-| `surface_alt` | `#F1DFA6` | Squares lit by a lamp (pale candle gold); secondary buttons |
-| `ink` | `#15034C` | Rules, numbers, wall squares, text |
-| `ink_muted` | `#4A4670` | Explanations, captions, progress hints |
-| `accent` | `#AD7B3C` | Primary button fill, active border, focus-adjacent emphasis |
-| `accent_ink` | `#15034C` | Text on accent |
-| `lamp` | `#FCD454` | Filled lamp square |
-| `success` | `#1F6B45` | Solved status text (always with a check mark ✓) |
-| `error` | `#A3262E` | Violation status text (always with a warning sign ⚠ and text) |
-| `focus` | `#15034C` | 3 px keyboard focus ring |
-| `disabled_bg` | `#E4DCC7` | Disabled buttons |
+| `bg` | `#1C1A2B` | Frame background (dusk ink) |
+| `well` | `#15132A` | Board well behind the grid, a darker inset |
+| `surface` | `#2F3347` | Unlit open squares (dim slate); secondary buttons |
+| `lit` | `#696763` | Squares lit by a lamp, no lamp on them (slate with candle gold mixed in) |
+| `lamp` | `#F1DFA6` | Lamp square (candle gold), drawn with a ☀ and a gold halo |
+| `wall` | `#F6F1E3` | Wall block (paper), number in `ink` |
+| `ink` | `#1C1A2B` | Text on light fills (lamp, wall, accent, disabled wall number) |
+| `paper` | `#F6F1E3` | Text on dark (rules, title, status, numbers on slate) |
+| `ink_muted` | `#C9C2D9` | Captions, progress hints, cross-note glyph, disabled labels |
+| `accent` | `#AD7B3C` | Primary button fill, hint status text, active border |
+| `accent_ink` | `#1C1A2B` | Text on accent |
+| `success` | `#9BE3B9` | Solved status text (always with a check mark ✓) |
+| `error` | `#F5A8A2` | Violation status text (always with a warning sign ⚠ and text) |
+| `focus` | `#F6F1E3` | 3 px keyboard focus ring |
+| `disabled_bg` | `#3A3E52` | Disabled buttons (label `ink_muted`) |
 
 **Contrast (WCAG 2.x, computed):**
-- `ink` on `surface`: **18.27:1**; `ink` on `bg`: 16.19:1; `ink` on `surface_alt`: 13.79:1
-- `accent_ink` on `accent`: **4.94:1**
-- `error` on `surface`: **7.31:1** (`error` on `bg`: 6.48:1)
-- `success` on `surface`: 6.47:1; `ink_muted` on `bg`: 7.75:1
-- `focus` on `bg`: 16.19:1; `accent` on `bg`: 3.28:1 (non-text, used only as a border)
+- `paper` on `bg`: about 15.8:1; `paper` on `surface`: about 11.4:1; `paper` on `lit`: about 5.2:1
+- `ink` on `lamp`: about 13.6:1; `ink` on `wall`: about 15.3:1; `accent_ink` on `accent`: about 4.8:1
+- `ink_muted` on `surface`: about 6.7:1; `ink_muted` on `disabled_bg`: about 6:1
+- `success` on `bg`: about 10:1; `error` on `bg`: about 8.4:1; `accent` on `bg`: about 4.7:1
+- `focus` on `bg`: about 15.8:1 (the ring is non-text, still at 3:1 or more)
 
-**State is never color-only.** Lamp = ☀ glyph plus fill; cross note = × glyph; wall = fixed number on ink; lit with no lamp = pale fill plus a • dot (dark = no mark), and the progress text counts lit squares; solved = ✓ text; violation = ⚠ text; focus = thick ring.
+**State is never color-only.** Lamp = ☀ glyph on a gold square with a halo; cross note = × glyph; wall = solid paper block with its number; lit with no lamp = warm square with a • dot and a faint halo (dark = slate, no mark), and the progress text counts lit squares; solved = ✓ text; violation = ⚠ text; focus = thick ring. In grayscale the lamp and wall are the two light shapes, told apart by their glyph and number.
 
 ## 3. Typography scale
 
@@ -61,22 +64,22 @@ Fallback Godot font; no custom font shipped.
 
 ## 5. Components
 
-- **Board cell (open):** `surface` fill, 11 px corner, 1 px `#C0CBC4`-equivalent border (`ink` at 25 % alpha). Normal → hover: fill lightens 8 % toward white; pressed: fill darkens 8 % toward `ink` (no raised shadow) plus the press dip; focus: 3 px `focus` ring; disabled: the cell keeps its own fill (walls never change colour).
-- **Lit cell (no lamp):** `surface_alt` fill, same border, with a • dot; the progress text counts lit squares.
-- **Lamp cell:** `lamp` fill, ☀ glyph in `ink`, 2 px `ink` border.
+- **Board cell (open):** `surface` fill, 11 px corner, 1 px border (`paper` at 25 % alpha). The board sits on a `well` inset with 14 px corners. Normal → hover: fill lightens 8 % toward white; pressed: fill darkens 8 % toward `ink` (no raised shadow) plus the press dip; focus: 3 px `focus` ring; disabled: the cell keeps its own fill (walls never change colour).
+- **Lit cell (no lamp):** `lit` fill, same border, a `paper` • dot and a faint `lamp` halo (`lamp` at 35 % alpha); the progress text counts lit squares.
+- **Lamp cell:** `lamp` fill, ☀ glyph in `ink`, a `lamp` halo at 70 % alpha.
 - **Cross note cell:** `surface` fill, × glyph in `ink_muted`.
-- **Wall cell (fixed):** `ink` fill, white number, disabled (not tappable), no focus ring.
+- **Wall cell (fixed):** `wall` fill, `ink` number, disabled (not tappable), no focus ring.
 - **Primary button (Next):** `accent` fill, `accent_ink` label; normal, hover +6 % lighter, pressed −8 % darker with 1 px lower offset, focus 3 px `focus` ring, disabled `disabled_bg` with `ink_muted` label. Raised: `shadow_size` 3, `shadow_color` `ink` at 18 %.
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label; same state rules as primary.
-- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed above the action row.
+- **Secondary button (Undo, Restart, Previous, Copy):** `surface` fill, `paper` label; same state rules as primary.
+- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed above the action row.
 - **Panels:** the status block is a `surface` panel with 12 px corners and `shadow_size` 2.
 - **Status banner:** a text line in the panel; `success` with ✓ when solved, `error` with ⚠ when a rule is violated, `ink` otherwise.
 
 ## 6. States
 
-- **Idle:** open squares white; lit squares pale gold.
+- **Idle:** open squares slate; lit squares warm; lamps gold.
 - **Selected (pressed/tapped):** the square dips to 92 % scale for 90 ms.
-- **Related / peer highlight:** every lit square (the lamp's reach) is pale gold, the same signal lamps use.
+- **Related / peer highlight:** every lit square (the lamp's reach) takes the warm `lit` fill with the gold halo, the same signal lamps use.
 - **Conflict:** the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
 - **Completed group:** not used; Akari has no row or column completion rule.
 - **Hint:** the Hint button (disabled once solved) outlines one square with the 3 px accent border and writes the reason in the status line. It never places a lamp. Any move clears it. Two rules only: a numbered wall that needs every open neighbour that can still take a lamp (that square must hold a lamp), and a numbered wall already at its count (its other open neighbours must stay dark). Cross notes are ignored by the rules, so hints stay sound whatever the player noted. If neither rule applies, the status says so.

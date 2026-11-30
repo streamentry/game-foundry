@@ -80,6 +80,7 @@ var reduce_toggle: CheckButton
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -250,6 +251,7 @@ func _build_ui() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -351,7 +353,7 @@ func _build_ui() -> void:
     feedback = _label("", 16, INK_MUTED, true)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Tap a light square. The Compass lists the digits that can still satisfy each crossing sum. A digit listed under Both sums passes both LOCAL constraints; it is not a revealed solution.", 16, INK_MUTED))
+    column.add_child(_label("Tap a light square. The Compass lists the digits that still fit each sum that crosses it. A digit under Both sums fits both of them, but it is not the answer given away.", 16, INK_MUTED))
 
 
 func _clue_description(index: int) -> Dictionary:

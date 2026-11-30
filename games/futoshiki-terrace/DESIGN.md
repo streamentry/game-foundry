@@ -14,8 +14,9 @@ the palette with a short burst of soft tiles.
 ## 2. Color tokens
 
 The palette is drawn from the icon: its deep olive ground (`#202F03`), gold trim (`#DAB047`) and
-ivory squares (`#F9EFCF`). Paper is the ivory family; accent is the icon's moss, pushed lighter so the
-text on it reads well.
+ivory squares (`#F9EFCF`). The terrace point of view is a dark olive header band over ivory paper,
+with the board set on a stone slab: ivory tiles, moss chevrons in the gaps, and fixed clues in a heavier
+tile with a serif numeral. Accent is the icon's moss, pushed lighter so the text on it reads well.
 
 | Token | Hex | Use |
 | --- | --- | --- |
@@ -27,12 +28,17 @@ text on it reads well.
 | `accent` | `#3F5A17` | Primary buttons, selected-cell border, solved tiles |
 | `accent_ink` | `#FFFFFF` | Text on `accent` |
 | `pale` | `#E3E9C8` | Secondary buttons, selected cell fill |
-| `gold` | `#DAB047` | Terrace sweep glow, solved burst |
+| `gold` | `#DAB047` | Terrace sweep glow, solved burst, kicker on `band` |
+| `band` | `#26350F` | Header band behind the kicker and headline (ivory text on it) |
+| `stone` | `#D8CFB4` | Board slab behind the tiles; the gaps show stone |
+| `stone_edge` | `#B9AE8E` | 2 px slab edge |
+| `moss` | `#4E7A22` | Chevron fill while the relation is still open |
+| `moss_edge` | `#22380C` | Chevron outline while open |
 | `success` | `#2F6018` | Solved status text (always with the words "solved" or a check) |
 | `error` | `#9E3E40` | Conflict status text and conflict icon |
 | `focus` | `#3F5A17` | 3 px focus ring on every control |
 | `chevron_ok` | `#1B3A0C` | Inequality chevron edge when satisfied |
-| `chevron_open` | `#6E5414` | Inequality chevron edge while still open |
+| `chevron_open` | `#22380C` | Chevron outline while open (same as `moss_edge`) |
 
 **Contrast (WCAG 2.x, computed):** `ink`/`surface` 13.67:1 · `ink`/`bg` 12.65:1 · `ink`/`surface_alt`
 10.63:1 · `accent_ink`/`accent` 7.82:1 · `error`/`surface` 6.29:1 · `success`/`bg` 6.67:1 ·
@@ -48,7 +54,8 @@ disabled state, not only by tint. Chevron states differ by shape as well as colo
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
 | Kicker | 12 px | regular | Uppercase, `accent` |
-| Title | 27 px | bold (system) | "Every number has its place." |
+| Title | 28 px | bold serif (`Georgia`, `Noto Serif`, `serif` fallbacks) | "Every number has its place." on `band` |
+| Fixed clue digit | 19 px | bold serif (same family) | Fixed clues only |
 | Heading (terrace name) | 16 px | bold | Board title |
 | Body / instructions | 15 px | regular | Line height default |
 | Button label | 17 px | semi-bold | Min height 54 px |
@@ -69,14 +76,15 @@ Font: system default. Text scales with the system setting; no fixed-height text 
 
 ## 5. Components
 
+- **Board slab:** `stone` panel, 2 px `stone_edge` border, 16 px radius, 14 px inset; the 4 × 4 board sits in it.
 - **Board cell (editable):** `surface` fill, 1 px `#B5C3AC` border, radius 12 px. Digit in `ink` only. Each inequality is a
   chevron centred in the gap between its two cells, pointing toward the smaller number. Three states, told apart by
-  shape as well as colour: solid gold while unknown; solid `success` with a pale centre line when satisfied; a
+  shape as well as colour: solid `moss` while unknown; solid `success` with a pale centre line when satisfied; a
   dashed `error` stroke when broken (status text still states the conflict).
   Cell tooltips and accessibility descriptions list the relations in words.
   - normal: as above · hover: unchanged fill with border `accent` · pressed: fill `pale` · focus: 3 px
-    `focus` ring · disabled (fixed): `surface_alt` fill with a 2 px `ink` frame (the frame, not the tint, marks
-    a clue against a player digit), not tappable.
+    `focus` ring · disabled (fixed): `surface_alt` fill with a 3 px `ink` frame and a bold serif numeral
+    (the heavier tile and the numeral, not the tint, mark a clue against a player digit), not tappable.
 - **Board cell (selected):** `pale` fill, 3 px `accent` border.
 - **Digit keypad (1 2 3 4):** primary buttons, `accent` fill, `accent_ink` text, radius 12 px,
   `shadow_size` 4 px, `shadow_color` black 12%. Hover `#2E4410`; pressed `#243610`; focus ring 3 px
@@ -92,8 +100,8 @@ Font: system default. Text scales with the system setting; no fixed-height text 
 ## 6. States
 
 - **Idle:** all editable cells `surface`; no selection highlight until a cell is tapped.
-- **Selected:** `pale` fill, 3 px `accent` border; inspector lists possible digits.
-- **Related / peer:** the inspector lists each inequality touching the selected cell, in text.
+- **Selected:** `pale` fill, 3 px `accent` border; the one-line inspector under the board says which digits can go here ("This square can be 2 or 3.").
+- **Related / peer:** the selected cell's screen-reader description lists each inequality touching it, with row and column (no coordinates on screen). Empty cells show no mark.
 - **Conflict:** the entered cell shakes; status says "A repeated number or inequality contradicts the rules."
 - **Completed group (row/column):** a gold sweep runs across that group; it stays in its normal fill.
 - **Solved:** the sweep runs across all 16 cells, then a burst of 22 soft tiles in `accent`, `success`
@@ -198,8 +206,8 @@ One hundred authored boards, read from `scripts/level_factory.gd`. Every board i
 | Board | New idea | Used again on | What it adds |
 | --- | --- | --- | --- |
 | 1 (Copper Arch) | `chevron_h` | 2, 3 | a horizontal chevron (a < or > sign between two cells in a row) |
-| 8 (Gull Harbor) | `chevron_v` | 9, 10 | a vertical chevron (a < or > sign between two cells in a column) |
-| 16 (Larkspur Row) | `corner_given` | 17, 18 | a fixed number in a corner square |
+| 2 (Hollow Wren) | `chevron_v` | 3, 4 | a vertical chevron (a < or > sign between two cells in a column) |
+| 14 (Silver Weir) | `corner_given` | 15, 16 | a fixed number in a corner square |
 | 24 (Crow Bridge) | `few_chevrons` | 25, 26 | five or fewer chevrons on the board |
 | 32 (Maple Crossing) | `chain` | 33, 34 | two chevrons in a chain (x < m < z, or x > m > z) |
 | 40 (Garnet Yard) | `more_givens` | 41, 42 | three or more fixed numbers |
@@ -208,29 +216,29 @@ One hundred authored boards, read from `scripts/level_factory.gd`. Every board i
 | 76 (Pippin Lane) | `boxed_cell` | 77, 78 | a middle square with a chevron on all four sides |
 | 88 (Hazel Rise) | `many_chevrons` | 89, 90 | ten or more chevrons on the board |
 
-The ten ideas are a horizontal and a vertical chevron, a fixed number in a corner, fewer or more chevrons, a chain of two chevrons, three or more fixed numbers, a chevron that forces a 1 or a 4 from a neighbouring fixed number, no fixed numbers, and a middle square with chevrons on all four sides. Each new idea arrives within 12 boards of the last (gaps of 7 to 12), and the last one arrives at board 88, so ideas keep coming to the end. Rules and the solver are unchanged; no new rule was added.
+The ten ideas are a horizontal and a vertical chevron, a fixed number in a corner, fewer or more chevrons, a chain of two chevrons, three or more fixed numbers, a chevron that forces a 1 or a 4 from a neighbouring fixed number, no fixed numbers, and a middle square with chevrons on all four sides. The first new idea, a vertical chevron, arrives on board 2: the gentlest step from the core rule, since it is the same sign as the horizontal chevron of board 1, turned to a column. Each new idea arrives within 12 boards of the last (gaps of 8 to 12 from board 2 on), and the last one arrives at board 88, so ideas keep coming to the end. Rules and the solver are unchanged; no new rule was added.
 
 **Difficulty score (solver effort).** `effort(level)` counts the search nodes of a backtracking solver over the whole board: cells in row-major order, digits 1 to 4 tried in order, every try counted (including tries rejected by a given, a repeated digit in the row or column, or an inequality whose other end is already filled). It stops only when the search ends, so it measures effort, not a clue count. `tests/test_breathers.gd` computes the same score in GDScript and prints it. The generator picks, for each board, the unseen candidate whose score is nearest a smooth curve from about 200 (board 1 near 115) to about 3,000 (board 100), so the scores rise with the board number.
 
-**Order rules.** Board 1 is among the 3 easiest: its score is 140, and the other two of the three easiest are boards 18 and 9 (scores 208 and 212). Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers: each scores below the average of the 4 boards before it and below the board after it, so each window (8–10, 17–19, …, 98–100) holds one.
+**Order rules.** Board 1 is among the 3 easiest: its score is 128, and the other two of the three easiest are boards 9 and 6 (scores 160 and 196). Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers: each scores below the average of the 4 boards before it and below the board after it, so each window (8–10, 17–19, …, 98–100) holds one.
 
 **Breathers** (scores from `effort`):
 
 | Breather board | Score | Average of 4 before | Next board (score) |
 | --- | --- | --- | --- |
-| 9 (Thimble Yard) | 212 | 235 | 10 (Moss Stair, 272) |
-| 18 (Plum Garden) | 208 | 289 | 19 (Marble Quay, 340) |
-| 27 (Bell Tower) | 256 | 393 | 28 (Juniper Lane, 432) |
-| 36 (Iris Terrace) | 344 | 489 | 37 (Ferry Steps, 520) |
-| 45 (Ochre Bridge) | 428 | 619 | 46 (Sundial Row, 680) |
-| 54 (Orchard Crown) | 552 | 784 | 55 (Willow Court, 900) |
-| 63 (Cask Yard) | 700 | 1010 | 64 (Dapple Lane, 1140) |
-| 72 (Lilac Steps) | 916 | 1286 | 73 (Marsh Hall, 1416) |
-| 81 (Umber Stair) | 1180 | 1499 | 82 (Vale Gate, 1804) |
-| 90 (Kettle Green) | 1540 | 2155 | 91 (Sparrow Mill, 2312) |
-| 99 (Wagtail Steps) | 1920 | 2740 | 100 (Feather Court, 2960) |
+| 9 (Thimble Yard) | 160 | 247 | 10 (Moss Stair, 276) |
+| 18 (Plum Garden) | 208 | 306 | 19 (Marble Quay, 320) |
+| 27 (Bell Tower) | 256 | 373 | 28 (Juniper Lane, 432) |
+| 36 (Iris Terrace) | 336 | 482 | 37 (Ferry Steps, 524) |
+| 45 (Ochre Bridge) | 428 | 626 | 46 (Sundial Row, 696) |
+| 54 (Orchard Crown) | 544 | 804 | 55 (Willow Court, 844) |
+| 63 (Cask Yard) | 696 | 1030 | 64 (Dapple Lane, 1160) |
+| 72 (Lilac Steps) | 916 | 1305 | 73 (Marsh Hall, 1404) |
+| 81 (Umber Stair) | 1204 | 1555 | 82 (Vale Gate, 1836) |
+| 90 (Kettle Green) | 1436 | 2110 | 91 (Sparrow Mill, 2364) |
+| 99 (Wagtail Steps) | 1900 | 2677 | 100 (Feather Court, 3012) |
 
-The 100 boards hold 10 boards with 0 givens, 7 with 1, 64 with 2 and 19 with 3. Chevrons range from 4 to 12 per board. Names: 100 names, all distinct (checked by `tests/test_levels.gd`).
+The 100 boards hold 5 boards with 0 givens, 13 with 1, 60 with 2 and 22 with 3. Chevrons range from 4 to 12 per board. Names: 100 names, all distinct (checked by `tests/test_levels.gd`).
 
 ## Content runway
 
@@ -238,13 +246,13 @@ Estimates only; no solve time has been measured in play. Minutes per board are a
 
 | Givens | Boards | Estimated minutes per board (unmeasured) | Subtotal |
 | --- | --- | --- | --- |
-| 3 | 19 | 4 | 76 min |
-| 2 | 64 | 6 | 384 min |
-| 1 | 7 | 8 | 56 min |
-| 0 | 10 | 10 | 100 min |
-| **Total** | **100** | | **616 min ≈ 10.3 hours** |
+| 3 | 22 | 4 | 88 min |
+| 2 | 60 | 6 | 360 min |
+| 1 | 13 | 8 | 104 min |
+| 0 | 5 | 10 | 50 min |
+| **Total** | **100** | | **602 min ≈ 10.0 hours** |
 
-The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it: 616 minutes is about 3 % over. At 15 minutes a day, the 100 boards last about 41 days. Today's board draws from the same 100, so it adds no new content.
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it: 602 minutes is about 0.3 % over. At 15 minutes a day, the 100 boards last about 40 days. Today's board draws from the same 100, so it adds no new content.
 
 ## Content pipeline (L8)
 

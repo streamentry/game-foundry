@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const CellArt = preload("res://scripts/cell_art.gd")
 
 const TITLE: String = "Battleship Harbor"
 const SETTINGS_PATH: String = "user://settings.json"
@@ -36,6 +37,7 @@ var state: Dictionary = {}
 var level: Dictionary = {}
 var history: Array = []
 var cells: Array = []
+var marks: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var grid: GridContainer
@@ -62,6 +64,7 @@ var daily_button: Button
 var daily_label: Label
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -169,6 +172,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -250,9 +254,34 @@ func _build_ui() -> void:
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:
-    var item := _label("", 16, PAPER, true)
+    var item := _label("", 20, PAPER, true)
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
+    item.draw.connect(_draw_clue.bind(item))
     return item
+
+## Draws a clue's progress with no slash: one pip per ship cell the line needs
+## (filled once placed, hollow while missing). A met line also gets a drawn check
+## in its corner, so met and unmet differ by shape in grayscale (QA A2).
+func _draw_clue(item: Label) -> void:
+    if not item.has_meta("target"):
+        return
+    var target: int = int(item.get_meta("target"))
+    var placed: int = int(item.get_meta("placed"))
+    var side: float = float(CELL_SIDE)
+    var gap: float = 9.0
+    var x_start: float = side * 0.5 - float(maxi(target - 1, 0)) * gap * 0.5
+    var y: float = side - 11.0
+    for i in range(target):
+        var center: Vector2 = Vector2(x_start + float(i) * gap, y)
+        if i < placed:
+            item.draw_circle(center, 3.5, PAPER)
+        else:
+            item.draw_arc(center, 3.5, 0.0, TAU, 16, PAPER, 1.5)
+    if placed == target:
+        var corner: Vector2 = Vector2(side - 11.0, 11.0)
+        var check: PackedVector2Array = PackedVector2Array([
+            corner + Vector2(-5.0, 0.0), corner + Vector2(-1.5, 4.0), corner + Vector2(5.0, -4.0)])
+        item.draw_polyline(check, PAPER, 2.5, true)
 
 func _add_cell(index: int) -> void:
     var item := Button.new()
@@ -260,8 +289,13 @@ func _add_cell(index: int) -> void:
     item.add_theme_font_size_override("font_size", 16)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    var art := CellArt.new()
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    item.add_child(art)
     grid.add_child(item)
     cells.append(item)
+    marks.append(art)
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -272,6 +306,7 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    marks.clear()
     top_counts.clear()
     right_counts.clear()
     var n: int = int(level["size"])
@@ -475,17 +510,24 @@ func _refresh_daily() -> void:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
-func _cell_caption(value: int) -> String:
-    # "~" keeps the 6-column board within the phone width at Larger text;
-    # the word WATER is still spoken (see _refresh).
-    return (str(TranslationServer.translate("SHIP")) if value == 1 else ("~" if value == 2 else "·"))
-
+## Ship squares sit on the plain cell colour; the coral hull is drawn by cell_art.gd.
 func _cell_colors(index: int, value: int) -> Array:
-    if value == 1:
-        return [SHIP, INK]
     if value == 2:
         return [SOFT, INK]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
+
+## For each of left, right, up and down: is that neighbouring square a ship square?
+## Ships never touch, so a touching ship square belongs to the same ship.
+func _ship_links(index: int, n: int) -> Array:
+    var row: int = index / n
+    var col: int = index % n
+    var out: Array = []
+    for step in [[0, -1], [0, 1], [-1, 0], [1, 0]]:
+        var r: int = row + int(step[0])
+        var c: int = col + int(step[1])
+        var inside: bool = r >= 0 and r < n and c >= 0 and c < n
+        out.append(inside and int(state["entries"][r * n + c]) == 1)
+    return out
 
 func _refresh() -> void:
     var n: int = int(level["size"])
@@ -510,7 +552,8 @@ func _refresh() -> void:
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
-        item.text = _cell_caption(value)
+        item.text = ""
+        marks[index].show_mark(value, _ship_links(index, n), SHIP, INK, INK_MUTED)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1], false, false, SECONDARY)
         if fixed:
@@ -520,20 +563,22 @@ func _refresh() -> void:
             given_box.border_color = INK
             given_box.set_border_width_all(3)
             item.add_theme_stylebox_override("disabled", given_box)
-        var spoken: String = item.text.replace("\n", " ")
-        if value == 2:
-            spoken = TranslationServer.translate("WATER")
-        if value == 0:
-            spoken = TranslationServer.translate("EMPTY")
+        # The words live only in the accessibility name; the squares show shapes.
+        var spoken_key: String = "SHIP" if value == 1 else ("WATER" if value == 2 else "EMPTY")
+        var spoken: String = TranslationServer.translate(spoken_key)
         item.accessibility_name = TranslationServer.translate("Row %d, column %d, %s %s") % [
             int(index / n) + 1, index % n + 1,
             TranslationServer.translate("fixed" if fixed else "editable"), spoken]
-        item.accessibility_description = TranslationServer.translate("Tap to cycle marks; fixed endpoints or numbered clues cannot change")
+        item.accessibility_description = TranslationServer.translate("Tap to change the mark. Fixed squares and number clues stay as they are.")
     for i in range(5):
-        top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
-        right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
+        _set_clue(top_counts[i], int(level["cols"][i]), int(current_cols[i]))
+        top_counts[i].accessibility_name = TranslationServer.translate("Column %d: %d of %d ship cells placed") % [
+            i + 1, int(current_cols[i]), int(level["cols"][i])]
+        _set_clue(right_counts[i], int(level["rows"][i]), int(current_rows[i]))
+        right_counts[i].accessibility_name = TranslationServer.translate("Row %d: %d of %d ship cells placed") % [
+            i + 1, int(current_rows[i]), int(level["rows"][i])]
     progress_label.text = TranslationServer.translate("%d of 6 ship squares marked") % ships
-    info_label.text = "Changes are reversible. No precision swipe is required."
+    info_label.text = "Every change can be undone."
     var status_text: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -551,6 +596,13 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+
+## Shows the target alone; the placed count is drawn as pips, never as a fraction.
+func _set_clue(item: Label, target: int, placed: int) -> void:
+    item.text = str(target)
+    item.set_meta("target", target)
+    item.set_meta("placed", placed)
+    item.queue_redraw()
 
 func _save() -> void:
     if _in_daily() and not DailyBoard.save(Daily.today(), true, state):

@@ -24,6 +24,7 @@ func _initialize() -> void:
     var fewest := 1000000
     var board_one := -1
     var previous := 1
+    var first_idea := -1
     var largest_gap := 0
     for index in range(Factory.COUNT):
         var board: Dictionary = Factory.make(index)
@@ -39,12 +40,16 @@ func _initialize() -> void:
                 fresh.append(tag)
         expect(fresh.size() <= 1, "board %d adds at most one new idea (%s)" % [number, str(fresh)])
         if fresh.size() == 1:
+            if first_idea == -1:
+                first_idea = number
             var gap := number - previous
             largest_gap = maxi(largest_gap, gap)
             expect(gap <= MAX_GAP, "a new idea within %d boards (board %d, previous %d)" % [MAX_GAP, number, previous])
             previous = number
             lines.append("  board %3d: %s" % [number, fresh[0]])
             seen[fresh[0]] = true
+    expect(first_idea == 2 or first_idea == 3,
+        "the first new idea is on board 2 or 3 (board %d)" % first_idea)
     expect(board_one == fewest, "board 1 has the fewest ideas (%d of fewest %d)" % [board_one, fewest])
     expect(previous >= Factory.COUNT - MAX_GAP,
         "the last new idea is at board %d, at or after %d" % [previous, Factory.COUNT - MAX_GAP])

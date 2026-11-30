@@ -210,17 +210,17 @@ LINE CHERRIES PEACHES RIPE BEDTIME BUNS SHOWERS STARRY MELLOW GLOWING MONDAY STR
 # The six authored originals. Kept exactly as they were.
 EXISTING = [
     ("Gentle Weather", "_ Q___T M_RN_NG", [1, 5, 3, 2, 4, 3]),
-    ("Simple Joys", "SL_W ST_PS BR_NG J_Y", [4, 2, 3, 4]),
+    ("Simple Joys", "BR__D _ND J_M", [2, 1, 1, 1]),
     ("At Home", "W_RM L_GHT F_LLS TH_ R__M", [1, 3, 3, 2, 4, 4]),
     ("On the Road", "T_K_ TH_ SC_N_C R__T_", [1, 2, 2, 2, 3, 4, 5, 2]),
-    ("In the Garden", "FR_SH __R CL__RS TH_ M_ND", [2, 1, 3, 2, 1, 2, 3]),
-    ("A Short Note", "K_ND W_RDS G_ _ L_NG W_Y", [3, 4, 4, 1, 4, 1]),
+    ("In the Garden", "FR_SH R_S_S CL_MB TH_ G_T_S", [2, 4, 2, 3, 2, 1, 2]),
+    ("A Short Note", "L_TT_R FR_M TH_ C__ST", [2, 2, 4, 2, 4, 1]),
 ]
 
 # Fifty-four new phrases. They are sorted by blank count below, so the ramp is
 # gentle at the start and denser later.
 NEW = [
-    ("Window Cocoa", "COCOA BY THE WINDOW"),
+    ("Lake Canoe", "CANOE BY THE LAKE"),
     ("Quiet Meadow", "QUIET MEADOW"),
     ("Frost Meadow", "FROST COATS THE MEADOW"),
     ("Water Moon", "MOON OVER WATER"),
@@ -232,24 +232,24 @@ NEW = [
     ("Open Gate", "GARDEN GATE OPEN"),
     ("Butter Jam", "FRESH BUTTER AND JAM"),
     ("Clean Sheets", "CLEAN SHEETS BY THE BED"),
-    ("Kind Smiles", "GIVE KIND SMILES"),
-    ("Little Steps", "LITTLE STEPS COUNT"),
+    ("Bread Baker", "BAKER MAKES BREAD"),
+    ("Dawn Trail", "TRAIL ACROSS THE BAY"),
     ("Garden Wake", "BIRDS WAKE THE GARDEN"),
-    ("Milk Cream", "MILK WITH CREAM"),
+    ("Cream Pitcher", "MILK WITH CREAM"),
     ("Lemon Honey", "WARM LEMON WITH HONEY"),
     ("Tulip Days", "TULIPS BLOOM ALL DAY"),
     ("Autumn Leaves", "LEAVES TURN GOLD BY AUTUMN"),
     ("Coffee Time", "COFFEE AND THE NEWS"),
     ("Sleepy Cat", "CAT NAPS BY THE BED"),
-    ("Story Hearth", "STORY SHARED BY THE HEARTH"),
+    ("River Bridge", "THE BRIDGE ACROSS THE RIVER"),
     ("Sweet Peas", "SWEET PEAS CLIMB THE FENCE"),
-    ("Maple Drift", "MAPLE LEAVES DRIFT SLOWLY"),
+    ("Maple Leaves", "MAPLE LEAVES TURN"),
     ("Drifting Clouds", "CLOUDS ROLL OVER HILLS"),
     ("Noon Kettle", "THE KETTLE HUMS BY NOON"),
     ("Tulip Spring", "TULIPS BLOOM THIS SPRING"),
     ("Blue Sky", "BLUE SKY AND GOLDEN SUN"),
-    ("Candle Cocoa", "COCOA BY THE CANDLE"),
-    ("Knit Scarves", "KNITTING SCARVES BY THE HEARTH"),
+    ("Desk Candle", "THE CANDLE BY THE DESK"),
+    ("Violin Practice", "VIOLIN PRACTICE BY SEVEN"),
     ("Lemon Cake", "LEMON CAKE WITH GUESTS"),
     ("Candle Night", "CANDLES GLOW BY NIGHT"),
     ("Evening Breeze", "EVENING BREEZE THROUGH THE HOUSE"),
@@ -259,19 +259,19 @@ NEW = [
     ("Cookie Night", "COOKIES AND MILK AT NIGHT"),
     ("Teapot Table", "TEAPOT BY THE KITCHEN TABLE"),
     ("Soft Snow", "SOFT SNOW TAPS THE WINDOW"),
-    ("Grandma Lamp", "GRANDMA TELLS STORIES BY THE LAMP"),
+    ("Late Train", "THE TRAIN RUNS LATE"),
     ("Ripe Tomatoes", "TOMATOES GROW BY THE SHED"),
-    ("Plain Joys", "PLAIN JOYS ARE GOOD"),
+    ("Plain Rice", "PLAIN RICE AND BEANS"),
     ("Stair Creak", "THE STAIR CREAKS"),
     ("Recipe Book", "SAVE THE RECIPE BOOK"),
-    ("Smile Neighbor", "SMILE AT THE NEIGHBOR"),
-    ("Long Walks", "TAKE LONG WALKS AFTER DINNER"),
-    ("Cup of Cocoa", "CUP OF COCOA BEFORE BED"),
+    ("Bay Ferry", "FERRY LEAVES THE BAY"),
+    ("Ridge Hike", "HIKE THE RIDGE NEAR DAWN"),
+    ("Desk Tea", "TEACUP BY THE DESK"),
     ("Early Flowers", "FLOWERS BLOOM EARLY THIS SPRING"),
     ("Winter Sunset", "WINTER SUNSET GLOW"),
     ("Sweater Weather", "SWEATERS AND SCARVES"),
     ("Morning Coffee", "MORNING COFFEE AND GOOD BOOKS"),
-    ("Shared Kindness", "KINDNESS GROWS WHEN SHARED"),
+    ("Music Lesson", "MUSIC LESSON AFTER SCHOOL"),
     ("Friends Gate", "FRIENDS LAUGH AT THE GATE"),
     ("Sunshine Room", "GENTLE SUNSHINE SPILLS ACROSS THE ROOM"),
     ("Hen Yard", "THE HEN SITS BY THE COW"),
@@ -290,16 +290,16 @@ NEW = [
     ("Walnut Cake", "WALNUT CAKE WITH SWEET CREAM"),
     ("Stone Path", "MOSS GROWS ALONG THE STONE PATH"),
     ("Thunder Hush", "THUNDER HUSHES THE MEADOW"),
-    ("Book Club", "BOOK CLUB AFTER LUNCH"),
-    ("Shared Meals", "SHARED MEALS KEEP FAMILIES CLOSE"),
+    ("Chess Club", "CHESS CLUB AFTER LUNCH"),
+    ("Seaside Memories", "MEMORIES OF THE SEASIDE PICNIC"),
     ("Gentle Breezes", "GENTLE BREEZES OVER HILLS"),
     ("Hallway Clock", "THE HALLWAY CLOCK STRIKES NOON"),
     ("Quiet Harbor", "QUIET HARBOR AT SUNSET"),
     ("Velvet Night", "VELVET NIGHT AND A SILVER MOON"),
     ("Berry Picking", "PICKING BERRIES WITH THE CHILDREN"),
-    ("Stories Aloud", "READ THE STORIES ALOUD TO THE CHILDREN"),
+    ("Radio Quiz", "RADIO QUIZ AT EIGHT"),
     ("Trellis Roses", "ROSES CLIMB THE TRELLIS"),
-    ("Sunny Bench", "THE SUNNY BENCH STAYS CALM"),
+    ("Riverside Bench", "BENCH NEAR THE RIVER"),
     ("Family Photos", "FAMILY PHOTOS LINE THE HALLWAY"),
     ("Family Dinner", "FAMILY DINNER AT SEVEN"),
     ("Sunday Lunch", "SUNDAY LUNCH WITH COUSINS"),
@@ -309,9 +309,9 @@ NEW = [
     ("Brave Sailor", "BRAVE SAILOR RETURNS HOME"),
     ("Puppy Walk", "PUPPY WALK BY THE POND"),
     ("Clever Puzzles", "CLEVER PUZZLES AND CHESS"),
-    ("Old Friends", "OLD FRIENDS MEET AGAIN"),
-    ("Spring Showers", "SPRING SHOWERS BRING FLOWERS"),
-    ("Mellow Evening", "MELLOW EVENING WITH A BOOK"),
+    ("Early Train", "EARLY TRAIN TO THE CITY"),
+    ("Spring Dew", "SPRING DEW NEAR THE LAKE"),
+    ("Seaside Concert", "EVENING CONCERT BY THE SEASIDE"),
     ("Birthday Candles", "BIRTHDAY PARTY AND CANDLES"),
     ("Baked Apples", "BAKED APPLES WITH CINNAMON"),
     ("Blooming Lilac", "LILAC BLOOMS BY THE GATE"),
@@ -327,12 +327,12 @@ NEW = [
     ("Ginger Biscuits", "GINGER BISCUITS WITH MILK"),
     ("Crisp Apples", "CRISP APPLES FROM THE ORCHARD"),
     ("Sleepy Harbor", "SLEEPY HARBOR AT MIDNIGHT"),
-    ("Glowing Embers", "GLOWING EMBERS BY THE HEARTH"),
+    ("Beach Noon", "THE BEACH GETS BUSY BY NOON"),
     ("Sunny Lawns", "SUNNY LAWNS AND BEES"),
     ("Shy Kitten", "SHY KITTEN HIDES UNDER THE BENCH"),
     ("Market Pears", "MARKET PEARS AND PLUMS"),
-    ("Kind Neighbor", "A KIND NEIGHBOR BRINGS JAM"),
-    ("Cozy Shelves", "COZY SHELVES AND BOOKS"),
+    ("Market Day", "MARKET DAY BY THE SQUARE"),
+    ("Book Shelves", "SHELVES AND BOOKS"),
     ("Picnic Lunch", "PICNIC LUNCH AND MELON"),
 ]
 
@@ -597,15 +597,145 @@ def schedule_once(rows, seed, top):
     return order, plan
 
 
+SEARCH_SEEDS = 50
+
+
+def spike_positions(scores):
+    """0-based positions z with a ramp spike (QA L4): scores[z] > max(1.25 * next, next + 1),
+    where next is the maximum of the five scores after it."""
+    found = []
+    for z in range(len(scores) - 5):
+        nxt = max(scores[z + 1:z + 6])
+        if scores[z] > max(1.25 * nxt, nxt + 1):
+            found.append(z)
+    return found
+
+
+def check_order(tag_sets, scores, spikes=True):
+    """Checks a full board order given each board's idea tags and difficulty score.
+    Returns the idea plan [(board, tag)]. Raises AssertionError on any failure."""
+    count = len(scores)
+    assert not tag_sets[0], "board 1 must use no idea"
+    board_one_easier = sum(1 for s in scores if s <= scores[0])
+    assert board_one_easier - 1 < 3, f"board 1 has {board_one_easier - 1} boards at most as hard"
+    seen, plan = set(), []
+    for p in range(1, count + 1):
+        tags = tag_sets[p - 1]
+        for tag in tags:
+            assert p >= INTRO_NOT_BEFORE.get(tag, 1), f"{tag} on board {p} is too early"
+        new = tags - seen
+        assert len(new) <= 1, f"board {p} adds {len(new)} ideas"
+        if new:
+            plan.append((p, next(iter(new))))
+            seen |= new
+    assert seen == set(IDEA_NAMES), "every idea must be introduced"
+    intro_positions = [p for p, _ in plan]
+    assert intro_positions[-1] >= count - ENDGAME, f"last idea at {intro_positions[-1]}, need >= {count - ENDGAME}"
+    gaps = [b - a for a, b in zip([1] + intro_positions, intro_positions)]
+    assert max(gaps) <= 12, f"gap {max(gaps)} between ideas exceeds 12"
+    for p in range(BREATHER_EVERY, count + 1, BREATHER_EVERY):
+        if p + 1 > count:
+            break
+        before = scores[p - 5:p - 1]
+        assert scores[p - 1] < sum(before) / len(before), f"breather {p} is not easier than the 4 before it"
+        assert scores[p - 1] < scores[p], f"breather {p} is not easier than board {p + 1}"
+    if spikes:
+        assert not spike_positions(scores), f"spikes at boards {[z + 1 for z in spike_positions(scores)]}"
+    return plan
+
+
+def repair(triples, budget=60):
+    """Swap a spike with another board while every idea, breather and board-1 check still holds.
+    A swap is kept only when it lowers the number of spikes. triples: (tags, score, row)."""
+    for _ in range(budget):
+        scores = [t[1] for t in triples]
+        spikes_now = spike_positions(scores)
+        if not spikes_now:
+            return triples
+        best = None
+        for z in spikes_now:
+            for j in range(len(triples)):
+                if j == z:
+                    continue
+                cand = list(triples)
+                cand[z], cand[j] = cand[j], cand[z]
+                cand_scores = [t[1] for t in cand]
+                try:
+                    check_order([t[0] for t in cand], cand_scores, spikes=False)
+                except AssertionError:
+                    continue
+                left = len(spike_positions(cand_scores))
+                if left < len(spikes_now) and (best is None or left < best[0]):
+                    best = (left, cand)
+        if best is None:
+            return None
+        triples = best[1]
+    return None
+
+
+# Board order from the previous round (position by position). schedule() keeps it while every
+# check still passes, so the idea schedule, the breathers and the test constants (for example
+# Gentle Weather at board 49) stay where they were after phrases are rewritten.
+PINNED_ORDER = [
+    "Cream Pitcher", "Winter Sunset", "Tulip Days", "Drifting Clouds", "Kettle Song",
+    "Picnic Lunch", "Tulip Spring", "Soft Snow", "Mug Play", "Stair Creak", "Water Moon",
+    "Garden Path", "Chess Club", "Butter Jam", "Market Pears", "At Home", "Garden Wake",
+    "Sunny Lawns", "Riverside Bench", "Lemon Honey", "Dawn Trail", "Bread Baker", "Open Gate",
+    "Simple Joys", "Golden Stew", "Ridge Hike", "Pig Hen", "Plain Rice", "Honey Bees",
+    "Toast Time", "Sweet Peas", "Lemon Cake", "In the Garden", "Family Dinner", "Crisp Apples",
+    "Morning Walk", "Kitchen Sink", "Book Shelves", "Trellis Roses", "Clever Puzzles",
+    "Tasty Pudding", "Spring Dew", "Sunday Brunch", "Friends Gate", "Quiet Meadow",
+    "Frost Meadow", "Coffee Time", "Carrot Juice", "Gentle Weather", "On the Road",
+    "Early Train", "Maple Leaves", "Calm Harbor", "Plum Jam", "Noon Kettle", "Clean Sheets",
+    "River Bridge", "Blooming Lilac", "Gentle Pond", "Autumn Leaves", "Hallway Clock",
+    "Blue Sky", "Sleepy Cat", "Puppy Walk", "Cozy Blankets", "Music Lesson",
+    "Birthday Candles", "Ginger Biscuits", "Violin Practice", "Sleepy Harbor", "Quiet Harbor",
+    "Birds at Dusk", "Desk Candle", "Lake Canoe", "Walnut Cake", "Sunday Lunch",
+    "Baked Apples", "Winter Blankets", "Mountain Lodge", "Clever Children", "Candle Night",
+    "Sweater Weather", "Thunder Hush", "Ripe Tomatoes", "Lantern Walk", "Shy Kitten",
+    "Happy Family", "Velvet Night", "Cookie Night", "Hen Yard", "Planting Shed",
+    "A Short Note", "Stone Path", "Honey Toast", "Beach Noon", "Seaside Memories",
+    "Morning Coffee", "Calendar Hang", "Red Bus", "Recipe Book", "Bay Ferry", "Family Photos",
+    "Market Day", "Evening Chores", "Mountain Stream", "Berry Picking", "Evening Breeze",
+    "Market Eggs", "Seaside Concert", "Teapot Table", "Gentle Breezes", "Early Flowers",
+    "Sunshine Cake", "Painted Doors", "Blossom Path", "Radio Quiz", "Late Train", "Desk Tea",
+    "Brave Sailor", "Sunshine Room",
+]
+
+
+def pinned_schedule(rows):
+    """The PINNED_ORDER board order if every check passes on it, else None."""
+    by_name = {row[0]: row for row in rows}
+    if sorted(by_name) != sorted(PINNED_ORDER):
+        return None
+    triples = [(ideas(by_name[n][1]) - set(CORE_FEATURES), difficulty(by_name[n]), by_name[n]) for n in PINNED_ORDER]
+    try:
+        plan = check_order([t[0] for t in triples], [t[1] for t in triples])
+    except AssertionError:
+        return None
+    return [t[2] for t in triples], plan
+
+
 def schedule(rows):
-    """Search seeds and ramp ceilings until one schedule passes every check (deterministic)."""
+    """Search seeds (deterministic); repair ramp spikes by swapping; return the first order
+    that passes every check."""
+    pinned = pinned_schedule(rows)
+    if pinned is not None:
+        return pinned
     failures = []
-    for top in (8.0,):
-        for seed in range(50):
-            try:
-                return schedule_once(rows, seed, top)
-            except AssertionError as error:
-                failures.append(str(error)[:80])
+    for seed in range(SEARCH_SEEDS):
+        try:
+            order, _plan = schedule_once(rows, seed, 8.0)
+        except AssertionError as error:
+            failures.append(str(error)[:80])
+            continue
+        triples = [(ideas(r[1]) - set(CORE_FEATURES), difficulty(r), r) for r in order]
+        triples = repair(triples)
+        if triples is None:
+            failures.append("seed %d: spikes could not be removed" % seed)
+            continue
+        plan = check_order([t[0] for t in triples], [t[1] for t in triples])
+        return [t[2] for t in triples], plan
     raise AssertionError("no schedule passed; last: " + failures[-1])
 
 
@@ -706,7 +836,7 @@ RESERVE_PHRASES = [
     ("Maple Stream", "MAPLE LEAVES FLOAT BY THE STREAM"),
     ("Board Games", "BOARD GAMES AND SUPPER"),
     ("Grape Harvest", "GRAPE PICKING FOR AUTUMN"),
-    ("Knit Socks", "KNITTING SOCKS AND SCARVES"),
+    ("Shoe Shop", "SHOES AT THE SHOP"),
     ("Glove Drawer", "THE GLOVES WAIT BY THE DRAWER"),
     ("Cushion Day", "THE CUSHION FEELS SOFT"),
     ("Ladder Work", "THE LADDER LEANS BY THE ROOFTOP"),
@@ -729,14 +859,14 @@ RESERVE_PHRASES = [
     ("Hammock Days", "THE HAMMOCK SWAYS BY THE BAMBOO"),
     ("Pebble Stones", "PEBBLES FROM THE RIVER"),
     ("Notebook Pen", "NOTEBOOK AND PENCIL"),
-    ("Slipper Day", "THE SLIPPERS WAIT BY THE STOVE"),
+    ("Ferry Day", "THE FERRY LEAVES AT NOON"),
     ("Cabin Lagoon", "THE CABIN STANDS BY THE LAGOON"),
     ("Garden Gloves", "GLOVES FOR THE ORCHARD"),
     ("Tulip Vase", "TULIP FOR THE VASE"),
     ("Rose Pruning", "PRUNE THE ROSES BY MARCH"),
     ("Dinner Plates", "PLATES FOR DINNER"),
-    ("Knitting Together", "KNITTING AND SEWING TOGETHER"),
-    ("Stroll River", "STROLL BY THE RIVER"),
+    ("Paint Together", "PAINT TOGETHER"),
+    ("River Run", "RUN BY THE RIVER"),
     ("Coast Train", "TRAIN TO THE COAST"),
     ("Long Table", "LONG TABLE FOR SIX"),
     ("Teapot Sink", "BLUE TEAPOT BY THE SINK"),

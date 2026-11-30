@@ -66,6 +66,9 @@ func _run() -> void:
 		largest_gap = maxi(largest_gap, int(board) - previous)
 		previous = int(board)
 	expect(not intro_boards.is_empty(), "at least one idea is introduced")
+	# H4: the first new idea arrives on board 2 or 3, so a new player meets it early.
+	expect(not intro_boards.is_empty() and int(intro_boards[0]) <= 3 and int(intro_boards[0]) >= 2,
+		"the first new idea is on board 2 or 3 (found %s)" % str(intro_boards.slice(0, 1)))
 	expect(largest_gap <= MAX_GAP, "ideas arrive at most %d boards apart (largest gap %d)" % [MAX_GAP, largest_gap])
 	if not intro_boards.is_empty():
 		var last: int = int(intro_boards[-1])

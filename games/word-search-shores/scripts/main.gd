@@ -64,6 +64,7 @@ var daily_index:int=-1
 var solve_note:String=""          # badge line for the latest journey solve
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
@@ -127,6 +128,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     scroll=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -142,7 +144,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("WORD SEARCH SHORES / FIND WHAT IS HIDDEN",16,ACCENT))
     column.add_child(_label("Three words, one little shore.",27))
-    column.add_child(_label("Find each listed word horizontally, vertically or diagonally. Tap the first letter and then its last letter; either reading direction works.",16,INK_MUTED))
+    column.add_child(_label("Find each word in the list. Words run across, down or on a slant, either way round. Tap the first letter, then the last.",16,INK_MUTED))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -283,7 +285,7 @@ func _tap(index:int)->void:
         if _mark_found(word_index,selected,index):
             found_now=word_index
     else:
-        note.text="Those endpoints do not identify a new target word. Try another starting letter."
+        note.text=tr("No new word runs between those letters. Try another start.")
         motion.shake(cells[index])
     selected=-1
     _refresh(found_now)

@@ -184,23 +184,26 @@ Eighty-four authored boards, read from `scripts/level_factory.gd`. Each has one 
 - **sandwich:** a number between two matching numbers in a line stays white.
 - **pair:** two matching numbers side by side in a line leave one of them white, so every other copy of that number in the line is shaded.
 
-Plus two board properties: the size (5×5, 6×6 or 7×7 each have a tag) and **dense** (the answer shades at least 33% of the squares, computed from the solution).
+Plus board properties, computed from the solution: the size (5×5, 6×6 or 7×7 each have a tag), **dense** (the answer shades at least 33% of the squares) and **sparse** (at most 30%).
 
 A triple (three matching numbers in a line) was tried as a fourth technique and dropped: pair and core already derive everything it would add, so removing it never stops a board from being solved. Triples appear in many boards but never as a needed idea.
 
 | Board | Idea introduced | Notes |
 | --- | --- | --- |
 | 1 | core | 4×4 only, decided by core alone. |
+| 2 | sandwich | The gentlest technique: one line of three squares, one step from the core rule. |
 | 12 | 5×5 | First 5×5 board. |
 | 24 | 6×6 | First 6×6 board. |
-| 36 | sandwich | |
-| 48 | dense | First board whose answer shades at least a third of the squares. The 7×7 candidates in the pool had none, so dense sits in the 6×6 band. |
+| 36 | dense | First board whose answer shades at least a third of the squares, in the 6×6 band. |
+| 48 | sparse | First board whose answer shades at most three squares in ten. |
 | 60 | 7×7 | First 7×7 board. |
 | 72 | pair | |
 
-Gaps between introductions: 11, then 12 each time. The last idea arrives at board 72, which is at least N − 12 = 72. Each board adds at most one new idea, and the two boards after each introduction use it again.
+Gaps between introductions: 10 (board 2 to 12), then 12 each time. The last idea arrives at board 72, which is at least N − 12 = 72. Each board adds at most one new idea, and the two boards after each introduction use it again. The size tags 5×5, 6×6 and 7×7 arrive with their first board of that size, so they are fixed by the size bands.
 
-- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72 and 81 are breathers, one in each window 8–10, 17–19, … 80–82. Difficulty is the solver effort of each board's uniqueness proof (the search-node count of the row-major backtracking solver in `tools/levelgen/hitori-grove.py`, `difficulty()`, stopping after 2 answers). It is computed from the numbers alone, and `tests/test_breathers.gd` recounts it in GDScript. A breather is below the average of up to 4 earlier boards of its size band and below the board after it (same band only). Efforts: board 9 (89 nodes, next 176), 18 (122 / 427), 27 (133 / 509), 36 (128 / 859), 45 (354 / 1465), 54 (698 / 2520), 63 (229 / 1492), 72 (922 / 4114), 81 (1989 / 9859). Effort is a proxy: it has not been measured in play.
+**Ramp:** no board is a spike. For each board with five boards after it, its effort is at most max(1.25 × next, next + 1), where next is the hardest of those five (`tests/test_breathers.gd` prints `ramp spikes=0 worst_ratio=1.04`). Each size band climbs only to the 0.5 quantile of its pool, so the first boards of the next size band are not far easier than the last ones of the band before (`RAMP_SPAN` in the generator).
+
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72 and 81 are breathers, one in each window 8–10, 17–19, … 80–82. Difficulty is the solver effort of each board's uniqueness proof (the search-node count of the row-major backtracking solver in `tools/levelgen/hitori-grove.py`, `difficulty()`, stopping after 2 answers). It is computed from the numbers alone, and `tests/test_breathers.gd` recounts it in GDScript. A breather is below the average of up to 4 earlier boards of its size band and below the board after it (same band only). Efforts are printed by `tests/test_breathers.gd` (for example board 9 is 27 nodes and board 72 is 922 nodes). Effort is a proxy: it has not been measured in play.
 - **Names:** 84 names, all distinct, 8 to 14 characters, drawn from grove, orchard, harbor and winter words.
 
 ## Content runway

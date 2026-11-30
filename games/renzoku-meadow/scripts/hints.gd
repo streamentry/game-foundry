@@ -25,13 +25,11 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             best_fits = fits
     if best < 0:
         return {"kind": "none", "cells": [], "area": [], "text": _t("Every number is in place.")}
-    var row := _row(best) + 1
-    var column := _column(best) + 1
     var area := _row_and_column(best)
     var count := _t("only one digit") if best_fits.size() == 1 else _t("%d digits") % best_fits.size()
     return {"kind": "reveal", "cells": [best], "value": int(solution[best]), "area": area,
-        "text": _t("Look at row %d, column %d: %s can still go here. Tap Hint again to see it.") % [row, column, count],
-        "reveal_text": _t("Row %d, column %d is %d.") % [row, column, int(solution[best])]}
+        "text": _t("Look along the pulsing row and column. In the square with the fewest choices, %s can still go. Tap Hint again to see it.") % count,
+        "reveal_text": _t("That square is %d.") % int(solution[best])}
 
 
 ## Digits 1-4 that could still go in square i without breaking a rule.

@@ -100,7 +100,7 @@ func _run() -> void:
     expect(int(scene.state["level"]) == journey_level, "Back to my boards returns to the journey level")
     expect(scene.level["name"] == Factory.make(journey_level)["name"], "the journey board is on screen again")
     expect(_find_button(scene, "Today's board") != null, "the button reads Today's board again")
-    expect(not scene.feedback.text.contains("Solved!"), "the journey board status ignores today's solve")
+    expect(not scene.feedback.text.contains("Solved."), "the journey board status ignores today's solve")
 
     _solve_open_board(scene)
     await _settle(2)
@@ -108,7 +108,7 @@ func _run() -> void:
     expect(scene.journey_label.text.contains("9 more boards to the First Ten badge."),
         "badge label shows the next goal: %s" % scene.journey_label.text)
     expect(int(scene.state["unlocked"]) == 2, "solving journey level 1 unlocks level 2")
-    expect(scene.feedback.text.contains("Solved!"), "the journey solve message is shown")
+    expect(scene.feedback.text.contains("Solved."), "the journey solve message is shown")
 
     _cleanup()
     scene.queue_free()

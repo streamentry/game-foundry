@@ -25,12 +25,16 @@ Palette drawn from the icon: deep teal ground, warm gold lines, cream dots. Pape
 | `success` | `#2A6F68` | Open-trail start rings, completion text (icon teal) |
 | `error` | `#9B2C2C` | Dead-end / invalid message text |
 | `focus` | `#2A6F68` | 3 px keyboard focus outline |
-| `trail` | `#A8711C` | Used line (icon gold, darkened for graphics) |
-| `dot_fill` | `#E7B488` | Unvisited dot fill |
+| `trail` | `#F6D98A` | Used line: icon gold, light enough to read on `ground` (7.55:1) |
+| `dot_fill` | `#F1E9DE` | Unvisited dot fill (cream, from the icon) |
+| `ground` | `#1E4644` | Board ground: the icon's deep teal |
+| `line_idle` | `#7FA39C` | Untraced lines on the ground (3.78:1, non-text 3:1 met) |
 | `current` | `#A25138` | Current dot fill |
-| `outline` | `#B9B6AD` | Untraced lines between dots |
+| `outline` | `#B9B6AD` | Panel edge outside the board (not used on the board) |
 | `disabled` | `#EAE0D4` | Disabled button surface |
-| `glow` | `#F6D98A` | Glow along the traced path |
+| `glow` | `#F6D98A` | Glow along the traced path, sweep highlight |
+| `ground_lift` | `#2A5A56` | Board material: faint contour rings on `ground` and the board rim (decorative, not text) |
+| `trail_halo` | `#F6D98A` at 28 % alpha | Soft gold halo under traced lines and behind each dot (lantern glow) |
 
 WCAG 2.x contrast ratios (computed):
 
@@ -40,7 +44,7 @@ WCAG 2.x contrast ratios (computed):
 - `success` on `surface`: **4.89:1** — passes
 - `ink_muted` on `surface`: **6.11:1**; on `surface_alt` 5.67:1 — passes
 - `focus` on `bg`: 5.39:1 (non-text 3:1 met)
-- `trail` on `surface`: 3.46:1 (non-text 3:1 met; the used line is also thicker, 7 px vs 4 px)
+- `trail` on `ground`: 7.55:1; `line_idle` on `ground`: 3.78:1; `dot_fill` on `ground`: 8.66:1 (non-text 3:1 met; the used line is also thicker, 7 px vs 4 px)
 
 State is never color-only: used lines are thicker and counted in text ("X of Y lines"); the current dot is larger and white-labelled; open-trail starts carry a ring plus instruction text; dead ends and errors are sentences; completion is a sentence.
 
@@ -68,13 +72,14 @@ System sans fallback, no custom font files (keeps the APK small).
 
 ## 5. Components
 
-- **Board dot (graph node):** 20 px radius outline `ink`, fill `dot_fill`; current dot fill `current`, radius 22 px, white letter. Open-trail start: 24 px ring in `success`.
+- **Board dot (graph node):** a lantern disc. A 30 px `trail_halo` glow, a 20 px `ink` rim, a 16 px `dot_fill` face and a small white highlight; the letter sits on the face. Current dot: `current` face, radius 22 px, white letter, outer 29 px ring. Open-trail start: 24 px ring in `success`, plus a 52 px square frame.
 - **Given/clue cell:** not applicable — One Path has no givens; every dot is equivalent.
 - **Dot letter buttons (A–H):** 54 px, 4 per row, `surface_alt` fill, 12 px radius, `ink` label. Hover `#E1CEBF`; pressed same as hover with 1 px sink shadow; focus 3 px `focus` outline; disabled fill `surface_alt` with `ink_muted` text, no shadow.
 - **Primary button (Next puzzle):** fill `accent`, label `accent_ink`, shadow 4 px / 18 % black, offset y 2. Hover/pressed `accent_hover`, shadow 1 px. Focus 3 px outline `focus`. Disabled: `surface_alt` fill, `ink_muted` text, no shadow.
 - **Secondary button (Undo, Restart, Previous, Copy challenge):** fill `surface_alt`, label `ink`, same shadow scheme as above with a lighter 3 px shadow.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 16 px `ink`, in the control stack beneath Next/Previous.
-- **Panel:** `surface` board with 2 px `trail`-free `ink` outline at 30 % alpha, 12 px corners.
+- **Panel:** the board is the `ground` (deep teal, the icon's ground) with faint `ground_lift` contour rings and a 6 px `ground_lift` rim, so it reads as a surface. The figure is scaled uniformly so its own bounding box fills the board less a 26 px margin on each side (`graph_board.gd` `_point`).
+- **Lines:** untraced lines are `line_idle` 4 px chalk dashes (9 px dash, 6 px gap). Traced lines are solid `trail` 7 px with a 16 px `trail_halo` underneath, so the route glows. Dash versus solid is a shape cue, separate from colour.
 - **Status banner:** `ink_muted` line below the progress count; errors (dead end) switch to `error` text with the same sentence, so meaning is in the words.
 
 ## 6. States

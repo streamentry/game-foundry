@@ -82,7 +82,7 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 | State | Board | Text cue |
 | --- | --- | --- |
 | Idle | Gold cursor on the last selected square | "Select a square, then tap a side…" |
-| Selected | Cursor on cell; press dip on tap | Heading shows `selected square r·c` |
+| Selected | Cursor on cell; press dip on tap | Progress line gives the segment count only; the row and column are in the board's screen-reader description |
 | Related / peer | None (no peer highlighting in this game) | — |
 | Conflict | Board shakes once; edge stays as drawn | "A square has more sides than its clue allows." / "The line branches…" |
 | Completed group | Not used (no per-clue sweep) | — |
@@ -176,7 +176,7 @@ Next loop (journey)  or  Back to my boards (today's board)
 
 ## Level plan
 
-Read from `scripts/level_factory.gd` (100 boards; square grids 3 × 3 to 7 × 7; clues 0 to 3; the `4` clue is never used). Generated and checked by `tools/levelgen/loop-lantern.py` (`--write` writes boards in planned order; there is no reorder step, because breathers are built in).
+Read from `scripts/level_factory.gd` (100 boards; square grids 3 × 3 to 7 × 7; clues 0 to 3; the `4` clue is never used). Generated and checked by `tools/levelgen/loop-lantern.py` (`--write` writes boards in planned order). After building, a seeded reorder step moves boards within their size band so no board is a ramp spike (more than 1.25 times the largest of the five boards after it, and more than that plus one); a board that cannot be placed is regenerated at its slot with the same size and ideas. Breathers stay where the window rule needs them.
 
 | Boards | Grid | Count | Notes |
 | --- | --- | --- | --- |

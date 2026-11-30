@@ -12,6 +12,7 @@
 ##   const Motion = preload("res://scripts/motion.gd")
 ##   var motion := Motion.new()            # RefCounted; keep one per scene
 ##   motion.reduced_motion = settings.reduced_motion
+##   motion.watch_buttons(self)            # in _ready(): every button dips on touch
 ##   motion.press(cell); motion.pop(cell); motion.shake(cell)
 ##   motion.stagger_in(cells); motion.sweep(row_cells, accent)
 ##   motion.celebrate(self, board.get_global_rect().get_center(), palette)
@@ -30,7 +31,12 @@ const INTRO_MS := 220
 const SLIDE_MS := 280
 const CELEBRATE_MS := 1100
 
-var reduced_motion := false
+var reduced_motion := false:
+	set(value):
+		reduced_motion = value
+		_reduced_everywhere = value
+## The last reduced_motion any Motion was given, for static helpers that boards call.
+static var _reduced_everywhere := false
 ## Optional: a node to own tweens (needed in headless tests). Defaults to the target.
 var owner: Node = null
 
@@ -58,8 +64,85 @@ func _tween_for(c: Control, key: StringName) -> Tween:
 	return tw
 
 
+## Every button in `host`'s scene, including ones created later, dips the moment a finger
+## lands (QA checklist F1), so a tap always answers on the control itself even when its effect
+## shows elsewhere or there is nothing to do (Undo with no history). Visual only: no sound.
+## Call once from main.gd `_ready()`; it lets go when `host` leaves the tree.
+func watch_buttons(host: Node) -> void:
+	var tree := host.get_tree()
+	if tree == null:
+		return
+	_hook_all(host)
+	var on_added := func(n: Node) -> void:
+		if n is BaseButton and is_instance_valid(host) and host.is_ancestor_of(n):
+			_hook(n)
+	tree.node_added.connect(on_added)
+	host.tree_exiting.connect(func() -> void:
+		if tree.node_added.is_connected(on_added):
+			tree.node_added.disconnect(on_added), CONNECT_ONE_SHOT)
+
+
+func _hook_all(node: Node) -> void:
+	if node is BaseButton:
+		_hook(node)
+	for child in node.get_children():
+		_hook_all(child)
+
+
+func _hook(b: BaseButton) -> void:
+	if b.has_meta(&"_m_dip"):
+		return
+	b.set_meta(&"_m_dip", true)
+	b.button_down.connect(dip.bind(b))
+
+
+## The finger-down dip: smaller than press(), silent, back at rest after PRESS_MS.
+func dip(c: Control) -> void:
+	Feedback.arm()
+	if reduced_motion or not c.is_inside_tree():
+		return
+	_prep(c)
+	var tw := _tween_for(c, &"_m_scale")
+	c.offset_transform_scale = Vector2(0.95, 0.95)
+	tw.tween_property(c, "offset_transform_scale", Vector2.ONE, PRESS_MS / 1000.0) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A faint ring where a finger landed on a drawn board (QA checklist F1), so a tap on empty
+## water or space still answers. Visual only; gone after about a quarter second. With reduced
+## motion it shows as a still ring for the same time.
+static func touch_ring(board: Control, pos: Vector2, color := Color(0.5, 0.5, 0.5, 0.6)) -> void:
+	if not board.is_inside_tree():
+		return
+	Feedback.arm()
+	var ring := Panel.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(color, 0.0)
+	box.border_color = color
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(22)
+	ring.add_theme_stylebox_override("panel", box)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.size = Vector2(44, 44)
+	ring.position = pos - ring.size / 2.0
+	ring.pivot_offset = ring.size / 2.0
+	board.add_child(ring)
+	var tw := ring.create_tween()
+	if _reduced_everywhere:
+		tw.tween_interval(0.25)
+	else:
+		ring.scale = Vector2(0.6, 0.6)
+		tw.set_parallel(true)
+		tw.tween_property(ring, "scale", Vector2(1.2, 1.2), 0.25) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ring, "modulate:a", 0.0, 0.25)
+		tw.set_parallel(false)
+	tw.tween_callback(ring.queue_free)
+
+
 ## Small tier: a quick dip that confirms a touch (select / tap).
 func press(c: Control) -> void:
+	Feedback.arm()
 	Feedback.play("tap", c)
 	if reduced_motion or not c.is_inside_tree():
 		_rest(c)
@@ -97,7 +180,8 @@ func shake(c: Control, amplitude := 7.0) -> void:
 		var a := amplitude * (1.0 - i / 5.0) * (1.0 if i % 2 == 0 else -1.0)
 		tw.tween_property(c, "offset_transform_position", Vector2(a, 0), step) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(c, "offset_transform_position", Vector2.ZERO, step)
+	tw.tween_property(c, "offset_transform_position", Vector2.ZERO, step) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## Soft attention pulse (hint / selected peer). Returns to rest.
@@ -207,7 +291,8 @@ func celebrate(layer: Control, center: Vector2, palette: Array = []) -> void:
 		var tw := host.create_tween().set_parallel(true)
 		var dur := CELEBRATE_MS / 1000.0 * rng.randf_range(0.75, 1.0)
 		tw.tween_property(p, "position", end, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(p, "rotation", rng.randf_range(-3.0, 3.0), dur)
+		tw.tween_property(p, "rotation", rng.randf_range(-3.0, 3.0), dur) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(p, "modulate:a", 0.0, dur * 0.5).set_delay(dur * 0.5)
 		tw.chain().tween_callback(p.queue_free)
 

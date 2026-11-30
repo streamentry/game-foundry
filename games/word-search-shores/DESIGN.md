@@ -71,7 +71,7 @@ Default Godot face (no extra font files). Weights are the engine default.
 - **Secondary buttons (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text. Same state rules as primary.
 - **Board panel:** `surface`, 18 px corner radius, 10 px soft shadow (30% black, 5 px down).
 - **Reduce-motion toggle:** a CheckButton labelled "Reduce motion", 48 px tall, saved to `user://settings.json`.
-- **Status banner:** the result line in `ink` 16 px, with text that states progress ("1/3 words found") and completion.
+- **Status banner:** the result line in `ink` 16 px, with text that states progress ("1 of 3 words found") and completion.
 
 ## 6. States
 

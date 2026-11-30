@@ -94,7 +94,7 @@ func _run() -> void:
         var start: Array = scene.state["entries"].duplicate()
         hint_button.pressed.emit()
         expect(scene.state["entries"] == start, "first press only shows where to look")
-        expect(scene.feedback.text.begins_with("Look at row"), "first press explains where to look")
+        expect(scene.feedback.text.begins_with("Look along the pulsing row"), "first press explains where to look")
         hint_button.pressed.emit()
         var changed := 0
         for i in range(start.size()):

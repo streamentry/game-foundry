@@ -103,10 +103,10 @@ static func broken(level:Dictionary, entries:Array) -> bool:
 
 static func status(level:Dictionary, entries:Array) -> String:
     if complete(level,entries):
-        return str(TranslationServer.translate("All white/black dots and Latin rows agree. Solved!"))
+        return str(TranslationServer.translate("Every dot and every row agrees."))
     if not _partial(level,entries):
         return str(TranslationServer.translate("Repeated number or broken W/B dot rule."))
-    return str(TranslationServer.translate("White dot: consecutive. Black dot: double. Edges without a dot are unconstrained."))
+    return str(TranslationServer.translate("White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule."))
 
 static func count_solutions(level:Dictionary, limit:int=2) -> int:
     if not valid_level(level):

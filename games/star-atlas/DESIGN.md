@@ -16,7 +16,7 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `surface` | `#1C2A5C` | Board cells (region tints vary slightly around this value) |
 | `surface_alt` | `#26366B` | Secondary buttons, cell hover |
 | `ink` | `#F4F1E6` | Headline, body, status, labels (warm white, not pure white) |
-| `ink_muted` | `#B9C2E0` | Helper text, region letters, dots |
+| `ink_muted` | `#B9C2E0` | Helper text, the one region letter per region, dots |
 | `accent` | `#F5D27A` | Pale-gold stars, region outlines, primary button fill, kicker |
 | `accent_ink` | `#0A0F2C` | Text on gold buttons |
 | `success` | `#9FE3B5` | Solved status text (always with the word "stars") |
@@ -33,7 +33,7 @@ Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `
 - `ink_muted` on `surface`: **7.7:1**
 - `focus` on `surface`: **7.6:1**
 
-**State is never color-only.** A star is a drawn five-point shape; a dot is a drawn circle; a region is identified by its letter and by the thick outline; conflict and solved are stated in text; the focus ring is a border, not only a tint.
+**State is never color-only.** A star is a drawn five-point shape; a dot is a drawn circle; a region is identified by its thick gold outline (the letter names it once, in the region's first square); conflict and solved are stated in text; the focus ring is a border, not only a tint.
 
 ## 3. Typography scale
 
@@ -45,7 +45,7 @@ Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `
 | Heading (`ROUND n OF N`, N = board count) | system sans | 16 | semibold |
 | Status / progress | system sans | 15 | semibold |
 | Buttons | system sans | 16 | semibold |
-| Cell region letter | system sans | 16 | bold |
+| Cell region letter (one per region) | system sans | 16 | regular, `ink_muted` |
 | Helper / footer | system sans | 13 | regular |
 
 Scale is set with theme overrides on the existing nodes. Text reflows; it never clips at 414 px width.
@@ -59,9 +59,9 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 
 ## 5. Components
 
-- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored), and the region letter (16 px, never smaller) in the bottom-right corner.
+- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored). The region letter (16 px, never smaller) is printed once per region, in the top-left corner of that region's first square in reading order (`_region_letter` in `scripts/main.gd`); no other square carries a letter. Each cell's accessibility name still states its region letter.
 - **Star mark:** five-point polygon, outer radius 0.32 of the cell, inner radius 0.42 of outer, fill `accent`. Dot: circle radius 6 px in `ink_muted`.
-- **Region outlines:** one overlay drawn above the cells. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge.
+- **Region outlines:** one overlay drawn above the cells. Regions are told apart by these borders and by the subtle tint, so they stay distinct in grayscale. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge.
 - **Primary button** ("Next puzzle"): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
 - **Secondary button** (Undo, Restart, Previous, Copy challenge): fill `surface_alt`, text `ink`; hover `#30437F`; pressed `#16214A`; focus ring; disabled = 40 % opacity.
 - **Toggle:** "Reduce motion" `CheckButton` in the controls area, 48 px tall, text `ink`.

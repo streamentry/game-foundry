@@ -8,7 +8,7 @@
 set -u
 ROOT=${0:A:h:h:h}
 slugs=("$@")
-(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/games && ls -d */ | tr -d / | grep -v '^evergrove$')"})
+(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/tools/store_catalog && python3 -c "from catalog import select; print(chr(10).join(g.slug for g in select([])))")"})
 OUT=$STORE_OUT/qa_sim; DD=$STORE_OUT/sim_dd; mkdir -p $OUT
 for s in $slugs; do
   P=$STORE_OUT/$s/ios/$s.xcodeproj

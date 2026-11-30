@@ -57,6 +57,7 @@ var settings:Dictionary={}
 var motion:=Motion.new()
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     settings=_load_settings()
     motion.reduced_motion=bool(settings["reduced_motion"])
@@ -125,6 +126,7 @@ func _build_ui()->void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -140,7 +142,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("SLIDING TILES / A SIMPLE JOURNEY",16,ACCENT))
     column.add_child(_label("Bring the numbers home.",28))
-    column.add_child(_label("Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed.",16))
+    column.add_child(_label("Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,TILE)
@@ -160,7 +162,7 @@ func _build_ui()->void:
     column.add_child(progress_label)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.",16))
+    column.add_child(_label("Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes.",16))
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
@@ -313,7 +315,7 @@ func _refresh()->void:
         item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
         _style(item,background,foreground,highlighted)
-    var moves_key:String="%d move recorded. Verified minimum: %d" if history.size()==1 else "%d moves recorded. Verified minimum: %d"
+    var moves_key:String="%d move so far. Fewest possible: %d" if history.size()==1 else "%d moves so far. Fewest possible: %d"
     progress_label.text=tr(moves_key)%[history.size(),int(level["minimum"])]
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])

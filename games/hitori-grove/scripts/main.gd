@@ -52,6 +52,7 @@ var reduce_motion_toggle: CheckButton
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = _load_settings()
     var linked: int = _query_level()
@@ -153,6 +154,7 @@ func _build_ui() -> void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)

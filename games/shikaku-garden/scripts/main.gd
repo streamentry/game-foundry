@@ -17,6 +17,7 @@ const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
 const OUTER_STROKE: int = 3
+const FRAME_STROKE: int = 4
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
 const MUTED = Color("#54665E")
@@ -30,10 +31,17 @@ const GRID_STROKE = Color("#BDCFC1")
 const SUCCESS = Color("#2D6A4F")
 const ERROR = Color("#9E3E40")
 const GLOW = Color("#FFF1B8")
-const COLORS: Array = [
-    Color("#D1E6CA"), Color("#F0D4AC"), Color("#D2E3ED"), Color("#ECD4D8"),
-    Color("#DCCBEA"), Color("#F0E6B5"), Color("#C6E7DF"), Color("#E2DBCF")
-]
+## Garden ground and hedges. Every finished rectangle is one merged hedge block with a
+## clipped-hedge outline; unclaimed squares are lawn.
+const HEDGE = Color("#2F5E45")
+const HEDGE_EDGE = Color("#1E3F2E")
+## Unclaimed lawn is darker than the page, with a faint mown-stripe texture (see _lawn_style()).
+const LAWN = Color("#C7D7B0")
+const LAWN_MOWN = Color("#D4E1C2")
+## Clue squares are raised stone tiles: a pale top with a darker bottom rim.
+const STONE = Color("#F4F1E6")
+const STONE_RIM = Color("#8F8A74")
+const BED_RADIUS: int = 14
 
 var state: Dictionary = {}
 var puzzle: Dictionary = {}
@@ -55,6 +63,8 @@ var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
 var motion := Motion.new()
+## Mown-stripe texture for unclaimed lawn squares, built once from code (no image file).
+var _lawn_texture: Texture2D
 ## The saved journey while today's board is open (empty otherwise). The journey is never
 ## written while a daily board is open, so the daily board cannot move it.
 var journey_state: Dictionary = {}
@@ -65,6 +75,7 @@ var solve_note: String = ""
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var linked: int = _linked_level()
@@ -164,6 +175,7 @@ func _build_view() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -197,10 +209,25 @@ func _build_view() -> void:
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_box)
 
+    # Garden border: a heavy hedge-dark frame around the whole board.
+    var frame := PanelContainer.new()
+    var frame_box := StyleBoxFlat.new()
+    frame_box.bg_color = HEDGE_EDGE
+    frame_box.border_color = HEDGE_EDGE
+    frame_box.set_border_width_all(FRAME_STROKE)
+    frame_box.set_corner_radius_all(BED_RADIUS)
+    frame.add_theme_stylebox_override("panel", frame_box)
+    frame.add_theme_constant_override("margin_left", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_right", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_top", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_bottom", FRAME_STROKE)
+    board_box.add_child(frame)
+
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 4)
-    grid.add_theme_constant_override("v_separation", 4)
-    board_box.add_child(grid)
+    # No gap: a finished rectangle is drawn as one hedge block, so its squares touch.
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
+    frame.add_child(grid)
 
     progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
@@ -257,7 +284,7 @@ func _load_puzzle() -> void:
     cell_buttons.clear()
     var n: int = puzzle["size"]
     grid.columns = n
-    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 50))
+    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 48))
     for r in range(n):
         for c in range(n):
             var cell := Button.new()
@@ -523,14 +550,57 @@ func _refresh_daily() -> void:
     daily_label.text = Daily.status_text(Daily.today())
 
 
-## Outer edges of a placed bed get a 3 px ink outline; inner edges stay open. The bed
-## reads as one shape even where two beds share a colour.
-func _outline_bed(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
-    style.border_color = INK
-    style.border_width_top = OUTER_STROKE if r == rect[0] else 0
-    style.border_width_bottom = OUTER_STROKE if r == rect[0] + rect[2] - 1 else 0
-    style.border_width_left = OUTER_STROKE if c == rect[1] else 0
-    style.border_width_right = OUTER_STROKE if c == rect[1] + rect[3] - 1 else 0
+## A placed rectangle is one hedge block: inner edges have no stroke, so the squares
+## merge; the outer edge is a thick hedge-dark outline, rounded only at the rectangle's
+## own corners. The whole shape reads as one clipped hedge.
+func _bed_style(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
+    var top: bool = r == rect[0]
+    var bottom: bool = r == rect[0] + rect[2] - 1
+    var left: bool = c == rect[1]
+    var right: bool = c == rect[1] + rect[3] - 1
+    style.bg_color = HEDGE
+    style.border_color = HEDGE_EDGE
+    style.border_width_top = OUTER_STROKE if top else 0
+    style.border_width_bottom = OUTER_STROKE if bottom else 0
+    style.border_width_left = OUTER_STROKE if left else 0
+    style.border_width_right = OUTER_STROKE if right else 0
+    style.corner_radius_top_left = BED_RADIUS if top and left else 0
+    style.corner_radius_top_right = BED_RADIUS if top and right else 0
+    style.corner_radius_bottom_left = BED_RADIUS if bottom and left else 0
+    style.corner_radius_bottom_right = BED_RADIUS if bottom and right else 0
+
+
+## Unclaimed lawn: darker than the page, with vertical mown stripes. The 1 px grid stroke is part of
+## the texture, so the squares stay visible. The texture is built from code, not from an image file.
+func _lawn_style() -> StyleBoxTexture:
+    if _lawn_texture == null:
+        _lawn_texture = _make_lawn_texture()
+    var box := StyleBoxTexture.new()
+    box.texture = _lawn_texture
+    return box
+
+
+func _make_lawn_texture() -> ImageTexture:
+    var side: int = 32
+    var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+    for y in range(side):
+        for x in range(side):
+            var edge: bool = x == 0 or y == 0
+            var stripe: bool = int(x / 4) % 2 == 0
+            var colour: Color = GRID_STROKE if edge else (LAWN_MOWN if stripe else LAWN)
+            image.set_pixel(x, y, colour)
+    return ImageTexture.create_from_image(image)
+
+
+## A clue square as a raised stone tile: pale top, heavier dark bottom rim, rounded corners.
+func _stone_style() -> StyleBoxFlat:
+    var stone := StyleBoxFlat.new()
+    stone.bg_color = STONE
+    stone.border_color = STONE_RIM
+    stone.set_border_width_all(1)
+    stone.border_width_bottom = 4
+    stone.set_corner_radius_all(7)
+    return stone
 
 
 func _refresh(message: String = "") -> void:
@@ -565,30 +635,37 @@ func _refresh(message: String = "") -> void:
                 tr("clue %d") % clue if clue > 0 else tr("empty"),
                 cover]
             cell.accessibility_description = tr("Select this cell as a rectangle corner.")
-            var style := StyleBoxFlat.new()
-            style.set_corner_radius_all(7)
+            var style: StyleBox
+            var covered: bool = region >= 0 and not selected
             if selected:
-                style.bg_color = GREEN
-                style.border_color = GREEN
-                style.set_border_width_all(3)
-            elif region >= 0:
-                style.bg_color = COLORS[region % COLORS.size()]
-                _outline_bed(style, state["rectangles"][region], r, c)
+                var pending := StyleBoxFlat.new()
+                pending.set_corner_radius_all(7)
+                pending.bg_color = GREEN
+                pending.border_color = GREEN
+                pending.set_border_width_all(3)
+                style = pending
+            elif covered:
+                var bed := StyleBoxFlat.new()
+                bed.set_corner_radius_all(7)
+                _bed_style(bed, state["rectangles"][region], r, c)
+                style = bed
+            elif clue > 0:
+                style = _stone_style()
             else:
-                style.bg_color = WHITE
-                style.border_color = GRID_STROKE
-                style.set_border_width_all(1)
+                style = _lawn_style()
             for state_name in ["normal", "hover", "pressed"]:
                 cell.add_theme_stylebox_override(state_name, style)
             var focus := StyleBoxFlat.new()
             focus.bg_color = Color.TRANSPARENT
-            focus.border_color = INK
+            # The focus ring is gold on hedge (INK would vanish on it) and ink on lawn.
+            focus.border_color = GLOW if covered else INK
             focus.set_border_width_all(3)
             focus.set_corner_radius_all(7)
             cell.add_theme_stylebox_override("focus", focus)
-            cell.add_theme_color_override("font_color", WHITE if selected else INK)
-            cell.add_theme_color_override("font_hover_color", WHITE if selected else INK)
-            cell.add_theme_color_override("font_pressed_color", WHITE if selected else INK)
+            var text_color: Color = WHITE if (selected or covered) else INK
+            cell.add_theme_color_override("font_color", text_color)
+            cell.add_theme_color_override("font_hover_color", text_color)
+            cell.add_theme_color_override("font_pressed_color", text_color)
     undo_button.disabled = history.is_empty()
     restart_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
     var solved: bool = Rules.complete(puzzle, state["rectangles"])
@@ -644,10 +721,10 @@ func _set_reduced_motion(on: bool) -> void:
 
 
 func _share() -> void:
-    var message: String = tr("Shikaku Garden: can you divide garden %d into numbered rectangles?") % (int(state["level"]) + 1)
+    var message: String = tr("Shikaku Garden: can you split garden %d into boxes that match their numbers?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status.text = tr("Challenge text prepared; clipboard access depends on browser permissions.")
+    status.text = tr("Challenge text is ready. Your phone may ask before it copies.")

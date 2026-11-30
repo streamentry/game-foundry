@@ -44,6 +44,8 @@ func _initialize() -> void:
         if counts[i] < counts[0]:
             fewest = false
     expect(fewest and counts[0] > 0, "board 1 has the fewest ideas (%d)" % counts[0])
+    expect(intro.size() > 1 and int(intro[1][0]) <= 3,
+        "the first new idea after board 1 is on board 2 or 3 (board %d)" % (int(intro[1][0]) if intro.size() > 1 else 0))
 
     var previous: int = 1
     for item in intro:

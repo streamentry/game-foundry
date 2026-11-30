@@ -1,16 +1,31 @@
 extends Control
+const Feedback = preload("res://scripts/feedback.gd")
+const Motion = preload("res://scripts/motion.gd")
 ## Single touch-first shape and cutting line. Scoring is delegated to pure geometry.
 
 signal aim_changed
 
 const Geometry = preload("res://scripts/split_geometry.gd")
-const PAPER = Color("#EFECE4")
+## The board is a deep teal mat (the icon's ground). The shape is a piece of cut paper lying on it,
+## with a soft shadow; the cut is a taut thread across it.
+const MAT = Color("#2B4A43")
+const MAT_GRAIN = Color("#34564E")
+const MAT_GRAIN_DARK = Color("#223F39")
+const SHADOW = Color("#0F221D")
+const PAPER_LIGHT = Color("#F8F6EF")
 const OUTLINE = Color("#27463D")
 const SHAPE = Color("#DFC68F")
 const PART_A = Color("#6FA99C")
 const PART_B = Color("#DCA36D")
 const CUT = Color("#203D36")
 const INK_TEXT = Color("#223D35")
+const GRAIN_COUNT := 260
+const GRAIN_SEED := 20261201
+const SHADOW_STEPS := [Vector2(1.5, 2.5), Vector2(3.0, 5.0), Vector2(4.5, 7.5)]
+
+## Grain positions as fractions of the board, made once so the mat looks the same on every redraw.
+var _grain_light := PackedVector2Array()
+var _grain_dark := PackedVector2Array()
 
 var shape: PackedVector2Array = PackedVector2Array()
 var angle_degrees: float = 0.0
@@ -77,13 +92,34 @@ func _screen_points(points: PackedVector2Array, shift: Vector2 = Vector2.ZERO) -
     return converted
 
 
+## One piece of cut paper: a soft shadow (three faint offset copies), the fill, then its edge.
 func _paint_shape(points: PackedVector2Array, fill: Color, shift: Vector2 = Vector2.ZERO) -> void:
     if points.size() < 3:
         return
+    for step in SHADOW_STEPS:
+        draw_colored_polygon(_screen_points(points, shift + step), Color(SHADOW, 0.16))
     var mapped: PackedVector2Array = _screen_points(points, shift)
     draw_colored_polygon(mapped, fill)
     for i in range(mapped.size()):
         draw_line(mapped[i], mapped[(i + 1) % mapped.size()], OUTLINE, 2.5, true)
+
+
+## The mat: deep teal with a fine, fixed grain so it reads as a real surface, not a flat fill.
+func _draw_mat() -> void:
+    draw_rect(Rect2(Vector2.ZERO, size), MAT, true)
+    if _grain_light.is_empty():
+        var rng := RandomNumberGenerator.new()
+        rng.seed = GRAIN_SEED
+        for i in GRAIN_COUNT:
+            var point := Vector2(rng.randf(), rng.randf())
+            if i % 2 == 0:
+                _grain_light.append(point)
+            else:
+                _grain_dark.append(point)
+    for point in _grain_light:
+        draw_rect(Rect2(point * size, Vector2(2.0, 2.0)), MAT_GRAIN, true)
+    for point in _grain_dark:
+        draw_rect(Rect2(point * size, Vector2(2.0, 2.0)), MAT_GRAIN_DARK, true)
 
 
 ## Letter drawn at the vertex mean of a convex part (always inside it). 24 px, ink on the fill.
@@ -100,7 +136,7 @@ func _draw_side_letter(points: PackedVector2Array, letter: String, shift: Vector
 
 
 func _draw() -> void:
-    draw_rect(Rect2(Vector2.ZERO, size), PAPER, true)
+    _draw_mat()
     if shape.size() < 3:
         return
 
@@ -122,9 +158,14 @@ func _draw() -> void:
     var normal := Vector2(-sin(radians), cos(radians))
     var center: Vector2 = size * 0.5 + normal * offset * _scale()
     var extent: float = maxf(size.x, size.y) * 0.60
-    draw_line(center - direction * extent, center + direction * extent, CUT, 3.0, true)
-    draw_circle(center - direction * extent * 0.72, 6.0, CUT)
-    draw_circle(center + direction * extent * 0.72, 6.0, CUT)
+    var near: Vector2 = center - direction * extent
+    var far: Vector2 = center + direction * extent
+    # A taut thread: a dark core with a fine paper highlight beside it, so it shows on both the paper and the mat.
+    draw_line(near, far, CUT, 3.0, true)
+    draw_line(near - normal * 2.0, far - normal * 2.0, PAPER_LIGHT, 1.0, true)
+    for end in [center - direction * extent * 0.72, center + direction * extent * 0.72]:
+        draw_circle(end, 6.0, CUT)
+        draw_circle(end, 2.5, PAPER_LIGHT)
 
 
 func _set_from_pointer(position: Vector2) -> void:
@@ -139,9 +180,12 @@ func _set_from_pointer(position: Vector2) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+    if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+        Feedback.arm()  # a finger landed: feedback may play (QA S2)
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
         if touch.pressed and not revealed:
+            Motion.touch_ring(self, touch.position)
             _set_from_pointer(touch.position)
         accept_event()
         return
@@ -150,6 +194,7 @@ func _gui_input(event: InputEvent) -> void:
         if mouse.button_index == MOUSE_BUTTON_LEFT:
             _mouse_dragging = mouse.pressed and not revealed
             if _mouse_dragging:
+                Motion.touch_ring(self, mouse.position)
                 _set_from_pointer(mouse.position)
             accept_event()
         return

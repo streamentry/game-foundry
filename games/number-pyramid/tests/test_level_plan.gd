@@ -3,8 +3,8 @@ extends SceneTree
 ## (a) board 1 uses exactly the base ideas (4), the most any board uses at its start;
 ##     some boards use 3, so "fewest" is checked as "no more than the base";
 ## (b) every board adds at most one idea not seen on an earlier board;
-## (c) consecutive introductions are at most 12 boards apart, and the last one is at
-##     or after board N - 12;
+## (c) consecutive introductions are at most 12 boards apart, the first one after board 1
+##     is on board 2 or 3, and the last one is at or after board N - 12;
 ## (d) every idea tag has a name in Plan.IDEA_NAMES.
 ## Prints the schedule (board -> new idea).
 const Factory = preload("res://scripts/level_factory.gd")
@@ -60,6 +60,8 @@ func _initialize() -> void:
 		expect(number - previous <= MAX_GAP, "idea at board %d is %d boards after board %d" % [number, number - previous, previous])
 		previous = number
 	expect(previous >= total - MAX_GAP, "last new idea at board %d, needs >= %d" % [previous, total - MAX_GAP])
+	expect(not intros.is_empty() and (int(intros[0]) == 2 or int(intros[0]) == 3),
+		"the first new idea after board 1 (the gentlest) is on board 2 or 3")
 	print("idea schedule (board: new idea): " + ", ".join(schedule))
 	print("ideas used: %d, fewest on any board: %d, largest gap: %d" % [seen.size(), fewest, _largest_gap(intros)])
 	print("level plan: checks=%d failures=%d" % [checks, failures])

@@ -98,5 +98,22 @@ func _initialize() -> void:
         found.append(hit)
     print("thermometer-studio breathers found at boards: %s" % str(found))
 
+    # L4 ramp: no board is a spike. Board i (1-based) with five boards after it is a spike when
+    # its score exceeds max(1.25 * next, next + 1), next = the max score of the five after it.
+    var spikes: int = 0
+    var worst_ratio: float = 0.0
+    for i in range(scores.size() - 5):
+        var next: int = 0
+        for k in range(i + 1, i + 6):
+            next = maxi(next, int(scores[k]))
+        var score: int = int(scores[i])
+        if float(score) > maxf(1.25 * next, float(next + 1)):
+            spikes += 1
+            push_error("FAIL: board %d is a spike (score %d, next five max %d)" % [i + 1, score, next])
+        if next > 0:
+            worst_ratio = maxf(worst_ratio, float(score) / float(next))
+    expect(spikes == 0, "no difficulty spike: %d boards are much harder than the next five" % spikes)
+    print("thermometer-studio ramp spikes=%d worst_ratio=%.2f" % [spikes, worst_ratio])
+
     print("thermometer-studio breathers: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

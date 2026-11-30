@@ -4,7 +4,7 @@
 set -u
 ROOT=${0:A:h:h:h}; CAP=${0:A:h}/capture.gd
 slugs=("$@")
-(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/games && ls -d */ | tr -d / | grep -v '^evergrove$')"})
+(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/tools/store_catalog && python3 -c "from catalog import select; print(chr(10).join(g.slug for g in select([])))")"})
 for s in $slugs; do
   G=$ROOT/games/$s; O=$STORE_OUT/$s
   $GODOT --path $G --windowed --resolution 200x200 --script $CAP -- $O/shots/apple 1242 2688 414 896 >$O/capture.log 2>&1

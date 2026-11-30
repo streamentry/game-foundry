@@ -79,6 +79,22 @@ func _initialize() -> void:
         expect(is_breather, "board %d is a breather (score %d)" % [number, int(scores[number - 1])])
         if is_breather:
             found.append(number)
+    # Ramp (QA L4): no board is a spike, i.e. harder than max(1.25 * next, next + 1),
+    # where next is the maximum score of the five boards after it.
+    var spikes: int = 0
+    var worst: float = 0.0
+    for z in range(Factory.COUNT - 5):
+        var next_max: int = 0
+        for k in range(z + 1, z + 6):
+            next_max = maxi(next_max, int(scores[k]))
+        var here: int = int(scores[z])
+        if float(here) > maxf(1.25 * next_max, next_max + 1.0):
+            spikes += 1
+            print("spike: board %d (score %d) before next max %d" % [z + 1, here, next_max])
+        if next_max > 0:
+            worst = maxf(worst, float(here) / next_max)
+    print("ramp spikes=%d worst_ratio=%.2f" % [spikes, worst])
+    expect(spikes == 0, "ramp: no board is much harder than the five after it (%d spikes)" % spikes)
     print("word-search-shores breathers found at boards: %s" % str(found))
     print("Word Search Shores breathers: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)

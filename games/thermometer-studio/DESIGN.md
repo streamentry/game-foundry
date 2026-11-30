@@ -37,7 +37,7 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 - `text_on_bg` on `bg`: **10.44:1** (pass)
 - `focus` on `bg`: **8.04:1** (non-text, passes 3:1)
 
-Mercury `accent` on cream `surface` is only 2.14:1, so the glass outline (`ink`, 2 px) carries the boundary and the fill height is the shape cue. Every state is also stated in text: "filled" or "empty" in the cell's accessibility label, "3/3 OK" on matched counters, and the status sentence. Color is never the only signal.
+Mercury `accent` on cream `surface` is only 2.14:1, so the glass outline (`ink`, 2 px) carries the boundary and the fill height is the shape cue. Every state is also stated in text or shape: "filled" or "empty" in the cell's accessibility label, the target-only counters with their drawn marks (below), and the status sentence. Color is never the only signal.
 
 ## 3. Typography scale
 
@@ -50,7 +50,7 @@ System font, two weights only (regular and bold where the platform offers them).
 | Heading (experiment line) | 16 | bold | "EXPERIMENT 1 OF 100 · Willow Flask" |
 | Body / rule text | 15 | regular | Intro sentence, status |
 | Button label | 16 | bold | Minimum 54 px tall |
-| Counter (row/col totals) | 14 | bold | Fits 65 × 65 cell, "3/3 OK" |
+| Counter (row/col targets) | 22 | regular; bold when met | Fits 65 × 65 cell, target number only |
 | Caption / help | 13–14 | regular | Control hints, muted on cream |
 
 No text inside the tube shapes. The thermometer is drawn, not spelled.
@@ -70,7 +70,7 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 
 **Thermometer tube (drawn).** One `Control` per tube spanning its two cells. Drawn as a continuous shape: round bulb (radius 26 px) at the first cell's centre, glass body (half-width 14 px) running to the tip cell's far edge, `ink` outline 2 px, `surface` body in both empty and filled states. Filled liquid is a pink capsule from the bulb to the fill height, with a small highlight dot on the bulb, matching the icon.
 
-**Count label.** Cream text on `bg`, 65 × 65 px, centred. Matched totals read "3/3 OK" in `focus` gold; unmatched read "2/3".
+**Count label.** Cream text on `bg`, 65 × 65 px, centred. The counter shows the target alone, never a slash or "OK". Under (too little): the plain number. Met: the number in `focus` gold, bold (synthetic emboldening of the default face), with a drawn check in the top-right corner (`scripts/main.gd` `_draw_counter_mark`). Over (too much): the plain number inside a 2 px cream outline box. Met and over are told apart by shape, so they read in grayscale.
 
 **Primary button ("Next studio").** Fill `accent`, text `accent_ink`, radius 12.
 - normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring · disabled fill `accent` at 40 % over `bg`, text `ink` at 60 %.
@@ -91,7 +91,7 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 | Filled | Pink liquid rises to segment | Cell label "filled" |
 | Related / peer highlight | Not shipped | — |
 | Conflict | Tapped tube shakes; status shows "Too much liquid in row N" | Status card |
-| Completed group | Matching counter becomes "3/3 OK" and glows once | Counter text |
+| Completed group | Matching counter turns bold gold with a drawn check and glows once | Counter mark |
 | Solved | Whole rack sweeps once, a short burst of pieces, status "All thermometers…" | Status card, heading |
 
 ## 7. Motion system
@@ -125,7 +125,7 @@ Reduced motion is a visible toggle, "Reduce motion", in the controls area, saved
 
 **Accessibility checklist**
 - [ ] Every cell has a label with row, column, tube, bulb or tip, and filled or empty.
-- [ ] No color-only state: each state has text or shape (fill height, "OK", status sentence).
+- [ ] No color-only state: each state has text or shape (fill height, drawn check, drawn outline, status sentence).
 - [ ] Contrast ratios above are verified for every text pair in the table.
 - [ ] Targets ≥ 48 px; the board is reachable by keyboard and gamepad focus.
 - [ ] Reduce motion toggle is visible and persists.
@@ -133,7 +133,7 @@ Reduced motion is a visible toggle, "Reduce motion", in the controls area, saved
 
 **Icon guidance (already shipped):** three cream glass thermometers, rose-pink bulbs and liquid, deep red gradient field. Keep the same proportions for any store art. Use no copied competitor art, no text on the icon.
 
-**Screenshot guidance:** the 4 × 4 rack with partial fill, a matched counter ("3/3 OK"), a conflict message with the shaking tube, and the solved rack. Capture at 1242 × 2688 and 1290 × 2796.
+**Screenshot guidance:** the 4 × 4 rack with partial fill, a matched counter (drawn check), a conflict message with the shaking tube, and the solved rack. Capture at 1242 × 2688 and 1290 × 2796.
 
 ## 10. QA checklist
 
@@ -171,8 +171,8 @@ Calm, exact lab puzzles for adults 40+: fill each glass from its bulb so every r
 ```
 read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next board
 (row and      (which        (tap bulb: fill      (liquid rises,  (status "All
- column        bulb or       first segment;       "2/3" becomes   thermometers...",
- totals,       tip to        tap tip: fill        "3/3 OK",       badge line,
+ column        bulb or       first segment;       a check beside  thermometers...",
+ totals,       tip to        tap tip: fill        check mark,     badge line,
  bulbs,        fill next)    both; tap again      status line)    Next unlocks)
  tips)                       empties)
                  ^                                                  |
@@ -208,13 +208,13 @@ Eleven ideas arrive on boards 3 to 93, nine boards apart after the first, and th
 
 | Boards | Mean total liquid | Mean zero-total lines | Mean full-total lines |
 | --- | --- | --- | --- |
-| 1–20 | 6.5 | 0.75 | 0.15 |
-| 21–40 | 7.0 | 0.6 | 0.15 |
-| 41–60 | 8.4 | 0.35 | 0.45 |
-| 61–80 | 9.2 | 0.3 | 0.75 |
-| 81–100 | 9.9 | 0.35 | 1.2 |
+| 1–20 | 6.55 | 0.75 | 0.15 |
+| 21–40 | 6.95 | 0.6 | 0.15 |
+| 41–60 | 8.6 | 0.3 | 0.6 |
+| 61–80 | 9.5 | 0.3 | 0.9 |
+| 81–100 | 10.05 | 0.35 | 1.2 |
 
-**Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99, with scores 328, 415, 481, 649, 799, 1000, 1501, 1528, 1897, 2041 and 3166. Each is below the mean of the four boards before it and below the board after it. Board 1 is among the three easiest (score 292, the easiest board in the list). Between breathers the scores rise: the schedule is built greedily from the pool, choosing the board whose score is nearest a rising target that uses only ideas already introduced. The generator writes the boards in that order with `--write`.
+**Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99, with scores 328, 415, 481, 649, 805, 1000, 2170, 2092, 2200, 2041 and 3166. Each is below the mean of the four boards before it and below the board after it. Board 1 is among the three easiest (score 292, the easiest board in the list). Between breathers the scores rise: the schedule is built greedily from the pool, choosing the board whose score is nearest a target that uses only ideas already introduced. The target never falls between non-breather boards (it is at least the score of the last non-breather board), so no board is much harder than the five after it: `tests/test_breathers.gd` checks this ramp (no spike, worst ratio 1.01). Boards 57 to 83 therefore hold at 2,480 to 2,770 nodes. The generator writes the boards in that order with `--write`.
 
 **Names and chapters (L9).** 100 level names, all distinct, each two words (for example "Willow Flask", "Ember Bulb", "Brass Mark"). The names carry loose themes (metals, weather, river and garden words). `scripts/chapters.gd` groups the journey into ten chapters of ten boards, named for one studio day from "Morning Bench" to "Winter Studio"; the chapter line shows under the heading on journey boards, and the last board of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`.
 

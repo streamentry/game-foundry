@@ -23,6 +23,7 @@ const IDEA_NAMES := {
 	"big_apex": "A top sum of 50 or more",  # z4: not ui
 	"apex_small": "A top sum of 20 or less",  # z4: not ui
 	"nine_bottom": "A foundation digit of 9 printed",  # z4: not ui
+	"bottom_one": "A foundation digit of 1 printed",  # z4: not ui
 }
 
 const DENSITY := {4: "four_clues", 5: "five_clues", 6: "six_clues", 7: "seven_clues"}
@@ -38,11 +39,14 @@ static func ideas_in(level: Dictionary) -> Array:
 		tags.append(DENSITY[pos.size()])
 	var bottoms := 0
 	var nine_bottom := false
+	var one_bottom := false
 	for p in pos:
 		if p < 4:
 			bottoms += 1
 			if pos[p] == 9:
 				nine_bottom = true
+			if pos[p] == 1:
+				one_bottom = true
 	if bottoms < BOTTOM_COUNT.size():
 		tags.append(BOTTOM_COUNT[bottoms])
 	if pos.has(4) or pos.has(5) or pos.has(6):
@@ -69,6 +73,8 @@ static func ideas_in(level: Dictionary) -> Array:
 		tags.append("apex_small")
 	if nine_bottom:
 		tags.append("nine_bottom")
+	if one_bottom:
+		tags.append("bottom_one")
 	return tags
 
 

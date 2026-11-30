@@ -30,6 +30,7 @@ var journey: Dictionary = {}
 var cells: Array = []
 var tube_views: Array = []
 var counter_ok: Array = []
+var counter_font: Font = null
 var reduced_motion: bool = false
 var motion := Motion.new()
 var board: Control
@@ -51,6 +52,7 @@ var daily_label: Label
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -156,6 +158,7 @@ func _build_ui() -> void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -206,7 +209,7 @@ func _build_ui() -> void:
     card_column.add_child(progress_label)
     feedback = _label("", 16, Palette.INK)
     card_column.add_child(feedback)
-    column.add_child(_label("Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.", 16))
+    column.add_child(_label("Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -236,12 +239,40 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.", 16))
+    column.add_child(_label("Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much.", 16))
 
 func _count_cell() -> Label:
-    var item := _label("", 16, Palette.TEXT_ON_BG, true)
+    var item := _label("", 22, Palette.TEXT_ON_BG, true)
     item.custom_minimum_size = Vector2(CELL, CELL)
+    item.draw.connect(_draw_counter_mark.bind(item))
     return item
+
+
+## Met: the target in bold with a drawn check in the corner. Over: the target inside a
+## drawn outline. Under: the plain target. The shape carries the state in grayscale (QA A2).
+func _draw_counter_mark(item: Label) -> void:
+    if not item.has_meta("actual"):
+        return
+    var actual: int = int(item.get_meta("actual"))
+    var target: int = int(item.get_meta("target"))
+    if actual == target:
+        var corner: Vector2 = Vector2(item.size.x - 12.0, 12.0)
+        var check: PackedVector2Array = PackedVector2Array([
+            corner + Vector2(-5.0, 0.0), corner + Vector2(-1.5, 4.0), corner + Vector2(5.0, -4.0)])
+        item.draw_polyline(check, Palette.FOCUS, 2.5, true)
+    elif actual > target:
+        var center: Vector2 = item.size * 0.5
+        item.draw_rect(Rect2(center - Vector2(22.0, 17.0), Vector2(44.0, 34.0)), Palette.TEXT_ON_BG, false, 2.0)
+
+
+## Synthetic bold of the default face, so a met target needs no font file.
+func _counter_font() -> Font:
+    if counter_font == null:
+        var bold := FontVariation.new()
+        bold.base_font = ThemeDB.fallback_font
+        bold.variation_embolden = 0.8
+        counter_font = bold
+    return counter_font
 
 ## Top-left corner of a puzzle cell inside the board grid (header row and column are clues).
 func _cell_rect(id: int) -> Rect2:
@@ -457,11 +488,24 @@ func _previous() -> void:
     _load_level()
     motion.slide_swap(board, -1)
 
-## Sets one counter label; returns true when it now matches its target.
+## Sets one counter label to its target alone; returns true when it now matches.
+## The actual total is carried by the drawn mark (check, outline or neither), not a slash.
 func _set_counter(item: Label, actual: int, target: int) -> bool:
     var ok: bool = actual == target
-    item.text = (tr("%d/%d OK") if ok else "%d/%d") % [actual, target]
+    item.text = str(target)
+    item.set_meta("actual", actual)
+    item.set_meta("target", target)
     item.add_theme_color_override("font_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
+    if ok:
+        item.add_theme_font_override("font", _counter_font())
+        item.accessibility_name = tr("Target %d, met") % target
+    else:
+        item.remove_theme_font_override("font")
+        if actual > target:
+            item.accessibility_name = tr("Target %d, over by %d") % [target, actual - target]
+        else:
+            item.accessibility_name = tr("Target %d, %d short") % [target, target - actual]
+    item.queue_redraw()
     return ok
 
 func _refresh(animate: bool = true) -> void:

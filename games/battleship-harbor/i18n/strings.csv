@@ -53,9 +53,9 @@ EMPTY,EMPTY
 "Row %d, column %d, %s %s","Row %d, column %d, %s %s"
 fixed,fixed
 editable,editable
-Tap to cycle marks; fixed endpoints or numbered clues cannot change,Tap to cycle marks; fixed endpoints or numbered clues cannot change
+Tap to change the mark. Fixed squares and number clues stay as they are.,Tap to change the mark. Fixed squares and number clues stay as they are.
 %d of 6 ship squares marked,%d of 6 ship squares marked
-Changes are reversible. No precision swipe is required.,Changes are reversible. No precision swipe is required.
+Every change can be undone.,Every change can be undone.
 : can you solve puzzle %d?,: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 "This square is water, not a ship. Tap it to change it.","This square is water, not a ship. Tap it to change it."
@@ -92,3 +92,5 @@ Rain on Slate,Rain on Slate
 Harbor Lights,Harbor Lights
 Late Tide,Late Tide
 Winter Pier,Winter Pier
+Column %d: %d of %d ship cells placed,Column %d: %d of %d ship cells placed
+Row %d: %d of %d ship cells placed,Row %d: %d of %d ship cells placed

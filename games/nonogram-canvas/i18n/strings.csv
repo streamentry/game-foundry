@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 Nonogram Canvas,Nonogram Canvas
 NONOGRAM CANVAS / PICTURE IN NUMBERS,NONOGRAM CANVAS / PICTURE IN NUMBERS
 Let the picture appear.,Let the picture appear.
-Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.,Each row and column lists consecutive runs of filled squares. Separate runs by at least one empty square. Mark every cell filled or empty.
+"The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty.","The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty."
 Tap a square: filled → crossed empty → unknown. All clue lines must match.,Tap a square: filled → crossed empty → unknown. All clue lines must match.
 Undo,Undo
 Restart,Restart
@@ -47,7 +47,7 @@ Reduce motion,Reduce motion
 First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
-%d/%d squares marked,%d/%d squares marked
+%d of %d squares marked,%d of %d squares marked
 "Row %d, column %d, %s","Row %d, column %d, %s"
 unknown,unknown
 filled,filled
@@ -55,7 +55,7 @@ crossed empty,crossed empty
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 %s: play puzzle %d,%s: play puzzle %d
 Every row and column matches. Picture revealed!,Every row and column matches. Picture revealed!
-%d/%d clue lines match. Fill or cross each square.,%d/%d clue lines match. Fill or cross each square.
+%d of %d clue lines match. Fill or cross each square.,%d of %d clue lines match. Fill or cross each square.
 This square should be empty. Tap it to change it.,This square should be empty. Tap it to change it.
 This cross sits on a filled square. Tap it to change it.,This cross sits on a filled square. Tap it to change it.
 Every square is in place.,Every square is in place.

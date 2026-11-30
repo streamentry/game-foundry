@@ -64,14 +64,16 @@ TOL_STEPS = [("tol_3_5", 3.5), ("tol_3_0", 3.0), ("tol_2_5", 2.5),
              ("tol_2_0", 2.0), ("tol_1_75", 1.75), ("tol_1_5", 1.5)]
 
 # (board, idea) for every introduction, 1-based. Each is the first board that shows
-# the idea; boards that would collide with a breather were moved to the next free
-# board (33 and 44 keep every reuse window clear of a breather).
+# the idea. tol_3_5 is the gentlest new idea: the same triangle with a target of 3.5 instead
+# of 4.0, so it arrives on board 2. The rest were re-timed to keep every gap at most 12 and
+# to keep corner and rect ideas off the board before a breather (their reuse boards must not
+# be triangles). Found by a search over the schedule (see DESIGN.md § Level plan).
 INTRO = [
-    (1, "corners_3"), (12, "corners_4"), (23, "tol_3_5"), (33, "corners_5"),
-    (44, "tol_3_0"), (56, "corners_6"), (67, "rect"), (78, "corners_7"),
-    (89, "tol_2_5"), (100, "corners_8"), (111, "long"), (122, "corners_9"),
-    (133, "tol_2_0"), (145, "corners_10"), (155, "corners_11"), (166, "tol_1_75"),
-    (177, "corners_12"), (188, "tol_1_5"),
+    (1, "corners_3"), (2, "tol_3_5"), (12, "corners_4"), (24, "corners_5"),
+    (35, "tol_3_0"), (47, "corners_6"), (59, "rect"), (69, "corners_7"),
+    (80, "tol_2_5"), (92, "corners_8"), (104, "long"), (116, "tol_2_0"),
+    (128, "corners_9"), (140, "corners_10"), (152, "tol_1_75"), (164, "corners_11"),
+    (176, "corners_12"), (188, "tol_1_5"),
 ]
 
 IDEA_NAMES = {
@@ -394,7 +396,11 @@ def plan():
             long_until = number + LONG_SPAN - 1
         if number % BREATHER_EVERY == 0:
             assert not idea, "an idea may not land on a breather (board %d)" % number
+            # Breather 9 sits one step looser than the triangles before it (boards 5-8 are at
+            # 3.5 now that tol_3_5 arrives on board 2): 4.0 scores below their mean.
             breather_target = 4.5 if target == TARGET_START else target
+            if number == BREATHER_EVERY and target == 3.5:
+                breather_target = TARGET_START
             specs.append({"corners": 3, "target": breather_target, "rect": False,
                           "long": False, "breather": True})
         else:

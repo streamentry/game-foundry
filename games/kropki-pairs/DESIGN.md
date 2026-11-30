@@ -21,47 +21,50 @@ its four squares in reading order. The seal is the only celebratory cue until th
 
 ## 2. Color tokens
 
-Derived from the icon: navy background `#242949`, slate tile `#4D547F`, gold dot `#EABB3A`.
-The gold is too light for text on paper, so the focus ring uses a deepened gold.
+Taken from the icon: navy ground `#242949`, slate tiles `#4D547F`, gold dots `#EABB3A`. The screen is a
+dark navy board room: slate tiles carry cream numbers, givens are a lighter tile with a heavy navy frame
+and a bold numeral, and the dots are gold, hollow for "consecutive" and filled for "double".
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F3F4F8` | Page background (cool paper) |
-| `surface` | `#FFFFFF` | Editable cells, keypad keys on white |
-| `surface_alt` | `#E3E7F2` | Given (fixed) cells, secondary buttons |
-| `ink` | `#242949` | Clues, body text, labels (icon navy) |
-| `ink_muted` | `#4A5170` | Captions and helper text |
-| `accent` | `#4D547F` | Primary buttons, selected-cell border, placed-digit marks |
-| `accent_ink` | `#FFFFFF` | Text on accent |
-| `success` | `#1E6B55` | "Sealed" and "Solved" status text (always with words) |
-| `error` | `#A3322E` | Rule-conflict status text (always with words and shake) |
-| `focus` | `#9A6A00` | 3 px focus ring (deepened gold; the icon's `#EABB3A` fails 3:1 on paper) |
-| `dot_cream` | `#FFF8E7` | Fill of a white (consecutive) dot drawn between two cells, with an `ink` outline |
+| `navy` | `#242949` | Page background (icon navy); text on light tiles and on gold buttons |
+| `ink` | `#FFF8E7` | Text on navy and slate (cream), selected-cell status |
+| `ink_muted` | `#B9C0DA` | Captions and helper text on navy |
+| `tile` | `#4D547F` | Editable cells, secondary buttons (icon slate) |
+| `tile_edge` | `#6E77A3` | 1 px edge of editable cells and secondary buttons |
+| `given` | `#E3E7F2` | Given (fixed) tiles: lighter, with a 3 px `navy` frame and bold numeral |
+| `accent` | `#EABB3A` | Primary buttons (navy text), kicker, selected-cell border |
+| `gold` | `#EABB3A` | Dot fill (double), hollow dot ring (consecutive), seal glow |
+| `focus` | `#FFF8E7` | 3 px focus ring (cream, 7:1 on navy) |
+| `success` | `#7FD1B0` | "Sealed" and "Solved" status text and satisfied dot ring (always with words) |
+| `error` | `#F08A84` | Rule-conflict status text and violated dashed dot ring (always with words and shake) |
+| `dot_cream` | `#FFF8E7` | Hollow dot ring stroke centre (page shows through); same as `ink` |
 
 **Contrast (WCAG 2.2, computed):**
 
-- ink / surface **14.11:1**; ink / surface_alt 11.41:1 (both ≥ 4.5:1)
-- accent_ink / accent **7.27:1** (≥ 4.5:1)
-- error / surface **6.88:1** (≥ 4.5:1)
-- success / surface 6.38:1; ink_muted / surface_alt 6.28:1
-- focus / bg **4.31:1**, focus / surface 4.73:1 (non-text, ≥ 3:1)
+- `ink` on `navy` about 13.2:1; `ink` on `tile` about 6.6:1 (both ≥ 4.5:1)
+- `ink_muted` on `navy` about 7.7:1
+- `navy` on `accent` about 7.8:1 (primary button text)
+- `navy` on `given` about 11.5:1
+- `success` on `navy` about 7.2:1; `error` on `navy` about 6.1:1
+- `focus` on `navy` about 13.2:1 (non-text, ≥ 3:1)
 
 **State is never color-only.** Conflict = red text "Repeated number..." + shake + outline.
-Sealed = gold glow + the word "sealed" in the status line. Given = `surface_alt` fill,
-the digit is never editable (disabled) and the caption says "fixed". A dot's ring is solid green
+Sealed = gold glow + the word "sealed" in the status line. Given = light `given` tile with a heavy
+navy frame and a bold numeral; the digit is never editable (disabled), and the screen reader says "fixed". A dot's ring is solid light green
 when its rule holds and dashed red when the rule is broken.
 
 ## 3. Typography scale (system font, px)
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Title | 28 | regular (system) | Screen title "Numbers in conversation." |
+| Title | 28 | bold serif (`Georgia`, `Noto Serif`, `serif`) | Screen title "Numbers in conversation." |
 | Heading | 16 | regular | Puzzle line, buttons |
 | Body | 15 | regular | Rules and status |
 | Caption | 12–14 | regular | Eyebrow label 12, helper text 13–14 |
-| Cell digit | 17 | regular | Editable and given digits; caption line 14 |
+| Cell digit | 17 | regular (editable); bold sans (`Avenir Next`, `Roboto`, `sans-serif`) for givens | Givens carry no printed word |
 
-No custom font is shipped, so weight is carried by size and colour, not by bold faces.
+No font file is shipped: the title and givens use system faces through `SystemFont` with the fallbacks listed.
 
 ## 4. Spacing and layout
 
@@ -72,28 +75,28 @@ No custom font is shipped, so weight is carried by size and colour, not by bold 
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill, 1 px `#B5C2BE` border, radius 10. Selected: 3 px
+- **Board cell (editable):** `tile` fill, 1 px `tile_edge` border, radius 10, cream numeral. Selected: 3 px
   `accent` border and a 4 px soft shadow.
-- **Given cell:** `surface_alt` fill, disabled but with full-contrast ink text.
+- **Given cell:** `given` fill, 3 px `navy` frame, bold numeral in `navy`; disabled, not tappable.
 - **Keypad (1–4):** primary style, 54 px. Erase and Restart use secondary style.
 - **Primary button:** `accent` fill, `accent_ink` text, radius 12, shadow 4 px at 25 % `ink`.
   - normal: `accent`; hover: `accent` darkened 6 %; pressed: darkened 12 %, shadow 0;
   - focus: 3 px `focus` ring; disabled: `accent` at 40 % alpha (text stays readable).
-- **Secondary button:** `surface_alt` fill, `ink` text, radius 12. Same state pattern with
+- **Secondary button:** `tile` fill, `ink` text, radius 12. Same state pattern with
   lightened/darkened fills.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, in the
   controls area under the action row.
-- **Panels:** `surface` cards with radius 14 are not used; the layout stays on `bg`.
+- **Panels:** no cards; the layout stays on `navy`.
 - **Status banner:** single 15 px line under the board; text carries the meaning.
 
 ## 6. States
 
 - **Idle:** no selection; first editable cell is selected at load.
 - **Selected:** accent border 3 px + shadow; inspector names the dots touching the square.
-- **Related / peer:** dot-neighbour squares get the inspector text only (no colour change).
+- **Related / peer:** dot-neighbour squares get the screen-reader description only (no colour change). The one-line inspector describes the selected square, e.g. "This square has a white dot to its left."; an empty square shows no mark.
 - **Conflict:** the placed cell shakes; status line "Repeated number or broken W/B dot rule."
 - **Completed group:** a full valid row or column is "sealed" (gold wave, status says "sealed").
-- **Solved:** all groups sealed, grid celebration, status "Solved!".
+- **Solved:** all groups sealed, grid celebration, status "Solved.".
 
 ## 7. Motion system
 
@@ -160,7 +163,7 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 ```
  read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
  (W/B dots,      (tap a      (keypad 1-4,       (status line,   (sealed rows,   (Next puzzle,
-  givens,         square;     Erase, Undo,       dot ring:       "Solved!",      or Today's
+  givens,         square;     Erase, Undo,       dot ring:       "Solved.",      or Today's
   inspector)      inspector   Hint twice)        solid green ok, badge line)     board)
                   names dots)                    dashed red bad,
                                                  shake, pop)
@@ -176,27 +179,29 @@ boards, so board size is not an idea. The ideas are clue kinds, clue counts and 
 **Ideas (QA L5, G6).** An idea is a board feature computed from the board data by `ideas_in()` in
 `scripts/level_plan.gd` (mirrored by `tags_of()` in `tools/levelgen/kropki-pairs.py`). Givens are
 the baseline and carry no idea tag, so "bare" (no givens) is the idea for a board without them.
-Twelve ideas, one per 10 boards:
+Twelve ideas, one per 11 boards (10 for the last):
 
 | Board | Idea | Plain description |
 | --- | --- | --- |
 | 1 | white | white dots: neighbouring digits differ by one |
-| 11 | black | black dots: one digit is double the other |
-| 21 | border | a dot running along the outer edge |
-| 31 | dense | ten or more dots |
-| 41 | center | a dot joining two central squares |
-| 51 | junction | a square touched by three dots |
-| 61 | meet | a square where a white and a black dot meet |
-| 71 | corner | a given digit in a corner square |
-| 81 | three_givens | three or more given digits |
-| 91 | very_dense | thirteen or more dots |
+| 2 | black | black dots: one digit is double the other |
+| 13 | border | a dot running along the outer edge |
+| 24 | dense | ten or more dots |
+| 35 | center | a dot joining two central squares |
+| 46 | junction | a square touched by three dots |
+| 57 | meet | a square where a white and a black dot meet |
+| 68 | corner | a given digit in a corner square |
+| 79 | three_givens | three or more given digits |
+| 90 | very_dense | thirteen or more dots |
 | 101 | sparse | five or fewer dots |
 | 111 | bare | no givens: the board starts from dots alone |
 
 Rules checked by `tests/test_level_plan.gd`: board 1 has the fewest ideas (only white); no board
 adds more than one new idea; each new idea is used again on the next two boards (test) and is
-then mixed with earlier ideas (combine); the gap between new ideas is 10 boards (limit 12); the
-last idea falls on board 111, inside the last 12 boards.
+then mixed with earlier ideas (combine); the first new idea (black) is on board 2, the gentlest
+step from white: the same dot rule with a doubled pair instead of a neighbouring pair. The gap
+between new ideas is 11 boards (10 for the last one; limit 12); the last idea falls on board 111,
+inside the last 12 boards.
 
 Board 1 has givens: with white dots only and no givens, the puzzle can never be unique, because
 replacing every digit v with 5 − v keeps every white dot. So "no givens" is introduced late.
@@ -213,19 +218,19 @@ the mean of the four boards before it and below the board after it:
 
 | Board | Name | Solver nodes | Givens | Dots (W / B) |
 | --- | --- | --- | --- | --- |
-| 9 | Quiet Brook | 49 | 2 | 6 (6 / 0) |
-| 18 | North Orchard | 55 | 2 | 6 (3 / 3) |
-| 27 | Velvet Ferry | 62 | 2 | 9 (5 / 4) |
-| 36 | Cedar Hollow | 69 | 1 | 8 (5 / 3) |
-| 45 | Wheat Field | 77 | 2 | 8 (7 / 1) |
-| 54 | Birch Terrace | 86 | 1 | 9 (7 / 2) |
-| 63 | Cricket Lane | 97 | 1 | 8 (4 / 4) |
-| 72 | Marigold Row | 108 | 2 | 9 (4 / 5) |
-| 81 | Violet Glen | 121 | 3 | 12 (10 / 2) |
-| 90 | Gull Point | 135 | 1 | 6 (2 / 4) |
-| 99 | Pebble Cove | 151 | 1 | 13 (8 / 5) |
-| 108 | Brook Corner | 168 | 3 | 7 (4 / 3) |
-| 117 | Kelp Cove | 188 | 0 | 8 (3 / 5) |
+| 9 | Quiet Brook | 50 | 2 | 6 (3 / 3) |
+| 18 | North Orchard | 55 | 2 | 8 (8 / 0) |
+| 27 | Velvet Ferry | 62 | 2 | 7 (2 / 5) |
+| 36 | Cedar Hollow | 69 | 2 | 8 (5 / 3) |
+| 45 | Wheat Field | 77 | 2 | 7 (5 / 2) |
+| 54 | Birch Terrace | 86 | 2 | 10 (5 / 5) |
+| 63 | Cricket Lane | 97 | 2 | 11 (7 / 4) |
+| 72 | Marigold Row | 108 | 1 | 9 (8 / 1) |
+| 81 | Violet Glen | 121 | 4 | 10 (4 / 6) |
+| 90 | Gull Point | 135 | 2 | 14 (8 / 6) |
+| 99 | Pebble Cove | 151 | 1 | 11 (8 / 3) |
+| 108 | Brook Corner | 168 | 1 | 9 (6 / 3) |
+| 117 | Kelp Cove | 188 | 3 | 7 (2 / 5) |
 
 **Order.** Boards are generated in order (`python3 tools/levelgen/kropki-pairs.py --write`, seed
 fixed). Each board is the candidate closest to a difficulty target on a ramp from 60 to 260 nodes,

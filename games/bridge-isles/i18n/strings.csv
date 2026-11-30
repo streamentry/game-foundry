@@ -35,12 +35,12 @@ Bridge Isles,Bridge Isles
 BRIDGE ISLES  /  STILL WATERS,BRIDGE ISLES  /  STILL WATERS
 Connect the islands.,Connect the islands.
 Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.,Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.
-"Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.","Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges."
+"You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges.","You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges."
 Island board with bridge totals,Island board with bridge totals
 Island %s,Island %s
 Choose island %s,Choose island %s
 Island %s selected. Now choose its neighbor.,Island %s selected. Now choose its neighbor.
-Those islands cannot connect directly; choose a visible neighbor.,Those islands cannot connect directly; choose a visible neighbor.
+Those islands can't be joined. Pick an island in a straight line with nothing in between.,Those islands can't be joined. Pick an island in a straight line with nothing in between.
 Undo,Undo
 Restart,Restart
 Hint,Hint

@@ -105,19 +105,20 @@ IDEA_NAMES = {
     "very_dense": "thirteen or more dots",
 }
 
-# Board number at which each idea is introduced (1-based). Gaps are 10 boards, so the
-# last idea (board 111) falls inside the last 12 boards.
+# Board number at which each idea is introduced (1-based). The first new idea (black)
+# arrives on board 2; gaps are 11 boards (10 for the last), so the last idea (board 111)
+# falls inside the last 12 boards.
 INTRO = {
     1: "white",
-    11: "black",
-    21: "border",
-    31: "dense",
-    41: "center",
-    51: "junction",
-    61: "meet",
-    71: "corner",
-    81: "three_givens",
-    91: "very_dense",
+    2: "black",
+    13: "border",
+    24: "dense",
+    35: "center",
+    46: "junction",
+    57: "meet",
+    68: "corner",
+    79: "three_givens",
+    90: "very_dense",
     101: "sparse",
     111: "bare",
 }

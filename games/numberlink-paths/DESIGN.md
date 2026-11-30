@@ -19,12 +19,12 @@ Palette taken from the icon: deep teal ground and an orange route, on paper.
 | --- | --- | --- |
 | `bg` | `#FAF8F0` | Screen background (paper) |
 | `surface` | `#FFFFFF` | Empty cells, high-contrast text on accent |
-| `surface_alt` | `#DFEDEA` | Secondary buttons, Undo/Restart/Previous |
+| `surface_alt` | `#DFEDEA` | The board plate (route squares lie on it), secondary buttons, Undo/Restart/Previous, the hollow core of even pens |
 | `ink` | `#1D3F46` | Headings, body text, clue captions |
 | `ink_muted` | `#4D6670` | Secondary captions (AA on bg and surface_alt) |
 | `accent` | `#1E5F68` | Pen 1 (route 1), primary button, eyebrow label |
 | `accent_ink` | `#FFFFFF` | Text on accent and on route B |
-| `success` | `#2D6A4F` | Solved celebration sparks (text reads "Solved!") |
+| `success` | `#2D6A4F` | Solved celebration sparks (text reads "Solved.") |
 | `error` | `#A23B2C` | Conflict outline and conflict warning text |
 | `focus` | `#A6520E` | Keyboard focus ring (3 px, route B tone) |
 | `route_b` | `#A6520E` | Pen 2 (route 2) fill (same as focus) |
@@ -40,9 +40,15 @@ Contrast (WCAG 2.x, computed):
 - error on surface **6.57:1**
 - focus on bg **5.15:1**
 
-State is never colour-only: every pen chip is labelled "Pen N", every painted square shows its
-number, endpoints carry a "●" marker, conflicts carry a "!" after the number plus a warning
-sentence (and "branch conflict" in the accessibility name), and the solved state carries "Solved!".
+**Routes are drawn, not filled.** Each route is a thick rounded line through its squares' centres,
+in its pen colour. Its two endpoints are filled discs with the pen's number. Pens 2 and 4 are
+hollow (a paper-coloured core runs inside the line), so they differ from the solid pens in shape,
+not only colour.
+
+State is never colour-only: every pen chip is labelled "Pen N" and a chosen chip carries a
+check mark, endpoints carry a "●" marker and their number, hollow lines differ in shape,
+conflicts carry a "!" after the number plus a warning sentence (and "branch conflict" in the
+accessibility name), and the solved state carries "Solved." (or "Solved with N hints.").
 
 ## 3. Typography scale (px, system font, regular weight)
 
@@ -62,18 +68,25 @@ sentence (and "branch conflict" in the accessibility name), and the solved state
 
 - Base unit 4 px. Screen gutter 16 px left and right; column rhythm 12 px.
 - Grid gap 4 px between cells. Cell side 76 px (4×4), 73 (5×5), 60 (6×6), 51 px (7×7); never below 44 px.
-- Pen palette: one row of chips above the board, expanding to the screen width, 54 px tall.
+- Pen palette: one centred row of compact chips above the board, 44 px tall, each about 88 px wide.
+- Board: a `surface_alt` plate (radius 16, 8 px padding) around the grid, 4 px gap between squares.
 - Buttons 54 px tall minimum (above the 48 px target floor). Two-column action rows, 8 px gap.
 - Scrolls vertically on short screens; no horizontal scroll. Checked at 414×896.
 
 ## 5. Components
 
-- **Board cell (empty):** white surface, 1 px `border`, radius 12, shadow 4 px at 16 % ink,
-  no label. Hover darkens fill 5 %; pressed darkens 12 % with no shadow.
-- **Pen chip:** 54 px tall, filled with its pen colour, white `Pen N` label. The selected pen has a 4 px
-  `ink` ring. Chips are reachable by keyboard and carry accessibility names with their selected state.
-- **Board cell (painted):** the fill of its pen with a white number; endpoints add a `●` line.
-- **Conflict cell:** the same fill, 3 px `error` outline, and a `!` after the number.
+- **Board cell (empty):** white surface, 1 px `border`, radius 12, no label. Pressed darkens 8 %.
+- **Pen chip:** 44 px tall pill. Unchosen: white, 2 px outline in its pen colour, `ink` label.
+  Chosen: filled with its pen colour, 2 px `ink` outline, white label with a leading check mark
+  (`✓ Pen N`). Chips are reachable by keyboard and carry accessibility names with their state.
+- **Route square (painted):** no fill; the route line passes through it (see § 2). The line is
+  `pen` colour, 8 to 16 px wide with the square size; hollow pens add a `surface_alt` core at 40 %
+  of the width.
+- **Endpoint:** a disc filled with its pen colour, a white number and a `●` line. The route
+  line starts at the disc's edge.
+- **Conflict cell:** no fill, a 3 px `error` outline, and a `!` after the number or on its own
+  (the `!` has a `surface_alt` outline so the route line never hides it).
+- **Cell text:** a child label drawn above the route lines; its accessibility name lives on the cell.
 - **Focus:** 3 px `focus` outline on any control, radius 12.
 - **Primary button (Next puzzle):** `accent` fill, white label. States: normal, hover (5 % darker),
   pressed (12 % darker, flush), focus (3 px `focus` ring), disabled (surface_alt, muted label).
@@ -85,9 +98,10 @@ sentence (and "branch conflict" in the accessibility name), and the solved state
 ## 6. States
 
 - **Idle:** empty cell, `border` outline.
-- **Selected:** the chosen pen is ringed; the tapped square presses in before it is painted.
+- **Selected:** the chosen pen's chip is filled and carries a check mark; the tapped square presses
+  in before its line is drawn.
 - **Related / peer highlight:** none; the two routes are distinguished by letters and colour.
-- **Conflict:** the square whose route degree exceeds its allowance gets the `error` outline, a `!` after its
+- **Conflict:** the square whose route degree exceeds its allowance gets the 3 px `error` outline, a `!` after its
   number, and the status line turns `error`. Pure rule check (`Rules.branches_at`), no input is blocked.
 - **Completed group (a route closed):** the route's cells sweep in path order.
 - **Solved:** every cell sweeps, then a celebration of 22 soft pieces from the board centre.
@@ -203,8 +217,9 @@ One hundred and ten authored boards, read from `scripts/level_factory.gd`: the t
 | 98 | 7×7 board | board size steps up alone; the last new idea, board 98 = N − 12 |
 
 - **Gaps:** 1, 5, 11, 11, 11, 11, 11, 11, 12, 12 boards between introductions. Every introduced idea appears again on the next two boards. Ideas 2 and 3 come close together because the two kept 4×4 boards leave no room for a 4×4 two-pair board after board 2, and no other 4×4 board is harder than board 1 (see breathers).
-- **Ladder (steps by size, then pair count; each step changes one thing):** 4×4 three pairs (boards 3–7), 5×5 three pairs (8–18), 5×5 four pairs (19–62), 6×6 three pairs (63–85), 6×6 five pairs (86–97), 7×7 four pairs (98–105), 7×7 five pairs (106–110). The 4×4 four-pair and 5×5 five-pair steps are not used: no 4×4 four-pair board is harder than board 1, and the 5×5 five-pair boards are not needed for the schedule.
-- **Breathers:** boards 9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99 and 108. Each scores below the mean of the up to four earlier boards in its step and below the board after it (solver effort, see below). Scores: 9 = 147 (5×5/3, before 197–294), 17 = 194, 27 = 66, 36 = 66, 45 = 65, 54 = 72 (5×5/4), 64 = 1823, 72 = 2485, 81 = 2716 (6×6/3), 90 = 153 (6×6/5), 99 = 15290, 108 = 2800 (7×7).
+- **Ladder (steps by size, then pair count; each step changes one thing):** 4×4 three pairs (boards 3–7), 5×5 three pairs (8–18), 5×5 four pairs (19–62), 6×6 four pairs (63–85), 6×6 five pairs (86–97), 7×7 four pairs (98–105), 7×7 five pairs (106–110). The 4×4 four-pair and 5×5 five-pair steps are not used: no 4×4 four-pair board is harder than board 1, and the 5×5 five-pair boards are not needed for the schedule. The 6×6 boards start at four pairs, not three: every 6×6 three-pair board scores at least about 1,950, more than 1.25 × any 6×6 five-pair board that could follow it, so the last three-pair board was always a ramp spike (QA L4).
+- **Breathers:** boards 9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99 and 108. Each scores below the mean of the up to four earlier boards in its step and below the board after it (solver effort, see below). Scores: 9 = 147 (5×5/3, after 197), 17 = 194, 27 = 66, 36 = 66, 45 = 65, 54 = 72 (5×5/4), 64 = 394, 72 = 409, 81 = 414 (6×6/4), 90 = 153 (6×6/5), 99 = 15290, 108 = 2800 (7×7).
+- **Smooth ramp (QA L4):** no board scores more than max(1.25 × next, next + 1), where next is the hardest of the five boards after it (`tests/test_breathers.gd`; worst ratio 1.24, no spikes). More pairs on the same size means less solver effort, so each pair step up is a step down in effort. The generator handles it in two ways: each step walks a set part of its pool (`STEP_SPAN`: a step before a pair step ends among its easier boards, the step after starts among its harder ones), and `repair_ramp()` swaps a spike for an easier unused board, re-orders boards inside a step (never moving a breather or an introduction board), or raises a board among the next five. Steps: 5×5/3 boards 8–18 score 147–264 and board 19 (163) bridges into 5×5/4 (136–333); 6×6/4 scores 394–1092 and 6×6/5 starts at 803; 7×7/4 scores 15290–29184 and 7×7/5 starts at 18384.
 - **Board 1 among the three easiest:** board 1 scores 64 (the solver effort of Two Trails). The generator only accepts boards from later steps that score above 64, which is why the 4×4 four-pair step is not used.
 - **Difficulty score:** solver effort, the number of search nodes of the exhaustive route solver (`difficulty()` in `tools/levelgen/numberlink-paths.py`; `tests/test_breathers.gd` counts the same nodes). Every board has one solution, so the count is the whole search tree. A breather is compared only with boards in the same step (same size and pair count).
 - **Names:** 110 names, all distinct (checked by the generator and by `tests/test_levels.gd`), built from path, place and weather words (Two Trails, Quiet Bridge, Winter Hedge).

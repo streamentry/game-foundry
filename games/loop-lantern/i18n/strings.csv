@@ -33,9 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 LOOP LANTERN  /  FIND THE WAY AROUND,LOOP LANTERN  /  FIND THE WAY AROUND
 One line. One complete loop.,One line. One complete loop.
-A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.,A number tells how many of that square's four borders belong to the loop. Draw one closed line that never branches.
 Loop drawing with marked edges,Loop drawing with marked edges
-"Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures.","Tap a square, then choose which side to draw or erase. Large buttons avoid precision gestures."
 Top,Top
 Right,Right
 Bottom,Bottom
@@ -52,7 +50,6 @@ A 0 means no sides. A blank square has no clue. A loop must be one connected cir
 "Loop drawing with %d squares and marked edges. Choose a square, then a side.","Loop drawing with %d squares and marked edges. Choose a square, then a side."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 LOOP %d OF %d  •  %s,LOOP %d OF %d  •  %s
-%d line segments  •  selected square r%dc%d,%d line segments  •  selected square r%dc%d
 Loop Lantern: complete loop %d!,Loop Lantern: complete loop %d!
 Challenge text prepared where clipboard access is allowed.,Challenge text prepared where clipboard access is allowed.
 This side is not part of the loop. Tap it to erase it.,This side is not part of the loop. Tap it to erase it.
@@ -81,4 +78,7 @@ Ferry Lights,Ferry Lights
 Bell Hill,Bell Hill
 Starlit Meadow,Starlit Meadow
 First Light,First Light
-%d line segment  •  selected square r%dc%d,%d line segment  •  selected square r%dc%d
+"Tap a square, then a side to draw or erase it. A number says how many of that square's four sides belong to the loop. Draw one closed line that never branches.","Tap a square, then a side to draw or erase it. A number says how many of that square's four sides belong to the loop. Draw one closed line that never branches."
+%d line segment,%d line segment
+%d line segments,%d line segments
+"Selected: row %d, column %d","Selected: row %d, column %d"

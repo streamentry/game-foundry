@@ -50,6 +50,7 @@ var undo_button:Button
 var hint_button:Button
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
@@ -139,6 +140,7 @@ func _build_ui()->void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)

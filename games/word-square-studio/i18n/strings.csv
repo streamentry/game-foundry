@@ -65,10 +65,9 @@ Some cards are not needed.,Some cards are not needed.
 "Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s","Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s"
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 CHALLENGE %d OF %d  •  %s,CHALLENGE %d OF %d  •  %s
-Row %d    %s%s,Row %d    %s%s
-(placed),(placed)
-(next),(next)
-Rows = columns.  %d of %d rows placed.,Rows = columns.  %d of %d rows placed.
+"Row %d, column %d: %s","Row %d, column %d: %s"
+empty,empty
+Each row must read the same as its column.  %d of %d rows placed.,Each row must read the same as its column.  %d of %d rows placed.
 No legal continuation. Undo your last choice.,No legal continuation. Undo your last choice.
 %s: can you solve challenge %d?,%s: can you solve challenge %d?
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.

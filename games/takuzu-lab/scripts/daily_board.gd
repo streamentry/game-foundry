@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Today's board, kept across app restarts (QA checklist G7). The game stores the daily
 ## board's own state (the same dictionary shape as its journey save) here, apart from the
 ## journey save, with the date and whether the daily board was open when last saved.
@@ -8,15 +9,7 @@ const PATH := "user://daily_board.json"
 
 ## Saves today's board state. `open` is true while the daily board is on screen.
 static func save(date: String, open: bool, state: Dictionary) -> bool:
-	var temporary := PATH + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify({"date": date, "open": open, "state": state}))
-	file.flush()
-	file.close()
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
-		ProjectSettings.globalize_path(PATH)) == OK
+	return SafeFile.write_text(PATH, JSON.stringify({"date": date, "open": open, "state": state}))
 
 
 ## The saved daily state for `date`, or {} when none was saved that day.

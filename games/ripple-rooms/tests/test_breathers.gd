@@ -125,5 +125,21 @@ func _initialize() -> void:
         found.append(hit)
     print("ripple-rooms breathers found at boards: %s" % str(found))
 
+    # Ramp (QA checklist L4): board i is a spike when its score exceeds max(1.25 * next,
+    # next + 1), where next is the largest score among the five boards after it.
+    var ramp_spikes: int = 0
+    var worst_ratio: float = 0.0
+    for i in range(scores.size() - 5):
+        var next_max: int = 0
+        for k in range(i + 1, i + 6):
+            next_max = maxi(next_max, int(scores[k]))
+        var score_i: int = int(scores[i])
+        if float(score_i) > maxf(1.25 * float(next_max), float(next_max + 1)):
+            ramp_spikes += 1
+            worst_ratio = maxf(worst_ratio, float(score_i) / float(maxi(next_max, 1)))
+            print("ripple-rooms ramp spike at board %d: %d vs next max %d" % [i + 1, score_i, next_max])
+    print("ramp spikes=%d worst_ratio=%.2f" % [ramp_spikes, worst_ratio])
+    expect(ramp_spikes == 0, "no ramp spikes (%d found)" % ramp_spikes)
+
     print("ripple-rooms breathers: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

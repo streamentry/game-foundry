@@ -65,6 +65,7 @@ func _run() -> void:
         var level: Dictionary = Factory.LEVELS[i]
         scores.append(_difficulty(level))
         counts.append(int(level["count"]))
+    print("effort per board: %s" % str(scores))
 
     var ranked: Array = []
     for i in range(scores.size()):

@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Local only; saved boards are validated against fixed trees before rendering.
 
 const Factory = preload("res://scripts/level_factory.gd")
@@ -58,6 +59,8 @@ static func save(data: Dictionary) -> bool:
     file.store_string(JSON.stringify(data))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary, JSON.stringify(data)):
+        return false
     return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
         ProjectSettings.globalize_path(FILE_PATH)) == OK
 

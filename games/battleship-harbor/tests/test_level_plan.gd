@@ -2,7 +2,8 @@ extends SceneTree
 ## Level plan (L5 and G6): boards arrive in order, board 1 has the fewest ideas, each board
 ## adds at most one idea not seen before, a new idea arrives at least every 12 boards, the
 ## last one at or after board N - 12, every idea has a name, and the two boards after an
-## arrival use that idea again. Prints the idea schedule.
+## arrival use that idea again, and the first new idea comes on board 2 or 3. Prints the
+## idea schedule.
 const Factory = preload("res://scripts/level_factory.gd")
 const LevelPlan = preload("res://scripts/level_plan.gd")
 const MAX_GAP := 12
@@ -52,6 +53,8 @@ func _initialize() -> void:
 
     expect(not arrivals.is_empty() and int(arrivals[0][0]) <= MAX_GAP,
         "the first new idea arrives within %d boards" % MAX_GAP)
+    expect(arrivals.size() > 1 and (int(arrivals[1][0]) == 2 or int(arrivals[1][0]) == 3),
+        "the first new idea (the gentlest) arrives on board 2 or 3")
     for k in range(1, arrivals.size()):
         var gap: int = int(arrivals[k][0]) - int(arrivals[k - 1][0])
         expect(gap <= MAX_GAP, "idea %s arrives %d boards after the previous one" % [arrivals[k][1], gap])

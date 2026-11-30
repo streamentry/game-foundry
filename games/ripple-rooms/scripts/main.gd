@@ -61,6 +61,7 @@ var daily_entries_date: String = ""
 var solve_message: String = ""
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -98,14 +99,15 @@ func _label(value: String, px: int, color: Color = INK) -> Label:
 func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = []) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = background
-    normal.border_color = ACCENT if active else (INK if given else RULE)
-    normal.set_border_width_all(3 if active else (2 if given else 1))
-    # Room edges (ripple-rooms): [left, top, right, bottom] widths, thicker where the room ends.
+    # Walls are ink: 3 px where a room ends, 1 px between squares of one room.
+    # A given has a heavier frame (3 px on every side) so it reads without a word.
+    normal.border_color = ACCENT if active else INK
+    normal.set_border_width_all(3 if active or given else 1)
     if edges.size() == 4 and not active:
-        normal.border_width_left = maxi(int(edges[0]), 2 if given else 1)
-        normal.border_width_top = maxi(int(edges[1]), 2 if given else 1)
-        normal.border_width_right = maxi(int(edges[2]), 2 if given else 1)
-        normal.border_width_bottom = maxi(int(edges[3]), 2 if given else 1)
+        normal.border_width_left = maxi(int(edges[0]), 3 if given else 1)
+        normal.border_width_top = maxi(int(edges[1]), 3 if given else 1)
+        normal.border_width_right = maxi(int(edges[2]), 3 if given else 1)
+        normal.border_width_bottom = maxi(int(edges[3]), 3 if given else 1)
     normal.set_corner_radius_all(12)
     if raised:
         normal.shadow_color = Color(INK, 0.22)
@@ -159,6 +161,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -175,7 +178,7 @@ func _build_ui() -> void:
     margin.add_child(column)
     column.add_child(_label("RIPPLE ROOMS / DISTANCE", 16, ACCENT))
     column.add_child(_label("Every number leaves space.", 28))
-    column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 16))
+    column.add_child(_label("Each room holds the numbers 1 up to its size. Two equal numbers in a row or column need at least as many squares between them as the number itself.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, SECONDARY)
@@ -187,8 +190,9 @@ func _build_ui() -> void:
     column.add_child(centered)
     board_holder = centered
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 4)
-    grid.add_theme_constant_override("v_separation", 4)
+    # No gap between squares: rooms are separated by their walls (floor plan), not by space.
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
     centered.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
@@ -204,7 +208,7 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         keypad.add_child(_button(str(digit), _enter.bind(digit), true))
     column.add_child(keypad)
-    column.add_child(_label("Tap a square, then a number. The colored room letters remain visible; there is no timer.", 16))
+    column.add_child(_label(tr("Tap a square, then a number. Each room shows its letter in its top-left square; there is no timer."), 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -244,6 +248,15 @@ func _add_cell(index: int) -> void:
     item.add_theme_font_size_override("font_size", 17)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    # The room letter sits in the room's first square (reading order), top-left, and is shown only there.
+    var letter := Label.new()
+    letter.name = "RoomLetter"
+    letter.add_theme_font_size_override("font_size", 16)
+    letter.add_theme_color_override("font_color", INK)
+    letter.position = Vector2(6, 3)
+    letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    letter.visible = false
+    item.add_child(letter)
     grid.add_child(item)
     cells.append(item)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -493,18 +506,33 @@ func localization_exempt() -> Array:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
+## The cell shows only its digit (a dot when empty). Rooms are read from the walls.
 func _cell_caption(index: int, value: int) -> String:
-    var region: int = 0
-    var size: int = 0
+    return str(value) if value > 0 else ""
+
+## True for the first square (reading order) of its room: the square that carries the room letter.
+func _is_room_head(index: int) -> bool:
+    for room in level["rooms"]:
+        if (room as Array).has(index):
+            return int((room as Array).min()) == index
+    return false
+
+## Letter of the room that holds a square (A, B, ...), for screen readers and the inspector.
+func _room_letter(index: int) -> String:
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(index):
-            region = i
-            size = level["rooms"][i].size()
-            break
-    var digit: String = str(value) if value > 0 else "·"
-    if _lookup_fixed(index):
-        digit = str(value) + " " + tr("fixed")
-    return digit + "\n" + char(65 + region) + str(size)
+            return char(65 + i)
+    return "?"
+
+var _bold_font: FontVariation = null
+
+## Givens get a bold numeral: the default font, embolden only, no font file.
+func _given_font() -> FontVariation:
+    if _bold_font == null:
+        _bold_font = FontVariation.new()
+        _bold_font.base_font = get_theme_font(&"font")
+        _bold_font.variation_embolden = 0.6
+    return _bold_font
 
 func _cell_colors(index: int) -> Array:
     var palette: Array = [Color("#D3E8F7"), Color("#FBF4E3"),
@@ -536,17 +564,25 @@ func _refresh() -> void:
         var colors: Array = _cell_colors(index)
         var edges: Array = _room_edges(index)
         _style(item, colors[0], colors[1], index == selected, false, fixed, edges)
+        var letter := item.get_node("RoomLetter") as Label
+        letter.visible = _is_room_head(index)
+        letter.text = _room_letter(index)
+        if fixed:
+            item.add_theme_font_override("font", _given_font())
+        else:
+            item.remove_theme_font_override("font")
+        var value_text: String = str(value) if value > 0 else tr("empty")
         item.accessibility_name = tr("Row %d, column %d, %s %s") % [
             int(index / n) + 1, index % n + 1,
-            tr("fixed") if fixed else tr("editable"), item.text.replace("\n", " ")]
+            tr("fixed") if fixed else tr("editable"),
+            value_text + ", " + tr("room %s") % _room_letter(index)]
         item.accessibility_description = tr("Tap to select, then use keypad")
     progress_label.text = tr("%d of 16 cells decided") % filled
-    var room_name: String = ""
+    var room_text: String = ""
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(selected):
-            room_name = tr("%s, %d squares") % [char(65 + i), level["rooms"][i].size()]
-    info_label.text = tr("Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.") % [
-        int(selected / 4) + 1, selected % 4 + 1, room_name]
+            room_text = tr("This square is in room %s, which has %d squares.") % [char(65 + i), level["rooms"][i].size()]
+    info_label.text = room_text
     var status_text: String = Rules.status(level, _entries())
     var solved: bool = Rules.complete(level, _entries())
     var clash: bool = Rules.conflicts(level, _entries())

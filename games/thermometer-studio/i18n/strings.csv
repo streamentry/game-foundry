@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 THERMOMETER STUDIO / CALM EXPERIMENTS,THERMOMETER STUDIO / CALM EXPERIMENTS
 Fill from the bulb.,Fill from the bulb.
 "Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.","Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid."
-Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.,Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Counts show current/target.
+"Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid.","Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid."
 Undo,Undo
 Hint,Hint
 First press shows where to look. Press again to fill in one thermometer.,First press shows where to look. Press again to fill in one thermometer.
@@ -43,8 +43,10 @@ Previous,Previous
 Next studio,Next studio
 Reduce motion,Reduce motion
 Copy this challenge,Copy this challenge
-Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.,Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.
-%d/%d OK,%d/%d OK
+"Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much.","Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much."
+"Target %d, met","Target %d, met"
+"Target %d, over by %d","Target %d, over by %d"
+"Target %d, %d short","Target %d, %d short"
 EXPERIMENT %d OF %d  •  %s,EXPERIMENT %d OF %d  •  %s
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 "Row %d, col %d, tube %d, %s, %s","Row %d, col %d, tube %d, %s, %s"

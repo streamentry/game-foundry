@@ -34,8 +34,8 @@ Chapter complete: %s.,Chapter complete: %s.
 Sliding Tiles,Sliding Tiles
 SLIDING TILES / A SIMPLE JOURNEY,SLIDING TILES / A SIMPLE JOURNEY
 Bring the numbers home.,Bring the numbers home.
-"Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed.","Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed."
-Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.,Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.
+"Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner.","Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner."
+"Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes.","Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes."
 Undo,Undo
 Hint,Hint
 First press shows which tile to slide next. Press again to make that slide.,First press shows which tile to slide next. Press again to make that slide.
@@ -51,8 +51,8 @@ empty,empty
 can slide,can slide
 locked,locked
 "Row %d, column %d, %s","Row %d, column %d, %s"
-%d move recorded. Verified minimum: %d,%d move recorded. Verified minimum: %d
-%d moves recorded. Verified minimum: %d,%d moves recorded. Verified minimum: %d
+%d move so far. Fewest possible: %d,%d move so far. Fewest possible: %d
+%d moves so far. Fewest possible: %d,%d moves so far. Fewest possible: %d
 %s: play puzzle %d,%s: play puzzle %d
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 Every tile is already in order.,Every tile is already in order.

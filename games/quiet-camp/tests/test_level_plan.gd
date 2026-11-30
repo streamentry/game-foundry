@@ -55,6 +55,9 @@ func _initialize() -> void:
 
     expect(not arrivals.is_empty() and int(arrivals[0][0]) <= MAX_GAP,
         "the first new idea arrives within %d boards" % MAX_GAP)
+    var first_after_core: int = int(arrivals[1][0]) if arrivals.size() > 1 else -1
+    expect(first_after_core == 2 or first_after_core == 3,
+        "the first new idea after board 1 is on board 2 or 3 (board %d)" % first_after_core)
     for k in range(1, arrivals.size()):
         var gap: int = int(arrivals[k][0]) - int(arrivals[k - 1][0])
         expect(gap <= MAX_GAP, "idea %s arrives %d boards after the previous one" % [arrivals[k][1], gap])

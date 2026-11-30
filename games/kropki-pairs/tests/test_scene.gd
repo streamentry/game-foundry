@@ -41,7 +41,7 @@ func _run() -> void:
     app._enter(int(answer[first_editable]))
     expect(int(app.state["entries"][first_editable])==int(answer[first_editable]),
         "digit keypad records selected number")
-    expect(app.info_label.text.contains("Selected"),"dot-neighbor inspector is displayed")
+    expect((app.info_label.text.begins_with("This square has ") or app.info_label.text == "No dot touches this square."), "dot-neighbor inspector is displayed in plain words")
 
     expect(FileAccess.file_exists(Progress.FILE_PATH),"first move saved to disk")
     app._undo()

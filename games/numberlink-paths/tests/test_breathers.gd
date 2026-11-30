@@ -212,5 +212,20 @@ func _initialize() -> void:
         found_at.append(hit)
     print("numberlink-paths breathers found at boards: %s" % str(found_at))
 
+    # L4 ramp: no board may be a spike. Board i (1-based, with five boards after it) is a
+    # spike when score[i] > max(1.25 * next, next + 1), next = max(score[i+1..i+5]).
+    var spikes: Array = []
+    var worst_ratio: float = 0.0
+    for i in range(scores.size() - 5):
+        var next_max: int = 0
+        for k in range(1, 6):
+            next_max = maxi(next_max, int(scores[i + k]))
+        var bound: float = maxf(1.25 * next_max, float(next_max + 1))
+        if float(scores[i]) > bound:
+            spikes.append(i + 1)
+        worst_ratio = maxf(worst_ratio, float(scores[i]) / maxf(1.0, float(next_max)))
+    expect(spikes.is_empty(), "no ramp spikes (boards %s)" % str(spikes))
+    print("ramp spikes=%d worst_ratio=%.2f" % [spikes.size(), worst_ratio])
+
     print("numberlink-paths breathers: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

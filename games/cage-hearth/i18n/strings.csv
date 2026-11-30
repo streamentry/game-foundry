@@ -54,7 +54,7 @@ empty,empty
 "Cage target %d %s, %d cells","Cage target %d %s, %d cells"
 Cage Hearth: can you solve puzzle %d?,Cage Hearth: can you solve puzzle %d?
 Challenge text prepared where browser clipboard access is allowed.,Challenge text prepared where browser clipboard access is allowed.
-Every cage and row agrees. A complete little mosaic!,Every cage and row agrees. A complete little mosaic!
+Every cage and row agrees.,Every cage and row agrees.
 Check a repeated number or an impossible cage total.,Check a repeated number or an impossible cage total.
 Every row/column uses 1–4; each outlined cage obeys its clue.,Every row/column uses 1–4; each outlined cage obeys its clue.
 The %d here does not fit the solution. Tap the square and choose another number.,The %d here does not fit the solution. Tap the square and choose another number.

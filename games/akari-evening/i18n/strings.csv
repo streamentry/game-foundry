@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 AKARI EVENING / LAMPS IN THE DARK,AKARI EVENING / LAMPS IN THE DARK
 Light every open square.,Light every open square.
-Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.,Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.
+Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.,Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.
 Reduce motion,Reduce motion
 Undo,Undo
 Restart,Restart
@@ -56,7 +56,7 @@ cross note,cross note
 "All white squares lit, and no lamps see each other.","All white squares lit, and no lamps see each other."
 Two lamps see each other. Put a wall or move one lamp.,Two lamps see each other. Put a wall or move one lamp.
 A numbered wall has more bulbs than allowed.,A numbered wall has more bulbs than allowed.
-Illuminate every unblocked white cell. Meet the wall counts.,Illuminate every unblocked white cell. Meet the wall counts.
+Light every white square. Match the numbers on the walls.,Light every white square. Match the numbers on the walls.
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 : play puzzle %d,: play puzzle %d
 This lamp does not belong here. Tap it to change it.,This lamp does not belong here. Tap it to change it.

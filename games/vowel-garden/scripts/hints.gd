@@ -1,9 +1,9 @@
 extends RefCounted
 ## Pure hint logic for Vowel Garden (contract in hint_log.gd).
 ## Mistake: a filled vowel that no accepted word can hold, given the other vowels
-## already filled in the same word. Next step: a word with an underscore whose
+## already filled in the same word. Next step: a word with a blank whose
 ## accepted completions all agree (deducible), else the word with the fewest
-## underscores left. A reveal uses the reference vowel whenever an accepted word
+## blanks left. A reveal uses the reference vowel whenever an accepted word
 ## still allows it, so a player's alternative word is never contradicted.
 
 const Words = preload("res://scripts/accept_words.gd")
@@ -101,7 +101,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     if bad >= 0:
         return {"kind": "mistake", "cells": [bad], "area": [bad],
             "text": _tr("This vowel does not fit this word. Tap it to change it.")}
-    # Rank each unfinished word: deducible words first, then fewest underscores left.
+    # Rank each unfinished word: deducible words first, then fewest blanks left.
     var best_word := -1
     var best_forced := false
     var best_open := 1 << 30
@@ -171,12 +171,12 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         ordinal_in_word += 1
     var nudge: String
     if best_forced:
-        nudge = _tr("Look at the %s word: %s, and one underscore has only one vowel that fits. Tap Hint again to see it.") % [
+        nudge = _tr("Look at the %s word: %s, and one blank has only one vowel that fits. Tap Hint again to see it.") % [
             word_number, _count_text(best_open)]
     else:
         nudge = _tr("Look at the %s word: %s, the fewest in the phrase. Tap Hint again to see one vowel.") % [
             word_number, _count_text(best_open)]
-    var reveal_text := _tr("The %s word's %s underscore is %s.") % [
+    var reveal_text := _tr("The %s word's %s blank is %s.") % [
         word_number, _ordinal(ordinal_in_word), letter]
     return {"kind": "reveal", "cells": [target], "value": VOWELS.find(letter) + 1,
         "area": area, "text": nudge, "reveal_text": reveal_text}

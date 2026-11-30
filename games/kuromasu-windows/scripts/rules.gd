@@ -151,4 +151,4 @@ static func status(level:Dictionary,entries:Array)->String:
         return str(TranslationServer.translate("All white squares must remain connected."))
     if code == "wrong_window":
         return str(TranslationServer.translate("One numbered window sees the wrong white-square total."))
-    return str(TranslationServer.translate("Count white squares horizontally + vertically, including the clue."))
+    return str(TranslationServer.translate("A clue counts the white squares it can see across and down, plus its own square."))

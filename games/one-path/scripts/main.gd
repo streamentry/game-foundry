@@ -58,6 +58,7 @@ var solve_line: String = ""
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var share_level: int = _query_level()
     if share_level >= 0:
@@ -154,6 +155,7 @@ func _build_ui() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -197,7 +199,7 @@ func _build_ui() -> void:
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
 
-    var node_instructions := _label("Choose a dot (A–H). The letter buttons also work without dragging.", 16, MUTED)
+    var node_instructions := _label("Choose a dot by its letter. The letter buttons also work without dragging.", 16, MUTED)
     column.add_child(node_instructions)
     var node_grid := GridContainer.new()
     node_grid.columns = 4

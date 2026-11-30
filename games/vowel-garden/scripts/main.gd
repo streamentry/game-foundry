@@ -55,6 +55,7 @@ var reduce_toggle:CheckButton
 var motion:=Motion.new()
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.owner=self
     motion.reduced_motion=_load_reduced_motion()
@@ -104,6 +105,23 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
 
+## An empty vowel slot: a flat recessed well (no lift or shadow) with a gold frame.
+## Selected: the frame turns cream and doubles in width, so the state shows without colour.
+func _style_well(item:Button,selected:bool)->void:
+    var shape:=StyleBoxFlat.new()
+    shape.bg_color=SURFACE_ALT
+    shape.border_color=SURFACE if selected else ACCENT
+    shape.set_border_width_all(6 if selected else 3)
+    shape.set_corner_radius_all(11)
+    var focus:=StyleBoxFlat.new()
+    focus.bg_color=Color.TRANSPARENT
+    focus.border_color=FOCUS
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(11)
+    for mode in ["normal","hover","pressed","disabled"]:
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",focus)
+
 func _button(value:String,action:Callable,primary:bool=false)->Button:
     var item:=Button.new()
     item.text=value
@@ -134,6 +152,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -149,7 +168,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("VOWEL GARDEN / WORDS BETWEEN THE LINES",16,INK_MUTED))
     column.add_child(_label("Find the missing sound.",27))
-    column.add_child(_label(tr("%d original phrases have lost their vowels. Tap an underscore, then supply A, E, I, O or U; use the topic as a clue.") % Factory.COUNT,16))
+    column.add_child(_label(tr("%d original phrases have lost their vowels. Tap a blank, then supply A, E, I, O or U; use the topic as a clue.") % Factory.COUNT,16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,Color("#FFE08A"))
@@ -525,15 +544,22 @@ func _refresh()->void:
     for i in range(cells.size()):
         var item:Button=cells[i]
         var id:int=int(state["entries"][i])
-        item.text=Rules.VOWELS[id-1] if id>0 else "_"
-        item.accessibility_name=(tr("Missing vowel %d, %s, selected") if i==selected else tr("Missing vowel %d, %s"))%[i+1,item.text]
-        item.add_theme_font_size_override("font_size",30 if id>0 else 24)
-        if id>0:_style(item,ACCENT,INK,i==selected)
-        else:_style(item,SURFACE,INK,i==selected,ACCENT,3)
-    progress_label.text=tr("%d/%d vowel slots filled")%[filled,level["size"]]
-    preview.text=Rules.reveal(level,state["entries"])
+        if id>0:
+            item.text=Rules.VOWELS[id-1]
+            item.accessibility_name=(tr("Missing vowel %d, %s, selected") if i==selected else tr("Missing vowel %d, %s"))%[i+1,item.text]
+            item.add_theme_font_size_override("font_size",30)
+            _style(item,ACCENT,INK,i==selected)
+        else:
+            # An empty slot is a recessed well with no character: no letter, a gold frame.
+            item.text=""
+            item.accessibility_name=(tr("Blank %d, empty, selected") if i==selected else tr("Blank %d, empty"))%[i+1]
+            _style_well(item,i==selected)
+    progress_label.text=tr("%d of %d vowels in place")%[filled,level["size"]]
     feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
+    # The raw pattern ("M_LK W_TH CR__M") is never shown while unsolved; the full phrase appears once it is complete.
+    preview.visible=solved
+    preview.text=Rules.reveal(level,state["entries"]) if solved else ""
     var key:String=_hint_key()
     if solved and HintLog.used(key)>0:
         feedback.text+=" "+HintLog.solved_note(key)

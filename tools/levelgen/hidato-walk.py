@@ -2,8 +2,16 @@
 """Hidato Walk level generator and verifier (Python 3 stdlib only, fixed seed).
 
 Writes COUNT boards in planned order. Board sizes follow side_for(); the idea schedule
-(IDEA_SCHEDULE) introduces one idea on every breather board (9, 18, ..., 126), so a new
-idea arrives at most 12 boards after the last one, and the last one lands at board 126.
+(IDEA_SCHEDULE) introduces the first idea on board 2 (QA H4), then one idea on each breather
+board 9, 18, ..., 108 and the last one on board 120, so a new idea arrives at most 12 boards
+after the last one and the last one lands within 12 boards of the end.
+
+Ramp (QA L4): no board may score more than max(1.25 x next, next + 1), next = the hardest of
+the five boards after it. build() picks each board from several verified candidates so that
+the board five places back is covered, the boards before it are covered where possible, and a
+board is at most CEILING_RATIO x the median of the last five boards of its size (so one hard
+board does not lift the ceiling of the boards after it); fix_ramp() then repairs any
+spike that is left.
 
 Idea tags are computed from board data (size, givens, reference path) by ideas_of(). The
 GDScript mirror is games/hidato-walk/scripts/level_plan.gd ideas_in(); keep them equal.
@@ -35,11 +43,14 @@ FACTORY = Path(__file__).resolve().parents[2] / "games/hidato-walk/scripts/level
 STEP = 9
 BREATHERS = tuple(range(STEP, COUNT + 1, STEP))  # 1-based board numbers: 9, 18, ..., 126
 
-# (board the idea is introduced on, tag). Every introduction is a breather board.
+# (board the idea is introduced on, tag). The gentlest idea, a diagonal step (the king move
+# every later board relies on), comes first on board 2 (QA H4). Boards 9..108 introduce on
+# breathers; the last idea comes on board 120 (gap 12, and 120 >= COUNT - 12). 14 ideas fit:
+# 2 + 12 x 13 >= COUNT - 12, so no extra idea is needed.
 IDEA_SCHEDULE = (
-    (9, "diag"), (18, "gap2"), (27, "turnback"), (36, "size5"), (45, "corner"),
-    (54, "clue_2"), (63, "size6"), (72, "sparse"), (81, "gap4"), (90, "gap6"),
-    (99, "zigzag"), (108, "clue_4"), (117, "corner_both"), (126, "clue_nm1"),
+    (2, "diag"), (9, "gap2"), (18, "turnback"), (27, "corner"), (36, "size5"),
+    (45, "clue_2"), (54, "corner_both"), (63, "size6"), (72, "sparse"), (81, "gap4"),
+    (90, "gap6"), (99, "zigzag"), (108, "clue_4"), (120, "clue_nm1"),
 )
 INTRO = {tag: pos for pos, tag in IDEA_SCHEDULE}
 IDEA_TAGS = tuple(tag for _, tag in IDEA_SCHEDULE)
@@ -124,11 +135,13 @@ def can_finish(n: int, head: int, mask: int) -> bool:
     return reached == free
 
 
-def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = None) -> int:
+def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = None,
+                    node_limit: int | None = None) -> int:
     """Count Hamiltonian king paths 1..n*n that keep every given (number -> cell).
 
     When `nodes` is a one-item list, its item is raised by one for every search call,
-    which is the solver-effort measure used by difficulty()."""
+    which is the solver-effort measure used by difficulty(). With `node_limit`, the search
+    stops once nodes exceed it (the count is then not exact; nodes[0] shows it was cut)."""
     total = n * n
     if 1 not in givens or total not in givens:
         return 0
@@ -149,6 +162,9 @@ def count_solutions(n: int, givens: dict, limit: int = 2, nodes: list | None = N
         if nodes is not None:
             nodes[0] += 1
         if found[0] >= limit:
+            return
+        if node_limit is not None and nodes is not None and nodes[0] > node_limit:
+            found[0] = limit  # cut: stop every branch
             return
         if k > total:
             found[0] += 1
@@ -306,12 +322,15 @@ def random_path(side: int, pos: int, rng: random.Random) -> list | None:
     return None
 
 
-def try_board(pos: int, side: int, rng: random.Random, target: int | None = None) -> tuple | None:
+def try_board(pos: int, side: int, rng: random.Random, target: int | None = None,
+              node_limit: int | None = None) -> tuple | None:
     """One candidate board for position pos: (reference path, givens) or None.
 
     Clue numbers not yet introduced and the gap run of a gap idea are removed first, one
     removal at a time, each checked like any other removal (no idea too early, still one
-    solution). Then further clues are removed at random until the clue target is met."""
+    solution). Then further clues are removed at random until the clue target is met.
+    node_limit (used only by the spike repair) makes a removal whose uniqueness search is
+    too long count as not unique, so it is skipped; None keeps the search unbounded."""
     total = side * side
     required = {t for t in IDEA_TAGS if INTRO[t] == pos}
     path = random_path(side, pos, rng)
@@ -345,7 +364,7 @@ def try_board(pos: int, side: int, rng: random.Random, target: int | None = None
         trial_tags = ideas_of(side, givens_of(trial), path)
         if violations(trial_tags, pos) - violations(tags, pos):
             continue  # this removal would add an idea that is not introduced yet
-        if count_solutions(side, givens_of(trial), 2) != 1:
+        if count_solutions(side, givens_of(trial), 2, None, node_limit) != 1:
             continue
         keep, tags = trial, trial_tags
     if violations(tags, pos) or not required <= tags:
@@ -415,6 +434,212 @@ def breather_failures(scores: list, sides: list) -> list:
     return failures
 
 
+REPAIR_NODE_BUDGET = 200000  # spike repair only: uniqueness searches longer than this are skipped
+
+
+def is_spike(scores: list, i: int) -> bool:
+    """L4 ramp rule (0-based i, needs five boards after it): score > max(1.25 * next, next + 1)
+    where next is the largest of the five boards after it. Mirrored in test_breathers.gd."""
+    if i + 5 >= len(scores):
+        return False
+    nxt = max(scores[i + 1:i + 6])
+    return scores[i] > max(1.25 * nxt, nxt + 1)
+
+
+def givens_key(side: int, entry: dict) -> tuple:
+    return (side, canonical(side, {int(n): int(c) for n, c in entry["givens"]}))
+
+
+def ramp_cap(scores: list, index: int) -> float:
+    """Largest score board index may have without being a spike (inf without five boards after)."""
+    if index + 5 >= len(scores):
+        return float("inf")
+    nxt = max(scores[index + 1:index + 6])
+    return max(1.25 * nxt, nxt + 1)
+
+
+def ramp_need(score: int) -> float:
+    """Least score some board among the five after a board of `score` must reach."""
+    return min(score / 1.25, score - 1)
+
+
+def fits_position(index: int, score: int, scores: list, sides: list) -> bool:
+    """Breather rules around a replaced board: a breather stays below the average of the up to
+    4 earlier boards of its size and below the next board; a board after a breather stays above it."""
+    pos = index + 1
+    if pos in BREATHERS:
+        prior = prior_scores(sides[index], scores[:index], sides[:index])
+        if prior and score * len(prior) >= sum(prior):
+            return False
+        if index + 1 < len(scores) and score >= scores[index + 1]:
+            return False
+    if pos - 1 in BREATHERS and score <= scores[index - 1]:
+        return False
+    return True
+
+
+def regen_at(index: int, entries: list, scores: list, sides: list, lo: float, hi: float,
+             prefer_high: bool, tag: str) -> tuple | None:
+    """New board for the same position, size, ideas and name with lo <= score <= hi.
+
+    Ideas come from the position (try_board), so the idea schedule holds. Candidates keep the
+    breather rules around this position and are unique under rotation and reflection. The
+    clue target starts at the position's normal one and moves one clue at a time: fewer clues
+    (harder) when prefer_high, more clues (easier) otherwise. Of the candidates that fit, the
+    hardest is kept when prefer_high, else the easiest."""
+    pos = index + 1
+    side = sides[index]
+    total = side * side
+    others = {givens_key(sides[j], entries[j]) for j in range(len(entries)) if j != index}
+    rng = random.Random("%d-%d-%s" % (SEED, pos, tag))
+    base = target_for(pos, side)
+    targets = range(base, max(3, base - 4) - 1, -1) if prefer_high else range(base, total + 1)
+    for target in targets:
+        best = None
+        for _ in range(40):
+            made = try_board(pos, side, rng, target, REPAIR_NODE_BUDGET)
+            if made is None:
+                continue
+            path, givens = made
+            if (side, canonical(side, givens)) in others:
+                continue
+            # Bounded: a candidate above hi is cut early instead of counted in full.
+            effort = [0]
+            count_solutions(side, givens, 10 ** 9, effort, node_limit=int(hi))
+            score = effort[0]
+            if score > hi or score < lo or not fits_position(index, score, scores, sides):
+                continue
+            if best is None or (score > best[0] if prefer_high else score < best[0]):
+                best = (score, path, givens)
+        if best is not None:
+            return best
+    return None
+
+
+def place(index: int, made: tuple, entries: list, scores: list, sides: list, why: str) -> None:
+    score, path, givens = made
+    old = scores[index]
+    entries[index] = {"name": entries[index]["name"],
+                      "givens": [[num, givens[num]] for num in sorted(givens)],
+                      "solution": path,
+                      **({"size": sides[index]} if sides[index] != 4 else {})}
+    scores[index] = score
+    print("ramp %-5s %3d %-18s score %d -> %d" % (why, index + 1, entries[index]["name"], old, score),
+          file=sys.stderr)
+
+
+def fix_spike(index: int, entries: list, scores: list, sides: list, round_no: int) -> bool:
+    """Repair one spike: (1) an easier board at the spike under its cap; (2) a harder board
+    among the five after it (not a breather), up to that board's own cap; (3) when the spike
+    sits right after a breather, an easier breather, which lowers the spike's floor."""
+    cap = ramp_cap(scores, index)
+    lo = scores[index - 1] + 1 if index in BREATHERS else 0  # 1-based board index = the one before
+    if lo <= cap:
+        made = regen_at(index, entries, scores, sides, lo, cap, True, "low-%d" % round_no)
+        if made is not None:
+            place(index, made, entries, scores, sides, "lower")
+            return True
+    need = ramp_need(scores[index])
+    for j in range(index + 1, min(index + 6, len(scores))):
+        if j + 1 in BREATHERS:
+            continue
+        hi = ramp_cap(scores, j)
+        if hi < need:
+            continue
+        made = regen_at(j, entries, scores, sides, need, min(hi, 4 * need), False,
+                        "raise-%d-%d" % (index + 1, round_no))
+        if made is not None:
+            place(j, made, entries, scores, sides, "raise")
+            return True
+    if index in BREATHERS and index - 1 >= 0:  # board index (0-based) - 1 is breather index
+        b = index - 1
+        made = regen_at(b, entries, scores, sides, 0, max(1, int(cap) - 1), False,
+                        "breathe-%d" % round_no)
+        if made is not None:
+            place(b, made, entries, scores, sides, "ease")
+            return True
+    return False
+
+
+def fix_ramp(entries: list, scores: list, sides: list) -> None:
+    """Repair spikes (same positions, sizes, ideas and names) until none is left."""
+    for round_no in range(1, 41):
+        spikes = [i for i in range(len(scores)) if is_spike(scores, i)]
+        if not spikes:
+            return
+        for index in reversed(spikes):
+            if is_spike(scores, index) and not fix_spike(index, entries, scores, sides, round_no):
+                print("ramp no repair for board %d (round %d)" % (index + 1, round_no),
+                      file=sys.stderr)
+    left = [i + 1 for i in range(len(scores)) if is_spike(scores, i)]
+    if left:
+        raise SystemExit("ramp spikes remain at boards %s" % left)
+
+
+CEILING_RATIO = 2.0     # build: a board scores at most 2x the median of the last 5 of its size
+BUILD_NODE_BUDGET = REPAIR_NODE_BUDGET  # build: uniqueness searches longer than this are skipped
+SCORE_LIMIT = 2000000   # build: a candidate whose full search exceeds this is never kept
+RELAX_SOFT, RELAX_CEILING, RELAX_HARD = 12, 30, 80  # verified candidates before a rule eases
+
+
+def ramp_floors(scores: list) -> tuple:
+    """(hard, soft) least score for the next board. Hard: the board five places back is a
+    spike unless the next board reaches it. Soft: every earlier board still waiting for a
+    harder board within its five is covered by the next board."""
+    idx = len(scores)
+    hard = soft = 0.0
+    for k in range(max(0, idx - 5), idx):
+        if k + 5 >= COUNT:
+            continue
+        after = scores[k + 1:idx]
+        top = max(after) if after else 0
+        if scores[k] <= max(1.25 * top, top + 1):
+            continue
+        need = ramp_need(scores[k])
+        soft = max(soft, need)
+        if k == idx - 5:
+            hard = need
+    return hard, soft
+
+
+def pick_board(pos: int, side: int, rng: random.Random, scores: list, sides: list,
+               banned: set) -> tuple:
+    """Draw verified candidates for board pos until one keeps the breather rules and the ramp:
+    at least the hard and soft floors, at most the ceiling. The soft floor, then the ceiling,
+    then the hard floor are dropped after RELAX_SOFT, RELAX_CEILING, RELAX_HARD candidates;
+    fix_ramp() repairs what is left. Returns (score, path, givens, key)."""
+    hard, soft = ramp_floors(scores)
+    same = sorted([sc for sc, sd in zip(scores, sides) if sd == side][-5:])
+    ceiling = max(CEILING_RATIO * same[len(same) // 2], soft, hard) if same else None
+    prior = prior_scores(side, scores, sides)
+    valid = 0
+    for _ in range(3000):
+        made = try_board(pos, side, rng, None, BUILD_NODE_BUDGET)
+        if made is None:
+            continue
+        path, givens = made
+        key = (side, canonical(side, givens))
+        if key in banned:
+            continue
+        valid += 1
+        limit = ceiling if ceiling is not None and valid <= RELAX_CEILING else SCORE_LIMIT
+        effort = [0]
+        count_solutions(side, givens, 10 ** 9, effort, node_limit=int(limit))
+        score = effort[0]
+        if score > limit:
+            continue
+        if pos in BREATHERS and prior and score * len(prior) >= sum(prior):
+            continue
+        if pos - 1 in BREATHERS and score <= scores[pos - 2]:
+            continue
+        if score < hard and valid <= RELAX_HARD:
+            continue
+        if score < soft and valid <= RELAX_SOFT:
+            continue
+        return score, path, givens, key
+    raise SystemExit("could not build board %d (%dx%d)" % (pos, side, side))
+
+
 def build() -> tuple:
     rng = random.Random(SEED)
     names = name_pool(rng)
@@ -434,23 +659,10 @@ def build() -> tuple:
                         best = (trial, made)
             if best is None:
                 raise SystemExit("could not build board 1")
-        for _ in range(3000):
-            made = try_board(pos, side, rng) if pos != 1 else best[1]
-            if made is None:
-                continue
-            path, givens = made
+            score, (path, givens) = best
             key = (side, canonical(side, givens))
-            if key in banned:
-                continue
-            score = difficulty_of(side, givens)
-            prior = prior_scores(side, scores, sides)
-            if pos in BREATHERS and prior and score * len(prior) >= sum(prior):
-                continue
-            if pos - 1 in BREATHERS and score <= scores[pos - 2]:
-                continue
-            break
         else:
-            raise SystemExit("could not build board %d (%dx%d)" % (pos, side, side))
+            score, path, givens, key = pick_board(pos, side, rng, scores, sides, banned)
         banned.add(key)
         entry = {"name": names[pos - 1], "givens": [[num, givens[num]] for num in sorted(givens)],
                  "solution": path}
@@ -461,6 +673,7 @@ def build() -> tuple:
         sides.append(side)
         print("built %3d %-18s %dx%d clues=%2d score=%d" % (
             pos, entry["name"], side, side, len(givens), score), file=sys.stderr)
+    fix_ramp(entries, scores, sides)
     return entries, scores, sides
 
 
@@ -503,11 +716,16 @@ def verify(entries: list, scores: list, sides: list) -> None:
         raise SystemExit("not every idea is introduced")
     if any(b - a > 12 for a, b in zip(positions, positions[1:])) or positions[0] > 12:
         raise SystemExit("an idea gap is longer than 12 boards")
+    if positions[0] not in (2, 3):
+        raise SystemExit("the first new idea arrives on board %d, not 2 or 3" % positions[0])
     if positions[-1] < COUNT - 12:
         raise SystemExit("the last idea arrives before board %d" % (COUNT - 12))
     failures = breather_failures(scores, sides)
     if failures:
         raise SystemExit("breather rule not met: " + "; ".join(failures))
+    spikes = [i + 1 for i in range(len(scores)) if is_spike(scores, i)]
+    if spikes:
+        raise SystemExit("ramp spikes at boards %s" % spikes)
     print("idea schedule (board -> new idea):", file=sys.stderr)
     for pos, tag in schedule:
         print("  %3d  %s" % (pos, tag), file=sys.stderr)

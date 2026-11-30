@@ -32,9 +32,8 @@ Plays the same board as everyone today. Does not change your progress.,Plays the
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 Renzoku Meadow,Renzoku Meadow
-RENZOKU / THE SPACES BETWEEN,RENZOKU / THE SPACES BETWEEN
+RENZOKU MEADOW / THE SPACES BETWEEN,RENZOKU MEADOW / THE SPACES BETWEEN
 Every neighbor tells a story.,Every neighbor tells a story.
-Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.,Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.
 Reduce motion,Reduce motion
 Undo,Undo
 Hint,Hint
@@ -44,15 +43,12 @@ Restart,Restart
 Previous,Previous
 Next,Next
 Copy challenge,Copy challenge
-"A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit.","A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
-%d/16 numbers entered,%d/16 numbers entered
-"Selected row %d, column %d. Dots indicate difference 1.","Selected row %d, column %d. Dots indicate difference 1."
+%d of %d numbers entered,%d of %d numbers entered
 "Row %d column %d, %s%s%s","Row %d column %d, %s%s%s"
 empty,empty
 ", clue, locked",", clue, locked"
-", difference-one bars to ",", difference-one bars to "
 none,none
 right,right
 below,below
@@ -60,15 +56,10 @@ clue,clue
  clue, clue
 %s: try puzzle %d,%s: try puzzle %d
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
-Every marked AND unmarked edge agrees. Solved!,Every marked AND unmarked edge agrees. Solved!
-Check a row/column repeat or a consecutive-edge contradiction.,Check a row/column repeat or a consecutive-edge contradiction.
-Dot: difference one. No dot: NOT consecutive.,Dot: difference one. No dot: NOT consecutive.
 This number does not fit the solution here. Tap it to change it.,This number does not fit the solution here. Tap it to change it.
 Every number is in place.,Every number is in place.
 only one digit,only one digit
 %d digits,%d digits
-"Look at row %d, column %d: %s can still go here. Tap Hint again to see it.","Look at row %d, column %d: %s can still go here. Tap Hint again to see it."
-"Row %d, column %d is %d.","Row %d, column %d is %d."
 Meadow Morning,Meadow Morning
 Dew on the Grass,Dew on the Grass
 Clover Field,Clover Field
@@ -81,3 +72,21 @@ Late Summer,Late Summer
 Golden Stubble,Golden Stubble
 Autumn Orchard,Autumn Orchard
 First Frost,First Frost
+Every gold bar and every gap is right.,Every gold bar and every gap is right.
+"Look for a number repeated in a row or column, or a gold bar that does not fit.","Look for a number repeated in a row or column, or a gold bar that does not fit."
+Gold bar: the numbers differ by one. No bar: they don't.,Gold bar: the numbers differ by one. No bar: they don't.
+"Look along the pulsing row and column. In the square with the fewest choices, %s can still go. Tap Hint again to see it.","Look along the pulsing row and column. In the square with the fewest choices, %s can still go. Tap Hint again to see it."
+That square is %d.,That square is %d.
+Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.,Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.
+"Tap a square, then choose its digit.","Tap a square, then choose its digit."
+Solved.,Solved.
+", gold bars to ",", gold bars to "
+left,left
+above,above
+to its right,to its right
+to its left,to its left
+below it,below it
+above it,above it
+and,and
+This square has a gold bar %s.,This square has a gold bar %s.
+No gold bar touches this square.,No gold bar touches this square.

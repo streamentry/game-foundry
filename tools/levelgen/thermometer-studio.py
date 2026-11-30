@@ -372,10 +372,16 @@ def schedule(pool):
     chosen = []
     introduced = []
     last_intro = 1
+    # The ramp never falls between boards: a non-breather board's target is at least the solver
+    # effort of the last non-breather board, so no board is much harder than the five after it.
+    # Breathers are exempt: they are forced low on purpose.
+    floor_effort = 0
     for slot in range(1, COUNT + 1):
         seen = set(introduced)
         prev = chosen[-1] if chosen else None
         target = ramp(slot)
+        if slot not in BREATHERS and slot != 1:
+            target = max(target, floor_effort)
         if slot == 1:
             cands = [b for b in left if not b["tags"]]
             key = lambda b: b["effort"]
@@ -407,6 +413,8 @@ def schedule(pool):
         pick = min(cands, key=key)
         left.remove(pick)
         chosen.append(pick)
+        if slot not in BREATHERS and slot != 1:
+            floor_effort = pick["effort"]
     return chosen
 
 

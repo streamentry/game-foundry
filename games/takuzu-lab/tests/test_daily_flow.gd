@@ -57,9 +57,9 @@ func _run() -> void:
 
     var today: String = Daily.today()
     var daily_button: Button = scene.daily_button
-    expect(daily_button != null, "the Daily 4×4 button exists")
+    expect(daily_button != null, "the Today button exists")
     expect(daily_button.custom_minimum_size.y >= 44.0, "the daily button is at least 44 pt tall")
-    expect(daily_button.accessibility_name == "Daily 4×4", "the daily button has a screen-reader name")
+    expect(daily_button.accessibility_name == "Today", "the daily button has a screen-reader name")
 
     # First launch opens today's shared board, with the status line before any solve.
     expect(scene.mode == "daily" and scene.day == today, "first launch opens today's daily board")

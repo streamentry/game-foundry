@@ -12,7 +12,11 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#F8F6EF` | Screen background (paper) |
-| `surface` | `#EFECE4` | Board play surface |
+| `surface` | `#EFECE4` | Card and panel surface (not the board) |
+| `mat` | `#2B4A43` | Board mat: the deep teal ground the shape lies on |
+| `mat_grain` | `#34564E` | Light speck on the mat (fixed grain, texture only) |
+| `mat_grain_dark` | `#223F39` | Dark speck on the mat (fixed grain, texture only) |
+| `shadow` | `#0F221D` | Soft shadow under cut paper (drawn at 16% opacity in three steps) |
 | `surface_alt` | `#EAE3D3` | Secondary button fill |
 | `surface_alt_hover` | `#E0D6C4` | Secondary button hover/pressed |
 | `ink` | `#223D35` | Headings, cut guide, outlines |
@@ -26,7 +30,7 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 | `disabled` | `#DFE0D9` | Disabled button fill |
 | `shape` / `part_a` / `part_b` | `#DFC68F` / `#6FA99C` / `#DCA36D` | Uncut shape and revealed parts |
 | `outline` | `#27463D` | Shape outline on the board |
-| `cut` | `#203D36` | The player's cut line |
+| `cut` | `#203D36` | The player's cut line: a taut thread, a 3 px dark core with a 1 px `bg` highlight beside it, and end dots with a `bg` centre |
 
 **Contrast (WCAG 2.x, computed):**
 - `ink` on `bg` 10.87:1; `ink` on `surface` 9.95:1; `ink` on `surface_alt` 9.19:1.
@@ -36,14 +40,14 @@ Palette is drawn from the icon: cream field, cobalt-to-deep-teal family, one war
 - `focus` (`ink`) on `bg` 10.87:1, above the 3:1 non-text minimum.
 - `disabled` text (`ink_muted` on `disabled`) 4.57:1. Disabled controls are exempt from contrast rules; the state is also shown by the label and the greyed fill.
 
-**State is never color-only:** correctness always appears as numbers (A %, B %, points from perfect, eye score). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence. The two revealed parts are told apart by the letters **A** and **B** drawn on each part (24 px, `ink`, 4.4:1 on `part_a`), not only by `part_a` and `part_b`. The cut guide is a dark line with end dots, so it differs from the outline by shape as well as colour. Checked in the QA pass: every state (idle, aimed, invalid, passed, not passed, locked, revealed) has a words or numbers signal.
+**State is never color-only:** the result always appears as numbers (A %, B %, points off an even split, and in Levels how far outside the target). Invalid aim is a text sentence and a shake. The error colour only reinforces the sentence. The two revealed parts are told apart by the letters **A** and **B** drawn on each part (24 px, `ink`, 4.4:1 on `part_a`), not only by `part_a` and `part_b`. The cut guide is a dark line with end dots, so it differs from the outline by shape as well as colour. Checked in the QA pass: every state (idle, aimed, invalid, passed, not passed, locked, revealed) has a words or numbers signal.
 
 ## 3. Typography scale
 System font fallback, no custom font files. Sizes in px.
 
 | Role | Size | Weight | Used for |
 | --- | --- | --- | --- |
-| Eyebrow | 16 | regular | "GOOD EYE / A SMALL TEST OF JUDGMENT" |
+| Eyebrow | 16 | regular | "GOOD EYE / A MATTER OF HALVES" |
 | Title | 30 | regular | "How close to half?" |
 | Result | 24 | regular | A %, B % result line |
 | Body / buttons | 16 | regular | Instructions, button labels |
@@ -59,7 +63,8 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - Board 320 px minimum height, full width.
 
 ## 5. Components
-- **Board:** paper surface, outline 2.5 px `ink`, cut guide 3 px `ink` with end-caps 6 px radius.
+- **Board:** the `mat` ground with its fixed grain. The shape is a piece of cut paper (`shape`, outline 2.5 px `outline`) with a soft `shadow`; the two revealed parts each keep their own shadow as they part. The cut is a taut thread (see `cut`) with end dots of radius 6 px.
+  - Contrast on the board: `shape` on `mat` 5.83:1; the dark thread core on `shape` 7.08:1; the `bg` highlight on `mat` 8.98:1. The A and B letters stay `ink` on their parts (above).
 - **Given / clue cell:** not applicable (no grid).
 - **Controls row:** four equal 54 px buttons (Move −, Turn −, Turn +, Move +).
 - **Primary button (Cut shape):** fill `accent`, label `accent_ink`, radius 14, shadow 3 px at 18% `ink`, offset y 2.
@@ -68,7 +73,7 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
   - hover: `surface_alt_hover` · pressed: same, no shadow · focus: ring · disabled: `disabled`.
   - Levels shows Previous level, Retry shape and Share challenge is hidden; Practice and Daily show Retry shape and Share challenge.
 - **Primary action in Levels:** Cut shape, then Next level (enabled only after a passing result).
-- **Mode toggle:** three equal buttons (Levels, Practice, Daily five); the active mode uses the primary style.
+- **Mode toggle:** one inset track (`surface_alt` fill, 18 px radius, 4 px inset) holding three segments (Levels, Practice, Daily five). The active segment is a solid `accent` fill with `accent_ink` text; the others are flat on the track with `ink` text and a `surface_alt_hover` fill on hover. The fill difference shows the active mode without colour.
 - **Reduce motion toggle:** CheckButton, 48 px high, 16 px label, `ink`.
 - **Status banner:** 16 px `ink_muted` line under the board; `error` colour when the aim is invalid or a level is not yet passed.
 
@@ -77,8 +82,8 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - **Selected / aimed:** guide line moves. Practice describes the imbalance ("A side is larger…"); Levels and Daily stay silent about direction.
 - **Related / peer highlight:** none (single shape, no peers).
 - **Conflict (invalid aim):** the line does not cross the shape; status line turns `error`, the text says what to do, the board shakes.
-- **Level passed:** the result line shows the score and "Target X: passed"; the next level unlocks and Next level is enabled. A passed level stays passed on a later, worse try.
-- **Level not yet passed:** the status line says the target and offers Retry shape; Next level stays disabled.
+- **Level inside the target:** the detail line reads "Inside the target of X points"; the next level opens ("is now open") and Next level is enabled. A level that is open stays open after a later try outside the target.
+- **Level outside the target (not yet open):** the detail line gives the distance outside the target; the status line names the target and offers Retry shape; Next level stays disabled.
 - **Locked:** levels above the first unpassed level cannot be reached. Previous level only moves back through unlocked levels.
 - **Solved (revealed):** parts shown in `part_a` and `part_b` with the split animation; near-perfect cuts (error ≤ 1 point) also celebrate.
 
@@ -152,7 +157,7 @@ read the shape (Levels shows its target: "within X points of an even split")
   -> decide where the cut line should go
   -> act: Move or Turn (one press each), or tap the board to place the line
   -> feedback: the aim line updates; Practice names the larger side
-  -> solve: Cut shape -> A % / B %, points from perfect, eye score, split animation
+  -> solve: Cut shape -> A % / B %, points off an even split, split animation
   -> pass: a level within target unlocks the next; Daily and Practice save the result
   -> next: Next level / Next shape, or Retry shape to try the same shape again
   -> loop (Hint can make the next press for you after a nudge)
@@ -175,70 +180,76 @@ The game's rule does not change: cut the shape as near to half as you can. What 
 
 Not used: holes (the game has no hole cut), concave notches (the outline is convex and the split assumes it), and board sizes (the game has one size).
 
-**Idea schedule.** Each idea is first shown on its board, then used again on the next two boards, then mixed with earlier ideas. A board adds at most one idea.
+**Idea schedule.** Each idea is first shown on its board, then used again on the next two boards, then mixed with earlier ideas. A board adds at most one idea. `tol_3_5` is the gentlest new idea (the same triangle, with a target of 3.5 instead of 4.0), so it arrives on board 2. The other ideas were re-timed to keep every gap at most 12 boards and to keep corner and rect ideas off the board before a breather (a breather is a triangle, so it cannot carry a corner idea into its reuse window).
 
 | Board | New idea | Board | New idea |
 | --- | --- | --- | --- |
-| 1 | `corners_3` (triangle at 4.0) | 100 | `corners_8` (eight corners) |
-| 12 | `corners_4` (four corners) | 111 | `long` (111–113, eight corners) |
-| 23 | `tol_3_5` (target 3.5) | 122 | `corners_9` |
-| 33 | `corners_5` | 133 | `tol_2_0` (target 2.0) |
-| 44 | `tol_3_0` (target 3.0) | 145 | `corners_10` |
-| 56 | `corners_6` | 155 | `corners_11` |
-| 67 | `rect` (67–69, four corners) | 166 | `tol_1_75` (target 1.75) |
-| 78 | `corners_7` | 177 | `corners_12` |
-| 89 | `tol_2_5` (target 2.5) | 188 | `tol_1_5` (target 1.5, the tightest) |
+| 1 | `corners_3` (triangle at 4.0) | 104 | `long` (104–106, eight corners) |
+| 2 | `tol_3_5` (target 3.5) | 116 | `tol_2_0` (target 2.0) |
+| 12 | `corners_4` (four corners) | 128 | `corners_9` |
+| 24 | `corners_5` | 140 | `corners_10` |
+| 35 | `tol_3_0` (target 3.0) | 152 | `tol_1_75` (target 1.75) |
+| 47 | `corners_6` | 164 | `corners_11` |
+| 59 | `rect` (59–61, four corners) | 176 | `corners_12` |
+| 69 | `corners_7` | 188 | `tol_1_5` (target 1.5, the tightest) |
+| 80 | `tol_2_5` (target 2.5) | | |
+| 92 | `corners_8` | | |
 
-The gap between new ideas is at most 12 boards (the largest gaps are 44 to 56 and 133 to 145). The last new idea falls at board 188, inside the last 12 boards. Ideas come in about every 11 boards, so 18 ideas over 200 boards is about one per 11 boards (the brief's rule is one at least every 12).
+The gap between new ideas is at most 12 boards (the largest gaps are 12 boards, and there are several). The last new idea falls at board 188, inside the last 12 boards. The ideas come about every 10 to 12 boards: 18 ideas over 200 boards.
 
-**Breathers.** Twenty-two, at boards 9, 18, 27, …, 198 (every ninth board). Each breather is a **triangle at the current target**, so it uses only ideas already seen. Board 9 is the one exception: it is at target 4.5, because boards 5–8 are triangles at 4.0 and a breather must score below their mean. Breathers 9 and 18 are at 4.5 for the same reason. `tests/test_breathers.gd` checks one breather in each window 8–10, 17–19, …, 197–199.
+**Breathers.** Twenty-two, at boards 9, 18, 27, …, 198 (every ninth board). Each breather is a **triangle at the current target**, so it uses only ideas already seen. Board 9 is the one exception: it is at target 4.0 (one step looser than boards 5–8, which are at 3.5 since `tol_3_5` arrives on board 2), so it scores below the mean of those four boards. `tests/test_breathers.gd` checks one breather in each window 8–10, 17–19, …, 197–199.
 
-- **Difficulty score:** `corners + 2 × (4.0 − target)`, from `difficulty()` in `tools/levelgen/good-eye.py`. A proxy, not a measured difficulty; the score of a breather at 4.5 is below 4.0 for that reason.
+- **Difficulty score:** `corners + 2 × (4.0 − target)`, from `difficulty()` in `tools/levelgen/good-eye.py`. A proxy, not a measured difficulty; a breather is set one step looser than the boards around it, so its score is below their mean.
 - **Breather rule:** a breather scores below the mean of the four boards before it and below the board after it. Checked for all 22.
 
 | Breather | Target | Score | Mean of 4 before | Board after |
 | --- | --- | --- | --- | --- |
-| 9 | 4.5 | 2.00 | 3.00 | 3.00 |
-| 18 | 4.5 | 2.00 | 4.00 | 4.00 |
-| 27 | 3.5 | 4.00 | 5.00 | 5.00 |
-| 36 | 3.5 | 4.00 | 5.75 | 6.00 |
-| 45 | 3.0 | 5.00 | 6.25 | 7.00 |
-| 54 | 3.0 | 5.00 | 7.00 | 7.00 |
-| 63 | 3.0 | 5.00 | 8.00 | 8.00 |
-| 72 | 3.0 | 5.00 | 7.00 | 8.00 |
-| 81 | 3.0 | 5.00 | 8.75 | 9.00 |
-| 90 | 2.5 | 6.00 | 9.25 | 10.00 |
-| 99 | 2.5 | 6.00 | 10.00 | 11.00 |
+| 9 | 4.0 | 3.00 | 4.00 | 4.00 |
+| 18 | 3.5 | 4.00 | 5.00 | 5.00 |
+| 27 | 3.5 | 4.00 | 5.75 | 6.00 |
+| 36 | 3.0 | 5.00 | 6.25 | 7.00 |
+| 45 | 3.0 | 5.00 | 7.00 | 7.00 |
+| 54 | 3.0 | 5.00 | 8.00 | 8.00 |
+| 63 | 3.0 | 5.00 | 6.50 | 8.00 |
+| 72 | 3.0 | 5.00 | 8.75 | 9.00 |
+| 81 | 2.5 | 6.00 | 9.25 | 10.00 |
+| 90 | 2.5 | 6.00 | 10.00 | 10.00 |
+| 99 | 2.5 | 6.00 | 11.00 | 11.00 |
 | 108 | 2.5 | 6.00 | 11.00 | 11.00 |
-| 117 | 2.5 | 6.00 | 11.00 | 11.00 |
-| 126 | 2.5 | 6.00 | 12.00 | 12.00 |
-| 135 | 2.0 | 7.00 | 12.50 | 13.00 |
-| 144 | 2.0 | 7.00 | 13.00 | 14.00 |
-| 153 | 2.0 | 7.00 | 14.00 | 14.00 |
-| 162 | 2.0 | 7.00 | 15.00 | 15.00 |
+| 117 | 2.0 | 7.00 | 11.25 | 12.00 |
+| 126 | 2.0 | 7.00 | 12.00 | 12.00 |
+| 135 | 2.0 | 7.00 | 13.00 | 13.00 |
+| 144 | 2.0 | 7.00 | 14.00 | 14.00 |
+| 153 | 1.75 | 7.50 | 14.12 | 14.50 |
+| 162 | 1.75 | 7.50 | 14.50 | 14.50 |
 | 171 | 1.75 | 7.50 | 15.50 | 15.50 |
-| 180 | 1.75 | 7.50 | 16.25 | 16.50 |
+| 180 | 1.75 | 7.50 | 16.50 | 16.50 |
 | 189 | 1.5 | 8.00 | 16.62 | 17.00 |
 | 198 | 1.5 | 8.00 | 17.00 | 17.00 |
 
-Board 1 (First Glance) is among the three easiest; with the 4.5 breathers, board 9 is the easiest of all.
+Board 1 (score 3.00) ties with breather 9 (score 3.00) as the easiest boards, as `test_breathers.gd` requires (among the three easiest).
 
 **Shape ramp (non-breather boards).** Corners and target rise together with the ideas:
 
 | Boards | Corners | Target | Notes |
 | --- | --- | --- | --- |
-| 1–22 | 3–4 | 4.0 | Triangles, then quadrilaterals |
-| 23–43 | 4–5 | 3.5 | Target tightens at 23 |
-| 44–66 | 5–6 | 3.0 | |
-| 67–69 | 4 | 3.0 | Rectangles (dip in corners, not a breather) |
-| 70–88 | 6–7 | 3.0 | |
-| 89–110 | 7–8 | 2.5 | |
-| 111–121 | 8 | 2.5 | Long, thin shapes at 111–113 |
-| 122–144 | 9 | 2.0–2.5 | |
-| 145–165 | 10–11 | 2.0 | |
-| 166–187 | 11–12 | 1.75 | |
-| 188–200 | 12 | 1.5 | Tightest target |
+| 1–11 | 3 | 4.0 on board 1, 3.5 from board 2 | Triangles; `tol_3_5` on board 2; breather 9 at 4.0 |
+| 12–23 | 4 | 3.5 | `corners_4` on board 12; breather 18 is a triangle at 3.5 |
+| 24–34 | 5 | 3.5 | `corners_5` on board 24 |
+| 35–46 | 5 | 3.0 | `tol_3_0` on board 35 |
+| 47–58 | 6 | 3.0 | `corners_6` on board 47; rectangles at 59–61 (dip in corners, not a breather) |
+| 59–68 | 4 or 6 | 3.0 | Rectangles 59–61 |
+| 69–79 | 7 | 3.0 | `corners_7` on board 69 |
+| 80–91 | 7 | 2.5 | `tol_2_5` on board 80 |
+| 92–103 | 8 | 2.5 | `corners_8` on board 92; long, thin shapes at 104–106 |
+| 116–127 | 8 | 2.0 | `tol_2_0` on board 116 |
+| 128–139 | 9 | 2.0 | `corners_9` on board 128 |
+| 140–151 | 10 | 2.0 | `corners_10` on board 140 |
+| 152–175 | 10–11 | 1.75 | `tol_1_75` on board 152, `corners_11` on board 164 |
+| 176–187 | 12 | 1.75 | `corners_12` on board 176 |
+| 188–200 | 12 | 1.5 | `tol_1_5` on board 188 (tightest target) |
 
+- **Ramp check:** no board scores more than max(1.25 × next, next + 1), where next is the hardest of the following five boards (0 spikes on the shipped plan).
 - **Targets never loosen** outside breathers; `tests/test_levels.gd` checks it.
 - **Names:** 200 level names, all distinct and at most 24 characters (`test_levels.gd`).
 - **Duplicates:** none. Under the eight square symmetries (four quarter turns, each with or without a mirror), every outline gives its own key (`test_level_symmetry.gd`, 200 of 200 distinct).
@@ -277,8 +288,8 @@ Good Eye collects no analytics: no network calls, no identifiers, no tracking. L
 
 ## Journey, first-pass feedback and best so far
 
-- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it), in addition to a near-perfect cut (eye score 98+). Replays do not celebrate a pass. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
-- **Journey strip (Levels only):** 60 numbered cells from `Model.journey_marks`, below the chapter and badge lines: passed (`✓` or ASCII `*` if the default font lacks the glyph), current (`▸` or `>`), open (number), locked (number, muted ink). Never colour-only. Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
+- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it), in addition to a near-perfect cut (within 1 point of an even split). Replays do not celebrate a pass. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
+- **Journey strip (Levels only):** the current chapter's 10 numbered cells from `Model.journey_marks`, below the chapter and badge lines. The cells share one row at 375 pt (each cell takes an equal share of the width, 36 pt high; the cells are not tappable, so they are not held to the 48 px touch target). Each cell is drawn by `scripts/journey_cell.gd`, not a text glyph: current = solid `accent` pill with `accent_ink` number; passed = outlined box with a drawn check badge (`ink` disc, white check); open = outlined box with the number; locked = bare number in `ink_muted`. Each cell's screen-reader name says its state ("Level N, done", "current", "open" or "locked"). Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
 - **Best so far:** after a cut on a Level, the detail line adds "Best so far: X points" from the player's own past cuts. It is not shown before the first cut on that Level.
-- **Daily five:** on completion, the status lists "Round N: score" entries, then the average.
+- **Daily five:** on completion, the status lists "Round N: A / B" entries (the two percentages of each round).
 - **Text size:** the only text-size setting is the shared "Larger text" switch in `scripts/display.gd` (x1.25, saved in `user://display.json`). The game has no separate larger-text toggle.

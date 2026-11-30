@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Today's board and a forgiving streak (QA checklist P3, P5), shared by every game.
 ##
 ## Everyone gets the same board on the same local date, picked from the game's
@@ -58,11 +59,8 @@ static func _load() -> void:
 
 
 static func _save() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Daily progress could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify(_data))
+	if not SafeFile.write_text(PATH, JSON.stringify(_data)):
+		push_warning("Daily progress could not be saved.")
 
 
 static func is_solved(date_key: String) -> bool:

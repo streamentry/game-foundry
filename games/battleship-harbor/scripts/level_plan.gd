@@ -9,6 +9,7 @@ const CENTRE := 12
 const IDEA_NAMES := {
 	"water_given": "a shown water square", # z4: not ui
 	"ship_inner": "a shown ship square away from the edge", # z4: not ui
+	"line_done": "a shown ship in a row or column whose total is one", # z4: not ui
 	"water_corner": "a shown water square in a corner", # z4: not ui
 	"ship_corner": "a shown ship square in a corner", # z4: not ui
 	"ship_edge": "a shown ship square on the outer edge, not a corner", # z4: not ui
@@ -48,6 +49,8 @@ static func ideas_in(level: Dictionary) -> Array:
 		if p == CENTRE:
 			out["water_centre"] = true
 	for p in ship.keys():
+		if int(rows[int(p / 5)]) == 1 or int(cols[p % 5]) == 1:
+			out["line_done"] = true
 		if CORNERS.has(p):
 			out["ship_corner"] = true
 		elif _on_edge(p):

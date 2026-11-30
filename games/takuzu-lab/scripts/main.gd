@@ -63,6 +63,7 @@ var last_milestone: String = ""
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     motion.owner = self
     reduced_motion = _load_reduced_motion()
     motion.reduced_motion = reduced_motion
@@ -182,7 +183,7 @@ func _build_view() -> void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -201,8 +202,8 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 17)
     center.add_child(column)
 
-    column.add_child(_label("TAKUZU LAB", 16, INK_ON_BG))
-    column.add_child(_label("Small squares. Clear mind.", 25, INK_ON_BG))
+    column.add_child(_label("TAKUZU LAB  /  BALANCE IN EVERY LINE", 16, INK_ON_BG))
+    column.add_child(_label("Small squares. Clean logic.", 25, INK_ON_BG))
     column.add_child(_label("Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.", 16, INK_ON_BG))
 
     var board_panel := PanelContainer.new()
@@ -258,10 +259,10 @@ func _build_view() -> void:
     modes.add_theme_constant_override("h_separation", 7)
     modes.add_theme_constant_override("v_separation", 7)
     column.add_child(modes)
-    daily_button = _action("Daily 4×4", _open_daily)
+    daily_button = _action("Today", _open_daily)
     modes.add_child(daily_button)
-    modes.add_child(_action("New 4×4", _open_practice.bind(4)))
-    modes.add_child(_action("New 6×6", _open_practice.bind(6)))
+    modes.add_child(_action("Small board", _open_practice.bind(4)))
+    modes.add_child(_action("Large board", _open_practice.bind(6)))
 
     daily_label = _label("", 16, INK_ON_BG)
     column.add_child(daily_label)
@@ -285,7 +286,7 @@ func _build_view() -> void:
     reduced_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduced_toggle)
 
-    column.add_child(_label("Tap: blank → 0 → 1 → blank. Saves locally, plays offline, and has no timer.", 16, BG_MUTED))
+    column.add_child(_label(tr("Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."), 16, BG_MUTED))
 
     motion.stagger_in(cell_buttons)
 
@@ -318,9 +319,20 @@ func _ring(color: Color, radius: int) -> StyleBoxFlat:
     return box
 
 
+## Day-of-month and short English month name for a "YYYY-MM-DD" key, e.g. "30 Nov".
+func _short_date(key: String) -> String:
+    var parts: PackedStringArray = key.split("-")
+    if parts.size() != 3:
+        return key
+    var names: Array = [tr("Jan"), tr("Feb"), tr("Mar"), tr("Apr"), tr("May"), tr("Jun"),
+        tr("Jul"), tr("Aug"), tr("Sep"), tr("Oct"), tr("Nov"), tr("Dec")]
+    var month: int = clampi(int(parts[1]), 1, 12)
+    return tr("%d %s") % [int(parts[2]), names[month - 1]]
+
+
 func _action(title: String, callback: Callable) -> Button:
     var button := Button.new()
-    button.text = title
+    button.text = tr(title)
     button.accessibility_name = tr(title)
     button.custom_minimum_size = Vector2(64, 48)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -535,10 +547,11 @@ func _refresh() -> void:
     var size: int = puzzle["size"]
     var heading: String = tr("FREE PLAY")
     if mode == "daily":
-        heading = tr("DAILY %s") % day
-    elif mode == "level":
-        heading = tr("LEVEL %d of %d · %s") % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
-    puzzle_label.text = tr("%s • %d×%d • %d starting clues") % [heading, size, size, puzzle["given_count"]]
+        puzzle_label.text = tr("Today's board · %s") % _short_date(day)
+    else:
+        if mode == "level":
+            heading = tr("LEVEL %d of %d · %s") % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
+        puzzle_label.text = tr("%s • %d×%d • %d starting clues") % [heading, size, size, puzzle["given_count"]]
     chapter_label.visible = mode == "level"
     chapter_label.text = Chapters.line(int(puzzle["level"]), Factory.COUNT) if mode == "level" else ""
     var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
@@ -552,7 +565,7 @@ func _refresh() -> void:
             cell.text = ""
             var spoken_value: String = tr("empty") if board[r][c] == -1 else str(board[r][c])
             cell.accessibility_name = tr("Row %d, column %d: %s") % [r + 1, c + 1, spoken_value]
-            cell.accessibility_description = tr("Fixed clue") if given else tr("Editable cell. Activate to cycle empty, zero, one.")
+            cell.accessibility_description = tr("Fixed clue") if given else tr("Empty square you can change. Tap to switch between empty, ring (0) and disc (1).")
             cell.tooltip_text = tr("Row %d, column %d, %s") % [
                 r + 1, c + 1, tr("fixed clue") if given else tr("editable")
             ]
@@ -563,7 +576,7 @@ func _refresh() -> void:
     daily_label.text = Daily.status_text(Daily.today())
     badge_label.text = _progress_line()
     if Rules.is_solved(board):
-        var parts: Array[String] = [tr("Complete. Every constraint is satisfied.")]
+        var parts: Array[String] = [tr("Complete. Every rule checks out.")]
         var note: String = HintLog.solved_note(_hint_key())
         if not note.is_empty():
             parts.append(note)
@@ -572,7 +585,7 @@ func _refresh() -> void:
         status_label.text = " ".join(parts)
         status_label.add_theme_color_override("font_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
-        status_label.text = tr("Contradiction: this board cannot be completed. Undo or change a cell.")
+        status_label.text = tr("This board can't be finished from here. Undo or change a square.")
         status_label.add_theme_color_override("font_color", ERROR)
     else:
         status_label.text = tr("One move at a time. Every puzzle has exactly one solution.")
@@ -587,10 +600,18 @@ func _tile(fill: Color) -> StyleBoxFlat:
     return box
 
 
+## A fixed clue has a heavy ink tile border as well as the darker tile, so it reads without colour.
+func _given_tile() -> StyleBoxFlat:
+    var box := _tile(GIVEN_TILE)
+    box.set_border_width_all(3)
+    box.border_color = INK
+    return box
+
+
 func _style_cell(cell: Button, given: bool) -> void:
     if given:
-        cell.add_theme_stylebox_override("normal", _tile(GIVEN_TILE))
-        cell.add_theme_stylebox_override("disabled", _tile(GIVEN_TILE))
+        cell.add_theme_stylebox_override("normal", _given_tile())
+        cell.add_theme_stylebox_override("disabled", _given_tile())
     else:
         cell.add_theme_stylebox_override("normal", _tile(SURFACE_ALT))
         cell.add_theme_stylebox_override("hover", _tile(SURFACE_HOVER))
@@ -604,19 +625,17 @@ func _style_token(cell: Button, value: int, given: bool, size: int) -> void:
     token.visible = value != -1
     if value == -1:
         return
+    # The two tokens differ by shape, not only colour: value 1 is a solid disc, value 0 is an
+    # open ring. Fixed clues are marked on the tile (see _given_tile), not on the token.
     var box := StyleBoxFlat.new()
-    box.bg_color = ACCENT if value == 1 else BG
     box.set_corner_radius_all(999)
-    if given:
-        # Fixed clues carry a cream inner ring, so they read apart without relying on colour.
-        box.set_border_width_all(3)
-        box.border_color = SURFACE
+    if value == 1:
+        box.bg_color = ACCENT
+    else:
+        box.bg_color = Color.TRANSPARENT
+        box.set_border_width_all(6)
+        box.border_color = BG
     token.add_theme_stylebox_override("panel", box)
-    var digit := token.get_node("Digit") as Label
-    digit.text = str(value)
-    # Brief rule: on-board text is 16 px or larger at both sizes.
-    digit.add_theme_font_size_override("font_size", 16)
-    digit.add_theme_color_override("font_color", ACCENT_INK if value == 1 else SURFACE)
 
 
 func _token_for(cell: Button) -> Panel:
@@ -630,11 +649,4 @@ func _token_for(cell: Button) -> Panel:
     token.anchor_right = 0.85
     token.anchor_bottom = 0.85
     cell.add_child(token)
-    var digit := Label.new()
-    digit.name = "Digit"
-    digit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    digit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    digit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    digit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    token.add_child(digit)
     return token

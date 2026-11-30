@@ -142,7 +142,7 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return _t("Every cage and row agrees. A complete little mosaic!")
+        return _t("Every cage and row agrees.")
     if not _partial_ok(level, entries):
         return _t("Check a repeated number or an impossible cage total.")
     return _t("Every row/column uses 1–4; each outlined cage obeys its clue.")

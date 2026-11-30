@@ -47,7 +47,6 @@ var gap: int = 6
 var cell_px: int = CELL_SIZE
 var history: Array = []
 var cells: Array = []
-var letters: Array = []
 var marks: Array = []
 var motion := Motion.new()
 var board: Control
@@ -67,6 +66,7 @@ var hint_button: Button
 var reduce_toggle: CheckButton
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _query_level()
     if linked >= 0:
@@ -195,6 +195,7 @@ func _row() -> HBoxContainer:
 func _build_ui() -> void:
     add_child(_sky())
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -290,35 +291,48 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
-    letters.clear()
     marks.clear()
+    # Region letters are printed once per region (on its first square, top-left), not in
+    # every square; the gold borders and the tints carry the regions (QA A2, A4).
+    var first_of: Dictionary = {}
+    for index in range(n * n):
+        var region: int = int(level["regions"][index])
+        if not first_of.has(region):
+            first_of[region] = index
     for index in range(n * n):
         var cell := Button.new()
         cell.custom_minimum_size = Vector2(cell_px, cell_px)
         cell.focus_mode = Control.FOCUS_ALL
         cell.text = ""
         cell.pressed.connect(_tap.bind(index))
-        _style_cell(cell, TINTS[int(level["regions"][index]) % TINTS.size()])
-        var letter := Label.new()
-        letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        letter.offset_right = -7.0
-        letter.offset_bottom = -4.0
-        letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-        letter.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-        letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        letter.add_theme_font_size_override("font_size", 16)
-        letter.add_theme_color_override("font_color", INK_MUTED)
-        cell.add_child(letter)
+        var region: int = int(level["regions"][index])
+        _style_cell(cell, TINTS[region % TINTS.size()])
+        if int(first_of[region]) == index:
+            cell.add_child(_region_letter(char(65 + region)))
         var mark := StarMark.new()
         mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
         cell.add_child(mark)
         grid.add_child(cell)
         cells.append(cell)
-        letters.append(letter)
         marks.append(mark)
     _refresh()
     motion.stagger_in(cells)
+
+
+## The letter that names a region, printed once in its first square (top-left corner).
+func _region_letter(letter: String) -> Label:
+    var item := Label.new()
+    item.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    item.offset_left = 6.0
+    item.offset_top = 3.0
+    item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    item.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+    item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    item.text = letter
+    item.add_theme_font_size_override("font_size", 16)
+    item.add_theme_color_override("font_color", INK_MUTED)
+    return item
 
 
 func _tap(index: int) -> void:
@@ -552,7 +566,6 @@ func _refresh() -> void:
         var cell: Button = cells[index]
         var region: int = int(level["regions"][index])
         var value: int = int(state["entries"][index])
-        (letters[index] as Label).text = char(65 + region)
         cell.accessibility_name = tr("Row %d, column %d, region %s, %s") % [
             int(index / n) + 1, index % n + 1, char(65 + region),
             tr("star") if value == 1 else (tr("dot") if value == 2 else tr("empty"))]

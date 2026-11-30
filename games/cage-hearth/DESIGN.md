@@ -29,15 +29,18 @@ paper and moves the accent and ink toward those icon hues.
 | `success` | `#2E6B45` | Completed-cage and solved status text, with a sentence |
 | `error` | `#A31F1F` | Conflict status text, with a sentence |
 | `focus` | `#4A1E14` | 3 px focus ring on every control (high contrast on all surfaces) |
-| `selected` | `#C4E3DD` | Selected empty cell background (also carries a 3 px ink outline) |
-| cage tints | `#EEDCD3` `#F5E9D2` `#E0E8D7` `#E3E4EE` `#F1DFE7` `#E6E2D9` | Cage group backgrounds, cycled by cage serial |
+| `selected` | `#FFF6DC` | Selected cell background (also carries a 3 px ink inner frame) |
+| `cage_ember` | `#F3CDB0` | Cage background, cycled by cage serial (ember) |
+| `cage_terracotta` | `#E6A886` | Cage background, cycled by cage serial (terracotta) |
+| `cage_charcoal` | `#C9C3BC` | Cage background, cycled by cage serial (charcoal ash) |
+| `cage_line` | `#4A1E14` | Cage outline, 4 px, drawn on the cage's edge only (same as `ink`) |
 | `fixed` | `#E8D2BE` | Given (fixed) cell background |
 
 **WCAG 2.2 contrast ratios (computed):**
 - `ink` on `surface` 14.12:1; `ink` on `bg` 13.03:1; `ink` on `surface_alt` 11.35:1 (all ≥ 4.5:1)
 - `accent_ink` on `accent` 6.15:1 (≥ 4.5:1)
 - `error` on `surface` 7.57:1; `success` on `surface` 6.35:1; `ink_muted` on `surface` 6.72:1
-- `ink` on every cage tint 10.9–11.8:1; `ink` on `selected` 10.34:1; `ink` on fixed clue 9.68:1
+- `ink` on `cage_ember` 9.6:1; `ink` on `cage_terracotta` 6.9:1; `ink` on `cage_charcoal` 7.7:1; `ink` on `selected` 10.34:1; `ink` on fixed clue 9.68:1
 - `accent` on `bg` 5.67:1 (kicker text, ≥ 4.5:1)
 
 **State is never color-only:** a selected cell has a 3 px ink outline plus a text caption; a
@@ -63,14 +66,15 @@ Text scales with the system setting; do not shrink critical type to fit.
 
 - **Base unit:** 4 px. Vertical rhythm 12 px between blocks.
 - **Safe margins:** 17 px left and right, 21 px top, 22 px bottom; respect device safe areas.
-- **Grid gaps:** 3 px between puzzle cells; 7 px between keypad keys; 8 px between action buttons.
+- **Grid gaps:** 0 px between puzzle cells (the cage outline, 4 px, marks every cage edge; the
+  squares of one cage run together as one tinted shape); 7 px between keypad keys; 8 px between action buttons.
 - **Minimum touch target:** 48 px (all buttons 54 px tall; puzzle cells 75 px).
 - **Scroll:** the whole column scrolls vertically; nothing is clipped at 414 × 896.
 
 ## 5. Components
 
-- **Board cell:** 75 × 75 button. Empty: `surface`. Fixed clue: `surface_alt`, disabled.
-  Cage tint behind the cell; cage target caption in the top-left cell of each cage.
+- **Board cell:** 75 × 75 button with no borders. Cage tint fill; the cage outline and the
+  target caption (top-left square of each cage) are drawn by `scripts/cage_art.gd`.
 - **Controls / keypad:** digits 1–4 in a 4-column grid, primary style; Undo, Erase, Restart
   in a row; Previous and Next puzzle in a row; "Copy this challenge"; a `CheckButton` labelled
   "Reduce motion" below them.
@@ -86,14 +90,14 @@ Text scales with the system setting; do not shrink critical type to fit.
 
 ## 6. States
 
-- **Idle:** empty cell `surface`; tinted cage background shows membership.
-- **Cage edge:** a square whose neighbour is in another cage, or that sits on the board edge,
-  has a 3 px border; squares inside one cage have 1 px. Cell borders use `ink_muted`, so cage
-  groups read by shape as well as by tint and by the target label on the first square.
-  Selected squares take a 3 px `ink` outline on all four sides.
-- **Selected:** `selected` fill, 3 px `ink` outline, keypad enabled.
-- **Related / peer highlight:** the other cells of the selected cell's cage share a 1 px
-  `ink_muted` inner outline (no fill change, so cage tint still reads).
+- **Idle:** empty cell on its cage tint; the tint shows membership.
+- **Cage outline:** one 4 px `cage_line` outline runs around each cage on the sides that border
+  another cage or the board edge. Squares inside a cage have no borders between them, so the
+  outline reads as one continuous shape. Cage groups are therefore distinguishable in grayscale
+  by outline alone, and the target (for example `6×`) sits in the top-left square of its cage.
+- **Selected:** `selected` fill with a 3 px inner `ink` frame inset in the square. The frame is a
+  different shape from a cage outline, so selection never reads as a cage edge.
+- **Fixed clue:** keeps its cage tint and outline, disabled; a selected fixed clue uses `fixed`.
 - **Conflict:** the new entry that repeats a row or column value, or breaks a cage total, shows
   the `error` status line; the entered cell shakes once (only when the conflict is new).
 - **Completed cage:** the cage seal sweep (see §7); the status line names it.
@@ -203,19 +207,19 @@ next: Next puzzle (journey), or Today's board (the shared board for the date)
 | Board | Idea | Meaning |
 | --- | --- | --- |
 | 1 | `add` | a two-square + cage (any sum) |
-| 12 | `eq` | a single square with a fixed digit (=) |
-| 23 | `mul` | a two-square × cage |
-| 34 | `sub` | a two-square − cage |
-| 45 | `div` | a two-square ÷ cage |
-| 56 | `tri_add` | a three-square + cage |
-| 67 | `tri_mul` | a three-square × cage |
-| 78 | `bigprod` | a × clue of 12 or more |
-| 89 | `big_diff` | a − clue of 2 or more |
-| 100 | `bigquot` | a ÷ clue of 3 or more |
-| 111 | `sparse` | six or fewer cages (bigger groups) |
+| 2 | `eq` | a single square with a fixed digit (=) |
+| 14 | `mul` | a two-square × cage |
+| 26 | `sub` | a two-square − cage |
+| 38 | `div` | a two-square ÷ cage |
+| 50 | `tri_add` | a three-square + cage |
+| 62 | `tri_mul` | a three-square × cage |
+| 74 | `bigprod` | a × clue of 12 or more |
+| 86 | `big_diff` | a − clue of 2 or more |
+| 98 | `bigquot` | a ÷ clue of 3 or more |
+| 110 | `sparse` | six or fewer cages (bigger groups) |
 | 122 | `crowded` | eleven or more cages (smaller groups) |
 
-Board 1 has one tag (`add`) and is the easiest board by score. Each later board adds at most one tag not seen earlier (checked by `tests/test_level_plan.gd`). The gap between introductions is 11 boards, and the last idea arrives at board 122, which is at or after 130 − 12 = 118.
+Board 1 has one tag (`add`) and is the easiest board by score. Each later board adds at most one tag not seen earlier (checked by `tests/test_level_plan.gd`). The first new idea (`eq`) arrives on board 2, the gentlest step from the core rule: a single fixed digit is the closest clue to the sum cage. The gap between introductions is 12 boards, and the last idea arrives at board 122, which is at or after 130 − 12 = 118.
 
 - **Introduce → test → combine:** each new idea appears on its introduction board and on each of the next three boards, except `crowded` (122): no board after it is crowded, so its test stage is missing. Combining with earlier ideas is not measured by the test.
 - **Ideas not used:** a separate "cage with a unique combination" idea. Almost every two-square + (except sum 5), × , − and ÷ clue fixes its digits, and no sum-only board with all sums 6 or less is unique, so a unique-clue cage cannot be taught apart from the clue types above. Cages of four squares and 5×5 boards are not supported by `rules.gd`.
@@ -227,22 +231,22 @@ Board 1 has one tag (`add`) and is the easiest board by score. Each later board 
 
 | Breather | Score | Mean of previous four | Next board |
 | --- | --- | --- | --- |
-| 9 | 52 | 55.8 | 59 |
-| 18 | 65 | 71.0 | 75 |
-| 27 | 77 | 84.0 | 87 |
-| 36 | 88 | 95.0 | 107 |
-| 45 | 108 | 117.0 | 111 |
-| 54 | 105 | 127.8 | 135 |
-| 63 | 126 | 136.5 | 142 |
-| 72 | 139 | 151.0 | 155 |
-| 81 | 150 | 163.5 | 169 |
+| 9 | 51 | 55.5 | 61 |
+| 18 | 64 | 69.8 | 75 |
+| 27 | 77 | 83.5 | 88 |
+| 36 | 90 | 98.8 | 113 |
+| 45 | 97 | 112.5 | 117 |
+| 54 | 113 | 123.2 | 128 |
+| 63 | 124 | 135.5 | 144 |
+| 72 | 137 | 149.8 | 155 |
+| 81 | 151 | 163.8 | 169 |
 | 90 | 163 | 176.8 | 182 |
-| 99 | 175 | 190.0 | 195 |
+| 99 | 175 | 189.8 | 195 |
 | 108 | 187 | 203.5 | 209 |
 | 117 | 200 | 217.0 | 222 |
 | 126 | 209 | 227.5 | 236 |
 
-Board 1 (Kindling Row) scores 47, the lowest of the 130; the sum-only boards cannot score lower in this pool. Boards 2–11 are sum-only too, so the first breather (9) is set just under their mean. The target for a breather is 0.92 times the mean of the four boards before it, and the ramp for other boards runs from 48 to 240 across the 130 boards.
+Board 1 (Kindling Row) scores 47, the lowest of the 130; the sum-only boards cannot score lower in this pool. The first breather (9) is set just under the mean of boards 5–8. The target for a breather is 0.92 times the mean of the four boards before it, and the ramp for other boards runs from 48 to 240 across the 130 boards.
 
 **Names.** 130 names, all distinct (checked by the generator). Six authored boards (First Ember, Warm Numbers, The Little Fire, Evening Cages, Brick Mosaic, Hearthlight) are in the candidate pool. Only Evening Cages (board 123) was chosen; the rest did not fit the idea schedule and are not in the game file.
 

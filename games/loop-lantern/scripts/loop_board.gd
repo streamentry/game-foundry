@@ -1,4 +1,5 @@
 extends Control
+const Feedback = preload("res://scripts/feedback.gd")
 ## Original vector square-and-edge board for 3x3 to 7x7 squares; tap a square to select it.
 signal cell_chosen(index: int)
 
@@ -100,6 +101,8 @@ func _select_at(position: Vector2) -> void:
         cell_chosen.emit(clampi(int(p.y * n), 0, n - 1) * n + clampi(int(p.x * n), 0, n - 1))
 
 func _gui_input(event: InputEvent) -> void:
+    if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+        Feedback.arm()  # a finger landed: feedback may play (QA S2)
     if event is InputEventScreenTouch:
         if event.pressed:
             _select_at(event.position)

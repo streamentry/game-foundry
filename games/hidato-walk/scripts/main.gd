@@ -22,7 +22,16 @@ const INK_MUTED = Color("#5E4C7A")
 const ACCENT = Color("#4B1487")
 const ACCENT_INK = Color("#FFF8E1")
 const TRAIL = Color("#FECB38")
-const TRAIL_SOFT = Color("#FFEFB0")
+const BOARD = Color("#3E026D")
+const TILE = Color("#4B1487")
+const TILE_SELECTED = Color("#5C2AA3")
+const GIVEN = Color("#2B0A52")
+const NUMERAL = Color("#FDF9D9")
+const NUMERAL_MUTED = Color("#C9B8E6")
+const GAP = 3
+const TRAIL_WIDTH = 8.0
+## How far a connector reaches into a square from its border; the numeral sits inside this.
+const TRAIL_INSET = 7.0
 const SUCCESS = Color("#1E6B45")
 const ERROR = Color("#A3263A")
 const DISABLED_BG = Color("#E2DAEA")
@@ -59,6 +68,7 @@ var daily_button: Button
 var daily_label: Label
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     reduced_motion = _load_settings()
     motion.reduced_motion = reduced_motion
@@ -181,6 +191,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -208,10 +219,18 @@ func _build_ui() -> void:
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
+    # The board is an object: a violet plate, with the tiles and trail on it.
+    var plate := PanelContainer.new()
+    plate.add_theme_stylebox_override("panel", _box(BOARD, BOARD, 0, 18, 4))
+    centered.add_child(plate)
+    var plate_pad := MarginContainer.new()
+    for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+        plate_pad.add_theme_constant_override(side, 10)
+    plate.add_child(plate_pad)
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 3)
-    grid.add_theme_constant_override("v_separation", 3)
-    centered.add_child(grid)
+    grid.add_theme_constant_override("h_separation", GAP)
+    grid.add_theme_constant_override("v_separation", GAP)
+    plate_pad.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
@@ -268,8 +287,19 @@ func _add_cell(index: int) -> void:
     var cell := Button.new()
     cell.custom_minimum_size = Vector2(cell_px, cell_px)
     cell.focus_mode = Control.FOCUS_ALL
-    cell.add_theme_font_size_override("font_size", 23)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_trail.bind(index))
+    # The numeral is a child label: children draw after the cell, so the trail sits under it.
+    var numeral := Label.new()
+    numeral.name = "Numeral"
+    numeral.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    numeral.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    numeral.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    numeral.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    numeral.add_theme_font_size_override("font_size", 23)
+    numeral.add_theme_color_override("font_outline_color", BOARD)
+    numeral.add_theme_constant_override("outline_size", 4)
+    cell.add_child(numeral)
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -294,7 +324,7 @@ func _load_level() -> void:
         pad.remove_child(child)
         child.queue_free()
     for digit in range(1, total + 1):
-        pad.add_child(_button(str(digit), _enter.bind(digit), true))
+        pad.add_child(_button(str(digit), _enter.bind(digit)))
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
     footnote.text = tr("A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance.") % total
     for index in range(total):
@@ -357,6 +387,52 @@ func _hint() -> void:
         motion.pulse(cells[int(i)], 0.08)
     if action == "mistake":
         (cells[int(hint["cells"][0])] as Button).grab_focus()
+
+## A tile: its own fill and frame, with no hover tint. Focus shows a gold ring.
+func _style_cell(cell: Button, fill: Color, frame: Color, frame_width: int) -> void:
+    var radius: int = 12
+    for item in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = fill.darkened(0.08) if item == "pressed" else fill
+        box.border_color = frame
+        box.set_border_width_all(frame_width)
+        box.set_corner_radius_all(radius)
+        cell.add_theme_stylebox_override(item, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color(0, 0, 0, 0)
+    focus.border_color = TRAIL
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(radius)
+    cell.add_theme_stylebox_override("focus", focus)
+
+## The trail: a gold connector from each square's border to the next square's border,
+## for each neighbour that holds the number one step away. Each square draws only a
+## stub that starts TRAIL_INSET short of its own edge and runs across the gap, so the
+## two stubs meet in the gap. No connector passes through the centre, so no numeral is crossed.
+## Non-touching pairs get no line.
+func _draw_trail(index: int) -> void:
+    var value: int = int(state["entries"][index])
+    if value <= 0:
+        return
+    var side: int = Rules.side(level)
+    var row: int = index / side
+    var column: int = index % side
+    var cell: Button = cells[index]
+    var middle := Vector2(cell_px, cell_px) * 0.5
+    var edge: float = cell_px * 0.5
+    for dr in [-1, 0, 1]:
+        for dc in [-1, 0, 1]:
+            if dr == 0 and dc == 0:
+                continue
+            var r2: int = row + dr
+            var c2: int = column + dc
+            if r2 < 0 or r2 >= side or c2 < 0 or c2 >= side:
+                continue
+            var other: int = int(state["entries"][r2 * side + c2])
+            if other <= 0 or absi(other - value) != 1:
+                continue
+            var step := Vector2(dc, dr)
+            cell.draw_line(middle + step * (edge - TRAIL_INSET), middle + step * (edge + GAP * 0.5), TRAIL, TRAIL_WIDTH, true)
 
 ## Cells in path order (the cell holding 1, then 2, ... 16) for the solve sweep.
 func _trail_order() -> Array:
@@ -424,18 +500,24 @@ func _refresh() -> void:
         if digit > 0:
             filled += 1
         cell.disabled = fixed
-        var background: Color = SURFACE_ALT if fixed else (TRAIL_SOFT if solved else SURFACE)
-        var border_width: int = 2 if fixed else 1
-
+        # Givens: dark tile with a heavy cream frame. Selected: gold frame. Entered: plain tile.
+        var fill: Color = GIVEN if fixed else TILE
+        var frame: Color = NUMERAL if fixed else TILE
+        var frame_width: int = 3 if fixed else 0
         if id == selected:
-            background = TRAIL
-            border_width = 3
-        cell.text = str(digit) if digit > 0 else "·"
+            fill = TILE_SELECTED
+            frame = TRAIL
+            frame_width = 3
+        var numeral: Label = cell.get_node("Numeral")
+        numeral.text = str(digit) if digit > 0 else "·"
+        numeral.add_theme_color_override("font_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
         cell.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(id / side) + 1, id % side + 1,
             str(digit) if digit > 0 else tr("empty"),
             tr(", given") if fixed else ""]
-        _style_button(cell, background, INK, border_width)
+        _style_cell(cell, fill, frame, frame_width)
+    for cell in cells:
+        (cell as Button).queue_redraw()
     progress_label.text = tr("%d of %d squares filled") % [filled, total]
     var message: String = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:

@@ -45,7 +45,7 @@ IDEAS = ["strip", "square", "large", "corner", "only_one", "elimination", "many"
 # Board (1-based) where each idea first appears. Sizes ascend: a board's size is 4 until
 # the size5 idea, 5 until size6, 6 until size7, then 7.
 INTRO = {
-    4: "strip",
+    2: "strip",
     10: "size5",
     19: "size6",
     28: "square",

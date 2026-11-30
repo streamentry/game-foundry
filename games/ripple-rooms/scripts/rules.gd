@@ -123,8 +123,8 @@ static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
         return _t("Every room and ripple distance matches. Complete!")
     if not _partial(level,entries):
-        return _t("Duplicate room digit, or two equal ripples too close.")
-    return _t("Every room uses 1..its size. A repeated k needs k gaps.")
+        return _t("A room repeats a number, or two equal numbers are too close.")
+    return _t("Fill each empty square so that every room, row and column stays clear.")
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text:String)->String:

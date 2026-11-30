@@ -15,15 +15,22 @@ The pair of islands is the only "cell" the player ever needs to think about.
 
 ## 2. Color tokens
 
-The palette is taken from the app icon: a deep teal ground, warm gold islands and dark teal
-numerals. Teal carries structure and action; gold marks islands; ink carries all information.
+The palette is taken from the app icon: a deep teal ground and dark teal numerals. The board is
+deep teal water; the islands are sand; the bridges are planked wood. Teal carries structure and
+action; sand marks land; wood marks what the player has built; ink carries all information.
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#F3EFE2` | Screen background (warm paper, the icon's gold family, lightened) |
 | `surface` | `#FFFCF3` | Board card, raised panels |
 | `surface_alt` | `#DCEBE8` | Secondary button, selected helper chip |
-| `water` | `#E6F0EC` | Board water inside the map |
+| `water` | `#1A4F58` | Deep water filling the whole board (the board's ground) |
+| `ripple` | `#2F6C74` | Faint wave lines across the water (texture, not a state) |
+| `channel` | `#8FB9B6` | Thin line for an open channel between two islands with no bridge |
+| `sand` | `#EBD7A2` | Island discs (the land), with a drop shadow |
+| `shadow` | `#082229` | Drop shadow under the island discs, at 55 % alpha |
+| `wood` | `#D8A866` | Bridge planks (4.2:1 on `water`) |
+| `wood_dark` | `#6E4826` | Cross-ties on each plank band |
 | `ink` | `#173B42` | All text, island numerals, island outlines (icon numerals) |
 | `ink_muted` | `#4D6A6E` | Helper and caption text |
 | `accent` | `#1E6E76` | Primary button fill, bridges, kicker label (icon ground) |
@@ -32,7 +39,7 @@ numerals. Teal carries structure and action; gold marks islands; ink carries all
 | `accent_ink` | `#FFFFFF` | Text on `accent` |
 | `pale_hover` | `#CFE4E0` | Secondary hover |
 | `pale_pressed` | `#C5DFDD` | Secondary pressed |
-| `gold` | `#F2C46D` | Island fill (decorative), completed-island glow |
+| `gold` | `#F2C46D` | Selected-island outer ring, completed-island glow |
 | `success` | `#2F6B3E` | Solved banner text (always with the word "Solved") |
 | `error` | `#A3352A` | Invalid-move text (always with a sentence explaining why) |
 | `focus` | `#B5770D` | Keyboard / switch focus ring, selected island ring |
@@ -44,8 +51,8 @@ numerals. Teal carries structure and action; gold marks islands; ink carries all
 - `accent_ink` on `accent` **5.92 : 1** (and on `accent_hover` 7.20, on `accent_pressed` 9.74).
 - `error` on `surface` **6.60 : 1**; `error` on `bg` 5.89 : 1.
 - Also: `success` on `surface` 6.22; `ink_muted` on `surface` 5.68; `ink` on `pale_hover` 9.09.
-- Non-text: `accent` on `water` 5.09; `ink` outline on `water` 10.36; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
-- Gold on water is only 1.40:1, so gold never carries meaning alone: the **ink outline** (10.36:1) defines the island shape and the numerals carry the number.
+- Non-text on the board: `sand` disc with `ink` numeral 8.49:1; white island letter on `water` 9.12:1; `gold` selected ring on `water` 5.60:1; `wood` planks on `water` 4.22:1; `wood_dark` cross-ties on `wood` 2.71:1 (texture only, not the state cue); `channel` line on `water` 4.25:1; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
+- The island shape is the sand disc with its ink outline and drop shadow; the number is the ink numeral. The planks carry the bridge count by shape (one band or two bands), so no state depends on colour alone.
 
 **State is never color-only:** selected = larger focus ring + "Island B selected" text;
 connected = bridge line plus "N of M island totals matched"; error = text sentence starting
@@ -78,13 +85,17 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 
 ## 5. Components
 
-- **Board island (cell):** `water` map; ink 2 px outline circle (r 23) with `gold` fill (r 19) and
-  an ink numeral (23 px). Selected: `focus` ring (r 25) plus an outer `focus` ring (r 31, 3 px), and
+- **Board (map):** the `water` fills the full width of the board, with faint `ripple` lines across it.
+  Island positions sit on a 4 × 4 grid inset 10 % from each edge.
+- **Board island (cell):** `shadow` drop disc (55 % alpha, offset 2, 5 px) under a `sand` disc
+  (r 23) with a 2 px ink outline and an ink numeral (23 px). Selected: an outer `gold` ring (r 31,
+  3 px), and
   the island's accessibility description ends with ", selected". Completed (total matched): a small
-  `water` disc with an ink check mark at the island's upper right, plus the gold glow sweep; the
+  `surface` disc with an ink check mark at the island's upper right, plus the gold glow sweep; the
   accessibility description reads "Required n, currently n bridges".
-- **Bridge:** guide line `#C9D6CF` 3 px under; one bridge = `accent` 7 px line; two bridges = two
-  parallel `accent` 5 px lines offset 5 px.
+- **Bridge:** an open channel is a 2 px `channel` line between the islands. One bridge = one
+  9 px `wood` plank band; two bridges = two 6 px `wood` bands, 13 px apart, with water between.
+  Each band has short `wood_dark` cross-ties every 10 px, so the planks read as planks.
 - **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt` fill, ink text.
 - **Primary button (Next harbor):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
   focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
@@ -100,8 +111,8 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 
 | State | Visual | Text / non-color cue |
 | --- | --- | --- |
-| Idle | island gold, ink outline, no ring | counts line |
-| Selected | `focus` ring r 25 and outer ring r 31 | "Island B selected. Now choose its neighbor." |
+| Idle | sand island, ink outline, no ring | counts line |
+| Selected | outer `gold` ring r 31, 3 px | "Island B selected. Now choose its neighbor." |
 | Related / peer | none shipped; the board does not highlight neighbors | the helper line names the rule |
 | Conflict | the two islands shake 7 px (medium tier) | "Those islands cannot connect directly; choose a visible neighbor." |
 | Completed island | check mark at the upper right; gold glow sweep on that island (medium tier) | "N of M island totals matched" |
@@ -209,7 +220,7 @@ next: Next harbor (journey), or Today's board (one shared board a day)
 | 97–144 | 7 | 6–8 | 6–15 | 148 / 159 / 20 |
 | 145–180 | 8 | 7–10 | 7–18 | 123 / 148 / 20 |
 
-Bands are island counts in ascending order (5, 6, 7, 8 islands). The 180 boards are chosen and ordered by `schedule()` in the generator from a pool of the 60 previously shipped boards and about 2,500 generated candidates per band. Only 6 of the previously shipped boards are in the 180; the rest are generated. Board 1 is Mallow Mere. Journey progress is saved by board index, so a player's saved position now points at a different board for most indices.
+Bands are island counts in ascending order (5, 6, 7, 8 islands). The 180 boards are chosen and ordered by `schedule()` in the generator from a pool of the 60 previously shipped boards and about 2,500 generated candidates per band. 176 of the 180 boards are the same as in the previous round; the ramp repair (below) swapped four boards for unused boards from the same pool. Board 1 is Gull Reach. Journey progress is saved by board index, so a player's saved position now points at a different board for most indices.
 
 ### Ideas and the introduction schedule (L5, G6)
 
@@ -243,12 +254,14 @@ Ideas are introduced on the easiest allowed board: the scheduler takes the lowes
 
 ### Breathers (L6)
 
-Breathers sit at boards 9, 18, 27, …, 171 (every 9th board; 19 breathers). Board 180 has no next board, so it is not a breather. Each breather is the easiest board allowed at its position and scores below the mean of the four boards before it and below the board after it. Board 1 is among the 3 easiest. Scores (score; mean of the four before; next board): 9 1304; 1679.0; 1904. 36 1304; 1904.0; 1904. 54 1605; 1608.0; 1906. 99 1906; 2506.75; 1911. 153 2207; 2736.5; 3108. 171 2207; 3884.75; 4710. `tests/test_breathers.gd` checks a breather in each window 9k − 1 to 9k + 1 (k = 1..19). Difficulty is `breather_score()`: 100 × solver search nodes on the whole board + total bridges in the reference answer (tie-break). Solver nodes are a proxy, not measured play time.
+Breathers sit at boards 9, 18, 26, 36, 45, 54, 63, 72, 81, 89, 99, 108, 116, 126, 135, 144, 153, 162 and 171 (19 breathers; each window 9k − 1 to 9k + 1 holds one). Board 180 has no next board, so it is not a breather. Each breather is the easiest board allowed at its position and scores below the mean of the four boards before it and below the board after it. Board 1 is among the 3 easiest. Scores (score; mean of the four before; next board): 9 1304; 1979.00; 2804. 18 1304; 1754.00; 2504. 26 1304; 2129.00; 1904. 36 1304; 1904.00; 2804. 45 1904; 2129.50; 2504. 54 1608; 2057.25; 1908. 63 1605; 2356.25; 2809. 72 1605; 2055.75; 1606. 81 1906; 2281.25; 2207. 89 1608; 2132.75; 1906. 99 1906; 2358.00; 1911. 108 1906; 3033.00; 1908. 116 1906; 3183.00; 2207. 126 2515; 3034.75; 3411. 135 2213; 2737.00; 2511. 144 1906; 2737.75; 2207. 153 2207; 3635.25; 2515. 162 2207; 3484.75; 2818. 171 2207; 3784.75; 4007. `tests/test_breathers.gd` checks a breather in each window 9k − 1 to 9k + 1 (k = 1..19). Difficulty is `breather_score()`: 100 × solver search nodes on the whole board + total bridges in the reference answer (tie-break). Solver nodes are a proxy, not measured play time.
 
-Because the order was rebuilt, the boards that need a plain (not forced) hint nudge are now 14–17, 84, 92, 94, 96, 137, 142, 143, 166, 167, 179 and 180 (15 boards, up from 2). `tests/test_hints.gd` pins those indices. Boards 14–17 are early, so the first journey boards need a connectivity argument for their hints. Not fixed in this round.
+**Ramp (QA L4).** No board is a spike: no board scores more than max(1.25 × next, next + 1), where next is the hardest of the five boards after it (`tests/test_breathers.gd` prints `ramp spikes=0 worst_ratio=1.24`). The generator first reorders each island band by annealing; any spike left is covered by a harder unused board placed in one of the five slots after it (`hard_board_after()`, four times this round).
+
+The boards that need a plain (not forced) hint nudge are now levels 14, 23, 37, 42, 46, 51, 56, 59, 75, 104, 114, 118, 148, 156, 158 and 168 (16 levels, up from 2). `tests/test_hints.gd` pins those indices. Levels 14 and 23 are early, so the first journey boards need a connectivity argument for their hints. Not fixed in this round.
 
 - **Names:** 180 names, all distinct, 9 to 16 characters long (checked by the generator). Generated names are two-word place-names (for example Mallow Mere, Dove Rest).
-- **Level 1 teaching:** board 1 (Mallow Mere) has 5 islands, 4 pairs and single bridges only, with no doubles, so it teaches the connect-and-total rules.
+- **Level 1 teaching:** board 1 (Gull Reach) has 5 islands, 4 pairs and single bridges only, with no doubles, so it teaches the connect-and-total rules.
 
 ## Content runway
 

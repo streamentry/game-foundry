@@ -55,6 +55,10 @@ func _initialize() -> void:
     expect(not intro.is_empty() and int(intro[-1][0]) >= count - MAX_GAP,
         "the last new idea appears at or after board %d" % (count - MAX_GAP))
 
+    # The first new idea arrives on board 2 or 3 (QA H4): a new player meets it early.
+    expect(not intro.is_empty() and (int(intro[1][0]) == 2 or int(intro[1][0]) == 3),
+        "the first new idea after board 1 arrives on board 2 or 3 (it is on board %d)" % int(intro[1][0]))
+
     # Each new idea is reused on the next boards (test), before it is mixed in.
     for entry in intro:
         var number: int = int(entry[0])

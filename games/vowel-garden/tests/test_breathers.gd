@@ -82,5 +82,22 @@ func _initialize() -> void:
         if found > 0:
             print("breather: board %d (score %d) in window %d-%d" % [found, scores[found - 1], window[0], window[1]])
 
+    # Ramp (QA L4): no board is a spike, i.e. harder than max(1.25 * next, next + 1),
+    # where next is the maximum score of the five boards after it.
+    var spikes: int = 0
+    var worst: float = 0.0
+    for z in range(count - 5):
+        var next_max: float = 0.0
+        for k in range(z + 1, z + 6):
+            next_max = maxf(next_max, float(scores[k]))
+        var here: float = float(scores[z])
+        if here > maxf(1.25 * next_max, next_max + 1.0):
+            spikes += 1
+            print("spike: board %d (score %d) before next max %d" % [z + 1, scores[z], next_max])
+        if next_max > 0.0:
+            worst = maxf(worst, here / next_max)
+    print("ramp spikes=%d worst_ratio=%.2f" % [spikes, worst])
+    expect(spikes == 0, "ramp: no board is much harder than the five after it (%d spikes)" % spikes)
+
     print("Breathers: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)

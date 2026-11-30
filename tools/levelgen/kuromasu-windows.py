@@ -26,6 +26,9 @@ Schedule (QA checklist L5, G6, L6, L7): board 1 has no tags; each board adds at 
 one tag the player has not met; a new tag arrives at least every MAX_GAP boards and
 the last one falls at or after board N - MAX_GAP; breathers sit at 9, 18, ..., 108 and
 score below the mean of up to four same-band boards before them and below the next board.
+Ramp (QA checklist L4): no board scores above max(1.25 x, x + 1) of the largest of the five
+boards after it. Boards are reordered inside their size band to meet this; a spike board that
+no reorder can fix is swapped for an unused candidate with the same size and idea tags.
 
 Usage:
   python3 tools/levelgen/kuromasu-windows.py                      (prints the factory to stdout)
@@ -39,6 +42,7 @@ The summary (idea schedule, scores, sizes) goes to stderr.
 """
 import argparse
 import json
+import math
 import random
 import sys
 import time
@@ -547,6 +551,118 @@ def schedule(pools):
     return chosen
 
 
+def spike_scores(scores):
+    """Ramp spikes (QA checklist L4): (index, excess) for each board whose score is above
+    max(1.25 * next, next + 1), where next is the largest of the five boards after it."""
+    spikes = []
+    for i in range(len(scores) - 5):
+        next_max = max(scores[i + 1:i + 6])
+        limit = max(1.25 * next_max, next_max + 1)
+        if scores[i] > limit:
+            spikes.append((i, scores[i] - limit))
+    return spikes
+
+
+def order_valid(order):
+    """The idea schedule and breather rules of check_plan and check_breathers, applied to
+    candidates in a proposed order (the scores and tags do not depend on position)."""
+    tags = [c.tags for c in order]
+    scores = [c.score for c in order]
+    sides = [c.n for c in order]
+    if len(tags[0]) != min(len(t) for t in tags) or scores[0] > sorted(scores)[2]:
+        return False
+    seen = set()
+    intro = []
+    for index, t in enumerate(tags, start=1):
+        fresh = t - seen
+        if len(fresh) > 1:
+            return False
+        if fresh:
+            intro.append(index)
+            # Test step (DESIGN.md Level plan): the new idea is used on the next board, or on
+            # the one after when the next board is a breather.
+            follow = index + 2 if (index + 1) in BREATHER_SET else index + 1
+            if follow <= len(tags) and next(iter(fresh)) not in tags[follow - 1]:
+                return False
+        seen |= t
+    gaps = [b - a for a, b in zip(intro, intro[1:])]
+    if not gaps or max(gaps) > MAX_GAP or intro[-1] < TOTAL_LEVELS - MAX_GAP:
+        return False
+    for p in BREATHERS:
+        b = p - 1
+        if b + 1 >= len(order) or sides[b + 1] != sides[b]:
+            return False
+        first = b
+        while first > 0 and sides[first - 1] == sides[b] and b - first < 4:
+            first -= 1
+        before = scores[first:b]
+        if not before or scores[b] * len(before) >= sum(before) or scores[b] >= scores[b + 1]:
+            return False
+    return True
+
+
+def smooth_ramp(order, spare, replace_chance, steps=300000):
+    """Make the ramp hold (QA checklist L4) without changing any size or idea schedule.
+
+    A seeded annealing search over valid orders. A move swaps or moves two boards inside one
+    size band. Replacement swaps a board for an unused candidate of the same size and exactly
+    the same idea tags, so the idea schedule is unchanged. A proposal is taken only when
+    order_valid still holds; cost counts spikes heavily and their excess lightly.
+    replace_chance is 0 for a pure reorder; the caller allows replacement only when needed.
+    Returns (order, spare).
+    """
+    rng = random.Random(SEED + 29)
+
+    original = {id(c) for c in order}
+
+    def cost(seq):
+        spikes = spike_scores([c.score for c in seq])
+        replaced = sum(1 for c in seq if id(c) not in original)
+        return 100.0 * len(spikes) + sum(excess for _, excess in spikes) / 10.0 + 60.0 * replaced
+
+    order = list(order)
+    spare = list(spare)
+    current = cost(order)
+    start_temp, end_temp = 30.0, 0.5
+    for step in range(steps):
+        if current == 0:
+            break
+        temp = start_temp * (end_temp / start_temp) ** (step / steps)
+        i = rng.randrange(len(order))
+        trial_spare = spare
+        if rng.random() < replace_chance:
+            options = [q for q in spare if q.n == order[i].n and q.tags == order[i].tags and not q.name]
+            if not options or order[i].name:
+                continue
+            q = rng.choice(options)
+            trial = list(order)
+            trial[i] = q
+            trial_spare = [c for c in spare if c is not q] + [order[i]]
+        else:
+            j = rng.randrange(len(order))
+            if j == i or order[j].n != order[i].n:
+                continue
+            trial = list(order)
+            if rng.random() < 0.5:
+                trial[i], trial[j] = trial[j], trial[i]
+            else:
+                trial.insert(j, trial.pop(i))
+        if not order_valid(trial):
+            continue
+        trial_cost = cost(trial)
+        delta = trial_cost - current
+        if delta <= 0 or rng.random() < math.exp(-delta / temp):
+            order, spare, current = trial, trial_spare, trial_cost
+    return order, spare
+
+
+def check_ramp(scores):
+    """No ramp spike (QA checklist L4): no board is much harder than the next five."""
+    spikes = spike_scores(scores)
+    assert not spikes, "ramp spikes at boards %s" % [i + 1 for i, _ in spikes]
+    return spikes
+
+
 def gd_entries(chosen):
     """Name and order the chosen boards for the factory file."""
     counters = {4: 0, 5: 0, 6: 0, 7: 0}
@@ -675,12 +791,18 @@ def main():
         ", ".join("%dx%d %d" % (n, n, len(pools[n])) for n in pools), time.time() - started))
 
     chosen = schedule(pools)
+    chosen_keys = {canonical(c.n, c.clues) for c in chosen}
+    spare = [c for n in (4, 5, 6, 7) for c in pools[n] if canonical(c.n, c.clues) not in chosen_keys]
+    chosen, spare = smooth_ramp(chosen, spare, 0.0)
+    if spike_scores([c.score for c in chosen]):
+        chosen, _ = smooth_ramp(chosen, spare, 0.1)
     entries = gd_entries(chosen)
     for index, e in enumerate(entries, start=1):
         assert verify_entry(e), "board %d failed verification" % index
 
     intro = check_plan(entries)
     scores = check_breathers(entries)
+    check_ramp(scores)
     for index, (e, score) in enumerate(zip(entries, scores), start=1):
         new = intro.get(index, "")
         sys.stderr.write("board %3d  %dx%d  clues %2d  score %8d  %-22s %s\n" % (

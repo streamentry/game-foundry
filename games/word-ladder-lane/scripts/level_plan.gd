@@ -22,6 +22,7 @@ const IDEA_NAMES := {
     "vv": "a ladder step changes a vowel to a vowel", # z4: not ui
     "vc": "a ladder step changes a vowel to a consonant", # z4: not ui
     "cv": "a ladder step changes a consonant to a vowel", # z4: not ui
+    "dbl": "a ladder card has two matching letters, such as the two Ls in a word", # z4: not ui
 }
 
 
@@ -37,6 +38,9 @@ static func ideas_in(level: Dictionary) -> Array:
     var tags := {}
     var ladder: Array = [start]
     ladder.append_array(route)
+    for j in range(1, ladder.size()):
+        if _has_double(str(ladder[j])):
+            tags["dbl"] = true
     for j in range(ladder.size() - 1):
         var a := str(ladder[j])
         var b := str(ladder[j + 1])
@@ -93,6 +97,14 @@ static func _changed_index(a: String, b: String) -> int:
         if a.substr(j, 1) != b.substr(j, 1):
             return j
     return -1
+
+
+static func _has_double(word: String) -> bool:
+    for i in range(4):
+        for j in range(i + 1, 4):
+            if word.substr(i, 1) == word.substr(j, 1):
+                return true
+    return false
 
 
 static func _one_letter(a: String, b: String) -> bool:

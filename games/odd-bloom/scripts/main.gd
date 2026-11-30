@@ -60,6 +60,7 @@ var reduced_motion: bool = false
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     reduced_motion = _load_settings()
     motion.reduced_motion = reduced_motion
@@ -187,6 +188,7 @@ func _build_view() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
@@ -205,7 +207,7 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("ODD BLOOM  /  A SIMPLE GAME OF NOTICING", 16, ACCENT))
+    column.add_child(_label("ODD BLOOM  /  A GAME OF NOTICING", 16, ACCENT))
     column.add_child(_label("One flower is different.", 29))
     column.add_child(_label("Look closely. Tap the flower that doesn't quite match the others. No timer.", 16, MUTED))
     heading = _label("", 16)
@@ -270,7 +272,7 @@ func _card_style(button: Button) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = SURFACE
     normal.border_color = Color("#DDC8C6")
-    normal.set_border_width_all(2)
+    normal.set_border_width_all(1)
     normal.set_corner_radius_all(13)
     for state_name in ["normal", "hover", "pressed", "disabled"]:
         button.add_theme_stylebox_override(state_name, normal)
@@ -510,7 +512,7 @@ func _refresh(message: String = "") -> void:
     elif play["solved"]:
         status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note()
     else:
-        status.text = tr("Take your time. Look for one small difference.")
+        status.text = tr("Look for one small difference.")
 
 
 ## Board content that is not UI text: the current board's name, which is drawn in the heading.

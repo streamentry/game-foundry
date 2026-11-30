@@ -23,7 +23,10 @@ A quiet sea-and-island deduction puzzle for adults who like reasoning on a small
 | success | `#2E6B4E` | Solved message |
 | error | `#9B2D2D` | Rule-conflict message |
 | focus | `#28617A` on paper/sand/white; `#FFFFFF` on sea | 3 px focus ring, always the contrast partner of its tile |
-| border | `#BBC8BB` | Hairline outline on squares |
+| border | `#BBC8BB` | Hairline outline on unknown squares |
+| shore | `#D2B07A` | Wet-sand rim, 4 px, on the sides of an island that face water or an open square (the drop to the sea) |
+| ripple | `#6E95AA` | Two faint wave lines drawn on each sea square (texture, not text) |
+| tray | `#304543` (ink) | Dark frame around the board, a 6 px edge with a soft shadow |
 | glow | rgb(1.15, 1.20, 1.30) | Brief lift on a completed island (multiplier, not a fill) |
 
 **Contrast (WCAG 2.x, computed):**
@@ -34,7 +37,7 @@ A quiet sea-and-island deduction puzzle for adults who like reasoning on a small
 - ink_muted on bg 6.23:1; ink_muted on surface_alt 5.14:1
 - focus on surface 6.82:1; focus on bg 6.29:1
 
-Every ratio is at least 4.5:1. State is never color-only: sea is "≈", island is "◆", fixed clue is its number, empty is "·", and every state has a text or accessibility label.
+Every ratio is at least 4.5:1. State is never color-only: sea is a dark seamless body with ripple lines (no glyph), island is raised sand with a shore rim and "◆", fixed clue is its number, empty is a hairline square with "·", and every state has a text or accessibility label. In grayscale, sea is the darkest field with wave lines, island is the light sand field with a rim and diamond, and empty is white with a hairline.
 
 ## 3. Typography scale
 
@@ -54,16 +57,17 @@ Text reflows; the screen scrolls vertically rather than shrinking type.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Side margins 18 px; top 24 px; bottom 22 px.
-- Column rhythm 13 px. Grid gap 4 px. Button gap 8 px.
+- Column rhythm 13 px. Board cells sit edge to edge (gap 0) inside the 6 px tray so sea reads as one body; the board is 360 px wide before the tray. Button gap 8 px.
 - Minimum touch target 48 px. Cells 76 × 76 px; buttons 54 px tall; the reduce-motion toggle 48 px tall.
 - Designed for 414 × 896 portrait; the board stays centred.
 
 ## 5. Components
 
-- **Board cell (unknown):** surface fill, 2 px border, 12 px radius, 2 px shadow, "·" glyph. Hover: same. Pressed: motion dip. Focus: 3 px focus ring.
-- **Clue cell (fixed):** surface_alt fill, number in ink, disabled (not tappable).
-- **Sea cell:** sea fill, white "≈".
-- **Island cell:** surface_alt fill, ink "◆".
+- **Board cell (unknown):** surface fill, 2 px hairline border on every side, square corners, "·" glyph. Hover: same. Pressed: motion dip. Focus: 3 px focus ring.
+- **Clue cell (fixed):** surface_alt fill, number in ink, disabled (not tappable), shore rim on water-facing sides.
+- **Sea cell:** sea fill, no border, no glyph, two ripple lines (ripple token). Adjacent sea squares join into one body.
+- **Island cell:** surface_alt fill, ink "◆", 4 px shore rim (shore token) on each side that faces sea or an open square; no rim where the island continues.
+- **Board tray:** ink frame, 6 px, 14 px radius, soft shadow. The board is an object on the paper, not a grid of boxes.
 - **Primary button (Next bay, Copy challenge):** accent fill, white label, 12 px radius, 3 px shadow. Normal / hover (+8% lightness) / pressed (−12%, 1 px shadow) / focus (3 px accent ring) / disabled (faded sand, no shadow).
 - **Secondary button (Undo, Restart, Previous):** surface_alt fill, ink label. Same state set as primary.
 - **Reduce-motion toggle:** CheckButton, "Reduce motion", 48 px tall, in the controls area.
@@ -167,22 +171,24 @@ before writing. Tests re-check every board.
 
 | Bays | Board | Clues per board | Island squares | Solver score |
 |---|---|---|---|---|
-| 1–27 | 4×4 | 2–3 | 5–6 | 21–126 |
+| 1–27 | 4×4 | 3–3 | 5–6 | 25–126 |
 | 28–63 | 5×5 | 4–5 | 9–10 | 33–292 |
 | 64–100 | 6×6 | 5–6 | 12–16 | 41–1858 |
 
 - **Ideas, one at a time (QA L5, G6).** An idea is either a solving technique a board *requires*
   (the deduction solver cannot finish the board without it) or a visible feature (board size, a clue
-  of 1, many islands, a dense answer, a big clue). `scripts/level_plan.gd` computes each board's tags
-  from its clues; `tests/test_level_plan.gd` checks that board 1 uses only the core, each board adds
+  of 1, many islands, a dense answer, a big clue, an island of four or more squares in a straight line).
+  `scripts/level_plan.gd` computes each board's tags from its clues and answer; `tests/test_level_plan.gd`
+  checks that board 1 uses only the core, the first new idea comes on bay 2 or 3 (H4), each board adds
   at most one new idea, a new idea arrives every 12 boards, and the last one lands at board 88 or later.
   The schedule is fixed in the generator (`FORCED`):
 
 | Bay | Idea | Meaning |
 |---|---|---|
 | 1 | `core` | the basic island rule (finished islands, one open neighbour, exact fit, no 2×2 sea, connected sea) |
-| 4 | `ones` | a clue of 1: a one-square island |
-| 16 | `reach` | a square no numbered island can reach is sea |
+| 2 | `ones` | a clue of 1: a one-square island |
+| 11 | `reach` | a square no numbered island can reach is sea |
+| 23 | `line4` | an island of four or more squares in one straight row or column |
 | 28 | `size5` | a 5×5 bay |
 | 40 | `many` | five or more numbered islands |
 | 52 | `between` | a square touching two different islands is sea |
@@ -191,23 +197,29 @@ before writing. Tests re-check every board.
 | 88 | `big` | a clue of 6 or more |
 
   "Many islands" follows the 5×5 bay because most 5×5 and 6×6 boards have five or more islands.
-  Six of the nine ideas are used again on one of the next two bays (a preference, not a check).
+  Six of the ten arrivals are used again on one of the next two bays (a preference, not a check).
+  Why this order: H4 asks for the first new idea on bay 2 or 3, and the 8 earlier ideas could not
+  all fit (the last idea must land on bay 88 or later, so the first had to be bay 4 or later). `line4`
+  is the ninth idea, so `ones` moves to bay 2 and `reach` to bay 11 (the 4×4 pool has only 14 bays with
+  core and `ones` alone, so `reach` cannot wait until bay 14). Board 1 stays the cheapest core-only bay
+  (score 30); the three easiest bays must include it, so at most two bays below its score are allowed.
+- **Ramp (QA L4).** No bay is a spike: no bay scores more than max(1.25 × next, next + 1), where next is the hardest of the five bays after it. `tests/test_breathers.gd` prints `ramp spikes=0 worst_ratio=1.21` on the regenerated set. The generator anneals the order inside each size band; if a spike remains it brings a harder unused board into the five bays after it.
 - **Breathers (QA L6)** at bays 9, 18, 26, 36, 45, 54, 62, 72, 81, 90 and 99 (26 and 62 move one bay
   earlier because 27 and 63 end a size band). Difficulty score = solver effort: the search nodes of
   the full exhaustive solver search (row-major, land before sea, each partial board checked by the
   rules, no early stop), the same count as `difficulty()` in the generator and `tests/test_breathers.gd`.
   Each breather scores below the mean of up to four earlier boards in its band and below the next board:
-  - bay 9 Gannet Point: 21 (next 48)
-  - bay 18 Ash Harbor: 33 (next 63)
-  - bay 26 Skiff Cove: 57 (next 126)
-  - bay 36 Sunken Dune: 33 (next 62)
-  - bay 45 Boathouse Reach: 51 (next 88)
-  - bay 54 Lamp Isle: 72 (next 145)
-  - bay 62 Lark Reach: 101 (next 292)
-  - bay 72 Gull Crossing: 41 (next 198)
-  - bay 81 Frost Reach: 140 (next 351)
-  - bay 90 Willowmere: 227 (next 714)
-  - bay 99 Lugger Harbor: 474 (next 1858)
+  - bay 9 Reed Shore: 29 (mean of 4 before: 43.2; next 63)
+  - bay 18 Pilot Reach: 54 (mean of 4 before: 60.2; next 57)
+  - bay 26 Sunny Shallows: 38 (mean of 4 before: 57.5; next 126)
+  - bay 36 Ember Cove: 65 (mean of 4 before: 101.2; next 214)
+  - bay 45 Lamp Isle: 72 (mean of 4 before: 136.5; next 94)
+  - bay 54 Willow Spit: 56 (mean of 4 before: 93.5; next 88)
+  - bay 62 Boathouse Reach: 51 (mean of 4 before: 127.0; next 90)
+  - bay 72 Willowmere: 227 (mean of 4 before: 376.0; next 230)
+  - bay 81 Cedar Shore: 198 (mean of 4 before: 329.0; next 714)
+  - bay 90 Gull Crossing: 41 (mean of 4 before: 900.5; next 351)
+  - bay 99 Wren Point: 221 (mean of 4 before: 807.2; next 1082)
 
   Between breathers the pick rises gently through the band's pool. The score is a solver-effort
   proxy, not playtest data.

@@ -1,4 +1,5 @@
 extends Control
+const Feedback = preload("res://scripts/feedback.gd")
 ## Custom vector board; precise aim can also be set by large textual controls.
 
 signal angle_changed(degrees: float)
@@ -116,6 +117,8 @@ func _from_pointer(pos: Vector2) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+    if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+        Feedback.arm()  # a finger landed: feedback may play (QA S2)
     if not shot.is_empty():
         return
     if event is InputEventScreenTouch:

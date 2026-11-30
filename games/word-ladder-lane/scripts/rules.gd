@@ -54,10 +54,7 @@ static func complete(level:Dictionary,entries:Array)->bool:
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):return str(TranslationServer.translate("A complete word ladder. Every move changes one letter."))
     if not valid_entries(level,entries):return str(TranslationServer.translate("Use unique words, with one letter changed per move."))
-    var used:int=0
-    for item in entries:
-        if int(item)!=0:used+=1
-    return str(TranslationServer.translate("%d/%d moves. Reach %s using only shown words.")) % [used,int(level["moves"]),str(level["goal"])]
+    return str(TranslationServer.translate("Reach %s using only shown words.")) % str(level["goal"])
 
 static func options(level:Dictionary,entries:Array)->Array:
     var current:String=str(level["start"])

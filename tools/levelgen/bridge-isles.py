@@ -444,6 +444,199 @@ def check_plan(levels):
     return schedule_new
 
 
+RAMP_RATIO = 1.25
+REORDER_STEPS = 300_000
+REORDER_RESTARTS = 3
+
+
+def ramp_spike_count(scored):
+    """Boards that are spikes: score > max(1.25 * next, next + 1), next = max of the five
+    after. Same rule as tests/test_breathers.gd."""
+    spikes = 0
+    for i in range(len(scored) - 5):
+        nxt = max(scored[i + 1:i + 6])
+        if scored[i] > max(RAMP_RATIO * float(nxt), float(nxt + 1)):
+            spikes += 1
+    return spikes
+
+
+def breather_fails(scored):
+    bad = 0
+    for p in BREATHERS:
+        if not (4 * scored[p - 1] < sum(scored[p - 5:p - 1]) and scored[p - 1] < scored[p]):
+            bad += 1
+    return bad
+
+
+def ramp_spike_slots(scored):
+    out = []
+    for i in range(len(scored) - 5):
+        nxt = max(scored[i + 1:i + 6])
+        if scored[i] > max(RAMP_RATIO * float(nxt), float(nxt + 1)):
+            out.append(i)
+    return out
+
+
+def ramp_cost(scored):
+    """0 only when there is no spike, every breather holds and board 1 is among the three
+    easiest. Spikes also add their excess over the limit, so the search has a slope."""
+    first = 1 if scored[0] > sorted(scored)[2] else 0
+    excess = 0.0
+    for i in range(len(scored) - 5):
+        nxt = max(scored[i + 1:i + 6])
+        limit = max(RAMP_RATIO * float(nxt), float(nxt + 1))
+        if scored[i] > limit:
+            excess += scored[i] / limit - 1.0
+    return 10 * (ramp_spike_count(scored) + breather_fails(scored) + first) + 100 * excess
+
+
+def reorder(levels):
+    """Reorder boards inside each band (by islands); boards keep their content and names.
+
+    Intro boards (the first board showing each idea) and board 1 keep their positions. A
+    free board may only move to a position where all its ideas have arrived before it.
+    Seeded annealing swaps two free positions of one band; restarts use new seeds until no
+    spike, every breather holds and board 1 stays among the three easiest.
+    """
+    count = len(levels)
+    arrival = {}
+    for index, level in enumerate(levels, 1):
+        for tag in tags(level):
+            arrival.setdefault(tag, index)
+    pinned = {1} | set(arrival.values())
+    tag_sets = [tags(level) for level in levels]
+    own = [breather_score(level) for level in levels]
+    bands = {}
+    for k in range(1, count + 1):
+        if k not in pinned:
+            bands.setdefault(band_of(k), []).append(k)
+    movable = [slots for slots in bands.values() if len(slots) > 1]
+
+    def allowed(index, slot):
+        return all(arrival[t] < slot for t in tag_sets[index])
+
+    def scores_of(p):
+        return [own[p[k]] for k in range(count)]
+
+    best = None
+    for attempt in range(REORDER_RESTARTS):
+        rng = random.Random(SEED + attempt)
+        perm = list(range(count))
+        cur = ramp_cost(scores_of(perm))
+        temp = 5.0
+        step = 0
+        for step in range(REORDER_STEPS):
+            if cur == 0:
+                break
+            slots = rng.choice(movable)
+            a, b = rng.sample(slots, 2)
+            ia, ib = a - 1, b - 1
+            if not (allowed(perm[ia], b) and allowed(perm[ib], a)):
+                continue
+            perm[ia], perm[ib] = perm[ib], perm[ia]
+            new = ramp_cost(scores_of(perm))
+            if new <= cur or rng.random() < pow(2.718281828, -(new - cur) / temp):
+                cur = new
+            else:
+                perm[ia], perm[ib] = perm[ib], perm[ia]
+            temp = max(0.1, temp * 0.99997)
+        print("reorder attempt %d: cost %.2f after %d steps" % (attempt, cur, step + 1))
+        if best is None or cur < best[0]:
+            best = (cur, list(perm))
+        if cur == 0:
+            break
+    cur, perm = best
+    return cur, [levels[perm[k]] for k in range(count)]
+
+
+REPLACE_ROUNDS = 40
+HARD_WINDOW = 5  # slots after a spike that may take a harder board
+
+_SCORE_MEMO = {}
+
+
+def memo_score(level):
+    """breather_score() cached per board object (boards keep their identity while ordering)."""
+    key = id(level)
+    if key not in _SCORE_MEMO:
+        _SCORE_MEMO[key] = breather_score(level)
+    return _SCORE_MEMO[key]
+
+
+def min_next_for(score):
+    """Smallest next-five maximum that keeps a board of `score` from being a spike:
+    score <= max(1.25 * next, next + 1)."""
+    n = 0
+    while max(RAMP_RATIO * float(n), float(n + 1)) < score:
+        n += 1
+    return n
+
+
+def arrival_of(levels):
+    """First 1-based board index at which each idea tag appears."""
+    arrival = {}
+    for index, level in enumerate(levels, 1):
+        for tag in tags(level):
+            arrival.setdefault(tag, index)
+    return arrival
+
+
+def hard_board_after(arranged, spare, spike):
+    """Fix the spike at 1-based slot `spike` by putting a board hard enough for it into one of
+    the five slots after it (the approved extra boards come from `spare`, the unused part of
+    the generated pools). The board it displaces moves to `spare`. The donor uses only ideas
+    already introduced before its slot, is from the same island band, and is the least hard
+    board that still covers the spike. Pinned slots (board 1, idea introductions) and breather
+    slots are never used. Returns False when no donor fits."""
+    need = min_next_for(memo_score(arranged[spike - 1]))
+    arrival = arrival_of(arranged)
+    pinned = {1} | set(arrival.values())
+    best = None
+    for k in range(spike + 1, min(spike + HARD_WINDOW, len(arranged)) + 1):
+        if k in pinned or k in BREATHERS:
+            continue
+        arrived = {tag for tag, first in arrival.items() if first < k}
+        for d_idx, donor in enumerate(spare):
+            if len(donor["nodes"]) != band_of(k):
+                continue
+            score = memo_score(donor)
+            if score < need or tags(donor) - arrived:
+                continue
+            cand = (score, k, d_idx)
+            if best is None or cand < best:
+                best = cand
+    if best is None:
+        return False
+    score, k, d_idx = best
+    donor = spare.pop(d_idx)
+    old = arranged[k - 1]
+    donor["name"] = old.pop("name")
+    arranged[k - 1] = donor
+    spare.append(old)
+    print("hard board: slot %d (score %d) gets a score %d board from the spare pool "
+          "to cover the spike at %d (need %d)" % (k, memo_score(old), score, spike, need))
+    return True
+
+
+def order_levels(levels, spare):
+    """Reorder; while a spike remains, bring a hard board into the five slots after it (from
+    the spare pool) and reorder again. Stops when the ramp and breathers hold."""
+    for round_no in range(REPLACE_ROUNDS):
+        cost, arranged = reorder(levels)
+        if cost == 0:
+            return arranged
+        scores = [memo_score(l) for l in arranged]
+        spikes = ramp_spike_slots(scores)
+        print("round %d: cost %.2f, spikes at %s, breather failures %d" % (
+            round_no, cost, [i + 1 for i in spikes], breather_fails(scores)))
+        if not spikes:
+            raise SystemExit("breather failure without a spike; not repairable by replacement")
+        if not hard_board_after(arranged, spare, spikes[0] + 1):
+            raise SystemExit("no hard board can cover the spike at board %d" % (spikes[0] + 1))
+        levels = arranged
+    raise SystemExit("ramp not satisfied within %d rounds" % REPLACE_ROUNDS)
+
+
 def schedule(pools):
     """Order the boards: introduction boards (INTRO_POS) take the easiest board whose only
     unseen idea is new, breathers take the easiest allowed board, other boards rise by score
@@ -550,11 +743,14 @@ def main(check_only=False):
     names_used = {l["name"] for l in base}
     ordered = schedule(pools)
     assert len(ordered) == TOTAL, len(ordered)
-    schedule_new = check_plan(ordered)
     unnamed = [lv for lv in ordered if "name" not in lv]
     names = make_names(random.Random(SEED + 1), names_used, len(unnamed))
     for lv, name in zip(unnamed, names):
         lv["name"] = name
+    chosen_ids = {id(lv) for lv in ordered}
+    spare = [lv for n in BAND_SIZES for lv in pools[n] if id(lv) not in chosen_ids]
+    ordered = order_levels(ordered, spare)
+    schedule_new = check_plan(ordered)
     verify(ordered)
     if check_only:
         return 0

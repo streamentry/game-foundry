@@ -33,6 +33,10 @@ const ACCENT_PRESSED:Color=Color("#D39B33")
 const ACCENT_INK:Color=Color("#2E1656")
 const SUCCESS:Color=Color("#A8E6B8")
 const FOCUS:Color=Color("#FFE08A")
+const WELL:Color=Color("#CDBFA0") # empty cell: cream, sunk into the board plate
+const WELL_SHADE:Color=Color("#5E4A2A") # top inner lip of a sunk well
+const ACTIVE:Color=Color("#FFE08A") # ring around the row being filled next
+const BOARD_PLATE:Color=Color("#2A1252") # the tray the wells are cut into
 # Most cards any level shows (4x4 with two decoys).
 const MAX_CARDS:int=6
 
@@ -51,7 +55,6 @@ var board_grid:GridContainer
 var tiles:Array=[]
 var tile_labels:Array=[]
 var choice_buttons:Array=[]
-var shown_words:VBoxContainer
 var choices:GridContainer
 var intro:Label
 var heading:Label
@@ -67,15 +70,16 @@ var undo_button:Button
 var hint_button:Button
 var motion_toggle:CheckButton
 
-## 3x3 keeps 104 px tiles; 4x4 uses 84 px (4 * 84 + 3 * 10 = 366 px fits 374 px).
+## 3x3 keeps 104 px tiles; 4x4 uses 82 px (4 * 82 + 3 * 10 + 2 * 8 = 374 px, the content width at 414 px).
 static func tile_px(size:int)->int:
-    return 104 if size<=3 else 84
+    return 104 if size<=3 else 82
 
 ## Letter size: 60 px on 3x3, 44 px on 4x4. Never below 16 px.
 static func tile_font(size:int)->int:
     return 60 if size<=3 else 44
 
 func _ready()->void:
+    motion.watch_buttons(self)
     motion.owner=self
     reduced_motion=_load_reduced_motion()
     motion.reduced_motion=reduced_motion
@@ -146,6 +150,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -174,10 +179,18 @@ func _build_ui()->void:
     board_grid.add_theme_constant_override("v_separation",10)
     var board_center:=CenterContainer.new()
     column.add_child(board_center)
-    board_center.add_child(board_grid)
-    shown_words=VBoxContainer.new()
-    shown_words.add_theme_constant_override("separation",6)
-    column.add_child(shown_words)
+    # The grid sits in a dark tray; the empty wells are cut into it.
+    var plate:=PanelContainer.new()
+    var tray:=StyleBoxFlat.new()
+    tray.bg_color=BOARD_PLATE
+    tray.set_corner_radius_all(20)
+    tray.shadow_size=8
+    tray.shadow_color=Color(0,0,0,0.35)
+    tray.shadow_offset=Vector2(0,4)
+    tray.set_content_margin_all(8)
+    plate.add_theme_stylebox_override("panel",tray)
+    board_center.add_child(plate)
+    plate.add_child(board_grid)
     guidance=_label("",16,INK_MUTED)
     column.add_child(guidance)
     choices=GridContainer.new()
@@ -399,32 +412,23 @@ func _refresh()->void:
         chapter_label.visible=true
     _refresh_badges()
     _refresh_daily()
-    for child in shown_words.get_children():
-        shown_words.remove_child(child)
-        child.queue_free()
     var filled:int=0
     var next_row:int=state["entries"].find(0)
     for id in size:
-        var value:int=int(state["entries"][id])
-        if value>0:filled+=1
-        var word:String="___"
-        var cue:String=""
-        if value>0:
-            word=str(level["words"][value-1])
-            cue="  "+tr("(placed)")
-        elif id==next_row:
-            cue="  "+tr("(next)")
-        shown_words.add_child(_label(tr("Row %d    %s%s")%[id+1,word,cue],23))
-    guidance.text=tr("Rows = columns.  %d of %d rows placed.")%[filled,size]
+        if int(state["entries"][id])>0:filled+=1
+    guidance.text=tr("Each row must read the same as its column.  %d of %d rows placed.")%[filled,size]
     var solved:bool=Rules.complete(level,state["entries"])
     for r in size:
         var value:int=int(state["entries"][r])
         var word:String=""
         if value>0:word=str(level["words"][value-1])
+        var active:bool=not solved and r==next_row
         for c in size:
             var k:int=r*size+c
-            tile_labels[k].text=word.substr(c,1)
-            _set_tile(tiles[k],value>0,solved and r==c)
+            var letter:String=word.substr(c,1)
+            tile_labels[k].text=letter
+            tiles[k].accessibility_name=tr("Row %d, column %d: %s")%[r+1,c+1,letter if letter!="" else tr("empty")]
+            _set_tile(tiles[k],value>0,solved and r==c,active)
     var allowed:Array=Rules.options(level,state["entries"])
     for i in choice_buttons.size():
         var card:Button=choice_buttons[i]
@@ -458,21 +462,29 @@ func _refresh_daily()->void:
     daily_button.accessibility_name=caption
     daily_label.text=Daily.status_text(Daily.today())
 
-## Cream letter tile, empty outlined cell, or gold when on the solved diagonal.
-## The solved diagonal also has a thicker outline, so it is not told apart by colour alone.
-func _set_tile(tile:Control,filled:bool,gold:bool)->void:
+## Three cell states, each with a shape as well as a colour:
+## - filled: a raised cream tile with a shadow and its letter;
+## - empty: a cream well sunk into the tray (dark top lip, light bottom lip), no letter;
+## - the row to fill next: a thick gold ring around its wells;
+## - solved diagonal: gold fill with a thicker outline.
+func _set_tile(tile:Control,filled:bool,gold:bool,active:bool=false)->void:
     var box:=StyleBoxFlat.new()
     box.set_corner_radius_all(14)
-    box.set_border_width_all(4 if gold else 2)
-    if not filled:
-        box.bg_color=SURFACE_ALT
-        box.border_color=INK_MUTED
-    else:
+    if filled:
+        box.set_border_width_all(4 if gold else 2)
         box.bg_color=ACCENT if gold else TILE
         box.border_color=ACCENT_PRESSED if gold else TILE_EDGE
         box.shadow_size=6
         box.shadow_color=Color(0,0,0,0.3)
         box.shadow_offset=Vector2(0,3)
+    else:
+        box.bg_color=WELL
+        # A heavier top lip reads as sunk; the active row gets a thick gold ring instead.
+        box.set_border_width_all(2)
+        box.border_width_top=4
+        box.border_color=ACTIVE if active else WELL_SHADE
+        if active:
+            box.set_border_width_all(4)
     tile.add_theme_stylebox_override("panel",box)
 
 func _set_reduced_motion(on:bool)->void:

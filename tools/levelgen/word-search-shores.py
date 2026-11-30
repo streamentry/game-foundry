@@ -352,7 +352,7 @@ def score_floor(number: int) -> int:
 
 
 def draw_board(number: int, rng: random.Random, usage: dict, seen: set,
-               prev_scores: list, must_exceed):
+               prev_scores: list, must_exceed, ceiling=None):
     """Draws board `number` that fits its idea set and difficulty rules."""
     allowed = introduced_by(number)
     required = {INTRO[number]} if number in INTRO else set()
@@ -418,6 +418,8 @@ def draw_board(number: int, rng: random.Random, usage: dict, seen: set,
             if score < score_floor(number):
                 continue
             if must_exceed is not None and score <= must_exceed:
+                continue
+            if ceiling is not None and score > ceiling:
                 continue
         return fx, tags, score
     raise SystemExit("could not draw board %d (%s)" % (number, theme))
@@ -567,6 +569,75 @@ def factory_source(fixtures: list) -> str:
     )
 
 
+def spike_positions(scores: list) -> list:
+    """0-based boards that are ramp spikes (QA L4): score > max(1.25 * next, next + 1),
+    where next is the maximum score of the five boards after it."""
+    found = []
+    for z in range(len(scores) - 5):
+        nxt = max(scores[z + 1:z + 6])
+        if scores[z] > max(1.25 * nxt, nxt + 1):
+            found.append(z)
+    return found
+
+
+def redraw_board(fixtures: list, z: int, usage: dict, seed: int):
+    """Draws a new board for 0-based position z under the ramp ceiling from its next five
+    boards. The number, name and idea introduction stay the same. Returns the new fixture
+    or None. The caller updates usage and USED_SETS when it keeps the board."""
+    number = z + 1
+    scores = [board_score(fx) for fx in fixtures]
+    nxt = max(scores[z + 1:z + 6])
+    ceiling = max(1.25 * nxt, nxt + 1)
+    seen: set = set()
+    for fx in fixtures[:z]:
+        seen |= ideas_of(fx["letters"], fx["words"])
+    must_exceed = scores[z - 1] if (z >= 1 and number in BREATHERS) else None
+    old_words = list(fixtures[z]["words"])
+    for w in old_words:
+        usage[w] -= 1
+    USED_SETS.discard(frozenset(old_words))
+    fx = None
+    try:
+        fx, _tags, _score = draw_board(number, random.Random(seed * 1000 + number), usage, seen,
+                                       scores[:z], must_exceed, ceiling)
+    except SystemExit:
+        fx = None
+    finally:
+        for w in old_words:
+            usage[w] += 1
+        USED_SETS.add(frozenset(old_words))
+    return fx
+
+
+def repair_spikes(fixtures: list, usage: dict, tries: int = 40) -> None:
+    """Replaces spike boards by redrawn boards (only when the spike count falls and every
+    check still passes). Boards keep their number, name and idea introduction."""
+    for _round in range(10):
+        spikes = spike_positions([board_score(fx) for fx in fixtures])
+        if not spikes:
+            return
+        for z in spikes:
+            before = len(spike_positions([board_score(fx) for fx in fixtures]))
+            for seed in range(tries):
+                fx = redraw_board(fixtures, z, usage, seed)
+                if fx is None:
+                    continue
+                trial = fixtures[:z] + [fx] + fixtures[z + 1:]
+                if verify(trial) or breather_problems(trial) or plan_problems(trial):
+                    continue
+                if len(spike_positions([board_score(t) for t in trial])) >= before:
+                    continue
+                old_words = fixtures[z]["words"]
+                for w in old_words:
+                    usage[w] -= 1
+                USED_SETS.discard(frozenset(old_words))
+                for w in fx["words"]:
+                    usage[w] = usage.get(w, 0) + 1
+                USED_SETS.add(frozenset(fx["words"]))
+                fixtures[z] = fx
+                break
+
+
 def main() -> int:
     rng = random.Random(SEED)
     usage: dict = {}
@@ -583,7 +654,10 @@ def main() -> int:
         scores.append(score)
         fixtures.append(fx)
         must_exceed = score if number in BREATHERS else None
+    repair_spikes(fixtures, usage)
     problems = verify(fixtures) + breather_problems(fixtures) + plan_problems(fixtures)
+    if spike_positions([board_score(fx) for fx in fixtures]):
+        problems.append("ramp spikes at boards %s" % [z + 1 for z in spike_positions([board_score(fx) for fx in fixtures])])
     total_minutes = 0.0
     for index, fx in enumerate(fixtures):
         total_minutes += minutes(fx)

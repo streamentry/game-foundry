@@ -22,6 +22,9 @@ then mixed with earlier ideas. No board introduces more than one idea, and the g
 between introductions is at most 12 boards until the last idea (board 109, which is
 at or after N - 12).
 
+Ramp (L4): no board's effort is above max(1.25 x, x + 1) of the largest of the five boards
+after it. Boards are reordered inside their size band (sizes never change) until this holds.
+
 Breathers (L6): boards 9, 18, ..., 117 are the lowest-effort board of their pool. Effort
 is solver nodes: the number of row placements a full, no-early-stop search makes
 (the same search as level_plan.gd). A breather is below the mean of the 4 boards
@@ -41,6 +44,7 @@ Fresh boards (QA L8), never written into games/:
   Exit 0 only when made == verified == N. --out writes the boards as JSON to PATH.
 """
 import json
+import math
 import os
 import random
 import re
@@ -479,6 +483,75 @@ def plan_report(boards: List[dict]) -> List[str]:
     return lines
 
 
+def ramp_spikes(scores: List[int]) -> List[Tuple[int, float]]:
+    """Ramp spikes (QA checklist L4): (index, excess) for each board whose effort is above
+    max(1.25 * next, next + 1), where next is the largest of the five boards after it."""
+    spikes = []
+    for i in range(len(scores) - 5):
+        next_max = max(scores[i + 1:i + 6])
+        limit = max(1.25 * next_max, next_max + 1)
+        if scores[i] > limit:
+            spikes.append((i, scores[i] - limit))
+    return spikes
+
+
+def ramp_report(boards: List[dict]) -> List[str]:
+    spikes = ramp_spikes([entry["nodes"] for entry in boards])
+    if spikes:
+        raise SystemExit("ramp spikes at boards %s" % [i + 1 for i, _ in spikes])
+    return ["ramp: no board is a spike against the next five (score above max(1.25 x, x + 1))"]
+
+
+def order_is_valid(boards: List[dict]) -> bool:
+    """The idea schedule, the board 1 rule and the breathers, as plan_report and breather_report check them."""
+    try:
+        plan_report(boards)
+        breather_report(boards)
+    except SystemExit:
+        return False
+    return True
+
+
+def ramp_order(boards: List[dict]) -> List[dict]:
+    """Reorder boards inside each size band by a seeded annealing search until no ramp spike
+    remains. A move swaps or moves two boards of one band; it is kept only when the idea
+    schedule, the board 1 rule and the breathers still hold. Boards are never changed, only
+    placed. Sizes never change, so no band shrinks."""
+    rng = random.Random(SEED + 31)
+    bands: Dict[int, List[int]] = {}
+    for index in range(COUNT):
+        bands.setdefault(size_for(index + 1), []).append(index)
+
+    def cost(seq: List[dict]) -> float:
+        spikes = ramp_spikes([entry["nodes"] for entry in seq])
+        return 100.0 * len(spikes) + sum(excess for _, excess in spikes) / 10.0
+
+    order = list(boards)
+    current = cost(order)
+    steps, start_temp, end_temp = 150000, 30.0, 0.5
+    members = list(bands.values())
+    for step in range(steps):
+        if current == 0:
+            break
+        temp = start_temp * (end_temp / start_temp) ** (step / steps)
+        band = members[0] if rng.random() < 0.1 else members[1]
+        i, j = rng.choice(band), rng.choice(band)
+        if i == j:
+            continue
+        trial = list(order)
+        if rng.random() < 0.5:
+            trial[i], trial[j] = trial[j], trial[i]
+        else:
+            trial.insert(j, trial.pop(i))
+        if not order_is_valid(trial):
+            continue
+        trial_cost = cost(trial)
+        delta = trial_cost - current
+        if delta <= 0 or rng.random() < math.exp(-delta / temp):
+            order, current = trial, trial_cost
+    return order
+
+
 def breather_report(boards: List[dict]) -> List[str]:
     scores = [entry["nodes"] for entry in boards]
     lines = ["effort (solver nodes) per board:"]
@@ -614,9 +687,9 @@ def main() -> None:
     if "--fresh" in sys.argv[1:]:
         sys.exit(fresh_main(sys.argv[1:]))
     rng = random.Random(SEED)
-    boards = build(rng)
+    boards = ramp_order(build(rng))
     proof(boards)
-    report = plan_report(boards) + breather_report(boards) + runway(boards)
+    report = plan_report(boards) + breather_report(boards) + ramp_report(boards) + runway(boards)
     report.append("PROOF: %d boards, each with exactly one solution under all three rules "
                   "(exhaustive solver), no duplicates under the 8 symmetries with the 0/1 swap, "
                   "unique names" % COUNT)

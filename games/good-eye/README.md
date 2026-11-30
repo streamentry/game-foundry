@@ -6,7 +6,7 @@
 
 1. Open `games/good-eye/project.godot` in **Godot 4.7.2 stable** (standard GDScript) and press **F5**.
 2. Tap the large shape where you want the cut line. Use **Move − / Turn − / Turn + / Move +** to fine-tune it. Practice gives a short direction cue. Levels and Daily Five keep the first cut unhinted. On a keyboard use arrows and Enter.
-3. Press **Cut shape**. See area A, area B, percentage-point error and an eye score (100 = perfect). Percentages stay hidden before cutting.
+3. Press **Cut shape**. See area A, area B, percentage-point error and a cut accuracy score (100 = perfect). Percentages stay hidden before cutting.
 4. **Levels** is the first screen. It has 200 fixed original shapes that unlock in order. Each level has a target, shown as "within X points of an even split", and a cut passes when it is within that target. Retry as often as you like; **Next level** opens after a pass. **Practice** lets you retry an identical seeded shape or advance to a new one. **Daily five** offers five reproducible UTC-day shapes and locks each first-attempt score. Progress, including every level's best result, saves locally.
 
 Level shapes start as triangles and grow to twelve irregular sides. Rectangles and long, thin shapes appear along the way. Targets tighten in steps from 4.0 to 1.5 points.

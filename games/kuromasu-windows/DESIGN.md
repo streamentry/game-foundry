@@ -23,7 +23,8 @@ Palette taken from `icon.png` (deep plum ground, rose lit cells, dark shaded cel
 | `shade` | `#12030F` | Black (shaded) cell fill |
 | `ink` | `#FFF4F8` | Body text, clue captions, black-cell label |
 | `ink_muted` | `#E3B9D2` | Eyebrow and secondary captions |
-| `accent` | `#F58DB9` | White (lit) cell fill, primary button fill |
+| `accent` | `#F58DB9` | Primary button fill |
+| `pane` | `#FFF1DC` | White (lit) cell: a window pane, cream |
 | `accent_ink` | `#2A0A31` | Text on `accent` and on clue cells |
 | `clue` | `#FFD3E6` | Fixed numbered clue fill (lighter than `accent`) |
 | `success` | `#9BE7C4` | Solved status and completed-board accent |
@@ -38,8 +39,10 @@ Contrast ratios (WCAG 2.x, computed):
 - Supporting: `ink` on `bg` 16.5 : 1; `ink` on `shade` 18.7 : 1; `ink_muted` on `bg` 10.2 : 1;
   `focus` on `bg` 14.1 : 1; `accent` on `surface` 6.9 : 1 (non-text, passes 3 : 1).
 
-State is never color-only: black shows the word **BLACK**, white shows **WHITE**, unknown shows
-a dot, clues show their number, and violations show a sentence in the status line.
+State is never color-only. A black cell is a solid block, a white cell is a lit pane with a
+window frame and mullions (drawn, `scripts/main.gd` `_paint_cell`), an unknown cell shows a dot,
+clues show their number, and violations show a sentence in the status line. The words BLACK and
+WHITE are not drawn; they are in each cell's accessibility name, with "unmarked" for an unknown cell.
 
 ## 3. Typography scale (px, system sans, weight 600 for numerals and buttons)
 
@@ -50,7 +53,7 @@ a dot, clues show their number, and violations show a sentence in the status lin
 | Body and rules | 15 | 400 |
 | Status line | 15 | 600 |
 | Button label | 16 | 600 |
-| Cell caption (BLACK / WHITE / clue) | 21 | 600 |
+| Cell caption (dot / clue number) | 21 | 600 |
 | Eyebrow and footnote | 12–14 | 500 |
 
 ## 4. Spacing and layout
@@ -68,8 +71,8 @@ a dot, clues show their number, and violations show a sentence in the status lin
   Normal: as listed. Hover: `surface_alt`. Pressed: `surface_alt` with 1 px darker border.
   Focus: 3 px `focus` ring, no fill change. Disabled (clue): see 6.
 - **Clue cell (fixed):** `clue` fill, `accent_ink` text, 12 px radius, no pointer response.
-- **Black cell:** `shade` fill, `ink` text "BLACK", 12 px radius, 1 px `accent` border.
-- **White cell:** `accent` fill, `accent_ink` text "WHITE", 12 px radius.
+- **Black cell:** `shade` solid block, no text, 12 px radius, 1 px `accent` border.
+- **White cell:** `pane` fill with a 2 px `accent_ink` window frame and a cross mullion, inset by about 11% of the cell side, no text, 12 px radius.
 - **Primary button (Next puzzle, Copy):** `accent` fill with `accent_ink` label; hover lifts
   the fill 6 % lighter; pressed darkens 8 %; focus 3 px `focus` ring; disabled uses `surface`
   fill with `ink_muted` label at 60 % opacity. Shadow: `shadow_size` 4, `shadow_color` black 35 %.
@@ -87,8 +90,8 @@ a dot, clues show their number, and violations show a sentence in the status lin
 | Idle unknown | `surface`, dot "·" |
 | Selected / focused | gold `focus` ring 3 px |
 | Related / peer highlight | not used (no peer highlight in this puzzle) |
-| Black | `shade`, "BLACK" |
-| White | `accent`, "WHITE" |
+| Black | `shade` solid block |
+| White | `pane` cream, drawn window frame and mullions |
 | Conflict | `status` text in `error` with the rule sentence; the offending cell shakes once |
 | Clue (fixed) | `clue`, number |
 | Completed group | not used; a completed sight-line is not a clean event in this rule set |
@@ -203,31 +206,31 @@ Size bands run in ascending order, one band per size:
 | 1–20 | 4×4 | 6–8 | 0.38–0.50 | Teaching range. Board 1 has no idea beyond the three rules. |
 | 21–50 | 5×5 | 8–12 | 0.32–0.48 | 5×5 first appears at board 21. |
 | 51–85 | 6×6 | 11–15 | 0.31–0.42 | 6×6 first appears at board 51. |
-| 86–110 | 7×7 | 13–19 | 0.27–0.39 | 7×7 first appears at board 86. |
+| 86–110 | 7×7 | 14–19 | 0.29–0.39 | 7×7 first appears at board 86. |
 
 **Ideas (L5, G6).** An idea is a rule the board's unique solution needs, a clue type, a density or a board size. `scripts/level_plan.gd` `ideas_in()` computes each board's ideas from its size and clues, with the same solver as the generator. A rule idea is set when the solver with that rule switched off finds more than one answer. Eleven ideas, one introduced per board at most:
 
 | Board | Idea introduced | Meaning |
 | --- | --- | --- |
 | 2 | clue2 | a clue of 2 (both neighbours are forced) |
-| 10 | corner | a clue in a corner square |
-| 16 | dense | half or more of the squares carry a clue |
+| 4 | corner | a clue in a corner square |
+| 11 | dense | half or more of the squares carry a clue |
 | 21 | size5 | the 5×5 board |
-| 31 | no_touch | black squares may not touch; the solution needs this rule |
-| 41 | big_clue | a clue of n + 2 or more (a long sight line) |
+| 30 | no_touch | black squares may not touch; the solution needs this rule |
+| 39 | big_clue | a clue of n + 2 or more (a long sight line) |
 | 51 | size6 | the 6×6 board |
-| 62 | full_cross | a clue that sees its whole row and column (no black needed in its cross) |
-| 74 | connected | white squares must form one region; the solution needs this rule |
+| 63 | full_cross | a clue that sees its whole row and column (no black needed in its cross) |
+| 75 | connected | white squares must form one region; the solution needs this rule |
 | 86 | size7 | the 7×7 board |
 | 98 | sparse | 30% or fewer of the squares carry a clue |
 
 - Board 1 (Pale Pane, 4×4) has no idea. Board 1 has the fewest ideas of any board.
 - "A clue that sees exactly its line" and "a clue at maximum reach" are one idea here: every square's maximum reach is its whole row and column, so a clue equal to 2n − 1 is both. Merged, not counted twice.
-- Gaps between introductions: 8, 6, 5, 10, 10, 10, 11, 12, 12, 12. The largest is 12 and the last idea arrives at board 98 (N − 12). `tests/test_level_plan.gd` checks these rules, and the generator checks them too.
-- **Introduce → test → combine:** each new idea is used on the next board in 10 of 11 cases; sparse is used on board 100, since board 99 is a breather. Later boards mix earlier ideas.
+- Gaps between introductions: 2, 7, 10, 9, 9, 12, 12, 12, 11, 12. The largest is 12 and the last idea arrives at board 98 (N − 12). `tests/test_level_plan.gd` checks these rules, and the generator checks them too.
+- **Introduce → test → combine:** each new idea is used on the next board; sparse is used on board 100, since board 99 is a breather (`ideas_in` and the generator's order check both enforce this). Later boards mix earlier ideas.
 - Dense boards exist only on 4×4 and 5×5, sparse boards mostly on 7×7, and full crosses need a clue of n + 2 or more, which is why big_clue is introduced first. These placements follow the boards each idea can appear on.
 
-**Breathers (L6).** Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99 and 108 are breathers, one in each window 8–10, 17–19, …, 107–109. Difficulty is solver effort: `difficulty()` in `tools/levelgen/kuromasu-windows.py` counts the legal partial placements of a row-major backtracking search over the whole board (clue cells fixed white, black refused beside black, a placement kept when every clue in its row or column can still reach its count; no early stop). A breather scores below the mean of the up to four same-band boards before it and below the next board. Scores: 9 = 12, 18 = 12, 27 = 14, 36 = 14, 45 = 13, 54 = 21, 63 = 21, 72 = 22, 81 = 22, 90 = 35, 99 = 35, 108 = 35. Board 1 scores 12 and is among the three easiest; the schedule keeps every later board at or above that score. `tests/test_breathers.gd` recomputes every score in GDScript and checks each window.
+**Breathers (L6).** Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99 and 108 are breathers, one in each window 8–10, 17–19, …, 107–109. Difficulty is solver effort: `difficulty()` in `tools/levelgen/kuromasu-windows.py` counts the legal partial placements of a row-major backtracking search over the whole board (clue cells fixed white, black refused beside black, a placement kept when every clue in its row or column can still reach its count; no early stop). A breather scores below the mean of the up to four same-band boards before it and below the next board. Scores: 9 = 13, 18 = 12, 27 = 15, 36 = 19, 45 = 17, 54 = 35, 63 = 21, 72 = 31, 81 = 48, 90 = 52, 99 = 81, 108 = 46. Board 1 scores 12 and is among the three easiest; the schedule keeps every later board at or above that score. **Ramp (L4):** no board scores above max(1.25 × next, next + 1), where next is the largest score among the five boards after it. Boards are reordered inside their size band by `smooth_ramp` in `tools/levelgen/kuromasu-windows.py`, and the generator replaces a board only when no reorder works. `tests/test_breathers.gd` recomputes every score in GDScript and checks each window.
 
 - **Names:** 110 names, all distinct (counted from `scripts/level_factory.gd`), 8 to 19 characters, drawn from window, light and garden words.
 - **Original boards:** the six boards from the 60-board round are candidates in the generator, but none is in the 110-board schedule.

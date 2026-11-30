@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 QUIET CAMP  /  TENTS AND TREES,QUIET CAMP  /  TENTS AND TREES
 Find a place for every tent.,Find a place for every tent.
 "One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows.","One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows."
-Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.,Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.
+Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.,Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -46,20 +46,19 @@ Copy this challenge,Copy this challenge
 "Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.","Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent."
 TODAY'S BOARD  •  %s  •  %d × %d,TODAY'S BOARD  •  %s  •  %d × %d
 CLEARING %d OF %d  •  %s  •  %d × %d,CLEARING %d OF %d  •  %s  •  %d × %d
-Tents %d / %d  •  rows %d/%d  •  columns %d/%d,Tents %d / %d  •  rows %d/%d  •  columns %d/%d
+"%s, %d needed","%s, %d needed"
 fixed tree,fixed tree
 tent,tent
 grass mark,grass mark
 empty space,empty space
 "Row %d, column %d: %s","Row %d, column %d: %s"
-"Tap to cycle tent, grass, blank; fixed trees cannot be edited.","Tap to cycle tent, grass, blank; fixed trees cannot be edited."
+"Tap to change between tent, grass and blank. Trees stay put.","Tap to change between tent, grass and blank. Trees stay put."
 "Row %d: %s, %s","Row %d: %s, %s"
 "Column %d: %s, %s","Column %d: %s, %s"
 target met,target met
 not met yet,not met yet
 1 tent,1 tent
 %d tents,%d tents
-%d ok,%d ok
 Challenge text prepared. Clipboard access depends on browser permissions.,Challenge text prepared. Clipboard access depends on browser permissions.
 Quiet Camp: can you find the tents on clearing %d?,Quiet Camp: can you find the tents on clearing %d?
 This tent does not belong here. Tap it to change it.,This tent does not belong here. Tap it to change it.

@@ -107,7 +107,7 @@ func _run() -> void:
     expect(scene.journey_label.text.contains("9 more boards to the First Ten badge."),
         "badge label shows the next goal: %s" % scene.journey_label.text)
     expect(int(scene.state["unlocked"]) == 2, "solving journey level 1 unlocks level 2")
-    expect(scene.status_label.text.contains("Solved!"), "the journey solve message is shown")
+    expect(scene.status_label.text.contains("Solved."), "the journey solve message is shown")
 
     _cleanup()
     scene.queue_free()

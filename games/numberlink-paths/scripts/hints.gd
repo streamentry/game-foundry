@@ -38,7 +38,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var from: int = int(best["from"])
     var to: int = int(best["to"])
     var pen_number: int = int(best["pen"])
-    var where: String = _t("its endpoint") if bool(best["end"]) else _t("the end of its trail")
+    var where: String = _t("its number") if bool(best["end"]) else _t("the end of its trail")
     var options: int = int(best["options"])
     var text: String
     if options == 1:

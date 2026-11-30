@@ -8,6 +8,7 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Daily = preload("res://scripts/daily.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 var checks: int = 0
@@ -30,6 +31,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     Daily.clear_all()
     Milestones.clear_all()
     HintLog.clear_all()
@@ -82,7 +84,7 @@ func _run() -> void:
     expect(Rules.complete(scene.level, scene.state["entries"]), "today's board is genuinely solved")
     expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
     expect(scene.daily_label.text.begins_with("Today's board is solved."), "the label says Today's board is solved.")
-    expect(scene.feedback.text.begins_with("Every inequality"), "the normal solve message plays")
+    expect(scene.feedback.text.begins_with("Every sign, row and column"), "the normal solve message plays")
     expect(int(scene.state["unlocked"]) == unlocked_before, "solving today's board does not unlock journey boards")
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
     expect(int(Progress.load_saved()["unlocked"]) == unlocked_before, "the saved unlocked count is unchanged")

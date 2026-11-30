@@ -54,21 +54,22 @@ CENTRE = 12
 # Ideas, in the order they are introduced (board number, tag). Every idea is a
 # feature of the board data. Board 1 uses only "water_given" (no corner or centre
 # water, no touching squares, no ship clue). Every fleet on 5x5 leaves an empty row
-# or column and always shows a three-ship line, so those are core rules, not ideas.
+# or column (checked over all 3944 fleets), so an empty line is a core fact, not an idea.
 ARRIVALS = [
     (1, "water_given"),      # a shown water square
-    (13, "ship_inner"),      # a shown ship square away from the edge
-    (25, "water_corner"),    # a shown water square in a corner
-    (37, "ship_corner"),     # a shown ship square in a corner
-    (49, "ship_edge"),       # a shown ship square on the outer edge, not a corner
-    (61, "water_centre"),    # a shown water square in the centre
-    (73, "ship_centre"),     # a shown ship square in the centre
-    (85, "line4_row"),       # a row whose ship total is four
-    (97, "line4_col"),       # a column whose ship total is four
-    (109, "adjacent_water"), # two shown water squares touching side by side
-    (121, "adjacent_ship"),  # two shown ship squares touching side by side
-    (133, "mixed_touch"),    # a shown ship touching a shown water square side by side
-    (145, "mixed_diag"),     # a shown ship and a shown water square touching only diagonally
+    (2, "ship_inner"),       # a shown ship square away from the edge
+    (14, "water_corner"),    # a shown water square in a corner
+    (26, "ship_corner"),     # a shown ship square in a corner
+    (38, "ship_edge"),       # a shown ship square on the outer edge, not a corner
+    (50, "line_done"),       # a shown ship in a row or column whose total is one
+    (62, "water_centre"),    # a shown water square in the centre
+    (74, "ship_centre"),     # a shown ship square in the centre
+    (86, "line4_row"),       # a row whose ship total is four
+    (98, "line4_col"),       # a column whose ship total is four
+    (110, "adjacent_water"), # two shown water squares touching side by side
+    (122, "adjacent_ship"),  # two shown ship squares touching side by side
+    (134, "mixed_touch"),    # a shown ship touching a shown water square side by side
+    (146, "mixed_diag"),     # a shown ship and a shown water square touching only diagonally
 ]
 ARRIVAL_AT = dict(ARRIVALS)
 
@@ -258,6 +259,8 @@ def ideas_in(rows, cols, clues):
         if p == CENTRE:
             tags.add("water_centre")
     for p in ship:
+        if rows[p // SIZE] == 1 or cols[p % SIZE] == 1:
+            tags.add("line_done")
         if p in CORNERS:
             tags.add("ship_corner")
         elif is_border(p):
@@ -521,6 +524,7 @@ def check_plan(levels):
             arrivals.append((i + 1, new.pop()))
         seen |= t
     assert arrivals[0][0] <= MAX_GAP
+    assert arrivals[1][0] in (2, 3), "the first new idea must come on board 2 or 3"
     for (a, _), (b, _) in zip(arrivals, arrivals[1:]):
         assert b - a <= MAX_GAP, "gap %d-%d" % (a, b)
     assert arrivals[-1][0] >= COUNT - MAX_GAP, "last idea too early"

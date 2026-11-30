@@ -23,7 +23,6 @@ const INK = Color("#273F37")
 const MUTED = Color("#52665D")
 const ACCENT = Color("#2E6955")
 const WHITE = Color("#FFFFFF")
-const PALE = Color("#E1ECDE")
 const GROUND = Color("#FDFBF3")
 const FOREST_BG = Color("#CCE0D1")
 const TENT_BG = Color("#F4DCCB")
@@ -60,6 +59,7 @@ var motion := Motion.new()
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = Settings.load_reduced_motion()
     var linked: int = _linked_level()
@@ -137,10 +137,10 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else PALE))
-    item.add_theme_stylebox_override("hover", _raised(Color("#245341") if primary else Color("#CFDDCA")))
-    item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236") if primary else Color("#BFD2BC")))
-    item.add_theme_stylebox_override("disabled", _flat(Color("#DCE4D9")))
+    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else TENT_BG))
+    item.add_theme_stylebox_override("hover", _raised(Color("#245341") if primary else Color("#EFCDB8")))
+    item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236") if primary else Color("#E9BFA5")))
+    item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
     item.add_theme_stylebox_override("focus", _focus_ring(12))
     for mode in ["font_color", "font_hover_color", "font_pressed_color"]:
         item.add_theme_color_override(mode, WHITE if primary else INK)
@@ -163,6 +163,7 @@ func _build_ui() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -204,7 +205,7 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _text("", 16, MUTED, true)
     column.add_child(status_label)
-    column.add_child(_text("Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.", 16, MUTED))
+    column.add_child(_text("Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.", 16, MUTED))
 
     var actions := _row()
     undo_button = _button("Undo", _undo)
@@ -252,6 +253,7 @@ func localization_exempt() -> Array:
 
 func _count_cell(value: String, side: int, narrow: bool = false) -> Label:
     var item := _text(value, 19, INK, true)
+    item.draw.connect(_draw_count_check.bind(item))
     # Count labels are not tap targets, so on 7×7 the right-hand column is
     # narrower and the squares keep the full 44 pt (QA U3).
     item.custom_minimum_size = Vector2(28 if narrow else side, side)
@@ -305,6 +307,18 @@ func _cell_box(bg: Color) -> StyleBoxFlat:
     style.set_border_width_all(1)
     style.set_corner_radius_all(10)
     return style
+
+
+## Draws a check in the corner of a met count, so met and unmet differ by shape
+## in grayscale (QA A2). The number itself is the target and nothing else.
+func _draw_count_check(item: Label) -> void:
+    if not item.has_meta("met") or not bool(item.get_meta("met")):
+        return
+    var x: float = item.size.x - 5.0
+    var y: float = 8.0
+    var check: PackedVector2Array = PackedVector2Array([
+        Vector2(x - 5.0, y), Vector2(x - 1.5, y + 3.5), Vector2(x + 4.0, y - 4.0)])
+    item.draw_polyline(check, ACCENT, 2.2, true)
 
 
 ## Fixed trees keep one look in every state; tents and blanks get distinct hover and pressed tints.
@@ -556,33 +570,26 @@ func _refresh() -> void:
             tr("tent") if mark == 1 else (tr("grass mark") if mark == 2 else tr("empty space")))
         item.accessibility_name = tr("Row %d, column %d: %s") % [
             int(index / n) + 1, index % n + 1, label]
-        item.accessibility_description = tr("Tap to cycle tent, grass, blank; fixed trees cannot be edited.")
+        item.accessibility_description = tr("Tap to change between tent, grass and blank. Trees stay put.")
 
     var tents: Array = Rules.tents_from_marks(state["marks"])
     var counts: Dictionary = Rules.line_counts(level, tents)
-    var matched_rows: int = 0
-    var matched_cols: int = 0
     for r in range(n):
         var right: Label = right_counts[r]
         var row_match: bool = counts["rows"][r] == level["rows"][r]
-        if row_match:
-            matched_rows += 1
-        right.text = _count_text(int(level["rows"][r]), row_match)
+        _set_count(right, int(level["rows"][r]), row_match)
         right.accessibility_name = tr("Row %d: %s, %s") % [
             r + 1, _tents(int(level["rows"][r])), tr("target met") if row_match else tr("not met yet")]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
         var col_match: bool = counts["cols"][c] == level["cols"][c]
-        if col_match:
-            matched_cols += 1
-        top.text = _count_text(int(level["cols"][c]), col_match)
+        _set_count(top, int(level["cols"][c]), col_match)
         top.accessibility_name = tr("Column %d: %s, %s") % [
             c + 1, _tents(int(level["cols"][c])), tr("target met") if col_match else tr("not met yet")]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
 
-    progress_label.text = tr("Tents %d / %d  •  rows %d/%d  •  columns %d/%d") % [
-        tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
+    progress_label.text = tr("%s, %d needed") % [_tents(tents.size()), level["trees"].size()]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
     if completed and HintLog.used(_level_key()) > 0:
@@ -599,9 +606,11 @@ func _tents(count: int) -> String:
     return tr("1 tent") if count == 1 else tr("%d tents") % count
 
 
-## A count shows "ok" once met, so the state is not carried by colour alone.
-func _count_text(value: int, met: bool) -> String:
-    return tr("%d ok") % value if met else "%d" % value
+## The count is the target alone; a met count gets a drawn check (see _draw_count_check).
+func _set_count(item: Label, value: int, met: bool) -> void:
+    item.text = str(value)
+    item.set_meta("met", met)
+    item.queue_redraw()
 
 
 ## Always the journey copy while today's board is open, so the journey is never overwritten.

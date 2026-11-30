@@ -35,7 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FACTORY = ROOT / "games" / "futoshiki-terrace" / "scripts" / "level_factory.gd"
-SEED = 20261129
+SEED = 20261130
 TARGET_COUNT = 100
 N = 4
 CORNERS = (0, 3, 12, 15)
@@ -60,8 +60,8 @@ IDEA_NAMES = {
 # last idea arrives at board 88 (N - 12), so ideas keep arriving to the end.
 INTRO = {
     1: "chevron_h",
-    8: "chevron_v",
-    16: "corner_given",
+    2: "chevron_v",
+    14: "corner_given",
     24: "few_chevrons",
     32: "chain",
     40: "more_givens",
