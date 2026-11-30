@@ -1,0 +1,74 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+PIPE GARDEN / ONE CONTINUOUS FLOW,PIPE GARDEN / ONE CONTINUOUS FLOW
+Turn the pipes into one path.,Turn the pipes into one path.
+Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.,Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.
+Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.,Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.
+First press shows where to look. Press again to turn one pipe into place.,First press shows where to look. Press again to turn one pipe into place.
+Undo,Undo
+Hint,Hint
+Restart,Restart
+Reduce motion,Reduce motion
+Previous,Previous
+Next,Next
+Copy challenge,Copy challenge
+"No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+Orient all %d tiles into one route.,Orient all %d tiles into one route.
+"Row %d, column %d, %s","Row %d, column %d, %s"
+end pipe,end pipe
+straight pipe,straight pipe
+corner pipe,corner pipe
+pipe,pipe
+"%s, carries water","%s, carries water"
+"%s, not connected yet","%s, not connected yet"
+Pipe Garden: play puzzle %d,Pipe Garden: play puzzle %d
+Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
+All %d pipes form one connected route. Flow complete!,All %d pipes form one connected route. Flow complete!
+%d of %d pipe tiles have matching connections. Tap to rotate.,%d of %d pipe tiles have matching connections. Tap to rotate.
+Look at the next pipe along the route: it must turn to face the pipe before it.,Look at the next pipe along the route: it must turn to face the pipe before it.
+Look at the water source: its open end must face the next pipe along the route.,Look at the water source: its open end must face the next pipe along the route.
+"The pipe in row %d, column %d now joins the route.","The pipe in row %d, column %d now joins the route."
+Every pipe already joins the route.,Every pipe already joins the route.
+Morning Sluice,Morning Sluice
+Rainwater Lane,Rainwater Lane
+Winter Cistern,Winter Cistern
+Spring Channel,Spring Channel
+Summer Fountain,Summer Fountain
+Autumn Culvert,Autumn Culvert
+Hillside Aqueduct,Hillside Aqueduct
+River Weir,River Weir
+Lantern Conduit,Lantern Conduit
+Homeward Garden,Homeward Garden

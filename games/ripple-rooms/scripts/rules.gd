@@ -121,10 +121,14 @@ static func complete(level:Dictionary,entries:Array)->bool:
 
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return "Every room and ripple distance matches. Complete!"
+        return _t("Every room and ripple distance matches. Complete!")
     if not _partial(level,entries):
-        return "Duplicate room digit, or two equal ripples too close."
-    return "Every room uses 1..its size. A repeated k needs k gaps."
+        return _t("Duplicate room digit, or two equal ripples too close.")
+    return _t("Every room uses 1..its size. A repeated k needs k gaps.")
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text:String)->String:
+    return str(TranslationServer.translate(text))
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):

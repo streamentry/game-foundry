@@ -5,7 +5,8 @@
 ## and always ends exactly at rest. Game state never waits for an animation.
 ## Tiers follow the game-feel guide: small (press/select), medium (place, conflict,
 ## completed group), large (solve). Set `reduced_motion = true` to make every call
-## instant: final state applied synchronously, no tweens created.
+## instant: final state applied synchronously, no tweens created. Each call also
+## plays the matching sound and haptic through feedback.gd, even with reduced motion.
 ##
 ## Usage (in main.gd):
 ##   const Motion = preload("res://scripts/motion.gd")
@@ -16,6 +17,8 @@
 ##   motion.celebrate(self, board.get_global_rect().get_center(), palette)
 ##   motion.slide_swap(board, direction)   # level transition
 extends RefCounted
+
+const Feedback = preload("res://scripts/feedback.gd")
 
 const PRESS_MS := 90
 const POP_MS := 180
@@ -57,6 +60,7 @@ func _tween_for(c: Control, key: StringName) -> Tween:
 
 ## Small tier: a quick dip that confirms a touch (select / tap).
 func press(c: Control) -> void:
+	Feedback.play("tap", c)
 	if reduced_motion or not c.is_inside_tree():
 		_rest(c)
 		return
@@ -69,6 +73,7 @@ func press(c: Control) -> void:
 
 ## Medium tier: value placed. Squash-and-stretch overshoot that settles at 1.
 func pop(c: Control, strength := 1.0) -> void:
+	Feedback.play("place", c)
 	if reduced_motion or not c.is_inside_tree():
 		_rest(c)
 		return
@@ -81,6 +86,7 @@ func pop(c: Control, strength := 1.0) -> void:
 
 ## Medium tier: rule conflict. Damped horizontal shake (visual only), ends at rest.
 func shake(c: Control, amplitude := 7.0) -> void:
+	Feedback.play("error", c)
 	if reduced_motion or not c.is_inside_tree():
 		_rest(c)
 		return
@@ -131,6 +137,8 @@ func stagger_in(cells: Array) -> void:
 ## Medium tier: a completed row / region / word. A lift-and-glow wave across cells.
 ## `glow` tints self_modulate briefly and returns to white (state colors live in styles).
 func sweep(cells: Array, glow := Color(1.0, 0.92, 0.6)) -> void:
+	if not cells.is_empty():
+		Feedback.play("chime", cells[0])
 	for i in cells.size():
 		var c: Control = cells[i]
 		if reduced_motion or not c.is_inside_tree():
@@ -154,6 +162,7 @@ func sweep(cells: Array, glow := Color(1.0, 0.92, 0.6)) -> void:
 ## Level transition: the board slides out, the new content is applied by the caller
 ## immediately (state never waits), then the board slides in from the other side.
 func slide_swap(board: Control, direction := 1) -> void:
+	Feedback.play("page", board)
 	if reduced_motion or not board.is_inside_tree():
 		_rest(board)
 		return
@@ -172,6 +181,7 @@ func slide_swap(board: Control, direction := 1) -> void:
 ## inside `layer` (any Control that covers the screen), plus nothing that flashes.
 ## ≤ 22 pieces, ≤ 1.1 s, all freed afterwards. Reduced motion: no pieces at all.
 func celebrate(layer: Control, center: Vector2, palette: Array = []) -> void:
+	Feedback.play("solve", layer)
 	if reduced_motion or not layer.is_inside_tree():
 		return
 	var colors: Array = palette if not palette.is_empty() else [Color("#F3C76B"), Color("#F28C6B"), Color("#FBF6EA")]

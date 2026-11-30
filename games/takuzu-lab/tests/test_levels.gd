@@ -52,7 +52,7 @@ func _canonical(grid: Array) -> String:
 
 func _initialize() -> void:
     _expect(Factory.COUNT >= 50, "at least 50 levels")
-    _expect(Factory.COUNT == 60, "level count is 60")
+    _expect(Factory.COUNT == 120, "level count is 120")
     _expect(LevelData.LEVELS.size() == Factory.COUNT, "data table matches COUNT")
 
     var names: Dictionary = {}
@@ -104,7 +104,7 @@ func _initialize() -> void:
     DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
     if failures == 0:
-        print("PASS: checks=%d failures=%d (60 fixed levels)" % [checks, failures])
+        print("PASS: checks=%d failures=%d (120 fixed levels)" % [checks, failures])
         quit(0)
     else:
         print("FAIL: checks=%d failures=%d" % [checks, failures])

@@ -35,11 +35,12 @@ func _initialize() -> void:
     bad[0] = bad[1]
     expect(not Rules.complete(first, bad), "row repeated number cannot win")
     var changed: Array = Factory.reference_answer(0)
-    changed[0] = 1
+    changed[0] = changed[0] % 4 + 1  # always a different digit
     expect(not Rules.complete(first, changed), "wrong inequality / Latin solution rejected")
     expect(not Rules.valid_entries(first, [0, 1]), "short restored board rejected")
     changed = Factory.reference_answer(0)
-    changed[1] = 2
+    var fixed_cell: int = int(first["givens"][0][0])  # board 1 has at least one fixed number
+    changed[fixed_cell] = changed[fixed_cell] % 4 + 1
     expect(not Rules.valid_entries(first, changed), "saved fixed clue cannot be changed")
     print("Futoshiki Terrace rules: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

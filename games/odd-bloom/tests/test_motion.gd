@@ -3,6 +3,7 @@ extends SceneTree
 
 const Motion = preload("res://scripts/motion.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const SETTINGS_PATH := "user://settings.json"
 var checks: int = 0
 var failures: int = 0
@@ -14,6 +15,7 @@ func expect(ok: bool, message: String) -> void:
         push_error("FAIL: " + message)
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     for path in [Progress.FILE_PATH, Progress.FILE_PATH + ".tmp", SETTINGS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

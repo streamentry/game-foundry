@@ -74,7 +74,7 @@ func _initialize() -> void:
     expect(Progress.validated(old)["solved"] == [], "old save loads with empty solved list")
     expect(Progress.validated(old)["level"] == done["level"], "old save keeps its level")
     var malformed: Dictionary = done.duplicate(true)
-    malformed["solved"] = [0, "x", 99, 0]
+    malformed["solved"] = [0, "x", Factory.COUNT, 0]
     expect(Progress.validated(malformed)["solved"] == [0], "malformed solved entries are skipped")
     _cleanup()
     print("Progress: %d checks, %d failures" % [checks,failures])

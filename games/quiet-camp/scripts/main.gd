@@ -4,12 +4,19 @@ extends Control
 ## to a hidden answer; alternative matching is handled correctly.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/tent_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const CampCell = preload("res://scripts/camp_cell.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
 const PAPER = Color("#F4F8EF")
 const INK = Color("#273F37")
@@ -33,9 +40,19 @@ var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var heading: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
+var chapter_label: Label
+## While today's board is open, `state` is a working copy of it and `journey_state`
+## holds the saved journey exactly as it was; saves always write the journey copy.
+var in_daily: bool = false
+var journey_state: Dictionary = {}
+var daily_date: String = ""
 var status_label: Label
 var progress_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
 var reduce_toggle: CheckButton
@@ -50,6 +67,9 @@ func _ready() -> void:
         Progress.change_level(state, linked)
     _build_ui()
     _load_level()
+    # A player who closed the app mid-daily comes back to today's board (G7).
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 
 func _linked_level() -> int:
@@ -113,7 +133,7 @@ func _focus_ring(radius: int) -> StyleBoxFlat:
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = message
-    item.accessibility_name = message
+    item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
@@ -146,6 +166,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -166,6 +187,10 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    chapter_label = _text("", 16, MUTED)
+    column.add_child(chapter_label)
+    badge_label = _text("", 16, MUTED)
+    column.add_child(badge_label)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -185,11 +210,14 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to place one tent.")
+    actions.add_child(hint_button)
     column.add_child(actions)
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -207,13 +235,26 @@ func _build_ui() -> void:
     navigation.add_child(next_button)
     column.add_child(navigation)
 
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label = _text("", 16, MUTED)
+    column.add_child(daily_label)
+
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 
-func _count_cell(value: String, side: int) -> Label:
+## Board content on screen that is not UI text: the clearing name, which the table never translates.
+func localization_exempt() -> Array:
+    return [str(level["name"])] if level.has("name") else []
+
+
+func _count_cell(value: String, side: int, narrow: bool = false) -> Label:
     var item := _text(value, 19, INK, true)
-    item.custom_minimum_size = Vector2(side, side)
+    # Count labels are not tap targets, so on 7×7 the right-hand column is
+    # narrower and the squares keep the full 44 pt (QA U3).
+    item.custom_minimum_size = Vector2(28 if narrow else side, side)
     item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     return item
 
@@ -221,6 +262,7 @@ func _count_cell(value: String, side: int) -> Label:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
+    HintLog.reset_pending()
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
@@ -229,9 +271,9 @@ func _load_level() -> void:
     right_counts.clear()
 
     var n: int = int(level["size"])
-    var side: int = 56 if n == 5 else 49
+    var side: int = 56 if n == 5 else (49 if n == 6 else 44)
     grid.columns = n + 1
-    grid.add_child(_count_cell("", side))
+    grid.add_child(_count_cell("", side, n >= 7))
     for c in range(n):
         var header: Label = _count_cell("", side)
         grid.add_child(header)
@@ -245,10 +287,14 @@ func _load_level() -> void:
             item.pressed.connect(_tap.bind(index))
             grid.add_child(item)
             cells.append(item)
-        var count_label: Label = _count_cell("", side)
+        var count_label: Label = _count_cell("", side, n >= 7)
         grid.add_child(count_label)
         right_counts.append(count_label)
     _refresh()
+    # A journey board saved as solved (for example before badges existed) still counts once.
+    if not in_daily and Rules.complete(level, state["marks"]):
+        Milestones.record(str(int(state["level"])), Factory.COUNT)
+        _refresh_badges()
     motion.stagger_in(cells)
 
 
@@ -276,6 +322,13 @@ func _cell_style(item: Button, mark: int) -> void:
 func _tap(index: int) -> void:
     if level["trees"].has(index):
         return
+    _set_mark(index, (int(state["marks"][index]) + 1) % 3)
+
+
+## One square changes through this path for taps and hints alike, so Undo covers both.
+func _set_mark(index: int, next: int) -> void:
+    if level["trees"].has(index):
+        return
     var cell: Button = cells[index]
     motion.press(cell)
     var was_solved: bool = Rules.complete(level, state["marks"])
@@ -283,9 +336,12 @@ func _tap(index: int) -> void:
     history.append(state["marks"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.cycle(state, index):
+    if not Progress.update(state, index, next):
         history.pop_back()
         return
+    if in_daily:
+        # Today's board never unlocks journey boards.
+        state["unlocked"] = journey_state["unlocked"]
     _save()
     _refresh()
     motion.pop(cell)
@@ -293,9 +349,42 @@ func _tap(index: int) -> void:
         motion.shake(cell)
     if Rules.complete(level, state["marks"]):
         if not was_solved:
+            _on_solved()
             _celebrate()
     else:
         _sweep_new_lines(was_lines)
+
+
+## Runs once when a board is first solved in this move: a daily solve is recorded for
+## today, a journey solve counts toward badges and any new badge line joins the message.
+func _on_solved() -> void:
+    if in_daily:
+        Daily.record_solve(daily_date)
+        daily_label.text = Daily.status_text(daily_date)
+        return
+    var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    _refresh_badges()
+    if line != "":
+        status_label.text += " " + line
+    var board_number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+        status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(board_number)
+
+
+## Badges earned and the next goal, joined on one line under the level heading.
+func _refresh_badges() -> void:
+    var parts: Array[String] = []
+    for part in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if part != "":
+            parts.append(part)
+    badge_label.text = "  •  ".join(parts)
+
+
+## Key for hint and reveal counts: today's board has its own key, each journey board its index.
+func _level_key() -> String:
+    if in_daily:
+        return Daily.level_key(daily_date)
+    return str(int(state["level"]))
 
 
 ## Rows and columns whose tent count has just reached its target get a light sweep.
@@ -334,9 +423,28 @@ func _line_matches(marks: Array) -> Dictionary:
 
 ## True when the status cue reports a rule violation the last tap may have caused.
 func _has_conflict() -> bool:
-    var message: String = Rules.status(level, state["marks"])
-    return message.begins_with("Too many") or message.begins_with("Two tents") \
-        or message.begins_with("Those tents")
+    return Rules.conflict(level, state["marks"])
+
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["marks"], Factory.reference_tents(index))
+    var action: String = HintLog.step(_level_key(), str(state["marks"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_mark(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["marks"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 
 func _undo() -> void:
@@ -349,6 +457,7 @@ func _undo() -> void:
 
 func _restart() -> void:
     history.clear()
+    HintLog.reset_pending()
     state["marks"] = Rules.blank_marks(level)
     _save()
     _refresh()
@@ -356,7 +465,7 @@ func _restart() -> void:
 
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if in_daily or int(state["level"]) <= 0:
         return
     Progress.change_level(state, int(state["level"]) - 1)
     _save()
@@ -365,7 +474,7 @@ func _previous() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if in_daily or not Progress.can_advance(state):
         return
     Progress.change_level(state, int(state["level"]) + 1)
     _save()
@@ -381,21 +490,73 @@ func set_reduced_motion(on: bool) -> void:
         push_warning("Quiet Camp could not save the motion setting locally.")
 
 
+## Today's board starts a session that is not saved as the journey: enter and leave
+## restore the journey copy exactly. Daily play never unlocks or moves journey boards.
+func _toggle_daily() -> void:
+    if in_daily:
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_date = Daily.today()
+    in_daily = true
+    state = journey_state.duplicate(true)
+    state["level"] = Daily.index_for(daily_date, Factory.COUNT)
+    state["marks"] = Rules.blank_marks(Factory.make(int(state["level"])))
+    var saved: Array = _saved_daily_marks(int(state["level"]))
+    if not saved.is_empty():
+        state["marks"] = saved
+    DailyBoard.save(daily_date, true, state)
+    _load_level()
+
+
+## Today's entries saved when the app last closed (G7). Used only for the same board and
+## only after the game's own validation; a saved board for another date is ignored.
+func _saved_daily_marks(index: int) -> Array:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return []
+    var checked: Dictionary = Progress.validated(raw)
+    if int(checked["level"]) != index or not Rules.valid_marks(Factory.make(index), raw.get("marks")):
+        return []
+    return checked["marks"]
+
+
+func _leave_daily() -> void:
+    DailyBoard.save(daily_date, false, state)
+    in_daily = false
+    state = journey_state
+    journey_state = {}
+    _load_level()
+    _save()
+
+
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "CLEARING %d OF %d  •  %s  •  %d × %d" % [
-        int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
+    if in_daily:
+        heading.text = tr("TODAY'S BOARD  •  %s  •  %d × %d") % [level["name"], n, n]
+    else:
+        heading.text = tr("CLEARING %d OF %d  •  %s  •  %d × %d") % [
+            int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
+    _refresh_badges()
+    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.accessibility_name = tr(daily_button.text)
+    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    daily_label.text = Daily.status_text(Daily.today())
     for index in range(cells.size()):
         var mark: int = int(state["marks"][index])
         var item = cells[index]
         item.set_mark(mark)
         item.disabled = mark == -1
         _cell_style(item, mark)
-        var label: String = "fixed tree" if mark == -1 else (
-            "tent" if mark == 1 else ("grass mark" if mark == 2 else "empty space"))
-        item.accessibility_name = "Row %d, column %d: %s" % [
+        var label: String = tr("fixed tree") if mark == -1 else (
+            tr("tent") if mark == 1 else (tr("grass mark") if mark == 2 else tr("empty space")))
+        item.accessibility_name = tr("Row %d, column %d: %s") % [
             int(index / n) + 1, index % n + 1, label]
-        item.accessibility_description = "Tap to cycle tent, grass, blank; fixed trees cannot be edited."
+        item.accessibility_description = tr("Tap to cycle tent, grass, blank; fixed trees cannot be edited.")
 
     var tents: Array = Rules.tents_from_marks(state["marks"])
     var counts: Dictionary = Rules.line_counts(level, tents)
@@ -406,36 +567,59 @@ func _refresh() -> void:
         var row_match: bool = counts["rows"][r] == level["rows"][r]
         if row_match:
             matched_rows += 1
-        right.text = "%d" % int(level["rows"][r])
+        right.text = _count_text(int(level["rows"][r]), row_match)
+        right.accessibility_name = tr("Row %d: %s, %s") % [
+            r + 1, _tents(int(level["rows"][r])), tr("target met") if row_match else tr("not met yet")]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
         var col_match: bool = counts["cols"][c] == level["cols"][c]
         if col_match:
             matched_cols += 1
-        top.text = "%d" % int(level["cols"][c])
+        top.text = _count_text(int(level["cols"][c]), col_match)
+        top.accessibility_name = tr("Column %d: %s, %s") % [
+            c + 1, _tents(int(level["cols"][c])), tr("target met") if col_match else tr("not met yet")]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
 
-    progress_label.text = "Tents %d / %d  •  rows %d/%d  •  columns %d/%d" % [
+    progress_label.text = tr("Tents %d / %d  •  rows %d/%d  •  columns %d/%d") % [
         tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
+    if completed and HintLog.used(_level_key()) > 0:
+        status_label.text += " " + HintLog.solved_note(_level_key())
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    hint_button.disabled = completed
+    next_button.disabled = in_daily or not Progress.can_advance(state)
+    prev_button.disabled = in_daily or int(state["level"]) == 0
 
 
+## "1 tent" or "N tents" for the count labels that screen readers announce.
+func _tents(count: int) -> String:
+    return tr("1 tent") if count == 1 else tr("%d tents") % count
+
+
+## A count shows "ok" once met, so the state is not carried by colour alone.
+func _count_text(value: int, met: bool) -> String:
+    return tr("%d ok") % value if met else "%d" % value
+
+
+## Always the journey copy while today's board is open, so the journey is never overwritten.
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if in_daily else state
+    if not Progress.save(saved):
         push_warning("Quiet Camp could not save progress locally.")
+    if in_daily:
+        DailyBoard.save(daily_date, true, state)
 
 
 func _share() -> void:
-    var message: String = "Quiet Camp: can you find the tents on clearing %d?" % (int(state["level"]) + 1)
+    # Today's board is shared as the journey clearing it is on, never as a daily index.
+    var shown: int = int((journey_state if in_daily else state)["level"]) + 1
+    var message: String = tr("Quiet Camp: can you find the tents on clearing %d?") % shown
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
-            message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
+            message += "\n" + str(base) + "?level=" + str(shown)
     DisplayServer.clipboard_set(message)
     status_label.text = "Challenge text prepared. Clipboard access depends on browser permissions."

@@ -6,6 +6,11 @@ extends RefCounted
 const Factory = preload("res://scripts/level_factory.gd")
 
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
+
+
 static func _covers(rect: Array, row: int, col: int) -> bool:
     return row >= rect[0] and row < rect[0] + rect[2] and col >= rect[1] and col < rect[1] + rect[3]
 
@@ -30,22 +35,22 @@ static func rect_from_corners(a: Vector2i, b: Vector2i) -> Array:
 
 static func valid_rectangle(puzzle: Dictionary, placed: Array, rect: Array) -> String:
     if rect.size() != 4:
-        return "Choose two opposite corners."
+        return _t("Choose two opposite corners.")
     var row: int = rect[0]
     var col: int = rect[1]
     var height: int = rect[2]
     var width: int = rect[3]
     var size: int = puzzle["size"]
     if row < 0 or col < 0 or height < 1 or width < 1 or row + height > size or col + width > size:
-        return "That rectangle does not fit the board."
+        return _t("That rectangle does not fit the board.")
     for previous in placed:
         if _collides(previous, rect):
-            return "That area overlaps a rectangle. Undo or choose another."
+            return _t("That area overlaps a rectangle. Undo or choose another.")
     var clues: Array = _clues_in(puzzle, rect)
     if clues.size() != 1:
-        return "Every rectangle needs exactly one number."
+        return _t("Every rectangle needs exactly one number.")
     if height * width != int(clues[0][2]):
-        return "The number must equal the rectangle's cell count."
+        return _t("The number must equal the rectangle's cell count.")
     return ""
 
 
@@ -55,8 +60,8 @@ static func place(puzzle: Dictionary, placed: Array, rect: Array) -> Dictionary:
         return {"ok": false, "message": error}
     placed.append(rect.duplicate())
     if complete(puzzle, placed):
-        return {"ok": true, "message": "Garden complete! Every number has its rectangle."}
-    return {"ok": true, "message": "A good rectangle. Find the next number."}
+        return {"ok": true, "message": _t("Garden complete! Every number has its rectangle.")}
+    return {"ok": true, "message": _t("A good rectangle. Find the next number.")}
 
 
 static func complete(puzzle: Dictionary, placed: Array) -> bool:

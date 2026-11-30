@@ -3,6 +3,7 @@ extends SceneTree
 ## normal motion animates and settles back to rest, and the setting persists.
 
 const Motion = preload("res://scripts/motion.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PROGRESS_PATH: String = "user://takuzu_progress_v1.json"
 
@@ -22,6 +23,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     for path in [SETTINGS_PATH, PROGRESS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

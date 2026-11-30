@@ -5,7 +5,6 @@ const Rules = preload("res://scripts/rules.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://bridge_isles_v1.json"
 const MAX_INPUT: int = 2
-const MILESTONES: Array = [10, 25, 50, 60]
 
 static func fresh() -> Dictionary:
     return {"version": VERSION, "level": 0, "unlocked": 1,
@@ -104,14 +103,6 @@ static func solved_count(state: Dictionary) -> int:
     if typeof(current) != TYPE_ARRAY:
         return 0
     return (current as Array).size()
-
-## Largest milestone reached when the charted count moves from before to after.
-static func milestone_between(before: int, after: int) -> int:
-    var reached: int = 0
-    for milestone in MILESTONES:
-        if before < int(milestone) and int(milestone) <= after:
-            reached = maxi(reached, int(milestone))
-    return reached
 
 static func can_advance(state: Dictionary) -> bool:
     return int(state["level"]) + 1 < Factory.COUNT and \

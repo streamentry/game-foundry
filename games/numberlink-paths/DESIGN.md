@@ -41,8 +41,8 @@ Contrast (WCAG 2.x, computed):
 - focus on bg **5.15:1**
 
 State is never colour-only: every pen chip is labelled "Pen N", every painted square shows its
-number, endpoints carry a "●" marker, conflicts carry a warning sentence, and the solved state
-carries "Solved!".
+number, endpoints carry a "●" marker, conflicts carry a "!" after the number plus a warning
+sentence (and "branch conflict" in the accessibility name), and the solved state carries "Solved!".
 
 ## 3. Typography scale (px, system font, regular weight)
 
@@ -73,13 +73,13 @@ carries "Solved!".
 - **Pen chip:** 54 px tall, filled with its pen colour, white `Pen N` label. The selected pen has a 4 px
   `ink` ring. Chips are reachable by keyboard and carry accessibility names with their selected state.
 - **Board cell (painted):** the fill of its pen with a white number; endpoints add a `●` line.
-- **Conflict cell:** the same fill, 3 px `error` outline.
+- **Conflict cell:** the same fill, 3 px `error` outline, and a `!` after the number.
 - **Focus:** 3 px `focus` outline on any control, radius 12.
 - **Primary button (Next puzzle):** `accent` fill, white label. States: normal, hover (5 % darker),
   pressed (12 % darker, flush), focus (3 px `focus` ring), disabled (surface_alt, muted label).
 - **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, same states.
 - **Reduce-motion switch:** a `CheckButton` labelled "Reduce motion", 54 px tall, in the controls.
-- **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 15 px.
+- **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 16 px.
   Neutral `ink` normally; `error` while a route branches.
 
 ## 6. States
@@ -87,8 +87,8 @@ carries "Solved!".
 - **Idle:** empty cell, `border` outline.
 - **Selected:** the chosen pen is ringed; the tapped square presses in before it is painted.
 - **Related / peer highlight:** none; the two routes are distinguished by letters and colour.
-- **Conflict:** the square whose route degree exceeds its allowance gets the `error` outline and the status
-  line turns `error`. Pure rule check (`Rules.branches_at`), no input is blocked.
+- **Conflict:** the square whose route degree exceeds its allowance gets the `error` outline, a `!` after its
+  number, and the status line turns `error`. Pure rule check (`Rules.branches_at`), no input is blocked.
 - **Completed group (a route closed):** the route's cells sweep in path order.
 - **Solved:** every cell sweeps, then a celebration of 22 soft pieces from the board centre.
 
@@ -117,7 +117,7 @@ sweep glow, and no celebration pieces. Nothing flashes at any setting. The setti
 
 ## 9. Haptics, accessibility, icon & screenshots
 
-- **Haptics:** none shipped; no intent to add without opt-in testing.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** 54 px targets; each cell has a row/column accessibility label with
   its fixed/editable state; colour is always paired with a number, outline or sentence; focus ring
   on every control; reduce-motion switch; no timer. Still unverified: VoiceOver/TalkBack and 200 %
@@ -138,3 +138,112 @@ sweep glow, and no celebration pieces. Nothing flashes at any setting. The setti
 6. Next / previous slide the board; the level state is correct before the slide ends.
 7. Screenshots at 414×896 show no clipped text and no overlap; the reduce-motion switch is reachable
    by scrolling.
+
+## Sound and haptics
+
+- **Voice:** kalimba in C major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Numberlink Paths gives an adult who enjoys quiet logic a clear route puzzle with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 4 to 7 squares a side, numbered endpoints mark each pair
+        |
+        v
+decide: which route joins this pair without branching, touching itself or another route?
+        |
+        v
+act: choose a pen chip, tap a square to paint it (same pen again clears it), or Hint, Undo, Restart
+        |
+        v
+feedback: a branching square shows "!" and a red outline and the status line names the branch;
+          a route that closes sweeps its cells in path order; a placed mark pops
+        |
+        v
+solve: every pair joined, every square covered  -->  sweep, celebration, badge or streak line
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+One hundred and ten authored boards, read from `scripts/level_factory.gd`: the two kept 4×4 originals and 108 generated boards. The rules never change: one route per pair, every square covered, no branches, no route touching itself, and routes never sharing squares. Each board has exactly one solution (checked by `tests/test_levels.gd` and by the generator in `tools/levelgen/numberlink-paths.py`).
+
+**Ideas.** An idea is a board feature computed from the board data (endpoints, size and the reference solution) by `ideas_in()` in `scripts/level_plan.gd`, which mirrors `idea_tags()` in the generator. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
+
+| Board | New idea | What it adds |
+| --- | --- | --- |
+| 1 | core | 4×4, two pairs, a route end on a corner (core: both kept originals have corner ends) |
+| 2 | touch | ends of two different routes side by side (kept original Garden Crossing) |
+| 3 | third pair | the first three-pair board, on 4×4 |
+| 8 | 5×5 board | board size steps up alone |
+| 19 | fourth pair | pair count steps up alone (5×5) |
+| 30 | same side | a pair with both ends on one outer side (5×5 and larger) |
+| 41 | centre | a route end in the middle of a 5×5 or larger board |
+| 52 | hug | a route covers a whole outer side and both its ends lie on that side |
+| 63 | 6×6 board | board size steps up alone |
+| 74 | long | a route of at least three squares per side |
+| 86 | fifth pair | pair count steps up alone (6×6) |
+| 98 | 7×7 board | board size steps up alone; the last new idea, board 98 = N − 12 |
+
+- **Gaps:** 1, 5, 11, 11, 11, 11, 11, 11, 12, 12 boards between introductions. Every introduced idea appears again on the next two boards. Ideas 2 and 3 come close together because the two kept 4×4 boards leave no room for a 4×4 two-pair board after board 2, and no other 4×4 board is harder than board 1 (see breathers).
+- **Ladder (steps by size, then pair count; each step changes one thing):** 4×4 three pairs (boards 3–7), 5×5 three pairs (8–18), 5×5 four pairs (19–62), 6×6 three pairs (63–85), 6×6 five pairs (86–97), 7×7 four pairs (98–105), 7×7 five pairs (106–110). The 4×4 four-pair and 5×5 five-pair steps are not used: no 4×4 four-pair board is harder than board 1, and the 5×5 five-pair boards are not needed for the schedule.
+- **Breathers:** boards 9, 17, 27, 36, 45, 54, 64, 72, 81, 90, 99 and 108. Each scores below the mean of the up to four earlier boards in its step and below the board after it (solver effort, see below). Scores: 9 = 147 (5×5/3, before 197–294), 17 = 194, 27 = 66, 36 = 66, 45 = 65, 54 = 72 (5×5/4), 64 = 1823, 72 = 2485, 81 = 2716 (6×6/3), 90 = 153 (6×6/5), 99 = 15290, 108 = 2800 (7×7).
+- **Board 1 among the three easiest:** board 1 scores 64 (the solver effort of Two Trails). The generator only accepts boards from later steps that score above 64, which is why the 4×4 four-pair step is not used.
+- **Difficulty score:** solver effort, the number of search nodes of the exhaustive route solver (`difficulty()` in `tools/levelgen/numberlink-paths.py`; `tests/test_breathers.gd` counts the same nodes). Every board has one solution, so the count is the whole search tree. A breather is compared only with boards in the same step (same size and pair count).
+- **Names:** 110 names, all distinct (checked by the generator and by `tests/test_levels.gd`), built from path, place and weather words (Two Trails, Quiet Bridge, Winter Hedge).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Estimated minutes per board: 4×4 2 min, 5×5 4 min, 6×6 6 min, 7×7 8 min.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 7 | 2 | 14 min |
+| 5×5 | 55 | 4 | 220 min |
+| 6×6 | 35 | 6 | 210 min |
+| 7×7 | 13 | 8 | 104 min |
+| **Total** | **110** | | **548 min ≈ 9.1 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway falls short:** about 52 minutes (0.9 hours) short on these estimates. At 15 minutes a day, the 110 boards last about 37 days. Reaching 600 minutes would need about 7 more 7×7 boards at 8 minutes each, which would also change the schedule. Today's board draws from the same 110, so it adds no new content.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/numberlink-paths.py --fresh 20261202 --count 20` makes up to 20 new boards from a seed the shipped set does not use. Each board passes the same exhaustive solver checks as the shipped boards (exactly one solution, equal to the stored colouring) and any board equal to a shipped one up to symmetry is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH numberlink-paths seed=20261202 made=20 verified=20 shipped_duplicates=0 seconds=40.8`. The generator exits 0 only when made = verified = count. The 4×4 three-pair step has no unused boards left after the shipped set, so fresh boards come from the 5×5 to 7×7 steps; names come from the existing word lists.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press changes nothing on the board. A wrong pen on a square is pointed out first; otherwise the route end with the fewest open neighbours is highlighted and named, with the number of open squares. The second press on the same board paints that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 110)`. Pressing it copies the journey state and plays the daily board in that copy, with Previous and Next disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save` writes the journey copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve` once; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 110)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 110 boards (Every Board). Daily solves do not count toward badges.
+- **Solves are recorded once.** A solve counts when it happens. Undo afterwards restores the board but does not remove the solve, its badge count, or the daily streak.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked; the badge count also stays. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` keeps at least two squares empty before every move, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the move that completes the board; the solved branch of `_refresh()` shows the message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

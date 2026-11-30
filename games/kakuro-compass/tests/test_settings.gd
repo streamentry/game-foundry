@@ -63,49 +63,37 @@ func _run() -> void:
         quit(1)
         return
 
-    # a) A settings file written before Larger text existed still loads.
+    # a) A settings file that holds only reduce motion still loads, with normal digit size.
     _write(SETTINGS_PATH, '{"reduced_motion": true}')
     var app = await _start(scene)
     expect(app.reduced_motion, "legacy settings keep reduce motion on")
-    expect(not app.larger_text, "legacy settings default larger text to off")
     expect(_digit_px(app) == 24, "legacy settings use normal digit size")
     await _stop(app)
 
-    # b) Turning it on resizes digits and clues, and saves both keys.
+    # b) Turning reduce motion off is saved and survives a relaunch.
     app = await _start(scene)
-    app._set_larger_text(true)
-    expect(_digit_px(app) == 30, "larger text sets open cell digits to 30 px")
-    expect(app.cells[_first_index(app, false)].get_theme_font_size("font_size") == 18,
-        "larger text sets clue tiles to 18 px")
-    # The largest board (7x7, last level) must still fit a 414 px screen minus 2 x 16 px gutters.
+    app._set_reduced_motion(false)
+    expect(_settings_data().get("reduced_motion") == false, "turning reduce motion off is saved")
+    expect(_settings_data().has("reduced_motion"), "settings file stores reduced_motion")
+    await _stop(app)
+    app = await _start(scene)
+    expect(not app.reduced_motion, "reduce motion off reloads from settings")
+    app._set_reduced_motion(true)
+    await _stop(app)
+
+    # c) The largest board (7x7, last level) still lays out with the board at its design size.
+    app = await _start(scene)
     app.state["level"] = Factory.COUNT - 1
     app.state["entries"] = Rules.empty_entries(Factory.make(Factory.COUNT - 1))
     app._load_level()
     await process_frame
-    expect(app.board_frame.get_combined_minimum_size().x <= 382.0,
-        "7x7 board with larger text fits 382 px (got %s)" % app.board_frame.get_combined_minimum_size().x)
-    var saved: Dictionary = _settings_data()
-    expect(saved.get("larger_text") == true, "settings file stores larger_text true")
-    expect(saved.has("reduced_motion"), "settings file still stores reduced_motion")
+    expect(_digit_px(app) == 24, "7x7 board keeps 24 px digits")
     await _stop(app)
 
-    # c) The setting survives a relaunch.
-    app = await _start(scene)
-    expect(app.larger_text, "larger text reloads from settings")
-    expect(_digit_px(app) == 30, "reloaded larger text keeps 30 px digits")
-    await _stop(app)
-
-    # d) Turning it off returns to normal sizes and saves the change.
-    app = await _start(scene)
-    app._set_larger_text(false)
-    expect(_digit_px(app) == 24, "turning larger text off restores 24 px digits")
-    expect(_settings_data().get("larger_text") == false, "turning larger text off is saved")
-    await _stop(app)
-
-    # e) A corrupt settings file falls back to defaults without crashing.
+    # d) A corrupt settings file falls back to defaults without crashing.
     _write(SETTINGS_PATH, "not json")
     app = await _start(scene)
-    expect(not app.reduced_motion and not app.larger_text, "corrupt settings fall back to defaults")
+    expect(not app.reduced_motion, "corrupt settings fall back to defaults")
     expect(_digit_px(app) == 24, "corrupt settings keep normal digit size")
     await _stop(app)
 

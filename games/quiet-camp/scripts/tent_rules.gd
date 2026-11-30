@@ -12,7 +12,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 
 static func valid_level(level: Dictionary) -> bool:
     var n: int = int(level.get("size", 0))
-    if n not in [5, 6] or typeof(level.get("trees", null)) != TYPE_ARRAY:
+    if n not in [5, 6, 7] or typeof(level.get("trees", null)) != TYPE_ARRAY:
         return false
     if typeof(level.get("rows", null)) != TYPE_ARRAY or typeof(level.get("cols", null)) != TYPE_ARRAY:
         return false
@@ -23,7 +23,7 @@ static func valid_level(level: Dictionary) -> bool:
         if not _whole(tree, 0, n * n - 1) or unique.has(int(tree)):
             return false
         unique[int(tree)] = true
-    if unique.size() < 3 or unique.size() > 6:
+    if unique.size() < 3 or unique.size() > n:
         return false
     var sum_rows: int = 0
     var sum_cols: int = 0
@@ -150,21 +150,38 @@ static func complete(level: Dictionary, marks: Array) -> bool:
 static func status(level: Dictionary, marks: Array) -> String:
     var tents: Array = tents_from_marks(marks)
     if complete(level, marks):
-        return "Camp complete! Every tree has its own tent."
+        return _t("Camp complete! Every tree has its own tent.")
     if tents.size() > level["trees"].size():
-        return "Too many tents. Each tree needs exactly one."
+        return _t("Too many tents. Each tree needs exactly one.")
     if not no_touching(level, tents):
-        return "Two tents touch. Remember to check diagonals."
+        return _t("Two tents touch. Remember to check diagonals.")
     var counts: Dictionary = line_counts(level, tents)
     for row in range(int(level["size"])):
         if counts["rows"][row] > level["rows"][row]:
-            return "Too many tents in row %d." % (row + 1)
+            return _t("Too many tents in row %d.") % (row + 1)
     for col in range(int(level["size"])):
         if counts["cols"][col] > level["cols"][col]:
-            return "Too many tents in column %d." % (col + 1)
+            return _t("Too many tents in column %d.") % (col + 1)
     if tents.size() == level["trees"].size() and not has_pairing(level, tents):
-        return "Those tents cannot pair one-to-one with the trees."
-    return "Match the top and right counts. Tents cannot touch, even diagonally."
+        return _t("Those tents cannot pair one-to-one with the trees.")
+    return _t("Match the top and right counts. Tents cannot touch, even diagonally.")
+
+
+## True when status() names a rule violation the player can fix (not the complete or plain-progress cues).
+static func conflict(level: Dictionary, marks: Array) -> bool:
+    if complete(level, marks):
+        return false
+    var tents: Array = tents_from_marks(marks)
+    if tents.size() > level["trees"].size() or not no_touching(level, tents):
+        return true
+    var counts: Dictionary = line_counts(level, tents)
+    for row in range(int(level["size"])):
+        if counts["rows"][row] > level["rows"][row]:
+            return true
+    for col in range(int(level["size"])):
+        if counts["cols"][col] > level["cols"][col]:
+            return true
+    return tents.size() == level["trees"].size() and not has_pairing(level, tents)
 
 
 static func count_solutions(level: Dictionary, max_solutions: int = 2) -> int:
@@ -216,3 +233,7 @@ static func _search(level: Dictionary, options: Array, index: int, tents: Array,
         cols[c] -= 1
         if found.size() >= limit:
             return
+
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))

@@ -6,7 +6,7 @@
 
 Classify every square as sea or island. Numbered islands have exact sizes; each island contains one clue, the sea is connected, and there can be no 2×2 all-sea block.
 
-**Controls:** Tap a blank cell to cycle SEA → LAND → EMPTY. Fixed clue cells are uneditable. There are 60 original uniquely solvable bay puzzles, from 4×4 to 7×7, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Tap a blank cell to cycle SEA → LAND → EMPTY. Fixed clue cells are uneditable. There are 100 original uniquely solvable bay puzzles, from 4×4 to 6×6, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/nurikabe-bay/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 

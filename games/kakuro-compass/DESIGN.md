@@ -79,7 +79,7 @@ printed-puzzle, not as default UI.
   `ink` serif. Normal, hover (`#F6F0DE` fill), pressed (`selected`), focus (3 px navy ring),
   disabled not used (open cells are always selectable).
 - **Selected cell:** `selected` fill, 3 px navy border.
-- **Peer cell:** `peer` fill; applies to the selected cell's across and down runs.
+- **Peer cell:** `peer` fill plus a 2 px `ink_muted` outline (a shape cue, not tint alone); applies to the selected cell's across and down runs.
 - **Clue tile (non-editable):** `clue` fill, `clue_ink` text, no border; the sums stacked as
   "↓ n" over "→ n".
 - **Keypad digit:** primary style: `accent` fill, `accent_ink` text. Hover `#D9B25E`, pressed
@@ -183,11 +183,11 @@ the board; nothing flashes.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent: an optional light tick on conflict only, if a player asks.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** each cell has a text label with row, column and digit; each clue
   has direction and target; focus rings on every control; keyboard digits and Backspace; no
-  timers; contrast figures in section 2; reduce-motion toggle; text sized to 15 px minimum for
+  timers; contrast figures in section 2; reduce-motion toggle; text sized to 16 px minimum for
   body.
 - **Icon:** keep the existing icon; it is the palette reference (navy, cream, gold).
 - **Screenshots:** untouched board showing the selected cell and both run inspectors; a
@@ -204,3 +204,110 @@ the board; nothing flashes.
 6. Undo, erase, restart and board navigation still update state immediately during animation.
 7. Solved board: the celebration frees all its pieces and the status line is correct.
 8. Existing rule, progress and scene tests stay green.
+
+## Sound and haptics
+
+- **Voice:** soft piano in G major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Kakuro Compass gives an adult who enjoys crossing sums a calm, honest puzzle with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the two sums on a crossing  (clue tiles: ↓ down, → across)
+        |
+        v
+decide: tap a white square  --->  Compass lists the digits still possible
+        |                         for its across and down runs
+        v
+act: type 1–9 (keypad or keyboard), Erase, Undo or Restart
+        |
+        v
+feedback: the digit pops; a run that can no longer work shakes and
+          its status line says so; a finished run sweeps gold
+        |
+        v
+solve: every run is complete and correct  --->  banner, sweep, burst
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+120 authored boards, read from `scripts/level_factory.gd`. The rules are the sums and "no repeated digit within one run", both on from board 1. The order changes board size, run length and layout, not the rules. `python3 tools/levelgen/kakuro-compass.py --write` builds the list from a fixed seed (about 30 minutes, mostly the 7×7 pool), checks every board (unique solution, distinct under the 8 symmetries) and checks the plan. `tests/test_level_plan.gd` walks the list again and prints the schedule.
+
+**Ideas.** `scripts/level_plan.gd` (`ideas_in`, mirrored by `idea_tags()` in the generator) tags each board from its mask and runs. Two-square and three-square runs are one idea: a 5×5 board never has only two-square runs, so the two cannot arrive apart.
+
+| Board | New idea | What it means |
+| --- | --- | --- |
+| 1 | short | Two- and three-square runs. The core rule on the smallest board. |
+| 2 | forced_pair | A two-square run whose sum fixes both digits (3 is 1 and 2). |
+| 4 | forced_long | A run of three or more squares whose sum fixes its digits (6 is 1, 2 and 3). |
+| 11 | cross_force | A square whose across and down runs leave it only one digit. |
+| 22 | size6 | 6×6 boards. |
+| 33 | run4 | Four-square runs. |
+| 44 | sparse | At most half the inner squares open. |
+| 55 | big_sum | A run sum of 30 or more. |
+| 66 | dense | At least 60 percent of the inner squares open. |
+| 77 | size7 | 7×7 boards. |
+| 88 | run5 | Five-square runs. |
+| 98 | crowded | 11 or more clue runs. |
+| 108 | double_cross | Two squares whose across and down runs each leave one digit. |
+
+- **Introduce → test → combine (L5):** board 1 uses the core idea only. Each board adds at most one idea. Every introduced idea is used again within the next three boards (checked on the built list), and later boards combine them.
+- **Gaps (G6):** introductions come 1, 2, 7, then 11 boards apart, then 10. No gap exceeds 12. The last one is board 108 (N − 12).
+- **Sizes:** 5×5 for 27 boards (boards 1–21, 27, 36, 54, 63, 108, 117; 7–8 open squares, longest run 3); 6×6 for 53 boards (8–12 open squares, longest run 2–4); 7×7 for 40 boards (12–18 open squares, longest run 2–5). Board 1 (Amber gate) has the lowest score (15086); no board is easier than it.
+- **Difficulty score** (`tools/levelgen/kakuro-compass.py`, `difficulty()`; checked in `tests/test_breathers.gd`): `1000 × (open squares + links) + 10 × longest run + total of clue targets`, where links = the sum over runs of (run length − 1). The first term is the main one.
+- **Breathers (L6):** boards 9, 18, 27, …, 117 (every ninth board, 13 in all). Each has a score below the average of the four boards before it and below the board after it. Board: own score < average of the four before. 9: 15086 < 16612; 18: 15088 < 17362; 27: 15090 < 19142; 36: 15094 < 19902; 45: 16074 < 19646; 54: 15096 < 20134; 63: 15100 < 20125; 72: 16078 < 26647; 81: 16094 < 32174; 90: 16110 < 32172; 99: 24154 < 34717; 108: 15096 < 36466; 117: 15100 < 34470. Eight breathers are 5×5 boards, four are 6×6 and one (99) is 7×7. The score trends upward across the list, with small local dips between breathers where a layout of the same size is easier than the one before it.
+- **Order:** the list is built by `tools/levelgen/kakuro-compass.py`. A greedy pass picks each board from a seeded pool of unique layouts; a seeded retry is used only if a check fails.
+- **Names:** 120 names, each distinct (checked in `tests/test_levels.gd`), drawn from everyday places and seasons.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 5×5 | 27 | 3 | 81 min |
+| 6×6 | 53 | 5 | 265 min |
+| 7×7 | 40 | 7 | 280 min |
+| **Total** | **120** | | **626 min ≈ 10.4 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets the target** with 26 minutes to spare on these estimates. At 15 minutes a day, the 120 boards last about 42 days. Today's board draws from the same 120, so it adds no new content.
+
+**Content pipeline (L8).** `python3 tools/levelgen/kakuro-compass.py --fresh SEED [--count 20] [--out PATH]` makes new boards from another seed. It uses the same pool builder and checks as the shipped boards (unique solution, rules, distinct under the 8 symmetries), rejects any layout equal to a shipped board, and writes nothing under `games/`. It does not follow the idea schedule or breather rule, and it adds no new hand-written content. The last line reads `FRESH kakuro-compass seed=SEED made=N verified=N shipped_duplicates=0 seconds=T`; the exit code is 0 only when made equals verified equals N. Example: seed 7 gave `made=20 verified=20 shipped_duplicates=0 seconds=11.7`. Without `--fresh` the command is unchanged and writes the same 120 boards.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one shows a mistake (a wrong digit is named, the board does not change), or else the run to look at (its target and row or column), or, on a second press of the same board, fills one correct square through the normal move path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 120)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; the saved journey, its position and its unlocked boards are never written while the daily board is open. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 120)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Daily solves do not count toward badges. The checklist's 100-board milestone is not a badge in this build; Every Board is at 120.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` when `_on_solved()` runs (once per solve); the solved branch of `_refresh()`. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+

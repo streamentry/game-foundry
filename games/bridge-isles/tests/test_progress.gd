@@ -59,7 +59,7 @@ func _initialize() -> void:
         "bad solved list keeps the rest of the save")
     expect(junk_loaded["solved"] == [0, 1, 2, 3], "bad solved list is inferred from unlocks")
     var messy: Dictionary = {"version": 1, "level": 0, "unlocked": 1,
-        "entries": Rules.blank(Factory.make(0)), "solved": [3, 3, -1, 2.5, 99, 1]}
+        "entries": Rules.blank(Factory.make(0)), "solved": [3, 3, -1, 2.5, Factory.COUNT, 1]}
     expect(Progress.validated(messy)["solved"] == [1, 3], "solved list keeps only unique valid whole indexes")
     var solving: Dictionary = Progress.fresh()
     var reference: Array = Factory.reference_bridges(0)
@@ -68,11 +68,6 @@ func _initialize() -> void:
     expect(solving["solved"] == [0] and Progress.solved_count(solving) == 1,
         "completing a harbor records it as solved")
     expect(Progress.solved_count(Progress.fresh()) == 0, "fresh save counts zero harbors")
-    expect(Progress.milestone_between(9, 10) == 10, "milestone 10 reached")
-    expect(Progress.milestone_between(8, 9) == 0, "no milestone between 8 and 9")
-    expect(Progress.milestone_between(24, 26) == 25, "milestone 25 reached")
-    expect(Progress.milestone_between(0, 60) == 60, "largest milestone wins")
-    expect(Progress.milestone_between(10, 10) == 0, "no milestone without progress")
     _cleanup()
     print("bridge-isles progress: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

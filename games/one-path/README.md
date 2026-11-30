@@ -1,6 +1,6 @@
 # One Path — playable Euler-trail experiment
 
-**Status: independent Godot 4.7.2 prototype for user research, not a commercial release.** Sixty original graph puzzles, persistent offline progress, no login/ads/backend.
+**Status: independent Godot 4.7.2 prototype for user research, not a commercial release.** 190 original graph puzzles, persistent offline progress, no login/ads/backend.
 
 ## Play
 

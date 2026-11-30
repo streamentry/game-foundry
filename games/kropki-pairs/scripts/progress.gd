@@ -58,14 +58,22 @@ static func set_level(state:Dictionary,index:int)->void:
     state["level"]=clampi(index,0,Factory.COUNT-1)
     state["entries"]=Rules.blank(Factory.make(int(state["level"])))
 
-static func update(state:Dictionary,index:int,new_value:int)->bool:
-    var board:Dictionary=Factory.make(int(state["level"]))
+## Writes one typed value into `entries` for `board`. Givens and bad input are refused.
+## Used for the journey board and for today's board (which never unlocks anything).
+static func place(entries:Array,board:Dictionary,index:int,new_value:int)->bool:
     var original:Array=Rules.blank(board)
     if index<0 or index>=original.size() or new_value<0 or new_value>MAX_VALUE:
         return false
     if int(original[index])!=0:
         return false
-    state["entries"][index]=new_value
+    entries[index]=new_value
+    return true
+
+## Journey move: places the value, then unlocks the next board when this one is solved.
+static func update(state:Dictionary,index:int,new_value:int)->bool:
+    var board:Dictionary=Factory.make(int(state["level"]))
+    if not place(state["entries"],board,index,new_value):
+        return false
     if Rules.complete(board,state["entries"]):
         state["unlocked"]=maxi(int(state["unlocked"]),
             mini(Factory.COUNT,int(state["level"])+2))

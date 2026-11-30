@@ -32,7 +32,7 @@ func cleanup() -> void:
 func _initialize() -> void:
     cleanup()
     expect(Factory.COUNT >= 50, "at least 50 levels")
-    expect(Factory.COUNT == 60, "exactly 60 levels")
+    expect(Factory.COUNT == 200, "exactly 200 levels")
     expect(Factory.control_cuts().size() == 18 * 53, "button-reachable cut grid is 18 angles by 53 offsets")
 
     var names := {}
@@ -55,8 +55,10 @@ func _initialize() -> void:
         names[level_name] = true
 
         expect(goal >= 1.0 and goal <= 5.0, "%s target within 1 to 5 points" % label)
-        expect(goal <= previous_target, "%s target never loosens" % label)
-        previous_target = goal
+        # A breather (QA L6) is the one place the target may loosen; no other board may.
+        if (i + 1) % 9 != 0:
+            expect(goal <= previous_target, "%s target never loosens outside a breather" % label)
+            previous_target = goal
 
         var signature := _signature(shape)
         expect(not signatures.has(signature), "%s shape is not a copy of an earlier level" % label)

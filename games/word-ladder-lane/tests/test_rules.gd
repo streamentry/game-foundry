@@ -35,8 +35,14 @@ func _initialize()->void:
     expect(not Rules.one_letter("COLD","CARD"),"two changed letters rejected")
     var state:Array=Rules.blank(board)
     expect(Rules.options(board,state).size()>=1,"initial word options shown")
-    state[0]=2
-    expect(not Rules.valid_entries(board,state),"illegal first transition rejected")
+    # Pick a card that is not one letter from START on this board (board 1 changes with the schedule).
+    var illegal:int=0
+    for i in range(board["words"].size()):
+        if not Rules.one_letter(str(board["start"]),str(board["words"][i])):
+            illegal=i+1
+            break
+    state[0]=illegal
+    expect(illegal>0 and not Rules.valid_entries(board,state),"illegal first transition rejected")
 
     print("Rules: %d checks, %d failures"%[checks,failures])
     quit(0 if failures==0 else 1)

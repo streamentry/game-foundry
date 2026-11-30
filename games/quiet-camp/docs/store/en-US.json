@@ -8,7 +8,7 @@
   "apple": {
     "name": "Quiet Camp",
     "subtitle": "Tents and Trees puzzle",
-    "description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 60 original, uniquely solvable 5×5 and 6×6 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
+    "description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 110 original, uniquely solvable 5×5, 6×6 and 7×7 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
     "keywords": "tents trees,logic puzzle,grid,forest,number puzzle,offline",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-camp/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Quiet Camp",
     "short_description": "Place tents, match row totals, and avoid touching.",
-    "full_description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 60 original, uniquely solvable 5×5 and 6×6 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
+    "full_description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 110 original, uniquely solvable 5×5, 6×6 and 7×7 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-camp/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

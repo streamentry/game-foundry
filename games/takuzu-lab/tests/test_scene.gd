@@ -1,6 +1,9 @@
 extends SceneTree
 ## Exercise actual scene interactions and runtime widget construction headlessly.
 
+const HintLog = preload("res://scripts/hint_log.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+
 var checks: int = 0
 var failures: int = 0
 
@@ -18,6 +21,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     var path: String = "user://takuzu_progress_v1.json"
+    DailyBoard.clear_all()
     # Never let a cached CI run affect the first-launch scenario.
     if FileAccess.file_exists(path):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -61,6 +65,9 @@ func _run() -> void:
 
     app._restart()
     _expect(app.board == app.puzzle["givens"], "restart restores starting puzzle")
+    var before_hint: Array = app.board.duplicate(true)
+    app._hint()
+    _expect(app.board == before_hint, "first hint press only points at the next step")
     app._hint()
     _expect(app.undo_stack.size() > 0, "hint creates undoable move")
     app._open_daily()
@@ -72,6 +79,7 @@ func _run() -> void:
     await process_frame
     if FileAccess.file_exists(path):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+    HintLog.clear_all()
     if failures == 0:
         print("PASS: %d scene, touch, undo/redo, hint and persistence smoke checks" % checks)
         quit(0)

@@ -6,7 +6,7 @@
 
 Draw a single closed nonbranching Slitherlink loop using cell clues that specify how many surrounding edges are selected.
 
-**Controls:** Select a square by tapping, then press one of four large Top/Right/Bottom/Left edge buttons; Undo, Restart and Next are available. There are **sixty reproducible boards** from 3×3 to 7×7 squares, each verified to have exactly one loop, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
+**Controls:** Select a square by tapping, then press one of four large Top/Right/Bottom/Left edge buttons; Undo, Restart and Next are available. There are **one hundred reproducible boards** from 3×3 to 7×7 squares, each verified to have exactly one loop, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
 
 ## Run and test
 

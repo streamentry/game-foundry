@@ -1,6 +1,11 @@
 extends SceneTree
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
+## The six authored boards keep their original fill cap exemption (matched by name,
+## since the breather order moved them).
+const AUTHORED:Array=["Gentle Weather","Simple Joys","At Home","On the Road","In the Garden","A Short Note"]
+## Gentle Weather is board 49 in the breather order (it was board 1 before the reorder).
+const GENTLE_WEATHER:int=48
 var checks:int=0
 var failures:int=0
 
@@ -12,7 +17,7 @@ func expect(ok:bool,what:String)->void:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"at least 50 levels (found %d)"%Factory.COUNT)
-    expect(Factory.COUNT==60,"exactly 60 levels (found %d)"%Factory.COUNT)
+    expect(Factory.COUNT==120,"exactly 120 levels (found %d)"%Factory.COUNT)
     expect(Factory.FIXTURES.size()==Factory.COUNT,"FIXTURES size matches COUNT")
     var names:Dictionary={}
     var signatures:Dictionary={}
@@ -50,7 +55,7 @@ func _initialize()->void:
             expect(not alt.is_empty(),label+" reports an alternative for %d fills"%fills)
             expect(Rules.complete(board,alt),label+" alternative fill is accepted")
             alternatives+=1
-        if index>=6:
+        if not AUTHORED.has(str(board["name"])):
             expect(fills<=2,label+" has at most 2 valid fills (found %d)"%fills)
 
         var name:String=str(board["name"])
@@ -62,15 +67,16 @@ func _initialize()->void:
         for word in str(board["pattern"]).split(" "):
             expect(word.length()<=8,label+" word fits one row ("+word+")")
 
-    # Level 1 ("_" is A or I): the alternative "I" must be accepted explicitly.
-    var first:Dictionary=Factory.make(0)
-    var with_i:Array=Factory.reference_solution(0).duplicate()
+    # Gentle Weather ("_" is A or I): the alternative "I" must be accepted explicitly.
+    expect(str(Factory.make(GENTLE_WEATHER)["name"])=="Gentle Weather","GENTLE_WEATHER index names Gentle Weather")
+    var first:Dictionary=Factory.make(GENTLE_WEATHER)
+    var with_i:Array=Factory.reference_solution(GENTLE_WEATHER).duplicate()
     with_i[0]=3
-    expect(Rules.complete(first,with_i),"level 1 accepts I in place of A (both are everyday words)")
+    expect(Rules.complete(first,with_i),"Gentle Weather accepts I in place of A (both are everyday words)")
 
     # A fill with a non-word in it must be rejected at the word level.
-    var quiet:Dictionary=Factory.make(0)
-    var broken:Array=Factory.reference_solution(0).duplicate()
+    var quiet:Dictionary=Factory.make(GENTLE_WEATHER)
+    var broken:Array=Factory.reference_solution(GENTLE_WEATHER).duplicate()
     broken[1]=1
     expect(not Rules.complete(quiet,broken),"QAIET-style non-word fill is rejected")
 
@@ -80,7 +86,7 @@ func _initialize()->void:
         max_fills=maxi(max_fills,int(fill_counts[i]))
         listing.append("%d:%d"%[i+1,int(fill_counts[i])])
     print("Fills per level: "+" ".join(listing))
-    print("Max fills per level: %d (new levels 7-60 capped at 2)"%max_fills)
+    print("Max fills per level: %d (new levels are capped at 2)"%max_fills)
     print("Levels with an alternative checked: %d; invalid fills rejected: %d"%[alternatives,invalid_rejected])
     print("Levels: %d checks, %d failures"%[checks,failures])
     quit(0 if failures==0 else 1)

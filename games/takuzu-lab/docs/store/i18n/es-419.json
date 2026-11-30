@@ -4,5 +4,5 @@
  "subtitle": "Rompecabezas binarios diarios",
  "keywords": "binario,binairo,lógica,rompecabezas numérico,diario,cuadrícula",
  "short_description": "Resuelve cuadrículas binarias con pistas y progreso local.",
- "description": "Juega 60 tableros fijos: los doce primeros en cuadrículas de 4×4 y el resto en 6×6, o el Takuzu diario de 4×4. Las filas y columnas deben estar equilibradas, evita tres números idénticos seguidos y evita líneas completas duplicadas. Usa pistas, deshacer, rehacer y reiniciar. El progreso se guarda de forma local."
+ "description": "Juega 120 tableros fijos: los doce primeros en cuadrículas de 4×4 y el resto en 6×6, o el Takuzu diario de 4×4. Las filas y columnas deben estar equilibradas, evita tres números idénticos seguidos y evita líneas completas duplicadas. Usa pistas, deshacer, rehacer y reiniciar. El progreso se guarda de forma local."
 }

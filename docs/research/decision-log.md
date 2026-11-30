@@ -1201,6 +1201,88 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - **Release:** version 1.0.1 build 5. Version 1.0 (build 4) stays in Apple review at the founder's choice and will release automatically if approved; 1.0.1 follows as an update. Apple's daily upload limit stopped build 5 after 18 of 33 uploads; a background retry uploads the rest. Google Play: 14 apps stay in review on build 3 (changing them would restart review); 19 apps still await the weekly new-app limit and will launch on build 5.
 - **Not established:** difficulty curves are solver-based, not playtested with adults 40+; translations are machine output pending native review; no device QA.
 
+### 2026-11-29 update — catalog audit: four text-size regressions fixed, live listings checked
+
+- **Trigger:** the Godot catalog audit (`docs/qa/godot-catalog-audit-2026-11-29.md` in the main checkout) failed U2 for Battleship Harbor, Numberlink Paths, Star Atlas and Word Ladder Lane.
+- **Cause:** the earlier 16 px pass grepped `font_size` overrides only; sizes 12–15 passed through `_label()`/`_text()` helpers, the Battleship cell font (14) and the Star Atlas motion switch (15, copied by the new Sound and Vibration switches) were missed.
+- **Fix:** all raised to 16. New `tests/test_text_size.gd` in all 33 games loads the real main scene at 390×844 and fails on any Label, button, text field or rich text under 16 px or a horizontal scroll bar. It fails on the old Star Atlas source (seven controls at 12–15 px) and passes 33/33 now; the four games' full suites pass.
+- **Build 6:** the four games were rebuilt before any build-6 upload landed (Apple daily cap), so the uploaded build 6 carries the fix.
+- **Live listings vs binaries (App Store API, 2026-11-29):** 33/33 apps are 1.0.0 WAITING_FOR_REVIEW on build 4. No live listing mentions 60 levels; the only counts (Kakuro Compass and Quiet Camp, 8 boards) match build 4 (`COUNT = 8` at 11cc092a). The 60-level copy goes live only with 1.0.1 and build 6.
+- **Still open from the audit:** physical-iPhone recording for Apple, VoiceOver/TalkBack, save under interruption, native translation review, title-level launch metrics and a reporting dry run, playtests with adults 40+ (start with Kakuro Compass and Good Eye).
+
+### 2026-11-29 update — QA improvement pass across all 33 Godot games (r2 audit)
+
+- **Trigger:** founder goal "improve all games to make qa audit score max then commit push", after the first catalog audit held sign-off for all 33 games.
+- **Done (source + headless tests):** two-press hints, today's board with a forgiving streak, milestone badges, Larger text and High contrast switches, contrast/size/touch/undo/duplicate tests, colour-plus-shape cues, design-doc sections (promise, loop, level plan, runway, events), word-reuse caps in the word-game generators, release checks, asset register, icon sheet and a launch measurement plan. Real bugs fixed on the way: white text on switches that are on (8 games), 31-pt switches (5 games), layout overflow at some phone widths (4 games), Shikaku Garden undo removing the wrong rectangle, Number Pyramid showing 0 for empty stones, a duplicate word set in Word Search Shores.
+- **Evidence:** `docs/qa/test-run-2026-11-29.md` — 33/33 games clean, 561/561 Godot test files; 162 Python tests; `qa_checks.py` 33/33; `check_i18n.py` 2508 files, 0 problems.
+- **Score (r2):** 44/99 checks pass on source, 8 pass in code pending a device check, 7 partly met, 7 fail, 32 need people, devices or the owner. Details: `docs/qa/godot-catalog-audit-2026-11-29-r2.md`.
+- **Still open:** level plans (teach one rule first, breathers, 10-hour runway — estimated 1–8.4 h per game), Apple's device recording, native translation review, in-game localization, playtests with adults 40+, VoiceOver/TalkBack, device timings, Apple 4.3 portfolio review, owner declarations, and an App Store Connect key with analytics access.
+- **Build 6:** the upload loop was paused before any build-6 upload landed, because the binaries predate this pass; all 33 games must be rebuilt before uploading.
+
+### 2026-11-29 update — breather boards in all 33 games (QA L6)
+
+- Each game's 60 boards are reordered (content and names unchanged) so boards 9, 18, 27, 36, 45 and 54 (±1) are easier than the four before and the one after, using a solver-effort score where one exists; board 1 is among the three easiest. Several games got a new, easier board 1 (e.g. Kakuro Compass, Cage Hearth, Futoshiki Terrace).
+- Side effects worth knowing: Bridge Isles now opens with single bridges only and Cage Hearth introduces operators gradually (partial L5); Shikaku Garden's size bands now ascend; Vowel Garden's four reuse-capped phrases now actually ship (its generator only printed before); Takuzu Lab and Word Ladder Lane dips are small; Word Search Shores checks within direction tiers.
+- Evidence: `tests/test_breathers.gd` in every game; full run 33/33 games, 561/561 test files. Board order changes are safe because no build with these boards has been released (1.0 build 4 has 6-12 boards).
+- Audit r2 now 45/99 pass on source; L5, L7, G6 remain for a level-design round.
+
+### 2026-11-29 update — level-design round in all 33 games (QA L5, G6, L7)
+
+- Every game was rebuilt from its generator with 84–200 boards (4,474 in all; Hitori Grove stops at 84, the largest count its board pool supports with ideas at most 12 boards apart). Each board is solver-checked for one solution and checked for duplicates under the game's symmetries; word games keep the reuse cap of 3 and drop slang and loaded words.
+- Ideas are derived from board data (`scripts/level_plan.gd`): rules, solving techniques a board needs (found by removing a technique and seeing the solver fail), sizes and clue types. Board 1 uses the core only; each board adds at most one new idea; ideas arrive at most 12 boards apart, to within 12 boards of the end (`tests/test_level_plan.gd`). Breathers stay at every ninth board.
+- Runway (L7) is an estimate (boards × unmeasured minutes per board): 25 games reach about 10 hours; six fall 0.1–1.7 h short; Good Eye (6.7 h) and Odd Bloom (3.3 h) lean on endless Practice. What would change this: timed first solves from adults 40+ — if real solve times are shorter than the estimates, every runway figure falls.
+- Nurikabe Bay and Ripple Rooms needed manual schedules: Nurikabe's search could not fit nine ideas around two pinned size bands, and seven-room Ripple Rooms layouts almost never have a unique solution, so that idea became "three or more four-square rooms".
+- Store copy: en-US and all 76 translations carry the new counts (digits by script; numbers spelled in words by translation workers). All 33 Apple 1.0 submissions are still waiting for review with the earlier 60-board binaries; the new boards ship in the next build (1.0.1).
+- Evidence: full run 33/33 games, 596/596 test files (`docs/qa/test-run-2026-11-29.md`). Audit r2 now 47/99 pass on source, 8 partly met (L7 added), 3 fail (R2, Z3, Z4).
+
+### 2026-11-30 update — QA pass 2: today's board kept, themed chapters, fresh boards (G7, L9, L8)
+
+- Today's board now survives closing the app in all 33 games: `scripts/daily_board.gd` (shared) keeps the daily copy, its date and whether it was open, apart from the journey save; the game reopens it on launch only for the same date and only after its own save validation. `tests/test_daily_resume.gd` frees and reloads the real scene to prove it. G7 still needs real board timings.
+- Every game groups its boards into chapters of 10 with names from its own world, in order (e.g. Sliding Tiles runs from Pine Shavings to Finished Chest; Odd Bloom from Seed Packets to Snowdrop Morning). Generic copied names were replaced. The chapter line shows on journey boards only; finishing a chapter adds "Chapter complete" to the solve message.
+- Every generator has `--fresh SEED --count N`: 33/33 made 20 boards that pass the generator's own checks, none equal to a shipped board (`docs/qa/fresh-levels-2026-11-30.md`). Limits kept honest: Vowel Garden's fresh phrases are recombinations that need editing, Nonogram's fresh pictures need art review, and several games need hand-written names for new boards — so L8 stays partly met.
+- A shared test leak was fixed: the random-tap UI sweep can open today's board, so it now clears the daily file before and after.
+- Evidence: full run 33/33 games, 695/695 test files. Audit r2: 48 pass, 9 pass in code pending a device check, 6 partly met, 3 fail.
+
+### 2026-11-30 — retention targets for the 33 Godot titles, recorded before any data (QA E3)
+
+No title is live yet, so these are written before data arrives, as `AGENTS.md` requires. They are studio experiment thresholds (checklist §19), not industry benchmarks or forecasts. Full method: `docs/qa/launch-measurement-plan-2026-11-29.md`.
+
+| Measure (per title, mature weekly cohort ≥ 100 installers) | Keep | Hit |
+|---|---|---|
+| D1 retention | ≥ 35% | ≥ 40% |
+| D7 retention | ≥ 15% | ≥ 20% |
+| D30 retention (Android D30; iOS D28, labelled) | ≥ 6% | ≥ 10% |
+| Crash-free users | ≥ 99.5% | — |
+| Store rating | ≥ 4.5 | — |
+
+- **Stop rule:** below "keep" on D7 for two mature cohorts → stop new content for that title and record why here.
+- **Hit rule:** at or above "hit" on D1, D7 and D30 → candidate for more content, a store experiment and localization review.
+- **Organic goal (experiment):** 1,000 non-branded organic installs per title within 60 days of release.
+- **Review dates:** first review 14 days after the first title goes live (installs, crashes, ratings only); first retention decision 45 days after release; then monthly.
+- **What would change these:** none until real cohorts arrive; thresholds change only by a new dated entry here, never after looking at a cohort.
+
+### 2026-11-30 update — in-game text in string tables, one coherent style (QA Z4, A1, A6, C1, E3)
+
+- Every game keeps its UI text in `i18n/strings.csv` (English keys, 74–113 per game), registered as a translation; formatted strings go through `tr()`, plurals use separate singular and plural keys (several "1 squares"-style slips are fixed), and colour or effect decisions read rule codes instead of English text. The shared helpers (daily status, badges, hint notes, toggles) translate their lines too, and the Sound/Vibration toggles no longer find their anchor by the English word "motion".
+- `tests/test_pseudo_locale.gd` (shared) loads the real scene with every string 30% longer and marked, normal and with Larger text, and fails on untranslated UI text, anything past the screen edge or buttons under 44 pt. Several games' button rows now wrap. No real translation ships yet: in-game localization waits for reviewed translations (Z3), because machine-only text in the game would be worse than English.
+- Style (A1): every game sets a system sans project font (San Francisco on iOS, Roboto on Android) instead of Godot's built-in face, and every colour in its scripts is a DESIGN.md token. Code copied from other games' modes was removed from 12 `main.gd` files (about 1,100 lines); tests pass unchanged. Renzoku Meadow now plays the solve burst like the others (A6).
+- Re-scored C1 and E3 to pass: each DESIGN.md states the promise and the band to test; retention targets are recorded above before any data.
+- Evidence: 33/33 games, 728/728 test files; `z4_scan.py` and `a1_scan.py` clean for all 33. Audit r2: 50 pass, 12 pass in code pending a device check, 2 partly met, 2 fail.
+
+### 2026-11-30 update — fresh boards come with hand-made content (QA L8)
+
+- Every generator's `--fresh` mode now names new boards from a hand-written reserve list (60–77 names per game; Word Ladder Lane keeps its "START to GOAL" names). Vowel Garden draws from 45 authored everyday phrases and Nonogram Canvas from 32 hand-drawn pictures instead of recombining or altering shipped content. All 33 generators make 24 verified boards for any seed, more than the 20 a month the checklist asks for, with shipped boards unchanged.
+- A person should still read each batch before it ships: the checks prove a unique answer and the word rules, not that a phrase or picture is pleasant.
+- Audit r2: 51 pass, 12 pass in code pending a device check, 1 partly met (L7: needs measured solve times), 2 fail (R2, Z3).
+
+### 2026-11-30 update — screens, solve reward and monkey test; build 8 (1.0.1) to the stores (QA U1, U5, A1, A2, X1, Z4, A6, T3)
+
+- Screen review on the real phone canvases, in grayscale, with Larger text and in a 30%-longer pseudo-locale, plus each game on an iPhone 16 Pro simulator: U1, U5, A1, A2, X1 and Z4 pass (`docs/qa/screen-review-2026-11-30.md`). It found that every build opened on Godot's default logo (engine boot splash and the iOS launch storyboard); launch now shows the game's own background colour, fixed in build 8.
+- A6: board 1 solved by hints in all 33 games, frames show the burst and each game's reveal and settle by 1.5 s. The first capture's solved check was too loose (help text saying "complete"); tightened and all 33 re-captured.
+- T3: 30 minutes of random taps per game on the real scene, about 180,000–260,000 actions each with a restart every 2,000: 33/33 with 0 crashes and 0 script errors (`docs/qa/monkey-2026-11-30.md`). Store vitals after launch are the other half.
+- Releases (owner-approved): version 1.0.1, build 8, uploaded to App Store Connect for all 33; Apple 1.0.0 is still waiting for review, so build 8 is attached to 1.0.1 only after that. Google Play: build 8 sent to production review for the 14 apps that exist in Play Console; the other 19 (Numberlink Paths through Word Square Studio) have no Play Console app yet and must be created by the owner before the API can upload.
+- Audit r2: 58 of 98 pass, 4 pass in code pending a phone or players (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 need people, devices or the owner, 1 N/A. Correction: the checklist has 98 checks, not 99, and the earlier "51 pass" counted one more than its list held (50).
+
 ## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
 
 **Decision:** prototype. Build ten standalone Godot 4.7.2 sliding-merge games, each with one rule that defeats the park-in-a-corner strategy. Spec and trademark scrub: `docs/ideas/merge-grid-variants-2026-11-29.md`.

@@ -135,9 +135,11 @@ static func complete(level: Dictionary, entries: Array) -> bool:
             return false
     return true
 
-static func status(level: Dictionary, entries: Array) -> String:
+## Language-free state of the drawing: "solved", "too_many_sides", "branches" or "open".
+## The status text and the conflict cue both follow from this code.
+static func verdict(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "One closed loop, every visible clue satisfied."
+        return "solved"
     var graph: Array = edge_vertices(level)
     for cell in range(cell_count(level)):
         var clue: int = int(level["clues"][cell])
@@ -147,11 +149,29 @@ static func status(level: Dictionary, entries: Array) -> String:
         for edge in cell_edges(level, cell):
             count += int(entries[edge])
         if count > clue:
-            return "A square has more sides than its clue allows."
+            return "too_many_sides"
     for vertex in range(vertex_count(level)):
         if degree(entries, vertex, graph) > 2:
-            return "The line branches. A loop cannot branch."
-    return "Select a square, then tap a side to draw or erase it."
+            return "branches"
+    return "open"
+
+## True when a clue or a corner already breaks the rules (the two conflict messages).
+static func conflict(level: Dictionary, entries: Array) -> bool:
+    var code: String = verdict(level, entries)
+    return code == "too_many_sides" or code == "branches"
+
+static func status(level: Dictionary, entries: Array) -> String:
+    var code: String = verdict(level, entries)
+    if code == "solved":
+        return _t("One closed loop, every visible clue satisfied.")
+    if code == "too_many_sides":
+        return _t("A square has more sides than its clue allows.")
+    if code == "branches":
+        return _t("The line branches. A loop cannot branch.")
+    return _t("Select a square, then tap a side to draw or erase it.")
+
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 ## Counts loops that satisfy every visible clue, stopping at `limit`. Sides are
 ## decided in graph order; each square's count and each corner's degree prune

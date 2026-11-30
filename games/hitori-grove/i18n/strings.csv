@@ -1,0 +1,77 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+HITORI GROVE / QUIET INK,HITORI GROVE / QUIET INK
+Leave only one of each.,Leave only one of each.
+"Shade repeated numbers, but never two touching sides. Unshaded squares must stay connected. Tap: shade → keep mark → plain.","Shade repeated numbers, but never two touching sides. Unshaded squares must stay connected. Tap: shade → keep mark → plain."
+Undo,Undo
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next puzzle,Next puzzle
+Copy challenge,Copy challenge
+Reduce motion,Reduce motion
+"Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty.","Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty."
+First press shows where to look. Press again to shade one square.,First press shows where to look. Press again to shade one square.
+ROUND %d OF %d   •   %s,ROUND %d OF %d   •   %s
+TODAY'S BOARD   •   %s,TODAY'S BOARD   •   %s
+KEEP,KEEP
+shaded,shaded
+marked keep,marked keep
+unmarked,unmarked
+"Row %d, column %d, number %d, %s","Row %d, column %d, number %d, %s"
+%d shaded squares,%d shaded squares
+Hitori Grove: can you solve round %d?,Hitori Grove: can you solve round %d?
+Challenge text copied where clipboard access is allowed.,Challenge text copied where clipboard access is allowed.
+This square should stay white. Tap it to change it.,This square should stay white. Tap it to change it.
+This square should be shaded. Tap it to change it.,This square should be shaded. Tap it to change it.
+Every shaded square is in place.,Every shaded square is in place.
+"Look at %s: a repeated %d here must be shaded, because its other copies are already white. Tap Hint again to see the square.","Look at %s: a repeated %d here must be shaded, because its other copies are already white. Tap Hint again to see the square."
+Look at %s: one square still to shade. Tap Hint again to see one.,Look at %s: one square still to shade. Tap Hint again to see one.
+Look at %s: %d squares still to shade. Tap Hint again to see one.,Look at %s: %d squares still to shade. Tap Hint again to see one.
+row %d,row %d
+column %d,column %d
+"Row %d, column %d is shaded.","Row %d, column %d is shaded."
+Every white row and column is unique; the white area connects.,Every white row and column is unique; the white area connects.
+Two shaded squares share a side. Remove one.,Two shaded squares share a side. Remove one.
+The remaining white squares must stay connected.,The remaining white squares must stay connected.
+Shade duplicate numbers; keep white numbers unique and connected.,Shade duplicate numbers; keep white numbers unique and connected.
+Dawn Grove,Dawn Grove
+Morning Glade,Morning Glade
+Birch Hollow,Birch Hollow
+Summer Canopy,Summer Canopy
+Golden Hour,Golden Hour
+Autumn Woods,Autumn Woods
+Late Harvest,Late Harvest
+Evening Glen,Evening Glen
+Quiet Night,Quiet Night

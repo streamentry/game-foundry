@@ -2,6 +2,7 @@ extends SceneTree
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Hints = preload("res://scripts/hints.gd")
 var count: int = 0
 var errors: int = 0
 
@@ -38,14 +39,14 @@ func _run() -> void:
     expect(app.state["entries"][0] == 0, "undo removes bridge")
     expect(app.hint_button.custom_minimum_size.y >= 48, "hint button is large enough")
     var hint_before: Array = app.state["entries"].duplicate()
+    var expected_hint: Dictionary = Hints.next_hint(app.level, app.state["entries"], Factory.reference_bridges(0))
     app._hint()
-    expect(app.state["entries"] == hint_before, "hint leaves bridges unchanged")
-    expect(app.feedback.text.begins_with("Hint:"), "hint explains the next counting step")
-    var hint_now: Dictionary = Rules.hint(app.level, app.state["entries"])
-    if int(hint_now["edge"]) >= 0:
-        expect(app.board.hint_edge == int(hint_now["edge"]), "hint highlights the suggested bridge")
-    else:
-        expect(app.board.hint_edge == -1, "no bridge highlight without a counting step")
+    expect(app.state["entries"] == hint_before, "first hint press leaves bridges unchanged")
+    expect(not str(expected_hint["text"]).is_empty() and app.feedback.text == str(expected_hint["text"]),
+        "first hint press shows the counting hint's own text")
+    var marked: Array = expected_hint["cells"]
+    expect(app.board.hint_edge == (int(marked[0]) if not marked.is_empty() else -1),
+        "hint draws its dotted line on the pair it names")
     app._select_island(0)
     expect(app.board.hint_edge == -1, "choosing an island clears the hint")
     app._select_island(0)
@@ -63,7 +64,7 @@ func _run() -> void:
     expect(str(app.island_buttons[0].accessibility_description).contains("finished"),
         "solved island button announces finished")
     expect(not app.next_button.disabled, "connected solution unlocks next")
-    expect(app.journey_label.text == "Harbors charted: 1 of 60", "journey line counts the solved harbor")
+    expect(app.journey_label.text == "Harbors charted: 1 of %d" % Factory.COUNT, "journey line counts the solved harbor")
 
     app._next()
     await process_frame

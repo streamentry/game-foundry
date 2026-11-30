@@ -3,6 +3,7 @@ extends SceneTree
 const Motion = preload("res://scripts/motion.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 var count: int = 0
 var failures: int = 0
 
@@ -16,6 +17,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _cleanup() -> void:
+	DailyBoard.clear_all()
 	for suffix in ["", ".tmp"]:
 		if FileAccess.file_exists(Progress.FILE_PATH + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH + suffix))

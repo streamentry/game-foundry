@@ -4,5 +4,5 @@
  "subtitle": "Troba la flor diferent",
  "keywords": "flor,patró,visual,lògica,trobar diferències,trencaclosques",
  "short_description": "Troba la flor amb una estructura diferent.",
- "description": "Troba l'única flor original amb una estructura diferent de les altres. Els taulers creixen de 6 a 16 flors al llarg de 60 rondes deterministes. Toca per triar, revisita rondes anteriors, reprodueix un patró i desa el progrés en aquest dispositiu. No hi ha temporitzador, penalització de puntuació ni ratxa obligada."
+ "description": "Troba l'única flor original amb una estructura diferent de les altres. Els taulers creixen de 6 a 25 flors al llarg de 200 rondes deterministes. Toca per triar, revisita rondes anteriors, reprodueix un patró i desa el progrés en aquest dispositiu. No hi ha temporitzador, penalització de puntuació ni ratxa obligada."
 }

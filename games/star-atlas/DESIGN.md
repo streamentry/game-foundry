@@ -103,7 +103,7 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. **Sound:** none.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** cell accessibility names state row, column, region and star/dot/empty; cells 44 px or larger; focus ring on all controls; status always in words; contrast ratios above; reduce-motion toggle; no timers.
 - **Icon:** deep navy night sky gradient, pale-gold stars, thick gold region outlines around cell groups. The in-game palette uses the same navy and gold family; the in-game outlines are thicker than the icon's to read at phone size.
 - **Screenshots:** capture a 5x5 board mid-play with two stars placed and one region swept, and a solved board. Real device capture still pending.
@@ -118,3 +118,121 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 6. Conflict shake fires only when a placed star breaks the rules, and the status text names it.
 7. Layout fits 414 x 896 and scrolls on short heights; no clipped labels at larger text.
 8. Keyboard focus ring visible on every control.
+
+## Sound and haptics
+
+- **Voice:** glass bell in C♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Star Atlas gives an adult who likes quiet logic a calm, honest constellation to map, with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 5 to 8 squares a side, letters mark the regions
+        |
+        v
+decide: which row, column and region can take a star without touching one?
+        |
+        v
+act: tap a square (Star -> Dot -> Blank), or Hint, Undo, Restart
+        |
+        v
+feedback: a clashing star shakes and the status line names the clash;
+          a region that gets its star sweeps gold; a placed star twinkles
+        |
+        v
+solve: one star per row, column and region, none touching  --> sweep, celebration
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+One hundred authored boards, read from `scripts/level_factory.gd` (round N = 100, see `tools/levelgen/star-atlas.py`). The only rules are one star per row, column and region, and no touching, and they never change. Each board has exactly one solution (checked by `tests/test_levels.gd`).
+
+| Boards | Size | Smallest region (cells) | Largest region (cells) | What is new |
+| --- | --- | --- | --- | --- |
+| 1–18 | 5×5 | 2 | 9 | Board 1 is the bare board (no idea beyond its size). Two originals (North Lights, Driftwood) sit in this band. |
+| 19–50 | 6×6 | 2 | 11 | 6×6 first appears at board 19. |
+| 51–80 | 7×7 | 3 | 19 | 7×7 first appears at board 51; no 2-square regions from here. |
+| 81–100 | 8×8 | 3 | 25 | 8×8 first appears at board 81 (the largest board). A 9×9 board is not used: 9 cells a side in the 378 pt board width gives cells of at most 42 pt even with no gaps, below the 44 pt touch target. |
+
+**Ideas.** An idea is a board size or a shape a region has. `ideas_in()` in `scripts/level_plan.gd` reads each board's ideas from its data alone (the generator's `ideas()` mirrors it). `IDEA_NAMES` gives the plain description of each tag.
+
+| Board | Idea arrives | Plain description |
+| --- | --- | --- |
+| 1 | size5 | the 5×5 board, the core rule alone |
+| 2 | tiny | a region of two squares |
+| 10 | edge | a region lying only along the outer border |
+| 19 | size6 | the 6×6 board |
+| 29 | bar | a straight region of three or more squares in one row or column |
+| 40 | l_shape | an L-shaped region of three squares |
+| 51 | size7 | the 7×7 board |
+| 60 | inland | a region that does not touch the border |
+| 70 | large | a region of at least twice the board's side in squares |
+| 81 | size8 | the 8×8 board |
+| 90 | t_shape | a T-shaped region of four squares |
+
+- **Rules checked by `tests/test_level_plan.gd`:** board 1 has the fewest ideas; each board adds at most one idea not seen before; the gap between arrivals is at most 12 (largest gap here: 11, boards 29 to 40, 40 to 51, 70 to 81); the last arrival (board 90) is at or after board 88; every idea has a name. The test also checks that the two boards after each arrival use that idea again.
+- **Introduce → test → combine:** each idea arrives on an easy board of its band, the next two boards use it again (test), and from board 10 on, 85 boards combine two or more of the non-size ideas.
+- **Unused idea:** `block` (a 2×2 region) is named in `IDEA_NAMES` but not in the plan, so no board uses it.
+- **Difficulty score:** the number of search nodes a row-by-row solver visits over the whole board (each legal star placement tried, one star per row, column and region, no touching; no early stop). It is a pure function of the board. `tools/levelgen/star-atlas.py` `difficulty()` and `tests/test_breathers.gd` compute the same count. It is measured solver effort, not a played-time measure.
+- **Floor:** board 1 is the bare 5×5 board with score 23. Generated boards score at least 23, so board 1 is among the three easiest. The originals (scores 26 and 34) are the only exceptions and are not below 23.
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99. Each scores below the mean of the four boards before it and below the board after it. Scores at the breathers: 9 = 23 (before-mean 30.5, after 34), 18 = 23 (34.8, 40), 27 = 37 (58.2, 67), 36 = 36 (82.2, 91), 45 = 35 (108.0, 121), 54 = 63 (114.5, 181), 63 = 64 (223.2, 271), 72 = 24 (352.2, 404), 81 = 91 (520.2, 300), 90 = 57 (626.2, 876), 99 = 76 (1522.5, 2297). `tests/test_breathers.gd` checks board 1 is among the 3 easiest and a breather exists in each window 8–10, 17–19, …, 98–100 (eleven windows).
+- **Schedule and order:** `schedule()` in the generator places boards 1 to 100 in one pass: at arrival boards it chooses from boards that add exactly the planned idea, at other boards it uses only ideas already seen, breathers take the easiest eligible board of their band, and the rest follow a difficulty ramp within their band. `verify()` asserts the plan, the breathers and the uniqueness rules, so `--write` fails if any rule breaks.
+- **Reorder note:** this changed which board sits at each number, and board 1 is no longer North Lights. Saved progress and badges keyed by board number now point at different boards for anyone who played an earlier build.
+- **Names:** 100 names for the 98 generated boards, plus North Lights and Driftwood. All distinct (checked by `verify()` and `tests/test_levels.gd`), 8 to 13 characters, drawn from sky, water and weather words.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 5×5 | 18 | 3 | 54 min |
+| 6×6 | 32 | 5 | 160 min |
+| 7×7 | 30 | 7 | 210 min |
+| 8×8 | 20 | 9 | 180 min |
+| **Total** | **100** | | **604 min ≈ 10.1 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets it:** 604 minutes at these estimates. At 15 minutes a day, the 100 boards last about 40 days. Today's board draws from the same 100, so it adds no new content.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first, otherwise the region with the fewest squares that can still hold its star is highlighted and named. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/star-atlas.py --fresh SEED [--count 20]` makes new one-star boards from SEED, sizes 5, 6, 7 and 8 in turn, with the same builder and checks as shipped boards: connected regions of the minimum size, exactly one solution, no symmetric duplicate of a shipped board, unique titles. It never writes into `games/`; `--out PATH` writes the boards as JSON to a path you give. Result line, seed 20261201: `FRESH star-atlas seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.3`. Fresh titles pair the first and second words of the existing names, so no new hand-written content is needed.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` once per solve; the solved branch of `_refresh()` shows it. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

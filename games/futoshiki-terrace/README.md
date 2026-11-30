@@ -6,7 +6,7 @@
 
 Fill a 4×4 Latin grid using 1–4 exactly once in each row and column, while satisfying directional inequalities.
 
-**Controls:** Tap an editable number cell, then one of four large digit buttons. Undo, Erase, Restart and Next are visible. There are **sixty reproducible 4×4 boards**, ramping from three givens to none, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
+**Controls:** Tap an editable number cell, then one of four large digit buttons. Undo, Erase, Restart and Next are visible. There are **one hundred reproducible 4×4 boards**, adding one new rule at a time and getting harder, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
 
 ## Run and test
 

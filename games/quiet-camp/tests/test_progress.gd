@@ -25,7 +25,7 @@ func _initialize() -> void:
     var state: Dictionary = Progress.fresh()
     expect(state["level"] == 0 and state["unlocked"] == 1, "first clearing is immediately playable")
     expect(not Progress.can_advance(state), "no skip of unsolved first clearing")
-    expect(not Progress.cycle(state, 4), "fixed tree may not be edited")
+    expect(not Progress.cycle(state, 12), "fixed tree may not be edited")
     expect(not Progress.cycle(state, -1), "out-of-bounds cell rejected")
     var first_tent: int = int(Factory.reference_tents(0)[0])
     expect(Progress.cycle(state, first_tent), "empty space accepts tent")

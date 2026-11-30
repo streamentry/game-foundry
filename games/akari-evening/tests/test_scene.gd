@@ -82,7 +82,7 @@ func _run()->void:
             app._undo()
             if app.state["entries"]!=prior:undo_failures+=1
     expect(undo_failures==0,"300 random taps each undo back to the exact prior state")
-    app._show_hint()
+    app._hint()
     expect(not app.hint_text.is_empty(),"Hint explains a deduction or says none is visible")
     app._tap(open_cells[0])
     expect(app.hint_text.is_empty() and app.hint_cell==-1,"any move clears the hint")

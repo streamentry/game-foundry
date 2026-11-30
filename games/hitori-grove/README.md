@@ -6,7 +6,7 @@
 
 Shade repeated numbers, ensuring no horizontally or vertically adjacent shaded squares and one connected group of unshaded squares.
 
-**Controls:** Tap a numbered cell to cycle Shade → Keep note → Unmarked; Undo and Restart are always available. There are **60 reproducible boards**, from 4×4 up to 7×7, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
+**Controls:** Tap a numbered cell to cycle Shade → Keep note → Unmarked; Undo and Restart are always available. There are **84 reproducible boards**, from 4×4 up to 7×7, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
 
 ## Run and test
 

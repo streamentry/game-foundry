@@ -106,12 +106,12 @@ static func status(level: Dictionary, entries: Array) -> String:
     var n: int = side(level)
     var chosen: Array = stars(entries)
     if complete(level, entries):
-        return "%d stars, one per row, column and region. Beautiful." % n
+        return str(TranslationServer.translate("%d stars, one per row, column and region. Beautiful.")) % n
     if chosen.size() > n:
-        return "There are too many stars. Only %d are needed." % n
+        return str(TranslationServer.translate("There are too many stars. Only %d are needed.")) % n
     if not _valid_set(level, chosen):
-        return "Check: no touching stars, or two in one row, column or region."
-    return "%d of %d stars. Every lettered region needs exactly one." % [chosen.size(), n]
+        return str(TranslationServer.translate("Check: no touching stars, or two in one row, column or region."))
+    return str(TranslationServer.translate("%d of %d stars. Every lettered region needs exactly one.")) % [chosen.size(), n]
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

@@ -2,11 +2,18 @@ extends Control
 ## Bridge Isles: touch two named islands to cycle their shared bridges.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const HarborBoard = preload("res://scripts/harbor_board.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#F3EFE2")
 const SURFACE = Color("#FFFCF3")
@@ -30,15 +37,26 @@ var state: Dictionary = {}
 var level: Dictionary = {}
 var history: Array = []
 var selected_node: int = -1
+## The saved journey while today's board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Date key and index of today's board while it is open; -1 and "" otherwise.
+var daily_key: String = ""
+var daily_index: int = -1
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 var board
 var heading: Label
+var chapter_label: Label
+var badge_label: Label
 var feedback: Label
 var progress_label: Label
 var journey_label: Label
-var milestone_note: String = ""
 var island_buttons: Array = []
 var next_button: Button
 var prev_button: Button
+var daily_button: Button
+var daily_label: Label
 var undo_button: Button
 var hint_button: Button
 var reduced_check: CheckButton
@@ -54,6 +72,8 @@ func _ready() -> void:
     _build_ui()
     reduced_check.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()
 
 func _query_level() -> int:
     if not OS.has_feature("web"):
@@ -127,6 +147,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -141,8 +162,12 @@ func _build_ui() -> void:
     column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
     journey_label = _label("", 16, INK_MUTED)
     column.add_child(journey_label)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     board = HarborBoard.new()
     board.custom_minimum_size = Vector2(0, 340)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -155,22 +180,22 @@ func _build_ui() -> void:
     feedback = _label("", 16)
     column.add_child(feedback)
     column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
-    var island_grid := GridContainer.new()
-    island_grid.columns = 4
+    var island_grid := HFlowContainer.new()
     island_grid.add_theme_constant_override("h_separation", 8)
     island_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(island_grid)
     for i in range(8):
-        var item := _button("Island " + char(65 + i), _select_island.bind(i))
-        item.accessibility_name = "Choose island " + char(65 + i)
+        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
+        item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
         island_buttons.append(item)
         island_grid.add_child(item)
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
-    hint_button = _button("Hint", _hint)
-    actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to add one bridge."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
@@ -178,6 +203,11 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16)
+    column.add_child(daily_label)
     reduced_check = CheckButton.new()
     reduced_check.text = "Reduce motion"
     reduced_check.accessibility_name = "Reduce motion"
@@ -190,12 +220,13 @@ func _build_ui() -> void:
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
 
+
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     board.show_hint(-1)
     selected_node = -1
-    milestone_note = ""
     history.clear()
+    HintLog.reset_pending()
     for i in range(island_buttons.size()):
         island_buttons[i].visible = i < level["nodes"].size()
     _refresh()
@@ -211,7 +242,6 @@ func _select_island(index: int) -> void:
     if index < 0 or index >= level["nodes"].size():
         return
     board.show_hint(-1)
-    milestone_note = ""
     if selected_node < 0:
         selected_node = index
         motion.press(island_buttons[index])
@@ -231,23 +261,110 @@ func _select_island(index: int) -> void:
         motion.shake(island_buttons[a])
         motion.shake(island_buttons[index])
         return
+    _set_bridge(edge, (int(state["entries"][edge]) + 1) % 3)
+
+
+func _set_bridge(edge: int, next_value: int) -> bool:
     var before: Array = _matched_flags()
     var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 64:
         history.pop_front()
-    var next_value: int = (int(state["entries"][edge]) + 1) % 3
-    var solved_before: int = Progress.solved_count(state)
     if not Progress.update(state, edge, next_value):
         history.pop_back()
-        return
-    var m: int = Progress.milestone_between(solved_before, Progress.solved_count(state))
-    if m > 0:
-        milestone_note = "Milestone: all %d harbors charted." % Factory.COUNT if m == Factory.COUNT \
-            else "Milestone: %d harbors charted." % m
+        return false
+    if _in_daily():
+        # A daily solve never unlocks journey boards or charts a harbor.
+        state["unlocked"] = journey_state["unlocked"]
+        state["solved"] = journey_state.get("solved", [])
     _save()
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _refresh()
     _play_connection(edge, before, was_solved)
+    return true
+
+func _in_daily() -> bool:
+    return daily_index >= 0
+
+## Hint and streak key: the journey board number, or today's daily key.
+func _hint_key() -> String:
+    if _in_daily():
+        return Daily.level_key(daily_key)
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, play the shared board, and come back to the
+## same journey board. The button reads "Back to my boards" while the daily is open.
+func _toggle_daily() -> void:
+    if _in_daily():
+        DailyBoard.save(Daily.today(), false, state)
+        state = journey_state.duplicate(true)
+        journey_state = {}
+        daily_key = ""
+        daily_index = -1
+        solve_note = ""
+        _save()
+        _load_level()
+        return
+    journey_state = state.duplicate(true)
+    daily_key = Daily.today()
+    daily_index = Daily.index_for(daily_key, Factory.COUNT)
+    Progress.set_level(state, daily_index)
+    _resume_daily_entries()
+    DailyBoard.save(Daily.today(), true, state)
+    solve_note = ""
+    _load_level()
+
+## Restores today's saved entries when they belong to today's board and pass validation.
+## The journey's unlocked count stays as it is.
+func _resume_daily_entries() -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(saved.get("level", -1)) != daily_index or int(checked["level"]) != daily_index:
+        return
+    state["entries"] = checked["entries"]
+
+## Called once a board becomes solved (safe to call again: both records are idempotent).
+func _on_solved() -> void:
+    if _in_daily():
+        Daily.record_solve(daily_key)
+        return
+    var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var board_number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+        var done: String = TranslationServer.translate("Chapter complete: %s.") % Chapters.name_of(board_number)
+        line = done if line == "" else line + " " + done
+    if line != "":
+        solve_note = line
+
+
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var key: String = _hint_key()
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_bridges(index))
+    var action: String = HintLog.step(key, str(state["entries"]), hint)
+    if action == "reveal":
+        board.show_hint(-1)
+        selected_node = -1
+        _set_bridge(int(hint["cells"][0]), int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        island_buttons[int(hint["area"][0])].grab_focus()
+        return
+    # A nudge (or a mistake) draws a dotted line along the pair it names; nothing is changed.
+    var marked: Array = hint["cells"]
+    board.show_hint(int(marked[0]) if not marked.is_empty() else -1)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    var areas: Array = hint["area"]
+    for island in areas:
+        motion.pulse(island_buttons[int(island)], 0.08)
+    if not areas.is_empty():
+        island_buttons[int(areas[0])].grab_focus()
 
 func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
     var pair: Array = level["edges"][edge]
@@ -266,42 +383,37 @@ func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
 
 func _undo() -> void:
     board.show_hint(-1)
-    milestone_note = ""
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
     selected_node = -1
     _save()
+    if Rules.complete(level, state["entries"]):
+        _on_solved()
     _refresh()
 
-func _hint() -> void:
-    selected_node = -1
-    _refresh()
-    var result: Dictionary = Rules.hint(level, state["entries"])
-    board.show_hint(int(result["edge"]))
-    feedback.text = "Hint: " + str(result["text"])
-    feedback.add_theme_color_override("font_color", INK)
 
 func _restart() -> void:
     board.show_hint(-1)
-    milestone_note = ""
     var has_bridges: bool = false
     for value in state["entries"]:
         if int(value) != 0:
             has_bridges = true
             break
     if has_bridges:
+        # Restart is undoable: the cleared board goes onto the Undo history.
         history.append(state["entries"].duplicate())
         if history.size() > 64:
             history.pop_front()
     state["entries"] = Rules.blank(level)
     selected_node = -1
+    HintLog.reset_pending()
     _save()
     _refresh()
     motion.stagger_in(_island_cells())
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -309,7 +421,7 @@ func _next() -> void:
     motion.slide_swap(board, 1)
 
 func _previous() -> void:
-    if int(state["level"]) == 0:
+    if _in_daily() or int(state["level"]) == 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -334,7 +446,7 @@ func _matched_flags() -> Array:
     return flags
 
 func _refresh() -> void:
-    heading.text = "HARBOR %d OF %d  •  %s" % [
+    heading.text = TranslationServer.translate("HARBOR %d OF %d  •  %s") % [
         int(state["level"]) + 1, Factory.COUNT, level["name"]]
     var island_state: Array = Rules.island_states(level, state["entries"])
     board.show_level(level, state["entries"], selected_node, island_state)
@@ -343,28 +455,51 @@ func _refresh() -> void:
     for id in range(degrees.size()):
         if degrees[id] == level["clues"][id]:
             complete_numbers += 1
-        var description: String = "Required %d, currently %d bridges" % [
+        var description: String = TranslationServer.translate("Required %d, currently %d bridges") % [
             int(level["clues"][id]), int(degrees[id])]
+        if id == selected_node:
+            description = TranslationServer.translate("Required %d, currently %d bridges, selected") % [
+                int(level["clues"][id]), int(degrees[id])]
         if island_state[id] == "done":
-            description += ", finished"
+            description += str(TranslationServer.translate(", finished"))
         elif island_state[id] == "over":
-            description += ", too many bridges"
+            description += str(TranslationServer.translate(", too many bridges"))
         island_buttons[id].accessibility_description = description
-    progress_label.text = "%d of %d island totals matched" % [complete_numbers, level["nodes"].size()]
+    progress_label.text = TranslationServer.translate("%d of %d island totals matched") % [complete_numbers, level["nodes"].size()]
+    journey_label.text = str(TranslationServer.translate("Harbors charted: %d of %d")) % [Progress.solved_count(state), Factory.COUNT]
     var solved: bool = Rules.complete(level, state["entries"])
-    feedback.text = ("Island %s selected. Now choose its neighbor." % char(65 + selected_node)) \
+    feedback.text = (TranslationServer.translate("Island %s selected. Now choose its neighbor.") % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])
-    if solved and selected_node < 0 and milestone_note != "":
-        feedback.text = Rules.status(level, state["entries"]) + "\n" + milestone_note
+    if solved:
+        if HintLog.used(_hint_key()) > 0:
+            feedback.text += " " + HintLog.solved_note(_hint_key())
+        if solve_note != "":
+            feedback.text += " " + solve_note
+    else:
+        solve_note = ""
     feedback.add_theme_color_override("font_color", SUCCESS if solved and selected_node < 0 else INK)
-    journey_label.text = "Harbors charted: %d of %d" % [Progress.solved_count(state), Factory.COUNT]
+    var goals: Array[String] = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            goals.append(line)
+    badge_label.text = "  •  ".join(goals)
+    var in_daily: bool = _in_daily()
+    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    daily_button.text = "Back to my boards" if in_daily else "Today's board"
+    daily_button.accessibility_name = daily_button.text
+    daily_label.text = Daily.status_text(Daily.today())
     undo_button.disabled = history.is_empty()
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    hint_button.disabled = solved
+    next_button.disabled = in_daily or not Progress.can_advance(state)
+    prev_button.disabled = in_daily or int(state["level"]) == 0
 
 func _save() -> void:
-    if not Progress.save(state):
+    # While today's board is open, the journey copy is what gets saved.
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Bridge Isles could not save locally.")
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
 
 func _set_reduced_motion(on: bool) -> void:
     motion.reduced_motion = on
@@ -395,7 +530,7 @@ func _save_reduced_motion(on: bool) -> bool:
         ProjectSettings.globalize_path(SETTINGS_PATH)) == OK
 
 func _share() -> void:
-    var message: String = "Bridge Isles: solve harbor %d!" % (int(state["level"]) + 1)
+    var message: String = TranslationServer.translate("Bridge Isles: solve harbor %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

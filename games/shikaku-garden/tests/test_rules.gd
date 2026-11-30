@@ -29,6 +29,7 @@ func _initialize() -> void:
         fingerprints[fingerprint] = true
 
     var first: Dictionary = Factory.make(0)
+    var first_rect: Array = Factory.solution(0)[0]
     var active: Array = []
     expect(Rules.rect_from_corners(Vector2i(2, 3), Vector2i(0, 1)) == [1, 0, 3, 3],
         "opposite corners normalize to row/col/height/width")
@@ -36,12 +37,12 @@ func _initialize() -> void:
         "area mismatch rejected")
     expect(not Rules.place(first, active, [0, 0, 4, 4])["ok"],
         "rectangles with multiple clues rejected")
-    expect(Rules.place(first, active, [0, 0, 4, 1])["ok"], "first valid rectangle accepted")
-    expect(not Rules.place(first, active, [0, 0, 4, 1])["ok"], "overlap rejected")
+    expect(Rules.place(first, active, first_rect)["ok"], "first valid rectangle accepted")
+    expect(not Rules.place(first, active, first_rect)["ok"], "overlap rejected")
     expect(not Rules.place(first, active, [0, -1, 1, 4])["ok"], "out of range rejected")
     expect(active.size() == 1, "invalid placements do not mutate active board")
     expect(not Rules.complete(first, active), "partial coverage is not complete")
-    expect(not Rules.valid_placements(first, [[0, 0, 4, 1], [0, 0, 4, 1]]),
+    expect(not Rules.valid_placements(first, [first_rect, first_rect]),
         "overlap not accepted from saved JSON")
     print("Shikaku rules: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)

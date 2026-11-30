@@ -31,6 +31,8 @@ text on it reads well.
 | `success` | `#2F6018` | Solved status text (always with the words "solved" or a check) |
 | `error` | `#9E3E40` | Conflict status text and conflict icon |
 | `focus` | `#3F5A17` | 3 px focus ring on every control |
+| `chevron_ok` | `#1B3A0C` | Inequality chevron edge when satisfied |
+| `chevron_open` | `#6E5414` | Inequality chevron edge while still open |
 
 **Contrast (WCAG 2.x, computed):** `ink`/`surface` 13.67:1 · `ink`/`bg` 12.65:1 · `ink`/`surface_alt`
 10.63:1 · `accent_ink`/`accent` 7.82:1 · `error`/`surface` 6.29:1 · `success`/`bg` 6.67:1 ·
@@ -38,8 +40,8 @@ text on it reads well.
 
 **Color is never the only signal.** Selection has a 3 px border plus a fill change. A conflict shows the
 word "contradicts" in the status line and shakes the cell. A solved state shows "Every inequality and
-row/column is satisfied." Fixed clues are identified by their accessibility description and the
-disabled state, not only by tint.
+row/column is satisfied." Fixed clues are identified by a 2 px ink frame, their accessibility description and the
+disabled state, not only by tint. Chevron states differ by shape as well as colour (see §5).
 
 ## 3. Typography scale
 
@@ -68,11 +70,13 @@ Font: system default. Text scales with the system setting; no fixed-height text 
 ## 5. Components
 
 - **Board cell (editable):** `surface` fill, 1 px `#B5C3AC` border, radius 12 px. Digit in `ink` only. Each inequality is a
-  chevron centred in the gap between its two cells, pointing toward the smaller number: gold while
-  unknown, `success` when satisfied, `error` when broken (status text still states the conflict).
+  chevron centred in the gap between its two cells, pointing toward the smaller number. Three states, told apart by
+  shape as well as colour: solid gold while unknown; solid `success` with a pale centre line when satisfied; a
+  dashed `error` stroke when broken (status text still states the conflict).
   Cell tooltips and accessibility descriptions list the relations in words.
   - normal: as above · hover: unchanged fill with border `accent` · pressed: fill `pale` · focus: 3 px
-    `focus` ring · disabled (fixed): `surface_alt` fill, no border change, not tappable.
+    `focus` ring · disabled (fixed): `surface_alt` fill with a 2 px `ink` frame (the frame, not the tint, marks
+    a clue against a player digit), not tappable.
 - **Board cell (selected):** `pale` fill, 3 px `accent` border.
 - **Digit keypad (1 2 3 4):** primary buttons, `accent` fill, `accent_ink` text, radius 12 px,
   `shadow_size` 4 px, `shadow_color` black 12%. Hover `#2E4410`; pressed `#243610`; focus ring 3 px
@@ -121,7 +125,7 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. No vibration on any device.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** every control has a text label and an accessibility name; cells report
   "Fixed clue" or "Editable" with their value; touch targets at least 48 px; contrast pairs listed in §2;
@@ -142,3 +146,133 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 6. Focus ring visible on every button and on the reduce-motion switch when reached by keyboard or gamepad.
 7. Conflict and solved states identifiable from text alone (turn colour off mentally).
 8. Solving a board still unlocks the next level, and progress still saves.
+
+## Sound and haptics
+
+- **Voice:** kalimba in F major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Futoshiki Terrace gives an adult who enjoys deduction an untimed 4 × 4 inequality puzzle with one fair answer, and a board that says plainly when a rule is broken, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 4 × 4 squares, some numbers fixed, chevrons between related squares
+        |
+        v
+decide: which numbers can still go here, given the row, column and chevrons?
+        |
+        v
+act: tap a square, then 1–4 or Erase; or Hint, Undo, Restart
+        |
+        v
+feedback: a broken chevron turns dashed red and the status line says "contradicts";
+          a finished row or column sweeps gold; the inspector lists possible numbers
+        |
+        v
+solve: every row and column holds 1–4 once and every chevron holds  --> sweep, celebration
+        |
+        v
+next: Next (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+One hundred authored boards, read from `scripts/level_factory.gd`. Every board is 4 × 4. The rules never change: each row and column uses 1–4 once, and every inequality holds. Each board has one solution (checked by `tests/test_levels.gd`). The boards are generated in play order by `tools/levelgen/futoshiki-terrace.py` (`--write`), so the generator stays the source of truth: the idea schedule and the difficulty curve both follow the board numbers, with no reordering step. The 5 × 5 size is not offered: the rules and the board are fixed at 4 × 4.
+
+**Ideas (one at a time).** `scripts/level_plan.gd` computes the ideas a board uses (`ideas_in`) from its own givens and chevrons; `IDEA_NAMES` describes each. Board 1 uses one idea, a horizontal chevron, with 1–2 fixed numbers and no other clue type. After that, each board adds at most one idea not met before. Each introduced idea is used again on the next two boards (checked by the generator), then combined with earlier ideas.
+
+| Board | New idea | Used again on | What it adds |
+| --- | --- | --- | --- |
+| 1 (Copper Arch) | `chevron_h` | 2, 3 | a horizontal chevron (a < or > sign between two cells in a row) |
+| 8 (Gull Harbor) | `chevron_v` | 9, 10 | a vertical chevron (a < or > sign between two cells in a column) |
+| 16 (Larkspur Row) | `corner_given` | 17, 18 | a fixed number in a corner square |
+| 24 (Crow Bridge) | `few_chevrons` | 25, 26 | five or fewer chevrons on the board |
+| 32 (Maple Crossing) | `chain` | 33, 34 | two chevrons in a chain (x < m < z, or x > m > z) |
+| 40 (Garnet Yard) | `more_givens` | 41, 42 | three or more fixed numbers |
+| 52 (Pebble Lane) | `forced_end` | 53, 54 | a chevron that forces a 1 or a 4 from a neighbouring fixed number |
+| 64 (Dapple Lane) | `no_givens` | 65, 66 | no fixed numbers at all |
+| 76 (Pippin Lane) | `boxed_cell` | 77, 78 | a middle square with a chevron on all four sides |
+| 88 (Hazel Rise) | `many_chevrons` | 89, 90 | ten or more chevrons on the board |
+
+The ten ideas are a horizontal and a vertical chevron, a fixed number in a corner, fewer or more chevrons, a chain of two chevrons, three or more fixed numbers, a chevron that forces a 1 or a 4 from a neighbouring fixed number, no fixed numbers, and a middle square with chevrons on all four sides. Each new idea arrives within 12 boards of the last (gaps of 7 to 12), and the last one arrives at board 88, so ideas keep coming to the end. Rules and the solver are unchanged; no new rule was added.
+
+**Difficulty score (solver effort).** `effort(level)` counts the search nodes of a backtracking solver over the whole board: cells in row-major order, digits 1 to 4 tried in order, every try counted (including tries rejected by a given, a repeated digit in the row or column, or an inequality whose other end is already filled). It stops only when the search ends, so it measures effort, not a clue count. `tests/test_breathers.gd` computes the same score in GDScript and prints it. The generator picks, for each board, the unseen candidate whose score is nearest a smooth curve from about 200 (board 1 near 115) to about 3,000 (board 100), so the scores rise with the board number.
+
+**Order rules.** Board 1 is among the 3 easiest: its score is 140, and the other two of the three easiest are boards 18 and 9 (scores 208 and 212). Boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 are breathers: each scores below the average of the 4 boards before it and below the board after it, so each window (8–10, 17–19, …, 98–100) holds one.
+
+**Breathers** (scores from `effort`):
+
+| Breather board | Score | Average of 4 before | Next board (score) |
+| --- | --- | --- | --- |
+| 9 (Thimble Yard) | 212 | 235 | 10 (Moss Stair, 272) |
+| 18 (Plum Garden) | 208 | 289 | 19 (Marble Quay, 340) |
+| 27 (Bell Tower) | 256 | 393 | 28 (Juniper Lane, 432) |
+| 36 (Iris Terrace) | 344 | 489 | 37 (Ferry Steps, 520) |
+| 45 (Ochre Bridge) | 428 | 619 | 46 (Sundial Row, 680) |
+| 54 (Orchard Crown) | 552 | 784 | 55 (Willow Court, 900) |
+| 63 (Cask Yard) | 700 | 1010 | 64 (Dapple Lane, 1140) |
+| 72 (Lilac Steps) | 916 | 1286 | 73 (Marsh Hall, 1416) |
+| 81 (Umber Stair) | 1180 | 1499 | 82 (Vale Gate, 1804) |
+| 90 (Kettle Green) | 1540 | 2155 | 91 (Sparrow Mill, 2312) |
+| 99 (Wagtail Steps) | 1920 | 2740 | 100 (Feather Court, 2960) |
+
+The 100 boards hold 10 boards with 0 givens, 7 with 1, 64 with 2 and 19 with 3. Chevrons range from 4 to 12 per board. Names: 100 names, all distinct (checked by `tests/test_levels.gd`).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Minutes per board are assumed from the number of givens: 4 givens 3 min, 3 givens 4 min, 2 givens 6 min, 1 given 8 min, 0 givens 10 min. No board has 4 givens.
+
+| Givens | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 3 | 19 | 4 | 76 min |
+| 2 | 64 | 6 | 384 min |
+| 1 | 7 | 8 | 56 min |
+| 0 | 10 | 10 | 100 min |
+| **Total** | **100** | | **616 min ≈ 10.3 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it: 616 minutes is about 3 % over. At 15 minutes a day, the 100 boards last about 41 days. Today's board draws from the same 100, so it adds no new content.
+
+## Content pipeline (L8)
+
+`tools/levelgen/futoshiki-terrace.py --fresh SEED [--count N] [--out PATH]` makes N new boards (default 20) from a seed other than the shipped one, with the same builder and checks as the shipped set: one solution (all 576 Latin squares searched), every clue consistent, no duplicate under the eight symmetries or the value complement, and no board equal to a shipped one. It writes nothing under `games/`; `--out` is only written to a path given on the command line. Its final line is `FRESH futoshiki-terrace seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=2.0`, and it exits 0 only when made = verified = N. Fresh boards are not in the idea schedule and are not shipped without a separate review. Running the generator without `--fresh` writes the same file as before.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names one step without changing the board: a number that differs from the solution is pointed out first; otherwise the empty square with the fewest numbers that still fit is named, with the reason in plain words (its row and column already use some numbers, and how many neighbours it must be smaller or larger than). The second press on the same board fills that one number through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state and plays the daily board in that copy; Previous and Next are disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. The label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 100 boards (Every Board). On the 100th board the solve message shows only Every Board; the badge line lists both. Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that completes a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` makes each random move on a board that keeps at least three squares open, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` once per solve; the solved branch of `_refresh()` shows the message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start, from `_toggle_daily()`) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+
+## Test coverage for this QA pass
+
+- `tests/test_daily_flow.gd`: the daily button, the journey and unlocked counts during a daily board, the daily solve, Back to my boards, and the first badge goal.
+- `tests/test_level_symmetry.gd`: all 100 boards have distinct keys under the eight rotations and reflections. Digits are not renamed, because the inequalities order them. No duplicates were found.
+- `tests/test_level_plan.gd`: the idea schedule. Board 1 has the fewest ideas, each board adds at most one new idea, new ideas arrive at most 12 boards apart, and the last one is at or after board 88. It prints the schedule.
+- `tests/test_undo_fuzz.gd`: 1,000 random moves on the real scene, each undone, with the full state compared after every undo.

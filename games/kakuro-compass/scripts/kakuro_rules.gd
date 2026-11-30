@@ -205,7 +205,6 @@ static func _count_recursive(level: Dictionary, entries: Array, limit: int, stat
             return
 
 
-## "" when the run can still be completed, "repeat" when a digit appears twice, else "sum".
 static func conflict_reason(run: Dictionary, entries: Array) -> String:
     if run_possible(run, entries):
         return ""
@@ -233,17 +232,18 @@ static func _conflict_sentence(level: Dictionary, entries: Array, run: Dictionar
     var n: int = int(level["size"])
     var first: int = int(run["cells"][0])
     var across: bool = str(run["direction"]) == "A"
-    var label: String = "Across" if across else "Down"
-    var place: String = ("row %d" % (int(first / n) + 1)) if across else ("column %d" % (first % n + 1))
-    var detail: String = "a digit repeats." if conflict_reason(run, entries) == "repeat" \
-        else "these digits cannot reach %d." % int(run["target"])
-    return "! %s %d in %s conflicts: %s" % [label, int(run["target"]), place, detail]
+    var label: String = str(TranslationServer.translate("Across" if across else "Down"))
+    var place: String = (str(TranslationServer.translate("row %d")) % (int(first / n) + 1)) if across \
+        else (str(TranslationServer.translate("column %d")) % (first % n + 1))
+    var detail: String = str(TranslationServer.translate("a digit repeats.")) if conflict_reason(run, entries) == "repeat" \
+        else str(TranslationServer.translate("these digits cannot reach %d.")) % int(run["target"])
+    return str(TranslationServer.translate("! %s %d in %s conflicts: %s")) % [label, int(run["target"]), place, detail]
 
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All crossing sums are correct!"
+        return str(TranslationServer.translate("All crossing sums are correct!"))
     var conflicting: Array = conflicts(level, entries)
     if not conflicting.is_empty():
         return _conflict_sentence(level, entries, level["runs"][conflicting[0]])
-    return "Every placed digit can still complete its local sums."
+    return str(TranslationServer.translate("Every placed digit can still complete its local sums."))

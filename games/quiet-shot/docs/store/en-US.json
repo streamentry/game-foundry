@@ -8,7 +8,7 @@
   "apple": {
     "name": "Quiet Shot",
     "subtitle": "One-shot mirror puzzle",
-    "description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 60 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
+    "description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
     "keywords": "ricochet,ray,mirror,aim,physics,puzzle,spatial",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-shot/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Quiet Shot",
     "short_description": "Aim once, predict reflections, and clear each board.",
-    "full_description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 60 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
+    "full_description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-shot/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

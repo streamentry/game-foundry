@@ -2,6 +2,7 @@ extends SceneTree
 ## Smoke test real game controls, one correct trajectory, and next board.
 
 const Factory = preload("res://scripts/board_factory.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Progress = preload("res://scripts/progress.gd")
 var checks := 0
 var failures := 0
@@ -16,6 +17,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var packed: PackedScene = load("res://scenes/main.tscn")

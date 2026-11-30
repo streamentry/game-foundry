@@ -4,5 +4,5 @@
  "subtitle": "Talsti-gåder",
  "keywords": "hidoku,talsti,kæde,på hinanden følgende,række,gitter,logik,gåde",
  "short_description": "Placer tallene i en kæde, hvor hvert tal rører det næste.",
- "description": "Placer tallene 1 til brættets sidste tal på gitre fra 4×4 til 6×6, hvert præcis én gang, så hvert på hinanden følgende par rører hinanden vandret, lodret eller diagonalt. De givne tal skal blive, hvor de står.\n\nTryk på et redigerbart felt og vælg et tal på taltastaturet. Slet rydder et felt.\n\n60 originale bræt; hvert bræt låser det næste op, når det er løst. Fortryd og Start forfra er altid tilgængelige, der er ingen timer, og dine fremskridt gemmes på denne enhed. Virker offline. Ingen annoncer, ingen konto, ingen dataindsamling."
+ "description": "Placer tallene 1 til brættets sidste tal på gitre fra 4×4 til 6×6, hvert præcis én gang, så hvert på hinanden følgende par rører hinanden vandret, lodret eller diagonalt. De givne tal skal blive, hvor de står.\n\nTryk på et redigerbart felt og vælg et tal på taltastaturet. Slet rydder et felt.\n\n130 originale bræt; hvert bræt låser det næste op, når det er løst. Fortryd og Start forfra er altid tilgængelige, der er ingen timer, og dine fremskridt gemmes på denne enhed. Virker offline. Ingen annoncer, ingen konto, ingen dataindsamling."
 }

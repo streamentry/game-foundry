@@ -2,6 +2,10 @@
 config_version=5
 
 [application]
+
+boot_splash/bg_color=Color(0.0902, 0.3216, 0.3725, 1)
+boot_splash/show_image=false
+boot_splash/image="res://theme/launch_blank.png"
 config/version="1.0.1"
 config/icon="res://icon.png"
 config/name="Word Search Shores"
@@ -16,9 +20,17 @@ window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [rendering]
+
+environment/defaults/default_clear_color=Color(0.0902, 0.3216, 0.3725, 1)
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
+
+theme/custom_font="res://theme/system_sans.tres"
 common/drop_mouse_on_gui_input_disabled=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/strings.en.translation")

@@ -150,14 +150,14 @@ static func island_states(level: Dictionary, entries: Array) -> Array:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All islands match and every bridge connects. Well done."
+        return str(TranslationServer.translate("All islands match and every bridge connects. Well done."))
     if not _no_crossing(level, entries):
-        return "Two bridges cross; remove one of them."
+        return str(TranslationServer.translate("Two bridges cross; remove one of them."))
     var degrees: Array = _degrees(level, entries)
     for i in range(degrees.size()):
         if int(degrees[i]) > int(level["clues"][i]):
-            return "Island %s has too many bridges." % char(65 + i)
-    return "Tap two aligned islands. Keep every island connected."
+            return str(TranslationServer.translate("Island %s has too many bridges.")) % char(65 + i)
+    return str(TranslationServer.translate("Tap two aligned islands. Keep every island connected."))
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
@@ -214,7 +214,7 @@ static func _addable(level: Dictionary, entries: Array, degrees: Array, edge: in
 ## One counting step that never reveals the full solution.
 static func hint(level: Dictionary, entries: Array) -> Dictionary:
     if complete(level, entries):
-        return {"edge": -1, "need": 0, "text": "This harbor is already solved."}
+        return {"edge": -1, "need": 0, "text": str(TranslationServer.translate("This harbor is already solved."))}
     var degrees: Array = _degrees(level, entries)
     var over: bool = false
     for i in range(degrees.size()):
@@ -222,7 +222,7 @@ static func hint(level: Dictionary, entries: Array) -> Dictionary:
             over = true
     if over or not _no_crossing(level, entries):
         return {"edge": -1, "need": 0,
-            "text": "First fix this: " + status(level, entries)}
+            "text": str(TranslationServer.translate("First fix this: %s")) % status(level, entries)}
     for i in range(degrees.size()):
         var remaining: int = int(level["clues"][i]) - int(degrees[i])
         if remaining <= 0:
@@ -240,9 +240,10 @@ static func hint(level: Dictionary, entries: Array) -> Dictionary:
             if k > 0 and k <= int(caps[e]):
                 var nbr: int = _other_end(level, int(e), i)
                 var need: int = int(entries[int(e)]) + k
-                var word: String = "bridge" if need == 1 else "bridges"
+                var key: String = "Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridge together." \
+                    if need == 1 else "Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridges together."
                 return {"edge": int(e), "need": need,
-                    "text": "Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d %s together." % [
-                        char(65 + i), remaining, others, char(65 + i), char(65 + nbr), need, word]}
+                    "text": str(TranslationServer.translate(key)) % [
+                        char(65 + i), remaining, others, char(65 + i), char(65 + nbr), need]}
     return {"edge": -1, "need": 0,
-        "text": "No counting step is left. Look for a bridge that would cut part of the harbor off."}
+        "text": str(TranslationServer.translate("No counting step is left. Look for a bridge that would cut part of the harbor off."))}

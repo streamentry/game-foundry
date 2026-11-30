@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
@@ -16,6 +17,7 @@ func _initialize() -> void:
     call_deferred("_test")
 
 func _clean() -> void:
+    DailyBoard.clear_all()
     for path in [Progress.FILE_PATH, SETTINGS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -68,6 +70,9 @@ func _test() -> void:
         "glow tint cleared with reduced motion")
     app._undo()
     expect(app.state["rectangles"].is_empty(), "undo works with reduced motion")
+    # Undo puts back the first corner that was pending before the placement, so restart
+    # to clear it before the next pair of taps.
+    app._restart()
 
     # Reduced motion off: the same placement animates, then settles within 0.6 s.
     app._set_reduced_motion(false)

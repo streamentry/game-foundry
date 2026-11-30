@@ -4,5 +4,5 @@
  "subtitle": "Zavrti cevi do povezave",
  "keywords": "vodovod,cevi,vrtenje,povezava,tok,voda,prostorsko,ploščice,logika,uganka",
  "short_description": "Zavrti ploščice cevi, da voda steče od konca do konca.",
- "description": "Zavrtite cevne ploščice na ploščah od 3×3 do 5×5, dokler ne tvorijo ene neprekinjene poti brez puščanja od enega konca do drugega.\n\nTapni ploščico, da jo zavrtiš. Krivine in končni kosi imajo štiri položaje, ravni kosi pa dva.\n\n60 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
+ "description": "Zavrtite cevne ploščice na ploščah od 3×3 do 5×5, dokler ne tvorijo ene neprekinjene poti brez puščanja od enega konca do drugega.\n\nTapni ploščico, da jo zavrtiš. Krivine in končni kosi imajo štiri položaje, ravni kosi pa dva.\n\n100 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
 }
