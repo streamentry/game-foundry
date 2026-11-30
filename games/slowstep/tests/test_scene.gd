@@ -157,14 +157,15 @@ func _run() -> void:
     expect(Rules.strokes(app.state).size() == 8, "play-state capture paints eight strokes")
     expect(Rules.clean_count(app.state) == 8, "every play-state capture step is clean (inside the cadence band)")
     expect(not app.overlay.visible and app.pages["walk"].visible, "play-state capture leaves the walk page with no overlay")
-    var before_restart: String = var_to_str(app.state)
+    var before_restart: String = var_to_str(_without_prompt(app.state))
     app.queue_free()
     vp.queue_free()
     await _frames(3)
     var made_again: Array = await _make_app(Vector2i(414, 896), 1.0)
     var vp2: SubViewport = made_again[0]
     var resumed = made_again[1]
-    expect(var_to_str(resumed.state) == before_restart, "a relaunch resumes the same walk")
+    # The on-screen prompt is transient and not saved, so it is left out of the comparison.
+    expect(var_to_str(_without_prompt(resumed.state)) == before_restart, "a relaunch resumes the same walk")
     resumed.queue_free()
     vp2.queue_free()
     await _frames(3)
@@ -173,6 +174,12 @@ func _run() -> void:
     _wipe()
     print("Slowstep scene: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)
+
+
+func _without_prompt(state: Dictionary) -> Dictionary:
+    var copy: Dictionary = state.duplicate()
+    copy["prompt"] = {}
+    return copy
 
 
 ## A touch drag over the painting must not scroll the page, and the board must receive it.
