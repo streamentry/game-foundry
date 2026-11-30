@@ -41,7 +41,7 @@ for t in tests/test_*.gd; do timeout 300 $G --headless --path . --script res://$
 timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- $PWD/docs/screenshots
 ```
 
-Test scripts: `test_rules.gd` (pure rules, twist on 10 seeds), `test_levels.gd` (50 sessions, twist, ramp), `test_progress.gd` (save, validation, migration, exact resume), `test_copy.gd` (hidden-rule words, hint thresholds, store listing), `test_scene.gd` (screens, unlock, failure and hint, touch gestures on the courtyard at 320x568), `test_layout.gd` (10 sizes at 100% and 150%), `test_fold.gd` (courtyard and name buttons on the first screen at 100%; courtyard at least 40% visible at 150%), `test_contrast.gd` (text pairs at 4.5:1).
+Test scripts: `test_rules.gd` (pure rules, twist on 10 seeds), `test_levels.gd` (60 sessions, twist, ramp), `test_progress.gd` (save, validation, migration, exact resume), `test_copy.gd` (hidden-rule words, hint thresholds, store listing), `test_scene.gd` (screens, unlock, failure and hint, touch gestures on the courtyard at 320x568), `test_layout.gd` (10 sizes at 100% and 150%), `test_fold.gd` (courtyard and name buttons on the first screen at 100%; courtyard at least 40% visible at 150%), `test_contrast.gd` (text pairs at 4.5:1).
 
 ## Not validated
 

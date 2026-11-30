@@ -97,7 +97,7 @@ These are simulated policies with fixed tap cadence, not human play. The imperfe
 ## Files
 
 - `scripts/second_arrow_rules.gd`: pure rules (no nodes, no input, no OS time). Default and per-stage configs, hint tiers, save validation.
-- `scripts/stages.gd`: the 50 stages.
+- `scripts/stages.gd`: the 60 stages.
 - `scripts/progress.gd`: settings, stage wins, losses, first-run flag, resumable run, version 1 migration.
 - `scripts/copy.gd`: every explanation. `HOW_TO_PLAY` and hints must not contain a phrase from `HIDDEN_RULE_WORDS`.
 - `scripts/palette.gd`: colours, the Theme, text sizes, and the text pairs checked for contrast.
