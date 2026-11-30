@@ -41,3 +41,50 @@ Re-scores the 98-check [QA checklist](../game-qa-master-checklist.md) for all 33
 ## Score
 
 Counting each check once for the catalog: **58 pass**, 4 pass in code with a device check pending (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 not done (people, devices or owner), 1 N/A — 98 checks. (Earlier r2 entries said 51 of 99; the checklist has 98 checks and the pass list held 50, so those counts were one too high.) Latest: screenshot and simulator review moved U1, U5, A1, A2, X1 and Z4 to pass and found the Godot logo on every launch (fixed in build 8); solve frames moved A6 to pass; a 30-minute monkey test moved T3 to pass. Full run: 33/33 games, 728/728 test files (`docs/qa/test-run-2026-11-30.md`). Every remaining open item needs a phone in hand, a player, a native reviewer or the account owner: S2/S3 hearing and feeling, P1 low storage, G7 and L7 measured board times, R2 an iPhone recording, Z3 native translation review.
+
+## Per game
+
+All 33 games pass every headless test file (see `docs/qa/test-run-2026-11-29.md` for exit codes and summary lines). Per-game findings that remain open are recorded at the end of each `DESIGN.md`:
+
+| Game | Boards | Ideas (L5, G6) | Estimated runway (h, unmeasured) | Breathers (L6) |
+|---|---|---|---|---|
+| Akari Evening | 100 | 14 | 11.3 | yes |
+| Battleship Harbor | 150 | 13 | 10.0 | yes |
+| Bridge Isles | 180 | 16 | 10.2 | yes |
+| Cage Hearth | 130 | 12 | 10.2 | yes |
+| Futoshiki Terrace | 100 | 10 | 10.3 | yes |
+| Good Eye | 200 | 18 | 6.7 + Practice | yes |
+| Hidato Walk | 130 | 14 | 10.1 | yes |
+| Hitori Grove | 84 | 7 | 9.5 | yes |
+| Kakuro Compass | 120 | 13 | 10.4 | yes |
+| Kropki Pairs | 120 | 12 | 10.0 | yes |
+| Kuromasu Windows | 110 | 11 | 10.9 | yes |
+| Loop Lantern | 100 | 15 | 10.3 | yes |
+| Nonogram Canvas | 130 | 13 | 10.0 | yes |
+| Number Pyramid | 200 | 20 | 10.0 | yes |
+| Numberlink Paths | 110 | 12 | 9.1 | yes |
+| Nurikabe Bay | 100 | 9 | 10.1 | yes |
+| Odd Bloom | 200 | 20 | 3.3 + Practice | yes |
+| One Path | 190 | 20 | 10.6 | yes |
+| Pipe Garden | 100 | 9 | 12.8 | yes |
+| Quiet Camp | 110 | 10 | 11.7 | yes |
+| Quiet Shot | 200 | 19 | 10.0 | yes |
+| Renzoku Meadow | 120 | 12 | 10.0 | yes |
+| Ripple Rooms | 100 | 9 | 10.0 | yes |
+| Shikaku Garden | 100 | 10 | 10.5 | yes |
+| Skyline Steps | 100 | 9 | 10.0 | yes |
+| Sliding Tiles | 180 | 16 | 9.1 | yes |
+| Star Atlas | 100 | 12 | 10.1 | yes |
+| Takuzu Lab | 120 | 10 | 11.4 | yes |
+| Thermometer Studio | 100 | 11 | 10.0 | yes |
+| Vowel Garden | 120 | 12 | 9.9 | yes |
+| Word Ladder Lane | 200 | 16 | 8.3 | yes |
+| Word Search Shores | 180 | 17 | 9.7 | yes |
+| Word Square Studio | 190 | 10 | 10.0 | yes |
+
+## Next actions (owner)
+
+1. **Device pass** on one small and one recent phone per platform: first play, VoiceOver/TalkBack, sound and haptics (S2, S3), low storage (P1), interrupt and resume. Safe area, sizes and the 30-minute random-tap run are already covered by simulator, screenshots and the monkey test; a glance on a real notched phone is still worthwhile. Record Apple's requested recording (R2) from that build.
+2. **Five unguided sessions** with adults 40+ for Kakuro Compass and Good Eye (H1–H3, Q2), as the first audit recommends.
+3. **Runway** (L7): time real first solves with players; the per-board minute estimates drive every runway figure. If they hold, add boards to the eight shorter journeys (largest gaps: Odd Bloom, Good Eye, Word Ladder Lane).
+4. **Native review** of submitted locales (Z3) and an App Store Connect key with analytics access or a manual weekly export (E3).
