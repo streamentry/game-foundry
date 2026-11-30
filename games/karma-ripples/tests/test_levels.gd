@@ -50,7 +50,8 @@ func _check_scene(index: int) -> Dictionary:
 	var solution: Dictionary = Scenes.scene(index)["solution"]
 	var placed: Dictionary = Rules.place_intention(base, str(solution["villager"]), str(solution["kind"]), int(solution["tick"]))
 	expect(bool(placed["ok"]), "%s recorded solution is a legal placement" % tag)
-	expect(Rules.upset_count(Rules.run(placed["state"])) == 0, "%s recorded solution leaves 0 upset" % tag)
+	var recorded_full: bool = Rules.upset_count(Rules.run(placed["state"])) == 0
+	expect(recorded_full, "%s recorded solution leaves 0 upset" % tag)
 
 	var result: Dictionary = Placements.enumerate_state(base, TICK_STEP)
 	var counts: Dictionary = result["counts"]
@@ -71,6 +72,9 @@ func _check_scene(index: int) -> Dictionary:
 		if p["outcome"] == Placements.FULL:
 			solvers[str(p["kind"])] = true
 	stat["solvers"] = solvers.keys()
+	var family: String = str(Scenes.scene(index).get("family", ""))
+	expect(solvers.has(family) or (str(solution["kind"]) == family and recorded_full),
+		"%s is fully solved by its intended kind %s" % [tag, family])
 	stat["share"] = float(counts["full"]) / total
 	stat["partial_villagers"] = partial_villagers.size()
 	if index >= 43:
@@ -107,10 +111,11 @@ func _check_ramp(stats: Array) -> void:
 	print("Ramp (share, threads, chain, partial villagers) by bucket: %s" % JSON.stringify(buckets))
 
 
-## Round 3 target was at most half of all scenes (31 of 63). The best value reached is set
-## here instead: hold back the insult fully solves 56 of 63 scenes. A kind solves a scene
-## when any of its placements (sampled every 8th tick, all 8 villagers) ends with 0 upset.
-const INTENTION_CAP_SCENES: int = 56
+## Target: no single kind fully solves more than half of the 63 scenes (31). Round 4 reached
+## 36 (hold back the insult), with hold the door 18, offer help 16, patience 32; see README.
+## The cap is set to the best value reached so it guards against regression. A kind solves
+## a scene when any of its placements (sampled every 8th tick, all 8 villagers) ends with 0 upset.
+const INTENTION_CAP_SCENES: int = 36
 
 
 func _check_intention_cap(stats: Array) -> void:
