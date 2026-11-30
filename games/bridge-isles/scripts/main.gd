@@ -34,10 +34,13 @@ var board
 var heading: Label
 var feedback: Label
 var progress_label: Label
+var journey_label: Label
+var milestone_note: String = ""
 var island_buttons: Array = []
 var next_button: Button
 var prev_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduced_check: CheckButton
 var motion := Motion.new()
 
@@ -138,6 +141,8 @@ func _build_ui() -> void:
     column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    journey_label = _label("", 16, INK_MUTED)
+    column.add_child(journey_label)
     board = HarborBoard.new()
     board.custom_minimum_size = Vector2(0, 340)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -163,6 +168,8 @@ func _build_ui() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
+    hint_button = _button("Hint", _hint)
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     var navigation := _row()
@@ -185,7 +192,9 @@ func _build_ui() -> void:
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
+    board.show_hint(-1)
     selected_node = -1
+    milestone_note = ""
     history.clear()
     for i in range(island_buttons.size()):
         island_buttons[i].visible = i < level["nodes"].size()
@@ -201,6 +210,8 @@ func _island_cells() -> Array:
 func _select_island(index: int) -> void:
     if index < 0 or index >= level["nodes"].size():
         return
+    board.show_hint(-1)
+    milestone_note = ""
     if selected_node < 0:
         selected_node = index
         motion.press(island_buttons[index])
@@ -226,9 +237,14 @@ func _select_island(index: int) -> void:
     if history.size() > 64:
         history.pop_front()
     var next_value: int = (int(state["entries"][edge]) + 1) % 3
+    var solved_before: int = Progress.solved_count(state)
     if not Progress.update(state, edge, next_value):
         history.pop_back()
         return
+    var m: int = Progress.milestone_between(solved_before, Progress.solved_count(state))
+    if m > 0:
+        milestone_note = "Milestone: all %d harbors charted." % Factory.COUNT if m == Factory.COUNT \
+            else "Milestone: %d harbors charted." % m
     _save()
     _refresh()
     _play_connection(edge, before, was_solved)
@@ -249,6 +265,8 @@ func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
         motion.sweep(_island_cells(), GOLD)
 
 func _undo() -> void:
+    board.show_hint(-1)
+    milestone_note = ""
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
@@ -256,10 +274,28 @@ func _undo() -> void:
     _save()
     _refresh()
 
+func _hint() -> void:
+    selected_node = -1
+    _refresh()
+    var result: Dictionary = Rules.hint(level, state["entries"])
+    board.show_hint(int(result["edge"]))
+    feedback.text = "Hint: " + str(result["text"])
+    feedback.add_theme_color_override("font_color", INK)
+
 func _restart() -> void:
+    board.show_hint(-1)
+    milestone_note = ""
+    var has_bridges: bool = false
+    for value in state["entries"]:
+        if int(value) != 0:
+            has_bridges = true
+            break
+    if has_bridges:
+        history.append(state["entries"].duplicate())
+        if history.size() > 64:
+            history.pop_front()
     state["entries"] = Rules.blank(level)
     selected_node = -1
-    history.clear()
     _save()
     _refresh()
     motion.stagger_in(_island_cells())
@@ -300,19 +336,28 @@ func _matched_flags() -> Array:
 func _refresh() -> void:
     heading.text = "HARBOR %d OF %d  •  %s" % [
         int(state["level"]) + 1, Factory.COUNT, level["name"]]
-    board.show_level(level, state["entries"], selected_node)
+    var island_state: Array = Rules.island_states(level, state["entries"])
+    board.show_level(level, state["entries"], selected_node, island_state)
     var complete_numbers: int = 0
     var degrees: Array = _degrees()
     for id in range(degrees.size()):
         if degrees[id] == level["clues"][id]:
             complete_numbers += 1
-        island_buttons[id].accessibility_description = "Required %d, currently %d bridges" % [
+        var description: String = "Required %d, currently %d bridges" % [
             int(level["clues"][id]), int(degrees[id])]
+        if island_state[id] == "done":
+            description += ", finished"
+        elif island_state[id] == "over":
+            description += ", too many bridges"
+        island_buttons[id].accessibility_description = description
     progress_label.text = "%d of %d island totals matched" % [complete_numbers, level["nodes"].size()]
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = ("Island %s selected. Now choose its neighbor." % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])
+    if solved and selected_node < 0 and milestone_note != "":
+        feedback.text = Rules.status(level, state["entries"]) + "\n" + milestone_note
     feedback.add_theme_color_override("font_color", SUCCESS if solved and selected_node < 0 else INK)
+    journey_label.text = "Harbors charted: %d of %d" % [Progress.solved_count(state), Factory.COUNT]
     undo_button.disabled = history.is_empty()
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
