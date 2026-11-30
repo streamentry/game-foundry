@@ -61,6 +61,8 @@ func _initialize() -> void:
 	_check_determinism()
 	_check_undo()
 	_check_json_safe()
+	_check_made_cells()
+	_check_made_property()
 	print("Rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -311,3 +313,61 @@ func _check_json_safe() -> void:
 	expect(typeof(parsed) == TYPE_DICTIONARY, "state survives JSON")
 	expect((parsed["board"] as Array).size() == Rules.CELLS, "JSON board keeps 16 cells")
 	expect(int(parsed["rng"]) == int(state["rng"]), "JSON keeps the RNG value")
+
+
+## Board cells that a recipe or Montage filled, in each direction.
+func _check_made_cells() -> void:
+	var left: Dictionary = Rules.slide_board(row0("setup", "payoff"), "left")
+	expect(left["made"] == [0], "made: setup + payoff sliding left fills cell 0")
+	var right: Dictionary = Rules.slide_board(row0("setup", "payoff"), "right")
+	expect(right["made"] == [3], "made: setup + payoff sliding right fills cell 3")
+	var column: Array = empty_board()
+	column[0] = "setup"
+	column[4] = "payoff"
+	expect(Rules.slide_board(column, "up")["made"] == [0], "made: column pair sliding up fills cell 0")
+	var column_down: Array = empty_board()
+	column_down[0] = "setup"
+	column_down[4] = "payoff"
+	expect(Rules.slide_board(column_down, "down")["made"] == [12], "made: column pair sliding down fills cell 12")
+	var two: Dictionary = Rules.slide_board(row0("setup", "payoff", "setup", "payoff"), "left")
+	expect(two["made"] == [0, 1], "made: two merges in one row list both cells in order")
+	expect(Rules.slide_board(row0("montage", "montage"), "left")["made"] == [], "made: a cut to black fills nothing")
+	var chain: Dictionary = Rules.slide_board(row0("setup", "montage", "montage", "setup"), "left")
+	expect(chain["made"] == [0], "made: a Montage made after a cut is listed at its cell")
+	expect(chain["board"] == line(["montage"]), "made: the chain board matches the Montage made after the cut")
+	expect(Rules.slide_board(row0("setup", "hero"), "left")["made"] == [], "made: a no-merge row lists nothing")
+	expect(Rules.slide_board(row0("setup", "payoff"), "sideways")["made"] == [], "made: a bad direction lists nothing")
+	expect(Rules.slide_board(row0("setup", "montage"), "left")["made"] == [], "made: a bump lists nothing")
+
+
+## Over many seeded mid-game boards, every direction: one made cell per merge that
+## made a tile, and every listed cell holds a tile after the slide.
+func _check_made_property() -> void:
+	var bad: int = 0
+	var listed: int = 0
+	var checked: int = 0
+	for seed_value in range(300):
+		var state: Dictionary = Rules.new_game(seed_value * 97 + 13)
+		var rng: int = Rules.seed_rng(seed_value + 1)
+		for step in range(30):
+			var board: Array = state["board"]
+			for direction in Rules.DIRECTIONS:
+				var slid: Dictionary = Rules.slide_board(board, str(direction))
+				var made: Array = slid["made"]
+				checked += 1
+				listed += made.size()
+				if made.size() != int(slid["merges"]) - int(slid["blackouts"]):
+					bad += 1
+				for index in made:
+					if str(slid["board"][int(index)]) == "":
+						bad += 1
+				for n in range(made.size() - 1):
+					if int(made[n]) >= int(made[n + 1]):
+						bad += 1
+			var pick: Array = Rules.draw(rng, 4)
+			rng = int(pick[1])
+			state = Rules.apply_move(state, str(Rules.DIRECTIONS[int(pick[0])]))
+			if bool(state["over"]):
+				break
+	expect(bad == 0, "made matches merges minus blackouts on every seeded board, %d mismatches" % bad)
+	expect(checked > 1000 and listed > 100, "made property ran over real boards, %d slides, %d cells" % [checked, listed])

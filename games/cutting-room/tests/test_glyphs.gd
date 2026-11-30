@@ -116,6 +116,9 @@ func _add_statuses(app) -> void:
 	texts.append(app.MSG_TEXT_SIZE % 125)
 	texts.append(app.MSG_DIALOG_TITLE)
 	texts.append(app.MSG_DIALOG_TEXT)
+	texts.append(app.MSG_SAVE_RESET)
+	texts.append(app.SHELF_TITLE)
+	texts.append(app.SHELF_EMPTY)
 
 
 ## Paints every tile state into cell 0 and records the cell's labels.
