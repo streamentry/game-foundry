@@ -172,7 +172,7 @@ func _build() -> void:
 func _build_header(page: VBoxContainer) -> void:
 	header = HBoxContainer.new()
 	header.add_theme_constant_override("separation", 6)
-	title_label = Ui.label(Copy.TITLE, Ui.TITLE)
+	title_label = Ui.heading(Copy.TITLE, Ui.TITLE)
 	header.add_child(title_label)
 	pause_button = _small_button("Pause", HEADER_BUTTON_MIN["pause"])
 	pause_button.add_to_group("primary")
@@ -243,7 +243,7 @@ func _build_howto() -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
 	inner.add_child(column)
-	column.add_child(Ui.label("How to play", Ui.TITLE))
+	column.add_child(Ui.heading("How to play", Ui.TITLE))
 	howto_scroll = ScrollContainer.new()
 	howto_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	howto_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

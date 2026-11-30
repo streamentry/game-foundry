@@ -374,7 +374,7 @@ func _draw_held(_centre: Vector2) -> void:
         lines.append("+%d held" % int(held))
     if hold_progress() > 0.0:
         lines.append("Holding %d%%" % roundi(hold_progress() * 100.0))
-    var font: Font = ThemeDB.fallback_font
+    var font: Font = Palette.body_font()
     var line_h: float = font.get_height(22)
     for i in range(lines.size()):
         var y: float = size.y - 10.0 - (lines.size() - 1 - i) * line_h

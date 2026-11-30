@@ -31,6 +31,9 @@ Visits per night are fixed. Beats needed is the number of listening replies a gu
 - `scripts/guest_rules.gd` (pure rules: nights, replies, tea, hints, resume), `copy.gd` (onboarding and hint text, hidden-rule word list).
 - `scripts/progress.gd` (save v2 with v1 migration), `main.gd` (scene), `stall_board.gd` (drawn board), `theme_builder.gd`, `palette.gd`, `safe_area.gd`.
 - `docs/store/` (draft store copy), `docs/playtest.md`, `docs/game-qa-master-checklist.md`, `docs/screenshots/` (captures; `*_play.png` show a real visit).
+- `tools/make_icon.py` (regenerates `icon.png`, `icon_bg.png`, `icon_fg.png`), `fonts/` (Source Serif 4 and its OFL licence).
+
+Credits: Source Serif 4 by The Source Serif 4 Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
 
 ## Verify
 
@@ -49,6 +52,6 @@ Test scripts: `test_rules.gd` (night flow, tea, hints, copy, typing, resume, mem
 
 - Playtests with adults 40+. `docs/playtest.md` is written; no session has been run.
 - Device checks (iPhone, Android, landscape on a phone). Headless only; the Godot iOS simulator library is x86_64-only.
-- Store screenshots, an app icon, a Web export build, and any translation. English only.
+- Store screenshots, a Web export build, and any translation. English only. The app icon is generated but not checked on a device.
 - Sound, music and haptics: none. Reduce motion is implemented; there is no other decorative motion.
 - The hidden rule is intentionally not taught. Whether players find it unaided is the open question.

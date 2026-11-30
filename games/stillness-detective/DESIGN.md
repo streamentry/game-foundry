@@ -18,16 +18,18 @@ Five cases, played in order. Case 1 is open at the start; each solved case opens
 
 Tokens are in `scripts/palette.gd`. One `Theme` is built from them in `scripts/theme_builder.gd`; no control uses Godot's default theme.
 
-| Role | Hex | Intent |
+| Token | Hex | Role |
 | --- | --- | --- |
-| Paper (background) | `#F4EEE3` | Warm off-white |
-| Panel | `#FBF7EF` | Overlays and the how-to sheet |
-| Ink (text) | `#2B2A33` | About 12:1 on paper |
-| Accent (rings, bar, hints) | `#3D5A80` | About 6.3:1 on paper |
-| Button, hover, pressed, disabled | `#EADFCB`, `#DCCBAE`, `#CBB58F`, `#EFE9DE` | Label contrast at least 4.5:1 in every state |
-| Evidence mark | `#4F7A5A` | Found-clue shapes, always with a shape and a title |
-| Wave (dim) | `#F2B873` | Strong contrast on the night overlay |
-| Night overlay | `#0D0D12` at 94% | Dims the room while eyes are closed |
+| `PAPER` (background) | `#E6E3EC` | Dusk lavender-grey ground |
+| `PANEL` | `#F2F0F6` | Overlays and the how-to sheet |
+| `INK` (text, card rules) | `#2B2A33` | About 11:1 on paper |
+| `ACCENT` (indigo: rings, bar, hints, focus) | `#3D5A80` | About 5.5:1 on paper |
+| `WALL` and `WALL_*` (per-room walls) | `#CBC5DA`, `#C9C3D6`, `#BDB6CC`, `#D3CCDD`, `#CCC4D8`, `#DAD4E4` | Lavender-grey room walls, one tint per case |
+| `BUTTON`, `_HOVER`, `_PRESSED`, `_DISABLED` | `#DCD6E6`, `#CFC7DD`, `#BDB3CF`, `#ECEAF2` | Pale lavender buttons; label contrast at least 4.5:1 in every state |
+| `BORDER` (button outline) | `#8D85A3` | Button outline, 1 px |
+| `MARK` | `#4F7A5A` | Found-clue shapes, always with a shape and a title |
+| `WAVE` (amber clue colour) | `#F2B873` | Strong contrast on the night overlay |
+| `NIGHT` | `#0D0D12` at 94% | Dims the room while eyes are closed |
 
 Each case sets its own wall and floor colours. Colour is never the only cue: every clue has a title, a shape and a text status.
 
@@ -74,3 +76,11 @@ The how-to overlay describes controls only: touch and hold an object, Close eyes
 ## Not yet tested
 
 Adults 40 and over have not played this prototype. Contrast and touch sizes are checked by script on the layouts in `tests/test_layout.gd`; no physical device has been used.
+
+## Design system
+
+- **Typeface**: IBM Plex Serif, regular for body text and bold for titles, headers and button labels. Files: `fonts/IBMPlexSerif-Regular.ttf` and `fonts/IBMPlexSerif-Bold.ttf`; licence `fonts/OFL.txt` (SIL Open Font License 1.1, Copyright 2017 IBM Corp.). Loaded by `ThemeBuilder.body_font()` and `ThemeBuilder.bold_font()`; `project.godot` sets the regular file as the custom GUI font.
+- **Palette**: see the Palette table above. Dusk lavender-grey ground, ink text, indigo accent, amber wave.
+- **Shape language**: case-file cards. Corner radius 4 px on buttons, panels, bars and focus rings. Panels have a 1 px ink rule and a 4 px top rule (`TOP_RULE_WIDTH`); Godot's StyleBoxFlat takes one border colour, so the top rule is ink, not the indigo accent. No shadows anywhere.
+- **Icon**: `tools/make_icon.py` writes `icon.png` (1024 px, RGB, full bleed), `icon_bg.png` and `icon_fg.png`. Motif: a pale lavender floor-plan square with one amber wave mark inside it, on a night-indigo field (`#232A44`). The square is the room the player sits in; the wave is the clue that only appears when the player holds still long enough. The motif reads at 60 px (`docs/icon-60.png`).
+- **Visual difference**: a serif face on a lavender-grey ground with file-card panels, the only lavender-and-indigo game in the set, with a case-file look.

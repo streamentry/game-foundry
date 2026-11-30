@@ -233,3 +233,7 @@ All 63 scenes: full-solution share 0.54% (1300 of 241920 placements); scenes wit
 - No duplicate or symmetry check between scenes.
 - Not translated: English only.
 - No VoiceOver or TalkBack pass. No notch-device check. No export or build-size measurement beyond the web preset.
+
+## Credits
+
+Atkinson Hyperlegible by Braille Institute of America, SIL Open Font License 1.1 (fonts/OFL.txt).

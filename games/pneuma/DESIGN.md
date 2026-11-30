@@ -18,27 +18,38 @@ The mechanic is the lesson. Quick switching stirs the air and pushes the kite of
 
 Read the next gap (outlined thicker) -> press and hold to lift, or let go -> watch the Lift bar, the Air bar and the kite -> pass the gap or lose the run -> hint after repeated losses -> finish the course to open the next.
 
-## Palette
+## Design system
 
-Defined in `scripts/palette.gd`, built into one Theme in `scripts/theme_builder.gd`.
+**Typeface:** Nunito (variable font, `fonts/Nunito-Variable.ttf`), licence SIL Open Font License 1.1 (`fonts/OFL.txt`). Body text is weight 400 via `fonts/body.tres` (the raw .ttf defaults to 200); titles and buttons weight 700. `fonts/body.tres` is the Theme default and the project's custom font.
 
-| Role | Hex | Use |
+**Palette** (defined in `scripts/palette.gd`, built into one Theme in `scripts/theme_builder.gd`):
+
+| Token | Hex | Role |
 | --- | --- | --- |
-| Paper | #F4EFE3 | Background; ink on paper is 12.8:1 |
-| Ink | #1F2A2E | Text and outlines |
-| Teal | #2F6F73 | Kite, buttons, passed-gate ticks; paper text on teal is 5.0:1 |
-| Teal hover | #2A6568 | Button hover; paper text 5.8:1 |
-| Teal deep | #24565A | Pressed button; paper text 7.2:1 |
-| Disabled | #5B6E70 | Locked courses; paper text 4.7:1 |
-| Kraft | #C9B98F | Gate pillars, focus ring |
-| Rust | #A8432A | Crash cross and high Air fill; always with text or a mark |
-| Mist | #D5E3E0 | Guide ring backdrop |
+| PAPER | #DDEDEE | Aqua mist page ground; ink on paper 9.9:1 |
+| PANEL | #F3F9F8 | Pale mist white: buttons, panels, board; ink on panel 11.2:1 |
+| INK | #163C40 | Deep teal text, outlines, bar frames |
+| TEAL | #2F6F73 | Accent: kite, button edges, lift and Air fills, scrollbar grabber |
+| TEAL_HOVER | #D6E9E7 | Button face on hover; ink 9.5:1 |
+| TEAL_DEEP | #24565A | Pressed button face, focus ring, board edge while holding; panel text 7.7:1 |
+| TEAL_SOFT | #7FAFAC | Soft 2 px edge of panels and board |
+| DISABLED | #3E5557 | Disabled button text (locked courses); 6.0:1 on DISABLED_FACE |
+| DISABLED_FACE | #D3E2E1 | Disabled button face |
+| KRAFT | #8E7A4C | Gate pillars and halo. Deepened from #C9B98F, which was 1.6:1 on paper; the pillars need 3:1 |
+| RUST | #A8432A | Crash cross and high Air fill; 5.0:1 on paper |
+| MIST | #528C8A | Guide disc (3.2:1 on paper); its arc is PANEL (3.6:1) |
+
+**Shape language:** panels and the board have radius 24 px; buttons are full capsules (radius clamped to half the height). Borders are 2 px soft teal (buttons 2 px teal); the focus ring and the holding board edge are 4 px. No shadows anywhere. Touch targets stay at 48 px or more.
+
+**Icon** (`icon.png`, made by `tools/make_icon.py`): a kraft dot, the held breath, with three rings of air that spread outward on a deep teal field. The rings are the stirred air that each switch between holding and letting go leaves behind, the same air the Air bar measures. No text or letters.
+
+**What sets it apart:** Pneuma is the set's aqua-mist game: aqua mist with pale capsule buttons, deep teal ink and a rings motif.
 
 Colour is never the only cue: passed gates get a tick, crashes get a cross and words, the next gate is outlined thicker, the Air bar carries a percentage and a mark, holding shows an arrow on the Lift bar.
 
 ## Type
 
-Body and buttons 22 px, small 18 px, title 32 px at 100 percent. Text size settings: 100, 125 and 150 percent, applied to every font through the Theme. Labels wrap; buttons keep whole labels and wrap as rows.
+Nunito throughout: body and buttons 22 px, small 18 px, title 32 px at 100 percent; titles and buttons weight 700. Text size settings: 100, 125 and 150 percent, applied to every font through the Theme. Labels wrap; buttons keep whole labels and wrap as rows.
 
 ## Layout
 

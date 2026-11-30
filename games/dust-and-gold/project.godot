@@ -4,6 +4,7 @@ config_version=5
 [application]
 config/version="0.1.0"
 config/name="Dust & Gold"
+config/icon="res://icon.png"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -20,4 +21,5 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
+theme/custom_font="res://fonts/Literata-Variable.ttf"
 common/drop_mouse_on_gui_input_disabled=true
