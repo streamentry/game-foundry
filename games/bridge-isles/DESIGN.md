@@ -47,7 +47,7 @@ numerals. Teal carries structure and action; gold marks islands; ink carries all
 - Non-text: `accent` on `water` 5.09; `ink` outline on `water` 10.36; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
 - Gold on water is only 1.40:1, so gold never carries meaning alone: the **ink outline** (10.36:1) defines the island shape and the numerals carry the number.
 
-**State is never color-only:** selected = larger focus ring + "Island B selected" text;
+**State is never color-only:** finished island = teal disc with a white numeral (a light-to-dark change that survives grayscale) and "finished" in its accessibility description; over-full island = dashed `error` ring plus the status sentence; selected = larger focus ring + "Island B selected" text;
 connected = bridge line plus "N of M island totals matched"; error = text sentence starting
 "Those islands cannot connect directly"; solved = "Solved" banner; disabled = greyed
 fill plus the button's native disabled state.
@@ -64,7 +64,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Body / instructions / status | 15 | regular | `ink`, line wrap on |
 | Button label | 16 | semibold | min 48 px tall |
 | Island numeral (cell digit) | 23 | bold | `ink` on island fill |
-| Island letter | 13 | regular | `ink`, above island |
+| Island letter | 16 | regular | `ink`, upper-left of island (was 13 px before run 20261130-1603) |
 | Helper text | 13 | regular | `ink_muted` |
 
 ## 4. Spacing and layout
@@ -87,7 +87,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 - **Primary button (Next harbor):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
   focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
   (2 px, `#000000` at 15 %, offset y 2).
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** normal `surface_alt`;
+- **Secondary button (Undo, Hint, Restart, Previous, Copy challenge):** normal `surface_alt`;
   hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled as above.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
   placed under the navigation row.
@@ -102,7 +102,9 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Selected | `focus` ring r 25 | "Island B selected. Now choose its neighbor." |
 | Related / peer | none shipped; the board does not highlight neighbors | the helper line names the rule |
 | Conflict | the two islands shake 7 px (medium tier) | "Those islands cannot connect directly; choose a visible neighbor." |
-| Completed island | gold glow sweep on that island (medium tier) | "N of M island totals matched" |
+| Completed island | teal fill, white numeral on the board; gold glow sweep on its letter button (medium tier) | "N of M island totals matched"; button description ends ", finished" |
+| Over-full island | dashed `error` ring r 27, 3 px | "Island X has too many bridges." |
+| Hint shown | dotted `focus` line along one island pair, no motion | "Hint: Island C needs 3 more…" — cleared by the next tap, Undo, Restart or harbor change |
 | Solved | every island sweeps, then 22-piece burst (large tier) | "Solved" banner from `Rules.status` |
 
 ## 7. Motion system
@@ -152,3 +154,31 @@ held for the sweep duration only.
 6. The solved banner reads "Solved" and no conflict text remains visible.
 7. Headless tests (`test_rules`, `test_progress`, `test_scene`, `test_motion`) exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
 8. Visual check against `icon.png` in an in-engine capture: the palette reads as one family with the icon.
+
+## 11. Hint, Restart and journey (run 20261130-1603)
+
+- **Hint** (`Rules.hint`): one counting step. For an island needing *r* more, each other neighbor can take `min(2 − current, its own need)`, or 0 if the bridge would cross a placed one. If those can take fewer than *r*, the remaining pair must carry at least the difference; the hint names the pair and the bound, and never changes the board. It asks the player to fix a crossing or an over-full island first. Soundness is tested on all 60 boards with 40 seeded partial states each. Applying hints alone solves 58 of 60 boards from blank, so the hint is strong on these tree-shaped boards; whether that spoils play is a player question.
+- **Restart** pushes the board onto the Undo history (when it had bridges), so Undo brings it back. A 1,000-move seeded undo test lives in `test_scene.gd`.
+- **Journey:** "Harbors charted: N of 60" under the heading. The save keeps an optional sorted `solved` list (version stays 1). Old saves infer harbors `0 … unlocked − 2` as solved, because unlocking requires a verified solve; a `?level=` web link is the only path that can skip. Milestones at 10, 25, 50 and 60 add one calm line to the solved message.
+
+## 12. Level plan (as shipped, measured from `level_factory.gd`)
+
+Run 20261130-1603 recorded the shipped order; it did not reorder levels (saves and store copy depend on the order).
+
+| Harbors | Islands | What is new | Notes |
+| --- | --- | --- | --- |
+| 1–2 | 7 | single and double bridges on a chain | **Ramp break (L4):** two 7-island boards open the game before the 5-island band. |
+| 3–20 | 5 (harbor 6 has 7) | doubles grow from 0 to 4 per board | Harbor 6 is a second ramp break. Harbor 7 (Gull Reach) has no doubles and works as an unplanned breather. |
+| 8 | 5 | **first neighbor pair that must stay empty** (Tern Steps) | First board where the edges form a loop. |
+| 21–34 | 6 | doubles 0 → 4; empty pairs at 23, 27, 30, 33 | Band opens with two no-double boards (21, 22). |
+| 35–48 | 7 | doubles 0 → 5; empty pairs at 36, 41, 47 | |
+| 49–60 | 8 | loops in most boards; **first possible crossing** at 58 and 59 | The no-crossing rule is only tested by the last three boards. |
+
+- **L4 (smooth ramp):** fails at harbors 1, 2 and 6; elsewhere island count and doubles grow in steps. Effort is not measured by a solver; this table uses island count and doubles as proxies.
+- **L5 (teach before testing):** the "must stay empty" idea appears alone at harbor 8; the crossing rule is never taught on its own before harbor 58. Open.
+- **L6 (rest beats):** no planned breathers; the band starts (21, 35, 49) act as easier boards but carry no reward. Open.
+- **L3:** `test_levels.gd` proves no two harbors are equal under rotation, reflection, shift or relabeling (canonical form over the 8 grid symmetries).
+
+## 13. Events (E2) — names only, nothing is recorded
+
+The game has no analytics and sends nothing. If measurement is ever approved, these are the event names to use: `first_launch`, `level_start` (harbor), `level_solve` (harbor, moves, hints used), `level_quit` (harbor), `hint_shown` (harbor, edge found yes/no), `undo`, `restart`, `milestone` (10/25/50/60). Any such change needs a privacy review and store disclosure first.

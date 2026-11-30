@@ -102,9 +102,9 @@ See [LOCALIZATION.md](../LOCALIZATION.md). Current implementation provides **Eng
 | --- | --- | --- |
 | Large touch targets | Dynamic grid aims ~90px for 3×3 and ~67px for 4×4 at reference 414px; smaller phones clamp lower | Verify effective pixel hit areas and non-overlap at 320px/landscape/tablets |
 | Distinct states | blue-wave/sprout icons, hollow-circle open-join marker and warm protected-tile badge, water color + text counters | Colorblind comprehension, high contrast, distinguishable rotation/lock without relying on amber |
-| No pressure | No countdown/streak; Undo, Restart, optional Guide me | Observe no shame/forced help; examine difficulty spikes |
+| No pressure | No countdown/streak; Undo, Restart, optional Guide me. In English the spoken second-stage clue adds why the tile faces one way (`HintReason`: edge or neighbours; vision run 20261130-1601) | Observe no shame/forced help; examine difficulty spikes |
 | Hearing independence | Sound optional and default off | Verify mute/ringer and audio interruption on iOS/Android |
-| Motion sensitivity | Gentle motion can be switched off; separate development-only miniature motion starts off | Verify all nonessential motion stops while state and controls remain clear |
+| Motion sensitivity | Gentle motion can be switched off; separate development-only miniature motion starts off. With it off, a solved board shows the stream as a still shade that deepens from spring to outlet (`StillBloom`, at most 35% toward #B9DDD3; vision run 20261130-1601) | Verify all nonessential motion stops while state and controls remain clear; check the still shade reads as a path, not a heat map |
 | Language | 30 catalogs and OS-font lookup | True RTL, Indic shaping, Thai breaking, native copy QA |
 | Assistive technology | First-pass screen-reader hierarchy (EG-113) publishes puzzle tiles, status, controls and choices on iOS/Android while a screen reader runs; Unity smoke passes | **Not** verified on VoiceOver/TalkBack devices; focus order, activation and frame accuracy are unproven; keyboard/gamepad accessibility not covered |
 | Save durability | Backup/restore guards and a pinned error banner exist in source | Kill/upgrade/disk-full/migration tests on devices; banner readability and recovery still unverified |
