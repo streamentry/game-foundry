@@ -2,6 +2,9 @@
 config_version=5
 
 [application]
+
+boot_splash/bg_color=Color(0.9333, 0.9529, 0.9020, 1)
+boot_splash/show_image=false
 config/version="1.0.0"
 config/icon="res://icon.png"
 config/name="Monsoon Arcology"
