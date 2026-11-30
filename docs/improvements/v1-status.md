@@ -301,3 +301,8 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - With the take-turns table set for two or more, the village choice heading reads "Choose together" (English; `ChoiceWords.Heading`). Tests: `ChoiceWordsTests`. Tour and device: not run.
 - **Finding, fixed by hiding:** the beyond-the-mist name is drawn only when it reads at 4.5:1 (`FarSign.Readable`): about 10:15–16:00 in spring–autumn, never in winter (2.75:1 at noon under the snow veil). Tests: `NightSignTests`. On-screen look: not checked.
 - Restart stream is undoable: Undo after a restart brings the board back (`WorldModel.Restart`); no save-schema change. Tests: `RestartUndoTests`, `UndoHistoryTests`. Tour and device: not run.
+
+## Vision run 20261130-0801 (outside the v1 checklist)
+
+- Every base water puzzle opens with at least two legal first moves (measured on all 12 base boards: 7 or 14 turnable tiles each, none fewer than two). A regression guard for future boards; not a new player feature. Tests: `FirstMoveChoiceTests`. Tour and device: not run.
+- Hand-off and turn lines (`TakeTurns`: table caption, spoken turn, back-to-turn, hint, solved-together) never use ranking or pressure words, checked for 1 to 5 seats in English. Tests: `HandOffWordsTests`. Tour and device: not run.
