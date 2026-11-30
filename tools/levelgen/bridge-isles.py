@@ -597,14 +597,14 @@ def make_names(rng, used, need):
 def main(check_only=False):
     rng = random.Random(SEED)
     base = [dict(level) for level in BASE]
-    seen_keys = {canonical(l["nodes"], l["clues"]) for l in base}
+    seen_keys = {symmetry_key(lv["nodes"], lv["clues"]) for lv in base}
     pools = {n: [] for n in BAND_SIZES}
     for lv in base:
         pools[len(lv["nodes"])].append(lv)
     for n in BAND_SIZES:
         for lv in generate_band(rng, n, seen_keys):
             pools[n].append(lv)
-    names_used = {l["name"] for l in base}
+    names_used = {lv["name"] for lv in base}
     ordered = schedule(pools)
     assert len(ordered) == TOTAL, len(ordered)
     replaced = replace_shift_copies(ordered, pools)
