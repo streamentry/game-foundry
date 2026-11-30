@@ -123,6 +123,8 @@ func _label(value: String, px: int, color: Color = INK, center: bool = false) ->
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if center:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -159,6 +161,7 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     focus.set_corner_radius_all(radius)
     item.add_theme_stylebox_override("focus", focus)
     item.add_theme_color_override("font_color", foreground)
+    item.add_theme_color_override("font_hover_pressed_color", foreground)
     item.add_theme_color_override("font_hover_color", foreground)
     item.add_theme_color_override("font_pressed_color", foreground)
     item.add_theme_color_override("font_focus_color", foreground)
@@ -255,6 +258,7 @@ func _build_ui() -> void:
     motion_toggle.custom_minimum_size = Vector2(0, 48)
     motion_toggle.add_theme_font_size_override("font_size", 16)
     motion_toggle.add_theme_color_override("font_color", INK)
+    motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     motion_toggle.add_theme_color_override("font_hover_color", INK)
     motion_toggle.add_theme_color_override("font_pressed_color", INK)
     motion_toggle.add_theme_color_override("font_focus_color", INK)

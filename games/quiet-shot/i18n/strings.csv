@@ -35,10 +35,10 @@ QUIET SHOT  /  MAKE ONE GOOD DECISION,QUIET SHOT  /  MAKE ONE GOOD DECISION
 One shot. Clear them all.,One shot. Clear them all.
 Aim the ball through the round targets. Blue bars reflect it. No timer.,Aim the ball through the round targets. Blue bars reflect it. No timer.
 Reduce motion,Reduce motion
-Turn −5°,Turn −5°
-Turn +5°,Turn +5°
-Fine −1°,Fine −1°
-Fine +1°,Fine +1°
+Rotate left,Rotate left
+Rotate right,Rotate right
+Nudge left,Nudge left
+Nudge right,Nudge right
 Adjust the shot by %s degree,Adjust the shot by %s degree
 Adjust the shot by %s degrees,Adjust the shot by %s degrees
 Hint,Hint
@@ -54,18 +54,16 @@ Turn off board animations and the celebration burst. Game state is unchanged.,Tu
 BOARD %d OF %d  •  %s,BOARD %d OF %d  •  %s
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 Returns to your place in the journey. Does not change your progress.,Returns to your place in the journey. Does not change your progress.
-Direction: %.0f°,Direction: %.0f°
+Aim: %d° %s and to the %s,Aim: %d° %s and to the %s
+up,up
+down,down
 Plan your shot,Plan your shot
 "The guide shows your launch direction, not the solution.","The guide shows your launch direction, not the solution."
-All 1 target cleared!,All 1 target cleared!
-All %d targets cleared!,All %d targets cleared!
+The target is cleared.,The target is cleared.
+All %d targets cleared.,All %d targets cleared.
 %d of 1 target cleared,%d of 1 target cleared
 %d of %d targets cleared,%d of %d targets cleared
 Solved in 1 attempt.,Solved in 1 attempt.
-Solved in %d attempts.,Solved in %d attempts.
-1 reflection.,1 reflection.
-%d reflections.,%d reflections.
-Nice judgment.,Nice judgment.
 The visible blue trail shows what happened. Adjust the angle and try again.,The visible blue trail shows what happened. Adjust the angle and try again.
 Quiet Shot — can you clear every target on board %d?,Quiet Shot — can you clear every target on board %d?
 Challenge text copied where clipboard access is allowed.,Challenge text copied where clipboard access is allowed.
@@ -99,3 +97,6 @@ Winter Quay,Winter Quay
 Snow Lantern,Snow Lantern
 Last Light,Last Light
 Previous,Previous
+The ball passed through every target.,The ball passed through every target.
+The ball bounced off 1 mirror and passed through every target.,The ball bounced off 1 mirror and passed through every target.
+The ball bounced off %d mirrors and passed through every target.,The ball bounced off %d mirrors and passed through every target.

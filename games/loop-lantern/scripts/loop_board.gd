@@ -9,6 +9,8 @@ const INK = Color("#F7EFDC")
 const GUIDES = Color("#8A6FA3")
 const LOOP = Color("#FDD241")
 const DOTS = Color("#C9B3DE")
+## Spacing of the dots that mark an unused side (the faint wick guide), in px.
+const WICK_STEP: float = 9.0
 const CURSOR_FILL = Color(1.0, 0.82, 0.26, 0.22)
 const CURSOR_EDGE = Color("#FDD241")
 const Rules = preload("res://scripts/rules.gd")
@@ -86,11 +88,21 @@ func _draw() -> void:
             label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, INK)
     for edge_id in range(entries.size()):
         var a: Array = edges[edge_id]
-        draw_line(_vertex(int(a[0])), _vertex(int(a[1])),
-            LOOP if int(entries[edge_id]) == 1 else GUIDES,
-            7.0 if int(entries[edge_id]) == 1 else 2.0, true)
+        var from: Vector2 = _vertex(int(a[0]))
+        var to: Vector2 = _vertex(int(a[1]))
+        if int(entries[edge_id]) == 1:
+            draw_line(from, to, LOOP, 7.0, true)
+        else:
+            _draw_wick(from, to)
     for point in range((n + 1) * (n + 1)):
         draw_circle(_vertex(point), 3.5, DOTS)
+
+## An unused side is a faint dotted wick: it shows where a side can go without
+## competing with the bold drawn loop.
+func _draw_wick(from: Vector2, to: Vector2) -> void:
+    var steps: int = maxi(1, int(from.distance_to(to) / WICK_STEP))
+    for i in range(steps + 1):
+        draw_circle(from.lerp(to, float(i) / float(steps)), 1.6, GUIDES)
 
 func _select_at(position: Vector2) -> void:
     var n: int = _n()

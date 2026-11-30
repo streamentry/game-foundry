@@ -65,7 +65,14 @@ func _draw() -> void:
         var dimensions: Vector2 = font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 23)
         draw_string(font, p + Vector2(-dimensions.x * 0.5, dimensions.y * 0.35), text_value,
             HORIZONTAL_ALIGNMENT_LEFT, -1, 23, INK)
-        draw_string(font, p + Vector2(-25.0, -27.0), char(65 + id),
+        # The island letter sits on a small ink badge at the lower-right edge of the disc.
+        # The badge centre is clamped inside the board, so no edge island cuts it off.
+        var badge: Vector2 = (p + Vector2(15.0, 15.0)).clamp(Vector2(12.0, 12.0), size - Vector2(12.0, 12.0))
+        draw_circle(badge, 10.0, INK)
+        draw_arc(badge, 10.0, 0.0, TAU, 32, SAND, 1.5, true)
+        var letter: String = char(65 + id)
+        var letter_size: Vector2 = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+        draw_string(font, badge + Vector2(-letter_size.x * 0.5, letter_size.y * 0.35), letter,
             HORIZONTAL_ALIGNMENT_LEFT, -1, 13, LIGHT)
         if int(totals[id]) == int(level["clues"][id]):
             # Shape cue as well as the gold sweep: a check mark on a matched island.

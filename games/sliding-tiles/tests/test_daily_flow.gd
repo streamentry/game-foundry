@@ -93,7 +93,7 @@ func _run() -> void:
     expect(Rules.complete(scene.level, scene.state["entries"]), "Hint pressed twice per step solves today's board (%d presses)" % presses)
     expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
     expect(scene.daily_label.text.begins_with("Today's board is solved."), "the label says Today's board is solved.")
-    expect(scene.status_label.text.begins_with("All eight tiles are back in order. Solved!"), "the normal solve message plays")
+    expect(scene.status_label.text.begins_with("All eight tiles are back in order. The puzzle is complete."), "the normal solve message plays")
     expect(HintLog.used(Daily.level_key(Daily.today())) > 0, "daily hints are counted under the daily key")
     expect(int(scene.state["unlocked"]) == unlocked_before, "solving today's board does not unlock journey boards")
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")

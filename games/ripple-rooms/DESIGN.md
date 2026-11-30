@@ -33,7 +33,7 @@ Derived from the icon: navy-to-blue gradient, cream tiles and light-blue rings.
 | `rule` | `#6F8CA6` | 1 px cell and button borders (non-text contrast) |
 | `glow` | `#FFF3C4` | Warm tint used by the completion sweep (state tint only) |
 
-Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFDDF2`, `#F4E4C1`, `#E0ECF6`.
+Room tints (cell backgrounds, cycled by room letter, A first): `#D3E8F7`, `#FBF4E3`, `#BFDDF2`, `#F4E4C1`, `#E0ECF6`.
 
 **WCAG contrast (computed):**
 - ink on surface 11.34:1; ink on bg 11.55:1; ink on surface_alt 9.86:1; ink on the room tints 8.79 to 10.36:1
@@ -43,7 +43,7 @@ Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFD
 - accent on surface 4.99:1 (kicker text)
 - focus on bg 5.51:1; rule on surface 3.20:1 (non-text border, meets 3:1)
 
-**State is never color-only:** rooms are drawn as a floor plan. Walls are ink: 3 px on each side where a room ends (6 px where two rooms meet), 1 px between squares of the same room, and no gap between squares; room shape reads in grayscale. A given has a 3 px frame on every side and a bold numeral, so it reads without a word. The selected cell gets a 3 px accent border. Each room's letter (A, B, ...) is drawn in its first square in reading order, top-left, 16 px, `ink` on the room tint (8.8 to 10.4 : 1), so the hint and info copy can point to it on the board. The letter is also in the cell's accessibility name and the inspector line. The pale room tints are not the signal: the 3 px walls carry the room shape, so the rooms stay distinct in grayscale. Conflict and solved are carried by status text ("A room repeats a number, or two equal numbers are too close.", "Complete!"), not only by the status color.
+**State is never color-only:** rooms are drawn as a floor plan. Walls are ink: 3 px on each side where a room ends (6 px where two rooms meet), 1 px between squares of the same room, and no gap between squares; room shape reads in grayscale. A given has a 3 px frame on every side and a bold numeral, so it reads without a word. The selected cell gets a 3 px accent border. Each room's letter is drawn in its first square, inset 10 px from the left and 8 px from the top (inside the 3 px wall, never on a border), 16 px, `ink` on the room tint (8.8 to 10.4 : 1). Letters follow reading order: the room whose first square comes first (top-left, row by row) is A, the next new room B, and so on. The same letter appears in the hint text, the inspector line and the accessibility names (`Rules.room_letter`). The letter is also in the cell's accessibility name and the inspector line. The pale room tints are not the signal: the 3 px walls carry the room shape, so the rooms stay distinct in grayscale. Conflict and solved are carried by status text ("A room repeats a number, or two equal numbers are too close.", "Complete!"), not only by the status color.
 
 ## 3. Typography scale
 
@@ -70,7 +70,7 @@ The default theme font is used with no custom font files (regular weight).
 
 ## 5. Components
 
-- **Board cell:** room-tint background, 12 px corner, `ink` border with room walls: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. The room's first square (reading order) carries the room letter in its top-left corner. Given: `ink` border 3 px on every side, bold numeral, disabled, keeps tint, no word. Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
+- **Board cell:** room-tint background, 12 px corner, `ink` border with room walls: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. The room's first square (reading order) carries the room letter, inset 10 × 8 px. Given: `ink` border 3 px on every side, bold numeral, disabled, keeps tint, no word. Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
 - **Keypad digits 1 to 4 (primary):** `accent` fill, `accent_ink` label, 12 px corners, raised 4 px shadow (ink at 22 %). Hover +6 % lightness; pressed −8 % lightness with the shadow removed; focus ring; disabled blends 45 % toward `bg`.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` label, 1 px `rule` border, no shadow. Same hover, pressed, focus and disabled rules.
 - **Next puzzle (primary):** as keypad primary; disabled until the current board is solved.

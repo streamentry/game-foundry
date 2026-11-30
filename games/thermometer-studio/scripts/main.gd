@@ -85,6 +85,8 @@ func _label(value: String, size_px: int, color: Color = Palette.TEXT_ON_BG, cent
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -375,6 +377,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", Palette.INK)
+            feedback.add_theme_color_override("font_focus_color", Palette.INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", Palette.INK)
         for id in _tube_cell_ids(tube):
             motion.pulse(cells[id], 0.08)
         cells[int(hint["cells"][0])].grab_focus()
@@ -390,6 +394,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", Palette.INK)
+    feedback.add_theme_color_override("font_focus_color", Palette.INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", Palette.INK)
 
 ## Solve bookkeeping. A journey board feeds the badges; Today's board feeds the streak.
 ## Runs after _refresh(), so it adds to the solve message and refreshes its labels.
@@ -496,6 +502,8 @@ func _set_counter(item: Label, actual: int, target: int) -> bool:
     item.set_meta("actual", actual)
     item.set_meta("target", target)
     item.add_theme_color_override("font_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
+    item.add_theme_color_override("font_focus_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
+    item.add_theme_color_override("font_hover_pressed_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
     if ok:
         item.add_theme_font_override("font", _counter_font())
         item.accessibility_name = tr("Target %d, met") % target
@@ -566,6 +574,8 @@ func _refresh(animate: bool = true) -> void:
     elif Rules.over_target(level, state["entries"]):
         color = Palette.ERROR
     feedback.add_theme_color_override("font_color", color)
+    feedback.add_theme_color_override("font_focus_color", color)
+    feedback.add_theme_color_override("font_hover_pressed_color", color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     _update_daily_controls()

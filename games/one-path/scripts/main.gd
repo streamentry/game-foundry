@@ -92,6 +92,8 @@ func _label(value: String, size_px: int, color: Color, centered: bool = false) -
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", size_px)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return label
@@ -106,6 +108,8 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     button.focus_mode = Control.FOCUS_ALL
     button.add_theme_font_size_override("font_size", 16)
     button.add_theme_color_override("font_color", WHITE if primary else INK)
+    button.add_theme_color_override("font_focus_color", WHITE if primary else INK)
+    button.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
     button.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     button.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     button.add_theme_color_override("font_disabled_color", MUTED)
@@ -329,6 +333,8 @@ func _hint() -> void:
         _refresh(str(hint["reveal_text"]))
         if not Rules.complete(graph, state["path"]):
             status_label.add_theme_color_override("font_color", INK)
+            status_label.add_theme_color_override("font_focus_color", INK)
+            status_label.add_theme_color_override("font_hover_pressed_color", INK)
         return
     if action == "none":
         _refresh(str(hint["text"]))
@@ -342,6 +348,8 @@ func _hint() -> void:
     Feedback.play("tap", self)
     _refresh(str(hint["text"]))
     status_label.add_theme_color_override("font_color", INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
 
 
 func _next() -> void:
@@ -497,6 +505,8 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         else:
             status_label.text = tr("Choose another connected dot.")
     status_label.add_theme_color_override("font_color", color)
+    status_label.add_theme_color_override("font_focus_color", color)
+    status_label.add_theme_color_override("font_hover_pressed_color", color)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

@@ -94,6 +94,8 @@ func _label(value: String, px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = []) -> void:
@@ -132,7 +134,7 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
@@ -235,6 +237,8 @@ func _build_ui() -> void:
     reduce_check.custom_minimum_size = Vector2(0, 48)
     reduce_check.add_theme_font_size_override("font_size", 16)
     reduce_check.add_theme_color_override("font_color", INK)
+    reduce_check.add_theme_color_override("font_focus_color", INK)
+    reduce_check.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_check.button_pressed = reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
@@ -253,7 +257,9 @@ func _add_cell(index: int) -> void:
     letter.name = "RoomLetter"
     letter.add_theme_font_size_override("font_size", 16)
     letter.add_theme_color_override("font_color", INK)
-    letter.position = Vector2(6, 3)
+    letter.add_theme_color_override("font_focus_color", INK)
+    letter.add_theme_color_override("font_hover_pressed_color", INK)
+    letter.position = Vector2(10, 8)  # inside the 3 px wall and the 12 px corner, never on a border
     letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
     letter.visible = false
     item.add_child(letter)
@@ -372,6 +378,8 @@ func _hint() -> void:
 func _say(text: String) -> void:
     status_label.text = text
     status_label.add_theme_color_override("font_color", INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _undo() -> void:
     if history.is_empty():
@@ -521,7 +529,7 @@ func _is_room_head(index: int) -> bool:
 func _room_letter(index: int) -> String:
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(index):
-            return char(65 + i)
+            return Rules.room_letter(level, i)
     return "?"
 
 var _bold_font: FontVariation = null
@@ -537,9 +545,10 @@ func _given_font() -> FontVariation:
 func _cell_colors(index: int) -> Array:
     var palette: Array = [Color("#D3E8F7"), Color("#FBF4E3"),
         Color("#BFDDF2"), Color("#F4E4C1"), Color("#E0ECF6")]
+    var ranks: Array = Rules.room_letter_ranks(level)
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(index):
-            return [palette[i % palette.size()], INK]
+            return [palette[int(ranks[i]) % palette.size()], INK]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
 
 func _refresh() -> void:
@@ -581,7 +590,7 @@ func _refresh() -> void:
     var room_text: String = ""
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(selected):
-            room_text = tr("This square is in room %s, which has %d squares.") % [char(65 + i), level["rooms"][i].size()]
+            room_text = tr("This square is in room %s, which has %d squares.") % [Rules.room_letter(level, i), level["rooms"][i].size()]
     info_label.text = room_text
     var status_text: String = Rules.status(level, _entries())
     var solved: bool = Rules.complete(level, _entries())
@@ -593,6 +602,8 @@ func _refresh() -> void:
             status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_focus_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else (ERROR if clash else INK))
     daily_button.text = "Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name = daily_button.text
     daily_label.text = Daily.status_text(Daily.today())

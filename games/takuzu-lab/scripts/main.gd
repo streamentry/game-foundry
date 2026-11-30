@@ -280,6 +280,8 @@ func _build_view() -> void:
     reduced_toggle.text = "Reduce motion"
     reduced_toggle.accessibility_name = tr("Reduce motion")
     reduced_toggle.add_theme_color_override("font_color", INK_ON_BG)
+    reduced_toggle.add_theme_color_override("font_focus_color", INK_ON_BG)
+    reduced_toggle.add_theme_color_override("font_hover_pressed_color", INK_ON_BG)
     reduced_toggle.add_theme_color_override("font_hover_color", INK_ON_BG)
     reduced_toggle.add_theme_color_override("font_pressed_color", INK_ON_BG)
     reduced_toggle.button_pressed = reduced_motion
@@ -355,6 +357,8 @@ func _label(message: String, size: int, color: Color) -> Label:
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     return label
 
 
@@ -503,6 +507,8 @@ func _progress_line() -> String:
 func _set_status(message: String, color: Color) -> void:
     status_label.text = message
     status_label.add_theme_color_override("font_color", color)
+    status_label.add_theme_color_override("font_focus_color", color)
+    status_label.add_theme_color_override("font_hover_pressed_color", color)
 
 
 func _on_reduce_motion_toggled(on: bool) -> void:
@@ -584,12 +590,18 @@ func _refresh() -> void:
             parts.append(last_milestone)
         status_label.text = " ".join(parts)
         status_label.add_theme_color_override("font_color", SUCCESS)
+        status_label.add_theme_color_override("font_focus_color", SUCCESS)
+        status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
         status_label.text = tr("This board can't be finished from here. Undo or change a square.")
         status_label.add_theme_color_override("font_color", ERROR)
+        status_label.add_theme_color_override("font_focus_color", ERROR)
+        status_label.add_theme_color_override("font_hover_pressed_color", ERROR)
     else:
         status_label.text = tr("One move at a time. Every puzzle has exactly one solution.")
         status_label.add_theme_color_override("font_color", INK_MUTED)
+        status_label.add_theme_color_override("font_focus_color", INK_MUTED)
+        status_label.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
 
 
 ## Every cell always draws a visible tile (empty or filled); tokens sit on top of it.

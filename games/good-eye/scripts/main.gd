@@ -115,6 +115,8 @@ func localization_exempt() -> Array:
 func _set_status(text_value: String, is_error: bool = false) -> void:
     status_label.text = text_value
     status_label.add_theme_color_override("font_color", ERROR if is_error else MUTED)
+    status_label.add_theme_color_override("font_focus_color", ERROR if is_error else MUTED)
+    status_label.add_theme_color_override("font_hover_pressed_color", ERROR if is_error else MUTED)
 
 
 func _today_utc() -> String:
@@ -148,6 +150,8 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return label
@@ -162,6 +166,8 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.focus_mode = Control.FOCUS_ALL
     item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_focus_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
@@ -219,7 +225,7 @@ func _style_tab(item: Button, active: bool) -> void:
     item.add_theme_stylebox_override("hover", hover)
     item.add_theme_stylebox_override("pressed", hover)
     var ink: Color = WHITE if active else INK
-    for item_name in ["font_color", "font_hover_color", "font_pressed_color"]:
+    for item_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
         item.add_theme_color_override(item_name, ink)
 
 
@@ -375,6 +381,8 @@ func _build_view() -> void:
     reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)

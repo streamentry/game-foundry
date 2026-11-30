@@ -31,7 +31,7 @@ competence. No health, memory or cognitive-benefit claim is made.
 | `selected` | `#F4DE95` | Active cell fill (gold tint), with a 3 px navy border |
 | `peer` | `#EDE3C8` | Cells in the selected cell's across or down run |
 | `success` | `#2F6B4A` | Solved status text, always with a check mark |
-| `error` | `#9C2F2A` | Conflict status text, always with a "!" prefix |
+| `error` | `#9C2F2A` | Conflict status text (a plain sentence); the clue tile also shows "!" |
 | `focus` | `#0B1A3B` | 3 px focus ring on every control |
 
 **Contrast (WCAG 2.x, computed):**
@@ -90,8 +90,8 @@ printed-puzzle, not as default UI.
   `ink` text and the same focus ring.
 - **Inspector card:** `surface`, 12 px radius, 4 px shadow; holds the across, down and both-sums
   lines.
-- **Status banner:** the feedback label. Neutral text in `ink_muted`; conflict in `error` with a
-  "!" prefix; solved in `success` with a check mark.
+- **Status banner:** the feedback label. Neutral text in `ink_muted`; conflict in `error` as a plain
+  sentence; solved in `success` with a check mark.
 
 ## 6. States
 
@@ -100,8 +100,8 @@ printed-puzzle, not as default UI.
 - **Related / peer:** `peer` fill on the cells of the selected across and down runs.
 - **Conflict:** every open cell of a run that can no longer be completed gets a 3 px `error`
   border; its clue tile shows "!" after that sum (for example "→16!"); the status line names the
-  run and the reason ("! Across 16 in row 2 conflicts: a digit repeats." or "…these digits cannot
-  reach 16."); screen-reader names add "conflict". The selected cell shakes once. Logic:
+  run and the reason ("Across 16 (row 2): a digit repeats." or "Down 16 (column 3): these digits
+  cannot reach 16."); screen-reader names add "conflict". The selected cell shakes once. Logic:
   `Rules.conflicts()` / `Rules.conflict_reason()`.
 - **Completed group:** a run whose cells are all filled and sum correctly gets a gold sweep
   across its cells and the status line says "Across N complete" or "Down N complete".

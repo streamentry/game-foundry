@@ -82,6 +82,8 @@ func _label(message:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _box(fill:Color,border:Color,width:int,radius:int=14,shadow:int=0)->StyleBoxFlat:

@@ -151,6 +151,8 @@ func _text(message: String, size_px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 
@@ -261,6 +263,8 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_toggled)
@@ -295,6 +299,7 @@ func _load_level() -> void:
     # Region letters are printed once per region (on its first square, top-left), not in
     # every square; the gold borders and the tints carry the regions (QA A2, A4).
     var first_of: Dictionary = {}
+    var ranks: Dictionary = Rules.region_letter_ranks(level)
     for index in range(n * n):
         var region: int = int(level["regions"][index])
         if not first_of.has(region):
@@ -306,9 +311,9 @@ func _load_level() -> void:
         cell.text = ""
         cell.pressed.connect(_tap.bind(index))
         var region: int = int(level["regions"][index])
-        _style_cell(cell, TINTS[region % TINTS.size()])
+        _style_cell(cell, TINTS[int(ranks[region]) % TINTS.size()])
         if int(first_of[region]) == index:
-            cell.add_child(_region_letter(char(65 + region)))
+            cell.add_child(_region_letter(Rules.region_letter(level, region)))
         var mark := StarMark.new()
         mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -332,6 +337,8 @@ func _region_letter(letter: String) -> Label:
     item.text = letter
     item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", INK_MUTED)
+    item.add_theme_color_override("font_focus_color", INK_MUTED)
+    item.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
     return item
 
 
@@ -445,10 +452,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -567,7 +578,7 @@ func _refresh() -> void:
         var region: int = int(level["regions"][index])
         var value: int = int(state["entries"][index])
         cell.accessibility_name = tr("Row %d, column %d, region %s, %s") % [
-            int(index / n) + 1, index % n + 1, char(65 + region),
+            int(index / n) + 1, index % n + 1, Rules.region_letter(level, region),
             tr("star") if value == 1 else (tr("dot") if value == 2 else tr("empty"))]
         (marks[index] as StarMark).show_state(value, motion.reduced_motion)
     outline.queue_redraw()
@@ -581,6 +592,8 @@ func _refresh() -> void:
         status_label.text += " " + solve_note
     var clash: bool = not Rules._valid_set(level, Rules.stars(state["entries"]))
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_focus_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else (ERROR if clash else INK))
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)

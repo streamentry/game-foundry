@@ -66,6 +66,25 @@ static func valid_level(level: Dictionary) -> bool:
             return false
     return true
 
+## Letter rank per region id, by reading order of each region's first square (row by row,
+## top-left first). The region met first is rank 0 (A), the next new region rank 1 (B).
+static func region_letter_ranks(level:Dictionary)->Dictionary:
+    var firsts:Dictionary={}
+    for i in range(level["regions"].size()):
+        var rid:int=int(level["regions"][i])
+        if not firsts.has(rid):
+            firsts[rid]=i
+    var ids:Array=firsts.keys()
+    ids.sort_custom(func(a, b): return firsts[a] < firsts[b])
+    var out:Dictionary={}
+    for rank in range(ids.size()):
+        out[int(ids[rank])]=rank
+    return out
+
+## Region letter (A, B, ...) for a region id, in reading order. Used by the board, hints and labels.
+static func region_letter(level:Dictionary, region:int)->String:
+    return char(65 + int(region_letter_ranks(level)[region]))
+
 static func stars(entries: Array) -> Array:
     var out: Array = []
     for i in range(entries.size()):

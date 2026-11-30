@@ -111,6 +111,8 @@ func _label(value: String, size_px: int, color: Color = INK, centered: bool = fa
     item.text = value
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     item.add_theme_font_size_override("font_size", size_px)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -301,6 +303,7 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 22)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
     var art := CageArt.new()
     art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     cell.add_child(art)
@@ -415,6 +418,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -428,6 +433,8 @@ func _hint() -> void:
     Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
 
 func _undo() -> void:
     if history.is_empty():
@@ -502,7 +509,9 @@ func _refresh() -> void:
 
         if id == selected:
             background = SELECTED if not fixed else FIXED
-        cell.text = str(digit) if digit > 0 else "·"
+        cell.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        cell.queue_redraw()
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
             str(digit) if digit > 0 else tr("empty"),
@@ -526,6 +535,8 @@ func _refresh() -> void:
     elif Rules.has_conflict(level, state["entries"]):
         status_color = ERROR
     feedback.add_theme_color_override("font_color", status_color)
+    feedback.add_theme_color_override("font_focus_color", status_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", status_color)
     undo_button.disabled = history.is_empty()
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
@@ -604,3 +615,17 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

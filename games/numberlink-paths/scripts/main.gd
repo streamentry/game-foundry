@@ -97,6 +97,8 @@ func _label(value: String, px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _box(background: Color, border: Color, width: int, raised: bool) -> StyleBoxFlat:
@@ -223,6 +225,8 @@ func _build_ui() -> void:
     reduce_check.custom_minimum_size = Vector2(0, 54)
     reduce_check.add_theme_font_size_override("font_size", 16)
     reduce_check.add_theme_color_override("font_color", INK)
+    reduce_check.add_theme_color_override("font_focus_color", INK)
+    reduce_check.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_check.set_pressed_no_signal(reduced_motion)
     reduce_check.toggled.connect(set_reduced_motion)
     column.add_child(reduce_check)
@@ -376,10 +380,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -626,6 +634,8 @@ func _refresh() -> void:
         var border_width: int = 3 if conflict else (0 if look[1].a == 0.0 else 1)
         _cell_style(item, look[0], border, border_width, look[2])
         caption.add_theme_color_override("font_color", look[3])
+        caption.add_theme_color_override("font_focus_color", look[3])
+        caption.add_theme_color_override("font_hover_pressed_color", look[3])
         caption.add_theme_constant_override("outline_size", 4 if conflict else 0)
         caption.add_theme_color_override("font_outline_color", SOFT)
         var spoken: String = str(value) if value > 0 else tr("empty")
@@ -651,6 +661,8 @@ func _refresh() -> void:
     if solved and solve_note != "":
         status_label.text += " " + solve_note
     status_label.add_theme_color_override("font_color", ERROR if conflicts > 0 else INK)
+    status_label.add_theme_color_override("font_focus_color", ERROR if conflicts > 0 else INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", ERROR if conflicts > 0 else INK)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)

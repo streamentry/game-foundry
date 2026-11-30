@@ -93,6 +93,8 @@ func _text(value: String, font_size: int, color: Color, centered: bool = false) 
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return label
@@ -123,6 +125,8 @@ func _style(button: Button, primary: bool = false) -> void:
     button.add_theme_color_override("font_color", ACCENT_INK if primary else INK)
     button.add_theme_color_override("font_hover_color", ACCENT_INK if primary else INK)
     button.add_theme_color_override("font_pressed_color", ACCENT_INK if primary else INK)
+    button.add_theme_color_override("font_focus_color", ACCENT_INK if primary else INK)
+    button.add_theme_color_override("font_hover_pressed_color", ACCENT_INK if primary else INK)
     button.add_theme_color_override("font_disabled_color", MUTED)
 
 
@@ -156,6 +160,7 @@ func _motion_toggle() -> CheckButton:
     toggle.focus_mode = Control.FOCUS_ALL
     toggle.add_theme_font_size_override("font_size", 16)
     toggle.add_theme_color_override("font_color", INK)
+    toggle.add_theme_color_override("font_hover_pressed_color", INK)
     toggle.add_theme_color_override("font_hover_color", INK)
     toggle.add_theme_color_override("font_pressed_color", INK)
     toggle.add_theme_color_override("font_focus_color", INK)
@@ -230,8 +235,8 @@ func _build_ui() -> void:
     # Coarse and fine steps each get a row of two, so the buttons never need more
     # width than a phone has, even with Larger text.
     for row_steps in [
-        [["Turn −5°", -5.0], ["Turn +5°", 5.0]],
-        [["Fine −1°", -1.0], ["Fine +1°", 1.0]],
+        [["Rotate left", -5.0], ["Rotate right", 5.0]],
+        [["Nudge left", -1.0], ["Nudge right", 1.0]],
     ]:
         var aim_row := _row()
         for instruction in row_steps:
@@ -288,7 +293,15 @@ func _load_level() -> void:
 
 func _aim_changed(degrees: float) -> void:
     Progress.set_angle(state, degrees)
-    aim_label.text = tr("Direction: %.0f°") % float(state["angle"])
+    aim_label.text = _aim_readout()
+
+
+## Plain-words readout of the launch direction, for example "Aim: 34° up and to the right".
+func _aim_readout() -> String:
+    var angle: float = float(state["angle"])
+    var vertical: String = tr("up") if angle < 0.0 else tr("down")
+    var horizontal: String = tr("right") if cos(deg_to_rad(angle)) >= 0.0 else tr("left")
+    return tr("Aim: %d° %s and to the %s") % [roundi(absf(angle)), vertical, horizontal]
 
 
 func _turn(delta: float) -> void:
@@ -448,7 +461,7 @@ func _refresh() -> void:
     daily_button.accessibility_description = tr("Returns to your place in the journey. Does not change your progress.") \
         if daily else tr("Plays the same board as everyone today. Does not change your progress.")
     daily_label.text = Daily.status_text(Daily.today())
-    aim_label.text = tr("Direction: %.0f°") % float(state["angle"])
+    aim_label.text = _aim_readout()
     fire_button.disabled = not result.is_empty()
     again_button.disabled = result.is_empty()
     next_button.disabled = daily or not Progress.can_advance(state, bool(result.get("won", false)))
@@ -462,7 +475,7 @@ func _refresh() -> void:
     var cleared: int = int(result["cleared"])
     var total: int = int(result["total"])
     if result["won"]:
-        status.text = tr("All 1 target cleared!") if total == 1 else tr("All %d targets cleared!") % total
+        status.text = tr("The target is cleared.") if total == 1 else tr("All %d targets cleared.") % total
         var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status.text += " " + note
@@ -470,8 +483,10 @@ func _refresh() -> void:
             status.text += " " + milestone_line
         if not daily and Chapters.is_last_in_chapter(int(state["level"]) + 1, Factory.COUNT):
             status.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"]) + 1)
-        detail.text = _count_phrase(int(state["attempts"]), "Solved in 1 attempt.", "Solved in %d attempts.") \
-            + " " + _count_phrase(int(result["reflections"]), "1 reflection.", "%d reflections.") + " " + tr("Nice judgment.")
+        var bounces: int = int(result["reflections"])
+        detail.text = tr("The ball passed through every target.") if bounces == 0 \
+            else _count_phrase(bounces, "The ball bounced off 1 mirror and passed through every target.",
+                "The ball bounced off %d mirrors and passed through every target.")
     else:
         status.text = tr("%d of 1 target cleared") % cleared if total == 1 else tr("%d of %d targets cleared") % [cleared, total]
         detail.text = "The visible blue trail shows what happened. Adjust the angle and try again."

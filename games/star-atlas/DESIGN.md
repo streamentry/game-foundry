@@ -23,7 +23,7 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `error` | `#FF9B8A` | Conflict status text (always with the explanation) |
 | `focus` | `#9CC3FF` | Keyboard focus ring, 3 px |
 
-Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `#18244F`, `#26366B`, `#1F2D5E`.
+Region tints for cells (subtle, all close to `surface`), cycled by region letter, A first: `#1C2A5C`, `#213166`, `#18244F`, `#26366B`, `#1F2D5E`. Region letters follow reading order of each region's first square (the region met first, top-left to bottom-right, is A); the same letter is used on the board, in hint text and in accessibility names (`Rules.region_letter`).
 
 **Contrast (WCAG 2.x, computed):**
 - `ink` on `surface`: **12.1:1** (`ink` on `surface_alt` 10.2:1, on `bg` 15.6:1)

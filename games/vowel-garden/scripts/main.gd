@@ -70,6 +70,8 @@ func _label(value:String,px:int,color:Color=SURFACE)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Color=Color("#4F8A66"),edge_px:int=1)->void:
@@ -102,7 +104,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(11)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
 
 ## An empty vowel slot: a flat recessed well (no lift or shadow) with a gold frame.
@@ -382,10 +384,14 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             feedback.text=str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color",INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[index].grab_focus()
         return
     feedback.text=str(hint["text"])
     feedback.add_theme_color_override("font_color",INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)],0.08)
@@ -396,6 +402,8 @@ func _reject(index:int)->void:
     if index<cells.size():motion.shake(cells[index])
     feedback.text=tr("That slot already has a vowel. Tap Erase, then choose another letter.")
     feedback.add_theme_color_override("font_color",ERROR)
+    feedback.add_theme_color_override("font_focus_color", ERROR)
+    feedback.add_theme_color_override("font_hover_pressed_color", ERROR)
 
 func _play_entry(index:int,before:Array,value:int)->void:
     var slot:Button=cells[index]
@@ -564,6 +572,8 @@ func _refresh()->void:
     if solved and HintLog.used(key)>0:
         feedback.text+=" "+HintLog.solved_note(key)
     feedback.add_theme_color_override("font_color",INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
     undo_button.disabled=history.is_empty()
     hint_button.disabled=solved
     next_button.disabled=daily_mode or not Progress.can_advance(state)

@@ -65,7 +65,7 @@ rule sentence; solved = green text with the word "Complete!".
 | Body / status | 15 | regular | rules text, feedback, progress |
 | Button | 17 | regular | digits and actions |
 | Clue | 18 | regular | edge counts |
-| Cell digit | 23 | regular | entries; "·" for empty |
+| Cell digit | 23 | regular | entries; empty cells have no glyph |
 | Help | 13 | regular | footnote, `ink_muted` |
 | Reduce-motion toggle | 16 | regular | |
 
@@ -81,7 +81,7 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill when empty, 1 px `ink_muted` border, 12 px radius, no shadow. A filled cell takes its height tint (`height_1` to `height_4`). States below.
+- **Board cell (editable):** `surface` fill when empty, with a faint drawn dot grid (`ink` at 30 %), 1 px `ink_muted` border, 12 px radius, no shadow. A filled cell takes its height tint (`height_1` to `height_4`). States below.
 - **Given cell:** `surface_alt`, disabled (cannot be tapped), ink digit.
 - **Clue cell:** no fill of its own; it sits on the `dusk` frame with a `bg` 18 px number or dash.
 - **Skyline band:** a 28 px strip above the grid, `dusk_far` sky with ink building silhouettes and a few `height_2` lit windows. It is drawn only and carries no text.
@@ -98,7 +98,7 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 
 | State | Visual | Text / label |
 | --- | --- | --- |
-| Idle | `surface` | "·" |
+| Idle | `surface` | faint drawn dot grid, no text |
 | Selected | the height tint (or `peer` if empty), 3 px `ink` border | label ends ", selected" |
 | Peer | empty cells use `peer`; filled cells keep their height tint; 2 px `ink_muted` outline on the row and column | label ends ", same row or column as selected" |
 | Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |

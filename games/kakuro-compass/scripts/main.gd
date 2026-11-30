@@ -176,6 +176,8 @@ func _label(value: String, size_px: int, color: Color = INK,
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", size_px)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if face_serif:
         label.add_theme_font_override("font", serif)
     if centered:
@@ -542,6 +544,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -556,6 +560,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 
 func _undo() -> void:
@@ -588,6 +594,8 @@ func _restart() -> void:
     motion.stagger_in(cells)
     feedback.text = tr("Board cleared. Undo brings your digits back.")
     feedback.add_theme_color_override("font_color", INK_MUTED)
+    feedback.add_theme_color_override("font_focus_color", INK_MUTED)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
 
 
 func _has_digits() -> bool:
@@ -727,7 +735,7 @@ func _refresh() -> void:
             item.add_theme_font_size_override("font_size", 24)
             var digit_text: String = (tr("digit %d") % number) if number > 0 else tr("empty")
             item.accessibility_name = tr("Row %d, column %d, %s") % [
-                int(index / board_size) + 1, index % board_size + 1, digit_text] \
+                int(index / board_size), index % board_size, digit_text] \
                 + (tr(", in a conflicting run") if cell_conflicts.has(index) else "")
             item.accessibility_description = tr("Select this cell; the two crossing clues appear beneath the grid.")
         else:
@@ -753,8 +761,9 @@ func _refresh() -> void:
     if selected >= 0:
         var info: Dictionary = Rules.candidates(level, state["entries"], selected)
         var crossing: Dictionary = Rules.intersecting(level, selected)
+        # Row 0 and column 0 hold only clues: the first square a player can fill is row 1, column 1.
         inspector_title.text = tr("Compass  •  row %d, column %d") % [
-            int(selected / board_size) + 1, selected % board_size + 1]
+            int(selected / board_size), selected % board_size]
         inspector_across.text = tr("→ Across %d: possible %s") % [
             crossing["across"]["target"], _format_candidates(info["across"])]
         inspector_down.text = tr("↓ Down %d: possible %s") % [
@@ -769,9 +778,13 @@ func _refresh() -> void:
         if solve_note != "":
             feedback.text += " " + solve_note
         feedback.add_theme_color_override("font_color", SUCCESS)
+        feedback.add_theme_color_override("font_focus_color", SUCCESS)
+        feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS)
     else:
         feedback.text = Rules.status(level, state["entries"])
         feedback.add_theme_color_override("font_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
+        feedback.add_theme_color_override("font_focus_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
+        feedback.add_theme_color_override("font_hover_pressed_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

@@ -52,6 +52,8 @@ func set_level(number: int, mark: String, accessibility: String) -> void:
 		"passed", "open":
 			text_color = INK
 	_number.add_theme_color_override("font_color", text_color)
+	_number.add_theme_color_override("font_focus_color", text_color)
+	_number.add_theme_color_override("font_hover_pressed_color", text_color)
 	add_theme_stylebox_override("panel", _box_for(mark))
 	_badge.visible = mark == "passed"
 	_badge.queue_redraw()

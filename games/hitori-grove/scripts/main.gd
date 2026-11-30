@@ -17,7 +17,14 @@ const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#0F2A1F")
 const SURFACE = Color("#173A2B")
 const SURFACE_ALT = Color("#22503C")
-const SHADE = Color("#061510")
+# Quiet ink: a paper board with inked squares (DESIGN.md section 2).
+const PAPER = Color("#F3EEDD")
+const PAPER_CARD = Color("#D9D1B8")
+const PAPER_EDGE = Color("#8E8666")
+const INK_BOARD = Color("#1A2A21")
+const BLOCK = Color("#0C1B14")
+const BLOCK_NUMERAL = Color("#86A08F")
+const RING = Color("#2D6A4F")
 const INK = Color("#E6F2DF")
 const INK_MUTED = Color("#A8C6B0")
 const ACCENT = Color("#A6E05A")
@@ -25,6 +32,7 @@ const ACCENT_INK = Color("#0B1F16")
 const SUCCESS = Color("#7BD9A0")
 const ERROR = Color("#FF9D8A")
 const FOCUS = Color("#F5E68A")
+const GRAIN_SEED: int = 20261130
 
 var state: Dictionary = {}
 ## The saved journey while a daily board is open (empty otherwise). The journey is
@@ -110,6 +118,8 @@ func _text(message: String, size_px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _box(fill: Color, radius: int) -> StyleBoxFlat:
@@ -185,7 +195,12 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     # Columns and cell sides are set per level in _load_level().
     grid.add_theme_constant_override("v_separation", 4)
-    centered.add_child(grid)
+    var card := PanelContainer.new()
+    card.add_theme_stylebox_override("panel", _card_box())
+    card.draw.connect(_draw_grain.bind(card))
+    card.resized.connect(card.queue_redraw)
+    centered.add_child(card)
+    card.add_child(grid)
     progress_label = _text("", 16)
     column.add_child(progress_label)
     status_label = _text("", 16)
@@ -221,31 +236,70 @@ func _build_ui() -> void:
     column.add_child(reduce_motion_toggle)
     column.add_child(_text("Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty.", 16, INK_MUTED))
 
+## A square's state is its shape, not only its colour: shaded = solid inked block with a
+## knocked-back numeral and brushed strokes; kept = paper with a drawn ring; plain = paper.
 func _style_cell(cell: Button, mark: int) -> void:
-    var fill := SHADE if mark == 1 else (SURFACE_ALT if mark == 2 else SURFACE)
-    var border := ACCENT if mark == 1 else SURFACE_ALT
+    var shaded := mark == 1
+    var fill := BLOCK if shaded else PAPER
+    var border := BLOCK if shaded else PAPER_EDGE
     for mode in ["normal", "disabled"]:
-        var style := _box(fill, 8)
+        var style := _box(fill, 6)
         style.border_color = border
         style.set_border_width_all(2)
         cell.add_theme_stylebox_override(mode, style)
-    # Hover and pressed brighten or deepen the fill so touch feedback is visible.
-    var hover := _box(fill.lightened(0.08), 8)
+    # Hover and pressed shift the fill so touch feedback is visible.
+    var hover := _box(fill.lightened(0.08) if shaded else fill.darkened(0.04), 6)
     hover.border_color = border
     hover.set_border_width_all(2)
     cell.add_theme_stylebox_override("hover", hover)
-    var pressed := _box(fill.darkened(0.06), 8)
+    var pressed := _box(fill.lightened(0.04) if shaded else fill.darkened(0.1), 6)
     pressed.border_color = border
     pressed.set_border_width_all(2)
     cell.add_theme_stylebox_override("pressed", pressed)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
-    focus.border_color = FOCUS
+    focus.border_color = FOCUS if shaded else INK_BOARD
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(8)
+    focus.set_corner_radius_all(6)
     cell.add_theme_stylebox_override("focus", focus)
+    var ink := BLOCK_NUMERAL if shaded else INK_BOARD
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        cell.add_theme_color_override(mode, INK)
+        cell.add_theme_color_override(mode, ink)
+    cell.set_meta(&"mark", mark)
+    cell.queue_redraw()
+
+
+## Drawn marks sit on top of the square's style: brushed strokes on a shaded square and
+## a ring around the number on a kept square. Both are shapes, so grayscale keeps them.
+func _draw_mark(cell: Button) -> void:
+    var mark: int = int(cell.get_meta(&"mark", 0))
+    var box := cell.size
+    if mark == 1:
+        var step: float = box.x * 0.18
+        for i in range(-1, 8):
+            var x: float = float(i) * step
+            cell.draw_line(Vector2(x, box.y), Vector2(x + box.y * 0.6, 0.0), Color(1.0, 1.0, 1.0, 0.05), 2.0, true)
+    elif mark == 2:
+        cell.draw_arc(box * 0.5, minf(box.x, box.y) * 0.34, 0.0, TAU, 48, RING, 3.0, true)
+
+
+func _card_box() -> StyleBoxFlat:
+    var card := _box(PAPER_CARD, 10)
+    card.set_content_margin_all(12)
+    return card
+
+
+## Faint paper grain under the squares, from a fixed seed so every redraw is the same.
+func _draw_grain(card: Control) -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = GRAIN_SEED
+    var box := card.size
+    for i in range(int(box.x * box.y / 160.0)):
+        var at := Vector2(rng.randf() * box.x, rng.randf() * box.y)
+        var speck := Vector2.ONE * (2.0 if rng.randf() < 0.15 else 1.0)
+        var tone := Color(0.25, 0.2, 0.08, 0.08) if rng.randf() < 0.6 else Color(1.0, 1.0, 1.0, 0.14)
+        card.draw_rect(Rect2(at, speck), tone)
+
 
 ## Cell side for an n x n board. Sized so the grid fits a 360-px content width
 ## (414-px phone minus margins) and no cell drops below 44 px; 4x4 keeps 77 px.
@@ -269,7 +323,9 @@ func _load_level() -> void:
     for index in range(side * side):
         var cell := Button.new()
         cell.custom_minimum_size = Vector2(cell_px, cell_px)
+        cell.clip_contents = true
         cell.focus_mode = Control.FOCUS_ALL
+        cell.draw.connect(_draw_mark.bind(cell))
         cell.add_theme_font_size_override("font_size", mini(24, floori(cell_px * 0.36)))
         cell.pressed.connect(_tap.bind(index))
         grid.add_child(cell)
@@ -392,10 +448,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -456,7 +516,7 @@ func _refresh() -> void:
         var cell: Button = cells[index]
         var value: int = int(level["numbers"][index])
         var mark: int = int(state["entries"][index])
-        cell.text = str(value) + ("\n×" if mark == 1 else ("\n" + tr("KEEP") if mark == 2 else ""))
+        cell.text = str(value)
         var side: int = int(level["size"])
         cell.accessibility_name = tr("Row %d, column %d, number %d, %s") % [
             int(index / side) + 1, index % side + 1, value,
@@ -475,6 +535,8 @@ func _refresh() -> void:
         status_label.text += " " + solve_note
     var status_color := SUCCESS if solved else (ERROR if _has_conflict() else INK)
     status_label.add_theme_color_override("font_color", status_color)
+    status_label.add_theme_color_override("font_focus_color", status_color)
+    status_label.add_theme_color_override("font_hover_pressed_color", status_color)
     hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     next_button.disabled = _in_daily() or not Progress.can_advance(state)

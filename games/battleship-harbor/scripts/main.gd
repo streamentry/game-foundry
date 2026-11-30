@@ -118,6 +118,8 @@ func _label(value: String, px: int, color: Color = INK, center: bool = false) ->
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if center:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -146,7 +148,7 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(radius)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
@@ -234,6 +236,8 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.button_pressed = reduced_motion
@@ -377,6 +381,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     for i in hint["area"]:
@@ -387,6 +393,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
 
 ## Row and column keys ("r0".."r4", "c0".."c4") whose ship count equals the clue.
 func _done_groups() -> Array:
@@ -592,6 +600,8 @@ func _refresh() -> void:
     elif Rules.over_limit(level, state["entries"]):
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
+    status_label.add_theme_color_override("font_focus_color", status_color)
+    status_label.add_theme_color_override("font_hover_pressed_color", status_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)

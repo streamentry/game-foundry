@@ -99,7 +99,7 @@ static func _blocked(entries: Array, index: int, v: int) -> bool:
 static func _reason(level: Dictionary, entries: Array, index: int, options: Array) -> String:
     var r: int = _room_of(level, index)
     var room: Array = level["rooms"][r]
-    var letter := char(65 + r)
+    var letter := Rules.room_letter(level, r)
     var used: Array = []
     for p in room:
         if int(entries[int(p)]) != 0:

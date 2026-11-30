@@ -67,7 +67,7 @@ func _initialize() -> void:
     entries[probe] = 9
     expect(not Rules.run_possible(Rules.intersecting(simple, probe)["across"], entries),
         "too-large digit invalidates across sum")
-    expect(Rules.status(simple, entries).contains("conflicts"), "invalid run shows explanation")
+    expect(Rules.status(simple, entries).contains("cannot reach"), "invalid run shows explanation")
 
     # Conflict reasons and locations on board 1 (the first board).
     var blank: Array = Rules.empty_entries(simple)
@@ -93,7 +93,7 @@ func _initialize() -> void:
         expect(Rules.conflicts(simple, repeat_entries).has(repeat_index), "repeat run listed as conflicting")
         # status() names the first conflicting run in run order, so check against that run.
         var first_repeat: Dictionary = simple["runs"][Rules.conflicts(simple, repeat_entries)[0]]
-        expect(Rules.status(simple, repeat_entries).begins_with("! %s %d in " % [
+        expect(Rules.status(simple, repeat_entries).begins_with("%s %d (" % [
             _direction_word(first_repeat), int(first_repeat["target"])]),
             "repeat status names the first conflicting run with its sum")
 
@@ -104,7 +104,7 @@ func _initialize() -> void:
         expect(Rules.conflict_reason(sum_run, sum_entries) == "sum", "digits that overshoot report sum")
         expect(Rules.conflicts(simple, sum_entries).has(sum_index), "sum run listed as conflicting")
         var first_sum: Dictionary = simple["runs"][Rules.conflicts(simple, sum_entries)[0]]
-        expect(Rules.status(simple, sum_entries).begins_with("! %s %d in " % [
+        expect(Rules.status(simple, sum_entries).begins_with("%s %d (" % [
             _direction_word(first_sum), int(first_sum["target"])]),
             "sum status names the first conflicting run with its sum")
     print("Kakuro rules: %d checks, %d failures" % [checks, failures])

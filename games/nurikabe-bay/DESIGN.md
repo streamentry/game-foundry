@@ -37,7 +37,7 @@ A quiet sea-and-island deduction puzzle for adults who like reasoning on a small
 - ink_muted on bg 6.23:1; ink_muted on surface_alt 5.14:1
 - focus on surface 6.82:1; focus on bg 6.29:1
 
-Every ratio is at least 4.5:1. State is never color-only: sea is a dark seamless body with ripple lines (no glyph), island is raised sand with a shore rim and "◆", fixed clue is its number, empty is a hairline square with "·", and every state has a text or accessibility label. In grayscale, sea is the darkest field with wave lines, island is the light sand field with a rim and diamond, and empty is white with a hairline.
+Every ratio is at least 4.5:1. State is never color-only: sea is a dark seamless body with ripple lines (no glyph), island is raised sand with a shore rim and "◆", fixed clue is its number, empty is a hairline square with a faint drawn dot grid (no glyph), and every state has a text or accessibility label. In grayscale, sea is the darkest field with wave lines, island is the light sand field with a rim and diamond, and empty is white with a hairline.
 
 ## 3. Typography scale
 
@@ -63,7 +63,7 @@ Text reflows; the screen scrolls vertically rather than shrinking type.
 
 ## 5. Components
 
-- **Board cell (unknown):** surface fill, 2 px hairline border on every side, square corners, "·" glyph. Hover: same. Pressed: motion dip. Focus: 3 px focus ring.
+- **Board cell (unknown):** surface fill, 2 px hairline border on every side, square corners, faint drawn dot grid (no glyph). Hover: same. Pressed: motion dip. Focus: 3 px focus ring.
 - **Clue cell (fixed):** surface_alt fill, number in ink, disabled (not tappable), shore rim on water-facing sides.
 - **Sea cell:** sea fill, no border, no glyph, two ripple lines (ripple token). Adjacent sea squares join into one body.
 - **Island cell:** surface_alt fill, ink "◆", 4 px shore rim (shore token) on each side that faces sea or an open square; no rim where the island continues.

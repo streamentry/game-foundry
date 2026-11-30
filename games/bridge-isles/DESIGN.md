@@ -51,7 +51,7 @@ action; sand marks land; wood marks what the player has built; ink carries all i
 - `accent_ink` on `accent` **5.92 : 1** (and on `accent_hover` 7.20, on `accent_pressed` 9.74).
 - `error` on `surface` **6.60 : 1**; `error` on `bg` 5.89 : 1.
 - Also: `success` on `surface` 6.22; `ink_muted` on `surface` 5.68; `ink` on `pale_hover` 9.09.
-- Non-text on the board: `sand` disc with `ink` numeral 8.49:1; white island letter on `water` 9.12:1; `gold` selected ring on `water` 5.60:1; `wood` planks on `water` 4.22:1; `wood_dark` cross-ties on `wood` 2.71:1 (texture only, not the state cue); `channel` line on `water` 4.25:1; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
+- Non-text on the board: `sand` disc with `ink` numeral 8.49:1; white island letter on the `ink` badge 12.06:1; `gold` selected ring on `water` 5.60:1; `wood` planks on `water` 4.22:1; `wood_dark` cross-ties on `wood` 2.71:1 (texture only, not the state cue); `channel` line on `water` 4.25:1; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
 - The island shape is the sand disc with its ink outline and drop shadow; the number is the ink numeral. The planks carry the bridge count by shape (one band or two bands), so no state depends on colour alone.
 
 **State is never color-only:** selected = larger focus ring + "Island B selected" text;
@@ -71,7 +71,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Body / instructions / status | 15 | regular | `ink`, line wrap on |
 | Button label | 16 | semibold | min 48 px tall |
 | Island numeral (cell digit) | 23 | bold | `ink` on island fill |
-| Island letter | 13 | regular | `ink`, above island |
+| Island letter | 13 | regular | `light` on an `ink` badge at the island's lower-right edge, clamped inside the board |
 | Helper text | 13 | regular | `ink_muted` |
 
 ## 4. Spacing and layout

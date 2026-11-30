@@ -90,6 +90,8 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
@@ -129,6 +131,23 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.add_theme_stylebox_override("focus", focus)
     item.pressed.connect(callback)
     return item
+
+## Side buttons are secondary: a plum surface with a gold outline, so the board stays the focus.
+func _side_button(message: String, callback: Callable) -> Button:
+    var item := _button(message, callback)
+    item.add_theme_stylebox_override("normal", _outlined(SURFACE, ACCENT))
+    item.add_theme_stylebox_override("hover", _outlined(Color("#5C3078"), ACCENT_HOVER))
+    item.add_theme_stylebox_override("pressed", _outlined(BG, ACCENT_PRESSED))
+    item.add_theme_stylebox_override("disabled", _outlined(SURFACE, INK_MUTED))
+    return item
+
+func _outlined(fill: Color, edge: Color) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.border_color = edge
+    box.set_border_width_all(2)
+    box.set_corner_radius_all(14)
+    return box
 
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
@@ -178,7 +197,7 @@ func _build_ui() -> void:
     column.add_child(feedback)
     var controls := _row()
     for name in ["Top", "Right", "Bottom", "Left"]:
-        var side := _button(tr(name), _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)), true)
+        var side := _side_button(tr(name), _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)))
         side_buttons.append(side)
         controls.add_child(side)
     column.add_child(controls)
@@ -208,6 +227,7 @@ func _build_ui() -> void:
     reduce_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_hover_color", ACCENT_HOVER)
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_focus_color", INK)

@@ -55,7 +55,7 @@ island,island
 empty,empty
 Nurikabe Bay: solve island puzzle %d!,Nurikabe Bay: solve island puzzle %d!
 Challenge text prepared. Browser clipboard access may vary.,Challenge text prepared. Browser clipboard access may vary.
-"One connected sea, correctly sized islands. Solved!","One connected sea, correctly sized islands. Solved!"
+"One connected sea, correctly sized islands. The bay is complete.","One connected sea, correctly sized islands. The bay is complete."
 A 2×2 sea square is not allowed.,A 2×2 sea square is not allowed.
 Two numbered islands are touching. Keep them separate.,Two numbered islands are touching. Keep them separate.
 An island has more cells than its number.,An island has more cells than its number.

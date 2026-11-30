@@ -102,6 +102,8 @@ func _label(value:String,px:int,color:Color=PAPER)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 ## `focused` here means the cell is the selected one (state, not keyboard focus).
@@ -124,7 +126,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false)->void:
     focus.shadow_color=GOLD
     focus.shadow_size=2
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
 
 func _tile(background:Color,border:Color,width:int,raised:bool)->StyleBoxFlat:
@@ -232,6 +234,8 @@ func _build_ui()->void:
     reduce.custom_minimum_size=Vector2(0,48)
     reduce.add_theme_font_size_override("font_size",16)
     reduce.add_theme_color_override("font_color",PAPER)
+    reduce.add_theme_color_override("font_focus_color", PAPER)
+    reduce.add_theme_color_override("font_hover_pressed_color", PAPER)
     reduce.button_pressed=motion.reduced_motion
     reduce.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce)
@@ -490,6 +494,8 @@ func _hint()->void:
 func _say(text:String)->void:
     feedback.text=text
     feedback.add_theme_color_override("font_color",PAPER)
+    feedback.add_theme_color_override("font_focus_color", PAPER)
+    feedback.add_theme_color_override("font_hover_pressed_color", PAPER)
 
 func _undo()->void:
     if history.is_empty():return
@@ -562,6 +568,8 @@ func _refresh()->void:
     if solved:tone=SUCCESS
     elif Rules.conflicting(level,_entries()):tone=ERROR
     feedback.add_theme_color_override("font_color",tone)
+    feedback.add_theme_color_override("font_focus_color", tone)
+    feedback.add_theme_color_override("font_hover_pressed_color", tone)
     if overlay!=null:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()

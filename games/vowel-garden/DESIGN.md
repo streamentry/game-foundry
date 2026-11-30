@@ -202,12 +202,12 @@ Boards are listed in the order `tools/levelgen/vowel-garden.py --write` produces
 
 The gaps between introductions are 2, 2, 10, 10, 10, 10, 10, 10, 10, 10, 11 and 12 boards. Board 3 and board 5 come early so the opening varies; this is the only place two ideas arrive within a few boards. Each new idea is then used again on the boards after it and combined with earlier ideas. These are introduction boards, not a teaching sequence, so the "used again" step is a preference that the tests do not check.
 
-- **Difficulty and breathers (L6).** Score = blanks + words with more than one accepted fill + words of 6 or more letters; ties break by name. Board 1 (Cream Pitcher, score 4) is among the 3 easiest. Breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108 and 117 with scores 5, 5, 5, 5, 7, 5, 4, 5, 5, 5, 5, 11 and 6. Each breather is easier than the mean of the four boards before it and than the board after it; `tests/test_breathers.gd` checks the 13 windows up to board 118. Caveat: the breather at 108 satisfies the rule only because the boards before it are harder still, so it is not easy in absolute terms. Those two are not easy in absolute terms.
-- **Shape of the order.** The order is a seeded search (`schedule()` tries seeds in a fixed order), so the same inputs always give the same board list. Each run of boards rises from the easy floor towards a ceiling and drops at a breather. A ramp spike (QA L4: a board harder than max(1.25 x the next five boards, next five + 1)) is removed by swapping boards that keeps the idea schedule, breathers and board 1 rules; `tests/test_breathers.gd` checks for zero spikes (worst ratio 1.25).
+- **Difficulty and breathers (L6).** Score = blanks + words with more than one accepted fill + words of 6 or more letters; ties break by name. Board 1 (Fish Supper, score 4) is among the 3 easiest. Breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108 and 117 with scores 4, 5, 6, 5, 7, 5, 5, 5, 5, 5, 5, 11 and 6. Each breather is easier than the mean of the four boards before it and than the board after it; `tests/test_breathers.gd` checks the 13 windows up to board 118. Caveat: the breather at 108 satisfies the rule only because the boards before it are harder still, so it is not easy in absolute terms. Those two are not easy in absolute terms.
+- **Shape of the order.** The order is a seeded search (`schedule()` tries seeds in a fixed order), so the same inputs always give the same board list. Each run of boards rises from the easy floor towards a ceiling and drops at a breather. A ramp spike (QA L4: a board harder than max(1.25 x the next five boards, next five + 1)) is removed by swapping boards that keeps the idea schedule, breathers and board 1 rules; `tests/test_breathers.gd` checks for zero spikes (worst ratio 1.18).
 - **Names:** 120 names, all distinct (checked by `tests/test_level_symmetry.gd`).
 - **Word reuse (L10):** no content word appears on more than 3 boards. Function words (THE, BY, AND, OF, A, IN, ON, AT, TO, WITH, FOR) are exempt. `tests/test_level_symmetry.gd` fails on a content word over the cap, and the generator checks the same rule.
 - **Duplicates (L3):** none. All 120 phrases and all 120 consonant skeletons with their accepted fills are distinct.
-- **Fills:** 77 new phrases have one accepted fill and 37 have two (the cap is two). The first board with a word that has two accepted fills is board 15 (Market Pears), which is where the ambiguous idea is introduced.
+- **Fills:** 67 new phrases have one accepted fill and 47 have two (the cap is two). The first board with a word that has two accepted fills is board 15 (Market Pears), which is where the ambiguous idea is introduced.
 
 ## Content runway
 
@@ -220,9 +220,9 @@ Estimates only; no solve time has been measured in play. Minutes per board follo
 | 8–9 | 36 | 6 | 216 min |
 | 10–12 | 7 | 7 | 49 min |
 | 13 | 0 | 8 | 0 min |
-| **Total** | **120** | | **594 min ≈ 9.9 hours** |
+| **Total** | **120** | | **593 min ≈ 9.9 hours** |
 
-The checklist target (L7) is about 600 minutes (10 hours) for a player who plays 15 minutes a day, which is about 40 days. The runway is on target at 594 minutes. Today's board draws from the same 120, so it adds no new content.
+The checklist target (L7) is about 600 minutes (10 hours) for a player who plays 15 minutes a day, which is about 40 days. The runway is on target at 593 minutes. Today's board draws from the same 120, so it adds no new content.
 
 **Chapters (L9).** `scripts/chapters.gd` groups the 120 puzzles into 12 chapters of ten, named for a walk through a garden from "Seed Row" to "Winter Bed". The chapter line shows under the heading on journey puzzles only; the last puzzle of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`.
 

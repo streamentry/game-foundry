@@ -175,7 +175,7 @@ around the board stays cream paper, so the screen reads as a calm sheet with one
 | `tile_selected` | `#5C2AA3` | The selected tile fill |
 | `given` | `#2B0A52` | Given (clue) tile fill, with a cream frame |
 | `numeral` | `#FDF9D9` | Numerals on tiles (cream, from the icon) |
-| `numeral_muted` | `#C9B8E6` | The dot on an empty tile |
+| `numeral_muted` | `#C9B8E6` | The dot grid on an empty tile |
 | `ink` | `#2B0A52` | Headings, body text (deep icon violet) |
 | `ink_muted` | `#5E4C7A` | Captions, disabled labels |
 | `accent` | `#4B1487` | Primary buttons, eyebrow label |
@@ -238,8 +238,8 @@ screen scrolls rather than shrinking type.
 - **Board plate:** a `board` panel with radius 18, a 4 px shadow and 10 px inner padding around
   the tile grid. The grid gutter is 3 px, so the trail reads across the gap.
 - **Board tile (editable, empty or entered):** `tile` fill, radius 12, no frame. Pressed darkens
-  8 %. Focus = 3 px `focus` ring, transparent fill. Empty shows a middle dot `·` in
-  `numeral_muted`; an entered number shows in `numeral`.
+  8 %. Focus = 3 px `focus` ring, transparent fill. Empty shows a faint drawn dot grid in
+  `numeral_muted` (no glyph); an entered number shows in `numeral`.
 - **Numeral:** a child label on each tile, so it draws above the trail; 23 px, `numeral`,
   4 px `board` outline. Its accessibility name lives on the tile.
 - **Trail:** an 8 px `trail` connector per touching pair, drawn in the gap between the two
@@ -264,7 +264,7 @@ screen scrolls rather than shrinking type.
 
 | State | Look | Non-colour cue |
 | --- | --- | --- |
-| Idle editable | `tile`, no frame | empty dot or number |
+| Idle editable | `tile`, no frame | empty dot grid or number |
 | Selected | `tile_selected`, 3 px `trail` frame | frame |
 | Trail link | 8 px `trail` line between two placed numbers one step apart | a gap shows where the path does not yet touch |
 | Related / peer highlight | **not shipped**: the status sentence names the conflicting pair instead | text |

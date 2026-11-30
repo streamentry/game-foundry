@@ -121,6 +121,8 @@ func _label(value: String, px: int, color: Color = INK, center: bool = false) ->
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if center:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -150,6 +152,8 @@ func _style(item: Button, background: Color, foreground: Color,
     item.add_theme_stylebox_override("disabled", _box(disabled_fill, border, width, false))
     item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, SECONDARY, 3, false))
     item.add_theme_color_override("font_color", foreground)
+    item.add_theme_color_override("font_focus_color", foreground)
+    item.add_theme_color_override("font_hover_pressed_color", foreground)
     item.add_theme_color_override("font_hover_color", foreground)
     item.add_theme_color_override("font_pressed_color", foreground)
     item.add_theme_color_override("font_disabled_color",
@@ -247,6 +251,8 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.toggled.connect(set_reduced_motion)
@@ -280,6 +286,9 @@ func _add_cell(index: int) -> void:
 ## and mullions. A black cell is a solid block (the stylebox alone); clue and
 ## unknown cells keep their text.
 func _paint_cell(item: Button, index: int) -> void:
+    if not _lookup_fixed(index) and int(state["entries"][index]) == 0:
+        _draw_blank(item)
+        return
     if _lookup_fixed(index) or int(state["entries"][index]) != 2:
         return
     var frame: Rect2 = Rect2(Vector2.ZERO, item.size).grow(-maxf(item.size.x * 0.11, 5.0))
@@ -354,6 +363,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", INK)
+            status_label.add_theme_color_override("font_focus_color", INK)
+            status_label.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -366,6 +377,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _animate_tap(index: int, value: int, was_done: bool) -> void:
     var cell: Control = cells[index]
@@ -464,7 +477,7 @@ func _cell_caption(index: int, value: int) -> String:
             if int(pair[0]) == index:
                 return str(pair[1])
     # Black and white cells draw their own state; only an unmarked cell shows a dot.
-    return "·" if value == 0 else ""
+    return ""
 
 ## The state in words, for screen readers only; the cell itself draws the state.
 func _cell_word(index: int, value: int) -> String:
@@ -565,3 +578,17 @@ func _set_status(message: String, verdict: String) -> void:
     elif verdict in ["touching", "disconnected", "wrong_window"]:
         color = ERROR
     status_label.add_theme_color_override("font_color", color)
+    status_label.add_theme_color_override("font_focus_color", color)
+    status_label.add_theme_color_override("font_hover_pressed_color", color)
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

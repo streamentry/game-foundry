@@ -40,7 +40,7 @@ Contrast ratios (WCAG 2.x, computed):
   `focus` on `bg` 14.1 : 1; `accent` on `surface` 6.9 : 1 (non-text, passes 3 : 1).
 
 State is never color-only. A black cell is a solid block, a white cell is a lit pane with a
-window frame and mullions (drawn, `scripts/main.gd` `_paint_cell`), an unknown cell shows a dot,
+window frame and mullions (drawn, `scripts/main.gd` `_paint_cell`), an unknown cell shows a faint drawn dot grid (no glyph),
 clues show their number, and violations show a sentence in the status line. The words BLACK and
 WHITE are not drawn; they are in each cell's accessibility name, with "unmarked" for an unknown cell.
 
@@ -53,7 +53,7 @@ WHITE are not drawn; they are in each cell's accessibility name, with "unmarked"
 | Body and rules | 15 | 400 |
 | Status line | 15 | 600 |
 | Button label | 16 | 600 |
-| Cell caption (dot / clue number) | 21 | 600 |
+| Cell caption (clue number; unknown cells have none) | 21 | 600 |
 | Eyebrow and footnote | 12–14 | 500 |
 
 ## 4. Spacing and layout
@@ -87,7 +87,7 @@ WHITE are not drawn; they are in each cell's accessibility name, with "unmarked"
 
 | State | Visual |
 | --- | --- |
-| Idle unknown | `surface`, dot "·" |
+| Idle unknown | `surface`, faint dot grid |
 | Selected / focused | gold `focus` ring 3 px |
 | Related / peer highlight | not used (no peer highlight in this puzzle) |
 | Black | `shade` solid block |

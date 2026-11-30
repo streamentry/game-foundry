@@ -1,4 +1,4 @@
-# Hitori Grove — visual system v0.2 (icon-matched, dark forest)
+# Hitori Grove — visual system v0.3 (quiet ink on a paper grove)
 
 ## 1. Positioning and emotional promise
 
@@ -7,21 +7,29 @@ the board settles into calm order. Never implies cognitive or health benefit.
 
 **Three adjectives:** hushed · botanical · exact.
 
-**Signature interaction:** a tap cycles a square Shade → Keep note → Plain. Shading dims the
-square to near-black, like the icon's leaf tiles, and adds a visible "×", so the state reads
-without colour.
+**Signature interaction:** a tap cycles a square Shade → Keep note → Plain, on a paper board.
+A shaded square is printed as an inked block (dark, with brushed strokes and the number knocked
+back); a kept square gets a drawn ring around its number; a plain square stays paper. The three
+states are a block, a ring and nothing, so they read without colour. The board is the object:
+a paper card with a faint grain, set on the dark forest ground of the icon.
 
 ## 2. Colour tokens
 
-Derived from the icon: deep forest ground, pale mint digits, lime leaves.
+The screen keeps the icon's deep forest ground and mint text. The board is paper and ink.
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#0F2A1F` | Screen background |
-| `surface` | `#173A2B` | Unshaded (white) square, panels |
-| `surface_alt` | `#22503C` | Keep-note square, secondary button |
-| `shade` | `#061510` | Shaded square fill (icon's dark tiles) |
-| `ink` | `#E6F2DF` | Digits, headings, body text |
+| `surface` | `#173A2B` | Disabled buttons |
+| `surface_alt` | `#22503C` | Secondary button |
+| `paper` | `#F3EEDD` | Plain (unshaded) square |
+| `paper_card` | `#D9D1B8` | Board card behind the squares, with grain |
+| `paper_edge` | `#8E8666` | Plain square border |
+| `ink_board` | `#1A2A21` | Digits on paper, focus ring on paper squares |
+| `block` | `#0C1B14` | Shaded square: inked block, brushed strokes |
+| `block_numeral` | `#86A08F` | Knocked-back digit on a shaded square |
+| `ring` | `#2D6A4F` | Ring around a kept square's digit |
+| `ink` | `#E6F2DF` | Headings, body text on the screen |
 | `ink_muted` | `#A8C6B0` | Captions, helper text |
 | `accent` | `#A6E05A` | Primary button fill, selection glow, solved sweep |
 | `accent_ink` | `#0B1F16` | Text on accent |
@@ -30,13 +38,17 @@ Derived from the icon: deep forest ground, pale mint digits, lime leaves.
 | `focus` | `#F5E68A` | Keyboard/gamepad focus ring (3 px) |
 
 **Contrast (WCAG 2.x, computed):**
-- `ink` on `surface` 10.81:1; `ink` on `bg` 13.22:1; `ink` on `surface_alt` 7.95:1; `ink` on `shade` 16.15:1
+- `ink` on `surface` 10.81:1; `ink` on `bg` 13.22:1; `ink` on `surface_alt` 7.95:1
+- `ink_board` on `paper` 12.94:1; `ink_board` on `paper_card` 9.85:1; `block_numeral` on `block` 6.6:1 (also clears 4.5:1 for the 20 px digits of 6×6 boards)
+- `ring` on `paper` 5.5:1; `paper_edge` on `paper` 3.1:1 (non-text border); `focus` on `block` 14.0:1
 - `accent_ink` on `accent` 10.99:1
 - `error` on `surface` 6.23:1; `error` on `bg` 7.61:1
 - Also: `ink_muted` on `bg` 8.29:1; `success` on `surface` 7.32:1; `focus` on `bg` 12.08:1
 
-Every state is never colour-only: shaded = fill + "×" glyph; keep = fill + "KEEP" text;
-conflict = `error` text plus the status sentence; solved = status sentence plus celebration.
+Every state is never colour-only: shaded = solid block with knocked-back digit and brushed strokes;
+kept = drawn ring around the digit; plain = paper with no mark. The words "shaded", "marked keep"
+and "unmarked" stay in each square's accessibility name. Conflict = `error` text plus the status
+sentence; solved = status sentence plus celebration.
 
 ## 3. Typography scale (px, system sans)
 
@@ -47,7 +59,7 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 | Heading (round line) | 16 | semibold |
 | Body / status | 15–16 | regular |
 | Button label | 16 | semibold |
-| Cell digit | 24 | bold |
+| Cell digit | 24 (scales down to 15 on 6×6 and 7×7) | bold |
 | Caption / footnote | 13 | regular |
 
 ## 4. Spacing and layout
@@ -59,11 +71,12 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 
 ## 5. Components
 
-- **Board cell:** 8 px corner radius, 2 px `surface_alt` border, states below.
-  Focus: 3 px `focus` ring, transparent fill.
-  - Plain: `surface` fill, `ink` digit.
-  - Shaded: `shade` fill, `ink` digit plus "×" line, 2 px `accent` border.
-  - Keep: `surface_alt` fill, `ink` digit plus "KEEP".
+- **Board card:** `paper_card` panel, 10 px radius, 12 px inner margin, with a faint fixed-seed grain under the squares.
+- **Board cell:** 6 px corner radius, 2 px border, states below.
+  Focus: 3 px ring, `focus` on a shaded square, `ink_board` on paper squares.
+  - Plain: `paper` fill, `paper_edge` border, `ink_board` digit.
+  - Shaded: `block` fill, `block` border, brushed strokes (5 % white diagonals), `block_numeral` digit.
+  - Keep: `paper` fill, `ink_board` digit, 3 px `ring` circle around it.
 - **Given/clue cells:** no separate given state; every digit is a clue and is always tappable.
 - **Primary button** (Next puzzle): `accent` fill, `accent_ink` text, radius 12.
   - normal `accent` · hover `#B8E86E` · pressed `#8FC94A` · focus 3 px `focus` ring · disabled: `surface_alt` fill, `ink_muted` text.

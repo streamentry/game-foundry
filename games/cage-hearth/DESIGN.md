@@ -90,7 +90,7 @@ Text scales with the system setting; do not shrink critical type to fit.
 
 ## 6. States
 
-- **Idle:** empty cell on its cage tint; the tint shows membership.
+- **Idle:** empty cell on its cage tint, with a faint drawn dot grid (`ink` at 30 %, no glyph); the tint shows membership.
 - **Cage outline:** one 4 px `cage_line` outline runs around each cage on the sides that border
   another cage or the board edge. Squares inside a cage have no borders between them, so the
   outline reads as one continuous shape. Cage groups are therefore distinguishable in grayscale

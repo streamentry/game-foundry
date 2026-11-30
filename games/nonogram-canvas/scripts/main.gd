@@ -73,6 +73,8 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _shape(bg:Color,mode:String,raised:bool,hover:Color,pressed:Color)->StyleBoxFlat:
@@ -104,7 +106,7 @@ func _style(item:Button,bg:Color,ink:Color,raised:bool=false,hover:Color=Color(0
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,ink)
 
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
@@ -314,10 +316,14 @@ func _hint()->void:
         if not Rules.complete(level,_entries()):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text=str(hint["text"])
     status_label.add_theme_color_override("font_color",ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)],0.08)
@@ -457,6 +463,8 @@ func _refresh()->void:
     if solved and milestone_line!="":
         status_label.text+=" "+milestone_line
     status_label.add_theme_color_override("font_color",SUCCESS if solved else INK)
+    status_label.add_theme_color_override("font_focus_color", SUCCESS if solved else INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else INK)
     undo_button.disabled=history.is_empty()
     hint_button.disabled=solved
     daily_button.text="Back to my boards" if daily else "Today's board"

@@ -129,6 +129,8 @@ func _label(value: String, size_px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _focus_box(radius: int) -> StyleBoxFlat:
@@ -160,7 +162,7 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     item.add_theme_stylebox_override("pressed", _raised(ACCENT_PRESSED if primary else PALE_PRESSED, 0))
     item.add_theme_stylebox_override("disabled", _raised(PALE if primary else FIXED, 0))
     item.add_theme_stylebox_override("focus", _focus_box(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
         item.add_theme_color_override(mode, WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", INK_MUTED)
     item.pressed.connect(callback)
@@ -244,6 +246,8 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_stylebox_override("focus", _focus_box(8))
@@ -297,7 +301,7 @@ func _style_cell(item: Button, fixed: bool, active: bool) -> void:
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
     item.add_theme_stylebox_override("focus", _focus_box(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, INK)
     item.add_theme_font_size_override("font_size", 19)
     if fixed:
@@ -428,6 +432,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     if not hint["cells"].is_empty():
@@ -435,6 +441,8 @@ func _hint() -> void:
     _refresh()
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -500,6 +508,8 @@ func _refresh() -> void:
         feedback.text += " " + solve_note
     var conflict: bool = Rules.conflicting(level, state["entries"])
     feedback.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if conflict else INK))
+    feedback.add_theme_color_override("font_focus_color", SUCCESS if solved else (ERROR if conflict else INK))
+    feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else (ERROR if conflict else INK))
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)

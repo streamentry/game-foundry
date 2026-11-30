@@ -61,7 +61,7 @@ Select this cell; the two crossing clues appear beneath the grid.,Select this ce
 All crossing sums agree. You solved this puzzle!,All crossing sums agree. You solved this puzzle!
 Challenge text prepared. Clipboard access depends on browser permissions.,Challenge text prepared. Clipboard access depends on browser permissions.
 Kakuro Compass: solve crossing sums on board %d!,Kakuro Compass: solve crossing sums on board %d!
-All crossing sums are correct!,All crossing sums are correct!
+All crossing sums are correct.,All crossing sums are correct.
 A sum or repeated digit conflicts. Check the highlighted runs.,A sum or repeated digit conflicts. Check the highlighted runs.
 Every placed digit can still complete its local sums.,Every placed digit can still complete its local sums.
 This digit does not belong here. Tap it to change it.,This digit does not belong here. Tap it to change it.
@@ -81,7 +81,7 @@ Lantern Row,Lantern Row
 Blue Hour,Blue Hour
 Winter Pier,Winter Pier
 Last Snow,Last Snow
-! %s %d in %s conflicts: %s,! %s %d in %s conflicts: %s
+%s %d (%s): %s,%s %d (%s): %s
 %s %d in %s leaves only one digit for this square. Look at which numbers its sum allows.,%s %d in %s leaves only one digit for this square. Look at which numbers its sum allows.
 "%s %d in %s needs the digit %d, and this is the only square in that run where %d fits both sums.","%s %d in %s needs the digit %d, and this is the only square in that run where %d fits both sums."
 %s or %s,%s or %s

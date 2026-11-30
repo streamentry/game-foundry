@@ -96,6 +96,8 @@ func _label(message:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _button_box(fill:Color,edge:Color)->StyleBoxFlat:
@@ -231,6 +233,8 @@ func _build_ui()->void:
     motion_toggle.button_pressed=reduced_motion
     motion_toggle.add_theme_font_size_override("font_size",17)
     motion_toggle.add_theme_color_override("font_color",INK)
+    motion_toggle.add_theme_color_override("font_focus_color", INK)
+    motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(motion_toggle)
     column.add_child(_button("Copy challenge",_share))
@@ -253,6 +257,8 @@ func _build_board(size:int)->void:
         letter.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
         letter.add_theme_font_size_override("font_size",tile_font(size))
         letter.add_theme_color_override("font_color",TILE_INK)
+        letter.add_theme_color_override("font_focus_color", TILE_INK)
+        letter.add_theme_color_override("font_hover_pressed_color", TILE_INK)
         letter.mouse_filter=Control.MOUSE_FILTER_IGNORE
         tile.add_child(letter)
         board_grid.add_child(tile)
@@ -364,10 +370,14 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         if not undo_button.disabled:undo_button.grab_focus()
         return
     status_label.text=str(hint["text"])
     status_label.add_theme_color_override("font_color",ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(tiles[int(i)],0.08)

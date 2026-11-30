@@ -237,12 +237,12 @@ static func _conflict_sentence(level: Dictionary, entries: Array, run: Dictionar
         else (str(TranslationServer.translate("column %d")) % (first % n + 1))
     var detail: String = str(TranslationServer.translate("a digit repeats.")) if conflict_reason(run, entries) == "repeat" \
         else str(TranslationServer.translate("these digits cannot reach %d.")) % int(run["target"])
-    return str(TranslationServer.translate("! %s %d in %s conflicts: %s")) % [label, int(run["target"]), place, detail]
+    return str(TranslationServer.translate("%s %d (%s): %s")) % [label, int(run["target"]), place, detail]
 
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return str(TranslationServer.translate("All crossing sums are correct!"))
+        return str(TranslationServer.translate("All crossing sums are correct."))
     var conflicting: Array = conflicts(level, entries)
     if not conflicting.is_empty():
         return _conflict_sentence(level, entries, level["runs"][conflicting[0]])

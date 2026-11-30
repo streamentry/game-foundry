@@ -96,6 +96,8 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _box(color: Color, shadow: bool = false) -> StyleBoxFlat:
@@ -213,6 +215,8 @@ func _build_ui() -> void:
     reduced_check.custom_minimum_size = Vector2(0, 48)
     reduced_check.add_theme_font_size_override("font_size", 16)
     reduced_check.add_theme_color_override("font_color", INK)
+    reduced_check.add_theme_color_override("font_focus_color", INK)
+    reduced_check.add_theme_color_override("font_hover_pressed_color", INK)
     reduced_check.add_theme_color_override("font_hover_color", INK)
     reduced_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduced_check)
@@ -254,6 +258,8 @@ func _select_island(index: int) -> void:
         _refresh()
         feedback.text = "Those islands can't be joined. Pick an island in a straight line with nothing in between."
         feedback.add_theme_color_override("font_color", ERROR)
+        feedback.add_theme_color_override("font_focus_color", ERROR)
+        feedback.add_theme_color_override("font_hover_pressed_color", ERROR)
         motion.shake(island_buttons[a])
         motion.shake(island_buttons[index])
         return
@@ -344,10 +350,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         island_buttons[int(hint["area"][0])].grab_focus()
         return
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for island in hint["area"]:
         motion.pulse(island_buttons[int(island)], 0.08)
@@ -447,6 +457,8 @@ func _refresh() -> void:
     else:
         solve_note = ""
     feedback.add_theme_color_override("font_color", SUCCESS if solved and selected_node < 0 else INK)
+    feedback.add_theme_color_override("font_focus_color", SUCCESS if solved and selected_node < 0 else INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved and selected_node < 0 else INK)
     var goals: Array[String] = []
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":

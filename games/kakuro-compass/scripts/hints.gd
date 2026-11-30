@@ -37,8 +37,8 @@ static func hint_for_board(level: Dictionary, entries: Array, solution: Array) -
 	if str(logical["kind"]) == "forced":
 		return {"kind": "reveal", "cells": [cell], "value": int(logical["digit"]), "area": [cell],
 			"text": str(logical["text"]),
-			"reveal_text": _t("Row %d, column %d is %d.") % [cell / int(level["size"]) + 1,
-				cell % int(level["size"]) + 1, int(logical["digit"])]}
+			"reveal_text": _t("Row %d, column %d is %d.") % [cell / int(level["size"]),
+				cell % int(level["size"]), int(logical["digit"])]}
 	if str(logical["kind"]) == "conflict":
 		return {"kind": "nudge", "cells": [cell], "area": logical["area"], "text": str(logical["text"])}
 	return fallback
@@ -74,16 +74,16 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 			best_options = options
 			cell = i
 	var first := int(best_run["cells"][0])
-	var row := first / n + 1
-	var column := first % n + 1
+	var row := first / n  # row 0 holds only clues, so the first playable row is 1
+	var column := first % n
 	var target := int(best_run["target"])
 	var text := ""
 	if str(best_run["direction"]) == "A":
 		text = str(TranslationServer.translate("Look at the across run summing to %d in row %d. Tap Hint again to see one of its squares.")) % [target, row]
 	else:
 		text = str(TranslationServer.translate("Look at the down run summing to %d in column %d. Tap Hint again to see one of its squares.")) % [target, column]
-	var cell_row := cell / n + 1
-	var cell_column := cell % n + 1
+	var cell_row := cell / n
+	var cell_column := cell % n
 	return {"kind": "reveal", "cells": [cell], "value": int(solution[cell]),
 		"area": best_run["cells"].duplicate(), "text": text,
 		"reveal_text": str(TranslationServer.translate("Row %d, column %d is %d.")) % [cell_row, cell_column, int(solution[cell])]}

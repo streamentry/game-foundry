@@ -12,6 +12,25 @@ static func room_map(level:Dictionary)->Array:
             out[int(cell)]=i
     return out
 
+## Letter rank per room id, by reading order of each room's first square (top-left
+## to bottom-right, row by row). The room met first is rank 0 (A), the next new room 1 (B).
+static func room_letter_ranks(level:Dictionary)->Array:
+    var firsts:Array=[]
+    for room in level["rooms"]:
+        var head:int=int(room.min())
+        firsts.append(head)
+    var order:Array=range(firsts.size())
+    order.sort_custom(func(a, b): return firsts[a] < firsts[b])
+    var out:Array=[]
+    out.resize(firsts.size())
+    for rank in range(order.size()):
+        out[int(order[rank])]=rank
+    return out
+
+## Room letter (A, B, ...) for a room id, in reading order. Used by the board, hints and labels.
+static func room_letter(level:Dictionary, room:int)->String:
+    return char(65 + int(room_letter_ranks(level)[room]))
+
 static func givens(level:Dictionary)->Dictionary:
     var out:Dictionary={}
     for pair in level["givens"]:

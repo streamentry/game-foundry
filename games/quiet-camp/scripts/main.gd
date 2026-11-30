@@ -93,6 +93,8 @@ func _text(message: String, size_px: int, color: Color = INK, centered: bool = f
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -142,7 +144,7 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236") if primary else Color("#E9BFA5")))
     item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
     item.add_theme_stylebox_override("focus", _focus_ring(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
         item.add_theme_color_override(mode, WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
     item.pressed.connect(callback)
@@ -222,6 +224,8 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_stylebox_override("focus", _focus_ring(12))
@@ -450,10 +454,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["marks"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -581,6 +589,8 @@ func _refresh() -> void:
         right.accessibility_name = tr("Row %d: %s, %s") % [
             r + 1, _tents(int(level["rows"][r])), tr("target met") if row_match else tr("not met yet")]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
+        right.add_theme_color_override("font_focus_color", ACCENT if row_match else INK)
+        right.add_theme_color_override("font_hover_pressed_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
         var col_match: bool = counts["cols"][c] == level["cols"][c]
@@ -588,6 +598,8 @@ func _refresh() -> void:
         top.accessibility_name = tr("Column %d: %s, %s") % [
             c + 1, _tents(int(level["cols"][c])), tr("target met") if col_match else tr("not met yet")]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
+        top.add_theme_color_override("font_focus_color", ACCENT if col_match else INK)
+        top.add_theme_color_override("font_hover_pressed_color", ACCENT if col_match else INK)
 
     progress_label.text = tr("%s, %d needed") % [_tents(tents.size()), level["trees"].size()]
     var completed: bool = Rules.complete(level, state["marks"])
@@ -595,6 +607,8 @@ func _refresh() -> void:
     if completed and HintLog.used(_level_key()) > 0:
         status_label.text += " " + HintLog.solved_note(_level_key())
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
+    status_label.add_theme_color_override("font_focus_color", ACCENT if completed else MUTED)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = completed
     next_button.disabled = in_daily or not Progress.can_advance(state)

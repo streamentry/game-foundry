@@ -38,6 +38,9 @@ single dark object on the screen.
 | `coral` | `#E8674F` | Launch ball |
 | `mint` | `#8FD9B6` | Cleared-target fill |
 | `accent_text` | `#8A5A14` | Amber text on paper (5.3:1) |
+| `playfield_edge` | `#4A5E8C` | Decorative light band on the top and left inner edges of the playfield (not text) |
+| `playfield_shade` | `#22335A` | Decorative shade band on the bottom and right inner edges (not text) |
+| `playfield_felt` | `#33497A` | Faint dot texture across the playfield (not text) |
 
 **Contrast (WCAG 2.x, computed):**
 
@@ -63,7 +66,7 @@ System typeface (no bundled font). Sizes in logical px.
 | Title | 29 | bold | "One shot. Clear them all." |
 | Outcome / heading | 18 | bold | "3 of 4 targets cleared" |
 | Board label | 16 | semibold | "BOARD 2 OF 200 • Clear sky" |
-| Body and buttons | 16 | regular / semibold | "Fire once", "Turn −5°" |
+| Body and buttons | 16 | regular / semibold | "Fire once", "Rotate left" |
 | Lede and guidance | 15 | regular | Instruction paragraph |
 | Caption | 13 | regular | Keyboard hint |
 | Target numeral (none shipped) | 16 | bold | Reserved; targets are drawn, not labelled |
@@ -79,7 +82,8 @@ System typeface (no bundled font). Sizes in logical px.
 ## 5. Components
 
 - **Board (playfield):** square drawn field with no rounded corners (matches the icon's
-  framed look); 2 px `playfield_grid` border. Mirror bars 9 px solid `cream`. Launch point is
+  framed look); 2 px `playfield_grid` border, with a faint felt dot texture and a light and
+  shade band on the inner edges for depth (decorative only). Mirror bars 9 px solid `cream`. Launch point is
   a `coral` ball with an `ink` outline and a small cream highlight.
 - **Targets:** `ink` ring 3 px around a `cream` disc (unhit, with an `ink` centre arc) or a
   `mint` disc (cleared, with an `ink` check mark).
@@ -95,18 +99,18 @@ System typeface (no bundled font). Sizes in logical px.
   `ink` text, below "Copy challenge".
 - **Panels:** `surface` fill, 14 px corners, shadow `ink` at 10% alpha, `shadow_size` 6 px,
   offset y 2 px.
-- **Status banner:** `surface` panel above the buttons; text "All N targets cleared!" in
-  `success` when won, `ink` otherwise.
+- **Status banner:** `surface` panel above the buttons; text "The target is cleared." (one target) or
+  "All N targets cleared!" (more) in `success` when won, `ink` otherwise.
 
 ## 6. States
 
 - **Idle:** the guide line from the launch point in `accent`, with a dot at its tip.
-- **Selected direction:** the guide rotates with the chosen angle; the readout "Direction: N°"
-  updates immediately.
+- **Selected direction:** the guide rotates with the chosen angle; the readout "Aim: N° up and to
+  the right" updates immediately (up or down and left or right come from the angle, never a sign).
 - **Related or peer highlight:** not used (one board, no peers).
 - **Conflict:** not used. The rules define no invalid move; a miss is a result, not an error.
 - **Completed target:** `mint` fill with a navy check mark and the count text updated.
-- **Solved:** every target cleared, status "All N targets cleared!", celebration burst.
+- **Solved:** every target cleared, status "The target is cleared." for one target or "All N targets cleared!", celebration burst.
 - **Unhit after a shot:** `cream` disc with the `ink` centre arc; the count text reflects it.
 
 ## 7. Motion system
@@ -192,7 +196,7 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
  read board (targets, mirrors, launch dot)
       |
       v
- decide: drag/tap the board, or use Turn −5° / +5° / Fine −1° / +1°, or Hint
+ decide: drag/tap the board, or use Rotate left / right (5°) or Nudge left / right (1°), or Hint
       |
       v
  act: Fire once (one shot; the board settles once)

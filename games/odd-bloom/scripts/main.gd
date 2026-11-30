@@ -127,6 +127,8 @@ func _label(text_value: String, font_size: int, color: Color = INK, centered: bo
     label.text = text_value
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -141,6 +143,8 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_focus_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
@@ -259,6 +263,7 @@ func _build_view() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_focus_color", INK)

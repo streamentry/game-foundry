@@ -71,7 +71,7 @@ not filled yet,not filled yet
 No legal continuation. Undo your last choice.,No legal continuation. Undo your last choice.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 CHALLENGE %d OF %d  •  %s,CHALLENGE %d OF %d  •  %s
-Solved! %s,Solved! %s
+Solved. %s,Solved. %s
 %s: can you solve challenge %d?,%s: can you solve challenge %d?
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 This ladder is complete. Every move changes one letter.,This ladder is complete. Every move changes one letter.

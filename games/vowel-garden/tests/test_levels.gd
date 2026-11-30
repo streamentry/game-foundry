@@ -3,7 +3,7 @@ const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 ## The six authored boards keep their original fill cap exemption (matched by name,
 ## since the breather order moved them).
-const AUTHORED:Array=["Gentle Weather","Simple Joys","At Home","On the Road","In the Garden","A Short Note"]
+const AUTHORED:Array=["Gentle Weather","Bike Ride","At Home","On the Road","In the Garden","A Short Note"]
 ## Gentle Weather is board 49 in the breather order (it was board 1 before the reorder).
 const GENTLE_WEATHER:int=48
 var checks:int=0

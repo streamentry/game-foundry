@@ -119,6 +119,8 @@ func _label(value: String, size_px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
@@ -264,6 +266,7 @@ func _load_level() -> void:
         item.add_theme_font_size_override("font_size", number_size)
         item.focus_mode = Control.FOCUS_ALL
         item.pressed.connect(_tap.bind(i))
+        item.draw.connect(_draw_blank.bind(item))
         # Ripple lines for sea squares: a drawn child, shown only while the square is sea.
         var ripple := Control.new()
         ripple.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -308,7 +311,7 @@ func _tile_style(item: Button, color: Color, foreground: Color, edge: Color, wid
     focus.border_color = WHITE if color == SEA else ACCENT
     focus.set_border_width_all(3)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
 ## Border widths (left, top, right, bottom) for a land square: a shore rim on each side
@@ -423,10 +426,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -513,7 +520,9 @@ func _refresh() -> void:
             decided += 1
         item.disabled = fixed
         # Sea has no glyph: its ripple lines and dark fill mark it in grayscale.
-        item.text = str(known[id]) if fixed else ("" if v == 1 else ("◆" if v == 2 else "·"))
+        item.text = str(known[id]) if fixed else ("" if v == 1 else ("◆" if v == 2 else ""))
+        item.set_meta(&"blank", not fixed and v == 0)
+        item.queue_redraw()
         item.accessibility_name = tr("Row %d, column %d, %s") % [
             int(id / side) + 1, id % side + 1,
             (tr("fixed island %d") % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
@@ -535,6 +544,8 @@ func _refresh() -> void:
     feedback.text = message
     var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(code) else INK)
     feedback.add_theme_color_override("font_color", message_color)
+    feedback.add_theme_color_override("font_focus_color", message_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     prev_button.disabled = daily_active or int(state["level"]) == 0
@@ -578,3 +589,17 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = tr("Challenge text prepared. Browser clipboard access may vary.")
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

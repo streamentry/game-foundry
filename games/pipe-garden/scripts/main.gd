@@ -85,6 +85,8 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _shape(bg:Color,border:Color,border_px:int,shadow:int)->StyleBoxFlat:
@@ -112,6 +114,7 @@ func _style(item:Button,bg:Color,ink:Color)->void:
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus",focus)
     item.add_theme_color_override("font_color",ink)
+    item.add_theme_color_override("font_hover_pressed_color", ink)
     item.add_theme_color_override("font_hover_color",ink)
     item.add_theme_color_override("font_pressed_color",ink)
     item.add_theme_color_override("font_focus_color",ink)
@@ -188,6 +191,7 @@ func _build_ui()->void:
     reduce_toggle.custom_minimum_size=Vector2(0,48)
     reduce_toggle.add_theme_font_size_override("font_size",16)
     reduce_toggle.add_theme_color_override("font_color",INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color",INK)
     reduce_toggle.add_theme_color_override("font_focus_color",INK)
     reduce_toggle.button_pressed=motion.reduced_motion

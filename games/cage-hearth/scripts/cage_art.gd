@@ -33,6 +33,8 @@ func show_cell(boundary: Array, is_selected: bool, target_text: String, ink: Col
     caption.text = target_text
     caption.visible = target_text != ""
     caption.add_theme_color_override("font_color", ink)
+    caption.add_theme_color_override("font_focus_color", ink)
+    caption.add_theme_color_override("font_hover_pressed_color", ink)
     queue_redraw()
 
 func _draw() -> void:

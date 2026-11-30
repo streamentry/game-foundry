@@ -76,6 +76,8 @@ func _label(message:String,px:int,color:Color=SURFACE,weight_bold:bool=false)->L
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if weight_bold:item.add_theme_font_override("font",bold)
     return item
 
@@ -486,7 +488,7 @@ func _refresh()->void:
     var key:=_level_key()
     var solved:bool=Rules.complete(level,state["entries"])
     if solved:
-        status_label.text=tr("Solved! %s")%status_label.text
+        status_label.text=tr("Solved. %s")%status_label.text
         if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved

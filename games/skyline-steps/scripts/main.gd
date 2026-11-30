@@ -131,6 +131,8 @@ func _label(value: String, size_px: int, color: Color = INK, centered: bool = fa
     item.text = value
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     item.add_theme_font_size_override("font_size", size_px)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -278,6 +280,8 @@ func _build_ui() -> void:
     reduced_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduced_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduced_motion_toggle.add_theme_color_override("font_color", INK)
+    reduced_motion_toggle.add_theme_color_override("font_focus_color", INK)
+    reduced_motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduced_motion_toggle.button_pressed = motion.reduced_motion
     reduced_motion_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduced_motion_toggle)
@@ -321,6 +325,7 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 23)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -499,6 +504,8 @@ func _hint() -> void:
         if not Rules.complete(level, _entries()):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -513,6 +520,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _undo() -> void:
     if history.is_empty():
@@ -621,8 +630,12 @@ func _refresh() -> void:
             background = PEER
         cell.disabled = fixed
         cell.add_theme_color_override("font_color", digit_ink)
+        cell.add_theme_color_override("font_focus_color", digit_ink)
+        cell.add_theme_color_override("font_hover_pressed_color", digit_ink)
         cell.add_theme_color_override("font_disabled_color", digit_ink)
-        cell.text = str(digit) if digit > 0 else "·"
+        cell.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        cell.queue_redraw()
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
             str(digit) if digit > 0 else tr("empty"),
@@ -651,6 +664,8 @@ func _refresh() -> void:
     elif _is_conflict():
         color = ERROR
     feedback.add_theme_color_override("font_color", color)
+    feedback.add_theme_color_override("font_focus_color", color)
+    feedback.add_theme_color_override("font_hover_pressed_color", color)
     hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     daily_button.text = "Back to my boards" if daily_session else "Today's board"
@@ -681,3 +696,17 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

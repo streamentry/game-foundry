@@ -39,7 +39,7 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return valid_entries(level,entries) and entries==GOAL
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return str(TranslationServer.translate("All eight tiles are back in order. Solved!"))
+    if complete(level,entries):return str(TranslationServer.translate("All eight tiles are back in order. The puzzle is complete."))
     return str(TranslationServer.translate("Tap a numbered tile next to the empty space. No timer."))
 
 static func _signature(entries:Array)->String:

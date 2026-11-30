@@ -1,4 +1,4 @@
-# Loop Lantern — visual and motion system (v0.2)
+# Loop Lantern — visual and motion system (v0.3)
 
 ## 1. Positioning, promise, signature
 
@@ -21,14 +21,14 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | `surface_alt` | `#4D2366` | Secondary buttons (Undo, Restart, Previous, Copy) |
 | `ink` | `#F7EFDC` | Headline, body, clue digits, labels |
 | `ink_muted` | `#C9B3DE` | Helper text, disabled labels, board dots |
-| `accent` | `#FDD241` | Primary buttons (Top/Right/Bottom/Left, Next), drawn loop, selection edge, focus ring |
+| `accent` | `#FDD241` | Next loop (primary button), drawn loop, side-button outline, selection edge, focus ring |
 | `accent_hover` | `#FFE68A` | Primary hover |
 | `accent_pressed` | `#E0B530` | Primary pressed |
 | `accent_ink` | `#2A0039` | Text on gold |
 | `success` | `#9BE7B5` | Solved celebration accent (never the only cue; the status text says "One closed loop") |
 | `error` | `#FF9A8A` | Rule-conflict cue colour (always with the text message) |
 | `focus` | `#FDD241` | 3 px focus ring on every control |
-| `guide` | `#8A6FA3` | Unused edges on the board (non-text, shown with thin weight) |
+| `guide` | `#8A6FA3` | Unused sides on the board: a faint dotted wick (non-text) |
 
 **WCAG contrast (computed):**
 
@@ -43,6 +43,7 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | success on surface | 10.34 : 1 | ≥ 4.5 pass |
 | focus (accent) on bg | 12.50 : 1 | ≥ 3 : 1 non-text pass |
 | guide on surface | 3.48 : 1 | ≥ 3 : 1 non-text pass (decorative; the drawn loop is the state) |
+| accent outline on surface (side buttons) | 10.32 : 1 | ≥ 3 : 1 non-text pass |
 
 **State is never colour-only.** A drawn edge is a thick gold line *and* counted in the status line; a conflict is a red-tinted message *and* a shake; a solve is a line of text *and* the sparks.
 
@@ -71,8 +72,9 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 ## 5. Components
 
 - **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
-- **Drawn edge:** unused = 2 px `guide`; used = 7 px `accent` with round caps. Vertices are 3.5 px `dots` (`#C9B3DE`).
-- **Primary buttons (Top, Right, Bottom, Left, Next loop):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
+- **Drawn edge:** used = 7 px `accent` with round caps. Unused = a dotted wick: 1.6 px `guide` dots every 9 px along the side, so the board reads as a plain grid until a side is drawn. Vertices are 3.5 px `dots` (`#C9B3DE`).
+- **Primary button (Next loop):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
+- **Side buttons (Top, Right, Bottom, Left):** secondary. Normal = `surface` fill with a 2 px gold outline and ink text; hover = `#5C3078` with `#FFE68A` outline; pressed = `#2A0039` with `#E0B530` outline; disabled = `surface` with a muted outline. 54 px tall, 14 px corners, focus as primary. They sit under the board and no longer shout over it.
 - **Secondary buttons (Undo, Restart, Previous, Copy):** normal = `surface_alt`; hover = `#5C3078`; pressed = `surface`; focus and disabled as primary.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, cream text.
 - **Status banner:** the status line under the board. Neutral text by default; conflict text is `error` plus the sentence; solved text is the sentence "One closed loop, every visible clue satisfied."

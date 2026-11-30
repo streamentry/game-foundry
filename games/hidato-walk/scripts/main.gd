@@ -127,6 +127,8 @@ func _label(value: String, size_px: int, color: Color = INK, centered: bool = fa
     item.text = value
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     item.add_theme_font_size_override("font_size", size_px)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -160,6 +162,7 @@ func _style_button(item: Button, background: Color, foreground: Color, border_wi
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
     item.add_theme_color_override("font_color", foreground)
+    item.add_theme_color_override("font_hover_pressed_color", foreground)
     item.add_theme_color_override("font_hover_color", foreground)
     item.add_theme_color_override("font_pressed_color", foreground)
     item.add_theme_color_override("font_focus_color", foreground)
@@ -268,6 +271,7 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_focus_color", INK)
@@ -289,6 +293,7 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.pressed.connect(_select.bind(index))
     cell.draw.connect(_draw_trail.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
     # The numeral is a child label: children draw after the cell, so the trail sits under it.
     var numeral := Label.new()
     numeral.name = "Numeral"
@@ -378,10 +383,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -509,8 +518,12 @@ func _refresh() -> void:
             frame = TRAIL
             frame_width = 3
         var numeral: Label = cell.get_node("Numeral")
-        numeral.text = str(digit) if digit > 0 else "·"
+        numeral.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        cell.queue_redraw()
         numeral.add_theme_color_override("font_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
+        numeral.add_theme_color_override("font_focus_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
+        numeral.add_theme_color_override("font_hover_pressed_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
         cell.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(id / side) + 1, id % side + 1,
             str(digit) if digit > 0 else tr("empty"),
@@ -531,6 +544,8 @@ func _refresh() -> void:
     elif Rules.conflicting(level, state["entries"]):
         message_color = ERROR
     feedback.add_theme_color_override("font_color", message_color)
+    feedback.add_theme_color_override("font_focus_color", message_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
@@ -636,3 +651,17 @@ func _share() -> void:
 func localization_exempt() -> Array:
     var board_name: String = str(level.get("name", ""))
     return [] if board_name == "" else [board_name]
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(NUMERAL_MUTED.r, NUMERAL_MUTED.g, NUMERAL_MUTED.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

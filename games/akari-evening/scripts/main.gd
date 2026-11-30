@@ -100,6 +100,8 @@ func _label(value:String,px:int,color:Color=PAPER)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 ## glow: a candle halo drawn as the box shadow (lamps and lit squares only).
@@ -131,7 +133,7 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,d
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(11)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
         item.add_theme_color_override(mode,ink)
     item.add_theme_color_override("font_disabled_color",INK_MUTED)
 
@@ -204,6 +206,8 @@ func _build_ui()->void:
     reduce_check.custom_minimum_size=Vector2(0,48)
     reduce_check.add_theme_font_size_override("font_size",17)
     reduce_check.add_theme_color_override("font_color",PAPER)
+    reduce_check.add_theme_color_override("font_focus_color", PAPER)
+    reduce_check.add_theme_color_override("font_hover_pressed_color", PAPER)
     reduce_check.set_pressed_no_signal(motion.reduced_motion)
     reduce_check.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_check)
@@ -330,6 +334,8 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     _show_nudge(hint)
@@ -515,6 +521,8 @@ func _refresh()->void:
         status=hint_text
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
     status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else PAPER)))
+    status_label.add_theme_color_override("font_focus_color", SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else PAPER)))
+    status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else PAPER)))
     undo_button.disabled=history.is_empty()
     hint_button.disabled=done
     prev_button.disabled=_in_daily() or int(state["level"])==0
