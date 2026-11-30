@@ -84,7 +84,13 @@ Last run for this build (all exit 0; the import step runs first):
 - `scripts/` — rules (`river_rules.gd`), stretches (`stretches.gd`), board (`river_view.gd`), screen (`main.gd`), saves (`progress.gd`), palette and theme (`palette.gd`), copy and hints (`copy.gd`), UI helpers (`ui.gd`), safe area (`safe_area.gd`).
 - `tests/` — the tests above, plus the shared kit files (`test_layout.gd`, `test_fold.gd`, `test_contrast.gd`, `capture_screens.gd`) and `policy.gd` (test-only policies).
 - `docs/` — `game-qa-master-checklist.md` (status per item), `playtest.md` (not run), `store/` (draft listing), `screenshots/`.
+- `tools/make_icon.py` — writes the app icon set (`icon.png`, `icon_bg.png`, `icon_fg.png`).
+- `fonts/` — Fraunces variable font and its OFL licence.
 - `export_presets.cfg` — Web playtest preset only.
+
+## Credits
+
+Fraunces by The Fraunces Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
 
 ## Not validated
 
@@ -92,4 +98,4 @@ Last run for this build (all exit 0; the import step runs first):
 - Whether adults 40+ find the rule, enjoy it, or can read and tap it at real sizes.
 - Anything about calm, stress, memory, health or wellbeing. The game makes no such claim.
 - Device behaviour: launch time, safe area on a notch, touch feel. The Godot 4.7.2 iOS Simulator library is x86_64-only, so device checks are blocked.
-- Store listing: English only, not reviewed by the account owner, no icon, no store screenshots.
+- Store listing: English only, not reviewed by the account owner, no store screenshots.

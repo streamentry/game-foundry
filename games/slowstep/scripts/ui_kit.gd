@@ -23,6 +23,13 @@ static func label(text: String, base_font: int, wrap: bool = true) -> Label:
     return node
 
 
+## Headings use the Heading type variation, which the theme sets to bold.
+static func heading(text: String, base_font: int, wrap: bool = true) -> Label:
+    var node := label(text, base_font, wrap)
+    node.theme_type_variation = &"Heading"
+    return node
+
+
 static func button(text: String, base_font: int, min_h: float) -> Button:
     var node := Button.new()
     node.text = text

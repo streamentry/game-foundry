@@ -7,13 +7,39 @@ const Palette = preload("res://scripts/palette.gd")
 const BODY_SIZE: int = 22
 const TITLE_SIZE: int = 32
 const SMALL_SIZE: int = 18
-const CORNER: int = 6
+## Chunky friendly shape: 14 px corners, 3 px ink borders on buttons, soft shadows.
+const CORNER: int = 14
+const PILL: int = 6
+const BUTTON_BORDER: int = 3
 const FOCUS_WIDTH: int = 3
+const SHADOW_SIZE: int = 4
+const SHADOW_OFFSET: Vector2 = Vector2(0, 3)
+const FONT_REGULAR: String = "res://fonts/AtkinsonHyperlegible-Regular.ttf"
+const FONT_BOLD: String = "res://fonts/AtkinsonHyperlegible-Bold.ttf"
+
+static var _body: Font
+static var _bold: Font
+
+
+## Atkinson Hyperlegible Regular, shared by the theme and by custom-drawn text.
+static func body_font() -> Font:
+	if _body == null:
+		_body = load(FONT_REGULAR)
+	return _body
+
+
+## Atkinson Hyperlegible Bold, for titles and button labels.
+static func bold_font() -> Font:
+	if _bold == null:
+		_bold = load(FONT_BOLD)
+	return _bold
 
 
 static func build() -> Theme:
 	var theme := Theme.new()
+	theme.default_font = body_font()
 	theme.default_font_size = BODY_SIZE
+	theme.set_font("font", "Title", bold_font())
 	theme.set_color("font_color", "Label", Palette.INK)
 	theme.set_type_variation("Title", "Label")
 	theme.set_type_variation("Small", "Label")
@@ -41,15 +67,16 @@ static func apply_scale(theme: Theme, scale: float) -> void:
 
 
 static func _buttons(theme: Theme, kind: String) -> void:
+	theme.set_font("font", kind, bold_font())
 	theme.set_color("font_color", kind, Palette.INK)
 	theme.set_color("font_hover_color", kind, Palette.INK)
 	theme.set_color("font_pressed_color", kind, Palette.INK)
 	theme.set_color("font_focus_color", kind, Palette.INK)
 	theme.set_color("font_disabled_color", kind, Palette.DISABLED_INK)
-	theme.set_stylebox("normal", kind, _box(Palette.FACE, Palette.LINE, 2))
-	theme.set_stylebox("hover", kind, _box(Palette.HOVER, Palette.INK, 2))
-	theme.set_stylebox("pressed", kind, _box(Palette.PRESSED, Palette.INK, 2))
-	theme.set_stylebox("disabled", kind, _box(Palette.DISABLED_FACE, Palette.LINE, 1))
+	theme.set_stylebox("normal", kind, _box(Palette.FACE, Palette.INK, BUTTON_BORDER))
+	theme.set_stylebox("hover", kind, _box(Palette.HOVER, Palette.INK, BUTTON_BORDER))
+	theme.set_stylebox("pressed", kind, _box(Palette.PRESSED, Palette.INK, BUTTON_BORDER, 1, 1))
+	theme.set_stylebox("disabled", kind, _box(Palette.DISABLED_FACE, Palette.GRABBER, BUTTON_BORDER, 0))
 	theme.set_stylebox("focus", kind, _focus_box())
 	theme.set_constant("h_separation", kind, 8)
 
@@ -57,13 +84,13 @@ static func _buttons(theme: Theme, kind: String) -> void:
 static func _slider(theme: Theme) -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Palette.TRACK
-	track.set_corner_radius_all(CORNER)
+	track.set_corner_radius_all(PILL)
 	track.content_margin_top = 6
 	track.content_margin_bottom = 6
 	theme.set_stylebox("slider", "HSlider", track)
 	var filled := StyleBoxFlat.new()
 	filled.bg_color = Palette.GRABBER
-	filled.set_corner_radius_all(CORNER)
+	filled.set_corner_radius_all(PILL)
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
 	theme.set_icon("grabber", "HSlider", _dot(Palette.INK, 22))
@@ -74,13 +101,13 @@ static func _slider(theme: Theme) -> void:
 static func _scrollbar(theme: Theme) -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Palette.TRACK
-	track.set_corner_radius_all(4)
+	track.set_corner_radius_all(PILL)
 	track.content_margin_left = 3
 	track.content_margin_right = 3
 	theme.set_stylebox("scroll", "VScrollBar", track)
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = Palette.GRABBER
-	grabber.set_corner_radius_all(4)
+	grabber.set_corner_radius_all(PILL)
 	grabber.content_margin_left = 3
 	grabber.content_margin_right = 3
 	theme.set_stylebox("grabber", "VScrollBar", grabber)
@@ -89,7 +116,9 @@ static func _scrollbar(theme: Theme) -> void:
 	theme.set_constant("width", "VScrollBar", 10)
 
 
-static func _box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
+## A panel or button face. shadow_size 0 means flat (used for disabled buttons);
+## a pressed face uses a smaller shadow so it reads as sunk.
+static func _box(fill: Color, border: Color, width: int, shadow: int = SHADOW_SIZE, lift: int = 3) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = border
@@ -99,6 +128,9 @@ static func _box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
 	box.content_margin_right = 12
 	box.content_margin_top = 6
 	box.content_margin_bottom = 6
+	box.shadow_color = Palette.SHADOW
+	box.shadow_size = shadow
+	box.shadow_offset = Vector2(0, lift)
 	return box
 
 

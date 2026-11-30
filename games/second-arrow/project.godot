@@ -4,6 +4,7 @@ config_version=5
 
 [application]
 
+config/icon="res://icon.png"
 config/version="0.1.0"
 config/name="The Second Arrow"
 run/main_scene="res://scenes/main.tscn"
@@ -25,4 +26,5 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
 
+theme/custom_font="res://fonts/body.tres"
 common/drop_mouse_on_gui_input_disabled=true

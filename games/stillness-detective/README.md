@@ -59,6 +59,10 @@ Last run: all seven scripts exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERR
 - `docs/game-qa-master-checklist.md`: the QA checklist with this game's status.
 - `export_presets.cfg`: Web Playtest preset only.
 
+## Credits
+
+IBM Plex Serif by IBM Corp. (Copyright 2017 IBM Corp. with Reserved Font Name "Plex"), SIL Open Font License 1.1 (fonts/OFL.txt).
+
 ## Not validated
 
 - Whether anyone aged 40+ finds the hidden rule unaided, or describes it as intended. No sessions have run.

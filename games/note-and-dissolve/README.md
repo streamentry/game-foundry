@@ -59,3 +59,7 @@ Test scripts: `test_rules.gd` (pure rules, twist on 10 seeds), `test_levels.gd` 
 - `scripts/main.gd`, `scripts/ui_builder.gd`, `scripts/palette.gd`, `scripts/copy.gd`: screens, theme and copy.
 - `scripts/courtyard_board.gd`: drawing and gestures. `scripts/safe_area.gd`: safe-area insets.
 - `docs/game-qa-master-checklist.md`, `docs/playtest.md`, `docs/store/`: evidence, playtest script and store draft.
+
+## Credits
+
+Lora by The Lora Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).

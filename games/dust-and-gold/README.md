@@ -21,6 +21,10 @@ Concept MM-001 from `docs/ideas/mindful-mechanics-2026-11-29.md`: a garden where
 - A short how-to overlay opens on the first launch and can be reopened from the Menu.
 - Menu: gardens list, How to play, Restart this garden (two taps), Pace (Slow or Normal; only the fade speed), text size 100/125/150%, reduce motion, and palette.
 
+## Credits
+
+Literata by The Literata Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
+
 ## Verify
 
 Run from this folder (`G` is the Godot 4.7.2 binary):

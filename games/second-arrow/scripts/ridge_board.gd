@@ -8,13 +8,6 @@ signal tapped(board_point: Vector2)
 const Rules = preload("res://scripts/second_arrow_rules.gd")
 const Palette = preload("res://scripts/palette.gd")
 
-const RING: Color = Color("33474c")
-const RIM: Color = Color("4d676c")
-const POOL: Color = Color("3e6259")
-const STEADY: Color = Color("8fb8a8")
-const FIRST: Color = Color("e8c872")
-const SECOND: Color = Color("d98c6a")
-const HOT: Color = Color("e0533d")
 const LABEL_LIMIT: int = 12
 ## Word rectangles drawn this frame, so overlapping words are skipped.
 var _label_rects: Array = []
@@ -85,9 +78,9 @@ func _draw() -> void:
 	var unit: float = _unit()
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.BACKGROUND)
 	for ring in [0.35, 0.65]:
-		draw_arc(centre, float(ring) * unit, 0.0, TAU, 96, RING, 2.0)
-	draw_arc(centre, Rules.RIM_RADIUS * unit, 0.0, TAU, 128, RIM, 4.0)
-	draw_circle(centre, 0.12 * unit, POOL)
+		draw_arc(centre, float(ring) * unit, 0.0, TAU, 96, Palette.RING, 2.0)
+	draw_arc(centre, Rules.RIM_RADIUS * unit, 0.0, TAU, 128, Palette.RIM, 4.0)
+	draw_circle(centre, 0.12 * unit, Palette.POOL)
 	if _state.is_empty():
 		return
 	_draw_steadiness(centre, unit)
@@ -102,7 +95,7 @@ func _draw_steadiness(centre: Vector2, unit: float) -> void:
 	var share: float = clampf(float(_state["steadiness"]) / Rules.STEADINESS_MAX, 0.0, 1.0)
 	if share <= 0.0:
 		return
-	draw_arc(centre, 0.22 * unit, -PI * 0.5, -PI * 0.5 + share * TAU, 96, STEADY, 8.0)
+	draw_arc(centre, 0.22 * unit, -PI * 0.5, -PI * 0.5 + share * TAU, 96, Palette.STEADY, 8.0)
 
 
 func _draw_incoming(centre: Vector2, unit: float) -> void:
@@ -113,17 +106,17 @@ func _draw_incoming(centre: Vector2, unit: float) -> void:
 	var triangle: PackedVector2Array = PackedVector2Array([
 		tip + Vector2(-16.0, -20.0), tip + Vector2(16.0, -20.0), tip + Vector2(0.0, 4.0),
 	])
-	draw_colored_polygon(triangle, FIRST)
+	draw_colored_polygon(triangle, Palette.FIRST)
 	var text: String = "%s  %.1f s" % [
 		Rules.first_label(int(_state["incoming_label"])),
 		Rules.seconds_until_landing(_state),
 	]
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = Palette.body_font()
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 	var label_at: Vector2 = tip + Vector2(-width * 0.5, 40.0)
 	draw_rect(Rect2(label_at + Vector2(-8.0, -font_px), Vector2(width + 16.0, font_px * 1.5)),
 		Color(Palette.BACKGROUND, 0.9))
-	draw_string(ThemeDB.fallback_font, tip + Vector2(-180.0, 40.0), text,
+	draw_string(Palette.body_font(), tip + Vector2(-180.0, 40.0), text,
 		HORIZONTAL_ALIGNMENT_CENTER, 360.0, font_px, Palette.INK)
 
 
@@ -131,11 +124,11 @@ func _draw_second(arrow: Dictionary, centre: Vector2, unit: float, labels: bool)
 	var position: Vector2 = centre + arrow_point(arrow) * unit
 	var label_index: int = int(arrow["label"])
 	if Rules.is_hot(arrow):
-		_draw_diamond(position, HOT)
+		_draw_diamond(position, Palette.HOT)
 	elif label_index % 2 == 0:
-		draw_circle(position, 14.0, SECOND)
+		draw_circle(position, 14.0, Palette.SECOND)
 	else:
-		draw_rect(Rect2(position - Vector2(13.0, 13.0), Vector2(26.0, 26.0)), SECOND)
+		draw_rect(Rect2(position - Vector2(13.0, 13.0), Vector2(26.0, 26.0)), Palette.SECOND)
 	if labels:
 		_draw_second_label(position, Rules.second_label(label_index))
 
@@ -143,7 +136,7 @@ func _draw_second(arrow: Dictionary, centre: Vector2, unit: float, labels: bool)
 ## Draws an arrow's word under it unless it would overlap a word already drawn
 ## this frame (small boards); the shape alone still marks the arrow.
 func _draw_second_label(position: Vector2, text: String) -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = Palette.body_font()
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 	var rect := Rect2(position + Vector2(-width * 0.5, 40.0 - font_px), Vector2(width, font_px * 1.2))
 	for other in _label_rects:

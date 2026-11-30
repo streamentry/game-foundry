@@ -1,6 +1,12 @@
 extends RefCounted
-## Colours from DESIGN.md, one Theme built in code, and every text/background
-## pair the game draws. test_contrast.gd checks each pair is at least 4.5:1.
+## Colours from DESIGN.md, the typeface, one Theme built in code, and every
+## text/background pair the game draws. test_contrast.gd checks each pair is at
+## least 4.5:1. Shapes: pill buttons, 20 px panels, a soft shadow under panels,
+## and a 3 px cream focus ring set outside the button.
+
+const FONT_PATH: String = "res://fonts/Manrope-Variable.ttf"
+const BODY_PATH: String = "res://fonts/body.tres"
+const BOLD_WEIGHT: int = 700
 
 const INK: Color = Color("f4f1e8")
 const INK_DARK: Color = Color("13191b")
@@ -11,10 +17,29 @@ const PANEL_HOVER: Color = Color("3a4f54")
 const ACCENT: Color = Color("8fb8a8")
 const ACCENT_HOVER: Color = Color("a8ccbd")
 const FOCUS: Color = Color("f4f1e8")
+
+## Board colours (the ridge is drawn in code, not with the theme).
+const RING: Color = Color("33474c")
+const RIM: Color = Color("4d676c")
+const POOL: Color = Color("3e6259")
+const STEADY: Color = Color("8fb8a8")
+const FIRST: Color = Color("e8c872")
+const SECOND: Color = Color("d98c6a")
+const HOT: Color = Color("e0533d")
+
 const BUTTON_HEIGHT: float = 50.0
 const BODY_PX: int = 22
 const SMALL_PX: int = 18
 const TITLE_PX: int = 32
+
+## Shape language. Buttons are pills: the radius is at least half the tallest
+## button (about 80 px at 150% text), and Godot caps it at half the height.
+const RADIUS_BUTTON: int = 40
+const RADIUS_PANEL: int = 20
+const FOCUS_WIDTH: int = 3
+const FOCUS_OFFSET: int = 4
+const SHADOW_SIZE: int = 8
+const SHADOW_ALPHA: float = 0.35
 
 const TEXT_PAIRS: Array = [
 	[INK, BACKGROUND, "body and title text on the ridge background"],
@@ -26,12 +51,37 @@ const TEXT_PAIRS: Array = [
 	[INK, BACKGROUND, "board labels drawn over the ridge"],
 ]
 
+static var _body_font: Font
+static var _bold_font: Font
+
+
+## The game typeface at regular weight (wght 400), cached. The variable font's
+## default instance is ExtraLight (200), so this loads fonts/body.tres instead.
+static func body_font() -> Font:
+	if _body_font == null:
+		_body_font = load(BODY_PATH)
+	return _body_font
+
+
+## The same typeface at bold weight (variable font, wght 700), cached.
+static func bold_font() -> Font:
+	if _bold_font == null:
+		var variation := FontVariation.new()
+		variation.base_font = load(FONT_PATH)
+		var wght_tag: int = TextServerManager.get_primary_interface().name_to_tag("wght")
+		variation.variation_opentype = {wght_tag: BOLD_WEIGHT}
+		_bold_font = variation
+	return _bold_font
+
 
 static func make_theme() -> Theme:
 	var theme := Theme.new()
+	theme.default_font = body_font()
 	theme.set_type_variation("TitleLabel", "Label")
 	theme.set_type_variation("SmallLabel", "Label")
 	theme.set_type_variation("PrimaryButton", "Button")
+	theme.set_font("font", "TitleLabel", bold_font())
+	theme.set_font("font", "Button", bold_font())
 	for type_name in ["Label", "TitleLabel", "SmallLabel"]:
 		theme.set_color("font_color", type_name, INK)
 	theme.set_color("font_color", "Button", INK)
@@ -43,15 +93,15 @@ static func make_theme() -> Theme:
 	theme.set_color("font_hover_color", "PrimaryButton", INK_DARK)
 	theme.set_color("font_pressed_color", "PrimaryButton", INK_DARK)
 	theme.set_color("font_focus_color", "PrimaryButton", INK_DARK)
-	theme.set_stylebox("normal", "Button", _box(PANEL))
-	theme.set_stylebox("hover", "Button", _box(PANEL_HOVER))
-	theme.set_stylebox("pressed", "Button", _box(PANEL_HOVER))
-	theme.set_stylebox("disabled", "Button", _box(PANEL))
-	theme.set_stylebox("focus", "Button", _box(PANEL, true))
-	theme.set_stylebox("normal", "PrimaryButton", _box(ACCENT))
-	theme.set_stylebox("hover", "PrimaryButton", _box(ACCENT_HOVER))
-	theme.set_stylebox("pressed", "PrimaryButton", _box(ACCENT_HOVER))
-	theme.set_stylebox("focus", "PrimaryButton", _box(ACCENT, true))
+	theme.set_stylebox("normal", "Button", _pill(PANEL))
+	theme.set_stylebox("hover", "Button", _pill(PANEL_HOVER))
+	theme.set_stylebox("pressed", "Button", _pill(PANEL_HOVER))
+	theme.set_stylebox("disabled", "Button", _pill(PANEL))
+	theme.set_stylebox("focus", "Button", _focus_ring())
+	theme.set_stylebox("normal", "PrimaryButton", _pill(ACCENT))
+	theme.set_stylebox("hover", "PrimaryButton", _pill(ACCENT_HOVER))
+	theme.set_stylebox("pressed", "PrimaryButton", _pill(ACCENT_HOVER))
+	theme.set_stylebox("focus", "PrimaryButton", _focus_ring())
 	_style_scrollbar(theme)
 	apply_scale(theme, 1.0)
 	return theme
@@ -86,23 +136,34 @@ static func apply_scale(theme: Theme, scale_value: float) -> void:
 	theme.set_font_size("font_size", "SmallLabel", roundi(SMALL_PX * scale_value))
 
 
-## The centred card for overlays: panel fill, rounded, with inner padding.
+## The centred card for overlays: panel fill, 20 px corners, no border, and a
+## soft shadow so it lifts off the dimmed ridge.
 static func card_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = PANEL
-	style.set_corner_radius_all(16)
+	style.set_corner_radius_all(RADIUS_PANEL)
 	style.set_content_margin_all(10)
-	style.set_border_width_all(2)
-	style.border_color = ACCENT
+	style.shadow_color = Color(0.0, 0.0, 0.0, SHADOW_ALPHA)
+	style.shadow_size = SHADOW_SIZE
 	return style
 
 
-static func _box(fill: Color, focus: bool = false) -> StyleBoxFlat:
+## A pill-shaped button fill. Normal buttons have no border.
+static func _pill(fill: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
-	style.set_corner_radius_all(12)
+	style.set_corner_radius_all(RADIUS_BUTTON)
 	style.set_content_margin_all(10)
-	if focus:
-		style.set_border_width_all(4)
-		style.border_color = FOCUS
+	return style
+
+
+## Focus ring: a 3 px cream outline drawn just outside the button, so it sits on
+## the dark ground (not on the sage or panel fill) and stays visible on both.
+static func _focus_ring() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.set_corner_radius_all(RADIUS_BUTTON + FOCUS_OFFSET)
+	style.set_border_width_all(FOCUS_WIDTH)
+	style.border_color = FOCUS
+	style.set_expand_margin_all(FOCUS_OFFSET)
 	return style

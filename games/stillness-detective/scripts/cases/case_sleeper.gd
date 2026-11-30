@@ -3,9 +3,10 @@ extends RefCounted
 ## than case 1 and the target rings are smaller (radius 44). The second clue
 ## chains: the wool on the hook must be found before the bell pull.
 
+const Palette = preload("res://scripts/palette.gd")
 const Shapes = preload("res://scripts/case_shapes.gd")
 
-const WALL: Color = Color("#D9C7A7")
+const WALL: Color = Palette.WALL_SLEEPER
 const FLOOR: Color = Color("#8C6B4F")
 const FRAME: Color = Color("#5B4636")
 const GLASS_NIGHT: Color = Color("#2F3E55")

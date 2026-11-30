@@ -1,41 +1,43 @@
 extends RefCounted
 ## Colour sets unlocked by banked progress (order matches dust_rules.gd PALETTE_UNLOCKS).
-## Original hex values; tiles stay distinct by shape as well as colour.
+## Original hex values, named in palette.gd; tiles stay distinct by shape as well as colour.
+
+const Palette = preload("res://scripts/palette.gd")
 
 
 static func get_set(index: int) -> Dictionary:
     var sets: Array = [
         {
             "name": "Sand",
-            "plot": Color("#E6DAC0"),
-            "dust": Color("#8A8478"),
-            "stone": Color("#6E6257"),
-            "reed": Color("#4A7040"),
-            "pool": Color("#2F5F78"),
+            "plot": Palette.SAND_PLOT,
+            "dust": Palette.SAND_DUST,
+            "stone": Palette.SAND_STONE,
+            "reed": Palette.SAND_REED,
+            "pool": Palette.SAND_POOL,
         },
         {
             "name": "Moss",
-            "plot": Color("#D5DEC3"),
-            "dust": Color("#8C8A7E"),
-            "stone": Color("#5B5346"),
-            "reed": Color("#3E6B35"),
-            "pool": Color("#2D5B6E"),
+            "plot": Palette.MOSS_PLOT,
+            "dust": Palette.MOSS_DUST,
+            "stone": Palette.MOSS_STONE,
+            "reed": Palette.MOSS_REED,
+            "pool": Palette.MOSS_POOL,
         },
         {
             "name": "Koi",
-            "plot": Color("#F0D9C4"),
-            "dust": Color("#8A8078"),
-            "stone": Color("#7A5A1E"),
-            "reed": Color("#A2472B"),
-            "pool": Color("#2E5B73"),
+            "plot": Palette.KOI_PLOT,
+            "dust": Palette.KOI_DUST,
+            "stone": Palette.KOI_STONE,
+            "reed": Palette.KOI_REED,
+            "pool": Palette.KOI_POOL,
         },
         {
             "name": "Moon",
-            "plot": Color("#D3D9E4"),
-            "dust": Color("#7B7F8A"),
-            "stone": Color("#4B4F5C"),
-            "reed": Color("#3F6A5E"),
-            "pool": Color("#2B4A7A"),
+            "plot": Palette.MOON_PLOT,
+            "dust": Palette.MOON_DUST,
+            "stone": Palette.MOON_STONE,
+            "reed": Palette.MOON_REED,
+            "pool": Palette.MOON_POOL,
         },
     ]
     return sets[clampi(index, 0, sets.size() - 1)]

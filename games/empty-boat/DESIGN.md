@@ -16,23 +16,26 @@ Who: adults 40 and over (age band not yet validated). What: a calm river run wit
 
 | Role | Hex | Intent |
 | --- | --- | --- |
-| Ink background | #111722 | Night water and the page background |
-| Ripple lines and land | #2b3446 | Decorative land and the normal button fill |
-| Bank paper | #d9cfb8 | River banks, button borders, hover fill |
+| Ink background | #0d1421 | Night water and the page background |
+| Ripple lines and land | #2a3857 | Decorative land and the normal button fill |
+| Bank paper | #d9cfb8 | River banks and button borders |
+| Lantern amber | #f2b35b | Focus ring, button hover fill, progress fill |
+| Panel and panel edge | #151e32 / #34456b | Dialog panels (faint lighter-navy 1 px edge) |
 | Player hull and text | #f2ead8 | Brightest shape, body text, pressed fill, focus ring |
-| Outline ink | #0b0e14 | Shape outlines on paper, so shapes read without colour |
+| Outline ink | #080c14 | Shape outlines on paper, so shapes read without colour |
 | Other boats | #7d7b74 | The muted boats, drawn with a cross stripe |
 | Disabled text | #a39e8f | Disabled button labels (lightened to reach 4.5:1) |
 | Muted text | #b9b19e | Secondary labels and hints |
 | Warning | #e0604e | Bump ring and the river mouth line, always with a text label |
-| Calm water | #18202e | The calm band behind the words "Calm water" |
-| Scroll track and grabber | #161c2a / #4a5468 | Thin scrollbar: low-contrast track, visible grabber |
+| Calm water | #17213a | The calm band behind the words "Calm water" |
+| Scroll track and grabber | #151d2e / #4a5876 | Thin scrollbar: low-contrast track, visible grabber |
 
 Every text pair is listed in `scripts/palette.gd` (`TEXT_PAIRS`) and checked at 4.5:1 or better by `tests/test_contrast.gd`. Colour is never the only cue: cargo is a row of tags, a bump draws a ring, the river mouth has a labelled line, a dropped piece says "✓", and the stillness and cooldown bars come with text.
 
 ## Type
 
 - Title 26 px; body and buttons 22 px; small labels 18 px. All sizes are rescaled by the text size setting (100%, 125%, 150%).
+- Typeface: Fraunces (see Design system). Headings and button labels use its bold weight.
 - Buttons are at least 48 px tall. Piece and steer buttons are 48 px.
 
 ## Layout
@@ -52,10 +55,10 @@ Flat boxes from the palette, set on one theme for the whole screen:
 | State | Fill | Border | Text |
 | --- | --- | --- | --- |
 | Normal | Ripple lines | Bank paper | Player hull |
-| Hover | Bank paper | Bank paper | Ink |
+| Hover | Lantern amber | Lantern amber | Ink |
 | Pressed | Player hull | Player hull | Ink |
 | Disabled | Ink background | Ripple lines | Disabled text |
-| Focus | none (ring) | Player hull, 3 px | unchanged |
+| Focus | none (ring) | Lantern amber, 2 px | unchanged |
 
 ## Stillness rule
 
@@ -90,3 +93,12 @@ Letting go. Each piece button removes one item for good, but only when the messa
 - No timer ends a run by itself: a run ends only by Fluster or the river mouth. Pause is always available.
 - Text is plain, with no praise and no health or wellbeing language.
 - Not yet checked: VoiceOver on a device, and any playtest with adults 40+.
+
+## Design system
+
+- Typeface: Fraunces by The Fraunces Project Authors, SIL Open Font License 1.1. Source file `fonts/Fraunces-Variable.ttf` (licence `fonts/OFL.txt`). The game uses two instances built as resources: `fonts/body.tres` (wght 400, opsz 14, WONK 0, SOFT 50) for body text and `fonts/bold.tres` (wght 700, opsz 24) for headings and buttons. The raw TTF defaults to Black with WONK on, so it is never used directly. Loaded by `Palette.body_font()` and `Palette.bold_font()`; `body.tres` is the Theme default font and `theme/custom_font`.
+- Palette: the table above, with every value in `scripts/palette.gd`. Lantern amber (#f2b35b) is the one warm accent, used for focus, hover and progress only. Warning coral is kept for warnings.
+- Shape language: 14 px corner radius on every panel, chip, band and button. Buttons and chips have 1 px or 2 px borders as in the table. Dialog panels have a faint lighter-navy 1 px edge and a soft shadow (size 10, black at 40%, 4 px down). The focus ring is 2 px lantern amber. Touch targets stay at least 48 px.
+- Icon: `tools/make_icon.py` writes `icon.png` (1024, full bleed), `icon_bg.png` and `icon_fg.png`. Motif: a cream hull, open at the top like an empty rowing boat, on night navy water, with two lighter-navy ripple arcs beneath it and one amber lantern dot above the bow. The hull stands for the empty boat of the rules (cargo let go, the hull left bare). The lantern is a visual accent with no rule meaning. Original abstract art, no text.
+- Visual difference: a dark night-river game in a soft serif face, with a warm amber lantern accent and 14 px rounded panels; with Second Arrow it is one of only two dark games, and the only one lit by amber.
+

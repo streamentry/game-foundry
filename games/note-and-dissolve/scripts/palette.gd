@@ -1,21 +1,21 @@
 extends RefCounted
-## Colours from DESIGN.md plus the derived button states. One Theme is built here
+## Colours and type from DESIGN.md (Design system) plus the derived button states. One Theme is built here
 ## and set on the root control, so no control falls back to Godot's default theme.
 ## Every text colour used on a background is listed in TEXT_PAIRS (checked by
 ## tests/test_contrast.gd at >= 4.5:1).
 
-const SAND: Color = Color("#F4EFE6")
-const GROUND: Color = Color("#E9E1CF")
-const GROUND_HOVER: Color = Color("#DFD6C2")
-const GROUND_PRESSED: Color = Color("#CBBFA6")
-const GROUND_DISABLED: Color = Color("#D8D0BD")
-const TEXT_DISABLED: Color = Color("#4B4740")
-const PAPER: Color = Color("#FBF8F1")
-const RING_BAND: Color = Color("#DCD1B8")
+const SAND: Color = Color("#E4E9EE")
+const GROUND: Color = Color("#D2DAE1")
+const GROUND_HOVER: Color = Color("#C6D0D9")
+const GROUND_PRESSED: Color = Color("#B4C0CA")
+const GROUND_DISABLED: Color = Color("#CBD4DC")
+const TEXT_DISABLED: Color = Color("#4A5561")
+const PAPER: Color = Color("#F3F6F9")
+const RING_BAND: Color = Color("#C3CFD9")
 const RING_LINE: Color = Color("#3E4C55")
 const CENTRE: Color = Color("#2F3B42")
 const INK: Color = Color("#1D262B")
-const OUTLINE: Color = Color("#2A1E0C")
+const OUTLINE: Color = Color("#2F3B42")
 const GOLD: Color = Color("#E0A526")
 const GOLD_HOVER: Color = Color("#EDB744")
 const GOLD_PRESSED: Color = Color("#C98E14")
@@ -27,6 +27,8 @@ const SLATE_HOVER: Color = Color("#46607A")
 const SLATE_PRESSED: Color = Color("#3A5066")
 const WHITE: Color = Color("#FFFFFF")
 
+const FONT_PATH: String = "res://fonts/Lora-Variable.ttf"
+const BOLD_WEIGHT: int = 600
 const BASE_FONT: int = 22
 const TITLE_FONT: int = 28
 
@@ -49,9 +51,37 @@ const TEXT_PAIRS: Array = [
 ]
 
 
+static var _body_font: Font = null
+static var _bold_font: Font = null
+
+
+## Lora at its regular weight: body text, status text and anything drawn by hand.
+static func body_font() -> Font:
+    if _body_font == null:
+        _body_font = _variable_font(400)
+    return _body_font
+
+
+## Lora at BOLD_WEIGHT: titles and button labels.
+static func bold_font() -> Font:
+    if _bold_font == null:
+        _bold_font = _variable_font(BOLD_WEIGHT)
+    return _bold_font
+
+
+static func _variable_font(weight: int) -> Font:
+    var face := FontVariation.new()
+    face.base_font = load(FONT_PATH)
+    face.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+    return face
+
+
 static func make_theme() -> Theme:
     var theme := Theme.new()
+    theme.default_font = body_font()
     theme.default_font_size = BASE_FONT
+    theme.set_font("font", "TitleLabel", bold_font())
+    theme.set_font("font", "Button", bold_font())
     theme.set_type_variation("TitleLabel", "Label")
     theme.set_type_variation("GoldButton", "Button")
     theme.set_type_variation("RedButton", "Button")
@@ -67,7 +97,7 @@ static func make_theme() -> Theme:
     var paper := StyleBoxFlat.new()
     paper.bg_color = PAPER
     paper.border_color = OUTLINE
-    paper.set_border_width_all(1)
+    paper.set_border_width_all(2)
     paper.set_corner_radius_all(10)
     paper.set_content_margin_all(12)
     theme.set_stylebox("panel", "PaperPanel", paper)
