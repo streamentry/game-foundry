@@ -46,6 +46,7 @@ var board: Control
 var convo_scroll: ScrollContainer
 var convo_column: VBoxContainer
 var speaker_label: Label
+var echo_label: Label
 var line_label: Label
 var note_label: Label
 var hint_label: Label
@@ -222,6 +223,8 @@ func _build_board_and_conversation() -> void:
 	convo_scroll.add_child(convo_column)
 	speaker_label = _label("", "Small")
 	convo_column.add_child(speaker_label)
+	echo_label = _label("", "Small")
+	convo_column.add_child(echo_label)
 	line_label = _label("", "Body")
 	line_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	line_label.gui_input.connect(_on_line_input)
@@ -459,6 +462,8 @@ func _refresh() -> void:
 	options_now = Rules.options(state)
 	status_label.text = _status_text(over)
 	speaker_label.text = _speaker_text(over)
+	echo_label.text = Rules.echo_text(state)
+	echo_label.visible = not echo_label.text.is_empty()
 	board.call("set_view", _board_view())
 	board.accessibility_name = _board_name(over)
 	line_label.text = _line_text(over)
@@ -478,7 +483,7 @@ func _refresh() -> void:
 
 func _line_text(over: bool) -> String:
 	if over:
-		return "The night is over. The kettle is cold and the lantern is low."
+		return "The night is over. The kettle is cold and the lantern is low. " + Rules.tally_sentence(Rules.night_tally(state))
 	return Rules.visible_text(state)
 
 
@@ -508,12 +513,13 @@ func _board_view() -> Dictionary:
 		"calm": int(state["calm"]),
 		"over": Rules.is_night_over(state),
 		"outcome": String(state["outcome"]),
+		"tally": Rules.night_tally(state)["outcomes"] if Rules.is_night_over(state) else [],
 	}
 
 
 func _board_name(over: bool) -> String:
 	if over:
-		return "Tea stall board. The night is over."
+		return "Tea stall board. The night is over. " + Rules.tally_sentence(Rules.night_tally(state))
 	var view: Dictionary = _board_view()
 	return "Tea stall board. Guest openness %d. Cup of tea %s." % [
 		int(view["openness"]), "poured" if int(view["calm"]) > 0 else "not poured"]

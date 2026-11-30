@@ -12,6 +12,7 @@ const PACES: Array = ["slow", "normal"]
 const TEXT_PERCENTS: Array = [100, 125, 150]
 const MAX_STREAK: int = 999
 const MAX_TEA: int = 999999
+const MAX_REPLY: int = 400
 
 
 static func fresh() -> Dictionary:
@@ -123,7 +124,12 @@ static func _clean_run(raw: Variant, night_setting: int) -> Variant:
 		return null
 	if not ["talking", "done"].has(phase) or not (outcome == "" or Rules.OUTCOMES.has(outcome)):
 		return null
+	## The echo of the last reply is optional: older saves lack it and a wrong type is dropped, never rejecting the run.
+	var last_reply: String = ""
+	if typeof(run.get("last_reply")) == TYPE_STRING:
+		last_reply = String(run["last_reply"]).substr(0, MAX_REPLY)
 	return {
+		"last_reply": last_reply,
 		"night": int(run["night"]),
 		"index": int(run["index"]),
 		"phase": String(phase),

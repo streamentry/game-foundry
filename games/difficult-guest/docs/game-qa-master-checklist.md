@@ -44,9 +44,9 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | G3 | SHIP | Fair: solvable by reasoning | Logic puzzles have exactly one solution reachable without guessing; other puzzles are provably solvable. | Exhaustive solver per level (§4 L2). | Pass (rules): every guest reveals by listening alone in 4 to 7 beats (test_guests) |
 | G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Pass: a witty reply costs one beat; no game over (test_rules) |
 | G5 | SHIP | A valid answer is never marked wrong | Grader accepts every answer that satisfies the rules, not only the authored one. | Test that builds an alternative valid answer and expects acceptance. | Pass: no reply is marked wrong; visits end without a fail state |
-| G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | pending: human session |
+| G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | Pass (plan): DESIGN.md Night plan; tests/test_plan.gd (new faces each night, returning regulars, ramp never falls) |
 | G7 | HIT | Session fits real life | A typical board takes 1–5 minutes; the game can be left and resumed mid-board without loss. | Playtest timings; kill-app test resumes exact state. | pending: visit length estimated, not measured |
-| G8 | HIT | Optional help that does not spoil | A hint reveals one next deduction, not the answer; using it is never punished harshly. | Hint test per level. | pending: hints appear after 3 early exits; plain hint may spoil (needs playtest) |
+| G8 | HIT | Optional help that does not spoil | A hint reveals one next deduction, not the answer; using it is never punished harshly. | Hint test per level. | pending: three hint tiers (question, track, plain) after 3/4/5 early exits (test_rules); "You said" echo supports the question hint; spoiling not tested with players |
 
 ## 4. Levels and content
 
@@ -54,7 +54,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|---|
 | L1 | SHIP | Enough levels at launch | **At least 60 levels** (never fewer than 50). **[HIT] 100+ levels**, or 60 plus a daily/endless mode. Mature puzzle hits carry 1,000–2,000+ levels; launch with a runway, then grow. | `COUNT` in the level factory; `test_levels.gd` asserts it. | Pass: 15 original guests over 3 nights (guests.gd NIGHTS) |
 | L2 | SHIP | Every level verified | Generator proves each level valid; logic levels have exactly one solution (exhaustive solver, also re-checked by the game's own solver in tests). | `tools/levelgen/<slug>.py` output; `test_levels.gd`, `test_rules.gd`. | Pass: every guest walked by tests/test_guests.gd |
-| L3 | SHIP | No duplicates | No two levels equal under rotation, reflection or relabeling. | Symmetry check in `test_levels.gd`. | Pass: unique ids (text duplicates not compared) |
+| L3 | SHIP | No duplicates | No two levels equal under rotation, reflection or relabeling. | Symmetry check in `test_levels.gd`. | Pass: unique ids, and no guest line, reply or ledger line repeats word for word (tests/test_plan.gd) |
 | L4 | SHIP | Smooth difficulty ramp | Levels ordered by measured solver effort; no level is much harder than the next 5; board size grows in steps. | Effort curve printed by the generator; spot-check plot. | Pass: listening beats 4.7, 6.0, 6.5 per night (test_guests ramp check) |
 | L5 | SHIP | Teach before testing | Each new rule appears first where failure is cheap and alone, then under pressure, then combined. | Level plan; first appearance of each mechanic listed. | pending: controls taught; the rule is deliberately not taught (needs playtest) |
 | L6 | HIT | Rest beats | Every 8–10 levels, one easier "breather" level with a reward feel (a picture, a new theme, a milestone). | Level plan. | Pass: Pour tea is a rest beat that uses no turn |
@@ -79,9 +79,9 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | F1 | SHIP | Every tap answers | Visible response within 100 ms on every input (press state, scale pop or highlight). | Screen recording at 60 fps. | Pass (scene test): replies and tea update the state at once |
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass: no animation blocks input; typing is skippable (test_scene) |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass: test_scene checks the motion flag and identical outcomes with reduce motion on and off |
-| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | n/a: only the lantern glow moves, and it stops with reduce motion |
+| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | Pass: the pointer glide ends exactly on its target; reduce motion snaps (tests/test_feel.gd) |
 | F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | n/a |
-| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | n/a |
+| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Pass (code review): the only movements are the eased pointer glide (cubic ease-out) and the lantern glow |
 
 ## 7. Art and visual identity
 
@@ -92,7 +92,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | A3 | SHIP | Original, rights-clear assets | Every asset is original or licensed, with a record. | Asset register. | Pass: nothing imported; all shapes drawn in code |
 | A4 | HIT | Distinctive, not template | Passes the anti-template check: hierarchy by scale, intentional spacing, depth or texture, a point of view; would look real in a store screenshot. | Design review with screenshots. | pending: human session |
 | A5 | HIT | Adult, not "senior" | Mature and calm; no infantilizing visuals or aging stereotypes (`AGENTS.md`). | Design review; tester comments. | pending: needs adults 40+ |
-| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | n/a |
+| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Unknown: a visit ending shows a still picture (two steaming cups, empty stool, back view) and a night ends with one cup per visit (StallBoard.scene_for, cup_kind; windowed render checked); needs a screen recording and players |
 
 ## 8. UI, layout and readability
 
@@ -130,7 +130,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by | Status (difficult-guest) |
 |---|---|---|---|---|---|
 | P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Pass: save v2, v1 migration, corrupt-field fallback, resume (test_progress) |
-| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: Menu shows nights, the ledger and what regulars remember |
+| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: Menu shows nights, the ledger and what regulars remember; night end shows one cup per visit and a tally sentence (test_rules, test_scene) |
 | P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | pending: needs adults 40+ |
 | P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | n/a |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass: no purchases, streaks, notifications or penalties for leaving |
@@ -191,7 +191,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by | Status (difficult-guest) |
 |---|---|---|---|---|---|
 | E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no analytics by design |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | pending: human session |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass: DESIGN.md Events (design only; nothing is recorded) |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | pending: targets to be written before any launch |
 
 ## 18. Playtest evidence

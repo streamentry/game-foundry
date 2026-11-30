@@ -46,12 +46,12 @@ for t in tests/test_*.gd; do timeout 300 $G --headless --path . --script res://$
 timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- $PWD/docs/screenshots
 ```
 
-Test scripts: `test_rules.gd` (night flow, tea, hints, copy, typing, resume, memory), `test_guests.gd` (every guest, every memory state: listening-only paths reveal in 4 to 7 beats; reactive-only and tea-then-reactive paths never reveal; schedule, returning regulars, ramp), `test_progress.gd` (save round trip, corruption, wrong types, v1 migration, resume), `test_scene.gd` (real controls, text size, reduce motion, nights, resume, touch over the board), `test_fold.gd` (playable without scrolling), `test_layout.gd` (10 viewports, 100% and 150% text), `test_contrast.gd` (every text pair at least 4.5:1).
+Test scripts: `test_rules.gd` (night flow, tea, hints, copy, typing, resume, memory), `test_guests.gd` (every guest, every memory state: listening-only paths reveal in 4 to 7 beats; reactive-only and tea-then-reactive paths never reveal; schedule, returning regulars, ramp), `test_progress.gd` (save round trip, corruption, wrong types, v1 migration, resume), `test_scene.gd` (real controls, text size, reduce motion, nights, resume, touch over the board), `test_fold.gd` (playable without scrolling), `test_layout.gd` (10 viewports, 100% and 150% text), `test_contrast.gd` (every text pair at least 4.5:1), `test_feel.gd` (pointer glide, ending pictures, cup kinds), `test_plan.gd` (night plan, returning regulars, no repeated lines).
 
 ## Not validated or not built
 
 - Playtests with adults 40+. `docs/playtest.md` is written; no session has been run.
 - Device checks (iPhone, Android, landscape on a phone). Headless only; the Godot iOS simulator library is x86_64-only.
 - Store screenshots, a Web export build, and any translation. English only. The app icon is generated but not checked on a device.
-- Sound, music and haptics: none. Reduce motion is implemented; there is no other decorative motion.
+- Sound, music and haptics: none. The only motion is the lantern glow and the pointer glide after a reply; reduce motion turns both off.
 - The hidden rule is intentionally not taught. Whether players find it unaided is the open question.

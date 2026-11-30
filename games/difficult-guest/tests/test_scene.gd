@@ -64,6 +64,8 @@ func _run() -> void:
 	app.reply_buttons[_listen_slot(app)].emit_signal("pressed")
 	await _frames(2)
 	expect(int(app.state["beats"]) == 1, "pressing a reply advances the visit")
+	expect(app.echo_label.visible and app.echo_label.text.begins_with("You said: "), "the reply is echoed above the guest's line")
+	expect(app.echo_label.get_theme_font_size("font_size") >= 16, "the echo is at least 16 px")
 	expect(bool(Progress.load_saved()["run"] != null), "the visit is saved after each reply")
 	app.tea_button.emit_signal("pressed")
 	expect(int(app.state["calm"]) == 1, "pressing pour tea stores a calm beat")
@@ -215,6 +217,13 @@ func _hint_and_night_flow() -> void:
 		night_app.next_button.emit_signal("pressed")
 		visits += 1
 	expect(Rules.is_night_over(night_app.state), "night one ends after six visits")
+	var night_sentence: String = Rules.tally_sentence(Rules.night_tally(night_app.state))
+	expect(String(night_app.line_label.text).contains(night_sentence) and night_sentence.begins_with("Tonight "),
+		"the night-over line ends with the tally sentence")
+	expect(night_app.board.view["tally"].size() == 6, "the board is given one tally entry per visit")
+	var board_name: String = String(night_app.board.accessibility_name)
+	expect(board_name.contains("opened up") or board_name.contains("walked out") or board_name.contains("left"),
+		"the board's accessible name carries the tally")
 	expect(String(night_app.next_button.text) == "Start night 2", "the night-over button starts night two")
 	night_app.next_button.emit_signal("pressed")
 	expect(int(night_app.state["night"]) == 2 and not Rules.is_night_over(night_app.state), "night two starts")
