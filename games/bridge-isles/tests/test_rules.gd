@@ -32,5 +32,64 @@ func _initialize() -> void:
     damaged[0] = 3
     expect(not Rules.valid_entries(board, damaged), "three bridges disallowed")
     expect(not Rules.complete(board, Rules.blank(board)), "empty bridge map never wins")
+    var hint_solves: int = 0
+    for index in range(Factory.COUNT):
+        var hint_level: Dictionary = Factory.make(index)
+        var hint_ref: Array = Factory.reference_bridges(index)
+        var hint_rng := RandomNumberGenerator.new()
+        hint_rng.seed = 1603 + index
+        var samples: Array = [Rules.blank(hint_level)]
+        for trial in range(40):
+            var sample: Array = []
+            for e in range(hint_ref.size()):
+                sample.append(hint_rng.randi_range(0, int(hint_ref[e])))
+            samples.append(sample)
+        for sample in samples:
+            var sample_copy: Array = sample.duplicate()
+            var hint_result: Dictionary = Rules.hint(hint_level, sample)
+            expect(sample == sample_copy, "board %d hint leaves state unchanged" % index)
+            if int(hint_result["edge"]) >= 0:
+                var hinted: int = int(hint_result["edge"])
+                expect(int(hint_ref[hinted]) >= int(hint_result["need"]), "board %d hint bound holds" % index)
+                expect(int(hint_result["need"]) > int(sample[hinted]), "board %d hint asks for something new" % index)
+        expect(int(Rules.hint(hint_level, hint_ref)["edge"]) == -1, "board %d solved harbor gets no hint" % index)
+        var walk: Array = Rules.blank(hint_level)
+        for step in range(50):
+            var step_hint: Dictionary = Rules.hint(hint_level, walk)
+            if int(step_hint["edge"]) < 0:
+                break
+            walk[int(step_hint["edge"])] = int(step_hint["need"])
+        if Rules.complete(hint_level, walk):
+            hint_solves += 1
+    var over_level: Dictionary = {"nodes": [[0, 0], [0, 1]], "clues": [1, 1], "edges": [[0, 1]]}
+    var over_hint: Dictionary = Rules.hint(over_level, [2])
+    expect(int(over_hint["edge"]) == -1 and str(over_hint["text"]).begins_with("First fix"),
+        "over-full island gets no hint")
+    for index in range(Factory.COUNT):
+        var state_level: Dictionary = Factory.make(index)
+        var state_blank: Array = Rules.blank(state_level)
+        var blank_states: Array = Rules.island_states(state_level, state_blank)
+        expect(blank_states.count("open") == state_level["nodes"].size(),
+            "board %d blank islands are all open" % index)
+        var state_ref: Array = Factory.reference_bridges(index)
+        var ref_copy: Array = state_ref.duplicate()
+        var ref_states: Array = Rules.island_states(state_level, state_ref)
+        expect(ref_states.count("done") == state_level["nodes"].size(),
+            "board %d reference islands are all done" % index)
+        expect(state_ref == ref_copy, "board %d island states leave entries unchanged" % index)
+        var bumped: Array = state_ref.duplicate()
+        var bump_edge: int = bumped.find_custom(func(value): return int(value) < 2)
+        if bump_edge < 0:
+            # Every reference bridge is already double; overfill the first one.
+            bump_edge = 0
+        if bumped.size() > 0:
+            bumped[bump_edge] = int(bumped[bump_edge]) + 1
+            var bumped_copy: Array = bumped.duplicate()
+            var over_states: Array = Rules.island_states(state_level, bumped)
+            var bump_pair: Array = state_level["edges"][bump_edge]
+            expect(over_states[int(bump_pair[0])] == "over" and over_states[int(bump_pair[1])] == "over",
+                "board %d overfilled bridge marks both ends over" % index)
+            expect(bumped == bumped_copy, "board %d island states do not mutate entries" % index)
+    print("hint-only solves: %d of %d" % [hint_solves, Factory.COUNT])
     print("Bridge Isles rules: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

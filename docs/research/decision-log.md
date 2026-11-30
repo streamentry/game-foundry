@@ -1332,6 +1332,7 @@ The playtest-ready entry above called simulator runs a follow-up. All ten games 
 - **Lesson:** desktop and headless runs have a zero safe-area inset and a fast frame rate. Layout that reacts to a late inset, and anything that depends on frame size or on controls not moving, needs a simulator pass or a test that fakes those conditions.
 - **Still unknown:** behaviour on a physical device, VoiceOver, and adults 40+ playing any of these.
 - 2026-11-30 · battleship-harbor game-improve run 20261130-1203: added undoable Restart, fleet-shape messages, a sound one-step Hint and a harbors-found count (tests green; no player or device validation). Cell captions stayed at 14 px because 16 px WATER does not fit the grid. See `docs/game-improve-runs/20261130-1203-battleship-harbor.md`.
+- 2026-11-30 · bridge-isles game-improve run 20261130-1603: added a sound one-step counting Hint, board marks for finished and over-full islands with 16 px letters, undoable Restart with a 1,000-move undo test, "Harbors charted" with milestones, a symmetry duplicate check and a written level plan (tests green; no player or device validation). Hints alone solve 58 of 60 boards, which may make them too strong. See `docs/game-improve-runs/20261130-1603-bridge-isles.md`.
 
 ## 2026-11-30 — UNFOLLOW: M0 closed locally, M1 playtest kit ready (no players yet)
 
