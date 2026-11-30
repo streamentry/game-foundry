@@ -1,12 +1,12 @@
 extends SceneTree
 ## Undo returns the exact state (QA checklist G4) on the real scene: 1,000 random
-## digit moves, each one undone through the Undo button, with the full saved state
-## and undo depth compared after every undo. Boards are random, starting positions
-## vary (some correct squares committed, never enough to finish the board), so no
-## move here can complete a board. A completing move also unlocks the next board, and
-## Undo does not re-lock it; that case is outside this test (see DESIGN.md, Known gap G4).
-## Selection is not part of the snapshot: a tap selects a square, and Undo never
-## restored selection.
+## moves, each one undone through the Undo button, with the full saved state, the
+## selected square and undo depth compared after every undo. About 1 move in 15 is a
+## Restart (when the board has entries) instead of a digit. Boards are random, starting
+## positions vary (some correct squares committed, never enough to finish the board),
+## so no move here can complete a board. A completing move also unlocks the next board,
+## and Undo does not re-lock it; that case is outside this test (see DESIGN.md, Known gap G4).
+## Undo restores the selected square as well as the squares.
 const Factory = preload("res://scripts/level_factory.gd")
 const Progress = preload("res://scripts/progress.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
@@ -39,7 +39,14 @@ func _clean() -> void:
 
 ## Everything a move can change: the saved state and the undo depth.
 func _snapshot(scene: Node) -> String:
-    return JSON.stringify({"state": scene.state, "history": scene.history.size()})
+    return JSON.stringify({"state": scene.state, "selected": scene.selected, "history": scene.history.size()})
+
+
+func _has_entries(scene: Node) -> bool:
+    for value in scene.state["entries"]:
+        if int(value) != 0:
+            return true
+    return false
 
 
 func _run() -> void:
@@ -54,6 +61,7 @@ func _run() -> void:
     var moves := 0
     var changed := 0
     var mismatches := 0
+    var restarts := 0
     while moves < MOVES:
         # New board and a random starting position, reached through the real moves.
         var board: int = rng.randi_range(0, Factory.COUNT - 1)
@@ -71,16 +79,22 @@ func _run() -> void:
             var digit: int = rng.randi_range(0, 4)
             if digit == current:
                 digit = (current + 1) % 5   # always a real change: 0 (erase) or 1-4
-            var before: String = _snapshot(scene)
+            var restart: bool = rng.randi_range(0, 14) == 0 and _has_entries(scene)
             scene._select(index)
-            scene._enter(digit)
+            var before: String = _snapshot(scene)
+            if restart:
+                restarts += 1
+                scene._restart()
+            else:
+                scene._enter(digit)
             if _snapshot(scene) != before:
                 changed += 1
             scene.undo_button.pressed.emit()
             if _snapshot(scene) != before:
                 mismatches += 1
                 if mismatches <= 5:
-                    push_error("FAIL: undo did not restore board %d after move %d on square %d" % [board + 1, digit, index])
+                    push_error("FAIL: undo did not restore board %d after %s on square %d" % [
+                        board + 1, "restart" if restart else "digit %d" % digit, index])
             moves += 1
             if moves % 10 == 0:
                 await process_frame
@@ -90,6 +104,8 @@ func _run() -> void:
     expect(moves == MOVES, "%d random moves were made and undone" % moves)
     expect(changed == MOVES, "every random move changed the board (%d of %d)" % [changed, MOVES])
     expect(mismatches == 0, "undo restored the exact state every time (%d mismatches)" % mismatches)
+    expect(restarts > 0, "Restart moves were exercised and undone (%d restarts)" % restarts)
+    print("Cage Hearth undo fuzz restarts: %d" % restarts)
 
     scene.queue_free()
     await process_frame
