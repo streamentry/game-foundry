@@ -4,9 +4,9 @@ extends RefCounted
 
 const GAME_TITLE: String = "The Gateless Gate"
 const FIRST_RUN_TITLE: String = "How to play"
-const START_BUTTON: String = "START"
+const START_BUTTON: String = "Start"
 
-const HOW_TO_PLAY: String = """Arrow buttons move you, or tap a square. SIT, PUT DOWN and WAIT are the other buttons. PUT DOWN sets down what your hands hold. A refused press says why. MENU has rooms and hints. Nothing is timed."""
+const HOW_TO_PLAY: String = """Arrow buttons move you, or tap a square. SIT, PUT DOWN and WAIT are the other buttons. PUT DOWN sets down what your hands hold. A refused press says why. Menu has rooms and hints. Nothing is timed."""
 
 ## Words and phrases that would give the twist away. HOW_TO_PLAY must contain none
 ## of them (case-insensitive). Control names such as PUT DOWN are not listed.

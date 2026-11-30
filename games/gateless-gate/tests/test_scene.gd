@@ -41,6 +41,8 @@ func _cell_point(app: Node, cell: Vector2i) -> Vector2:
 
 func _run() -> void:
 	_cleanup()
+	await _check_intro_card()
+	_cleanup()
 	root.size = Vector2i(414, 896)
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	expect(packed != null, "the main scene loads")
@@ -71,6 +73,10 @@ func _run() -> void:
 	app.buttons["start"].pressed.emit()
 	expect(not app.intro.visible and bool(app.progress["intro_seen"]), "dismissing how to play remembers it")
 	expect(app.buttons["menu"].text == "Menu", "the menu button reads Menu in sentence case")
+	var menu_box: StyleBox = app.buttons["menu"].get_theme_stylebox("normal")
+	expect(menu_box.get_content_margin(SIDE_LEFT) >= 12.0 and menu_box.get_content_margin(SIDE_RIGHT) >= 12.0,
+		"header buttons keep at least 12 px of horizontal padding")
+	expect(app.buttons["start"].text == "Start", "the first-run dismiss button reads Start")
 	expect(app.buttons["menu"].autowrap_mode == TextServer.AUTOWRAP_OFF, "the menu button never breaks a word")
 	for _f in range(3):
 		await process_frame
@@ -154,7 +160,49 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 
+## The How to play card at phone sizes: sized to its text, under 70% of the screen,
+## with the Start button close under the text. At 150% on a small screen the card
+## is at most 90% of the screen and the button stays fully on screen.
+func _check_intro_card() -> void:
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	var cases: Array = [[Vector2i(390, 844), 1.0], [Vector2i(414, 896), 1.0], [Vector2i(320, 568), 1.5]]
+	for case in cases:
+		var vp_size: Vector2i = case[0]
+		var text_scale: float = case[1]
+		var tag: String = "%dx%d at %d%% text" % [vp_size.x, vp_size.y, int(text_scale * 100.0)]
+		var view := SubViewport.new()
+		view.size = vp_size
+		root.add_child(view)
+		var app: Node = scene.instantiate()
+		view.add_child(app)
+		for _f in range(3):
+			await process_frame
+		app.apply_text_scale(text_scale)
+		for _f in range(4):
+			await process_frame
+		expect(app.intro.visible, "%s: first-run card is showing" % tag)
+		var card: Rect2 = app.intro_card.get_global_rect()
+		var text: Rect2 = app.intro_text.get_global_rect()
+		var button: Rect2 = app.buttons["start"].get_global_rect()
+		var screen := Vector2(vp_size)
+		if text_scale == 1.0:
+			expect(card.size.y < 0.7 * screen.y, "%s: card is under 70%% of the height (%.0f px)" % [tag, card.size.y])
+			var gap: float = button.position.y - text.end.y
+			expect(gap >= 0.0 and gap <= 40.0, "%s: Start sits within 40 px under the text (gap %.0f px)" % [tag, gap])
+			expect(text.position.x - card.position.x >= 12.0, "%s: text is at least 12 px inside the card's left edge" % tag)
+		else:
+			expect(card.size.y <= 0.9 * screen.y + 0.5, "%s: card is at most 90%% of the height (%.0f px)" % [tag, card.size.y])
+			expect(button.position.x >= 0.0 and button.position.y >= 0.0 and button.end.x <= screen.x and button.end.y <= screen.y,
+				"%s: Start is fully on screen" % tag)
+		view.queue_free()
+		await process_frame
+		await process_frame
+	_cleanup()
+
+
 func _check_copy() -> void:
+	expect(Copy.HOW_TO_PLAY.find("MENU") == -1 and Copy.HOW_TO_PLAY.find("Menu") != -1,
+		"how to play says Menu, not MENU")
 	var text: String = Copy.HOW_TO_PLAY.to_lower()
 	var clean: bool = true
 	for word in Copy.HIDDEN_RULE_WORDS:
