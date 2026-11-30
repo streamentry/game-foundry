@@ -13,7 +13,7 @@
 | Status | Direction approved; binary import pending; release rights and cultural review pending |
 
 ## Import exact original
-Copy the original PNG into the intended path and verify its SHA-256 against the manifest before committing. Do not regenerate or substitute a smaller preview for the original. No source PNG is present in this commit; the GitHub text connector cannot transfer the local binary and direct git network access is unavailable.
+Copy the original PNG into the intended path and verify its SHA-256 against the manifest before committing. Do not regenerate or substitute a smaller preview for the original. No source PNG is present in this commit; the GitHub text connector cannot transfer the local binary and direct git network access is unavailable. 2026-11-30: searched this machine (Spotlight, `/Volumes/SANDISK-Data`, Downloads, Desktop) for `bangkok_unfollow_calm_amid_the_crowd.png` and `bangkok-key-art.png`; **binary not found**. Import remains pending on whoever holds the original.
 
 ## Visual brief
 Premium vertical cinematic illustration: fictional wanderer in pale linen, warm circle of human connection, outer crowd of phones and drones, rain-wet Bangkok-inspired street, tuk-tuks, Thai market stalls, frangipani, modern skyline. Preserve the cream UNFOLLOW wordmark and tagline. Avoid real-person likenesses, copyrighted brands, or disrespectful use of religious imagery. Verify Thai signage and cultural details before public use. The composition is a fictional collage, not a geographically accurate scene.

@@ -9,6 +9,9 @@ const SAGE := Color("#a6b79b")
 const CORAL := Color("#d97b91")
 const CYAN := Color("#88c7ca")
 const PAPER := Color("#f6e4c6")
+# The walker stands on a warm lit disc: a shape-and-brightness cue that stays
+# readable inside a dense pastel crowd (frame review, 2026-11-30).
+const WALKER_GLOW := Color("#ffcf73")
 const SKIN: Array[Color] = [Color("#e4b991"), Color("#bb8564"), Color("#98684d"), Color("#dba981")]
 const CLOTH: Array[Color] = [Color("#bd7290"), Color("#cb9679"), Color("#8296b5"), Color("#927ca6"), Color("#ceba83"), Color("#82948b")]
 var bodies: MultiMeshInstance3D
@@ -95,7 +98,10 @@ func person(i: int, p: Vector3, yaw: float, state: int, variant: int, moving: bo
 	var bob := absf(stride) * 0.16
 	var base := p + Vector3(0, bob, 0)
 	var s := scale_factor
-	put(shadows, i, p + Vector3(0, 0.018, 0), Vector3(0.38, 0.017, 0.43) * s, Color("#35414a"))
+	if walker:
+		put(shadows, i, p + Vector3(0, 0.026, 0), Vector3(1.0, 0.017, 1.12) * s, WALKER_GLOW)
+	else:
+		put(shadows, i, p + Vector3(0, 0.018, 0), Vector3(0.38, 0.017, 0.43) * s, Color("#35414a"))
 	put(bodies, i, base + Vector3(0, 0.47 * s, 0), Vector3(0.34, 0.40, 0.24) * s, cloth, yaw)
 	put(heads, i * 2, base + Vector3(0, 0.79 * s, 0), Vector3(0.25, 0.29, 0.25) * s, skin, yaw)
 	put(heads, i * 2 + 1, base + Vector3(0, 0.89 * s, 0), Vector3(0.26, 0.13, 0.26) * s, INK, yaw)
