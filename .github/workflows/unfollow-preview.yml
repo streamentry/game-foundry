@@ -45,6 +45,8 @@ jobs:
           godot --headless --path games/unfollow --script res://tests/test_crowd.gd
           godot --headless --path games/unfollow --script res://tests/test_scene.gd
           godot --headless --path games/unfollow --script res://tests/test_render.gd
+          godot --headless --path games/unfollow --script res://tests/test_edges.gd
+          godot --headless --path games/unfollow --script res://tests/test_layout.gd
           godot --headless --path games/unfollow --quit-after 120
       - name: Render actual OpenGL frames and verify nonblank 3D viewport
         run: |

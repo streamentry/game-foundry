@@ -55,7 +55,7 @@ func _ready() -> void:
 	prompt = make_label(Vector2(26, 1120), Vector2(668, 44), 25, "")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button = make_button(Vector2(548, 21), Vector2(146, 92), "Pause", toggle_pause)
-	release_button = make_button(Vector2(24, 1170), Vector2(672, 90), "Let go", release_group)
+	release_button = make_button(Vector2(24, 1160), Vector2(672, 90), "Let go", release_group)
 	modal_title = make_label(Vector2(52, 408), Vector2(616, 76), 42, "")
 	modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_body = make_label(Vector2(70, 490), Vector2(580, 116), 28, "")
@@ -65,7 +65,7 @@ func _ready() -> void:
 	motion_button = make_button(Vector2(74, 718), Vector2(572, 86), "Effects: full", toggle_motion)
 	sound_button = make_button(Vector2(74, 816), Vector2(572, 86), "Sound: on", toggle_sound)
 	restart_button = make_button(Vector2(74, 914), Vector2(572, 86), "Walk again", restart)
-	finish_button = make_button(Vector2(74, 1012), Vector2(572, 78), "End walk", finish_walk)
+	finish_button = make_button(Vector2(74, 1010), Vector2(572, 86), "End walk", finish_walk)
 	restart()
 
 func make_label(pos: Vector2, dimensions: Vector2, font_size: int, value: String) -> Label:
@@ -272,7 +272,7 @@ func update_ui() -> void:
 	pause_button.text = "Resume" if paused else "Pause"
 	pause_button.disabled = ended
 	release_button.disabled = not started or paused or ended or model.followers == 0 or model.recovery > 0.0
-	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 else "Let go")
+	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 and not ended else "Let go")
 	if not started:
 		prompt.text = "Hold the street to walk"
 	elif ended:
