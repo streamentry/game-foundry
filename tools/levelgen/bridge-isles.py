@@ -4,7 +4,8 @@
 Round: 180 boards (N = 180). The 60 shipped boards are kept as a base pool (BASE);
 the generator adds generated boards per island band, verifies every board (exactly one
 solution, mirror of games/bridge-isles/scripts/rules.gd; no two boards equal under the
-eight grid symmetries), then orders the boards with schedule():
+eight grid symmetries or a shift), then orders the boards with schedule() and swaps out any
+board that is a shifted copy of an earlier one (replace_shift_copies()):
 
 - Ideas (L5): each board is described by idea tags computed from its data by tags().
   Board 1 has the fewest tags (islands_5 only) and each board adds at most one tag not
@@ -266,11 +267,31 @@ SYMMETRIES = [
 ]
 
 
-def canonical(nodes, clues):
-    """Smallest encoding of the board over the eight grid symmetries."""
+def symmetry_key(nodes, clues):
+    """Smallest encoding of the board over the eight grid symmetries (no shifts).
+
+    Only the pool builder uses it, so the seeded pools, and with them every shipped board,
+    rebuild exactly. Shifted copies are caught afterwards by canonical()."""
     best = None
     for f in SYMMETRIES:
         mapped = [f(r, c) for r, c in nodes]
+        key = tuple(sorted((mapped[i], clues[i]) for i in range(len(nodes))))
+        if best is None or key < best:
+            best = key
+    return best
+
+
+def canonical(nodes, clues):
+    """Smallest encoding of the board over the eight grid symmetries and every shift.
+
+    Each mapped board is moved to touch row 0 and column 0 before encoding, so a board
+    that is another board moved across the grid gets the same key."""
+    best = None
+    for f in SYMMETRIES:
+        mapped = [f(r, c) for r, c in nodes]
+        top = min(r for r, _ in mapped)
+        left = min(c for _, c in mapped)
+        mapped = [(r - top, c - left) for r, c in mapped]
         key = tuple(sorted((mapped[i], clues[i]) for i in range(len(nodes))))
         if best is None or key < best:
             best = key
@@ -356,7 +377,7 @@ def tags(level):
     return found
 
 
-def generate_band(rng, islands, seen_keys, pool_size=POOL_PER_BAND):
+def generate_band(rng, islands, seen_keys, pool_size=POOL_PER_BAND, key_of=symmetry_key):
     pool = []
     attempts = 0
     while len(pool) < pool_size:
@@ -376,7 +397,7 @@ def generate_band(rng, islands, seen_keys, pool_size=POOL_PER_BAND):
         clues = degrees(islands, vis, strengths)
         if any(not (1 <= k <= 8) for k in clues):
             continue
-        key = canonical(nodes, clues)
+        key = key_of(nodes, clues)
         if key in seen_keys:
             continue
         if count_solutions(nodes, clues, vis, limit=2) != 1:
@@ -403,7 +424,7 @@ def verify(levels):
         assert fp not in fingerprints, "level %d identical to an earlier level" % (index + 1)
         fingerprints.add(fp)
         key = canonical(nodes, clues)
-        assert key not in keys, "level %d is a rotation or reflection of an earlier level" % (index + 1)
+        assert key not in keys, "level %d is a rotation, reflection or shift of an earlier level" % (index + 1)
         keys.add(key)
     return True
 
@@ -501,6 +522,42 @@ def schedule(pools):
     return chosen
 
 
+def replace_shift_copies(ordered, pools):
+    """Swap each board that is a shifted copy of an earlier board for an unused pool board.
+
+    The replacement has the same island count and the same idea tags (so the idea plan is
+    unchanged) and the closest breather_score; check_plan() must still pass with it. Every
+    other board keeps its position, so saves and level numbers stay valid."""
+    used = {id(b) for b in ordered}
+    keys = {}
+    replaced = []
+    for pos, board in enumerate(ordered, 1):
+        key = canonical(board["nodes"], board["clues"])
+        if key not in keys:
+            keys[key] = pos
+            continue
+        all_keys = {canonical(b["nodes"], b["clues"]) for b in ordered}
+        want_tags, want_score = tags(board), breather_score(board)
+        spares = [b for b in pools[len(board["nodes"])]
+                  if id(b) not in used and tags(b) == want_tags
+                  and canonical(b["nodes"], b["clues"]) not in all_keys]
+        spares.sort(key=lambda b: abs(breather_score(b) - want_score))
+        for spare in spares:
+            trial = ordered[:pos - 1] + [spare] + ordered[pos:]
+            try:
+                check_plan(trial)
+            except AssertionError:
+                continue
+            ordered[pos - 1] = spare
+            used.add(id(spare))
+            keys[canonical(spare["nodes"], spare["clues"])] = pos
+            replaced.append((pos, keys[key]))
+            break
+        else:
+            raise SystemExit("no replacement fits board %d (shifted copy of board %d)" % (pos, keys[key]))
+    return replaced
+
+
 def gd_literal(value):
     return json.dumps(value, separators=(",", ":"))
 
@@ -550,6 +607,7 @@ def main(check_only=False):
     names_used = {l["name"] for l in base}
     ordered = schedule(pools)
     assert len(ordered) == TOTAL, len(ordered)
+    replaced = replace_shift_copies(ordered, pools)
     schedule_new = check_plan(ordered)
     unnamed = [lv for lv in ordered if "name" not in lv]
     names = make_names(random.Random(SEED + 1), names_used, len(unnamed))
@@ -565,6 +623,8 @@ def main(check_only=False):
         print("%3d %-18s islands=%d edges=%2d bridge_total=%2d doubles=%d score=%d new=%s"
               % (index, level["name"], len(level["nodes"]), len(level["edges"]), total, doubles,
                  breather_score(level), idea_of.get(index, "")))
+    for pos, earlier in replaced:
+        print("replaced board %d (a shifted copy of board %d)" % (pos, earlier))
     print("wrote %s with COUNT = %d" % (FACTORY, len(ordered)))
     return 0
 
@@ -633,7 +693,7 @@ def fresh(seed, count=20, out=None):
     boards = []
     for islands, need in fresh_shares(count).items():
         if need:
-            boards.extend(generate_band(rng, islands, seen, pool_size=need))
+            boards.extend(generate_band(rng, islands, seen, pool_size=need, key_of=canonical))
     for lv, name in zip(boards, fresh_names({b["name"] for b in shipped} | {b["name"] for b in BASE}, len(boards))):
         lv["name"] = name
     made = len(boards)
