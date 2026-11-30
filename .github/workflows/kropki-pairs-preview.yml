@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/kropki-pairs --editor --import --quit
+          bash tools/godot_import.sh games/kropki-pairs
           godot --headless --path games/kropki-pairs --script res://tests/test_rules.gd
           godot --headless --path games/kropki-pairs --script res://tests/test_progress.gd
           godot --headless --path games/kropki-pairs --script res://tests/test_scene.gd

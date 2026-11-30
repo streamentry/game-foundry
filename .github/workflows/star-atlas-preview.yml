@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/star-atlas --editor --import --quit
+          bash tools/godot_import.sh games/star-atlas
           godot --headless --path games/star-atlas --script res://tests/test_rules.gd
           godot --headless --path games/star-atlas --script res://tests/test_progress.gd
           godot --headless --path games/star-atlas --script res://tests/test_scene.gd

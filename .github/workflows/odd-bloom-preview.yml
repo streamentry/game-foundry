@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/odd-bloom --editor --import --quit
+          bash tools/godot_import.sh games/odd-bloom
           godot --headless --path games/odd-bloom --script res://tests/test_patterns.gd
           godot --headless --path games/odd-bloom --script res://tests/test_progress.gd
           godot --headless --path games/odd-bloom --script res://tests/test_scene.gd

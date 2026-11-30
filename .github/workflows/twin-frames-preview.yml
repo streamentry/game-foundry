@@ -31,7 +31,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          timeout 120s godot --headless --path games/twin-frames --editor --import --quit
+          bash tools/godot_import.sh games/twin-frames 120s
           status=0
           for test in games/twin-frames/tests/test_*.gd; do
             name=$(basename "$test")
