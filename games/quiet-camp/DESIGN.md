@@ -80,15 +80,16 @@ System face (no bundled fonts).
 - **Board cell** (`CampCell`, a `Button`): 10 px rounded rect, 1 px `#A7C0AB` border. Blank
   grass uses `surface`; tent uses `tent` tile; fixed tree uses the tree tile and is disabled.
 - **Count labels**: the target as 19 px digits in a fixed square, no slash; accent plus a drawn check when satisfied, ink otherwise.
-- **Primary button** ("Next clearing"): accent fill, white text, 12 px radius, 4 px soft shadow
-  that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`, disabled uses the flat
-  disabled fill.
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` tent-tile fill, ink text, same
-  radius and shadow. Hover `#EFCDB8`, pressed `#E9BFA5`.
+- **Button weights.** One filled action at most; the board is the main action until a camp is solved.
+  - **Primary** ("Next clearing", only once the camp is solved): accent fill, white text, 12 px radius, 4 px soft shadow
+    that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`. Disabled falls back to the quiet style.
+  - **Outline** (Undo, Restart, Hint): `surface` fill, 2 px `ink` border, ink text, no shadow. Hover `surface_alt`, pressed `#E9BFA5`.
+  - **Quiet text** (Previous, Next before the solve, Today's board, Copy this challenge): no fill, no border, `ink_muted` text. Hover `surface_alt`, pressed `#E9BFA5`. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, the clearing name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line shows on the first journey board only. The status line is empty while the board is neutral: the totals line above carries the tent count and the header carries the rule. Errors and the solve message appear in the status line in words.
 - **Reduce motion toggle** (`CheckButton`): 54 px tall, in the controls area under Undo and
   Restart, ink text.
 - **Focus** (all controls): 3 px accent ring drawn 3 px outside the control, no fill.
-- **Status banner**: one line under the totals; muted while open, accent with "Camp complete!"
+- **Status banner**: one line under the totals; empty while the board is neutral, muted for an error or a hint, accent with "Camp complete."
   when solved.
 
 ## 6. States

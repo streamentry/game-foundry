@@ -23,7 +23,7 @@ action; sand marks land; wood marks what the player has built; ink carries all i
 | --- | --- | --- |
 | `bg` | `#F3EFE2` | Screen background (warm paper, the icon's gold family, lightened) |
 | `surface` | `#FFFCF3` | Board card, raised panels |
-| `surface_alt` | `#DCEBE8` | Secondary button, selected helper chip |
+| `surface_alt` | `#DCEBE8` | Reserved: no control uses it in the round-2 control hierarchy |
 | `water` | `#1A4F58` | Deep water filling the whole board (the board's ground) |
 | `ripple` | `#2F6C74` | Faint wave lines across the water (texture, not a state) |
 | `channel` | `#8FB9B6` | Thin line for an open channel between two islands with no bridge |
@@ -68,6 +68,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Kicker (`BRIDGE ISLES / STILL WATERS`) | 12 | regular, caps | `accent` |
 | Title (`Connect the islands.`) | 29 | bold | `ink` |
 | Heading (`HARBOR n OF 180 • name`) | 16 | semibold | `ink` |
+| Meta line (chapter · next badge goal, one line) | 16 | regular | `ink_muted`, may wrap |
 | Body / instructions / status | 15 | regular | `ink`, line wrap on |
 | Button label | 16 | semibold | min 48 px tall |
 | Island numeral (cell digit) | 23 | bold | `ink` on island fill |
@@ -76,6 +77,9 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 
 ## 4. Spacing and layout
 
+- **Layout order (round 2):** kicker, title, rule paragraph, heading, one meta line, board, progress count,
+  status line, [how-to line, first board only], island letters (quiet row), Undo · Restart · Hint (Hint filled),
+  Previous · Next harbor (quiet), Today's board (quiet), Reduce motion, Copy this challenge (quiet), [map note, first board only].
 - **Base unit:** 4 px. Side margin **17 px**, top 22, bottom 24.
 - **Vertical rhythm:** 11 px between column items; 8 px gap between grid and row buttons.
 - **Board:** minimum 340 px tall, expands horizontally, island ring at least 23 px radius.
@@ -93,19 +97,23 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
   the island's accessibility description ends with ", selected". Completed (total matched): a small
   `surface` disc with an ink check mark at the island's upper right, plus the gold glow sweep; the
   accessibility description reads "Required n, currently n bridges".
-- **Bridge:** an open channel is a 2 px `channel` line between the islands. One bridge = one
+- **Bridge:** a possible bridge (no planks yet) is a 2 px `channel` dashed guide between the islands (6 px dash, 5 px gap), so it never reads as a built bridge; built bridges stay solid planks. One bridge = one
   9 px `wood` plank band; two bridges = two 6 px `wood` bands, 13 px apart, with water between.
   Each band has short `wood_dark` cross-ties every 10 px, so the planks read as planks.
-- **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt` fill, ink text.
-- **Primary button (Next harbor):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
+- **Island letter buttons (nonprecision alternative, quiet secondary row):** 54 px tall, no fill, no border, ink text; hover `pale_hover`, pressed `pale_pressed`, focus 3 px `focus` border.
+- **Primary button (Hint, the one filled control on the board screen):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
   focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
   (2 px, `#000000` at 15 %, offset y 2).
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** normal `surface_alt`;
-  hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled as above.
+- **Secondary button (Undo, Restart):** outline; transparent fill, 2 px `ink` border, ink text;
+  hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled 1 px `disabled_ink` border with `disabled_ink` text.
+- **Navigation (quiet text, Previous, Next harbor, Today's board, Copy this challenge):** no fill, no border,
+  `ink_muted` text (full `ink` on hover, pressed and focus, because muted fails 4.5:1 on the pale hover fill); 54 px tall; disabled as above.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
   placed under the navigation row.
 - **Status banner (feedback label):** 16 px `ink` text with a leading word that states the state
-  ("Solved", "Cannot connect", "Island B selected"). Never a color-only indicator.
+  ("Solved", "Cannot connect", "Island B selected"). Never a color-only indicator. When nothing is wrong
+  the line is empty: the rules are already on screen and the count is on the progress line.
+- **Help lines:** the letter-button explanation and the map note show on the first journey board only (state level 0, not Today's board).
 
 ## 6. States
 

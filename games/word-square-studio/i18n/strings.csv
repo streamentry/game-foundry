@@ -52,7 +52,6 @@ Opening Night,Opening Night
 Gallery Wall,Gallery Wall
 WORD SQUARE STUDIO / VERTICAL MEETS HORIZONTAL,WORD SQUARE STUDIO / VERTICAL MEETS HORIZONTAL
 Make every letter agree.,Make every letter agree.
-"Tap word cards in row order. The rules compare rows and columns, not a hidden answer arrangement. A card that is not needed can stay unused.","Tap word cards in row order. The rules compare rows and columns, not a hidden answer arrangement. A card that is not needed can stay unused."
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -67,7 +66,6 @@ TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 CHALLENGE %d OF %d  •  %s,CHALLENGE %d OF %d  •  %s
 "Row %d, column %d: %s","Row %d, column %d: %s"
 empty,empty
-Each row must read the same as its column.  %d of %d rows placed.,Each row must read the same as its column.  %d of %d rows placed.
 No legal continuation. Undo your last choice.,No legal continuation. Undo your last choice.
 %s: can you solve challenge %d?,%s: can you solve challenge %d?
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
@@ -86,6 +84,7 @@ Row %d must start with %s. %s here.,Row %d must start with %s. %s here.
 ", then ",", then "
 %s Tap Hint again to see the word.,%s Tap Hint again to see the word.
 Row %d is %s.,Row %d is %s.
-Rows and columns spell the same words. Square complete!,Rows and columns spell the same words. Square complete!
+Rows and columns spell the same words. Square complete.,Rows and columns spell the same words. Square complete.
 "Choose each word once, from top row to bottom row.","Choose each word once, from top row to bottom row."
-Arrange the words: every column must match its row.,Arrange the words: every column must match its row.
+Tap word cards in row order. Any square that reads the same across and down counts.,Tap word cards in row order. Any square that reads the same across and down counts.
+%d of %d rows placed.,%d of %d rows placed.

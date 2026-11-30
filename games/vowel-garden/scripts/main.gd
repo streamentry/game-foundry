@@ -562,7 +562,7 @@ func _refresh()->void:
             item.text=""
             item.accessibility_name=(tr("Blank %d, empty, selected") if i==selected else tr("Blank %d, empty"))%[i+1]
             _style_well(item,i==selected)
-    progress_label.text=tr("%d of %d vowels in place")%[filled,level["size"]]
+    progress_label.text=tr("%d of %d blanks filled")%[filled,level["size"]]
     feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     # The raw pattern ("M_LK W_TH CR__M") is never shown while unsolved; the full phrase appears once it is complete.

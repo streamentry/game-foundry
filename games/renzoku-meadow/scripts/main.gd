@@ -54,7 +54,7 @@ var next_button:Button
 var prev_button:Button
 var undo_button:Button
 var hint_button:Button
-var journey_label:Label
+var tap_help:Label
 var daily_button:Button
 var daily_label:Label
 var chapter_label:Label
@@ -141,16 +141,40 @@ func _tile(background:Color,border:Color,width:int,raised:bool)->StyleBoxFlat:
         shape.shadow_offset=Vector2(0,2)
     return shape
 
-func _button(value:String,action:Callable,primary:bool=false)->Button:
+## Button weights (DESIGN.md section 5): the keypad is the one filled group; outline for
+## the tools; quiet text for navigation and sharing.
+const KIND_PRIMARY:="primary"
+const KIND_OUTLINE:="outline"
+const KIND_QUIET:="quiet"
+
+func _button(value:String,action:Callable,kind:String=KIND_OUTLINE)->Button:
     var item:=Button.new()
     item.text=value
     item.accessibility_name=tr(value)
     item.custom_minimum_size=Vector2(0,54)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",17)
-    _style(item,GOLD if primary else SOFT,INK)
     item.pressed.connect(action)
+    _restyle(item,kind)
     return item
+
+func _restyle(item:Button,kind:String)->void:
+    if kind==KIND_PRIMARY:
+        _style(item,GOLD,INK)
+        return
+    if kind==KIND_OUTLINE:
+        _style(item,PAPER,INK)
+        item.add_theme_stylebox_override("normal",_tile(PAPER,INK,2,true))
+        item.add_theme_stylebox_override("hover",_tile(SOFT,INK,2,false))
+        item.add_theme_stylebox_override("pressed",_tile(SOFT,ACCENT,3,false))
+        item.add_theme_stylebox_override("disabled",_tile(PAPER,EDGE,2,false))
+        return
+    # Quiet text on the meadow: no fill and no frame until hovered or pressed.
+    _style(item,MEADOW,INK_MUTED)
+    item.add_theme_stylebox_override("normal",_tile(MEADOW,MEADOW,0,false))
+    item.add_theme_stylebox_override("hover",_tile(BED,BED,0,false))
+    item.add_theme_stylebox_override("pressed",_tile(BED,ACCENT,2,false))
+    item.add_theme_stylebox_override("disabled",_tile(MEADOW,MEADOW,0,false))
 
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
@@ -191,10 +215,9 @@ func _build_ui()->void:
     column.add_child(_label("Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.",16))
     heading=_label("",16)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label=_label("",16,INK_MUTED)
     column.add_child(chapter_label)
-    journey_label=_label("",16,INK_MUTED)
-    column.add_child(journey_label)
     var centered:=CenterContainer.new()
     column.add_child(centered)
     holder=VBoxContainer.new()
@@ -225,9 +248,10 @@ func _build_ui()->void:
     keypad.add_theme_constant_override("h_separation",7)
     keypad.add_theme_constant_override("v_separation",7)
     for digit in range(1,5):
-        keypad.add_child(_button(str(digit),_enter.bind(digit),true))
+        keypad.add_child(_button(str(digit),_enter.bind(digit),KIND_PRIMARY))
     column.add_child(keypad)
-    column.add_child(_label("Tap a square, then choose its digit.",16))
+    tap_help=_label("Tap a square, then choose its digit.",16)
+    column.add_child(tap_help)
     var reduce:=CheckButton.new()
     reduce.text="Reduce motion"
     reduce.accessibility_name=tr("Reduce motion")
@@ -243,26 +267,26 @@ func _build_ui()->void:
     var actions:=HFlowContainer.new()
     actions.add_theme_constant_override("h_separation",8)
     actions.add_theme_constant_override("v_separation",8)
-    undo_button=_button("Undo",_undo)
+    undo_button=_button("Undo",_undo,KIND_OUTLINE)
     actions.add_child(undo_button)
-    hint_button=_button("Hint",_hint)
+    hint_button=_button("Hint",_hint,KIND_OUTLINE)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
-    actions.add_child(_button("Erase",_enter.bind(0)))
-    actions.add_child(_button("Restart",_restart))
+    actions.add_child(_button("Erase",_enter.bind(0),KIND_OUTLINE))
+    actions.add_child(_button("Restart",_restart,KIND_OUTLINE))
     column.add_child(actions)
     var navigation:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    prev_button=_button("Previous",_previous,KIND_QUIET)
+    next_button=_button("Next",_next,KIND_QUIET)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    daily_button=_button("Today's board",_toggle_daily)
+    daily_button=_button("Today's board",_toggle_daily,KIND_QUIET)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    column.add_child(_button("Copy challenge",_share,KIND_QUIET))
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
     var item:=Button.new()
@@ -343,6 +367,15 @@ func _journey_text()->String:
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
     return "  •  ".join(parts)
+
+## One muted meta line under the heading: the chapter (journey only), then the badges and next goal.
+func _refresh_meta()->void:
+    var parts:PackedStringArray=[]
+    if not daily_session:
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
+    if _journey_text()!="":parts.append(_journey_text())
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=chapter_label.text!=""
 
 func _load_level(direction:int=0)->void:
     level=Factory.make(_board_index())
@@ -529,7 +562,6 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    journey_label.text=_journey_text()
     var filled:int=0
     for value in _entries():
         if int(value)>0:filled+=1
@@ -573,7 +605,9 @@ func _refresh()->void:
     if overlay!=null:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()
-    chapter_label.text="" if daily_session else Chapters.line(int(state["level"])+1,Factory.COUNT)
+    _refresh_meta()
+    # The tap help is for the first journey board only.
+    tap_help.visible=not daily_session and int(state["level"])==0
     daily_button.text="Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name=tr(daily_button.text)
     daily_label.text=Daily.status_text(Daily.today())

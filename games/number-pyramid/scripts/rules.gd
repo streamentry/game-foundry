@@ -62,7 +62,7 @@ static func _t(text:String)->String:
 
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):return _t("All ten sums match every printed clue.")
-    return _t("Every higher stone is the sum of the two below it.")
+    return ""  # the progress line above the board already counts the bottom stones
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

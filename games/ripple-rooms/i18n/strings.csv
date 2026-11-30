@@ -62,7 +62,7 @@ Tap Hint again to see it.,Tap Hint again to see it.
 "Look at room %s: it has %d squares and already uses %s, so its last square is %d.","Look at room %s: it has %d squares and already uses %s, so its last square is %d."
 "Look at room %s: this square can only be %d, because the same digit is too close in its row or column.","Look at room %s: this square can only be %d, because the same digit is too close in its row or column."
 "Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square.","Look at room %s: only %d numbers still fit this square, one of the fewest of any empty square."
-Every room and ripple distance matches. Complete!,Every room and ripple distance matches. Complete!
+Every room and ripple distance matches. Complete.,Every room and ripple distance matches. Complete.
 Ripple Rooms,Ripple Rooms
 Front Hall,Front Hall
 Morning Kitchen,Morning Kitchen
@@ -78,4 +78,3 @@ Each room holds the numbers 1 up to its size. Two equal numbers in a row or colu
 "This square is in room %s, which has %d squares.","This square is in room %s, which has %d squares."
 "A room repeats a number, or two equal numbers are too close.","A room repeats a number, or two equal numbers are too close."
 That square is %d.,That square is %d.
-"Fill each empty square so that every room, row and column stays clear.","Fill each empty square so that every room, row and column stays clear."

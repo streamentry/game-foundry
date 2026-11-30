@@ -88,7 +88,7 @@ gold tile, against 3 px gold or 1 px edges) and "selected" in its accessible nam
   banner keeps its text cue.
 - **Word complete:** every tile of that word sweeps left to right, gold glow.
 - **Solved:** all tiles sweep, a short celebration of soft tiles plays, and the banner reads
-  "The phrase is complete. Well done!"
+  "The phrase is complete."
 
 ## 7. Motion system
 

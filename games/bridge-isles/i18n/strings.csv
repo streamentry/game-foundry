@@ -54,7 +54,7 @@ HARBOR %d OF %d  •  %s,HARBOR %d OF %d  •  %s
 %d of %d island totals matched,%d of %d island totals matched
 "Required %d, currently %d bridges","Required %d, currently %d bridges"
 "Required %d, currently %d bridges, selected","Required %d, currently %d bridges, selected"
-Bridge Isles: solve harbor %d!,Bridge Isles: solve harbor %d!
+Bridge Isles: solve harbor %d.,Bridge Isles: solve harbor %d.
 Challenge text prepared where clipboard access is allowed.,Challenge text prepared where clipboard access is allowed.
 Too many bridges between islands %s and %s. Tap that pair to change it.,Too many bridges between islands %s and %s. Tap that pair to change it.
 Every island matches and every bridge connects.,Every island matches and every bridge connects.
@@ -66,7 +66,6 @@ Added one bridge between islands %s and %s.,Added one bridge between islands %s 
 All islands match and every bridge connects. Well done.,All islands match and every bridge connects. Well done.
 Two bridges cross; remove one of them.,Two bridges cross; remove one of them.
 Island %s has too many bridges.,Island %s has too many bridges.
-Tap two aligned islands. Keep every island connected.,Tap two aligned islands. Keep every island connected.
 First Light,First Light
 Morning Shore,Morning Shore
 Spring Tide,Spring Tide

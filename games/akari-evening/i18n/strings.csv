@@ -56,7 +56,7 @@ cross note,cross note
 "All white squares lit, and no lamps see each other.","All white squares lit, and no lamps see each other."
 Two lamps see each other. Put a wall or move one lamp.,Two lamps see each other. Put a wall or move one lamp.
 A numbered wall has more bulbs than allowed.,A numbered wall has more bulbs than allowed.
-Light every white square. Match the numbers on the walls.,Light every white square. Match the numbers on the walls.
+"lamp in conflict","lamp, in conflict"
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 : play puzzle %d,: play puzzle %d
 This lamp does not belong here. Tap it to change it.,This lamp does not belong here. Tap it to change it.

@@ -54,7 +54,6 @@ Dawn Ridge,Dawn Ridge
 WORD LADDER LANE / ONE LETTER AT A TIME,WORD LADDER LANE / ONE LETTER AT A TIME
 A small change makes a journey.,A small change makes a journey.
 Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.,Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.
-Choose only from the displayed word cards. Different valid words may lead to dead ends; Undo is always available.,Choose only from the displayed word cards. Different valid words may lead to dead ends; Undo is always available.
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -89,3 +88,4 @@ No shown word keeps this ladder on course. Undo to find a route.,No shown word k
 A complete word ladder. Every move changes one letter.,A complete word ladder. Every move changes one letter.
 "Use unique words, with one letter changed per move.","Use unique words, with one letter changed per move."
 Reach %s using only shown words.,Reach %s using only shown words.
+Tap a word card to take the next step.,Tap a word card to take the next step.

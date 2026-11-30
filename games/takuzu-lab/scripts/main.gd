@@ -57,7 +57,10 @@ var hint_button: Button
 var undo_button: Button
 var daily_button: Button
 var daily_label: Label
-var badge_label: Label
+var help_label: Label
+## The three mode segments by key: "daily", "small", "large".
+var mode_buttons: Dictionary = {}
+var segment_fonts: Dictionary = {}
 ## Milestone line for the level just solved; shown in its solve message until the board changes.
 var last_milestone: String = ""
 
@@ -216,11 +219,9 @@ func _build_view() -> void:
 
     puzzle_label = _label("", 16, INK)
     panel_column.add_child(puzzle_label)
+    # One muted meta line: the chapter (journey only) and the badge goal.
     chapter_label = _label("", 16, INK_MUTED)
     panel_column.add_child(chapter_label)
-
-    badge_label = _label("", 16, INK_MUTED)
-    panel_column.add_child(badge_label)
 
     board_grid = GridContainer.new()
     var size: int = puzzle["size"]
@@ -241,6 +242,7 @@ func _build_view() -> void:
             cell_buttons.append(button)
 
     status_label = _label("", 16, INK_MUTED)
+    status_label.custom_minimum_size = Vector2(0, 24)  # keeps the layout still when the line is empty
     panel_column.add_child(status_label)
 
     var actions := HFlowContainer.new()
@@ -255,14 +257,18 @@ func _build_view() -> void:
     actions.add_child(hint_button)
     actions.add_child(_action("Restart", _restart))
 
-    var modes := HFlowContainer.new()
-    modes.add_theme_constant_override("h_separation", 7)
-    modes.add_theme_constant_override("v_separation", 7)
+    # One segmented selector for the three boards; the current one has a ring and bold text.
+    var modes := PanelContainer.new()
+    modes.add_theme_stylebox_override("panel", _segment_frame())
     column.add_child(modes)
-    daily_button = _action("Today", _open_daily)
-    modes.add_child(daily_button)
-    modes.add_child(_action("Small board", _open_practice.bind(4)))
-    modes.add_child(_action("Large board", _open_practice.bind(6)))
+    var segments := HFlowContainer.new()  # wraps, rather than widening the column, when the text grows (QA Z4)
+    segments.add_theme_constant_override("h_separation", 2)
+    segments.add_theme_constant_override("v_separation", 2)
+    modes.add_child(segments)
+    daily_button = _segment("Today", _open_daily, "daily")
+    segments.add_child(daily_button)
+    segments.add_child(_segment("Small board", _open_practice.bind(4), "small"))
+    segments.add_child(_segment("Large board", _open_practice.bind(6), "large"))
 
     daily_label = _label("", 16, INK_ON_BG)
     column.add_child(daily_label)
@@ -271,8 +277,8 @@ func _build_view() -> void:
     levels.add_theme_constant_override("h_separation", 7)
     levels.add_theme_constant_override("v_separation", 7)
     column.add_child(levels)
-    level_prev = _action("Previous level", _step_level.bind(-1))
-    level_next = _action("Next level", _step_level.bind(1))
+    level_prev = _quiet("Previous level", _step_level.bind(-1))
+    level_next = _quiet("Next level", _step_level.bind(1))
     levels.add_child(level_prev)
     levels.add_child(level_next)
 
@@ -288,7 +294,9 @@ func _build_view() -> void:
     reduced_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduced_toggle)
 
-    column.add_child(_label(tr("Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."), 16, BG_MUTED))
+    # The how-to-tap line is for the first journey board only.
+    help_label = _label(tr("Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."), 16, BG_MUTED)
+    column.add_child(help_label)
 
     motion.stagger_in(cell_buttons)
 
@@ -332,6 +340,7 @@ func _short_date(key: String) -> String:
     return tr("%d %s") % [int(parts[2]), names[month - 1]]
 
 
+## Secondary action: no fill, a 2 px light outline, light text. Hover and press thicken the outline.
 func _action(title: String, callback: Callable) -> Button:
     var button := Button.new()
     button.text = tr(title)
@@ -339,15 +348,63 @@ func _action(title: String, callback: Callable) -> Button:
     button.custom_minimum_size = Vector2(64, 48)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        button.add_theme_color_override(key, INK)
-    button.add_theme_color_override("font_disabled_color", INK_MUTED)
-    button.add_theme_stylebox_override("normal", _box(SURFACE_ALT, 12))
-    button.add_theme_stylebox_override("hover", _box(BUTTON_HOVER, 12))
-    button.add_theme_stylebox_override("pressed", _box(SURFACE_PRESSED, 12))
-    button.add_theme_stylebox_override("disabled", _box(SURFACE_ALT, 12))
-    button.add_theme_stylebox_override("focus", _ring(SURFACE, 12))
+        button.add_theme_color_override(key, INK_ON_BG)
+    button.add_theme_color_override("font_disabled_color", BG_MUTED)
+    button.add_theme_stylebox_override("normal", _outline_box(Color.TRANSPARENT, BG_MUTED, 2))
+    button.add_theme_stylebox_override("hover", _outline_box(Color.TRANSPARENT, INK_ON_BG, 2))
+    button.add_theme_stylebox_override("pressed", _outline_box(Color.TRANSPARENT, INK_ON_BG, 3))
+    button.add_theme_stylebox_override("disabled", _outline_box(Color.TRANSPARENT, Color(BG_MUTED, 0.5), 1))
+    button.add_theme_stylebox_override("focus", _ring(INK_ON_BG, 12))
     button.pressed.connect(callback)
     return button
+
+## Quiet text-style navigation: no fill or border, muted text.
+func _quiet(title: String, callback: Callable) -> Button:
+    var button := _action(title, callback)
+    for key in ["normal", "hover", "pressed", "disabled"]:
+        button.add_theme_stylebox_override(key, _box(Color.TRANSPARENT, 12))
+    for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        button.add_theme_color_override(key, BG_MUTED)
+    button.add_theme_color_override("font_disabled_color", Color(BG_MUTED, 0.5))
+    return button
+
+## One board in the segmented selector. The key is remembered so _refresh can mark the current one.
+func _segment(title: String, callback: Callable, key: String) -> Button:
+    var button := _action(title, callback)
+    button.custom_minimum_size = Vector2(0, 48)
+    mode_buttons[key] = button
+    return button
+
+## Shows the current board by shape and weight (a solid ring and bold text), never by colour alone.
+func _style_segment(button: Button, selected: bool) -> void:
+    var clear := Color.TRANSPARENT
+    var normal_box: StyleBoxFlat = _outline_box(clear, INK_ON_BG, 3) if selected else _box(clear, 12)
+    normal_box.content_margin_left = 6.0
+    normal_box.content_margin_right = 6.0
+    for key in ["normal", "hover", "pressed", "disabled"]:
+        button.add_theme_stylebox_override(key, normal_box)
+    button.add_theme_font_override("font", _segment_font(700 if selected else 400))
+
+## One SystemFont per weight, created once: a new font on every refresh breaks text shaping.
+func _segment_font(weight: int) -> SystemFont:
+    if not segment_fonts.has(weight):
+        var font := SystemFont.new()
+        font.font_names = PackedStringArray(["Helvetica Neue", "Arial", "sans-serif"])  # z4: not ui (SystemFont only, no bundled files)
+        font.font_weight = weight
+        segment_fonts[weight] = font
+    return segment_fonts[weight]
+
+## The outer frame of the selector: one 2 px light outline around the three segments.
+func _segment_frame() -> StyleBoxFlat:
+    var box := _outline_box(Color.TRANSPARENT, BG_MUTED, 2)
+    box.set_content_margin_all(3)
+    return box
+
+func _outline_box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
+    var box := _box(fill, 12)
+    box.set_border_width_all(width)
+    box.border_color = border
+    return box
 
 
 func _label(message: String, size: int, color: Color) -> Label:
@@ -558,8 +615,17 @@ func _refresh() -> void:
         if mode == "level":
             heading = tr("LEVEL %d of %d · %s") % [int(puzzle["level"]), Factory.COUNT, puzzle["name"]]
         puzzle_label.text = tr("%s • %d×%d • %d starting clues") % [heading, size, size, puzzle["given_count"]]
-    chapter_label.visible = mode == "level"
-    chapter_label.text = Chapters.line(int(puzzle["level"]), Factory.COUNT) if mode == "level" else ""
+    # The date line is meta on today's board; on the other boards the name is the heading.
+    puzzle_label.add_theme_color_override("font_color", INK_MUTED if mode == "daily" else INK)
+    _refresh_meta()
+    help_label.visible = mode == "level" and int(puzzle.get("level", 0)) == 1
+    var selected_key: String = ""
+    if mode == "daily":
+        selected_key = "daily"
+    elif mode == "free":
+        selected_key = "small" if size == 4 else ("large" if size == 6 else "")
+    for key in mode_buttons:
+        _style_segment(mode_buttons[key], key == selected_key)
     var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
     level_prev.disabled = level_number <= 1
     level_next.disabled = mode == "level" and level_number >= Factory.COUNT
@@ -580,7 +646,6 @@ func _refresh() -> void:
 
     hint_button.disabled = Rules.is_solved(board)
     daily_label.text = Daily.status_text(Daily.today())
-    badge_label.text = _progress_line()
     if Rules.is_solved(board):
         var parts: Array[String] = [tr("Complete. Every rule checks out.")]
         var note: String = HintLog.solved_note(_hint_key())
@@ -598,10 +663,22 @@ func _refresh() -> void:
         status_label.add_theme_color_override("font_focus_color", ERROR)
         status_label.add_theme_color_override("font_hover_pressed_color", ERROR)
     else:
-        status_label.text = tr("One move at a time. Every puzzle has exactly one solution.")
+        # Nothing to report: the rules are on screen above, so the line stays empty.
+        status_label.text = ""
         status_label.add_theme_color_override("font_color", INK_MUTED)
         status_label.add_theme_color_override("font_focus_color", INK_MUTED)
         status_label.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
+
+## One meta line under the board name: the chapter (journey only), then the badges and next goal.
+func _refresh_meta() -> void:
+    var parts: Array[String] = []
+    if mode == "level":
+        parts.append(Chapters.line(int(puzzle["level"]), Factory.COUNT))
+    var progress: String = _progress_line()
+    if progress != "":
+        parts.append(progress)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 
 ## Every cell always draws a visible tile (empty or filled); tokens sit on top of it.

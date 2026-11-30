@@ -68,7 +68,7 @@ static func _t(text:String)->String:
     return str(TranslationServer.translate(text))
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return _t("Every row and column matches. Picture revealed!")
+    if complete(level,entries):return _t("Every row and column matches. Picture revealed.")
     var n:int=side(level)
     var valid_lines:int=0
     for i in range(n):
@@ -76,7 +76,7 @@ static func status(level:Dictionary,entries:Array)->String:
         var col:Array=_line(entries,i,true,n)
         if not row.has(0) and runs(row)==level["rows"][i]:valid_lines+=1
         if not col.has(0) and runs(col)==level["cols"][i]:valid_lines+=1
-    return _t("%d of %d clue lines match. Fill or cross each square.")%[valid_lines,2*n]
+    return _t("%d of %d clue lines match.")%[valid_lines,2*n]
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

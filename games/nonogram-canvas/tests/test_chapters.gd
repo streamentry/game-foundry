@@ -97,7 +97,7 @@ func _run() -> void:
     # Journey board: the chapter line shows.
     var scene: Node = await _open_scene()
     expect(scene.chapter_label.visible, "the chapter line shows on a journey board")
-    expect(scene.chapter_label.text == Chapters.line(int(scene.state["level"]), Factory.COUNT),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(int(scene.state["level"]), Factory.COUNT)),
         "the chapter line matches the journey board (got \"%s\")" % scene.chapter_label.text)
     expect(scene.heading.text.begins_with("PUZZLE 1 OF %d" % Factory.COUNT),
         "the heading is unchanged")
@@ -114,7 +114,7 @@ func _run() -> void:
     scene = await _open_scene()
     Progress.set_level(scene.state, 9)
     scene._load_level()
-    expect(scene.chapter_label.text == Chapters.line(9, Factory.COUNT),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(9, Factory.COUNT)),
         "board 10 shows its chapter line")
     var answer: Array = Factory.reference_solution(9)
     for i in range(answer.size()):

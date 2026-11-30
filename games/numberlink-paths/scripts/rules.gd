@@ -141,7 +141,7 @@ static func status(level: Dictionary, entries: Array) -> String:
             continue
         if _degree(entries, index) > (1 if known.has(index) else 2):
             return _t("A route branches or loops back into a matching number. Clear a square.")
-    return _t("Join each pair with one route. Cover every square without branches.")
+    return ""  # the progress line above the board already counts the decided squares
 
 ## Read-only queries for feedback (motion and conflict colour). They never change
 ## what counts as a solution; `complete` and `status` remain the only verdicts.

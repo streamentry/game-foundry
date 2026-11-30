@@ -78,14 +78,15 @@ sentence; solved = status sentence plus celebration.
   - Shaded: `block` fill, `block` border, brushed strokes (5 % white diagonals), `block_numeral` digit.
   - Keep: `paper` fill, `ink_board` digit, 3 px `ring` circle around it.
 - **Given/clue cells:** no separate given state; every digit is a clue and is always tappable.
-- **Primary button** (Next puzzle): `accent` fill, `accent_ink` text, radius 12.
+- **Primary button** (Next puzzle, only after a solve): `accent` fill, `accent_ink` text, radius 12.
   - normal `accent` · hover `#B8E86E` · pressed `#8FC94A` · focus 3 px `focus` ring · disabled: `surface_alt` fill, `ink_muted` text.
-- **Secondary button** (Undo, Restart, Copy challenge, Previous): `surface_alt` fill, `ink`
-  text, radius 12. hover `#2C6149` · pressed `#1A4232` · focus ring · disabled `surface` fill with `ink_muted` text.
+  - Hitori has no number or tool pad: the board is the input, so before a solve no button is filled. This is a deliberate choice for this round, not an omission.
+- **Secondary button** (Undo, Restart, Hint): one compact outline row: transparent fill, 2 px `ink` border, `ink` text, radius 12. hover and pressed add an 8 % and 16 % `ink` veil · focus ring · disabled border and text `ink_muted`.
+- **Navigation** (Previous, Next before a solve, Today's board, Copy challenge): quiet text style, no fill or border, `ink_muted` text, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, focus ring.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink` text, 48 px high.
 - **Panels:** no raised cards on this screen; the board sits directly on `bg`, with a
   `surface` backing around the grid (radius 16, 1-step shadow `shade` at 40 %).
-- **Status banner:** the status label, 15 px `ink`; conflict sentences switch to `error`,
+- **Status banner:** the status label, 15 px `ink`; blank when there is nothing to report (the rules are stated once, in the headline paragraph); the chapter and badge goal share one muted meta line under the heading; conflict sentences switch to `error`,
   solved to `success`.
 
 ## 6. States

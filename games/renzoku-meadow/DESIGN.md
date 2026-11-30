@@ -87,9 +87,11 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
   `ink` centre dot when both are filled and consecutive (satisfied); `error` bar split into two
   pieces with a 5 px gap when both are filled and inconsistent (broken). An undotted pair that is
   consecutive is drawn as a broken `error` bar.
-- **Keypad (digits 1–4):** primary style (`accent` fill, `ink` text), 54 px high.
-- **Secondary buttons** (Undo, Erase, Restart, Previous, Copy challenge): `soft` fill, `ink` text.
-- **Primary Next:** `accent` fill.
+- **Button weights.** The keypad is the one filled group; nothing else on the screen is filled with `accent`.
+  - **Keypad (digits 1–4), primary:** `accent` fill, `ink` text, 54 px high.
+  - **Outline (Undo, Erase, Hint, Restart):** `paper` fill, 2 px `ink` edge, `ink` text. Hover `soft`; pressed `soft` with a 3 px `accent` edge.
+  - **Quiet text (Previous, Next, Today's board, Copy challenge):** no fill and no frame on `meadow`, `ink_muted` text. Hover `bed` fill; pressed `bed` with a 2 px `accent` edge. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line ("Tap a square, then choose its digit.") shows on the first journey board only. The status line is empty while nothing needs reporting; the progress line carries the count, and the rule is not repeated under the board.
 - **Button states:**
   - normal: fill as above, 1 px edge, shadow;
   - hover: fill lerped 35 % toward white, 2 px `accent` edge;

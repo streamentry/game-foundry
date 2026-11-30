@@ -150,7 +150,7 @@ static func complete(level: Dictionary, marks: Array) -> bool:
 static func status(level: Dictionary, marks: Array) -> String:
     var tents: Array = tents_from_marks(marks)
     if complete(level, marks):
-        return _t("Camp complete! Every tree has its own tent.")
+        return _t("Camp complete. Every tree has its own tent.")
     if tents.size() > level["trees"].size():
         return _t("Too many tents. Each tree needs exactly one.")
     if not no_touching(level, tents):
@@ -164,7 +164,8 @@ static func status(level: Dictionary, marks: Array) -> String:
             return _t("Too many tents in column %d.") % (col + 1)
     if tents.size() == level["trees"].size() and not has_pairing(level, tents):
         return _t("Those tents cannot pair one-to-one with the trees.")
-    return _t("Match the top and right counts. Tents cannot touch, even diagonally.")
+    # Neutral: the progress line already shows the tent count; the rule stays in the header.
+    return ""
 
 
 ## True when status() names a rule violation the player can fix (not the complete or plain-progress cues).

@@ -50,7 +50,6 @@ var undo_button: Button
 var next_button: Button
 var prev_button: Button
 var hint_button: Button
-var journey_label: Label
 var daily_button: Button
 var daily_label: Label
 ## Today's board session. While open, the journey (state["level"], state["entries"],
@@ -167,14 +166,35 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     item.add_theme_color_override("font_focus_color", foreground)
     item.add_theme_color_override("font_disabled_color", foreground)
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: the keypad is the one filled group; Undo, Erase, Restart and Hint are
+## outlined secondary buttons; Previous, Next, Today's board and Copy are quiet text buttons.
+const STYLE_PRIMARY: String = "primary"
+const STYLE_SECONDARY: String = "secondary"
+const STYLE_NAV: String = "nav"
+
+func _button(value: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = value
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    _style(item, ACCENT if primary else TILE, NAVY if primary else INK, false, primary)
+    if style == STYLE_PRIMARY:
+        _style(item, ACCENT, NAVY, false, true)
+    elif style == STYLE_NAV:
+        _style(item, NAVY, INK_MUTED)
+        item.add_theme_stylebox_override("normal", _box(NAVY, NAVY, 0, 10, 0))
+        item.add_theme_stylebox_override("hover", _box(TILE, NAVY, 0, 10, 0))
+        item.add_theme_stylebox_override("pressed", _box(TILE.darkened(0.15), NAVY, 0, 10, 0))
+        # Muted text would fall to about 4:1 on the tile fill, so hover and pressed use full ink.
+        item.add_theme_color_override("font_hover_color", INK)
+        item.add_theme_color_override("font_pressed_color", INK)
+    else:
+        _style(item, NAVY, INK)
+        item.add_theme_stylebox_override("normal", _box(NAVY, INK, 2, 12, 0))
+        item.add_theme_stylebox_override("hover", _box(TILE, INK, 2, 12, 0))
+        item.add_theme_stylebox_override("pressed", _box(TILE.darkened(0.15), INK, 2, 12, 0))
+        item.add_theme_stylebox_override("disabled", _box(NAVY, INK_MUTED, 2, 12, 0))
     item.pressed.connect(callback)
     return item
 
@@ -215,13 +235,12 @@ func _build_ui() -> void:
     var title := _label(tr("Numbers in conversation."), 28)
     title.add_theme_font_override("font", title_face)
     column.add_child(title)
-    column.add_child(_label(tr("Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other."), 16))
+    column.add_child(_label(tr("Each row and column uses 1–4 once. A hollow dot between squares means the numbers are next to each other, like 2 and 3. A solid dot means one number is double the other. An edge without a dot has no rule."), 16))
     heading = _label("", 16)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and next goal.
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    journey_label = _label("", 16, INK_MUTED)
-    column.add_child(journey_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -241,18 +260,21 @@ func _build_ui() -> void:
     keypad.add_theme_constant_override("h_separation", 7)
     keypad.add_theme_constant_override("v_separation", 7)
     for digit in range(1, 5):
-        keypad.add_child(_button(str(digit), _enter.bind(digit), true))
+        keypad.add_child(_button(str(digit), _enter.bind(digit), STYLE_PRIMARY))
     column.add_child(keypad)
-    column.add_child(_label(tr("Each dot sits between the two squares it links. In this version, an edge without a dot has no rule."), 16, INK_MUTED))
-    var actions := _row()
+    # Four secondary buttons in a 2 x 2 group: one row cannot hold them at Larger text on a 390 pt phone.
+    var actions := GridContainer.new()
+    actions.columns = 2
+    actions.add_theme_constant_override("h_separation", 8)
+    actions.add_theme_constant_override("v_separation", 8)
     undo_button = _button(tr("Undo"), _undo)
     actions.add_child(undo_button)
     actions.add_child(_button(tr("Erase"), _enter.bind(0)))
     actions.add_child(_button(tr("Restart"), _restart))
-    column.add_child(actions)
     hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
-    column.add_child(hint_button)
+    actions.add_child(hint_button)
+    column.add_child(actions)
     var motion_toggle := CheckButton.new()
     motion_toggle.text = tr("Reduce motion")
     motion_toggle.custom_minimum_size = Vector2(0, 48)
@@ -266,17 +288,17 @@ func _build_ui() -> void:
     motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(motion_toggle)
     var nav := _row()
-    prev_button = _button(tr("Previous"), _previous)
-    next_button = _button(tr("Next puzzle"), _next, true)
+    prev_button = _button(tr("Previous"), _previous, STYLE_NAV)
+    next_button = _button(tr("Next puzzle"), _next, STYLE_NAV)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button = _button(tr("Today's board"), _toggle_daily)
+    daily_button = _button(tr("Today's board"), _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button(tr("Copy this challenge"), _share))
+    column.add_child(_button(tr("Copy this challenge"), _share, STYLE_NAV))
     column.add_child(_label(tr("No timer, no account, no ads or tracking. Your progress stays on this device."), 16, INK_MUTED))
     dot_overlay = DotOverlay.new()
     dot_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -303,7 +325,7 @@ func _dot_sentence(index: int) -> String:
         if index != a and index != b:
             continue
         var other: int = b if index == a else a
-        var colour: String = tr("white dot") if str(dot[2]) == "W" else tr("black dot")
+        var colour: String = tr("hollow dot") if str(dot[2]) == "W" else tr("solid dot")
         var side: String = tr("below it")
         if other == index + 1:
             side = tr("to its right")
@@ -332,7 +354,7 @@ func _relation_text(index: int) -> String:
             direction = tr("to the left")
         elif other < index:
             direction = tr("above")
-        var colour: String = tr("white dot") if str(dot[2]) == "W" else tr("black dot")
+        var colour: String = tr("hollow dot") if str(dot[2]) == "W" else tr("solid dot")
         var meaning: String = tr("consecutive") if str(dot[2]) == "W" else tr("double")
         parts.append(tr("%s %s: %s") % [colour, direction, meaning])
     return "; ".join(parts)
@@ -571,8 +593,11 @@ func _on_solved() -> String:
     return line
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading.
-func _journey_text() -> String:
+## The meta line: the chapter (journey boards only), then badges earned and the next goal.
+func _meta_text() -> String:
     var parts: PackedStringArray = []
+    if not daily_session:
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
@@ -610,9 +635,7 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    journey_label.text = _journey_text()
-    chapter_label.visible = not daily_session
-    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    chapter_label.text = _meta_text()
     var filled: int = 0
     for index in range(cells.size()):
         var value: int = int(_entries()[index])
@@ -637,6 +660,7 @@ func _refresh() -> void:
         if relation != "":
             item.accessibility_description += ". " + relation
     progress_label.text = tr("%d of 16 cells decided") % filled
+    # The inspector names the dots on the selected square; the status line stays empty while all is well.
     info_label.text = _dot_sentence(selected)
     _update_overlay()
     var solved: bool = Rules.complete(level, _entries())

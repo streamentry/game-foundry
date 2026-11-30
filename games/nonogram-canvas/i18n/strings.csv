@@ -35,7 +35,7 @@ Nonogram Canvas,Nonogram Canvas
 NONOGRAM CANVAS / PICTURE IN NUMBERS,NONOGRAM CANVAS / PICTURE IN NUMBERS
 Let the picture appear.,Let the picture appear.
 "The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty.","The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty."
-Tap a square: filled → crossed empty → unknown. All clue lines must match.,Tap a square: filled → crossed empty → unknown. All clue lines must match.
+Tap a square: filled → crossed empty → unknown.,Tap a square: filled → crossed empty → unknown.
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -54,8 +54,8 @@ filled,filled
 crossed empty,crossed empty
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 %s: play puzzle %d,%s: play puzzle %d
-Every row and column matches. Picture revealed!,Every row and column matches. Picture revealed!
-%d of %d clue lines match. Fill or cross each square.,%d of %d clue lines match. Fill or cross each square.
+Every row and column matches. Picture revealed.,Every row and column matches. Picture revealed.
+%d of %d clue lines match.,%d of %d clue lines match.
 This square should be empty. Tap it to change it.,This square should be empty. Tap it to change it.
 This cross sits on a filled square. Tap it to change it.,This cross sits on a filled square. Tap it to change it.
 Every square is in place.,Every square is in place.

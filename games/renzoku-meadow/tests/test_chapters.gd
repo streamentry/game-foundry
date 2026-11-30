@@ -85,12 +85,12 @@ func _run() -> void:
     root.add_child(scene)
     for i in range(4):
         await process_frame
-    expect(scene.chapter_label.text == Chapters.line(int(scene.state["level"]) + 1, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(int(scene.state["level"]) + 1, count)),
         "the journey puzzle shows its chapter line (got \"%s\")" % scene.chapter_label.text)
     scene.daily_button.pressed.emit()
-    expect(scene.chapter_label.text == "", "today's board hides the chapter line")
+    expect(not scene.chapter_label.text.contains("Chapter"), "today's board hides the chapter line")
     scene.daily_button.pressed.emit()
-    expect(scene.chapter_label.text == Chapters.line(int(scene.state["level"]) + 1, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(int(scene.state["level"]) + 1, count)),
         "the chapter line returns with the journey")
 
     scene.queue_free()

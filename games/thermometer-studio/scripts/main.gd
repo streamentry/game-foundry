@@ -40,12 +40,12 @@ var row_labels: Array = []
 var col_labels: Array = []
 var heading: Label
 var chapter_label: Label
-var badges_label: Label
 var feedback: Label
 var progress_label: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
+var help_label: Label
 var hint_button: Button
 var daily_button: Button
 var daily_label: Label
@@ -101,29 +101,60 @@ func _box(color: Color, radius: int) -> StyleBoxFlat:
     box.shadow_offset = Vector2(0, 2)
     return box
 
+## Primary: the one filled action (used only for an enabled Next after a solve).
+## Otherwise the outline style. Quiet navigation text is _style_quiet.
 func _style_button(item: Button, primary: bool) -> void:
-    var fills: Dictionary = {
-        "normal": Palette.ACCENT if primary else Palette.SURFACE,
-        "hover": Palette.ACCENT_HOVER if primary else Palette.SURFACE_HOVER,
-        "pressed": Palette.ACCENT_PRESSED if primary else Palette.SURFACE_ALT,
-        "disabled": Palette.ACCENT.lerp(Palette.BG, 0.6) if primary else Palette.SURFACE.lerp(Palette.BG, 0.55),
-    }
-    for mode in fills:
-        var color: Color = fills[mode]
-        var box := _box(color, 12)
-        if mode == "disabled":
-            box.shadow_size = 0
-        item.add_theme_stylebox_override(mode, box)
+    if not primary:
+        _style_outline(item)
+        return
+    for mode in ["normal", "hover", "pressed"]:
+        var fill: Color = {"normal": Palette.ACCENT, "hover": Palette.ACCENT_HOVER, "pressed": Palette.ACCENT_PRESSED}[mode]
+        item.add_theme_stylebox_override(mode, _box(fill, 12))
+    item.add_theme_stylebox_override("disabled", _box(Palette.BG, 12))
+    item.add_theme_stylebox_override("focus", _focus_ring())
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, Palette.ACCENT_INK)
+    item.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+
+## Secondary: transparent, 2 px cream outline, cream text on the red field.
+func _style_outline(item: Button) -> void:
+    for mode in ["normal", "pressed", "disabled"]:
+        var border: Color = Palette.TEXT_DISABLED if mode == "disabled" else Palette.TEXT_ON_BG
+        item.add_theme_stylebox_override(mode, _outline_box(border))
+    item.add_theme_stylebox_override("hover", _outline_box(Palette.HIGHLIGHT))
+    item.add_theme_stylebox_override("focus", _focus_ring())
+    for mode in ["font_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, Palette.TEXT_ON_BG)
+    item.add_theme_color_override("font_hover_color", Palette.HIGHLIGHT)
+    item.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+
+## Navigation and utility: no fill, no border, cream text; disabled reads clearly off.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    for mode in ["normal", "pressed", "disabled"]:
+        item.add_theme_stylebox_override(mode, empty)
+    item.add_theme_stylebox_override("hover", empty)
+    item.add_theme_stylebox_override("focus", _focus_ring())
+    for mode in ["font_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, Palette.TEXT_ON_BG)
+    item.add_theme_color_override("font_hover_color", Palette.HIGHLIGHT)
+    item.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+
+func _outline_box(border: Color) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = Color.TRANSPARENT
+    box.border_color = border
+    box.set_border_width_all(2)
+    box.set_corner_radius_all(12)
+    return box
+
+func _focus_ring() -> StyleBoxFlat:
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = Palette.FOCUS
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
-    item.add_theme_stylebox_override("focus", focus)
-    var ink: Color = Palette.ACCENT_INK if primary else Palette.INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, ink)
-    item.add_theme_color_override("font_disabled_color", Color(ink, 0.6))
+    return focus
 
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
@@ -179,10 +210,8 @@ func _build_ui() -> void:
     column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 16))
     heading = _label("", 16)
     column.add_child(heading)
-    chapter_label = _label("", 16, Palette.HIGHLIGHT)
+    chapter_label = _label("", 16, Palette.HIGHLIGHT)   # one muted meta line: chapter and badge goal
     column.add_child(chapter_label)
-    badges_label = _label("", 16)
-    column.add_child(badges_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     var side: float = CELL * 5.0 + GAP * 4.0
@@ -211,7 +240,8 @@ func _build_ui() -> void:
     card_column.add_child(progress_label)
     feedback = _label("", 16, Palette.INK)
     card_column.add_child(feedback)
-    column.add_child(_label("Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid.", 16))
+    help_label = _label("Tap a bulb or tip to fill. Tap again to empty.", 16)
+    column.add_child(help_label)
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -222,11 +252,13 @@ func _build_ui() -> void:
     column.add_child(actions)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
-    next_button = _button("Next studio", _next, true)
+    _style_quiet(prev_button)
+    next_button = _button("Next studio", _next)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
+    _style_quiet(daily_button)
     daily_button.accessibility_description = tr(DAILY_HELP)
     column.add_child(daily_button)
     daily_label = _label("", 16)
@@ -240,8 +272,9 @@ func _build_ui() -> void:
         reduce_toggle.add_theme_color_override(mode, Palette.TEXT_ON_BG)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much.", 16))
+    var share := _button("Copy this challenge", _share)
+    _style_quiet(share)
+    column.add_child(share)
 
 func _count_cell() -> Label:
     var item := _label("", 22, Palette.TEXT_ON_BG, true)
@@ -520,12 +553,9 @@ func _refresh(animate: bool = true) -> void:
     if journey.is_empty():
         heading.text = tr("EXPERIMENT %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
-        chapter_label.visible = true
     else:
         heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
-        chapter_label.text = ""
-        chapter_label.visible = false
+    help_label.visible = journey.is_empty() and int(state["level"]) == 0
     _refresh_milestones()
     var instant: bool = reduced_motion or not animate
     for i in range(tube_views.size()):
@@ -619,12 +649,16 @@ func _save() -> void:
     if not Progress.save(saved):
         push_warning("Thermometer Studio could not save locally.")
 
+## One muted meta line: the chapter (journey boards only), then the badges and next goal.
 func _refresh_milestones() -> void:
     var parts := PackedStringArray()
+    if journey.is_empty():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for text in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if not str(text).is_empty():
             parts.append(str(text))
-    badges_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 ## Button text, its accessibility text, the status line and the level controls for
 ## the current mode. Previous and Next are off during Today's board.
@@ -635,6 +669,12 @@ func _update_daily_controls() -> void:
     daily_button.accessibility_description = tr(DAILY_BACK_HELP) if in_daily else tr(DAILY_HELP)
     daily_label.text = Daily.status_text(Daily.today())
     next_button.disabled = in_daily or not Progress.can_advance(state)
+    # After a solve an enabled Next is the one filled action; otherwise it is quiet text.
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved and not next_button.disabled:
+        _style_button(next_button, true)
+    else:
+        _style_quiet(next_button)
     prev_button.disabled = in_daily or int(state["level"]) == 0
 
 ## Board content on screen that is not UI text: the current board's name.

@@ -46,7 +46,7 @@ var skyline_band: Control
 var board_box: Control
 var heading: Label
 var chapter_label: Label
-var journey_label: Label
+var help_label: Label
 var daily_button: Button
 var daily_label: Label
 ## Today's board session. While open, the journey (state.level, state.entries,
@@ -175,6 +175,37 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     button.pressed.connect(callback)
     return button
 
+## Secondary action: no fill at rest, a 2 px ink-muted outline, ink text, no shadow.
+func _outline_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_outline(button)
+    return button
+
+func _style_outline(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, BORDER, 2, 0))
+    item.add_theme_stylebox_override("hover", _box(SURFACE, BORDER, 2, 0))
+    item.add_theme_stylebox_override("pressed", _box(SURFACE_ALT, BORDER, 2, 0))
+    item.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, BORDER, 1, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK)
+
+## Navigation: text only, no fill or border, ink-muted text (the quiet row under the actions).
+func _nav_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_nav(button)
+    return button
+
+func _style_nav(item: Button) -> void:
+    var clear := Color.TRANSPARENT
+    item.add_theme_stylebox_override("normal", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("hover", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("pressed", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("disabled", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK_MUTED)
+
 ## Buttons wrap onto a second line instead of overflowing when text grows (QA Z4).
 func _row() -> HFlowContainer:
     var row := HFlowContainer.new()
@@ -212,8 +243,6 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    journey_label = _label("", 16, INK_MUTED)
-    column.add_child(journey_label)
     board_box = CenterContainer.new()
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_box)
@@ -244,6 +273,7 @@ func _build_ui() -> void:
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
+    feedback.custom_minimum_size = Vector2(0, 24)  # keeps the layout still when the line is empty
     column.add_child(feedback)
     var pad := GridContainer.new()
     pad.columns = 4
@@ -254,26 +284,26 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         pad.add_child(_button(str(digit), _enter.bind(digit), true))
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _outline_button("Undo", _undo)
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_outline_button("Erase", _enter.bind(0)))
+    actions.add_child(_outline_button("Restart", _restart))
+    hint_button = _outline_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one height.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _nav_button("Previous", _previous)
+    next_button = _nav_button("Next puzzle", _next)
+    daily_button = _nav_button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    navigation.add_child(daily_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_outline_button("Copy this challenge", _share))
     reduced_motion_toggle = CheckButton.new()
     reduced_motion_toggle.text = "Reduce motion"
     reduced_motion_toggle.accessibility_name = tr("Reduce motion")
@@ -285,7 +315,8 @@ func _build_ui() -> void:
     reduced_motion_toggle.button_pressed = motion.reduced_motion
     reduced_motion_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduced_motion_toggle)
-    column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED))
+    help_label = _label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED)
+    column.add_child(help_label)
 
 ## The skyline band: dusk sky, a row of building silhouettes in ink, and lit windows in amber.
 ## Drawn only (no text), so it adds no copy and no colour-only meaning.
@@ -605,9 +636,17 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    journey_label.text = _journey_text()
-    chapter_label.visible = not daily_session
-    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    # One muted meta line: chapter (journey only) and the badge goal, joined by a bullet.
+    var meta: Array[String] = []
+    if not daily_session:
+        meta.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
+    var journey: String = _journey_text()
+    if journey != "":
+        meta.append(journey)
+    chapter_label.text = "  •  ".join(meta)
+    chapter_label.visible = not meta.is_empty()
+    # The "how to read the clues" footnote is for the first journey board only.
+    help_label.visible = not daily_session and int(state["level"]) == 0
     var entries: Array = _entries()
     var filled: int = 0
     var blanks: Array = Rules.blank(level)
@@ -673,6 +712,11 @@ func _refresh() -> void:
     daily_label.text = Daily.status_text(Daily.today())
     prev_button.disabled = daily_session or int(state["level"]) == 0
     next_button.disabled = daily_session or not Progress.can_advance(state)
+    # Next stays quiet until the board is solved; then it is the one next action, so it takes the accent.
+    if solved and not next_button.disabled:
+        _style_button(next_button, ACCENT, INK)
+    else:
+        _style_nav(next_button)
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading, or "".
 func _journey_text() -> String:

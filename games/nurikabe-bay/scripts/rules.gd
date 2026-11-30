@@ -142,7 +142,8 @@ const STATUS_TEXT := {
     "block": "A 2×2 sea square is not allowed.",
     "touching": "Two numbered islands are touching. Keep them separate.",
     "too_big": "An island has more cells than its number.",
-    "open": "Mark sea or island. Every island has one number; sea must connect.",
+    # Neutral: nothing to report. The rules stay in the headline paragraph; the progress line counts decided squares.
+    "open": "",
 }
 
 ## Shown text for a status code, translated through the string table.

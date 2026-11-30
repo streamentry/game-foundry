@@ -104,8 +104,8 @@ func _run() -> void:
     _solve_open_board(scene)
     await _settle(2)
     expect(Milestones.solved_count() == 1, "solving journey level 1 counts one board (solved_count 1)")
-    expect(scene.journey_label.text.contains("9 more boards to the First Ten badge."),
-        "badge label shows the next goal: %s" % scene.journey_label.text)
+    expect(scene.chapter_label.text.contains("9 more boards to the First Ten badge."),
+        "meta line shows the next goal: %s" % scene.chapter_label.text)
     expect(int(scene.state["unlocked"]) == 2, "solving journey level 1 unlocks level 2")
     expect(scene.status_label.text.contains("Solved."), "the journey solve message is shown")
 

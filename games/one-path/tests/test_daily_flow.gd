@@ -86,7 +86,7 @@ func _run() -> void:
     expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
     expect(scene.daily_label.text == "Today's board is solved.",
         "the label says Today's board is solved. (got \"%s\")" % scene.daily_label.text)
-    expect(scene.status_label.text.begins_with("Complete!"), "the normal solve message plays")
+    expect(scene.status_label.text.begins_with("Complete."), "the normal solve message plays")
     expect(scene.status_label.text.contains("Solved with"), "hint use is shown on the solve message")
     expect(int(scene.state["unlocked"]) == unlocked_before, "solving today's board does not unlock journey boards")
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
@@ -108,8 +108,8 @@ func _run() -> void:
     expect(Rules.complete(scene.graph, scene.state["path"]), "journey board 1 is solved")
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.ends_with("9 more boards to the First Ten badge."),
+        "the meta line shows the next goal (got \"%s\")" % scene.chapter_label.text)
 
     scene.queue_free()
     await process_frame

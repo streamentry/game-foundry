@@ -92,11 +92,11 @@ func _check_helpers() -> void:
 func _check_scene() -> void:
 	var scene: Node = await _open_scene()
 	expect(scene.chapter_label.visible, "the chapter label shows on the journey")
-	expect(scene.chapter_label.text == Chapters.line(1, Factory.COUNT), "the journey label shows board 1's chapter line")
+	expect(scene.chapter_label.text.begins_with(Chapters.line(1, Factory.COUNT)), "the journey label shows board 1's chapter line first")
 
 	scene.daily_button.pressed.emit()
-	expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
-		"the chapter label is hidden while today's board is open")
+	expect(scene.chapter_label.text.find("Chapter") == -1,
+		"the chapter part is hidden while today's board is open")
 	scene.daily_button.pressed.emit()
 	expect(scene.chapter_label.visible, "the chapter label returns after Back to my boards")
 
@@ -106,7 +106,7 @@ func _check_scene() -> void:
 	for step in range(LAST_BOARD_STEP - 1):
 		scene._next()
 	expect(int(scene.state["level"]) == LAST_BOARD_STEP - 1, "navigation reaches board 10")
-	expect(scene.chapter_label.text == Chapters.line(LAST_BOARD_STEP, Factory.COUNT),
+	expect(scene.chapter_label.text.begins_with(Chapters.line(LAST_BOARD_STEP, Factory.COUNT)),
 		"the label shows board 10's chapter line")
 	_solve_through_taps(scene, LAST_BOARD_STEP - 1)
 	var note := "Chapter complete: %s." % Chapters.NAMES[0]

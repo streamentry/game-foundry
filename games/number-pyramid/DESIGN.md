@@ -63,9 +63,12 @@ Godot fallback sans-serif, bold for headings.
 - **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
 - **Derived stone (upper, computed):** `surface` fill, disabled, shows `?` until its inputs are known.
 - **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
-- **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text, same state rules.
+- **Secondary (outline) buttons (Undo, Hint, Erase, Restart):** `surface` paper fill, 2 px `ink` outline, `ink` text, same state rules. The keypad is the only filled group.
+- **Quiet buttons (Previous, Next, Today's board, Copy challenge):** no fill, no border, `ink_muted` text (6.8:1 on `paper`), 54 px tall, focus ring.
 - **Panels:** `surface` with 12 px radius and a 4 px shadow at 16% opacity.
-- **Status banner:** text line under the board. Neutral `ink`; when solved it switches to `success` and says "All ten sums match every printed clue!".
+- **Status banner:** text line under the board. Silent while unsolved (the progress line above the board carries the count); when solved it switches to `success` and says "All ten sums match every printed clue.".
+- **Preview line:** under the board. Shows "Tap a number to fill in the selected bottom stone." while a stone is selected; on the first journey board with nothing selected it shows "Tap a bottom stone, then a number. There is no timer or penalty."; otherwise empty.
+- **Meta line:** one muted 16 px line under the heading: chapter and badge goal together on a journey board; the badge goal alone on today's board. The paragraph about calculated top numbers is removed (the rules paragraph under the headline says it).
 - **Reduce motion toggle:** CheckButton, 48 px tall, `ink` text, 16 px, labelled "Reduce motion".
 
 ## 6. States

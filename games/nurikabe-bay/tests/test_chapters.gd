@@ -83,14 +83,14 @@ func _run() -> void:
         await process_frame
     var journey_level: int = int(scene.state["level"])
     expect(scene.chapter_label.visible, "the chapter label shows on a journey board")
-    expect(scene.chapter_label.text == Chapters.line(journey_level, count),
-        "the chapter label shows the journey line")
+    expect(scene.chapter_label.text.begins_with(Chapters.line(journey_level, count)),
+        "the chapter label shows the journey line first")
 
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
-        "the chapter label is hidden while today's board is open")
+    expect(scene.chapter_label.text.find("Chapter") == -1,
+        "the chapter part is hidden while today's board is open")
     scene.daily_button.pressed.emit()
-    expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(journey_level, count),
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(Chapters.line(journey_level, count)),
         "the chapter label returns after Back to my bays")
 
     # Solving the last board of chapter 1 (board 10) adds the chapter note to the solve line.

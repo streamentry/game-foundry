@@ -34,7 +34,6 @@ Chapter complete: %s.,Chapter complete: %s.
 THERMOMETER STUDIO / CALM EXPERIMENTS,THERMOMETER STUDIO / CALM EXPERIMENTS
 Fill from the bulb.,Fill from the bulb.
 "Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.","Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid."
-"Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid.","Tap a bulb to fill the first segment; tap its tip to fill both. Tap the same target again to empty the entire tube. Each count is the target; a check marks a met line, and a box marks too much liquid."
 Undo,Undo
 Hint,Hint
 First press shows where to look. Press again to fill in one thermometer.,First press shows where to look. Press again to fill in one thermometer.
@@ -43,7 +42,6 @@ Previous,Previous
 Next studio,Next studio
 Reduce motion,Reduce motion
 Copy this challenge,Copy this challenge
-"Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much.","Each glass fills from its round bulb toward the tip. Each count is the target liquid for that row or column; a check marks a met line, and a box marks too much."
 "Target %d, met","Target %d, met"
 "Target %d, over by %d","Target %d, over by %d"
 "Target %d, %d short","Target %d, %d short"
@@ -72,7 +70,6 @@ Look at %s: thermometer %d can still be filled more than one way. Tap Hint again
 All thermometers and both sets of totals agree.,All thermometers and both sets of totals agree.
 Too much liquid in row %d.,Too much liquid in row %d.
 Too much liquid in column %d.,Too much liquid in column %d.
-Tap a bulb or tip. Liquid always fills from the bulb.,Tap a bulb or tip. Liquid always fills from the bulb.
 Morning Bench,Morning Bench
 Glass Row,Glass Row
 Copper Yard,Copper Yard
@@ -83,3 +80,4 @@ Lantern Hour,Lantern Hour
 Midnight Ledger,Midnight Ledger
 Frost Works,Frost Works
 Winter Studio,Winter Studio
+Tap a bulb or tip to fill. Tap again to empty.,Tap a bulb or tip to fill. Tap again to empty.

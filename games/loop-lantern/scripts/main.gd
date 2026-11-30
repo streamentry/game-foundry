@@ -48,7 +48,7 @@ var side_buttons: Array = []
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
-var badge_label: Label
+var help_label: Label
 var daily_button: Button
 var daily_label: Label
 var motion := Motion.new()
@@ -94,34 +94,65 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: the board is the primary input. Hint is the one filled button; Undo and
+## Restart are outlined; the side segments are one quiet segmented control; navigation is quiet text.
+const STYLE_PRIMARY: String = "primary"
+const STYLE_SECONDARY: String = "secondary"
+const STYLE_SEGMENT: String = "segment"
+const STYLE_NAV: String = "nav"
+
+func _box(fill: Color, edge: Color, edge_px: int, shadow: bool = false) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.border_color = edge
+    box.set_border_width_all(edge_px)
+    box.set_corner_radius_all(14)
+    if shadow:
+        box.shadow_size = 4
+        box.shadow_color = Color(0, 0, 0, 0.35)
+        box.shadow_offset = Vector2(0, 2)
+    return box
+
+func _button(message: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = message
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    var normal := StyleBoxFlat.new()
-    normal.bg_color = ACCENT if primary else SURFACE_ALT
-    normal.set_corner_radius_all(14)
-    normal.shadow_size = 4
-    normal.shadow_color = Color(0, 0, 0, 0.35)
-    normal.shadow_offset = Vector2(0, 2)
-    var hover: StyleBoxFlat = normal.duplicate()
-    hover.bg_color = ACCENT_HOVER if primary else Color("#5C3078")
-    var pressed: StyleBoxFlat = normal.duplicate()
-    pressed.bg_color = ACCENT_PRESSED if primary else SURFACE
-    pressed.shadow_size = 0
-    pressed.shadow_offset = Vector2.ZERO
+    var normal := _box(Color.TRANSPARENT, INK, 2)
+    var hover := _box(SURFACE, INK, 2)
+    var pressed := _box(SURFACE_ALT, INK, 2)
+    var disabled := _box(Color.TRANSPARENT, INK_MUTED, 2)
+    var text_color: Color = INK
+    var hover_text: Color = INK
+    if style == STYLE_PRIMARY:
+        normal = _box(ACCENT, ACCENT, 0, true)
+        hover = _box(ACCENT_HOVER, ACCENT_HOVER, 0, true)
+        pressed = _box(ACCENT_PRESSED, ACCENT_PRESSED, 0)
+        disabled = _box(SURFACE, SURFACE, 0)
+        text_color = ACCENT_INK
+        hover_text = ACCENT_INK
+    elif style == STYLE_SEGMENT:
+        normal = _box(SURFACE, INK_MUTED, 1)
+        hover = _box(SURFACE_ALT, INK_MUTED, 1)
+        pressed = _box(SURFACE_ALT, INK_MUTED, 1)
+        disabled = _box(SURFACE, INK_MUTED, 1)
+    elif style == STYLE_NAV:
+        normal = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
+        hover = _box(SURFACE, Color.TRANSPARENT, 0)
+        pressed = _box(SURFACE_ALT, Color.TRANSPARENT, 0)
+        disabled = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
+        text_color = INK_MUTED
     item.add_theme_stylebox_override("normal", normal)
     item.add_theme_stylebox_override("hover", hover)
     item.add_theme_stylebox_override("pressed", pressed)
-    var disabled: StyleBoxFlat = normal.duplicate()
-    disabled.bg_color = SURFACE
-    disabled.shadow_size = 0
     item.add_theme_stylebox_override("disabled", disabled)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, ACCENT_INK if primary else INK)
+    # Muted text is used at rest only; hover, pressed and focus use full ink for contrast on the fills.
+    item.add_theme_color_override("font_color", text_color)
+    item.add_theme_color_override("font_hover_color", hover_text)
+    item.add_theme_color_override("font_pressed_color", hover_text)
+    item.add_theme_color_override("font_focus_color", hover_text)
     item.add_theme_color_override("font_disabled_color", INK_MUTED)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
@@ -132,22 +163,19 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.pressed.connect(callback)
     return item
 
-## Side buttons are secondary: a plum surface with a gold outline, so the board stays the focus.
-func _side_button(message: String, callback: Callable) -> Button:
-    var item := _button(message, callback)
-    item.add_theme_stylebox_override("normal", _outlined(SURFACE, ACCENT))
-    item.add_theme_stylebox_override("hover", _outlined(Color("#5C3078"), ACCENT_HOVER))
-    item.add_theme_stylebox_override("pressed", _outlined(BG, ACCENT_PRESSED))
-    item.add_theme_stylebox_override("disabled", _outlined(SURFACE, INK_MUTED))
+## One segmented control: the four side segments share one thin outline; only the outer
+## corners are rounded, so the row reads as a single quiet control.
+func _side_button(message: String, callback: Callable, first: bool, last: bool) -> Button:
+    var item := _button(message, callback, STYLE_SEGMENT)
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box: StyleBoxFlat = (item.get_theme_stylebox(mode) as StyleBoxFlat).duplicate()
+        box.set_corner_radius_all(0)
+        box.corner_radius_top_left = 14 if first else 0
+        box.corner_radius_bottom_left = 14 if first else 0
+        box.corner_radius_top_right = 14 if last else 0
+        box.corner_radius_bottom_right = 14 if last else 0
+        item.add_theme_stylebox_override(mode, box)
     return item
-
-func _outlined(fill: Color, edge: Color) -> StyleBoxFlat:
-    var box := StyleBoxFlat.new()
-    box.bg_color = fill
-    box.border_color = edge
-    box.set_border_width_all(2)
-    box.set_corner_radius_all(14)
-    return box
 
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
@@ -180,10 +208,9 @@ func _build_ui() -> void:
     column.add_child(_label(tr("Tap a square, then a side to draw or erase it. A number says how many of that square's four sides belong to the loop. Draw one closed line that never branches."), 16))
     heading = _label("", 16)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and next goal.
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     board = LoopBoard.new()
     board.custom_minimum_size = Vector2(0, 345)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -195,9 +222,11 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    var controls := _row()
-    for name in ["Top", "Right", "Bottom", "Left"]:
-        var side := _side_button(tr(name), _toggle.bind(["Top", "Right", "Bottom", "Left"].find(name)))
+    var controls := HBoxContainer.new()
+    controls.add_theme_constant_override("separation", 0)
+    var sides := ["Top", "Right", "Bottom", "Left"]
+    for index in range(sides.size()):
+        var side := _side_button(tr(sides[index]), _toggle.bind(index), index == 0, index == sides.size() - 1)
         side_buttons.append(side)
         controls.add_child(side)
     column.add_child(controls)
@@ -205,22 +234,22 @@ func _build_ui() -> void:
     undo_button = _button(tr("Undo"), _undo)
     actions.add_child(undo_button)
     actions.add_child(_button(tr("Restart"), _restart))
-    hint_button = _button(tr("Hint"), _hint)
+    hint_button = _button(tr("Hint"), _hint, STYLE_PRIMARY)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to draw one side.")
     actions.add_child(hint_button)
     column.add_child(actions)
     var nav := _row()
-    prev_button = _button(tr("Previous"), _previous)
-    next_button = _button(tr("Next loop"), _next, true)
+    prev_button = _button(tr("Previous"), _previous, STYLE_NAV)
+    next_button = _button(tr("Next loop"), _next, STYLE_NAV)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button = _button(tr("Today's board"), _toggle_daily)
+    daily_button = _button(tr("Today's board"), _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button(tr("Copy this challenge"), _share))
+    column.add_child(_button(tr("Copy this challenge"), _share, STYLE_NAV))
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = tr("Reduce motion")
     reduce_motion_toggle.accessibility_name = tr("Reduce motion")
@@ -234,7 +263,8 @@ func _build_ui() -> void:
     reduce_motion_toggle.button_pressed = motion.reduced_motion
     reduce_motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_motion_toggle)
-    column.add_child(_label(tr("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win."), 16))
+    help_label = _label(tr("A 0 means no sides. A blank square has no clue. A loop must be one connected circuit; two smaller loops cannot win."), 16, INK_MUTED)
+    column.add_child(help_label)
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -429,9 +459,9 @@ func _refresh() -> void:
     else:
         heading.text = tr("LOOP %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
-    _refresh_badges()
+    _refresh_chapter()
+    # The help line explains the clue rules once, on the first journey board only.
+    help_label.visible = not _in_daily() and int(state["level"]) == 0
     _refresh_daily()
     board.show_level(level, state["entries"], selected)
     var total: int = 0
@@ -453,13 +483,16 @@ func _refresh() -> void:
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
-    var parts: PackedStringArray = []
+## The meta line: the chapter (journey boards only), then badges earned and the next goal.
+func _refresh_chapter() -> void:
+    var parts: Array[String] = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]), Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.visible = true
+    chapter_label.text = "  •  ".join(parts)
 
 func _refresh_daily() -> void:
     var caption := tr("Back to my boards") if _in_daily() else tr("Today's board")
@@ -479,7 +512,7 @@ func _save() -> void:
         push_warning("Loop Lantern could not save progress.")
 
 func _share() -> void:
-    var message: String = tr("Loop Lantern: complete loop %d!") % (int(state["level"]) + 1)
+    var message: String = tr("Loop Lantern: complete loop %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

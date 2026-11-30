@@ -53,15 +53,19 @@ never color-only: a selected cell has a thicker border, conflicts say "!" and so
 | --- | --- | --- | --- |
 | Kicker | system sans | 12 | semibold, tracking via caps |
 | Title | serif (Georgia, Times New Roman fallback) | 29 | bold |
-| Heading / inspector title | serif | 17 | bold |
-| Body / helper | system sans | 15 | regular |
+| Inspector title (Compass readout) | system sans (Avenir Next, Roboto, sans-serif) | 17 | bold |
+| Body / helper / counters | system sans | 16 | regular |
 | Caption / legal line | system sans | 13 | regular |
 | Button label | system sans | 17 | semibold |
-| Cell digit (entry) | serif | 24 | bold |
-| Clue sum in tile | serif | 15 | semibold, two lines |
+| Keypad digit | sans (`_make_sans`) | 22 | semibold |
+| Cell digit (entry) | sans (`_make_sans`) | 24 | semibold |
+| Clue sum in tile | sans (`_make_sans`) | 16 | semibold, two lines |
 
-The serif is a deliberate choice: its numerals echo the icon's "7" and "4" and read as
-printed-puzzle, not as default UI.
+Numerals use the sans face with lining figures everywhere: clue sums, entered digits, the 1–9
+keypad, the Compass readout, and the "BOARD n OF 120" counter. Georgia's old-style figures made
+"10" read as "IO" and dropped 3, 4, 5 and 9 below the line, so the serif is kept only for the
+headline and the words in it (the title "Two clues. One number."). Zoomed captures confirm the
+clue numerals 6, 8, 9, 10 and 13 sit on the baseline.
 
 ## 4. Spacing and layout
 
@@ -76,7 +80,7 @@ printed-puzzle, not as default UI.
 ## 5. Components
 
 - **Board cell (open):** `surface` fill, 1 px `#A7B3BD`-family hairline border; entered digit in
-  `ink` serif. Normal, hover (`#F6F0DE` fill), pressed (`selected`), focus (3 px navy ring),
+  `ink` sans. Normal, hover (`#F6F0DE` fill), pressed (`selected`), focus (3 px navy ring),
   disabled not used (open cells are always selectable).
 - **Selected cell:** `selected` fill, 3 px navy border.
 - **Peer cell:** `peer` fill plus a 2 px `ink_muted` outline (a shape cue, not tint alone); applies to the selected cell's across and down runs.
@@ -105,7 +109,7 @@ printed-puzzle, not as default UI.
   `Rules.conflicts()` / `Rules.conflict_reason()`.
 - **Completed group:** a run whose cells are all filled and sum correctly gets a gold sweep
   across its cells and the status line says "Across N complete" or "Down N complete".
-- **Solved:** all runs complete, banner "All crossing sums agree. You solved this puzzle!",
+- **Solved:** all runs complete, banner "All crossing sums agree. The puzzle is solved.",
   board sweep, and one celebration burst.
 
 ## 6a. Help, undo and settings (run 20261129-2003)

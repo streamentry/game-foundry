@@ -210,7 +210,7 @@ static func status(level: Dictionary, entries: Array) -> String:
     if not _partial_ok(level, entries):
         var text: String = problem_text(level, entries)
         return text if text != "" else _t("Check a repeated number or an impossible cage total.")
-    return _t("Every row/column uses 1–4; each outlined cage obeys its clue.")
+    return ""  # nothing to report: the status line stays empty rather than repeat the rules
 
 static func _t(text: String) -> String:
     return str(TranslationServer.translate(text))

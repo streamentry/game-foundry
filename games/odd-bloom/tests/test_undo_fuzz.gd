@@ -140,7 +140,7 @@ func _answer_tap(scene: Node, answer: int) -> void:
     answer_taps += 1
     var play: Dictionary = scene.daily_state if scene.in_daily else scene.state
     expect(play["solved"] and _tried(play).back() == answer, "answer tap solves the %s round" % active)
-    expect(scene.status.text.begins_with("You found it"), "solve message shows after the answer")
+    expect(scene.status.text.begins_with("Found in"), "solve message shows after the answer")
     var locked := true
     for card in scene.cards:
         locked = locked and card.disabled

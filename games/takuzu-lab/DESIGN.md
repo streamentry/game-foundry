@@ -80,11 +80,16 @@ Default Godot UI font (no bundled font yet), regular weight.
   - Value 0: open ring (`bg` stroke, 6 px), no digit.
   - normal: as above. hover: tile tint `#F7F3EA`. pressed: token scale 0.92 (motion `press`). focus: 3 px `ink` ring. disabled: n/a for editable cells.
 - **Clue cell (given):** tile `given_tile` with a 3 px `ink` tile border, the same token shapes inside. Always `disabled` (not focusable for input, still read by screen readers as "Fixed clue").
-- **Controls / action row:** `Undo`, `Redo`, `Hint`, `Restart` as secondary buttons (fill `surface_alt`, `ink` label, 12 px radius, 48 px tall).
-  - normal: `surface_alt`. hover: `#F3EEE3`. pressed: `#D5CBB8`. focus: 3 px `focus` ring. disabled: 40% opacity `ink`.
+- **Controls / action row:** `Undo`, `Redo`, `Hint`, `Restart` as secondary outline buttons: no fill at rest, a 2 px `bg_muted` outline, `ink_on_bg` label, 12 px radius, 48 px tall.
+  - normal: 2 px `bg_muted` outline. hover: 2 px `ink_on_bg` outline. pressed: 3 px `ink_on_bg` outline. focus: 3 px `ink_on_bg` ring. disabled: 1 px outline at 50%, label `bg_muted`.
+- **Board selector (Today / Small board / Large board):** one segmented control. A 2 px `bg_muted` frame holds three equal segments with no fill. The current board has a solid 3 px `ink_on_bg` ring inside its segment and bold text, so the choice reads by shape and weight, not colour. Unselected segments have regular text.
+- **Navigation (Previous level / Next level):** quiet text row, no fill or border, `bg_muted` text (disabled at 50%).
+- **Board panel meta:** on today's board the date line ("Today's board · 30 Nov") is `ink_muted` meta text, not a headline. The chapter and badge goal share one `ink_muted` line below it (journey boards: chapter first).
+- **Help line:** the how-to-tap footnote (`bg_muted`) shows on the first journey board only.
+- **Primary:** the board tokens are the main action (no input pad), so no button is filled.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink_on_bg` text, in the actions area.
 - **Panels:** cream `surface` with 16 px radius and a 1 px `#D5CBB8` border plus `shadow_size` 6 px, `shadow_color` `#0F1A22` at 35%.
-- **Status banner:** text line under the board. Neutral: `ink_muted`. Solved: `success` with "Complete." Contradiction: `error` with "Contradiction."
+- **Status banner:** text line under the board. Neutral: empty (the rules are already on screen). Solved: `success` with "Complete." Contradiction: `error` with "Contradiction."
 
 ## 6. States
 

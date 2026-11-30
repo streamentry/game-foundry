@@ -25,7 +25,8 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 | `error` | `#9B1C2C` | Conflict message on the cream status card |
 | `focus` | `#FFD27A` | Keyboard focus ring (gold, reads on both red and cream) |
 | `text_on_bg` | `#FBF4E4` | Headings and counters on the red field |
-| `highlight` | `#FFD6DE` | Bulb glint, and the chapter line on the burgundy background |
+| `highlight` | `#FFD6DE` | Bulb glint, the muted meta line (chapter and badge goal) on the burgundy background, and hovered text buttons |
+| `text_disabled` | `#AC7E7E` | Disabled text and outline on the red field (cream at 45 % over `bg`); inactive controls are exempt from contrast |
 
 **Contrast (WCAG 2.x, computed):**
 
@@ -66,17 +67,20 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 
 ## 5. Components
 
+**Screen order (top to bottom).** Kicker, title, one rule sentence, the experiment heading ("EXPERIMENT 1 OF 100 · Willow Flask"), one muted meta line (chapter, badge goal), the board, the status card (progress count, then the neutral note or the error/solved sentence), a single short help line on board 1 only, the outline row (Undo, Hint, Restart), the quiet navigation (Previous, Next), Today's board, Reduce motion with Sound and Vibration, and Copy this challenge. The fill rule is stated once, under the title; the status line never restates it.
+
 **Board cell (hit area).** Transparent `Button`, 65 × 65 px. Normal, hover and pressed styles are all transparent so the drawn tube shows through. Focus: 3 px rounded `focus` ring, radius 10. Accessibility name: "Row, col, tube, bulb or tip, filled or empty".
 
 **Thermometer tube (drawn).** One `Control` per tube spanning its two cells. Drawn as a continuous shape: round bulb (radius 26 px) at the first cell's centre, glass body (half-width 14 px) running to the tip cell's far edge, `ink` outline 2 px, `surface` body in both empty and filled states. Filled liquid is a pink capsule from the bulb to the fill height, with a small highlight dot on the bulb, matching the icon.
 
 **Count label.** Cream text on `bg`, 65 × 65 px, centred. The counter shows the target alone, never a slash or "OK". Under (too little): the plain number. Met: the number in `focus` gold, bold (synthetic emboldening of the default face), with a drawn check in the top-right corner (`scripts/main.gd` `_draw_counter_mark`). Over (too much): the plain number inside a 2 px cream outline box. Met and over are told apart by shape, so they read in grayscale.
 
-**Primary button ("Next studio").** Fill `accent`, text `accent_ink`, radius 12.
-- normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring · disabled fill `accent` at 40 % over `bg`, text `ink` at 60 %.
+**Primary button ("Next studio", only after a solve).** The one filled action: fill `accent`, text `accent_ink`, radius 12.
+- normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring. It is filled only while the board is solved and Next is enabled; otherwise Next is quiet text.
 
-**Secondary button (Undo, Restart, Previous, Copy).** Fill `surface`, text `ink`, radius 12.
-- normal `#FBF4E4` · hover `#FFF9EE` · pressed `#F2E3C8` · focus gold 3 px ring · disabled `surface` at 45 %.
+**Outline button (Undo, Hint, Restart).** Transparent fill, 2 px cream (`text_on_bg`) outline, cream text, radius 12, one compact row. Hover: `highlight` text and outline. Disabled: `text_disabled` outline and text. The cream outline is used instead of an `ink` outline because `ink` on the red field would be invisible.
+
+**Quiet navigation (Previous, Next, Today's board, Copy this challenge).** No fill, no border, cream text; hover `highlight`; disabled `text_disabled`, which reads clearly unavailable. Every one is at least 54 px tall. The brief's muted `ink` text is not used here: on the red field `ink` would fail contrast, so the muted state is `text_disabled`.
 
 **Panels.** One cream status card holds the feedback sentence and progress line (radius 14, shadow size 4 px, `ink` text). The rest of the screen is flat `bg`.
 

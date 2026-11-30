@@ -83,7 +83,7 @@ func _run() -> void:
     root.add_child(scene)
     for i in range(4):
         await process_frame
-    expect(scene.chapter_label.text == Chapters.line(1, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(1, count)),
         "journey board one shows its chapter line (%s)" % scene.chapter_label.text)
     expect(scene.chapter_label.visible, "the chapter label is visible on the journey")
 
@@ -95,7 +95,7 @@ func _run() -> void:
     # Board ten ends chapter one: the solve message names it.
     Progress.set_round(scene.state, 9)
     scene._load_round()
-    expect(scene.chapter_label.text == Chapters.line(10, count), "board ten shows its chapter line")
+    expect(scene.chapter_label.text.begins_with(Chapters.line(10, count)), "board ten shows its chapter line")
     scene.cards[int(scene.board["answer"])].pressed.emit()
     expect(scene.status.text.contains("Chapter complete: %s." % Chapters.name_of(10)),
         "solving board ten names the finished chapter (%s)" % scene.status.text)
@@ -106,7 +106,7 @@ func _run() -> void:
     expect(not scene.chapter_label.visible and scene.chapter_label.text.is_empty(),
         "the chapter label is hidden on today's board")
     _button_named(scene, "Back to my boards").pressed.emit()
-    expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(10, count),
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(Chapters.line(10, count)),
         "the chapter label returns on the journey")
 
     scene.queue_free()

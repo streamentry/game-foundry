@@ -47,8 +47,8 @@ var daily_index: int = -1
 var solve_note: String = ""
 var board
 var heading: Label
+## Chapter, badge and next-goal text on one muted meta line under the heading.
 var chapter_label: Label
-var badge_label: Label
 var feedback: Label
 var progress_label: Label
 var island_buttons: Array = []
@@ -58,6 +58,9 @@ var daily_button: Button
 var daily_label: Label
 var undo_button: Button
 var hint_button: Button
+## Static help lines: shown on the first journey board only.
+var howto_label: Label
+var map_note_label: Label
 var reduced_check: CheckButton
 var motion := Motion.new()
 
@@ -100,30 +103,61 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
-func _box(color: Color, shadow: bool = false) -> StyleBoxFlat:
+func _box(color: Color, shadow: bool = false, border: Color = Color.TRANSPARENT, border_width: int = 0) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = color
     box.set_corner_radius_all(12)
+    if border_width > 0:
+        box.border_color = border
+        box.set_border_width_all(border_width)
     if shadow:
         box.shadow_color = Color(0.0, 0.0, 0.0, 0.15)
         box.shadow_size = 3
         box.shadow_offset = Vector2(0, 2)
     return box
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: one filled primary action, outlined secondary actions, and quiet
+## text-only buttons for the island letters (ink) and navigation (muted, ink on hover).
+const STYLE_PRIMARY := "primary"
+const STYLE_SECONDARY := "secondary"
+const STYLE_QUIET := "quiet"
+const STYLE_NAV := "nav"
+
+func _button(message: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = message
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _box(ACCENT if primary else SURFACE_ALT, primary))
-    item.add_theme_stylebox_override("hover", _box(ACCENT_HOVER if primary else PALE_HOVER))
-    item.add_theme_stylebox_override("pressed", _box(ACCENT_PRESSED if primary else PALE_PRESSED))
-    item.add_theme_stylebox_override("disabled", _box(DISABLED_BG))
-    var text_color: Color = WHITE if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, text_color)
+    var normal := _box(Color.TRANSPARENT)
+    var hover := _box(PALE_HOVER)
+    var pressed := _box(PALE_PRESSED)
+    var disabled := _box(Color.TRANSPARENT)
+    var text_color: Color = INK
+    if style == STYLE_PRIMARY:
+        normal = _box(ACCENT, true)
+        hover = _box(ACCENT_HOVER, true)
+        pressed = _box(ACCENT_PRESSED, true)
+        disabled = _box(DISABLED_BG)
+        text_color = WHITE
+    elif style == STYLE_SECONDARY:
+        normal = _box(Color.TRANSPARENT, false, INK, 2)
+        hover = _box(PALE_HOVER, false, INK, 2)
+        pressed = _box(PALE_PRESSED, false, INK, 2)
+        disabled = _box(Color.TRANSPARENT, false, DISABLED_INK, 1)
+    elif style == STYLE_NAV:
+        text_color = INK_MUTED
+    item.add_theme_stylebox_override("normal", normal)
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", pressed)
+    item.add_theme_stylebox_override("disabled", disabled)
+    # Muted text moves to full ink on hover, pressed and focus (muted fails 4.5:1 on the pale fills).
+    var active_text: Color = WHITE if style == STYLE_PRIMARY else INK
+    item.add_theme_color_override("font_color", text_color)
+    item.add_theme_color_override("font_hover_color", active_text)
+    item.add_theme_color_override("font_pressed_color", active_text)
+    item.add_theme_color_override("font_focus_color", active_text)
     item.add_theme_color_override("font_disabled_color", DISABLED_INK)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
@@ -167,8 +201,6 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     board = HarborBoard.new()
     board.custom_minimum_size = Vector2(0, 340)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -180,13 +212,14 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges.", 16, INK_MUTED))
+    howto_label = _label("You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges.", 16, INK_MUTED)
+    column.add_child(howto_label)
     var island_grid := HFlowContainer.new()
     island_grid.add_theme_constant_override("h_separation", 8)
     island_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(island_grid)
     for i in range(8):
-        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
+        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i), STYLE_QUIET)
         item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
         island_buttons.append(item)
         island_grid.add_child(item)
@@ -194,17 +227,17 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart", _restart))
-    hint_button = _button("Hint", _hint)
+    hint_button = _button("Hint", _hint, STYLE_PRIMARY)
     hint_button.accessibility_description = "First press shows where to look. Press again to add one bridge."
     actions.add_child(hint_button)
     column.add_child(actions)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next harbor", _next, true)
+    prev_button = _button("Previous", _previous, STYLE_NAV)
+    next_button = _button("Next harbor", _next, STYLE_NAV)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
     column.add_child(daily_button)
     daily_label = _label("", 16)
@@ -220,8 +253,9 @@ func _build_ui() -> void:
     reduced_check.add_theme_color_override("font_hover_color", INK)
     reduced_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduced_check)
-    column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
+    column.add_child(_button("Copy this challenge", _share, STYLE_NAV))
+    map_note_label = _label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED)
+    column.add_child(map_note_label)
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -463,9 +497,16 @@ func _refresh() -> void:
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             goals.append(line)
-    badge_label.text = "  •  ".join(goals)
     var in_daily: bool = _in_daily()
-    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    var meta: Array[String] = []
+    if not in_daily:
+        meta.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
+    meta.append_array(goals)
+    chapter_label.text = "  •  ".join(meta)
+    # The help lines explain the controls once, on the first journey board only.
+    var first_board: bool = not in_daily and int(state["level"]) == 0
+    howto_label.visible = first_board
+    map_note_label.visible = first_board
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = daily_button.text
     daily_label.text = Daily.status_text(Daily.today())
@@ -511,7 +552,7 @@ func _save_reduced_motion(on: bool) -> bool:
         ProjectSettings.globalize_path(SETTINGS_PATH)) == OK
 
 func _share() -> void:
-    var message: String = TranslationServer.translate("Bridge Isles: solve harbor %d!") % (int(state["level"]) + 1)
+    var message: String = TranslationServer.translate("Bridge Isles: solve harbor %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

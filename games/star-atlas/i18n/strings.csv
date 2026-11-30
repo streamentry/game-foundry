@@ -55,7 +55,6 @@ Challenge text copied where clipboard access is allowed.,Challenge text copied w
 "%d stars, one per row, column and region. Beautiful.","%d stars, one per row, column and region. Beautiful."
 There are too many stars. Only %d are needed.,There are too many stars. Only %d are needed.
 "Check: no touching stars, or two in one row, column or region.","Check: no touching stars, or two in one row, column or region."
-%d of %d stars. Every lettered region needs exactly one.,%d of %d stars. Every lettered region needs exactly one.
 This star does not belong here. Tap it to change it.,This star does not belong here. Tap it to change it.
 A star belongs under this dot.,A star belongs under this dot.
 Every star is in place.,Every star is in place.

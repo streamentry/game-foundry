@@ -68,10 +68,12 @@ Text reflows; the screen scrolls vertically rather than shrinking type.
 - **Sea cell:** sea fill, no border, no glyph, two ripple lines (ripple token). Adjacent sea squares join into one body.
 - **Island cell:** surface_alt fill, ink "◆", 4 px shore rim (shore token) on each side that faces sea or an open square; no rim where the island continues.
 - **Board tray:** ink frame, 6 px, 14 px radius, soft shadow. The board is an object on the paper, not a grid of boxes.
-- **Primary button (Next bay, Copy challenge):** accent fill, white label, 12 px radius, 3 px shadow. Normal / hover (+8% lightness) / pressed (−12%, 1 px shadow) / focus (3 px accent ring) / disabled (faded sand, no shadow).
-- **Secondary button (Undo, Restart, Previous):** surface_alt fill, ink label. Same state set as primary.
+- **Primary button (Next bay, only after a solve):** accent fill, white label, 12 px radius, 3 px shadow. Normal / hover (+8% lightness) / pressed (−12%, 1 px shadow) / focus (3 px accent ring) / disabled (faded sand, no shadow).
+- **Secondary button (Undo, Restart, Hint):** one compact outline row: transparent fill, 2 px ink border, ink label, 12 px radius. Hover and pressed add an 8 % and 16 % ink veil; focus 3 px accent ring; disabled border `ink_muted`.
+- **Navigation (Previous, Next before a solve, Today's board, Copy this challenge):** quiet text style: no fill or border, `ink_muted` label, 54 px hit area, a faint ink veil on hover and press, focus ring.
+- **Layout order:** headline and the one rule paragraph; heading; one muted meta line (chapter and badge goal); the board; the progress line; the feedback line (blank when there is nothing to report); the help line on journey bay 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch; the navigation row; Today's board; Copy this challenge; the privacy line.
 - **Reduce-motion toggle:** CheckButton, "Reduce motion", 48 px tall, in the controls area.
-- **Status:** heading line, progress line, feedback line. Feedback is ink normally, error when a rule conflicts, success when solved. Conflicts also keep their text, so color is never the only cue.
+- **Status:** heading line, progress line, feedback line (blank when there is nothing to report; the rules are not restated here). Feedback is ink normally, error when a rule conflicts, success when solved. Conflicts also keep their text, so color is never the only cue.
 
 ## 6. States
 

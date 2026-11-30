@@ -28,6 +28,11 @@ static func _clues_in(puzzle: Dictionary, rect: Array) -> Array:
     return clues
 
 
+## How many numbers a rectangle covers. Zero means it is still only a candidate, not a broken rule.
+static func clue_total(puzzle: Dictionary, rect: Array) -> int:
+    return _clues_in(puzzle, rect).size()
+
+
 static func rect_from_corners(a: Vector2i, b: Vector2i) -> Array:
     return [mini(a.y, b.y), mini(a.x, b.x),
         abs(a.y - b.y) + 1, abs(a.x - b.x) + 1]
@@ -60,7 +65,7 @@ static func place(puzzle: Dictionary, placed: Array, rect: Array) -> Dictionary:
         return {"ok": false, "message": error}
     placed.append(rect.duplicate())
     if complete(puzzle, placed):
-        return {"ok": true, "message": _t("Garden complete! Every number has its rectangle.")}
+        return {"ok": true, "message": _t("Garden complete. Every number has its rectangle.")}
     return {"ok": true, "message": _t("A good rectangle. Find the next number.")}
 
 

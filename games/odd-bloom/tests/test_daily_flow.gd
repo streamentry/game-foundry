@@ -120,7 +120,7 @@ func _run() -> void:
     expect(Milestones.solved_count() == 1, "solving journey board one counts one board (%d)" % Milestones.solved_count())
     expect(scene.journey_label.text == "9 more boards to the First Ten badge.",
         "goal line reads 9 more after one solve (%s)" % scene.journey_label.text)
-    expect(scene.status.text.begins_with("You found it"), "journey solve shows the solve message")
+    expect(scene.status.text.begins_with("Found in"), "journey solve shows the solve message")
     expect(int(scene.state["unlocked"]) == 2, "journey board one unlocks board two")
     expect(Daily.is_solved(Daily.today()), "the daily record survives a journey solve")
 

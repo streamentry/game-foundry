@@ -71,11 +71,11 @@ func _run() -> void:
     root.add_child(scene)
     await _frames(4)
     expect(scene.chapter_label.visible, "chapter label shows on the journey")
-    expect(scene.chapter_label.text == Chapters.line(int(scene.state["level"]) + 1, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(int(scene.state["level"]) + 1, count)),
         "chapter label shows the journey puzzle's line")
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
-        "chapter label is hidden on today's board")
+    expect(not scene.chapter_label.text.contains("Chapter"),
+        "the chapter line is hidden on today's board")
     scene.daily_button.pressed.emit()
     scene.queue_free()
     await _frames(2)

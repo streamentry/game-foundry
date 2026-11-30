@@ -56,7 +56,6 @@ editable,editable
 Tap to change the mark. Fixed squares and number clues stay as they are.,Tap to change the mark. Fixed squares and number clues stay as they are.
 %d of %d cells decided,%d of %d cells decided
 consecutive,consecutive
-Every change can be undone.,Every change can be undone.
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 This square does not belong here. Tap it to change it.,This square does not belong here. Tap it to change it.
@@ -73,11 +72,10 @@ above it,above it
 below it,below it
 to its left,to its left
 to its right,to its right
-All numbered sight lines agree. The white area connects!,All numbered sight lines agree. The white area connects!
+All numbered sight lines agree. The white area connects.,All numbered sight lines agree. The white area connects.
 Two black squares touch along an edge.,Two black squares touch along an edge.
 All white squares must remain connected.,All white squares must remain connected.
 One numbered window sees the wrong white-square total.,One numbered window sees the wrong white-square total.
-"A clue counts the white squares it can see across and down, plus its own square.","A clue counts the white squares it can see across and down, plus its own square."
 Dawn Sill,Dawn Sill
 Morning Glass,Morning Glass
 Noon Frame,Noon Frame

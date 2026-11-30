@@ -58,9 +58,9 @@ digit %d,digit %d
 empty,empty
 Select this cell; the two crossing clues appear beneath the grid.,Select this cell; the two crossing clues appear beneath the grid.
 "Clue row %d, col %d: down %d, across %d","Clue row %d, col %d: down %d, across %d"
-All crossing sums agree. You solved this puzzle!,All crossing sums agree. You solved this puzzle!
+All crossing sums agree. The puzzle is solved.,All crossing sums agree. The puzzle is solved.
 Challenge text prepared. Clipboard access depends on browser permissions.,Challenge text prepared. Clipboard access depends on browser permissions.
-Kakuro Compass: solve crossing sums on board %d!,Kakuro Compass: solve crossing sums on board %d!
+Kakuro Compass: solve the crossing sums on board %d.,Kakuro Compass: solve the crossing sums on board %d.
 All crossing sums are correct.,All crossing sums are correct.
 A sum or repeated digit conflicts. Check the highlighted runs.,A sum or repeated digit conflicts. Check the highlighted runs.
 Every placed digit can still complete its local sums.,Every placed digit can still complete its local sums.

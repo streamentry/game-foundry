@@ -133,11 +133,11 @@ static func _t(text:String)->String:
 
 static func status(level:Dictionary,entries:Array)->String:
     var total:int=side(level)*side(level)
-    if complete(level,entries):return _t("All %d pipes form one connected route. Flow complete!")%total
+    if complete(level,entries):return _t("All %d pipes form one connected route. Flow complete.")%total
     var matches:int=0
     for p in range(total):
         if _local_good(level,entries,p):matches+=1
-    return _t("%d of %d pipe tiles have matching connections. Tap to rotate.")%[matches,total]
+    return _t("%d of %d pipe tiles have matching connections.")%[matches,total]
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

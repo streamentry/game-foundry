@@ -33,7 +33,9 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 QUIET SHOT  /  MAKE ONE GOOD DECISION,QUIET SHOT  /  MAKE ONE GOOD DECISION
 One shot. Clear them all.,One shot. Clear them all.
-Aim the ball through the round targets. Blue bars reflect it. No timer.,Aim the ball through the round targets. Blue bars reflect it. No timer.
+Aim the ball through the round targets.,Aim the ball through the round targets.
+Pale bars reflect it.,Pale bars reflect it.
+No timer.,No timer.
 Reduce motion,Reduce motion
 Rotate left,Rotate left
 Rotate right,Rotate right
@@ -48,7 +50,7 @@ Adjust & retry,Adjust & retry
 Next board,Next board
 Copy challenge,Copy challenge
 Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.,Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.
-"Ricochet puzzle with launch point, targets, and blue mirrors","Ricochet puzzle with launch point, targets, and blue mirrors"
+"Ricochet puzzle with launch point, targets, and pale mirrors","Ricochet puzzle with launch point, targets, and pale mirrors"
 "Tap or drag to aim. Use the angle buttons for fine aim, then press Fire.","Tap or drag to aim. Use the angle buttons for fine aim, then press Fire."
 Turn off board animations and the celebration burst. Game state is unchanged.,Turn off board animations and the celebration burst. Game state is unchanged.
 BOARD %d OF %d  •  %s,BOARD %d OF %d  •  %s
@@ -100,3 +102,7 @@ Previous,Previous
 The ball passed through every target.,The ball passed through every target.
 The ball bounced off 1 mirror and passed through every target.,The ball bounced off 1 mirror and passed through every target.
 The ball bounced off %d mirrors and passed through every target.,The ball bounced off %d mirrors and passed through every target.
+Left,Left
+Right,Right
+Rotate,Rotate
+Nudge,Nudge

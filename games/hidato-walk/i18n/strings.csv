@@ -58,10 +58,9 @@ Look around the %d: %d free squares touch %s. Tap Hint again to see it.,Look aro
 both %d and %d,both %d and %d
 "The %d goes in row %d, column %d.","The %d goes in row %d, column %d."
 Every number is in place.,Every number is in place.
-One continuous path from 1 to %d. Complete!,One continuous path from 1 to %d. Complete!
+One continuous path from 1 to %d. Complete.,One continuous path from 1 to %d. Complete.
 A number is repeated. Use each number once.,A number is repeated. Use each number once.
 "%d and %d must touch, including diagonally.","%d and %d must touch, including diagonally."
-Link each number to the next one. A step can go corner to corner.,Link each number to the next one. A step can go corner to corner.
 Morning Shore,Morning Shore
 Spring Orchard,Spring Orchard
 Willow River,Willow River
@@ -75,3 +74,4 @@ Evening Walk,Evening Walk
 Winter Pier,Winter Pier
 Frost Garden,Frost Garden
 Starlit Road,Starlit Road
+%d is already on the board.,%d is already on the board.

@@ -58,6 +58,7 @@ var chapter_label: Label
 var status_label: Label
 var progress_label: Label
 var info_label: Label
+var how_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
@@ -140,6 +141,36 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     item.pressed.connect(callback)
     return item
 
+## Secondary actions: paper fill, 2 px ink outline, ink text (the pen palette is the one filled group).
+func _outline(item: Button) -> void:
+    _style(item, PAPER, INK)
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = WHITE if mode == "hover" else (SOFT if mode == "pressed" else PAPER)
+        box.border_color = INK if mode != "disabled" else BORDER
+        box.set_border_width_all(2 if mode != "disabled" else 1)
+        box.set_corner_radius_all(RADIUS)
+        item.add_theme_stylebox_override(mode, box)
+
+## Navigation and copy: no fill, no border, muted ink text (4.5:1 or better on the paper colour), 54 px tall.
+func _quiet(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = Color(0, 0, 0, 0)
+        box.set_border_width_all(0)
+        box.set_corner_radius_all(RADIUS)
+        item.add_theme_stylebox_override(mode, box)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, MUTED)
+
+## Join the non-empty meta pieces (chapter, badges) with the header separator.
+func _join_meta(parts: Array) -> String:
+    var kept: PackedStringArray = []
+    for part in parts:
+        if str(part) != "":
+            kept.append(str(part))
+    return "  •  ".join(kept)
+
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
     item.add_theme_constant_override("separation", 8)
@@ -199,7 +230,8 @@ func _build_ui() -> void:
     column.add_child(status_label)
     info_label = _label("", 16, INK)
     column.add_child(info_label)
-    column.add_child(_label("Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Each pair's two matching numbers are fixed.", 16))
+    how_label = _label("Choose a pen, then tap squares to paint them.", 16, MUTED)
+    column.add_child(how_label)
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -207,15 +239,20 @@ func _build_ui() -> void:
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to paint one square.")
     actions.add_child(hint_button)
+    for item in actions.get_children():
+        _outline(item)
     column.add_child(actions)
     var nav := _row()
     prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    next_button = _button("Next puzzle", _next)
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    for item in nav.get_children():
+        _quiet(item)
     column.add_child(nav)
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    _quiet(daily_button)
     column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
@@ -230,7 +267,9 @@ func _build_ui() -> void:
     reduce_check.set_pressed_no_signal(reduced_motion)
     reduce_check.toggled.connect(set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_button("Copy this challenge", _share))
+    var share_button := _button("Copy this challenge", _share)
+    _quiet(share_button)
+    column.add_child(share_button)
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 ## Pen chips: one per pair, each labelled with its number so colour is never the only cue.
@@ -515,12 +554,20 @@ func _leave_daily() -> void:
     _load_level()
 
 ## Badges earned and the next goal, joined on one line under the heading.
+## Badges earned and the next goal. On a journey board they join the chapter line above the board;
+## on today's board the badge goal is the one meta line under the heading.
 func _refresh_badges() -> void:
     var parts: PackedStringArray = []
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    var badges: String = "  •  ".join(parts)
+    var journey: bool = not _in_daily()
+    chapter_label.visible = journey
+    chapter_label.text = _join_meta([Chapters.line(int(state["level"]), Factory.COUNT), badges]) if journey else ""
+    badge_label.visible = not journey
+    badge_label.text = badges
+    how_label.visible = journey and int(state["level"]) == 0
 
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
@@ -543,7 +590,7 @@ func _cell_look(index: int, value: int) -> Array:
     if value > 0 and _lookup_fixed(index):
         return [PEN_COLOURS[value - 1], PEN_COLOURS[value - 1], 40, WHITE]
     if value > 0:
-        return [Color(0, 0, 0, 0), Color(0, 0, 0, 0), RADIUS, INK]
+        return [WHITE, BORDER, RADIUS, INK]
     return [WHITE, BORDER, RADIUS, INK]
 
 ## One square's box: fill, border and corner radius, with the same look in every state
@@ -592,16 +639,18 @@ func _draw_routes(index: int) -> void:
         dirs.append(dir)
         starts.append(middle + dir * (side * 0.5 - 1.0) if fixed else middle)
         ends.append(middle + dir * reach)
-    if not fixed and not dirs.is_empty():
+    # Every painted square gets a round join at its centre, so a route reads as one line through the centres.
+    if not fixed:
         item.draw_circle(middle, width * 0.5, PEN_COLOURS[value - 1])
     for i in range(dirs.size()):
         item.draw_line(starts[i], ends[i], PEN_COLOURS[value - 1], width, true)
     if value % 2 == 0:
         # Hollow pens: a paper-coloured core along the same lines, drawn after the outer stroke.
-        if not fixed and not dirs.is_empty():
-            item.draw_circle(middle, width * 0.2, SOFT)
+        var core: Color = SOFT if fixed else WHITE   # the hollow core shows the tile under the route
+        if not fixed:
+            item.draw_circle(middle, width * 0.2, core)
         for i in range(dirs.size()):
-            item.draw_line(starts[i], ends[i], SOFT, width * 0.4, true)
+            item.draw_line(starts[i], ends[i], core, width * 0.4, true)
 
 func _refresh() -> void:
     var n: int = int(level["size"])
@@ -610,8 +659,6 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
     _refresh_badges()
     _refresh_daily()
     var filled: int = 0

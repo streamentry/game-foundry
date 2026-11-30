@@ -39,7 +39,7 @@ Contrast (WCAG 2.x, computed):
 - `focus` on `bg` 10.67:1
 
 State is never color-only. Route completion is stated in words ("All N pipes form one
-connected route. Flow complete!"), each tile shows its shape name (END, LINE, BEND) and its
+connected route. Flow complete."), each tile shows its shape name (END, LINE, BEND) and its
 orientation glyph, and the active tile has a 3 px border as well as a tint.
 
 ## 2. Typography scale (Godot default face, px)
@@ -71,10 +71,12 @@ for this research build, not a brand face.
 - **Board cell (pipe tile):** `surface` fill, 1 px `#C9BE9F` border, 12 px corner radius, soft
   2–3 px shadow. END cells use `surface_alt`. Hover lightens the fill by 4 %; pressed darkens it
   by 6 % and draws the 3 px `accent` border; focus draws the 3 px `focus` ring.
-- **Primary button (Next):** `accent` fill, `accent_ink` text. Normal, hover (+4 % light), pressed
-  (−6 % dark), focus (3 px ring), disabled (text `ink_muted`, fill `surface_alt`, no shadow).
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text,
-  same state set.
+- **Button weights.** One filled action at most; the board is the main action until a route is solved.
+  - **Primary (Next, only once the route is solved):** `accent` fill, `accent_ink` text. Normal, hover (+4 % light), pressed
+    (−6 % dark), focus (3 px ring), disabled falls back to the quiet style.
+  - **Outline (Undo, Hint, Restart):** `surface` fill, 2 px `ink` border, `ink` text. Hover `surface_alt`; pressed `surface_alt` with a 3 px `accent` border.
+  - **Quiet text (Previous, Next before the solve, Today's board, Copy challenge):** no fill, no border, `ink_muted` text (5.95:1 on `bg`). Hover fill `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, then the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line shows on the first journey board only. The status line under the board gives the progress count and any solve or error message, without repeating the rule.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, in the controls
   area below the Undo/Restart row. Its state is saved in `user://settings.json`.
 - **Panel / status banner:** status text is plain body text in `ink`; success state adds the

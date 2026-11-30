@@ -23,7 +23,7 @@ its four squares in reading order. The seal is the only celebratory cue until th
 
 Taken from the icon: navy ground `#242949`, slate tiles `#4D547F`, gold dots `#EABB3A`. The screen is a
 dark navy board room: slate tiles carry cream numbers, givens are a lighter tile with a heavy navy frame
-and a bold numeral, and the dots are gold, hollow for "consecutive" and filled for "double".
+and a bold numeral, and the dots are gold: a hollow ring ("hollow dot", consecutive) or a solid disc ("solid dot", double). The words match the drawing.
 
 | Token | Hex | Use |
 | --- | --- | --- |
@@ -78,23 +78,26 @@ No font file is shipped: the title and givens use system faces through `SystemFo
 - **Board cell (editable):** `tile` fill, 1 px `tile_edge` border, radius 10, cream numeral. Selected: 3 px
   `accent` border and a 4 px soft shadow.
 - **Given cell:** `given` fill, 3 px `navy` frame, bold numeral in `navy`; disabled, not tappable.
-- **Keypad (1–4):** primary style, 54 px. Erase and Restart use secondary style.
+- **Keypad (1–4):** the one filled group (primary style), 54 px.
+- **Secondary buttons (Undo, Erase, Restart, Hint):** outline, transparent `navy` fill, 2 px `ink` border, `ink` text, radius 12, in a 2 x 2 group (one row fails the 30 % longer-text check on 390 pt). Hover `tile` fill; disabled: `ink_muted` border and text, dimmed.
+- **Quiet navigation (Previous, Next puzzle, Today's board, Copy this challenge):** no fill, no border, `ink_muted` text (`ink` on hover and pressed, because muted falls to about 4:1 on the tile fill), 54 px tall.
 - **Primary button:** `accent` fill, `accent_ink` text, radius 12, shadow 4 px at 25 % `ink`.
   - normal: `accent`; hover: `accent` darkened 6 %; pressed: darkened 12 %, shadow 0;
   - focus: 3 px `focus` ring; disabled: `accent` at 40 % alpha (text stays readable).
-- **Secondary button:** `tile` fill, `ink` text, radius 12. Same state pattern with
-  lightened/darkened fills.
+- **Pressed secondary:** `tile` darkened 15 %, `ink` text (7:1+).
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, in the
   controls area under the action row.
 - **Panels:** no cards; the layout stays on `navy`.
-- **Status banner:** single 15 px line under the board; text carries the meaning.
+- **Status banner:** single 15 px line under the board; text carries the meaning. Empty while all is well: the progress count and the inspector (the dots on the selected square) carry the cell-specific note.
+- **Meta line (one line, muted):** the chapter, then badges and the next goal. Journey boards only show the chapter.
+- **Help text:** the rule paragraph under the headline states the rules once, including "an edge without a dot has no rule"; no separate help line.
 
 ## 6. States
 
 - **Idle:** no selection; first editable cell is selected at load.
 - **Selected:** accent border 3 px + shadow; inspector names the dots touching the square.
-- **Related / peer:** dot-neighbour squares get the screen-reader description only (no colour change). The one-line inspector describes the selected square, e.g. "This square has a white dot to its left."; an empty square shows no mark.
-- **Conflict:** the placed cell shakes; status line "Repeated number or broken W/B dot rule."
+- **Related / peer:** dot-neighbour squares get the screen-reader description only (no colour change). The one-line inspector describes the selected square, e.g. "This square has a hollow dot to its left."; an empty square shows no mark.
+- **Conflict:** the placed cell shakes; status line "Repeated number or broken dot rule."
 - **Completed group:** a full valid row or column is "sealed" (gold wave, status says "sealed").
 - **Solved:** all groups sealed, grid celebration, status "Solved.".
 

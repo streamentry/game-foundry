@@ -20,7 +20,7 @@ A calm, offline picture-cross: you work out a small picture from its row and col
            "n/10 clue lines match" (n/12 on 6x6) updates
       |
       v
- solve: every line matches -> "Picture revealed!", burst, then the streak
+ solve: every line matches -> "Picture revealed.", burst, then the streak
            (Today's board) or badge line (journey)
       |
       v
@@ -52,7 +52,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | `accent_ink` | `#FFFFFF` | Text on accent |
 | `ink` (rules) | `#27343D` | Heavy rule on the board frame and every fifth line (3 px, drawn in the gap) |
 | `border` at 16 % | `#6F7A83` | Basket-weave linen texture on empty and crossed squares (drawn, 1 px threads) |
-| `success` | `#2F6B5A` | Completed-status text and border (with the words "Picture revealed!") |
+| `success` | `#2F6B5A` | Completed-status text and border (with the words "Picture revealed.") |
 | `error` | `#A32A2A` | Rejected-input text (with words); none fires in normal play |
 | `focus` | `#2B5F8C` | 3 px focus ring on every control and square |
 | `border` | `#6F7A83` | Square and button outlines |
@@ -66,7 +66,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 - `ink_muted` on `surface_alt`: 4.51:1 (pass, the lowest text pair).
 - `focus` on `surface`: 6.52:1; `border` on `surface`: 4.25:1 (non-text boundary, above 3:1).
 
-**State is never color-only.** Filled = a solid accent fill with no glyph (the fill is the mark); crossed = a drawn × on the linen square; unknown = plain linen with no mark; completed line = numbers plus words "n/10 clue lines match" (n/12 on 6×6); solved = "Picture revealed!" text in `success`. Focus is a ring, not a tint.
+**State is never color-only.** Filled = a solid accent fill with no glyph (the fill is the mark); crossed = a drawn × on the linen square; unknown = plain linen with no mark; completed line = numbers plus words "n/10 clue lines match" (n/12 on 6×6); solved = "Picture revealed." text in `success`. Focus is a ring, not a tint.
 
 ## 3. Typography scale (px, default fallback face, regular weight)
 
@@ -96,10 +96,13 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 - **Board square:** 55 px (5×5) or 48 px (6×6), radius 12, `surface` fill with a basket-weave texture, 1 px `border`. Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: solid `accent` fill, no glyph. Crossed: `surface` with a drawn `ink_muted` ×, inset 15 px, 2 px stroke.
 - **Board frame and blocks:** a 3 px `ink` rule runs along the board's outer edge and after every fifth line (rows and columns 5, 10, …), drawn in the 4 px gap by `scripts/square_art.gd`. On 5×5 the rules form the frame; on 6×6 one extra rule divides the board into blocks of five.
 - **Clue cell:** `surface_alt`, radius 10, no pointer response (disabled), `ink` 15 px numbers.
-- **Primary button (Next, Copy challenge when primary):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring; disabled `surface_alt` with `ink_muted` label.
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, 1 px `border`, radius 12, shadow as above. Hover +6 % light; pressed −8 %; focus ring; disabled `bg` with `ink_muted` label and no shadow.
+- **Primary button (Next, only after a solve):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring. Until the board is solved the board itself is the primary group and no control is filled.
+- **Secondary (outline) buttons (Undo, Restart, Hint):** `bg` paper fill, 2 px `ink` border, `ink` label, radius 12, no shadow. Hover `surface`; pressed `surface_alt`; disabled 1 px `border` with `ink_muted` label; focus ring.
+- **Quiet buttons (Previous, Next before a solve, Today's board, Copy challenge):** no fill, no border, `ink_muted` label (5.2:1 on `bg`), 54 px min height; focus ring.
 - **Reduce motion row:** `CheckButton`, 17 px `ink` label, 48 px min height, focus ring.
-- **Status banner:** the status label under the progress line. Text is `ink`; when all clue lines match it becomes `success` and says "Picture revealed!". Text always carries the meaning.
+- **Status banner:** the status label under the progress line. Text is `ink` and shows the count only ("n of m clue lines match."); when all clue lines match it becomes `success` and says "Picture revealed.". Text always carries the meaning.
+- **Help line:** "Tap a square: filled → crossed empty → unknown." in `ink_muted`, shown on the first journey board only.
+- **Meta line:** one muted 16 px line under the heading: chapter and badge goal together on a journey board ("Chapter 1 of 10 · Dawn Terrace  •  10 more boards to the First Ten badge."); the badge goal alone on today's board.
 - **Panels:** no card chrome in the game; the board sits directly on `bg`. Its linen texture and heavy frame make it read as a canvas, not a table.
 
 ## 6. States
@@ -109,7 +112,7 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 - **Related / peer:** the clue lines the square belongs to are not highlighted; the count text is the peer signal.
 - **Conflict:** none in normal play. The game accepts any mark and checks constraints only when counts change, so there is nothing to flag. A rejected input (out-of-range value) would shake the square and use `error` text.
 - **Completed line:** line-lock sweep once; the line's clue numbers are unchanged; the count text increments.
-- **Solved:** all clue lines match and no square is unknown. Status turns `success` with "Picture revealed!"; celebrate burst, then the sweep wave over all squares in reading order.
+- **Solved:** all clue lines match and no square is unknown. Status turns `success` with "Picture revealed."; celebrate burst, then the sweep wave over all squares in reading order.
 
 ## 7. Motion system
 
@@ -131,7 +134,7 @@ Level change never waits on animation: the new puzzle is applied first, then `sl
 
 ## 8. Reduced motion
 
-A visible `CheckButton` "Reduce motion" in the control area persists to `user://settings.json` as `{"reduced_motion": bool}`. When on, every motion call applies its final state synchronously: no tweens, no slide, no stagger, no sweep glow, and no celebration burst. Completion is still shown by the words "Picture revealed!" and the count. Nothing flashes at any setting.
+A visible `CheckButton` "Reduce motion" in the control area persists to `user://settings.json` as `{"reduced_motion": bool}`. When on, every motion call applies its final state synchronously: no tweens, no slide, no stagger, no sweep glow, and no celebration burst. Completion is still shown by the words "Picture revealed." and the count. Nothing flashes at any setting.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
@@ -139,14 +142,14 @@ A visible `CheckButton` "Reduce motion" in the control area persists to `user://
 - **Sound:** none.
 - **Accessibility checklist:** every square has an `accessibility_name` with row, column and state in words ("filled", "crossed empty", "unknown"); all controls have focus rings; touch targets ≥48 px; type ≥16 px outside clue numbers; text pairs ≥4.5:1; no color-only state; Reduce motion present. Still required on real devices: VoiceOver/TalkBack traversal, 200% text, and a 40+ tester session.
 - **Icon:** keep the icon as-is (coral tiles, cream card, slate ground). The palette above is its in-game counterpart; do not change the icon files.
-- **Screenshots (store, later):** initial board with clue headers; a legal intermediate state with crossed squares; a line-locked state showing the count; the solved state with "Picture revealed!".
+- **Screenshots (store, later):** initial board with clue headers; a legal intermediate state with crossed squares; a line-locked state showing the count; the solved state with "Picture revealed.".
 
 ## 10. QA checklist
 
 1. Tap, pop and press behave on every square; a line lock fires once per line and never on untap.
 2. Reduce motion on: taps, Next, Previous and Restart produce no tween (`Motion.running` is 0 right after a tap).
 3. Reduce motion off: a tap starts motion and the square returns to rest within 0.6 s.
-4. Solved state shows "Picture revealed!" in text with `success`, in both motion settings.
+4. Solved state shows "Picture revealed." in text with `success`, in both motion settings.
 5. At 414×896, no clipped clue numbers or buttons; scroll reaches the footer.
 6. Focus ring visible on every button and square when navigated by keyboard.
 7. Every text pair in section 2 still meets its ratio after any color change (recompute).

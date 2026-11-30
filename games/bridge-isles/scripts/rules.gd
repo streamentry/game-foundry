@@ -141,7 +141,8 @@ static func status(level: Dictionary, entries: Array) -> String:
     for i in range(degrees.size()):
         if int(degrees[i]) > int(level["clues"][i]):
             return str(TranslationServer.translate("Island %s has too many bridges.")) % char(65 + i)
-    return str(TranslationServer.translate("Tap two aligned islands. Keep every island connected."))
+    # Nothing wrong: the rules are already on screen and the count is on the progress line.
+    return ""
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

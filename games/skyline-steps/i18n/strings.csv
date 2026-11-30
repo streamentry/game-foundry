@@ -89,7 +89,7 @@ right,right
 "Look at %s: the tallest building must stand first, so this one is %d.","Look at %s: the tallest building must stand first, so this one is %d."
 "Look at %s: the tallest building must stand first, so %d cannot go here.","Look at %s: the tallest building must stand first, so %d cannot go here."
 Look at %s: the first square can hold at most %d.,Look at %s: the first square can hold at most %d.
-Every height and visible skyline matches. Complete!,Every height and visible skyline matches. Complete!
+Every height and visible skyline matches. Complete.,Every height and visible skyline matches. Complete.
 "Each row and column must contain 1, 2, 3, 4 exactly once.","Each row and column must contain 1, 2, 3, 4 exactly once."
 A complete row or column does not match its skyline clue.,A complete row or column does not match its skyline clue.
-Taller towers hide shorter ones. Blank edge clues are unused.,Taller towers hide shorter ones. Blank edge clues are unused.
+Blank edge clues are unused.,Blank edge clues are unused.

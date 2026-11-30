@@ -75,10 +75,10 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return str(TranslationServer.translate("All three original words discovered. Well done!"))
+    if complete(level,entries):return str(TranslationServer.translate("All three original words discovered. Well done."))
     var done:int=0
     for v in entries:done+=int(v)
-    return str(TranslationServer.translate("%d of %d words found. Tap a start letter and end letter.")) %[done,entries.size()]
+    return str(TranslationServer.translate("%d of %d words found.")) %[done,entries.size()]
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     # Count route matching is verified separately; each word appears once.

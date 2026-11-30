@@ -15,8 +15,9 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `bg` | `#0E1638` | Sky base; background gradient runs `#1E2A5E` (top) to `#0A0F2C` (bottom) |
 | `surface` | `#1C2A5C` | Board cells (region tints vary slightly around this value) |
 | `surface_alt` | `#26366B` | Secondary buttons, cell hover |
+| `surface_hover` | `#30437F` | Hover fill of secondary buttons |
 | `ink` | `#F4F1E6` | Headline, body, status, labels (warm white, not pure white) |
-| `ink_muted` | `#B9C2E0` | Helper text, the one region letter per region, dots |
+| `ink_muted` | `#B9C2E0` | Helper text, meta line, navigation text, secondary outlines, dots |
 | `accent` | `#F5D27A` | Pale-gold stars, region outlines, primary button fill, kicker |
 | `accent_ink` | `#0A0F2C` | Text on gold buttons |
 | `success` | `#9FE3B5` | Solved status text (always with the word "stars") |
@@ -45,7 +46,7 @@ Region tints for cells (subtle, all close to `surface`), cycled by region letter
 | Heading (`ROUND n OF N`, N = board count) | system sans | 16 | semibold |
 | Status / progress | system sans | 15 | semibold |
 | Buttons | system sans | 16 | semibold |
-| Cell region letter (one per region) | system sans | 16 | regular, `ink_muted` |
+| Cell region letter (one per region) | system sans | 18 | regular, `ink` (top-left of the region's first square) |
 | Helper / footer | system sans | 13 | regular |
 
 Scale is set with theme overrides on the existing nodes. Text reflows; it never clips at 414 px width.
@@ -61,9 +62,12 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 
 - **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored). The region letter (16 px, never smaller) is printed once per region, in the top-left corner of that region's first square in reading order (`_region_letter` in `scripts/main.gd`); no other square carries a letter. Each cell's accessibility name still states its region letter.
 - **Star mark:** five-point polygon, outer radius 0.32 of the cell, inner radius 0.42 of outer, fill `accent`. Dot: circle radius 6 px in `ink_muted`.
-- **Region outlines:** one overlay drawn above the cells. Regions are told apart by these borders and by the subtle tint, so they stay distinct in grayscale. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge.
-- **Primary button** ("Next puzzle"): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
-- **Secondary button** (Undo, Restart, Previous, Copy challenge): fill `surface_alt`, text `ink`; hover `#30437F`; pressed `#16214A`; focus ring; disabled = 40 % opacity.
+- **Region outlines:** one overlay drawn above the cells. Regions are told apart by these borders and by the subtle tint, so they stay distinct in grayscale. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge. Walls run through the gaps between cells and reach half a gap plus half the line width past each corner, so walls meet and close at every corner with no notch.
+- **Primary button** ("Next puzzle", only once the round is solved): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
+- **Secondary button** (Undo, Restart, Hint, Copy challenge): no fill at rest, a 2 px `ink_muted` outline, text `ink`; hover fills `surface_alt`; pressed `#16214A`; focus ring; disabled = `ink_muted` outline at 50 % and text at 45 %.
+- **Navigation** (Previous, Next puzzle, Today's board): a quiet text row in a wrapping container, no fill or border, `ink_muted` text; disabled = `ink_muted` at 50 %, no fill. Next takes the primary style only after a solve.
+- **Layout order:** headline and rules once; progress count ("N of M stars placed") and one status line that is empty while nothing is wrong; the board (the main action, so no filled button before a solve); the outline action row; the navigation row; today's status; Reduce motion; Copy challenge.
+- **Meta line:** one muted line under the headline: "Chapter 1 of 10 · name  •  badge goal" (journey) or the badge goal alone (today's board).
 - **Toggle:** "Reduce motion" `CheckButton` in the controls area, 48 px tall, text `ink`.
 - **Panel / status banner:** status text line under the board; no filled box, so it does not compete with the sky.
 

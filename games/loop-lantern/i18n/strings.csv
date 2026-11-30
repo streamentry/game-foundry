@@ -50,7 +50,7 @@ A 0 means no sides. A blank square has no clue. A loop must be one connected cir
 "Loop drawing with %d squares and marked edges. Choose a square, then a side.","Loop drawing with %d squares and marked edges. Choose a square, then a side."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 LOOP %d OF %d  •  %s,LOOP %d OF %d  •  %s
-Loop Lantern: complete loop %d!,Loop Lantern: complete loop %d!
+Loop Lantern: complete loop %d.,Loop Lantern: complete loop %d.
 Challenge text prepared where clipboard access is allowed.,Challenge text prepared where clipboard access is allowed.
 This side is not part of the loop. Tap it to erase it.,This side is not part of the loop. Tap it to erase it.
 Every side of the loop is in place.,Every side of the loop is in place.
@@ -67,7 +67,6 @@ left,left
 "One closed loop, every visible clue satisfied.","One closed loop, every visible clue satisfied."
 A square has more sides than its clue allows.,A square has more sides than its clue allows.
 The line branches. A loop cannot branch.,The line branches. A loop cannot branch.
-"Select a square, then tap a side to draw or erase it.","Select a square, then tap a side to draw or erase it."
 Lamplit Lane,Lamplit Lane
 Dusk Path,Dusk Path
 Hedge Gate,Hedge Gate

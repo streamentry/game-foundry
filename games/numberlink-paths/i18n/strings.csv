@@ -58,7 +58,6 @@ Tap to paint with the selected pen; tap again with the same pen to clear,Tap to 
 %d of %d cells decided,%d of %d cells decided
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
-Join each pair with one route. Cover every square without branches.,Join each pair with one route. Cover every square without branches.
 Pen %d does not belong on this square. Select pen %d and tap it to clear it.,Pen %d does not belong on this square. Select pen %d and tap it to clear it.
 Every square is painted. The puzzle is solved.,Every square is painted. The puzzle is solved.
 Look at pen %d: from %s the path can only go %s. Tap Hint again to see it.,Look at pen %d: from %s the path can only go %s. Tap Hint again to see it.
@@ -80,7 +79,7 @@ Harbor Route,Harbor Route
 Stone Stile,Stone Stile
 Moonlit Track,Moonlit Track
 Long Way Home,Long Way Home
-"Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Each pair's two matching numbers are fixed.","Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Each pair's two matching numbers are fixed."
+"Choose a pen, then tap squares to paint them.","Choose a pen, then tap squares to paint them."
 "Fixed number, cannot change","Fixed number, cannot change"
 "All %d pairs joined, every square covered.","All %d pairs joined, every square covered."
 A route branches or loops back into a matching number. Clear a square.,A route branches or loops back into a matching number. Clear a square.

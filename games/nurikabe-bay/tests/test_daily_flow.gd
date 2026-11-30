@@ -130,7 +130,7 @@ func _run() -> void:
     expect(Rules.complete(app.level, app.state["entries"]), "journey level 1 is solved")
     expect(Milestones.solved_count() == 1, "solved_count becomes 1")
     expect(app.badge_label.text == "9 more boards to the First Ten badge.", "next goal reads 9 more boards")
-    expect(app.badge_label.visible, "badge label is visible after a solve")
+    expect(app.chapter_label.visible and app.chapter_label.text.ends_with("9 more boards to the First Ten badge."), "the badge goal shows at the end of the meta line after a solve")
     expect(Progress.load_saved()["unlocked"] == 2, "solving a journey board unlocks the next one")
     expect(not app.next_button.disabled, "Next is enabled after a journey solve")
 

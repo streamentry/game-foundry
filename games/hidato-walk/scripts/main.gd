@@ -63,7 +63,6 @@ var motion := Motion.new()
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
-var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 
@@ -168,17 +167,25 @@ func _style_button(item: Button, background: Color, foreground: Color, border_wi
     item.add_theme_color_override("font_focus_color", foreground)
     item.add_theme_color_override("font_disabled_color", off_fg)
 
-func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: the number pad is the one filled group; Undo, Erase, Restart and Hint
+## are outlined secondary buttons; navigation and utility buttons are quiet text.
+const STYLE_PRIMARY := "primary"
+const STYLE_SECONDARY := "secondary"
+const STYLE_NAV := "nav"
+
+func _button(text_value: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var button := Button.new()
     button.text = text_value
     button.accessibility_name = tr(text_value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 17)
-    if primary:
+    if style == STYLE_PRIMARY:
         _style_button(button, ACCENT, ACCENT_INK, 1, DISABLED_BG, INK_MUTED)
+    elif style == STYLE_NAV:
+        _style_button(button, Color(0, 0, 0, 0), INK_MUTED, 0, Color(0, 0, 0, 0), INK_MUTED)
     else:
-        _style_button(button, SURFACE_ALT, INK, 1, DISABLED_BG, INK_MUTED)
+        _style_button(button, SURFACE, INK, 2, DISABLED_BG, INK_MUTED)
     button.pressed.connect(callback)
     return button
 
@@ -215,10 +222,9 @@ func _build_ui() -> void:
     column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
+    # One muted meta line: chapter, then the badge and next-goal text.
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16)
-    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -243,24 +249,26 @@ func _build_ui() -> void:
     pad.add_theme_constant_override("h_separation", 7)
     pad.add_theme_constant_override("v_separation", 7)
     column.add_child(pad)
-    var actions := _row()
+    # Four secondary buttons in a 2 x 2 group: a single row cannot hold them at Larger text on a 390 pt phone.
+    var actions := GridContainer.new()
+    actions.columns = 2
+    actions.add_theme_constant_override("h_separation", 8)
+    actions.add_theme_constant_override("v_separation", 8)
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
-    column.add_child(actions)
-    var hints := _row()
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
-    hints.add_child(hint_button)
-    column.add_child(hints)
+    actions.add_child(hint_button)
+    column.add_child(actions)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _button("Previous", _previous, STYLE_NAV)
+    next_button = _button("Next puzzle", _next, STYLE_NAV)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
@@ -278,7 +286,7 @@ func _build_ui() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button("Copy this challenge", _share, STYLE_NAV))
     footnote = _label("", 16)
     column.add_child(footnote)
 
@@ -329,7 +337,7 @@ func _load_level() -> void:
         pad.remove_child(child)
         child.queue_free()
     for digit in range(1, total + 1):
-        pad.add_child(_button(str(digit), _enter.bind(digit)))
+        pad.add_child(_button(str(digit), _enter.bind(digit), STYLE_PRIMARY))
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
     footnote.text = tr("A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance.") % total
     for index in range(total):
@@ -495,9 +503,10 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    _refresh_badges()
     _refresh_daily()
     _refresh_chapter()
+    # The how-to footnote explains the rules once, on the first journey board only.
+    footnote.visible = not _in_daily() and int(state["level"]) == 0
     var solved: bool = Rules.complete(level, state["entries"])
     var side: int = Rules.side(level)
     var total: int = side * side
@@ -532,6 +541,16 @@ func _refresh() -> void:
     for cell in cells:
         (cell as Button).queue_redraw()
     progress_label.text = tr("%d of %d squares filled") % [filled, total]
+    # Each number appears once in Hidato: a pad key is disabled while its number is on the board.
+    # Keys keep their places; Erase or Undo on the cell that holds the number frees it again.
+    var placed: Dictionary = {}
+    for id in range(total):
+        if int(state["entries"][id]) > 0:
+            placed[int(state["entries"][id])] = true
+    for digit in range(1, total + 1):
+        var key: Button = pad.get_child(digit - 1)
+        key.disabled = placed.has(digit)
+        key.accessibility_description = tr("%d is already on the board.") % digit if placed.has(digit) else ""
     var message: String = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
         message += " " + HintLog.solved_note(_level_key())
@@ -608,21 +627,16 @@ func _restore_daily() -> void:
     if int(saved["level"]) == int(state["level"]):
         state["entries"] = saved["entries"]
 
+## The meta line: the chapter (journey boards only), then badges earned and the next goal.
 func _refresh_chapter() -> void:
-    if _in_daily():
-        chapter_label.text = ""
-        chapter_label.visible = false
-    else:
-        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
-        chapter_label.visible = true
-
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
-    var parts: PackedStringArray = []
+    var parts: Array[String] = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = true
 
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"

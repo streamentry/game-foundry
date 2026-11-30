@@ -93,11 +93,11 @@ func _run() -> void:
     # On the real scene: the journey round shows the line; today's board hides it.
     var scene: Node = await _open_scene()
     expect(scene.chapter_label.visible, "the chapter label shows on a journey round")
-    expect(scene.chapter_label.text == Chapters.line(1, count),
-        "the journey round's chapter label matches Chapters.line (got \"%s\")" % scene.chapter_label.text)
+    expect(scene.chapter_label.text.begins_with(Chapters.line(1, count)),
+        "the journey round's chapter line comes first in the meta line (got \"%s\")" % scene.chapter_label.text)
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
-        "the chapter label is hidden while today's board is open")
+    expect(scene.chapter_label.text.find("Chapter") == -1,
+        "the chapter part is hidden while today's board is open")
     scene.daily_button.pressed.emit()
     expect(scene.chapter_label.visible, "the chapter label returns with the journey")
 

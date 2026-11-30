@@ -184,6 +184,59 @@ func _row() -> HBoxContainer:
     return value
 
 
+## Secondary actions: paper fill, 2 px ink outline, ink text.
+func _outline(item: Button) -> void:
+    _set_look(item, SURFACE, PALE, PALE_HOVER, 1, INK, INK)
+    var disabled := StyleBoxFlat.new()
+    disabled.bg_color = PAPER
+    disabled.set_border_width_all(1)
+    disabled.border_color = MUTED
+    disabled.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("disabled", disabled)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+## Navigation and copy: no fill, no border, muted ink text (6.8:1 on the paper colour); ink on hover and press.
+func _quiet(item: Button) -> void:
+    _set_look(item, Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, MUTED, INK)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+## The one filled action (Next blooms once the flower is found).
+func _primary(item: Button) -> void:
+    _set_look(item, ACCENT, ACCENT_HOVER, ACCENT_HOVER, 0, WHITE, WHITE)
+    var raised := StyleBoxFlat.new()
+    raised.bg_color = ACCENT
+    raised.set_corner_radius_all(14)
+    raised.content_margin_left = 7
+    raised.content_margin_right = 7
+    raised.shadow_color = Color(ACCENT, 0.2)
+    raised.shadow_size = 4
+    raised.shadow_offset = Vector2(0, 2)
+    item.add_theme_stylebox_override("normal", raised)
+
+## Shared writer for the three looks above: fill per state, border width and colour, font colours.
+func _set_look(item: Button, fill: Color, hover: Color, pressed: Color, border_width: int, ink: Color, hover_ink: Color) -> void:
+    var edge: Color = INK if border_width > 0 else Color(0, 0, 0, 0)
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = {"normal": fill, "hover": hover, "pressed": pressed, "disabled": fill}[mode]
+        box.border_color = edge
+        box.set_border_width_all(border_width)
+        box.set_corner_radius_all(14)
+        box.content_margin_left = 7
+        box.content_margin_right = 7
+        item.add_theme_stylebox_override(mode, box)
+    for mode in ["font_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, ink)
+    item.add_theme_color_override("font_hover_color", hover_ink)
+
+## Join the non-empty meta pieces (chapter, badges) with the header separator.
+func _join_meta(parts: Array) -> String:
+    var kept: PackedStringArray = []
+    for part in parts:
+        if str(part) != "":
+            kept.append(str(part))
+    return "  •  ".join(kept)
+
 func _build_view() -> void:
     var background := ColorRect.new()
     background.color = PAPER
@@ -235,28 +288,47 @@ func _build_view() -> void:
     status = _label("", 16, MUTED, true)
     column.add_child(status)
 
+    # This board's secondary actions: one outline row. The bloom grid is the primary group.
+    var play_row := HFlowContainer.new()   # wraps onto a second line at Larger text
+    play_row.add_theme_constant_override("h_separation", 9)
+    play_row.add_theme_constant_override("v_separation", 9)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look, or the wrong choice. Press again to choose the odd flower.")
-    column.add_child(hint_button)
+    _outline(hint_button)
+    play_row.add_child(hint_button)
+    retry_button = _button("Try this pattern again", _restart)
+    _outline(retry_button)
+    play_row.add_child(retry_button)
+    # Two equal halves of the content width (9 pt gap), so the pair reads as one row until Larger text wraps it.
+    var half: float = minf(floorf((get_viewport_rect().size.x - 36.0 - 9.0) / 2.0), 240.0)
+    for item in play_row.get_children():
+        item.size_flags_horizontal = Control.SIZE_FILL
+        item.custom_minimum_size = Vector2(half, 54)
+    column.add_child(play_row)
 
+    # Next is the primary action once the flower is found; until then it is a quiet text button.
     var navigation := _row()
     prev_button = _button("Previous", _previous)
-    next_button = _button("Next blooms", _next, true)
+    next_button = _button("Next blooms", _next)
+    _quiet(prev_button)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    var modes := _row()
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_status = _label("", 16, MUTED)
-    column.add_child(daily_status)
+    _quiet(daily_button)
+    modes.add_child(daily_button)
     practice_button = _button("Practice", _toggle_practice)
     practice_button.accessibility_description = tr("Endless rounds from the same rules. Does not change your progress.")
-    column.add_child(practice_button)
-
-    retry_button = _button("Try this pattern again", _restart)
-    column.add_child(retry_button)
-    column.add_child(_button("Copy this challenge", _share))
+    _quiet(practice_button)
+    modes.add_child(practice_button)
+    column.add_child(modes)
+    daily_status = _label("", 16, MUTED)
+    column.add_child(daily_status)
+    var share_button := _button("Copy this challenge", _share)
+    _quiet(share_button)
+    column.add_child(share_button)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -311,6 +383,12 @@ func _make_board() -> Dictionary:
     return Factory.make(int(_play()["round"]))
 
 
+## Card side for a board's column count: the grid fills the content width (the phone width less
+## the 18 pt margins) with 7 pt gaps, capped at 120 pt so a 3-column board stays a calm size.
+func _card_side(columns: int) -> int:
+    var width: float = minf(get_viewport_rect().size.x, 480.0) - 36.0
+    return clampi(int((width - 7.0 * float(columns - 1)) / float(columns)), 60, 120)
+
 func _load_round(direction: int = 0) -> void:
     board = _make_board()
     HintLog.reset_pending()
@@ -320,7 +398,7 @@ func _load_round(direction: int = 0) -> void:
         child.queue_free()
     cards.clear()
     card_grid.columns = board["columns"]
-    var side: int = 103 if board["columns"] == 3 else (76 if board["columns"] == 4 else 60)
+    var side: int = _card_side(int(board["columns"]))
     for i in range(board["count"]):
         var tile = Card.new()
         tile.custom_minimum_size = Vector2(side, side)
@@ -349,7 +427,7 @@ func _choose(index: int) -> void:
     _save()
     if choice["correct"]:
         var found: int = play["tried"].size()
-        var message: String = (tr("You found it in %d tap!") if found == 1 else tr("You found it in %d taps!")) % found + _solve_note()
+        var message: String = (tr("Found in %d tap.") if found == 1 else tr("Found in %d taps.")) % found + _solve_note()
         var milestone: String = _record_solve()
         if not milestone.is_empty():
             message += " " + milestone
@@ -478,8 +556,6 @@ func _refresh(message: String = "") -> void:
                 int(play["round"]) + 1, Factory.COUNT, board["name"]]
         else:
             heading.text = tr("PATTERN %d OF %d   •   %s") % [int(play["round"]) + 1, Factory.COUNT, board["name"]]
-    chapter_label.visible = not in_daily and not in_practice
-    chapter_label.text = Chapters.line(int(play["round"]) + 1, Factory.COUNT) if chapter_label.visible else ""
     var attempts: int = play["tried"].size()
     var attempts_format: String = tr("%d blooms  •  %d attempt") if attempts == 1 else tr("%d blooms  •  %d attempts")
     progress_label.text = attempts_format % [board["count"], attempts]
@@ -500,6 +576,10 @@ func _refresh(message: String = "") -> void:
         next_button.disabled = not play["solved"]
     else:
         next_button.disabled = in_daily or not Progress.can_next(state)
+    if next_button.disabled:
+        _quiet(next_button)
+    else:
+        _primary(next_button)
     retry_button.disabled = play["tried"].is_empty()
     hint_button.disabled = play["solved"]
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
@@ -511,13 +591,17 @@ func _refresh(message: String = "") -> void:
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if not line.is_empty():
             goals = line if goals.is_empty() else goals + "  •  " + line
+    var journey: bool = not in_daily and not in_practice
+    chapter_label.visible = journey
+    chapter_label.text = _join_meta([Chapters.line(int(play["round"]) + 1, Factory.COUNT), goals]) if journey else ""
+    journey_label.visible = not journey
     journey_label.text = goals
     if not message.is_empty():
         status.text = message
     elif play["solved"]:
         status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note()
     else:
-        status.text = tr("Look for one small difference.")
+        status.text = ""  # the progress line above carries the count; the rule is said once, above the board
 
 
 ## Board content that is not UI text: the current board's name, which is drawn in the heading.

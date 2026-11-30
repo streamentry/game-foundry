@@ -24,6 +24,7 @@ const WHITE:Color=Color("#FBF8EE")
 const SUCCESS:Color=Color("#2F6B3A")
 const EDGE:Color=Color("#C9BE9F")
 const GLOW:Color=Color("#F2C9A0")
+const MUTED:Color=Color("#4F5E4C")
 
 var motion:=Motion.new()
 var reduce_toggle:CheckButton
@@ -39,11 +40,10 @@ var cells:Array=[]
 var grid:GridContainer
 var heading:Label
 var chapter_label:Label
-var badge_label:Label
+var tap_help:Label
 var daily_button:Button
 var daily_label:Label
 var status_label:Label
-var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
@@ -120,16 +120,40 @@ func _style(item:Button,bg:Color,ink:Color)->void:
     item.add_theme_color_override("font_focus_color",ink)
     item.add_theme_color_override("font_disabled_color",Color("#4F5E4C"))
 
-func _button(title:String,cb:Callable,primary:bool=false)->Button:
+## Button weights (DESIGN.md section 4): one filled primary action at most; outline for
+## the tools; quiet text for navigation and sharing.
+const KIND_PRIMARY:="primary"
+const KIND_OUTLINE:="outline"
+const KIND_QUIET:="quiet"
+
+func _button(title:String,cb:Callable,kind:String=KIND_OUTLINE)->Button:
     var button:=Button.new()
     button.text=title
     button.accessibility_name=tr(title)
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
-    _style(button,ACCENT if primary else SOFT,WHITE if primary else INK)
     button.pressed.connect(cb)
+    _restyle(button,kind)
     return button
+
+## Applies a button weight. Safe to call again: Next becomes the primary action once solved.
+func _restyle(button:Button,kind:String)->void:
+    if kind==KIND_PRIMARY:
+        _style(button,ACCENT,WHITE)
+        return
+    if kind==KIND_OUTLINE:
+        _style(button,PAPER,INK)
+        button.add_theme_stylebox_override("normal",_shape(PAPER,INK,2,0))
+        button.add_theme_stylebox_override("hover",_shape(SOFT,INK,2,0))
+        button.add_theme_stylebox_override("pressed",_shape(SOFT,ACCENT,3,0))
+        button.add_theme_stylebox_override("disabled",_shape(PAPER,EDGE,2,0))
+        return
+    _style(button,PAPER,MUTED)
+    button.add_theme_stylebox_override("normal",_shape(Color.TRANSPARENT,Color.TRANSPARENT,0,0))
+    button.add_theme_stylebox_override("hover",_shape(SOFT,Color.TRANSPARENT,0,0))
+    button.add_theme_stylebox_override("pressed",_shape(SOFT,ACCENT,3,0))
+    button.add_theme_stylebox_override("disabled",_shape(Color.TRANSPARENT,Color.TRANSPARENT,0,0))
 
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
@@ -162,21 +186,19 @@ func _build_ui()->void:
     column.add_child(_label("Rotate each pipe tile so every open port joins the next. The two end pieces form one continuous route through every tile. No leaks or disconnected loops.",16))
     heading=_label("",16)
     column.add_child(heading)
-    chapter_label=_label("",16)
+    # One muted meta line: the chapter, then the badges and the next goal.
+    chapter_label=_label("",16,MUTED)
     column.add_child(chapter_label)
-    badge_label=_label("",16)
-    column.add_child(badge_label)
     var center:=CenterContainer.new()
     column.add_child(center)
     grid=GridContainer.new()
     grid.add_theme_constant_override("h_separation",4)
     grid.add_theme_constant_override("v_separation",4)
     center.add_child(grid)
-    progress_label=_label("",16)
-    column.add_child(progress_label)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.",16))
+    tap_help=_label("Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.",16)
+    column.add_child(tap_help)
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
@@ -198,17 +220,17 @@ func _build_ui()->void:
     reduce_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_toggle)
     var nav:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    prev_button=_button("Previous",_previous,KIND_QUIET)
+    next_button=_button("Next",_next,KIND_QUIET)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily)
+    daily_button=_button("Today's board",_toggle_daily,KIND_QUIET)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    column.add_child(_button("Copy challenge",_share,KIND_QUIET))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:
@@ -375,10 +397,10 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    chapter_label.visible=not _in_daily()
-    chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if chapter_label.visible else ""
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
+    # The tap help is for the first journey board only.
+    tap_help.visible=not _in_daily() and int(state["level"])==0
     var water:Array=Rules.connected(level,state["entries"])
     for i in range(cells.size()):
         var item:Button=cells[i]
@@ -393,7 +415,6 @@ func _refresh()->void:
             int(i/int(level["size"]))+1,i%int(level["size"])+1,tile.replace("\n"," ")]
         item.tooltip_text=item.accessibility_name
         _style(item,SOFT if kind=="E" else WHITE,INK)
-    progress_label.text=tr("Orient all %d tiles into one route.")%(int(level["size"])*int(level["size"]))
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     if solved and HintLog.used(_level_key())>0:
@@ -404,14 +425,20 @@ func _refresh()->void:
     undo_button.disabled=history.is_empty()
     prev_button.disabled=_in_daily() or int(state["level"])==0
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    # After a solve, Next is the one primary action; before it, the board is the action.
+    _restyle(next_button,KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges()->void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta()->void:
     var parts:PackedStringArray=[]
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":
             parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=chapter_label.text!=""
 
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"

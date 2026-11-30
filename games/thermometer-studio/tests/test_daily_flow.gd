@@ -97,7 +97,7 @@ func _run() -> void:
 
     _solve(app)
     expect(Milestones.solved_count() == 1, "solving journey board 1 records one solved board")
-    expect(app.badges_label.text.contains("9 more boards to the First Ten badge."),
+    expect(app.chapter_label.text.contains("9 more boards to the First Ten badge."),
         "badge line shows the next goal after one journey solve")
     expect(int(app.state["unlocked"]) == 2, "solving journey board 1 unlocks board 2")
     expect(app.feedback.text.begins_with("All thermometers"), "journey solve shows the solved message")

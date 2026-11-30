@@ -46,8 +46,8 @@ Reduce motion,Reduce motion
 Flower card %d of %d,Flower card %d of %d
 "Flower card %d of %d, matches the others","Flower card %d of %d, matches the others"
 "Flower card %d of %d, the odd one, found","Flower card %d of %d, the odd one, found"
-You found it in %d tap!,You found it in %d tap!
-You found it in %d taps!,You found it in %d taps!
+Found in %d tap.,Found in %d tap.
+Found in %d taps.,Found in %d taps.
 That one matches the others. Look again.,That one matches the others. Look again.
 Practice,Practice
 Endless rounds from the same rules. Does not change your progress.,Endless rounds from the same rules. Does not change your progress.
@@ -57,7 +57,6 @@ TODAY'S BOARD   •   PATTERN %d OF %d   •   %s,TODAY'S BOARD   •   PATTERN 
 %d blooms  •  %d attempt,%d blooms  •  %d attempt
 %d blooms  •  %d attempts,%d blooms  •  %d attempts
 "Found. Choose Next blooms, or replay this pattern.","Found. Choose Next blooms, or replay this pattern."
-Look for one small difference.,Look for one small difference.
 Challenge text prepared. Clipboard permission depends on the browser.,Challenge text prepared. Clipboard permission depends on the browser.
 Odd Bloom: can you find the different flower in pattern %d?,Odd Bloom: can you find the different flower in pattern %d?
 This flower matches the others. Look for the one that does not.,This flower matches the others. Look for the one that does not.

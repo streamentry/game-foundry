@@ -25,12 +25,12 @@ const ACCENT = Color("#A25138")
 const ACCENT_HOVER = Color("#8A4330")
 const WHITE = Color("#FFFFFF")
 const PALE = Color("#F0DFD2")
-const HOVER = Color("#E1CEBF")
 const DISABLED = Color("#EAE0D4")
 const SUCCESS = Color("#2A6F68")
 const ERROR = Color("#9B2C2C")
 const FOCUS = Color("#2A6F68")
 const GLOW = Color("#F6D98A")
+const OUTLINE = Color("#B9B6AD")
 
 var state: Dictionary = {}
 var graph: Dictionary = {}
@@ -44,11 +44,12 @@ var undo_button: Button
 var restart_button: Button
 var hint_button: Button
 var back_button: Button
-var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
+var node_instructions: Label
+var end_dots_help: Label
 var motion := Motion.new()
 ## The saved journey while a daily board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
@@ -99,7 +100,15 @@ func _label(value: String, size_px: int, color: Color, centered: bool = false) -
     return label
 
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): one primary action at most; outline for the
+## secondary tools; quiet text for navigation and the dot letters.
+const KIND_PRIMARY := "primary"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+const KIND_DOT := "dot"
+
+
+func _button(value: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var button := Button.new()
     button.text = value
     button.accessibility_name = tr(value)
@@ -107,31 +116,51 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.focus_mode = Control.FOCUS_ALL
     button.add_theme_font_size_override("font_size", 16)
-    button.add_theme_color_override("font_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_focus_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
+    button.pressed.connect(callback)
+    _style_button(button, kind)
+    return button
+
+
+## Applies one of the button weights. Safe to call again, so a button can change
+## weight (Next becomes the primary action once a board is solved).
+func _style_button(button: Button, kind: String) -> void:
+    var text_color: Color = WHITE if kind == KIND_PRIMARY else (MUTED if kind == KIND_QUIET else INK)
+    for name in ["font_color", "font_focus_color", "font_hover_pressed_color", "font_hover_color", "font_pressed_color"]:
+        button.add_theme_color_override(name, text_color)
     button.add_theme_color_override("font_disabled_color", MUTED)
     var style := StyleBoxFlat.new()
-    style.bg_color = ACCENT if primary else PALE
     style.set_corner_radius_all(12)
     style.content_margin_left = 6
     style.content_margin_right = 6
-    style.shadow_color = Color(0.13, 0.22, 0.24, 0.18)
-    style.shadow_size = 4
-    style.shadow_offset = Vector2(0, 2)
-    button.add_theme_stylebox_override("normal", style)
     var hover: StyleBoxFlat = style.duplicate()
-    hover.bg_color = ACCENT_HOVER if primary else HOVER
+    var disabled: StyleBoxFlat = style.duplicate()
+    match kind:
+        KIND_PRIMARY:
+            style.bg_color = ACCENT
+            style.shadow_color = Color(0.13, 0.22, 0.24, 0.18)
+            style.shadow_size = 4
+            style.shadow_offset = Vector2(0, 2)
+            hover.bg_color = ACCENT_HOVER
+            disabled.bg_color = DISABLED
+        KIND_OUTLINE:
+            style.bg_color = PAPER
+            style.set_border_width_all(2)
+            style.border_color = INK
+            hover.bg_color = PALE
+            disabled.bg_color = PAPER
+            disabled.set_border_width_all(2)
+            disabled.border_color = OUTLINE
+        _:
+            style.bg_color = Color.TRANSPARENT
+            hover.bg_color = PALE
+            disabled.bg_color = Color.TRANSPARENT
+    button.add_theme_stylebox_override("normal", style)
     button.add_theme_stylebox_override("hover", hover)
     # Pressed sinks: smaller shadow, nudged down, so a tap reads as a physical press.
     var pressed: StyleBoxFlat = hover.duplicate()
     pressed.shadow_size = 1
     pressed.shadow_offset = Vector2(0, 1)
     button.add_theme_stylebox_override("pressed", pressed)
-    var disabled: StyleBoxFlat = style.duplicate()
-    disabled.bg_color = DISABLED
     disabled.shadow_size = 0
     disabled.shadow_offset = Vector2.ZERO
     button.add_theme_stylebox_override("disabled", disabled)
@@ -141,8 +170,6 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     button.add_theme_stylebox_override("focus", focus)
-    button.pressed.connect(callback)
-    return button
 
 
 func _row() -> HBoxContainer:
@@ -183,10 +210,9 @@ func _build_ui() -> void:
     column.add_child(_label("You can revisit dots, but never reuse a line. No timer.", 16, MUTED))
     name_label = _label("", 16, INK)
     column.add_child(name_label)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label = _label("", 16, MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, MUTED)
-    column.add_child(badge_label)
 
     board = GraphBoard.new()
     board.custom_minimum_size = Vector2(0, 338)
@@ -203,7 +229,7 @@ func _build_ui() -> void:
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
 
-    var node_instructions := _label("Choose a dot by its letter. The letter buttons also work without dragging.", 16, MUTED)
+    node_instructions = _label("Choose a dot by its letter. The letter buttons also work without dragging.", 16, MUTED)
     column.add_child(node_instructions)
     var node_grid := GridContainer.new()
     node_grid.columns = 4
@@ -213,7 +239,7 @@ func _build_ui() -> void:
     column.add_child(node_grid)
     for i in range(8):
         var label_name: String = char(65 + i)
-        var node_button := _button(tr("Dot %s") % label_name, _select_node.bind(i))
+        var node_button := _button(tr("Dot %s") % label_name, _select_node.bind(i), KIND_DOT)
         node_button.accessibility_name = tr("Select dot %s") % label_name
         node_grid.add_child(node_button)
         node_buttons.append(node_button)
@@ -229,13 +255,13 @@ func _build_ui() -> void:
     column.add_child(controls)
 
     var travel := _row()
-    back_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    back_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next puzzle", _next, KIND_QUIET)
     travel.add_child(back_button)
     travel.add_child(next_button)
     column.add_child(travel)
 
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
@@ -252,8 +278,9 @@ func _build_ui() -> void:
     reduce_motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_motion_toggle)
 
-    column.add_child(_button("Copy challenge", _share))
-    column.add_child(_label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 16, MUTED))
+    column.add_child(_button("Copy challenge", _share, KIND_QUIET))
+    end_dots_help = _label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 16, MUTED)
+    column.add_child(end_dots_help)
 
 
 func _load_level() -> void:
@@ -468,9 +495,11 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         name_label.text = tr("TODAY'S BOARD  •  %s") % graph["name"]
     else:
         name_label.text = tr("PUZZLE %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, graph["name"]]
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT) if chapter_label.visible else ""
-    _refresh_badges()
+    _refresh_meta()
+    # The first journey board is the only one that explains how to tap.
+    var first_board: bool = not _in_daily() and int(state["level"]) == 0
+    node_instructions.visible = first_board
+    end_dots_help.visible = first_board
     _refresh_daily()
     var done: int = maxi(0, state["path"].size() - 1)
     if state["path"].is_empty():
@@ -483,9 +512,12 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     hint_button.disabled = Rules.complete(graph, state["path"])
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     back_button.disabled = _in_daily() or state["level"] == 0
+    var solved: bool = Rules.complete(graph, state["path"])
+    # After a solve, Next is the one primary action; before it, the board is the action.
+    _style_button(next_button, KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
     var color: Color = MUTED
-    if Rules.complete(graph, state["path"]):
-        status_label.text = tr("Complete! Every line used exactly once.")
+    if solved:
+        status_label.text = tr("Complete. Every line used exactly once.")
         var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status_label.text += " " + note
@@ -509,13 +541,17 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     status_label.add_theme_color_override("font_hover_pressed_color", color)
 
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta() -> void:
     var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not chapter_label.text.is_empty()
 
 
 func _refresh_daily() -> void:

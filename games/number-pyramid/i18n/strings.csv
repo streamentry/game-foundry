@@ -44,11 +44,10 @@ Next,Next
 Copy challenge,Copy challenge
 Reduce motion,Reduce motion
 First press shows where to look. Press again to fill in one bottom stone.,First press shows where to look. Press again to fill in one bottom stone.
-The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.,The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d of 4 bottom stones filled,%d of 4 bottom stones filled
-Each stone is the sum of the two stones under it. Numbers above update as you build.,Each stone is the sum of the two stones under it. Numbers above update as you build.
+"Tap a bottom stone, then a number. There is no timer or penalty.","Tap a bottom stone, then a number. There is no timer or penalty."
 "Stone %d, %s","Stone %d, %s"
 "Stone %d, %s clue","Stone %d, %s clue"
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
@@ -87,4 +86,3 @@ Capstone Eve,Capstone Eve
 Summit Stone,Summit Stone
 Tap a number to fill in the selected bottom stone.,Tap a number to fill in the selected bottom stone.
 All ten sums match every printed clue.,All ten sums match every printed clue.
-Every higher stone is the sum of the two below it.,Every higher stone is the sum of the two below it.

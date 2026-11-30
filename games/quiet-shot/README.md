@@ -6,7 +6,7 @@ An original, **playable** Godot 4.7.2 project exploring one-shot spatial predict
 
 1. Open `games/quiet-shot/project.godot` in standard Godot **4.7.2** and press **F5**.
 2. Touch the board to choose your initial direction (or press large ±5° / ±1° adjustment buttons).
-3. Hit **Fire once**. The ray begins at the marked dot, passes through round targets, reflects off fixed blue mirror bars, and stops when all targets are cleared, it leaves the board, or the four-reflection budget is exhausted.
+3. Hit **Fire once**. The ray begins at the marked dot, passes through round targets, reflects off fixed pale mirror bars, and stops when all targets are cleared, it leaves the board, or the four-reflection budget is exhausted.
 4. A hit fills a target with a checkmark. The actual trail and **X of Y targets** feedback appear. Tap **Adjust & retry** without a penalty timer. Completing a board unlocks the next; sixty small boards are provided. Previous boards remain playable.
 
 Progress saves locally in versioned `user://` JSON, guarded against malformed values. A hosted web build accepts `?level=4` to open a specific board. The **Copy challenge** button includes that link when the build is hosted via HTTP(S). A localhost or downloaded artifact URL is not publicly shareable.

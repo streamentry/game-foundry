@@ -29,6 +29,8 @@ func _run() -> void:
     root.add_child(app)
     await process_frame
     expect(app.state["level"] == 0, "starts first board")
+    expect(app.intro_label.text.find("Pale bars") < 0, "board 1 intro does not mention bars")
+    expect(app.intro_label.text.ends_with("No timer."), "intro always keeps the no-timer line")
     expect(app.current["targets"].size() >= 3, "targets shown")
     expect(app.board.custom_minimum_size.y >= 340, "board large enough to aim")
     expect(app.fire_button.custom_minimum_size.y >= 48, "fire action sufficiently large")
@@ -52,6 +54,13 @@ func _run() -> void:
     expect(app.current["name"] == Factory.make(1)["name"], "next board content loads")
     app._previous()
     expect(app.state["level"] == 0, "previous board available")
+    Progress.set_level(app.state, 2)
+    app._load_level()
+    expect(app.current["mirrors"].size() > 0, "board 3 has a mirror")
+    expect(app.intro_label.text.find("Pale bars reflect it.") >= 0, "board with a mirror intro mentions bars")
+    Progress.set_level(app.state, 0)
+    app._load_level()
+    expect(app.intro_label.text.find("Pale bars") < 0, "intro drops bars again on board 1")
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):

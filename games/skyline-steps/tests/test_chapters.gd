@@ -80,16 +80,16 @@ func _run() -> void:
     await _settle(4)
     var board: int = int(scene.state["level"]) + 1
     expect(scene.chapter_label.visible, "chapter line is shown on a journey board")
-    expect(scene.chapter_label.text == Chapters.line(board, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(board, count)),
         "chapter label shows the journey chapter line: %s" % scene.chapter_label.text)
 
     _find_button(scene, "Today's board").pressed.emit()
     await _settle(2)
-    expect(not scene.chapter_label.visible or scene.chapter_label.text == "",
+    expect(not scene.chapter_label.text.contains("Chapter "),
         "chapter line is hidden while today's board is open")
     _find_button(scene, "Back to my boards").pressed.emit()
     await _settle(2)
-    expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(board, count),
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(Chapters.line(board, count)),
         "chapter line returns with the journey")
 
     # Solving the tenth board names the finished chapter in the solve message.

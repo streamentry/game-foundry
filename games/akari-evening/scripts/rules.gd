@@ -118,7 +118,8 @@ static func status(level:Dictionary,entries:Array)->String:
         for q in neighbors(int(p),n):
             if int(entries[q])==1:actual+=1
         if actual>int(walls[p]):return str(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
-    return str(TranslationServer.translate("Light every white square. Match the numbers on the walls."))
+    # Neutral: nothing to report. The progress line already counts the lit squares, and the rules stay in the headline paragraph.
+    return ""
 
 ## Lit open squares and total open squares, as [lit, open]. Walls are not counted.
 static func lit_count(level:Dictionary,entries:Array)->Array:

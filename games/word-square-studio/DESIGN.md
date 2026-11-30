@@ -164,7 +164,11 @@ not for a "senior" look.
 | --- | --- | --- |
 | `bg` | `#3B1D6B` | Screen field (royal purple, icon midtone) |
 | `surface` | `#2A1252` | Disabled button fill, deepest panel |
-| `surface_alt` | `#4E2A86` | Secondary buttons, empty board cells |
+| `surface_alt` | `#4E2A86` | Empty board cells, the secondary surface behind text and the Hint row |
+| `accent_hover` | `#F4C863` | Word-card hover (gold) |
+| `accent_pressed` | `#D39B33` | Word-card pressed (gold) |
+| `surface_hover` | `#5E36A0` | Hover fill of a plain button before the outline or quiet style replaces it |
+| `text_disabled` | `#917EA2` | Disabled text and outline on the violet ground (ink at 45 % over `bg`); inactive controls are exempt from contrast |
 | `ink` | `#FBF5E6` | Primary text on purple (cream) |
 | `ink_muted` | `#DCCFF0` | Secondary text, empty cell outline |
 | `tile` | `#FBF5E6` | Filled letter tile (icon cream) |
@@ -236,13 +240,20 @@ Godot's default face is used for all text. No second family is needed for this p
   card on the level, shown only while that card is still unplaced. Tap to place it in the next
   empty row. A decoy card (on some levels, one or two per level) is never needed and stays unused;
   the board is solved by any symmetric square made from placed cards.
-- **Primary button (Next):** gold. Normal / hover `#F4C863` / pressed `#D39B33` / disabled
-  `surface` with `ink_muted` text. Focus: 3 px `focus` ring.
-- **Secondary buttons (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill with `ink`
-  text. Hover `#5E36A0`, pressed `surface`, disabled `surface` with `ink_muted` text.
+- **The one filled group is the word cards** (gold, the input pad). No other button is filled.
+- **Outline row (Undo, Restart, Hint):** transparent, 2 px `ink_muted`-edged outline in `ink` text;
+  hover gold outline and text; disabled `text_disabled` outline. Focus: 3 px `focus` ring.
+- **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `ink`
+  text; hover gold text; disabled `text_disabled`. Next is quiet text in every state, so the
+  gold cards remain the single primary group. At least 54 px tall.
+- **Help line (board 1 only):** "Tap word cards in row order. Any square that reads the same across
+  and down counts." Other boards show no help line.
+- **Header:** the title, the rule sentence, the heading ("CHALLENGE n OF N • name") and one muted meta
+  line (chapter, badges and next goal, joined with "•").
+- **Guidance:** "n of n rows placed." (the progress count; the rule is stated once, in the intro).
 - **Panels:** the screen field is a single `bg` rect; no nested cards.
-- **Status banner:** plain text under the word cards. It always states the next action or the
-  completion, for example "Arrange the words: every column must match its row."
+- **Status banner:** plain text under the word cards. Neutral state is empty; errors, the next-row
+  hint and the solved line ("Rows and columns spell the same words. Square complete.") show when they apply.
 - **Motion toggle:** `CheckButton` labelled "Reduce motion" in the controls area, saved to
   `user://settings.json`.
 

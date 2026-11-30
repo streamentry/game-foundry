@@ -74,7 +74,6 @@ Autumn Orchard,Autumn Orchard
 First Frost,First Frost
 Every gold bar and every gap is right.,Every gold bar and every gap is right.
 "Look for a number repeated in a row or column, or a gold bar that does not fit.","Look for a number repeated in a row or column, or a gold bar that does not fit."
-Gold bar: the numbers differ by one. No bar: they don't.,Gold bar: the numbers differ by one. No bar: they don't.
 "Look along the pulsing row and column. In the square with the fewest choices, %s can still go. Tap Hint again to see it.","Look along the pulsing row and column. In the square with the fewest choices, %s can still go. Tap Hint again to see it."
 That square is %d.,That square is %d.
 Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.,Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.

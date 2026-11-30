@@ -51,7 +51,6 @@ LEVEL %d of %d · %s,LEVEL %d of %d · %s
 %s • %d×%d • %d starting clues,%s • %d×%d • %d starting clues
 Complete. Every rule checks out.,Complete. Every rule checks out.
 This board can't be finished from here. Undo or change a square.,This board can't be finished from here. Undo or change a square.
-One move at a time. Every puzzle has exactly one solution.,One move at a time. Every puzzle has exactly one solution.
 "Row %d, column %d: %s","Row %d, column %d: %s"
 empty,empty
 Fixed clue,Fixed clue

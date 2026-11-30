@@ -128,29 +128,59 @@ func _box(fill: Color, radius: int) -> StyleBoxFlat:
     style.set_corner_radius_all(radius)
     return style
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Three roles (DESIGN.md section 5): primary (the one filled action), outline (secondary, the
+## default) and quiet (text-only navigation). Nodes and callbacks never change with the role.
+func _button(message: String, callback: Callable, primary: bool = false, quiet: bool = false) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _box(ACCENT if primary else SURFACE_ALT, 12))
-    item.add_theme_stylebox_override("hover", _box(Color("#B8E86E") if primary else Color("#2C6149"), 12))
-    item.add_theme_stylebox_override("pressed", _box(Color("#8FC94A") if primary else Color("#1A4232"), 12))
-    item.add_theme_stylebox_override("disabled", _box(SURFACE, 12))
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = FOCUS
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
-    var text_color := ACCENT_INK if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, text_color)
-    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+    if quiet:
+        item.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+        item.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+        item.add_theme_stylebox_override("hover", _box(Color(INK, 0.08), 12))
+        item.add_theme_stylebox_override("pressed", _box(Color(INK, 0.16), 12))
+        _paint_text(item, INK_MUTED)
+    elif primary:
+        item.add_theme_stylebox_override("normal", _box(ACCENT, 12))
+        item.add_theme_stylebox_override("hover", _box(Color("#B8E86E"), 12))
+        item.add_theme_stylebox_override("pressed", _box(Color("#8FC94A"), 12))
+        item.add_theme_stylebox_override("disabled", _box(SURFACE, 12))
+        _paint_text(item, ACCENT_INK)
+    else:
+        # Outline: transparent, 2 px ink border, ink text.
+        var edge := StyleBoxFlat.new()
+        edge.bg_color = Color(0, 0, 0, 0)
+        edge.border_color = INK
+        edge.set_border_width_all(2)
+        edge.set_corner_radius_all(12)
+        item.add_theme_stylebox_override("normal", edge)
+        item.add_theme_stylebox_override("hover", _outline_veil(edge, 0.08))
+        item.add_theme_stylebox_override("pressed", _outline_veil(edge, 0.16))
+        var off := edge.duplicate() as StyleBoxFlat
+        off.border_color = INK_MUTED
+        item.add_theme_stylebox_override("disabled", off)
+        _paint_text(item, INK)
     item.pressed.connect(callback)
     return item
+
+func _outline_veil(edge: StyleBoxFlat, alpha: float) -> StyleBoxFlat:
+    var veil := edge.duplicate() as StyleBoxFlat
+    veil.bg_color = Color(INK, alpha)
+    return veil
+
+func _paint_text(item: Button, color: Color) -> void:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, color)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
@@ -183,9 +213,11 @@ func _build_ui() -> void:
     column.add_child(_text("Shade repeated numbers, but never two touching sides. Unshaded squares must stay connected. Tap: shade → keep mark → plain.", 16))
     heading = _text("", 16)
     column.add_child(heading)
+    # The chapter and badge lines share one muted meta line (chapter_label); badge_label keeps the badge text, hidden.
     chapter_label = _text("", 16, INK_MUTED)
     column.add_child(chapter_label)
     badge_label = _text("", 16, INK_MUTED)
+    badge_label.visible = false
     column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
@@ -214,17 +246,17 @@ func _build_ui() -> void:
     buttons.add_child(hint_button)
     column.add_child(buttons)
     var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next puzzle", _next, false, true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge", _share))
+    column.add_child(_button("Copy challenge", _share, false, true))
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
     reduce_motion_toggle.accessibility_name = tr("Reduce motion")
@@ -426,13 +458,15 @@ func _restore_daily() -> void:
         state["entries"] = saved["entries"]
 
 
+## One muted meta line: the chapter (journey only) and the badge goal, joined by "  •  ".
 func _refresh_chapter() -> void:
-    if _in_daily():
-        chapter_label.text = ""
-        chapter_label.visible = false
-    else:
-        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
-        chapter_label.visible = true
+    var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
+    if badge_label.text != "":
+        parts.append(badge_label.text)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 ## First press points at a wrong mark or the line with the next shade; second press
 ## shades that one square through _set_entry, so Undo and saving still work.
@@ -541,6 +575,19 @@ func _refresh() -> void:
     undo_button.disabled = history.is_empty()
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        next_button.add_theme_stylebox_override("normal", _box(ACCENT, 12))
+        next_button.add_theme_stylebox_override("hover", _box(Color("#B8E86E"), 12))
+        next_button.add_theme_stylebox_override("pressed", _box(Color("#8FC94A"), 12))
+        next_button.add_theme_stylebox_override("disabled", _box(SURFACE, 12))
+        _paint_text(next_button, ACCENT_INK)
+    else:
+        next_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+        next_button.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+        next_button.add_theme_stylebox_override("hover", _box(Color(INK, 0.08), 12))
+        next_button.add_theme_stylebox_override("pressed", _box(Color(INK, 0.16), 12))
+        _paint_text(next_button, INK_MUTED)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

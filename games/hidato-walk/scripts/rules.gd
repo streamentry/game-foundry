@@ -93,7 +93,7 @@ static func status(level: Dictionary, entries: Array) -> String:
     var size: int = side(level)
     var total: int = size * size
     if complete(level, entries):
-        return str(TranslationServer.translate("One continuous path from 1 to %d. Complete!")) % total
+        return str(TranslationServer.translate("One continuous path from 1 to %d. Complete.")) % total
     var positions: Dictionary = {}
     for i in range(total):
         var n: int = int(entries[i])
@@ -105,7 +105,8 @@ static func status(level: Dictionary, entries: Array) -> String:
     for n in range(1, total):
         if positions.has(n) and positions.has(n + 1) and not adjacent(positions[n], positions[n + 1], size):
             return str(TranslationServer.translate("%d and %d must touch, including diagonally.")) % [n, n + 1]
-    return str(TranslationServer.translate("Link each number to the next one. A step can go corner to corner."))
+    # Nothing wrong: the rules are on screen and the count is on the progress line.
+    return ""
 
 ## True when two equal numbers are placed, or two neighbouring numbers do not touch.
 static func conflicting(level: Dictionary, entries: Array) -> bool:

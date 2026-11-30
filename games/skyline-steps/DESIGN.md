@@ -53,7 +53,7 @@ Contrast (WCAG 2.2, computed):
 
 **State is never colour-only.** Selected = fill + thick border + accessibility label
 "selected"; given = fill + "given" label + disabled; conflict = red text that begins with the
-rule sentence; solved = green text with the word "Complete!".
+rule sentence; solved = green text with the word "Complete.".
 
 ## 3. Typography (px, system font)
 
@@ -88,11 +88,20 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 - **Digit pad / primary button:** `accent` fill, `accent_ink` text, 12 px radius, 3 px shadow
   at 18% ink. Hover +5% lightness; pressed −8% lightness, no shadow, 2 px border; focus 3 px
   `ink` ring; disabled = flat fill, no shadow.
-- **Secondary button (Undo, Erase, Restart, Previous, Copy):** `surface` fill, `ink` text,
-  same radii and shadow rules as primary.
+- **Secondary button (Undo, Erase, Restart, Hint, Copy this challenge):** no fill at rest, a 2 px
+  `ink_muted` outline, `ink` text, no shadow; hover `surface`, pressed `surface_alt`.
+- **Navigation (Previous, Next puzzle, Today's board):** a quiet text row, no fill or border,
+  `ink_muted` text, 54 px tall. Next takes the primary style only once the board is solved.
+- **Layout order (one screen, one primary group):** headline and rules once; a meta line
+  ("Chapter 1 of 10 · First Light  •  9 more boards to the First Ten badge.", muted); the board;
+  progress count and one status line; the digit pad (the only filled group before a solve);
+  the outline action row; the quiet navigation row; today's status; Copy; Reduce motion, Sound,
+  Vibration. The footnote on how to read clues shows on the first journey board only.
 - **Panel:** the screen itself is the only panel; no nested cards.
 - **Status banner:** the feedback line under the board, 16 px; colour changes with the message
-  (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning.
+  (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning. Idle
+  shows nothing, or "Blank edge clues are unused." only when a blank clue exists (the rule is
+  already on screen, so it is not repeated).
 
 ## 6. States
 
@@ -104,7 +113,7 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 | Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |
 | Conflict | error text; selected square shakes once when a conflict first appears | rule sentence |
 | Completed line | transient glow wave on that line only (no persistent mark) | none |
-| Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete!" |
+| Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete." |
 
 ## 7. Motion system
 
@@ -145,7 +154,7 @@ Game state never waits on motion: the entry is applied before any tween starts.
 - **Icon:** keep the existing icon (navy night, four amber and orange towers, cream sign with
   the number 4). Do not change it; the palette above is drawn from it.
 - **Screenshot brief:** top/side clues with three squares entered; a conflict explained in
-  red text; a completed row glowing; the solved state with "Complete!". Capture at 414 × 896.
+  red text; a completed row glowing; the solved state with "Complete.". Capture at 414 × 896.
 
 ## 10. QA checklist
 
@@ -199,7 +208,7 @@ feedback: status line, pop/shake on a conflict,       |
      sweep when a row or column settles               |
         |                                             |
         v                                             |
-solve: every height and clue matches -> "Complete!"   |
+solve: every height and clue matches -> "Complete."   |
         |                                             |
         v                                             |
 next: Next puzzle (_next), or Today's board  <--------+

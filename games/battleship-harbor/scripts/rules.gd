@@ -157,7 +157,8 @@ static func status(level:Dictionary,entries:Array)->String:
     for i in range(5):
         if int(line["rows"][i])>int(level["rows"][i]):return str(TranslationServer.translate("Row %d has too many ship cells.")) % (i+1)
         if int(line["cols"][i])>int(level["cols"][i]):return str(TranslationServer.translate("Column %d has too many ship cells.")) % (i+1)
-    return str(TranslationServer.translate("Place 3, 2 and 1 ships. Ships never touch, even diagonally."))
+    # Neutral: nothing to report. The rules stay in the headline paragraph; the progress line counts the ship squares.
+    return ""
 
 ## True when the marks break the six-square limit or a row or column count. Drives the
 ## warning colour and shake without matching the translated status text.

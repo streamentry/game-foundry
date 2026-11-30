@@ -123,6 +123,22 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,outlined
     for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
 
+## Secondary actions: paper fill, 2 px ink outline, ink text.
+func _outline(item:Button)->void:
+    _style(item,SURFACE,INK,false,true)
+
+## Navigation and copy: no fill, no border, muted ink text (6.8:1 on the paper colour), 54 px tall.
+func _quiet(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=StyleBoxFlat.new()
+        shape.bg_color=Color(0,0,0,0)
+        shape.set_border_width_all(0)
+        shape.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",_focus_ring())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        item.add_theme_color_override(mode,INK_MUTED)
+
 func _focus_ring()->StyleBoxFlat:
     var ring:=StyleBoxFlat.new()
     ring.bg_color=Color.TRANSPARENT
@@ -202,7 +218,6 @@ func _build_ui()->void:
     for i in range(labels.size()):
         keypad.add_child(_button(str(labels[i]),_enter.bind(i+1),true))
     column.add_child(keypad)
-    column.add_child(_label("The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.",16))
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.accessibility_name=tr("Reduce motion")
@@ -227,19 +242,26 @@ func _build_ui()->void:
     actions.add_child(hint_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
+    for item in actions.get_children():
+        _outline(item)
     column.add_child(actions)
     var navigation:=_row()
     prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    next_button=_button("Next",_next)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    for item in navigation.get_children():
+        _quiet(item)
     column.add_child(navigation)
     daily_button=_button("Today's board",_toggle_daily)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    _quiet(daily_button)
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    var share_button:=_button("Copy challenge",_share)
+    _quiet(share_button)
+    column.add_child(share_button)
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
     var item:=Button.new()
@@ -381,8 +403,6 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    chapter_label.visible=not _in_daily()
-    chapter_label.text="" if _in_daily() else Chapters.line(int(state["level"]),Factory.COUNT)
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
@@ -409,8 +429,10 @@ func _refresh()->void:
     progress_label.text=tr("%d of 4 bottom stones filled")%filled
     if selected>=0 and selected<4:
         preview.text=tr("Tap a number to fill in the selected bottom stone.")
+    elif int(state["level"])==0 and not _in_daily():
+        preview.text=tr("Tap a bottom stone, then a number. There is no timer or penalty.")
     else:
-        preview.text=tr("Each stone is the sum of the two stones under it. Numbers above update as you build.")
+        preview.text=""
     feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     if solved and HintLog.used(_level_key())>0:
@@ -487,12 +509,25 @@ func _leave_daily()->void:
     journey_state={}
     _load_level()
 
-## Badges earned and the next goal, joined on one line under the heading.
+## Badges earned and the next goal. On a journey board they join the chapter line above the board;
+## on today's board the badge goal is the one meta line under the heading.
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    var badges:String="  •  ".join(parts)
+    var journey:bool=not _in_daily()
+    chapter_label.visible=journey
+    chapter_label.text=_join_meta([Chapters.line(int(state["level"]),Factory.COUNT),badges]) if journey else ""
+    badge_label.visible=not journey
+    badge_label.text=badges
+
+## Joins the non-empty meta pieces (chapter, badges) with the header separator.
+func _join_meta(parts:Array)->String:
+    var kept:PackedStringArray=[]
+    for part in parts:
+        if str(part)!="":kept.append(str(part))
+    return "  •  ".join(kept)
 
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"

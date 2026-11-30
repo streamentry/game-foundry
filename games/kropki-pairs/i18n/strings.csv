@@ -34,8 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 Kropki Pairs,Kropki Pairs
 KROPKI PAIRS / DOT LOGIC,KROPKI PAIRS / DOT LOGIC
 Numbers in conversation.,Numbers in conversation.
-"Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other.","Each row and column uses 1–4 once. A white dot between squares means the numbers are next to each other, like 2 and 3. A black dot means one number is double the other."
-"Each dot sits between the two squares it links. In this version, an edge without a dot has no rule.","Each dot sits between the two squares it links. In this version, an edge without a dot has no rule."
+"Each row and column uses 1–4 once. A hollow dot between squares means the numbers are next to each other, like 2 and 3. A solid dot means one number is double the other. An edge without a dot has no rule.","Each row and column uses 1–4 once. A hollow dot between squares means the numbers are next to each other, like 2 and 3. A solid dot means one number is double the other. An edge without a dot has no rule."
 Undo,Undo
 Erase,Erase
 Restart,Restart
@@ -50,8 +49,8 @@ below,below
 above,above
 to the right,to the right
 to the left,to the left
-white dot,white dot
-black dot,black dot
+hollow dot,hollow dot
+solid dot,solid dot
 consecutive,consecutive
 double,double
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
@@ -69,8 +68,8 @@ Every square is in place.,Every square is in place.
 %s Tap Hint again to see it.,%s Tap Hint again to see it.
 "Row %d, column %d is %d.","Row %d, column %d is %d."
 its %s dot with the %d allows only %s,its %s dot with the %d allows only %s
-white,white
-black,black
+hollow,hollow
+solid,solid
 or,or
 and,and
 row %d already has %s,row %d already has %s
@@ -79,8 +78,7 @@ column %d already has %s,column %d already has %s
 %s: %d numbers can still go here.,%s: %d numbers can still go here.
 %s: %s.,%s: %s.
 ", and ",", and "
-Repeated number or broken W/B dot rule.,Repeated number or broken W/B dot rule.
-"White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule.","White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule."
+Repeated number or broken dot rule.,Repeated number or broken dot rule.
 Early Dew,Early Dew
 Quiet Harbor,Quiet Harbor
 Second Tide,Second Tide

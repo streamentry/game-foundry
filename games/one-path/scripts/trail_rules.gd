@@ -83,7 +83,7 @@ static func attempt(level: Dictionary, path: Array, node: int) -> Dictionary:
         path.append(node)
         return {"ok": true, "message": _t("First dot selected.")}
     if complete(level, path):
-        return {"ok": false, "message": _t("Complete! Go to the next board.")}
+        return {"ok": false, "message": _t("Complete. Go to the next board.")}
     var current: int = path[path.size() - 1]
     if not _has_edge(level, current, node):
         return {"ok": false, "message": _t("No connection from this dot to that one.")}
@@ -91,7 +91,7 @@ static func attempt(level: Dictionary, path: Array, node: int) -> Dictionary:
         return {"ok": false, "message": _t("That line has already been used. Try another.")}
     path.append(node)
     if complete(level, path):
-        return {"ok": true, "message": _t("Every line connected exactly once!")}
+        return {"ok": true, "message": _t("Every line connected exactly once.")}
     if available(level, path).is_empty():
         return {"ok": true, "message": _t("Dead end: Undo a step and try another route.")}
     return {"ok": true, "message": _t("Nice. Choose your next connected dot.")}

@@ -64,7 +64,6 @@ column %d,column %d
 Every white row and column is unique; the white area connects.,Every white row and column is unique; the white area connects.
 Two shaded squares share a side. Remove one.,Two shaded squares share a side. Remove one.
 The remaining white squares must stay connected.,The remaining white squares must stay connected.
-Shade duplicate numbers; keep white numbers unique and connected.,Shade duplicate numbers; keep white numbers unique and connected.
 Dawn Grove,Dawn Grove
 Morning Glade,Morning Glade
 Birch Hollow,Birch Hollow

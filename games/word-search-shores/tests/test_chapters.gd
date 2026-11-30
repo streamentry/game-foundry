@@ -70,15 +70,15 @@ func _run() -> void:
     for i in range(4):
         await process_frame
     expect(scene.chapter_label.visible, "the chapter label shows on a journey board")
-    expect(scene.chapter_label.text == Chapters.line(1, count),
+    expect(scene.chapter_label.text.contains(Chapters.line(1, count)),
         "the chapter label shows the journey line (got \"%s\")" % scene.chapter_label.text)
     expect(scene.chapter_label.get_theme_font_size("font_size") >= 16,
         "the chapter label is at least 16 px")
 
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible, "the chapter label is hidden on today's board")
+    expect(not scene.chapter_label.text.contains(Chapters.line(1, count)), "the chapter line is hidden on today's board")
     scene.daily_button.pressed.emit()
-    expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(1, count),
+    expect(scene.chapter_label.visible and scene.chapter_label.text.contains(Chapters.line(1, count)),
         "the chapter label returns with the journey")
 
     # Finishing board 10 completes chapter 1 and says so on the solve line.

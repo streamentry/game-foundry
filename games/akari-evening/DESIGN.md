@@ -61,6 +61,7 @@ Fallback Godot font; no custom font shipped.
 - **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
+- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next); Today's board and its caption; Copy challenge; the privacy line.
 
 ## 5. Components
 
@@ -69,9 +70,10 @@ Fallback Godot font; no custom font shipped.
 - **Lamp cell:** `lamp` fill, ☀ glyph in `ink`, a `lamp` halo at 70 % alpha.
 - **Cross note cell:** `surface` fill, × glyph in `ink_muted`.
 - **Wall cell (fixed):** `wall` fill, `ink` number, disabled (not tappable), no focus ring.
-- **Primary button (Next):** `accent` fill, `accent_ink` label; normal, hover +6 % lighter, pressed −8 % darker with 1 px lower offset, focus 3 px `focus` ring, disabled `disabled_bg` with `ink_muted` label. Raised: `shadow_size` 3, `shadow_color` `ink` at 18 %.
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface` fill, `paper` label; same state rules as primary.
-- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed above the action row.
+- **Primary button (Next, after a solve only):** `accent` fill, `accent_ink` label; normal, hover +6 % lighter, pressed −8 % darker with 1 px lower offset, focus 3 px `focus` ring, disabled `disabled_bg` with `ink_muted` label. Raised: `shadow_size` 3, `shadow_color` `ink` at 18 %. Akari has no input pad, so the only filled control is Next once the board is solved; before that Next is navigation and nothing on the screen is filled.
+- **Secondary button (Undo, Restart, Hint):** one compact row, outline style: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Hint is the middle of the row, not a fill.
+- **Navigation (Previous, Next before a solve, Today's board, Copy challenge):** quiet text style: no fill, no border, `ink_muted` label, 54 px tall hit area; hover and pressed add a faint veil; focus 3 px `focus` ring.
+- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed below the action row (Undo, Restart, Hint) and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
 - **Panels:** the status block is a `surface` panel with 12 px corners and `shadow_size` 2.
 - **Status banner:** a text line in the panel; `success` with ✓ when solved, `error` with ⚠ when a rule is violated, `ink` otherwise.
 
@@ -80,7 +82,7 @@ Fallback Godot font; no custom font shipped.
 - **Idle:** open squares slate; lit squares warm; lamps gold.
 - **Selected (pressed/tapped):** the square dips to 92 % scale for 90 ms.
 - **Related / peer highlight:** every lit square (the lamp's reach) takes the warm `lit` fill with the gold halo, the same signal lamps use.
-- **Conflict:** the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
+- **Conflict:** a lamp that shines on another lamp gets a 3 px `ink` ring (a shape, so it is not colour alone) and is named "lamp, in conflict" for screen readers; the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
 - **Completed group:** not used; Akari has no row or column completion rule.
 - **Hint:** the Hint button (disabled once solved) outlines one square with the 3 px accent border and writes the reason in the status line. It never places a lamp. Any move clears it. Two rules only: a numbered wall that needs every open neighbour that can still take a lamp (that square must hold a lamp), and a numbered wall already at its count (its other open neighbours must stay dark). Cross notes are ignored by the rules, so hints stay sound whatever the player noted. If neither rule applies, the status says so.
 - **Progress line:** "x of y white squares lit • n lamp(s)". Each cell's screen-reader name says its state: lamp, cross note, lit, empty, or wall needing n.

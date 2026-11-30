@@ -48,6 +48,7 @@ var grid:GridContainer
 var heading:Label
 var chapter_label:Label
 var badge_label:Label
+var help_label:Label
 var daily_button:Button
 var daily_label:Label
 var status_label:Label
@@ -119,9 +120,10 @@ func _shape(fill:Color,edge:Color,width:int,shadow:int,glow:Color=Color(0,0,0,0)
         box.shadow_color=Color(INK,0.18)
     return box
 
-func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,disabled_fill:Color=DISABLED_BG,glow:Color=Color(0,0,0,0))->void:
-    var edge:Color=ACCENT if active else Color(PAPER,0.25)
-    var width:int=3 if active else 1
+## ring: a thick ink ring on a lamp that shines on another lamp (a shape, not only a colour).
+func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,disabled_fill:Color=DISABLED_BG,glow:Color=Color(0,0,0,0),ring:bool=false)->void:
+    var edge:Color=ACCENT if active else (INK if ring else Color(PAPER,0.25))
+    var width:int=3 if (active or ring) else 1
     var shadow:int=3 if raised else 0
     item.add_theme_stylebox_override("normal",_shape(bg,edge,width,shadow,glow))
     item.add_theme_stylebox_override("hover",_shape(bg.lerp(WALL,0.08),edge,width,shadow,glow))
@@ -137,16 +139,58 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false,raised:bool=false,d
         item.add_theme_color_override(mode,ink)
     item.add_theme_color_override("font_disabled_color",INK_MUTED)
 
-func _button(title:String,cb:Callable,primary:bool=false)->Button:
+## Three button roles (DESIGN.md section 5). primary: the one filled action. Default: outline
+## (secondary). quiet: text only, for navigation. Every role keeps the same node and callback.
+func _button(title:String,cb:Callable,primary:bool=false,quiet:bool=false)->Button:
     var button:=Button.new()
     button.text=title
     button.accessibility_name=title
     button.custom_minimum_size=Vector2(0,54)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size",17)
-    _style(button,ACCENT if primary else SURFACE,ACCENT_INK if primary else PAPER,false,true)
+    if quiet:
+        _style_quiet(button)
+    elif primary:
+        _style(button,ACCENT,ACCENT_INK,false,true)
+    else:
+        _style_outline(button)
     button.pressed.connect(cb)
     return button
+
+func _box(fill:Color,edge:Color,width:int)->StyleBoxFlat:
+    var box:=StyleBoxFlat.new()
+    box.bg_color=fill
+    box.border_color=edge
+    box.set_border_width_all(width)
+    box.set_corner_radius_all(11)
+    return box
+
+func _focus_ring(item:Button)->void:
+    var focus:=_box(Color.TRANSPARENT,FOCUS,3)
+    item.add_theme_stylebox_override("focus",focus)
+
+func _ink(item:Button,ink:Color)->void:
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+        item.add_theme_color_override(mode,ink)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
+## Secondary: transparent, 2 px paper outline, paper text.
+func _style_outline(item:Button)->void:
+    item.add_theme_stylebox_override("normal",_box(Color(0,0,0,0),PAPER,2))
+    item.add_theme_stylebox_override("hover",_box(Color(PAPER,0.08),PAPER,2))
+    item.add_theme_stylebox_override("pressed",_box(Color(PAPER,0.16),PAPER,2))
+    item.add_theme_stylebox_override("disabled",_box(Color(0,0,0,0),INK_MUTED,2))
+    _focus_ring(item)
+    _ink(item,PAPER)
+
+## Navigation: no fill, no border, muted text; the hit area stays 54 px tall.
+func _style_quiet(item:Button)->void:
+    item.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+    item.add_theme_stylebox_override("hover",_box(Color(PAPER,0.08),Color(0,0,0,0),0))
+    item.add_theme_stylebox_override("pressed",_box(Color(PAPER,0.16),Color(0,0,0,0),0))
+    item.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
+    _focus_ring(item)
+    _ink(item,INK_MUTED)
 
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
@@ -181,7 +225,10 @@ func _build_ui()->void:
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
     column.add_child(chapter_label)
+    # The chapter and badge lines share one muted meta line (chapter_label). badge_label keeps the
+    # badge text and stays hidden.
     badge_label=_label("",16,INK_MUTED)
+    badge_label.visible=false
     column.add_child(badge_label)
     var well:=PanelContainer.new()
     var well_box:=StyleBoxFlat.new()
@@ -199,7 +246,17 @@ func _build_ui()->void:
     column.add_child(progress_label)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.",16))
+    # Shown on journey board 1 only (see _refresh).
+    help_label=_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.",16)
+    column.add_child(help_label)
+    var actions:=_row()
+    undo_button=_button("Undo",_undo)
+    actions.add_child(undo_button)
+    actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to make that one step."
+    actions.add_child(hint_button)
+    column.add_child(actions)
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
     reduce_check.accessibility_name="Reduce motion"
@@ -211,26 +268,18 @@ func _build_ui()->void:
     reduce_check.set_pressed_no_signal(motion.reduced_motion)
     reduce_check.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_check)
-    var actions:=_row()
-    undo_button=_button("Undo",_undo)
-    actions.add_child(undo_button)
-    actions.add_child(_button("Restart",_restart))
-    hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to make that one step."
-    actions.add_child(hint_button)
-    column.add_child(actions)
     var nav:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    prev_button=_button("Previous",_previous,false,true)
+    next_button=_button("Next",_next,false,true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily)
+    daily_button=_button("Today's board",_toggle_daily,false,true)
     daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    column.add_child(_button("Copy challenge",_share,false,true))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:
@@ -448,6 +497,27 @@ func _refresh_badges()->void:
         if line!="":parts.append(line)
     badge_label.text="  •  ".join(parts)
 
+## One muted meta line under the heading: the chapter (journey only) and the badge goal.
+func _refresh_meta(on_journey:bool)->void:
+    var parts:PackedStringArray=[]
+    if on_journey:parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
+    if badge_label.text!="":parts.append(badge_label.text)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=not parts.is_empty()
+
+## Lamps that shine on another lamp. They get the ring so the warning is not colour alone.
+func _clashing_lamps()->Array:
+    var n:int=int(level["size"])
+    var walls:Dictionary=Rules.wall_map(level)
+    var placed:Array=Rules.lamps(state["entries"])
+    var clashing:Array=[]
+    for lamp in placed:
+        for other in placed:
+            if int(other)!=int(lamp) and Rules.visible(int(lamp),int(other),walls,n):
+                clashing.append(int(lamp))
+                break
+    return clashing
+
 func _refresh_daily()->void:
     var caption:="Back to my boards" if _in_daily() else "Today's board"
     daily_button.text=caption
@@ -460,10 +530,11 @@ func _refresh()->void:
     else:
         heading.text=TranslationServer.translate("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
     var on_journey:bool=not _in_daily()
-    chapter_label.visible=on_journey
-    chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if on_journey else ""
     _refresh_badges()
+    _refresh_meta(on_journey)
     _refresh_daily()
+    help_label.visible=on_journey and int(state["level"])==0
+    var clashing:Array=_clashing_lamps()
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
@@ -472,6 +543,7 @@ func _refresh()->void:
         var background:Color=SURFACE
         var foreground:Color=PAPER
         var glow:Color=Color(0,0,0,0)
+        var ring:bool=value==1 and clashing.has(i)
         var fixed:bool=value==3
         if fixed:
             for pair in level["walls"]:
@@ -486,7 +558,7 @@ func _refresh()->void:
             # square with a faint halo, dark = no mark on the slate.
             var lit:bool=Rules.illuminated(level,state["entries"],i)
             tile="☀" if value==1 else ("×" if value==2 else ("•" if lit else ""))
-            spoken=TranslationServer.translate("lamp") if value==1 else (TranslationServer.translate("cross note") if value==2 else (TranslationServer.translate("lit, no lamp") if lit else TranslationServer.translate("open, not lit")))
+            spoken=TranslationServer.translate("lamp in conflict") if ring else (TranslationServer.translate("lamp") if value==1 else (TranslationServer.translate("cross note") if value==2 else (TranslationServer.translate("lit, no lamp") if lit else TranslationServer.translate("open, not lit"))))
             if value==1:
                 background=LAMP
                 foreground=INK
@@ -501,7 +573,7 @@ func _refresh()->void:
         item.disabled=fixed
         item.accessibility_name=TranslationServer.translate("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken if spoken!="" else tile.replace("\n"," ")]
-        _style(item,background,foreground,i==hint_cell,false,background,glow)
+        _style(item,background,foreground,i==hint_cell,false,background,glow,ring)
         if fixed:
             # Walls are disabled so they cannot be tapped; their number still needs dark ink on the light block.
             item.add_theme_color_override("font_disabled_color",INK)
@@ -529,6 +601,9 @@ func _refresh()->void:
     next_button.disabled=not can_next
     next_button.text=TranslationServer.translate("Next puzzle") if done and not next_button.disabled else TranslationServer.translate("Next")
     next_button.accessibility_name=next_button.text
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if done and not next_button.disabled:_style(next_button,ACCENT,ACCENT_INK,false,true)
+    else:_style_quiet(next_button)
 
 ## Writes the journey while on a journey board, and the saved journey (never the copy) while on today's board.
 func _save()->void:

@@ -58,6 +58,8 @@ var history: Array = []
 var reduced_motion: bool = false
 var motion := Motion.new()
 var serif: SystemFont
+## Numerals live in this sans face (lining figures). Georgia is kept for headline and words.
+var sans: SystemFont
 var board_frame: PanelContainer
 var board_grid: GridContainer
 var cells: Array = []
@@ -88,6 +90,7 @@ func _ready() -> void:
     _load_settings()
     motion.reduced_motion = reduced_motion
     serif = _make_serif()
+    sans = _make_sans()
     _build_ui()
     _load_level()
     if DailyBoard.was_open(Daily.today()):
@@ -144,6 +147,14 @@ func _make_serif() -> SystemFont:
     var face := SystemFont.new()
     face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"]) # z4: not ui
     face.font_weight = 700
+    return face
+
+
+## Sans face with lining figures for every number: "10" reads as ten, and 3, 4, 5, 9 sit on the baseline.
+func _make_sans() -> SystemFont:
+    var face := SystemFont.new()
+    face.font_names = PackedStringArray(["Avenir Next", "Roboto", "sans-serif"]) # z4: not ui
+    face.font_weight = 600
     return face
 
 
@@ -211,7 +222,7 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 17)
     if text_value.is_valid_int():
-        item.add_theme_font_override("font", serif)
+        item.add_theme_font_override("font", sans)
         item.add_theme_font_size_override("font_size", 22)
     _style_button(item, primary)
     item.pressed.connect(callback)
@@ -302,7 +313,8 @@ func _build_ui() -> void:
     var inspector := VBoxContainer.new()
     inspector.add_theme_constant_override("separation", 6)
     inspector_card.add_child(inspector)
-    inspector_title = _label("", 17, INK, false, true)
+    inspector_title = _label("", 17, INK)
+    inspector_title.add_theme_font_override("font", sans)
     inspector.add_child(inspector_title)
     inspector_across = _label("", 16, INK_MUTED)
     inspector.add_child(inspector_across)
@@ -384,7 +396,7 @@ func _load_level(slide_direction: int = 0) -> void:
         var item := Button.new()
         item.custom_minimum_size = Vector2(cell_px, cell_px)
         item.focus_mode = Control.FOCUS_ALL
-        item.add_theme_font_override("font", serif)
+        item.add_theme_font_override("font", sans)
         item.add_theme_font_size_override("font_size", 24)
         item.pressed.connect(_select.bind(index))
         board_grid.add_child(item)
@@ -773,7 +785,7 @@ func _refresh() -> void:
     var solved: bool = Rules.complete(level, state["entries"])
     hint_button.disabled = solved
     if solved:
-        feedback.text = tr("All crossing sums agree. You solved this puzzle!")
+        feedback.text = tr("All crossing sums agree. The puzzle is solved.")
         feedback.text += " " + HintLog.solved_note(_level_key())
         if solve_note != "":
             feedback.text += " " + solve_note
@@ -813,7 +825,7 @@ func _save() -> void:
 
 
 func _share() -> void:
-    var message: String = tr("Kakuro Compass: solve crossing sums on board %d!") % (int(state["level"]) + 1)
+    var message: String = tr("Kakuro Compass: solve the crossing sums on board %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

@@ -74,10 +74,14 @@ System sans fallback, no custom font files (keeps the APK small).
 
 - **Board dot (graph node):** a lantern disc. A 30 px `trail_halo` glow, a 20 px `ink` rim, a 16 px `dot_fill` face and a small white highlight; the letter sits on the face. Current dot: `current` face, radius 22 px, white letter, outer 29 px ring. Open-trail start: 24 px ring in `success`, plus a 52 px square frame.
 - **Given/clue cell:** not applicable — One Path has no givens; every dot is equivalent.
-- **Dot letter buttons (A–H):** 54 px, 4 per row, `surface_alt` fill, 12 px radius, `ink` label. Hover `#E1CEBF`; pressed same as hover with 1 px sink shadow; focus 3 px `focus` outline; disabled fill `surface_alt` with `ink_muted` text, no shadow.
-- **Primary button (Next puzzle):** fill `accent`, label `accent_ink`, shadow 4 px / 18 % black, offset y 2. Hover/pressed `accent_hover`, shadow 1 px. Focus 3 px outline `focus`. Disabled: `surface_alt` fill, `ink_muted` text, no shadow.
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** fill `surface_alt`, label `ink`, same shadow scheme as above with a lighter 3 px shadow.
-- **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 16 px `ink`, in the control stack beneath Next/Previous.
+- **Button weights (one filled action at most):** the board is the main action until a board is solved.
+  - **Dot letter buttons (A–H):** quiet, 54 px, 4 per row, no fill, `ink` label. Hover fill `surface_alt`; focus 3 px `focus` outline; disabled `ink_muted` text.
+  - **Outline (Undo, Hint, Restart):** `paper` fill, 2 px `ink` border, `ink` label, no shadow. Hover fill `surface_alt`; disabled 2 px `outline` border with `ink_muted` text.
+  - **Quiet text (Previous, Today's board, Copy challenge, Next before a solve):** no fill, no border, `ink_muted` label (6.5:1 on `bg`), hover fill `surface_alt`. Still 54 px tall.
+  - **Primary (Next puzzle, only once the board is solved):** fill `accent`, label `accent_ink`, shadow 4 px / 18 % black, offset y 2. Hover/pressed `accent_hover`, shadow 1 px. Disabled falls back to the quiet style.
+  - All buttons: focus 3 px outline `focus`; pressed sinks with a 1 px shadow.
+- **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 16 px `ink`, in the control stack beneath Today's board.
+- **Header:** heading "ONE PATH / A QUIET LOGIC CHALLENGE", title, rule paragraph, then two lines only: the puzzle name ("PUZZLE n OF 190 • name") and one muted meta line (chapter, badges and next goal joined with " • "). The static how-to-tap lines (letter-button instruction and end-dot note) show on the first journey board only.
 - **Panel:** the board is the `ground` (deep teal, the icon's ground) with faint `ground_lift` contour rings and a 6 px `ground_lift` rim, so it reads as a surface. The figure is scaled uniformly so its own bounding box fills the board less a 26 px margin on each side (`graph_board.gd` `_point`).
 - **Lines:** untraced lines are `line_idle` 4 px chalk dashes (9 px dash, 6 px gap). Traced lines are solid `trail` 7 px with a 16 px `trail_halo` underneath, so the route glows. Dash versus solid is a shape cue, separate from colour.
 - **Status banner:** `ink_muted` line below the progress count; errors (dead end) switch to `error` text with the same sentence, so meaning is in the words.
@@ -89,7 +93,7 @@ System sans fallback, no custom font files (keeps the APK small).
 - **Related / peer highlight:** the open-trail start dots carry the `success` ring; the endpoints of a used line are darkened to `ink`.
 - **Conflict:** tapping a dot that cannot be reached or reused: the board shakes once; status says why in `error` text.
 - **Completed group:** not applicable (no rows or regions); completion is handled by "Solved".
-- **Solved:** every line is `trail`, the status reads "Complete! Every line used exactly once.", the Next button becomes active, and the celebration plays once.
+- **Solved:** every line is `trail`, the status reads "Complete. Every line used exactly once.", the Next button becomes active, and the celebration plays once.
 
 ## 7. Motion system
 
@@ -168,7 +172,7 @@ feedback: a valid line thickens and the count updates; an invalid tap shakes the
           and the status line says why; a dead end is named in words
         |
         v
-solve: every line used exactly once  --> sweep, celebration, "Complete!" and any hint count
+solve: every line used exactly once  --> sweep, celebration, "Complete." and any hint count
         |
         v
 next: Next puzzle (journey), or Today's board (one shared board a day)

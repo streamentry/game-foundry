@@ -74,16 +74,17 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 - **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`; water = `surface_alt` with a drawn wave mark; ship = `surface` with a `ship` hull drawn over it (`scripts/cell_art.gd`). Clue cells draw the total on the navy chart, not in a cell.
 - **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
 - **Row/column clue:** the target number alone, `clue` text on `chart`. Under it, one pip per ship cell the line needs: filled when placed, hollow while missing. A met line gets a drawn check in its corner (`scripts/main.gd` `_draw_clue`), so met and unmet differ by shape in grayscale. No slash, no fraction.
-- **Primary button** (Next puzzle, keypad): `accent` fill, `accent_ink` label, radius 12, raised shadow.
+- **Primary button** (Next puzzle, only after a solve): `accent` fill, `white` label, radius 12, raised shadow. The board has no input pad, so the filled control is Next once the fleet is found; before that, Next is quiet navigation and nothing below the board is filled.
   - normal: fill `accent`, shadow 4 px navy at 22%
   - hover: fill lightened 8 %, shadow 6 px
   - pressed: fill darkened 12 %, shadow removed, 2 px down
   - focus: 3 px `focus` ring outside the fill
   - disabled: fill unchanged, label `ink_muted`-equivalent, no shadow
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
-- **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row.
+- **Secondary button** (Undo, Hint, Restart): one compact outline row. Transparent fill, 2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border and label `ink_muted`; focus 3 px `ink` ring.
+- **Navigation** (Previous, Next before a solve, Today's board, Copy this challenge): quiet text style. No fill, no border, `ink_muted` label, 54 px hit area, a faint veil on hover and press, 3 px `ink` focus ring.
+- **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row (Undo, Hint, Restart) and above the navigation row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
-- **Status banner:** plain text under the chart, 16 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
+- **Status banner:** plain text under the chart, 16 px. Blank when there is nothing to report (the rules are not restated here; the progress line counts ship squares). The tap help line shows on journey board 1 only, and the chapter and badge goal share one muted meta line under the heading. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
 
 ## 6. States
 

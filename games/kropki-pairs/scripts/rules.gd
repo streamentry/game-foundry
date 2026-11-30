@@ -105,8 +105,9 @@ static func status(level:Dictionary, entries:Array) -> String:
     if complete(level,entries):
         return str(TranslationServer.translate("Every dot and every row agrees."))
     if not _partial(level,entries):
-        return str(TranslationServer.translate("Repeated number or broken W/B dot rule."))
-    return str(TranslationServer.translate("White dot: next numbers, like 2 and 3. Black dot: double. No dot: no rule."))
+        return str(TranslationServer.translate("Repeated number or broken dot rule."))
+    # Nothing wrong: the rules are on screen and the count is on the progress line.
+    return ""
 
 static func count_solutions(level:Dictionary, limit:int=2) -> int:
     if not valid_level(level):

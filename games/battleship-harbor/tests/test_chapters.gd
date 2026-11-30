@@ -84,8 +84,8 @@ func _check_scene() -> void:
     for i in range(4):
         await process_frame
     expect(scene.chapter_label.visible, "the chapter label shows on a journey board")
-    expect(scene.chapter_label.text == Chapters.line(0, Factory.COUNT),
-        "the journey board shows its chapter line (got \"%s\")" % scene.chapter_label.text)
+    expect(scene.chapter_label.text.begins_with(Chapters.line(0, Factory.COUNT)),
+        "the journey board shows its chapter line first (got \"%s\")" % scene.chapter_label.text)
 
     # Solve boards 1 to 9: no chapter note yet. Board 10 completes chapter 1.
     for index in range(9):
@@ -100,13 +100,13 @@ func _check_scene() -> void:
         "board 10 completes chapter 1 (got \"%s\")" % scene.status_label.text)
     scene._next()
     await process_frame
-    expect(scene.chapter_label.text == Chapters.line(10, Factory.COUNT),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(10, Factory.COUNT)),
         "board 11 shows chapter 2 (got \"%s\")" % scene.chapter_label.text)
 
     # Today's board has no chapter line.
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
-        "the chapter label is hidden on today's board")
+    expect(scene.chapter_label.text.find("Chapter") == -1,
+        "the chapter part is hidden on today's board")
     scene.daily_button.pressed.emit()
     expect(scene.chapter_label.visible, "the chapter label returns after Back to my boards")
 

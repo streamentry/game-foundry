@@ -39,7 +39,7 @@ var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var heading: Label
-var badge_label: Label
+var tap_help: Label
 var daily_button: Button
 var daily_label: Label
 var chapter_label: Label
@@ -132,23 +132,59 @@ func _focus_ring(radius: int) -> StyleBoxFlat:
     return ring
 
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): one filled primary action at most; outline for
+## the tools; quiet text for navigation and sharing.
+const KIND_PRIMARY := "primary"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+
+
+func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else TENT_BG))
-    item.add_theme_stylebox_override("hover", _raised(Color("#245341") if primary else Color("#EFCDB8")))
-    item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236") if primary else Color("#E9BFA5")))
-    item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
     item.add_theme_stylebox_override("focus", _focus_ring(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-        item.add_theme_color_override(mode, WHITE if primary else INK)
-    item.add_theme_color_override("font_disabled_color", MUTED)
     item.pressed.connect(callback)
+    _restyle(item, kind)
     return item
+
+
+## Applies a button weight. Safe to call again: Next becomes the primary action once solved.
+func _restyle(item: Button, kind: String) -> void:
+    var text_color: Color = WHITE if kind == KIND_PRIMARY else (MUTED if kind == KIND_QUIET else INK)
+    if kind == KIND_PRIMARY:
+        item.add_theme_stylebox_override("normal", _raised(ACCENT))
+        item.add_theme_stylebox_override("hover", _raised(Color("#245341")))
+        item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236")))
+        item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
+    elif kind == KIND_OUTLINE:
+        item.add_theme_stylebox_override("normal", _box(GROUND, INK, 2))
+        item.add_theme_stylebox_override("hover", _box(TENT_BG, INK, 2))
+        item.add_theme_stylebox_override("pressed", _box(Color("#E9BFA5"), INK, 2))
+        item.add_theme_stylebox_override("disabled", _box(Color("#EADFD2"), MUTED, 2))
+    else:
+        item.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("hover", _box(TENT_BG, Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("pressed", _box(Color("#E9BFA5"), Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, text_color)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+
+## Flat rounded box with an optional border; used by the outline and quiet weights.
+func _box(bg: Color, border: Color, border_px: int) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = bg
+    style.set_corner_radius_all(12)
+    style.content_margin_left = 7
+    style.content_margin_right = 7
+    style.set_border_width_all(border_px)
+    style.border_color = border
+    return style
 
 
 func _row() -> HBoxContainer:
@@ -190,10 +226,9 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label = _text("", 16, MUTED)
     column.add_child(chapter_label)
-    badge_label = _text("", 16, MUTED)
-    column.add_child(badge_label)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -207,7 +242,8 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _text("", 16, MUTED, true)
     column.add_child(status_label)
-    column.add_child(_text("Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.", 16, MUTED))
+    tap_help = _text("Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.", 16, MUTED)
+    column.add_child(tap_help)
 
     var actions := _row()
     undo_button = _button("Undo", _undo)
@@ -234,19 +270,19 @@ func _build_ui() -> void:
     column.add_child(reduce_toggle)
 
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next clearing", _next, true)
+    prev_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next clearing", _next, KIND_QUIET)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
 
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label = _text("", 16, MUTED)
     column.add_child(daily_label)
 
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 
@@ -300,7 +336,7 @@ func _load_level() -> void:
     # A journey board saved as solved (for example before badges existed) still counts once.
     if not in_daily and Rules.complete(level, state["marks"]):
         Milestones.record(str(int(state["level"])), Factory.COUNT)
-        _refresh_badges()
+        _refresh_meta()
     motion.stagger_in(cells)
 
 
@@ -381,7 +417,7 @@ func _on_solved() -> void:
         daily_label.text = Daily.status_text(daily_date)
         return
     var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
-    _refresh_badges()
+    _refresh_meta()
     if line != "":
         status_label.text += " " + line
     var board_number: int = int(state["level"]) + 1
@@ -389,13 +425,17 @@ func _on_solved() -> void:
         status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(board_number)
 
 
-## Badges earned and the next goal, joined on one line under the level heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta() -> void:
     var parts: Array[String] = []
+    if not in_daily:
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for part in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if part != "":
             parts.append(part)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = chapter_label.text != ""
 
 
 ## Key for hint and reveal counts: today's board has its own key, each journey board its index.
@@ -563,10 +603,11 @@ func _refresh() -> void:
     else:
         heading.text = tr("CLEARING %d OF %d  •  %s  •  %d × %d") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
-    _refresh_badges()
+    _refresh_meta()
+    # The tap help is for the first journey board only.
+    tap_help.visible = not in_daily and int(state["level"]) == 0
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = tr(daily_button.text)
-    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_label.text = Daily.status_text(Daily.today())
     for index in range(cells.size()):
         var mark: int = int(state["marks"][index])
@@ -613,6 +654,8 @@ func _refresh() -> void:
     hint_button.disabled = completed
     next_button.disabled = in_daily or not Progress.can_advance(state)
     prev_button.disabled = in_daily or int(state["level"]) == 0
+    # After a solve, Next is the one primary action; before it, the board is the action.
+    _restyle(next_button, KIND_PRIMARY if completed and not next_button.disabled else KIND_QUIET)
 
 
 ## "1 tent" or "N tents" for the count labels that screen readers announce.

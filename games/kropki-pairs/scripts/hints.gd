@@ -119,7 +119,7 @@ static func _reason(level: Dictionary, entries: Array, index: int, options: Arra
         var partner := _partner(dot, index)
         if partner < 0 or int(entries[partner]) == 0:
             continue
-        var colour := _t("white") if str(dot[2]) == "W" else _t("black")
+        var colour := _t("hollow") if str(dot[2]) == "W" else _t("solid")
         parts.append(_t("its %s dot with the %d allows only %s") % [
             colour, int(entries[partner]), _join(_dot_allowed(str(dot[2]), int(entries[partner])), _t("or"))])
     var row_values: Array = []

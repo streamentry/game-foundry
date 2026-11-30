@@ -113,7 +113,7 @@ func _run() -> void:
     expect(scene.badge_label.text.contains("9 more boards to the First Ten badge."),
         "the badge line shows the next goal (got: %s)" % scene.badge_label.text)
     expect(not scene.next_button.disabled, "solving the journey board unlocks the next one")
-    expect(scene.status_label.text.contains("Picture revealed!"), "the solve message is shown")
+    expect(scene.status_label.text.contains("Picture revealed."), "the solve message is shown")
 
     scene.queue_free()
     await process_frame

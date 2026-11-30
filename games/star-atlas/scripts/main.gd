@@ -54,7 +54,6 @@ var grid: GridContainer
 var outline: Control
 var heading: Label
 var chapter_label: Label
-var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 var status_label: Label
@@ -165,6 +164,8 @@ func _headline(message: String) -> Label:
     return item
 
 
+## Secondary action by default: no fill at rest, a 2 px ink-muted outline, ink text.
+## primary = true gives the one filled button of a state (Next, once the round is solved).
 func _button(message: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = message
@@ -172,20 +173,49 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    var fill: Color = ACCENT if primary else SURFACE_ALT
-    var hover: Color = fill.lightened(0.08) if primary else SURFACE_HOVER
-    var pressed: Color = fill.darkened(0.12) if primary else PRESSED
-    item.add_theme_stylebox_override("normal", _box(fill, 12, Color(0, 0, 0, 0), 0, true))
-    item.add_theme_stylebox_override("hover", _box(hover, 12, Color(0, 0, 0, 0), 0, true))
-    item.add_theme_stylebox_override("pressed", _box(pressed, 12))
-    item.add_theme_stylebox_override("disabled", _box(Color(fill, 0.4), 12))
-    item.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), 12, FOCUS, 3))
-    var ink: Color = ACCENT_INK if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, ink)
-    item.add_theme_color_override("font_disabled_color", Color(ink, 0.45))
+    if primary:
+        _style_primary(item)
+    else:
+        _style_outline(item)
     item.pressed.connect(callback)
     return item
+
+## Quiet text-style navigation: no fill, no border, muted ink; disabled is muted and faint.
+func _nav_button(message: String, callback: Callable) -> Button:
+    var item := _button(message, callback)
+    _style_nav(item)
+    return item
+
+func _style_primary(item: Button) -> void:
+    var clear := Color(0, 0, 0, 0)
+    item.add_theme_stylebox_override("normal", _box(ACCENT, 12, clear, 0, true))
+    item.add_theme_stylebox_override("hover", _box(ACCENT.lightened(0.08), 12, clear, 0, true))
+    item.add_theme_stylebox_override("pressed", _box(ACCENT.darkened(0.12), 12))
+    item.add_theme_stylebox_override("disabled", _box(Color(ACCENT, 0.4), 12))
+    item.add_theme_stylebox_override("focus", _box(clear, 12, FOCUS, 3))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, ACCENT_INK)
+    item.add_theme_color_override("font_disabled_color", Color(ACCENT_INK, 0.45))
+
+func _style_outline(item: Button) -> void:
+    var clear := Color(0, 0, 0, 0)
+    item.add_theme_stylebox_override("normal", _box(clear, 12, INK_MUTED, 2))
+    item.add_theme_stylebox_override("hover", _box(SURFACE_ALT, 12, INK_MUTED, 2))
+    item.add_theme_stylebox_override("pressed", _box(PRESSED, 12, INK_MUTED, 2))
+    item.add_theme_stylebox_override("disabled", _box(clear, 12, Color(INK_MUTED, 0.5), 1))
+    item.add_theme_stylebox_override("focus", _box(clear, 12, FOCUS, 3))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", Color(INK, 0.45))
+
+func _style_nav(item: Button) -> void:
+    var clear := Color(0, 0, 0, 0)
+    for state_name in ["normal", "hover", "pressed", "disabled"]:
+        item.add_theme_stylebox_override(state_name, _box(clear, 12))
+    item.add_theme_stylebox_override("focus", _box(clear, 12, FOCUS, 3))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, INK_MUTED)
+    item.add_theme_color_override("font_disabled_color", Color(INK_MUTED, 0.5))
 
 
 func _row() -> HBoxContainer:
@@ -216,10 +246,9 @@ func _build_ui() -> void:
     column.add_child(_text("Place one star in each row, column, and lettered region. Stars may not touch, even diagonally. Tap: star, dot, empty.", 16))
     heading = _text("", 16, INK_MUTED)
     column.add_child(heading)
+    # One muted meta line: the chapter (journey only) and the badge goal.
     chapter_label = _text("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _text("", 16, INK_MUTED)
-    column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board = Control.new()
@@ -245,15 +274,19 @@ func _build_ui() -> void:
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one star.")
     buttons.add_child(hint_button)
     column.add_child(buttons)
-    var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    # Wraps onto a second line instead of widening the column when the text grows (QA Z4).
+    var nav := HFlowContainer.new()
+    nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    nav.add_theme_constant_override("h_separation", 8)
+    nav.add_theme_constant_override("v_separation", 8)
+    prev_button = _nav_button("Previous", _previous)
+    next_button = _nav_button("Next puzzle", _next)
+    daily_button = _nav_button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    nav.add_child(daily_button)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _share))
@@ -335,10 +368,10 @@ func _region_letter(letter: String) -> Label:
     item.vertical_alignment = VERTICAL_ALIGNMENT_TOP
     item.mouse_filter = Control.MOUSE_FILTER_IGNORE
     item.text = letter
-    item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_color_override("font_color", INK_MUTED)
-    item.add_theme_color_override("font_focus_color", INK_MUTED)
-    item.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
+    item.add_theme_font_size_override("font_size", 18)
+    item.add_theme_color_override("font_color", INK)
+    item.add_theme_color_override("font_focus_color", INK)
+    item.add_theme_color_override("font_hover_pressed_color", INK)
     return item
 
 
@@ -427,19 +460,29 @@ func _draw_regions(canvas: Control) -> void:
         var row: int = int(i / n)
         var col: int = i % n
         var region: int = int(level["regions"][i])
-        # Right edge: board edge, or a boundary with a different region.
+        # Walls run through the gaps between cells and reach half a gap (plus half the line
+        # width) past each cell corner, so neighbouring walls meet and close at every corner.
+        var up: float = (gap / 2.0 if row > 0 else 0.0) + half
+        var down: float = (gap / 2.0 if row < n - 1 else 0.0) + half
+        var left: float = (gap / 2.0 if col > 0 else 0.0) + half
+        var right: float = (gap / 2.0 if col < n - 1 else 0.0) + half
+        var top: float = rect.position.y - up
+        var bottom: float = rect.end.y + down
+        var line_left: float = rect.position.x - left
+        var line_right: float = rect.end.x + right
+        # Right wall: board edge, or a boundary with a different region.
         if col == n - 1 or int(level["regions"][i + 1]) != region:
             var x: float = rect.end.x + (gap / 2.0 if col < n - 1 else 0.0)
-            canvas.draw_line(Vector2(x, rect.position.y - half), Vector2(x, rect.end.y + half), ACCENT, OUTLINE_WIDTH)
-        # Bottom edge: board edge, or a boundary with a different region.
+            canvas.draw_line(Vector2(x, top), Vector2(x, bottom), ACCENT, OUTLINE_WIDTH)
+        # Bottom wall: board edge, or a boundary with a different region.
         if row == n - 1 or int(level["regions"][i + n]) != region:
             var y: float = rect.end.y + (gap / 2.0 if row < n - 1 else 0.0)
-            canvas.draw_line(Vector2(rect.position.x - half, y), Vector2(rect.end.x + half, y), ACCENT, OUTLINE_WIDTH)
-        # Left and top edges of the board itself.
+            canvas.draw_line(Vector2(line_left, y), Vector2(line_right, y), ACCENT, OUTLINE_WIDTH)
+        # Left and top walls of the board itself.
         if col == 0:
-            canvas.draw_line(Vector2(rect.position.x, rect.position.y - half), Vector2(rect.position.x, rect.end.y + half), ACCENT, OUTLINE_WIDTH)
+            canvas.draw_line(Vector2(rect.position.x, top), Vector2(rect.position.x, bottom), ACCENT, OUTLINE_WIDTH)
         if row == 0:
-            canvas.draw_line(Vector2(rect.position.x - half, rect.position.y), Vector2(rect.end.x + half, rect.position.y), ACCENT, OUTLINE_WIDTH)
+            canvas.draw_line(Vector2(line_left, rect.position.y), Vector2(line_right, rect.position.y), ACCENT, OUTLINE_WIDTH)
 
 
 func _hint() -> void:
@@ -563,14 +606,10 @@ func _on_reduce_toggled(on: bool) -> void:
 func _refresh() -> void:
     if _in_daily():
         heading.text = tr("TODAY'S BOARD   •   %s") % str(level["name"])
-        chapter_label.text = ""
-        chapter_label.visible = false
     else:
         heading.text = tr("ROUND %d OF %d   •   %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
-        chapter_label.visible = true
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
     var n: int = int(level["size"])
     for index in range(cells.size()):
@@ -598,15 +637,23 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # Next stays quiet until the round is solved; then it is the one next action, so it takes the accent.
+    if solved and not next_button.disabled:
+        _style_primary(next_button)
+    else:
+        _style_nav(next_button)
 
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
+## One meta line under the heading: the chapter (journey only), then the badges and next goal.
+func _refresh_meta() -> void:
     var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 
 func _refresh_daily() -> void:

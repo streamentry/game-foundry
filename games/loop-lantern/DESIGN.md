@@ -18,10 +18,10 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | --- | --- | --- |
 | `bg` | `#2A0039` | Screen ground (matches icon background) |
 | `surface` | `#3B1450` | Board fill, toggle row, pressed secondary |
-| `surface_alt` | `#4D2366` | Secondary buttons (Undo, Restart, Previous, Copy) |
+| `surface_alt` | `#4D2366` | Pressed secondary and segment fills (no control at rest uses it) |
 | `ink` | `#F7EFDC` | Headline, body, clue digits, labels |
 | `ink_muted` | `#C9B3DE` | Helper text, disabled labels, board dots |
-| `accent` | `#FDD241` | Next loop (primary button), drawn loop, side-button outline, selection edge, focus ring |
+| `accent` | `#FDD241` | Hint (the one filled button), drawn loop, selection edge, focus ring |
 | `accent_hover` | `#FFE68A` | Primary hover |
 | `accent_pressed` | `#E0B530` | Primary pressed |
 | `accent_ink` | `#2A0039` | Text on gold |
@@ -73,9 +73,10 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 - **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
 - **Drawn edge:** used = 7 px `accent` with round caps. Unused = a dotted wick: 1.6 px `guide` dots every 9 px along the side, so the board reads as a plain grid until a side is drawn. Vertices are 3.5 px `dots` (`#C9B3DE`).
-- **Primary button (Next loop):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
-- **Side buttons (Top, Right, Bottom, Left):** secondary. Normal = `surface` fill with a 2 px gold outline and ink text; hover = `#5C3078` with `#FFE68A` outline; pressed = `#2A0039` with `#E0B530` outline; disabled = `surface` with a muted outline. 54 px tall, 14 px corners, focus as primary. They sit under the board and no longer shout over it.
-- **Secondary buttons (Undo, Restart, Previous, Copy):** normal = `surface_alt`; hover = `#5C3078`; pressed = `surface`; focus and disabled as primary.
+- **Primary button (Hint, the one filled control):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
+- **Side segments (Top, Right, Bottom, Left): one quiet segmented control.** Each segment: `surface` fill, 1 px `ink_muted` edge; the four share one outline and only the outer corners round (14 px). Hover = `surface_alt`; pressed = `surface_alt`; focus = 3 px gold ring; text ink. The gold outline is gone, so the board stays the loudest element.
+- **Secondary buttons (Undo, Restart):** outline; transparent fill, 2 px `ink` border, ink text, 14 px corners; hover = `surface` fill; pressed = `surface_alt`; disabled = 2 px `ink_muted` border with muted text.
+- **Quiet navigation (Previous, Next loop, Today's board, Copy this challenge):** no fill, no border, `ink_muted` text (`ink` on hover, pressed and focus), 54 px tall.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, cream text.
 - **Status banner:** the status line under the board. Neutral text by default; conflict text is `error` plus the sentence; solved text is the sentence "One closed loop, every visible clue satisfied."
 
@@ -83,7 +84,7 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 | State | Board | Text cue |
 | --- | --- | --- |
-| Idle | Gold cursor on the last selected square | "Select a square, then tap a side…" |
+| Idle | Gold cursor on the last selected square | the progress count line ("N line segments"); no status sentence |
 | Selected | Cursor on cell; press dip on tap | Progress line gives the segment count only; the row and column are in the board's screen-reader description |
 | Related / peer | None (no peer highlighting in this game) | — |
 | Conflict | Board shakes once; edge stays as drawn | "A square has more sides than its clue allows." / "The line branches…" |
@@ -168,7 +169,7 @@ feedback: the status line names a conflict (board shakes) or,
           when complete, "One closed loop" with the solve sparks
         |
         v
-solve: badge or streak line updates under the heading
+solve: the meta line under the heading updates with the next badge goal
         |
         v
 Next loop (journey)  or  Back to my boards (today's board)
@@ -237,6 +238,8 @@ New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [-
 
 - **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.
 - **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 100)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
+- **Meta line:** one muted line under the heading: the chapter (journey boards only), then the badges and next goal.
+- **Help line:** "A 0 means no sides..." shows on the first journey board only.
 - **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 100)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(100)` and `Milestones.next_text(100)` with "  •  ".
 
 ## Events

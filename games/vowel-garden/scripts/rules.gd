@@ -6,7 +6,7 @@ extends RefCounted
 
 const Words=preload("res://scripts/accept_words.gd")
 const VOWELS:String="AEIOU" # z4: not ui
-const STATUS_DONE:String="The phrase is complete. Well done!"
+const STATUS_DONE:String="The phrase is complete."
 
 static var _accept:Dictionary={}
 static var _ordered:Array=[]

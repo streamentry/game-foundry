@@ -63,16 +63,16 @@ func _check_scene() -> void:
     for i in range(4):
         await process_frame
     expect(scene.mode == "daily", "first launch opens today's board")
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
+    expect(not scene.chapter_label.text.contains("Chapter "),
         "the chapter line is hidden on today's board")
 
     scene._open_level(11)
     var line: String = Chapters.line(11, Factory.COUNT)
-    expect(scene.chapter_label.visible and scene.chapter_label.text == line,
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(line),
         "the level board shows its chapter line (got \"%s\")" % scene.chapter_label.text)
 
     scene._open_daily()
-    expect(not scene.chapter_label.visible and scene.chapter_label.text == "",
+    expect(not scene.chapter_label.text.contains("Chapter "),
         "the chapter line is hidden again on today's board")
 
     scene.queue_free()

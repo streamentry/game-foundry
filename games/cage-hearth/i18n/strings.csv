@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 CAGE HEARTH / QUIET ARITHMETIC,CAGE HEARTH / QUIET ARITHMETIC
 Numbers that belong together.,Numbers that belong together.
-"Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.","Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue."
+"Fill 1–4 once per row and column. Each outlined cage must meet its addition, multiplication, subtraction or division clue.","Fill 1–4 once per row and column. Each outlined cage must meet its addition, multiplication, subtraction or division clue."
 Reduce motion,Reduce motion
 Copy this challenge,Copy this challenge
 Undo,Undo
@@ -42,7 +42,7 @@ Restart,Restart
 Hint,Hint
 Previous,Previous
 Next puzzle,Next puzzle
-Colored cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.,Colored cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.
+Outlined cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.,Outlined cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.
 First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
@@ -56,7 +56,6 @@ Cage Hearth: can you solve puzzle %d?,Cage Hearth: can you solve puzzle %d?
 Challenge text prepared where browser clipboard access is allowed.,Challenge text prepared where browser clipboard access is allowed.
 Every cage and row agrees.,Every cage and row agrees.
 Check a repeated number or an impossible cage total.,Check a repeated number or an impossible cage total.
-Every row/column uses 1–4; each outlined cage obeys its clue.,Every row/column uses 1–4; each outlined cage obeys its clue.
 The %d here does not fit the solution. Tap the square and choose another number.,The %d here does not fit the solution. Tap the square and choose another number.
 Look at the cage marked %s in the %s: %s. Tap Hint again to see it.,Look at the cage marked %s in the %s: %s. Tap Hint again to see it.
 only one number still fits,only one number still fits

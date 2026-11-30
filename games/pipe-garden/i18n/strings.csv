@@ -46,7 +46,6 @@ Copy challenge,Copy challenge
 "No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
-Orient all %d tiles into one route.,Orient all %d tiles into one route.
 "Row %d, column %d, %s","Row %d, column %d, %s"
 end pipe,end pipe
 straight pipe,straight pipe
@@ -56,8 +55,8 @@ pipe,pipe
 "%s, not connected yet","%s, not connected yet"
 Pipe Garden: play puzzle %d,Pipe Garden: play puzzle %d
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
-All %d pipes form one connected route. Flow complete!,All %d pipes form one connected route. Flow complete!
-%d of %d pipe tiles have matching connections. Tap to rotate.,%d of %d pipe tiles have matching connections. Tap to rotate.
+All %d pipes form one connected route. Flow complete.,All %d pipes form one connected route. Flow complete.
+%d of %d pipe tiles have matching connections.,%d of %d pipe tiles have matching connections.
 Look at the next pipe along the route: it must turn to face the pipe before it.,Look at the next pipe along the route: it must turn to face the pipe before it.
 Look at the water source: its open end must face the next pipe along the route.,Look at the water source: its open end must face the next pipe along the route.
 "The pipe in row %d, column %d now joins the route.","The pipe in row %d, column %d now joins the route."

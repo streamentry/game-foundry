@@ -138,12 +138,15 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if int(v)==0:return false
     return _partial(level,entries)
 
+## Status for the status line. Only a solved board or a conflict has text; an ordinary
+## in-progress board shows nothing here, because the rule is already above the board and
+## the progress count is on its own line.
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return _t("Every room and ripple distance matches. Complete!")
+        return _t("Every room and ripple distance matches. Complete.")
     if not _partial(level,entries):
         return _t("A room repeats a number, or two equal numbers are too close.")
-    return _t("Fill each empty square so that every room, row and column stays clear.")
+    return ""
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text:String)->String:

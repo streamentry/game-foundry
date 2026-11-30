@@ -55,7 +55,7 @@ TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d of %d lines connected,%d of %d lines connected
 %d of %d lines connected  •  Trail starts at dot %s,%d of %d lines connected  •  Trail starts at dot %s
-Complete! Every line used exactly once.,Complete! Every line used exactly once.
+Complete. Every line used exactly once.,Complete. Every line used exactly once.
 Dead end. Undo a step.,Dead end. Undo a step.
 Choose another connected dot.,Choose another connected dot.
 One Path: can you use every line once on puzzle %d?,One Path: can you use every line once on puzzle %d?
@@ -63,10 +63,10 @@ Challenge text copied where your browser allows it.,Challenge text copied where 
 That dot is outside the board.,That dot is outside the board.
 Start at one of the highlighted end dots.,Start at one of the highlighted end dots.
 First dot selected.,First dot selected.
-Complete! Go to the next board.,Complete! Go to the next board.
+Complete. Go to the next board.,Complete. Go to the next board.
 No connection from this dot to that one.,No connection from this dot to that one.
 That line has already been used. Try another.,That line has already been used. Try another.
-Every line connected exactly once!,Every line connected exactly once!
+Every line connected exactly once.,Every line connected exactly once.
 Dead end: Undo a step and try another route.,Dead end: Undo a step and try another route.
 Nice. Choose your next connected dot.,Nice. Choose your next connected dot.
 Every line is connected.,Every line is connected.

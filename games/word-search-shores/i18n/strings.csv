@@ -51,8 +51,7 @@ Moonrise Beach,Moonrise Beach
 Starlit Shore,Starlit Shore
 WORD SEARCH SHORES / FIND WHAT IS HIDDEN,WORD SEARCH SHORES / FIND WHAT IS HIDDEN
 "Three words, one little shore.","Three words, one little shore."
-"Find each word in the list. Words run across, down or on a slant, either way round. Tap the first letter, then the last.","Find each word in the list. Words run across, down or on a slant, either way round. Tap the first letter, then the last."
-Choose a first and last letter. The line will be checked.,Choose a first and last letter. The line will be checked.
+"Find each word in the list. Words run across, down or on a slant, either way round.","Find each word in the list. Words run across, down or on a slant, either way round."
 Reduce motion,Reduce motion
 Undo,Undo
 Restart,Restart
@@ -65,7 +64,7 @@ First press shows where to look. Press again to mark one word found.,First press
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 SHORE %d OF %d  •  %s,SHORE %d OF %d  •  %s
 "First letter at row %d, column %d. Tap its last letter.","First letter at row %d, column %d. Tap its last letter."
-Found %s! Choose another word.,Found %s! Choose another word.
+Found %s. Choose another word.,Found %s. Choose another word.
 No new word runs between those letters. Try another start.,No new word runs between those letters. Try another start.
 "Row %d, column %d, letter %s","Row %d, column %d, letter %s"
 ", first letter chosen, tap its last letter",", first letter chosen, tap its last letter"
@@ -79,5 +78,6 @@ Look along %s for a word that starts with %s. Tap Hint again to see it.,Look alo
 row %d,row %d
 column %d,column %d
 "the diagonal through row %d, column %d","the diagonal through row %d, column %d"
-All three original words discovered. Well done!,All three original words discovered. Well done!
-%d of %d words found. Tap a start letter and end letter.,%d of %d words found. Tap a start letter and end letter.
+All three original words discovered. Well done.,All three original words discovered. Well done.
+%d of %d words found.,%d of %d words found.
+"Tap the first letter, then the last.","Tap the first letter, then the last."

@@ -64,9 +64,10 @@ System font (no bundled fonts; two-family limit respected).
 ## 4. Spacing and layout
 
 - Base unit 6 px; outer margin 18 px sides, 22 px top and bottom; vertical rhythm 12 px.
-- Grid gutter 7 px. Tiles: 103 px (3 columns) or 76 px (4 columns) on a 414 pt wide screen.
+- Order: eyebrow, title, one rules paragraph, heading, one muted meta line (chapter and badge goal on a journey board; badge goal alone on today's board), the grid, the count and status lines, the Hint and Try row, the navigation row, the mode row (Today's board, Practice), the daily line, Copy, Reduce motion, footer.
+- Grid gutter 7 px. Tiles fill the content width (the screen less 18 px margins), capped at 120 pt: about 120 pt for 3 columns and 89 pt for 4 on a 414 pt screen, 70 pt for 5 columns.
 - Corner radius: tiles 13 px, buttons 14 px.
-- Minimum touch target **48 px**; buttons 54 px tall; tiles at least 76 px.
+- Minimum touch target **48 px**; buttons 54 px tall; tiles at least 60 px.
 - The column scrolls vertically on compact screens; horizontal scroll is disabled.
 - Safe reading width: full width minus margins, no text wider than the column.
 
@@ -76,12 +77,15 @@ System font (no bundled fonts; two-family limit respected).
   Normal: as above. Hover: no change (touch-first). Pressed: uses the press motion. Focus:
   3 px `focus` ring, transparent fill. Disabled (tried or solved): fill stays `surface`, the
   tile is not tappable; a wrong tile keeps its cross.
-- **Primary button ("Next blooms"):** `accent` fill, `accent_ink` text, 14 px radius, soft
-  shadow (`shadow_size` 4, `shadow_color` 20 % plum). Normal `accent`, hover `#6E2446`,
-  pressed `#6E2446` with no shadow, focus 3 px `focus` ring, disabled `surface_alt` fill with
-  `ink_muted` text.
-- **Secondary button:** `surface_alt` fill, `ink` text, same radii and states; hover
-  `#EBD6BE`; disabled as primary disabled.
+- **Primary group:** the flower grid is the primary group before a find. "Next blooms" is the one
+  filled button, and only once it is enabled (after a find): `accent` fill, `accent_ink` text,
+  14 px radius, soft shadow (`shadow_size` 4, `shadow_color` 20 % plum). Normal `accent`, hover
+  `#6E2446`, pressed `#6E2446` with no shadow, focus 3 px `focus` ring.
+- **Secondary (outline) buttons (Hint, Try this pattern again):** `surface` fill, 1 px `ink`
+  outline, `ink` text, 14 px radius; hover `#F4E6D3`, pressed `#EBD6BE`; disabled `bg` fill with a
+  1 px `ink_muted` outline and `ink_muted` text. The two sit side by side (equal halves) and wrap at Larger text.
+- **Quiet buttons (Previous, Next blooms before a find, Today's board, Practice, Copy this challenge):**
+  no fill, no border, `ink_muted` text (6.8:1 on `bg`), ink on hover and press, 54 px tall, focus ring.
 - **Reduce motion control:** a `CheckButton` labelled "Reduce motion", 54 px tall, `ink` text,
   placed with the other controls.
 - **Panels:** the progress band and status line sit on `bg` with no border; the status line
@@ -97,7 +101,8 @@ System font (no bundled fonts; two-family limit respected).
   tile stays disabled, and the status says "That one matches the others. Look again."
 - **Completed group:** not applicable (no row or region rule).
 - **Solved:** the odd tile gets a `success` ring and check mark; the other tiles sweep once
-  with `petal_pale`; status says "Found. Choose Next blooms, or replay this pattern."
+  with `petal_pale`; status says "Found. Choose Next blooms, or replay this pattern." Before a find
+  and with nothing to report, the status line is empty: the count line above it carries the progress.
 
 ## 7. Motion system
 
@@ -190,7 +195,7 @@ read the board (the heading names the pattern; flowers are numbered 1 to n)
   -> decide which flower differs in petals, rings, leaves, petal shape or centre mark
   -> act: tap one flower (a tapped flower locks), or press Hint
   -> feedback: a wrong flower gets a cross and "matches the others"; the count of taps updates
-  -> solve: the odd flower gets a check and "You found it in N taps!", the others sweep once
+  -> solve: the odd flower gets a check and "Found in N taps.", the others sweep once
   -> next: Next blooms (unlocks by solving), Previous, or Try this pattern again
   -> loop; Today's board runs the same loop as a side trip and returns to the journey
 ```
@@ -234,7 +239,7 @@ Largest gap between introductions: 12 (boards 43 to 55). Last introduction: boar
 
 ## Practice (endless)
 
-- **Button:** "Practice" (54 pt tall, under "Today's board"). It opens endless rounds built at runtime by `scripts/practice.gd` from the same rules: a random size from the six sizes, a random one of the five features as the odd flower, and the other flowers at the default or a random value for each feature. Round *n* is fixed by its seed, so the same round is the same board on every device.
+- **Button:** "Practice" (54 pt tall, quiet, beside "Today's board"). It opens endless rounds built at runtime by `scripts/practice.gd` from the same rules: a random size from the six sizes, a random one of the five features as the odd flower, and the other flowers at the default or a random value for each feature. Round *n* is fixed by its seed, so the same round is the same board on every device.
 - **Never twice in a row:** a round whose board equals the previous round's is regenerated with the next salt.
 - **Progress:** practice has its own round and attempts. It never changes the journey position, the unlocks, the badges or the streak. "Back to my boards" returns to the journey as it was.
 - **Hints:** the same two-press Hint, keyed `practice-<seed>`, so each practice round counts its own reveals.
@@ -256,7 +261,7 @@ Largest gap between introductions: 12 (boards 43 to 55). Last introduction: boar
 ## Hints, daily board and badges
 
 - **Hints:** one Hint button. The first press on a board is a nudge, and changes nothing on the board. If a wrong flower is marked, it is pointed out first (once per board). Otherwise the nudge names the feature that differs and the half of the board that holds the odd flower. A second press on the unchanged board reveals the odd flower through the normal tap handler (`_choose`). Hints are free and unlimited; each reveal is counted per board key on this device and noted in the solve message ("Solved with 1 hint."). Logic: `scripts/hints.gd`; counts and nudge pairing: `scripts/hint_log.gd`.
-- **Today's board:** the button "Today's board" (54 pt tall, under Previous and Next blooms) plays the board `Daily.index_for(Daily.today(), 200)` in a separate session. Entering it starts a fresh session copy and never changes the journey state, the saved round or the unlocks. While it is on screen the same button reads "Back to my boards" and returns to the journey level; Previous and Next are off. Its hints use the key `Daily.level_key(Daily.today())`. A solve calls `Daily.record_solve(Daily.today())`, refreshes the label and plays the normal solve celebration. The label under the button shows `Daily.status_text`: "A new board is ready today." until it is solved, then "Today's board is solved." (with the streak once it is 2 days or more). Today's board does not count as a journey board.
+- **Today's board:** the quiet button "Today's board" (54 pt tall, beside Practice) plays the board `Daily.index_for(Daily.today(), 200)` in a separate session. Entering it starts a fresh session copy and never changes the journey state, the saved round or the unlocks. While it is on screen the same button reads "Back to my boards" and returns to the journey level; Previous and Next are off. Its hints use the key `Daily.level_key(Daily.today())`. A solve calls `Daily.record_solve(Daily.today())`, refreshes the label and plays the normal solve celebration. The label under the button shows `Daily.status_text`: "A new board is ready today." until it is solved, then "Today's board is solved." (with the streak once it is 2 days or more). Today's board does not count as a journey board.
 - **Journey badges:** a journey board solved calls `Milestones.record(str(round), 200)`. The first solve of each board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Full Hundred at 100, Hundred and Fifty at 150, Two Hundred and Every Board at 200) is appended to the solve message. The line under the pattern heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and board change.
 
 ## Events

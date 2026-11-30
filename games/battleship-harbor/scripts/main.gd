@@ -48,7 +48,7 @@ var reduce_toggle: CheckButton
 var heading: Label
 var status_label: Label
 var progress_label: Label
-var info_label: Label
+var help_label: Label
 var undo_button: Button
 var hint_button: Button
 var next_button: Button
@@ -151,16 +151,61 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Three button roles (DESIGN.md section 5): primary (the one filled action), outline (the
+## secondary row, the default) and quiet (text-only navigation). Callbacks and nodes never change.
+func _button(value: String, callback: Callable, primary: bool = false, quiet: bool = false) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = value
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    _style(item, ACCENT if primary else SOFT, WHITE if primary else INK, false, true)
+    if quiet:
+        _style_quiet(item)
+    elif primary:
+        _style(item, ACCENT, WHITE, false, true)
+    else:
+        _style_outline(item)
     item.pressed.connect(callback)
     return item
+
+## Outline: transparent fill, 2 px ink border, ink text. Focus keeps the 3 px ink ring.
+func _style_outline(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = Color(INK, 0.08) if mode == "hover" else (Color(INK, 0.16) if mode == "pressed" else Color(0, 0, 0, 0))
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(2)
+        box.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Quiet: no fill, no border, muted ink text; the hit area stays 54 px tall.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    item.add_theme_stylebox_override("normal", empty)
+    item.add_theme_stylebox_override("disabled", empty)
+    for mode in ["hover", "pressed"]:
+        var veil := StyleBoxFlat.new()
+        veil.bg_color = Color(INK, 0.08) if mode == "hover" else Color(INK, 0.16)
+        veil.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, veil)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK_MUTED)
 
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
@@ -196,7 +241,9 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
+    # The chapter and badge lines share one meta line (chapter_label); badge_label keeps the badge text, hidden.
     badge_label = _label("", 16, INK_MUTED)
+    badge_label.visible = false
     column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -219,9 +266,9 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 16, INK)
-    column.add_child(info_label)
-    column.add_child(_label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16))
+    # Shown on journey board 1 only (see _refresh).
+    help_label = _label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16)
+    column.add_child(help_label)
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -244,17 +291,17 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next puzzle", _next, false, true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button("Copy this challenge", _share, false, true))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:
@@ -544,10 +591,10 @@ func _refresh() -> void:
     else:
         heading.text = TranslationServer.translate("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = Chapters.line(int(state["level"]), Factory.COUNT) if not _in_daily() else ""
     _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
+    help_label.visible = not _in_daily() and int(state["level"]) == 0
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
     var current_cols: Array = [0,0,0,0,0]
@@ -586,7 +633,6 @@ func _refresh() -> void:
         right_counts[i].accessibility_name = TranslationServer.translate("Row %d: %d of %d ship cells placed") % [
             i + 1, int(current_rows[i]), int(level["rows"][i])]
     progress_label.text = TranslationServer.translate("%d of 6 ship squares marked") % ships
-    info_label.text = "Every change can be undone."
     var status_text: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -606,6 +652,21 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        _style(next_button, ACCENT, WHITE, false, true)
+    else:
+        _style_quiet(next_button)
+
+## One muted meta line under the heading: the chapter (journey only) and the badge goal.
+func _refresh_meta() -> void:
+    var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]), Factory.COUNT))
+    if badge_label.text != "":
+        parts.append(badge_label.text)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 ## Shows the target alone; the placed count is drawn as pips, never as a fraction.
 func _set_clue(item: Label, target: int, placed: int) -> void:

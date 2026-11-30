@@ -19,7 +19,7 @@ Palette taken from the icon: deep teal ground and an orange route, on paper.
 | --- | --- | --- |
 | `bg` | `#FAF8F0` | Screen background (paper) |
 | `surface` | `#FFFFFF` | Empty cells, high-contrast text on accent |
-| `surface_alt` | `#DFEDEA` | The board plate (route squares lie on it), secondary buttons, Undo/Restart/Previous, the hollow core of even pens |
+| `surface_alt` | `#DFEDEA` | The board plate (the gaps between squares) |
 | `ink` | `#1D3F46` | Headings, body text, clue captions |
 | `ink_muted` | `#4D6670` | Secondary captions (AA on bg and surface_alt) |
 | `accent` | `#1E5F68` | Pen 1 (route 1), primary button, eyebrow label |
@@ -79,8 +79,10 @@ accessibility name), and the solved state carries "Solved." (or "Solved with N h
 - **Pen chip:** 44 px tall pill. Unchosen: white, 2 px outline in its pen colour, `ink` label.
   Chosen: filled with its pen colour, 2 px `ink` outline, white label with a leading check mark
   (`✓ Pen N`). Chips are reachable by keyboard and carry accessibility names with their state.
-- **Route square (painted):** no fill; the route line passes through it (see § 2). The line is
-  `pen` colour, 8 to 16 px wide with the square size; hollow pens add a `surface_alt` core at 40 %
+- **Route square (painted):** keeps the white tile (`surface`, 1 px `border`), so a painted square
+  never reads as a hole in the plate. The route is drawn through the cell centres: a round join
+  (a disc of the pen colour) at each painted centre and a line to each same-pen neighbour. The line
+  is `pen` colour, 8 to 16 px wide with the square size; hollow pens add a white (tile) core at 40 %
   of the width.
 - **Endpoint:** a disc filled with its pen colour, a white number and a `●` line. The route
   line starts at the disc's edge.
@@ -88,12 +90,19 @@ accessibility name), and the solved state carries "Solved." (or "Solved with N h
   (the `!` has a `surface_alt` outline so the route line never hides it).
 - **Cell text:** a child label drawn above the route lines; its accessibility name lives on the cell.
 - **Focus:** 3 px `focus` outline on any control, radius 12.
-- **Primary button (Next puzzle):** `accent` fill, white label. States: normal, hover (5 % darker),
-  pressed (12 % darker, flush), focus (3 px `focus` ring), disabled (surface_alt, muted label).
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, same states.
+- **Primary group:** the pen chips are the one tool choice. They sit above the board and are the only
+  filled controls on screen with the board. No button is filled `accent` any more.
+- **Secondary (outline) buttons (Undo, Restart, Hint):** paper fill, 2 px `ink` outline, `ink` label;
+  hover `surface`, pressed `surface_alt`, disabled 1 px `border` outline; focus ring.
+- **Quiet buttons (Previous, Next puzzle, Today's board, Copy this challenge):** no fill, no border,
+  `ink_muted` label (4.5:1 or better on paper), 54 px tall, focus ring.
 - **Reduce-motion switch:** a `CheckButton` labelled "Reduce motion", 54 px tall, in the controls.
 - **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 16 px.
-  Neutral `ink` normally; `error` while a route branches.
+  Silent while the board is open (the "n of m cells decided" line above it carries the count);
+  `error` and the branch message while a route branches; the solved message when every pair is joined.
+- **Header:** the eyebrow, the title and one rules paragraph; then the heading, one muted meta line
+  (chapter and badge goal on a journey board, badge goal alone on today's board). The how-to line
+  "Choose a pen, then tap squares to paint them." shows on the first journey board only.
 
 ## 6. States
 

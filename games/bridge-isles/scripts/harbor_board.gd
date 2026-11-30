@@ -18,6 +18,8 @@ const WOOD_DARK = Color("#6E4826")
 const GOLD = Color("#F2C46D")
 const SURFACE = Color("#FFFCF3")
 const LIGHT = Color("#FFFFFF")
+const DASH := 6.0
+const GAP := 5.0
 
 var level: Dictionary = {}
 var bridges: Array = []
@@ -44,7 +46,9 @@ func _draw() -> void:
     _draw_ripples()
     for id in range(level["edges"].size()):
         var pair: Array = level["edges"][id]
-        draw_line(_point(int(pair[0])), _point(int(pair[1])), CHANNEL, 2.0, true)
+        # A possible bridge is a dashed guide, so it never reads as a built bridge (shape, not only lightness).
+        if int(bridges[id]) == 0:
+            _draw_dashed(_point(int(pair[0])), _point(int(pair[1])), CHANNEL, 2.0)
     for id in range(level["edges"].size()):
         var pair: Array = level["edges"][id]
         var strength: int = int(bridges[id])
@@ -80,6 +84,18 @@ func _draw() -> void:
             draw_circle(mark, 9.0, SURFACE)
             draw_polyline(PackedVector2Array([mark + Vector2(-4.5, 0.0), mark + Vector2(-1.0, 4.0),
                 mark + Vector2(4.5, -4.0)]), INK, 2.5, true)
+
+## A dashed guide line from a to b: dashes of DASH px with GAP px of water between them.
+func _draw_dashed(a: Vector2, b: Vector2, color: Color, width: float) -> void:
+    var length: float = a.distance_to(b)
+    if length <= 0.0:
+        return
+    var direction: Vector2 = (b - a) / length
+    var travelled: float = 0.0
+    while travelled < length:
+        var end: float = minf(travelled + DASH, length)
+        draw_line(a + direction * travelled, a + direction * end, color, width, true)
+        travelled += DASH + GAP
 
 ## Faint wave lines across the water, drawn under everything else.
 func _draw_ripples() -> void:

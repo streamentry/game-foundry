@@ -55,7 +55,6 @@ fixed,fixed
 editable,editable
 Tap to change the mark. Fixed squares and number clues stay as they are.,Tap to change the mark. Fixed squares and number clues stay as they are.
 %d of 6 ship squares marked,%d of 6 ship squares marked
-Every change can be undone.,Every change can be undone.
 : can you solve puzzle %d?,: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 "This square is water, not a ship. Tap it to change it.","This square is water, not a ship. Tap it to change it."
@@ -76,7 +75,6 @@ column %d,column %d
 Too many ship squares; the fleet occupies exactly six.,Too many ship squares; the fleet occupies exactly six.
 Row %d has too many ship cells.,Row %d has too many ship cells.
 Column %d has too many ship cells.,Column %d has too many ship cells.
-"Place 3, 2 and 1 ships. Ships never touch, even diagonally.","Place 3, 2 and 1 ships. Ships never touch, even diagonally."
 Dawn Harbor,Dawn Harbor
 Morning Shore,Morning Shore
 Tide Pools,Tide Pools

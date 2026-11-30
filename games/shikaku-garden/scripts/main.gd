@@ -58,7 +58,6 @@ var undo_button: Button
 var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
-var badge_label: Label
 var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
@@ -122,47 +121,68 @@ func _label(message: String, font_size: int, color: Color = INK, center: bool = 
     return item
 
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): the main tools are the one filled group while
+## playing; after a solve, Next garden takes that role. Previous, Next, Today and Copy are quiet text.
+const KIND_PRIMARY := "primary"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+
+
+func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var button := Button.new()
     button.text = message
     button.accessibility_name = tr(message)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.custom_minimum_size = Vector2(0, 54)
     button.add_theme_font_size_override("font_size", 16)
-    var regular := StyleBoxFlat.new()
-    regular.bg_color = GREEN if primary else PALE
-    regular.set_corner_radius_all(12)
-    regular.content_margin_left = 7
-    regular.content_margin_right = 7
-    regular.shadow_size = 2
-    regular.shadow_color = Color(0, 0, 0, 0.12)
-    regular.shadow_offset = Vector2(0, 1)
-    button.add_theme_stylebox_override("normal", regular)
-    var hover: StyleBoxFlat = regular.duplicate()
-    hover.bg_color = ACCENT_HOVER if primary else SURFACE_ALT_HOVER
-    button.add_theme_stylebox_override("hover", hover)
-    var pressed: StyleBoxFlat = regular.duplicate()
-    pressed.bg_color = ACCENT_HOVER if primary else SURFACE_ALT_PRESSED
-    pressed.shadow_size = 0
-    button.add_theme_stylebox_override("pressed", pressed)
-    var disabled: StyleBoxFlat = regular.duplicate()
-    disabled.bg_color = Color(PALE.r, PALE.g, PALE.b, 0.55)
-    disabled.shadow_size = 0
-    button.add_theme_stylebox_override("disabled", disabled)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = GREEN
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     button.add_theme_stylebox_override("focus", focus)
-    button.add_theme_color_override("font_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_focus_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_disabled_color", MUTED)
     button.pressed.connect(callback)
+    _restyle(button, kind)
     return button
+
+
+## Applies one button weight. Safe to call again, because the tools and Next change weight after a solve.
+func _restyle(button: Button, kind: String) -> void:
+    var text_color: Color = INK
+    if kind == KIND_PRIMARY:
+        text_color = WHITE
+        button.add_theme_stylebox_override("normal", _box(GREEN, GREEN, 0, 2))
+        button.add_theme_stylebox_override("hover", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 2))
+        button.add_theme_stylebox_override("pressed", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PALE.r, PALE.g, PALE.b, 0.55), PALE, 0, 0))
+    elif kind == KIND_OUTLINE:
+        button.add_theme_stylebox_override("normal", _box(PAPER, INK, 2, 0))
+        button.add_theme_stylebox_override("hover", _box(PALE, INK, 2, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, INK, 2, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PAPER.r, PAPER.g, PAPER.b, 0.55), MUTED, 2, 0))
+    else:
+        text_color = MUTED
+        button.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("hover", _box(PALE, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
+    for color_name in ["font_color", "font_focus_color", "font_hover_pressed_color", "font_hover_color", "font_pressed_color"]:
+        button.add_theme_color_override(color_name, text_color)
+    button.add_theme_color_override("font_disabled_color", MUTED)
+
+
+func _box(bg: Color, border: Color, border_px: int, shadow: int) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = bg
+    box.border_color = border
+    box.set_border_width_all(border_px)
+    box.set_corner_radius_all(12)
+    box.content_margin_left = 7
+    box.content_margin_right = 7
+    box.shadow_size = shadow
+    box.shadow_color = Color(0, 0, 0, 0.12)
+    box.shadow_offset = Vector2(0, 1 if shadow > 0 else 0)
+    return box
 
 
 func _row() -> HBoxContainer:
@@ -204,10 +224,9 @@ func _build_view() -> void:
 
     heading = _label("", 16, INK)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label = _label("", 16, MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, MUTED)
-    column.add_child(badge_label)
 
     board_box = CenterContainer.new()
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -239,29 +258,30 @@ func _build_view() -> void:
     column.add_child(status)
 
     var actions := _row()
-    undo_button = _button("Undo", _undo)
-    hint_button = _button("Hint", _hint)
+    undo_button = _button("Undo", _undo, KIND_PRIMARY)
+    hint_button = _button("Hint", _hint, KIND_PRIMARY)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one rectangle.")
-    restart_button = _button("Restart", _restart)
+    restart_button = _button("Restart", _restart, KIND_PRIMARY)
     actions.add_child(undo_button)
     actions.add_child(hint_button)
     actions.add_child(restart_button)
     column.add_child(actions)
 
-    var navigate := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next garden", _next, true)
+    # Quiet text navigation: wraps onto a second line rather than squeezing the labels.
+    var navigate := HFlowContainer.new()
+    navigate.add_theme_constant_override("h_separation", 8)
+    navigate.add_theme_constant_override("v_separation", 4)
+    prev_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next garden", _next, KIND_QUIET)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     navigate.add_child(prev_button)
     navigate.add_child(next_button)
+    navigate.add_child(daily_button)
+    navigate.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     column.add_child(navigate)
-
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
-
-    column.add_child(_button("Copy this challenge", _share))
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
@@ -354,11 +374,18 @@ func _tap_cell(r: int, c: int) -> void:
     if outcome["ok"]:
         _show_placed(rect, str(outcome["message"]))
         return
-    _refresh(str(outcome["message"]))
-    status.add_theme_color_override("font_color", ERROR)
-    status.add_theme_color_override("font_focus_color", ERROR)
-    status.add_theme_color_override("font_hover_pressed_color", ERROR)
-    motion.shake(cell)
+    var message: String = str(outcome["message"])
+    _refresh(message)
+    # A candidate that covers no number yet is still being built: a neutral hint, no shake.
+    # Two numbers, a wrong area, an overlap or a misfit is a real break: error red.
+    var still_building: bool = message == tr("Every rectangle needs exactly one number.") \
+        and Rules.clue_total(puzzle, rect) == 0
+    var tone: Color = INK if still_building else ERROR
+    status.add_theme_color_override("font_color", tone)
+    status.add_theme_color_override("font_focus_color", tone)
+    status.add_theme_color_override("font_hover_pressed_color", tone)
+    if not still_building:
+        motion.shake(cell)
 
 
 ## The one placement path: a corner tap pair and a Hint reveal both go through here.
@@ -544,13 +571,17 @@ func _leave_daily() -> void:
     _load_puzzle()
 
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta() -> void:
     var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = chapter_label.text != ""
 
 
 func _refresh_daily() -> void:
@@ -620,10 +651,8 @@ func _refresh(message: String = "") -> void:
     else:
         heading.text = tr("GARDEN %d OF %d  •  %s  •  %d×%d") % [
             int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var occupied: int = 0
     for rect in state["rectangles"]:
         occupied += rect[2] * rect[3]
@@ -684,6 +713,11 @@ func _refresh(message: String = "") -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # One filled group at a time: the tools while playing, Next garden once solved.
+    var tool_kind: String = KIND_OUTLINE if solved else KIND_PRIMARY
+    for tool in [undo_button, hint_button, restart_button]:
+        _restyle(tool, tool_kind)
+    _restyle(next_button, KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
     status.add_theme_color_override("font_color", MUTED)
     status.add_theme_color_override("font_focus_color", MUTED)
     status.add_theme_color_override("font_hover_pressed_color", MUTED)

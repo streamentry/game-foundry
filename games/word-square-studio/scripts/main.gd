@@ -36,6 +36,7 @@ const FOCUS:Color=Color("#FFE08A")
 const WELL:Color=Color("#CDBFA0") # empty cell: cream, sunk into the board plate
 const WELL_SHADE:Color=Color("#5E4A2A") # top inner lip of a sunk well
 const ACTIVE:Color=Color("#FFE08A") # ring around the row being filled next
+const TEXT_DISABLED:Color=Color("#917EA2") # ink at 45 % over bg; disabled text and outline only
 const BOARD_PLATE:Color=Color("#2A1252") # the tray the wells are cut into
 # Most cards any level shows (4x4 with two decoys).
 const MAX_CARDS:int=6
@@ -59,7 +60,7 @@ var choices:GridContainer
 var intro:Label
 var heading:Label
 var chapter_label:Label
-var badge_label:Label
+var help_label:Label
 var daily_button:Button
 var daily_label:Label
 var status_label:Label
@@ -140,6 +141,34 @@ func _button(message:String,callback:Callable,primary:bool=false)->Button:
         item.pressed.connect(callback)
     return item
 
+## Secondary row (Undo, Restart, Hint): transparent, 2 px ink outline.
+func _outline(item:Button)->void:
+    for mode in ["normal","pressed"]:
+        item.add_theme_stylebox_override(mode,_ring_box(INK))
+    item.add_theme_stylebox_override("hover",_ring_box(ACCENT))
+    item.add_theme_stylebox_override("disabled",_ring_box(TEXT_DISABLED))
+    _set_ink(item,INK)
+
+## Text navigation (Previous, Next, Today's board, Copy challenge): no fill, no border.
+func _quiet(item:Button)->void:
+    for mode in ["normal","pressed","disabled","hover"]:
+        item.add_theme_stylebox_override(mode,StyleBoxEmpty.new())
+    _set_ink(item,INK)
+    item.add_theme_color_override("font_hover_color",ACCENT)
+
+func _set_ink(item:Button,ink:Color)->void:
+    for mode in ["font_color","font_pressed_color","font_focus_color"]:
+        item.add_theme_color_override(mode,ink)
+    item.add_theme_color_override("font_disabled_color",TEXT_DISABLED)
+
+func _ring_box(edge:Color)->StyleBoxFlat:
+    var box:=StyleBoxFlat.new()
+    box.bg_color=Color(0,0,0,0)
+    box.border_color=edge
+    box.set_border_width_all(2)
+    box.set_corner_radius_all(14)
+    return box
+
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",8)
@@ -172,10 +201,8 @@ func _build_ui()->void:
     column.add_child(intro)
     heading=_label("",16)
     column.add_child(heading)
-    chapter_label=_label("",16,INK_MUTED)
+    chapter_label=_label("",16,INK_MUTED)   # one muted meta line: chapter and badge goal
     column.add_child(chapter_label)
-    badge_label=_label("",16,INK_MUTED)
-    column.add_child(badge_label)
     board_grid=GridContainer.new()
     board_grid.add_theme_constant_override("h_separation",10)
     board_grid.add_theme_constant_override("v_separation",10)
@@ -207,22 +234,30 @@ func _build_ui()->void:
         choice_buttons.append(card)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap word cards in row order. The rules compare rows and columns, not a hidden answer arrangement. A card that is not needed can stay unused.",16,INK_MUTED))
+    help_label=_label("Tap word cards in row order. Any square that reads the same across and down counts.",16,INK_MUTED)
+    column.add_child(help_label)
     var commands:=_row()
     undo_button=_button("Undo",_undo)
+    _outline(undo_button)
     commands.add_child(undo_button)
-    commands.add_child(_button("Restart",_restart))
+    var restart_button:=_button("Restart",_restart)
+    _outline(restart_button)
+    commands.add_child(restart_button)
     hint_button=_button("Hint",_hint)
+    _outline(hint_button)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one row.")
     commands.add_child(hint_button)
     column.add_child(commands)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    _quiet(prev_button)
+    next_button=_button("Next",_next)
+    _quiet(next_button)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
+    _quiet(daily_button)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
@@ -237,7 +272,9 @@ func _build_ui()->void:
     motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(motion_toggle)
-    column.add_child(_button("Copy challenge",_share))
+    var share_button:=_button("Copy challenge",_share)
+    _quiet(share_button)
+    column.add_child(share_button)
 
 ## Rebuilds the tile grid for the square size of the current level.
 func _build_board(size:int)->void:
@@ -415,18 +452,16 @@ func _refresh()->void:
     intro.text=tr("Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s")%[size,size,extra]
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
-        chapter_label.visible=false
     else:
         heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
-        chapter_label.visible=true
+    help_label.visible=not _in_daily() and int(state["level"])==0
     _refresh_badges()
     _refresh_daily()
     var filled:int=0
     var next_row:int=state["entries"].find(0)
     for id in size:
         if int(state["entries"][id])>0:filled+=1
-    guidance.text=tr("Each row must read the same as its column.  %d of %d rows placed.")%[filled,size]
+    guidance.text=tr("%d of %d rows placed.")%[filled,size]
     var solved:bool=Rules.complete(level,state["entries"])
     for r in size:
         var value:int=int(state["entries"][r])
@@ -460,11 +495,16 @@ func _refresh()->void:
     undo_button.disabled=history.is_empty()
 
 ## Badges earned and the next goal, joined on one line under the heading.
+## One muted meta line under the heading: the chapter (journey boards only), then the
+## badges earned and the next goal.
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=not parts.is_empty()
 
 func _refresh_daily()->void:
     var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")

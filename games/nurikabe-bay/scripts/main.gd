@@ -54,6 +54,7 @@ var daily_button: Button
 var daily_label: Label
 var badge_label: Label
 var chapter_label: Label
+var help_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
 ## Today's board runs on a copy of the journey save that is never written to disk.
@@ -132,30 +133,73 @@ func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
     style.shadow_offset = Vector2(0, 2)
     return style
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Three roles (DESIGN.md section 5): primary (the one filled action), outline (secondary, the
+## default) and quiet (text-only navigation). Nodes and callbacks never change with the role.
+func _button(value: String, callback: Callable, primary: bool = false, quiet: bool = false) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    var base: Color = ACCENT if primary else SAND
-    item.add_theme_stylebox_override("normal", _raised(base))
-    item.add_theme_stylebox_override("hover", _raised(base.lightened(0.08)))
-    item.add_theme_stylebox_override("pressed", _raised(base.darkened(0.12), 1))
-    item.add_theme_stylebox_override("disabled", _raised(base.lerp(PAPER, 0.55), 0))
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = ACCENT
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
-    var text_color: Color = WHITE if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, text_color)
-    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+    if quiet:
+        _style_quiet(item)
+    elif primary:
+        _style_primary(item)
+    else:
+        _style_outline(item)
     item.pressed.connect(callback)
     return item
+
+func _style_primary(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _raised(ACCENT))
+    item.add_theme_stylebox_override("hover", _raised(ACCENT.lightened(0.08)))
+    item.add_theme_stylebox_override("pressed", _raised(ACCENT.darkened(0.12), 1))
+    item.add_theme_stylebox_override("disabled", _raised(ACCENT.lerp(PAPER, 0.55), 0))
+    _paint_text(item, WHITE)
+
+## Outline: transparent fill, 2 px ink border, ink text.
+func _style_outline(item: Button) -> void:
+    var edge := StyleBoxFlat.new()
+    edge.bg_color = Color(0, 0, 0, 0)
+    edge.border_color = INK
+    edge.set_border_width_all(2)
+    edge.set_corner_radius_all(12)
+    item.add_theme_stylebox_override("normal", edge)
+    item.add_theme_stylebox_override("hover", _veil(edge, 0.08))
+    item.add_theme_stylebox_override("pressed", _veil(edge, 0.16))
+    var off := edge.duplicate() as StyleBoxFlat
+    off.border_color = INK_MUTED
+    item.add_theme_stylebox_override("disabled", off)
+    _paint_text(item, INK)
+
+## Quiet: no fill, no border, muted text; the hit area stays 54 px tall.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    item.add_theme_stylebox_override("normal", empty)
+    item.add_theme_stylebox_override("disabled", empty)
+    var clear := StyleBoxFlat.new()
+    clear.bg_color = Color(0, 0, 0, 0)
+    item.add_theme_stylebox_override("hover", _veil(clear, 0.08))
+    item.add_theme_stylebox_override("pressed", _veil(clear, 0.16))
+    _paint_text(item, INK_MUTED)
+
+func _veil(base: StyleBoxFlat, alpha: float) -> StyleBoxFlat:
+    var veil := base.duplicate() as StyleBoxFlat
+    veil.bg_color = Color(INK, alpha)
+    veil.set_corner_radius_all(12)
+    return veil
+
+func _paint_text(item: Button, color: Color) -> void:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, color)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
 func _row() -> HBoxContainer:
     var result := HBoxContainer.new()
@@ -188,9 +232,11 @@ func _build_ui() -> void:
     column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    # The chapter and badge lines share one muted meta line (chapter_label); badge_label keeps the badge text, hidden.
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
+    badge_label.visible = false
     column.add_child(badge_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
@@ -217,7 +263,9 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED))
+    # Shown on journey bay 1 only (see _refresh).
+    help_label = _label("Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED)
+    column.add_child(help_label)
     var controls := _row()
     undo_button = _button("Undo", _undo)
     controls.add_child(undo_button)
@@ -236,18 +284,18 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next bay", _next, true)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next bay", _next, false, true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = DAILY_HELP
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Worth remembering: sea squares join side to side, and each island needs exactly one number. No timer, no penalty.", 16, INK_MUTED))
+    column.add_child(_button("Copy this challenge", _share, false, true))
+    column.add_child(_label(tr("No timer, no penalty."), 16, INK_MUTED))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -502,8 +550,7 @@ func _refresh() -> void:
     else:
         heading.text = tr("BAY %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    chapter_label.visible = not daily_active
-    chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
+    help_label.visible = not daily_active and int(state["level"]) == 0
     var known: Dictionary = Rules.clues_by_cell(level)
     var decided: int = 0
     var land_at: Array = []
@@ -550,6 +597,11 @@ func _refresh() -> void:
     hint_button.disabled = solved
     prev_button.disabled = daily_active or int(state["level"]) == 0
     next_button.disabled = daily_active or not Progress.can_advance(state)
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        _style_primary(next_button)
+    else:
+        _style_quiet(next_button)
     _refresh_daily_and_badges()
 
 ## Today's board button, its streak line, and the badge and next-goal line.
@@ -566,7 +618,18 @@ func _refresh_daily_and_badges() -> void:
     if goal != "":
         parts.append(goal)
     badge_label.text = "  •  ".join(parts)
-    badge_label.visible = badge_label.text != ""
+    badge_label.visible = false
+    _refresh_meta()
+
+## One muted meta line: the chapter (journey only) and the badge goal, joined by "  •  ".
+func _refresh_meta() -> void:
+    var parts := PackedStringArray()
+    if not daily_active:
+        parts.append(Chapters.line(int(state["level"]), Factory.COUNT))
+    if badge_label.text != "":
+        parts.append(badge_label.text)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = not parts.is_empty()
 
 func _save() -> void:
     if daily_active:
@@ -582,7 +645,7 @@ func localization_exempt() -> Array:
     return []
 
 func _share() -> void:
-    var message: String = tr("Nurikabe Bay: solve island puzzle %d!") % (int(state["level"]) + 1)
+    var message: String = tr("Nurikabe Bay: solve island puzzle %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
