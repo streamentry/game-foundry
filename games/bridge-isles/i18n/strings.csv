@@ -88,3 +88,11 @@ Homeward Tide,Homeward Tide
 "Look at island %s, which still needs %d more bridge: island %s is its only open neighbour. Tap Hint again to see it.","Look at island %s, which still needs %d more bridge: island %s is its only open neighbour. Tap Hint again to see it."
 "Look at island %s, which still needs %d more bridge. Its other open neighbours can take only %d, so the pair %s and %s must take one more. Tap Hint again to see it.","Look at island %s, which still needs %d more bridge. Its other open neighbours can take only %d, so the pair %s and %s must take one more. Tap Hint again to see it."
 Look at island %s: it still needs %d more bridge. Tap Hint again to see one.,Look at island %s: it still needs %d more bridge. Tap Hint again to see one.
+Harbors charted: %d of %d,Harbors charted: %d of %d
+", finished",", finished"
+", too many bridges",", too many bridges"
+This harbor is already solved.,This harbor is already solved.
+First fix this: %s,First fix this: %s
+"Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridge together.","Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridge together."
+"Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridges together.","Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridges together."
+No counting step is left. Look for a bridge that would cut part of the harbor off.,No counting step is left. Look for a bridge that would cut part of the harbor off.

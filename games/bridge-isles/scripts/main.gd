@@ -51,6 +51,7 @@ var chapter_label: Label
 var badge_label: Label
 var feedback: Label
 var progress_label: Label
+var journey_label: Label
 var island_buttons: Array = []
 var next_button: Button
 var prev_button: Button
@@ -163,6 +164,8 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
+    journey_label = _label("", 16, INK_MUTED)
+    column.add_child(journey_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
     board = HarborBoard.new()
@@ -217,8 +220,10 @@ func _build_ui() -> void:
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
 
+
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
+    board.show_hint(-1)
     selected_node = -1
     history.clear()
     HintLog.reset_pending()
@@ -236,6 +241,7 @@ func _island_cells() -> Array:
 func _select_island(index: int) -> void:
     if index < 0 or index >= level["nodes"].size():
         return
+    board.show_hint(-1)
     if selected_node < 0:
         selected_node = index
         motion.press(island_buttons[index])
@@ -257,6 +263,7 @@ func _select_island(index: int) -> void:
         return
     _set_bridge(edge, (int(state["entries"][edge]) + 1) % 3)
 
+
 func _set_bridge(edge: int, next_value: int) -> bool:
     var before: Array = _matched_flags()
     var was_solved: bool = Rules.complete(level, state["entries"])
@@ -267,8 +274,9 @@ func _set_bridge(edge: int, next_value: int) -> bool:
         history.pop_back()
         return false
     if _in_daily():
-        # A daily solve never unlocks journey boards.
+        # A daily solve never unlocks journey boards or charts a harbor.
         state["unlocked"] = journey_state["unlocked"]
+        state["solved"] = journey_state.get("solved", [])
     _save()
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
@@ -331,12 +339,14 @@ func _on_solved() -> void:
     if line != "":
         solve_note = line
 
+
 func _hint() -> void:
     var index: int = int(state["level"])
     var key: String = _hint_key()
     var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_bridges(index))
     var action: String = HintLog.step(key, str(state["entries"]), hint)
     if action == "reveal":
+        board.show_hint(-1)
         selected_node = -1
         _set_bridge(int(hint["cells"][0]), int(hint["value"]))
         if not Rules.complete(level, state["entries"]):
@@ -344,12 +354,17 @@ func _hint() -> void:
             feedback.add_theme_color_override("font_color", ACCENT)
         island_buttons[int(hint["area"][0])].grab_focus()
         return
+    # A nudge (or a mistake) draws a dotted line along the pair it names; nothing is changed.
+    var marked: Array = hint["cells"]
+    board.show_hint(int(marked[0]) if not marked.is_empty() else -1)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
     Feedback.play("tap", self)
-    for island in hint["area"]:
+    var areas: Array = hint["area"]
+    for island in areas:
         motion.pulse(island_buttons[int(island)], 0.08)
-    island_buttons[int(hint["area"][0])].grab_focus()
+    if not areas.is_empty():
+        island_buttons[int(areas[0])].grab_focus()
 
 func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
     var pair: Array = level["edges"][edge]
@@ -367,6 +382,7 @@ func _play_connection(edge: int, before: Array, was_solved: bool) -> void:
         motion.sweep(_island_cells(), GOLD)
 
 func _undo() -> void:
+    board.show_hint(-1)
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
@@ -376,10 +392,21 @@ func _undo() -> void:
         _on_solved()
     _refresh()
 
+
 func _restart() -> void:
+    board.show_hint(-1)
+    var has_bridges: bool = false
+    for value in state["entries"]:
+        if int(value) != 0:
+            has_bridges = true
+            break
+    if has_bridges:
+        # Restart is undoable: the cleared board goes onto the Undo history.
+        history.append(state["entries"].duplicate())
+        if history.size() > 64:
+            history.pop_front()
     state["entries"] = Rules.blank(level)
     selected_node = -1
-    history.clear()
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -421,7 +448,8 @@ func _matched_flags() -> Array:
 func _refresh() -> void:
     heading.text = TranslationServer.translate("HARBOR %d OF %d  •  %s") % [
         int(state["level"]) + 1, Factory.COUNT, level["name"]]
-    board.show_level(level, state["entries"], selected_node)
+    var island_state: Array = Rules.island_states(level, state["entries"])
+    board.show_level(level, state["entries"], selected_node, island_state)
     var complete_numbers: int = 0
     var degrees: Array = _degrees()
     for id in range(degrees.size()):
@@ -432,8 +460,13 @@ func _refresh() -> void:
         if id == selected_node:
             description = TranslationServer.translate("Required %d, currently %d bridges, selected") % [
                 int(level["clues"][id]), int(degrees[id])]
+        if island_state[id] == "done":
+            description += str(TranslationServer.translate(", finished"))
+        elif island_state[id] == "over":
+            description += str(TranslationServer.translate(", too many bridges"))
         island_buttons[id].accessibility_description = description
     progress_label.text = TranslationServer.translate("%d of %d island totals matched") % [complete_numbers, level["nodes"].size()]
+    journey_label.text = str(TranslationServer.translate("Harbors charted: %d of %d")) % [Progress.solved_count(state), Factory.COUNT]
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = (TranslationServer.translate("Island %s selected. Now choose its neighbor.") % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])

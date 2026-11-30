@@ -81,7 +81,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
   - pressed: fill darkened 12 %, shadow removed, 2 px down
   - focus: 3 px `focus` ring outside the fill
   - disabled: fill unchanged, label `ink_muted`-equivalent, no shadow
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
+- **Secondary button** (Undo, Hint, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
 - **Status banner:** plain text under the chart, 16 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
@@ -93,7 +93,8 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 | Idle empty | white square | none |
 | Selected / tapped | 53 px square, press dip (see motion) | none |
 | Related (row/column of a ship) | none (kept deliberately quiet) | counter shows current total |
-| Conflict | shake on the tapped square | status: "Row N has too many ship cells." |
+| Conflict | shake on the tapped square | status: "Row N has too many ship cells.", or, for a fleet-shape problem, "Ships touch at row R, column C…", "A ship bends…" or "A ship is too long…" (run 20261130-1203) |
+| Hint shown | amber 3 px border on the one empty square a clear deduction names (water deductions only point; a ship deduction is placed on the second press) | explanation in the status line, e.g. "Row 2 already has its 2 ship squares, so the empty squares in row 2 are water." Nothing changes on the first press |
 | Completed row / column | sweep across that line | counter text reads `target/target` |
 | Solved | sweep on all squares, celebration burst | "Fleet found: one ship of 3, one of 2, one of 1." |
 
@@ -174,7 +175,7 @@ read board (row and column totals, any given squares)
   -> next: Next puzzle, Today's board, or Hint and Undo for help along the way
 ```
 
-Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead end.
+Undo and Restart sit beside Hint at every step, so a wrong mark is never a dead end. Restart is undoable too: it puts the cleared marks on the undo history, so Undo brings them back; Restart on a board with no marks adds nothing.
 
 ## Level plan
 
@@ -223,8 +224,9 @@ Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 name
 
 ## Hints, daily board and badges
 
-- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`):** two presses on the same board. The first press points at a mistake first (a ship on water, or water on a ship), then at the row or column whose open squares must all be ships, otherwise the line with the fewest open squares. Nothing changes on the first press. The second press, with the board unchanged, reveals one ship square through the normal move path, so Undo works. Water is never revealed. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
+- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint()`):** one Hint button, checked in this order. (1) A mistake first (a ship on water, or water on a ship). (2) A clear deduction from `Rules.hint()`: a square diagonally next to a ship is water; a row or column that already has its ship total makes its other empty squares water; a row or column that needs every empty square makes them ships. A ship deduction is two presses, like (3); a water deduction only points at its square, with an amber border, and never places water. (3) The row or column whose open squares must all be ships, otherwise the line with the fewest open squares. The second press on the same board, with the board unchanged, places one ship square through the normal move path, so Undo works. Water is never placed for the player. Nothing changes on the first press. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
 - **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), Factory.COUNT)` picks one of the 150 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve. Today's board survives closing the app: while it is open, its state is saved apart from the journey in `user://daily_board.json` (`scripts/daily_board.gd`) and reopens on launch with the same entries; "Back to my boards" saves it as closed.
+- **Harbors found:** the save keeps a `solved` list of journey boards (saved in the same file, version stays 1; older saves load with an empty list). The progress line reads "Harbors found: N of 150". A daily solve does not count, and a board counts once.
 - **Badges (`scripts/milestones.gd`):** only journey solves count. Each new distinct board calls `Milestones.record`, which returns a badge line at 10, 25, 50 and all 150 boards ("Every Board"). The badge label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ", refreshed on every solve and level change.
 
 ## Events

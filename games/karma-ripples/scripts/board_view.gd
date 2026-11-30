@@ -8,6 +8,7 @@ signal villager_chosen(villager_id: String)
 const Rules = preload("res://scripts/karma_rules.gd")
 const Grid = preload("res://scripts/karma_grid.gd")
 const Palette = preload("res://scripts/palette.gd")
+const UiTheme = preload("res://scripts/ui_theme.gd")
 
 const RING_SECONDS: float = 0.6
 
@@ -131,7 +132,7 @@ func _draw_well(origin: Vector2, cell: float) -> void:
 ## Writes "Well" inside the well only when the word fits the circle; on very
 ## small boards the dark circle alone marks it (the board's accessible name says so).
 func _draw_well_word(centre: Vector2, cell: float) -> void:
-	var font: Font = get_theme_font("font")
+	var font: Font = UiTheme.body_font()
 	var font_size: int = clampi(roundi(cell * 0.2 * 1.6), 14, 30)
 	if font.get_string_size("Well", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > cell * 0.8:
 		return
@@ -174,7 +175,7 @@ func _draw_people(origin: Vector2, cell: float) -> void:
 
 
 func _text(value: String, centre: Vector2, cell: float, color: Color, scale_factor: float) -> void:
-	var font: Font = get_theme_font("font")
+	var font: Font = UiTheme.body_font()
 	var font_size: int = clampi(roundi(cell * scale_factor * 1.6), 14, 30)
 	var width: float = font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(font, centre + Vector2(-width * 0.5, font_size * 0.35), value,

@@ -22,6 +22,13 @@ static func label(text: String, base: int = BODY, color: Color = Palette.PAPER) 
 	return node
 
 
+## A heading: the theme's bold Heading variation of Label.
+static func heading(text: String, base: int = TITLE) -> Label:
+	var node := label(text, base)
+	node.theme_type_variation = &"Heading"
+	return node
+
+
 static func button(text: String, height: float = BUTTON_HEIGHT, base: int = BODY) -> Button:
 	var node := Button.new()
 	node.text = text

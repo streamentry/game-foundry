@@ -47,7 +47,7 @@ numerals. Teal carries structure and action; gold marks islands; ink carries all
 - Non-text: `accent` on `water` 5.09; `ink` outline on `water` 10.36; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
 - Gold on water is only 1.40:1, so gold never carries meaning alone: the **ink outline** (10.36:1) defines the island shape and the numerals carry the number.
 
-**State is never color-only:** selected = larger focus ring + "Island B selected" text;
+**State is never color-only:** finished island = teal disc with a white numeral (a light-to-dark change that survives grayscale) and "finished" in its accessibility description; over-full island = dashed `error` ring plus the status sentence; selected = larger focus ring + "Island B selected" text;
 connected = bridge line plus "N of M island totals matched"; error = text sentence starting
 "Those islands cannot connect directly"; solved = "Solved" banner; disabled = greyed
 fill plus the button's native disabled state.
@@ -64,7 +64,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Body / instructions / status | 15 | regular | `ink`, line wrap on |
 | Button label | 16 | semibold | min 48 px tall |
 | Island numeral (cell digit) | 23 | bold | `ink` on island fill |
-| Island letter | 13 | regular | `ink`, above island |
+| Island letter | 16 | regular | `ink`, upper-left of island (was 13 px before run 20261130-1603) |
 | Helper text | 13 | regular | `ink_muted` |
 
 ## 4. Spacing and layout
@@ -89,7 +89,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 - **Primary button (Next harbor):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
   focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
   (2 px, `#000000` at 15 %, offset y 2).
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** normal `surface_alt`;
+- **Secondary button (Undo, Hint, Restart, Previous, Copy challenge):** normal `surface_alt`;
   hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled as above.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
   placed under the navigation row.
@@ -104,7 +104,9 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 | Selected | `focus` ring r 25 and outer ring r 31 | "Island B selected. Now choose its neighbor." |
 | Related / peer | none shipped; the board does not highlight neighbors | the helper line names the rule |
 | Conflict | the two islands shake 7 px (medium tier) | "Those islands cannot connect directly; choose a visible neighbor." |
-| Completed island | check mark at the upper right; gold glow sweep on that island (medium tier) | "N of M island totals matched" |
+| Completed island | teal fill with a white numeral and a check mark at the upper right on the board; gold glow sweep on that island (medium tier) | "N of M island totals matched"; button description ends ", finished" |
+| Over-full island | dashed `error` ring, 3 px, around the island | "Island X has too many bridges." |
+| Hint shown | dotted `focus` line along the named pair, no motion | the hint sentence; cleared by the next tap, Undo, Restart, a reveal or a harbor change |
 | Solved | every island sweeps, then 22-piece burst (large tier) | "Solved" banner from `Rules.status` |
 
 ## 7. Motion system
@@ -270,9 +272,9 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): `_hint()` in `scripts/main.gd` calls `Hints.next_hint()` on the board's answer. A wrong pair (too many bridges) is named on the first press and not changed. Otherwise the first press on an unchanged board names the island that still needs bridges and its forced pair, and pulses it; the second press on the same board adds one bridge to that pair through `_set_bridge()`, so Undo removes it. Hints are free and unlimited, and Hint is disabled once the board is solved. Reveals are counted per board key on this device and shown as "Solved with N hints." Journey boards use their index as the key; today's board uses `Daily.level_key(date)`.
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): `_hint()` in `scripts/main.gd` calls `Hints.next_hint()` on the board's answer. A wrong pair (too many bridges) is named on the first press and not changed. The named pair is drawn as a dotted line. Otherwise the first press on an unchanged board names the island that still needs bridges and its forced pair, and pulses it; the second press on the same board adds one bridge to that pair through `_set_bridge()`, so Undo removes it. Hints are free and unlimited, and Hint is disabled once the board is solved. Reveals are counted per board key on this device and shown as "Solved with N hints." Journey boards use their index as the key; today's board uses `Daily.level_key(date)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, Factory.COUNT)` (180). Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save()` writes the copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text(today)`, refreshed on every move. A solve calls `Daily.record_solve`, does not unlock boards and does not count toward badges. The streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(str(index), Factory.COUNT)` from `_on_solved()`; a new milestone line is appended to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 60 boards (Every Board).
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(str(index), Factory.COUNT)` from `_on_solved()`; a new milestone line is appended to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board).
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most E − 2 correct bridges, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
 
 ## Events
@@ -287,3 +289,11 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Level quit | No hook. The app has no quit or background handler, and Previous and Next change the board without a separate quit event. |
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
 | Daily play | `main.gd` `_toggle_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+
+## Journey, restart and board marks
+
+- **Board marks** (`island_states()` in `scripts/rules.gd`, drawn by `scripts/harbor_board.gd`): each island is `done` (its total matches), `over` (too many bridges) or `open`. A done island has a teal fill, a white numeral and a check mark; an over-full island has a dashed red ring; the selected island keeps its outer ring. Every state has a shape or text cue as well as colour. Island letters are 16 px. Island buttons add "finished" or "too many bridges" to their accessible description.
+- **Hint line:** a nudge or a mistake draws a dotted line along the pair it names. The line clears on the next island tap, Undo, Restart, a reveal or a harbor change.
+- **Restart is undoable:** a board with bridges goes onto the Undo history, so Undo brings them back. Restart on a blank board adds nothing.
+- **Harbors charted:** the line under the heading reads "Harbors charted: N of 180". The save keeps an optional sorted `solved` list (version stays 1). Old saves infer harbors `0 … unlocked − 2` as solved, because unlocking requires a verified solve. Today's board never charts a harbor. Milestone messages come only from the shared badges (10, 25, 50, 100, 150 boards and every board), so a solve never shows two milestone lines.
+- **Tests:** `tests/test_scene.gd` (hint line, Restart undo, 1,000 seeded moves that each undo exactly), `tests/test_progress.gd` (save format, milestones), `tests/test_rules.gd` (island states).

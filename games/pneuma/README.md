@@ -6,6 +6,8 @@ A paper kite flies through gaps between poles, seen from the side. The only inpu
 
 Mindful-mechanics concept MM-003: `docs/ideas/mindful-mechanics-2026-11-29.md` in the repository root. The game makes no health, calm, breathing-benefit or cognitive claims.
 
+Credits: Nunito by The Nunito Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
+
 ## How to play
 
 - Press and hold anywhere on the board, or the large HOLD button, to lift. Let go to glide and sink.

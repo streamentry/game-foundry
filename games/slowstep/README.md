@@ -67,3 +67,7 @@ Each test prints a summary line such as `Slowstep rules: 57 checks, 0 failures` 
 - Sound and haptics are not built.
 - Store icon and screenshots are not made; the export uses the Godot default icon.
 - Translations: none. The store copy is English only and not reviewed by the account owner.
+
+## Credits
+
+Figtree by The Figtree Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).

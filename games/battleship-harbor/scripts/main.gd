@@ -46,6 +46,7 @@ var reduce_toggle: CheckButton
 var heading: Label
 var status_label: Label
 var progress_label: Label
+var harbors_label: Label
 var info_label: Label
 var undo_button: Button
 var hint_button: Button
@@ -60,6 +61,9 @@ var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
+## The cell a clear deduction (Rules.hint) points at after a first Hint press, or -1.
+## Cleared by any move, Undo, Restart and level change; it never changes the marks.
+var hint_index: int = -1
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -211,6 +215,8 @@ func _build_ui() -> void:
     board_box.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
+    harbors_label = _label("", 16, ACCENT)
+    column.add_child(harbors_label)
     status_label = _label("", 16)
     column.add_child(status_label)
     info_label = _label("", 16, INK)
@@ -266,6 +272,7 @@ func _add_cell(index: int) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     solve_note = ""
+    hint_index = -1
     history.clear()
     HintLog.reset_pending()
     for old in grid.get_children():
@@ -300,6 +307,7 @@ func _tap(index: int) -> void:
 ## The one move path for taps and Hint reveals (undoable, saved, celebrated).
 ## Returns false when the square is fixed or the move is refused.
 func _set_entry(index: int, value: int) -> bool:
+    hint_index = -1
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
@@ -310,11 +318,12 @@ func _set_entry(index: int, value: int) -> bool:
         return false
     if _in_daily():
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+        state["solved"] = (journey_state["solved"] as Array).duplicate()   # nor counts as a harbor found
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
     _save()
     motion.pop(cells[index])
-    if Rules.over_limit(level, state["entries"]):
+    if _warned():
         motion.shake(cells[index])
     if Rules.complete(level, state["entries"]):
         if not was_solved:
@@ -327,14 +336,23 @@ func _set_entry(index: int, value: int) -> bool:
     _refresh()
     return true
 
-## Hint: the first press points at a wrong mark or at the line to look at; the second
-## press (same board) places one ship square through _set_entry, so Undo works.
+## One Hint button. The first press names a wrong mark first (a ship on water, or water on
+## a ship). Otherwise it points at the row or column to look at, with a clear deduction from
+## Rules.hint added when one applies (_with_clue). Nothing changes on the first press. The
+## second press, on the same board, places one ship square through _set_entry, so Undo works.
+## Water is named and highlighted, never placed.
 func _hint() -> void:
     if Rules.complete(level, state["entries"]):
         return
     var index: int = int(state["level"])
     var solution: Array = Rules.ship_cells(Factory.reference_solution(index))
     var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var clue_cell: int = -1
+    if str(hint["kind"]) != "mistake":
+        var clue: Dictionary = Rules.hint(level, state["entries"])
+        if not clue.is_empty():
+            clue_cell = int(clue["index"])
+            hint = _with_clue(hint, clue)
     var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
@@ -344,6 +362,8 @@ func _hint() -> void:
             status_label.add_theme_color_override("font_color", ACCENT)
         cells[cell_index].grab_focus()
         return
+    hint_index = clue_cell if action == "nudge" else -1
+    _refresh()
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
     if not hint["cells"].is_empty():
@@ -352,6 +372,26 @@ func _hint() -> void:
         Feedback.play("tap", self)
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+
+## Adds a Rules.hint deduction to a line hint. A water deduction is appended to the text
+## only. A ship deduction also becomes the square the second press fills in.
+func _with_clue(line: Dictionary, clue: Dictionary) -> Dictionary:
+    if str(line["kind"]) != "reveal":
+        return line
+    var text: String = str(line["text"]) + " " + str(clue["text"])
+    if int(clue["value"]) != Hints.SHIP:
+        var named: Dictionary = line.duplicate()
+        named["text"] = text
+        return named
+    var cell: int = int(clue["index"])
+    return {"kind": "reveal", "cells": [cell], "value": Hints.SHIP, "area": line["area"],
+        "text": text,
+        "reveal_text": TranslationServer.translate("Row %d, column %d is a ship square.") % [cell / 5 + 1, cell % 5 + 1]}
+
+## True when the marks break the fleet rules in a way the player should see now:
+## the counts and six-square limit (over_limit) or a touching, bent or long ship.
+func _warned() -> bool:
+    return Rules.over_limit(level, state["entries"]) or Rules.violation(level, state["entries"]) != ""
 
 ## Row and column keys ("r0".."r4", "c0".."c4") whose ship count equals the clue.
 func _done_groups() -> Array:
@@ -373,6 +413,7 @@ func _group_cells(group: String) -> Array:
     return out
 
 func _undo() -> void:
+    hint_index = -1
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
@@ -380,10 +421,17 @@ func _undo() -> void:
     _save()
     _refresh()
 
+## Restart is undoable: the marks it clears go onto the history, so Undo brings them back.
+## Restart on a board with no marks to clear adds nothing.
 func _restart() -> void:
-    history.clear()
+    hint_index = -1
     HintLog.reset_pending()
-    state["entries"] = Rules.blank(level)
+    var blank: Array = Rules.blank(level)
+    if state["entries"] != blank:
+        history.append(state["entries"].duplicate())
+        if history.size() > 60:
+            history.pop_front()
+    state["entries"] = blank
     _save()
     _refresh()
     motion.stagger_in(cells)
@@ -512,7 +560,7 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = _cell_caption(value)
         var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], false, false, SECONDARY)
+        _style(item, colors[0], colors[1], index == hint_index, false, SECONDARY)
         if fixed:
             # Given squares carry a heavy ink frame, so they differ from
             # player marks by shape, not only by being untappable (QA A2).
@@ -533,7 +581,7 @@ func _refresh() -> void:
         top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
         right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
     progress_label.text = TranslationServer.translate("%d of 6 ship squares marked") % ships
-    info_label.text = "Changes are reversible. No precision swipe is required."
+    harbors_label.text = TranslationServer.translate("Harbors found: %d of %d") % [Progress.solved_count(state), Factory.COUNT]
     var status_text: String = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -544,7 +592,7 @@ func _refresh() -> void:
     var status_color: Color = INK
     if solved:
         status_color = SUCCESS
-    elif Rules.over_limit(level, state["entries"]):
+    elif _warned():
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
     undo_button.disabled = history.is_empty()

@@ -1,7 +1,8 @@
 extends RefCounted
 ## Builds the one Theme for Stillness Detective from palette.gd at a text scale.
-## Controls take their colours and font sizes from here; none keeps Godot's
-## default theme. Type variations: TitleLabel, HeaderLabel, SmallLabel, HintLabel.
+## Controls take their colours, font sizes and case-file shapes from here; none
+## keeps Godot's default theme. Type variations: TitleLabel, HeaderLabel,
+## SmallLabel, HintLabel. Typeface: IBM Plex Serif (fonts/, SIL OFL 1.1).
 
 const Palette = preload("res://scripts/palette.gd")
 
@@ -9,19 +10,47 @@ const BASE_BODY: int = 22
 const BASE_TITLE: int = 28
 const BASE_SMALL: int = 18
 const BASE_HEADER: int = 26
-const SERIF: PackedStringArray = ["Iowan Old Style", "Palatino", "Georgia", "Times New Roman", "serif"]
+const FONT_REGULAR: String = "res://fonts/IBMPlexSerif-Regular.ttf"
+const FONT_BOLD: String = "res://fonts/IBMPlexSerif-Bold.ttf"
+## Case-file shape language: small corner radius, 1 px ink rule, 4 px indigo top rule.
+const RADIUS: int = 4
+const RULE_WIDTH: int = 1
+const TOP_RULE_WIDTH: int = 4
+
+static var _body_font: Font
+static var _bold_font: Font
+
+
+static func body_font() -> Font:
+	if _body_font == null:
+		_body_font = _load_font(FONT_REGULAR)
+	return _body_font
+
+
+static func bold_font() -> Font:
+	if _bold_font == null:
+		_bold_font = _load_font(FONT_BOLD)
+	return _bold_font
+
+
+static func _load_font(path: String) -> Font:
+	var font: Font = load(path) as Font
+	if font == null:
+		push_warning("Font missing: " + path + "; falling back to the engine default.")
+		return ThemeDB.fallback_font
+	return font
 
 
 static func build(scale: float) -> Theme:
 	var theme := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = SERIF
-	theme.default_font = font
+	theme.default_font = body_font()
 	theme.default_font_size = roundi(BASE_BODY * scale)
 
 	theme.set_type_variation("TitleLabel", "Label")
+	theme.set_font("font", "TitleLabel", bold_font())
 	theme.set_font_size("font_size", "TitleLabel", roundi(BASE_TITLE * scale))
 	theme.set_type_variation("HeaderLabel", "Label")
+	theme.set_font("font", "HeaderLabel", bold_font())
 	theme.set_font_size("font_size", "HeaderLabel", roundi(BASE_HEADER * scale))
 	theme.set_type_variation("SmallLabel", "Label")
 	theme.set_font_size("font_size", "SmallLabel", roundi(BASE_SMALL * scale))
@@ -29,19 +58,20 @@ static func build(scale: float) -> Theme:
 	theme.set_color("font_color", "HintLabel", Palette.ACCENT)
 
 	theme.set_color("font_color", "Label", Palette.INK)
-	theme.set_stylebox("panel", "PanelContainer", _box(Palette.PANEL, Palette.BORDER, 14, 12))
-	theme.set_stylebox("normal", "Button", _box(Palette.BUTTON, Palette.BORDER, 10, 10))
-	theme.set_stylebox("hover", "Button", _box(Palette.BUTTON_HOVER, Palette.BORDER, 10, 10))
-	theme.set_stylebox("pressed", "Button", _box(Palette.BUTTON_PRESSED, Palette.BORDER, 10, 10))
-	theme.set_stylebox("disabled", "Button", _box(Palette.BUTTON_DISABLED, Palette.BORDER, 10, 10))
+	theme.set_stylebox("panel", "PanelContainer", _card(Palette.PANEL))
+	theme.set_font("font", "Button", bold_font())
+	theme.set_stylebox("normal", "Button", _box(Palette.BUTTON, Palette.BORDER, RADIUS, 10))
+	theme.set_stylebox("hover", "Button", _box(Palette.BUTTON_HOVER, Palette.BORDER, RADIUS, 10))
+	theme.set_stylebox("pressed", "Button", _box(Palette.BUTTON_PRESSED, Palette.BORDER, RADIUS, 10))
+	theme.set_stylebox("disabled", "Button", _box(Palette.BUTTON_DISABLED, Palette.BORDER, RADIUS, 10))
 	theme.set_stylebox("focus", "Button", _outline())
 	theme.set_color("font_color", "Button", Palette.INK)
 	theme.set_color("font_hover_color", "Button", Palette.INK)
 	theme.set_color("font_pressed_color", "Button", Palette.INK)
 	theme.set_color("font_focus_color", "Button", Palette.INK)
 	theme.set_color("font_disabled_color", "Button", Palette.DISABLED_TEXT)
-	theme.set_stylebox("background", "ProgressBar", _box(Palette.TRACK, Palette.TRACK, 6, 0))
-	theme.set_stylebox("fill", "ProgressBar", _box(Palette.ACCENT, Palette.ACCENT, 6, 0))
+	theme.set_stylebox("background", "ProgressBar", _box(Palette.TRACK, Palette.TRACK, RADIUS, 0))
+	theme.set_stylebox("fill", "ProgressBar", _box(Palette.ACCENT, Palette.ACCENT, RADIUS, 0))
 
 	theme.set_stylebox("scroll", "VScrollBar", _track())
 	theme.set_stylebox("grabber", "VScrollBar", _grab(Palette.GRABBER))
@@ -54,9 +84,18 @@ static func _box(fill: Color, border: Color, radius: int, pad: int) -> StyleBoxF
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = border
-	box.set_border_width_all(1)
+	box.set_border_width_all(RULE_WIDTH)
 	box.set_corner_radius_all(radius)
 	box.set_content_margin_all(pad)
+	return box
+
+
+## File-card panel: ink rule on the sides and bottom, thicker top rule, no shadow.
+## StyleBoxFlat takes one border colour, so the top rule uses INK as well.
+static func _card(fill: Color) -> StyleBoxFlat:
+	var box := _box(fill, Palette.INK, RADIUS, 12)
+	box.border_width_top = TOP_RULE_WIDTH
+	box.shadow_size = 0
 	return box
 
 
@@ -65,14 +104,14 @@ static func _outline() -> StyleBoxFlat:
 	box.draw_center = false
 	box.border_color = Palette.ACCENT
 	box.set_border_width_all(3)
-	box.set_corner_radius_all(10)
+	box.set_corner_radius_all(RADIUS)
 	return box
 
 
 static func _track() -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.TRACK
-	box.set_corner_radius_all(4)
+	box.set_corner_radius_all(RADIUS)
 	box.content_margin_left = 3.0
 	box.content_margin_right = 3.0
 	return box
@@ -81,5 +120,5 @@ static func _track() -> StyleBoxFlat:
 static func _grab(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(4)
+	box.set_corner_radius_all(RADIUS)
 	return box

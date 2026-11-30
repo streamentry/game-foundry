@@ -92,3 +92,12 @@ Rain on Slate,Rain on Slate
 Harbor Lights,Harbor Lights
 Late Tide,Late Tide
 Winter Pier,Winter Pier
+"Ships touch at row %d, column %d. Keep a clear square between ships, even diagonally.","Ships touch at row %d, column %d. Keep a clear square between ships, even diagonally."
+"A ship bends at row %d, column %d. Each ship is one straight line.","A ship bends at row %d, column %d. Each ship is one straight line."
+"A ship is too long at row %d, column %d. The fleet has ships of 3, 2 and 1 squares.","A ship is too long at row %d, column %d. The fleet has ships of 3, 2 and 1 squares."
+"Row %d, column %d is diagonally next to a ship, so it must be water.","Row %d, column %d is diagonally next to a ship, so it must be water."
+"Row %d already has its %d ship squares, so the empty squares in row %d are water.","Row %d already has its %d ship squares, so the empty squares in row %d are water."
+"Column %d already has its %d ship squares, so the empty squares in column %d are water.","Column %d already has its %d ship squares, so the empty squares in column %d are water."
+"Row %d needs %d more ship squares and has %d empty squares, so this square is a ship.","Row %d needs %d more ship squares and has %d empty squares, so this square is a ship."
+"Column %d needs %d more ship squares and has %d empty squares, so this square is a ship.","Column %d needs %d more ship squares and has %d empty squares, so this square is a ship."
+"Harbors found: %d of %d","Harbors found: %d of %d"
