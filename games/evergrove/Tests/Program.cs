@@ -1996,6 +1996,7 @@ internal static class Program
             assertions += FirstMinutesAuditTests.Run();
             assertions += FirstMoveChoiceTests.Run(); // vision 20261130-0801 idea 1
             assertions += HandOffWordsTests.Run(); // vision 20261130-0801 idea 2
+            assertions += ShippedBoardPinTests.Run(); // vision 20261130-1201 idea 1
             assertions += NotificationWeekTests.Run();
             assertions += YearShapeTests.Run();
             assertions += CompanionRulesTests.Run();
