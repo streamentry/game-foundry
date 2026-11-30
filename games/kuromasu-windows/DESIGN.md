@@ -21,6 +21,7 @@ Palette taken from `icon.png` (deep plum ground, rose lit cells, dark shaded cel
 | `surface` | `#3B1442` | Unknown cells, panels, secondary controls |
 | `surface_alt` | `#4F1E57` | Hover and pressed fills for unknown cells and secondary buttons |
 | `shade` | `#12030F` | Black (shaded) cell fill |
+| `tonal` | `#E8A9CB` | Undo, the one tonal button: accent tint (deeper than the clue pink), `accent_ink` label |
 | `ink` | `#FFF4F8` | Body text, clue captions, black-cell label |
 | `ink_muted` | `#E3B9D2` | Eyebrow and secondary captions |
 | `accent` | `#F58DB9` | Primary button fill |
@@ -69,6 +70,7 @@ WHITE are not drawn; they are in each cell's accessibility name, with "unmarked"
 
 - **Board cell (editable):** `surface` fill, 12 px radius, 1 px `ink_muted` at 30 % border.
   Normal: as listed. Hover: `surface_alt`. Pressed: `surface_alt` with 1 px darker border.
+  Black and white cells keep their own fill in every pointer state, so all shaded squares look the same.
   Focus: 3 px `focus` ring, no fill change. Disabled (clue): see 6.
 - **Clue cell (fixed):** `clue` fill, `accent_ink` text, 12 px radius, no pointer response.
 - **Black cell:** `shade` solid block, no text, 12 px radius, 1 px `accent` border.
@@ -76,9 +78,15 @@ WHITE are not drawn; they are in each cell's accessibility name, with "unmarked"
 - **Primary button (Next puzzle, Copy):** `accent` fill with `accent_ink` label; hover lifts
   the fill 6 % lighter; pressed darkens 8 %; focus 3 px `focus` ring; disabled uses `surface`
   fill with `ink_muted` label at 60 % opacity. Shadow: `shadow_size` 4, `shadow_color` black 35 %.
-- **Secondary button (Undo, Restart, Previous):** `surface` fill, `ink` label, 1 px `ink_muted`
-  border; hover `surface_alt`; pressed `surface_alt` with `shade` border; focus gold ring;
-  disabled 50 % opacity. Radius 12 px.
+- **Tonal button (Undo, the one tonal action in the row):** `tonal` fill, 1 px `ink` border,
+  `accent_ink` label, 54 px tall; hover lightens and pressed darkens the fill slightly; disabled:
+  `surface_alt` fill with `ink_muted` label; focus gold ring. Radius 12 px.
+- **Secondary button (Restart, Hint):** one compact outline row beside Undo: transparent fill,
+  2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border
+  and label `ink_muted`; focus gold ring. Radius 12 px.
+- **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping
+  rather than clipping at +30 % text; Copy on its own):** quiet text style, no fill or border,
+  `ink_muted` label, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, gold focus ring.
 - **Panels / status banner:** `surface` fill, 14 px radius, shadow 6 px at 30 %. The status
   line is inside a panel; success text uses `success`, violation text uses `error`.
 - **Reduce-motion toggle:** `CheckButton` with `ink` text, 48 px tall, in the controls area.

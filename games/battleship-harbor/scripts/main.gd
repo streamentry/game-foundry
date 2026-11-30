@@ -188,6 +188,31 @@ func _style_outline(item: Button) -> void:
         item.add_theme_color_override(mode, INK)
     item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
+## Tonal (Undo only, DESIGN.md section 5): soft fill (SOFT), 1 px ink border, ink label.
+func _style_tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = SOFT
+        if mode == "hover":
+            box.bg_color = SOFT.darkened(0.04)
+        elif mode == "pressed":
+            box.bg_color = SOFT.darkened(0.12)
+        elif mode == "disabled":
+            box.bg_color = Color(SOFT, 0.5)
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
 ## Quiet: no fill, no border, muted ink text; the hit area stays 54 px tall.
 func _style_quiet(item: Button) -> void:
     var empty := StyleBoxEmpty.new()
@@ -267,10 +292,11 @@ func _build_ui() -> void:
     status_label = _label("", 16)
     column.add_child(status_label)
     # Shown on journey board 1 only (see _refresh).
-    help_label = _label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16)
+    help_label = _label("Tap a square: ship → water note → empty.", 16)
     column.add_child(help_label)
     var actions := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = "First press shows where to look. Press again to fill in one ship square."
@@ -290,15 +316,18 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = reduced_motion
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    var nav := _row()
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous, false, true)
     next_button = _button("Next puzzle", _next, false, true)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
-    column.add_child(daily_button)
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share, false, true))

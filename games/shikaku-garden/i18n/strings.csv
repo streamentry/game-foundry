@@ -66,7 +66,6 @@ Previous,Previous
 Next garden,Next garden
 Copy this challenge,Copy this challenge
 Reduce motion,Reduce motion
-"No clock, no guessing: make rectangles that do not overlap. Undo is always available.","No clock, no guessing: make rectangles that do not overlap. Undo is always available."
 All gardens are filled. Choose Next garden.,All gardens are filled. Choose Next garden.
 First corner selected. Choose the opposite corner.,First corner selected. Choose the opposite corner.
 Selection cleared.,Selection cleared.
@@ -86,6 +85,5 @@ clue %d,clue %d
 empty,empty
 Select this cell as a rectangle corner.,Select this cell as a rectangle corner.
 Beautifully done. Every square is covered.,Beautifully done. Every square is covered.
-Choose the first corner of a rectangle.,Choose the first corner of a rectangle.
 Shikaku Garden: can you split garden %d into boxes that match their numbers?,Shikaku Garden: can you split garden %d into boxes that match their numbers?
 Challenge text is ready. Your phone may ask before it copies.,Challenge text is ready. Your phone may ask before it copies.

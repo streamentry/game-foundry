@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 FUTOSHIKI TERRACE / ORDER & BALANCE,FUTOSHIKI TERRACE / ORDER & BALANCE
 Every number has its place.,Every number has its place.
-"Fill 1–4 once in each row and column. Each < or > sign points from the smaller number to the larger, like 2 < 3.","Fill 1–4 once in each row and column. Each < or > sign points from the smaller number to the larger, like 2 < 3."
+"Fill 1–4 once in each row and column. The open side of each < or > faces the larger number, like 2 < 3.","Fill 1–4 once in each row and column. The open side of each < or > faces the larger number, like 2 < 3."
 First press shows where to look. Press again to fill in one number.,First press shows where to look. Press again to fill in one number.
 Reduce motion,Reduce motion
 Undo,Undo

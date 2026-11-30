@@ -37,7 +37,7 @@ Connect the islands.,Connect the islands.
 Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.,Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.
 "You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges.","You can also use the island letters here. Choose A, then B. Choosing the same pair again goes 0 → 1 → 2 bridges."
 Island board with bridge totals,Island board with bridge totals
-Island %s,Island %s
+%s,%s
 Choose island %s,Choose island %s
 Island %s selected. Now choose its neighbor.,Island %s selected. Now choose its neighbor.
 Those islands can't be joined. Pick an island in a straight line with nothing in between.,Those islands can't be joined. Pick an island in a straight line with nothing in between.

@@ -172,6 +172,24 @@ func _button(message: String, callback: Callable, primary: bool = false, quiet: 
     item.pressed.connect(callback)
     return item
 
+## Tonal (Undo only, DESIGN.md section 5): paper-card fill, 1 px ink border, dark board ink text.
+func _style_tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = PAPER_CARD
+        if mode == "hover":
+            box.bg_color = PAPER_CARD.lightened(0.08)
+        elif mode == "pressed":
+            box.bg_color = PAPER_CARD.darkened(0.12)
+        elif mode == "disabled":
+            box.bg_color = SURFACE
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode, box)
+    _paint_text(item, INK_BOARD)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
 func _outline_veil(edge: StyleBoxFlat, alpha: float) -> StyleBoxFlat:
     var veil := edge.duplicate() as StyleBoxFlat
     veil.bg_color = Color(INK, alpha)
@@ -239,21 +257,25 @@ func _build_ui() -> void:
     column.add_child(status_label)
     var buttons := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to shade one square.")
     buttons.add_child(hint_button)
     column.add_child(buttons)
-    var nav := _row()
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous, false, true)
     next_button = _button("Next puzzle", _next, false, true)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _share, false, true))

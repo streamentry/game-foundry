@@ -35,7 +35,7 @@ Sliding Tiles,Sliding Tiles
 SLIDING TILES / A SIMPLE JOURNEY,SLIDING TILES / A SIMPLE JOURNEY
 Bring the numbers home.,Bring the numbers home.
 "Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner.","Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner."
-"Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes.","Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes."
+"Every board can be solved; we know the fewest moves.","Every board can be solved; we know the fewest moves."
 Undo,Undo
 Hint,Hint
 First press shows which tile to slide next. Press again to make that slide.,First press shows which tile to slide next. Press again to make that slide.

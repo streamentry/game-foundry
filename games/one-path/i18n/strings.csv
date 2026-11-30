@@ -38,7 +38,7 @@ Graph of dots and connecting lines,Graph of dots and connecting lines
 Tap or drag along connected dots. For precise access use the named letter buttons underneath.,Tap or drag along connected dots. For precise access use the named letter buttons underneath.
 Dot %s,Dot %s
 Select dot %s,Select dot %s
-Choose a dot by its letter. The letter buttons also work without dragging.,Choose a dot by its letter. The letter buttons also work without dragging.
+Tap a dot or its letter. A crossing is never a turn unless there is a dot.,Tap a dot or its letter. A crossing is never a turn unless there is a dot.
 Undo,Undo
 Hint,Hint
 "First press shows where to look next, or which line to check. Press again to draw one line.","First press shows where to look next, or which line to check. Press again to draw one line."
@@ -48,7 +48,6 @@ Next puzzle,Next puzzle
 Reduce motion,Reduce motion
 Turns off board animations. Puzzle rules are unchanged.,Turns off board animations. Puzzle rules are unchanged.
 Copy challenge,Copy challenge
-Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.,Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.
 Last connection undone.,Last connection undone.
 Start again. Choose any valid starting dot.,Start again. Choose any valid starting dot.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s

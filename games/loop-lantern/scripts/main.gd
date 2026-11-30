@@ -94,9 +94,11 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
-## Control hierarchy: the board is the primary input. Hint is the one filled button; Undo and
-## Restart are outlined; the side segments are one quiet segmented control; navigation is quiet text.
-const STYLE_PRIMARY: String = "primary"
+## Control hierarchy: the board is the primary input and nothing below it is filled. Undo is the
+## one tonal button; Restart and Hint are outlined; the side segments are one quiet segmented
+## control; navigation is quiet text.
+const TONAL_HOVER = Color("#5C2F7A")
+const STYLE_TONAL: String = "tonal"
 const STYLE_SECONDARY: String = "secondary"
 const STYLE_SEGMENT: String = "segment"
 const STYLE_NAV: String = "nav"
@@ -126,13 +128,11 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
     var disabled := _box(Color.TRANSPARENT, INK_MUTED, 2)
     var text_color: Color = INK
     var hover_text: Color = INK
-    if style == STYLE_PRIMARY:
-        normal = _box(ACCENT, ACCENT, 0, true)
-        hover = _box(ACCENT_HOVER, ACCENT_HOVER, 0, true)
-        pressed = _box(ACCENT_PRESSED, ACCENT_PRESSED, 0)
-        disabled = _box(SURFACE, SURFACE, 0)
-        text_color = ACCENT_INK
-        hover_text = ACCENT_INK
+    if style == STYLE_TONAL:
+        normal = _box(SURFACE_ALT, INK, 1)
+        hover = _box(TONAL_HOVER, INK, 1)
+        pressed = _box(SURFACE_ALT, INK, 1)
+        disabled = _box(SURFACE_ALT, INK_MUTED, 1)
     elif style == STYLE_SEGMENT:
         normal = _box(SURFACE, INK_MUTED, 1)
         hover = _box(SURFACE_ALT, INK_MUTED, 1)
@@ -144,6 +144,11 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
         pressed = _box(SURFACE_ALT, Color.TRANSPARENT, 0)
         disabled = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
         text_color = INK_MUTED
+        # Shrink to the label so the quiet links share one centred row.
+        item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        for box in [normal, hover, pressed, disabled]:
+            box.content_margin_left = 12
+            box.content_margin_right = 12
     item.add_theme_stylebox_override("normal", normal)
     item.add_theme_stylebox_override("hover", hover)
     item.add_theme_stylebox_override("pressed", pressed)
@@ -231,22 +236,26 @@ func _build_ui() -> void:
         controls.add_child(side)
     column.add_child(controls)
     var actions := _row()
-    undo_button = _button(tr("Undo"), _undo)
+    undo_button = _button(tr("Undo"), _undo, STYLE_TONAL)
     actions.add_child(undo_button)
     actions.add_child(_button(tr("Restart"), _restart))
-    hint_button = _button(tr("Hint"), _hint, STYLE_PRIMARY)
+    hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to draw one side.")
     actions.add_child(hint_button)
     column.add_child(actions)
-    var nav := _row()
+    # One quiet navigation row: Previous, Next loop, Today's board.
+    var nav := HFlowContainer.new()
+    nav.alignment = FlowContainer.ALIGNMENT_CENTER
+    nav.add_theme_constant_override("h_separation", 4)
+    nav.add_theme_constant_override("v_separation", 4)
+    column.add_child(nav)
     prev_button = _button(tr("Previous"), _previous, STYLE_NAV)
     next_button = _button(tr("Next loop"), _next, STYLE_NAV)
     nav.add_child(prev_button)
     nav.add_child(next_button)
-    column.add_child(nav)
     daily_button = _button(tr("Today's board"), _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    nav.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button(tr("Copy this challenge"), _share, STYLE_NAV))

@@ -1,12 +1,12 @@
 extends Control
 ## Draws one board square as part of a linen-textured board: a solid fill is the filled
 ## mark (no glyph), a drawn cross is the crossed mark, and an empty square carries only
-## a faint basket weave. A heavy rule marks the board's outer frame and every fifth line,
-## so the 5-line blocks read at a glance. Shapes carry the state, so filled, crossed and
-## empty stay distinct in grayscale (QA A2).
+## a faint basket weave. A thin 2 px guide sits on every fifth line inside the grid (never on
+## the outer frame), so the 5-line blocks read at a glance. Shapes carry the state, so filled,
+## crossed and empty stay distinct in grayscale (QA A2).
 
 const WEAVE_BLOCK: float = 4.0
-const RULE: float = 3.0
+const RULE: float = 2.0
 const GAP: float = 4.0
 const CROSS_INSET: float = 15.0
 const TOP: int = 0

@@ -49,7 +49,6 @@ var daily_label: Label
 var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
 var node_instructions: Label
-var end_dots_help: Label
 var motion := Motion.new()
 ## The saved journey while a daily board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
@@ -100,9 +99,10 @@ func _label(value: String, size_px: int, color: Color, centered: bool = false) -
     return label
 
 
-## Button weights (DESIGN.md section 5): one primary action at most; outline for the
-## secondary tools; quiet text for navigation and the dot letters.
+## Button weights (DESIGN.md section 5): one primary action at most; Undo is the tonal
+## tool; Hint and Restart are outline; navigation is quiet text; dot letters are chips.
 const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
 const KIND_OUTLINE := "outline"
 const KIND_QUIET := "quiet"
 const KIND_DOT := "dot"
@@ -112,7 +112,7 @@ func _button(value: String, callback: Callable, kind: String = KIND_OUTLINE) -> 
     var button := Button.new()
     button.text = value
     button.accessibility_name = tr(value)
-    button.custom_minimum_size = Vector2(0, 54)
+    button.custom_minimum_size = Vector2(0, 48 if kind == KIND_DOT else 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.focus_mode = Control.FOCUS_ALL
     button.add_theme_font_size_override("font_size", 16)
@@ -129,7 +129,9 @@ func _style_button(button: Button, kind: String) -> void:
         button.add_theme_color_override(name, text_color)
     button.add_theme_color_override("font_disabled_color", MUTED)
     var style := StyleBoxFlat.new()
-    style.set_corner_radius_all(12)
+    # Dot letters are pills (half the 48 px height); every other button has 12 px corners.
+    var radius: int = 24 if kind == KIND_DOT else 12
+    style.set_corner_radius_all(radius)
     style.content_margin_left = 6
     style.content_margin_right = 6
     var hover: StyleBoxFlat = style.duplicate()
@@ -142,7 +144,17 @@ func _style_button(button: Button, kind: String) -> void:
             style.shadow_offset = Vector2(0, 2)
             hover.bg_color = ACCENT_HOVER
             disabled.bg_color = DISABLED
-        KIND_OUTLINE:
+        KIND_TONAL:
+            style.bg_color = SURFACE
+            style.set_border_width_all(1)
+            style.border_color = INK
+            hover.bg_color = PALE
+            hover.set_border_width_all(1)
+            hover.border_color = INK
+            disabled.bg_color = DISABLED
+            disabled.set_border_width_all(1)
+            disabled.border_color = OUTLINE
+        KIND_OUTLINE, KIND_DOT:
             style.bg_color = PAPER
             style.set_border_width_all(2)
             style.border_color = INK
@@ -168,7 +180,7 @@ func _style_button(button: Button, kind: String) -> void:
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = FOCUS
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
+    focus.set_corner_radius_all(radius)
     button.add_theme_stylebox_override("focus", focus)
 
 
@@ -229,7 +241,8 @@ func _build_ui() -> void:
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
 
-    node_instructions = _label("Choose a dot by its letter. The letter buttons also work without dragging.", 16, MUTED)
+    # The one board-1 help line: how to tap, and that a crossing is not a turn.
+    node_instructions = _label("Tap a dot or its letter. A crossing is never a turn unless there is a dot.", 16, MUTED)
     column.add_child(node_instructions)
     var node_grid := GridContainer.new()
     node_grid.columns = 4
@@ -245,7 +258,7 @@ func _build_ui() -> void:
         node_buttons.append(node_button)
 
     var controls := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _button("Undo", _undo, KIND_TONAL)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look next, or which line to check. Press again to draw one line.")
     restart_button = _button("Restart", _restart)
@@ -254,16 +267,23 @@ func _build_ui() -> void:
     controls.add_child(restart_button)
     column.add_child(controls)
 
-    var travel := _row()
+    # One quiet navigation row: Previous, Next puzzle and Today's board. A flow row, so
+    # at large text sizes an item wraps instead of pushing the whole column off screen.
+    var travel := HFlowContainer.new()
+    travel.alignment = FlowContainer.ALIGNMENT_CENTER
+    travel.add_theme_constant_override("h_separation", 16)
+    travel.add_theme_constant_override("v_separation", 0)
     back_button = _button("Previous", _previous, KIND_QUIET)
     next_button = _button("Next puzzle", _next, KIND_QUIET)
-    travel.add_child(back_button)
-    travel.add_child(next_button)
-    column.add_child(travel)
-
     daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    back_button.size_flags_horizontal = Control.SIZE_FILL
+    next_button.size_flags_horizontal = Control.SIZE_FILL
+    daily_button.size_flags_horizontal = Control.SIZE_FILL
+    travel.add_child(back_button)
+    travel.add_child(next_button)
+    travel.add_child(daily_button)
+    column.add_child(travel)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
 
@@ -279,8 +299,6 @@ func _build_ui() -> void:
     column.add_child(reduce_motion_toggle)
 
     column.add_child(_button("Copy challenge", _share, KIND_QUIET))
-    end_dots_help = _label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 16, MUTED)
-    column.add_child(end_dots_help)
 
 
 func _load_level() -> void:
@@ -499,7 +517,6 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     # The first journey board is the only one that explains how to tap.
     var first_board: bool = not _in_daily() and int(state["level"]) == 0
     node_instructions.visible = first_board
-    end_dots_help.visible = first_board
     _refresh_daily()
     var done: int = maxi(0, state["path"].size() - 1)
     if state["path"].is_empty():
@@ -528,6 +545,7 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         status_label.text = message
         color = ERROR if is_error else MUTED
     elif state["path"].is_empty():
+        # A fresh board shows its own tip: each one introduces what is new on this board.
         status_label.text = tr(str(graph["tip"]))
     else:
         var options: Array = Rules.available(graph, state["path"])
@@ -535,7 +553,8 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
             status_label.text = tr("Dead end. Undo a step.")
             color = ERROR
         else:
-            status_label.text = tr("Choose another connected dot.")
+            # Nothing to report: the progress count above says where the trail is.
+            status_label.text = ""
     status_label.add_theme_color_override("font_color", color)
     status_label.add_theme_color_override("font_focus_color", color)
     status_label.add_theme_color_override("font_hover_pressed_color", color)

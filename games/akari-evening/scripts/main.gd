@@ -32,6 +32,7 @@ const SUCCESS:Color=Color("#9BE3B9")
 const ERROR:Color=Color("#F5A8A2")
 const FOCUS:Color=Color("#F6F1E3")
 const DISABLED_BG:Color=Color("#3A3E52")
+const TONAL:Color=Color("#D8CDB4")
 const HISTORY_LIMIT:int=60
 
 var state:Dictionary={}
@@ -183,6 +184,16 @@ func _style_outline(item:Button)->void:
     _focus_ring(item)
     _ink(item,PAPER)
 
+## Tonal (Undo only, DESIGN.md section 5): soft warm fill, ink text, 1 px paper edge.
+func _style_tonal(item:Button)->void:
+    item.add_theme_stylebox_override("normal",_box(TONAL,PAPER,1))
+    item.add_theme_stylebox_override("hover",_box(TONAL.lerp(WALL,0.12),PAPER,1))
+    item.add_theme_stylebox_override("pressed",_box(TONAL.lerp(INK,0.1),PAPER,1))
+    item.add_theme_stylebox_override("disabled",_box(DISABLED_BG,PAPER,1))
+    _focus_ring(item)
+    _ink(item,INK)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
 ## Navigation: no fill, no border, muted text; the hit area stays 54 px tall.
 func _style_quiet(item:Button)->void:
     item.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
@@ -247,10 +258,11 @@ func _build_ui()->void:
     status_label=_label("",16)
     column.add_child(status_label)
     # Shown on journey board 1 only (see _refresh).
-    help_label=_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.",16)
+    help_label=_label("Tap a white square: lamp → cross note → blank.",16)
     column.add_child(help_label)
     var actions:=_row()
     undo_button=_button("Undo",_undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
@@ -268,15 +280,18 @@ func _build_ui()->void:
     reduce_check.set_pressed_no_signal(motion.reduced_motion)
     reduce_check.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_check)
-    var nav:=_row()
+    # A flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav:=HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation",16)
+    nav.add_theme_constant_override("v_separation",0)
     prev_button=_button("Previous",_previous,false,true)
     next_button=_button("Next",_next,false,true)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily,false,true)
     daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
-    column.add_child(daily_button)
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share,false,true))

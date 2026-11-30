@@ -19,6 +19,8 @@ const SETTINGS_PATH: String = "user://settings.json"
 const BG_TOP := Color("#1E2A5E")
 const BG_BOTTOM := Color("#0A0F2C")
 const SURFACE_ALT := Color("#26366B")
+# Tonal fill for Undo: the one soft-filled action, next to the outlined Restart and Hint.
+const TONAL := Color("#2E4280")
 const SURFACE_HOVER := Color("#30437F")
 const PRESSED := Color("#16214A")
 const INK := Color("#F4F1E6")
@@ -180,6 +182,19 @@ func _button(message: String, callback: Callable, primary: bool = false) -> Butt
     item.pressed.connect(callback)
     return item
 
+## Undo: the one tonal action (soft fill, ink text, the same 1 px ink-muted edge as the outlines).
+func _tonal_button(message: String, callback: Callable) -> Button:
+    var item := _button(message, callback)
+    item.add_theme_stylebox_override("normal", _box(TONAL, 12, INK_MUTED, 1))
+    item.add_theme_stylebox_override("hover", _box(TONAL.lightened(0.06), 12, INK_MUTED, 1))
+    item.add_theme_stylebox_override("pressed", _box(TONAL.darkened(0.08), 12, INK_MUTED, 1))
+    item.add_theme_stylebox_override("disabled", _box(TONAL, 12, Color(INK_MUTED, 0.5), 1))
+    item.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), 12, FOCUS, 3))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", Color(INK, 0.45))
+    return item
+
 ## Quiet text-style navigation: no fill, no border, muted ink; disabled is muted and faint.
 func _nav_button(message: String, callback: Callable) -> Button:
     var item := _button(message, callback)
@@ -267,7 +282,7 @@ func _build_ui() -> void:
     status_label = _text("", 16)
     column.add_child(status_label)
     var buttons := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _tonal_button("Undo", _undo)
     buttons.add_child(undo_button)
     buttons.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
@@ -289,7 +304,11 @@ func _build_ui() -> void:
     column.add_child(nav)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge", _share))
+    # Extras sit in their own quiet text row under the navigation, never a bordered button.
+    var extras := HFlowContainer.new()
+    extras.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    extras.add_child(_nav_button("Copy challenge", _share))
+    column.add_child(extras)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -302,7 +321,7 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 16, INK_MUTED))
+    column.add_child(_text("No countdown, ads, or score penalty.", 16, INK_MUTED))
 
 
 func _style_cell(cell: Button, tint: Color) -> void:
@@ -363,7 +382,7 @@ func _region_letter(letter: String) -> Label:
     var item := Label.new()
     item.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     item.offset_left = 6.0
-    item.offset_top = 3.0
+    item.offset_top = 6.0
     item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     item.vertical_alignment = VERTICAL_ALIGNMENT_TOP
     item.mouse_filter = Control.MOUSE_FILTER_IGNORE

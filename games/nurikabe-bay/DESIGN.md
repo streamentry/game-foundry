@@ -24,6 +24,7 @@ A quiet sea-and-island deduction puzzle for adults who like reasoning on a small
 | error | `#9B2D2D` | Rule-conflict message |
 | focus | `#28617A` on paper/sand/white; `#FFFFFF` on sea | 3 px focus ring, always the contrast partner of its tile |
 | border | `#BBC8BB` | Hairline outline on unknown squares |
+| tonal | `#CFE0E8` | Undo, the one tonal button: pale accent-blue tint (kept off the sand islands), `ink` label |
 | shore | `#D2B07A` | Wet-sand rim, 4 px, on the sides of an island that face water or an open square (the drop to the sea) |
 | ripple | `#6E95AA` | Two faint wave lines drawn on each sea square (texture, not text) |
 | tray | `#304543` (ink) | Dark frame around the board, a 6 px edge with a soft shadow |
@@ -69,9 +70,10 @@ Text reflows; the screen scrolls vertically rather than shrinking type.
 - **Island cell:** surface_alt fill, ink "◆", 4 px shore rim (shore token) on each side that faces sea or an open square; no rim where the island continues.
 - **Board tray:** ink frame, 6 px, 14 px radius, soft shadow. The board is an object on the paper, not a grid of boxes.
 - **Primary button (Next bay, only after a solve):** accent fill, white label, 12 px radius, 3 px shadow. Normal / hover (+8% lightness) / pressed (−12%, 1 px shadow) / focus (3 px accent ring) / disabled (faded sand, no shadow).
-- **Secondary button (Undo, Restart, Hint):** one compact outline row: transparent fill, 2 px ink border, ink label, 12 px radius. Hover and pressed add an 8 % and 16 % ink veil; focus 3 px accent ring; disabled border `ink_muted`.
-- **Navigation (Previous, Next before a solve, Today's board, Copy this challenge):** quiet text style: no fill or border, `ink_muted` label, 54 px hit area, a faint ink veil on hover and press, focus ring.
-- **Layout order:** headline and the one rule paragraph; heading; one muted meta line (chapter and badge goal); the board; the progress line; the feedback line (blank when there is nothing to report); the help line on journey bay 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch; the navigation row; Today's board; Copy this challenge; the privacy line.
+- **Tonal button (Undo, the one tonal action in the row):** `tonal` fill, 1 px ink border, ink label, 12 px radius, 54 px tall; hover lightens and pressed darkens the fill slightly; disabled: 50 % `tonal` fill with `ink_muted` border and label; focus 3 px accent ring.
+- **Secondary button (Restart, Hint):** outline, in the same row as Undo: transparent fill, 2 px ink border, ink label, 12 px radius. Hover and pressed add an 8 % and 16 % ink veil; focus 3 px accent ring; disabled border `ink_muted`.
+- **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy this challenge on its own):** quiet text style: no fill or border, `ink_muted` label, 54 px hit area, a faint ink veil on hover and press, focus ring.
+- **Layout order:** headline and the one rule paragraph; heading; one muted meta line (chapter and badge goal); the board; the progress line; the feedback line (blank when there is nothing to report); the help line on journey bay 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch; the navigation row (Previous, Next, Today's board); Copy this challenge; the privacy line.
 - **Reduce-motion toggle:** CheckButton, "Reduce motion", 48 px tall, in the controls area.
 - **Status:** heading line, progress line, feedback line (blank when there is nothing to report; the rules are not restated here). Feedback is ink normally, error when a rule conflicts, success when solved. Conflicts also keep their text, so color is never the only cue.
 

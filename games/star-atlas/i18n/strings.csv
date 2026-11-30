@@ -42,7 +42,7 @@ Previous,Previous
 Next puzzle,Next puzzle
 Reduce motion,Reduce motion
 Copy challenge,Copy challenge
-"One star per row, column and region, without touching. No countdown, ads, or score penalty.","One star per row, column and region, without touching. No countdown, ads, or score penalty."
+"No countdown, ads, or score penalty.","No countdown, ads, or score penalty."
 TODAY'S BOARD   •   %s,TODAY'S BOARD   •   %s
 ROUND %d OF %d   •   %s,ROUND %d OF %d   •   %s
 "Row %d, column %d, region %s, %s","Row %d, column %d, region %s, %s"

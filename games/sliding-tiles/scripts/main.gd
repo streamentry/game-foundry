@@ -29,6 +29,8 @@ const EDGE:Color=Color("#7A5238")
 const FOCUS:Color=Color("#FFD27A")
 const SUCCESS:Color=Color("#B5D08A")
 const ALERT:Color=Color("#F2977F")
+# Tonal fill for Undo: the one soft-filled action, next to the outlined Hint and Restart.
+const TONAL:Color=Color("#6A4628")
 const PAPER:Color=BG
 
 var state:Dictionary={}
@@ -118,6 +120,18 @@ func _outline_button(title:String,cb:Callable)->Button:
         button.add_theme_color_override(mode,INK)
     return button
 
+## Undo: the one tonal action (soft fill, ink text, the same 1 px ink-muted edge as the outlines).
+func _tonal_button(title:String,cb:Callable)->Button:
+    var button:=_button(title,cb)
+    button.add_theme_stylebox_override("normal",_plain_box(TONAL,INK_MUTED,1))
+    button.add_theme_stylebox_override("hover",_plain_box(TONAL.lightened(0.06),INK_MUTED,1))
+    button.add_theme_stylebox_override("pressed",_plain_box(TONAL.darkened(0.08),INK_MUTED,1))
+    button.add_theme_stylebox_override("disabled",_plain_box(TONAL,INK_MUTED,1))
+    button.add_theme_stylebox_override("focus",_plain_box(Color.TRANSPARENT,FOCUS,3))
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        button.add_theme_color_override(mode,INK)
+    return button
+
 ## Navigation: text only, no fill or border, muted ink (the quiet row under the actions).
 func _nav_button(title:String,cb:Callable)->Button:
     var button:=_button(title,cb)
@@ -195,10 +209,10 @@ func _build_ui()->void:
     status_label=_label("",16)
     column.add_child(status_label)
     # The how-to-tap line is for the first journey board only; later boards need no repeat.
-    help_label=_label("Tap a tile next to the empty space to slide it in. Every board can be solved, and we know the fewest moves it takes.",16,INK_MUTED)
+    help_label=_label("Every board can be solved; we know the fewest moves.",16,INK_MUTED)
     column.add_child(help_label)
     var actions:=_row()
-    undo_button=_outline_button("Undo",_undo)
+    undo_button=_tonal_button("Undo",_undo)
     actions.add_child(undo_button)
     hint_button=_outline_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows which tile to slide next. Press again to make that slide.")
@@ -220,6 +234,11 @@ func _build_ui()->void:
     column.add_child(nav)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
+    # Extras sit in their own quiet text row, not as a bordered button.
+    var extras:=HFlowContainer.new()
+    extras.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    extras.add_child(_nav_button("Copy challenge",_share))
+    column.add_child(extras)
     reduce_motion=CheckButton.new()
     reduce_motion.text="Reduce motion"
     reduce_motion.accessibility_name=tr("Reduce motion")
@@ -230,7 +249,6 @@ func _build_ui()->void:
     reduce_motion.button_pressed=motion.reduced_motion
     reduce_motion.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion)
-    column.add_child(_outline_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:

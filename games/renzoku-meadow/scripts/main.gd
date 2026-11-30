@@ -109,8 +109,15 @@ func _label(value:String,px:int,color:Color=PAPER)->Label:
 ## `focused` here means the cell is the selected one (state, not keyboard focus).
 func _style(item:Button,background:Color,color:Color,focused:bool=false)->void:
     var raised:=not item.disabled
-    var normal:=_tile(background,INK if focused else EDGE,3 if focused else 1,raised)
-    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,INK,3 if focused else 2,raised)
+    # The selected square has a 5 px frame and a gold halo, heavier than a given's 3 px
+    # frame, so selection and givens differ by weight in grayscale as well as by colour.
+    var normal:=_tile(background,INK if focused else EDGE,5 if focused else 1,raised)
+    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,INK,5 if focused else 2,raised)
+    if focused:
+        for box in [normal,hover]:
+            box.shadow_color=GOLD
+            box.shadow_size=4
+            box.shadow_offset=Vector2.ZERO
     var pressed:=_tile(background.darkened(0.08),INK,3,false)
     # A given (disabled) tile has the heavy frame: its weight, not its tint alone, marks it.
     var disabled:=_tile(background,INK,3,false)

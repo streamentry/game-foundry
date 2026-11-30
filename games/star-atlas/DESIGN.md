@@ -16,6 +16,7 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `surface` | `#1C2A5C` | Board cells (region tints vary slightly around this value) |
 | `surface_alt` | `#26366B` | Secondary buttons, cell hover |
 | `surface_hover` | `#30437F` | Hover fill of secondary buttons |
+| `tonal` | `#2E4280` | Undo: the one soft-filled action below the board (ink text on it 8.4 : 1) |
 | `ink` | `#F4F1E6` | Headline, body, status, labels (warm white, not pure white) |
 | `ink_muted` | `#B9C2E0` | Helper text, meta line, navigation text, secondary outlines, dots |
 | `accent` | `#F5D27A` | Pale-gold stars, region outlines, primary button fill, kicker |
@@ -60,13 +61,14 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 
 ## 5. Components
 
-- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored). The region letter (16 px, never smaller) is printed once per region, in the top-left corner of that region's first square in reading order (`_region_letter` in `scripts/main.gd`); no other square carries a letter. Each cell's accessibility name still states its region letter.
+- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored). The region letter (18 px, never smaller) is printed once per region, inset about 6 px from the top-left corner of that region's first square in reading order, clear of the gold wall lines (`_region_letter` in `scripts/main.gd`); no other square carries a letter. Each cell's accessibility name still states its region letter.
 - **Star mark:** five-point polygon, outer radius 0.32 of the cell, inner radius 0.42 of outer, fill `accent`. Dot: circle radius 6 px in `ink_muted`.
 - **Region outlines:** one overlay drawn above the cells. Regions are told apart by these borders and by the subtle tint, so they stay distinct in grayscale. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge. Walls run through the gaps between cells and reach half a gap plus half the line width past each corner, so walls meet and close at every corner with no notch.
 - **Primary button** ("Next puzzle", only once the round is solved): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
-- **Secondary button** (Undo, Restart, Hint, Copy challenge): no fill at rest, a 2 px `ink_muted` outline, text `ink`; hover fills `surface_alt`; pressed `#16214A`; focus ring; disabled = `ink_muted` outline at 50 % and text at 45 %.
-- **Navigation** (Previous, Next puzzle, Today's board): a quiet text row in a wrapping container, no fill or border, `ink_muted` text; disabled = `ink_muted` at 50 %, no fill. Next takes the primary style only after a solve.
-- **Layout order:** headline and rules once; progress count ("N of M stars placed") and one status line that is empty while nothing is wrong; the board (the main action, so no filled button before a solve); the outline action row; the navigation row; today's status; Reduce motion; Copy challenge.
+- **Undo (tonal):** `tonal` fill with a 1 px `ink_muted` edge and `ink` text, the same size as the others; the one soft-filled button under the board, so it reads heavier than the outlines in grayscale. Hover lightens 6 %, pressed darkens 8 %.
+- **Secondary button** (Restart, Hint): no fill at rest, a 2 px `ink_muted` outline, text `ink`; hover fills `surface_alt`; pressed `#16214A`; focus ring; disabled = `ink_muted` outline at 50 % and text at 45 %.
+- **Navigation** (Previous, Next puzzle, Today's board): a quiet text row in a wrapping container, no fill or border, `ink_muted` text; disabled = `ink_muted` at 50 %, no fill. Next takes the primary style only after a solve. Copy challenge sits in a second quiet text row under it, never a bordered button.
+- **Layout order:** headline and rules once; progress count ("N of M stars placed") and one status line that is empty while nothing is wrong; the board (the main action, so no filled button before a solve); the action row (Undo tonal, Restart and Hint outlined); the navigation row; today's status; the quiet extras row (Copy challenge); Reduce motion; the footer ("No countdown, ads, or score penalty.").
 - **Meta line:** one muted line under the headline: "Chapter 1 of 10 · name  •  badge goal" (journey) or the badge goal alone (today's board).
 - **Toggle:** "Reduce motion" `CheckButton` in the controls area, 48 px tall, text `ink`.
 - **Panel / status banner:** status text line under the board; no filled box, so it does not compete with the sky.

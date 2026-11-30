@@ -200,6 +200,15 @@ func _quiet(item: Button) -> void:
     _set_look(item, Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, MUTED, INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
 
+## A quiet link inside a centred link row: it shrinks to its label, with room to tap.
+func _quiet_link(item: Button) -> void:
+    _quiet(item)
+    item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box: StyleBoxFlat = item.get_theme_stylebox(mode)
+        box.content_margin_left = 12
+        box.content_margin_right = 12
+
 ## The one filled action (Next blooms once the flower is found).
 func _primary(item: Button) -> void:
     _set_look(item, ACCENT, ACCENT_HOVER, ACCENT_HOVER, 0, WHITE, WHITE)
@@ -306,29 +315,38 @@ func _build_view() -> void:
         item.custom_minimum_size = Vector2(half, 54)
     column.add_child(play_row)
 
-    # Next is the primary action once the flower is found; until then it is a quiet text button.
-    var navigation := _row()
+    # Two quiet link rows. Row one moves between boards: Previous, Next blooms, Today's board.
+    # Next is the primary action once the flower is found; until then it is a quiet text link.
+    var navigation := HFlowContainer.new()
+    navigation.alignment = FlowContainer.ALIGNMENT_CENTER
+    navigation.add_theme_constant_override("h_separation", 4)
+    navigation.add_theme_constant_override("v_separation", 4)
+    column.add_child(navigation)
     prev_button = _button("Previous", _previous)
     next_button = _button("Next blooms", _next)
-    _quiet(prev_button)
+    _quiet_link(prev_button)
+    _quiet_link(next_button)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
-    column.add_child(navigation)
-    var modes := _row()
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    _quiet(daily_button)
-    modes.add_child(daily_button)
+    _quiet_link(daily_button)
+    navigation.add_child(daily_button)
+    # Row two holds the side modes and the copy action.
+    var modes := HFlowContainer.new()
+    modes.alignment = FlowContainer.ALIGNMENT_CENTER
+    modes.add_theme_constant_override("h_separation", 4)
+    modes.add_theme_constant_override("v_separation", 4)
+    column.add_child(modes)
     practice_button = _button("Practice", _toggle_practice)
     practice_button.accessibility_description = tr("Endless rounds from the same rules. Does not change your progress.")
-    _quiet(practice_button)
+    _quiet_link(practice_button)
     modes.add_child(practice_button)
-    column.add_child(modes)
+    var share_button := _button("Copy this challenge", _share)
+    _quiet_link(share_button)
+    modes.add_child(share_button)
     daily_status = _label("", 16, MUTED)
     column.add_child(daily_status)
-    var share_button := _button("Copy this challenge", _share)
-    _quiet(share_button)
-    column.add_child(share_button)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")

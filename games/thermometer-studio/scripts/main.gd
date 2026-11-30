@@ -51,6 +51,14 @@ var daily_button: Button
 var daily_label: Label
 var reduce_toggle: CheckButton
 
+## The status card's second line folds away when there is no message, so the card
+## never shows an empty line. Cheaper to check here than at every place that sets it.
+func _process(_delta: float) -> void:
+    if feedback != null:
+        var has_text: bool = feedback.text != ""
+        if feedback.visible != has_text:
+            feedback.visible = has_text
+
 func _ready() -> void:
     motion.watch_buttons(self)
     state = Progress.load_saved()
@@ -242,6 +250,8 @@ func _build_ui() -> void:
     card_column.add_child(feedback)
     help_label = _label("Tap a bulb or tip to fill. Tap again to empty.", 16)
     column.add_child(help_label)
+    # Legend for the counter marks, on every board (the marks appear on every board).
+    column.add_child(_label("A check marks a met line; a box marks too much liquid.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)

@@ -16,7 +16,8 @@ Palette is a dusk room lit by one lamp: the frame is night ink, unlit squares ar
 | --- | --- | --- |
 | `bg` | `#1C1A2B` | Frame background (dusk ink) |
 | `well` | `#15132A` | Board well behind the grid, a darker inset |
-| `surface` | `#2F3347` | Unlit open squares (dim slate); secondary buttons |
+| `surface` | `#2F3347` | Unlit open squares (dim slate) |
+| `tonal` | `#D8CDB4` | Undo, the one tonal button: soft warm fill, `ink` label |
 | `lit` | `#696763` | Squares lit by a lamp, no lamp on them (slate with candle gold mixed in) |
 | `lamp` | `#F1DFA6` | Lamp square (candle gold), drawn with a ☀ and a gold halo |
 | `wall` | `#F6F1E3` | Wall block (paper), number in `ink` |
@@ -35,6 +36,7 @@ Palette is a dusk room lit by one lamp: the frame is night ink, unlit squares ar
 - `ink` on `lamp`: about 13.6:1; `ink` on `wall`: about 15.3:1; `accent_ink` on `accent`: about 4.8:1
 - `ink_muted` on `surface`: about 6.7:1; `ink_muted` on `disabled_bg`: about 6:1
 - `success` on `bg`: about 10:1; `error` on `bg`: about 8.4:1; `accent` on `bg`: about 4.7:1
+- `ink` on `tonal`: about 10.8:1 (Undo label)
 - `focus` on `bg`: about 15.8:1 (the ring is non-text, still at 3:1 or more)
 
 **State is never color-only.** Lamp = ☀ glyph on a gold square with a halo; cross note = × glyph; wall = solid paper block with its number; lit with no lamp = warm square with a • dot and a faint halo (dark = slate, no mark), and the progress text counts lit squares; solved = ✓ text; violation = ⚠ text; focus = thick ring. In grayscale the lamp and wall are the two light shapes, told apart by their glyph and number.
@@ -61,7 +63,7 @@ Fallback Godot font; no custom font shipped.
 - **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
-- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next); Today's board and its caption; Copy challenge; the privacy line.
+- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next, Today's board); Today's board's caption; Copy challenge; the privacy line.
 
 ## 5. Components
 
@@ -71,8 +73,9 @@ Fallback Godot font; no custom font shipped.
 - **Cross note cell:** `surface` fill, × glyph in `ink_muted`.
 - **Wall cell (fixed):** `wall` fill, `ink` number, disabled (not tappable), no focus ring.
 - **Primary button (Next, after a solve only):** `accent` fill, `accent_ink` label; normal, hover +6 % lighter, pressed −8 % darker with 1 px lower offset, focus 3 px `focus` ring, disabled `disabled_bg` with `ink_muted` label. Raised: `shadow_size` 3, `shadow_color` `ink` at 18 %. Akari has no input pad, so the only filled control is Next once the board is solved; before that Next is navigation and nothing on the screen is filled.
-- **Secondary button (Undo, Restart, Hint):** one compact row, outline style: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Hint is the middle of the row, not a fill.
-- **Navigation (Previous, Next before a solve, Today's board, Copy challenge):** quiet text style: no fill, no border, `ink_muted` label, 54 px tall hit area; hover and pressed add a faint veil; focus 3 px `focus` ring.
+- **Tonal button (Undo):** the one tonal action in the row: `tonal` fill, 1 px `paper` border, `ink` label, the same 54 px height as the others; hover lightens and pressed darkens the fill a little; disabled uses `disabled_bg` with `ink_muted` label; focus 3 px `focus` ring.
+- **Secondary button (Restart, Hint):** outline style in the same row as Undo: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Hint is the end of the row, not a fill.
+- **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart; the row wraps rather than clipping at +30 % text; Copy challenge on its own):** quiet text style: no fill, no border, `ink_muted` label, 54 px tall hit area; hover and pressed add a faint veil; focus 3 px `focus` ring.
 - **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed below the action row (Undo, Restart, Hint) and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
 - **Panels:** the status block is a `surface` panel with 12 px corners and `shadow_size` 2.
 - **Status banner:** a text line in the panel; `success` with ✓ when solved, `error` with ⚠ when a rule is violated, `ink` otherwise.

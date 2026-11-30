@@ -18,10 +18,11 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | --- | --- | --- |
 | `bg` | `#2A0039` | Screen ground (matches icon background) |
 | `surface` | `#3B1450` | Board fill, toggle row, pressed secondary |
-| `surface_alt` | `#4D2366` | Pressed secondary and segment fills (no control at rest uses it) |
+| `surface_alt` | `#4D2366` | Undo's tonal fill (the one tonal button, 1 px ink edge); pressed secondary and segment fills |
+| `tonal_hover` | `#5C2F7A` | Undo hover (ink text 8.3 : 1) |
 | `ink` | `#F7EFDC` | Headline, body, clue digits, labels |
 | `ink_muted` | `#C9B3DE` | Helper text, disabled labels, board dots |
-| `accent` | `#FDD241` | Hint (the one filled button), drawn loop, selection edge, focus ring |
+| `accent` | `#FDD241` | Drawn loop, selection edge, focus ring (no button is filled with it) |
 | `accent_hover` | `#FFE68A` | Primary hover |
 | `accent_pressed` | `#E0B530` | Primary pressed |
 | `accent_ink` | `#2A0039` | Text on gold |
@@ -73,10 +74,10 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 - **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
 - **Drawn edge:** used = 7 px `accent` with round caps. Unused = a dotted wick: 1.6 px `guide` dots every 9 px along the side, so the board reads as a plain grid until a side is drawn. Vertices are 3.5 px `dots` (`#C9B3DE`).
-- **Primary button (Hint, the one filled control):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
+- **Tonal button (Undo, the one tonal control):** normal = `surface_alt` fill with a 1 px `ink` edge and ink text; hover = `tonal_hover`; pressed = `surface_alt`; focus = 3 px gold ring; disabled = the same tonal fill with a 1 px `ink_muted` edge and muted text (the tonal shape stays visible on first view). Nothing on the board screen is filled with gold.
 - **Side segments (Top, Right, Bottom, Left): one quiet segmented control.** Each segment: `surface` fill, 1 px `ink_muted` edge; the four share one outline and only the outer corners round (14 px). Hover = `surface_alt`; pressed = `surface_alt`; focus = 3 px gold ring; text ink. The gold outline is gone, so the board stays the loudest element.
-- **Secondary buttons (Undo, Restart):** outline; transparent fill, 2 px `ink` border, ink text, 14 px corners; hover = `surface` fill; pressed = `surface_alt`; disabled = 2 px `ink_muted` border with muted text.
-- **Quiet navigation (Previous, Next loop, Today's board, Copy this challenge):** no fill, no border, `ink_muted` text (`ink` on hover, pressed and focus), 54 px tall.
+- **Secondary buttons (Restart, Hint):** outline; transparent fill, 2 px `ink` border, ink text, 14 px corners; hover = `surface` fill; pressed = `surface_alt`; disabled = 2 px `ink_muted` border with muted text. Hint is never filled: a help button must not look like the main action.
+- **Quiet navigation (Previous, Next loop, Today's board):** one centred text row, no fill, no border, `ink_muted` text (`ink` on hover, pressed and focus), 54 px tall. Copy this challenge stays a text-style line of its own.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, cream text.
 - **Status banner:** the status line under the board. Neutral text by default; conflict text is `error` plus the sentence; solved text is the sentence "One closed loop, every visible clue satisfied."
 

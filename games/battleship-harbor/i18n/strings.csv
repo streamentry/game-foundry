@@ -35,7 +35,7 @@ Battleship Harbor,Battleship Harbor
 BATTLESHIP HARBOR / FLEET LOGIC,BATTLESHIP HARBOR / FLEET LOGIC
 Find the hidden fleet.,Find the hidden fleet.
 "Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.","Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals."
-Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.,Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.
+Tap a square: ship → water note → empty.,Tap a square: ship → water note → empty.
 Undo,Undo
 Hint,Hint
 First press shows where to look. Press again to fill in one ship square.,First press shows where to look. Press again to fill in one ship square.

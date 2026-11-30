@@ -45,7 +45,7 @@ Givens are a sage tile in a heavy dark frame with a bold serif numeral.
 - `success` on `meadow` about 5.3:1; `error` on `meadow` about 4.6:1.
 - Gold, leaf and rose bars against `bed` are non-text and clear 3:1 with their shapes.
 
-**State is never colour-only:** selection uses a 3 px `ink` frame plus the "This square has a gold bar to its right."
+**State is never colour-only:** selection uses a 5 px `ink` frame with a 4 px `gold` halo (givens: 3 px, no halo) plus the "This square has a gold bar to its right."
 sentence; conflict uses the word "Check …"; solved uses "Solved." (or the hint count); a given clue is a heavy frame with a
 bold numeral and is disabled, and is announced as "clue, locked"; a player's digit is plain digit text
 on a cream tile. Edge bars differ by shape as well as colour: open is one solid bar, satisfied is solid
@@ -106,7 +106,7 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 ## 6. States
 
 - **Idle:** board tiles `surface`; empty tiles show nothing.
-- **Selected:** 3 px `ink` border; the preview sentence names row and column.
+- **Selected:** 5 px `ink` border and a 4 px `gold` halo (heavier than a given's 3 px frame); the preview sentence names row and column.
 - **Related / peer highlight:** none. Edge marks already show the consecutive relation.
 - **Conflict:** the tile shakes; the status line turns `error` and names the repeat or
   contradiction. The rejected digit is not written.

@@ -64,7 +64,7 @@ System font (no bundled fonts; two-family limit respected).
 ## 4. Spacing and layout
 
 - Base unit 6 px; outer margin 18 px sides, 22 px top and bottom; vertical rhythm 12 px.
-- Order: eyebrow, title, one rules paragraph, heading, one muted meta line (chapter and badge goal on a journey board; badge goal alone on today's board), the grid, the count and status lines, the Hint and Try row, the navigation row, the mode row (Today's board, Practice), the daily line, Copy, Reduce motion, footer.
+- Order: eyebrow, title, one rules paragraph, heading, one muted meta line (chapter and badge goal on a journey board; badge goal alone on today's board), the grid, the count and status lines, the Hint and Try row, the navigation row (Previous, Next blooms, Today's board), the second quiet row (Practice, Copy this challenge), the daily line, Reduce motion, footer.
 - Grid gutter 7 px. Tiles fill the content width (the screen less 18 px margins), capped at 120 pt: about 120 pt for 3 columns and 89 pt for 4 on a 414 pt screen, 70 pt for 5 columns.
 - Corner radius: tiles 13 px, buttons 14 px.
 - Minimum touch target **48 px**; buttons 54 px tall; tiles at least 60 px.
@@ -84,6 +84,7 @@ System font (no bundled fonts; two-family limit respected).
 - **Secondary (outline) buttons (Hint, Try this pattern again):** `surface` fill, 1 px `ink`
   outline, `ink` text, 14 px radius; hover `#F4E6D3`, pressed `#EBD6BE`; disabled `bg` fill with a
   1 px `ink_muted` outline and `ink_muted` text. The two sit side by side (equal halves) and wrap at Larger text.
+- **Quiet link rows (two rows, centred, shrink to their labels):** row one is Previous, Next blooms (before a find), Today's board; row two is Practice and Copy this challenge. Hover and focus use ink; nothing in the rows is filled or bordered. The Hint and Try row above them is the only outline group.
 - **Quiet buttons (Previous, Next blooms before a find, Today's board, Practice, Copy this challenge):**
   no fill, no border, `ink_muted` text (6.8:1 on `bg`), ink on hover and press, 54 px tall, focus ring.
 - **Reduce motion control:** a `CheckButton` labelled "Reduce motion", 54 px tall, `ink` text,

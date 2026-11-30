@@ -120,9 +120,10 @@ func _style(item:Button,bg:Color,ink:Color)->void:
     item.add_theme_color_override("font_focus_color",ink)
     item.add_theme_color_override("font_disabled_color",Color("#4F5E4C"))
 
-## Button weights (DESIGN.md section 4): one filled primary action at most; outline for
-## the tools; quiet text for navigation and sharing.
+## Button weights (DESIGN.md section 4): one filled primary action at most; Undo is the
+## tonal tool; Hint and Restart are outline; quiet text for navigation and sharing.
 const KIND_PRIMARY:="primary"
+const KIND_TONAL:="tonal"
 const KIND_OUTLINE:="outline"
 const KIND_QUIET:="quiet"
 
@@ -148,6 +149,14 @@ func _restyle(button:Button,kind:String)->void:
         button.add_theme_stylebox_override("hover",_shape(SOFT,INK,2,0))
         button.add_theme_stylebox_override("pressed",_shape(SOFT,ACCENT,3,0))
         button.add_theme_stylebox_override("disabled",_shape(PAPER,EDGE,2,0))
+        return
+    if kind==KIND_TONAL:
+        # The one soft-filled tool: a 1 px ink edge keeps it legible in grayscale.
+        _style(button,SOFT,INK)
+        button.add_theme_stylebox_override("normal",_shape(SOFT,INK,1,0))
+        button.add_theme_stylebox_override("hover",_shape(EDGE,INK,1,0))
+        button.add_theme_stylebox_override("pressed",_shape(EDGE,ACCENT,3,0))
+        button.add_theme_stylebox_override("disabled",_shape(PAPER,EDGE,1,0))
         return
     _style(button,PAPER,MUTED)
     button.add_theme_stylebox_override("normal",_shape(Color.TRANSPARENT,Color.TRANSPARENT,0,0))
@@ -197,10 +206,10 @@ func _build_ui()->void:
     center.add_child(grid)
     status_label=_label("",16)
     column.add_child(status_label)
-    tap_help=_label("Tap any tile to rotate. Straight tiles have two orientations; corners and ends have four.",16)
+    tap_help=_label("Straight tiles have two orientations; corners and ends have four.",16)
     column.add_child(tap_help)
     var actions:=_row()
-    undo_button=_button("Undo",_undo)
+    undo_button=_button("Undo",_undo,KIND_TONAL)
     actions.add_child(undo_button)
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to turn one pipe into place.")
@@ -219,15 +228,19 @@ func _build_ui()->void:
     reduce_toggle.button_pressed=motion.reduced_motion
     reduce_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_toggle)
-    var nav:=_row()
+    # One quiet navigation row: a flow row, so an item wraps at large text instead of
+    # pushing the column off screen.
+    var nav:=HFlowContainer.new()
+    nav.alignment=FlowContainer.ALIGNMENT_CENTER
+    nav.add_theme_constant_override("h_separation",16)
     prev_button=_button("Previous",_previous,KIND_QUIET)
     next_button=_button("Next",_next,KIND_QUIET)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily,KIND_QUIET)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    for item in [prev_button,next_button,daily_button]:
+        item.size_flags_horizontal=Control.SIZE_FILL
+        nav.add_child(item)
+    column.add_child(nav)
     daily_label=_label("",16)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share,KIND_QUIET))

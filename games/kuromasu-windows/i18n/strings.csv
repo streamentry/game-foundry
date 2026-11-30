@@ -34,8 +34,8 @@ Chapter complete: %s.,Chapter complete: %s.
 Kuromasu Windows,Kuromasu Windows
 KUROMASU WINDOWS / WHITE SPACE,KUROMASU WINDOWS / WHITE SPACE
 See around the corners.,See around the corners.
-"Shade black cells without black neighbors sharing an edge. All white squares stay connected. Each number counts visible white squares in its row and column, including itself.","Shade black cells without black neighbors sharing an edge. All white squares stay connected. Each number counts visible white squares in its row and column, including itself."
-Tap blank cells: black → white → unknown. Numbered squares are fixed white.,Tap blank cells: black → white → unknown. Numbered squares are fixed white.
+"Black squares never touch side by side. All white squares stay connected. Each number counts visible white squares in its row and column, including itself.","Black squares never touch side by side. All white squares stay connected. Each number counts visible white squares in its row and column, including itself."
+Tap blank cells: black → white → unknown.,Tap blank cells: black → white → unknown.
 Undo,Undo
 Restart,Restart
 Hint,Hint

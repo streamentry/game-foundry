@@ -81,3 +81,5 @@ column %d,column %d
 All three original words discovered. Well done.,All three original words discovered. Well done.
 %d of %d words found.,%d of %d words found.
 "Tap the first letter, then the last.","Tap the first letter, then the last."
+"%s, found","%s, found"
+"%s, not found","%s, not found"

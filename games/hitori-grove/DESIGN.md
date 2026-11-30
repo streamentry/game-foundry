@@ -81,8 +81,9 @@ sentence; solved = status sentence plus celebration.
 - **Primary button** (Next puzzle, only after a solve): `accent` fill, `accent_ink` text, radius 12.
   - normal `accent` · hover `#B8E86E` · pressed `#8FC94A` · focus 3 px `focus` ring · disabled: `surface_alt` fill, `ink_muted` text.
   - Hitori has no number or tool pad: the board is the input, so before a solve no button is filled. This is a deliberate choice for this round, not an omission.
-- **Secondary button** (Undo, Restart, Hint): one compact outline row: transparent fill, 2 px `ink` border, `ink` text, radius 12. hover and pressed add an 8 % and 16 % `ink` veil · focus ring · disabled border and text `ink_muted`.
-- **Navigation** (Previous, Next before a solve, Today's board, Copy challenge): quiet text style, no fill or border, `ink_muted` text, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, focus ring.
+- **Tonal button** (Undo, the one tonal action in the row): `paper_card` fill, 1 px `ink` border, `ink_board` text, radius 12, 54 px tall; hover lightens and pressed darkens the fill slightly · focus ring · disabled: `surface` fill with `ink_muted` border and text.
+- **Secondary button** (Restart, Hint): one compact outline row beside Undo: transparent fill, 2 px `ink` border, `ink` text, radius 12. hover and pressed add an 8 % and 16 % `ink` veil · focus ring · disabled border and text `ink_muted`.
+- **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy challenge on its own): quiet text style, no fill or border, `ink_muted` text, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, focus ring.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink` text, 48 px high.
 - **Panels:** no raised cards on this screen; the board sits directly on `bg`, with a
   `surface` backing around the grid (radius 16, 1-step shadow `shade` at 40 %).

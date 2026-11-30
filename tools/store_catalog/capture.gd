@@ -1,8 +1,11 @@
 # Store screenshot capture: renders the real main scene offscreen at a store
 # size and saves PNGs. Run from the game directory:
 #   Godot --path games/<slug> --script <abs>/capture.gd -- <out_dir> <w> <h> <logical_w> <logical_h>
-# Shots: 01 launch, 02 after real taps on the board area, 03 a help/rules
-# panel when the game has one. Progress saved by the taps is removed after.
+# Shots: 01 board 1 two hint steps in (real play: each step is the game's own
+# Hint pressed twice, which fills one move), 02 after real taps on the board
+# area, 03 a help/rules panel when the game has one. The settings switches
+# (Reduce motion, Sound, ...) are left out of store shots. Progress saved by
+# the taps is removed after.
 extends SceneTree
 
 var vp: SubViewport
@@ -43,6 +46,22 @@ func _find_button(node: Node, words: Array) -> BaseButton:
 			return hit
 	return null
 
+func _hide_switches(node: Node) -> void:
+	if node is CheckButton:
+		node.visible = false
+	for child in node.get_children():
+		_hide_switches(child)
+
+func _hint_steps(app: Node, steps: int) -> void:
+	for i in steps:
+		var hint := _find_button(app, ["hint"])
+		if hint == null or hint.disabled:
+			return
+		for press in 2:
+			hint.emit_signal("pressed")
+			for f in 4:
+				await process_frame
+
 func _wipe_saves() -> void:
 	var dir := DirAccess.open("user://")
 	if dir == null:
@@ -66,6 +85,8 @@ func _run() -> void:
 	root.add_child(vp)
 	var app: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	vp.add_child(app)
+	_hide_switches(app)
+	await _hint_steps(app, 2)
 	await _snap("01")
 	var w := float(logical.x)
 	var h := float(logical.y)

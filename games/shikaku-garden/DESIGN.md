@@ -85,16 +85,17 @@ completed garden is a sentence plus the progress line.
 - **Board cell:** 7 px corner radius. Unclaimed: `lawn` fill with `lawn_mown` stripes and a 1 px `grid_stroke` edge (drawn in the texture), square corners. Covered: `hedge` fill with white numerals; inner edges have no stroke, outer edges a 3 px `hedge_edge` outline rounded at the rectangle's corners, so each rectangle is one block. Focus ring: 3 px `glow` on a covered square, `ink` on lawn. Selected: `accent` fill, `accent_ink` text, 3 px `accent`
   border. Focus: 3 px `focus` ring, inset.
 - **Clue cell:** a raised `stone` tile with a 4 px `stone_rim` bottom edge; the number is the only text, bold, ink. Covered clue squares take the `hedge` treatment with white numerals.
-- **Button weights.** One filled group at a time.
-  - **Main tools (Undo, Hint, Restart), primary while playing:** `accent` fill, `accent_ink` text, 12 px radius, 2 px shadow in black at 12%. Hover and pressed `accent_hover`; focus 3 px `accent` ring with transparent fill; disabled `surface_alt` at 55% alpha with `ink_muted` text, no shadow.
-  - **Once a garden is solved** the tools fall back to outline (below) and **Next garden** takes the primary style, so there is still one filled group.
-  - **Outline (the tools after a solve):** `bg` fill, 2 px `ink` border, `ink` text. Hover `surface_alt_hover`; pressed `surface_alt_pressed`.
-  - **Quiet text (Previous, Next before the solve, Today's board, Copy this challenge):** no fill, no border, `ink_muted` text (5.08:1 on `surface_alt`, higher on `bg`). Hover `surface_alt`; pressed `surface_alt_pressed`. Still 54 px tall. They sit in one wrapping row, so long labels wrap rather than squeeze.
+- **Button weights.** Nothing is filled while playing; the board is the action.
+  - **Tonal (Undo, the one tool with a fill):** `surface_alt` fill, 1 px `ink` border, `ink` text (9.74:1 on `surface_alt`, 7.62:1 when pressed). Hover `surface_alt_hover`; pressed `surface_alt_pressed`; disabled `surface_alt` at 55% alpha with a 1 px `ink_muted` border.
+  - **Outline (Hint, Restart):** `bg` fill, 2 px `ink` border, `ink` text. Hover `surface_alt_hover`; pressed `surface_alt_pressed`. Hint is never filled.
+  - **Primary (Next garden, only once a garden is solved):** `accent` fill, `accent_ink` text, 12 px radius, 2 px shadow in black at 12%. Hover and pressed `accent_hover`; focus 3 px `accent` ring with transparent fill; disabled falls back to the quiet style.
+  - **Quiet text (Previous, Next before the solve, Today's board in one row; Copy this challenge in a second quiet row below it):** no fill, no border, `ink_muted` text (5.08:1 on `surface_alt`, higher on `bg`). Hover `surface_alt`; pressed `surface_alt_pressed`. Still 54 px tall. The navigation row wraps rather than squeezing its labels.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", 48 px minimum height,
   `ink` text, placed under the controls.
 - **Status banner:** `ink` text on `bg`, 16 px, one line of current feedback. Errors use the
   words "does not"/"overlaps" so the cue reads without colour. A candidate rectangle that covers no number yet ("Every rectangle needs exactly one number.") is a neutral hint in `ink`, with no shake; only a real break (two numbers, a wrong area, an overlap or a misfit) is `error` red and shakes the cell.
 - **Header:** kicker, title, rule paragraph, the garden heading, then one muted meta line (chapter, badges and next goal joined with " • ").
+- **Lines under the board:** the progress count, then the status line. The status line is empty unless it has a message (a selection, an error, a hint or a solve); it does not restate the rules. There is no footer note.
 
 ## 6. States
 

@@ -33,8 +33,8 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 NURIKABE BAY / ISLANDS & SEA,NURIKABE BAY / ISLANDS & SEA
 Let every island find its shore.,Let every island find its shore.
-A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
-Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.,Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.
+Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
+Tap each blank square: sea → island → blank.,Tap each blank square: sea → island → blank.
 Undo,Undo
 Restart,Restart
 Hint,Hint

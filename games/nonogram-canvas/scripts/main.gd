@@ -147,6 +147,17 @@ func _frame(fill:Color,edge:Color,width:int)->StyleBoxFlat:
     box.set_corner_radius_all(12)
     return box
 
+## Tonal action (Undo, the one tonal control): soft fill, 1 px ink border, ink text.
+func _tonal_style(item:Button)->void:
+    item.add_theme_stylebox_override("normal",_frame(SOFT,INK,1))
+    item.add_theme_stylebox_override("hover",_frame(SURFACE,INK,1))
+    item.add_theme_stylebox_override("pressed",_frame(SOFT,INK,2))
+    item.add_theme_stylebox_override("disabled",_frame(SOFT,BORDER,1))
+    item.add_theme_stylebox_override("focus",_focus_ring())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+        item.add_theme_color_override(mode,INK)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
 ## Secondary actions: paper fill, 2 px ink border, ink text.
 func _outline_style(item:Button)->void:
     item.add_theme_stylebox_override("normal",_frame(PAPER,INK,2))
@@ -165,6 +176,15 @@ func _quiet_style(item:Button)->void:
     item.add_theme_stylebox_override("focus",_focus_ring())
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,INK_MUTED)
+
+## One quiet navigation row: links shrink to their labels and share the row evenly.
+func _nav_item(item:Button)->void:
+    _quiet_style(item)
+    item.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+    for mode in ["normal","hover","pressed","disabled"]:
+        var box:StyleBoxFlat=item.get_theme_stylebox(mode)
+        box.content_margin_left=12
+        box.content_margin_right=12
 
 ## Join the non-empty meta pieces (chapter, badges) with the header separator.
 func _join_meta(parts:Array)->String:
@@ -217,26 +237,32 @@ func _build_ui()->void:
     column.add_child(help_label)
     var actions:=_row()
     undo_button=_button("Undo",_undo)
+    _tonal_style(undo_button)
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
     for item in actions.get_children():
-        _outline_style(item)
+        if item!=undo_button:
+            _outline_style(item)
     column.add_child(actions)
-    var nav:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    for item in nav.get_children():
-        _quiet_style(item)
+    # One quiet navigation row: Previous, Next, Today's board.
+    var nav:=HFlowContainer.new()
+    nav.alignment=FlowContainer.ALIGNMENT_CENTER
+    nav.add_theme_constant_override("h_separation",4)
+    nav.add_theme_constant_override("v_separation",4)
     column.add_child(nav)
+    prev_button=_button("Previous",_previous)
+    _nav_item(prev_button)
+    nav.add_child(prev_button)
+    next_button=_button("Next",_next)
+    _nav_item(next_button)
+    nav.add_child(next_button)
     daily_button=_button("Today's board",_daily_pressed)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    _quiet_style(daily_button)
-    column.add_child(daily_button)
+    _nav_item(daily_button)
+    nav.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
     var share_button:=_button("Copy challenge",_share)
@@ -270,13 +296,29 @@ func _cell_px(n:int)->int:
 func _clue_font(_n:int)->int:
     return 16
 
+var _clue_face:Font
+
+## Bold clue numbers: the project's system sans, emboldened (no bundled font).
+func _bold_face()->Font:
+    if _clue_face==null:
+        var face:=FontVariation.new()
+        face.base_font=load("res://theme/system_sans.tres")
+        face.variation_embolden=0.6
+        _clue_face=face
+    return _clue_face
+
+## A clue is plain numbers on the board background: no tile, no border, bold ink.
 func _new_clue(text_value:String,px:int,font:int)->Button:
     var button:=Button.new()
     button.text=text_value
     button.disabled=true
     button.custom_minimum_size=Vector2(px,px)
     button.add_theme_font_size_override("font_size",font)
-    _style(button,SOFT,INK)
+    button.add_theme_font_override("font",_bold_face())
+    for mode in ["normal","hover","pressed","focus","disabled"]:
+        button.add_theme_stylebox_override(mode,_frame(Color(0,0,0,0),Color(0,0,0,0),0))
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        button.add_theme_color_override(mode,INK)
     return button
 
 func _load_level()->void:
@@ -292,9 +334,7 @@ func _load_level()->void:
     grid.columns=n+1
     var px:int=_cell_px(n)
     var font:int=_clue_font(n)
-    var corner:=_new_clue("",px,font)
-    _style(corner,PAPER,INK)
-    grid.add_child(corner)
+    grid.add_child(_new_clue("",px,font))
     for col in range(n):
         grid.add_child(_new_clue(_format_clue(level["cols"][col]),px,font))
     for row in range(n):
@@ -310,8 +350,8 @@ func _load_level()->void:
             art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
             art.mouse_filter=Control.MOUSE_FILTER_IGNORE
             item.add_child(art)
-            # Heavy rules: the board's outer frame, then every fifth line inside it.
-            art.configure([row%5==0, (col+1)%5==0 or col==n-1, (row+1)%5==0 or row==n-1, col%5==0], Color(BORDER,0.16), INK, INK_MUTED)
+            # Guides: every fifth line inside the grid only; the outer frame is not drawn.
+            art.configure([row>0 and row%5==0, col<n-1 and (col+1)%5==0, row<n-1 and (row+1)%5==0, col>0 and col%5==0], Color(BORDER,0.16), INK, INK_MUTED)
             arts.append(art)
             grid.add_child(item)
             cells.append(item)

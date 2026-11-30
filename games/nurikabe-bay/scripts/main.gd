@@ -21,6 +21,7 @@ const INK = Color("#304543")
 const INK_MUTED = Color("#4D5F5D")
 const ACCENT = Color("#28617A")
 const SAND = Color("#F1DFB9")
+const TONAL = Color("#CFE0E8")
 const SEA = Color("#315D79")
 const SUCCESS = Color("#2E6B4E")
 const ERROR = Color("#9B2D2D")
@@ -179,6 +180,24 @@ func _style_outline(item: Button) -> void:
     item.add_theme_stylebox_override("disabled", off)
     _paint_text(item, INK)
 
+## Tonal (Undo only, DESIGN.md section 5): pale accent-blue fill, 1 px ink border, ink label.
+func _style_tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = TONAL
+        if mode == "hover":
+            box.bg_color = TONAL.lightened(0.08)
+        elif mode == "pressed":
+            box.bg_color = TONAL.darkened(0.12)
+        elif mode == "disabled":
+            box.bg_color = Color(TONAL, 0.5)
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode, box)
+    _paint_text(item, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
 ## Quiet: no fill, no border, muted text; the hit area stays 54 px tall.
 func _style_quiet(item: Button) -> void:
     var empty := StyleBoxEmpty.new()
@@ -229,7 +248,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 13)
     column.add_child(_label("NURIKABE BAY / ISLANDS & SEA", 16, INK_MUTED))
     column.add_child(_label("Let every island find its shore.", 28))
-    column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
+    column.add_child(_label("Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     # The chapter and badge lines share one muted meta line (chapter_label); badge_label keeps the badge text, hidden.
@@ -264,10 +283,11 @@ func _build_ui() -> void:
     feedback = _label("", 16)
     column.add_child(feedback)
     # Shown on journey bay 1 only (see _refresh).
-    help_label = _label("Tap each blank square: sea → island → blank. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED)
+    help_label = _label("Tap each blank square: sea → island → blank.", 16, INK_MUTED)
     column.add_child(help_label)
     var controls := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     controls.add_child(undo_button)
     controls.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
@@ -283,15 +303,18 @@ func _build_ui() -> void:
         reduce_toggle.add_theme_color_override(mode, INK)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    var navigation := _row()
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var navigation := HFlowContainer.new()
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous, false, true)
     next_button = _button("Next bay", _next, false, true)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily, false, true)
     daily_button.accessibility_description = DAILY_HELP
-    column.add_child(daily_button)
+    navigation.add_child(prev_button)
+    navigation.add_child(next_button)
+    navigation.add_child(daily_button)
+    column.add_child(navigation)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share, false, true))

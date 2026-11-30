@@ -43,14 +43,14 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | --- | --- | --- |
 | `bg` | `#F7F0E1` | Frame background (cream paper) |
 | `surface` | `#FFFBF2` | Unknown squares, raised panels |
-| `surface_alt` | `#EAE1CB` | Clue cells, secondary buttons |
+| `surface_alt` | `#EAE1CB` | Undo's tonal fill (the one tonal button, 1 px ink border) |
 | `ink` | `#27343D` | Body text, clue numbers, empty-square marks |
 | `ink_muted` | `#5B6670` | Eyebrow, captions, crossed-square mark |
 | `accent` | `#C4452F` | Filled squares, primary button |
 | `accent_hover` | `#B23E29` | Primary button hover |
 | `accent_pressed` | `#A83A27` | Primary button pressed |
 | `accent_ink` | `#FFFFFF` | Text on accent |
-| `ink` (rules) | `#27343D` | Heavy rule on the board frame and every fifth line (3 px, drawn in the gap) |
+| `ink` (rules) | `#27343D` | Guide on every fifth line inside the grid only (2 px, drawn in the gap; no outer frame) |
 | `border` at 16 % | `#6F7A83` | Basket-weave linen texture on empty and crossed squares (drawn, 1 px threads) |
 | `success` | `#2F6B5A` | Completed-status text and border (with the words "Picture revealed.") |
 | `error` | `#A32A2A` | Rejected-input text (with words); none fires in normal play |
@@ -94,10 +94,11 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 ## 5. Components
 
 - **Board square:** 55 px (5×5) or 48 px (6×6), radius 12, `surface` fill with a basket-weave texture, 1 px `border`. Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: solid `accent` fill, no glyph. Crossed: `surface` with a drawn `ink_muted` ×, inset 15 px, 2 px stroke.
-- **Board frame and blocks:** a 3 px `ink` rule runs along the board's outer edge and after every fifth line (rows and columns 5, 10, …), drawn in the 4 px gap by `scripts/square_art.gd`. On 5×5 the rules form the frame; on 6×6 one extra rule divides the board into blocks of five.
-- **Clue cell:** `surface_alt`, radius 10, no pointer response (disabled), `ink` 15 px numbers.
+- **Board guides:** a 2 px `ink` line after every fifth line inside the grid (rows and columns 5, 10, …), drawn in the 4 px gap by `scripts/square_art.gd`. The outer frame is not drawn. On 5×5 there are no guides; on 6×6 one guide divides the board into blocks of five.
+- **Clue number:** plain bold `ink` numbers on the paper ground: no tile, no border, no fill; disabled (no pointer response); 16 px, bold system sans (weight 700). The corner cell is empty.
 - **Primary button (Next, only after a solve):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring. Until the board is solved the board itself is the primary group and no control is filled.
-- **Secondary (outline) buttons (Undo, Restart, Hint):** `bg` paper fill, 2 px `ink` border, `ink` label, radius 12, no shadow. Hover `surface`; pressed `surface_alt`; disabled 1 px `border` with `ink_muted` label; focus ring.
+- **Tonal button (Undo, the one tonal control):** `surface_alt` fill, 1 px `ink` border, `ink` label, radius 12; hover `surface`; pressed `surface_alt` with a 2 px border; disabled keeps the tonal fill with a 1 px `border` edge and `ink_muted` label, so the shape reads on first view.
+- **Secondary (outline) buttons (Restart, Hint):** `bg` paper fill, 2 px `ink` border, `ink` label, radius 12, no shadow. Hover `surface`; pressed `surface_alt`; disabled 1 px `border` with `ink_muted` label; focus ring. Hint is never filled.
 - **Quiet buttons (Previous, Next before a solve, Today's board, Copy challenge):** no fill, no border, `ink_muted` label (5.2:1 on `bg`), 54 px min height; focus ring.
 - **Reduce motion row:** `CheckButton`, 17 px `ink` label, 48 px min height, focus ring.
 - **Status banner:** the status label under the progress line. Text is `ink` and shows the count only ("n of m clue lines match."); when all clue lines match it becomes `success` and says "Picture revealed.". Text always carries the meaning.
@@ -216,7 +217,7 @@ New boards: `python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count 20]
 ## Hints, daily board and badges
 
 - **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). Every board is finished by line logic, so every reveal names a line and its clue.
-- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). In the quiet navigation row with Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 130)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 130 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
 
 ## Events

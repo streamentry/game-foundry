@@ -121,9 +121,11 @@ func _label(message: String, font_size: int, color: Color = INK, center: bool = 
     return item
 
 
-## Button weights (DESIGN.md section 5): the main tools are the one filled group while
-## playing; after a solve, Next garden takes that role. Previous, Next, Today and Copy are quiet text.
+## Button weights (DESIGN.md section 5): nothing is filled while playing. Undo is the one
+## tonal tool, Hint and Restart are outline, and after a solve Next garden is the one filled
+## action. Previous, Next, Today and Copy are quiet text.
 const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
 const KIND_OUTLINE := "outline"
 const KIND_QUIET := "quiet"
 
@@ -155,6 +157,12 @@ func _restyle(button: Button, kind: String) -> void:
         button.add_theme_stylebox_override("hover", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 2))
         button.add_theme_stylebox_override("pressed", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 0))
         button.add_theme_stylebox_override("disabled", _box(Color(PALE.r, PALE.g, PALE.b, 0.55), PALE, 0, 0))
+    elif kind == KIND_TONAL:
+        # The one soft-filled tool; its 1 px ink edge keeps it readable in grayscale.
+        button.add_theme_stylebox_override("normal", _box(PALE, INK, 1, 0))
+        button.add_theme_stylebox_override("hover", _box(SURFACE_ALT_HOVER, INK, 1, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, INK, 1, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PALE.r, PALE.g, PALE.b, 0.55), MUTED, 1, 0))
     elif kind == KIND_OUTLINE:
         button.add_theme_stylebox_override("normal", _box(PAPER, INK, 2, 0))
         button.add_theme_stylebox_override("hover", _box(PALE, INK, 2, 0))
@@ -258,10 +266,10 @@ func _build_view() -> void:
     column.add_child(status)
 
     var actions := _row()
-    undo_button = _button("Undo", _undo, KIND_PRIMARY)
-    hint_button = _button("Hint", _hint, KIND_PRIMARY)
+    undo_button = _button("Undo", _undo, KIND_TONAL)
+    hint_button = _button("Hint", _hint, KIND_OUTLINE)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one rectangle.")
-    restart_button = _button("Restart", _restart, KIND_PRIMARY)
+    restart_button = _button("Restart", _restart, KIND_OUTLINE)
     actions.add_child(undo_button)
     actions.add_child(hint_button)
     actions.add_child(restart_button)
@@ -278,8 +286,8 @@ func _build_view() -> void:
     navigate.add_child(prev_button)
     navigate.add_child(next_button)
     navigate.add_child(daily_button)
-    navigate.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     column.add_child(navigate)
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
 
@@ -294,8 +302,6 @@ func _build_view() -> void:
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-
-    column.add_child(_label("No clock, no guessing: make rectangles that do not overlap. Undo is always available.", 16, MUTED))
 
 
 func _load_puzzle() -> void:
@@ -713,10 +719,7 @@ func _refresh(message: String = "") -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
-    # One filled group at a time: the tools while playing, Next garden once solved.
-    var tool_kind: String = KIND_OUTLINE if solved else KIND_PRIMARY
-    for tool in [undo_button, hint_button, restart_button]:
-        _restyle(tool, tool_kind)
+    # One filled action at most: Next garden, and only once solved.
     _restyle(next_button, KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
     status.add_theme_color_override("font_color", MUTED)
     status.add_theme_color_override("font_focus_color", MUTED)
@@ -732,7 +735,8 @@ func _refresh(message: String = "") -> void:
     elif not message.is_empty():
         status.text = message
     else:
-        status.text = tr("Choose the first corner of a rectangle.")
+        # Nothing to report: the progress count above is the only line.
+        status.text = ""
 
 
 func _save() -> void:

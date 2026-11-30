@@ -25,6 +25,7 @@ const SECONDARY: Color = Color("#FFE3A3")    # focus ring (gold), never a state
 const SOFT: Color = Color("#3B1442")         # surface: unknown cells, secondary buttons
 const SURFACE_ALT: Color = Color("#4F1E57")
 const SHADE: Color = Color("#12030F")        # black (shaded) cell
+const TONAL: Color = Color("#E8A9CB")        # Undo only: soft accent tint, ACCENT_INK text
 const INK_MUTED: Color = Color("#E3B9D2")
 const CLUE: Color = Color("#FFD3E6")         # fixed numbered clue
 const SUCCESS: Color = Color("#9BE7C4")
@@ -189,6 +190,17 @@ func _style_outline(item: Button) -> void:
         item.add_theme_color_override(mode, INK)
     item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
+## Tonal (Undo only, DESIGN.md section 5): soft accent tint, 1 px ink border, ACCENT_INK text.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(TONAL, INK, 1, false))
+    item.add_theme_stylebox_override("hover", _box(TONAL.lightened(0.08), INK, 1, false))
+    item.add_theme_stylebox_override("pressed", _box(TONAL.darkened(0.12), INK, 1, false))
+    item.add_theme_stylebox_override("disabled", _box(SURFACE_ALT, INK_MUTED, 1, false))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, SECONDARY, 3, false))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, ACCENT_INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
 ## Quiet: no fill, no border, muted text; the hit area stays 54 px tall.
 func _style_quiet(item: Button) -> void:
     var empty := StyleBoxEmpty.new()
@@ -229,7 +241,7 @@ func _build_ui() -> void:
     margin.add_child(column)
     column.add_child(_label(tr("KUROMASU WINDOWS / WHITE SPACE"), 16, INK_MUTED))
     column.add_child(_label(tr("See around the corners."), 28))
-    column.add_child(_label(tr("Shade black cells without black neighbors sharing an edge. All white squares stay connected. Each number counts visible white squares in its row and column, including itself."), 16))
+    column.add_child(_label(tr("Black squares never touch side by side. All white squares stay connected. Each number counts visible white squares in its row and column, including itself."), 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -250,25 +262,29 @@ func _build_ui() -> void:
     status_label = _label("", 16)
     column.add_child(status_label)
     # Shown on journey board 1 only (see _refresh).
-    help_label = _label(tr("Tap blank cells: black → white → unknown. Numbered squares are fixed white."), 16)
+    help_label = _label(tr("Tap blank cells: black → white → unknown."), 16)
     column.add_child(help_label)
     var actions := _row()
     undo_button = _button(tr("Undo"), _undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     actions.add_child(_button(tr("Restart"), _restart))
     hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
     column.add_child(actions)
-    var nav := _row()
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
     prev_button = _button(tr("Previous"), _previous, false, true)
     next_button = _button(tr("Next puzzle"), _next, false, true)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button = _button(tr("Today's board"), _toggle_daily, false, true)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
@@ -543,6 +559,11 @@ func _refresh() -> void:
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1])
+        # A decided cell (black or white) keeps its one fill under the pointer, so every shaded
+        # square looks the same. Only unknown cells take the hover and pressed fills.
+        if value != 0:
+            item.add_theme_stylebox_override("hover", item.get_theme_stylebox("normal"))
+            item.add_theme_stylebox_override("pressed", item.get_theme_stylebox("normal"))
         item.queue_redraw()
         item.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(index / n) + 1, index % n + 1,

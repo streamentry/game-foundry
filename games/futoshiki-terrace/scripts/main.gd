@@ -196,7 +196,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     _make_faces()
     column.add_child(_band())
-    column.add_child(_label("Fill 1–4 once in each row and column. Each < or > sign points from the smaller number to the larger, like 2 < 3.", 16))
+    column.add_child(_label("Fill 1–4 once in each row and column. The open side of each < or > faces the larger number, like 2 < 3.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)

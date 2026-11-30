@@ -23,7 +23,7 @@ action; sand marks land; wood marks what the player has built; ink carries all i
 | --- | --- | --- |
 | `bg` | `#F3EFE2` | Screen background (warm paper, the icon's gold family, lightened) |
 | `surface` | `#FFFCF3` | Board card, raised panels |
-| `surface_alt` | `#DCEBE8` | Reserved: no control uses it in the round-2 control hierarchy |
+| `surface_alt` | `#DCEBE8` | Undo's tonal fill (the one tonal button; 1 px ink border) |
 | `water` | `#1A4F58` | Deep water filling the whole board (the board's ground) |
 | `ripple` | `#2F6C74` | Faint wave lines across the water (texture, not a state) |
 | `channel` | `#8FB9B6` | Thin line for an open channel between two islands with no bridge |
@@ -77,9 +77,10 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 
 ## 4. Spacing and layout
 
-- **Layout order (round 2):** kicker, title, rule paragraph, heading, one meta line, board, progress count,
-  status line, [how-to line, first board only], island letters (quiet row), Undo · Restart · Hint (Hint filled),
-  Previous · Next harbor (quiet), Today's board (quiet), Reduce motion, Copy this challenge (quiet), [map note, first board only].
+- **Layout order (round 3):** kicker, title, rule paragraph, heading, one meta line, board, progress count,
+  status line, [how-to line, first board only], island letter chips (one row), Undo · Restart · Hint (all outline or tonal; nothing filled),
+  Previous · Next harbor · Today's board (one quiet row), Reduce motion, Copy this challenge (quiet), [map note, first board only].
+  No control on the board screen is filled.
 - **Base unit:** 4 px. Side margin **17 px**, top 22, bottom 24.
 - **Vertical rhythm:** 11 px between column items; 8 px gap between grid and row buttons.
 - **Board:** minimum 340 px tall, expands horizontally, island ring at least 23 px radius.
@@ -100,14 +101,16 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 - **Bridge:** a possible bridge (no planks yet) is a 2 px `channel` dashed guide between the islands (6 px dash, 5 px gap), so it never reads as a built bridge; built bridges stay solid planks. One bridge = one
   9 px `wood` plank band; two bridges = two 6 px `wood` bands, 13 px apart, with water between.
   Each band has short `wood_dark` cross-ties every 10 px, so the planks read as planks.
-- **Island letter buttons (nonprecision alternative, quiet secondary row):** 54 px tall, no fill, no border, ink text; hover `pale_hover`, pressed `pale_pressed`, focus 3 px `focus` border.
-- **Primary button (Hint, the one filled control on the board screen):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
-  focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
-  (2 px, `#000000` at 15 %, offset y 2).
-- **Secondary button (Undo, Restart):** outline; transparent fill, 2 px `ink` border, ink text;
+- **Island letter chips (nonprecision alternative, one row):** the letter only (A to H), 54 px circle-pill outline,
+  1 px `ink` border, ink text; hover `pale_hover`, pressed `pale_pressed`, focus 3 px `focus` border; accessibility name "Choose island A".
+- **Tonal button (Undo, the one tonal control):** `surface_alt` fill, 1 px `ink` border, ink text; hover `pale_hover`;
+  pressed `pale_pressed`; disabled keeps the `surface_alt` fill with a 1 px `disabled_ink` border and `disabled_ink` text, so the tonal shape stays visible.
+- **Secondary button (Restart, Hint):** outline; transparent fill, 2 px `ink` border, ink text;
   hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled 1 px `disabled_ink` border with `disabled_ink` text.
-- **Navigation (quiet text, Previous, Next harbor, Today's board, Copy this challenge):** no fill, no border,
-  `ink_muted` text (full `ink` on hover, pressed and focus, because muted fails 4.5:1 on the pale hover fill); 54 px tall; disabled as above.
+  Hint is never filled: a help button must not look like the main action.
+- **Navigation (quiet text row, Previous, Next harbor, Today's board, Copy this challenge):** no fill, no border,
+  `ink_muted` text (full `ink` on hover, pressed and focus, because muted fails 4.5:1 on the pale hover fill); 54 px tall;
+  the three navigation links share one centred row; Copy stays a text-style line of its own; disabled as above.
 - **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
   placed under the navigation row.
 - **Status banner (feedback label):** 16 px `ink` text with a leading word that states the state

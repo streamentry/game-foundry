@@ -74,9 +74,10 @@ for this research build, not a brand face.
 - **Button weights.** One filled action at most; the board is the main action until a route is solved.
   - **Primary (Next, only once the route is solved):** `accent` fill, `accent_ink` text. Normal, hover (+4 % light), pressed
     (−6 % dark), focus (3 px ring), disabled falls back to the quiet style.
-  - **Outline (Undo, Hint, Restart):** `surface` fill, 2 px `ink` border, `ink` text. Hover `surface_alt`; pressed `surface_alt` with a 3 px `accent` border.
-  - **Quiet text (Previous, Next before the solve, Today's board, Copy challenge):** no fill, no border, `ink_muted` text (5.95:1 on `bg`). Hover fill `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Still 54 px tall.
-- **Header:** kicker, title, rule paragraph, then the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line shows on the first journey board only. The status line under the board gives the progress count and any solve or error message, without repeating the rule.
+  - **Tonal (Undo, the one tool with a fill):** `surface_alt` fill, 1 px `ink` border, `ink` text. Hover `#C9BE9F` fill; pressed the same fill with a 3 px `accent` border; disabled `surface` fill with a 1 px `#C9BE9F` border.
+  - **Outline (Hint, Restart):** `surface` fill, 2 px `ink` border, `ink` text. Hover `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Hint is never filled.
+  - **Quiet text (Previous, Next before the solve, Today's board in one row; Copy challenge below it):** no fill, no border, `ink_muted` text (5.95:1 on `bg`). Hover fill `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, then the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The one help line under the board ("Straight tiles have two orientations; corners and ends have four.") shows on the first journey board only. The status line under the board gives the progress count and any solve or error message, without repeating the rule or the tap instruction.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, in the controls
   area below the Undo/Restart row. Its state is saved in `user://settings.json`.
 - **Panel / status banner:** status text is plain body text in `ink`; success state adds the

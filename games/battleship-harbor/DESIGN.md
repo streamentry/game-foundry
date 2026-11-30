@@ -80,8 +80,9 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
   - pressed: fill darkened 12 %, shadow removed, 2 px down
   - focus: 3 px `focus` ring outside the fill
   - disabled: fill unchanged, label `ink_muted`-equivalent, no shadow
-- **Secondary button** (Undo, Hint, Restart): one compact outline row. Transparent fill, 2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border and label `ink_muted`; focus 3 px `ink` ring.
-- **Navigation** (Previous, Next before a solve, Today's board, Copy this challenge): quiet text style. No fill, no border, `ink_muted` label, 54 px hit area, a faint veil on hover and press, 3 px `ink` focus ring.
+- **Tonal button** (Undo, the one tonal action in the row): `surface_alt` fill (`SOFT`), 1 px `ink` border, `ink` label, 54 px tall; hover and pressed darken the fill slightly; disabled fill at 50 % with `ink_muted` label and border; focus 3 px `ink` ring.
+- **Secondary button** (Hint, Restart): outline, in the same row as Undo. Transparent fill, 2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border and label `ink_muted`; focus 3 px `ink` ring.
+- **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy this challenge on its own): quiet text style. No fill, no border, `ink_muted` label, 54 px hit area, a faint veil on hover and press, 3 px `ink` focus ring.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row (Undo, Hint, Restart) and above the navigation row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
 - **Status banner:** plain text under the chart, 16 px. Blank when there is nothing to report (the rules are not restated here; the progress line counts ship squares). The tap help line shows on journey board 1 only, and the chapter and badge goal share one muted meta line under the heading. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.

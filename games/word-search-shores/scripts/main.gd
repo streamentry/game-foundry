@@ -18,6 +18,8 @@ const SETTINGS_PATH:String="user://settings.json"
 const BG=Color("#17525F")
 const SURFACE=Color("#0F3F4C")
 const SURFACE_ALT=Color("#226474")
+# Tonal fill: found word chips and Undo, the one soft-filled action under the board.
+const TONAL=Color("#1D6573")
 const INK=Color("#FBF6EA")
 const INK_MUTED=Color("#B7DCE4")
 const TEXT_DISABLED=Color("#7E9C9E")
@@ -40,6 +42,9 @@ var word_ends:Array=[]     # per target word: [start cell, end cell] from the le
 var word_cells:Array=[]    # per target word: every cell on its straight line
 var shown:Array=[]         # word indices with a capsule on the board
 var chip_labels:Array=[]
+var chip_panels:Array=[]
+var chip_marks:Array=[]
+var count_label:Label
 var motion:=Motion.new()
 var capsules
 var board:PanelContainer
@@ -98,9 +103,9 @@ func _box(fill:Color,border:Color,width:int,radius:int=14,shadow:int=0)->StyleBo
     box.shadow_offset=Vector2(0,2)
     return box
 
-## Three button roles: "primary" is the one filled action (Next, once a puzzle is
-## solved); "outline" is the secondary row (Undo, Restart, Hint); "quiet" is text
-## navigation with no fill and no border.
+## Button roles: "primary" is the one filled action (Next, once a puzzle is solved);
+## "tonal" is Undo, the soft-filled action under the chips; "outline" is the secondary
+## row (Restart, Hint); "quiet" is text navigation with no fill and no border.
 func _style(item:Button,variant:String)->void:
     item.add_theme_stylebox_override("focus",_box(CLEAR,FOCUS,3))
     if variant=="primary":
@@ -109,6 +114,13 @@ func _style(item:Button,variant:String)->void:
         item.add_theme_stylebox_override("pressed",_box(ACCENT.darkened(0.12),CLEAR,0))
         item.add_theme_stylebox_override("disabled",_box(SURFACE,CLEAR,0))
         _set_ink(item,ACCENT_INK)
+    elif variant=="tonal":
+        item.add_theme_stylebox_override("normal",_box(TONAL,INK_MUTED,1))
+        item.add_theme_stylebox_override("hover",_box(TONAL.lightened(0.06),INK_MUTED,1))
+        item.add_theme_stylebox_override("pressed",_box(TONAL.darkened(0.08),INK_MUTED,1))
+        item.add_theme_stylebox_override("disabled",_box(TONAL,Color(INK_MUTED,0.5),1))
+        _set_ink(item,INK)
+        item.add_theme_color_override("font_hover_color",INK)
     elif variant=="outline":
         item.add_theme_stylebox_override("normal",_box(CLEAR,INK,2))
         item.add_theme_stylebox_override("hover",_box(CLEAR,INK_MUTED,2))
@@ -188,16 +200,43 @@ func _build_ui()->void:
     grid.add_theme_constant_override("v_separation",GAP)
     board_area.add_child(grid)
     grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    chips=HFlowContainer.new()
-    chips.add_theme_constant_override("h_separation",14)
-    chips.add_theme_constant_override("v_separation",6)
-    column.add_child(chips)
     help_label=_label("Tap the first letter, then the last.",16,INK_MUTED)
     column.add_child(help_label)
     note=_label("",16,INK_MUTED)
     column.add_child(note)
     result=_label("",16)
     column.add_child(result)
+    # The count sits right above the word chips; the chips sit right above the action row.
+    count_label=_label("",16)
+    column.add_child(count_label)
+    chips=HFlowContainer.new()
+    chips.add_theme_constant_override("h_separation",10)
+    chips.add_theme_constant_override("v_separation",8)
+    column.add_child(chips)
+    var actions:=_row()
+    undo_button=_button("Undo",_undo,"tonal")
+    actions.add_child(undo_button)
+    actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to mark one word found.")
+    actions.add_child(hint_button)
+    column.add_child(actions)
+    # Navigation is one quiet text row: Previous, Next and Today's board together.
+    var nav:=HFlowContainer.new()
+    nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    nav.add_theme_constant_override("h_separation",8)
+    nav.add_theme_constant_override("v_separation",8)
+    prev_button=_button("Previous",_previous,"quiet")
+    next_button=_button("Next puzzle",_next,"quiet")
+    daily_button=_button("Today's board",_toggle_daily,"quiet")
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
+    daily_label=_label("",16,INK_MUTED)
+    column.add_child(daily_label)
+    column.add_child(_button("Copy challenge",_share,"quiet"))
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
     reduce_check.accessibility_name=tr("Reduce motion")
@@ -208,26 +247,6 @@ func _build_ui()->void:
     reduce_check.button_pressed=motion.reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    var actions:=_row()
-    undo_button=_button("Undo",_undo,"outline")
-    actions.add_child(undo_button)
-    actions.add_child(_button("Restart",_restart))
-    hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description=tr("First press shows where to look. Press again to mark one word found.")
-    actions.add_child(hint_button)
-    column.add_child(actions)
-    var nav:=_row()
-    prev_button=_button("Previous",_previous,"quiet")
-    next_button=_button("Next puzzle",_next,"quiet")
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily,"quiet")
-    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_label=_label("",16,INK_MUTED)
-    column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share,"quiet"))
     column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",16,INK_MUTED))
 
 ## Sizes the letter cells so the 6x6 board fits the visible width (safe area
@@ -249,18 +268,58 @@ func _build_chips()->void:
     for child in chips.get_children():
         chips.remove_child(child)
         child.queue_free()
+    chip_panels.clear()
     chip_labels.clear()
+    chip_marks.clear()
     for word in level["words"]:
-        var chip:=RichTextLabel.new()
-        chip.bbcode_enabled=true
-        chip.fit_content=true
-        chip.scroll_active=false
-        chip.autowrap_mode=TextServer.AUTOWRAP_OFF
-        chip.add_theme_font_size_override("normal_font_size",18)
-        chip.add_theme_color_override("default_color",INK)
-        chip.text="○ "+str(word)
-        chips.add_child(chip)
-        chip_labels.append(chip)
+        var panel:=PanelContainer.new()
+        panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        var row:=HBoxContainer.new()
+        row.add_theme_constant_override("separation",8)
+        var mark:=Control.new()
+        mark.custom_minimum_size=Vector2(16,16)
+        mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        mark.set_meta("found",false)
+        mark.draw.connect(_draw_chip_mark.bind(mark))
+        row.add_child(mark)
+        var label:=RichTextLabel.new()
+        label.bbcode_enabled=true
+        label.fit_content=true
+        label.scroll_active=false
+        label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        label.autowrap_mode=TextServer.AUTOWRAP_OFF
+        label.add_theme_font_size_override("normal_font_size",18)
+        label.add_theme_color_override("default_color",INK)
+        row.add_child(label)
+        panel.add_child(row)
+        chips.add_child(panel)
+        chip_panels.append(panel)
+        chip_labels.append(label)
+        chip_marks.append(mark)
+        _set_chip(chip_labels.size()-1,str(word),false)
+
+## One word chip. Open: an outline pill with an open ring and the word in ink. Found: a filled
+## tonal pill with a drawn check mark and the word struck through, so the state is in shape and text.
+func _set_chip(index:int,word:String,found:bool)->void:
+    var panel:PanelContainer=chip_panels[index]
+    var label:RichTextLabel=chip_labels[index]
+    var mark:Control=chip_marks[index]
+    var shape:=_box(TONAL if found else CLEAR,CLEAR if found else INK_MUTED,0 if found else 2,18)
+    shape.content_margin_left=12.0
+    shape.content_margin_right=12.0
+    shape.content_margin_top=6.0
+    shape.content_margin_bottom=6.0
+    panel.add_theme_stylebox_override("panel",shape)
+    label.text=("[s]%s[/s]"%word) if found else word
+    mark.set_meta("found",found)
+    mark.queue_redraw()
+    panel.accessibility_name=tr("%s, found")%word if found else tr("%s, not found")%word
+
+func _draw_chip_mark(mark:Control)->void:
+    if bool(mark.get_meta("found",false)):
+        mark.draw_polyline(PackedVector2Array([Vector2(2.5,8.5),Vector2(6.5,12.5),Vector2(13.5,3.5)]),ACCENT,2.6,true)
+    else:
+        mark.draw_arc(Vector2(8,8),5.5,0.0,TAU,32,INK_MUTED,2.0,true)
 
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
@@ -462,11 +521,13 @@ func _refresh(animate_word:int=-1)->void:
     _refresh_badges()
     _refresh_daily()
     var solved_cells:Dictionary={}
+    var found_count:int=0
     for i in range(level["words"].size()):
         var word:String=str(level["words"][i])
         var completed:bool=int(state["entries"][i])==1
-        chip_labels[i].text=("[color=#F2C97D]✓ [s]%s[/s][/color]"%word) if completed else ("○ "+word)
+        _set_chip(i,word,completed)
         if completed:
+            found_count+=1
             for cell in word_cells[i]:
                 solved_cells[int(cell)]=true
     for i in range(36):
@@ -476,7 +537,8 @@ func _refresh(animate_word:int=-1)->void:
         button.accessibility_name=_cell_name(i,solved)
     _sync_capsules(animate_word)
     var is_solved:bool=Rules.complete(level,state["entries"])
-    result.text=Rules.status(level,state["entries"])
+    count_label.text=tr("%d of %d words found.")%[found_count,state["entries"].size()]
+    result.text=Rules.status(level,state["entries"]) if is_solved else ""
     if is_solved and HintLog.used(_level_key())>0:
         result.text+=" "+HintLog.solved_note(_level_key())
     if is_solved and solve_note!="":
