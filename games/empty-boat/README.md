@@ -13,6 +13,7 @@ Empty Boat is a river run about letting go. The boat starts loaded with five pie
   - *Too flustered* — Fluster must fall to 20 or less.
 - **Calm water** is a band of river with no boats in it. Drifting there is safe.
 - Each bump with another boat raises **Fluster**; heavier cargo raises it more. Reach the **river mouth** before Fluster reaches 100.
+- Nothing moves until you press **Start** on the first-run How to play, and nothing moves while the Menu or a restart confirm is open.
 - Finish a stretch to open the next. After two losses on the same stretch a hint appears; the first hint is a question.
 - Header: **Pause** (after a win it becomes **Next stretch**; after a loss, **Try again**) and **Menu**. Restart is in the menu and asks you to confirm first.
 - Settings: pace (Normal or Slow), text size (100%, 125%, 150%) and reduce motion (stops the scrolling ripples and the bump pulse; the rules do not change).
@@ -21,11 +22,13 @@ Empty Boat is a river run about letting go. The boat starts loaded with five pie
 
 Sixty stretches are generated from their index (`scripts/stretches.gd`) and are the same every time. Calm water comes first, then traffic.
 
+Stretches 1 to 5 are the opening. Their first boat comes 300 units after the calm water (empty river), and a bump costs 60% of full price, so a full-cargo bump adds 33.6 Fluster instead of 54. Stretch 6 uses full bump cost, so bumps step up at stretch 6. Not yet playtested.
+
 Ramp measured by `tests/test_levels.gd` on Normal, averaged over each 12-stretch bucket. *Bumps* are the drifting policy's bumps. *Margin* is 100 minus the highest Fluster the drifter reached (higher is safer).
 
 | Stretches | Drifter bumps (avg) | Drifter margin (avg) |
 | --- | --- | --- |
-| 1–12 | 0.25 | 98.9 |
+| 1–12 | 0.08 | 99.5 |
 | 13–24 | 0.17 | 98.9 |
 | 25–36 | 0.33 | 98.4 |
 | 37–48 | 0.42 | 97.9 |
@@ -41,6 +44,12 @@ For every stretch, on both Normal and Slow, `tests/test_levels.gd` checks:
 - constant steering (never leaves the controls alone) **loses**;
 - letting go when calm, with all five pieces dropped, **wins**;
 - the drifter's margin on Slow is never below Normal's, compared in whole Fluster points.
+
+For the opening (stretches 1 to 5), `tests/test_levels.gd` also checks:
+
+- keep-everything survives at least 60% of the river on stretches 1 to 3, on Normal and Slow, and still loses before the mouth. Measured: 65% on each of stretches 1 to 3 (Normal and Slow);
+- no single bump adds more than 35 Fluster on stretches 1 to 5 for any scripted policy (a full-cargo bump is 33.6);
+- stretch 1 keep-everything with frame steps of 1/60 s and 1/10 s both lose, and survival is within 10%: 64.9% and 65.0% on Normal, the same on Slow.
 
 These use scripted policies in `tests/policy.gd`. They show the rules admit this play; they do not show that a person finds it.
 
@@ -63,12 +72,12 @@ Last run for this build (all exit 0; the import step runs first):
 
 - `test_rules`: 73 checks, 0 failures
 - `test_progress`: 27 checks, 0 failures
-- `test_scene`: 50 checks, 0 failures
+- `test_scene`: 54 checks, 0 failures
 - `test_copy`: 13 checks, 0 failures
 - `test_contrast`: 12 checks, 0 failures
 - `test_fold`: 254 checks, 0 failures
 - `test_layout`: 310 checks, 0 failures
-- `test_levels`: 903 checks, 0 failures
+- `test_levels`: 954 checks, 0 failures
 
 ## Files
 

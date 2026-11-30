@@ -7,7 +7,7 @@ extends RefCounted
 const Rules = preload("res://scripts/river_rules.gd")
 
 const DT: float = 1.0 / 30.0
-const MAX_FRAMES: int = 30 * 400
+const MAX_SECONDS: float = 400.0
 const LOOK_AHEAD: float = 30.0
 const LOOK_BEHIND: float = 8.0
 const SIDE_STEP: float = 10.0
@@ -53,13 +53,18 @@ static func first_allowed_drop(state: Dictionary) -> Dictionary:
 	return {"ok": false, "reason": "none", "state": state}
 
 
-## Plays one whole run on a stretch. Returns the final state, drops made and frames used.
-static func play(index: int, pace: String, policy: String) -> Dictionary:
+## Plays one whole run on a stretch at a given frame step dt (seconds). Returns the final
+## state, drops made, frames used, and the largest single-bump Fluster added (a bump is a step
+## where a boat first strikes; decay over that step is added back so the number is the bump alone).
+static func play(index: int, pace: String, policy: String, dt: float = DT) -> Dictionary:
 	var state: Dictionary = Rules.new_run(index, pace)
+	var ratio: float = float(Rules.SCROLL_SPEED[pace]) / float(Rules.SCROLL_SPEED["normal"])
+	var max_frames: int = int(MAX_SECONDS / dt)
 	var drops: int = 0
 	var flip: int = 1
 	var frames: int = 0
-	while not Rules.is_over(state) and frames < MAX_FRAMES:
+	var max_bump: float = 0.0
+	while not Rules.is_over(state) and frames < max_frames:
 		var steer: int = autopilot(state)
 		if policy == "steady" and steer == 0:
 			flip = -flip
@@ -69,6 +74,12 @@ static func play(index: int, pace: String, policy: String) -> Dictionary:
 			if dropped["ok"]:
 				state = dropped["state"]
 				drops += 1
-		state = Rules.step(state, DT, steer)["state"]
+		var hits_before: int = int(state["hits"])
+		var fluster_before: float = float(state["fluster"])
+		var next: Dictionary = Rules.step(state, dt, steer)["state"]
+		if int(next["hits"]) > hits_before:
+			var decayed: float = maxf(0.0, fluster_before - Rules.FLUSTER_DECAY * dt * ratio)
+			max_bump = maxf(max_bump, float(next["fluster"]) - decayed)
+		state = next
 		frames += 1
-	return {"state": state, "drops": drops, "frames": frames}
+	return {"state": state, "drops": drops, "frames": frames, "max_bump": max_bump}

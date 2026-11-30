@@ -9,12 +9,23 @@ const END_PAD: float = 40.0
 const CALM_CLEARANCE: float = 50.0
 const SEED_BASE: int = 9100
 const SEED_STEP: int = 7919
+## Stretches 1 to 5 are the opening. The first boat waits EARLY_LEAD units of empty river and
+## a bump costs EARLY_BUMP_SCALE of full price, so a newcomer has time to notice that letting go
+## is the way through. Stretch 6 on uses the full bump cost and no lead.
+const EARLY_COUNT: int = 5
+const EARLY_BUMP_SCALE: float = 0.6
+const EARLY_LEAD: float = 300.0
 
 static var _cache: Dictionary = {}
 
 
 static func clamp_index(index: int) -> int:
 	return clampi(index, 0, COUNT - 1)
+
+
+## Multiplier on the Fluster a bump adds for this stretch (1.0 is full cost).
+static func bump_scale(index: int) -> float:
+	return EARLY_BUMP_SCALE if clamp_index(index) < EARLY_COUNT else 1.0
 
 
 static func difficulty(index: int) -> float:
@@ -52,7 +63,8 @@ static func _build(index: int) -> Dictionary:
 	var amp_hi: float = 14.0 + 8.0 * d
 	var freq_lo: float = 0.55 + 0.25 * d
 	var freq_hi: float = 1.0 + 0.45 * d
-	var first_y: float = calm_hi + CALM_CLEARANCE
+	var early: bool = index < EARLY_COUNT
+	var first_y: float = calm_hi + CALM_CLEARANCE + (EARLY_LEAD if early else 0.0)
 	var spacing: float = 20.0 + 10.0 * d
 	var length: float = first_y + spacing * float(count) + END_PAD
 	var boats: Array = []
@@ -75,6 +87,7 @@ static func _build(index: int) -> Dictionary:
 		"bend_freq": rng.randf_range(0.004, 0.008) * (1.0 + d),
 		"bend_phase": rng.randf_range(0.0, TAU),
 		"calm": [calm_lo, calm_hi],
+		"bump_scale": bump_scale(index),
 		"boats": boats,
 	}
 

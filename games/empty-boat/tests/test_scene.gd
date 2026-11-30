@@ -38,10 +38,19 @@ func _wait_until_calm(app) -> bool:
 	return Rules.can_let_go(app.state)
 
 
+## Run values the rules step would change: progress, Fluster, time and every boat's lane.
+func _snapshot(app) -> Dictionary:
+	var lanes: Array = []
+	for boat in Rules.boats(app.state):
+		lanes.append(Rules.ai_x(app.state, boat))
+	return {"dist": app.state["dist"], "fluster": app.state["fluster"], "elapsed": app.state["elapsed"], "lanes": lanes}
+
+
 ## Plays one fixed input pattern on stretch 1 with the given motion setting and returns the outcome.
 func _seeded_outcome(app, motion_on: bool) -> Dictionary:
 	app.river.set_reduce_motion(not motion_on)
 	app.profile["reduce_motion"] = not motion_on
+	app.state = {}
 	app.profile["run"] = null
 	app.open_stretch(0)
 	for i in range(1800):
@@ -86,11 +95,31 @@ func _run() -> void:
 	expect(app.in_game, "the first screen is the game, with the board under the overlay")
 	expect(app.state["status"] == "running" and (app.state["cargo"] as Array).size() == 5, "the run starts with all five pieces aboard")
 
+	# No rules step before the first Start: with How to play open, time leaves the run unchanged.
+	expect(float(app.state["dist"]) == 0.0 and float(app.state["fluster"]) == 0.0, "the run is at its start while How to play is open")
+	var overlay_before: Dictionary = _snapshot(app)
+	for i in range(120):
+		app._tick(FRAME)
+	expect(_snapshot(app) == overlay_before, "with How to play open, time leaves progress, fluster and boat positions unchanged")
+
+	# The Menu and its restart confirm hold the run still too.
+	app._show("menu")
+	app._ask_restart()
+	var menu_before: Dictionary = _snapshot(app)
+	for i in range(120):
+		app._tick(FRAME)
+	expect(_snapshot(app) == menu_before, "with the Menu and its restart confirm open, time leaves the run unchanged")
+	app._cancel_restart()
+	app._show("game")
+
 	# The overlay's Start button sits in the header, then the overlay closes and is saved.
 	app.dismiss_button.pressed.emit()
 	expect(not app.howto_overlay.visible, "Start closes How to play")
 	expect(app.controls.visible and app.pause_button.visible, "the game controls come back when How to play closes")
 	expect(Progress.load_saved()["onboarded"], "finishing How to play is saved")
+	var dist_at_start: float = float(app.state["dist"])
+	app._tick(0.5)
+	expect(float(app.state["dist"]) > dist_at_start, "after Start, progress advances")
 
 	# Stillness: pieces are refused at the start, and the stillness bar fills while left alone.
 	expect(app.shed_buttons["title"].disabled, "a piece button is disabled at the start while the boat is still steering")

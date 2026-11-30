@@ -608,8 +608,18 @@ func _on_action_pressed() -> void:
 		_refresh()
 
 
+## The rules step only while a run is live: the first-run How to play is open, the Menu or a
+## confirm dialog is open, or the game is paused. Nothing moves before the first Start.
+func _rules_live() -> bool:
+	if not in_game or paused or state.is_empty() or Rules.is_over(state):
+		return false
+	if howto_overlay.visible or restart_box.visible:
+		return false
+	return not (screens["menu"] as Control).visible
+
+
 func _tick(dt: float) -> void:
-	if paused or state.is_empty() or Rules.is_over(state) or dt <= 0.0:
+	if dt <= 0.0 or not _rules_live():
 		return
 	var result: Dictionary = Rules.step(state, minf(dt, Rules.MAX_DT), _steer())
 	if not bool(result["ok"]):
