@@ -1,7 +1,8 @@
 # Store screenshot capture: renders the real main scene offscreen at a store
 # size and saves PNGs. Run from the game directory:
 #   Godot --path games/<slug> --script <abs>/capture.gd -- <out_dir> <w> <h> <logical_w> <logical_h>
-# Shots: 01 launch, 02 after real taps on the board area, 03 a help/rules
+# Shots: 01 launch, 02 after real taps on the board area (or 12 real moves via
+# qa_play_moves for swipe games), 03 a help/rules
 # panel when the game has one. Progress saved by the taps is removed after.
 extends SceneTree
 
@@ -69,8 +70,15 @@ func _run() -> void:
 	await _snap("01")
 	var w := float(logical.x)
 	var h := float(logical.y)
-	for p in [Vector2(0.38, 0.40), Vector2(0.62, 0.40), Vector2(0.50, 0.48), Vector2(0.38, 0.52)]:
-		await _tap(Vector2(w * p.x, h * p.y))
+	if app.has_method("qa_play_moves"):
+		# Swipe games: taps do not move tiles, so play real moves through the
+		# game's own move path for a populated mid-game shot.
+		if app.has_method("qa_reset"):
+			app.call("qa_reset", 20261129)
+		app.call("qa_play_moves", 12)
+	else:
+		for p in [Vector2(0.38, 0.40), Vector2(0.62, 0.40), Vector2(0.50, 0.48), Vector2(0.38, 0.52)]:
+			await _tap(Vector2(w * p.x, h * p.y))
 	await _snap("02")
 	var help := _find_button(app, ["how to", "rules", "help", "guide", "?"])
 	if help:

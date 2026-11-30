@@ -6,6 +6,8 @@ Usage: python3 tools/store_catalog/site.py
 from __future__ import annotations
 
 import html
+import json
+import os
 import shutil
 from pathlib import Path
 
@@ -80,7 +82,13 @@ def index(all_games) -> str:
 
 
 def main() -> None:
-    all_games = games()
+    # Only released games get support pages: those with an App Store record in
+    # $STORE_OUT/apple_apps.json (when available), store copy and an icon.
+    apps = Path(os.environ.get("STORE_OUT", "")) / "apple_apps.json"
+    released = set(json.loads(apps.read_text())) if apps.is_file() else None
+    all_games = [g for g in games()
+                 if (g.store_dir / "en-US.json").exists() and (g.path / "icon.png").exists()
+                 and (released is None or g.slug in released)]
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "privacy").mkdir(parents=True)
