@@ -5,6 +5,7 @@ const ACCENT = Color("#C6DFCE")
 const SAVE = "user://playtest_v1.json"
 var page: VBoxContainer
 var zoom: int = 0
+var scroll: ScrollContainer
 func setup() -> void:
     var bg = ColorRect.new()
     bg.color = PAPER
@@ -12,6 +13,7 @@ func setup() -> void:
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     var sc = ScrollContainer.new()
+    scroll = sc
     sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     add_child(sc)
@@ -77,6 +79,8 @@ func header(title: String, sub: String, redraw: Callable) -> void:
     label(r,title,28)
     var b = btn(r,"A+",func():
         zoom = 4 if zoom == 0 else 0
+        if has_method("persist"):
+            call("persist")
         redraw.call()
     )
     b.size_flags_horizontal = Control.SIZE_SHRINK_END

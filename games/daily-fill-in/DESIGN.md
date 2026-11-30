@@ -1,5 +1,9 @@
-# Daily Fill-In
+# Daily Fill-In — The Crossword Room
 
-Crossing words, no trivia. Calm, readable, tactile. Newspaper paper, a crisp crossing grid and a visible word bank; select a whole word slot rather than requiring tiny drag gestures.
+**Promise:** the pleasure of a quiet newspaper puzzle, with none of the tiny type or awkward dragging.
 
-Palette: #F3EFE3 paper, #233831 ink, #C6DFCE accent. 28 pt title, 17–24 pt labels, A+ text toggle; 48×52 logical minimum controls, 16 px outer inset, 12 px spacing. Scroll instead of compressing controls; state conveyed with text as well as color. No forced timer, sound, haptics or animations. Original icon and screenshots pending actual gameplay QA. Device contrast, touch and assistive technology need independent verification.
+Editorial hierarchy: small edition line, a large crossing lattice, an explicit selected slot, generous word cards and a short footer of recovery controls. Cream paper #F3EFE3, deep green ink #233831, sage selection #C6DFCE, sepia givens #6C4930. Closed cells are solid ink; givens are also described by tooltips. No red/green-only state: selected slot, placed count and check marks are explicit.
+
+48×58 logical grid targets; 23–29 pt word and tile type; persistent A+ toggle. Fit filter and hint are optional, never required. The library is an accessible collection of individually saved puzzles, not a streak economy. Completion is one quiet acknowledgment, then the next unsolved puzzle.
+
+No proprietary artwork. A bespoke word-grid icon and verified screenshots remain needed before release. Check actual clipping, screen readers, tap errors and contrast on real phones; headless correctness does not establish visual quality.
