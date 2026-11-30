@@ -42,13 +42,17 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path games/unfollow --editor --import --quit
-          godot --headless --path games/unfollow --script res://tests/test_crowd.gd
-          godot --headless --path games/unfollow --script res://tests/test_scene.gd
-          godot --headless --path games/unfollow --script res://tests/test_render.gd
-          godot --headless --path games/unfollow --script res://tests/test_edges.gd
-          godot --headless --path games/unfollow --script res://tests/test_layout.gd
-          godot --headless --path games/unfollow --script res://tests/test_playtest.gd
-          godot --headless --path games/unfollow --script res://tests/test_i18n.gd
+          # Godot exits 0 when a test script fails to parse, so require each
+          # test's own summary line ("failures: 0" / "failed: 0") as well.
+          run_test() {
+            local log
+            log=$(godot --headless --path games/unfollow --script "res://tests/$1.gd" 2>&1) || { echo "$log"; return 1; }
+            echo "$log"
+            echo "$log" | grep -Eq '(failures|failed): 0$' || { echo "::error::$1 printed no passing summary"; return 1; }
+          }
+          for t in test_crowd test_scene test_render test_edges test_layout test_playtest test_i18n; do
+            run_test "$t"
+          done
           godot --headless --path games/unfollow --quit-after 120
       - name: Render actual OpenGL frames and verify nonblank 3D viewport
         run: |

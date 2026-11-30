@@ -1458,3 +1458,14 @@ At the founder's direction ("publish this game into play store and app store usi
 - **Founder-authorized declarations:** listed in D016. The Play create-app form also requires confirming the Developer Program Policies and US export laws; both were ticked but not saved because creation failed.
 - **Not established:** any player session, physical-device behaviour, name/trademark clearance, Thai cultural review, demand or age fit. Approval would not validate any of these. Apple may reject a 60-second single-loop game under 4.2 or ask for a device recording under 2.1.
 
+## 2026-11-30 — UNFOLLOW in 76 languages; build 6 resubmitted to App Review
+
+At the founder's direction ("make it available to +60 languages"), UNFOLLOW's game text and store listings were translated (D017 in `games/unfollow/DECISIONS.md`).
+
+- **Game text:** 33 strings through Godot translations (`games/unfollow/i18n/`), English plus 75 machine translations, native review pending. `tools/i18n_build.py` checks placeholders and line breaks; `tests/test_i18n.gd` checks every locale, every state's text fit and the font check.
+- **Fonts, found by testing on the iOS 18.5 simulator:** Godot's automatic system-font fallback drew Thai, Arabic and Hindi blank on iOS; the game now loads covering device fonts and attaches them explicitly. iOS gives Godot no readable Chinese font (PingFang sits in a private folder) and draws Sinhala with zero width, so those two show English. Verified on the simulator: Thai, Arabic, Hebrew, Hindi, Bengali, Tamil, Burmese, Khmer, Georgian, Amharic, Russian, Japanese and Korean render; Chinese and Sinhala show English. Android not checked.
+- **Store:** 75 listing translations (`check_i18n.py`: 0 problems); 49 App Store locales pushed through the API. The build-5 review submission was withdrawn and build 6 (1.0.1, blank launch image instead of the Godot logo) was uploaded and resubmitted; state in `store/release-status.csv`.
+- **Same gap likely in the puzzle catalog:** its new string tables rely on the system font's automatic fallback, which drew nothing on iOS here. Not checked for those games.
+- **Read back:** build 6 `WAITING_FOR_REVIEW`, release type `AFTER_APPROVAL` (review submission 9fbd51c1). CI on Linux fonts then showed Marathi and Nepali "Resume" and the Burmese pause text overflowing at the smallest size; they were shortened after build 6 was uploaded and ship in the next build. The UNFOLLOW workflow now also requires each test's own "failures: 0" line, because Godot exits 0 when a test script fails to parse.
+- **Not established:** native-speaker quality, Android rendering, any player in any language.
+

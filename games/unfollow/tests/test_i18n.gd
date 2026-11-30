@@ -94,8 +94,11 @@ func guard_checks() -> void:
 	check(game.renders(font, "Let go · Walk again"), "font check passes English")
 	check(not game.renders(font, String.chr(0x10FFFD)), "font check fails a letter no font has")
 	# Device fonts are attached explicitly for the player's script (macOS here).
-	var thai: Array = game.device_fonts_for(font, SystemFont.new(), "ปล่อยไป")
-	check(not thai.is_empty() and thai.all(func(f): return f is FontFile), "Thai text gets an explicit device font")
+	# Only where the machine has a Thai font (the Linux CI image may not).
+	var has_thai: bool = Array(OS.get_system_font_path_for_text("sans-serif", "ป")).any(func(p): return not p.get_file().begins_with("LastResort"))
+	if has_thai:
+		var thai: Array = game.device_fonts_for(font, SystemFont.new(), "ปล่อยไป")
+		check(not thai.is_empty() and thai.all(func(f): return f is FontFile), "Thai text gets an explicit device font")
 	TranslationServer.set_locale("ja")
 	check(not game.translated_sample().is_empty(), "sample comes from the active translation")
 	TranslationServer.set_locale("en")
