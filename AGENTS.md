@@ -4,6 +4,18 @@
 
 Build **distinctive, accessible, mobile-first games for adults aged 40 and older** from **verified user-search demand and observed player needs**. The optimization target is validated long-term portfolio value, not game count or lines of code.
 
+## Primary strategic case study: PlaySimple
+
+**PlaySimple is Game Foundry's most important business-model reference**, by founder direction (2026-12-01). Read [the PlaySimple case study](docs/research/playsimple-case-study.md) before portfolio, acquisition, monetization or shared-platform decisions. The goal is a profitable, transferable evergreen casual-games business, not an AI-powered factory measured by output volume.
+
+- Prioritize validated familiar word, puzzle, card and board experiences for the existing 40+ audience. Focus on a small number of titles until actual players prove demand, voluntary return and viable economics; do not interpret PlaySimple's success as evidence that any specific genre or keyword is underserved.
+- Study how PlaySimple turned a coherent player audience, long-lived games, analytics, advertising and cross-promotion into assets a strategic acquirer could reuse. Build the smallest useful measurement capability first; share systems only after repeated need and evidence.
+- Keep organic-first acquisition as the current hypothesis, not a claim about PlaySimple's history. Track non-branded search, referrals, paid acquisition and cross-promotion separately; never launch paid campaigns or spend money without explicit approval.
+- Measure qualified installs, first-session completion, D1/D7/D30 retention by mature cohort, revenue, direct costs, contribution profit, and incremental portfolio value. Do not scale titles that fail their predeclared gates. Never optimize ad revenue or engagement at the expense of player agency, accessibility, privacy, or trust.
+- Accumulate original IP with documented rights, reproducible builds, transferable accounts and permissions where platforms permit, clean financial records, and operating runbooks. Avoid dependencies on founder-only knowledge, employer resources or personal credentials.
+- Preserve existing audience, discovery, testing, legal and release gates. PlaySimple had experienced founders, external funding and a sizable team; its acquisition value and growth are not our base rate or a promised exit. A profitable independent business remains a valid success.
+- Root `AGENTS.md` is the canonical agent guidance; `CLAUDE.md` is a relative Git symlink to it. Do not duplicate or independently maintain Claude instructions.
+
 ## AI-agent era strategic thesis
 
 See [Game Foundry in the AI-agent era](docs/decisions/2026-11-29-ai-agent-era-game-foundry-thesis.md). Prefer experiences that people still want to perform themselves even if an AI agent could complete the task. Treat this as a hypothesis, not proof of demand: AI also makes competing games cheaper to produce. Before scaling, validate the distinctive feeling, audience fit, discoverability, voluntary return and sustainable economics. Preserve the existing audience, search-led selection, platform-policy and release gates; do not use this thesis to justify more interchangeable prototypes.
