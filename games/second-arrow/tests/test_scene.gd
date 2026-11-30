@@ -65,6 +65,7 @@ func _run() -> void:
 	_check_start_and_settings()
 	_check_reduce_motion()
 	await _check_overlay_geometry()
+	await _check_card_fit()
 	_check_buttons_and_names()
 	_check_hints()
 	await _check_touch()
@@ -407,6 +408,61 @@ func _check_overlay_geometry() -> void:
 						tag, text.get_combined_minimum_size().y, how_scroll.size.y])
 			vp.queue_free()
 			await process_frame
+
+
+## The cards are sized to their content: at phone sizes and 100% text the How to
+## play card is well under 70% of the height and its button sits right under the
+## text; at 320x568 with 150% text the card stays within 90% and the button is on
+## screen. The Menu card follows the same structure.
+func _check_card_fit() -> void:
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	var cases: Array = [
+		[Vector2i(390, 844), 1.0, "how"],
+		[Vector2i(414, 896), 1.0, "how"],
+		[Vector2i(390, 844), 1.0, "menu"],
+		[Vector2i(320, 568), 1.5, "how"],
+	]
+	for case in cases:
+		var size: Vector2i = case[0]
+		var scale: float = case[1]
+		var which: String = case[2]
+		var tag: String = "%s %dx%d @%d%%" % [which, size.x, size.y, int(scale * 100.0)]
+		var vp := SubViewport.new()
+		vp.size = size
+		vp.gui_embed_subwindows = true
+		root.add_child(vp)
+		var host: Node = scene.instantiate()
+		vp.add_child(host)
+		for i in 3:
+			await process_frame
+		host.call("apply_text_scale", scale)
+		host.call("open_stage", 1)
+		var play: Control = host.page("play")
+		play.call("_show_overlay", which)
+		for i in 4:
+			await process_frame
+		var card: Control = play.get("_card")
+		var card_rect: Rect2 = card.get_global_rect()
+		var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(size))
+		if which == "how":
+			var got_it: Button = play.get("_got_it")
+			var text: Control = (play.get("_how_scroll") as ScrollContainer).get_child(0)
+			var text_bottom: float = text.get_global_position().y + text.get_combined_minimum_size().y
+			var button_top: float = got_it.get_global_rect().position.y
+			if scale == 1.0:
+				expect(card_rect.size.y < size.y * 0.7,
+					"%s: the card is under 70%% of the height (%.0f of %d)" % [tag, card_rect.size.y, size.y])
+				expect(absf(button_top - text_bottom) <= 40.0,
+					"%s: the button is within 40 px of the text (gap %.0f)" % [tag, button_top - text_bottom])
+			else:
+				expect(card_rect.size.y <= size.y * PANEL_MAX + 0.5 and screen.encloses(got_it.get_global_rect()),
+					"%s: the card is at most 90%% and the button is on screen" % tag)
+		else:
+			expect(card_rect.size.y < size.y * 0.7 and screen.encloses(card_rect),
+				"%s: the Menu card is under 70%% of the height and on screen (%.0f)" % [tag, card_rect.size.y])
+		play.call("_hide_overlay")
+		vp.queue_free()
+		await process_frame
 
 
 func _check_palette_theme() -> void:
