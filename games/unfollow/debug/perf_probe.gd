@@ -79,10 +79,15 @@ func record() -> void:
 	var line := "%s,%s,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f" % [device, renderer, FIXTURES[fixture], start_n, game.model.positions.size(), frame_ms.size(), percentile(frame_ms, 0.5), percentile(frame_ms, 0.95), percentile(cpu_ms, 0.5), percentile(cpu_ms, 0.95)]
 	rows.append(line)
 	print("PERF ", line)
+	save_rows()
 
-func finish() -> void:
+func save_rows() -> void:
+	# Written after every fixture so a slow or killed run keeps partial results.
 	var file := FileAccess.open("user://perf.csv", FileAccess.WRITE)
 	if file:
 		file.store_string("\n".join(rows) + "\n")
+
+func finish() -> void:
+	save_rows()
 	print("PERF_DONE ", ProjectSettings.globalize_path("user://perf.csv"))
 	get_tree().quit()
