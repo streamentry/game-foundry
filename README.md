@@ -46,6 +46,10 @@
 
 - **Mobile export:** physical iOS/Android builds remain unverified; see the [dated toolchain and SDK assessment](docs/mobile-validation.md). The reference currently has only a Web export preset.
 
+## Hook-led experiment — UNFOLLOW (2026-11-29)
+
+[UNFOLLOW](games/unfollow/) is an independent, nonviolent reverse-survivor prototype: walk through a fictional city, quiet a temporary crowd, and let people go their own way. Founder-approved scope: the smallest game with an unmistakably original feeling. Godot source, regression tests and a [downloadable browser-playtest workflow](.github/workflows/unfollow-preview.yml) are present; runtime, device, demand, audience fit and player replay remain unverified. This does not replace the search-led launch gate. See its [decision record](games/unfollow/DECISIONS.md) and [implementation status](games/unfollow/IMPLEMENTATION.md).
+
 ## Get started
 
 1. Install [Godot 4.7.2](https://godotengine.org/download/archive/) (standard, non-.NET).

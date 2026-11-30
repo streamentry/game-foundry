@@ -38,6 +38,7 @@ var _intro_controls: Array = []
 var round_label: Label
 var chapter_label: Label
 var journey_label: Label
+var journey_strip: HFlowContainer
 var daily_status_label: Label
 var result_label: Label
 var detail_label: Label
@@ -266,6 +267,21 @@ func _build_view() -> void:
     journey_label = _label("", 16, MUTED)
     column.add_child(journey_label)
 
+    # Journey strip: one numbered cell per level. Cells are created once; _refresh_journey() restyles them.
+    journey_strip = HFlowContainer.new()
+    journey_strip.add_theme_constant_override("h_separation", 4)
+    journey_strip.add_theme_constant_override("v_separation", 4)
+    journey_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_child(journey_strip)
+    for i in range(Factory.COUNT):
+        var cell := Label.new()
+        cell.text = str(i + 1)
+        cell.add_theme_font_size_override("font_size", 16)
+        cell.autowrap_mode = TextServer.AUTOWRAP_OFF
+        cell.custom_minimum_size = Vector2(36, 28)
+        cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        journey_strip.add_child(cell)
+
     board = ShapeBoard.new()
     board.custom_minimum_size = Vector2(0, 320)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -387,6 +403,7 @@ func _refresh() -> void:
     chapter_label.visible = levels
     if levels:
         chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
+    _refresh_journey()
 
     _style_button(levels_button, levels)
     _style_button(practice_button, practice)
@@ -407,8 +424,11 @@ func _refresh() -> void:
         previous_button.disabled = true
     previous_button.visible = levels
     share_button.visible = not levels
-    next_button.text = "Next level" if levels else "Next shape"
-    next_button.accessibility_name = tr(next_button.text)
+    if levels and Model.can_advance(state):
+        next_button.text = tr("Next: %s") % Model.level_name(state["level_index"] + 1)
+    else:
+        next_button.text = tr("Next level") if levels else tr("Next shape")
+    next_button.accessibility_name = next_button.text
 
     if not finished:
         result_label.text = "Your cut is ready"
@@ -426,7 +446,11 @@ func _refresh() -> void:
     if levels:
         _refresh_level_result(error)
     elif daily and Model.daily_complete(state):
-        _set_status(tr("Daily five complete. Average score %.1f / 100. Come back tomorrow.") % Model.average_daily_score(state))
+        var parts: Array = []
+        var scores: Array = Model.daily_scores(state)
+        for i in range(scores.size()):
+            parts.append(tr("Round %d: %d") % [i + 1, scores[i]])
+        _set_status(tr("Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.") % [" · ".join(parts), Model.average_daily_score(state)])
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
@@ -441,7 +465,7 @@ func _refresh_level_result(error: float) -> void:
     var target: float = Model.current_target(state)
     if error <= target:
         if index < Factory.COUNT - 1:
-            _set_status(tr("Passed. Level %d is unlocked.") % (index + 2))
+            _set_status(tr("Passed. Level %d, %s, is unlocked.") % [index + 2, Model.level_name(index + 1)])
         else:
             _set_status(tr("Passed. That was the last level. All %d are open.") % Factory.COUNT)
         detail_label.text += "  •  " + tr("Target %.1f: passed") % target
@@ -449,8 +473,41 @@ func _refresh_level_result(error: float) -> void:
         _set_status("This try missed the target, but the level stays passed. Retry to practice.")
     else:
         _set_status(tr("Not yet. The target is within %.1f points. Retry, then move on once you pass.") % target, true)
+    var best: float = Model.level_best_error(state, index)
+    if best >= 0.0:
+        detail_label.text += "  •  " + tr("Best so far: %.1f points") % best
     if Model.level_passed(state, index) and Chapters.is_last_in_chapter(index + 1, Factory.COUNT):
         status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(index + 1)
+
+
+## Restyles the journey strip cells. Glyphs fall back to ASCII when the default font lacks them.
+func _refresh_journey() -> void:
+    if journey_strip == null:
+        return
+    journey_strip.visible = Model.is_levels(state)
+    if not journey_strip.visible:
+        return
+    # Runtime glyph check: "✓" (U+2713) and "▸" (U+25B8) are used only if the default font has them.
+    var passed_mark: String = "✓ " if ThemeDB.fallback_font.has_char(0x2713) else "*"
+    var current_mark: String = "▸ " if ThemeDB.fallback_font.has_char(0x25B8) else ">"
+    var marks: Array = Model.journey_marks(state)
+    var cells: Array = journey_strip.get_children()
+    for i in range(cells.size()):
+        var cell: Label = cells[i]
+        var number: String = str(i + 1)
+        match marks[i]:
+            "passed":
+                cell.text = passed_mark + number
+                cell.add_theme_color_override("font_color", INK)
+            "current":
+                cell.text = current_mark + number
+                cell.add_theme_color_override("font_color", ACCENT)
+            "open":
+                cell.text = number
+                cell.add_theme_color_override("font_color", INK)
+            _:
+                cell.text = number
+                cell.add_theme_color_override("font_color", MUTED)
 
 
 func _update_aim_feedback() -> void:
@@ -484,13 +541,15 @@ func _cut_shape() -> void:
         _set_status("Move the line so it crosses the shape and try again.", true)
         motion.shake(board)
         return
+    var was_passed: bool = Model.is_levels(state) and Model.level_passed(state, state["level_index"])
     if Model.record_cut(state, float(calculation["percent_a"]), board.angle_degrees, board.offset):
         board.revealed = true
         board.reveal_split(0.0 if motion.reduced_motion else Motion.SWEEP_MS / 1000.0)
         board.queue_redraw()
         var error: float = absf(50.0 - float(calculation["percent_a"]))
-        # Celebrate only a near-perfect cut (eye score 98+), never every result.
-        if error <= 1.0:
+        var first_pass: bool = Model.is_levels(state) and not was_passed and Model.level_passed(state, state["level_index"])
+        # Celebrate a first pass of a level, or a near-perfect cut (eye score 98+), never every result.
+        if first_pass or error <= 1.0:
             motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, PAPER])
         _persist()
         var milestone: String = _record_solve_rewards()

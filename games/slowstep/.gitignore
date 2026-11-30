@@ -1,0 +1,6 @@
+# Godot local cache and editor state
+.godot/
+*.tmp
+# Save files written by the test suite or the game
+slowstep_save.json
+slowstep_v1.json

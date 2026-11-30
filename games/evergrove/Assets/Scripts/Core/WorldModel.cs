@@ -684,6 +684,14 @@ namespace Evergrove.Core
             }
         }
 
+        private static bool SameBoard(int[] a, int[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++)
+                if (a[i] != b[i]) return false;
+            return true;
+        }
+
         private void ClearHint()
         {
             state.hintStep = 0;
@@ -826,12 +834,20 @@ namespace Evergrove.Core
             return true;
         }
 
+        /// <summary>
+        /// Vision run 20261129-2001, idea 5: a restart is one more undoable step. The board before
+        /// the restart is pushed onto the undo history (which also ends any redo). A board already at
+        /// its Initial takes no step. The undo history is never cleared here.
+        /// </summary>
         public bool Restart()
         {
             if (Completed) return false;
-            state.rotations = (int[])CurrentPuzzle.Initial.Clone();
-            redoBoards.Clear();
-            SetHistory(Array.Empty<int>(), 0);
+            int[] initial = CurrentPuzzle.Initial;
+            if (SameBoard(state.rotations, initial))
+                redoBoards.Clear();
+            else
+                PushHistory((int[])state.rotations.Clone());
+            state.rotations = (int[])initial.Clone();
             ClearHint();
             state.solved = PipeRules.IsComplete(CurrentPuzzle, state.rotations);
             return true;

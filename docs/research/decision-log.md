@@ -1283,3 +1283,133 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 - Releases (owner-approved): version 1.0.1, build 8, uploaded to App Store Connect for all 33; Apple 1.0.0 is still waiting for review, so build 8 is attached to 1.0.1 only after that. Google Play: build 8 sent to production review for the 14 apps that exist in Play Console; the other 19 (Numberlink Paths through Word Square Studio) have no Play Console app yet and must be created by the owner before the API can upload.
 - Audit r2: 58 of 98 pass, 4 pass in code pending a phone or players (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 need people, devices or the owner, 1 N/A. Correction: the checklist has 98 checks, not 99, and the earlier "51 pass" counted one more than its list held (50).
 
+## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
+
+**Decision:** prototype. Build ten standalone Godot 4.7.2 sliding-merge games, each with one rule that defeats the park-in-a-corner strategy. Spec and trademark scrub: `docs/ideas/merge-grid-variants-2026-11-29.md`.
+
+**Player and search intent:** adults 40+ who already know swipe-to-merge number puzzles and have tired of their solved strategy. Search intent is a hypothesis (`merge puzzle …` rows in `candidates.csv`); nothing has been measured.
+
+**Evidence:** none for demand, age fit or virality. The founder brief's "why it hits" lines are hypotheses. All ten franchise hooks in the brief (crime-game, superhero, monster, film-review and fantasy-adventure references, plus "2048", "Half-Life", "Rush Hour" and "Final Cut") were removed. The replacement working titles have **not** been run through a trademark search.
+
+**Strongest alternative explanation:** players stay with the classic game because its rules are simple. Every added rule could cost more clarity than it buys in novelty, and the frantic themes (Heat Run, Attention Span) may not suit a calm 40+ audience.
+
+**Cheapest falsification:** five adults 40+ play each variant for 5 minutes without help. Park any variant where fewer than 3 of 5 can explain the rule or want another run. Also park any variant whose 200-game seeded simulation has a median run under 30 moves.
+
+**Continue / stop:** keep at most three for device builds. Never submit all ten (Apple 4.3). Run a trademark clearance before any store listing.
+
+**Implementation note:** the ten projects were built in parallel by Haiku subagents against one shared contract, then reviewed and test-run by the lead session.
+
+**Actual outcome (build, 2026-11-29):** all ten projects import in Godot 4.7.2 and pass 51 headless test files (rules, persistence, scene, safe area, 200-game seeded simulation) with no script errors. Random-policy simulation medians, in moves: Heat Run 108 · Twin Frames 29 · Made by Hand 37 · Stomplands 164 · Cutting Room 20 · Spark & Ore 39 · Orbit Decay 114 · Right of Way 51 · Attention Span 25 (Gentle 31) · Monsoon Arcology 64. **Twin Frames, Cutting Room and Attention Span (Standard) fall under the 30-move gate.** A random policy is a weak stand-in for a person, so these three get a greedy-policy simulation and a human check before any parking decision. The first Orbit Decay simulation never ended, because rotation always counts as a move. The spec now ends the game only on a full board with no thrust change at any reachable alignment. **Model update:** "breaks the corner" is easy to build; whether these rules stay readable for adults 40+ is still entirely untested. **Not verified:** no screenshots, device runs, VoiceOver, font-glyph coverage on Android, or trademark search.
+
+## 2026-11-29 — Greedy-policy check of the three merge-grid variants under the 30-move gate
+
+**Decision:** Twin Frames passes. Attention Span passes narrowly on Standard. **Cutting Room still fails.** No rules were changed.
+
+**Method:** each game gets a new `tests/test_greedy_sim.gd`. It runs the same 200 seeds under (a) the random policy and (b) a one-ply greedy policy with a game-specific heuristic. The greedy look-ahead calls the real move function, so it sees the seeded next spawn. That makes it **optimistic**: it plays better than a person can.
+
+| Game | Random median | Greedy median | Notes |
+| --- | --- | --- | --- |
+| Twin Frames | 29 | **61** | median best tier only 3 (Flare) under both |
+| Cutting Room | 20 | **29** | 6/200 greedy runs reach Masterpiece; stars 32/71/39/35/23 |
+| Attention Span, Standard | 25 | **34** | median best tier 3; 12 of 16 cells are Doomscroll at the end |
+| Attention Span, Gentle | 31 | **54** | median best tier 5 (first focus tile) |
+
+**Reading:** Cutting Room fails even with a player who can see the next spawn. The likely cause is that 10 base beat types share 16 cells and identical beats only bump, so the board clogs before pairs meet. Attention Span Standard technically passes, but even greedy runs rarely reach a focus tile, so its central "focus aura" rule hardly shows up. Gentle may need to be the default.
+
+**Fix:** Twin Frames' original `test_sim.gd` shuffled with the unseeded global RNG, so its median changed between runs. It now uses the seeded per-game RNG; the median is a repeatable 29.
+
+**Next:** decide on a Cutting Room rule change before its human playtest, e.g. fewer base beat types, a higher partner-spawn bias, or identical beats merging into a low-value Montage. Consider making Gentle the default in Attention Span. The human 5-player check still decides.
+
+**Follow-up (same day): Cutting Room Montage rule.** Two identical base beats now merge into a Montage (+5), and two Montages cut to black (both removed, +5). Re-measured on the same 200 seeds: random median 20 → 23, greedy median 29 → **32**. The greedy player now clears the 30-move gate. Its star ratings shift upward (1..5: 20/58/44/48/30, was 32/71/39/35/23) and Masterpiece runs go from 6 to 9. Random play still ends mostly at 1–2 stars. The greedy heuristic does not value Montage pairs, so these numbers are not tuned to the new rule. Decision: keep Cutting Room for the human 5-player check, and watch whether players read Montage as a reward or as filler.
+
+**Follow-up (same day): Attention Span defaults to Gentle.** New installs and new games without a pace choice now use Gentle (6-move countdown). Standard (4) stays selectable, and existing saves keep the pace the player chose. Reason: on Standard even the greedy simulated player had a median best tier of 3, so the focus-aura rule barely appeared (greedy median 34 moves Standard, 54 Gentle).
+
+## 2026-11-29 — Ten mindful-mechanics prototypes started (MM-001–MM-010)
+
+The founder supplied ten Dharma-inspired concepts in which the mechanic carries the insight (holding on breaks the game; letting go works) and asked for them to be recorded and implemented with Haiku subagents. They are recorded in [docs/ideas/mindful-mechanics-2026-11-29.md](../ideas/mindful-mechanics-2026-11-29.md) as `MM-*` hypotheses, separate from the `GF-*` keyword catalog.
+
+- **Built:** ten independent Godot 4.7.2 vertical slices, one per concept: `dust-and-gold`, `second-arrow`, `pneuma`, `note-and-dissolve`, `empty-boat`, `gateless-gate`, `karma-ripples`, `stillness-detective`, `slowstep`, `difficult-guest`. Each has pure rules, save validation, a minimal code-built scene, README and DESIGN. Scope cuts: 2D instead of first-person (Gateless Gate, Stillness Detective), tapped steps instead of GPS/pedometer (Slowstep), no microphone (Pneuma), and a Slow pace on every motion game so no route depends on fast reflexes.
+- **Observed:** all 30 headless test scripts (rules, progress, scene for each game) pass with exit 0 and no script errors, rerun independently after the agents finished. Each rules suite tests the counter-intuitive rule both ways (grasping/fighting/dodging does worse than letting go on the same seed). A text search found no calm, stress, health or wellbeing claims; every match is a disclaimer.
+- **Known design gaps:** in Empty Boat, shedding all cargo at once is dominant (no reason to keep any); in Gateless Gate the mirror room can be solved by learning the reversal instead of sitting; in Stillness Detective the Slow pace lengthens the holds (1.5×), which may make it harder, not gentler; in Second Arrow seeds change positions but barely change outcomes; Ripples scenario 1 has few partial solutions. The literal "door closes when you approach" koan was unsolvable on a grid and became a latch rule.
+- **Unknown:** demand for any concept, 40+ age fit, whether players discover each hidden rule unaided, and whether they describe the intended feeling. No visual check at phone width, no device run, no player sessions. Age fit not validated.
+- **Cheapest falsification:** five-minute unguided sessions with adults 40+ (record age band) on Second Arrow, Note & Dissolve and Dust & Gold first. **Stop rule:** if fewer than three of five players find the counter-intuitive rule without being told, or most describe it as punishment or confusion, redesign or drop that concept before adding content.
+- **Not changed:** the search-led first-game track (Kakuro) and existing release gates.
+
+### 2026-11-29 update — five mindful-mechanics design gaps fixed
+
+The founder asked for the five known gaps to be fixed; Haiku subagents made the changes, and all 15 test scripts for the five games were rerun independently afterwards (exit 0, no script errors).
+
+- **Empty Boat:** cargo can be dropped only after 1.5 s without steering (Slow 1.2 s), at low fluster, with a 3 s cooldown (Slow 2.5 s). On Normal over six seeds, keep-everything and constant steering lose every time, drifting and dropping one by one wins every time, and dropping all at t=0 drops nothing. Buttons now use the game palette with wrapped labels and a text reason when dropping is refused. **Remaining:** on Slow, keep-everything still wins 2 of 6 seeds.
+- **Gateless Gate:** while the mirror is up a reflected wall seals room 4; a search of all states reachable without sitting (10) never reaches the exit. Sitting clears it. The same search found no unintended shortcut in the other rooms.
+- **Stillness Detective:** Slow became **Gentle**, never stricter than Standard: holds ×0.8, 28 px movement tolerance (Standard 10 px), 0.8 s lift grace (Standard 0.25 s), and one stray tap halves progress instead of zeroing it. Checked on 12 scripted traces; old saves map slow→Gentle.
+- **Second Arrow:** the seed now varies First Arrow spacing (pairs, steady, lulls), Second Arrow counts, speed and paths, and labels. Over 20 seeds the absorb-and-dissolve policy wins every Slow run (75–99 s to win, 12–18 cleared) and dodging loses every run. **Remaining:** stakes barely vary (every Slow win ends at steadiness 19; Normal lows 18.4–19), so careful play is rarely at risk.
+- **Ripples:** a placement enumerator now measures every scenario. Scene 1 was redesigned as two interacting threads. Measured over 3,840 placements each: Bread Day 213 full / 194 partial, Rain at the Well 16 / 75, Fair Day 52 / 45; full solutions are 0.4–5.5% of placements.
+- **Still unknown:** on-screen rendering of the new UI states, device behaviour and 40+ player response; no game here has been played by a person.
+- **2026-11-29 Kakuro Compass (game-improve 20261129-2003):** shipped hint (correct on 60 boards; forced steps alone finish 17/60, so G8 is partial), on-board conflict marks, undoable restart with 1,000-op undo stress test, Larger text setting, six chapters with milestones, level plan and event list in DESIGN.md. Headless tests only; no device, rendering or 40+ player evidence. Log: `docs/game-improve-runs/20261129-2003-kakuro-compass.md`.
+
+## 2026-11-29 — Orbit Decay balance: fuel tank on a full board (GF-107)
+
+**Decision:** rule change, owner-approved after simulation showed a defect. A one-ply greedy player almost never lost: 194 of 200 games reached the 500-move cap, while random play had a median of 114.
+
+**Cause:** rotating a full board spawns nothing, so it was a free action. A player could turn the rings until some alignment allowed a merge.
+
+**Tried and rejected (seeds 1000–1059, cap 1000):** drifting space-junk arrivals made random play *longer* (102 → up to 338), because drifting debris destroys small tiles and frees space. Static junk with an escalating rate still left greedy reaching the cap in 29–55 of 60 games. A hard jam (no rotation on a full board) dropped greedy to a median of 57, the same as random (62), so skill stopped mattering.
+
+**Shipped:** a fuel tank of 2. On a full board each rotation costs 1 fuel and is refused at 0; any move with a merge refuels 1. Game over means a full board, no thrust change, and nothing within the remaining fuel, including debris drift after a turn.
+
+**Result (200 seeds, cap 2000):** greedy median 424 (min 84, max 1011, 0 capped); random median 74. The fuel sweep showed tank 1 → 135, tank 2 → 410, tank 3 → 521 (5/60 capped).
+
+**Not validated:** whether the fuel idea reads clearly to adults 40+, and whether 424 moves of skilled play feels right. These are rules-health numbers from simulated policies, not playtest evidence.
+
+## 2026-11-29 — Ten merge-grid games finished to the per-game launch-quality bar (GF-101–GF-110)
+
+**Decision:** prototype → ready for owner review. Each game has its own PR; nothing is merged, submitted or signed. Haiku subagents built each game against one shared finishing spec. The lead session reviewed every diff, re-ran every test, checked every contact sheet and simulator screenshot, and sent defects back.
+
+**What every game now has:** characters only from Godot's built-in font, enforced by a test, with no system-font fallback. Board gestures are consumed so the page never scrolls. A 100/125/150% text-size setting. A layout that fits the safe area at 100% text, audited by `tools/qa_capture.gd` with 20 screenshots per game. An iOS 18.5 simulator run of 20 moves via `tools/godot_ios_sim_check.sh`. Accessibility names on every control and cell. A per-game QA checklist, draft store copy (not submitted, null IDs), a CI workflow, and `docs/.gdignore` so screenshots never ship.
+
+| Game | PR | Random median | Greedy median | Notable finding |
+| --- | --- | --- | --- | --- |
+| Heat Run | #192 | 108 | 192 | Tier 1 renamed "Petty Theft" so it fits at 16 px |
+| Twin Frames | #190 | 29 | 61 | Random play still sits at the 30-move line |
+| Made by Hand | #193 | 37 | 64 | Screen-reader names cannot reveal fakes unless "Labeled": visual by design |
+| Stomplands | #194 | 164.5 | 197 | Board frame was clipped; 3/200 greedy runs hit the 2000-move cap |
+| Cutting Room | #195 | 23 | 32 | Hand-hyphenated tile names; no mid-word breaks at any size |
+| Spark & Ore | #200 | 39 | 60 | Element symbols drawn; a "Lodestone" overflow found by the new fit test |
+| Orbit Decay | #196 | 74 | 424 | Free rotation on a full board made it endless; fixed with a fuel tank of 2 (see the balance entry in #196) |
+| Right of Way | #201 | 51 | 95 | Axis arrows were clipped; tier now kept on blocked tiles |
+| Attention Span | #202 | 25 / 31 (Std/Gentle) | 34 / 54 | Device-only mid-word break fixed with hand-split lines |
+| Monsoon Arcology | #197 | 64 | 106 | Simulator showed the arrow row cut off below the home bar; fixed |
+
+**What the simulator caught that desktop tests did not:** controls cut off by safe-area insets (Monsoon), and engine word wrap breaking mid-word with device font metrics (Attention Span). The audit now checks safe-area fit, and tile text is rendered as explicit lines.
+
+**Tooling facts:** Godot 4.7.2's iOS simulator slice is x86_64-only. It runs on an iOS 18.5 simulator under Rosetta; iOS 26.5 refuses it. Godot's `print()` does not reach the simulator log, so the autoplay hook writes `user://qa_autoplay_done.txt`. Builds made on the SANDISK volume installed but were refused at launch. The SSD build root needs about 0.9 GB.
+
+**Not validated (unchanged):** search demand, fit for adults 40+ in any age band, retention, VoiceOver/TalkBack, real-device touch scrolling (headless Godot cannot drive ScrollContainer touch), and trademark clearance of every working title. Every checklist verdict is **not ready**.
+
+**Owner decisions needed:** (1) random spawns mean some boards end by luck (checklist D1). (2) How an endless game meets the 60-level gate (L1). (3) ~~Orbit Decay balance~~ resolved in #196 (fuel tank of 2). (4) Whether Twin Frames' random-play median of 29 triggers the park rule when greedy play reaches 61. (5) `tools/store_catalog/catalog.py` automatically includes every `games/*/project.godot`, so catalog release scripts will see these games once merged.
+
+## 2026-11-29 — Ten mindful-mechanics games brought to the playtest-ready bar
+
+The founder set a goal to finish MM-001–MM-010 to the bar in [the goal prompt](../ideas/mindful-mechanics-goal-prompt.md), with Opus reviewing and Haiku subagents building one game each. Each game is its own PR from `main`: Second Arrow #191, Note & Dissolve #198, Pneuma #199, Dust & Gold #203, Empty Boat #204, Difficult Guest #205, Stillness Detective #206, Slowstep #207, Gateless Gate #208, Ripples #209. None is merged.
+
+- **Shared bar.** Every game now has a layout audit (10 viewports × 100/150% text: nothing off screen, targets ≥ 48 px, text ≥ 16 px, no cut-off labels, accessible names), a fold audit (board and the controls needed to play fully on the first screen at 100% text, portrait and landscape, in the first-run and play states), a contrast test (every text pair ≥ 4.5:1), onboarding that explains controls only with a test that rejects rule-revealing phrases, hints only after repeated failure, text size, reduce motion, validated saves with resume, vendored safe area, a palette theme, touch tests, a QA checklist, a store draft, a five-minute unguided playtest script, a Web preview workflow and 40 screenshots. The reviewer re-ran every test before each commit and looked at the screenshots; workers were sent back up to three rounds.
+- **Content and twist (tested per level).** Second Arrow 60 stages, Note & Dissolve 60 sessions, Dust & Gold 60 gardens, Pneuma 60 courses, Empty Boat 60 stretches (Normal and Slow), Ripples 63 scenes: letting go wins and grasping loses on every level. Gateless Gate 24 rooms, each BFS-checked so no goal-seeking sequence solves it. Difficult Guest 15 guests over 3 nights: listening reveals every guest in every memory state, reactive and tea-then-reactive paths never do. Stillness Detective 5 cases: still input reveals every clue on both settings, restless input none. Slowstep three walk lengths and a 60-walk gallery: steady steps never smudge, hurrying after a slip smudges far more than settling back.
+- **Gaps closed from the first slice.** Empty Boat: keep-everything now loses on Slow on every stretch, and the drifter's Slow margin is never below Normal. Second Arrow: a careful-but-imperfect policy now loses 33 of 41 Normal stages from stage 20 while Slow stays winnable on every stage. Review also removed UI tells: highlighted ABSORB (Second Arrow), "Listen:"/"Witty:" labels and fixed reply order (Difficult Guest), a player-visible "App switched" test button (Slowstep, now real focus-loss detection).
+- **Observed.** All game test scripts pass headless with Godot 4.7.2 (exit 0, no script errors), and CI was green on the nine PRs checked, including each game's Web export and smoke test.
+- **iOS Simulator.** The Godot 4.7.2 simulator library is x86_64-only (checked with `lipo`). The merge-grid entry above shows it runs on an iOS 18.5 simulator under Rosetta, so simulator runs for these ten games are a follow-up, not a block; until they are done, each game's Web export in CI is the only non-desktop check. No physical device is attached.
+- **Open design items.** Ripples: "Hold back the insult" fully solves 56 of 63 scenes; fixing it likely needs a snap-rule change. Empty Boat's drifter is rarely near losing (difficulty rises through bumps). Note & Dissolve's grab still needs a hold. Slowstep's painting reads as line art over wash. Second Arrow's smallest-phone board is cramped.
+- **Unknown.** Whether adults 40+ find each hidden rule unaided, what words they use for it, and whether it feels like relief or punishment; demand; device behaviour. Age fit not validated.
+- **Next test and stop rule.** Five-minute unguided sessions with adults 40+ (record age band) on Second Arrow, Note & Dissolve and Dust & Gold first. If fewer than three of five players find the counter-intuitive rule unaided, or most describe it as punishment or confusion, redesign or drop that concept before adding content.
+- **Good Eye improve run 20261130-0003 (first run of this cycle).** Five player-facing changes: first-pass celebration with the next level named, a 60-cell journey strip, a Larger text option, a per-level best-so-far line and a per-round daily list. All seven headless test files pass; no device, screenshot, or player test was run, so the layout of the journey strip and larger text is unverified. Ideas and log: `games/good-eye/docs/improvements/ideas-20261130-0003.md`, `docs/game-improve-runs/20261130-0003-good-eye.md`.
+- **Akari Evening improve run 20261130-0403.** Five changes: Restart is undoable; a Hint that highlights one forced square (rules-sound, tested on all 60 boards, 59 of 60 boards get at least one hint); "x of y white squares lit" progress line with state-aware screen-reader names; "Next puzzle" after a solve; dead nonogram/pipe/sliding branches removed. All six headless test files pass; no device, screenshot or player test was run. Ideas and log: `games/akari-evening/docs/improvements/ideas-20261130-0403.md`, `docs/game-improve-runs/20261130-0403-akari-evening.md`.
+- **Attention Span improve run 20261130-0803.** Five changes: a calm status-line notice when an unreadable save resets (P1); Today's board, one seeded board per local date from the Restart dialog and run-over panel (P3); a saved High contrast palette with every text pair at least 7:1 (X4, U7); a 1,094-step undo stress test through the real scene (G4); and a pulse on noise a new focus tile pauses (F5, not player-validated). Headless suite: 13 files, all rc=0 with no errors. Layout capture at 100% and 150% reports issues=0 after the switch row and entry points were moved. Not run: device, iOS simulator, players aged 40+. Age fit and demand stay unknown.
+
+### 2026-11-30 update — mindful-mechanics games on the iOS 18.5 Simulator
+
+The playtest-ready entry above called simulator runs a follow-up. All ten games have now been built for the simulator (Godot 4.7.2's x86_64 slice, `CODE_SIGNING_ALLOWED=NO`, placeholder team ID, iOS 18.5 under Rosetta, temporary copies with a borrowed icon; nothing signed or committed from the build), installed on an iPhone simulator (390×844 pt), played through the first-run panel and a few turns, and screenshotted. No app log showed a script error.
+
+- **Worked as on desktop:** Second Arrow, Note & Dissolve, Dust & Gold, Pneuma, Gateless Gate, Ripples, Difficult Guest. Screenshots are in each game's `docs/screenshots/ios-sim-iphone-play.png`.
+- **Defects the desktop tests missed, now fixed in their own PRs:** Stillness Detective's room rendered as a ~20 px thumbnail because the safe-area inset shrank the page after layout (#221; a test now applies an iPhone-like inset). Empty Boat's river ran behind the first-run panel and a newcomer keeping all cargo lost stretch 1 about ten seconds after Start (#222; overlays now pause the run and stretches 1–5 open gently). Slowstep's Step button jumped ~150 pt after the first step, so blind taps missed it (#223; a test clicks Step at its pre-walk position across viewports). Each fix was rebuilt and replayed on the simulator.
+- **Polish seen, not fixed:** several first-run panels are taller than their text on a phone (Second Arrow, Ripples, Slowstep, Gateless Gate); Gateless Gate's How to play text sits flush against the panel edge and its Menu button has little padding.
+- **Lesson:** desktop and headless runs have a zero safe-area inset and a fast frame rate. Layout that reacts to a late inset, and anything that depends on frame size or on controls not moving, needs a simulator pass or a test that fakes those conditions.
+- **Still unknown:** behaviour on a physical device, VoiceOver, and adults 40+ playing any of these.

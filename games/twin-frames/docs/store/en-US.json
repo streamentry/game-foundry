@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "twin-frames",
+  "source_commit": "b846ec99",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts; describes only implemented behavior. Working title, not trademark-cleared (see docs/ideas/merge-grid-variants-2026-11-29.md section 1).",
+  "status": "draft: not submitted; owner review pending; working title not cleared",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Twin Frames",
+    "subtitle": "Two frames, one slide puzzle",
+    "description": "Two 4×4 frames of light, A above B. Swipe to slide both frames the same way at once. Equal tiles in the same frame bump rather than merge.\n\nTap a square where A and B hold the same tier to expose it. The stronger frame climbs one tier there. The weaker frame loses that tile and its lowest neighbour. Exposing costs no move.\n\nThe game is endless. It ends only when no swipe moves either frame and no square matches. Undo is unlimited, and Restart asks before it clears the board.\n\nText size can be set to 100%, 125% or 150%, and Reduce motion is under How to play. Plays offline. No ads, no account, no timer, no data collection.",
+    "keywords": "slide,sliding,puzzle,tiles,logic,offline,calm,frames,endless,undo,quiet,match",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Twin Frames",
+    "short_description": "Slide two frames together and expose matching squares, one move at a time.",
+    "full_description": "Two 4×4 frames of light, A above B. Swipe to slide both frames the same way at once. Equal tiles in the same frame bump rather than merge.\n\nTap a square where A and B hold the same tier to expose it. The stronger frame climbs one tier there. The weaker frame loses that tile and its lowest neighbour. Exposing costs no move.\n\nThe game is endless. It ends only when no swipe moves either frame and no square matches. Undo is unlimited, and Restart asks before it clears the board.\n\nText size can be set to 100%, 125% or 150%, and Reduce motion is under How to play. Plays offline. No ads, no account, no timer, no data collection.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.twinframes",
+    "package_id": "com.streamentry.twinframes",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "not answered; owner to complete the console questionnaire",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated (no adults 40+ have played it)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not reviewed by the account owner"
+}

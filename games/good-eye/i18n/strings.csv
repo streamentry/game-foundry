@@ -61,17 +61,20 @@ LEVEL %d OF %d  •  %d PASSED,LEVEL %d OF %d  •  %d PASSED
 DAILY  •  ROUND %d OF %d  •  UTC %s,DAILY  •  ROUND %d OF %d  •  UTC %s
 PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE,PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE
 Next level,Next level
+Next: %s,Next: %s
 Your cut is ready,Your cut is ready
 Target: within %.1f points of an even split. The exact split appears after the cut.,Target: within %.1f points of an even split. The exact split appears after the cut.
 The exact split appears after the cut.,The exact split appears after the cut.
 A  %.1f%%    /    B  %.1f%%,A  %.1f%%    /    B  %.1f%%
 %.1f points from perfect  •  Eye score %.1f / 100,%.1f points from perfect  •  Eye score %.1f / 100
-Daily five complete. Average score %.1f / 100. Come back tomorrow.,Daily five complete. Average score %.1f / 100. Come back tomorrow.
+Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.,Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.
+Round %d: %d,Round %d: %d
 First attempt saved. Ready for the next shape?,First attempt saved. Ready for the next shape?
 "Try the same shape again, or move on.","Try the same shape again, or move on."
-Passed. Level %d is unlocked.,Passed. Level %d is unlocked.
+"Passed. Level %d, %s, is unlocked.","Passed. Level %d, %s, is unlocked."
 Passed. That was the last level. All %d are open.,Passed. That was the last level. All %d are open.
 Target %.1f: passed,Target %.1f: passed
+Best so far: %.1f points,Best so far: %.1f points
 "This try missed the target, but the level stays passed. Retry to practice.","This try missed the target, but the level stays passed. Retry to practice."
 "Not yet. The target is within %.1f points. Retry, then move on once you pass.","Not yet. The target is within %.1f points. Retry, then move on once you pass."
 "Adjust the line, then cut. Retry after the result to try again.","Adjust the line, then cut. Retry after the result to try again."

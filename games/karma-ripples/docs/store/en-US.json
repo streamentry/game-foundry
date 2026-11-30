@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "game_slug": "karma-ripples",
+  "source_note": "Cause-and-effect research prototype (MM-007); demand and 40+ age fit not validated.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Ripples: Cause and Effect",
+    "subtitle": "One intention, one moment",
+    "description": "Ripples is a puzzle about cause and effect in a small village square. A fixed 60-second loop plays out the same way every time. You choose one intention, for one villager, at one moment, then watch what it changes. At the end, a list shows what caused what. Sixty-three original scenes. Plays offline, with no account and no ads.",
+    "keywords": "village,cause and effect,chain,puzzle,logic,one move,scenes,offline",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/karma-ripples/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Ripples: Cause and Effect",
+    "short_description": "Place one small intention, then watch the village square run its loop.",
+    "full_description": "Ripples is a puzzle about cause and effect in a small village square. A fixed 60-second loop plays out the same way every time. You choose one intention, for one villager, at one moment, then watch what it changes. At the end, a list shows what caused what. Sixty-three original scenes. Plays offline, with no account and no ads.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/karma-ripples/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.karmaripples",
+    "package_id": "com.streamentry.karmaripples",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "unknown",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

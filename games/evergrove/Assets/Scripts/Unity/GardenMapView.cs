@@ -792,7 +792,7 @@ namespace Evergrove.UnityClient
                 nodes.Add(roofRect);
             }
             // I342: the river through the year, drawn on the real water cells (a few, never all).
-            RiverLook riverLook = SeasonLook.River(SeasonNow);
+            RiverLook riverLook = SeasonLook.River(SeasonNow, FallingTrees(items));
             if (riverLook != RiverLook.Running)
             {
                 int drawn = 0;
@@ -1374,7 +1374,7 @@ namespace Evergrove.UnityClient
             // I361: the name of the stretch waiting beyond the mist, faint, above the drops.
             Transform oldName = apronRect.Find("Beyond the mist");
             if (oldName != null) Destroy(oldName.gameObject);
-            if (SignFont != null)
+            if (SignFont != null && FarSign.Readable(Dark, new GradeRgb(Tint.r, Tint.g, Tint.b), Tint.a, SeasonNow)) // vision run 20261129-2001: unreadable at night, so not drawn
             {
                 var beyond = new GameObject("Beyond the mist", typeof(RectTransform)).AddComponent<Text>();
                 beyond.transform.SetParent(apronRect, false);

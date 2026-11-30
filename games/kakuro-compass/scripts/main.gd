@@ -15,6 +15,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const UndoStack = preload("res://scripts/undo_stack.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
@@ -48,10 +49,11 @@ var state: Dictionary = {}
 ## never written while a daily board is open, so the daily board cannot move it.
 var journey_state: Dictionary = {}
 var daily_index: int = -1
-## Milestone line for the latest journey solve, shown with the solve message.
+## Milestone and chapter lines for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
 var level: Dictionary = {}
 var selected: int = -1
+## Undo snapshots of the board (capped by UndoStack). Restart pushes one too.
 var history: Array = []
 var reduced_motion: bool = false
 var motion := Motion.new()
@@ -392,7 +394,7 @@ func _load_level(slide_direction: int = 0) -> void:
         motion.stagger_in(cells)
 
 
-func _cell_style(item: Button, open: bool, active: bool, peer: bool) -> void:
+func _cell_style(item: Button, open: bool, active: bool, peer: bool, conflict: bool) -> void:
     var fill: Color = CLUE
     var border: Color = CLUE
     var border_width: int = 0
@@ -405,6 +407,9 @@ func _cell_style(item: Button, open: bool, active: bool, peer: bool) -> void:
         border_width = 3 if active else (2 if peer else 1)
         fill = SELECTED if active else (PEER if peer else SURFACE)
         hover_fill = fill if active else SURFACE_HOVER
+        if conflict:
+            border = ERROR
+            border_width = 3
     var normal := _box(fill, border, border_width, 7)
     item.add_theme_stylebox_override("normal", normal)
     item.add_theme_stylebox_override("hover", _box(hover_fill, border, border_width, 7))
@@ -478,9 +483,7 @@ func _set_entry(index: int, digit: int) -> void:
         return
     var runs_before: Array = _completed_runs(state["entries"])
     var was_solved: bool = Rules.complete(level, state["entries"])
-    history.append(state["entries"].duplicate())
-    if history.size() > 50:
-        history.pop_front()
+    UndoStack.push(history, state["entries"])
     Progress.place(state, index, digit)
     if _in_daily():
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
@@ -492,16 +495,16 @@ func _set_entry(index: int, digit: int) -> void:
 
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
-## toward the badges. Neither changes the other or the journey's unlocked boards.
+## toward the badges and, at a chapter's end, the chapter note. Neither changes the
+## other or the journey's unlocked boards.
 func _on_solved() -> void:
     solve_note = ""
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
         solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
-        var board_number: int = int(state["level"]) + 1
-        if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
-            var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(board_number)
+        var chapter_note: String = Chapters.completion_note(int(state["level"]) + 1, Factory.COUNT)
+        if chapter_note != "":
             solve_note = chapter_note if solve_note == "" else solve_note + " " + chapter_note
 
 
@@ -523,12 +526,12 @@ func _react_to_entry(index: int, runs_before: Array, was_solved: bool) -> void:
             motion.sweep(_cells_of(level["runs"][run_index]["cells"]), ACCENT)
 
 
-## Hint: the first press points at a wrong digit or at the run to look at; the
-## second press (same board) fills in one square through _set_entry, so Undo works.
+## Hint: the first press points at a wrong digit or at the square and run to look at;
+## the second press (same board) fills in one square through _set_entry, so Undo works.
 func _hint() -> void:
     var index: int = int(state["level"])
     var solution: Array = Hints.solution_grid(level, Factory.reference_answer(index))
-    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var hint: Dictionary = Hints.hint_for_board(level, state["entries"], solution)
     var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
@@ -554,21 +557,49 @@ func _hint() -> void:
 
 
 func _undo() -> void:
-    if history.is_empty():
+    var before: Array = state["entries"].duplicate()
+    var previous: Array = UndoStack.pop(history)
+    if previous.is_empty():
         return
-    state["entries"] = history.pop_back()
+    state["entries"] = previous
     HintLog.reset_pending()
     _save()
-    _refresh()
+    var changed: int = _first_changed_open(before, previous)
+    if changed >= 0:
+        selected = changed
+        _refresh()
+        motion.pop(cells[selected])
+    else:
+        _refresh()
 
 
+## Restart is undoable: the cleared digits go onto the undo history first.
 func _restart() -> void:
-    history.clear()
     HintLog.reset_pending()
+    if not _has_digits():
+        motion.stagger_in(cells)
+        return
+    UndoStack.push(history, state["entries"])
     state["entries"] = Rules.empty_entries(level)
     _save()
     _refresh()
     motion.stagger_in(cells)
+    feedback.text = tr("Board cleared. Undo brings your digits back.")
+    feedback.add_theme_color_override("font_color", INK_MUTED)
+
+
+func _has_digits() -> bool:
+    for index in range(state["entries"].size()):
+        if Rules.open_cell(level, index) and int(state["entries"][index]) != 0:
+            return true
+    return false
+
+
+func _first_changed_open(before: Array, after: Array) -> int:
+    for index in range(after.size()):
+        if Rules.open_cell(level, index) and int(before[index]) != int(after[index]):
+            return index
+    return -1
 
 
 func _previous() -> void:
@@ -651,6 +682,18 @@ func _format_candidates(options: Array) -> String:
     return ", ".join(parts)
 
 
+## Conflicting runs, as two lookups: open cells in them, and clue sums ("<clue index>:<A|D>").
+func _conflict_maps() -> Array:
+    var cell_hits: Dictionary = {}
+    var sum_hits: Dictionary = {}
+    for run_index in Rules.conflicts(level, state["entries"]):
+        var run: Dictionary = level["runs"][run_index]
+        sum_hits["%d:%s" % [int(run["clue"]), str(run["direction"])]] = true
+        for index in run["cells"]:
+            cell_hits[int(index)] = true
+    return [cell_hits, sum_hits]
+
+
 func _refresh() -> void:
     if _in_daily():
         heading.text = tr("TODAY'S BOARD  •  %s") % level["name"]
@@ -662,13 +705,16 @@ func _refresh() -> void:
     _refresh_badges()
     _refresh_daily()
     var peers: Dictionary = _peer_indices()
+    var hits: Array = _conflict_maps()
+    var cell_conflicts: Dictionary = hits[0]
+    var sum_conflicts: Dictionary = hits[1]
     var board_size: int = int(level["size"])
     var filled: int = 0
     var total: int = 0
     for index in range(cells.size()):
         var item: Button = cells[index]
         var editable: bool = Rules.open_cell(level, index)
-        _cell_style(item, editable, index == selected, peers.has(index))
+        _cell_style(item, editable, index == selected, peers.has(index), cell_conflicts.has(index))
         item.disabled = not editable
         if editable:
             total += 1
@@ -677,20 +723,25 @@ func _refresh() -> void:
                 filled += 1
             item.text = str(number) if number > 0 else ""
             item.add_theme_font_size_override("font_size", 24)
+            var digit_text: String = (tr("digit %d") % number) if number > 0 else tr("empty")
             item.accessibility_name = tr("Row %d, column %d, %s") % [
-                int(index / board_size) + 1, index % board_size + 1, (tr("digit %d") % number if number > 0 else tr("empty"))]
+                int(index / board_size) + 1, index % board_size + 1, digit_text] \
+                + (tr(", in a conflicting run") if cell_conflicts.has(index) else "")
             item.accessibility_description = tr("Select this cell; the two crossing clues appear beneath the grid.")
         else:
             var sums: Dictionary = _clue_description(index)
+            var across_hit: bool = sum_conflicts.has("%d:A" % index)
+            var down_hit: bool = sum_conflicts.has("%d:D" % index)
             var mark: PackedStringArray = []
             if sums["D"] > 0:
-                mark.append("↓%d" % sums["D"])
+                mark.append("↓%d%s" % [sums["D"], "!" if down_hit else ""])
             if sums["A"] > 0:
-                mark.append("→%d" % sums["A"])
+                mark.append("→%d%s" % [sums["A"], "!" if across_hit else ""])
             item.text = "\n".join(mark)
             item.add_theme_font_size_override("font_size", 16)
             item.accessibility_name = tr("Clue row %d, col %d: down %d, across %d") % [
-                int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]]
+                int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]] \
+                + (tr(", conflict") if (across_hit or down_hit) else "")
 
     progress_label.text = tr("%d of %d digits placed") % [filled, total]
     undo_button.disabled = history.is_empty()
@@ -715,9 +766,10 @@ func _refresh() -> void:
         feedback.text += " " + HintLog.solved_note(_level_key())
         if solve_note != "":
             feedback.text += " " + solve_note
+        feedback.add_theme_color_override("font_color", SUCCESS)
     else:
         feedback.text = Rules.status(level, state["entries"])
-        feedback.add_theme_color_override("font_color", INK_MUTED)
+        feedback.add_theme_color_override("font_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

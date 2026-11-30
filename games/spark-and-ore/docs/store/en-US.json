@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "spark-and-ore",
+  "source_commit": "c126a8d0",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts; describes only implemented behavior. Working title, not trademark-cleared (see docs/ideas/merge-grid-variants-2026-11-29.md section 1).",
+  "status": "draft: not submitted; owner review pending; working title not cleared",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Spark & Ore",
+    "subtitle": "Reactions beat simple adding",
+    "description": "Slide the tiles on a 4×4 board. Tiles that meet can react instead of simply adding up.\n\nWood and Fire make Charcoal, and the Wood beside it catches fire. Water and Fire make Steam, which fades after one more move. Water and Lightning make Shock, which clears the Water beside it. Iron and Fire make Steel. Iron and Lightning make a Lodestone: on your next swipe, Iron and Steel in its row or column are pulled toward it, then it becomes Steel. Wood and Water make a Sapling, which grows into Wood after three moves. Steel and Charcoal make a Tool, and identical forge goods merge up to Wonder. Other pairs bump and stay where they are.\n\nThe game is endless and has no timer. It ends only when no swipe changes the board. Undo is unlimited, and Restart asks before it clears the board. Text size can be set to 100%, 125% or 150%, and Reduce motion sits beside it under the arrows. How to play lists every reaction.\n\nPlays offline. No ads, no account. Progress stays on this device.",
+    "keywords": "reaction,element,merge,slide,puzzle,logic,offline,calm,forge,undo,tiles,sliding",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Spark & Ore",
+    "short_description": "Slide elements that react when they meet, one calm move at a time.",
+    "full_description": "Slide the tiles on a 4×4 board. Tiles that meet can react instead of simply adding up.\n\nWood and Fire make Charcoal, and the Wood beside it catches fire. Water and Fire make Steam, which fades after one more move. Water and Lightning make Shock, which clears the Water beside it. Iron and Fire make Steel. Iron and Lightning make a Lodestone: on your next swipe, Iron and Steel in its row or column are pulled toward it, then it becomes Steel. Wood and Water make a Sapling, which grows into Wood after three moves. Steel and Charcoal make a Tool, and identical forge goods merge up to Wonder. Other pairs bump and stay where they are.\n\nThe game is endless and has no timer. It ends only when no swipe changes the board. Undo is unlimited, and Restart asks before it clears the board. Text size can be set to 100%, 125% or 150%, and Reduce motion sits beside it under the arrows. How to play lists every reaction.\n\nPlays offline. No ads, no account. Progress stays on this device.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.sparkandore",
+    "package_id": "com.streamentry.sparkandore",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "not decided",
+    "age_rating": "not answered; owner to complete the console questionnaire",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated (no adults 40+ have played it)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not reviewed by the account owner"
+}

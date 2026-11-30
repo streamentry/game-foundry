@@ -1,0 +1,76 @@
+# Stillness Detective: design
+
+## Positioning
+
+A quiet room, five clues and one deduction for an adult who likes patient puzzles. Audience: adults 40 and over; the age band is not yet observed (see `docs/playtest.md`). The game makes no claim about health, wellbeing, memory or attention.
+
+## Three adjectives
+
+- **Still**: nothing moves unless the player moves it.
+- **Patient**: progress is visible and waits for the player.
+- **Exact**: the rules are plain and each answer follows from the clues.
+
+## Structure
+
+Five cases, played in order. Case 1 is open at the start; each solved case opens the next. A case is one room drawn from simple shapes, five clues, and a three-option question. Found clues stay in the notebook and survive a restart. Holds in progress do not.
+
+## Palette
+
+Tokens are in `scripts/palette.gd`. One `Theme` is built from them in `scripts/theme_builder.gd`; no control uses Godot's default theme.
+
+| Role | Hex | Intent |
+| --- | --- | --- |
+| Paper (background) | `#F4EEE3` | Warm off-white |
+| Panel | `#FBF7EF` | Overlays and the how-to sheet |
+| Ink (text) | `#2B2A33` | About 12:1 on paper |
+| Accent (rings, bar, hints) | `#3D5A80` | About 6.3:1 on paper |
+| Button, hover, pressed, disabled | `#EADFCB`, `#DCCBAE`, `#CBB58F`, `#EFE9DE` | Label contrast at least 4.5:1 in every state |
+| Evidence mark | `#4F7A5A` | Found-clue shapes, always with a shape and a title |
+| Wave (dim) | `#F2B873` | Strong contrast on the night overlay |
+| Night overlay | `#0D0D12` at 94% | Dims the room while eyes are closed |
+
+Each case sets its own wall and floor colours. Colour is never the only cue: every clue has a title, a shape and a text status.
+
+## Type
+
+- Title (header and menu): 28 px at 100%, scaled to 125% and 150%.
+- Body, buttons, notebook and status: 22 px.
+- Small and hint text: 18 px minimum at 100%.
+- Touch targets: 52 px tall (scaled up at larger text), at least 48 px.
+
+## Signature interaction
+
+Progress is a ring drawn on the object plus a bar and a percentage. Holding still, resting a finger or leaning in fills it; a stray touch, a large move or a repeated lift empties or halves it. Gentle and Standard change only the timing and tolerance; Gentle is never stricter than Standard (tests in `tests/test_rules.gd` and `tests/test_cases.gd`).
+
+## Clue techniques
+
+- **Settle**: no touch, no move, no eye toggle.
+- **Dim**: eyes closed, focus near the target.
+- **Watch**: finger on the target, focus steady; the steam bends as the clue fills.
+- **Lean**: finger on a small target, focus steady.
+
+A clue marked "after" waits until its prerequisite is in the notebook. Chained clues appear from case 2 onward.
+
+## Rules summary
+
+| Setting | Hold scale | Movement tolerance | Lift grace (watch, lean) | One stray (tap or large move) | Restless (strays within 1.5 s) |
+| --- | --- | --- | --- | --- | --- |
+| Standard | 1.0 | 10 px | 0.25 s | Zeroes progress | Zeroes progress |
+| Gentle | 0.8 | 28 px | 0.8 s | Halves progress | Zeroes progress |
+
+Hints: after about 60 s of touching in a case without a new clue, the room offers a question ("Has anything in the room moved on its own?"). After about 120 s, a plainer hint. Nothing else in the game says how a clue is found.
+
+## Onboarding
+
+The how-to overlay describes controls only: touch and hold an object, Close eyes dims the room, the notebook lists clues, the menu holds the settings. `HIDDEN_RULE_WORDS` in `scripts/copy.gd` lists phrasings that would give the rule away; tests check the onboarding, the case intros and the progress cues against it.
+
+## Accessibility notes
+
+- No timers, fast reactions or required rapid gestures. Taps and moves cost progress by design; they are never the route to a clue.
+- Text size 100%, 125% or 150%. Reduce motion removes the wave pulse and the steam sway; the rules are identical either way (tested).
+- Every control is text-labelled. The room is named and its name carries the count of clues found.
+- Layout scrolls vertically inside 16 px margins; a drag on the room never scrolls the page.
+
+## Not yet tested
+
+Adults 40 and over have not played this prototype. Contrast and touch sizes are checked by script on the layouts in `tests/test_layout.gd`; no physical device has been used.

@@ -120,6 +120,78 @@ static func status(level:Dictionary,entries:Array)->String:
         if actual>int(walls[p]):return str(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
     return str(TranslationServer.translate("Illuminate every unblocked white cell. Meet the wall counts."))
 
+## Lit open squares and total open squares, as [lit, open]. Walls are not counted.
+static func lit_count(level:Dictionary,entries:Array)->Array:
+    var n:int=size_of(level)
+    var walls:Dictionary=wall_map(level)
+    var lit:int=0
+    var open:int=0
+    for p in range(n*n):
+        if walls.has(p):continue
+        open+=1
+        if illuminated(level,entries,p):lit+=1
+    return [lit,open]
+
+static func _sees_any_lamp(p:int,placed:Array,walls:Dictionary,n:int)->bool:
+    for lamp in placed:
+        if visible(p,int(lamp),walls,n):return true
+    return false
+
+## One forced deduction from the current state, or {} when neither rule applies.
+## Never places a lamp. Rule A: a numbered wall still needing exactly as many lamps
+## as it has open neighbours that can take one; the target must hold a lamp.
+## Rule B: a numbered wall already at its count; its open neighbours must stay dark.
+## Cross notes are ignored, so the hint stays sound whatever notes the player made.
+static func hint(level:Dictionary,entries:Array)->Dictionary:
+    if not valid_entries(level,entries) or not no_collision(level,entries):return {}
+    if complete(level,entries):return {}
+    var n:int=size_of(level)
+    var walls:Dictionary=wall_map(level)
+    for w in walls:
+        var lamps_here:int=0
+        for q in neighbors(int(w),n):
+            if int(entries[q])==1:lamps_here+=1
+        if lamps_here>int(walls[w]):return {}
+    var placed:Array=lamps(entries)
+    var wall_ids:Array=walls.keys()
+    wall_ids.sort()
+    var found:Dictionary={}
+    for w in wall_ids:
+        var need:int=int(walls[w])
+        var have:int=0
+        var candidates:Array=[]
+        for q in neighbors(int(w),n):
+            if walls.has(q):continue
+            if int(entries[q])==1:have+=1
+            elif not _sees_any_lamp(q,placed,walls,n):candidates.append(q)
+        var remaining:int=need-have
+        if remaining>0 and candidates.size()==remaining:
+            var target:int=int(candidates[0])
+            for q in candidates:
+                if int(entries[q])==0:
+                    target=int(q)
+                    break
+            found={"cell":target,"kind":"lamp","wall":int(w),
+                "text":TranslationServer.translate("Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp.")%[need,int(int(w)/n)+1,int(w)%n+1,remaining,candidates.size()]}
+            break
+    if found.is_empty():
+        for w in wall_ids:
+            var need_dark:int=int(walls[w])
+            var have_dark:int=0
+            var open_dark:Array=[]
+            for q in neighbors(int(w),n):
+                if walls.has(q):continue
+                if int(entries[q])==1:have_dark+=1
+                elif not _sees_any_lamp(q,placed,walls,n):open_dark.append(q)
+            if have_dark!=need_dark:continue
+            for q in open_dark:
+                if int(entries[q])==0:
+                    found={"cell":int(q),"kind":"dark","wall":int(w),
+                        "text":TranslationServer.translate("Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark.")%[need_dark,int(int(w)/n)+1,int(w)%n+1,need_dark]}
+                    break
+            if not found.is_empty():break
+    return found
+
 ## Exhaustive backtracking solver. Every open cell is decided lamp or not-lamp
 ## in row-major order. Branches are pruned only when no solution can exist:
 ## a lamp that sees another lamp, a wall over its count, a wall that can no

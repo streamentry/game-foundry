@@ -15,12 +15,16 @@ namespace Evergrove.Core
         // sat at 1.22:1 against sage and honey at 1.25:1 against sky. These two colours are the
         // fewest changes that lift every pair under Normal, protanopia, deuteranopia and tritanopia
         // to at least 1.36:1 (smallest pair now 1.365:1, honey-sky under protanopia).
+        // Vision run 20261129-1601 idea 3: rose 0.56,0.37,0.40 -> 0.555,0.365,0.400 (#8E5D66) so sage/rose
+        // reach 0.15 under deuteranopia (was 0.145, #8C8670 vs #726F65; now 0.152). Found by a scan of rose
+        // within 0.08 per channel: this is the smallest Euclidean change that also keeps every pair at 1.36:1
+        // or more under all four visions and rose red-led. The smallest pair is still honey-sky under protanopia.
         private static readonly float[][] Colours =
         {
             new float[] { 0.42f, 0.57f, 0.43f }, // sage
             new float[] { 1.00f, 0.91f, 0.62f }, // honey
             new float[] { 0.64f, 0.77f, 0.91f }, // sky
-            new float[] { 0.56f, 0.37f, 0.40f }, // rose
+            new float[] { 0.555f, 0.365f, 0.400f }, // rose
         };
 
         /// <summary>RGB in 0..1 for a turn index; wraps around. Returns a fresh copy.</summary>
@@ -29,6 +33,40 @@ namespace Evergrove.Core
             int index = ((turn % Count) + Count) % Count;
             float[] source = Colours[index];
             return new float[] { source[0], source[1], source[2] };
+        }
+
+        private static readonly string[] Names = { "sage", "honey", "sky", "rose" };
+
+        /// <summary>
+        /// Vision run 20261128-1901, idea 4: the pip's side length in points, growing with the text scale
+        /// (9 below 125%, 11 from 125% to 149%, 13 at 150% and above).
+        /// </summary>
+        public static float PipSize(int textPercent)
+        {
+            if (textPercent >= 150) return 13f;
+            if (textPercent >= 125) return 11f;
+            return 9f;
+        }
+
+        /// <summary>
+        /// Vision run 20261128-1901, idea 4: the centre-to-centre step between pips in points, growing with the
+        /// text scale (12 below 125%, 14 from 125% to 149%, 16 at 150% and above).
+        /// </summary>
+        public static float PipSpacing(int textPercent)
+        {
+            if (textPercent >= 150) return 16f;
+            if (textPercent >= 125) return 14f;
+            return 12f;
+        }
+
+        /// <summary>
+        /// The palette's own paint names, so a seat can be called by the colour its pip shows. Wraps like
+        /// <see cref="Rgb"/>: the same index gives the same colour. Never throws.
+        /// </summary>
+        public static string Name(int turn)
+        {
+            int index = ((turn % Count) + Count) % Count;
+            return Names[index];
         }
 
         /// <summary>WCAG 1.4.11 non-text contrast a seat's pip must reach on the card it sits on.</summary>
@@ -40,7 +78,9 @@ namespace Evergrove.Core
         /// <summary>
         /// A seat's pip ink on a background: the seat's colour, darkened (all channels scaled together,
         /// so its hue holds) in steps of 0.02 until its contrast against the background reaches
-        /// <see cref="PipContrast"/>. A colour already that dark is returned as a copy, unchanged. The
+        /// <see cref="PipContrast"/> under normal vision and under protanopia, deuteranopia and tritanopia
+        /// (vision run 20261129-1201, idea 4: sky on the card was 2.89:1 under protanopia, honey on Paper 2.98:1
+        /// under deuteranopia). A colour already that dark is returned as a copy, unchanged. The
         /// darkening stops at 0.2 of the colour at the very worst. Wraps like <see cref="Rgb"/>.
         /// Throws ArgumentException for a null background or one that is not three channels.
         /// Returns a fresh array and never mutates <paramref name="background"/>.
@@ -49,16 +89,35 @@ namespace Evergrove.Core
         {
             if (background == null) throw new ArgumentException("background is required", "background");
             if (background.Length != 3) throw new ArgumentException("background needs three channels", "background");
-            double backgroundLuminance = Luminance(background[0], background[1], background[2]);
             float[] start = Rgb(turn);
-            if (Contrast(Luminance(start[0], start[1], start[2]), backgroundLuminance) >= PipContrast) return start;
+            if (ReadsForEveryEye(start, background)) return start;
             for (int step = 1; step <= 40; step++)
             {
                 double factor = Math.Max(MinPipFactor, 1.0 - 0.02 * step);
                 float[] scaled = Scale(start, factor);
-                if (Contrast(Luminance(scaled[0], scaled[1], scaled[2]), backgroundLuminance) >= PipContrast) return scaled;
+                if (ReadsForEveryEye(scaled, background)) return scaled;
             }
             return Scale(start, MinPipFactor);
+        }
+
+        private static readonly ColourVision.Vision[] Visions =
+        {
+            ColourVision.Vision.Normal, ColourVision.Vision.Protanopia,
+            ColourVision.Vision.Deuteranopia, ColourVision.Vision.Tritanopia,
+        };
+
+        // True when the ink reaches PipContrast on the background under every simulated vision.
+        private static bool ReadsForEveryEye(float[] ink, float[] background)
+        {
+            foreach (ColourVision.Vision vision in Visions)
+            {
+                double[] i = ColourVision.Simulate(ink[0], ink[1], ink[2], vision);
+                double[] b = ColourVision.Simulate(background[0], background[1], background[2], vision);
+                double li = Luminance((float)i[0], (float)i[1], (float)i[2]);
+                double lb = Luminance((float)b[0], (float)b[1], (float)b[2]);
+                if (Contrast(li, lb) < PipContrast) return false;
+            }
+            return true;
         }
 
         private static float[] Scale(float[] colour, double factor)

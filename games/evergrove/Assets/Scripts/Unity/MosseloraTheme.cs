@@ -13,6 +13,10 @@ namespace Evergrove.UnityClient
         public static readonly Color Paper = Hex("#F9F2E3");
         public static readonly Color Ink = Hex("#183E34");
         public static readonly Color SecondaryInk = Hex("#49645A");
+        // Vision run 20261129-1601 idea 4: graphite on watercolour paper. Solid, no alpha, so it reads
+        // the same for every eye; >= 4.5:1 on Paper under normal, protanopia, deuteranopia and tritanopia.
+        // Lighter than Ink, so found rows (Ink) still read darker than not-yet rows (PencilInk).
+        public static readonly Color PencilInk = Hex("#78695B");
         public static readonly Color LeafAction = Hex("#276D54");
         public static readonly Color LeafSoft = Hex("#DFEBDD");
         public static readonly Color Sand = Hex("#F2E7D4");
@@ -25,6 +29,9 @@ namespace Evergrove.UnityClient
         public static readonly Color WaterChannel = Hex("#18717F");
         /// <summary>Wet pipe outer channel on the board; darker WaterChannel hue. Its lightness differs from DryChannel under all colour-vision simulations (v1 #92).</summary>
         public static readonly Color WetPipe = Hex("#104953");
+        /// <summary>Completed-stream channel (I132), clearer than WetPipe. Vision run 20261128-2001 idea 4: was
+        /// #168492, 2.95:1 on AnchoredTile under protanopia; darkened 3% to pass 3:1 on every tile it is drawn on.</summary>
+        public static readonly Color SolvedPipe = Hex("#158190");
         public static readonly Color DryTile = Hex("#F4ECDA");
         public static readonly Color WetTile = Hex("#E1F0EC");
         public static readonly Color SolvedTile = Hex("#E4F5EF"); // sunlit water, brighter than wet (I132)
@@ -40,6 +47,10 @@ namespace Evergrove.UnityClient
         public static readonly Color AnchoredTile = Hex("#F1DEB6");
         public static readonly Color HintRowTile = Hex("#F7E8BB");
         public static readonly Color HintFocusTile = Hex("#E8CB8C");
+        /// <summary>Honey hint ring (vision run 20261128-2101, idea 4): ≥3:1 on every tile state and on Paper, for every eye; was #E3A12E, 1.7–2.0:1.</summary>
+        public static readonly Color HintRing = Hex("#9A6410");
+        /// <summary>Vision run 20261129-0001, idea 4: the shared ring on both axle ends (not wired yet); >= 3:1 on dry, wet and solved tiles and distinct from the pipe inks and hint ring under every colour-vision simulation (ColourVisionTests).</summary>
+        public static readonly Color AxleMark = Hex("#515085");
         /// <summary>Protected-landmark frame and badge ink: heavy bark brown, high contrast on AnchoredTile.</summary>
         public static readonly Color LandmarkFrame = Hex("#4A3524");
         public static readonly Color LandmarkPlate = Hex("#FFF9EC");

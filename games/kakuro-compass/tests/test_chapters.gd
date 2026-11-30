@@ -66,6 +66,19 @@ func _run() -> void:
         expect(Chapters.is_last_in_chapter(board, count) == expected,
             "is_last_in_chapter(%d) is %s" % [board, expected])
 
+    # Solve notes: only a chapter's last board (and the final board) gets one.
+    expect(Chapters.completion_note(10, count).contains("Chapter complete: First Light."),
+        "board 10 completes chapter 1")
+    expect(Chapters.completion_note(10, count).contains("Morning Shore"),
+        "the chapter note names the next chapter")
+    expect(Chapters.completion_note(5, count) == "", "no chapter note between chapter ends")
+    expect(Chapters.completion_note(11, count) == "", "no chapter note on the first board of chapter 2")
+    expect(Chapters.completion_note(50, count).contains("Long Noon"), "board 50 completes Long Noon")
+    var final_note: String = Chapters.completion_note(count, count)
+    expect(final_note == Chapters.final_message(count), "the final board gets the journey message")
+    expect(final_note.contains("All 12 chapters complete"), "final message counts the chapters")
+    expect(not final_note.contains("!"), "final message has no exclamation")
+
     # The real scene: the chapter line shows on the journey and hides on today's board.
     var scene: Node = load("res://scenes/main.tscn").instantiate()
     root.add_child(scene)

@@ -339,6 +339,34 @@ namespace Evergrove.Core
             return reached;
         }
 
+        /// <summary>
+        /// Vision run 20261129-0001, idea 1: true for each cell the water reaches from cell 0 (the spring) through
+        /// ports that meet a facing port on the neighbour. Throws ArgumentException when masks is null, edge is below 1,
+        /// or masks does not hold one mask per cell of an edge-by-edge grid. Returns a fresh array.
+        /// </summary>
+        public static bool[] WetCells(int[] masks, int edge)
+        {
+            if (masks == null) throw new ArgumentException("Wet cells need a mask per cell, not null.");
+            if (edge < 1 || masks.Length != edge * edge)
+                throw new ArgumentException("Wet cells need one mask per cell of a square grid.");
+            var wet = new bool[masks.Length];
+            var pending = new Stack<int>();
+            wet[0] = true;
+            pending.Push(0);
+            while (pending.Count > 0)
+            {
+                int i = pending.Pop();
+                for (int d = 0; d < 4; d++)
+                {
+                    int j = Neighbor(edge, i, d);
+                    if (j < 0 || wet[j] || !HasPort(masks[i], d) || !HasPort(masks[j], (d + 2) % 4)) continue;
+                    wet[j] = true;
+                    pending.Push(j);
+                }
+            }
+            return wet;
+        }
+
         private static int CountLeaks(int[] masks, int edge)
         {
             int leaks = 0;

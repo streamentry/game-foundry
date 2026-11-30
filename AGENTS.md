@@ -4,6 +4,10 @@
 
 Build **distinctive, accessible, mobile-first games for adults aged 40 and older** from **verified user-search demand and observed player needs**. The optimization target is validated long-term portfolio value, not game count or lines of code.
 
+## AI-agent era strategic thesis
+
+See [Game Foundry in the AI-agent era](docs/decisions/2026-11-29-ai-agent-era-game-foundry-thesis.md). Prefer experiences that people still want to perform themselves even if an AI agent could complete the task. Treat this as a hypothesis, not proof of demand: AI also makes competing games cheaper to produce. Before scaling, validate the distinctive feeling, audience fit, discoverability, voluntary return and sustainable economics. Preserve the existing audience, search-led selection, platform-policy and release gates; do not use this thesis to justify more interchangeable prototypes.
+
 ## Primary audience: adults aged 40+
 
 - Treat adults aged 40 and older as the default primary audience (changed from 45+ at the founder's direction on 2026-11-24) for research, prototypes, and products. Change this only at the user's direction or when measured evidence supports a different audience.

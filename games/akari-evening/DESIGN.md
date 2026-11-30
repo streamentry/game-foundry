@@ -79,6 +79,8 @@ Fallback Godot font; no custom font shipped.
 - **Related / peer highlight:** every lit square (the lamp's reach) is pale gold, the same signal lamps use.
 - **Conflict:** the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
 - **Completed group:** not used; Akari has no row or column completion rule.
+- **Hint:** the Hint button (disabled once solved) outlines one square with the 3 px accent border and writes the reason in the status line. It never places a lamp. Any move clears it. Two rules only: a numbered wall that needs every open neighbour that can still take a lamp (that square must hold a lamp), and a numbered wall already at its count (its other open neighbours must stay dark). Cross notes are ignored by the rules, so hints stay sound whatever the player noted. If neither rule applies, the status says so.
+- **Progress line:** "x of y white squares lit • n lamp(s)". Each cell's screen-reader name says its state: lamp, cross note, lit, empty, or wall needing n.
 - **Solved:** all white squares lit and no lamps see each other; the status reads "All white squares lit…" with ✓; one wave and a celebration burst.
 
 ## 7. Motion system
@@ -120,6 +122,9 @@ Timings come from the shared `motion.gd` module (unchanged).
 6. Reduce motion persists across relaunch via `user://settings.json`.
 7. Layout fits 414×896 with no clipped text; the board stays centred.
 8. All three test files and `test_motion.gd` exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` output.
+9. Restart is undoable: Restart followed by Undo returns the exact pre-restart entries (`test_scene.gd`). A 300-step seeded tap/undo fuzz returns to the exact prior state each time (about 1.5 s locally; the QA G4 target of 1,000 is not met in the headless scene test because each step rebuilds the board UI).
+10. Hint soundness: following hints from a blank board on every one of the 60 boards never contradicts the authored unique solution (`test_rules.gd`). Coverage (boards with at least one hinted deduction) is printed, not promised.
+11. After a solve on a board that can advance, Next reads "Next puzzle"; the status line says Tap Next. Unsolved boards keep "Next".
 
 ## Sound and haptics
 
@@ -220,7 +225,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. Press one names a mistake (a lamp off the solution, or a cross on a lamp square) or points at the numbered wall or dark square to look at; the board does not change. Press again on the same board and one correct lamp is placed through the normal tap path, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)` (`_level_key()` in `main.gd`).
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint` in `scripts/rules.gd`): a two-press hint. Press one names a mistake (a lamp off the solution, or a cross on a lamp square) or the numbered wall that forces the next square; the board does not change, and the square is highlighted until the next move. `Rules.hint` is a calm deduction that never places a lamp by itself: a numbered wall still needing exactly as many lamps as it has open sides that can take one, or a wall already at its count whose open sides must stay dark. Press again on the same board and that one step is made through the normal tap path: a lamp, or a cross note for a square that must stay dark, so Undo removes it. When no forced deduction is visible, the second press falls back to `Hints`' next lamp. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints."; nudges are not counted. Journey hints use the board number as their key; daily hints use `Daily.level_key(today)` (`_level_key()` in `main.gd`).
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; `_save()` writes the saved journey while the daily board is open, so its position and unlocked boards are never moved. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; the streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges. Every Board is the 100-board milestone of the checklist: it is earned only by solving all 100 boards.
 

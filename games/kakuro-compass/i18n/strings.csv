@@ -81,3 +81,24 @@ Lantern Row,Lantern Row
 Blue Hour,Blue Hour
 Winter Pier,Winter Pier
 Last Snow,Last Snow
+! %s %d in %s conflicts: %s,! %s %d in %s conflicts: %s
+%s %d in %s leaves only one digit for this square. Look at which numbers its sum allows.,%s %d in %s leaves only one digit for this square. Look at which numbers its sum allows.
+"%s %d in %s needs the digit %d, and this is the only square in that run where %d fits both sums.","%s %d in %s needs the digit %d, and this is the only square in that run where %d fits both sums."
+%s or %s,%s or %s
+", conflict",", conflict"
+", in a conflicting run",", in a conflicting run"
+Across,Across
+Across %d allows %s; Down %d allows %s. Only one digit is in both lists.,Across %d allows %s; Down %d allows %s. Only one digit is in both lists.
+All %d chapters complete. Every board stays open to replay.,All %d chapters complete. Every board stays open to replay.
+Board cleared. Undo brings your digits back.,Board cleared. Undo brings your digits back.
+Chapter complete: %s. %s is open.,Chapter complete: %s. %s is open.
+Down,Down
+No empty square is left to hint at.,No empty square is left to hint at.
+"No square is forced yet. This one fits no digit under both sums, so a digit already placed in its runs is probably wrong. Check the digits in its across and down runs.","No square is forced yet. This one fits no digit under both sums, so a digit already placed in its runs is probably wrong. Check the digits in its across and down runs."
+No square is forced yet. This one has the fewest choices: %s. Try each in your head against both sums.,No square is forced yet. This one has the fewest choices: %s. Try each in your head against both sums.
+Start here: %s %d in %s cannot be completed as it stands. Change or erase one of its digits.,Start here: %s %d in %s cannot be completed as it stands. Change or erase one of its digits.
+The board is already solved.,The board is already solved.
+a digit repeats.,a digit repeats.
+column %d,column %d
+row %d,row %d
+these digits cannot reach %d.,these digits cannot reach %d.
