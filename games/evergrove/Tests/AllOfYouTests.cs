@@ -30,7 +30,7 @@ internal static class AllOfYouTests
     public static int Run()
     {
         assertions = 0;
-        string[] names = { "Sage", "Honey", "Sky", "Rose" };
+        string[] names = { "Leaf", "Honey", "Sky", "Rose" };
 
         for (int players = -1; players <= 6; players++)
         {
@@ -69,10 +69,10 @@ internal static class AllOfYouTests
         // The named cases from the brief, exactly.
         Expect(TakeTurns.SpokenSolved(2, 1, 4) == "Solved together, two of the four of you. Honey starts the next one.",
             "two of four names Honey");
-        Expect(TakeTurns.SpokenSolved(3, 0, 3) == "Solved together, all three of you. Sage starts the next one.",
-            "all three of three names Sage");
-        Expect(TakeTurns.SpokenSolved(3, 0, 4) == "Solved together, three of the four of you. Sage starts the next one.",
-            "three of four names Sage");
+        Expect(TakeTurns.SpokenSolved(3, 0, 3) == "Solved together, all three of you. Leaf starts the next one.",
+            "all three of three names Leaf");
+        Expect(TakeTurns.SpokenSolved(3, 0, 4) == "Solved together, three of the four of you. Leaf starts the next one.",
+            "three of four names Leaf");
 
         Expect(TakeTurns.SpokenSolved(2, int.MinValue, 4).Length > 0, "the smallest starter does not throw");
         Expect(TakeTurns.SpokenSolved(int.MaxValue, int.MaxValue, int.MaxValue) == TakeTurns.SpokenSolved(4, int.MaxValue, 4),

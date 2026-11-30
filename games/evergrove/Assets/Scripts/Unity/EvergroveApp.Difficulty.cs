@@ -10,7 +10,8 @@ namespace Evergrove.UnityClient
     /// Item 34: the player chooses a board's leaves (1 gentlest to 3 deepest) for each puzzle kind,
     /// remembered per kind on this device. Nothing changes until a player chooses: with no choice the
     /// story's own board is dealt, exactly as before. Logic kinds show their measured leaves; the rest
-    /// show size, and say so.
+    /// show size, and say so, except a kind whose size does not grow at every level (water), which says
+    /// "Level" (vision run 20261201-0401, DifficultyChoice.ChooserLabel).
     /// </summary>
     public sealed partial class EvergroveApp
     {
@@ -67,8 +68,8 @@ namespace Evergrove.UnityClient
             text.color = MosseloraTheme.EarthInk;
             text.alignment = TextAnchor.MiddleRight;
             text.raycastTarget = false;
-            // Honest labels: logic kinds measure leaves; the rest only have size.
-            text.text = logic ? "Leaves" : "Size";
+            // Honest labels: ChooserLabel says what each kind measures (leaves, size or level).
+            text.text = DifficultyChoice.ChooserLabel(kind);
 
             for (int level = DifficultyChoice.Gentlest; level <= DifficultyChoice.Levels; level++)
                 AddLevelButton(row, kind, level, level == shown);
@@ -89,7 +90,7 @@ namespace Evergrove.UnityClient
             button.targetGraphic = image;
             int picked = level;
             button.onClick.AddListener(() => ChooseLeaves(kind, picked));
-            LongPressCaption.Attach(node, "Leaves " + level + (chosen ? ". Chosen now." : ". Tap to choose it."), font);
+            LongPressCaption.Attach(node, DifficultyChoice.ButtonCaption(kind, level, chosen), font);
             PressSquash.Add(node);
 
             var label = new GameObject("Number", typeof(RectTransform));

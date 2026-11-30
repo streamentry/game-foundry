@@ -21,7 +21,7 @@ internal static class StarterTurnTests
     {
         assertions = 0;
 
-        string[] names = { "Sage", "Honey", "Sky", "Rose" };
+        string[] names = { "Leaf", "Honey", "Sky", "Rose" };
         string[] ordinals = { "first", "second", "third", "fourth" };
         string[] counts = { "two", "three", "four" };
 
@@ -44,12 +44,12 @@ internal static class StarterTurnTests
         Expect(TakeTurns.SpokenStart(2, -1) == "Playing alone.", "negative players is playing alone");
 
         // More than four players clamps to four; odd turns wrap round the table, never throw.
-        Expect(TakeTurns.SpokenStart(0, 9) == "Sage starts, first of four.", "more than four players clamps to four");
+        Expect(TakeTurns.SpokenStart(0, 9) == "Leaf starts, first of four.", "more than four players clamps to four");
         Expect(TakeTurns.SpokenStart(-1, 3) == "Sky starts, third of three.", "turn -1 of three is the third player");
         Expect(TakeTurns.SpokenStart(-5, 2) == TakeTurns.SpokenStart(1, 2), "a negative turn wraps without throwing");
         Expect(TakeTurns.SpokenStart(int.MinValue, 4).Length > 0, "the smallest turn does not throw");
         Expect(TakeTurns.SpokenStart(int.MaxValue, 4).Length > 0, "the largest turn does not throw");
-        Expect(TakeTurns.SpokenStart(0, int.MaxValue) == "Sage starts, first of four.", "a huge table clamps to four");
+        Expect(TakeTurns.SpokenStart(0, int.MaxValue) == "Leaf starts, first of four.", "a huge table clamps to four");
         Expect(TakeTurns.SpokenStart(0, int.MinValue) == "Playing alone.", "a huge negative table is playing alone");
 
         // Every starter line is short enough for a caption.
