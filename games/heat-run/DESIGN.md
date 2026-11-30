@@ -114,7 +114,7 @@ None. The prototype has no audio and no haptic calls. Players rely on the status
 
 ## Icon brief
 
-Original abstract mark, drawn by `tools/make_icon.py` with Pillow. Harbour-navy field with a subtle vertical gradient. Four rounded job tiles in a 2 by 2 grid (cream, brass, rust, teal), each with a navy inner square. A rust arc and a brass arc frame the grid to suggest heat and the patrol siren. No text, no characters, no stock or AI imagery. `icon_bg.png` is the navy field alone; `icon_fg.png` is the four tiles on transparency for Android adaptive icons.
+Original abstract mark, drawn by `tools/make_icon.py` with Pillow primitives only. A harbour-navy field (#1D2A38 fading to a deeper navy) carries a brass patrol beacon: a dome with a cream lamp core, sitting on a slate base, with two translucent amber sweep beams turning outward. Beneath it, a five-bar heat meter rises from Joyride gold through Boost Car and Jewel Job orange to Vault Heist red, with the fifth bar still cold in slate. The motif reads as heat rising while the patrol sweeps. No tile grid, no text, no characters, no police insignia, no weapons, no stock or AI imagery. `icon_bg.png` is the navy field alone; `icon_fg.png` is the beacon and meter on transparency, scaled to sit inside the Android adaptive-icon safe zone.
 
 ## Screenshots
 
