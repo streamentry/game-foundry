@@ -106,6 +106,33 @@ func _initialize() -> void:
 		expect(int(Progress.load_saved()["best"]) == 9, "a bad text size keeps the rest of the save")
 
 	_cleanup()
+	# Reset notice and high-contrast preference.
+	_cleanup()
+	var missing: Dictionary = Progress.load_result()
+	expect(not bool(missing["reset"]), "a missing save is a first launch, not a reset")
+	_write_raw("{not json")
+	var corrupt: Dictionary = Progress.load_result()
+	expect(bool(corrupt["reset"]) and int(corrupt["doc"]["best"]) == 0, "unreadable JSON reports a reset to a fresh document")
+	var future: Dictionary = _doc_with(null, 12, "gentle")
+	future["version"] = 2
+	_write_raw(JSON.stringify(future))
+	expect(bool(Progress.load_result()["reset"]), "an unknown save version reports a reset")
+	_write_raw(JSON.stringify(_doc_with(null, 12, "gentle")))
+	var valid: Dictionary = Progress.load_result()
+	expect(not bool(valid["reset"]) and int(valid["doc"]["best"]) == 12, "a valid save loads without a reset")
+	var hc_doc: Dictionary = _doc_with(null, 12, "gentle")
+	hc_doc["high_contrast"] = true
+	expect(Progress.save(hc_doc), "high-contrast document saved")
+	expect(bool(Progress.load_saved()["high_contrast"]), "high contrast survives a round trip")
+	var lenient: Dictionary = _doc_with(null, 12, "gentle")
+	lenient["high_contrast"] = "yes"
+	_write_raw(JSON.stringify(lenient))
+	var odd: Dictionary = Progress.load_result()
+	expect(not bool(odd["reset"]) and not bool(odd["doc"]["high_contrast"]), "a bad high-contrast value loads as off without a reset")
+	_write_raw(JSON.stringify(_doc_with(null, 12, "gentle")))
+	expect(not bool(Progress.load_saved()["high_contrast"]), "a save without high contrast loads with it off")
+	_cleanup()
+
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
