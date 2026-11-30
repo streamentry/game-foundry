@@ -80,3 +80,12 @@ Harvest Table,Harvest Table
 Apple Cellar,Apple Cellar
 First Frost,First Frost
 Homeward Hearth,Homeward Hearth
+Two %ds in row %d.,Two %ds in row %d.
+Repeated %d in row %d.,Repeated %d in row %d.
+Two %ds in column %d.,Two %ds in column %d.
+Repeated %d in column %d.,Repeated %d in column %d.
+The %s cage cannot meet its clue with these numbers.,The %s cage cannot meet its clue with these numbers.
+", clashes",", clashes"
+Hearth wall: %d of %d tiles laid,Hearth wall: %d of %d tiles laid
+", met",", met"
+", in the selected cage",", in the selected cage"

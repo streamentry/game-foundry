@@ -108,29 +108,93 @@ static func _partial_ok(level: Dictionary, entries: Array) -> bool:
     if not _no_conflict(entries):
         return false
     for cage in level["cages"]:
-        var complete_cage: bool = true
-        var sum_known: int = 0
-        var product_known: int = 1
-        var remaining: int = 0
-        for id in cage["cells"]:
-            var value: int = int(entries[int(id)])
-            if value == 0:
-                complete_cage = false
-                remaining += 1
-            else:
-                sum_known += value
-                product_known *= value
-        var target: int = int(cage["target"])
-        if complete_cage:
-            if not _cage_satisfied(cage, entries):
-                return false
-        elif cage["op"] == "+":
-            if sum_known + remaining > target or sum_known + remaining * 4 < target:
-                return false
-        elif cage["op"] == "×":
-            if target % product_known != 0 or product_known > target or product_known * int(pow(4, remaining)) < target:
-                return false
+        if not _cage_ok(cage, entries):
+            return false
     return true
+
+## One cage's share of _partial_ok: complete and wrong, or a partial bound already broken.
+static func _cage_ok(cage: Dictionary, entries: Array) -> bool:
+    var complete_cage: bool = true
+    var sum_known: int = 0
+    var product_known: int = 1
+    var remaining: int = 0
+    for id in cage["cells"]:
+        var value: int = int(entries[int(id)])
+        if value == 0:
+            complete_cage = false
+            remaining += 1
+        else:
+            sum_known += value
+            product_known *= value
+    var target: int = int(cage["target"])
+    if complete_cage:
+        return _cage_satisfied(cage, entries)
+    if cage["op"] == "+":
+        return not (sum_known + remaining > target or sum_known + remaining * 4 < target)
+    if cage["op"] == "×":
+        return not (target % product_known != 0 or product_known > target or product_known * int(pow(4, remaining)) < target)
+    return true
+
+## Every conflict on the board, in a fixed order: rows, then columns, then cages.
+## Empty exactly when has_conflict() is false.
+static func problems(level: Dictionary, entries: Array) -> Array:
+    var found: Array = []
+    for row in range(4):
+        var row_cells: Array = []
+        for col in range(4):
+            row_cells.append(row * 4 + col)
+        found.append_array(_duplicate_problems("row", row, row_cells, entries))
+    for col in range(4):
+        var col_cells: Array = []
+        for row in range(4):
+            col_cells.append(row * 4 + col)
+        found.append_array(_duplicate_problems("column", col, col_cells, entries))
+    for i in range(level["cages"].size()):
+        var cage: Dictionary = level["cages"][i]
+        if not _cage_ok(cage, entries):
+            found.append({
+                "kind": "cage",
+                "index": i,
+                "cells": cage["cells"].duplicate(),
+                "label": "%d%s" % [int(cage["target"]), str(cage["op"])],
+            })
+    return found
+
+static func _duplicate_problems(kind: String, index: int, line: Array, entries: Array) -> Array:
+    var values: Array = []
+    for id in line:
+        var v: int = int(entries[int(id)])
+        if v != 0 and not values.has(v):
+            values.append(v)
+    values.sort()
+    var found: Array = []
+    for digit in values:
+        var holding: Array = []
+        for id in line:
+            if int(entries[int(id)]) == digit:
+                holding.append(int(id))
+        if holding.size() >= 2:
+            found.append({"kind": kind, "index": index, "digit": digit, "cells": holding})
+    return found
+
+## One sentence about the first problem on the board, or "" when there is none.
+static func problem_text(level: Dictionary, entries: Array) -> String:
+    var found: Array = problems(level, entries)
+    if found.is_empty():
+        return ""
+    var first: Dictionary = found[0]
+    if first["kind"] == "cage":
+        return _t("The %s cage cannot meet its clue with these numbers.") % str(first["label"])
+    var digit: int = int(first["digit"])
+    var place: int = int(first["index"]) + 1
+    var copies: int = first["cells"].size()
+    if first["kind"] == "row":
+        if copies == 2:
+            return _t("Two %ds in row %d.") % [digit, place]
+        return _t("Repeated %d in row %d.") % [digit, place]
+    if copies == 2:
+        return _t("Two %ds in column %d.") % [digit, place]
+    return _t("Repeated %d in column %d.") % [digit, place]
 
 static func complete(level: Dictionary, entries: Array) -> bool:
     if not valid_entries(level, entries):
@@ -144,7 +208,8 @@ static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
         return _t("Every cage and row agrees. A complete little mosaic!")
     if not _partial_ok(level, entries):
-        return _t("Check a repeated number or an impossible cage total.")
+        var text: String = problem_text(level, entries)
+        return text if text != "" else _t("Check a repeated number or an impossible cage total.")
     return _t("Every row/column uses 1–4; each outlined cage obeys its clue.")
 
 static func _t(text: String) -> String:
