@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_check_twist_on_every_scene()
 	_check_onboarding_hides_the_rule()
 	_check_families()
+	_check_held_insult_gives_no_calm()
 	print("Ripples rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -280,6 +281,23 @@ func _check_families() -> void:
 		if bool(Scenes.scene(index).get("combined", false)):
 			combined += 1
 	expect(combined >= 3, "later scenes combine two families (%d combined)" % combined)
+
+
+## A held snap prevents one snap and gives its villager no calm: the tension of the held
+## villager is unchanged by the held tick, and the hold does not count as a raise.
+## Other sources of tension (bumps, blocks, drops) are not touched by the hold.
+func _check_held_insult_gives_no_calm() -> void:
+	var base: Dictionary = Rules.new_scenario(4)
+	var placed: Dictionary = Rules.place_intention(base, "ume", "hold_insult", 0)
+	var state: Dictionary = placed["state"]
+	var ume: int = Rules.index_of(state, "ume")
+	var before: int = int(state["villagers"][ume]["tension"])
+	var next: Dictionary = Rules.step(state)
+	expect(_count_kind(next, "held") == 1, "hold back the insult stops the first snap of the upset villager")
+	expect(int(next["villagers"][ume]["tension"]) == before,
+		"a held snap gives no calm (tension %d before, %d after)" % [before, int(next["villagers"][ume]["tension"])])
+	var untouched: Dictionary = Rules.place_intention(base, "ume", "hold_insult", 0)
+	expect(_snapshot(untouched["state"]) == _snapshot(state), "the same placement gives the same state")
 
 
 func _count_kind(state: Dictionary, kind: String) -> int:

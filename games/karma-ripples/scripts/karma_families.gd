@@ -81,15 +81,18 @@ static func _lane_pair(d: Dictionary, r: Dictionary, family: String, band: int, 
 		claim(d, Vector2i(cx, y))
 	claim(d, Vector2i(x, side_y))
 	claim(d, Vector2i(x, away_y))
-	# Every lane victim carries letters, so one held snap cannot calm the bumped victim.
-	# Offer help is the only family whose victim starts calm (help must bring it back down).
+	# Every lane victim carries letters. Only the hold-the-door sitter is free to step aside; the
+	# sitters of the other lane families are anchored, so the door cannot move them and the bump
+	# still lands. Offer help is the only family whose victim starts calm (the drop brings it up).
 	var victim_tension: int = 0 if family == "offer_help" else 3
 	var leave: int = arrival + slack
 	if family == "hold_door":
 		leave = 120
+	elif family == "offer_help":
+		leave = 30
 	var victim: int = take(d)
 	_place(d, victim, Vector2i(x, y))
-	_fields(d, victim, {"tension": victim_tension, "carries": true,
+	_fields(d, victim, {"tension": victim_tension, "carries": true, "anchored": family != "hold_door",
 		"route": [[x, y, leave], [x, away_y, 0]]})
 	var rusher: int = take(d)
 	_place(d, rusher, Vector2i(0, y))

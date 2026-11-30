@@ -247,7 +247,7 @@ func _relayout() -> void:
 # --- overlays ----------------------------------------------------------------
 
 func _build_overlays() -> void:
-	var intro: Dictionary = UiDialogs.make("How to play")
+	var intro: Dictionary = UiDialogs.make("How to play", true)
 	intro_text = UiDialogs.text(Copy.HOW_TO_PAGES[0])
 	intro["body"].add_child(intro_text)
 	intro_button = UiDialogs.button("", _intro_next, true)
@@ -350,6 +350,7 @@ func show_intro_page(page: int) -> void:
 	intro_text.text = str(Copy.HOW_TO_PAGES[intro_page])
 	var last: bool = intro_page == Copy.HOW_TO_PAGES.size() - 1
 	intro_button.text = Copy.INTRO_BUTTON if last else "Next: %d of %d" % [intro_page + 1, Copy.HOW_TO_PAGES.size()]
+	UiDialogs.fit(overlays["intro"], size)
 
 
 func _dismiss_intro() -> void:

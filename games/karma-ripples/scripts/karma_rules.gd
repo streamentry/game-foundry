@@ -227,7 +227,7 @@ static func _try_snap(s: Dictionary, i: int, tick: int) -> bool:
 		return false
 	p["snap_cd"] = SNAP_COOLDOWN
 	if _has_intention(s, p["id"], "hold_insult", tick):
-		_shift(s, i, -1, -1)
+		# Holding back a snap gives no calm: tension is unchanged and the calm timer keeps running as usual.
 		_emit(s, tick, "held", p["id"], "", INTENTION_EVENT,
 			"%s holds back the insult" % p["name"])
 		return true
@@ -257,7 +257,8 @@ static func _walk(s: Dictionary, i: int, tick: int) -> void:
 		Grid.move_to(p, next)
 		p["blocked"] = 0
 		return
-	if occ != -1 and _has_intention(s, s["villagers"][occ]["id"], "hold_door", tick):
+	# An anchored sitter (a fixed villager, such as one waiting with a full jug) cannot step aside.
+	if occ != -1 and not bool(s["villagers"][occ].get("anchored", false)) and _has_intention(s, s["villagers"][occ]["id"], "hold_door", tick):
 		var spot: Vector2i = Grid.free_near(s, next)
 		if spot != Grid.NOWHERE:
 			Grid.move_to(s["villagers"][occ], spot)
