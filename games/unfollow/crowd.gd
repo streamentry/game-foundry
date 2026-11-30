@@ -45,6 +45,10 @@ var arrived := PackedInt32Array([0, 0, 0, 0])
 var settled := PackedByteArray()
 var release_rule := RULE_MANUAL
 var auto_clock := 0.0
+# Variant C: people who drifted off one by one, and whether a drift-off
+# episode is running (one episode counts as one release, like a Let go).
+var peels := 0
+var auto_episode := false
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
@@ -57,6 +61,8 @@ func reset(seed_value: int = 42) -> void:
 	arrived = PackedInt32Array([0, 0, 0, 0])
 	recovery = 0.0
 	auto_clock = 0.0
+	peels = 0
+	auto_episode = false
 	ended_early = false
 	player = START
 	followers = 0
@@ -141,6 +147,7 @@ func _auto_release(dt: float) -> void:
 	# Variant C: once attention builds, people peel away one at a time.
 	if followers == 0 or pressure < AUTO_START_PRESSURE:
 		auto_clock = 0.0
+		auto_episode = false
 		return
 	auto_clock += dt
 	while auto_clock >= AUTO_INTERVAL and followers > 0:
@@ -150,7 +157,10 @@ func _auto_release(dt: float) -> void:
 				pressure -= pressure / float(followers)
 				_free(i)
 				followers -= 1
-				releases += 1
+				peels += 1
+				if not auto_episode:
+					auto_episode = true
+					releases += 1
 				break
 
 func _overload() -> void:

@@ -17,6 +17,7 @@ var rows: Array[String] = ["device,renderer,fixture,start_n,end_n,frames,frame_p
 
 func _ready() -> void:
 	game = get_parent()
+	game.playtest.logging = false
 	var requested := OS.get_environment("UNFOLLOW_PERF_FRAMES")
 	if requested.is_valid_int():
 		frames = maxi(30, requested.to_int())

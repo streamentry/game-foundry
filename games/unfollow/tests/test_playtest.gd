@@ -44,11 +44,15 @@ func variant_checks() -> void:
 	check(zone.in_zone() and zone.can_release(), "B: zone allows release")
 	var group := zone.followers
 	check(zone.release() == group and zone.freed == group, "B: release frees the whole group")
-	var reachable := false
 	for place in Crowd.DESTINATIONS:
-		var nearest: Vector2 = place.clamp(Crowd.MIN_POS, Crowd.MAX_POS)
-		reachable = reachable or nearest.distance_to(place) < Crowd.ZONE_RADIUS * 0.5
-	check(reachable, "B: zones reachable by the walker")
+		var walker := Crowd.new()
+		walker.reset(3)
+		walker.release_rule = Crowd.RULE_ZONES
+		var frames := 0
+		while not walker.in_zone() and frames < 900:
+			walker.step(DT, (place - walker.player).normalized())
+			frames += 1
+		check(walker.in_zone() and walker.player.distance_to(place) <= Crowd.ZONE_RADIUS, "B: walker can reach zone at %s" % place)
 
 	# C: manual release refused; people leave one by one once attention builds.
 	var auto := gathered(Crowd.RULE_AUTO, Crowd.START)
@@ -57,8 +61,10 @@ func variant_checks() -> void:
 	var before := auto.followers
 	for i in 30:
 		auto.step(DT, Vector2.ZERO)
-	check(auto.freed > 0 and auto.freed < before + auto.conversions, "C: gradual release under attention")
-	check(auto.freed <= auto.releases and auto.followers + auto.freed <= auto.conversions, "C: counts stay consistent")
+	# 30 frames = 0.5 s at a 0.45 s interval: exactly one person drifts off.
+	check(before >= 2 and auto.freed == 1 and auto.peels == 1, "C: one person leaves per interval")
+	check(auto.releases == 1, "C: one drift-off episode counts as one release")
+	check(auto.followers + auto.freed <= auto.conversions, "C: counts stay consistent")
 	var free_now := auto.freed
 	for i in 600:
 		auto.step(DT, Vector2.ZERO)

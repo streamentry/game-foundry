@@ -21,8 +21,9 @@ func scripted_direction(frame: int) -> Vector2:
 	# Deterministic wandering path that crosses the whole street.
 	return Vector2.from_angle(float(frame / 90) * 1.7)
 
-func play_session(m: Crowd, seed_value: int, release_every: int) -> void:
+func play_session(m: Crowd, seed_value: int, release_every: int, rule: int = Crowd.RULE_MANUAL) -> void:
 	m.reset(seed_value)
+	m.release_rule = rule
 	m.populate()
 	var frame := 0
 	while not m.finished():
@@ -100,15 +101,18 @@ func model_checks() -> void:
 			m.release()
 	check(m.positions.size() == Crowd.LIMIT and invariants_hold(m), "capped crowd stays within limits")
 
-	# Ten minutes of simulated play: ten back-to-back sessions plus overrun steps.
-	var ok := true
-	for session in 10:
-		play_session(m, 100 + session, 180 + session * 37)
-		ok = ok and invariants_hold(m)
-		for i in 60:
-			m.step(DT, Vector2.RIGHT)
-		ok = ok and m.elapsed == Crowd.RUN_SECONDS and invariants_hold(m)
-	check(ok, "ten simulated minutes stay within bounds")
+	# Ten minutes of simulated play per release variant: ten back-to-back
+	# sessions plus overrun steps.
+	for rule in [Crowd.RULE_MANUAL, Crowd.RULE_ZONES, Crowd.RULE_AUTO]:
+		var ok := true
+		for session in 10:
+			play_session(m, 100 + session, 180 + session * 37, rule)
+			ok = ok and invariants_hold(m)
+			for i in 60:
+				m.step(DT, Vector2.RIGHT)
+			ok = ok and m.elapsed == Crowd.RUN_SECONDS and invariants_hold(m)
+		check(ok, "ten simulated minutes stay within bounds (rule %d)" % rule)
+		check(m.release_rule != Crowd.RULE_AUTO or m.peels >= m.releases, "auto peels never fewer than episodes")
 
 	# Overload never touches people already freed.
 	m.reset(11)

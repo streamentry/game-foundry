@@ -201,7 +201,7 @@ func log_progress() -> void:
 		logged_end = true
 		playtest.record("run_ended", run_seed, model.elapsed, {
 			"freed": model.freed, "releases": model.releases, "overloads": model.overloads,
-			"conversions": model.conversions, "ended_early": model.ended_early,
+			"conversions": model.conversions, "peels": model.peels, "ended_early": model.ended_early,
 			"npcs": model.positions.size(), "gentle": model.gentle, "reduced_effects": reduced_motion,
 		})
 

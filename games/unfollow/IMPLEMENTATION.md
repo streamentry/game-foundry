@@ -58,7 +58,15 @@ Browser playthrough, 2026-11-30: artifact from run 46356678621 (commit fe5e6e66;
 | macOS, Apple M4 | 300 → 331 | 4.22 ms | 7.58 ms | 2.04 ms | 3.66 ms |
 | macOS, Apple M4 | 1,000 → 1,000 | 10.03 ms | 16.22 ms | 6.55 ms | 10.76 ms |
 
-SIMULATOR_PERF_ROWS
+iOS 18.5 simulator, iPhone 15 (x86_64 under Rosetta, **Apple Software Renderer**), `SIMCTL_CHILD_UNFOLLOW_PERF=1 SIMCTL_CHILD_UNFOLLOW_PERF_FRAMES=40`, 30 warm-up + 40 measured frames:
+
+| Fixture (start → end) | Frame p50 | Frame p95 | Sim + render CPU p50 | p95 |
+|---|---|---|---|---|
+| 100 → 102 | 2,354 ms | 2,508 ms | 2.25 ms | 7.46 ms |
+| 300 → 302 | 2,576 ms | 2,604 ms | 4.56 ms | 5.31 ms |
+| 1,000 → 1,000 | 3,614 ms | 3,669 ms | 14.34 ms | 16.56 ms |
+
+The simulator draws on the CPU, so its frame times say nothing about a phone GPU. The CPU column (x86 under Rosetta) suggests the 1,000-person fixture costs ~14 ms of script time per frame on slow cores, so the per-person loops are the first thing to profile on a real low-end phone.
 
 A full 60 s walk peaks near 220–240 people (traced across three scripted paths), so the 300 fixture is the realistic case. CPU cost grows with people because the model and the instance upload are per-person GDScript loops; profile on real phones before optimising.
 

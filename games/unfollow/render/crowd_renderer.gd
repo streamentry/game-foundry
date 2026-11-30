@@ -99,7 +99,7 @@ func person(i: int, p: Vector3, yaw: float, state: int, variant: int, moving: bo
 	var base := p + Vector3(0, bob, 0)
 	var s := scale_factor
 	if walker:
-		put(shadows, i, p + Vector3(0, 0.018, 0), Vector3(1.0, 0.017, 1.12) * s, WALKER_GLOW)
+		put(shadows, i, p + Vector3(0, 0.026, 0), Vector3(1.0, 0.017, 1.12) * s, WALKER_GLOW)
 	else:
 		put(shadows, i, p + Vector3(0, 0.018, 0), Vector3(0.38, 0.017, 0.43) * s, Color("#35414a"))
 	put(bodies, i, base + Vector3(0, 0.47 * s, 0), Vector3(0.34, 0.40, 0.24) * s, cloth, yaw)
