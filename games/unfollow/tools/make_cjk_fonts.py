@@ -1,0 +1,62 @@
+"""Build the small Chinese fonts UNFOLLOW bundles (iOS gives Godot no readable Chinese font).
+
+Takes Noto Sans SC / TC variable fonts (SIL OFL 1.1, from github.com/google/fonts), fixes
+the weight at 400 and keeps only the characters UNFOLLOW's Chinese text uses, plus ASCII.
+Rerun after changing i18n/ui/zh-Hans.json or zh-Hant.json; tests/test_i18n.gd fails if a
+Chinese character is missing from its bundled font.
+
+Needs fonttools (dev machine only, not shipped):
+  python3 tools/make_cjk_fonts.py --sc "NotoSansSC[wght].ttf" --tc "NotoSansTC[wght].ttf"
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+
+GAME = Path(__file__).resolve().parents[1]
+OUT = GAME / "theme" / "fonts"
+ASCII = "".join(chr(c) for c in range(0x20, 0x7F))
+TARGETS = {"sc": ("zh-Hans", "NotoSansSC-UNFOLLOW.ttf"), "tc": ("zh-Hant", "NotoSansTC-UNFOLLOW.ttf")}
+
+
+def used_text(lang: str) -> str:
+    table = json.loads((GAME / "i18n" / "ui" / f"{lang}.json").read_text(encoding="utf-8"))
+    return ASCII + "".join(table.values()) + "…·"
+
+
+def build(source: Path, lang: str, out_name: str) -> Path:
+    font = TTFont(source)
+    if "fvar" in font:
+        font = instancer.instantiateVariableFont(font, {"wght": 400})
+    options = subset.Options()
+    options.layout_features = ["*"]
+    options.name_IDs = ["*"]
+    options.notdef_outline = True
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(text=used_text(lang))
+    subsetter.subset(font)
+    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / out_name
+    font.save(out)
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sc", type=Path, required=True, help="Noto Sans SC variable font")
+    parser.add_argument("--tc", type=Path, required=True, help="Noto Sans TC variable font")
+    args = parser.parse_args()
+    for key, source in (("sc", args.sc), ("tc", args.tc)):
+        lang, name = TARGETS[key]
+        out = build(source, lang, name)
+        print(f"{out.relative_to(GAME)}: {out.stat().st_size // 1024} KB for {lang}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -106,10 +106,22 @@ func guard_checks() -> void:
 				font_face.set_face_index(0, face)
 				has_thai = has_thai or font_face.has_char(0x0E1B)
 	if has_thai:
-		var thai: Array = game.device_fonts_for(font, SystemFont.new(), "ปล่อยไป")
+		var thai: Array = game.device_fonts_for(font, [] as Array[Font], "ปล่อยไป")
 		check(not thai.is_empty() and thai.all(func(f): return f is FontFile), "Thai text gets an explicit device font")
 	TranslationServer.set_locale("ja")
 	check(not game.translated_sample().is_empty(), "sample comes from the active translation")
+	# Bundled Chinese fonts cover every character of their translation (rerun
+	# tools/make_cjk_fonts.py after changing the Chinese text).
+	for pair in [["zh_Hans", "res://theme/fonts/NotoSansSC-UNFOLLOW.ttf"], ["zh_Hant", "res://theme/fonts/NotoSansTC-UNFOLLOW.ttf"]]:
+		TranslationServer.set_locale(pair[0])
+		var bundled := load(pair[1]) as Font
+		var sample: String = game.translated_sample()
+		var missing := ""
+		for i in sample.length():
+			var c := sample.unicode_at(i)
+			if c > 0x20 and not bundled.has_char(c):
+				missing += String.chr(c)
+		check(not sample.is_empty() and missing.is_empty(), "%s bundled font covers its text (missing: %s)" % [pair[0], missing])
 	TranslationServer.set_locale("en")
 	game.queue_free()
 	await process_frame

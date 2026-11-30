@@ -94,6 +94,14 @@ const CJK_FAMILIES := {
 	"zh": ["Heiti SC", "Hiragino Sans GB", "STHeiti", "Noto Sans CJK SC", "Noto Sans SC", "Droid Sans Fallback"],
 }
 
+## iOS gives Godot no readable Chinese font, so the game bundles Noto Sans SC/TC
+## (SIL OFL, theme/fonts/OFL.txt), cut down by tools/make_cjk_fonts.py to the
+## characters its Chinese text uses.
+const BUNDLED_CJK := {
+	"zh": "res://theme/fonts/NotoSansSC-UNFOLLOW.ttf",
+	"zh_Hant": "res://theme/fonts/NotoSansTC-UNFOLLOW.ttf",
+}
+
 static func cjk_key(locale: String) -> String:
 	if locale.begins_with("ja"):
 		return "ja"
@@ -115,9 +123,11 @@ func apply_script_fonts() -> void:
 	var cjk := SystemFont.new()
 	cjk.font_names = PackedStringArray(names)
 	var fallbacks: Array[Font] = [cjk]
+	if TranslationServer.get_locale().begins_with("zh") and BUNDLED_CJK.has(key):
+		fallbacks.push_front(load(BUNDLED_CJK[key]))
 	var english := TranslationServer.get_locale().begins_with("en")
 	if not english:
-		fallbacks.append_array(device_fonts_for(base, cjk, translated_sample()))
+		fallbacks.append_array(device_fonts_for(base, fallbacks, translated_sample()))
 	base.fallbacks = fallbacks
 	if not english and not renders(base, translated_sample()):
 		push_warning("No readable font for locale %s; showing English" % TranslationServer.get_locale())
@@ -126,12 +136,12 @@ func apply_script_fonts() -> void:
 ## Godot's automatic system-font fallback draws nothing on iOS, so load the
 ## device fonts that cover the player's text and attach them explicitly.
 ## Font collections (.ttc) hold several faces; keep the face with the letter.
-func device_fonts_for(base: Font, cjk: Font, text: String) -> Array[Font]:
+func device_fonts_for(base: Font, known: Array[Font], text: String) -> Array[Font]:
 	var found: Array[Font] = []
 	var tried := {}
 	for i in text.length():
 		var c := text.unicode_at(i)
-		if c <= 0x20 or base.has_char(c) or cjk.has_char(c) or found.any(func(f): return f.has_char(c)):
+		if c <= 0x20 or base.has_char(c) or known.any(func(f): return f.has_char(c)) or found.any(func(f): return f.has_char(c)):
 			continue
 		for path in OS.get_system_font_path_for_text("sans-serif", String.chr(c)):
 			if path.get_file().begins_with("LastResort") or tried.has(path):
