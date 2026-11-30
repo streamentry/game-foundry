@@ -9,12 +9,12 @@ Open `games/attention-span/project.godot` in Godot 4.7.2 and press F5, or from t
 ```bash
 G=/path/to/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/attention-span --editor --import --quit
-for t in test_rules test_progress test_scene test_safe_area test_sim test_greedy_sim test_glyphs test_touch test_access test_fit; do
+for t in test_rules test_progress test_scene test_safe_area test_sim test_greedy_sim test_glyphs test_touch test_access test_fit test_palette test_features test_undo_fuzz; do
   $G --headless --path games/attention-span --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
 
-Each file exits 0 when every check passes. Output lines: `Rules:`, `Progress:`, `Scene:`, `safe area checks=`, `Sim:` (with the per-pace medians), `GreedySim:` (with the greedy and random medians), `Glyphs:` (with the glyph set checked), `Touch:`, `Access:`, `Fit:`.
+Each file exits 0 when every check passes. Output lines: `Rules:`, `Progress:`, `Scene:`, `safe area checks=`, `Sim:` (with the per-pace medians), `GreedySim:` (with the greedy and random medians), `Glyphs:` (with the glyph set checked), `Touch:`, `Access:`, `Fit:`, `Palette:`, `Features:`, `UndoFuzz:` (with the number of undo steps checked).
 
 | File | What it checks |
 | --- | --- |
@@ -26,6 +26,9 @@ Each file exits 0 when every check passes. Output lines: `Rules:`, `Progress:`, 
 | `tests/test_greedy_sim.gd` | Measurement only: 200 seeds per pace under a greedy and a random policy |
 | `tests/test_glyphs.gd` | Every displayed character exists in the bundled fallback font (no system fallback) |
 | `tests/test_touch.gd` | Real touch and emulated-mouse swipes move the board and never reach the page; a drag from outside does not move it; autoplay is inert without `QA_AUTOPLAY` |
+| `tests/test_palette.gd` | Every text pair in the standard palette is at least 4.5:1 and in the high-contrast palette at least 7:1; edges and the pause outline at least 3:1 |
+| `tests/test_features.gd` | The reset notice shows once after an unreadable save; Today's board is the seeded board for the date and survives a restart of the same date; the High contrast switch swaps the palette, rebuilds the screen and saves |
+| `tests/test_undo_fuzz.gd` | Checklist G4: 50 seeded games through the real scene, about 1,100 undo steps; every undo restores the exact earlier state and leaves a valid one; a no-op swipe adds no undo step |
 | `tests/test_fit.gd` | Every tile line at 100/125/150% text is measured with `Font.get_string_size` and fits its label with at least 6 px spare; cells keep their width; tile text is at least 16 px |
 | `tests/test_access.gd` | Every visible control has a spoken name; every cell names its row, column and state; reduce motion; text size rebuilds the screen without losing the run |
 
@@ -66,7 +69,10 @@ Greedy is a measurement, not a player. Its look-ahead sees the seeded spawn, so 
 
 - Swipe (40 px minimum), four labelled arrow buttons (Left, Up, Down, Right), or arrow keys and W A S D.
 - Text size 100%, 125%, 150% (saved). Layout wraps at larger sizes and scrolls rather than clipping.
+- High contrast (saved, off by default): black text, darker tile edges, a darker focus-7 fill. Shapes and names are unchanged.
 - Reduce motion stops the cell pulse. Nothing else moves on its own.
+- Today's board: the Restart dialog offers "Today's board" beside "New run", and the run-over panel has the same button. Everyone gets the same board on the same local date. No timer, no streak.
+- An unreadable save starts fresh with one calm sentence in the status line.
 - Tiles show a drawn shape, the name and the tier number. Paused tiles have a heavy outline and the word "paused". Doomscroll has a cross and the words "dead block".
 - Spoken names: "Row 2, column 3: Clip, tier 1, rots in 3 moves, paused by focus", "Row 1, column 1: Doomscroll, blocked", "Row 1, column 2: empty".
 
@@ -96,4 +102,4 @@ Greedy is a measurement, not a player. Its look-ahead sees the seeded spawn, so 
 
 ## Persistence
 
-`user://attention-span_v1.json`: best score, pace, reduce-motion, text size and the current run. Atomic temp-and-rename write. Any invalid or tampered run or setting resets to a fresh document; a save without a text size loads at 100%.
+`user://attention-span_v1.json`: best score, pace, reduce-motion, high-contrast, text size and the current run. Atomic temp-and-rename write. Any invalid or tampered run or setting resets to a fresh document; a save without a text size loads at 100%.

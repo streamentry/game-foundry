@@ -60,6 +60,8 @@ func _initialize() -> void:
 	_test_spawn_odds()
 	_test_gentle_vs_standard()
 	_test_validation()
+	_test_daily_seed()
+	_test_newly_paused()
 	print("Rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -300,3 +302,32 @@ func _test_validation() -> void:
 	broken = s.duplicate(true)
 	broken["pace"] = "hard"
 	expect(not Rules.valid_state(broken), "unknown pace is invalid")
+
+
+func _test_daily_seed() -> void:
+	var a: int = Rules.daily_seed(2026, 11, 30)
+	expect(a == Rules.daily_seed(2026, 11, 30), "the daily seed is stable for a date")
+	expect(a != Rules.daily_seed(2026, 12, 1), "the next day gives a different seed")
+	expect(a != Rules.daily_seed(2025, 11, 30), "the same month and day in another year gives a different seed")
+	expect(a >= 0 and a <= 0xFFFFFFFF, "the daily seed fits 32 bits")
+	var one: String = json(Rules.new_game(a, {"pace": "gentle"}))
+	expect(one == json(Rules.new_game(Rules.daily_seed(2026, 11, 30), {"pace": "gentle"})), "the same date gives the same board")
+	var days: Dictionary = {}
+	for d in range(1, 29):
+		days[Rules.daily_seed(2026, 2, d)] = true
+	expect(days.size() == 28, "consecutive days in one month give 28 different seeds")
+
+
+func _test_newly_paused() -> void:
+	# Focus at index 5 pauses the noise tiles beside it (1, 4, 6, 9 are neighbours of 5).
+	var before: Array = board_from({1: tile(1, 4), 4: tile(2, 4), 6: tile(3, 4), 9: tile(1, 4)})
+	var after: Array = before.duplicate()
+	after[5] = tile(5)
+	var fresh: Array = Rules.newly_paused(before, after)
+	fresh.sort()
+	expect(fresh == [1, 4, 6, 9], "a new focus tile reports the four noise neighbours it pauses")
+	expect(Rules.newly_paused(after, after).is_empty(), "nothing is newly paused when the board is unchanged")
+	expect(Rules.newly_paused(after, after).is_empty() and Rules.aura_cells(after).size() == 4, "noise already paused is not reported again")
+	var partial: Array = Rules.newly_paused(board_from({}), board_from({1: tile(1, 4), 5: tile(5), 6: tile(3, 4)}))
+	partial.sort()
+	expect(partial == [1, 6], "a board with only some neighbours reports only the noise it pauses")

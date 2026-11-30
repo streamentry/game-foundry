@@ -23,12 +23,9 @@ const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 const ARROW_WORDS: Dictionary = {"left": "Left", "up": "Up", "down": "Down", "right": "Right"}
 const KEY_MOVES: Dictionary = {KEY_LEFT: "left", KEY_A: "left", KEY_RIGHT: "right",
 	KEY_D: "right", KEY_UP: "up", KEY_W: "up", KEY_DOWN: "down", KEY_S: "down"}
-const BG: Color = Color("#F4F1E9")
-const SURFACE: Color = Color("#E6E0D2")
-const SURFACE_ALT: Color = Color("#D8D1C0")
-const INK: Color = Color("#1F2933")
-const ACCENT: Color = Color("#0F5E58")
-const WHITE: Color = Color("#FFFFFF")
+const Palette = preload("res://scripts/palette.gd")
+const RESET_NOTICE: String = "Saved progress could not be read, so this device starts fresh. Your best score was reset."
+const DAILY_NOTICE: String = "Today's board is the same for everyone on this date."
 const HOW_TO: String = "Slide every tile with a swipe, an arrow button, or the arrow keys / W A S D. " \
 	+ "Two equal noise tiles (Clip, Meme, Hot Take) merge into the next tier. " \
 	+ "Noise counts down each move that changes the board. A tile that reaches zero rots into " \
@@ -46,6 +43,11 @@ var doc: Dictionary = {}
 var best: int = 0
 var pace: String = Rules.DEFAULT_PACE
 var reduced_motion: bool = false
+var high_contrast: bool = false
+## Palette in use, from palette.gd. Re-read whenever high_contrast changes.
+var pal: Dictionary = Palette.for_mode(false)
+## One calm sentence shown in the status line until the next move, undo or new run.
+var notice: String = ""
 var text_scale: float = 1.0
 var pending_pace: String = Rules.DEFAULT_PACE
 var cursor: int = 0
@@ -67,6 +69,7 @@ var text_option: OptionButton
 var reduce_check: CheckButton
 var how_panel: PanelContainer
 var restart_dialog: ConfirmationDialog
+var contrast_check: CheckButton
 var pace_dialog: ConfirmationDialog
 var arrow_buttons: Array = []
 var drag_from: Vector2 = Vector2.ZERO
@@ -154,10 +157,15 @@ static func _with_mouse(touch_events: Array, start: Vector2, end: Vector2) -> Ar
 
 
 func _ready() -> void:
-	doc = Progress.load_saved()
+	var loaded: Dictionary = Progress.load_result()
+	doc = loaded["doc"]
 	best = int(doc["best"])
 	pace = str(doc["pace"])
 	reduced_motion = bool(doc["reduced_motion"])
+	high_contrast = bool(doc["high_contrast"])
+	pal = Palette.for_mode(high_contrast)
+	if bool(loaded["reset"]):
+		notice = RESET_NOTICE
 	text_scale = float(doc["text_scale"])
 	var saved: Variant = doc["game"]
 	state = _new_run_state(pace) if saved == null else saved
@@ -184,12 +192,12 @@ func _px(base: int) -> int:
 	return roundi(base * text_scale)
 
 
-func _label(value: String, px: int = 16, color: Color = INK) -> Label:
+func _label(value: String, px: int = 16, color: Variant = null) -> Label:
 	var item := Label.new()
 	item.text = value
 	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	item.add_theme_font_size_override("font_size", _px(px))
-	item.add_theme_color_override("font_color", color)
+	item.add_theme_color_override("font_color", pal["ink"] if color == null else color)
 	return item
 
 
@@ -199,7 +207,7 @@ func _button(title: String, cb: Callable, primary: bool = false, spoken: String 
 	button.accessibility_name = spoken if spoken != "" else title
 	button.custom_minimum_size = Vector2(ACTION_WIDTH, 54)
 	button.add_theme_font_size_override("font_size", _px(17))
-	_style_button(button, ACCENT if primary else SURFACE_ALT, WHITE if primary else INK)
+	_style_button(button, pal["accent"] if primary else pal["surface_alt"], pal["accent_ink"] if primary else pal["ink"])
 	button.pressed.connect(cb)
 	return button
 
@@ -237,7 +245,7 @@ func _select(bg_color: Color, width: int = 0) -> OptionButton:
 	option.custom_minimum_size = Vector2(0, 48)
 	option.add_theme_font_size_override("font_size", _px(17))
 	option.get_popup().add_theme_font_size_override("font_size", _px(17))
-	_style_button(option, bg_color, INK)
+	_style_button(option, bg_color, pal["ink"])
 	return option
 
 
@@ -262,7 +270,7 @@ func _build_ui() -> void:
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(ui)
 	var background := ColorRect.new()
-	background.color = BG
+	background.color = pal["bg"]
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -280,7 +288,7 @@ func _build_ui() -> void:
 	page.add_child(column)
 	column.add_theme_constant_override("separation", 5)
 	column.add_child(_label("Attention Span", 28))
-	column.add_child(_label("Turn noise into lasting work.", 16, ACCENT))
+	column.add_child(_label("Turn noise into lasting work.", 16, pal["accent_text"]))
 	var stats := _row()
 	score_label = _label("", 16)
 	best_label = _label("", 16)
@@ -304,10 +312,15 @@ func _build_ui() -> void:
 	reduce_check.custom_minimum_size = Vector2(0, 48)
 	reduce_check.add_theme_font_size_override("font_size", _px(17))
 	for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		reduce_check.add_theme_color_override(mode, INK)
+		reduce_check.add_theme_color_override(mode, pal["ink"])
 	reduce_check.button_pressed = reduced_motion
 	reduce_check.toggled.connect(_on_reduce_toggled)
-	column.add_child(reduce_check)
+	contrast_check = _check("High contrast", high_contrast, _on_contrast_toggled)
+	## Both switches share one wrapping row, so the column stays inside the phone budget.
+	var switches := _row()
+	switches.add_child(reduce_check)
+	switches.add_child(contrast_check)
+	column.add_child(switches)
 	how_panel = _build_how_to()
 	column.add_child(how_panel)
 	_build_dialogs()
@@ -316,12 +329,13 @@ func _build_ui() -> void:
 func _build_board_frame() -> PanelContainer:
 	var frame := PanelContainer.new()
 	## Equal inner padding on all four sides, so no tile touches the frame edge.
-	frame.add_theme_stylebox_override("panel", _panel(SURFACE, 16, BOARD_PAD))
+	frame.add_theme_stylebox_override("panel", _panel(pal["surface"], 16, BOARD_PAD))
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	frame.gui_input.connect(_on_board_input)
 	board_view = BoardView.new()
 	board_view.font_scale = text_scale
+	board_view.set_palette(high_contrast)
 	board_view.build()
 	frame.add_child(board_view)
 	return frame
@@ -329,13 +343,14 @@ func _build_board_frame() -> PanelContainer:
 
 func _build_over_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel(SURFACE_ALT, 16))
+	panel.add_theme_stylebox_override("panel", _panel(pal["surface_alt"], 16))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	over_label = _label("", 17)
 	box.add_child(over_label)
 	box.add_child(_button("New run", _new_run_now, true, "Start a new run"))
+	box.add_child(_button("Today's board", _confirm_today, false, "Start today's board"))
 	panel.visible = false
 	return panel
 
@@ -349,7 +364,7 @@ func _build_arrow_row() -> HFlowContainer:
 		button.custom_minimum_size = Vector2(ARROW_WIDTH, 54)
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override("font_size", _px(17))
-		_style_button(button, SURFACE_ALT, INK)
+		_style_button(button, pal["surface_alt"], pal["ink"])
 		button.pressed.connect(_move.bind(dir))
 		row.add_child(button)
 		arrow_buttons.append(button)
@@ -362,18 +377,19 @@ func _build_action_row() -> HFlowContainer:
 	actions.add_child(undo_button)
 	actions.add_child(_button("Restart", _ask_restart, false, "Restart run"))
 	actions.add_child(_button("How to play", _toggle_how_to, false, "How to play"))
+
 	return actions
 
 
 func _build_settings_row() -> HFlowContainer:
 	var row := _row()
-	pace_option = _select(SURFACE_ALT)
+	pace_option = _select(pal["surface_alt"])
 	pace_option.accessibility_name = "Pace"
 	pace_option.add_item("Standard: 4 moves", 0)
 	pace_option.add_item("Gentle: 6 moves", 1)
 	pace_option.item_selected.connect(_on_pace_selected)
 	row.add_child(pace_option)
-	text_option = _select(SURFACE_ALT)
+	text_option = _select(pal["surface_alt"])
 	text_option.accessibility_name = "Text size"
 	text_option.add_item("Text 100%", 0)
 	text_option.add_item("Text 125%", 1)
@@ -385,7 +401,7 @@ func _build_settings_row() -> HFlowContainer:
 
 func _build_how_to() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel(SURFACE, 16))
+	panel.add_theme_stylebox_override("panel", _panel(pal["surface"], 16))
 	panel.add_child(_label(HOW_TO, 16))
 	panel.visible = false
 	return panel
@@ -394,9 +410,11 @@ func _build_how_to() -> PanelContainer:
 func _build_dialogs() -> void:
 	restart_dialog = ConfirmationDialog.new()
 	restart_dialog.title = "Start a new run?"
-	restart_dialog.dialog_text = "This run ends now. Your best score is kept."
+	restart_dialog.dialog_text = "This run ends now. Your best score is kept. Today's board is the same for everyone on this date."
 	restart_dialog.ok_button_text = "New run"
 	restart_dialog.confirmed.connect(_confirm_restart)
+	restart_dialog.add_button("Today's board", false, "today")
+	restart_dialog.custom_action.connect(_on_restart_action)
 	ui.add_child(restart_dialog)
 	pace_dialog = ConfirmationDialog.new()
 	pace_dialog.title = "Change pace?"
@@ -469,6 +487,7 @@ func _end_drag(at: Vector2) -> void:
 
 
 func _move(dir: String) -> void:
+	notice = ""
 	var before: Array = state["board"]
 	var result: Dictionary = Rules.apply_move(state, dir)
 	if not bool(result["changed"]):
@@ -482,6 +501,10 @@ func _move(dir: String) -> void:
 	for i in after.size():
 		if before[i] != after[i]:
 			changed.append(i)
+	## Noise a new focus tile has just paused gets the same pulse, so the rule is seen.
+	for i in Rules.newly_paused(before, after):
+		if not changed.has(i):
+			changed.append(i)
 	best = maxi(best, int(state["score"]))
 	_persist()
 	_render()
@@ -489,6 +512,7 @@ func _move(dir: String) -> void:
 
 
 func _undo() -> void:
+	notice = ""
 	if history.is_empty():
 		return
 	state = history.pop_back()
@@ -505,8 +529,27 @@ func _confirm_restart() -> void:
 
 
 func _new_run_now() -> void:
+	notice = ""
 	history.clear()
 	state = _new_run_state(pace)
+	_persist()
+	_render()
+
+
+## The extra button in the Restart dialog starts Today's board instead of a random run.
+func _on_restart_action(action: StringName) -> void:
+	if action == &"today":
+		restart_dialog.hide()
+		_confirm_today()
+
+
+## Today's board: the same seed for everyone on this local date. Reached from the Restart
+## dialog (which asks first) or from the run-over panel (nothing left to lose).
+func _confirm_today() -> void:
+	var today: Dictionary = Time.get_date_dict_from_system()
+	history.clear()
+	state = Rules.new_game(Rules.daily_seed(int(today["year"]), int(today["month"]), int(today["day"])), {"pace": pace})
+	notice = DAILY_NOTICE
 	_persist()
 	_render()
 
@@ -541,6 +584,26 @@ func _apply_text_scale(value: float) -> void:
 	_rebuild_ui()
 
 
+func _on_contrast_toggled(on: bool) -> void:
+	high_contrast = on
+	pal = Palette.for_mode(on)
+	_persist()
+	_rebuild_ui()
+
+
+func _check(title: String, on: bool, cb: Callable) -> CheckButton:
+	var check := CheckButton.new()
+	check.text = title
+	check.accessibility_name = title
+	check.custom_minimum_size = Vector2(0, 48)
+	check.add_theme_font_size_override("font_size", _px(17))
+	for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		check.add_theme_color_override(mode, pal["ink"])
+	check.button_pressed = on
+	check.toggled.connect(cb)
+	return check
+
+
 func _on_reduce_toggled(on: bool) -> void:
 	reduced_motion = on
 	board_view.reduced_motion = on
@@ -557,6 +620,8 @@ func _sync_pace_option() -> void:
 
 
 func _status_text(over: bool) -> String:
+	if notice != "":
+		return notice
 	if over:
 		return "No swipe changes the board. Undo or restart."
 	if not Rules.aura_cells(state["board"]).is_empty():
@@ -583,7 +648,7 @@ func _render() -> void:
 
 func _persist() -> void:
 	doc = {"version": Progress.VERSION, "best": best, "pace": pace,
-		"reduced_motion": reduced_motion, "text_scale": text_scale, "game": state}
+		"reduced_motion": reduced_motion, "high_contrast": high_contrast, "text_scale": text_scale, "game": state}
 	if not Progress.save(doc):
 		push_warning(TITLE + " failed to save local progress.")
 

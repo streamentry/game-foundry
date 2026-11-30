@@ -68,6 +68,24 @@ static func aura_cells(board: Array) -> Array:
 	return out
 
 
+## Noise tiles that became paused by a move: in the after-board's pause set but not
+## the before-board's. Used to pulse the neighbours a new focus tile has just paused.
+static func newly_paused(before: Array, after: Array) -> Array:
+	var was: Array = aura_cells(before)
+	var out: Array = []
+	for i in aura_cells(after):
+		if not was.has(i):
+			out.append(i)
+	return out
+
+
+## Today's board: one fixed seed per calendar date, the same for every device.
+## Pure arithmetic on the date, so tests can check it without the clock.
+static func daily_seed(year: int, month: int, day: int) -> int:
+	var key: int = year * 10000 + month * 100 + day
+	return (key * 2654435761) & MASK32
+
+
 static func new_game(seed_value: int, options: Dictionary = {}) -> Dictionary:
 	var pace: String = str(options.get("pace", DEFAULT_PACE))
 	if not PACES.has(pace):

@@ -13,21 +13,11 @@ const NAME_LINES: Array = [["Doom-", "scroll"], ["Clip"], ["Meme"], ["Hot", "Tak
 const THREAD_LINES: Array = ["no", "count-", "down"]
 const FOCUS_LINES: Array = ["pauses", "nearby"]
 const GAP: int = 4
-const INK: Color = Color("#1F2933")
-const INK_WHITE: Color = Color("#FFFFFF")
-const INK_MUTED: Color = Color("#4B5563")
-const AURA_EDGE: Color = Color("#9A4A07")
-const EDGE: Color = Color("#8A8170")
-const EMPTY_BG: Color = Color("#ECE7DB")
-const DOOM_BG: Color = Color("#BDB6A8")
-const DOOM_INK: Color = Color("#2F2A24")
-const THREAD_BG: Color = Color("#DCEBE6")
-const NOISE_BG: Array = [Color("#FBF1D2"), Color("#F7DCC4"), Color("#F1C7C0")]
-## Focus tiers 5 to 8 (index tier - 5). Ink flips to white where the fill is dark.
-const FOCUS_BG: Array = [Color("#9FD3C6"), Color("#5FA89A"), Color("#2A7568"), Color("#0F5E58")]
-const FOCUS_INK: Array = [INK, INK, INK_WHITE, INK_WHITE]
+## Colour tokens come from palette.gd; set_palette() switches to high contrast.
+const Palette = preload("res://scripts/palette.gd")
 
 var cells: Array = []
+var palette: Dictionary = Palette.for_mode(false)
 var reduced_motion: bool = false
 ## Text scale from the Text size control (1.0, 1.25 or 1.5). Set before build().
 var font_scale: float = 1.0
@@ -113,6 +103,11 @@ func build() -> void:
 		cell.add_child(box)
 		add_child(cell)
 		cells.append(cell)
+
+
+## Switches between the standard and high-contrast palettes. The caller re-renders.
+func set_palette(high_contrast: bool) -> void:
+	palette = Palette.for_mode(high_contrast)
 
 
 func show_board(board: Array, pace: String) -> void:
@@ -221,34 +216,34 @@ func _paint(cell: PanelContainer, value: Variant, pace: String, aura: bool, inde
 		child.queue_free()
 	cell.accessibility_name = cell_name(index, value, pace, aura)
 	if value == null:
-		cell.add_theme_stylebox_override("panel", _box_style(EMPTY_BG, EMPTY_BG, 1))
-		_add_lines(box, ["empty"], INK_MUTED)
+		cell.add_theme_stylebox_override("panel", _box_style(palette["empty"], palette["empty"], 1))
+		_add_lines(box, ["empty"], palette["ink_muted"])
 		return
 	var tile: Dictionary = value
 	var kind: String = str(tile["kind"])
 	var tier: int = int(tile["tier"])
 	if kind == "doom":
-		cell.add_theme_stylebox_override("panel", _box_style(DOOM_BG, EDGE, 2))
-		_add_lines(box, NAME_LINES[0], DOOM_INK)
+		cell.add_theme_stylebox_override("panel", _box_style(palette["doom"], palette["edge"], 2))
+		_add_lines(box, NAME_LINES[0], palette["doom_ink"])
 		var dead := HBoxContainer.new()
 		dead.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dead.add_theme_constant_override("separation", 6)
-		dead.add_child(_mark(0, DOOM_INK))
-		dead.add_child(_row_label("dead", DOOM_INK))
+		dead.add_child(_mark(0, palette["doom_ink"]))
+		dead.add_child(_row_label("dead", palette["doom_ink"]))
 		box.add_child(dead)
-		_add_lines(box, ["block"], DOOM_INK)
+		_add_lines(box, ["block"], palette["doom_ink"])
 		return
-	var ink: Color = INK
-	var bg: Color = THREAD_BG
-	var edge: Color = EDGE
-	var width: int = 1
+	var ink: Color = palette["ink"]
+	var bg: Color = palette["thread"]
+	var edge: Color = palette["edge"]
+	var width: int = palette["edge_width"]
 	if tier <= Rules.NOISE_MAX:
-		bg = NOISE_BG[tier - 1]
+		bg = palette["noise"][tier - 1]
 	elif tier >= Rules.FOCUS_MIN:
-		bg = FOCUS_BG[tier - Rules.FOCUS_MIN]
-		ink = FOCUS_INK[tier - Rules.FOCUS_MIN]
+		bg = palette["focus"][tier - Rules.FOCUS_MIN]
+		ink = palette["focus_ink"][tier - Rules.FOCUS_MIN]
 	if aura and tier <= Rules.NOISE_MAX:
-		edge = AURA_EDGE
+		edge = palette["aura"]
 		width = 4
 	cell.add_theme_stylebox_override("panel", _box_style(bg, edge, width))
 	_add_lines(box, NAME_LINES[tier], ink)

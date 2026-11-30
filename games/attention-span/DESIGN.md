@@ -55,6 +55,8 @@ A quiet merge puzzle about the difference between noise that rots and work that 
 | `accent` on `bg` (kicker) | 6.74 : 1 | ≥ 4.5 pass |
 | `aura` on `surface` (outline) | 4.75 : 1 | ≥ 3 : 1 non-text pass |
 
+**High-contrast palette (saved switch, "High contrast", default off).** Source of truth: `scripts/palette.gd`; `tests/test_palette.gd` recomputes every pair. Text is pure black (`#000000`) on every pale fill, 18.6:1 on `bg` and 7.55:1 on `focus_6`. The focus-7 fill darkens to `#1F5B53` so white text reaches 7.84:1; `focus_8` stays `#0F5E58` at 7.60:1. Secondary "muted" text is `#1F2933` (11.2:1 on `surface`). The kicker uses `accent_text` `#0B4F4A` (8.3:1 on `bg`, 7.15:1 on `surface`). Tile edges go to 2 px `#4A4336` (7.4:1 on `bg`). Pause outline is `#7A3E06`. Only colour changes; shapes, names and sizes are identical.
+
 **State is never colour-only.** Tile identity uses a drawn shape + name + tier number. Shapes are drawn, not typed (`board_view.gd` `TierMark`): square, diamond, triangle, ring, two bars, book, three bars, sun; a cross for Doomscroll. No displayed character depends on the font (`tests/test_glyphs.gd`). Countdown uses drawn pips and the number. Focus uses a heavy outline and the word *paused*. Doomscroll is a grey block with the words "Doomscroll" and "dead block".
 
 ## 3. Typography scale
@@ -91,7 +93,10 @@ Godot default face (the fallback font, Open Sans). Every text line is at least 1
 - **Empty square:** `empty` fill, "empty".
 - **Arrow buttons:** `surface_alt` fill, word labels (Left, Up, Down, Right), focus ring off so arrow keys reach the board.
 - **Secondary buttons (Undo, Restart, How to play):** `surface_alt`, 1 px `edge`, 3 px amber focus ring.
+- **Today's board:** a third choice in the Restart dialog ("Today's board", beside "New run"), and a button on the run-over panel under "New run". The board is seeded from the local calendar date, so it is the same for everyone on that date. It has no timer and no streak. The dialog keeps "New run" as its confirm button.
+- **Switches row:** "Reduce motion" and "High contrast" share one wrapping row (48 px tall each). Splitting them into two rows pushed the 375 × 812 portrait layout past its safe height, so they stay together.
 - **Primary button (New run):** `accent` fill, `accent_ink` text.
+- **Status line notice:** one calm sentence in the status line. It shows when a saved file could not be read (see §8), and for Today's board. The next move, undo or new run clears it.
 - **Dialogs:** Godot `ConfirmationDialog` for restart and pace change.
 
 ## 6. States
@@ -99,6 +104,8 @@ Godot default face (the fallback font, Open Sans). Every text line is at least 1
 - **Idle:** the board at rest.
 - **Changed cells:** cells that changed on the last move scale 1.07 → 1 over 160 ms.
 - **No-op swipe:** status line says "That swipe changes nothing." The board does not change and nothing spawns.
+- **Newly paused noise:** when a move creates a focus tile, the noise tiles it newly pauses pulse like changed cells, so the pause is seen happening. Already-paused tiles do not pulse again.
+- **Unreadable save:** the game starts fresh and the status line says: "Saved progress could not be read, so this device starts fresh. Your best score was reset." A missing save is a first launch and shows nothing. The fresh save is written back at launch, so the notice does not repeat on the next launch.
 - **Game over:** the run-over panel appears under the board; arrow buttons disable. Undo still works.
 - **Focus present:** status line explains the pause.
 
@@ -106,13 +113,13 @@ Godot default face (the fallback font, Open Sans). Every text line is at least 1
 
 | Name | Trigger | Duration | Easing | Property |
 | --- | --- | --- | --- | --- |
-| pulse | cell changed by a move | 160 ms | BACK out | `scale` 1.07 → 1 |
+| pulse | cell changed by a move, or noise newly paused by a focus tile | 160 ms | BACK out | `scale` 1.07 → 1 |
 
 Only one motion. Reduce motion turns it off completely. No timers drive play; the countdown is in moves, not seconds.
 
 ## 8. Reduced motion
 
-The switch is saved in `user://attention-span_v1.json` as `reduced_motion`. When on, no tween runs on the board and the state changes instantly.
+The switch is saved in `user://attention-span_v1.json` as `reduced_motion`. When on, no tween runs on the board and the state changes instantly. High contrast is saved as `high_contrast` (missing or non-boolean loads as off). Changing it rebuilds the screen at once.
 
 ## 9. Sound, haptics, icon and screenshots
 
@@ -134,6 +141,6 @@ The switch is saved in `user://attention-span_v1.json` as `reduced_motion`. When
 1. A swipe that changes the board moves tiles, decrements only eligible countdowns, rots zeros to Doomscroll and spawns one tile.
 2. A swipe that changes nothing leaves the state identical.
 3. Focus tiles pause the neighbours and clear Doomscroll beside them on creation.
-4. Headless tests pass: `test_rules`, `test_progress`, `test_scene`, `test_safe_area`, `test_sim`, `test_greedy_sim`, `test_glyphs`, `test_touch`, `test_access`.
+4. Headless tests pass: `test_rules`, `test_progress`, `test_scene`, `test_safe_area`, `test_sim`, `test_greedy_sim`, `test_glyphs`, `test_touch`, `test_access`, `test_fit`, `test_palette`, `test_features`, `test_undo_fuzz`.
 5. Layout holds at every size in `tools/qa_capture.gd` with `issues=0` (100% text); 150% text scrolls (allowed) with no horizontal overflow.
 6. Still to do on real devices: touch swipe feel, Dynamic Island safe-area inset, 150% text.

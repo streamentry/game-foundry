@@ -35,7 +35,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | G1 | SHIP | Pass | DESIGN.md §1 signature interaction; docs/screenshots/w414_port_t100.png shows the loop on screen |
 | G2 | SHIP | Pass | tests/test_rules.gd (75 checks), tests/test_sim.gd (400 seeded games, every state valid), tests/test_greedy_sim.gd |
 | G3 | SHIP | N/A | Random spawns, no fixed answer: there is no solution to prove |
-| G4 | SHIP | Pass | tests/test_scene.gd: Undo restores the whole state incl. PRNG; Restart asks first. Note: the 1,000x undo fuzz is not written yet |
+| G4 | SHIP | Pass | tests/test_scene.gd: Undo restores the whole state incl. PRNG; Restart asks first. tests/test_undo_fuzz.gd (2026-11-30): 50 seeded games through the real scene, 1,094 undo steps, every undo restores the exact earlier state, 0 failures |
 | G5 | SHIP | N/A | Nothing is graded against an answer |
 | G6 | HIT | Fail | One fixed ruleset; no new mechanics after launch (DESIGN.md §3.9 of the ideas doc) |
 | G7 | HIT | Unknown | Unknown — pending: not measured (session length). Resume is tested: tests/test_scene.gd "relaunch restores the run exactly" |
@@ -73,7 +73,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | F2 | SHIP | Pass | By inspection: scripts/main.gd _move applies the move synchronously; board_view.gd pulse is cosmetic and never gates input. No test taps during the pulse |
 | F3 | SHIP | Pass | tests/test_access.gd: reduce motion stops the pulse; the normal path starts it |
 | F4 | SHIP | Pass | tests/test_access.gd: the pulse ends at exactly Vector2.ONE after 0.4 s |
-| F5 | HIT | Unknown | Unknown — pending: not measured (one feedback only; no solve moment to rank) |
+| F5 | HIT | Unknown | Unknown — pending: not measured. The 2026-11-30 run added a second feedback: noise newly paused by a focus tile pulses (scripts/main.gd _move, Rules.newly_paused in tests/test_rules.gd) |
 | F6 | HIT | Pass | scripts/board_view.gd pulse uses TRANS_BACK / EASE_OUT, no linear snaps |
 
 ## 7. Art and visual identity
@@ -97,7 +97,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | U4 | SHIP | Pass | tools/contrast.py (figures in DESIGN.md §2); all text pairs >= 4.5:1, outline 4.75:1 >= 3:1 |
 | U5 | SHIP | Pass | tools/qa_capture.gd: 320x568, 375x812, 414x896, 768x1024, 1024x1366, portrait and landscape at 100% and 150%: issues=0 at 100%; 150% scrolls (QA_INFO) with no horizontal overflow. 375x667 has the same aspect as 320x568 |
 | U6 | SHIP | Pass | One screen; Undo, Restart and How to play always visible; progress saved after every move (scripts/main.gd _persist). Click-path review by reading the code |
-| U7 | HIT | Fail | Text size, Pace and Reduce motion are on the game screen. No contrast option; there is no sound or haptics setting to reach |
+| U7 | HIT | Pass | Text size, Pace, Reduce motion and High contrast are on the game screen (scripts/main.gd `_build_ui`); tests/test_features.gd checks the switch rebuilds and saves. No sound or haptics setting exists to reach |
 | U8 | HIT | Unknown | Unknown — pending: not measured (no readability score; copy reviewed by the author only) |
 
 ## 9. Accessibility (adults 40+)
@@ -107,7 +107,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | X1 | SHIP | Pass | Tiles use a drawn shape plus name and tier number (scripts/board_view.gd TierMark); paused tiles have a 4 px outline and the word "paused"; tests/test_glyphs.gd |
 | X2 | SHIP | Pass | Swipe, four arrow buttons and arrow/WASD keys: tests/test_scene.gd, tests/test_touch.gd |
 | X3 | SHIP | Unknown | Unknown — pending: not measured with VoiceOver and TalkBack. Names are tested: tests/test_access.gd (every visible control, every cell, state words) |
-| X4 | HIT | Fail | Text size (100/125/150%) and Reduce motion exist; no high-contrast option (target 7:1) |
+| X4 | HIT | Pass | High-contrast palette (scripts/palette.gd): every text pair at least 7:1, recomputed in tests/test_palette.gd (61 checks). Text size (100/125/150%) and Reduce motion also exist |
 | X5 | HIT | Unknown | Unknown — pending: needs adults 40+ (40–49, 50–64, 65+) |
 
 ## 10. Audio and haptics
@@ -122,9 +122,9 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | Save is atomic and tamper-safe (tests/test_progress.gd, 35+ checks, incl. text size). A corrupted save resets silently: no message is shown |
+| P1 | SHIP | Pass | Save is atomic and tamper-safe (tests/test_progress.gd, incl. text size and high contrast). An unreadable save now shows one calm notice in the status line (Progress.load_result, tests/test_features.gd); a missing save shows nothing |
 | P2 | HIT | N/A | Endless mode: the best score is the only progress marker |
-| P3 | HIT | Fail | No daily mode |
+| P3 | HIT | Pass | Today's board: one seed per local date (Rules.daily_seed, tests/test_rules.gd); starting it asks first from the Restart dialog and is offered on the run-over panel (tests/test_features.gd). Return value is unmeasured (see section 19) |
 | P4 | HIT | N/A | Endless mode: no milestones |
 | P5 | SHIP | Pass | No timers, streaks, urgency or loot in scripts/main.gd copy or logic |
 
@@ -184,7 +184,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Pass | No analytics SDK, no in-app tracking (grep of scripts/, README) |
-| E2 | HIT | Fail | No event list: the prototype has no analytics by design |
+| E2 | HIT | Fail | No event list: the prototype has no analytics by design (unchanged in the 2026-11-30 run) |
 | E3 | HIT | Unknown | Retention targets not written in docs/research/decision-log.md yet |
 
 ## 18. Playtest evidence
@@ -218,5 +218,5 @@ Not measured: no build has launched. Targets come from the master checklist and 
 
 ## Count
 
-Of the 99 checklist IDs: 27 Pass, 7 Fail, 38 Unknown, 27 N/A.
+Of the 99 checklist IDs: 31 Pass, 3 Fail, 38 Unknown, 27 N/A. (Recounted 2026-11-30.)
 
