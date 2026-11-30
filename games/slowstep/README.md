@@ -27,7 +27,7 @@ Steps are simulated by taps. The prototype does not request GPS, pedometer, moti
 
 ## Layout
 
-- Portrait: header, painting, message, progress, Step, then walk options.
+- Portrait: header, painting, Step, progress, message, then walk options. The painting has a fixed share of the screen height, so Step never moves during a walk.
 - Landscape: painting on the left, controls on the right in their own scroll area.
 - Overlays and scroll areas follow the Godot safe area (`scripts/safe_area.gd`). Tested at 320×568 through 1366×1024, at 100% and 150% text.
 
@@ -56,6 +56,7 @@ Each test prints a summary line such as `Slowstep rules: 57 checks, 0 failures` 
 - `test_scene.gd`: controls and their names, Step and the space bar, leaving the app (focus-out and pause notifications) smudging only during a walk, restart behind a confirm, length as a label during a walk, settings, Reduce motion, finishing a walk into the gallery, redraw, delete with confirmation, relaunch, and a touch drag over the painting that must not scroll the page.
 - `test_contrast.gd`: every text colour pair in `scripts/palette.gd` is at least 4.5:1.
 - `test_layout.gd`: ten viewports at 100% and 150% text, buttons at least 48 px and not overlapping, fonts at least 16 px, text not cut off.
+- `test_step_stable.gd`: Step keeps the same rectangle (to 1 px) from before the first step through the walk, the chooser hiding, prompts, pause and resume, at five viewports and 100% and 150% text; every tap is a click at the Step position seen before the walk.
 - `test_fold.gd`: the board and primary controls fit on the first screen at 100%, and the board stays at least 40% visible at 150%.
 
 ## Not validated

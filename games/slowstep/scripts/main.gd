@@ -13,6 +13,7 @@ const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 const Ui = preload("res://scripts/ui_kit.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const BoardScript = preload("res://scripts/board.gd")
+const OverlayFit = preload("res://scripts/overlay_fit.gd")
 
 const SIDE_MARGIN: int = 16
 const TOP_MARGIN: int = 12
@@ -24,8 +25,12 @@ const BUTTON_H: float = 52.0
 const STEP_MIN_H: float = 100.0
 const STEP_LANDSCAPE_H: float = 88.0
 const OVERLAY_MAX_W: float = 560.0
-const OVERLAY_MAX_H: float = 520.0
+const MIN_LAID_OUT_W: float = 100.0
 const BOARD_MIN_H: float = 150.0
+const BOARD_MAX_H: float = 520.0
+## Portrait painting height is a share of the screen, not of its content, so the
+## controls below it can change without moving Step.
+const BOARD_PORTRAIT_RATIO: float = 0.42
 const SIDE_COLUMN_W: float = 280.0
 const LENGTH_NAMES: Dictionary = {"short": "Short", "medium": "Medium", "long": "Long"}
 const PACE_NAMES: Dictionary = {"normal": "Normal", "slow": "Slow"}
@@ -38,6 +43,8 @@ var board = null
 var view_board = null
 var layout_root: BoxContainer
 var controls_col: VBoxContainer
+var walk_options: VBoxContainer
+var portrait_spacer: Control
 var controls_scroll: ScrollContainer
 var header: HFlowContainer
 var message_panel: PanelContainer
@@ -59,6 +66,8 @@ var scale_buttons: Dictionary = {}
 var motion_button: Button
 var overlay: PanelContainer
 var overlay_button: Button
+var overlay_scroll: ScrollContainer
+var overlay_body: Label
 var pages: Dictionary = {}
 var stack: Control
 var gallery_list: VBoxContainer
@@ -189,7 +198,11 @@ func _build_walk_page() -> void:
     step_button.add_to_group("primary")
     step_button.pressed.connect(_on_step_pressed)
     controls_col.add_child(step_button)
-    controls_col.add_child(_build_walk_options())
+    walk_options = _build_walk_options()
+    controls_col.add_child(walk_options)
+    portrait_spacer = Control.new()
+    portrait_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout_root.add_child(portrait_spacer)
 
 
 func _build_header() -> HFlowContainer:
@@ -367,17 +380,21 @@ func _build_overlay() -> void:
     var box := VBoxContainer.new()
     box.add_theme_constant_override("separation", SEPARATION)
     overlay.add_child(box)
-    box.add_child(Ui.label("How to play", TITLE, false))
-    var scroll := _scroll()
-    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    box.add_child(scroll)
-    var body := Ui.label(Copy.HOW_TO_PLAY, BODY)
-    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    scroll.add_child(body)
+    box.add_child(Ui.label("How to play", TITLE))
+    overlay_scroll = _scroll()
+    box.add_child(overlay_scroll)
+    overlay_body = Ui.label(Copy.HOW_TO_PLAY, BODY)
+    overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    overlay_body.resized.connect(_place_overlay)
+    overlay_scroll.add_child(overlay_body)
     overlay_button = Ui.button("Start walking", BODY, BUTTON_H)
     overlay_button.add_to_group("primary")
     overlay_button.pressed.connect(_dismiss_overlay)
     box.add_child(overlay_button)
+    # The card is fitted to its children; any child whose width or height settles later refits it.
+    overlay.resized.connect(_place_overlay)
+    for node in box.get_children():
+        node.resized.connect(_place_overlay)
 
 
 func _scroll() -> ScrollContainer:
@@ -413,7 +430,10 @@ func _relayout() -> void:
     var landscape: bool = size.x > size.y
     layout_root.vertical = not landscape
     controls_scroll.visible = landscape
+    portrait_spacer.visible = not landscape
     _place_overlay()
+    board.size_flags_vertical = Control.SIZE_EXPAND_FILL if landscape else Control.SIZE_FILL
+    board.custom_minimum_size.y = BOARD_MIN_H if landscape else clampf(size.y * BOARD_PORTRAIT_RATIO, BOARD_MIN_H, BOARD_MAX_H)
     if landscape:
         _place(board, layout_root, 0)
         _place(controls_scroll, layout_root, 1)
@@ -422,15 +442,18 @@ func _relayout() -> void:
         _place(step_button, controls_col, 1)
         _place(progress_row, controls_col, 2)
         _place(message_panel, controls_col, 3)
+        _place(walk_options, controls_col, 4)
         controls_col.custom_minimum_size.x = SIDE_COLUMN_W * minf(text_scale, 1.25)
         step_button.custom_minimum_size.y = STEP_LANDSCAPE_H * text_scale
     else:
         _place(header, layout_root, 0)
         _place(board, layout_root, 1)
         _place(controls_col, layout_root, 2)
-        _place(message_panel, controls_col, 0)
+        _place(portrait_spacer, layout_root, 3)
+        _place(step_button, controls_col, 0)
         _place(progress_row, controls_col, 1)
-        _place(step_button, controls_col, 2)
+        _place(message_panel, controls_col, 2)
+        _place(walk_options, controls_col, 3)
         step_button.custom_minimum_size.y = STEP_MIN_H * text_scale
         controls_col.custom_minimum_size.x = 0.0
     _sync_overlay()
@@ -438,16 +461,13 @@ func _relayout() -> void:
 
 ## Centred, at most 90% of the screen in each direction and never larger than the text needs.
 func _place_overlay() -> void:
-    var w: float = minf(size.x * 0.9, OVERLAY_MAX_W)
-    var h: float = minf(size.y * 0.9, OVERLAY_MAX_H)
+    if overlay == null:
+        return
     overlay.anchor_left = 0.5
     overlay.anchor_right = 0.5
     overlay.anchor_top = 0.5
     overlay.anchor_bottom = 0.5
-    overlay.offset_left = -w * 0.5
-    overlay.offset_right = w * 0.5
-    overlay.offset_top = -h * 0.5
-    overlay.offset_bottom = h * 0.5
+    OverlayFit.fit(size, overlay, overlay_scroll, overlay_body, OVERLAY_MAX_W)
 
 
 func _place(node: Node, parent: Node, index: int) -> void:
@@ -471,6 +491,7 @@ func _show_page(key: String) -> void:
 
 func _show_overlay() -> void:
     overlay.visible = true
+    _place_overlay()
     _sync_overlay()
 
 
@@ -650,6 +671,9 @@ func _refresh() -> void:
     progress_label.text = "%d of %d steps" % [int(state["steps"]), int(state["target"])]
     step_button.disabled = done
     step_button.text = "Walk finished" if done else "Step"
+    # During a walk the chooser and message keep their largest height: a shorter column
+    # would clamp a scrolled page and move Step.
+    _hold_heights(locked)
     length_row.visible = not locked
     for key in Rules.LENGTH_ORDER:
         (length_buttons[key] as Button).button_pressed = key == str(data["length"])
@@ -665,6 +689,19 @@ func _refresh() -> void:
     var hint: String = "" if done else Copy.hint_for(Rules.hint_stage(int(data["heavy_walks"])))
     hint_label.text = hint
     hint_label.visible = not hint.is_empty()
+
+
+## Records laid-out heights only once the layout has run: a label with near-zero width
+## reports a huge wrapped height, which must never be held.
+func _hold_heights(locked: bool) -> void:
+    if not locked:
+        walk_options.custom_minimum_size.y = 0.0
+        message_panel.custom_minimum_size.y = 0.0
+        return
+    if length_row.visible and walk_options.size.x > MIN_LAID_OUT_W:
+        walk_options.custom_minimum_size.y = walk_options.size.y
+    if message_panel.size.x > MIN_LAID_OUT_W:
+        message_panel.custom_minimum_size.y = maxf(message_panel.custom_minimum_size.y, message_panel.size.y)
 
 
 func _message_text(done: bool, started: bool) -> String:

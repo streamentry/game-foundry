@@ -157,22 +157,64 @@ func _run() -> void:
     expect(Rules.strokes(app.state).size() == 8, "play-state capture paints eight strokes")
     expect(Rules.clean_count(app.state) == 8, "every play-state capture step is clean (inside the cadence band)")
     expect(not app.overlay.visible and app.pages["walk"].visible, "play-state capture leaves the walk page with no overlay")
-    var before_restart: String = var_to_str(app.state)
+    var before_restart: String = var_to_str(_without_prompt(app.state))
     app.queue_free()
     vp.queue_free()
     await _frames(3)
     var made_again: Array = await _make_app(Vector2i(414, 896), 1.0)
     var vp2: SubViewport = made_again[0]
     var resumed = made_again[1]
-    expect(var_to_str(resumed.state) == before_restart, "a relaunch resumes the same walk")
+    # The on-screen prompt is transient and not saved, so it is left out of the comparison.
+    expect(var_to_str(_without_prompt(resumed.state)) == before_restart, "a relaunch resumes the same walk")
     resumed.queue_free()
     vp2.queue_free()
     await _frames(3)
 
+    await _overlay_check()
     await _touch_check()
     _wipe()
     print("Slowstep scene: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)
+
+
+## The first-run How to play card is sized to its text. At 100% text the card is well
+## under the screen and its button sits right under the text; at 150% on a small
+## phone the card stays inside the screen and the button is fully on screen.
+func _overlay_check() -> void:
+    var cases: Array = [
+        [Vector2i(390, 844), 1.0], [Vector2i(414, 896), 1.0], [Vector2i(320, 568), 1.5],
+    ]
+    for case in cases:
+        var size: Vector2i = case[0]
+        var scale: float = case[1]
+        var tag: String = "%dx%d @%d%%" % [size.x, size.y, int(scale * 100.0)]
+        var made: Array = await _make_app(size, scale)
+        var vp: SubViewport = made[0]
+        var app = made[1]
+        app._show_overlay()
+        await _frames(4)
+        var card: Rect2 = app.overlay.get_global_rect()
+        var text: Rect2 = app.overlay_body.get_global_rect()
+        var button: Rect2 = app.overlay_button.get_global_rect()
+        var screen := Vector2(size)
+        expect(app.overlay_button.is_in_group("primary"), "%s: How to play button is primary" % tag)
+        expect(button.position.y >= 0.0 and button.end.y <= screen.y, "%s: How to play button fully on screen" % tag)
+        if scale == 1.0:
+            expect(card.size.y < 0.7 * screen.y, "%s: card under 70%% of the screen (%.0f px)" % [tag, card.size.y])
+            expect(button.position.y - text.end.y <= 40.0 and button.position.y >= text.end.y,
+                "%s: button within 40 px under the text (gap %.0f px)" % [tag, button.position.y - text.end.y])
+        else:
+            expect(card.size.y <= 0.9 * screen.y + 0.5, "%s: card at most 90%% of the screen (%.0f px)" % [tag, card.size.y])
+            expect(card.position.y >= 0.0 and card.end.y <= screen.y, "%s: card on screen" % tag)
+        app.queue_free()
+        vp.queue_free()
+        await _frames(3)
+
+
+func _without_prompt(state: Dictionary) -> Dictionary:
+    var copy: Dictionary = state.duplicate()
+    copy["prompt"] = {}
+    return copy
 
 
 ## A touch drag over the painting must not scroll the page, and the board must receive it.
