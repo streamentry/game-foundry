@@ -159,7 +159,10 @@ func renders(font: Font, text: String) -> bool:
 			continue
 		if not font.fallbacks.any(func(f): return f.has_char(c)):
 			return false
-	return true
+	# Some fonts claim a letter but draw it with no width (Sinhala on iOS):
+	# real text averages well over 6 px per visible letter at 32 px.
+	var visible := text.replace(" ", "").replace("\n", "").length()
+	return visible == 0 or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x / visible > 6.0
 
 ## Every translated string, so the font check covers what the player will see.
 func translated_sample() -> String:

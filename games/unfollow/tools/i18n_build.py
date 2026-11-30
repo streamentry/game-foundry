@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
     tables = {lang: json.loads((UI / f"{lang}.json").read_text(encoding="utf-8")) for lang in langs}
     cols = ["en"] + langs
     with open(GAME / "i18n" / "strings.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["keys"] + [locale(c) for c in cols])
         for key in source:
             w.writerow([key, key] + [tables[lang][key] for lang in langs])
