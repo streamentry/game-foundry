@@ -360,9 +360,14 @@ static func _collide(state: Dictionary) -> void:
 			_bump(state, 1.0 if x >= bx else -1.0, mass)
 
 
+## Fluster one bump adds: the flat hit cost plus cargo mass, scaled by the stretch's bump_scale.
+static func bump_cost(state: Dictionary, mass: float) -> float:
+	return HIT_FLUSTER + FLUSTER_PER_MASS * mass * float(stretch(state)["bump_scale"])
+
+
 static func _bump(state: Dictionary, direction: float, mass: float) -> void:
 	state["vx"] = float(state["vx"]) + direction * IMPULSE_PER_MASS * mass
-	state["fluster"] = float(state["fluster"]) + HIT_FLUSTER + FLUSTER_PER_MASS * mass
+	state["fluster"] = float(state["fluster"]) + bump_cost(state, mass)
 	state["peak"] = maxf(float(state["peak"]), float(state["fluster"]))
 	state["lock"] = minf(LOCK_MAX, maxf(float(state["lock"]), LOCK_PER_MASS * mass))
 	state["bumped"] = BUMP_FLASH

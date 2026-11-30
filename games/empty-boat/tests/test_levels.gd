@@ -3,11 +3,21 @@ extends SceneTree
 ##   keep-everything loses, constant steering loses, and drifting (letting go when
 ##   calm) wins with all five pieces dropped. Slow's drifting margin is never below
 ##   Normal's, compared in whole Fluster points. The difficulty ramp rises by bucket.
+##   Opening (stretches 1 to 5): keep-everything survives at least 60% of the river on
+##   stretches 1 to 3 (Normal and Slow), no single bump adds more than 35 Fluster, and the
+##   keep-everything outcome at stretch 1 does not depend on the frame step (1/60 vs 1/10 s).
 
 const Policy = preload("res://tests/policy.gd")
 const Rules = preload("res://scripts/river_rules.gd")
 const Stretches = preload("res://scripts/stretches.gd")
 const BUCKET: int = 12
+const OPENING_COUNT: int = 5
+const OPENING_SURVIVE_COUNT: int = 3
+const OPENING_SURVIVE_MIN: float = 0.6
+const OPENING_BUMP_MAX: float = 35.0
+const FRAME_FINE: float = 1.0 / 60.0
+const FRAME_COARSE: float = 1.0 / 10.0
+const FRAME_TOLERANCE: float = 0.10
 
 var checks: int = 0
 var failures: int = 0
@@ -31,6 +41,8 @@ func _run() -> void:
 		_check_content(i)
 		_check_twist(i)
 	_check_ramp()
+	_check_opening()
+	_check_frame_size()
 	var seen: Dictionary = {}
 	for i in range(Stretches.COUNT):
 		var cfg: Dictionary = Stretches.config(i)
@@ -75,6 +87,37 @@ func _check_twist(index: int) -> void:
 		if pace == "normal":
 			ramp.append({"index": index, "hits": int(drift_state["hits"]), "margin": Rules.margin(drift_state)})
 	expect(margins["slow"] >= margins["normal"], "%s: drifter margin on Slow (%d) is not below Normal (%d)" % [label, int(margins["slow"]), int(margins["normal"])])
+
+
+## Opening stretches are survivable long enough to learn the drop rule, but keep-everything still loses.
+func _check_opening() -> void:
+	for i in range(OPENING_COUNT):
+		var label: String = "stretch %d" % (i + 1)
+		var fresh: Dictionary = Rules.new_run(i, "normal")
+		var full_bump: float = Rules.bump_cost(fresh, Rules.total_mass(fresh))
+		expect(full_bump <= OPENING_BUMP_MAX, "%s: a full-cargo bump adds at most %d Fluster (%.1f)" % [label, int(OPENING_BUMP_MAX), full_bump])
+		for pace in ["normal", "slow"]:
+			for policy in ["keep", "steady", "drifter"]:
+				var played: Dictionary = Policy.play(i, pace, policy)
+				expect(float(played["max_bump"]) <= OPENING_BUMP_MAX, "%s %s %s: no single bump adds more than %d Fluster (max %.1f)" % [label, pace, policy, int(OPENING_BUMP_MAX), float(played["max_bump"])])
+	for i in range(OPENING_SURVIVE_COUNT):
+		for pace in ["normal", "slow"]:
+			var keep: Dictionary = Policy.play(i, pace, "keep")["state"]
+			var fraction: float = Rules.progress_ratio(keep)
+			expect(Rules.is_over(keep) and not Rules.is_won(keep), "stretch %d %s: keep-everything still loses before the mouth" % [i + 1, pace])
+			expect(fraction >= OPENING_SURVIVE_MIN, "stretch %d %s: keep-everything survives at least 60%% of the river (%.2f)" % [i + 1, pace, fraction])
+
+
+## The simulator runs at low frame rates, so the same stretch and policy must give the same outcome at 1/60 and 1/10 s.
+func _check_frame_size() -> void:
+	for pace in ["normal", "slow"]:
+		var fine: Dictionary = Policy.play(0, pace, "keep", FRAME_FINE)["state"]
+		var coarse: Dictionary = Policy.play(0, pace, "keep", FRAME_COARSE)["state"]
+		var fine_fraction: float = Rules.progress_ratio(fine)
+		var coarse_fraction: float = Rules.progress_ratio(coarse)
+		print("frame check stretch 1 %s: 1/60 s %s at %.3f, 1/10 s %s at %.3f" % [pace, fine["status"], fine_fraction, coarse["status"], coarse_fraction])
+		expect(fine["status"] == coarse["status"] and Rules.is_over(fine), "stretch 1 %s: keep-everything loses at 1/60 s and at 1/10 s" % pace)
+		expect(absf(fine_fraction - coarse_fraction) <= FRAME_TOLERANCE * fine_fraction, "stretch 1 %s: survival is within 10%% at 1/60 s (%.3f) and 1/10 s (%.3f)" % [pace, fine_fraction, coarse_fraction])
 
 
 ## Average drifter bumps and margin per bucket of stretches. The last bucket must be harder than the first.
