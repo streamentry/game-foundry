@@ -10,21 +10,30 @@ A small tea-stall conversation game for adults aged 40 and older (primary audien
 - **Honest**: both kinds of reply are on screen at the same size and style, so the cost of a sharp line is felt, not hidden.
 - **Specific**: each guest has an original name, a role and a worry; no stock characters.
 
-## Palette
+## Design system
+
+- **Typeface:** Source Serif 4 (variable font, `fonts/SourceSerif4-Variable.ttf`), SIL Open Font License 1.1 (`fonts/OFL.txt`). Body text is regular weight; titles and buttons are bold (wght 700), set in `scripts/theme_builder.gd`.
+- **Palette:** soft rose paper with plum ink and a terracotta focus accent. Tokens live in `scripts/palette.gd`.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Paper | `#F6F0E4` | Page background. |
-| Ink | `#22203A` | All text and outlines. |
-| Card | `#FFFCF5` | Reply and action buttons; overlays. Hover `#EFE6D3`, pressed `#E3D6BD`. |
-| Muted ink | `#5B5770` on disabled `#E9E2D4` | Disabled buttons. |
-| Hint fill | `#F3DDBF` | The hint line only. |
-| Focus | `#A4561A` | Focus ring (3 px outside the 2 px ink edge). |
-| Counter | `#C9B79B` | Shape only; never carries text. |
-| Empty cell | `#D8CCB6` | Unfilled openness cell. |
-| Open cell | `#2E6F6A` | Filled openness cell. |
+| Paper | `#F5E8E6` | Page background (soft rose). |
+| Ink | `#2A1F3A` | All text and outlines (plum). |
+| Card | `#FDF7F6` | Reply and action buttons; panels. Hover `#F3E2DF`, pressed `#E9D2CE`. |
+| Muted ink | `#5E4E6E` on disabled `#E6D9D8` | Disabled buttons. |
+| Hint fill | `#F1D9D2` | The hint line only. |
+| Focus | `#A4561A` | Focus ring (3 px), the signature terracotta accent. |
+| Shadow | plum `#2A1F3A` at 18% | Soft drop shadow under cards and panels. |
+| Track | `#E5CDC9` | Scrollbar track. |
+| Counter | `#CDB4B1` | Shape only; never carries text. |
+| Empty cell | `#DCC3C0` | Unfilled openness cell. |
+| Open cell | `#5B4278` | Filled openness cell (plum). |
 | Storm cell | `#A4561A` | Far-left cell for a walk-out. |
-| Guest | `#4B4870` | Silhouette; mouth shape carries mood. |
+| Guest | `#6A5680` | Silhouette; mouth shape carries mood. |
+
+- **Shape language (PLACE-CARD):** cards and panels have an 8 px corner radius, a 1 px ink border, and a soft drop shadow (size 6, offset 0/3, plum at 18%). The focus ring is 3 px terracotta with no fill change. Touch targets stay at least 48 px.
+- **Icon:** `tools/make_icon.py` draws `icon.png` (1024 px), `icon_bg.png` and `icon_fg.png` on a deep plum field. The motif is a cream teacup on a saucer with two terracotta steam wisps. In the game, the cup is the reply-and-tea ritual, and the steam is the warm, slow pace of the stall. It has no text and no figures.
+- **Visual difference:** the only rose-and-plum game in the set: a place-card stall with a serif voice and a teacup mark.
 
 Every text pair is listed in `scripts/palette.gd` (`TEXT_PAIRS`) and must reach 4.5:1 (`tests/test_contrast.gd`).
 

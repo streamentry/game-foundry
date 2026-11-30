@@ -10,6 +10,14 @@ const MAX_POS := Vector2(600, 1090)
 const RUN_SECONDS := 60.0
 const CONVERSION_SECONDS := 0.6
 const RELEASE_RECOVERY := 2.0
+# Release rules compared in the M1 playtest (MECHANICS.md variants A/B/C).
+# A is the default; B and C are facilitator-only and never shown in player UI.
+const RULE_MANUAL := 0
+const RULE_ZONES := 1
+const RULE_AUTO := 2
+const ZONE_RADIUS := 170.0
+const AUTO_START_PRESSURE := 45.0
+const AUTO_INTERVAL := 0.45
 const DESTINATIONS: Array[Vector2] = [
 	Vector2(83, 410), Vector2(637, 390),
 	Vector2(82, 885), Vector2(638, 910)
@@ -35,6 +43,14 @@ var ended_early := false
 var homes := PackedInt32Array()
 var arrived := PackedInt32Array([0, 0, 0, 0])
 var settled := PackedByteArray()
+var release_rule := RULE_MANUAL
+var auto_clock := 0.0
+# Variant C: people who drifted off one by one, and whether a drift-off
+# episode is running (one episode counts as one release, like a Let go).
+var peels := 0
+var auto_episode := false
+# People still following when the walk ended; they are freed then (D004).
+var freed_at_end := 0
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
@@ -46,6 +62,10 @@ func reset(seed_value: int = 42) -> void:
 	settled.clear()
 	arrived = PackedInt32Array([0, 0, 0, 0])
 	recovery = 0.0
+	auto_clock = 0.0
+	peels = 0
+	auto_episode = false
+	freed_at_end = 0
 	ended_early = false
 	player = START
 	followers = 0
@@ -86,32 +106,78 @@ func finished() -> bool:
 	return ended_early or elapsed >= RUN_SECONDS
 
 func finish_walk() -> void:
+	if finished():
+		return
 	ended_early = true
+	_let_go_at_end()
+
+func _let_go_at_end() -> void:
+	# D004 (founder, 2026-11-30): when the walk ends, everyone still following
+	# goes their own way and is counted. It is not a Let go, so releases is unchanged.
+	for i in states.size():
+		if states[i] == FOLLOW:
+			_free(i)
+			freed_at_end += 1
+	followers = 0
+	pressure = 0.0
 
 func speed() -> float:
 	# A large crowd is leverage but makes walking harder.
 	return (145.0 if gentle else 195.0) * lerpf(1.0, 0.48, pressure / 100.0)
 
+func in_zone() -> bool:
+	for place in DESTINATIONS:
+		if player.distance_to(place) <= ZONE_RADIUS:
+			return true
+	return false
+
+func can_release() -> bool:
+	if followers == 0 or finished() or recovery > 0.0 or release_rule == RULE_AUTO:
+		return false
+	return release_rule != RULE_ZONES or in_zone()
+
+func _free(i: int) -> void:
+	states[i] = FREE
+	freed += 1
+	# Each person walks to a nearby ordinary place, rather than orbiting us.
+	var side := 0 if positions[i].x < 360.0 else 1
+	var section := 0 if positions[i].y < 640.0 else 2
+	homes[i] = side + section
+	var anchor := DESTINATIONS[homes[i]]
+	destinations[i] = anchor + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-55.0, 55.0))
+
 func release() -> int:
-	if followers == 0 or finished() or recovery > 0.0:
+	if not can_release():
 		return 0
 	var count := followers
 	for i in states.size():
-		if states[i] != FOLLOW:
-			continue
-		states[i] = FREE
-		freed += 1
-		# Each person walks to a nearby ordinary place, rather than orbiting us.
-		var side := 0 if positions[i].x < 360.0 else 1
-		var section := 0 if positions[i].y < 640.0 else 2
-		homes[i] = side + section
-		var anchor := DESTINATIONS[homes[i]]
-		destinations[i] = anchor + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-55.0, 55.0))
+		if states[i] == FOLLOW:
+			_free(i)
 	followers = 0
 	releases += 1
 	recovery = RELEASE_RECOVERY
 	pressure = 0.0
 	return count
+
+func _auto_release(dt: float) -> void:
+	# Variant C: once attention builds, people peel away one at a time.
+	if followers == 0 or pressure < AUTO_START_PRESSURE:
+		auto_clock = 0.0
+		auto_episode = false
+		return
+	auto_clock += dt
+	while auto_clock >= AUTO_INTERVAL and followers > 0:
+		auto_clock -= AUTO_INTERVAL
+		for i in states.size():
+			if states[i] == FOLLOW:
+				pressure -= pressure / float(followers)
+				_free(i)
+				followers -= 1
+				peels += 1
+				if not auto_episode:
+					auto_episode = true
+					releases += 1
+				break
 
 func _overload() -> void:
 	# Noise interrupts the temporary group, never people already freed.
@@ -174,6 +240,8 @@ func step(dt: float, direction: Vector2) -> void:
 						positions[i] = destinations[i]
 						settled[i] = 1
 						arrived[homes[i]] += 1
+	if release_rule == RULE_AUTO:
+		_auto_release(dt)
 	# The warning is long enough for a deliberate release, even at high density.
 	if followers > 0:
 		var gain := minf(9.0, float(followers) * 0.30)
@@ -187,3 +255,5 @@ func step(dt: float, direction: Vector2) -> void:
 	while spawn_clock >= interval:
 		spawn_clock -= interval
 		add_npc(Vector2(rng.randf_range(140.0, 580.0), 190.0 if rng.randf() < 0.5 else 1090.0))
+	if finished():
+		_let_go_at_end()

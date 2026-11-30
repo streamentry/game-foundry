@@ -6,6 +6,7 @@ signal cell_pressed(index: int)
 
 const Rules = preload("res://scripts/dust_rules.gd")
 const Palette = preload("res://scripts/palette.gd")
+const UiTheme = preload("res://scripts/ui_theme.gd")
 const GAP: float = 4.0
 const CAPTION_PX: float = 16.0
 const CAPTION_MIN_PX: float = 12.0
@@ -149,9 +150,7 @@ func _draw_square(rect: Rect2, square: Dictionary, fade: float) -> void:
 
 
 func _draw_caption(rect: Rect2, text: String) -> void:
-	var font: Font = get_theme_font("font")
-	if font == null:
-		return
+	var font: Font = UiTheme.body_font()
 	var limit: float = rect.size.x * 0.9
 	var px: float = caption_px
 	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(px)).x

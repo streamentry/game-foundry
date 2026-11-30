@@ -100,7 +100,7 @@ func _draw_calm(cfg: Dictionary, unit: float, base_y: float, dist: float) -> voi
 		return
 	draw_rect(band, Palette.CALM)
 	if band.size.y > 40.0:
-		draw_string(ThemeDB.fallback_font, Vector2(BANK_WIDTH + 12.0, band.position.y + 24.0),
+		draw_string(Palette.body_font(), Vector2(BANK_WIDTH + 12.0, band.position.y + 24.0),
 			"Calm water", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, Palette.PAPER)
 
 
@@ -145,7 +145,7 @@ func _draw_mouth(unit: float, base_y: float, dist: float) -> void:
 		return
 	var edge: Vector2 = Rules.bank_at(state, length)
 	draw_line(Vector2(edge.x * unit, y), Vector2(edge.y * unit, y), Palette.WARN, 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(edge.x * unit + 6.0, y - 6.0),
+	draw_string(Palette.body_font(), Vector2(edge.x * unit + 6.0, y - 6.0),
 		"River mouth", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, Palette.PAPER)
 
 

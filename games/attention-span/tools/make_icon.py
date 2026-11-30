@@ -70,7 +70,7 @@ def composed() -> Image.Image:
 
 
 def main() -> None:
-    composed().save(PROJECT / "icon.png", "PNG", optimize=True)
+    composed().convert("RGB").save(PROJECT / "icon.png", "PNG", optimize=True)
     background().convert("RGB").save(PROJECT / "icon_bg.png", "PNG", optimize=True)
     foreground(1).save(PROJECT / "icon_fg.png", "PNG", optimize=True)
     print("wrote icon.png, icon_bg.png, icon_fg.png to", PROJECT)

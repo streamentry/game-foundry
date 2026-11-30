@@ -3,9 +3,10 @@ extends RefCounted
 ## settle), radius 44 targets and two chained clues. Longest Standard hold is
 ## 9.5 s, still inside the 10 s ceiling.
 
+const Palette = preload("res://scripts/palette.gd")
 const Shapes = preload("res://scripts/case_shapes.gd")
 
-const WALL: Color = Color("#CFC1A3")
+const WALL: Color = Palette.WALL_BOATHOUSE
 const WATER: Color = Color("#8FB3BD")
 const WATER_DARK: Color = Color("#6E97A3")
 const HULL: Color = Color("#6B4E3D")

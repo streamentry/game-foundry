@@ -73,6 +73,8 @@ func _ready() -> void:
 	data = Progress.load_saved()
 	_build_ui()
 	apply_text_scale(float(data["text_percent"]) / 100.0)
+	## The intro body's height cap depends on the real size, so re-lay out whenever the size settles.
+	resized.connect(_relayout)
 	_load_run()
 	intro.visible = not bool(data["seen_intro"])
 	menu.visible = false
@@ -361,8 +363,11 @@ func _panel_box() -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.PANEL
 	box.border_color = Palette.INK
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(12)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(8)
+	box.shadow_color = Palette.SHADOW
+	box.shadow_size = 6
+	box.shadow_offset = Vector2(0.0, 3.0)
 	box.content_margin_left = 16.0
 	box.content_margin_right = 16.0
 	box.content_margin_top = 14.0
@@ -419,7 +424,14 @@ func _relayout() -> void:
 	board.custom_minimum_size.y = BOARD_HEIGHT * text_scale
 	intro_panel.custom_minimum_size.x = minf(size.x * 0.9, INTRO_MAX_WIDTH)
 	var room: float = size.y * 0.9 - 170.0 * text_scale
-	intro_body_scroll.custom_minimum_size.y = maxf(0.0, minf(intro_body.get_combined_minimum_size().y, room))
+	## A wrapped label reports one line before layout, so measure the wrapped text with the font.
+	var text_width: float = intro_panel.custom_minimum_size.x - 56.0
+	var font: Font = intro_body.get_theme_font("font")
+	var font_size: int = intro_body.get_theme_font_size("font_size")
+	var text_height: float = font.get_multiline_string_size(intro_body.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size).y
+	var line_count: float = roundf(text_height / font.get_height(font_size))
+	var spacing: float = float(intro_body.get_theme_constant("line_spacing"))
+	intro_body_scroll.custom_minimum_size.y = maxf(0.0, minf(text_height + line_count * spacing + 8.0, room))
 
 
 func _fit_reply(button: Button) -> void:

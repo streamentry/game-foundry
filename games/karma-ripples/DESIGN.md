@@ -10,24 +10,36 @@ A small, original village-square puzzle about cause and effect, for adults aged 
 - **Unhurried**: the loop is fixed and paced by the player; nothing times out a choice.
 - **Plain**: one intention, one villager, one moment. No hidden stats.
 
-## Palette (hex, with contrast intent)
+## Design system
 
-Defined in `scripts/palette.gd`; every text colour and its background is listed in `TEXT_PAIRS`, checked by `tests/test_contrast.gd` (all at least 4.5:1).
+Defined in `scripts/palette.gd` (colours), `scripts/ui_theme.gd` (type, shape, shadows) and `tools/make_icon.py` (icon). Every text colour and its background is listed in `TEXT_PAIRS`, checked by `tests/test_contrast.gd` (all at least 4.5:1).
 
-| Token | Hex | Use | Intent |
+**Typeface.** Atkinson Hyperlegible by Braille Institute of America, SIL Open Font License 1.1 (`fonts/OFL.txt`). Regular for body text, labels and the board; Bold for titles and button labels. Loaded once by `UiTheme.body_font()` and `UiTheme.bold_font()`, set as the theme's default font, and used by the custom-drawn board text. The project's `theme/custom_font` uses the Regular file.
+
+**Palette.** Clay direction: the ground is terracotta-tinted paper. Ink, the mood colours and the well keep their semantic roles.
+
+| Token | Hex | Role | Contrast intent |
 | --- | --- | --- | --- |
-| Paper | `#F4EFE6` | screen background | base surface |
-| Ground | `#E8DDCB` | square ground | low-contrast field |
-| Line | `#B9AA94` | grid lines | decorative only |
-| Ink | `#1F2A30` | all text, rings | about 12:1 on Paper |
-| Well | `#3B4F56` | well | dark, distinct from people; label in Paper |
-| Calm | `#2A6F61` | calm circles | Paper initials |
-| Irritated | `#8A5A08` | irritated squares | Paper initials |
-| Upset | `#A8402A` | upset triangles | Paper initials |
-| Face / Hover / Pressed | `#FBF7EF` / `#EDE4D2` / `#DCCDB2` | button states | Ink text, focus ring in Ink |
-| Disabled | `#E4DCCD` / `#4B575D` | disabled buttons | dimmed but still readable |
+| Paper | `#F2E2D4` | screen background (was `#F4EFE6`) | Ink on Paper 11.6:1 |
+| Ground | `#E7D2C1` | square ground (was `#E8DDCB`) | Ink on Ground 10.0:1 |
+| Line | `#B89A86` | grid lines and borders (decorative) | not text |
+| Ink | `#1F2A30` | all text, rings, button borders (unchanged) | about 12:1 on Paper |
+| Well | `#3B4F56` | well (unchanged) | Paper label 6.8:1 |
+| Calm | `#2A6F61` | calm circles (unchanged) | Paper initial 4.7:1 |
+| Irritated | `#8A5A08` | irritated squares (unchanged) | Paper initial 4.7:1 |
+| Upset | `#A8402A` | upset triangles (unchanged) | Paper initial 4.8:1 |
+| Face / Hover / Pressed | `#FBF3EC` / `#F0DFD0` / `#E2C9B6` | button states (were `#FBF7EF` / `#EDE4D2` / `#DCCDB2`) | Ink text 13.4 / 11.3 / 9.3:1 |
+| Disabled | `#E6D6CA` / `#4B575D` | disabled buttons | 5.3:1 |
+| Panel / Track / Grabber | `#FFF8F3` / `#E3CDBE` / `#8F7566` | dialogs, scroll and slider | decorative |
+| Shadow / Scrim | Ink at 20% / Ink at 40% | drop shadow; dialog dim layer | not text |
 
 Colour only reinforces mood; the shape (circle, square, triangle) and the word in the status line carry the meaning.
+
+**Shape.** Chunky and friendly: 14 px corners on buttons and panels (6 px on slider and scroll tracks), 3 px ink borders on buttons, and a soft drop shadow under panels and buttons (shadow size 4, offset 3 px down, Ink at 20%). Pressed buttons drop to a 1 px shadow; disabled buttons have none. Focus rings stay 3 px ink. Touch targets stay at least 48 px.
+
+**Icon.** On a clay-terracotta field (`#B4563A`), three upright houses stand in a row on a cream ground line. The first is dark ink, where a moment starts; two small cream ripple arcs carry from it to the second house, and two more on to the third. Drawn by `tools/make_icon.py` (original abstract art, no text). In the game, one villager's act passes from neighbour to neighbour the same way. It reads at 60 px.
+
+**What sets it apart.** Clay paper, chunky rounded shapes with soft shadows, Atkinson Hyperlegible, and a terracotta icon of a row of houses, where the other mindful-mechanics games use cooler or darker grounds, other typefaces and single-object icons.
 
 ## Type and layout
 
@@ -63,7 +75,7 @@ One intention, placed before Play, at a chosen moment of the loop. The intention
 - Names, roles and titles come from original pools. Villagers have distinct initials.
 - Each scene records its intended family (`family`) and whether it is combined (`combined`). An accepted generator attempt per scene is recorded in `scripts/karma_attempts.gd`, with the intended kind's earliest full placement; `tests/tool_search.gd` produces the table.
 - Every scene must satisfy the targets in `tests/test_levels.gd`: no-intention meltdown (3 or more upset), a recorded solution with 0 upset, at least 4 partial placements across at least 2 villagers (3 in scenes 43 and up), and full placements under 10% of the sampled placements (every 8th tick).
-- Measured cap (`tests/test_levels.gd`): hold back the insult fully solves 56 of 63 scenes, hold the door 41, patience 33, offer help 16. The round-3 goal of at most 31 of 63 per kind was not reached; the test sets the best measured value (56).
+- Measured cap (`tests/test_levels.gd`, round 4): hold back the insult fully solves 36 of 63 scenes, patience 32, hold the door 18, offer help 16 (round 3 was 56, 33, 41, 16). The goal of at most 31 of 63 per kind is still not reached; README.md explains why (the offer-help family).
 - `tests/test_rules.gd` checks the families: every scene records one, at least four appear, no family takes more than 40% of scenes, no two neighbours match, and each recorded solution uses the intended kind and untangles the scene. The other kinds that also untangle at the same villager and tick are printed.
 - Ramp (`tests/test_levels.gd`): from the first to the last bucket the full-solution share falls, and the mean threads and mean chain length rise.
 

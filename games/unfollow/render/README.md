@@ -10,6 +10,7 @@ The 3D implementation is the active presentation, not a screenshot, illustration
 - `street.gd` outside this directory is the archived original 2D approach, not an active fallback.
 
 ## Quality acceptance (not yet achieved by declaration)
+Status 2026-11-30: steps 1 and 2 done locally (Apple M4, real OpenGL display) and in CI; frames in `../docs/screens/`. Step 3 has a desktop and iOS-simulator probe only (`../debug/perf_probe.gd`), not phone evidence. Step 4: safe area and touch size pass a six-device layout test and the iOS simulator; walker readability fixed with a warm ground disc; cultural and asset review not done. See `../IMPLEMENTATION.md`.
 1. Run headless tests, including `tests/test_render.gd`. Verify projected ground points, inverse input, visibility, state change, reduced effects, restart and full instance capacity.
 2. Run the graphical CI job under Xvfb/Mesa and inspect actual screenshots at arrival, release and 1,000-person fixture. Nonblank pixels are an automated sanity check, not a visual art verdict.
 3. Test representative iOS and Android phones, including low/mid-range hardware: 100/300/1,000 NPC fixtures, 10-minute sustained play, p50/p95 frame time, memory, battery and thermals. Record device, renderer, resolution, commit and scenario. Goal: 60 fps (p95 ≤ 16.7 ms) where supported; stable 30 fps fallback (p95 ≤ 33.3 ms) on lower tier. These are proposed targets, not measurements. Do not infer mobile performance from software-rendered CI.
