@@ -78,6 +78,8 @@ func _run() -> void:
 	await _check_unlock_and_resume(vp, app)
 	vp.queue_free()
 	await process_frame
+	await _check_safe_area_inset()
+	await process_frame
 	_cleanup()
 	print("Stillness Detective scene: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -260,4 +262,28 @@ func _check_unlock_and_resume(vp: SubViewport, app: Node) -> void:
 	expect(Rules.revealed_clues(reopened.state) == ["floor_ring"], "a restarted app resumes with the clue kept")
 	expect(reopened.notebook_label.text.contains("Ring on the boards"), "the notebook still lists the resumed clue")
 	reopened.queue_free()
+	await process_frame
+
+
+## Regression (iOS Simulator, 2026-11-30): on a notched phone the safe-area inset
+## shrinks the content after the first layout without resizing the root, and the
+## room used to stay a ~20 px thumbnail. Apply an iPhone-like inset by hand and
+## check the room re-fits the narrower, shorter page.
+func _check_safe_area_inset() -> void:
+	var parts: Array = await _mount(Vector2i(390, 844))
+	var vp: SubViewport = parts[0]
+	var app: Node = parts[1]
+	if app.has_method("capture_play_state"):
+		app.call("capture_play_state")
+	for i in range(3):
+		await process_frame
+	var content: Control = app.content
+	content.offset_top = 47.0
+	content.offset_bottom = -34.0
+	for i in range(6):
+		await process_frame
+	var room_rect: Rect2 = (app.room as Control).get_global_rect()
+	expect(room_rect.size.x >= 300.0, "room fills the width after a safe-area inset (%.0f px)" % room_rect.size.x)
+	expect(room_rect.size.y >= 200.0, "room keeps a playable height after a safe-area inset (%.0f px)" % room_rect.size.y)
+	vp.queue_free()
 	await process_frame
