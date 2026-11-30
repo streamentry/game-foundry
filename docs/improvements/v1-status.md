@@ -310,3 +310,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 ## Vision run 20261130-1201 (outside the v1 checklist)
 
 - Every shipped base water puzzle (12 boards) is fingerprinted by a fixed 64-bit FNV-1a hash over its name, layout, opening, stored solution, anchor and environmental rule, so an update cannot silently change a puzzle a saved garden references. A durability guard; no visible change. Tests: `ShippedBoardPinTests`. Tour and device: not run.
+
+## Vision run 20261130-1601 (outside the v1 checklist)
+
+- The focused hint says why: in English, the spoken second-stage clue adds "It can only face one way: any other turn spills water off the edge." or "…can't join its neighbours." (`HintReason`), and "It joins the water already running." only for a tile touching wet water. On all 45 boards every hinted tile gets a true edge or neighbour reason. Tests: `HintReasonTests`. VoiceOver/TalkBack: not run.
+- With gentle motion off, a solved board keeps the stream the player made as a still shade deepening from spring to outlet (`StillBloom`, max 35% mix; lightest-to-deepest luminance 0.88→0.80). Tests: `StillBloomTests`. On-screen look: not checked.
+- A saved step-1 or step-2 hint restores and finishes on its stored tile, never a recomputed one. Tests: `HintCarryTests`.
+- **Finding, dropped:** preferring a deducible tile for the hint changes nothing: the old pick already is one in all 45 openings, 1,814 one-tile-off states and 466 hint-walk steps, because local deduction alone fixes every non-anchored tile on every board (272 by the edge, 268 by neighbours). The hint cannot teach a deeper step because the boards hold none.
+- **Finding:** take-turns exists only in the tree puzzles; the water board has no table. Needs a spec, not a 20-minute change.

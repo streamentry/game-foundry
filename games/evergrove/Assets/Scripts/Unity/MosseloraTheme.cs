@@ -35,6 +35,7 @@ namespace Evergrove.UnityClient
         public static readonly Color DryTile = Hex("#F4ECDA");
         public static readonly Color WetTile = Hex("#E1F0EC");
         public static readonly Color SolvedTile = Hex("#E4F5EF"); // sunlit water, brighter than wet (I132)
+        public static readonly Color StillStreamDeep = Hex("#B9DDD3"); // still path shade with gentle motion off (vision run 20261130-1601 idea 4)
         public static readonly Color TileEdge = Hex("#D5C6A4");
         public static readonly Color CardFill = Hex("#FBF7EC");
         public static readonly Color CardEdge = Hex("#D9CCAB");
