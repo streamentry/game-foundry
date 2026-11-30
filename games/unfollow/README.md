@@ -12,18 +12,19 @@ Open `project.godot` in the Foundry-pinned Godot 4.7.2 standard editor and press
 - Each walk is 60 seconds, starting on first input. Pause (P/Escape) offers gentle pace, reduced effects and sound off. You can end the walk from Pause at any time. At the end choose Walk again, or leave. R restarts.
 - No network, account, ads, purchases, copied assets or personal data collection. Settings persist within the running app, not across launches.
 
-The original layered 2D street art depicts a fictional Bangkok night market with tuk-tuks, shophouses, food stalls, wet reflections, lamps and community spaces. Character depth sorting and walk cycles create a 2.5D illustration effect. Released NPCs visibly settle at four gathering places. A synthesized two-layer soundscape changes with attention and quiet, with a release chord. Actual orthographic 3D and production assets remain future work.
+The active renderer is now real 3D: a fixed orthographic Camera3D, modular Bangkok shophouses, tuk-tuks, market stalls, lanterns, community gathering places, a reactive wet-road shader, lighting, static shadows and instanced animated low-poly people. The original simulation and one-thumb controls are preserved via ray-to-ground mapping. Quiet fields and release waves are 3D ground-plane effects. The two-layer synthesized soundscape remains. The old street.gd is retained as historical 2D reference only; it is not the active renderer. Production visual review and mobile profiling are still required.
 
 ## Validation
 ```sh
 godot --headless --path games/unfollow --editor --import --quit
 godot --headless --path games/unfollow --script res://tests/test_crowd.gd
 godot --headless --path games/unfollow --script res://tests/test_scene.gd
+godot --headless --path games/unfollow --script res://tests/test_render.gd
 godot --headless --path games/unfollow --quit-after 120
 ```
 A dedicated [UNFOLLOW Web Playtest workflow](../../.github/workflows/unfollow-preview.yml) runs these checks and attempts a single-threaded WebGL2 export. If successful, download its artifact, extract everything and run `python3 serve.py` in the extracted folder. Open the displayed localhost URL, not index.html via file://. This is not a public hosted game.
 
-**Evidence status:** source and tests committed; local Godot execution unavailable (no executable and network DNS unavailable in authoring container). The preceding commit e33be468 passed model/scene regression, import/smoke and Web export in GitHub Actions (run 46268984096). The latest revision needs its own CI result; real browser rendering, mobile performance and player replay remain unverified. No store build or release. Name clearance, demand and audience fit unknown.
+**Evidence status:** source and tests committed; local Godot execution unavailable (no executable and network DNS unavailable in authoring container). The preceding 2D commit 9b64a910 passed UNFOLLOW Web Playtest (run 46274032789) and Verify Foundry (run 46274032798). These checks do not certify the new renderer. The latest revision needs its own CI result; real browser rendering, mobile performance and player replay remain unverified. No store build or release. Name clearance, demand and audience fit unknown.
 
 ## Documentation
 - [Vision and founder-approved north star](VISION.md)
@@ -37,3 +38,6 @@ README, actual source and IMPLEMENTATION.md describe current behavior; design do
 
 ## Bangkok key art
 See [the asset record](art/README.md). The generated poster is a visual reference, not a gameplay screenshot or a production sprite sheet. The source PNG still needs to be added to Git; see the manifest for filename and checksum.
+
+## 3D visual review
+The CI workflow also starts Godot with a real OpenGL display under Xvfb/Mesa, checks that the world viewport is not blank, and captures `01-bangkok-arrival.png`, `02-release-wave.png`, and `03-crowd-capacity.png` in the `unfollow-3d-screenshots` artifact when the run succeeds. These are actual game frames, not concept art. Review them and test on physical phones before making any production-quality or frame-rate claims. See [3D renderer contract](render/README.md).

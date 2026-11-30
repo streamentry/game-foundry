@@ -9,3 +9,6 @@ Treat this as a product invariant. Delete mechanics, polish work, infrastructure
 
 ## Bangkok art direction
 Bangkok is the first-city setting. Use ART_DIRECTION.md and art/README.md as the visual source of truth. Saigon is a possible future city, not the current setting. Do not claim concept art is rendered gameplay. Review Thai text, cultural accuracy, asset provenance and mobile readability before release.
+
+## Rendering contract
+The founder explicitly authorized the one-street orthographic 3D migration. Keep the original logical model and ray-mapped controls invariant; consult render/README.md. Never regress to the legacy 2D draw path silently. Run the render regression and inspect actual game screenshots; report device performance and subjective visual quality as unknown until measured. No per-person scene nodes or physics. This exception does not approve further scope expansion.

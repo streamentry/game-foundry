@@ -1,6 +1,7 @@
 extends Node2D
 const Crowd = preload("res://crowd.gd")
-const Street = preload("res://street.gd")
+const StreetView = preload("res://render/street_view.gd")
+const INK := Color("#18272e")
 const Soundscape = preload("res://soundscape.gd")
 const PAPER := Color("#f4e8d0")
 const SAGE := Color("#b9d8aa")
@@ -32,11 +33,20 @@ var motion_button: Button
 var sound_button: Button
 var finish_button: Button
 var last_positions := PackedVector2Array()
-var walking := false
+var player_delta := Vector2.ZERO
+var street: StreetView
+var overlay: Control
 var visual_time := 0.0
 
 func _ready() -> void:
 	add_child(audio)
+	street = StreetView.new()
+	add_child(street)
+	overlay = Control.new()
+	overlay.size = Vector2(720, 1280)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.draw.connect(draw_overlay)
+	add_child(overlay)
 	var title := make_label(Vector2(24, 8), Vector2(500, 52), 41, "UNFOLLOW")
 	title.add_theme_color_override("font_color", PAPER)
 	var location_label := make_label(Vector2(26, 60), Vector2(500, 30), 19, "BANGKOK  /  AFTER THE RAIN")
@@ -99,7 +109,8 @@ func restart() -> void:
 	run_number += 1
 	model.populate()
 	last_positions = model.positions.duplicate()
-	walking = false
+	player_delta = Vector2.ZERO
+	street.reset_pose()
 	visual_time = 0.0
 	started = false
 	paused = false
@@ -110,6 +121,7 @@ func restart() -> void:
 	audio.started = false
 	cancel_input()
 	update_ui()
+	sync_view()
 
 func finish_walk() -> void:
 	if model.finished():
@@ -203,20 +215,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		if touch_index == -1 and street_touch(event.position):
 			touch_index = event.index
 			holding = true
-			target = event.position
+			target = street.model_point(event.position)
 			begin_walk()
 	elif event is InputEventScreenDrag and event.index == touch_index:
-		target = event.position
+		target = street.model_point(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if touch_index == -1 and street_touch(event.position):
 			holding = true
-			target = event.position
+			target = street.model_point(event.position)
 			begin_walk()
 	elif event is InputEventMouseMotion and holding and touch_index == -1:
-		target = event.position
+		target = street.model_point(event.position)
 
 func _physics_process(delta: float) -> void:
 	if not paused and not model.finished():
+		player_delta = Vector2.ZERO
 		var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		direction += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 		if holding:
@@ -229,7 +242,7 @@ func _physics_process(delta: float) -> void:
 			var old_player: Vector2 = model.player
 			last_positions = model.positions.duplicate()
 			model.step(delta, direction)
-			walking = model.player.distance_squared_to(old_player) > 0.01
+			player_delta = model.player - old_player
 			visual_time += delta
 			if model.conversions > old_conversions:
 				conversion_flash = 0.32
@@ -246,7 +259,11 @@ func _physics_process(delta: float) -> void:
 		conversion_flash = maxf(0.0, conversion_flash - delta)
 		notice_time = maxf(0.0, notice_time - delta)
 	update_ui()
-	queue_redraw()
+	sync_view()
+
+func sync_view() -> void:
+	street.sync(model, last_positions, player_delta, visual_time, reduced_motion, wave_origin, wave_extent, wave_time, conversion_flash)
+	overlay.queue_redraw()
 
 func update_ui() -> void:
 	var ended: bool = model.finished()
@@ -291,40 +308,14 @@ func update_ui() -> void:
 	motion_button.text = "Effects: reduced" if reduced_motion else "Effects: full"
 	sound_button.text = "Sound: on" if audio.enabled else "Sound: off"
 
-func _draw() -> void:
-	var warmth := minf(1.0, float(model.freed) / 65.0)
-	Street.ground(self, warmth, model.arrived, visual_time if not reduced_motion else 0.0)
-	var radius: float = model.radius()
-	draw_circle(model.player, radius, Color(0.72, 0.85, 0.66, 0.12))
-	draw_arc(model.player, radius, 0.0, TAU, 64, Color(0.72, 0.85, 0.66, 0.65), 2.0, true)
-	if not reduced_motion and conversion_flash > 0.0:
-		draw_arc(model.player, radius + (0.32 - conversion_flash) * 70.0, 0.0, TAU, 64, Color(0.78, 0.96, 0.85, conversion_flash), 3.0, true)
-	if not reduced_motion and wave_time > 0.0:
-		var progress := 1.0 - wave_time / 0.85
-		var ring := lerpf(20.0, wave_extent, progress)
-		draw_arc(wave_origin, ring, 0.0, TAU, 80, Color(0.89, 0.98, 0.78, 1.0 - progress), 5.0 * (1.0 - progress) + 1.0, true)
-	var order: Array[int] = []
-	for i in model.positions.size():
-		order.append(i)
-	order.append(-1)
-	order.sort_custom(func(a: int, b: int) -> bool:
-		var ay: float = model.player.y if a == -1 else model.positions[a].y
-		var by: float = model.player.y if b == -1 else model.positions[b].y
-		return ay < by if ay != by else a < b
-	)
-	for i in order:
-		if i == -1:
-			Street.person(self, model.player, Crowd.FREE, 0, true, visual_time if walking and not reduced_motion else 0.0)
-		else:
-			var moving: bool = i >= last_positions.size() or model.positions[i].distance_squared_to(last_positions[i]) > 0.01
-			Street.person(self, model.positions[i], model.states[i], i, false, visual_time if moving and not reduced_motion else 0.0)
-	# HUD stays still, even in a noisy street.
-	draw_rect(Rect2(0, 0, 720, 168), Street.INK)
-	draw_rect(Rect2(24, 145, 672, 10), Color("#415052"))
-	draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
+func draw_overlay() -> void:
+	# UI drawn after the dedicated 3D viewport and before interactive Controls.
+	overlay.draw_rect(Rect2(0, 0, 720, 168), INK)
+	overlay.draw_rect(Rect2(24, 145, 672, 10), Color("#415052"))
+	overlay.draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(26, 138), "Attention", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
-	draw_rect(Rect2(0, 1106, 720, 174), Street.INK)
+	overlay.draw_string(font, Vector2(26, 138), "Attention", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
+	overlay.draw_rect(Rect2(0, 1106, 720, 174), INK)
 	if paused or model.finished():
-		draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
-		draw_rect(Rect2(42, 386, 636, 716), Color("#293e40"))
+		overlay.draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
+		overlay.draw_rect(Rect2(42, 386, 636, 716), Color("#293e40"))
