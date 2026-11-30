@@ -16,7 +16,7 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _cleanup() -> void:
-	for suffix in ["", ".tmp"]:
+	for suffix in ["", ".tmp", ".bad"]:
 		var path: String = Progress.FILE_PATH + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_check_montage_save()
 	_check_posters_and_best()
 	_check_text_scale()
+	_check_load_result()
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -180,4 +181,38 @@ func _check_text_scale() -> void:
 	raw["text_scale"] = 3.0
 	write_raw(JSON.stringify(raw))
 	expect(float(Progress.load_saved(4)["text_scale"]) == 1.0, "a tampered text size loads at 100%")
+	_cleanup()
+
+
+## load_result: reset is true only for a file that exists but cannot be used,
+## and an unusable file is kept as FILE_PATH + ".bad" with its exact bytes.
+func _check_load_result() -> void:
+	_cleanup()
+	var missing: Dictionary = Progress.load_result(11)
+	expect(not bool(missing["reset"]), "no file is not a reset")
+	expect(int(missing["data"]["game"]["moves"]) == 0, "no file gives a fresh game from load_result")
+	expect(not FileAccess.file_exists(Progress.FILE_PATH + ".bad"), "no file leaves no .bad copy")
+	Progress.save(Progress.fresh(11))
+	var valid: Dictionary = Progress.load_result(11)
+	expect(not bool(valid["reset"]), "a valid saved file is not a reset")
+	expect(valid["data"] == Progress.load_saved(11), "a valid file loads the same data as load_saved")
+	expect(not FileAccess.file_exists(Progress.FILE_PATH + ".bad"), "a valid file leaves no .bad copy")
+	var corrupt: String = "{ not json at all"
+	write_raw(corrupt)
+	var broken: Dictionary = Progress.load_result(12)
+	expect(bool(broken["reset"]), "corrupt JSON is a reset")
+	expect(int(broken["data"]["game"]["moves"]) == 0 and int(broken["data"]["best"]) == 0, "a reset gives fresh data")
+	expect(FileAccess.file_exists(Progress.FILE_PATH + ".bad"), "corrupt JSON is kept as a .bad copy")
+	expect(FileAccess.get_file_as_string(Progress.FILE_PATH + ".bad") == corrupt, "the .bad copy has the exact corrupt text")
+	expect(FileAccess.get_file_as_string(Progress.FILE_PATH) == corrupt, "the original file is not deleted by a reset")
+	Progress.save(Progress.fresh(13))
+	var raw: Dictionary = read_json()
+	raw["game"]["score"] = 1.5
+	write_raw(JSON.stringify(raw))
+	var tampered: Dictionary = Progress.load_result(13)
+	expect(bool(tampered["reset"]), "a tampered field is a reset")
+	expect(int(tampered["data"]["game"]["moves"]) == 0, "a tampered field gives fresh data")
+	expect(FileAccess.get_file_as_string(Progress.FILE_PATH + ".bad") == JSON.stringify(raw), "the .bad copy keeps the tampered bytes")
+	write_raw("[1, 2, 3]")
+	expect(bool(Progress.load_result(14)["reset"]), "a wrong top-level type is a reset")
 	_cleanup()

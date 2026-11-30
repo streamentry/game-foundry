@@ -9,6 +9,7 @@ const Progress = preload("res://scripts/progress.gd")
 const StarRow = preload("res://scripts/star_row.gd")
 const TileLabels = preload("res://scripts/tile_labels.gd")
 const QaAutoplay = preload("res://scripts/qa_autoplay.gd")
+const Feel = preload("res://scripts/feel.gd")
 
 const TITLE: String = "Cutting Room"
 const SWIPE_MIN: float = 40.0
@@ -48,20 +49,29 @@ const MSG_WRAPPED: String = "No swipe changes the board. The film is wrapped."
 const MSG_BLACKOUT: String = "Cut to black! Two Montages leave the board. +%d points."
 const MSG_MONTAGE: String = "Montage! Two identical beats cut together. +%d points."
 const MSG_MERGE: String = "Cut! Two beats became a scene. +%d points."
+const MSG_BIG: String = " A Tier %d scene: %s."
 const MSG_BUMP: String = "Beats slid %s and bumped. No recipe matched."
 const MSG_SAVE_FAILED: String = "Could not save on this device. Play continues."
 const MSG_UNDO: String = "Undid the last swipe."
+const MSG_HINT: String = "Try swiping %s: %s meets %s and makes a %s."
+const MSG_HINT_MONTAGE: String = "Try swiping %s: two %s beats make a Montage."
+const MSG_HINT_BLACKOUT: String = "Try swiping %s: two Montages cut to black."
+const MSG_HINT_NONE: String = "No cut is ready. Any slide adds a beat, so try a swipe that opens space."
 const MSG_NEW_FILM: String = "New film. Swipe to start cutting."
 const MSG_COPIED: String = "Copied"
 const MSG_TEXT_SIZE: String = "Text size set to %d%%."
 const MSG_DIALOG_TITLE: String = "New film?"
 const MSG_DIALOG_TEXT: String = "Start a new film? The cuts in this run will be lost."
+const MSG_SAVE_RESET: String = "Your saved film could not be read, so a new film has started."
+const SHELF_TITLE: String = "Film shelf"
+const SHELF_EMPTY: String = "No films wrapped yet. Your posters will wait here."
 
 var data: Dictionary = {}
 var game: Dictionary = {}
 var text_scale: float = 1.0
 var swipe_id: int = NO_SWIPE
 var swipe_from: Vector2 = Vector2.INF
+var pop_tweens: Dictionary = {}   # cell index -> the Tween running that cell's pop
 var scroll_root: ScrollContainer
 var page: VBoxContainer
 var tray: PanelContainer
@@ -74,6 +84,11 @@ var best_label: Label
 var moves_label: Label
 var status_label: Label
 var undo_button: Button
+var hint_button: Button
+var action_flow: HFlowContainer
+var shelf_button: Button
+var shelf_panel: PanelContainer
+var shelf_list: VBoxContainer
 var pad_buttons: Dictionary = {}
 var scale_buttons: Dictionary = {}
 var scale_group: ButtonGroup
@@ -90,11 +105,17 @@ var dialog: ConfirmationDialog
 
 
 func _ready() -> void:
-	data = Progress.load_saved(_new_seed())
+	var loaded: Dictionary = Progress.load_result(_new_seed())
+	data = loaded["data"]
 	game = data["game"]
 	text_scale = float(data["text_scale"])
 	_build_ui()
 	_refresh()
+	if bool(loaded["reset"]):
+		# Save the fresh film at once, so the notice is shown on one launch only.
+		# The unreadable file is already kept as FILE_PATH + ".bad".
+		status_label.text = MSG_SAVE_RESET
+		_save()
 	var autoplay: int = QaAutoplay.autoplay_count()
 	if autoplay > 0:
 		_autoplay.call_deferred(autoplay)
@@ -136,6 +157,8 @@ func _build_ui() -> void:
 	page.add_child(status_label)
 	_add_pad()
 	_add_actions()
+	_add_hint()
+	_add_shelf()
 	_add_text_size()
 	_add_howto()
 	dialog = ConfirmationDialog.new()
@@ -274,14 +297,56 @@ func _add_pad() -> void:
 		row.add_child(button)
 
 
+## Undo, Next cut, Restart, How to play, Film shelf and the Reduce motion
+## toggle share one flow that wraps by width: two rows on a phone at 100% text,
+## so the page still fits a 375 x 812 or 414 x 896 screen without scrolling.
 func _add_actions() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	page.add_child(row)
+	action_flow = HFlowContainer.new()
+	action_flow.add_theme_constant_override("h_separation", 8)
+	action_flow.add_theme_constant_override("v_separation", 5)
+	page.add_child(action_flow)
 	undo_button = _button("Undo", _on_undo, false, "Undo last swipe")
-	row.add_child(undo_button)
-	row.add_child(_button("Restart", _on_restart, false, "Restart film"))
-	row.add_child(_button("How to play", _on_toggle_howto, false, "Show or hide how to play"))
+	action_flow.add_child(undo_button)
+
+
+func _add_hint() -> void:
+	hint_button = _button("Next cut", _on_hint, false, "Suggest a swipe that makes a cut")
+	action_flow.add_child(hint_button)
+	action_flow.add_child(_button("Restart", _on_restart, false, "Restart film"))
+	action_flow.add_child(_button("How to play", _on_toggle_howto, false, "Show or hide how to play"))
+	shelf_button = _button("Film shelf", _on_toggle_shelf, false, "Show or hide your wrapped films")
+	action_flow.add_child(shelf_button)
+
+
+## Hidden until opened. Lists the saved posters, newest first.
+func _add_shelf() -> void:
+	shelf_panel = PanelContainer.new()
+	shelf_panel.add_theme_stylebox_override("panel", _panel_style(SURFACE, EDGE, 16, 14))
+	shelf_panel.visible = false
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	shelf_panel.add_child(column)
+	column.add_child(_label(SHELF_TITLE, 20))
+	shelf_list = VBoxContainer.new()
+	shelf_list.add_theme_constant_override("separation", 4)
+	column.add_child(shelf_list)
+	page.add_child(shelf_panel)
+
+
+func _fill_shelf() -> void:
+	for child in shelf_list.get_children():
+		shelf_list.remove_child(child)
+		child.free()
+	var posters: Array = data["posters"]
+	if posters.is_empty():
+		shelf_list.add_child(_label(SHELF_EMPTY, 16, MUTED))
+		return
+	for i in range(posters.size() - 1, -1, -1):
+		var poster: Dictionary = posters[i]
+		shelf_list.add_child(_label(str(poster["title"]), 18))
+		shelf_list.add_child(_label("%s, %s, score %d" % [
+			str(poster["genre"]), Poster.star_text(int(poster["stars"])), int(poster["score"]),
+		], 16, MUTED))
 
 
 func _add_text_size() -> void:
@@ -316,7 +381,7 @@ func _add_text_size() -> void:
 	reduce_motion_toggle.set_pressed_no_signal(bool(data["reduce_motion"]))
 	_sync_reduce_motion_text()
 	reduce_motion_toggle.toggled.connect(_on_reduce_toggled)
-	page.add_child(reduce_motion_toggle)
+	action_flow.add_child(reduce_motion_toggle)
 
 
 func _add_howto() -> void:
@@ -454,6 +519,8 @@ func _refresh() -> void:
 	copied_label.text = ""
 	if poster_panel.visible:
 		_show_poster()
+	if shelf_panel.visible:
+		_fill_shelf()
 
 
 func _paint_cell(index: int, id: String) -> void:
@@ -514,8 +581,11 @@ func _show_poster() -> void:
 	poster_tagline.text = str(poster["tagline"])
 
 
-func _flash_changes(before: Array) -> void:
+## Fades every changed cell in and pops each cell where a recipe or Montage was
+## made. Reduce motion draws nothing and clears any pop still running.
+func _flash_changes(before: Array, made: Array) -> void:
 	if bool(data["reduce_motion"]):
+		_stop_pops()
 		return
 	var board: Array = game["board"]
 	for i in range(Rules.CELLS):
@@ -525,6 +595,47 @@ func _flash_changes(before: Array) -> void:
 			var tween: Tween = panel.create_tween()
 			tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			tween.tween_property(panel, "modulate", Color.WHITE, 0.18)
+	for index in made:
+		_pop_cell(int(index))
+
+
+## A press-and-settle on one cell: grows to the tier's peak, then springs back
+## to exactly Vector2.ONE. Runs on its own tween and never blocks input.
+func _pop_cell(index: int) -> void:
+	var panel: PanelContainer = cell_panels[index]
+	var previous: Tween = pop_tweens.get(index, null)
+	if previous != null and previous.is_valid():
+		previous.kill()
+	panel.scale = Vector2.ONE
+	panel.pivot_offset = panel.size / 2.0
+	var peak: float = Feel.pop_scale(Rules.tier_of(str(game["board"][index])))
+	var tween: Tween = panel.create_tween()
+	tween.tween_property(panel, "scale", Vector2(peak, peak), 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop_tweens[index] = tween
+
+
+## Kills every running pop and puts each cell back at exactly Vector2.ONE.
+func _stop_pops() -> void:
+	for index in pop_tweens.keys():
+		var tween: Tween = pop_tweens[index]
+		if tween != null and tween.is_valid():
+			tween.kill()
+	pop_tweens.clear()
+	for panel in cell_panels:
+		(panel as Control).scale = Vector2.ONE
+
+
+## The named sentence for the best tile made this swipe, or "" below Tier 4.
+func _big_moment_text(made: Array, board: Array) -> String:
+	var best: String = ""
+	for index in made:
+		var id: String = str(board[int(index)])
+		if best == "" or Rules.tier_of(id) > Rules.tier_of(best):
+			best = id
+	if best == "" or not Feel.big_moment(Rules.tier_of(best)):
+		return ""
+	return MSG_BIG % [Rules.tier_of(best), Rules.NAMES[best]]
 
 
 func _save() -> void:
@@ -566,9 +677,11 @@ func _on_direction(direction: String) -> bool:
 		status_label.text = MSG_MERGE % gained
 	else:
 		status_label.text = MSG_BUMP % direction
+	if not bool(game["over"]):
+		status_label.text += _big_moment_text(slid["made"], game["board"])
 	_save()
 	_refresh()
-	_flash_changes(before)
+	_flash_changes(before, slid["made"])
 	return true
 
 
@@ -583,6 +696,26 @@ func _on_undo() -> void:
 
 func _on_restart() -> void:
 	dialog.popup_centered()
+
+
+## Names the best swipe for the current board. Read-only: it never changes the
+## game, the score, the moves, the history or the save.
+func _on_hint() -> void:
+	if bool(game["over"]):
+		status_label.text = MSG_WRAPPED_REFUSE
+		return
+	var hint: Dictionary = Rules.hint(game["board"])
+	if hint.is_empty():
+		status_label.text = MSG_HINT_NONE
+		return
+	var direction: String = str(hint["direction"])
+	var result: String = str(hint["result"])
+	if result == "":
+		status_label.text = MSG_HINT_BLACKOUT % direction
+	elif result == Rules.MONTAGE:
+		status_label.text = MSG_HINT_MONTAGE % [direction, Rules.NAMES[str(hint["a"])]]
+	else:
+		status_label.text = MSG_HINT % [direction, Rules.NAMES[str(hint["a"])], Rules.NAMES[str(hint["b"])], Rules.NAMES[result]]
 
 
 func _new_run() -> void:
@@ -604,6 +737,12 @@ func _on_share() -> void:
 
 func _on_toggle_howto() -> void:
 	howto_panel.visible = not howto_panel.visible
+
+
+func _on_toggle_shelf() -> void:
+	shelf_panel.visible = not shelf_panel.visible
+	if shelf_panel.visible:
+		_fill_shelf()
 
 
 func _on_reduce_toggled(on: bool) -> void:

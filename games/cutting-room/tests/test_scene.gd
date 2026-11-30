@@ -94,6 +94,13 @@ func _run() -> void:
 	expect(int(app.game["moves"]) == 1 or app.status_label.text.contains("Nothing moves"), "a 60 px horizontal drag swipes")
 	app.undo_button.pressed.emit()
 
+	expect(app.hint_button.custom_minimum_size.y >= 48, "the next cut hint button is at least 48 px tall")
+	var before_hint: Dictionary = app.game.duplicate(true)
+	app.status_label.text = ""
+	app.hint_button.pressed.emit()
+	expect(app.game == before_hint, "the next cut hint changes nothing in the game state")
+	expect(app.status_label.text != "", "the next cut hint sets a status line")
+
 	app.dialog.confirmed.emit()
 	expect(int(app.game["moves"]) == 0 and not bool(app.game["over"]), "restart confirm starts a new film")
 
@@ -112,6 +119,7 @@ func _run() -> void:
 
 	_check_text_size(app)
 	await _check_reduce_motion(app)
+	await _check_pop_scale(app)
 
 	app._on_toggle_howto()
 	expect(app.howto_panel.visible, "how-to toggles open")
@@ -164,6 +172,59 @@ func _check_reduce_motion(app) -> void:
 		rested = rested and (panel as Control).modulate == Color.WHITE
 	expect(rested, "every fade ends at exactly full white")
 	app.undo_button.pressed.emit()
+
+
+## A board with the given ids in row 0 (cells 0 to 3), the rest empty.
+func row0(a: String, b: String, c: String = "", d: String = "") -> Array:
+	var board: Array = []
+	for i in range(Rules.CELLS):
+		board.append("")
+	board[0] = a
+	board[1] = b
+	board[2] = c
+	board[3] = d
+	return board
+
+
+## Puts a hand-built board in the game, with no history and not over.
+func _set_board(app, board: Array) -> void:
+	app.game = Rules.new_game(31337)
+	app.game["board"] = board
+	app.game["over"] = false
+	app.game["history"] = []
+	app._refresh()
+
+
+## Cut pops: a made cell pops and settles at exactly one and white; reduce motion
+## keeps scale at one at once. A Tier 4 made tile adds the big-moment sentence.
+func _check_pop_scale(app) -> void:
+	await create_timer(0.5).timeout
+	app.data["reduce_motion"] = false
+	# Setup + Payoff make Plot Twist (cell 0); Mind-Bender + Heartbreaker make Cult Classic (cell 1).
+	_set_board(app, row0("setup", "payoff", "mind_bender", "heartbreaker"))
+	app._on_direction("left")
+	expect(app.pop_tweens.has(0) and app.pop_tweens.has(1), "a made cell starts a pop")
+	expect(app.status_label.text.ends_with("A Tier 4 scene: Cult Classic."), "a Tier 4 cut names the scene in the status line, got: " + app.status_label.text)
+	await create_timer(0.5).timeout
+	var settled: bool = true
+	for panel in app.cell_panels:
+		settled = settled and (panel as Control).scale == Vector2.ONE and (panel as Control).modulate == Color.WHITE
+	expect(settled, "every cell ends at scale one and full white after the pops")
+
+	_set_board(app, row0("setup", "payoff"))
+	app._on_direction("left")
+	expect(not app.status_label.text.contains("A Tier"), "a Tier 2 cut adds no big-moment sentence")
+	await create_timer(0.5).timeout
+
+	app.data["reduce_motion"] = true
+	_set_board(app, row0("setup", "payoff"))
+	app._on_direction("left")
+	var still: bool = true
+	for panel in app.cell_panels:
+		still = still and (panel as Control).scale == Vector2.ONE
+	expect(still, "reduce motion keeps every cell at scale one right after a swipe")
+	expect(app.pop_tweens.is_empty(), "reduce motion starts no pop")
+	app.data["reduce_motion"] = false
 
 
 func _legal_direction(state: Dictionary) -> String:

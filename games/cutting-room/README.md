@@ -10,7 +10,8 @@ Spec: `docs/ideas/merge-grid-variants-2026-11-29.md` section 3.5. Shared contrac
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/cutting-room --editor --import --quit
 for t in test_rules test_poster test_progress test_scene test_touch test_access \
-         test_glyphs test_labels test_autoplay test_safe_area test_sim test_greedy_sim; do
+         test_glyphs test_labels test_autoplay test_safe_area test_sim test_greedy_sim \
+         test_hint test_feel test_shelf test_undo_fuzz; do
   $G --headless --path games/cutting-room --script res://tests/$t.gd
 done
 ```
@@ -29,6 +30,10 @@ done
 | `test_safe_area.gd` | Safe-area inset math and the root scroll wiring |
 | `test_sim.gd` | 200 seeded random-policy games; every state valid |
 | `test_greedy_sim.gd` | 200 seeded one-ply greedy games and the random policy, with medians |
+| `test_hint.gd` | Next cut: hand-built boards, ranking, and 500 seeded boards where the hint really merges (or no swipe does) |
+| `test_feel.gd` | Pop strength per tier rises strictly and stays at most 1.12 |
+| `test_shelf.gd` | Film shelf order, empty state, sizes, names; an unreadable save shows the notice once and keeps a .bad copy |
+| `test_undo_fuzz.gd` | 1,000 seeded sequences of moves, undos, replays and save round trips; state hash after every undo |
 
 Icon: `python3 games/cutting-room/tools/make_icon.py` (writes `icon.png`).
 

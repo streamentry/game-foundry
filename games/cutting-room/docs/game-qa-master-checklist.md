@@ -4,7 +4,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID). Status is
 
 Shape of this build: an endless, offline puzzle with no levels (L1 is N/A: no level list). It has one screen, a local save and no network, analytics, sound or haptics.
 
-Status at the last run (see README for commands): all headless tests pass; `docs/screenshots` passes the layout audit at 100% text (issues=0).
+Status at the last run (game-improve 20261201-0003, see README for commands): all 16 headless test files pass; `docs/screenshots` passes the layout audit (QA_LAYOUT_DONE shots=20 issues=0).
 
 ## 1. Concept and demand
 
@@ -23,7 +23,7 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | H2 | SHIP | Unknown | Unknown — pending: needs adults 40+ (playtest) |
 | H3 | SHIP | N/A | N/A — endless mode, no level 1; a run ends in a wrap |
 | H4 | HIT | N/A | N/A — endless mode, no levels |
-| H5 | HIT | Fail | Fail — a merge shows a cell fade and a status line only (DESIGN.md Motion, Puzzle feedback) |
+| H5 | HIT | Unknown | Unknown — pending: screen recording. A cut now gives a tier-scaled pop and Tier 4-5 scenes are named in the status line (scripts/feel.gd, tests/test_scene.gd) |
 | H6 | HIT | Unknown | Unknown — pending: screen recording of wrap to New film (New film needs a confirm tap) |
 | H7 | HIT | Fail | Fail — no in-app analytics (offline by design; no tutorial steps) |
 ## 3. Core loop and gameplay
@@ -33,11 +33,11 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | G1 | SHIP | Pass | Pass — DESIGN.md Core loop matches the build (swipe, status line, fade, wrap) |
 | G2 | SHIP | Pass | Pass — tests/test_rules.gd 2269 checks; tests/test_sim.gd 14091 checks; tests/test_greedy_sim.gd 27518 checks; no soft-lock (wrap only when no swipe changes the board) |
 | G3 | SHIP | N/A | N/A — no win or unique-solution state; spawns are random; logic solvability does not apply |
-| G4 | SHIP | Unknown | Unknown — pending: undo and restart are tested (tests/test_rules.gd, tests/test_scene.gd) but not as 1,000 random sequences with a state hash |
+| G4 | SHIP | Pass | Pass — tests/test_undo_fuzz.gd: 1,000 seeded sequences of moves, undos, replays and save round trips, state hash checked after every undo (71,054 checks, run 20261201-0003); restart covered by tests/test_scene.gd |
 | G5 | SHIP | N/A | N/A — no authored answers; any board state is valid |
 | G6 | HIT | Fail | Fail — one mode; the Montage rule is the only added rule; no level plan |
 | G7 | HIT | Unknown | Unknown — pending: playtest timings; kill-app resume not run (tests/test_progress.gd covers reload only) |
-| G8 | HIT | Fail | Fail — no hint |
+| G8 | HIT | Pass | Pass (headless) — Next cut names the best swipe and what it makes (Rules.hint; tests/test_hint.gd 1,919 checks on hand-built and 500 seeded boards); usefulness not playtested |
 ## 4. Levels and content
 
 | ID | Tier | Status | Evidence |
@@ -68,7 +68,7 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | F2 | SHIP | Pass | Pass — tests/test_touch.gd: back-to-back swipes register; the fade only tweens modulate and never gates a move |
 | F3 | SHIP | Pass | Pass — tests/test_scene.gd: reduce motion keeps every cell at full opacity; play is unchanged |
 | F4 | SHIP | Pass | Pass — tests/test_scene.gd: every fade ends at exactly full white |
-| F5 | HIT | Fail | Fail — one fade for every change; no proportional feedback |
+| F5 | HIT | Pass | Pass (headless) — pop size rises with the tier made, 1.04 to 1.12 (scripts/feel.gd, tests/test_feel.gd); spawns keep the plain fade. Not seen on a device |
 | F6 | HIT | Pass | Pass — scripts/main.gd _flash_changes uses TRANS_CUBIC with EASE_OUT |
 ## 7. Art and visual identity
 
@@ -79,7 +79,7 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | A3 | SHIP | Pass | Pass — asset list: icon.png from tools/make_icon.py; built-in font; no sounds or third-party images |
 | A4 | HIT | Unknown | Unknown — pending: design review with screenshots |
 | A5 | HIT | Unknown | Unknown — pending: needs adults 40+ (tester comments) |
-| A6 | HIT | Fail | Fail — solving shows no reward beyond the fade and the status line |
+| A6 | HIT | Unknown | Unknown — pending: device recording. Cuts pop by tier, big scenes are named, wrapped films stay on the Film shelf (run 20261201-0003) |
 ## 8. UI, layout and readability
 
 | ID | Tier | Status | Evidence |
@@ -112,8 +112,8 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | Fail — progress saves after every move (tests/test_progress.gd); a corrupt save resets silently with no message (scripts/progress.gd) |
-| P2 | HIT | Fail | Fail — no journey view; posters are saved but not shown anywhere |
+| P1 | SHIP | Pass | Pass (headless) — saves after every move (tests/test_progress.gd); an unreadable save now shows a notice once and keeps a .bad copy (Progress.load_result; tests/test_progress.gd, tests/test_shelf.gd) |
+| P2 | HIT | Pass | Pass (headless) — Film shelf lists the last five wrapped films, newest first (tests/test_shelf.gd); five films is a thin journey, not playtested |
 | P3 | HIT | Fail | Fail — no daily mode |
 | P4 | HIT | Fail | Fail — no milestones |
 | P5 | SHIP | Pass | Pass — no streaks, guilt copy, timers or loot; New film asks for confirmation (scripts/main.gd) |
@@ -132,7 +132,7 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | T2 | SHIP | Unknown | Unknown — pending: profiler capture on a mid-range phone |
 | T3 | SHIP | Unknown | Unknown — pending: 30-minute monkey test (headless suite runs without crashes) |
 | T4 | SHIP | Unknown | Unknown — pending: airplane-mode device test (no network code in scripts/) |
-| T5 | SHIP | Pass | Pass — all 12 test files exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (last full run) |
+| T5 | SHIP | Pass | Pass — all 16 test files exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (last full run) |
 | T6 | SHIP | Unknown | Unknown — pending: real iPhone and Android device check |
 | T7 | HIT | Unknown | Unknown — pending: export build size |
 ## 14. Localization
@@ -168,7 +168,7 @@ Status at the last run (see README for commands): all headless tests pass; `docs
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Pass | Pass — no in-app analytics in scripts/; store analytics not live yet |
-| E2 | HIT | Fail | Fail — no event list in DESIGN.md |
+| E2 | HIT | Pass | Pass — DESIGN.md Events (design list, not instrumented; the game sends nothing) |
 | E3 | HIT | Unknown | Unknown — pending: retention targets not in the decision log |
 ## 18. Playtest evidence
 

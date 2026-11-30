@@ -2087,6 +2087,11 @@ internal static class Program
             assertions += TableFairnessTests.Run(); // vision 20261130-2001 idea 3
             assertions += StillShadeInkTests.Run(); // vision 20261130-2001 idea 4
             assertions += FullGardenFileTests.Run(); // vision 20261130-2001 idea 5
+            assertions += StreamCensus5Tests.Run(); // vision 20261201-0001 idea 1
+            assertions += PostcardWordsTests.Run(); // vision 20261201-0001 idea 2
+            assertions += TableReadAloudTests.Run(); // vision 20261201-0001 idea 3
+            assertions += PostcardSeasonTests.Run(); // vision 20261201-0001 idea 4
+            assertions += PastedGardenFileTests.Run(); // vision 20261201-0001 idea 5
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");
