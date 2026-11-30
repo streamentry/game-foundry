@@ -141,6 +141,16 @@ A $1M exit at 4x normalized annual profit would require $250k annual profit (ill
 
 **Success:** a growing base of happy returning players, sustainable profit, transferable assets, and evidence that a second title can benefit from capabilities learned in the first. If no buyer emerges, the business should still be worth owning.
 
+## 2026 comparison and continuing relevance
+
+PlaySimple remains the primary strategic model, but [Bluetile / BestPlay](bluetile-bestplay-case-study.md) and [Mattel163](mattel163-case-study.md) are complementary references. See the [study map](evergreen-studio-benchmarks-2026-12-01.md) and [valuation analysis](game-studio-mau-valuation-2026-12-01.md).
+
+The 2021 upfront consideration implies $360M / 7M MAU = $51.43 per reported monthly user, before earn-out. Reported DAU/MAU is 1.9 / 7 = 27.1%; these are cross-title company-reported historical ratios, not cohort retention. Dividing 2020 annual revenue by the later 7M MAU would mix periods; do not present it as a measured 2020 ARPMAU. This deal's strategic premium and growth make it exceptional.
+
+The 2026 MTG releases show continued investment: [Q1 Casual District UA spending grew 48% in constant currencies](https://www.mtg.com/press-releases/mtg-reports-record-q1-with-14-pro-forma-growth-and-25-adjusted-ebitda-margin/), [Q2 grew 36%](https://www.mtg.com/press-releases/mtg-delivers-strong-q2-with-6-pro-forma-growth-and-24-adjusted-ebitda-margin/), and [Q3 PlaySimple UA spending grew 19%, with 11% pro forma revenue growth and 23% year-to-date](https://www.mtg.com/press-releases/correction-another-solid-quarter-with-sek-3-bn-net-sales-23-adjusted-ebitda-margin/). These are reported growth rates for the named scopes and periods, not absolute PlaySimple spend or channel mix. They reinforce that an organic-first strategy for Game Foundry is a hypothesis, not a faithful description of PlaySimple's acquisition model.
+
+Use $10/MAU as a conditional planning illustration only if supported by normalized profit; build a standalone sustainable business rather than pursuing the historical $51/MAU deal multiple.
+
 ## Primary sources and review notes
 
 - [1] [MTG acquisition announcement, July 2, 2021][1] — historical transaction, scale, financials, buyer rationale.

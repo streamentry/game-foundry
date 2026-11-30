@@ -2,6 +2,10 @@
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
+## Strategic reference library
+
+[PlaySimple](docs/research/playsimple-case-study.md) is our primary business-model case. [Bluetile / BestPlay](docs/research/bluetile-bestplay-case-study.md) and [Mattel163](docs/research/mattel163-case-study.md) are complementary 2026 benchmarks for AI-enabled operations, distribution, familiar evergreen play and IP. See the [study map](docs/research/evergreen-studio-benchmarks-2026-12-01.md) and [valuation framework](docs/research/game-studio-mau-valuation-2026-12-01.md) for evidence, assumptions, player-validation gates and acquisition-ready economics. These are study references, not production approvals or valuation promises.
+
 ## Status — 2026-11-22
 
 - **Engine:** Godot **4.7.2 stable** (pinned; Godot 4.8 is beta).
