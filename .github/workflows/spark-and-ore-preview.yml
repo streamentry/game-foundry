@@ -31,7 +31,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          timeout 120s godot --headless --path games/spark-and-ore --editor --import --quit
+          bash tools/godot_import.sh games/spark-and-ore 120s
           status=0
           for test in games/spark-and-ore/tests/test_*.gd; do
             name=$(basename "$test")

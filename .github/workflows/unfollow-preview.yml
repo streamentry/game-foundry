@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/unfollow --editor --import --quit
+          bash tools/godot_import.sh games/unfollow
           # Godot exits 0 when a test script fails to parse, so require each
           # test's own summary line ("failures: 0" / "failed: 0") as well.
           run_test() {

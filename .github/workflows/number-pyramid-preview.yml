@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          timeout 90s godot --headless --path games/number-pyramid --editor --import --quit
+          bash tools/godot_import.sh games/number-pyramid 90s
           timeout 90s godot --headless --path games/number-pyramid --script res://tests/test_rules.gd
           timeout 45s godot --headless --path games/number-pyramid --script res://tests/test_progress.gd
           timeout 30s godot --headless --path games/number-pyramid --script res://tests/test_scene.gd

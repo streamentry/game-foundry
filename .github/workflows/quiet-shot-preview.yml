@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/quiet-shot --editor --import --quit
+          bash tools/godot_import.sh games/quiet-shot
           godot --headless --path games/quiet-shot --script res://tests/test_ray.gd
           godot --headless --path games/quiet-shot --script res://tests/test_progress.gd
           godot --headless --path games/quiet-shot --script res://tests/test_scene.gd
