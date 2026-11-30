@@ -80,7 +80,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
   - pressed: fill darkened 12 %, shadow removed, 2 px down
   - focus: 3 px `focus` ring outside the fill
   - disabled: fill unchanged, label `ink_muted`-equivalent, no shadow
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
+- **Secondary button** (Undo, Hint, Restart, Previous, Copy): `surface_alt` fill, `ink` label, raised shadow, same five states.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
 - **Status banner:** plain text under the chart, 15 px. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
@@ -92,7 +92,8 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 | Idle empty | white square | none |
 | Selected / tapped | 53 px square, press dip (see motion) | none |
 | Related (row/column of a ship) | none (kept deliberately quiet) | counter shows current total |
-| Conflict | shake on the tapped square | status: "Row N has too many ship cells." |
+| Conflict | shake on the tapped square | status: "Row N has too many ship cells.", or, for a fleet-shape problem, "Ships touch at row R, column C…", "A ship bends…" or "A ship is too long…" (run 20261130-1203) |
+| Hint shown | amber 3 px border on one empty square | explanation under the board, e.g. "Row 2 already has its 2 ship squares, so the empty squares in row 2 are water." Hint never changes the marks |
 | Completed row / column | sweep across that line | counter text reads `target/target` |
 | Solved | sweep on all squares, celebration burst | "Fleet found: one ship of 3, one of 2, one of 1." |
 
@@ -139,3 +140,11 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 6. The reduce-motion choice survives a relaunch.
 7. Text and focus contrast match the ratios above; focus is visible on the chart and on controls.
 8. Layout holds at 414 × 896 and at 320 px width with no horizontal scroll.
+
+## 11. Run 20261130-1203 changes (proposal, not player-validated)
+
+- **Restart is undoable:** Restart pushes the current marks onto undo history, so Undo brings them back. Restart on a blank board adds nothing.
+- **Fleet-shape messages:** `Rules.violation()` names a touching diagonal pair, a bent ship or a ship longer than three squares, in words, and uses the error colour.
+- **Hint:** `Rules.hint()` returns one sound deduction (diagonal-next-to-ship is water; a full row or column's empties are water; a row or column needing all its empties is ship). Tests check every hint against each board's unique solution.
+- **Harbors found:** the save gains an optional `solved` list (version stays 1). The info area shows "Harbors found: N of 60".
+- **Not done:** cell captions stay at 14 px. "WATER" at 16 px is 54 px wide, wider than a usable cell at the current 53 px grid, so the U2 16 px gate remains **Fail** for battleship captions.

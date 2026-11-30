@@ -8,7 +8,7 @@ const MAX_VALUE: int = 2
 
 static func fresh() -> Dictionary:
     return {"version":VERSION,"level":0,"unlocked":1,
-        "entries":Rules.blank(Factory.make(0))}
+        "entries":Rules.blank(Factory.make(0)),"solved":[]}
 
 static func _whole(value:Variant,low:int,high:int)->bool:
     if typeof(value) not in [TYPE_INT,TYPE_FLOAT]:
@@ -30,8 +30,14 @@ static func validated(raw:Variant)->Dictionary:
     var entries:Array=[]
     for value in data["entries"]:
         entries.append(int(value))
+    var solved: Array = []
+    var solved_raw: Variant = data.get("solved", [])
+    if typeof(solved_raw) == TYPE_ARRAY:
+        for item in (solved_raw as Array):
+            if _whole(item, 0, Factory.COUNT-1) and not solved.has(int(item)):
+                solved.append(int(item))
     return {"version":VERSION,"level":index,"unlocked":int(data["unlocked"]),
-        "entries":entries}
+        "entries":entries,"solved":solved}
 
 static func load_saved()->Dictionary:
     if not FileAccess.file_exists(FILE_PATH):
@@ -69,7 +75,15 @@ static func update(state:Dictionary,index:int,new_value:int)->bool:
     if Rules.complete(board,state["entries"]):
         state["unlocked"]=maxi(int(state["unlocked"]),
             mini(Factory.COUNT,int(state["level"])+2))
+        var solved: Array = state.get("solved", [])
+        if not solved.has(int(state["level"])):
+            solved.append(int(state["level"]))
+        solved.sort()
+        state["solved"] = solved
     return true
+
+static func solved_count(state: Dictionary) -> int:
+    return (state.get("solved", []) as Array).size()
 
 static func can_advance(state:Dictionary)->bool:
     return int(state["level"])+1<Factory.COUNT and \
