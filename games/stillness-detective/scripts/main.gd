@@ -40,6 +40,8 @@ var cases_page: VBoxContainer
 var cases_list: VBoxContainer
 var body: BoxContainer
 var room: RoomView
+## Safe-area frame that holds every page (tests inset it to mimic a notch).
+var content: Control
 var eyes_button: Button
 var status_label: Label
 var progress_bar: ProgressBar
@@ -74,6 +76,10 @@ func _ready() -> void:
 		_open_overlay(how_panel)
 	_refresh()
 	resized.connect(_relayout)
+	## On a device the safe-area inset is applied after the first layout, which
+	## shrinks the scroll without resizing the root; re-fit the room whenever the
+	## scroll itself changes size (on desktop the inset is zero, so this never showed).
+	scroll.resized.connect(_queue_relayout)
 	call_deferred("_relayout")
 
 
@@ -115,7 +121,7 @@ func _build_ui() -> void:
 	_fill(backdrop)
 	add_child(backdrop)
 
-	var content := Control.new()
+	content = Control.new()
 	_fill(content)
 	add_child(content)
 	SafeArea.attach(content)
@@ -337,6 +343,21 @@ func _inset(panel: Control) -> void:
 	panel.anchor_right = 0.95
 	panel.anchor_top = 0.05
 	panel.anchor_bottom = 0.95
+
+
+var _relayout_queued: bool = false
+
+
+func _queue_relayout() -> void:
+	if _relayout_queued:
+		return
+	_relayout_queued = true
+	call_deferred("_run_queued_relayout")
+
+
+func _run_queued_relayout() -> void:
+	_relayout_queued = false
+	_relayout()
 
 
 func _relayout() -> void:
