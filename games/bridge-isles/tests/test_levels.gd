@@ -4,12 +4,6 @@ const Rules = preload("res://scripts/rules.gd")
 var count: int = 0
 var errors: int = 0
 
-## Pre-existing shifted duplicates in the 180-board release set (1-based later -> earlier).
-## The generator (tools/levelgen/bridge-isles.py canonical()) checks the eight grid symmetries
-## but not shifts, so these two pairs got in. Replacing them changes shipped boards, so it is a
-## separate fix; every other shifted duplicate still fails this test.
-const KNOWN_SHIFT_PAIRS: Dictionary = {32: 28, 36: 27}
-
 func expect(ok: bool, note: String) -> void:
     count += 1
     if not ok:
@@ -81,19 +75,11 @@ func _initialize() -> void:
         expect(not fingerprints.has(key), "level %d is not identical to another level" % index)
         fingerprints[key] = true
     var canon: Dictionary = {}
-    var known_seen: Dictionary = {}
     for index in range(Factory.COUNT):
         var board: Dictionary = Factory.make(index)
         var key: String = _canonical(board)
-        var earlier: int = int(canon.get(key, 0))
-        if KNOWN_SHIFT_PAIRS.get(index + 1, -1) == earlier:
-            known_seen[index + 1] = true
-        else:
-            expect(not canon.has(key), "level %d is not a rotation, reflection or shift of level %s" % [index + 1, str(canon.get(key, "?"))])
-        if earlier == 0:
-            canon[key] = index + 1
-    for later in KNOWN_SHIFT_PAIRS:
-        expect(known_seen.has(later), "known shifted pair %d/%d is still a duplicate (remove it from KNOWN_SHIFT_PAIRS once fixed)" % [later, KNOWN_SHIFT_PAIRS[later]])
+        expect(not canon.has(key), "level %d is not a rotation, reflection or shift of level %s" % [index + 1, str(canon.get(key, "?"))])
+        canon[key] = index + 1
     var base: Dictionary = Factory.make(0)
     var base_canon: String = _canonical(base)
     expect(_canonical(_transform(base, 1)) == base_canon, "level 0 canonical form survives a 90 degree rotation")
