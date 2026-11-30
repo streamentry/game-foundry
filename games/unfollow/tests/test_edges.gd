@@ -130,6 +130,33 @@ func model_checks() -> void:
 	m.step(DT, Vector2.ZERO)
 	check(m.overloads == 1 and m.freed == free_before and invariants_hold(m), "overload never unfrees anyone")
 
+	# D004 (founder, 2026-11-30): when the walk ends, everyone still following
+	# goes their own way and is counted, but it is not a Let go.
+	for ending in ["timeout", "end walk"]:
+		m.reset(13)
+		for i in 4:
+			m.add_npc(m.player + Vector2(i * 3, 0))
+		for i in 45:
+			m.step(DT, Vector2.ZERO)
+		var still := m.followers
+		var releases_before := m.releases
+		if ending == "timeout":
+			m.elapsed = Crowd.RUN_SECONDS - DT * 0.5
+			m.step(DT, Vector2.ZERO)
+		else:
+			m.finish_walk()
+		check(m.finished() and still > 0 and m.followers == 0 and m.freed == still and m.freed_at_end == still,
+			"%s frees and counts everyone still following" % ending)
+		check(m.releases == releases_before and m.ended_early == (ending == "end walk") and invariants_hold(m),
+			"%s is not counted as a Let go" % ending)
+		m.finish_walk()
+		m.step(DT, Vector2.ZERO)
+		check(m.freed == still and m.freed_at_end == still and m.ended_early == (ending == "end walk"),
+			"%s: ending again frees no one twice" % ending)
+	m.reset(14)
+	m.finish_walk()
+	check(m.freed == 0 and m.freed_at_end == 0, "ending with no followers frees no one")
+
 func touch(pos: Vector2, pressed: bool, index: int = 0) -> InputEventScreenTouch:
 	var ev := InputEventScreenTouch.new()
 	ev.position = pos
@@ -202,8 +229,11 @@ func scene_checks() -> void:
 	for i in 45:
 		game._physics_process(DT)
 	check(game.model.followers > 0 and game.release_button.text.contains("·"), "count shown while walking")
+	var walking_with: int = game.model.followers
 	game.finish_walk()
 	check(game.release_button.disabled and game.release_button.text == "Let go", "recap button has no stale count")
+	check(game.model.followers == 0 and game.model.freed == walking_with
+		and game.modal_body.text.begins_with("%d people" % walking_with), "recap counts people freed at the end")
 	game.queue_free()
 	await process_frame
 

@@ -20,6 +20,7 @@ Five adults who have not seen the game, recruited across age bands. Aim for **at
 - Facilitator-only settings go in the page URL and are never shown to the player:
   - `?log=1` turns on the local event log (console lines `UNFOLLOW_EVENT {...}`; native builds also write `user://unfollow_events.jsonl`). Nothing is sent anywhere.
   - `&age=40-49`, `50-64` or `65+` stamps the band on each event. Anything else is recorded as `unrecorded`.
+  - In `run_ended`, `freed` includes `freed_at_end` (people still following when the walk ended, freed then; D015). People freed by the player's own choice = `freed - freed_at_end`; `releases` counts only chosen Let go moments.
   - `&variant=A|B|C` picks the release rule: **A** manual Let go anytime (default), **B** Let go only inside the four glowing gathering places, **C** people leave on their own once attention builds (no button).
 - Example: `http://127.0.0.1:8000/?log=1&age=50-64&variant=A`.
 - Sessions 1–5 use **variant A**. Variants B and C are for the follow-up comparison, only if A shows the "spam" or "no decision" problem; then run equal seeds in a randomised order across players.

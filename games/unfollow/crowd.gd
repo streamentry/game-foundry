@@ -49,6 +49,8 @@ var auto_clock := 0.0
 # episode is running (one episode counts as one release, like a Let go).
 var peels := 0
 var auto_episode := false
+# People still following when the walk ended; they are freed then (D004).
+var freed_at_end := 0
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
@@ -63,6 +65,7 @@ func reset(seed_value: int = 42) -> void:
 	auto_clock = 0.0
 	peels = 0
 	auto_episode = false
+	freed_at_end = 0
 	ended_early = false
 	player = START
 	followers = 0
@@ -103,7 +106,20 @@ func finished() -> bool:
 	return ended_early or elapsed >= RUN_SECONDS
 
 func finish_walk() -> void:
+	if finished():
+		return
 	ended_early = true
+	_let_go_at_end()
+
+func _let_go_at_end() -> void:
+	# D004 (founder, 2026-11-30): when the walk ends, everyone still following
+	# goes their own way and is counted. It is not a Let go, so releases is unchanged.
+	for i in states.size():
+		if states[i] == FOLLOW:
+			_free(i)
+			freed_at_end += 1
+	followers = 0
+	pressure = 0.0
 
 func speed() -> float:
 	# A large crowd is leverage but makes walking harder.
@@ -239,3 +255,5 @@ func step(dt: float, direction: Vector2) -> void:
 	while spawn_clock >= interval:
 		spawn_clock -= interval
 		add_npc(Vector2(rng.randf_range(140.0, 580.0), 190.0 if rng.randf() < 0.5 else 1090.0))
+	if finished():
+		_let_go_at_end()

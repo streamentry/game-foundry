@@ -114,7 +114,7 @@ func log_checks() -> void:
 		names.append(e.event)
 	check(names == ["session_started", "first_conversion", "first_release", "run_ended", "replay_requested"], "event order: %s" % [names])
 	var ended: Dictionary = game.playtest.events[3]
-	check(ended.freed == 1 and ended.ended_early and ended.seed == 42 and ended.age_band == "65+" and ended.build == Playtest.BUILD, "run_ended carries outcome, seed, build and band")
+	check(ended.freed == 1 and ended.freed_at_end == 0 and ended.ended_early and ended.seed == 42 and ended.age_band == "65+" and ended.build == Playtest.BUILD, "run_ended carries outcome, seed, build and band")
 	check(game.playtest.events[4].after_end, "replay after the recap is marked")
 	var lines := FileAccess.get_file_as_string(path).strip_edges().split("\n")
 	check(lines.size() == 5 and JSON.parse_string(lines[0]).event == "session_started", "events written to the local file")

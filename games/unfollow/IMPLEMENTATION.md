@@ -5,7 +5,7 @@ Founder-approved north star: **The goal is not to build the biggest game AI can 
 ## Current slice
 - One fictional, portrait 720x1280 Bangkok-inspired street; 60-second walk that starts on first action.
 - Touch/mouse target movement and desktop keyboard. Focus loss cancels input and pauses. Pause offers gentle pace, reduced effects, sound toggle, start over and end walk; settings persist for the running app only.
-- Seeded packed-array model: local pursuit, distant drift, proximity conversion, temporary crowd, pressure slowdown and spawning, recoverable overload, voluntary release, independent destinations, freed people never rejoin.
+- Seeded packed-array model: local pursuit, distant drift, proximity conversion, temporary crowd, pressure slowdown and spawning, recoverable overload, voluntary release, independent destinations, freed people never rejoin. When the walk ends (timer or End walk), everyone still following goes their own way and is counted in the recap; this is not a Let go (D015).
 - Real orthographic 3D renderer (see `render/README.md`) behind a 2D HUD. The walker stands on a warm lit disc so it stays findable inside a pastel crowd.
 - Release rule **A** (manual Let go) by default. Facilitator-only variants **B** (Let go only in four glowing gathering places) and **C** (people leave one at a time once attention builds) for the M1 comparison; set by URL, env or command line, never shown to players.
 - Opt-in, local-only event log for playtests (`playtest.gd`). Debug-only frame-time probe (`debug/perf_probe.gd`, not exported).
@@ -25,7 +25,7 @@ Commands run from the repo root with `godot` = `/Volumes/SSD/godot-4.7.2/Godot.a
 | `godot --headless --path games/unfollow --script res://tests/test_playtest.gd` (new) | 0 | playtest-kit failures: 0 |
 | `godot --headless --path games/unfollow --quit-after 120` | 0 | no script errors |
 
-New tests: full-session determinism (same seed and input give identical state; a different seed differs), focus loss cancels input and pauses, HUD/pause/Let go/prompt touches never start a walk or move the walker, touch or mouse release outside the window clears the drag, a second finger cannot steal it, release spam during the 2 s recovery cannot free twice or convert, a capped 1,000-person street and ten back-to-back simulated minutes keep every invariant, overload never unfrees anyone, the recap shows no stale count; safe area and ≥44 pt buttons on six phone/tablet sizes; variants A/B/C share seeds and keep invariants; the event log is opt-in, ordered and has no network calls.
+New tests: full-session determinism (same seed and input give identical state; a different seed differs), focus loss cancels input and pauses, HUD/pause/Let go/prompt touches never start a walk or move the walker, touch or mouse release outside the window clears the drag, a second finger cannot steal it, release spam during the 2 s recovery cannot free twice or convert, a capped 1,000-person street and ten back-to-back simulated minutes keep every invariant, overload never unfrees anyone, the recap shows no stale count; ending by timer or End walk frees and counts everyone still following exactly once without adding a release; safe area and ≥44 pt buttons on six phone/tablet sizes; variants A/B/C share seeds and keep invariants; the event log is opt-in, ordered and has no network calls.
 
 ## Rendered frames (real display, Apple M4, OpenGL 4.1 Metal)
 `tests/capture_frames.gd` plays one scripted walk through the real scene and saves frames; `test_render.gd` saves the 1,000-person stress fixture. Reviewed by eye; committed under `docs/screens/`.
@@ -36,7 +36,7 @@ Found and fixed in review:
 - **Touch size.** "End walk" was 78 px (≈41 pt on a 375 pt phone). Now 86 px. "Let go" moved up 10 px to clear the iPad home-indicator strip.
 - **Godot imported the review PNGs** as game textures; `docs/.gdignore` and the export filter now keep them out.
 
-Not changed, for the playtest to judge: HUD text is small for adults 40+ (timer/count ≈12.5 pt, "Attention" and location ≈10 pt on a 375 pt phone); people are ~6 pt tall so phone screens barely read; followers still on the walker when time runs out are neither freed nor counted (D004 question); the 1,000-person fixture hides the walker but real walks peak near 230 people.
+Not changed, for the playtest to judge: HUD text is small for adults 40+ (timer/count ≈12.5 pt, "Attention" and location ≈10 pt on a 375 pt phone); people are ~6 pt tall so phone screens barely read; the 1,000-person fixture hides the walker but real walks peak near 230 people.
 
 ## Web export
 CI (`UNFOLLOW Web Playtest`) runs every test above, renders OpenGL frames under Xvfb/Mesa and exports the single-threaded WebGL2 build as the `unfollow-web-playtest` artifact. No local web templates are installed, so the artifact (the build players would get) was checked instead.
@@ -87,3 +87,4 @@ The 1,000-person limit is a data cap and a stress fixture, not a performance cla
 - 2026-11-29 Bangkok playtest pass: baseline e33be468 passed UNFOLLOW Web Playtest (run 46268984096) and Verify Foundry. Added Bangkok props, walk cycles, community arrivals, two-layer audio, release recovery, voluntary end and recap.
 - 2026-11-29 orthographic 3D (founder request, D013): 2D baseline 9b64a910 passed both workflows (runs 46274032789, 46274032798). Replaced the active 2D draw path with a Camera3D viewport without changing `crowd.gd`. PR #215 merged to `main` as 5c8db7c6.
 - 2026-11-30 this pass: first local runs on the pinned engine; edge-case, layout and playtest-kit tests; frame review fixes; iOS simulator build and tour; M1 kit; perf probe.
+- 2026-11-30 founder decision D015: followers still with the walker at the end are freed and counted. Import, all six test scripts and the smoke run pass after the change (exit 0, no script errors). Frames and the web/iOS tours above predate it; the recap frame was not re-rendered.
