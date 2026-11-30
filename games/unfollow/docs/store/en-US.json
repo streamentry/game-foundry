@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "game_slug": "unfollow",
+  "source_commit": "3d90472d",
+  "source_note": "Listing written from the build's README, DESIGN.md and main.gd strings; describes only implemented behavior.",
+  "status": "submitted for review at the founder's direction (2026-11-30); name clearance and cultural review not done",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "UNFOLLOW",
+    "subtitle": "Walk away from the noise",
+    "description": "UNFOLLOW is a short, calm walk through a busy night-market street after the rain. Everyone is staring at a phone. Walk close to people and, one by one, they put their phones away and fall in step with you.\n\nA bigger group widens your quiet circle, but attention builds and your steps get heavier. Let it build too far and the group scatters. Tap Let go and everyone you have gathered heads off to a place of their own along the street. People you let go never come back to follow you.\n\nEach walk lasts 60 seconds. When it ends, anyone still walking with you goes their own way too, and you see how many people went their own way. Nothing to collect. Nothing to lose. Walk again on a fresh street.\n\nHold one finger anywhere on the street to walk. Pause at any time to choose a gentle pace, reduced effects or sound off, or to end your walk early.\n\nThe street is fictional, inspired by a Bangkok night market. Plays offline. No ads, no purchases, no account, no data collection.",
+    "keywords": "walk,crowd,calm,attention,phone,street,night,market,quiet,relax,offline,short,casual,city",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/unfollow/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "UNFOLLOW",
+    "short_description": "A 60-second walk: help people put their phones away, then let them go.",
+    "full_description": "UNFOLLOW is a short, calm walk through a busy night-market street after the rain. Everyone is staring at a phone. Walk close to people and, one by one, they put their phones away and fall in step with you.\n\nA bigger group widens your quiet circle, but attention builds and your steps get heavier. Let it build too far and the group scatters. Tap Let go and everyone you have gathered heads off to a place of their own along the street. People you let go never come back to follow you.\n\nEach walk lasts 60 seconds. When it ends, anyone still walking with you goes their own way too, and you see how many people went their own way. Nothing to collect. Nothing to lose. Walk again on a fresh street.\n\nHold one finger anywhere on the street to walk. Pause at any time to choose a gentle pace, reduced effects or sound off, or to end your walk early.\n\nThe street is fictional, inspired by a Bangkok night market. Plays offline. No ads, no purchases, no account, no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/unfollow/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "support_progress_note": "UNFOLLOW keeps nothing between launches: each walk starts fresh, and settings last until you close the app.",
+  "release_decisions": {
+    "bundle_id": "com.streamentry.unfollow",
+    "package_id": "com.streamentry.unfollow",
+    "version_name": "1.0.1",
+    "version_code": 5,
+    "price": "free",
+    "territories": "174 App Store territories, China mainland excluded (same as the puzzle catalog)",
+    "age_rating": "Apple all None (4+); Play IARC all No — founder-authorized 2026-11-30",
+    "privacy_and_data_safety": "Data Not Collected / no data collected or shared — founder-authorized 2026-11-30; build has no network code or SDKs",
+    "automatic_release": "after approval (founder direction 2026-11-30)",
+    "audience_fit_45_plus": "not validated (adults 40+; no player sessions yet)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

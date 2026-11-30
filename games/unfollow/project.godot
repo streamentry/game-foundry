@@ -1,6 +1,7 @@
 config_version=5
 
 [application]
+config/version="1.0.1"
 config/name="UNFOLLOW"
 config/icon="res://icon.png"
 run/main_scene="res://main.tscn"
