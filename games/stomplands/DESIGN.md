@@ -1,0 +1,89 @@
+# DESIGN.md — Stomplands (GF-104)
+
+## Positioning
+
+A calm, turn-based merge puzzle where your own friendly Giant walks through your city and crushes it into rubble to grow stronger. Nothing moves unless the player moves. Prototype only: `age fit not validated`, demand unknown.
+
+## Three adjectives
+
+Chunky. Readable. Unhurried.
+
+## Type scale
+
+| Role | Size | Weight | Use |
+| --- | --- | --- | --- |
+| Score | 26 px | regular | HUD score |
+| Section title | 24 px | regular | "How to play", "Game over" |
+| Best | 18 px | regular | best score |
+| Body and labels | 16 px | regular | status lines, cell names, button text is 17 px |
+| Tier number and glyph | 22 px | regular | bottom of each building cell |
+| Giant power | 40 px | regular | number on the Giant panel |
+
+Font: Godot default (one family). Minimum text size is 16 px everywhere (checked in `tests/test_scene.gd`).
+
+## Colors (hex)
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| PAPER | #FFF4DC | app background, light text on dark fills |
+| INK | #1E1A14 | body text, borders of Giants |
+| ACCENT_TEXT | #7A3B24 | "Best" label |
+| FRAME | #8A6E4B | board frame, control borders |
+| CELL | #E9DFC7 | empty cell |
+| TIER_1 | #F6E3A6 | Hut |
+| TIER_2 | #EDC66E | Suburb |
+| TIER_3 | #E2A24C | Downtown |
+| TIER_4 | #D9803D | Tower |
+| TIER_5 | #7A3B24 | Skyscraper |
+| RUBBLE | #5B5246 | Rubble |
+| YOUR_GIANT | #2A6F62 | player Giant |
+| WILD_GIANT | #8E2C4E | Wild Giant |
+| BUTTON | #2A5F86 | primary buttons |
+| BUTTON_ALT | #E9DFC7 | secondary buttons |
+| FOCUS | #D17A00 | keyboard focus ring |
+
+## Contrast
+
+Every text pair is at least 4.5:1, checked in `tests/test_scene.gd`. The lowest pairs are about 5.4:1 (paper on Your Giant) and 5.9:1 (ink on Tower). Color is never the only cue: each tile has a name, a glyph and a tier number, and each Giant has a title and a number.
+
+## Spacing
+
+4 px gap between board cells. 16 px side gutters. 8 px between controls. Buttons and arrows are at least 52 px tall (minimum 48 px required). Cell corner radius 10 px; control corner radius 12 to 14 px.
+
+## Motion
+
+Board fades in from 90 percent over 0.12 s after each changing move. Reduce motion turns this off and is stored in `user://stomplands_settings.json`. No timers, no looping animation.
+
+## Sound and haptics
+
+None. The prototype is silent and sends no haptics.
+
+## Puzzle feedback
+
+- A move that changes nothing is ignored and spawns nothing.
+- Score and Best update on every changing move.
+- The Giant panel shows its power as a number; the status line says when a Wild Giant is due ("Wild Giant in N moves").
+- Game over shows a panel with the final score and Best.
+
+## Icon brief
+
+An original 1024 px icon drawn by `tools/make_icon.py`: a daylight city of five stacked building tiers, a rubble heap, and a chunky teal Giant with a power badge. No text, no stock or AI art, and no resemblance to any monster or film character.
+
+## Screenshots
+
+`docs/screenshots/` holds 20 layout captures from `tools/qa_capture.gd` (five widths, portrait and landscape, at 100% and 150% text). They show real play after 12 seeded moves. Real-device screenshots (compact iPhone and a large iPhone, portrait) are still required before any playtest.
+
+## Accessibility
+
+- Input: swipe (40 px minimum, dominant axis), four arrow buttons at 52 px, keyboard arrows and WASD.
+- Unlimited Undo; Restart asks for confirmation first.
+- How-to-play panel explains the rules in plain words.
+- Reduce-motion toggle.
+- Text size control: 100%, 125% or 150%. It scales every font size; cell names shrink only to fit their cell and never go below 16 px.
+- Each board cell is a screen reader item (for example "Row 2, column 3: Suburb, tier 2"). A Giant is described once, on its top-left cell.
+- No timer, no account, no ads, no network.
+- Labels at 16 px or larger at 100%; contrast at least 4.5:1.
+
+## Originality notes
+
+Rules, names and art are original. Working title "Stomplands" is not cleared by trademark search (`not run`).

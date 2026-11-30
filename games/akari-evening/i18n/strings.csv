@@ -41,8 +41,8 @@ Hint,Hint
 Previous,Previous
 Next,Next
 Copy challenge,Copy challenge
-First press shows where to look. Press again to place one lamp.,First press shows where to look. Press again to place one lamp.
-Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.,Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.
+First press shows where to look. Press again to make that one step.,First press shows where to look. Press again to make that one step.
+Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.,Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.
 "No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
@@ -79,3 +79,9 @@ Late Candles,Late Candles
 Moonlit Roofs,Moonlit Roofs
 Midnight Glow,Midnight Glow
 Akari Evening,Akari Evening
+Next puzzle,Next puzzle
+Tap Next for the next board.,Tap Next for the next board.
+hint,hint
+"Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp.","Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp."
+"Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark.","Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark."
+"A cross note marks row %d, column %d as dark.","A cross note marks row %d, column %d as dark."

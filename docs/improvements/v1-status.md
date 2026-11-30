@@ -216,3 +216,93 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Take-turns pips wear their seat's ink, ≥ 3:1 on the card (`TurnPalette.PipInk`). Tests: `TurnPaletteTests`. On-screen look: not checked.
 - Spring petals and autumn leaves drift only from deciduous trees on the map, 10 to 20 pieces (`SeasonLook.Falls`, `DriftCount`). Tests: `SeasonLookTests`. On-screen look: not checked.
 - Map things tell a screen reader their story instead of "On the map" (`MapThingWords`, `GardenMapView.Speech.cs`). Tests: `MapThingWordsTests`. VoiceOver/TalkBack: not run.
+
+## Vision run 20261128-1701 (outside the v1 checklist)
+
+- Axle chapter drawn by work level: `LinkedForkChapter.DrawByLevel(12, 240)` gives work 4,4,6,8,9,…,15,17, largest step 2 (not wired). Tests: `LinkedForkChapterTests`.
+- The protected pipe names the thing the choice grew ("This pipe is rooted in place by your quince tree from …", `LandmarkCause.Specific`), Living mode and English only. Tests: `LandmarkCauseTests`, `ReconsiderTruthTests`. Tour and device: not run.
+- Take-turns screen-reader lines name the seat by its pip colour ("Honey's turn, second of three.", `TurnPalette.Name`). Tests: `SpokenTurnTests`, `StarterTurnTests`, `TurnPaletteTests`. VoiceOver/TalkBack: not run.
+- The autumn river on the map shows leaves afloat only when a deciduous tree is on the map (`SeasonLook.River(season, fallingTrees)`). Tests: `SeasonLookTests`. On-screen look: not checked.
+- Holding the protected pipe says why it stays, then its openings (`TileOpenings.Caption` with a cause). Tests: `TileOpeningsTests`. Tour and device: not run.
+
+## Vision run 20261128-1801 (outside the v1 checklist)
+
+- Axle reach measured: `LinkedForkChapter.WorkByReach(240)` (not wired). Mean work stays 5.7–6.6 at reach 2–6; reach is not a difficulty dial. Tests: `LinkedForkChapterTests`.
+- The choice preview names the item the choice will root in the next stream, in the board's own words (`LandmarkCause.For(WorldAfter)`), English only. Tests: `PreviewCauseTests`. Tour and device: not run.
+- Undo or redo while taking turns is spoken as a hand-back ("Back to Honey, second of three.", `TakeTurns.SpokenBack`). Tests: `SpokenTurnTests`. VoiceOver/TalkBack: not run.
+- The protected tile checked under colour-vision simulation: frame ≥ 8.6:1 on its tile, fill differs from dry/wet/solved tiles (lowest 0.105, tritanopia). No colour change. Tests: `ColourVisionTests`. On-screen look: not checked.
+- The restore card says when the file matches this phone's garden on name, streams, things and days (`GardenCompare.SameLine`). Tests: `GardenCompareTests`. Tour and device: not run.
+
+## Vision run 20261128-1901 (outside the v1 checklist)
+
+- Axle chapter shapes checked: `LinkedForkChapter.DistinctShapes` finds 12 distinct shapes among the 12 `DrawByLevel(12, 240)` boards; none is another turned or mirrored (not wired). Tests: `LinkedForkChapterTests`.
+- "Solved together" is saved only when two or more seats moved (`TurnLedger.Movers`, `TreePlay.PlayedTogether`); the solved moment lights only the seats that moved. Fixes a false together mark when one person solved alone at a set table. Tests: `TurnLedgerMoversTests`, `SolvedTogetherTests`, `SpokenTurnTests`. Tour and device: not run.
+- Holding the take-turns token says what a tap does ("Two at the table. Tap for three.", `TakeTurns.TableCaption`). Tests: `TableCaptionTests`. Tour and device: not run.
+- Seat pips grow with the text size, 9/11/13 points (`TurnPalette.PipSize`, `PipSpacing`). Tests: `TurnPaletteTests`. On-screen look at 150%: not checked.
+- A found item in the almanac adds "You chose it for this garden." when this garden's choices grew it (`Almanac.KeeperLine(item, world)`), English only. Tests: `AlmanacHereTests`. Tour and device: not run.
+
+## Vision run 20261128-2001 (outside the v1 checklist)
+
+- Axle board play model: `LinkedForkPlay` (tap turns both axle ends, undo, solved check; not wired). All 12 `DrawByLevel(12, 240)` boards solve by taps; fewest taps 23–41. Tests: `LinkedForkPlayTests`.
+- Neighbours name new things in correct English ("An oak, new in the garden.", not "A oak"); plurals and "apple press"/"vine trellis" handled (`ItemWords`, `NeighbourNotice.Arrival`/`Waiting`). Tests: `NeighbourWordsTests`. Tour and device: not run.
+- The text postcard names what was solved together ("Solved together: the quince tree and the footbridge.", `GardenPostcard`), from the save's together marks only, English only. Tests: `PostcardTogetherTests`. Share sheet on device: not run.
+- Pipe inks checked against every tile they sit on (item 92): **finding, fixed**: the finished-stream teal was 2.95:1 on the protected tile under protanopia; now `MosseloraTheme.SolvedPipe` #158190, ≥ 3:1 for every pair. Tests: `ColourVisionTests`. On-screen look: not checked.
+- The almanac adds "You solved its puzzle together." for a choice marked together (`Almanac.KeeperLine(item, world)`). Tests: `AlmanacHereTests`. Tour and device: not run.
+- Axle board hint: `LinkedForkPlay.TapsLeft()` and `HintCell()` (not wired). Following the hint from any reachable state solves in exactly `TapsLeft()` taps; the axle is one target. Tests: `AxleHintTests`.
+- Truth gate: across 48 worlds driven by real transitions, no neighbour line, postcard or almanac keeper line names an item the save doesn't hold (`SpokenTruthTests`). No false line found; no production change.
+- Solved together names who starts the next board ("Solved together, both of you. Honey starts the next one.", `TakeTurns.SpokenSolved(players, nextTurn, seats)`), screen-reader caption only. Tests: `NextStarterTests`. VoiceOver/TalkBack: not run.
+- Hint ring contrast: **finding, fixed**: the honey hint ring #E3A12E was 1.7–2.0:1 on every tile; now `MosseloraTheme.HintRing` #9A6410, ≥ 3:1 on every tile and Paper for all four vision simulations. Tests: `ColourVisionTests`. On-screen look: not checked.
+- The hint offer names its seat ("Hint offered to Honey.", `TakeTurns.SpokenHint`). Tests: `StarterTurnTests`. VoiceOver/TalkBack: not run.
+
+## Vision run 20261129-0001 (outside the v1 checklist)
+
+- Axle board water reach: `LinkedForkPlay.Wet()` / `ForkBoards.WetCells` (not wired). Spring always wet; every cell wet once solved on all 12 `DrawByLevel(12, 240)` boards; none fully wet at start. Tests: `AxleWaterTests`.
+- "Solved together" says "all of you" only when every seat moved ("two of the four of you", `TakeTurns.SpokenSolved(players, nextTurn, seats)`). Tests: `AllOfYouTests`, `NextStarterTests`. VoiceOver/TalkBack: not run.
+- Holding the take-turns token names whose turn it is ("Two at the table, Honey's turn. Tap for three.", `TakeTurns.TableCaption(players, turn)`). Tests: `TableCaptionTests`. Tour and device: not run.
+- Axle ring ink `MosseloraTheme.AxleMark` #515085: ≥ 3:1 on dry/wet/solved tiles (lowest 6.0:1) and ≥ 0.15 from every pipe ink and the hint ring under all four vision simulations (not wired). Tests: `ColourVisionTests`.
+- Axle end words: `AxleWords.Caption` ("Turns with the tile in row 2, column 3."; not wired). Tests: `AxleWordsTests`.
+
+## Vision run 20261129-0401 (outside the v1 checklist)
+
+- "Follow the water" measured on the axle chapter: a never-look-back player (`FollowTheWater`, not wired) stalls on all 12 `DrawByLevel(12, 240)` boards at 2× and 4× the fewest taps. It doesn't separate gentle from firm levels, so it is not evidence of depth by level. Tests: `FollowTheWaterTests`.
+- Truth gate reaches the journal: across 48 worlds (759 lines), the journal, memory, ending, consequence, prompt and every thing's story name only owned things, and say "together"/"puzzle" only when the save says so. No false line found; no production change. Tests: `JournalTruthTests`.
+- **Finding, fixed:** joining the take-turns table restarted the board rotation, so the first player started twice running and the next person was skipped. `TakeTurns.KeepRotation` keeps the next starter when their seat still exists (`TreePlay.RememberTable`). Tests: `KeepRotationTests`. Tour and device: not run.
+- The previewed choice card's edge `LeafAction` checked: ≥ 3:1 against its fill, Paper and an unselected edge in all four vision simulations (lowest 3.55:1, protanopia, against `CardEdge`). No colour change. Tests: `PreviewCardTests`. On-screen look: not checked.
+- Holding the previewed choice card adds "Shown below." in English (`ChoiceWords.Caption`). Tests: `ChoiceWordsTests`. Tour, VoiceOver/TalkBack: not run.
+
+## Vision run 20261129-0801 (outside the v1 checklist)
+
+- "A player who looks back" measured on the axle chapter: `LookBackWalker` (water-following plus re-turning a wet cell when stuck; not wired) still stalls on all 12 `DrawByLevel(12, 240)` boards at 2× and 4× the fewest taps, so local water-following with local repair does not separate gentle from firm levels. It solves a one-turn board and a board that needs its look-back step. Tests: `LookBackWalkerTests`.
+- The garden says the same after its file comes back: 51 worlds (incl. river replays) export → import with identical journal, neighbour, wish, postcard, almanac, memory-shelf and river-reach output, and byte-identical re-export. Tests: `GardenFileMemoryTests`.
+- No family line asks for anything: a scan of 5,177 player-facing literals in 254 runtime files finds no guilt or pressure phrase; ten allow-listed hits are item states ("A gift is waiting"), navigation ("Tap to come back") or reassurance after a long absence. Tests: `NoGuiltTests`.
+- **Finding, not fixed:** the beyond-the-mist stretch name lies under the evening shade, snow veil, season grade and day-light wash, so it drops to 1.69:1 at midnight in winter (316 of 384 quarter-hours × seasons below 4.5:1). Even the house Ink only reaches ~2.0:1; the fix is to draw it above the day-light layer and look at it on the simulator. Pinned in `NightSignTests`.
+- **Finding, fixed:** the garden file dropped `riverReplays`, so a restored garden lost the river stretches earned by replays. Now written, read and guarded for every future snapshot field. Tests: `GardenFileFieldsTests`. Restore on device: not run.
+
+## Vision run 20261129-1201 (outside the v1 checklist)
+
+- **Finding, not fixed:** in 11 of the 33 reactive boards the tile a choice protects already starts solved, so the protection saves no taps (chapters 1–5; average 0.97 taps saved). Moving the pin changes saved and matched-control boards, so it needs a decision. Pinned in `ProtectedTileTests`.
+- Old saves tell the truth: 15 v1/v2/v3 saves restored (6 advanced afterwards), 520 journal, neighbour, postcard and almanac lines, none names anything the save doesn't hold. Tests: `MigratedTruthTests`.
+- Nobody wins at the table: a scan of 5,177 runtime literals and 88 take-turns captions finds no ranking or "faster than" line (3 allow-listed non-player hits). Tests: `NoContestTests`.
+- **Finding, fixed:** take-turns pip inks fell below 3:1 under colour-blindness simulations (sky 2.89:1 under protanopia, honey 2.98:1 under deuteranopia); `TurnPalette.PipInk` now reaches 3:1 under all four. Sage/rose seats 0.145 apart under deuteranopia stays pinned. Tests: `SeatColourVisionTests`. On-screen look: not checked.
+- A frozen garden file from 2026-11-29 must import with the same facts and re-export byte for byte in every later build. Tests: `GoldenGardenFileTests`. Restore on device: not run.
+
+## Vision run 20261129-1601 (outside the v1 checklist)
+
+- A pin that always saves a turn: `ReactiveWatercourses.CandidateAnchor` (not wired) moves only the 11 no-op protected tiles; every board then saves 1–3 taps (average 1.39) and the three choices stay distinct. Wiring needs a founder decision (saves, matched control). Tests: `PinThatMattersTests`.
+- A visitor says what brought it: the almanac adds "They came for the four flowers you grow." and similar lines, counted from the save as `Welcomes` counts (`Visitors.CameFor`), English only. Tests: `VisitorCameForTests`. Tour and device: not run.
+- **Finding, fixed:** sage and rose seats were 0.145 apart under deuteranopia; rose is now #8E5D66 (was #8F5E66), 0.152 apart, so every seat pair clears 0.15. Tests: `SeatColourVisionTests`. On-screen look: not checked.
+- **Finding, fixed:** the almanac's not-yet text used a faded ink at 3.10:1 and 2.56:1 on Paper; it now uses the solid `MosseloraTheme.PencilInk` #78695B, at least 4.69:1 under all four colour-vision simulations. Tests: `PencilInkTests`. On-screen look: not checked.
+- An unseen visitor's almanac row starts "Not seen yet." (`Visitors.Row`), so seen and unseen differ in words, not only ink. Tests: `VisitorRowTests`. VoiceOver/TalkBack: not run.
+
+## Vision run 20261129-2001 (outside the v1 checklist)
+
+- Pin reasoning gain measured: on all 33 reactive boards neither today's pin nor the `CandidateAnchor` pin lets neighbour-only deduction fix any other tile (gain 0). The pin's value is taps saved, not a new first thought. `ReactiveWatercourses.CandidateBoard` (not wired). Tests: `PinReasonTests`.
+- A chosen thing's almanac line says when it was chosen ("You chose it in spring, after stream 3."), using the season shown while choosing, English only (`Almanac.KeeperLine(item, world)`). Tests: `AlmanacHereTests` (whole-garden truth). Tour and device: not run.
+- With the take-turns table set for two or more, the village choice heading reads "Choose together" (English; `ChoiceWords.Heading`). Tests: `ChoiceWordsTests`. Tour and device: not run.
+- **Finding, fixed by hiding:** the beyond-the-mist name is drawn only when it reads at 4.5:1 (`FarSign.Readable`): about 10:15–16:00 in spring–autumn, never in winter (2.75:1 at noon under the snow veil). Tests: `NightSignTests`. On-screen look: not checked.
+- Restart stream is undoable: Undo after a restart brings the board back (`WorldModel.Restart`); no save-schema change. Tests: `RestartUndoTests`, `UndoHistoryTests`. Tour and device: not run.
+
+## Vision run 20261130-0801 (outside the v1 checklist)
+
+- Every base water puzzle opens with at least two legal first moves (measured on all 12 base boards: 7 or 14 turnable tiles each, none fewer than two). A regression guard for future boards; not a new player feature. Tests: `FirstMoveChoiceTests`. Tour and device: not run.
+- Hand-off and turn lines (`TakeTurns`: table caption, spoken turn, back-to-turn, hint, solved-together) never use ranking or pressure words, checked for 1 to 5 seats in English. Tests: `HandOffWordsTests`. Tour and device: not run.

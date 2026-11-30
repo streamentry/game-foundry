@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "right-of-way",
+  "source_commit": "ad8f85c9",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts. Describes only implemented behavior. Not a store submission.",
+  "status": "draft, not submitted; trademark clearance not run; owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Right of Way",
+    "subtitle": "Slide, merge, mind the axis",
+    "description": "Slide vehicles across a 4 by 4 night street. Equal tiers merge as they climb from Scooter to Transit Hub.\n\nEvery vehicle has one axis. H vehicles move only left and right, V vehicles only up and down, and Free vehicles move both ways. A vehicle off its axis is a wall for that swipe, so half the board can refuse each move.\n\nEqual tiers merge whatever their axis, and the merged tile keeps the axis of the tile that was already in place. A roundabout in the centre turns a vehicle that ends a swipe on it from H to V, or from V to H. Some spawns are overrides: the first vehicle that reaches one uses it up and becomes Free.\n\nSwipe on the board, press an arrow button, or use the arrow keys. Undo is unlimited, and Restart asks first. Text size (100, 125 or 150 percent) and Reduce motion are on the main screen.\n\nThe game is endless: there are no levels. The game ends when no swipe can change the board. No timer, no account, no ads, no network connection needed. Your progress and best score stay on this device.",
+    "keywords": "sliding merge,merge,slide,vehicles,axis,roundabout,logic,offline,calm",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Right of Way",
+    "short_description": "Slide and merge vehicles that each move along one axis.",
+    "full_description": "Slide vehicles across a 4 by 4 night street. Equal tiers merge as they climb from Scooter to Transit Hub.\n\nEvery vehicle has one axis. H vehicles move only left and right, V vehicles only up and down, and Free vehicles move both ways. A vehicle off its axis is a wall for that swipe, so half the board can refuse each move.\n\nEqual tiers merge whatever their axis, and the merged tile keeps the axis of the tile that was already in place. A roundabout in the centre turns a vehicle that ends a swipe on it from H to V, or from V to H. Some spawns are overrides: the first vehicle that reaches one uses it up and becomes Free.\n\nSwipe on the board, press an arrow button, or use the arrow keys. Undo is unlimited, and Restart asks first. Text size (100, 125 or 150 percent) and Reduce motion are on the main screen.\n\nThe game is endless: there are no levels. The game ends when no swipe can change the board. No timer, no account, no ads, no network connection needed. Your progress and best score stay on this device.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.rightofway",
+    "package_id": "com.streamentry.rightofway",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "not decided",
+    "age_rating": "not answered; owner to complete the questionnaire",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs, no network code in the build); owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

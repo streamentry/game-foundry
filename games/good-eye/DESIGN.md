@@ -274,3 +274,11 @@ Good Eye collects no analytics: no network calls, no identifiers, no tracking. L
 | Level quit | No hook. The game saves on each cut and each change (`_persist()` in `_cut_shape`, `_switch_mode`, `_next_shape`, `_previous_level`, `_retry_shape`), so an unfinished round is kept, but leaving the app is not recorded. |
 | Hint | `main.gd` `_hint()` through `HintLog.step()`; a reveal adds to the per-shape count in `HintLog.add()`. |
 | Daily play | `main.gd` `_switch_mode("daily")` (entry) and `_cut_shape()` with `_record_solve_rewards()` (a complete set calls `Daily.record_solve`). |
+
+## Journey, first-pass feedback and best so far
+
+- **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it), in addition to a near-perfect cut (eye score 98+). Replays do not celebrate a pass. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
+- **Journey strip (Levels only):** 60 numbered cells from `Model.journey_marks`, below the chapter and badge lines: passed (`✓` or ASCII `*` if the default font lacks the glyph), current (`▸` or `>`), open (number), locked (number, muted ink). Never colour-only. Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
+- **Best so far:** after a cut on a Level, the detail line adds "Best so far: X points" from the player's own past cuts. It is not shown before the first cut on that Level.
+- **Daily five:** on completion, the status lists "Round N: score" entries, then the average.
+- **Text size:** the only text-size setting is the shared "Larger text" switch in `scripts/display.gd` (x1.25, saved in `user://display.json`). The game has no separate larger-text toggle.

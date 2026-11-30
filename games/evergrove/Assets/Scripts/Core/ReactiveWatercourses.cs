@@ -21,24 +21,7 @@ namespace Evergrove.Core
                 throw new ArgumentOutOfRangeException(nameof(variant));
 
             int turns = variant;
-            int size = source.Size;
-            PipeKind[] transformedKinds = new PipeKind[source.CellCount];
-            int[] initial = new int[source.CellCount];
-            int[] solution = new int[source.CellCount];
-            for (int i = 0; i < source.CellCount; i++)
-            {
-                int row = i / size, column = i % size;
-                for (int turn = 0; turn < turns; turn++)
-                {
-                    int formerRow = row;
-                    row = column;
-                    column = size - 1 - formerRow;
-                }
-                int newIndex = row * size + column;
-                transformedKinds[newIndex] = source.Kinds[i];
-                initial[newIndex] = RotatedOrientation(source.Kinds[i], source.Initial[i], turns);
-                solution[newIndex] = RotatedOrientation(source.Kinds[i], source.Solution[i], turns);
-            }
+            RotateBoard(source, turns, out PipeKind[] transformedKinds, out int[] initial, out int[] solution);
 
             int chosenTile = -1;
             int offset = (chapter * 7 + variant * 5) % source.CellCount;
@@ -53,19 +36,91 @@ namespace Evergrove.Core
             }
             if (chosenTile < 0) throw new InvalidOperationException("Cannot anchor an endpoint-only board.");
             initial[chosenTile] = solution[chosenTile];
+            return BuildBoard(source, variant, transformedKinds, initial, solution, chosenTile);
+        }
 
+        /// <summary>
+        /// Vision run 20261129-2001, idea 1: the board ForChapter would build if the pin moved to
+        /// CandidateAnchor. NOT wired; ForChapter is unchanged. Same name, rule text and solution as
+        /// ForChapter. Every other tile starts where it did before, so a tile that was pinned by
+        /// production goes back to its rotated start when the candidate differs.
+        /// </summary>
+        public static Puzzle CandidateBoard(int chapter, int variant)
+        {
+            int anchor = CandidateAnchor(chapter, variant);
+            Puzzle source = PuzzleCatalog.Get(chapter);
+            RotateBoard(source, variant, out PipeKind[] transformedKinds, out int[] initial, out int[] solution);
+            initial[anchor] = solution[anchor];
+            return BuildBoard(source, variant, transformedKinds, initial, solution, anchor);
+        }
+
+        private static readonly string[] RuleNames = { "", "Living roots", "Bridge foundation", "Wildflower sanctuary" };
+
+        private static Puzzle BuildBoard(Puzzle source, int variant, PipeKind[] transformedKinds,
+            int[] initial, int[] solution, int anchor)
+        {
             char[] layout = new char[source.CellCount];
             for (int i = 0; i < layout.Length; i++)
                 layout[i] = transformedKinds[i] == PipeKind.End ? 'E' :
                     transformedKinds[i] == PipeKind.Straight ? 'I' : 'L';
-            string[] ruleNames = { "", "Living roots", "Bridge foundation", "Wildflower sanctuary" };
             return new Puzzle(
-                source.Name + " · " + ruleNames[variant],
+                source.Name + " · " + RuleNames[variant],
                 new string(layout),
                 initial,
                 solution,
-                chosenTile,
-                ruleNames[variant] + " preserve one connection. That tile cannot rotate.");
+                anchor,
+                RuleNames[variant] + " preserve one connection. That tile cannot rotate.");
+        }
+
+        /// <summary>
+        /// Vision run 20261129-1601, idea 1: a candidate anchor rule, NOT wired into ForChapter.
+        /// Moving the pin would change boards inside v4 saves and the matched-control boards, so it
+        /// needs a founder decision. Same walk from the same offset as ForChapter, but it also skips
+        /// tiles whose rotated start already equals the rotated solution, so the pin always saves
+        /// at least one tap. Returns the cell index on the rotated board.
+        /// </summary>
+        public static int CandidateAnchor(int chapter, int variant)
+        {
+            if (chapter < 1 || chapter >= PuzzleCatalog.Count)
+                throw new ArgumentOutOfRangeException(nameof(chapter));
+            if (variant < 1 || variant > 3)
+                throw new ArgumentOutOfRangeException(nameof(variant));
+
+            Puzzle source = PuzzleCatalog.Get(chapter);
+            RotateBoard(source, variant, out PipeKind[] kinds, out int[] initial, out int[] solution);
+            int offset = (chapter * 7 + variant * 5) % source.CellCount;
+            for (int step = 0; step < source.CellCount; step++)
+            {
+                int candidate = (offset + step) % source.CellCount;
+                if (kinds[candidate] != PipeKind.End && initial[candidate] != solution[candidate])
+                    return candidate;
+            }
+            throw new InvalidOperationException("No tile on this board saves a tap when pinned.");
+        }
+
+        // Rotates the source board clockwise by `turns` quarter turns, producing kinds, start and solution
+        // orientations on the rotated grid. Shared by ForChapter and CandidateAnchor.
+        private static void RotateBoard(Puzzle source, int turns,
+            out PipeKind[] kinds, out int[] initial, out int[] solution)
+        {
+            int size = source.Size;
+            kinds = new PipeKind[source.CellCount];
+            initial = new int[source.CellCount];
+            solution = new int[source.CellCount];
+            for (int i = 0; i < source.CellCount; i++)
+            {
+                int row = i / size, column = i % size;
+                for (int turn = 0; turn < turns; turn++)
+                {
+                    int formerRow = row;
+                    row = column;
+                    column = size - 1 - formerRow;
+                }
+                int newIndex = row * size + column;
+                kinds[newIndex] = source.Kinds[i];
+                initial[newIndex] = RotatedOrientation(source.Kinds[i], source.Initial[i], turns);
+                solution[newIndex] = RotatedOrientation(source.Kinds[i], source.Solution[i], turns);
+            }
         }
 
         private static int RotatedOrientation(PipeKind kind, int orientation, int turns)

@@ -10,6 +10,10 @@ func expect(ok: bool, message: String) -> void:
         failures += 1
         push_error("FAIL: " + message)
 
+func _direction_word(run: Dictionary) -> String:
+    return "Across" if str(run["direction"]) == "A" else "Down"
+
+
 func _initialize() -> void:
     var fingerprints: Dictionary = {}
     for i in range(Factory.COUNT):
@@ -64,5 +68,44 @@ func _initialize() -> void:
     expect(not Rules.run_possible(Rules.intersecting(simple, probe)["across"], entries),
         "too-large digit invalidates across sum")
     expect(Rules.status(simple, entries).contains("conflicts"), "invalid run shows explanation")
+
+    # Conflict reasons and locations on board 1 (the first board).
+    var blank: Array = Rules.empty_entries(simple)
+    expect(Rules.conflict_reason(simple["runs"][0], blank) == "", "blank run has no conflict")
+    expect(Rules.conflicts(simple, blank).is_empty(), "blank board lists no conflicting runs")
+    var repeat_index: int = -1
+    var sum_index: int = -1
+    for run_index in range(simple["runs"].size()):
+        var candidate: Dictionary = simple["runs"][run_index]
+        if candidate["cells"].size() < 2 or str(candidate["direction"]) != "A":
+            continue
+        if repeat_index < 0:
+            repeat_index = run_index
+        if sum_index < 0 and int(candidate["target"]) < 17:
+            sum_index = run_index
+    expect(repeat_index >= 0 and sum_index >= 0, "board 1 has across runs for conflict checks")
+    if repeat_index >= 0 and sum_index >= 0:
+        var repeat_run: Dictionary = simple["runs"][repeat_index]
+        var repeat_entries: Array = Rules.empty_entries(simple)
+        repeat_entries[int(repeat_run["cells"][0])] = 1
+        repeat_entries[int(repeat_run["cells"][1])] = 1
+        expect(Rules.conflict_reason(repeat_run, repeat_entries) == "repeat", "same digit twice reports repeat")
+        expect(Rules.conflicts(simple, repeat_entries).has(repeat_index), "repeat run listed as conflicting")
+        # status() names the first conflicting run in run order, so check against that run.
+        var first_repeat: Dictionary = simple["runs"][Rules.conflicts(simple, repeat_entries)[0]]
+        expect(Rules.status(simple, repeat_entries).begins_with("! %s %d in " % [
+            _direction_word(first_repeat), int(first_repeat["target"])]),
+            "repeat status names the first conflicting run with its sum")
+
+        var sum_run: Dictionary = simple["runs"][sum_index]
+        var sum_entries: Array = Rules.empty_entries(simple)
+        sum_entries[int(sum_run["cells"][0])] = 9
+        sum_entries[int(sum_run["cells"][1])] = 8
+        expect(Rules.conflict_reason(sum_run, sum_entries) == "sum", "digits that overshoot report sum")
+        expect(Rules.conflicts(simple, sum_entries).has(sum_index), "sum run listed as conflicting")
+        var first_sum: Dictionary = simple["runs"][Rules.conflicts(simple, sum_entries)[0]]
+        expect(Rules.status(simple, sum_entries).begins_with("! %s %d in " % [
+            _direction_word(first_sum), int(first_sum["target"])]),
+            "sum status names the first conflicting run with its sum")
     print("Kakuro rules: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)

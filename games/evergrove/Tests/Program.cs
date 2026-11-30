@@ -1984,6 +1984,7 @@ internal static class Program
             assertions += SharedFoodTests.Run();
             assertions += EndlessRiverTests.Run();
             assertions += UndoEverywhereTests.Run();
+            assertions += RestartUndoTests.Run();
             assertions += LongPressCaptionTests.Run();
             assertions += MapThingWordsTests.Run();
             assertions += RestoreTrustTests.Run();
@@ -1993,6 +1994,8 @@ internal static class Program
             assertions += GardenGrewTests.Run();
             assertions += RiverWeatherTests.Run();
             assertions += FirstMinutesAuditTests.Run();
+            assertions += FirstMoveChoiceTests.Run(); // vision 20261130-0801 idea 1
+            assertions += HandOffWordsTests.Run(); // vision 20261130-0801 idea 2
             assertions += NotificationWeekTests.Run();
             assertions += YearShapeTests.Run();
             assertions += CompanionRulesTests.Run();
@@ -2042,6 +2045,39 @@ internal static class Program
             assertions += LinkedForkChapterTests.Run();
             assertions += SolvedTogetherTests.Run();
             assertions += WaterReachWordsTests.Run();
+            assertions += PreviewCauseTests.Run();
+            assertions += TurnLedgerMoversTests.Run();
+            assertions += TableCaptionTests.Run();
+            assertions += AlmanacHereTests.Run();
+            assertions += LinkedForkPlayTests.Run();
+            assertions += NeighbourWordsTests.Run();
+            assertions += PostcardTogetherTests.Run();
+            assertions += AxleHintTests.Run();
+            assertions += SpokenTruthTests.Run();
+            assertions += NextStarterTests.Run();
+            assertions += AxleWaterTests.Run();
+            assertions += AllOfYouTests.Run();
+            assertions += AxleWordsTests.Run();
+            assertions += FollowTheWaterTests.Run();
+            assertions += JournalTruthTests.Run();
+            assertions += KeepRotationTests.Run();
+            assertions += PreviewCardTests.Run();
+            assertions += ChoiceWordsTests.Run();
+            assertions += GardenFileFieldsTests.Run();
+            assertions += GardenFileMemoryTests.Run();
+            assertions += LookBackWalkerTests.Run();
+            assertions += NoGuiltTests.Run();
+            assertions += NightSignTests.Run();
+            assertions += ProtectedTileTests.Run();
+            assertions += MigratedTruthTests.Run();
+            assertions += NoContestTests.Run();
+            assertions += SeatColourVisionTests.Run();
+            assertions += GoldenGardenFileTests.Run();
+            assertions += PinThatMattersTests.Run();
+            assertions += PinReasonTests.Run();
+            assertions += VisitorCameForTests.Run();
+            assertions += PencilInkTests.Run();
+            assertions += VisitorRowTests.Run();
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");

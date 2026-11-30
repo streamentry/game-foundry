@@ -40,7 +40,7 @@ namespace Evergrove.Core
             "history", "garden", "placements", "plantings", "seeds", "treeSolved", "bought", "boughtSolved",
             "gifts", "parcelIds", "letters", "letterFrom", "helped", "helpedFrom",
             "fruit", "fruitGiven", "lastFruitTo", "together", "lanterns", "jam", "letterStamps", "decor", "well", "pairings", "yields",
-            "ledger", "payDay", "replaysPaid", "marketStamp", "fruitSold", "jamSold", "tradesDone", "daysPlayed", "lastPlayedDay",
+            "ledger", "payDay", "replaysPaid", "riverReplays", "marketStamp", "fruitSold", "jamSold", "tradesDone", "daysPlayed", "lastPlayedDay",
             "recipes", "larderShelves", "gardenName"
         };
 
@@ -314,6 +314,7 @@ namespace Evergrove.Core
                 if (s.ledger != null && s.ledger.Length != 0) sb.Append(",\"ledger\":").Append(IntArray(s.ledger));
                 if (s.payDay != 0) sb.Append(",\"payDay\":").Append(Int(s.payDay));
                 if (s.replaysPaid != 0) sb.Append(",\"replaysPaid\":").Append(Int(s.replaysPaid));
+                if (s.riverReplays != 0) sb.Append(",\"riverReplays\":").Append(Int(s.riverReplays));
                 if (s.marketStamp != 0) sb.Append(",\"marketStamp\":").Append(Int(s.marketStamp));
                 if (s.fruitSold != 0) sb.Append(",\"fruitSold\":").Append(Int(s.fruitSold));
                 if (s.jamSold != 0) sb.Append(",\"jamSold\":").Append(Int(s.jamSold));
@@ -446,6 +447,7 @@ namespace Evergrove.Core
                    ReadInts(fields, "ledger", ref snapshot.ledger) &&
                    ReadInt(fields, "payDay", ref snapshot.payDay) &&
                    ReadInt(fields, "replaysPaid", ref snapshot.replaysPaid) &&
+                   ReadInt(fields, "riverReplays", ref snapshot.riverReplays) &&
                    ReadInt(fields, "marketStamp", ref snapshot.marketStamp) &&
                    ReadInt(fields, "fruitSold", ref snapshot.fruitSold) &&
                    ReadInt(fields, "jamSold", ref snapshot.jamSold) &&

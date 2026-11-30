@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "game_slug": "stillness-detective",
+  "source_note": "Mindful-mechanics prototype MM-008; no commit yet. Store text is a draft.",
+  "status": "draft — not release approved",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Stillness Detective",
+    "subtitle": "One room, five quiet clues",
+    "description": "Five quiet clues in a series of small rooms: a dawn teahouse, a night-train compartment, a temple attic, a bookbinder's bench and a lakeside boathouse. Each case is one room. Touch and hold objects to rest your finger on them, close your eyes to listen near one, and keep what you find in the notebook. When all five clues are in, answer the question. Two settings change how holds are timed, and the text size and motion can be adjusted. Play is offline, with no account and no ads.",
+    "keywords": "mystery,detective,logic,clues,deduction,quiet puzzle,offline",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/stillness-detective/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Stillness Detective",
+    "short_description": "Five clues in quiet rooms, found by attention rather than speed.",
+    "full_description": "Five quiet clues in a series of small rooms: a dawn teahouse, a night-train compartment, a temple attic, a bookbinder's bench and a lakeside boathouse. Each case is one room. Touch and hold objects to rest your finger on them, close your eyes to listen near one, and keep what you find in the notebook. When all five clues are in, answer the question. Two settings change how holds are timed, and the text size and motion can be adjusted. Play is offline, with no account and no ads.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/stillness-detective/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.stillnessdetective",
+    "package_id": "com.streamentry.stillnessdetective",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "unknown",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

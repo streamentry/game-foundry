@@ -154,7 +154,7 @@ namespace Evergrove.UnityClient
                 // English only: the caption adds which way the tile opens now, read when it is shown (vision run 1401).
                 if (GameLocalization.Current == "en")
                     LongPressCaption.AttachLive(tileNode, bareCaption, () => world == null || world.Completed || world.Rotations.Length != puzzle.CellCount ? null
-                        : TileOpenings.Caption(puzzle.IsAnchored(tappedIndex), puzzle.Kinds[tappedIndex], world.Rotations[tappedIndex]), font);
+                        : TileOpenings.Caption(puzzle.IsAnchored(tappedIndex), puzzle.Kinds[tappedIndex], world.Rotations[tappedIndex], LandmarkCause.Specific(world)), font);
                 else LongPressCaption.Attach(tileNode, bareCaption, font);
                 tile.targetGraphic = image;
                 // Protected tiles stay tappable: a tap explains them without a move.
@@ -243,7 +243,7 @@ namespace Evergrove.UnityClient
                     rowRing.sprite = MosseloraArt.Ring(15);
                     rowRing.type = Image.Type.Sliced;
                     rowRing.pixelsPerUnitMultiplier = 1.25f; // still thinner than the step-2 ring
-                    rowRing.color = new Color(0.89f, 0.63f, 0.18f, 1f); // a cold-read missed the 75% rings (I92)
+                    rowRing.color = MosseloraTheme.HintRing; // a cold-read missed the 75% rings (I92); ≥3:1 since vision run 20261128-2101
                     rowRing.raycastTarget = false;
                     hintMarkers.Add(rowNode);
                 }
@@ -267,7 +267,7 @@ namespace Evergrove.UnityClient
                     glow.sprite = MosseloraArt.Ring(15);
                     glow.type = Image.Type.Sliced;
                     glow.pixelsPerUnitMultiplier = 0.9f; // bolder than the step-1 row rings
-                    glow.color = new Color(0.89f, 0.63f, 0.18f, 1f);
+                    glow.color = MosseloraTheme.HintRing; // ≥3:1 since vision run 20261128-2101
                     glow.raycastTarget = false;
                     if (gentleMotion) Breathe.Add(glow);
                 }
@@ -360,7 +360,8 @@ namespace Evergrove.UnityClient
                     titleGroup.childControlWidth = titleGroup.childControlHeight = true;
                     titleGroup.childForceExpandWidth = true;
                     titleGroup.childForceExpandHeight = false;
-                    Text chooseTitle = Label(titleRow.transform, "Choose title", GameLocalization.Text("choose"),
+                    Text chooseTitle = Label(titleRow.transform, "Choose title",
+                        ChoiceWords.Heading(TreePlay.TableSize, GameLocalization.Current == "en") ?? GameLocalization.Text("choose"),
                         24, 56, Ink, TextAnchor.MiddleCenter);
                     Emphasize(chooseTitle);
                     decisionHeading = chooseTitle.rectTransform;
@@ -454,8 +455,8 @@ namespace Evergrove.UnityClient
                 Transform hintDots = hintButton.transform.Find("Level dots");
                 if (hintDots != null) hintMarkers.Add(hintDots.gameObject); // a move ends the hint: dots go too
                 if (landscape && solvedBoard != null) DockToolRail(tools, toolHeight);
-                // Restart stream lives in the menu (I109): it clears the undo history,
-                // is rarely needed, and its arrow sat beside Undo's. The board keeps
+                // Restart stream lives in the menu (I109): it is undoable now (a restart is one
+                // undo step, vision run 20261129-2001 idea 5), is rarely needed, and its arrow sat beside Undo's. The board keeps
                 // only the two tools a player reaches for: Undo and Guide me.
                 if (world.HintStep > 0 && world.HintTile >= 0)
                 {

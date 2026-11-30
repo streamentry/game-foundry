@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "made-by-hand",
+  "source_commit": "b846ec99",
+  "source_note": "Drafted from the game's README, DESIGN.md and scripts (rules.gd, main.gd, tile_style.gd). Describes only implemented behavior. Uncommitted finishing changes sit on top of this commit.",
+  "status": "draft: not submitted; owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Made by Hand",
+    "subtitle": "Spot the fake, then merge",
+    "description": "Swipe the board to slide every tile. Two real tiles of the same tier merge into the next tier, climbing from Sketch to Masterpiece.\n\nEvery third changing move, a Slop tile arrives. It copies a real tile from tier 1 to 3, and its name and tier look like a real tile's. It has small tells instead: a tilted glyph and extra stroke marks. Choose Labeled in Tell strength to add an AI? badge.\n\nMerge a Slop with a real tile of the same shown tier and you get Engagement Bait. Bait never moves or merges, and it costs 20 points. Two Slop tiles become a Bloat, which slides but never merges. A Bloat already on the edge you swipe toward slides off for 30 points.\n\nUndo is unlimited. Restart asks first. There is no timer, no ads and no account. Your progress and best score save on this device, and the game plays offline. Text size goes up to 150%, and Reduce motion turns off the tile pulse.",
+    "keywords": "merge puzzle,swipe,slide,tiles,spot the fake,offline,no timer,logic",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Made by Hand",
+    "short_description": "Swipe to merge tiles, and spot the fakes before you merge them.",
+    "full_description": "Swipe the board to slide every tile. Two real tiles of the same tier merge into the next tier, climbing from Sketch to Masterpiece.\n\nEvery third changing move, a Slop tile arrives. It copies a real tile from tier 1 to 3, and its name and tier look like a real tile's. It has small tells instead: a tilted glyph and extra stroke marks. Choose Labeled in Tell strength to add an AI? badge.\n\nMerge a Slop with a real tile of the same shown tier and you get Engagement Bait. Bait never moves or merges, and it costs 20 points. Two Slop tiles become a Bloat, which slides but never merges. A Bloat already on the edge you swipe toward slides off for 30 points.\n\nUndo is unlimited. Restart asks first. There is no timer, no ads and no account. Your progress and best score save on this device, and the game plays offline. Text size goes up to 150%, and Reduce motion turns off the tile pulse.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.madebyhand",
+    "package_id": "com.streamentry.madebyhand",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "price": "not decided",
+    "territories": "not decided",
+    "age_rating": "not answered: owner to complete the questionnaire",
+    "privacy_and_data_safety": "The game collects no data (offline, no SDKs in scripts); owner to confirm in each console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "not validated (no adults 40+ playtest yet; working audience is adults 40+, age band not chosen)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

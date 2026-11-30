@@ -1,5 +1,5 @@
 extends Control
-## Independent touch-first original grid/movement research prototype.
+## Akari Evening: an original, touch-first Light Up puzzle. Pure rules live in rules.gd.
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const Factory=preload("res://scripts/level_factory.gd")
@@ -29,6 +29,7 @@ const SUCCESS:Color=Color("#1F6B45")
 const ERROR:Color=Color("#A3262E")
 const FOCUS:Color=Color("#15034C")
 const DISABLED_BG:Color=Color("#E4DCC7")
+const HISTORY_LIMIT:int=60
 
 var state:Dictionary={}
 ## The saved journey while a daily board is open (empty otherwise). The journey is
@@ -53,6 +54,9 @@ var prev_button:Button
 var undo_button:Button
 var hint_button:Button
 var reduce_check:CheckButton
+## Hint state is display-only: it highlights one square and is cleared by any move.
+var hint_cell:int=-1
+var hint_text:String=""
 var motion:=Motion.new()
 var solution:Array=[]
 
@@ -177,7 +181,7 @@ func _build_ui()->void:
     column.add_child(progress_label)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional.",16))
+    column.add_child(_label("Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.",16))
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"
     reduce_check.accessibility_name="Reduce motion"
@@ -192,7 +196,7 @@ func _build_ui()->void:
     actions.add_child(undo_button)
     actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description="First press shows where to look. Press again to place one lamp."
+    hint_button.accessibility_description="First press shows where to look. Press again to make that one step."
     actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
@@ -215,23 +219,22 @@ func _load_level()->void:
     solve_note=""
     HintLog.reset_pending()
     history.clear()
+    _clear_hint()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
     var n:int=int(level["size"])
     grid.columns=n
-    for row in range(n):
-        for col in range(n):
-            var id:int=row*n+col
-            var item:=Button.new()
-            var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
-            item.custom_minimum_size=Vector2(side,side)
-            item.add_theme_font_size_override("font_size",19)
-            item.focus_mode=Control.FOCUS_ALL
-            item.pressed.connect(_tap.bind(id))
-            grid.add_child(item)
-            cells.append(item)
+    var side:int=mini(76,floori((BOARD_WIDTH-4.0*(n-1))/n))
+    for id in range(n*n):
+        var item:=Button.new()
+        item.custom_minimum_size=Vector2(side,side)
+        item.add_theme_font_size_override("font_size",19)
+        item.focus_mode=Control.FOCUS_ALL
+        item.pressed.connect(_tap.bind(id))
+        grid.add_child(item)
+        cells.append(item)
     _refresh()
     motion.stagger_in(cells)
 
@@ -247,8 +250,12 @@ func _newly_lit(before:Array)->Array:
         if not before.has(p):out.append(cells[p])
     return out
 
+func _push_history(snapshot:Array)->void:
+    history.append(snapshot)
+    if history.size()>HISTORY_LIMIT:history.pop_front()
+
 func _tap(index:int)->void:
-    if int(Rules.blank(level)[index])==3:return
+    if Rules.wall_map(level).has(index):return
     var cell:Button=cells[index]
     motion.press(cell)
     if not _set_entry(index,(int(state["entries"][index])+1)%3):
@@ -256,9 +263,9 @@ func _tap(index:int)->void:
 
 ## One undoable board change, shared by taps and hints. Returns false if refused.
 func _set_entry(index:int,next:int)->bool:
+    _clear_hint()
     var cell:Button=cells[index]
-    history.append(state["entries"].duplicate())
-    if history.size()>60:history.pop_front()
+    _push_history(state["entries"].duplicate())
     var was_complete:bool=Rules.complete(level,state["entries"])
     var lit_before:Array=_lit_cells()
     var success:bool=Progress.update(state,index,next)
@@ -295,8 +302,11 @@ func _on_solved()->void:
 func _joined(first:String,second:String)->String:
     return second if first=="" else first+" "+second
 
+## The Hint button: nudge first (the square to look at, nothing changes), reveal on a
+## second press of the same board. A mistake comes first; then the calm forced step.
 func _hint()->void:
-    var hint:Dictionary=Hints.next_hint(level,state["entries"],solution)
+    if Rules.complete(level,state["entries"]):return
+    var hint:Dictionary=_next_step()
     var action:=HintLog.step(_level_key(),str(state["entries"]),hint)
     if action=="reveal":
         var cell_index:=int(hint["cells"][0])
@@ -304,30 +314,56 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
-        var placed:Button=cells[cell_index]
-        placed.grab_focus()
+        cells[cell_index].grab_focus()
         return
-    status_label.text=str(hint["text"])
-    status_label.add_theme_color_override("font_color",ACCENT)
+    _show_nudge(hint)
+
+## The step the Hint button works from: a mistake from Hints, else a forced deduction
+## from Rules.hint (a lamp or a cross note), else Hints' own next step.
+func _next_step()->Dictionary:
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],solution)
+    if hint["kind"]=="mistake":return hint
+    var calm:Dictionary=Rules.hint(level,state["entries"])
+    if calm.is_empty():return hint
+    var n:int=int(level["size"])
+    var cell:int=int(calm["cell"])
+    var lamp:bool=str(calm["kind"])=="lamp"
+    var template:String=TranslationServer.translate("A lamp belongs in row %d, column %d.") if lamp else TranslationServer.translate("A cross note marks row %d, column %d as dark.")
+    return {"kind":"reveal","cells":[cell],"value":Hints.LAMP if lamp else Hints.CROSS,
+        "area":[int(calm["wall"]),cell],"text":str(calm["text"]),
+        "reveal_text":template%[int(cell/n)+1,cell%n+1]}
+
+## Shows a nudge: the square to look at and the words for it. The board does not change.
+func _show_nudge(hint:Dictionary)->void:
+    hint_cell=int(hint["cells"][0]) if not hint["cells"].is_empty() else -1
+    hint_text=str(hint["text"])
+    _refresh()
     Feedback.play("tap",self)
     for i in hint["area"]:motion.pulse(cells[int(i)],0.08)
-    if not hint["cells"].is_empty():
-        var target:Button=cells[int(hint["cells"][0])]
-        target.grab_focus()
+    if hint_cell>=0:cells[hint_cell].grab_focus()
 
 func _undo()->void:
     if history.is_empty():return
+    _clear_hint()
     state["entries"]=history.pop_back()
     _save()
     _refresh()
 
+## Restart is itself undoable: the board before the restart goes on the history stack.
 func _restart()->void:
-    history.clear()
     HintLog.reset_pending()
-    state["entries"]=Rules.blank(level)
-    _save()
+    _clear_hint()
+    var blank:Array=Rules.blank(level)
+    if state["entries"]!=blank:
+        _push_history(state["entries"].duplicate())
+        state["entries"]=blank
+        _save()
     _refresh()
     motion.stagger_in(cells)
+
+func _clear_hint()->void:
+    hint_cell=-1
+    hint_text=""
 
 func _next()->void:
     if _in_daily() or not Progress.can_advance(state):return
@@ -431,26 +467,34 @@ func _refresh()->void:
                 background=LAMP
             elif lit:
                 background=SURFACE_ALT
+        if i==hint_cell:spoken+=", "+TranslationServer.translate("hint")
         item.text=tile
         item.disabled=fixed
         item.accessibility_name=TranslationServer.translate("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken if spoken!="" else tile.replace("\n"," ")]
-        _style(item,background,foreground,false,false,background)
+        _style(item,background,foreground,i==hint_cell,false,background)
     progress_label.text=TranslationServer.translate("%d lamps placed  •  %d of %d open squares lit")%[
         Rules.lamps(state["entries"]).size(),_lit_cells().size(),cells.size()-level["walls"].size()]
     var status:String=Rules.status(level,state["entries"])
     var done:bool=Rules.complete(level,state["entries"])
+    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
     if done and HintLog.used(_level_key())>0:
         status+=" "+HintLog.solved_note(_level_key())
     if done and solve_note!="":
         status+=" "+solve_note
-    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
+    var can_next:bool=not _in_daily() and Progress.can_advance(state)
+    if done and can_next:
+        status+=" "+TranslationServer.translate("Tap Next for the next board.")
+    elif hint_text!="" and not done:
+        status=hint_text
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
-    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else INK))
+    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else INK)))
     undo_button.disabled=history.is_empty()
     hint_button.disabled=done
     prev_button.disabled=_in_daily() or int(state["level"])==0
-    next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    next_button.disabled=not can_next
+    next_button.text=TranslationServer.translate("Next puzzle") if done and not next_button.disabled else TranslationServer.translate("Next")
+    next_button.accessibility_name=next_button.text
 
 ## Writes the journey while on a journey board, and the saved journey (never the copy) while on today's board.
 func _save()->void:

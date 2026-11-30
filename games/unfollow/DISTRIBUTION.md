@@ -1,0 +1,12 @@
+# Distribution and commercial hypotheses
+Hook-led experiment complements (does not supersede) Foundry ASO-first track. No verified demand, competition, pricing, name clearance or acquisition cost.
+## Creative hypotheses
+A: city chases lone walker; screen-off chain reaction. B: massive crowd branches away on release. C: noise turns into ordinary city ambience. Each uses actual captured gameplay, same length (15s), same call to action, honest representation. Optional fictional livestream overlay later, clearly labeled and never presented as a real platform. No automated posting; local preview and explicit share consent.
+## Acquisition experiment
+Vietnam, one SEA market (proposed Thailand), US English. Compare each separately with matched placement, budget, duration, audience and a legally usable own/control creative. Record impressions, clicks, installs where available, CTR, conversion, CPI and uncertainty; distinguish store click from install. Predeclare sample and decision based on feasible budget and baseline before running; do not peek-stop on favorable noise. No spending without explicit founder approval. Organic tests can use comparable posts and measure completion/clicks, noting weaker causal attribution.
+## Store discovery
+Research reverse survivor, crowd game, nonviolent action, relaxing action and city walk; no invented search volumes. Audit direct and adjacent competitors, review pain points, screenshots, update cadence, pricing and accessible controls. Check official store policies and trademark databases for UNFOLLOW and alternative names before branding spend. Domain availability is not trademark clearance.
+## Economics
+Hypothesis: free complete demo + one-time unlock for additional districts. Test willingness to pay after fun gate. No ads during runs, forced streaks, loot boxes, follower packs or monetized spiritual status. Later cosmetic option only if transparent and compatible with theme. Evaluate net revenue per install against acquisition, support, platform fees and content costs; no forecasts without inputs.
+## Privacy
+Offline core; no account, backend, remote telemetry or SDK in prototype. Manual playtest notes anonymized; opt-in only for recordings. Future clip capture local gameplay only, user previews before exporting, no contacts/photos/microphone required. Before launch verify age rating, privacy disclosures, accessibility, regional rules, cultural review, licenses and device builds. No publication or purchase authorized by this document.

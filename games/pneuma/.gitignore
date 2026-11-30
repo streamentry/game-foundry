@@ -1,0 +1,10 @@
+# Godot generated files and caches
+.godot/
+*.tmp
+
+# Exported builds
+export/
+*.apk
+*.aab
+*.ipa
+*.app

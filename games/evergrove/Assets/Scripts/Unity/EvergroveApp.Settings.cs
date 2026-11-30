@@ -29,7 +29,7 @@ namespace Evergrove.UnityClient
             button.targetGraphic = image;
             button.colors = PressTint();
             button.onClick.AddListener(() => action());
-            LongPressCaption.Attach(node, LocalizedVillage.Choice(choice), font);
+            LongPressCaption.Attach(node, ChoiceWords.Caption(LocalizedVillage.Choice(choice), selected, GameLocalization.Current == "en"), font);
             PressSquash.Add(node);
             HorizontalOrVerticalLayoutGroup stack = wide
                 ? (HorizontalOrVerticalLayoutGroup)node.AddComponent<HorizontalLayoutGroup>()

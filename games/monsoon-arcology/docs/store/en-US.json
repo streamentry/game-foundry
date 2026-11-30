@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "game_slug": "monsoon-arcology",
+  "source_commit": "uncommitted (merge-grid worktree, 2026-11-29)",
+  "source_note": "Listing master drafted from the current build's README, DESIGN.md and scripts. Describes only implemented behavior: endless mode, four seasons, no levels, no hints, no sound or haptics.",
+  "status": "draft: not submitted; owner review pending; working title, trademark clearance not run",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Monsoon Arcology",
+    "subtitle": "Endless plant-merge puzzle",
+    "description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "keywords": "merge,plants,garden,swipe,seasons,growth,sliding,offline,quiet,puzzle",
+    "support_url": null,
+    "privacy_policy_url": null
+  },
+  "google_play": {
+    "title": "Monsoon Arcology",
+    "short_description": "Grow plants by merging them while the seasons change the rules.",
+    "full_description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "support_url": null,
+    "privacy_policy_url": null,
+    "support_email": null
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.monsoonarcology",
+    "package_id": "com.streamentry.monsoonarcology",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "not decided",
+    "age_rating": "not answered; owner to complete the questionnaire",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs, no network code); owner to confirm in console",
+    "automatic_release": "not requested",
+    "audience_fit_45_plus": "age fit not validated (studio audience is adults 40+; this key name predates that change)",
+    "apple_id": null,
+    "play_app_id": null
+  },
+  "keyword_status": "unmeasured",
+  "english_review": "not yet reviewed by the account owner"
+}

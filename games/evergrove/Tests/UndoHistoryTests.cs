@@ -168,12 +168,16 @@ internal static class UndoHistoryTests
             "undo clears a staged hint like any other board change");
     }
 
-    private static void RestartAndNextBoardClearHistory()
+    // Vision run 20261129-2001, idea 5: a restart is one undoable step; it no longer wipes the history.
+    private static void RestartUndoableAndNextBoardClearHistory()
     {
         WorldModel world = WorldModel.New();
         RotateSteps(world, 4);
-        Expect(world.Restart() && !world.CanUndo && world.Export().history.Length == 0,
-            "restart clears undo history");
+        int[] beforeRestart = world.Rotations;
+        Expect(world.Restart() && world.CanUndo && world.UndoDepth == 5,
+            "restart is one more undo step on top of the four moves");
+        Expect(world.Undo() && Key(world.Rotations) == Key(beforeRestart) && world.UndoDepth == 4,
+            "undoing the restart returns the board from before it");
 
         SolveBoard(world);
         Expect(world.UndoDepth > 0, "solving the board recorded undo steps");
@@ -330,7 +334,7 @@ internal static class UndoHistoryTests
         EleventhRotationStaysInSession();
         UndoSurvivesSaveAndRestore();
         HintAndGuideInteractions();
-        RestartAndNextBoardClearHistory();
+        RestartUndoableAndNextBoardClearHistory();
         LegacySnapshotsLoad();
         CorruptHistoryRejected();
         GardenRoundTripWithHistory();

@@ -16,19 +16,46 @@ namespace Evergrove.UnityClient
         private readonly TurnLedger ledger = new TurnLedger();
         private IBoardHistory tracked;
 
+        // Vision run 20261128-1801, idea 3: true only while the paint that undo or redo causes is speaking.
+        private bool handedBack;
+
         // Session memory only, never saved (no PlayerPrefs, no names): the table's size, set by the token,
         // and how many boards were finished while playing together, so the next board's first move rotates.
         private static int tablePlayers = 1;
         private static int boardsTogether;
 
+        /// <summary>The table's size this session, read-only for the village heading.</summary>
+        internal static int TableSize { get { return tablePlayers; } }
+
         /// <summary>A new board opens with the table's size and whoever starts it this time.</summary>
         private static int OpeningTurn() { return TakeTurns.StartingTurn(boardsTogether, tablePlayers); }
 
-        /// <summary>Setting the token to alone ends the table; the next table starts fresh.</summary>
-        private void RememberTable() { tablePlayers = players; boardsTogether = 0; }
+        /// <summary>
+        /// Setting the token keeps the rotation when the table changes size: the next starter stays the next
+        /// person round the table if their seat still exists. Going alone still ends the table (KeepRotation gives 0).
+        /// </summary>
+        private void RememberTable()
+        {
+            boardsTogether = TakeTurns.KeepRotation(boardsTogether, tablePlayers, players);
+            tablePlayers = players;
+        }
 
         /// <summary>A board solved while playing together counts toward the rotation of the next board.</summary>
         private void TableFinished() { if (together) boardsTogether++; }
+
+        /// <summary>Vision run 20261128-1901, idea 2: how many distinct seats moved on this board so far (0 when untracked).</summary>
+        private int MoversNow() { return tracked == null ? 0 : ledger.Movers(tracked.UndoSteps); }
+
+        /// <summary>
+        /// Vision run 20261128-1901, idea 3: the token's newest child, with its long-press caption saying what a tap
+        /// will do. The caption is read when shown, so it always names the current table size.
+        /// </summary>
+        private Transform TableRow(Transform top)
+        {
+            Transform row = top.GetChild(top.childCount - 1);
+            LongPressCaption.AttachLive(row.gameObject, "Take turns with someone", () => TakeTurns.TableCaption(players, turn), LongPressCaption.DefaultFont);
+            return row;
+        }
 
         /// <summary>The undo row tells its TreePlay which history it steps, when it is built.</summary>
         internal void Track(IBoardHistory history)
@@ -49,16 +76,20 @@ namespace Evergrove.UnityClient
         {
             if (!together || solved || tracked == null) return;
             turn = ledger.At(tracked.UndoSteps) % players;
-            PaintTurn();
+            handedBack = true;
+            try { PaintTurn(); }
+            finally { handedBack = false; }
         }
 
         private void SpeakTurn(Transform token)
         {
             // Before any move on this board, the starter is announced ("Second player starts, of three.").
             bool noMoveYet = tracked == null || tracked.UndoSteps == 0;
-            string words = together && turn != 0 && noMoveYet
-                ? TakeTurns.SpokenStart(turn, players)
-                : TakeTurns.Spoken(turn, players);
+            string words = together && handedBack
+                ? TakeTurns.SpokenBack(turn, players)
+                : together && turn != 0 && noMoveYet
+                    ? TakeTurns.SpokenStart(turn, players)
+                    : TakeTurns.Spoken(turn, players);
             Transform caption = token.Find("Turn caption");
             if (caption == null)
             {
@@ -143,11 +174,13 @@ namespace Evergrove.UnityClient
         /// </summary>
         private void TableSolved()
         {
-            if (!together) return;
+            // Vision run 20261128-1901, idea 2: only a board that more than one person moved on is "solved together".
+            if (!PlayedTogether) return;
             if (turnDiscs != null && turnDiscs[0] != null && gentle) BloomPulse.Add(turnDiscs[0].gameObject, 0.2f, 0.3f);
             if (pips != null)
                 for (int p = 0; p < pips.Length && p < players; p++)
                 {
+                    if (!ledger.Moved(p, tracked.UndoSteps)) continue; // only the seats that moved light up
                     pips[p].sprite = MosseloraArt.Rounded(8);
                     pips[p].color = PipInks[p % PipInks.Length];
                     if (gentle) BloomPulse.Add(pips[p].gameObject, 0.2f + 0.06f * p, 0.25f);
@@ -163,10 +196,10 @@ namespace Evergrove.UnityClient
                 caption.name = "Turn caption";
             }
             Text text = caption.GetComponent<Text>();
-            if (text != null) text.text = TakeTurns.SpokenSolved(players);
+            if (text != null) text.text = TakeTurns.SpokenSolved(Players, OpeningTurn(), tablePlayers);
         }
 
-        /// <summary>Idea 5: the hint token says "Hint offered." while its offer glows. One hidden caption, reused.</summary>
+        /// <summary>Idea 5: the hint token says "Hint offered to {Name}." while its offer glows (vision run 20261128-2101, idea 5). One hidden caption, reused.</summary>
         private void SpeakHint(Transform token)
         {
             Transform caption = token.Find("Hint offer caption");
