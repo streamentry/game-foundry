@@ -329,12 +329,14 @@ func _load_level() -> void:
     var n: int = int(level["size"])
     var side: int = 56 if n == 5 else (49 if n == 6 else 44)
     grid.columns = n + 1
-    grid.add_child(_count_cell("", side, n >= 7))
+    # Column counts first, then the empty corner: row counts sit at the right end of each
+    # row, so the corner belongs at the right end of the header row too.
     for c in range(n):
         var header: Label = _count_cell("", side)
         header.set_meta("column", true)
         grid.add_child(header)
         top_counts.append(header)
+    grid.add_child(_count_cell("", side, n >= 7))
     for r in range(n):
         for c in range(n):
             var index: int = r * n + c

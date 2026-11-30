@@ -53,7 +53,13 @@ func _win_lines(app: Node) -> Array:
 	var acc: PackedStringArray = []
 	_texts(app, acc)
 	var hits: Array = []
-	for t in acc:
+	# A status line may join its parts with a bullet ("4 of 4 blanks filled  •  The phrase
+	# is complete."): judge each part on its own, so a count beside the message hides nothing.
+	var parts: PackedStringArray = []
+	for line in acc:
+		for part in line.split("•"):
+			parts.append(part.strip_edges())
+	for t in parts:
 		if t.begins_with("look at") or t.contains("hint again"):
 			continue  # a hint's own explanation ("its island is complete"), not the solved message
 		if _progress.search(t) != null:

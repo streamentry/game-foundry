@@ -381,11 +381,14 @@ func _tap_cell(r: int, c: int) -> void:
         _show_placed(rect, str(outcome["message"]))
         return
     var message: String = str(outcome["message"])
-    _refresh(message)
-    # A candidate that covers no number yet is still being built: a neutral hint, no shake.
+    # A candidate that covers no number yet is still being built: a neutral hint, no shake,
+    # and a sentence about this rectangle rather than the rule the header already states.
     # Two numbers, a wrong area, an overlap or a misfit is a real break: error red.
     var still_building: bool = message == tr("Every rectangle needs exactly one number.") \
         and Rules.clue_total(puzzle, rect) == 0
+    if still_building:
+        message = tr("That area has no number yet. Stretch it to cover one.")
+    _refresh(message)
     var tone: Color = INK if still_building else ERROR
     status.add_theme_color_override("font_color", tone)
     status.add_theme_color_override("font_focus_color", tone)

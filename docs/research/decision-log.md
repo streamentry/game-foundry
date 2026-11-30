@@ -1283,6 +1283,47 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 - Releases (owner-approved): version 1.0.1, build 8, uploaded to App Store Connect for all 33; Apple 1.0.0 is still waiting for review, so build 8 is attached to 1.0.1 only after that. Google Play: build 8 sent to production review for the 14 apps that exist in Play Console; the other 19 (Numberlink Paths through Word Square Studio) have no Play Console app yet and must be created by the owner before the API can upload.
 - Audit r2: 58 of 98 pass, 4 pass in code pending a phone or players (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 need people, devices or the owner, 1 N/A. Correction: the checklist has 98 checks, not 99, and the earlier "51 pass" counted one more than its list held (50).
 
+### 2026-12-01 update — QA round 3: tap response, ramp, launch time, solve, screenshots and design review (QA F1, F6, U8, P1, L4, H4, H1, H5, H6, O2, A4, A5)
+
+- **Measured this round** (all 33 Godot store games, evidence in `docs/qa/qa-round-3-2026-11-30.md`):
+  - F1: every one of 815 tappable controls changes visibly within 100 ms of a real tap (`tap-response-2026-11-30.md`).
+  - F6: all 499 moving tweens eased.
+  - U8: Flesch–Kincaid grade 0.8–3.3.
+  - P1: saves verified before replace, tested in every game.
+  - L4/H4: no difficulty spike, and the first new idea arrives on board 2 or 3 (`level-ramp-2026-11-30.md`).
+  - H1: playable board 4.8–9.7 s after launch on an iPhone 16 Pro simulator under Rosetta.
+  - H5/H6: the solve burst within 100 ms, and Next opens a different board 2 (`solve-response-2026-11-30.md`).
+  - O2: new 1.0.1 screenshots from real play.
+- **A4/A5 design review, four rounds.** Independent strict reviewers looked at each game's play screen and store screenshot.
+  - The first strict pass failed 30 of 33 on A4 for one shared cause: the catalog layout read like a form. Rules were repeated under the board, the header had three equal lines, and a stack of identical buttons had no primary action.
+  - Four fix rounds set one convention:
+    - The board or the input pad is the primary.
+    - Undo is the one tonal button; Hint, Erase and Restart are outlines, with Restart last.
+    - Navigation is one quiet row.
+    - Rules are stated once; the help line shows on board 1 only.
+  - Per-game fixes, among others:
+    - Ripple Rooms draws room walls.
+    - Kakuro numerals use lining figures.
+    - Word Ladder now shows its decoy cards, so each step is a real choice.
+    - Kropki's copy now matches its hollow and solid dots.
+    - Futoshiki's sign rule was backwards and is corrected.
+    - Bridge Isles guides are dashed, so they don't look like built bridges.
+    - Battleship ships are drawn as hulls.
+  - A5 passed in every review.
+  - Reviewers were not consistent from pass to pass: a game that passed once could fail on a new finding the next time. Each finding was fixed rather than argued.
+- **Bugs the review found:**
+  - Quiet Camp's column numbers sat one column to the right of their columns. This shipped in builds 4 and 8 and is fixed for the next build.
+  - Good Eye said "Your cut is ready" when the line missed the shape. It now depends on the line actually crossing the shape.
+- **Score: 71 of 99** (3 more pass in code pending a phone, L7 partly met, R2 and Z3 fail, 21 need people, devices, the owner or Godot 4.8 for X3, 1 N/A). Correction: the checklist has 99 checks; the 2026-11-30 entry's "58 of 98" was wrong (the checklist was always 99; that pass list held 59).
+- **Merged from main:** Cage Hearth's clash frame and cage focus, layered on our drawn cage outline. Bridge Isles' shift-duplicate check; our reordered set had two shifted copies (boards 35 and 36), now replaced.
+- **X3 (screen reader) is engine-blocked:** Godot 4.7 has no AccessKit bridge on iOS/Android. Every control and cell has an accessible name, ready for 4.8.
+- **Store state unchanged by this round:**
+  - Apple 1.0.0 is still in review.
+  - Play build 8 (1.0.1) is in review for the 14 existing apps.
+  - 19 Play apps still need creating in Play Console.
+  - The layout and board changes reach players only with the next build (1.0.2).
+- **Not established:** any player, device or audience fit. A4/A5 are reviewer judgements on screenshots, not player evidence.
+
 ## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
 
 **Decision:** prototype. Build ten standalone Godot 4.7.2 sliding-merge games, each with one rule that defeats the park-in-a-corner strategy. Spec and trademark scrub: `docs/ideas/merge-grid-variants-2026-11-29.md`.

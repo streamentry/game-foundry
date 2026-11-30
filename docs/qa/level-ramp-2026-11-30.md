@@ -35,7 +35,7 @@ QA checklist L4 (smooth difficulty ramp: no board much harder than the next five
 | star-atlas | 100 | 0 | 1.16 | yes | 2 | yes |
 | takuzu-lab | 120 | 0 | 1.25 | yes | 2 | yes |
 | thermometer-studio | 100 | 0 | 1.01 | yes | 3 | yes |
-| vowel-garden | 120 | 0 | 1.25 | yes | 3 | yes |
+| vowel-garden | 120 | 0 | 1.18 | yes | 3 | yes |
 | word-ladder-lane | 200 | 0 | 1.00 | yes | 2 | yes |
 | word-search-shores | 180 | 0 | 1.25 | yes | 2 | yes |
 | word-square-studio | 190 | 0 | 2.00 | yes | 3 | yes |

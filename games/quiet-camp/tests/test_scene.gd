@@ -35,6 +35,17 @@ func _run() -> void:
     expect(app.cells.size() == 25 and app.top_counts.size() == 5 and app.right_counts.size() == 5,
         "board, rows and columns rendered")
     expect(app.cells[0].custom_minimum_size.x >= 48, "large touch targets")
+    # Each column count sits over its own column, and each row count beside its own row
+    # (the header row once placed its empty corner first, shifting every count one column).
+    await process_frame
+    for c in range(5):
+        var count_x: float = app.top_counts[c].get_global_rect().get_center().x
+        var cell_x: float = app.cells[c].get_global_rect().get_center().x
+        expect(absf(count_x - cell_x) < 1.0, "column %d count sits over column %d" % [c + 1, c + 1])
+    for r in range(5):
+        var count_y: float = app.right_counts[r].get_global_rect().get_center().y
+        var cell_y: float = app.cells[r * 5].get_global_rect().get_center().y
+        expect(absf(count_y - cell_y) < 1.0, "row %d count sits beside row %d" % [r + 1, r + 1])
     expect(app.cells[12].disabled, "tree is visibly fixed")
     expect(app.cells[12].accessibility_name.contains("tree"), "tree is semantically labeled")
     expect(app.next_button.disabled, "next remains gated on launch")
