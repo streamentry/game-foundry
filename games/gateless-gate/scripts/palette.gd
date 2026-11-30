@@ -26,6 +26,7 @@ const SCROLL_TRACK: Color = Color("#E6DDCD")
 const SCROLL_GRABBER: Color = Color("#A89D8A")
 const SCROLL_GRABBER_HOVER: Color = Color("#7F7565")
 const DIM: Color = Color(0.149, 0.188, 0.18, 0.45)
+const CARD_PAD: float = 16.0
 
 const TEXT_PAIRS: Array = [
 	[INK, PAPER, "title and room label on the paper background"],
@@ -52,11 +53,11 @@ static func build_theme(scale: float) -> Theme:
 	theme.set_color("font_focus_color", "Button", INK)
 	theme.set_color("font_pressed_color", "Button", INK)
 	theme.set_color("font_disabled_color", "Button", TEXT_DISABLED)
-	theme.set_stylebox("normal", "Button", _box(FLOOR, INK, 2))
-	theme.set_stylebox("hover", "Button", _box(FLOOR, FOCUS, 3))
-	theme.set_stylebox("pressed", "Button", _box(BUTTON_PRESSED, INK, 2))
-	theme.set_stylebox("focus", "Button", _box(FLOOR, FOCUS, 4))
-	theme.set_stylebox("disabled", "Button", _box(BUTTON_DISABLED, MUTED, 2))
+	theme.set_stylebox("normal", "Button", _button_box(FLOOR, INK, 2))
+	theme.set_stylebox("hover", "Button", _button_box(FLOOR, FOCUS, 3))
+	theme.set_stylebox("pressed", "Button", _button_box(BUTTON_PRESSED, INK, 2))
+	theme.set_stylebox("focus", "Button", _button_box(FLOOR, FOCUS, 4))
+	theme.set_stylebox("disabled", "Button", _button_box(BUTTON_DISABLED, MUTED, 2))
 	theme.set_stylebox("panel", "PanelContainer", _box(FLOOR, INK, 2))
 	theme.set_type_variation("TitleLabel", "Label")
 	theme.set_font_size("font_size", "TitleLabel", _px(24, scale))
@@ -77,6 +78,35 @@ static func restyle_font(theme: Theme, scale: float) -> void:
 
 static func _px(base: int, scale: float) -> int:
 	return int(roundf(float(base) * scale))
+
+
+static func body_px(scale: float) -> int:
+	return _px(22, scale)
+
+
+static func title_px(scale: float) -> int:
+	return _px(24, scale)
+
+
+## The card behind the How to play and Menu overlays: opaque, with 16 px of inner
+## padding on every side so text never sits on the edge.
+static func card_box() -> StyleBoxFlat:
+	var box := _box(FLOOR, INK, 2, 10)
+	box.set_content_margin(SIDE_LEFT, CARD_PAD)
+	box.set_content_margin(SIDE_RIGHT, CARD_PAD)
+	box.set_content_margin(SIDE_TOP, CARD_PAD)
+	box.set_content_margin(SIDE_BOTTOM, CARD_PAD)
+	return box
+
+
+## Buttons get at least 12 px of horizontal padding so labels never touch the border.
+static func _button_box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
+	var box := _box(fill, border, width)
+	box.set_content_margin(SIDE_LEFT, 12.0)
+	box.set_content_margin(SIDE_RIGHT, 12.0)
+	box.set_content_margin(SIDE_TOP, 6.0)
+	box.set_content_margin(SIDE_BOTTOM, 6.0)
+	return box
 
 
 static func _box(fill: Color, border: Color, width: int, radius_px: int = 8) -> StyleBoxFlat:

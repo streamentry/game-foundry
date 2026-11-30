@@ -100,7 +100,7 @@ two presses. These are review captures, not store screenshots.
 - Portrait stacks the header (room name, ring, Menu), the board, a three-line status area, and the controls.
   At 320 by 568 and 100% text, every primary control is on the first screen.
 - Landscape puts the board on the left and the header and controls on the right.
-- While an overlay (How to play, Menu) is open, the page underneath is inert: the controls and MENU are hidden.
+- While an overlay (How to play, Menu) is open, the page underneath is inert: the controls and Menu are hidden.
   The board and room name stay visible behind the dim layer.
 - Button labels fit on one line at 100%. At 150% the page scrolls vertically. The board stays on screen.
 - Safe-area insets (from one-path) apply to the window root only. Embedded viewports used by the audits have no device insets.

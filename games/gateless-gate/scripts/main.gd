@@ -15,14 +15,19 @@ const Copy = preload("res://scripts/copy.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 
 const SAVE_INTERVAL: float = 2.0
-const PORTRAIT_RESERVE: float = 370.0
+const PORTRAIT_RESERVE: float = 392.0
 const ARROW_CELL: Vector2 = Vector2(64.0, 56.0)
 const PLAY_MIN_HEIGHT: float = 56.0
 const PORTRAIT_STATUS_LINES: float = 3.0
 const LANDSCAPE_STATUS_LINES: float = 2.0
 const STATUS_LINE_HEIGHT: float = 26.0
 const RING_SIZE: float = 44.0
-const START_WIDTH: float = 120.0
+const CARD_SHARE: float = 0.9
+const CARD_MAX_WIDTH: float = 560.0
+const CARD_SEP: int = 12
+const CARD_BORDER: float = 2.0
+const TEXT_SLACK: float = 10.0
+const SCROLLBAR_ALLOWANCE: float = 16.0
 const LANDSCAPE_SHARE: float = 0.40
 const VERB_MIN_WIDTH: float = 84.0
 const BUTTON_MIN: Vector2 = Vector2(0.0, 48.0)
@@ -64,6 +69,9 @@ var riddle_label: Label
 var hint_label: Label
 var intro: Control
 var intro_text: Label
+var intro_card: PanelContainer
+var intro_scroll: ScrollContainer
+var intro_title: Label
 var menu: Control
 var menu_rooms: GridContainer
 var menu_pace: Button
@@ -250,32 +258,53 @@ func _build() -> void:
 
 
 func _build_intro() -> void:
-	## Title and START share one row, so the text gets the room at 100% text.
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	var title := _label(Copy.FIRST_RUN_TITLE, "TitleLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(title)
-	var start := _button("start", Copy.START_BUTTON, _close_intro)
-	start.custom_minimum_size = Vector2(START_WIDTH, BUTTON_MIN.y)
-	start.size_flags_horizontal = Control.SIZE_SHRINK_END
-	start.add_to_group("primary")
-	head.add_child(start)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	## A card sized to its content: title, the how-to text, then a full-width Start.
+	intro_title = _label(Copy.FIRST_RUN_TITLE, "TitleLabel")
+	intro_scroll = ScrollContainer.new()
+	intro_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	intro_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	intro_text = _label(Copy.HOW_TO_PLAY, "Label")
 	var inner := VBoxContainer.new()
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_child(intro_text)
-	scroll.add_child(inner)
+	intro_scroll.add_child(inner)
 	var body := VBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 12)
-	body.add_child(head)
-	body.add_child(scroll)
-	intro = _overlay(body, null)
+	body.add_theme_constant_override("separation", CARD_SEP)
+	body.add_child(intro_title)
+	body.add_child(intro_scroll)
+	var start := _button("start", Copy.START_BUTTON, _close_intro)
+	start.add_to_group("primary")
+	intro = _overlay(body, start, true)
+	intro_card = intro.get_node("Card")
+
+
+## Sizes the How to play card to its text, centred, at most 90% of the screen in each
+## direction. The text scrolls inside only when the card would otherwise be taller.
+func _fit_intro() -> void:
+	if intro_card == null:
+		return
+	var vp: Vector2 = get_viewport_rect().size
+	var card_w: float = minf(vp.x * CARD_SHARE, CARD_MAX_WIDTH)
+	var card_h: float = vp.y * CARD_SHARE
+	var frame: float = 2.0 * (Palette.CARD_PAD + CARD_BORDER)
+	var inner_w: float = card_w - frame
+	var font: Font = intro_text.get_theme_font("font")
+	## Line count is measured a little narrower than the label gets (its scrollbar takes
+	## some width), so the estimate errs tall. Each line adds the label's line spacing.
+	var px: int = Palette.body_px(scale_now)
+	var measured: float = font.get_multiline_string_size(Copy.HOW_TO_PLAY, HORIZONTAL_ALIGNMENT_LEFT,
+		inner_w - SCROLLBAR_ALLOWANCE, px).y
+	var lines: float = roundf(measured / font.get_height(px))
+	var spacing: float = float(intro_text.get_theme_constant("line_spacing"))
+	var text_h: float = lines * font.get_height(px) + maxf(lines - 1.0, 0.0) * spacing + TEXT_SLACK
+	## Heights come from the font, not the controls: their cached minimum sizes can lag
+	## a text-size change until the next layout pass.
+	var title_h: float = font.get_height(Palette.title_px(scale_now)) + 4.0
+	var button_h: float = maxf(BUTTON_MIN.y, font.get_height(Palette.body_px(scale_now)) + 20.0)
+	var fixed: float = frame + title_h + button_h + 2.0 * CARD_SEP
+	intro_card.custom_minimum_size = Vector2(card_w, 0.0)
+	intro_scroll.custom_minimum_size = Vector2(0.0, minf(text_h, maxf(card_h - fixed, 0.0)))
+	intro_text.custom_minimum_size = Vector2(0.0, text_h)
 
 
 func _build_menu() -> void:
@@ -312,10 +341,10 @@ func _build_menu() -> void:
 	scroll.add_child(inner)
 	body.add_child(scroll)
 	var close := _button("close", Copy.LABEL_CLOSE, _close_menu)
-	menu = _overlay(body, close)
+	menu = _overlay(body, close, false)
 
 
-func _overlay(body: Control, dismiss: Button) -> Control:
+func _overlay(body: Control, dismiss: Button, fit: bool) -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.visible = false
@@ -324,10 +353,17 @@ func _overlay(body: Control, dismiss: Button) -> Control:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
 	var panel := PanelContainer.new()
-	panel.anchor_left = 0.05
-	panel.anchor_right = 0.95
-	panel.anchor_top = 0.05
-	panel.anchor_bottom = 0.95
+	panel.name = "Card"
+	panel.add_theme_stylebox_override("panel", Palette.card_box())
+	if fit:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	else:
+		panel.anchor_left = 0.05
+		panel.anchor_right = 0.95
+		panel.anchor_top = 0.05
+		panel.anchor_bottom = 0.95
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	column.add_child(body)
@@ -452,6 +488,7 @@ func _relayout() -> void:
 	## Wrapped buttons cache the height they had at their first, narrower layout.
 	for key in buttons.keys():
 		(buttons[key] as Button).update_minimum_size()
+	_fit_intro()
 
 
 func _rebuild_columns() -> void:
