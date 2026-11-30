@@ -326,3 +326,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Everyone at the take-turns table gets a first move: starts stay within one per seat across 200 seeded sessions with 2,113 resizes, and the next starter is kept whenever their seat remains. Tests: `TableFairnessTests`.
 - Pipe, hint-ring and axle inks stay ≥ 3:1 on the still shade at every mix weight under all four colour-vision simulations (lowest about 3.45:1, SolvedPipe, protanopia). Tests: `StillShadeInkTests`. On-screen look: not checked.
 - The fullest reachable garden exports to 12,865 bytes (1.23% of the 1 MiB cap), imports with the same summary and re-exports byte for byte. Tests: `FullGardenFileTests`. Restore on device: not run.
+
+## Vision run 20261201-0001 (outside the v1 checklist)
+
+- **Finding:** all 4,324 distinct 5×5 single-stream layouts have exactly one solution and are solved by neighbour deduction alone, as at 4×4, so bigger single streams won't add reasoning depth (`StreamCensus5`, not wired; reproduces the 4×4 census exactly). Tests: `StreamCensus5Tests`.
+- The text postcard says what was made in words after the emoji ("1 tree planted · 1 thing built · 2 flower patches sown"; no line before the first choice). English only. Tests: `PostcardWordsTests`. Share sheet and device: not run.
+- Every take-turns line (69 distinct, 1–5 players) reads aloud for a seven-year-old: ≤ 12 words a sentence, ≤ 8 letters a word (seat colours excepted), no digits, no exclamation marks. No wording changed. Tests: `TableReadAloudTests`.
+- A living garden's postcard names its season by progress ("🍂 Autumn in the garden"; Puzzle Only has none). Tests: `PostcardSeasonTests`. Share sheet and device: not run.
+- A garden file curled by a chat app still restores: on a Malformed or ChecksumMismatch failure, `TryImport` retries with quotes, line endings and invisible characters repaired, and the checksum still has to match. A leading non-breaking space now restores. Tests: `PastedGardenFileTests`, `GardenTransferTests`. Real messaging apps: not measured.

@@ -93,12 +93,57 @@ namespace Evergrove.Core
         }
 
         /// <summary>
-        /// Import goes through the same validation as local saves. Errors are checked
-        /// in order: empty, size, leading header (text before the first '{', at most 300
-        /// characters and no '}'; otherwise Malformed), JSON syntax, envelope identity, future
-        /// version, snapshot shape, checksum, then WorldModel.TryRestore rules.
+        /// Vision run 20261201-0001, idea 5: a pasted file may be curled by a chat app. Only after Malformed or
+        /// ChecksumMismatch are repaired copies tried: A maps curly double quotes to '"', CRLF/CR to LF, U+00A0
+        /// and U+202F to ' ' and drops U+200B/C/D, U+2060, U+FEFF; B also maps U+2018/U+2019 to '\''. Each copy
+        /// passes the checksum, so a repair never yields a different garden. Other errors are returned as before.
         /// </summary>
         public static bool TryImport(string text, out WorldModel world, out GardenImportError error)
+        {
+            if (TryImportExact(text, out world, out error)) return true;
+            if (error != GardenImportError.Malformed && error != GardenImportError.ChecksumMismatch) return false;
+
+            GardenImportError original = error;
+            string repaired = RepairPasted(text);
+            if (repaired != text && TryImportExact(repaired, out world, out error)) return true;
+            string straight = repaired.Replace('\u2018', '\'').Replace('\u2019', '\'');
+            if (straight != repaired && TryImportExact(straight, out world, out error)) return true;
+
+            world = null;
+            error = original;
+            return false;
+        }
+
+        private static string RepairPasted(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '\r')
+                {
+                    sb.Append('\n');
+                    if (i + 1 < text.Length && text[i + 1] == '\n') i++;
+                }
+                else if (c == '\u201C' || c == '\u201D') sb.Append('"');
+                else if (c == '\u00A0' || c == '\u202F') sb.Append(' ');
+                else if (!IsInvisibleMark(c)) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        private static bool IsInvisibleMark(char c)
+        {
+            return c == '\u200B' || c == '\u200C' || c == '\u200D' || c == '\u2060' || c == '\uFEFF';
+        }
+
+        /// <summary>
+        /// The exact-text import behind <see cref="TryImport"/>, with no repair. It goes through the same
+        /// validation as local saves. Errors are checked in order: empty, size, leading header (text before
+        /// the first '{', at most 300 characters and no '}'; otherwise Malformed), JSON syntax, envelope
+        /// identity, future version, snapshot shape, checksum, then WorldModel.TryRestore rules.
+        /// </summary>
+        private static bool TryImportExact(string text, out WorldModel world, out GardenImportError error)
         {
             world = null;
             error = GardenImportError.None;

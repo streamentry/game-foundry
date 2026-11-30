@@ -393,7 +393,15 @@ internal static class GardenTransferTests
         }
         ExpectError(" \n" + FlipFirstChecksumDigit(exported), GardenImportError.ChecksumMismatch);
         ExpectError(" \n" + exported + "x", GardenImportError.Malformed);
-        ExpectError("\u00a0" + exported, GardenImportError.Malformed);
+        // Vision run 20261201-0001 idea 5: a leading non-breaking space from a chat app is repaired,
+        // so the garden imports and re-exports to exactly the original text.
+        WorldModel repaired;
+        GardenImportError repairError;
+        Expect(GardenTransfer.TryImport("\u00a0" + exported, out repaired, out repairError) &&
+               repairError == GardenImportError.None && repaired != null,
+               "a leading non-breaking space is repaired and the garden imports");
+        Expect(GardenTransfer.Export(repaired, Stamp) == exported,
+               "the repaired garden re-exports to exactly the original text");
     }
 
     private static void SizeLimit()
