@@ -1314,7 +1314,8 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 - **Bugs the review found:**
   - Quiet Camp's column numbers sat one column to the right of their columns. This shipped in builds 4 and 8 and is fixed for the next build.
   - Good Eye said "Your cut is ready" when the line missed the shape. It now depends on the line actually crossing the shape.
-- **Score: 71 of 99** (3 more pass in code pending a phone, L7 partly met, R2 and Z3 fail, 21 need people, devices, the owner or Godot 4.8 for X3, 1 N/A). Correction: the checklist has 99 checks; the 2026-11-30 entry's "58 of 98" was wrong (the checklist was always 99; that pass list held 59).
+- **Competitors and keywords:** a desk table of the top five U.S. App Store results per game (C4, `docs/research/competitors-2026-12-01.md`): ads come up 156 times in 547 recent competitor reviews. Six subtitles now carry their genre term (O4); they go live with the next store version. The terms are not demand-validated: App Store popularity needs the owner's Apple Search Ads access (C3).
+- **Score: 72 of 99** (4 more pass in code or repo pending a phone or the next store version, L7 partly met, R2 and Z3 fail, 19 need people, devices, the owner or Godot 4.8 for X3, 1 N/A). Correction: the checklist has 99 checks; the 2026-11-30 entry's "58 of 98" was wrong (the checklist was always 99; that pass list held 59).
 - **Merged from main:** Cage Hearth's clash frame and cage focus, layered on our drawn cage outline. Bridge Isles' shift-duplicate check; our reordered set had two shifted copies (boards 35 and 36), now replaced.
 - **X3 (screen reader) is engine-blocked:** Godot 4.7 has no AccessKit bridge on iOS/Android. Every control and cell has an accessible name, ready for 4.8.
 - **Store state unchanged by this round:**

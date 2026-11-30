@@ -7,7 +7,7 @@
   "source_locale": "en-US",
   "apple": {
     "name": "Good Eye: Split the Shape",
-    "subtitle": "Shape splitting puzzle",
+    "subtitle": "Cut each shape in half",
     "description": "Play 200 original levels in order, with shapes growing from 3 sides to 12. Choose a line to split an original shape, then see how close the two areas are to equal. Adjust its position and angle before the cut. Practice offers a short direction cue; Daily Five gives five UTC-based rounds and preserves first-attempt scores. Seeded practice and progress save on this device.",
     "keywords": "shape,puzzle,area,geometry,split,visual,logic,daily,estimate",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/good-eye/",
