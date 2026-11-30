@@ -421,15 +421,15 @@ func _hint()->void:
         _set_entry(cell_index,int(hint["value"]))
         if not Rules.complete(level,_entries()):
             status_label.text=str(hint["reveal_text"])
-            status_label.add_theme_color_override("font_color",ACCENT)
-            status_label.add_theme_color_override("font_focus_color", ACCENT)
-            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
+            status_label.add_theme_color_override("font_color",INK)
+            status_label.add_theme_color_override("font_focus_color", INK)
+            status_label.add_theme_color_override("font_hover_pressed_color", INK)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text=str(hint["text"])
-    status_label.add_theme_color_override("font_color",ACCENT)
-    status_label.add_theme_color_override("font_focus_color", ACCENT)
-    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
+    status_label.add_theme_color_override("font_color",INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)],0.08)

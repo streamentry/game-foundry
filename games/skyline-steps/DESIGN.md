@@ -88,9 +88,10 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 - **Digit pad / primary button:** `accent` fill, `accent_ink` text, 12 px radius, 3 px shadow
   at 18% ink. Hover +5% lightness; pressed −8% lightness, no shadow, 2 px border; focus 3 px
   `ink` ring; disabled = flat fill, no shadow.
-- **Secondary button (Undo, Erase, Restart, Hint, Copy this challenge):** no fill at rest, a 2 px
-  `ink_muted` outline, `ink` text, no shadow; hover `surface`, pressed `surface_alt`.
-- **Navigation (Previous, Next puzzle, Today's board):** a quiet text row, no fill or border,
+- **Undo (tonal):** the one tonal utility button: `surface_alt` fill, 1 px `ink_muted` border, `ink` text, no shadow; hover lightens the fill, pressed darkens it.
+- **Secondary button (Erase, Hint, Restart):** no fill at rest, a 2 px
+  `ink_muted` outline, `ink` text, no shadow; hover `surface`, pressed `surface_alt`. The utility row reads Undo, Erase, Hint, Restart (Restart last).
+- **Navigation (Previous, Next puzzle, Today's board) and Copy this challenge:** a quiet text row, no fill or border,
   `ink_muted` text, 54 px tall. Next takes the primary style only once the board is solved.
 - **Layout order (one screen, one primary group):** headline and rules once; a meta line
   ("Chapter 1 of 10 · First Light  •  9 more boards to the First Ten badge.", muted); the board;

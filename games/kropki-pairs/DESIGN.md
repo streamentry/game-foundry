@@ -79,12 +79,13 @@ No font file is shipped: the title and givens use system faces through `SystemFo
   `accent` border and a 4 px soft shadow.
 - **Given cell:** `given` fill, 3 px `navy` frame, bold numeral in `navy`; disabled, not tappable.
 - **Keypad (1–4):** the one filled group (primary style), 54 px.
-- **Secondary buttons (Undo, Erase, Restart, Hint):** outline, transparent `navy` fill, 2 px `ink` border, `ink` text, radius 12, in a 2 x 2 group (one row fails the 30 % longer-text check on 390 pt). Hover `tile` fill; disabled: `ink_muted` border and text, dimmed.
+- **Undo (tonal, the one utility fill):** `tile` fill, 1 px `ink` border, `ink` text (6.8:1), radius 12. Hover lightens the fill 8 %, pressed darkens it 15 %. Disabled (no history): `navy` fill, `ink_muted` border and text (7.8:1), no opacity dimming, so it reads as unavailable and never faint.
+- **Secondary buttons (Erase, Hint, Restart):** outline, transparent `navy` fill, 1 px `ink` border, `ink` text, radius 12, the same size as Undo. Order in the 2 x 2 group: Undo, Erase, Hint, Restart (Restart last). Hover `tile` fill; disabled: `ink_muted` border and text.
 - **Quiet navigation (Previous, Next puzzle, Today's board, Copy this challenge):** no fill, no border, `ink_muted` text (`ink` on hover and pressed, because muted falls to about 4:1 on the tile fill), 54 px tall.
 - **Primary button:** `accent` fill, `accent_ink` text, radius 12, shadow 4 px at 25 % `ink`.
   - normal: `accent`; hover: `accent` darkened 6 %; pressed: darkened 12 %, shadow 0;
   - focus: 3 px `focus` ring; disabled: `accent` at 40 % alpha (text stays readable).
-- **Pressed secondary:** `tile` darkened 15 %, `ink` text (7:1+).
+- **Pressed secondary and Undo:** `tile` darkened 15 %, `ink` text (7:1+).
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, in the
   controls area under the action row.
 - **Panels:** no cards; the layout stays on `navy`.

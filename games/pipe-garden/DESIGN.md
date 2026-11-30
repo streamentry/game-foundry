@@ -60,6 +60,8 @@ for this research build, not a brand face.
 
 ## 3. Spacing and layout
 
+- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading and the chapter line; the board; the status line; the help line on board 1 only; the action row (Undo tonal, Hint, Restart); the navigation row (Previous, Next, Today's board); Copy challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer line. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit 4 px. Screen gutter 16 px left and right, 20 px top, 24 px bottom.
 - Column separation 12 px; button row separation 8 px; grid gap 4 px.
 - Board tile 96 px on the 3×3 grid, 76 px on 4×4 and 64 px on 5×5 (min touch target 48 px; every size exceeds it).

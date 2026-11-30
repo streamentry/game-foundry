@@ -60,7 +60,6 @@ greater than %s,greater than %s
 "row %d, column %d","row %d, column %d"
 "Every sign, row and column checks out.","Every sign, row and column checks out."
 "A number repeats, or a sign between two squares is not met.","A number repeats, or a sign between two squares is not met."
-"Every row and column needs 1, 2, 3, 4 exactly once.","Every row and column needs 1, 2, 3, 4 exactly once."
 This number does not match the solution. Tap it and choose another.,This number does not match the solution. Tap it and choose another.
 Every number is in place.,Every number is in place.
 only %s can go here,only %s can go here

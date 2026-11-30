@@ -77,8 +77,8 @@ The floor is 16 px for every text control (`tests/test_text_size.gd`); hierarchy
 - **Board square:** room-tint fill with no border of its own; only the board's four outer corners are rounded (7 px, the card's inner radius). Its `RoomWalls` overlay draws a 5 px `ink` wall where it meets another room and a 1 px `wall_soft` line between squares of one room; the board edge is the card's frame. The room's first square (reading order) carries the room letter, inset 10 × 8 px. Given: bold numeral, disabled, keeps tint, no frame, no word. Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` inner frame inset 6 px. Focus: 3 px `focus` ring.
 - **Keypad digits 1 to 4 (primary):** `accent` fill, `accent_ink` label, 12 px corners, raised 4 px shadow (ink at 22 %). Hover +6 % lightness; pressed −8 % lightness with the shadow removed; focus ring; disabled blends 45 % toward `bg`.
 - **Next puzzle:** text-only navigation (see Quiet buttons); disabled until the current board is solved, then `accent` text.
-- **Quiet buttons:** Undo, Erase, Restart and Hint sit in one compact outline row: `bg` fill, 1 px `rule` border, `ink` label, 12 px corners, 48 px tall, no shadow. Previous, Next puzzle, Today's board and Copy this challenge are text-only (no fill or border, 48 px tall); hover tints `surface_alt` at 50 %, pressed uses `surface_alt`. Next puzzle is `accent` text when available; disabled text is `ink_muted`. Focus is the same 3 px `focus` ring everywhere.
-- **Control hierarchy (A4):** below the board the order is progress count (`ink_muted`), status line (only when there is something to say), room line, the 1 to 4 keypad (the one filled row), the how-to line (board 1 only), the outline row, the navigation row, the Today's board note, Copy, Reduce motion and sound toggles, then the footnote (`ink_muted`). No control row looks like another.
+- **Quiet buttons:** Undo, Erase, Hint and Restart sit in one compact utility row, in this order (Restart last). Undo is the one tonal button: `surface_alt` fill, 1 px `rule` border, `ink` label. Erase, Hint and Restart are outlines: `bg` fill, 1 px `rule` border, `ink` label. All are 12 px corners, 48 px tall, no shadow. Previous, Next puzzle, Today's board and Copy this challenge are text-only (no fill or border, 48 px tall); hover tints `surface_alt` at 50 %, pressed uses `surface_alt`. Next puzzle is `accent` text when available; disabled text is `ink_muted`. Focus is the same 3 px `focus` ring everywhere.
+- **Control hierarchy (A4):** below the board the order is progress count (`ink_muted`), status line (only when there is something to say), room line, the 1 to 4 keypad (the one filled row), the how-to line (board 1 only), the utility row, the navigation row, the Today's board note, Copy, Reduce motion and sound toggles, then the footnote (`ink_muted`). No control row looks like another.
 - **Panels:** no card chrome; sections are separated by 12 px rhythm on the `bg`.
 - **Status banner:** 16 px line under the progress count. Shown only for a conflict (`error`), a solved board (`success`, "Complete.") or a hint (`ink`); an ordinary board hides the line, because the rule is already above the board and the progress count sits just above it. Whenever it is shown it carries text.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", stored in `user://settings.json` as `{"reduced_motion": bool}`.
@@ -155,8 +155,8 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 ```
  read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
  (room walls,    (tap a       (keypad 1-4,       (status line,   (Complete.,      (Next puzzle,
-  bold givens,    square;      Erase, Undo,       room sweep,     badge line,      or Today's
-  no room codes) inspector    Restart, Hint      shake on a      sweep of all     board)
+  bold givens,    square;      Undo, Erase,       room sweep,     badge line,      or Today's
+  no room codes) inspector    Hint, Restart      shake on a      sweep of all     board)
                  names the    twice)             conflict)       squares)
                  room)
    ^                                                                                  |

@@ -69,6 +69,8 @@ Font: system default. Text scales with the system setting; no fixed-height text 
 
 ## 4. Spacing and layout
 
+- **Layout order (top to bottom):** kicker band and rule line; the heading and the chapter line; the board slab; the progress, inspector and status lines; the digit pad; the utility row (Undo tonal, Erase, Hint, Restart); the navigation row (Previous, Next, Today's board); Copy this challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the legend. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit 4 px. Screen margins 16 px left and right; 22 px top, 24 px bottom.
 - Vertical rhythm 12 px between blocks, 8 px between buttons in a row.
 - Board: 4 × 4 cells at 70 × 70 px minimum with 5 px gaps. Board fits 414 px width with margins.
@@ -92,7 +94,7 @@ Font: system default. Text scales with the system setting; no fixed-height text 
   `focus`; disabled `pale` fill with `ink_muted` text.
 - **Utility row (one row, in this order): Undo, Erase, Hint, Restart.** Undo is the one tonal button: `pale` fill, 1 px `ink` edge, `ink` text, hover `#D0DEB0`, pressed `#C4D49C`, disabled `surface_alt` fill with `ink_muted` text and edge. Erase, Hint and Restart are outlines of the same size: transparent fill, 2 px `ink` edge, `ink` text; hover adds the `pale` fill, pressed `#C4D49C`; disabled 2 px `ink_muted` edge and label. Restart is always last and never next to Undo.
 - **Navigation (Previous, Next, Today's board):** one quiet text row, 16 px apart, wrapping at larger text. No fill and no border; `ink_muted` text. Disabled uses `quiet_disabled` `#828468` (3.4:1 on `bg`) with no outline. Next takes the primary style only after a solve. "Copy this challenge" is quiet text on its own line; nothing under the board is a filled bar.
-- **Reduce motion switch:** a `CheckButton` labelled "Reduce motion", 48 px high, in the controls area.
+- **Reduce motion switch:** a `CheckButton` labelled "Reduce motion", 48 px high, after the daily line and above the Sound and Vibration switches.
 - **Status banner (feedback line):** 14 px text, no fill. Prefix text states the result: "contradicts"
   (error colour) or "satisfied" (success colour). Never colour alone.
 - **Panels:** the board sits directly on `bg` with no card; cells carry the surface treatment.

@@ -117,7 +117,7 @@ func _box(color: Color, shadow: bool = false, border: Color = Color.TRANSPARENT,
     return box
 
 ## Control hierarchy (A4 round 3): the board is the primary input and nothing below it is filled.
-## Undo is the one tonal button; Restart and Hint are outlines; island letters are outline chips;
+## Undo is the one tonal button; Hint and Restart are outlines (order: Undo, Hint, Restart); island letters are outline chips;
 ## navigation is one quiet text row.
 const STYLE_TONAL := "tonal"
 const STYLE_SECONDARY := "secondary"
@@ -241,10 +241,10 @@ func _build_ui() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo, STYLE_TONAL)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = "First press shows where to look. Press again to add one bridge."
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     # One quiet navigation row: Previous, Next harbor, Today's board.
     var navigation := HFlowContainer.new()

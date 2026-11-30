@@ -3,6 +3,8 @@ extends RefCounted
 const BG := Color("#6B1D2B")
 const SURFACE := Color("#FBF4E4")
 const SURFACE_ALT := Color("#F2E3C8")
+## Undo (tonal) fill: a muted rose between `bg` and `surface`; `ink` text on it is 7.73 : 1.
+const TONAL := Color("#CFA6AD")
 const INK := Color("#3A0E18")
 const INK_MUTED := Color("#6B3F4A")
 const ACCENT := Color("#F08CA0")

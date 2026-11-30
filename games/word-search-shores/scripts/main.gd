@@ -203,8 +203,10 @@ func _build_ui()->void:
     help_label=_label("Tap the first letter, then the last.",16,INK_MUTED)
     column.add_child(help_label)
     note=_label("",16,INK_MUTED)
+    note.visible=false  # empty until a tap or hint has something to say; no gap on load
     column.add_child(note)
     result=_label("",16)
+    result.visible=false
     column.add_child(result)
     # The count sits right above the word chips; the chips sit right above the action row.
     count_label=_label("",16)
@@ -216,10 +218,10 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo,"tonal")
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to mark one word found.")
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     # Navigation is one quiet text row: Previous, Next and Today's board together.
     var nav:=HFlowContainer.new()
@@ -357,7 +359,7 @@ func _tap(index:int)->void:
     motion.press(cells[index])
     if selected<0:
         selected=index
-        note.text=tr("First letter at row %d, column %d. Tap its last letter.")%[int(index/6)+1,index%6+1]
+        _set_line(note,tr("First letter at row %d, column %d. Tap its last letter.")%[int(index/6)+1,index%6+1])
         _refresh()
         return
     var word_index:int=Rules.matched_word(level,selected,index)
@@ -366,7 +368,7 @@ func _tap(index:int)->void:
         if _mark_found(word_index,selected,index):
             found_now=word_index
     else:
-        note.text=tr("No new word runs between those letters. Try another start.")
+        _set_line(note,tr("No new word runs between those letters. Try another start."))
         motion.shake(cells[index])
     selected=-1
     _refresh(found_now)
@@ -386,7 +388,7 @@ func _mark_found(word_index:int,first:int,last:int)->bool:
     if not was_solved and Rules.complete(level,state["entries"]):
         _on_solved()
     _save()
-    note.text=tr("Found %s. Choose another word.")%str(level["words"][word_index])
+    _set_line(note,tr("Found %s. Choose another word.")%str(level["words"][word_index]))
     motion.pop(cells[first])
     motion.pop(cells[last])
     var line:Array=[]
@@ -471,10 +473,10 @@ func _hint()->void:
             return
         _refresh(word)
         if not Rules.complete(level,state["entries"]):
-            note.text=str(hint["reveal_text"])
+            _set_line(note,str(hint["reveal_text"]))
         (cells[int(hint["focus"])] as Button).grab_focus()
         return
-    note.text=str(hint["text"])
+    _set_line(note,str(hint["text"]))
     if action!="none":
         Feedback.play("tap",self)
     for i in hint["area"]:
@@ -512,6 +514,11 @@ func _previous()->void:
     _load_level()
     motion.slide_swap(board,-1)
 
+## A status line takes no space while it is empty: hidden when it has no text.
+func _set_line(item:Label,value:String)->void:
+    item.text=value
+    item.visible=value!=""
+
 func _refresh(animate_word:int=-1)->void:
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
@@ -538,11 +545,12 @@ func _refresh(animate_word:int=-1)->void:
     _sync_capsules(animate_word)
     var is_solved:bool=Rules.complete(level,state["entries"])
     count_label.text=tr("%d of %d words found.")%[found_count,state["entries"].size()]
-    result.text=Rules.status(level,state["entries"]) if is_solved else ""
+    var result_text:String=Rules.status(level,state["entries"]) if is_solved else ""
     if is_solved and HintLog.used(_level_key())>0:
-        result.text+=" "+HintLog.solved_note(_level_key())
+        result_text+=" "+HintLog.solved_note(_level_key())
     if is_solved and solve_note!="":
-        result.text+=" "+solve_note
+        result_text+=" "+solve_note
+    _set_line(result,result_text)
     hint_button.disabled=is_solved
     undo_button.disabled=history.is_empty()
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
@@ -658,4 +666,4 @@ func _share()->void:
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
-    result.text="Challenge text prepared where clipboard access allows."
+    _set_line(result,"Challenge text prepared where clipboard access allows.")

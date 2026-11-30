@@ -284,10 +284,10 @@ func _build_ui() -> void:
     var buttons := _row()
     undo_button = _tonal_button("Undo", _undo)
     buttons.add_child(undo_button)
-    buttons.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one star.")
     buttons.add_child(hint_button)
+    buttons.add_child(_button("Restart", _restart))
     column.add_child(buttons)
     # Wraps onto a second line instead of widening the column when the text grows (QA Z4).
     var nav := HFlowContainer.new()

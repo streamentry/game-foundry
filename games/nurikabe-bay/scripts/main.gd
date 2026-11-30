@@ -289,20 +289,11 @@ func _build_ui() -> void:
     undo_button = _button("Undo", _undo)
     _style_tonal(undo_button)
     controls.add_child(undo_button)
-    controls.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     controls.add_child(hint_button)
+    controls.add_child(_button("Restart", _restart))
     column.add_child(controls)
-    reduce_toggle = CheckButton.new()
-    reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = tr("Reduce motion")
-    reduce_toggle.custom_minimum_size = Vector2(0, 48)
-    reduce_toggle.add_theme_font_size_override("font_size", 16)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        reduce_toggle.add_theme_color_override(mode, INK)
-    reduce_toggle.toggled.connect(_set_reduced_motion)
-    column.add_child(reduce_toggle)
     # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
     var navigation := HFlowContainer.new()
     navigation.add_theme_constant_override("h_separation", 16)
@@ -317,6 +308,16 @@ func _build_ui() -> void:
     column.add_child(navigation)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
+    # Settings sit below the navigation row, never between the actions and the bay.
+    reduce_toggle = CheckButton.new()
+    reduce_toggle.text = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
+    reduce_toggle.custom_minimum_size = Vector2(0, 48)
+    reduce_toggle.add_theme_font_size_override("font_size", 16)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        reduce_toggle.add_theme_color_override(mode, INK)
+    reduce_toggle.toggled.connect(_set_reduced_motion)
+    column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share, false, true))
     column.add_child(_label(tr("No timer, no penalty."), 16, INK_MUTED))
 

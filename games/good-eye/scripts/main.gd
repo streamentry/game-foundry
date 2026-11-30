@@ -249,6 +249,19 @@ func _style_outline(item: Button) -> void:
     item.add_theme_stylebox_override("disabled", disabled)
 
 
+## Navigation button: quiet text with no fill and no outline. Disabled keeps the muted label.
+func _style_quiet(item: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = CREAM_HOVER
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", hover)
+    item.add_theme_stylebox_override("disabled", normal.duplicate())
+
+
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 8)
@@ -346,30 +359,36 @@ func _build_view() -> void:
     move_buttons = [move_back, move_forward]
     turn_buttons = [turn_back, turn_forward]
 
+    # The one filled control before a cut: Cut shape.
     var primary_actions := _row()
     column.add_child(primary_actions)
     cut_button = _button("Cut shape", _cut_shape, true)
     cut_button.custom_minimum_size.y = 60
-    next_button = _button("Next shape", _next_shape)
-    next_button.custom_minimum_size.y = 60
     primary_actions.add_child(cut_button)
-    primary_actions.add_child(next_button)
 
     # Utility row: outline buttons of one size, Retry (the restart) always last.
     var secondary_actions := _wrap_row()
     column.add_child(secondary_actions)
-    previous_button = _button("Previous level", _previous_level)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.")
     share_button = _button("Share challenge", _share_challenge)
     retry_button = _button("Retry shape", _retry_shape)
-    for item in [previous_button, hint_button, share_button, retry_button]:
+    for item in [hint_button, share_button, retry_button]:
         _style_outline(item)
         secondary_actions.add_child(item)
 
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
+
+    # Navigation: quiet text only, one row. Previous level is shown in Levels only.
+    var nav_actions := _wrap_row()
+    column.add_child(nav_actions)
+    previous_button = _button("Previous level", _previous_level)
+    next_button = _button("Next shape", _next_shape)
+    for item in [previous_button, next_button]:
+        _style_quiet(item)
+        nav_actions.add_child(item)
 
     # Navigation: the daily line and the mode switch, quiet text below the actions.
     daily_status_label = _label("", 16, MUTED, true)
@@ -477,7 +496,6 @@ func _refresh() -> void:
     next_button.accessibility_name = next_button.text
 
     if not finished:
-        result_label.text = "Your cut is ready"
         if levels:
             detail_label.text = tr("Target: within %.1f points of an even split. The exact split appears after the cut.") % Model.current_target(state)
         else:
@@ -562,13 +580,15 @@ func _refresh_journey() -> void:
 func _update_aim_feedback() -> void:
     if status_label == null or state.is_empty() or Model.revealed(state):
         return
-    if state["mode"] == "daily" or Model.is_levels(state):
-        _set_status("Adjust the line, then cut. Retry after the result to try again." if Model.is_levels(state)
-            else "Adjust the line before your first cut.")
-        return
-
+    # The headline claims a ready cut only when the line really crosses the shape (the game's own geometry).
     var calculation: Dictionary = board.measure()
-    if not calculation.get("valid", false):
+    var crossing: bool = bool(calculation.get("valid", false))
+    result_label.text = tr("Your cut is ready") if crossing else tr("Move the line across the shape.")
+    if state["mode"] == "daily" or Model.is_levels(state):
+        # Blind first cut: no rule restated under the board (the rule sits in the subtitle and Target line).
+        _set_status("")
+        return
+    if not crossing:
         _set_status("Keep the line crossing the shape.", true)
         return
 

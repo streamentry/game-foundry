@@ -78,7 +78,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
 ## 4. Spacing and layout
 
 - **Layout order (round 3):** kicker, title, rule paragraph, heading, one meta line, board, progress count,
-  status line, [how-to line, first board only], island letter chips (one row), Undo · Restart · Hint (all outline or tonal; nothing filled),
+  status line, [how-to line, first board only], island letter chips (one row), Undo · Hint · Restart (Undo tonal, the others outline; nothing filled),
   Previous · Next harbor · Today's board (one quiet row), Reduce motion, Copy this challenge (quiet), [map note, first board only].
   No control on the board screen is filled.
 - **Base unit:** 4 px. Side margin **17 px**, top 22, bottom 24.
@@ -105,7 +105,7 @@ System font (no bundled font in this release). All sizes in px at 414 pt width.
   1 px `ink` border, ink text; hover `pale_hover`, pressed `pale_pressed`, focus 3 px `focus` border; accessibility name "Choose island A".
 - **Tonal button (Undo, the one tonal control):** `surface_alt` fill, 1 px `ink` border, ink text; hover `pale_hover`;
   pressed `pale_pressed`; disabled keeps the `surface_alt` fill with a 1 px `disabled_ink` border and `disabled_ink` text, so the tonal shape stays visible.
-- **Secondary button (Restart, Hint):** outline; transparent fill, 2 px `ink` border, ink text;
+- **Secondary button (Hint, Restart):** outline; transparent fill, 2 px `ink` border, ink text;
   hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled 1 px `disabled_ink` border with `disabled_ink` text.
   Hint is never filled: a help button must not look like the main action.
 - **Navigation (quiet text row, Previous, Next harbor, Today's board, Copy this challenge):** no fill, no border,
@@ -207,7 +207,7 @@ read the map: islands with their numbers; only straight, nearest neighbours can 
 decide: which pair must take a bridge, and which pair would cross or overfill an island?
         |
         v
-act: tap two islands (or the letter buttons) to cycle 0 -> 1 -> 2 bridges; Hint, Undo, Restart
+act: tap two islands (or the letter buttons) to cycle 0 -> 1 -> 2 bridges; Undo, Hint, Restart
         |
         v
 feedback: a matched island gets a check mark and a gold sweep; a bad pair shakes and the

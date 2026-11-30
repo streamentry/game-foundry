@@ -181,6 +181,21 @@ func _outline_button(text_value: String, callback: Callable) -> Button:
     _style_outline(button)
     return button
 
+## Undo is the one tonal utility button: a soft surface_alt fill with a 1 px ink border.
+func _tonal_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_tonal(button)
+    return button
+
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(SURFACE_ALT, BORDER, 1, 0))
+    item.add_theme_stylebox_override("hover", _box(SURFACE_ALT.lightened(0.06), BORDER, 1, 0))
+    item.add_theme_stylebox_override("pressed", _box(SURFACE_ALT.darkened(0.08), BORDER, 2, 0))
+    item.add_theme_stylebox_override("disabled", _box(SURFACE_ALT.lerp(PAPER, 0.45), BORDER, 1, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK)
+
 func _style_outline(item: Button) -> void:
     item.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, BORDER, 2, 0))
     item.add_theme_stylebox_override("hover", _box(SURFACE, BORDER, 2, 0))
@@ -284,13 +299,13 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         pad.add_child(_button(str(digit), _enter.bind(digit), true))
     var actions := _row()
-    undo_button = _outline_button("Undo", _undo)
+    undo_button = _tonal_button("Undo", _undo)
     actions.add_child(undo_button)
     actions.add_child(_outline_button("Erase", _enter.bind(0)))
-    actions.add_child(_outline_button("Restart", _restart))
     hint_button = _outline_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one height.")
     actions.add_child(hint_button)
+    actions.add_child(_outline_button("Restart", _restart))
     column.add_child(actions)
     var navigation := _row()
     prev_button = _nav_button("Previous", _previous)
@@ -303,7 +318,7 @@ func _build_ui() -> void:
     column.add_child(navigation)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_outline_button("Copy this challenge", _share))
+    column.add_child(_nav_button("Copy this challenge", _share))
     reduced_motion_toggle = CheckButton.new()
     reduced_motion_toggle.text = "Reduce motion"
     reduced_motion_toggle.accessibility_name = tr("Reduce motion")

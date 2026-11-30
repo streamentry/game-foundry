@@ -81,7 +81,7 @@ WHITE are not drawn; they are in each cell's accessibility name, with "unmarked"
 - **Tonal button (Undo, the one tonal action in the row):** `tonal` fill, 1 px `ink` border,
   `accent_ink` label, 54 px tall; hover lightens and pressed darkens the fill slightly; disabled:
   `surface_alt` fill with `ink_muted` label; focus gold ring. Radius 12 px.
-- **Secondary button (Restart, Hint):** one compact outline row beside Undo: transparent fill,
+- **Secondary button (Hint, Restart):** one compact outline row beside Undo, in the order Undo, Hint, Restart: transparent fill,
   2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border
   and label `ink_muted`; focus gold ring. Radius 12 px.
 - **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping
@@ -190,7 +190,7 @@ decide: shade or keep white? black squares may not touch, white must connect,
         and each number counts the white squares it can see, including itself
         |
         v
-act: tap a blank square (black -> white -> unknown), or Hint, Undo, Restart
+act: tap a blank square (black -> white -> unknown), or Undo, Hint, Restart
         |
         v
 feedback: the tapped square flicks; a black next to black shakes and the status

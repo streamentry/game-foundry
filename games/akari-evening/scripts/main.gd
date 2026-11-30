@@ -269,17 +269,6 @@ func _build_ui()->void:
     actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
-    reduce_check=CheckButton.new()
-    reduce_check.text="Reduce motion"
-    reduce_check.accessibility_name="Reduce motion"
-    reduce_check.custom_minimum_size=Vector2(0,48)
-    reduce_check.add_theme_font_size_override("font_size",17)
-    reduce_check.add_theme_color_override("font_color",PAPER)
-    reduce_check.add_theme_color_override("font_focus_color", PAPER)
-    reduce_check.add_theme_color_override("font_hover_pressed_color", PAPER)
-    reduce_check.set_pressed_no_signal(motion.reduced_motion)
-    reduce_check.toggled.connect(_on_reduce_toggled)
-    column.add_child(reduce_check)
     # A flow row: one line at normal text, wrapping (never clipping) at larger text.
     var nav:=HFlowContainer.new()
     nav.add_theme_constant_override("h_separation",16)
@@ -292,9 +281,20 @@ func _build_ui()->void:
     nav.add_child(next_button)
     nav.add_child(daily_button)
     column.add_child(nav)
+    column.add_child(_button("Copy challenge",_share,false,true))
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share,false,true))
+    reduce_check=CheckButton.new()
+    reduce_check.text="Reduce motion"
+    reduce_check.accessibility_name="Reduce motion"
+    reduce_check.custom_minimum_size=Vector2(0,48)
+    reduce_check.add_theme_font_size_override("font_size",17)
+    reduce_check.add_theme_color_override("font_color",PAPER)
+    reduce_check.add_theme_color_override("font_focus_color", PAPER)
+    reduce_check.add_theme_color_override("font_hover_pressed_color", PAPER)
+    reduce_check.set_pressed_no_signal(motion.reduced_motion)
+    reduce_check.toggled.connect(_on_reduce_toggled)
+    column.add_child(reduce_check)
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:

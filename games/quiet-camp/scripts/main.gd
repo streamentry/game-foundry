@@ -264,20 +264,6 @@ func _build_ui() -> void:
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
 
-    reduce_toggle = CheckButton.new()
-    reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = tr("Reduce motion")
-    reduce_toggle.custom_minimum_size = Vector2(0, 54)
-    reduce_toggle.add_theme_font_size_override("font_size", 16)
-    reduce_toggle.add_theme_color_override("font_color", INK)
-    reduce_toggle.add_theme_color_override("font_focus_color", INK)
-    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
-    reduce_toggle.add_theme_color_override("font_hover_color", INK)
-    reduce_toggle.add_theme_color_override("font_pressed_color", INK)
-    reduce_toggle.add_theme_stylebox_override("focus", _focus_ring(12))
-    reduce_toggle.button_pressed = motion.reduced_motion
-    reduce_toggle.toggled.connect(set_reduced_motion)
-    column.add_child(reduce_toggle)
 
     # One quiet navigation row: Previous, Next clearing and Today's board. A flow row, so
     # at large text sizes an item wraps instead of pushing the column off screen.
@@ -293,10 +279,24 @@ func _build_ui() -> void:
         item.size_flags_horizontal = Control.SIZE_FILL
         navigation.add_child(item)
     column.add_child(navigation)
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
+
     daily_label = _text("", 16, MUTED)
     column.add_child(daily_label)
-
-    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
+    reduce_toggle = CheckButton.new()
+    reduce_toggle.text = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
+    reduce_toggle.custom_minimum_size = Vector2(0, 54)
+    reduce_toggle.add_theme_font_size_override("font_size", 16)
+    reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_color", INK)
+    reduce_toggle.add_theme_color_override("font_pressed_color", INK)
+    reduce_toggle.add_theme_stylebox_override("focus", _focus_ring(12))
+    reduce_toggle.button_pressed = motion.reduced_motion
+    reduce_toggle.toggled.connect(set_reduced_motion)
+    column.add_child(reduce_toggle)
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 

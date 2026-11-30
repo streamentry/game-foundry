@@ -268,10 +268,10 @@ func _build_ui() -> void:
     undo_button = _button(tr("Undo"), _undo)
     _style_tonal(undo_button)
     actions.add_child(undo_button)
-    actions.add_child(_button(tr("Restart"), _restart))
     hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
+    actions.add_child(_button(tr("Restart"), _restart))
     column.add_child(actions)
     # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
     var nav := HFlowContainer.new()

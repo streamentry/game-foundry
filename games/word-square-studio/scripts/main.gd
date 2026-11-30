@@ -141,7 +141,23 @@ func _button(message:String,callback:Callable,primary:bool=false)->Button:
         item.pressed.connect(callback)
     return item
 
-## Secondary row (Undo, Restart, Hint): transparent, 2 px ink outline.
+## Undo: the one tonal action, a soft surface_alt fill with a 1 px ink edge and ink text.
+func _tonal(item:Button)->void:
+    item.add_theme_stylebox_override("normal",_tonal_box(SURFACE_ALT,INK))
+    item.add_theme_stylebox_override("hover",_tonal_box(Color("#5E36A0"),INK))
+    item.add_theme_stylebox_override("pressed",_tonal_box(SURFACE,INK))
+    item.add_theme_stylebox_override("disabled",_tonal_box(SURFACE,TEXT_DISABLED))
+    _set_ink(item,INK)
+
+func _tonal_box(fill:Color,edge:Color)->StyleBoxFlat:
+    var box:=StyleBoxFlat.new()
+    box.bg_color=fill
+    box.border_color=edge
+    box.set_border_width_all(1)
+    box.set_corner_radius_all(14)
+    return box
+
+## Secondary row (Hint, Restart): transparent, 2 px ink outline.
 func _outline(item:Button)->void:
     for mode in ["normal","pressed"]:
         item.add_theme_stylebox_override(mode,_ring_box(INK))
@@ -238,28 +254,32 @@ func _build_ui()->void:
     column.add_child(help_label)
     var commands:=_row()
     undo_button=_button("Undo",_undo)
-    _outline(undo_button)
+    _tonal(undo_button)
     commands.add_child(undo_button)
-    var restart_button:=_button("Restart",_restart)
-    _outline(restart_button)
-    commands.add_child(restart_button)
     hint_button=_button("Hint",_hint)
     _outline(hint_button)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one row.")
     commands.add_child(hint_button)
+    var restart_button:=_button("Restart",_restart)
+    _outline(restart_button)
+    commands.add_child(restart_button)
     column.add_child(commands)
-    var nav:=_row()
+    # Wraps onto a second line instead of overflowing when the three labels grow (QA Z4).
+    var nav:=HFlowContainer.new()
+    nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    nav.add_theme_constant_override("h_separation",8)
+    nav.add_theme_constant_override("v_separation",8)
     prev_button=_button("Previous",_previous)
     _quiet(prev_button)
     next_button=_button("Next",_next)
     _quiet(next_button)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily)
     _quiet(daily_button)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
     motion_toggle=CheckButton.new()

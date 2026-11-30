@@ -302,6 +302,21 @@ func _build_ui() -> void:
     actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next puzzle", _next, false, true)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
+    column.add_child(_button("Copy this challenge", _share, false, true))
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
@@ -315,21 +330,6 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = reduced_motion
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
-    var nav := HFlowContainer.new()
-    nav.add_theme_constant_override("h_separation", 16)
-    nav.add_theme_constant_override("v_separation", 0)
-    prev_button = _button("Previous", _previous, false, true)
-    next_button = _button("Next puzzle", _next, false, true)
-    daily_button = _button("Today's board", _toggle_daily, false, true)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    nav.add_child(daily_button)
-    column.add_child(nav)
-    daily_label = _label("", 16, INK_MUTED)
-    column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share, false, true))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
 func _clue() -> Label:

@@ -12,7 +12,9 @@ const LOOP_WIDTH: float = 6.0
 const DOTS = Color("#C9B3DE")
 ## Spacing of the dots that mark an unused side (the faint wick guide), in px.
 const WICK_STEP: float = 9.0
-const CURSOR_FILL = Color(1.0, 0.82, 0.26, 0.22)
+## Selected square: the lavender guide token at half strength (a lighter lilac on the plum board),
+## with the gold ring as the edge. Not a brown tint of gold, which muddied on the purple ground.
+const CURSOR_FILL = Color("#8A6FA3", 0.5)
 const CURSOR_EDGE = Color("#FDD241")
 const Rules = preload("res://scripts/rules.gd")
 

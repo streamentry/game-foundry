@@ -164,7 +164,7 @@ not for a "senior" look.
 | --- | --- | --- |
 | `bg` | `#3B1D6B` | Screen field (royal purple, icon midtone) |
 | `surface` | `#2A1252` | Disabled button fill, deepest panel |
-| `surface_alt` | `#4E2A86` | Empty board cells, the secondary surface behind text and the Hint row |
+| `surface_alt` | `#4E2A86` | Empty board cells, the soft fill of Undo (the one tonal button) |
 | `accent_hover` | `#F4C863` | Word-card hover (gold) |
 | `accent_pressed` | `#D39B33` | Word-card pressed (gold) |
 | `surface_hover` | `#5E36A0` | Hover fill of a plain button before the outline or quiet style replaces it |
@@ -241,11 +241,14 @@ Godot's default face is used for all text. No second family is needed for this p
   empty row. A decoy card (on some levels, one or two per level) is never needed and stays unused;
   the board is solved by any symmetric square made from placed cards.
 - **The one filled group is the word cards** (gold, the input pad). No other button is filled.
-- **Outline row (Undo, Restart, Hint):** transparent, 2 px `ink_muted`-edged outline in `ink` text;
-  hover gold outline and text; disabled `text_disabled` outline. Focus: 3 px `focus` ring.
+- **Utility row, in this order: Undo, Hint, Restart (Restart last).** Undo is the one tonal button:
+  `surface_alt` fill, 1 px `ink` edge, `ink` text, hover `#5E36A0`, pressed `surface`, disabled
+  `text_disabled` edge. Hint and Restart are outlines: transparent, 2 px `ink_muted`-edged outline in
+  `ink` text; hover gold outline and text; disabled `text_disabled` outline. Focus: 3 px `focus` ring.
 - **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `ink`
-  text; hover gold text; disabled `text_disabled`. Next is quiet text in every state, so the
-  gold cards remain the single primary group. At least 54 px tall.
+  text; hover gold text; disabled `text_disabled`. Previous, Next and Today's board share one row
+  directly under the utility row; Copy challenge sits below the Today's board note, above the switches. Next is
+  quiet text in every state, so the gold cards remain the single primary group. At least 54 px tall.
 - **Help line (board 1 only):** "Tap word cards in row order. Any square that reads the same across
   and down counts." Other boards show no help line.
 - **Header:** the title, the rule sentence, the heading ("CHALLENGE n OF N • name") and one muted meta

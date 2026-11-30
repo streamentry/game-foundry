@@ -185,11 +185,12 @@ func _button(text_value: String, callback: Callable, style: String = STYLE_SECON
     if style == STYLE_PRIMARY:
         _style_button(button, ACCENT, ACCENT_INK, 1, DISABLED_BG, INK_MUTED)
     elif style == STYLE_TONAL:
-        _style_button(button, SURFACE_ALT, INK, 1, DISABLED_BG, INK_MUTED, INK)
+        _style_button(button, SURFACE_ALT, INK, 2, DISABLED_BG, INK_MUTED, INK)
     elif style == STYLE_NAV:
         _style_button(button, Color(0, 0, 0, 0), INK_MUTED, 0, Color(0, 0, 0, 0), INK_MUTED)
     else:
-        _style_button(button, SURFACE, INK, 2, DISABLED_BG, INK_MUTED)
+        # Outline: the paper page shows through (a paper fill), 2 px ink border, ink label.
+        _style_button(button, PAPER, INK, 2, DISABLED_BG, INK_MUTED)
     # A disabled key or action keeps its place as a quiet outline: no fill, so it reads as
     # unavailable by weight. Navigation has no outline to lose, so it keeps its text style.
     if style != STYLE_NAV:
@@ -202,6 +203,11 @@ func _quiet_disabled(button: Button) -> void:
     var quiet := _box(Color(0, 0, 0, 0), INK_MUTED, 1, 12, 0)
     button.add_theme_stylebox_override("disabled", quiet)
     button.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Utility buttons share one width so the four read as one row (four fit a 343 px column at 78 px).
+func _utility(item: Button) -> Button:
+    item.custom_minimum_size.x = 78.0
+    return item
 
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
@@ -260,22 +266,22 @@ func _build_ui() -> void:
     column.add_child(feedback)
     pad = GridContainer.new()
     pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    pad.add_theme_constant_override("h_separation", 7)
-    pad.add_theme_constant_override("v_separation", 7)
+    pad.add_theme_constant_override("h_separation", 5)
+    pad.add_theme_constant_override("v_separation", 5)
     column.add_child(pad)
-    # Four utility buttons in a 2 x 2 group, in order Undo, Erase, Hint, Restart (Restart always last).
-    # A single row cannot hold them at Larger text on a 390 pt phone. Undo is the one tonal button.
-    var actions := GridContainer.new()
-    actions.columns = 2
+    # One utility row under the pad, in order Undo, Erase, Hint, Restart (Restart always last).
+    # A flow row: at Larger text an item wraps instead of pushing the column off a 375 x 667 screen.
+    # Undo is the one tonal button; the others are outlines of the same size.
+    var actions := HFlowContainer.new()
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
-    undo_button = _button("Undo", _undo, STYLE_TONAL)
+    undo_button = _utility(_button("Undo", _undo, STYLE_TONAL))
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_utility(_button("Erase", _enter.bind(0))))
+    hint_button = _utility(_button("Hint", _hint))
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
-    actions.add_child(_button("Restart", _restart))
+    actions.add_child(_utility(_button("Restart", _restart)))
     column.add_child(actions)
     # Navigation: one quiet text row (Previous, Next puzzle, Today's board), wrapping at Larger text.
     var navigation := HFlowContainer.new()
@@ -356,8 +362,8 @@ func _load_level() -> void:
         child.queue_free()
     for digit in range(1, total + 1):
         var key := _button(str(digit), _enter.bind(digit), STYLE_PRIMARY)
-        # Compact keys: 48 px tall (the DESIGN touch minimum), not 54, so the pad stays smaller than the board.
-        key.custom_minimum_size.y = 48
+        # Compact keys: 44 px tall with 5 px gaps, so the pad and the utility row fit a 375 x 667 screen.
+        key.custom_minimum_size.y = 44
         pad.add_child(key)
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
     footnote.text = tr("No timer or forced assistance.")

@@ -46,7 +46,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | `surface_alt` | `#EAE1CB` | Undo's tonal fill (the one tonal button, 1 px ink border) |
 | `ink` | `#27343D` | Body text, clue numbers, empty-square marks |
 | `ink_muted` | `#5B6670` | Eyebrow, captions, crossed-square mark |
-| `accent` | `#C4452F` | Primary button (Next after a solve), hint text |
+| `accent` | `#C4452F` | Primary button (Next after a solve), kicker text |
 | `accent_hover` | `#B23E29` | Primary button hover |
 | `accent_pressed` | `#A83A27` | Primary button pressed |
 | `accent_ink` | `#FFFFFF` | Text on accent |
@@ -65,7 +65,7 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 - `ink` on `surface`: 12.36:1; on `surface_alt`: 9.81:1 (both pass).
 - `accent_ink` on `accent`: 4.95:1; on `accent_hover`: 5.81:1; on `accent_pressed`: 6.36:1 (pass).
 - `error` on `surface`: 6.96:1; `success` on `surface`: 6.03:1 (pass).
-- `accent` on `surface`: 4.80:1 (pass, used for hint text and the primary button).
+- `accent` on `surface`: 4.80:1 (pass, used for the primary button and kicker). Hint text is `ink`, never `accent` or `error`, so a hint never reads as a mistake.
 - `ink_disabled` on `paper`: 3.36:1 (pass the 3:1 rule for disabled navigation).
 - `surface` squares on `tray`: 1.32:1; the squares are told apart by their fills (filled, crossed and unknown differ in shape, not only tone).
 - `ink_muted` on `surface_alt`: 4.51:1 (pass, the lowest text pair).
@@ -108,7 +108,7 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 - **Secondary (outline) buttons (Hint, Restart):** `bg` paper fill, 2 px `ink` border, `ink` label, radius 12, no shadow. Hover `surface`; pressed `surface_alt`; disabled 1 px `border` with `ink_disabled` label; focus ring. Hint is never filled.
 - **Quiet buttons (Previous, Next before a solve, Today's board, Copy challenge):** no fill, no border, `ink_muted` label (5.2:1 on `bg`), 54 px min height; disabled = `ink_disabled` label, so it looks unavailable but stays at 3:1; focus ring.
 - **Reduce motion row:** `CheckButton`, 17 px `ink` label, 48 px min height, focus ring.
-- **Status line:** the one status line under the board, plain text (no card). Idle: "n of m clue lines match.  •  k of 25 squares marked." (the two counts). A hint or a solve replaces the counts with its message; when all clue lines match it becomes `success` and says "Picture revealed.". Text always carries the meaning.
+- **Status line:** the one status line under the board, plain text (no card). A hint sentence is `ink`; `error` is for real mistakes only. Idle: "n of m clue lines match.  •  k of 25 squares marked." (the two counts). A hint or a solve replaces the counts with its message; when all clue lines match it becomes `success` and says "Picture revealed.". Text always carries the meaning.
 - **Help line:** "Tap a square: filled → crossed empty → unknown." in `ink_muted`, shown on the first journey board only; it is the only line under the status line.
 - **Meta line:** one muted 16 px line under the heading: chapter and badge goal together on a journey board ("Chapter 1 of 10 · Dawn Terrace  •  10 more boards to the First Ten badge."); the badge goal alone on today's board.
 - **Panels:** no card chrome in the game; the board sits directly on `bg`. Its linen texture and heavy frame make it read as a canvas, not a table.

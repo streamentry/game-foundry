@@ -50,6 +50,7 @@ var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
 var node_grid: GridContainer
 var dot_letters_toggle: Button
+var dot_letters_mark: DisclosureMark
 var node_instructions: Label
 ## Whether the A-H letter chips are shown under the board (remembered in settings).
 var show_dot_letters: bool = false
@@ -112,6 +113,53 @@ const KIND_TONAL := "tonal"
 const KIND_OUTLINE := "outline"
 const KIND_QUIET := "quiet"
 const KIND_DOT := "dot"
+
+
+## Drawn disclosure triangle: points right when closed, down when open. Drawn, not a glyph,
+## so it never shows as a missing-character box in the default font.
+class DisclosureMark extends Control:
+    var open: bool = false:
+        set(value):
+            open = value
+            queue_redraw()
+    var color: Color = Color.BLACK
+
+    func _init() -> void:
+        mouse_filter = Control.MOUSE_FILTER_IGNORE
+        custom_minimum_size = Vector2(14, 14)
+
+    func _draw() -> void:
+        var points := PackedVector2Array([Vector2(4, 3), Vector2(11, 7), Vector2(4, 11)])
+        if open:
+            points = PackedVector2Array([Vector2(3, 4), Vector2(11, 4), Vector2(7, 11)])
+        draw_colored_polygon(points, color)
+
+
+## The disclosure toggle: a quiet 1 px outline, a drawn chevron at the left and the label left-aligned.
+## Open shows the pale hover fill (the pressed look of a toggle), so the state is also a shape and fill cue.
+func _style_disclosure(button: Button) -> void:
+    button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(12)
+    normal.set_border_width_all(1)
+    normal.border_color = OUTLINE
+    normal.content_margin_left = 44.0
+    button.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = PALE
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", hover)
+    dot_letters_mark = DisclosureMark.new()
+    dot_letters_mark.color = MUTED
+    dot_letters_mark.anchor_top = 0.5
+    dot_letters_mark.anchor_bottom = 0.5
+    dot_letters_mark.offset_left = 18
+    dot_letters_mark.offset_right = 32
+    dot_letters_mark.offset_top = -7
+    dot_letters_mark.offset_bottom = 7
+    dot_letters_mark.open = show_dot_letters
+    button.add_child(dot_letters_mark)
 
 
 func _button(value: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
@@ -256,6 +304,7 @@ func _build_ui() -> void:
     dot_letters_toggle.toggle_mode = true
     dot_letters_toggle.button_pressed = show_dot_letters
     dot_letters_toggle.accessibility_description = tr("Shows or hides the letter buttons for dots A to H.")
+    _style_disclosure(dot_letters_toggle)
     column.add_child(dot_letters_toggle)
     node_grid = GridContainer.new()
     node_grid.columns = 4
@@ -539,6 +588,7 @@ func _set_reduced_motion(on: bool) -> void:
 ## The toggle's own state is the choice; its pressed signal carries no value.
 func _on_dot_letters_pressed() -> void:
     show_dot_letters = dot_letters_toggle.button_pressed
+    dot_letters_mark.open = show_dot_letters
     node_grid.visible = show_dot_letters
     if not _save_settings():
         push_warning("One Path letter-button choice could not be saved; it applies for this session.")

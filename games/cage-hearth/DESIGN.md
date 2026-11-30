@@ -34,7 +34,7 @@ paper and moves the accent and ink toward those icon hues.
 | `cage_terracotta` | `#E6A886` | Cage background, cycled by cage serial (terracotta) |
 | `cage_sandstone` | `#C0956A` | Cage background, cycled by cage serial (sandstone, the deepest of the three) |
 | `cage_line` | `#4A1E14` | Cage outline, 4 px, drawn on the cage's edge only (same as `ink`) |
-| `fixed` | `#E8D2BE` | Given (fixed) cell background |
+| `fixed` | `#E8D2BE` | Given (fixed) cell background; also the Undo fill |
 | `hearth_tile_1` | `#EEDCD3` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 1 of 6) |
 | `hearth_tile_2` | `#F5E9D2` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 2 of 6) |
 | `hearth_tile_3` | `#E0E8D7` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 3 of 6) |
@@ -84,11 +84,16 @@ Text scales with the system setting; do not shrink critical type to fit.
 - **Board cell:** 75 × 75 button with no borders. Cage tint fill; the cage outline and the
   target caption (top-left square of each cage) are drawn by `scripts/cage_art.gd`.
 - **Controls / keypad:** digits 1–4 in a 4-column grid, the only primary style on screen.
-  Directly below, one row of quiet outlined buttons: Undo, Erase, Restart, Hint. Then a quiet
+  Directly below, one row of four buttons in this order: Undo, Erase, Hint, Restart (Restart
+  always last). Undo is the one tonal button (see Quiet button); Erase, Hint and Restart are
+  outlines of the same size. Then a quiet
   text-only navigation row: Previous, Next puzzle, Today's board. Then "Copy this challenge"
   (secondary) and a `CheckButton` labelled "Reduce motion".
-- **Quiet button:** no fill at rest, 1 px `#C9B3A4` outline in the action row (none in the
-  navigation row), `ink` text. Hover adds a 6% `ink` wash, pressed 12%. Focus: 3 px `focus` ring.
+- **Quiet button:** no fill at rest, 1 px `ink` outline in the action row (none in the
+  navigation row), `ink` text.
+- **Undo (tonal):** `fixed` fill (`#E8D2BE`), 1 px `ink` outline, `ink` text, the same size as
+  the other action buttons. Hover darkens the fill 5%, pressed 10%. It is the heavier of the
+  four in grayscale; it is never faint when enabled. Hover adds a 6% `ink` wash, pressed 12%. Focus: 3 px `focus` ring.
   Disabled: `ink_muted` text. Quiet buttons never compete with the keypad.
 - **Primary button:** `accent` fill, `accent_ink` text, 12 px corners, 1 px `accent` border.
   Hover: `accent` lightened 6%. Pressed: `accent` darkened 8%, 0 px shadow. Focus: 3 px `focus`
@@ -123,6 +128,7 @@ Text scales with the system setting; do not shrink critical type to fit.
 - **Solved:** the status line reads "A complete little mosaic!"; all cells sweep and a restrained
   ember tile burst plays from the board center.
 - **Idle status:** the status line is empty while nothing needs reporting; the rules are stated once, in the intro.
+- **Hint text:** a hint sentence is `ink`, never `error` or `accent`; `error` is for real clashes only.
 
 ## 7. Motion system
 
@@ -295,7 +301,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 130)`. `_enter_daily` copies the journey state and plays the daily board in that copy. Previous and Next are disabled while it is open, `_save` writes only the journey copy, and **Back to my boards** (`_leave_daily`) restores the journey board with its unlocked boards unchanged. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; `_set_entry` resets `unlocked` to the journey value, so a daily board never unlocks journey boards. The streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 130)` once per journey board, and a new milestone line is added to the solve message. The meta line under the heading (`chapter_label`, one muted line) shows the chapter on a journey board, then the badges earned and the next goal, joined by "  •  "; on Today's board only the badge part shows. Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 130 boards (Every Board). Daily solves do not count toward badges.
 - **Undo and Restart (G4):** each undo step stores the squares and the selected square, so Undo brings both back. Restart is one undoable step (a board that is already empty adds no step); changing board or opening Today's board starts a fresh history. Undo does not restore the unlocked count, the streak or a badge: undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` runs 1,000 seeded moves with Restart mixed in (about 1 in 15) and compares state, undo depth and selection after every undo; it starts each board with at most 14 correct squares, so no move completes a board.
-- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
+- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Until one tile is laid the grid is hidden and only that line shows. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
 
 ## Events
 

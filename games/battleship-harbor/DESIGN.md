@@ -61,6 +61,8 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 ## 4. Spacing and layout
 
+- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading and the chapter line; the board; the progress and status lines; the help line on board 1 only; the action row (Undo tonal, Hint, Restart); the navigation row (Previous, Next puzzle, Today's board); Copy this challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer note. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit **4 px**; rhythm between blocks **12 px**; page gutters **16 px** left and right, 20 px top, 24 px bottom.
 - Cell grid gap **4 px** on the navy chart frame; chart frame padding **10 px**, corner radius **16 px**.
 - Minimum touch target **48 px**; cells are **53 × 53 px**; buttons **54 px** tall.
@@ -81,7 +83,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 - **Tonal button** (Undo, the one tonal action in the row): `surface_alt` fill (`SOFT`), 1 px `ink` border, `ink` label, 54 px tall; hover and pressed darken the fill slightly; disabled fill at 50 % with `ink_muted` label and border; focus 3 px `ink` ring.
 - **Secondary button** (Hint, Restart): outline, in the same row as Undo. Transparent fill, 2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border and label `ink_muted`; focus 3 px `ink` ring.
 - **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy this challenge on its own): quiet text style. No fill, no border, `ink_muted` label, 54 px hit area, a faint veil on hover and press, 3 px `ink` focus ring.
-- **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed under the action row (Undo, Hint, Restart) and above the navigation row.
+- **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed after the daily line and above the Sound and Vibration switches.
 - **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
 - **Status banner:** plain text under the chart, 16 px. Blank when there is nothing to report (the rules are not restated here; the progress line counts ship squares). The tap help line shows on journey board 1 only, and the chapter and badge goal share one muted meta line under the heading. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
 

@@ -63,7 +63,7 @@ Fallback Godot font; no custom font shipped.
 - **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
-- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Hint, Restart); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next, Today's board); Today's board's caption; Copy challenge; the privacy line.
+- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Hint, Restart); the navigation row (Previous, Next, Today's board); Copy challenge; the daily line; the Reduce motion switch, then Sound and Vibration; the privacy line. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them.
 
 ## 5. Components
 
@@ -76,7 +76,7 @@ Fallback Godot font; no custom font shipped.
 - **Tonal button (Undo):** the one tonal action in the row: `tonal` fill, 1 px `paper` border, `ink` label, the same 54 px height as the others; hover lightens and pressed darkens the fill a little; disabled uses `disabled_bg` with `ink_muted` label; focus 3 px `focus` ring.
 - **Secondary button (Hint, Restart):** outline style in the same row as Undo: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Restart ends the row, not a fill.
 - **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart; the row wraps rather than clipping at +30 % text; Copy challenge on its own):** quiet text style: no fill, no border, `ink_muted` label, 54 px tall hit area; hover and pressed add a faint veil; focus 3 px `focus` ring.
-- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed below the action row (Undo, Hint, Restart) and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
+- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed after the daily line and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
 - **Panels:** the status block is a `surface` panel with 12 px corners and `shadow_size` 2.
 - **Status banner:** a text line in the panel; `success` with ✓ when solved, `error` with ⚠ when a rule is violated, `ink` otherwise.
 

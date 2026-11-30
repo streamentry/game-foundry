@@ -175,7 +175,7 @@ func _row() -> HFlowContainer:
 
 ## Quieter controls: Undo, Erase, Restart and Hint use an outline on the page colour; the
 ## navigation row and Copy use text only (text_only). Still 48 px tall, with the same focus ring.
-func _quiet_button(value: String, callback: Callable, text_only: bool = false, foreground: Color = INK) -> Button:
+func _quiet_button(value: String, callback: Callable, text_only: bool = false, foreground: Color = INK, tonal: bool = false) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = tr(value)
@@ -187,13 +187,14 @@ func _quiet_button(value: String, callback: Callable, text_only: bool = false, f
     if text_only:
         normal.bg_color = Color(SOFT, 0.0)
     else:
-        normal.bg_color = PAPER
+        # Undo is the one tonal utility button (soft fill); the other utilities stay outlines.
+        normal.bg_color = SOFT if tonal else PAPER
         normal.border_color = RULE
         normal.set_border_width_all(1)
     var hover: StyleBoxFlat = normal.duplicate()
-    hover.bg_color = Color(SOFT, 0.5)
+    hover.bg_color = SOFT.lightened(0.06) if tonal else Color(SOFT, 0.5)
     var pressed: StyleBoxFlat = normal.duplicate()
-    pressed.bg_color = SOFT
+    pressed.bg_color = SOFT.darkened(0.08) if tonal else SOFT
     item.add_theme_stylebox_override("normal", normal)
     item.add_theme_stylebox_override("hover", hover)
     item.add_theme_stylebox_override("pressed", pressed)
@@ -284,13 +285,13 @@ func _build_ui() -> void:
     column.add_child(help_label)
     # Secondary actions: one compact outline row, quieter than the keypad above it.
     var actions := _row()
-    undo_button = _quiet_button("Undo", _undo)
+    undo_button = _quiet_button("Undo", _undo, false, INK, true)
     actions.add_child(undo_button)
     actions.add_child(_quiet_button("Erase", _enter.bind(0)))
-    actions.add_child(_quiet_button("Restart", _restart))
     hint_button = _quiet_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
+    actions.add_child(_quiet_button("Restart", _restart))
     column.add_child(actions)
     # Navigation: text-only, so it reads as moving between boards, not as more entries.
     var nav := _row()

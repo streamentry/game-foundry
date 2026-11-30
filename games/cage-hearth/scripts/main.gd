@@ -164,12 +164,22 @@ func _style_button(item: Button, background: Color, foreground: Color, primary: 
 ## action row keeps a thin outline so each control still reads as a button; the
 ## navigation row is text only.
 func _style_quiet(item: Button, bordered: bool) -> void:
-    var edge: Color = BORDER if bordered else Color(0, 0, 0, 0)
+    var edge: Color = INK if bordered else Color(0, 0, 0, 0)
     var width: int = 1 if bordered else 0
     item.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0), edge, width, false))
     item.add_theme_stylebox_override("hover", _box(Color(INK, 0.06), edge, width, false))
     item.add_theme_stylebox_override("pressed", _box(Color(INK, 0.12), edge, width, false))
     item.add_theme_stylebox_override("disabled", _box(Color(0, 0, 0, 0), edge, width, false))
+    item.add_theme_stylebox_override("focus", _focus_box())
+    _set_font_colors(item, INK, INK_MUTED)
+
+## Undo is the one tonal utility button: a soft fill, the same 1 px ink edge as the
+## outlines, so it reads as the heavier of the four in grayscale too.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(FIXED, INK, 1, false))
+    item.add_theme_stylebox_override("hover", _box(FIXED.darkened(0.05), INK, 1, false))
+    item.add_theme_stylebox_override("pressed", _box(FIXED.darkened(0.10), INK, 1, false))
+    item.add_theme_stylebox_override("disabled", _box(Color(0, 0, 0, 0), INK, 1, false))
     item.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(item, INK, INK_MUTED)
 
@@ -315,11 +325,12 @@ func _build_ui() -> void:
     actions.add_theme_constant_override("h_separation", 7)
     actions.add_theme_constant_override("v_separation", 7)
     undo_button = _quiet_button("Undo", _undo, true)
+    _style_tonal(undo_button)
     var erase_button := _quiet_button("Erase", _enter.bind(0), true)
-    var restart_button := _quiet_button("Restart", _restart, true)
     hint_button = _quiet_button("Hint", _hint, true)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
-    for item in [undo_button, erase_button, restart_button, hint_button]:
+    var restart_button := _quiet_button("Restart", _restart, true)
+    for item in [undo_button, erase_button, hint_button, restart_button]:
         item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         actions.add_child(item)
     column.add_child(actions)
@@ -474,9 +485,9 @@ func _hint() -> void:
         _set_entry(cell_index, int(hint["value"]))
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
-            feedback.add_theme_color_override("font_color", ACCENT)
-            feedback.add_theme_color_override("font_focus_color", ACCENT)
-            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
+            feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -489,9 +500,9 @@ func _hint() -> void:
             motion.pulse(cells[int(i)], 0.08)
     Feedback.play("tap", self)
     feedback.text = str(hint["text"])
-    feedback.add_theme_color_override("font_color", ACCENT)
-    feedback.add_theme_color_override("font_focus_color", ACCENT)
-    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
+    feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 ## One undo step: the squares and the selected square before the change.
 func _push_history() -> void:
@@ -643,6 +654,8 @@ func _refresh_wall() -> void:
     wall.set_tiles(HearthWall.tiles(keys, current, count))
     wall_label.text = tr("Hearth wall: %d of %d tiles laid") % [mini(keys.size(), count), count]
     wall.accessibility_name = wall_label.text
+    # The grid appears with the first laid tile; until then the count line alone is shown.
+    wall.visible = not keys.is_empty()
 
 ## One muted meta line under the heading: the chapter (journey boards only), then the badges
 ## earned and the next goal, joined by "  •  ".

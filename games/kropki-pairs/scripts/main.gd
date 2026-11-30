@@ -166,11 +166,20 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     item.add_theme_color_override("font_focus_color", foreground)
     item.add_theme_color_override("font_disabled_color", foreground)
 
-## Control hierarchy: the keypad is the one filled group; Undo, Erase, Restart and Hint are
-## outlined secondary buttons; Previous, Next, Today's board and Copy are quiet text buttons.
+## Control hierarchy: the keypad is the one filled group; Undo is the one tonal utility button
+## (slate fill, cream text); Erase, Hint and Restart are outlined secondary buttons of the same
+## size; Previous, Next, Today's board and Copy are quiet text buttons.
 const STYLE_PRIMARY: String = "primary"
 const STYLE_SECONDARY: String = "secondary"
 const STYLE_NAV: String = "nav"
+
+## Undo: a soft slate fill with a 1 px cream edge, so it reads as the heavier utility button.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(TILE, INK, 1, 12, 0))
+    item.add_theme_stylebox_override("hover", _box(TILE.lightened(0.08), INK, 1, 12, 0))
+    item.add_theme_stylebox_override("pressed", _box(TILE.darkened(0.15), INK, 1, 12, 0))
+    item.add_theme_stylebox_override("disabled", _box(NAVY, INK_MUTED, 1, 12, 0))
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
 func _button(value: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
@@ -191,10 +200,10 @@ func _button(value: String, callback: Callable, style: String = STYLE_SECONDARY)
         item.add_theme_color_override("font_pressed_color", INK)
     else:
         _style(item, NAVY, INK)
-        item.add_theme_stylebox_override("normal", _box(NAVY, INK, 2, 12, 0))
-        item.add_theme_stylebox_override("hover", _box(TILE, INK, 2, 12, 0))
-        item.add_theme_stylebox_override("pressed", _box(TILE.darkened(0.15), INK, 2, 12, 0))
-        item.add_theme_stylebox_override("disabled", _box(NAVY, INK_MUTED, 2, 12, 0))
+        item.add_theme_stylebox_override("normal", _box(NAVY, INK, 1, 12, 0))
+        item.add_theme_stylebox_override("hover", _box(TILE, INK, 1, 12, 0))
+        item.add_theme_stylebox_override("pressed", _box(TILE.darkened(0.15), INK, 1, 12, 0))
+        item.add_theme_stylebox_override("disabled", _box(NAVY, INK_MUTED, 1, 12, 0))
     item.pressed.connect(callback)
     return item
 
@@ -268,12 +277,13 @@ func _build_ui() -> void:
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
     undo_button = _button(tr("Undo"), _undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     actions.add_child(_button(tr("Erase"), _enter.bind(0)))
-    actions.add_child(_button(tr("Restart"), _restart))
     hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
+    actions.add_child(_button(tr("Restart"), _restart))
     column.add_child(actions)
     var motion_toggle := CheckButton.new()
     motion_toggle.text = tr("Reduce motion")
@@ -679,7 +689,6 @@ func _refresh() -> void:
     daily_label.text = Daily.status_text(Daily.today())
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
-    undo_button.modulate.a = 0.5 if undo_button.disabled else 1.0
     next_button.disabled = daily_session or not Progress.can_advance(state)
     next_button.modulate.a = 0.5 if next_button.disabled else 1.0
     prev_button.disabled = daily_session or int(state["level"]) == 0

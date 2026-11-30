@@ -15,8 +15,9 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#6B1D2B` | Screen background (deep red, the icon's field family) |
-| `surface` | `#FBF4E4` | Glass tube body, Undo (tonal) fill (cream, icon thermometers) |
-| `surface_alt` | `#F2E3C8` | Empty tube interior, secondary-button pressed state |
+| `surface` | `#FBF4E4` | Glass tube body (cream, icon thermometers) |
+| `surface_alt` | `#F2E3C8` | Empty tube interior, Undo hover and pressed state |
+| `tonal` | `#CFA6AD` | Undo (tonal) fill: a muted rose between `bg` and `surface`, with `ink` text |
 | `ink` | `#3A0E18` | Text on cream and on pink; tube outline |
 | `ink_muted` | `#6B3F4A` | Secondary help text on cream only |
 | `accent` | `#F08CA0` | Mercury (liquid) fill, primary button (rose pink from the icon) |
@@ -80,7 +81,7 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 **Primary button ("Next studio", only after a solve).** The one filled action: fill `accent`, text `accent_ink`, radius 12.
 - normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring. It is filled only while the board is solved and Next is enabled; otherwise Next is quiet text.
 
-**Tonal button (Undo).** The one tonal utility: `surface` fill, 1 px `ink` border, `ink` text (15.26 : 1), radius 12. Hover `surface_alt`; focus 3 px `ink` ring; disabled `surface_alt` fill with a 1 px `ink_muted` border and `ink_muted` text.
+**Tonal button (Undo).** The one tonal utility: `tonal` fill (`#CFA6AD`), 1 px `ink` border, `ink` text (7.73 : 1 on the tonal fill), radius 12. It is heavier than the cream outlines and lighter than the `accent` primary. Hover and pressed `surface_alt`; focus 3 px `ink` ring; disabled `surface_alt` fill with a 1 px `ink_muted` border and `ink_muted` text.
 
 **Outline button (Hint, Restart; order Undo, Hint, Restart).** Transparent fill, 2 px cream (`text_on_bg`) outline, cream text, radius 12, one compact row. Hover: `highlight` text and outline. Disabled: `text_disabled` outline and text. The cream outline is used instead of an `ink` outline because `ink` on the red field would be invisible.
 

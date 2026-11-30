@@ -69,6 +69,8 @@ System face (no bundled fonts).
 
 ## 4. Spacing & layout
 
+- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading and the chapter line; the board; the progress and status lines; the tap help line; the action row (Undo tonal, Hint, Restart); the navigation row (Previous, Next clearing, Today's board); Copy this challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer note. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit 4 px; vertical rhythm 11 px between blocks.
 - Outer side gutter 16 px; top 20 px; bottom 26 px. No horizontal scroll at 320 or 414 px.
 - Board cell gutter 3 px. 5 × 5 cells are 56 px; 6 × 6 cells are 49 px.

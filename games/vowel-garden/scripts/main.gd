@@ -281,16 +281,6 @@ func _build_ui()->void:
     actions.add_child(hint_button)
     actions.add_child(_outline("Restart",_restart))
     column.add_child(actions)
-    reduce_toggle=CheckButton.new()
-    reduce_toggle.text="Reduce motion"
-    reduce_toggle.accessibility_name=tr("Reduce motion")
-    reduce_toggle.button_pressed=motion.reduced_motion
-    reduce_toggle.custom_minimum_size=Vector2(0,48)
-    reduce_toggle.add_theme_font_size_override("font_size",17)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
-        reduce_toggle.add_theme_color_override(mode,SURFACE)
-    reduce_toggle.toggled.connect(_on_reduce_toggled)
-    column.add_child(reduce_toggle)
     var navigation:=_flow()
     navigation.alignment=FlowContainer.ALIGNMENT_CENTER
     prev_button=_quiet("Previous",_previous)
@@ -301,11 +291,21 @@ func _build_ui()->void:
     navigation.add_child(next_button)
     navigation.add_child(daily_button)
     column.add_child(navigation)
-    daily_label=_label("",16)
-    column.add_child(daily_label)
     var extras:=_flow()
     extras.add_child(_quiet("Copy challenge",_share))
     column.add_child(extras)
+    daily_label=_label("",16)
+    column.add_child(daily_label)
+    reduce_toggle=CheckButton.new()
+    reduce_toggle.text="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
+    reduce_toggle.button_pressed=motion.reduced_motion
+    reduce_toggle.custom_minimum_size=Vector2(0,48)
+    reduce_toggle.add_theme_font_size_override("font_size",17)
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+        reduce_toggle.add_theme_color_override(mode,SURFACE)
+    reduce_toggle.toggled.connect(_on_reduce_toggled)
+    column.add_child(reduce_toggle)
 
 func _cell(label:String,size_px:int)->Button:
     var item:=Button.new()

@@ -168,7 +168,7 @@ around the board stays cream paper, so the screen reads as a calm sheet with one
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#FBF6E6` | Scene background (cream paper) |
-| `surface` | `#FFFDF6` | Status panel; outline button fill |
+| `surface` | `#FFFDF6` | Status panel |
 | `surface_alt` | `#E9DDF5` | Undo fill: the one tonal button in the utility row |
 | `board` | `#3E026D` | The board plate behind the tiles (icon violet) |
 | `tile` | `#4B1487` | Empty and entered tiles |
@@ -227,9 +227,8 @@ screen scrolls rather than shrinking type.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Screen margins 17 px left/right, 21 px top, 22 px bottom.
-- Column separation 12 px; action row and keypad gaps 7–8 px; grid gutter 3 px.
-- Grid cells 71 × 71 px (4 × 4 board). Keypad keys are 48 px tall (down from 54) so the pad stays smaller than the board; action buttons are at least
-  54 px tall, and full width of their column. **Minimum touch target 48 px**, met everywhere.
+- Column separation 12 px; utility row gaps 8 px; keypad gaps 5 px; grid gutter 3 px.
+- Grid cells 71 × 71 px (4 × 4 board). Keypad keys are 44 px tall with 5 px gaps so the pad and the utility row fit a 375 × 667 screen without scrolling; utility buttons are 54 px tall, 78 px wide at least. **Touch targets:** keys 44 px (the A4 minimum), actions 54 px.
 - Layout tested at 414 × 896 (portrait). Vertical scroll is the overflow strategy; nothing
   overlaps or clips horizontally.
 
@@ -249,10 +248,10 @@ screen scrolls rather than shrinking type.
   tappable), same look in all states.
 - **Selected tile:** `tile_selected` fill, 3 px `trail` frame.
 - **Keypad (1 to the board's last number, 16/25/36) buttons: the one filled group.** `accent` fill,
-  `accent_ink` text, radius 10, 48 px tall. A key whose number is already on the board is
+  `accent_ink` text, radius 10, 44 px tall. A key whose number is already on the board is
   disabled (`disabled_bg` fill, `ink_muted` text, accessibility text "N is already on the board."); keys keep
   their places, so the pad never jumps. Erase or Undo on the cell that holds the number frees it again.
-- **Utility group, one 2 x 2 grid in the order Undo, Erase / Hint, Restart** (Restart always last). Undo is the one tonal button (`surface_alt` fill, 1 px `ink` border, `ink` text). Erase, Hint and Restart are outlines of the same size (`surface` fill, 2 px `ink` border). Disabled: quiet outline (see `disabled_bg`). A single row fails the 30 % longer-text check on a 390 pt phone, so the four stay in a 2 x 2 grid.
+- **Utility row, one row directly under the pad, in the order Undo, Erase, Hint, Restart** (Restart always last). It is a flow row, so at Larger text an item wraps rather than pushing the column off screen. Undo is the one tonal button (`surface_alt` fill, 2 px `ink` border, `ink` text). Erase, Hint and Restart are outlines of the same size (`paper` fill, 2 px `ink` border, `ink` text). Disabled: quiet outline (see `disabled_bg`).
   fill, 2 px `ink` border, `ink` text, radius 10. Disabled: `disabled_bg` fill with `ink_muted` text.
 - **Quiet navigation (Previous, Next puzzle, Today's board in one wrapping row; Copy challenge as its own text line):** no fill, no border,
   `ink_muted` text (`ink` on hover, pressed and focus), at least 54 pt tall. Disabled: text only, `ink_muted` label (7.0:1 on `bg`), no fill.

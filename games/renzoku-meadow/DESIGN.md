@@ -89,7 +89,8 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
   consecutive is drawn as a broken `error` bar.
 - **Button weights.** The keypad is the one filled group; nothing else on the screen is filled with `accent`.
   - **Keypad (digits 1–4), primary:** `accent` fill, `ink` text, 54 px high.
-  - **Outline (Undo, Erase, Hint, Restart):** `paper` fill, 2 px `ink` edge, `ink` text. Hover `soft`; pressed `soft` with a 3 px `accent` edge.
+  - **Tonal (Undo):** `soft` fill, 2 px `ink` edge, `ink` text: the one tonal tool, heavier than the outlines. Hover a lighter `soft`; pressed darker `soft` with a 3 px `accent` edge.
+  - **Outline (Erase, Hint, Restart):** `paper` fill, 2 px `ink` edge, `ink` text. Hover `soft`; pressed `soft` with a 3 px `accent` edge. Erase is disabled while no editable square is selected.
   - **Quiet text (Previous, Next, Today's board, Copy challenge):** no fill and no frame on `meadow`, `ink_muted` text. Hover `bed` fill; pressed `bed` with a 2 px `accent` edge. Still 54 px tall.
 - **Header:** kicker, title, rule paragraph, the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line ("Tap a square, then choose its digit.") shows on the first journey board only. The status line is empty while nothing needs reporting; the progress line carries the count, and the rule is not repeated under the board.
 - **Button states:**
@@ -98,8 +99,9 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
   - pressed: fill darkened 8 %, 3 px `accent` edge, no shadow (reads as pressed-in);
   - focus: transparent fill, 3 px `ink` ring plus 2 px `gold` halo;
   - disabled: same fill, 1 px edge, no shadow, dimmed text colour.
-- **Reduce motion toggle:** `CheckButton`, 48 px high, labelled "Reduce motion", placed above
-  the action row.
+- **Column order:** pad, tap help (first board only), utility row (Undo, Erase, Hint, Restart, always
+  present from the start of a board), navigation (Previous, Next), Today's board, Copy challenge, then
+  the settings switches (`CheckButton` "Reduce motion", 48 px high, with Sound and Vibration beside it).
 - **Status line:** body text in `paper`; `success` when solved, `error` when the last move is
   contradictory ("Check a row/column repeat …"), otherwise `ink`.
 

@@ -61,7 +61,7 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - Side margin 18 px; bottom 26 px. Column scrolls on compact phones (414×896 checked).
 - Minimum touch target 48 px; all buttons are 54 px high, primary actions 60 px.
 - Board 320 px minimum height, full width.
-- **Reading order (414×896, first screen):** eyebrow, heading, one rule line, one meta line (level · chapter · badge goal), the journey strip, the board, the cut result, Move/Turn, **Cut shape** and Next (fully visible without scrolling), then the utility row, the status line, the daily line, the mode switch, Reduce motion, Sound and Vibration.
+- **Reading order (414×896, first screen):** eyebrow, heading, one rule line, one meta line (level · chapter · badge goal), the journey strip, the board, the cut result, Move/Turn, **Cut shape** (the only filled control before a cut; fully visible without scrolling), then the utility row, the status line, the navigation row, the daily line, the mode switch, Reduce motion, Sound and Vibration.
 - Above the board there are no mode tabs and no "new board" line: the header is one heading, one rule line, one meta line and the strip.
 
 ## 5. Components
@@ -71,9 +71,9 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - **Controls row:** four equal 54 px buttons (Move −, Turn −, Turn +, Move +).
 - **Primary button (Cut shape):** fill `accent`, label `accent_ink`, radius 14, shadow 3 px at 18% `ink`, offset y 2.
   - normal: `accent` · hover: `accent_hover` · pressed: `accent_hover`, no shadow · focus: 3 px `focus` ring · disabled: `disabled` fill with `ink_muted` label.
-- **Utility row (outline):** Previous level, Hint, Share challenge, Retry shape. Each is an outline of one size: transparent fill, 2 px `ink` border, radius 14, `ink` label. Retry (the restart) is always last. hover: `surface_alt_hover` fill · focus: ring · disabled: no outline, label `ink_muted` (5.6:1 on `bg`), so it reads as unavailable by weight, not by near-invisibility.
-  - Levels shows Previous level and hides Share challenge; Practice and Daily hide Previous level and show Share challenge.
-- **Primary action in Levels:** Cut shape, then Next level (enabled only after a passing result).
+- **Utility row (outline):** Hint, Share challenge, Retry shape. Each is an outline of one size: transparent fill, 2 px `ink` border, radius 14, `ink` label. Retry (the restart) is always last. hover: `surface_alt_hover` fill · focus: ring · disabled: no outline, label `ink_muted` (5.6:1 on `bg`), so it reads as unavailable by weight, not by near-invisibility.
+  - Share challenge shows in Practice and Daily only.
+- **Navigation row (quiet text):** Previous level (Levels only), then Next level or Next shape. No fill and no outline; disabled keeps the muted label. Next level is enabled only after a passing result.
 - **Mode switch (quiet segmented row):** three text segments (Levels, Practice, Daily five) below the actions, no fill and no track, 48 px high. The active segment has a 2 px `ink` outline; the others have none. Hover: `surface_alt_hover` fill. The outline shows the active mode without colour.
 - **Daily line:** `Daily.status_text` in `ink_muted`, above the mode switch.
 - **Reduce motion toggle:** CheckButton, 48 px high, 16 px label, `ink`.
@@ -83,7 +83,8 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - **Idle:** shape uncut, guide line in `ink`. In Levels the target appears under the board ("within X points of an even split") and the first cut is blind, as in Daily five.
 - **Selected / aimed:** guide line moves. Practice describes the imbalance ("A side is larger…"); Levels and Daily stay silent about direction.
 - **Related / peer highlight:** none (single shape, no peers).
-- **Conflict (invalid aim):** the line does not cross the shape; status line turns `error`, the text says what to do, the board shakes.
+- **Conflict (invalid aim):** the line does not cross the shape; the headline reads "Move the line across the shape." (not "Your cut is ready"), the status line turns `error`, the text says what to do, the board shakes. The headline says "Your cut is ready" only when the game's own geometry (`Geometry.evaluate`) reports the line crosses the shape.
+- **Blind first cut (Levels and Daily):** the status line under the board is empty; the rule is said once in the subtitle and the Target line.
 - **Level inside the target:** the detail line reads "Inside the target of X points"; the next level opens ("is now open") and Next level is enabled. A level that is open stays open after a later try outside the target.
 - **Level outside the target (not yet open):** the detail line gives the distance outside the target; the status line names the target and offers Retry shape; Next level stays disabled.
 - **Locked:** levels above the first unpassed level cannot be reached. Previous level only moves back through unlocked levels.

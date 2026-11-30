@@ -216,18 +216,6 @@ func _build_ui()->void:
     actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
-    reduce_toggle=CheckButton.new()
-    reduce_toggle.text="Reduce motion"
-    reduce_toggle.accessibility_name=tr("Reduce motion")
-    reduce_toggle.custom_minimum_size=Vector2(0,48)
-    reduce_toggle.add_theme_font_size_override("font_size",16)
-    reduce_toggle.add_theme_color_override("font_color",INK)
-    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
-    reduce_toggle.add_theme_color_override("font_hover_color",INK)
-    reduce_toggle.add_theme_color_override("font_focus_color",INK)
-    reduce_toggle.button_pressed=motion.reduced_motion
-    reduce_toggle.toggled.connect(_on_reduce_motion_toggled)
-    column.add_child(reduce_toggle)
     # One quiet navigation row: a flow row, so an item wraps at large text instead of
     # pushing the column off screen.
     var nav:=HFlowContainer.new()
@@ -241,9 +229,21 @@ func _build_ui()->void:
         item.size_flags_horizontal=Control.SIZE_FILL
         nav.add_child(item)
     column.add_child(nav)
+    column.add_child(_button("Copy challenge",_share,KIND_QUIET))
     daily_label=_label("",16)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share,KIND_QUIET))
+    reduce_toggle=CheckButton.new()
+    reduce_toggle.text="Reduce motion"
+    reduce_toggle.accessibility_name=tr("Reduce motion")
+    reduce_toggle.custom_minimum_size=Vector2(0,48)
+    reduce_toggle.add_theme_font_size_override("font_size",16)
+    reduce_toggle.add_theme_color_override("font_color",INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_color",INK)
+    reduce_toggle.add_theme_color_override("font_focus_color",INK)
+    reduce_toggle.button_pressed=motion.reduced_motion
+    reduce_toggle.toggled.connect(_on_reduce_motion_toggled)
+    column.add_child(reduce_toggle)
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:

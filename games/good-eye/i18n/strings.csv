@@ -63,6 +63,7 @@ PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE,PRACTICE  •  TRY AS MANY SHAPES 
 Next level,Next level
 Next: %s,Next: %s
 Your cut is ready,Your cut is ready
+Move the line across the shape.,Move the line across the shape.
 Target: within %.1f points of an even split. The exact split appears after the cut.,Target: within %.1f points of an even split. The exact split appears after the cut.
 The exact split appears after the cut.,The exact split appears after the cut.
 A  %.1f%%    /    B  %.1f%%,A  %.1f%%    /    B  %.1f%%
@@ -78,8 +79,6 @@ Inside the target of %.1f points,Inside the target of %.1f points
 Round %d: %.1f / %.1f,Round %d: %.1f / %.1f
 "This split is outside the target. The level stays open, so you can retry or move on.","This split is outside the target. The level stays open, so you can retry or move on."
 "Outside the target of %.1f points. Retry the shape to move on.","Outside the target of %.1f points. Retry the shape to move on."
-"Adjust the line, then cut. Retry after the result to try again.","Adjust the line, then cut. Retry after the result to try again."
-Adjust the line before your first cut.,Adjust the line before your first cut.
 Keep the line crossing the shape.,Keep the line crossing the shape.
 Almost even. Cut when you're ready.,Almost even. Cut when you're ready.
 A side is larger. Try Move + to bring it closer to half.,A side is larger. Try Move + to bring it closer to half.

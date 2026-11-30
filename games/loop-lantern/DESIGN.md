@@ -18,12 +18,12 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | --- | --- | --- |
 | `bg` | `#2A0039` | Screen ground (matches icon background) |
 | `surface` | `#3B1450` | Board fill, toggle row, pressed secondary |
-| `surface_alt` | `#4D2366` | Undo's tonal fill (the one tonal button, 1 px ink edge); pressed secondary and segment fills |
+| `surface_alt` | `#4D2366` | Undo's tonal fill (the one tonal button, 1 px ink edge); pressed secondary fills |
 | `tonal_hover` | `#5C2F7A` | Undo hover (ink text 8.3 : 1) |
 | `ink` | `#F7EFDC` | Headline, body, clue digits, labels |
 | `ink_muted` | `#C9B3DE` | Helper text, quiet navigation text, board dots |
 | `ink_disabled` | `#9A84B0` | Disabled quiet navigation text (5.44 : 1 on bg, dimmer than the enabled link, still legible) |
-| `accent` | `#FDD241` | Selection edge, cursor fill, focus ring (no button is filled with it) |
+| `accent` | `#FDD241` | Selection edge (the gold ring), focus ring (no button is filled with it) |
 | `loop` | `#FF8F3F` | Drawn loop only: a 6 px lantern-flame bar with round caps. Its own token and weight, so it never reads as the gold selection |
 | `accent_hover` | `#FFE68A` | Primary hover |
 | `accent_pressed` | `#E0B530` | Primary pressed |
@@ -47,7 +47,9 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | success on surface | 10.34 : 1 | ≥ 4.5 pass |
 | focus (accent) on bg | 12.50 : 1 | ≥ 3 : 1 non-text pass |
 | guide on surface | 3.48 : 1 | ≥ 3 : 1 non-text pass (decorative; the drawn loop is the state) |
-| accent outline on surface (side buttons) | 10.32 : 1 | ≥ 3 : 1 non-text pass |
+| ink_muted outline on bg (side buttons) | 9.49 : 1 | ≥ 3 : 1 non-text pass |
+| ink 3 px outline on bg (drawn side) | 15.84 : 1 | ≥ 3 : 1 non-text pass |
+| ink clue digit on the selected square `#62427A` | 7.11 : 1 | ≥ 4.5 pass |
 | loop on surface (drawn edge) | 6.60 : 1 | ≥ 3 : 1 non-text pass |
 
 **State is never colour-only.** A drawn edge is a thick gold line *and* counted in the status line; a conflict is a red-tinted message *and* a shake; a solve is a line of text *and* the sparks.
@@ -76,10 +78,11 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 ## 5. Components
 
-- **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
+- **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 50 % `guide` lilac fill (`#62427A`) and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
+- **Selected square:** the `guide` token at 50 % alpha (`#62427A` over the surface), with the 3 px gold ring as its edge. The gold tint it replaces read as muddy brown on the plum board.
 - **Drawn edge:** used = 6 px `loop` (lantern flame) with round caps, heavier than the 3 px gold selection ring. Unused = a dotted wick: 1.6 px `guide` dots every 9 px along the side, so the board reads as a plain grid until a side is drawn. Vertices are 3.5 px `dots` (`#C9B3DE`).
 - **Tonal button (Undo, the one tonal control):** normal = `surface_alt` fill with a 1 px `ink` edge and ink text; hover = `tonal_hover`; pressed = `surface_alt`; focus = 3 px gold ring; disabled = the same tonal fill with a 1 px `ink_muted` edge and muted text (the tonal shape stays visible on first view). Nothing on the board screen is filled with gold.
-- **Side segments (Top, Right, Bottom, Left): one quiet segmented control.** Each segment: `surface` fill, 1 px `ink_muted` edge; the four share one outline and only the outer corners round (14 px). Hover = `surface_alt`; pressed = `surface_alt`; focus = 3 px gold ring; text ink. The gold outline is gone, so the board stays the loudest element.
+- **Side segments (Top, Right, Bottom, Left): one outline segmented control, not filled.** Each segment: transparent fill at rest, 1 px `ink_muted` edge; the four share one outline and only the outer corners round (14 px). The state is the side of the selected square: a side that is drawn shows a 3 px `ink` edge and bold text (weight and shape, so it reads in grayscale); an undrawn side keeps the thin edge. Hover = `surface`; pressed = `surface_alt`; focus = 3 px gold ring; text ink. Screen readers say "Drawn on this square" or "Not drawn on this square". The segments stay the quiet control, so Undo remains the only tonal fill.
 - **Button order:** Undo, Hint, Restart. Restart is always last.
 - **Secondary buttons (Hint, Restart):** outline; transparent fill, 2 px `ink` border, ink text, 14 px corners; hover = `surface` fill; pressed = `surface_alt`; disabled = 2 px `ink_muted` border with muted text. Hint is never filled: a help button must not look like the main action.
 - **Quiet navigation (Previous, Next loop, Today's board):** one centred text row, no fill, no border, `ink_muted` text (`ink` on hover, pressed and focus), 54 px tall. Disabled = `ink_disabled` text, so it looks unavailable without becoming unreadable. Copy this challenge stays a text-style line of its own.

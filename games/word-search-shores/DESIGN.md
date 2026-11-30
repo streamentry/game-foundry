@@ -71,13 +71,13 @@ Default Godot face (no extra font files). Weights are the engine default.
 - **Word chip:** a pill (18 px radius) holding a drawn 16 px mark and the word in `ink`, in a wrapping row directly under the count and above the action row. Open: a 2 px `ink_muted` outline with an open ring. Found: a filled `tonal` pill with a drawn `accent` check mark and the word struck through. The shape, the check and the strike-through carry the state, never the fill alone.
 - **Primary button ("Next puzzle", only after a solve):** the one filled action. `accent` fill, `accent_ink` text. Normal: flat with a 4 px shadow. Hover: 8% lighter. Pressed: 12% darker, no shadow. Focus: 3 px aqua outline. It is quiet text until the puzzle is solved.
 - **Undo (tonal):** the one soft-filled action: `tonal` fill, a 1 px `ink_muted` edge, `ink` text, the same size as the others. It sits right under the chips.
-- **Outline buttons (Restart, Hint):** transparent, 2 px `ink` outline, `ink` text, in the same compact row as Undo. Hover: `ink_muted` outline and text. Disabled: `text_disabled` outline and text. Focus: 3 px aqua outline.
+- **Outline buttons (Hint, Restart):** transparent, 2 px `ink` outline, `ink` text, in the same compact row as Undo. Hover: `ink_muted` outline and text. Disabled: `text_disabled` outline and text. Focus: 3 px aqua outline.
 - **Quiet navigation (Previous, Next puzzle until solved, Today's board):** one quiet text row, no fill, no border, `ink` text. Hover: `accent` text. Disabled: `text_disabled`. At least 54 px tall. Copy challenge sits in its own quiet text row under it.
 - **Help line (board 1 only):** "Tap the first letter, then the last." It sits under the board. The rule sentence under the title says what the words are, not how to tap.
 - **Header:** heading ("SHORE n OF N • name") then one muted meta line: chapter, badges and next goal, joined with "•".
 - **Board panel:** `surface`, 18 px corner radius, 10 px soft shadow (30% black, 5 px down).
 - **Reduce-motion toggle:** a CheckButton labelled "Reduce motion", 48 px tall, saved to `user://settings.json`.
-- **Layout order:** headline and rules once; the board (the main action, no filled button before a solve); the help line (board 1 only); the status line; the progress count; the word chips; the action row (Undo tonal, Restart and Hint outlined); the navigation row; today's status; the quiet Copy challenge row; the settings switches (Reduce motion, Sound, Vibration) last.
+- **Layout order:** headline and rules once; the board (the main action, no filled button before a solve); the help line (board 1 only); the status line (hidden while it has no text, so no gap is left); the progress count; the word chips; the action row in this order (Undo tonal, Hint and Restart outlined, Restart last); the navigation row; today's status; the quiet Copy challenge row; the settings switches (Reduce motion, Sound, Vibration) last.
 - **Progress count:** "N of 3 words found." in `ink` 16 px, directly above the word chips. **Status banner:** the result line under the help line, empty until the puzzle is solved, then "All three original words discovered. Well done."
 
 ## 6. States

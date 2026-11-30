@@ -25,6 +25,9 @@ func _snap(name: String) -> void:
 		await process_frame
 	# Let intro/feedback motion (≤1.1 s) settle so shots show the resting state.
 	await create_timer(1.4).timeout
+	# A store shot shows the resting screen: no keyboard focus ring left on a button.
+	vp.gui_release_focus()
+	await process_frame
 	await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)

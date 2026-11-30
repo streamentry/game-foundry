@@ -81,3 +81,5 @@ First Light,First Light
 %d line segment,%d line segment
 %d line segments,%d line segments
 "Selected: row %d, column %d","Selected: row %d, column %d"
+Drawn on this square,Drawn on this square
+Not drawn on this square,Not drawn on this square

@@ -56,6 +56,8 @@ gold tile, against 3 px gold or 1 px edges) and "selected" in its accessible nam
 
 ## 4. Spacing and layout
 
+- **Layout order (top to bottom):** kicker, title and phrase line; the heading and the chapter line; the word board; the preview line; the status line; the A, E, I, O, U pad; the board-1 rule note; the action row (Undo tonal, Erase, Hint, Restart); the navigation row (Previous, Next, Today's board); Copy challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit 4 px. Side margin 16 px; section gap 12 px; tile gutter 3 px horizontal, 4 px vertical.
 - Levels 1–120: 4–16 vowel slots; the longest word is 8 letters, which keeps every word on one row at the 40 px minimum tile.
 - Vowel grid: 7 columns, tiles 50×60 px (7 × 50 + 6 × 3 = 368 px, fits 414 px minus margins).

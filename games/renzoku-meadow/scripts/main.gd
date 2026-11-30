@@ -53,6 +53,7 @@ var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var erase_button:Button
 var hint_button:Button
 var tap_help:Label
 var daily_button:Button
@@ -153,6 +154,7 @@ func _tile(background:Color,border:Color,width:int,raised:bool)->StyleBoxFlat:
 const KIND_PRIMARY:="primary"
 const KIND_OUTLINE:="outline"
 const KIND_QUIET:="quiet"
+const KIND_TONAL:="tonal"
 
 func _button(value:String,action:Callable,kind:String=KIND_OUTLINE)->Button:
     var item:=Button.new()
@@ -168,6 +170,14 @@ func _button(value:String,action:Callable,kind:String=KIND_OUTLINE)->Button:
 func _restyle(item:Button,kind:String)->void:
     if kind==KIND_PRIMARY:
         _style(item,GOLD,INK)
+        return
+    if kind==KIND_TONAL:
+        # The one tonal tool (Undo): the outline weight plus a soft fill, so it reads heavier.
+        _style(item,SOFT,INK)
+        item.add_theme_stylebox_override("normal",_tile(SOFT,INK,2,true))
+        item.add_theme_stylebox_override("hover",_tile(SOFT.lerp(WHITE,0.5),INK,2,false))
+        item.add_theme_stylebox_override("pressed",_tile(SOFT.darkened(0.08),ACCENT,3,false))
+        item.add_theme_stylebox_override("disabled",_tile(SOFT,EDGE,2,false))
         return
     if kind==KIND_OUTLINE:
         _style(item,PAPER,INK)
@@ -259,27 +269,18 @@ func _build_ui()->void:
     column.add_child(keypad)
     tap_help=_label("Tap a square, then choose its digit.",16)
     column.add_child(tap_help)
-    var reduce:=CheckButton.new()
-    reduce.text="Reduce motion"
-    reduce.accessibility_name=tr("Reduce motion")
-    reduce.custom_minimum_size=Vector2(0,48)
-    reduce.add_theme_font_size_override("font_size",16)
-    reduce.add_theme_color_override("font_color",PAPER)
-    reduce.add_theme_color_override("font_focus_color", PAPER)
-    reduce.add_theme_color_override("font_hover_pressed_color", PAPER)
-    reduce.button_pressed=motion.reduced_motion
-    reduce.toggled.connect(_on_reduce_motion_toggled)
-    column.add_child(reduce)
+    # Utility row, always present from the start of a board, directly under the pad.
     # Button row wraps onto a second line when the text is too wide (QA Z4, Larger text).
     var actions:=HFlowContainer.new()
     actions.add_theme_constant_override("h_separation",8)
     actions.add_theme_constant_override("v_separation",8)
-    undo_button=_button("Undo",_undo,KIND_OUTLINE)
+    undo_button=_button("Undo",_undo,KIND_TONAL)
     actions.add_child(undo_button)
+    erase_button=_button("Erase",_enter.bind(0),KIND_OUTLINE)
+    actions.add_child(erase_button)
     hint_button=_button("Hint",_hint,KIND_OUTLINE)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
-    actions.add_child(_button("Erase",_enter.bind(0),KIND_OUTLINE))
     actions.add_child(_button("Restart",_restart,KIND_OUTLINE))
     column.add_child(actions)
     var navigation:=_row()
@@ -294,6 +295,18 @@ func _build_ui()->void:
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share,KIND_QUIET))
+    # Settings last: the switches sit at the foot of the column.
+    var reduce:=CheckButton.new()
+    reduce.text="Reduce motion"
+    reduce.accessibility_name=tr("Reduce motion")
+    reduce.custom_minimum_size=Vector2(0,48)
+    reduce.add_theme_font_size_override("font_size",16)
+    reduce.add_theme_color_override("font_color",PAPER)
+    reduce.add_theme_color_override("font_focus_color", PAPER)
+    reduce.add_theme_color_override("font_hover_pressed_color", PAPER)
+    reduce.button_pressed=motion.reduced_motion
+    reduce.toggled.connect(_on_reduce_motion_toggled)
+    column.add_child(reduce)
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
     var item:=Button.new()
@@ -619,6 +632,7 @@ func _refresh()->void:
     daily_button.accessibility_name=tr(daily_button.text)
     daily_label.text=Daily.status_text(Daily.today())
     undo_button.disabled=history.is_empty()
+    erase_button.disabled=selected<0 or Rules.givens(level).has(selected)
     hint_button.disabled=solved
     next_button.disabled=daily_session or not Progress.can_advance(state)
     prev_button.disabled=daily_session or int(state["level"])==0

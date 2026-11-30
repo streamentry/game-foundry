@@ -148,10 +148,10 @@ func _style_quiet(item: Button) -> void:
     item.add_theme_color_override("font_hover_color", Palette.HIGHLIGHT)
     item.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
 
-## Undo: the one tonal utility. A cream fill with dark ink reads as the heavier button, and
-## the cream outlines beside it stay light lines on the red field.
+## Undo: the one tonal utility. A muted rose fill (a token between the field and the cream)
+## with dark ink reads heavier than the cream outlines beside it, and stays below the primary.
 func _style_tonal(item: Button) -> void:
-    item.add_theme_stylebox_override("normal", _tonal_box(Palette.SURFACE, Palette.INK))
+    item.add_theme_stylebox_override("normal", _tonal_box(Palette.TONAL, Palette.INK))
     item.add_theme_stylebox_override("hover", _tonal_box(Palette.SURFACE_ALT, Palette.INK))
     item.add_theme_stylebox_override("pressed", _tonal_box(Palette.SURFACE_ALT, Palette.INK))
     item.add_theme_stylebox_override("disabled", _tonal_box(Palette.SURFACE_ALT, Palette.INK_MUTED))

@@ -136,10 +136,11 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
         pressed = _box(SURFACE_ALT, INK, 1)
         disabled = _box(SURFACE_ALT, INK_MUTED, 1)
     elif style == STYLE_SEGMENT:
-        normal = _box(SURFACE, INK_MUTED, 1)
-        hover = _box(SURFACE_ALT, INK_MUTED, 1)
+        # Outline segment: no fill at rest. The side states are set by _style_side.
+        normal = _box(Color.TRANSPARENT, INK_MUTED, 1)
+        hover = _box(SURFACE, INK_MUTED, 1)
         pressed = _box(SURFACE_ALT, INK_MUTED, 1)
-        disabled = _box(SURFACE, INK_MUTED, 1)
+        disabled = _box(Color.TRANSPARENT, INK_MUTED, 1)
     elif style == STYLE_NAV:
         normal = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
         hover = _box(SURFACE, Color.TRANSPARENT, 0)
@@ -171,19 +172,52 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
     item.pressed.connect(callback)
     return item
 
-## One segmented control: the four side segments share one thin outline; only the outer
-## corners are rounded, so the row reads as a single quiet control.
+## One outline segmented control: the four side segments share one thin outline with no fill at
+## rest; only the outer corners are rounded, so the row reads as a single quiet control.
 func _side_button(message: String, callback: Callable, first: bool, last: bool) -> Button:
     var item := _button(message, callback, STYLE_SEGMENT)
+    item.set_meta("first", first)
+    item.set_meta("last", last)
+    _style_side(item, false)
+    return item
+
+## A side drawn on the selected square has a 3 px ink edge and bold text, so its state shows
+## by weight and shape, not by fill or colour alone.
+func _style_side(item: Button, drawn: bool) -> void:
+    var first: bool = item.get_meta("first")
+    var last: bool = item.get_meta("last")
+    var edge: Color = INK if drawn else INK_MUTED
+    var edge_px: int = 3 if drawn else 1
     for mode in ["normal", "hover", "pressed", "disabled"]:
-        var box: StyleBoxFlat = (item.get_theme_stylebox(mode) as StyleBoxFlat).duplicate()
+        var fill: Color = Color.TRANSPARENT
+        if mode == "hover":
+            fill = SURFACE
+        elif mode == "pressed":
+            fill = SURFACE_ALT
+        var box := _box(fill, edge, edge_px)
         box.set_corner_radius_all(0)
         box.corner_radius_top_left = 14 if first else 0
         box.corner_radius_bottom_left = 14 if first else 0
         box.corner_radius_top_right = 14 if last else 0
         box.corner_radius_bottom_right = 14 if last else 0
         item.add_theme_stylebox_override(mode, box)
-    return item
+    if drawn:
+        var bold := FontVariation.new()
+        bold.base_font = item.get_theme_font("font")
+        bold.variation_embolden = 0.6
+        item.add_theme_font_override("font", bold)
+    else:
+        item.remove_theme_font_override("font")
+
+## The four side segments show the state of the selected square's sides.
+func _refresh_sides() -> void:
+    var borders: Array = Rules.cell_edges(level, selected)
+    for side in range(side_buttons.size()):
+        var index: int = int(borders[side]) if side < borders.size() else -1
+        var drawn: bool = index >= 0 and int(state["entries"][index]) == 1
+        var item: Button = side_buttons[side]
+        _style_side(item, drawn)
+        item.accessibility_description = tr("Drawn on this square") if drawn else tr("Not drawn on this square")
 
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
@@ -477,6 +511,7 @@ func _refresh() -> void:
     help_label.visible = not _in_daily() and int(state["level"]) == 0
     _refresh_daily()
     board.show_level(level, state["entries"], selected)
+    _refresh_sides()
     var total: int = 0
     for entry in state["entries"]:
         total += int(entry)

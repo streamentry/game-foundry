@@ -132,13 +132,14 @@ func _utility(item:Button)->Button:
     item.custom_minimum_size.x=78.0
     return item
 
-## Undo only: the one tonal button. Soft surface fill, 1 px ink edge, ink text.
+## Undo only: the one tonal button. The outline weight (2 px ink edge) plus a soft surface fill,
+## so it reads heavier than the outlines beside it; ink text.
 func _tonal(item:Button)->void:
     for mode in ["normal","hover","pressed","disabled"]:
         var shape:=StyleBoxFlat.new()
         shape.bg_color=_tint(SURFACE_ALT,mode)
-        shape.border_color=INK if mode!="disabled" else Color("#CDB18F")
-        shape.set_border_width_all(1)
+        shape.border_color=INK
+        shape.set_border_width_all(2)
         shape.set_corner_radius_all(12)
         item.add_theme_stylebox_override(mode,shape)
     item.add_theme_stylebox_override("focus",_focus_ring())

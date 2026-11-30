@@ -108,7 +108,8 @@ static func status(level: Dictionary, values: Array) -> String:
         return _t("Every sign, row and column checks out.")
     if not _no_conflict(level, values):
         return _t("A number repeats, or a sign between two squares is not met.")
-    return _t("Every row and column needs 1, 2, 3, 4 exactly once.")
+    # Nothing to report: the rule paragraph under the headline already says it once.
+    return ""
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
