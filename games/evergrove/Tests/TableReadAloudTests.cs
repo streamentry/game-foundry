@@ -5,7 +5,7 @@ using Evergrove.Core;
 
 /// <summary>
 /// Vision run 20261201-0001, idea 3: every line the take-turns table says or shows must read aloud for a
-/// seven-year-old. Guards sentence length, word length (seat colour names excepted), digits and exclamation marks.
+/// seven-year-old. Guards sentence length, word length (seat names included), digits and exclamation marks.
 /// </summary>
 internal static class TableReadAloudTests
 {
@@ -37,15 +37,9 @@ internal static class TableReadAloudTests
         var lines = new List<string>(seen);
         lines.Sort(string.CompareOrdinal);
 
-        var colours = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        for (int seat = 0; seat < TurnPalette.Count; seat++)
-        {
-            colours.Add(TurnPalette.Name(seat));
-        }
-
         foreach (string line in lines)
         {
-            CheckLine(line, colours);
+            CheckLine(line);
         }
 
         Expect(lines.Count >= MinDistinctLines,
@@ -90,7 +84,7 @@ internal static class TableReadAloudTests
         if (!string.IsNullOrEmpty(line)) seen.Add(line);
     }
 
-    private static void CheckLine(string line, HashSet<string> colours)
+    private static void CheckLine(string line)
     {
         Expect(line.IndexOf('!') < 0, "exclamation mark in line: \"" + line + "\"");
 
@@ -115,12 +109,9 @@ internal static class TableReadAloudTests
                 int letters = CountLetters(word);
                 if (letters == 0) continue;
 
-                if (!colours.Contains(word))
-                {
-                    Expect(letters <= MaxWordLetters,
-                        "word \"" + word + "\" has " + letters + " letters (max " + MaxWordLetters
-                        + ") in line: \"" + line + "\"");
-                }
+                Expect(letters <= MaxWordLetters,
+                    "word \"" + word + "\" has " + letters + " letters (max " + MaxWordLetters
+                    + ") in line: \"" + line + "\"");
 
                 if (letters > longestWordLetters)
                 {

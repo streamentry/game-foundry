@@ -1201,7 +1201,7 @@ namespace Evergrove.UnityClient
                     pairRect.anchoredPosition = at + new Vector2(-rect.sizeDelta.x * 0.36f, rect.sizeDelta.y * 0.78f);
                     for (int p = 0; p < 2; p++)
                     {
-                        var dot = new GameObject(p == 0 ? "Sage" : "Honey", typeof(RectTransform));
+                        var dot = new GameObject(p == 0 ? "Leaf" : "Honey", typeof(RectTransform));
                         dot.transform.SetParent(pair.transform, false);
                         var dotRect = (RectTransform)dot.transform;
                         dotRect.sizeDelta = new Vector2(pd, pd);

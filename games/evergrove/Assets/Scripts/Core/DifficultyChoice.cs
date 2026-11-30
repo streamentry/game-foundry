@@ -30,6 +30,48 @@ namespace Evergrove.Core
                 || kind == PuzzleKind.Sums || kind == PuzzleKind.Doorstep;
         }
 
+        /// <summary>
+        /// Vision run 20261201-0401, idea 1: true when a size-only kind's board is larger at tier 1 than
+        /// tier 0 and larger at tier 2 than tier 1, measured over seeds 1..200 (SizeStepTests re-measures
+        /// and must agree). Water is the exception: its tiers 1 and 2 are both 4x4. Logic kinds measure
+        /// leaves instead, so they are never size-labelled and return false. Constant time, no generation.
+        /// </summary>
+        public static bool SizeGrowsAtEveryLevel(PuzzleKind kind)
+        {
+            switch (kind)
+            {
+                case PuzzleKind.Pairs:
+                case PuzzleKind.Mosaic:
+                case PuzzleKind.Mahjong:
+                case PuzzleKind.Plots:
+                case PuzzleKind.StreamPath:
+                case PuzzleKind.Sowing:
+                case PuzzleKind.Pieces:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0401, idea 1: the word the chooser shows for a kind. "Leaves" for logic
+        /// kinds, "Size" for size-only kinds whose size grows at every level, otherwise "Level".
+        /// </summary>
+        public static string ChooserLabel(PuzzleKind kind)
+        {
+            if (MeasuresLogic(kind)) return "Leaves";
+            return SizeGrowsAtEveryLevel(kind) ? "Size" : "Level";
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0401, idea 2: the long-press caption for a level button. It starts with
+        /// the same word as the visible chooser label, so the spoken and shown captions agree.
+        /// </summary>
+        public static string ButtonCaption(PuzzleKind kind, int level, bool chosen)
+        {
+            return ChooserLabel(kind) + " " + Clamp(level) + (chosen ? ". Chosen now." : ". Tap to choose it.");
+        }
+
         /// <summary>A level clamped to 1..Levels.</summary>
         public static int Clamp(int level)
         {
