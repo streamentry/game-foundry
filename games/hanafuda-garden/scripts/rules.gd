@@ -7,7 +7,7 @@ static func deck() -> Array:
     return d
 static func card_name(c: int) -> String:
     var a=CARDS[c]
-    return "%02d %s · %s" % [a["month"],a["plant"],a["kind"]]
+    return "%02d %s\n%s" % [a["month"],a["plant"],a["kind"]]
 static func matches(c: int,table: Array) -> Array:
     var a: Array=[]
     for x in table:

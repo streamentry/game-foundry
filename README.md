@@ -10,6 +10,10 @@
 
 [Ten niche evergreen games](docs/research/ten-niche-games-10k-mau-2026-12-01.md) and the [research queue](docs/research/ten-niche-games-10k-mau-2026-12-01.csv) prioritize Fill-In Crosswords, Farkle and Logic Grid Mysteries for the next comparative opportunity audit, with seven other candidates. Current competitor acquisition estimates, limitations, target-MAU arithmetic and validation gates are documented; this is not a production approval or a change to the existing first-game proof-of-play decision.
 
+## Niche evergreen playtests — 2026-12-01
+
+[Ten-candidate implementation status](docs/research/niche-evergreen-playtest-implementation-2026-12-01.md) maps the 10K-MAU shortlist to eight new independent Godot playtests plus the existing Bridge Isles and Kakuro Compass. These are testable engineering slices, not validated commercial products. Runtime and device status is tracked separately in the implementation note and [CI](.github/workflows/niche-evergreen-playtests.yml).
+
 ## Status — 2026-11-22
 
 - **Engine:** Godot **4.7.2 stable** (pinned; Godot 4.8 is beta).

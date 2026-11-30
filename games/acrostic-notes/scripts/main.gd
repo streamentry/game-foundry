@@ -68,7 +68,12 @@ func render() -> void:
     for i in range(p["items"].size()):
         var item=p["items"][i]
         var slots=a[i]+"·".repeat(item["answer"].length()-a[i].length())
-        btn(page,"%d. %s (%d)\n%s" % [i+1,item["clue"],item["answer"].length(),slots],func(): pick(i),true,selected==i,18)
+        label(page,"%d. %s (%d)" % [i+1,item["clue"],item["answer"].length()],18)
+        var positions: Array[String]=[]
+        for position_index in item["positions"]:
+            positions.append(str(position_index+1))
+        label(page,"Passage positions: "+", ".join(positions),15)
+        btn(page,slots,func(): pick(i),true,selected==i,22)
     label(page,"Answer %d" % (selected+1),20)
     var keys=grid(page,6)
     for c in R.LETTERS:
