@@ -435,7 +435,7 @@ func _relayout() -> void:
     var vp: Vector2 = _frame.size - Vector2(2.0 * MARGIN, 2.0 * MARGIN)
     var font: Font = theme.get_font("font", "Button")
     if font == null:
-        font = ThemeDB.fallback_font
+        font = Palette.body_font()
     var px: int = theme.get_font_size("font_size", "Button")
     var line_h: float = font.get_height(px)
     var cell_h: float = maxf(MIN_TARGET, ceilf(line_h * 2.0) + 8.0)

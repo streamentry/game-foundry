@@ -6,6 +6,7 @@ extends Control
 
 const Rules = preload("res://scripts/breath_rules.gd")
 const Palette = preload("res://scripts/palette.gd")
+const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 
 signal hold_started
 signal hold_ended
@@ -84,8 +85,7 @@ func _emit_press(pressed: bool) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.PAPER)
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.INK, false, 4.0 if holding else 2.0)
+	draw_style_box(ThemeBuilder.board_box(holding), Rect2(Vector2.ZERO, size))
 	if flight.is_empty():
 		return
 	_draw_gates()
@@ -160,7 +160,7 @@ func _draw_halo() -> void:
 func _draw_guide() -> void:
 	var center := Vector2(44.0, 44.0)
 	draw_circle(center, GUIDE_RADIUS, Palette.MIST)
-	draw_arc(center, 12.0 + 22.0 * guide_level, 0.0, TAU, 48, Palette.TEAL, 3.0)
+	draw_arc(center, 12.0 + 22.0 * guide_level, 0.0, TAU, 48, Palette.PANEL, 3.0)
 
 
 ## Lift bar on the right edge: fills while the kite is high. An arrow marks a held input.

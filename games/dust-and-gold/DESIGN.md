@@ -16,15 +16,35 @@ The garden ages while you play. The concept is impermanence (anicca): nothing pl
 
 Choose a tile → tap an empty square (one turn; every tile ages one turn) → read the board and the stats → place again, or Sweep (two taps, banks points, clears the garden) → when banked points in this garden reach the target, the garden passes and the next opens; when placements run out, the garden is taken as it stands and banked. Points unlock palettes.
 
+## Design system
+
+- **Typeface**: Literata (variable, `fonts/Literata-Variable.ttf`), by The Literata Project Authors, SIL Open Font License 1.1 (`fonts/OFL.txt`). Regular for body text; weight 700 for titles and buttons. It is set as the theme's default font and as `theme/custom_font` in `project.godot`, and custom draws use the same face through `UiTheme.body_font()`.
+- **Shape**: crisp corners (radius 2 px), 1 px umber hairline edges, no shadows. Focus is a 3 px deep-gold edge; the selected tile is a 3 px ink edge on the pressed fill.
+- **Icon**: a pale sand arc sweeps round a deep umber field, and through the cleared lane a bright gold seam shows, jagged like a mended crack. It refers to the Sweep: dust is cleared, and what is revealed underneath is kept. The art is original (`tools/make_icon.py`), with no text.
+- **What sets it apart**: a warm ochre-sand and lacquer-and-gold look with bookish type, the only one in the set built on ochre sand, umber and gold, with near-square corners and hairline edges.
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `PAPER` | `#EDE1C6` | Ochre sand ground behind all text (12.1:1 with ink) |
+| `INK` | `#2A2218` | Umber text and outlines |
+| `BUTTON_FILL` | `#F7EFDC` | Lighter sand button face |
+| `BUTTON_HOVER` | `#EFE4CB` | Button hover |
+| `BUTTON_PRESSED` | `#DCCBA3` | Button pressed; selected tile fill |
+| `BUTTON_DISABLED` | `#DDD3BC` | Disabled button face |
+| `DISABLED_INK` | `#5E5443` | Disabled button text (5.0:1) |
+| `FOCUS_RING` | `#8A6512` | Text-safe deep gold: focus edge and scroll grabber (4.1:1 on paper) |
+| `EDGE` | `#5A4A34` | Umber hairline on buttons and tracks |
+| `GOLD_BRIGHT` | `#D4A93A` | Decorative gold for the icon seam only; never text |
+
+Colours are named in `scripts/palette.gd`, and the contrast pairs checked by `tests/test_contrast.gd` are listed there too.
+
 ## Palette
 
-Sand is the default. Each garden palette is an original set; hex values are in `scripts/palettes.gd`. UI colours and the contrast pairs checked by `tests/test_contrast.gd` are in `scripts/palette.gd`.
+Sand is the default. Each garden palette is an original set, named in `scripts/palette.gd` and read by `scripts/palettes.gd`. Sand's plot is a lighter sand (`#F6EEDB`) so it stands off the ground.
 
 | Role | Sand | Intent |
 | --- | --- | --- |
-| Paper (UI backdrop) | `#F6F1E4` | Quiet ground for all text |
-| Ink (text, outlines) | `#2B2620` | About 14:1 against paper |
-| Plot (garden square) | `#E6DAC0` | Soft, so tiles stand out |
+| Plot (garden square) | `#F6EEDB` | Lighter than the ground, so tiles stand out |
 | Stone | `#6E6257` | Filled circle |
 | Reed | `#4A7040` | Triangle |
 | Pool | `#2F5F78` | Ring |

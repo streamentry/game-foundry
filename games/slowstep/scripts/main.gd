@@ -209,7 +209,7 @@ func _build_header() -> HFlowContainer:
     var row := HFlowContainer.new()
     row.add_theme_constant_override("h_separation", SEPARATION)
     row.add_theme_constant_override("v_separation", SEPARATION)
-    row.add_child(Ui.label(Copy.TITLE, TITLE, false))
+    row.add_child(Ui.heading(Copy.TITLE, TITLE, false))
     menu_button = Ui.button("Menu", BODY, BUTTON_H)
     menu_button.add_to_group("primary")
     menu_button.pressed.connect(_show_page.bind("menu"))
@@ -267,7 +267,7 @@ func _build_walk_options() -> VBoxContainer:
 
 func _build_menu_page() -> void:
     var inner: VBoxContainer = _page("menu")
-    inner.add_child(Ui.label("Menu", TITLE, false))
+    inner.add_child(Ui.heading("Menu", TITLE, false))
     var back := Ui.button("Back to walk", BODY, BUTTON_H)
     back.pressed.connect(_show_page.bind("walk"))
     inner.add_child(back)
@@ -326,7 +326,7 @@ func _build_menu_page() -> void:
 
 func _build_gallery_page() -> void:
     var inner: VBoxContainer = _page("gallery")
-    inner.add_child(Ui.label("Gallery", TITLE, false))
+    inner.add_child(Ui.heading("Gallery", TITLE, false))
     var back := Ui.button("Back to menu", BODY, BUTTON_H)
     back.pressed.connect(_show_page.bind("menu"))
     inner.add_child(back)
@@ -380,7 +380,7 @@ func _build_overlay() -> void:
     var box := VBoxContainer.new()
     box.add_theme_constant_override("separation", SEPARATION)
     overlay.add_child(box)
-    box.add_child(Ui.label("How to play", TITLE))
+    box.add_child(Ui.heading("How to play", TITLE))
     overlay_scroll = _scroll()
     box.add_child(overlay_scroll)
     overlay_body = Ui.label(Copy.HOW_TO_PLAY, BODY)

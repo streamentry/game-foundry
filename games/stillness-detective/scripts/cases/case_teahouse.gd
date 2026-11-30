@@ -2,9 +2,10 @@ extends RefCounted
 ## Case 1: The Teahouse Window. The first room, kept from the prototype with the
 ## same clues and timings. Original text and shapes. Radius 70 is the easy ring.
 
+const Palette = preload("res://scripts/palette.gd")
 const Shapes = preload("res://scripts/case_shapes.gd")
 
-const WALL: Color = Color("#E8DCC6")
+const WALL: Color = Palette.WALL_TEAHOUSE
 const FLOOR: Color = Color("#C9A47A")
 const BOARD: Color = Color("#B08C62")
 const GLASS: Color = Color("#CFE0E3")
