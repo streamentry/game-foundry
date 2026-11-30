@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/unfollow --editor --import --quit
+          bash tools/godot_import.sh games/unfollow
           godot --headless --path games/unfollow --script res://tests/test_crowd.gd
           godot --headless --path games/unfollow --script res://tests/test_scene.gd
           godot --headless --path games/unfollow --script res://tests/test_render.gd
