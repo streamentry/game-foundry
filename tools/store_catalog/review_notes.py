@@ -22,19 +22,22 @@ def build_notes(game: Game, video_url: str | None) -> str:
     apple = game.metadata()["apple"]
     rec = (f"Physical-device screen recording (launch and typical play): {video_url}" if video_url
            else "Screen recording: not included with this submission. We can provide a physical-device recording on request.")
+    own = apple.get("review_items", {})
     notes = "\n".join([
         f"1. {rec}",
-        f"2. Purpose and audience: {apple['name']} is an original, offline single-player puzzle game for "
-        "adults who enjoy calm logic and word puzzles. It offers readable, large-touch boards, no timers, "
-        "and fair rules with no ads or purchases. " + apple["description"],
-        "3. Setup and access: no account, login, sample file or configuration. Launch the app and the first "
-        "board is ready; the rules are on screen. Tap cells or the labelled controls to play; a board can "
-        "be restarted at any time, and finishing a level unlocks the next. Progress is saved on the device only.",
+        "2. Purpose and audience: " + own.get("purpose",
+            f"{apple['name']} is an original, offline single-player puzzle game for "
+            "adults who enjoy calm logic and word puzzles. It offers readable, large-touch boards, no timers, "
+            "and fair rules with no ads or purchases.") + " " + apple["description"],
+        "3. Setup and access: " + own.get("setup",
+            "no account, login, sample file or configuration. Launch the app and the first "
+            "board is ready; the rules are on screen. Tap cells or the labelled controls to play; a board can "
+            "be restarted at any time, and finishing a level unlocks the next. Progress is saved on the device only."),
         "4. External services: none. The app makes no network requests and contains no third-party SDKs, "
         "analytics, advertising, authentication, payment or AI services. It is built with the Godot engine.",
         "5. Regional differences: none. The app and its content are identical in every region.",
-        "6. Regulated industry or protected third-party material: not applicable. All puzzles and art "
-        "are original to this app.",
+        "6. Regulated industry or protected third-party material: " + own.get("material",
+            "not applicable. All puzzles and art are original to this app."),
     ])
     return notes[:NOTES_LIMIT]
 

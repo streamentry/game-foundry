@@ -21,6 +21,9 @@ var wave_origin := Vector2.ZERO
 var wave_extent := 0.0
 var conversion_flash := 0.0
 var notice := ""
+# Controls whose font shrinks to fit translated text: control -> designed font size and width.
+var fitted := {}
+var fitted_text := {}
 var notice_time := 0.0
 var hud: Label
 var prompt: Label
@@ -45,6 +48,7 @@ var logged_release := false
 var logged_end := false
 
 func _ready() -> void:
+	apply_script_fonts()
 	playtest.configure(Playtest.read_settings())
 	model.release_rule = playtest.release_rule()
 	add_child(audio)
@@ -55,14 +59,14 @@ func _ready() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
-	var title := make_label(Vector2(24, 8), Vector2(500, 52), 41, "UNFOLLOW")
+	var title := make_label(Vector2(24, 8), Vector2(456, 52), 41, "UNFOLLOW")
 	title.add_theme_color_override("font_color", PAPER)
-	var location_label := make_label(Vector2(26, 60), Vector2(500, 30), 19, "BANGKOK  /  AFTER THE RAIN")
+	var location_label := make_label(Vector2(26, 60), Vector2(454, 30), 19, "BANGKOK  /  AFTER THE RAIN")
 	location_label.add_theme_color_override("font_color", SAGE)
-	hud = make_label(Vector2(26, 87), Vector2(500, 34), 24, "")
+	hud = make_label(Vector2(26, 87), Vector2(454, 34), 24, "")
 	prompt = make_label(Vector2(26, 1120), Vector2(668, 44), 25, "")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pause_button = make_button(Vector2(548, 21), Vector2(146, 92), "Pause", toggle_pause)
+	pause_button = make_button(Vector2(494, 21), Vector2(200, 92), "Pause", toggle_pause)
 	release_button = make_button(Vector2(24, 1160), Vector2(672, 90), "Let go", release_group)
 	modal_title = make_label(Vector2(52, 408), Vector2(616, 76), 42, "")
 	modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -79,6 +83,102 @@ func _ready() -> void:
 	if OS.is_debug_build() and not OS.get_environment("UNFOLLOW_PERF").is_empty() and ResourceLoader.exists("res://debug/perf_probe.gd"):
 		add_child(load("res://debug/perf_probe.gd").new())
 
+## Han characters need an explicit fallback: automatic system fallback leaves
+## them blank on some platforms. Japanese, Chinese and Korean draw the same
+## characters differently, so the first family follows the player's language.
+## PingFang is left out: macOS keeps it in a private folder Godot cannot read.
+const CJK_FAMILIES := {
+	"ja": ["Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP"],
+	"ko": ["Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"],
+	"zh_Hant": ["Heiti TC", "Hiragino Sans GB", "STHeiti", "Noto Sans CJK TC", "Noto Sans TC", "Droid Sans Fallback"],
+	"zh": ["Heiti SC", "Hiragino Sans GB", "STHeiti", "Noto Sans CJK SC", "Noto Sans SC", "Droid Sans Fallback"],
+}
+
+## iOS gives Godot no readable Chinese font, so the game bundles Noto Sans SC/TC
+## (SIL OFL, theme/fonts/OFL.txt), cut down by tools/make_cjk_fonts.py to the
+## characters its Chinese text uses.
+const BUNDLED_CJK := {
+	"zh": "res://theme/fonts/NotoSansSC-UNFOLLOW.ttf",
+	"zh_Hant": "res://theme/fonts/NotoSansTC-UNFOLLOW.ttf",
+}
+
+static func cjk_key(locale: String) -> String:
+	if locale.begins_with("ja"):
+		return "ja"
+	if locale.begins_with("ko"):
+		return "ko"
+	if locale.begins_with("zh_Hant") or locale in ["zh_TW", "zh_HK", "zh_MO"]:
+		return "zh_Hant"
+	return "zh"
+
+func apply_script_fonts() -> void:
+	var base := load("res://theme/system_sans.tres") as SystemFont
+	if base == null:
+		return
+	var key := cjk_key(TranslationServer.get_locale())
+	var names: Array = CJK_FAMILIES[key].duplicate()
+	for other in CJK_FAMILIES:
+		if other != key:
+			names.append_array(CJK_FAMILIES[other])
+	var cjk := SystemFont.new()
+	cjk.font_names = PackedStringArray(names)
+	var fallbacks: Array[Font] = [cjk]
+	if TranslationServer.get_locale().begins_with("zh") and BUNDLED_CJK.has(key):
+		fallbacks.push_front(load(BUNDLED_CJK[key]))
+	var english := TranslationServer.get_locale().begins_with("en")
+	if not english:
+		fallbacks.append_array(device_fonts_for(base, fallbacks, translated_sample()))
+	base.fallbacks = fallbacks
+	if not english and not renders(base, translated_sample()):
+		push_warning("No readable font for locale %s; showing English" % TranslationServer.get_locale())
+		TranslationServer.set_locale("en")
+
+## Godot's automatic system-font fallback draws nothing on iOS, so load the
+## device fonts that cover the player's text and attach them explicitly.
+## Font collections (.ttc) hold several faces; keep the face with the letter.
+func device_fonts_for(base: Font, known: Array[Font], text: String) -> Array[Font]:
+	var found: Array[Font] = []
+	var tried := {}
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c <= 0x20 or base.has_char(c) or known.any(func(f): return f.has_char(c)) or found.any(func(f): return f.has_char(c)):
+			continue
+		for path in OS.get_system_font_path_for_text("sans-serif", String.chr(c)):
+			if path.get_file().begins_with("LastResort") or tried.has(path):
+				continue  # LastResort draws placeholder boxes, not letters
+			tried[path] = true
+			var probe := FontFile.new()
+			if probe.load_dynamic_font(path) != OK:
+				continue
+			for face in probe.get_face_count():
+				var font := FontFile.new()
+				font.load_dynamic_font(path)
+				font.set_face_index(0, face)
+				if font.has_char(c):
+					found.append(font)
+					break
+	return found
+
+## True when the font or one of its explicit fallbacks draws every letter of
+## `text`. iOS names PingFang for Chinese but Godot cannot read that file, so
+## Chinese would render blank there; the caller then falls back to English.
+func renders(font: Font, text: String) -> bool:
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c <= 0x20 or font.has_char(c):
+			continue
+		if not font.fallbacks.any(func(f): return f.has_char(c)):
+			return false
+	# Some fonts claim a letter but draw it with no width (Sinhala on iOS):
+	# real text averages well over 6 px per visible letter at 32 px.
+	var visible := text.replace(" ", "").replace("\n", "").length()
+	return visible == 0 or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x / visible > 6.0
+
+## Every translated string, so the font check covers what the player will see.
+func translated_sample() -> String:
+	var table := TranslationServer.get_translation_object(TranslationServer.get_locale())
+	return "" if table == null else "".join(table.get_translated_message_list())
+
 func make_label(pos: Vector2, dimensions: Vector2, font_size: int, value: String) -> Label:
 	var label := Label.new()
 	label.position = pos
@@ -86,6 +186,7 @@ func make_label(pos: Vector2, dimensions: Vector2, font_size: int, value: String
 	label.text = value
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", font_size)
+	fitted[label] = {"base": font_size, "width": dimensions.x}
 	label.add_theme_color_override("font_color", PAPER)
 	add_child(label)
 	return label
@@ -98,6 +199,7 @@ func make_button(pos: Vector2, dimensions: Vector2, value: String, action: Calla
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 31)
+	fitted[button] = {"base": 31, "width": dimensions.x}
 	button.add_theme_color_override("font_color", PAPER)
 	button.add_theme_color_override("font_hover_color", PAPER)
 	button.add_theme_color_override("font_pressed_color", PAPER)
@@ -306,11 +408,11 @@ func sync_view() -> void:
 func update_ui() -> void:
 	var ended: bool = model.finished()
 	var seconds := maxi(0, ceili(Crowd.RUN_SECONDS - model.elapsed))
-	hud.text = "%02ds   ·   With you: %d" % [seconds, model.followers]
+	hud.text = tr("%02ds   ·   With you: %d") % [seconds, model.followers]
 	pause_button.text = "Resume" if paused else "Pause"
 	pause_button.disabled = ended
 	release_button.disabled = not started or paused or not model.can_release()
-	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else ("Let go  ·  %d" % model.followers if model.followers > 0 and not ended else "Let go")
+	release_button.text = "Making room…" if model.recovery > 0.0 and not ended else (tr("Let go  ·  %d") % model.followers if model.followers > 0 and not ended else "Let go")
 	if model.release_rule == Crowd.RULE_AUTO and not ended:
 		release_button.text = "People leave on their own" if model.followers > 0 else "Let go"
 	elif model.release_rule == Crowd.RULE_ZONES and model.followers > 0 and model.recovery <= 0.0 and not ended and not model.in_zone():
@@ -346,21 +448,48 @@ func update_ui() -> void:
 	restart_button.text = "Walk again" if ended else "Start over"
 	if ended:
 		modal_title.text = "The street goes on."
-		modal_body.text = "%d people went their own way.\nNothing to collect. Nothing to lose." % model.freed
+		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed
 	elif paused:
 		modal_title.text = "A moment of your own"
 		modal_body.text = "Resume or end your walk.\nYour time is yours."
 	pace_button.text = "Pace: gentle" if model.gentle else "Pace: normal"
 	motion_button.text = "Effects: reduced" if reduced_motion else "Effects: full"
 	sound_button.text = "Sound: on" if audio.enabled else "Sound: off"
+	fit_all()
+
+## Translations can be longer than English: shrink a control's font until its
+## widest line fits, only when its text changes.
+func fit_all() -> void:
+	for control in fitted:
+		var shown: String = control.atr(control.text)
+		if fitted_text.get(control, null) == shown:
+			continue
+		fitted_text[control] = shown
+		# Measure against the designed width: a long string widens the control
+		# until the font shrinks, so its current size is not the room it has.
+		var base: int = fitted[control].base
+		var width: float = fitted[control].width
+		var room: float = width - (40.0 if control is Button else 4.0)
+		var font: Font = control.get_theme_font("font")
+		var font_size := base
+		while font_size > int(base * 0.6) and widest_line(font, shown, font_size) > room:
+			font_size -= 1
+		control.add_theme_font_size_override("font_size", font_size)
+		control.size.x = width
+
+func widest_line(font: Font, text: String, font_size: int) -> float:
+	var widest := 0.0
+	for line in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return widest
 
 func draw_overlay() -> void:
 	# UI drawn after the dedicated 3D viewport and before interactive Controls.
 	overlay.draw_rect(Rect2(0, 0, 720, 168), INK)
 	overlay.draw_rect(Rect2(24, 145, 672, 10), Color("#415052"))
 	overlay.draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
-	var font := ThemeDB.fallback_font
-	overlay.draw_string(font, Vector2(26, 138), "Attention", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
+	var font := overlay.get_theme_font("font", "Label")  # project system font: covers every script
+	overlay.draw_string(font, Vector2(26, 138), tr("Attention"), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
 	overlay.draw_rect(Rect2(0, 1106, 720, 174), INK)
 	if paused or model.finished():
 		overlay.draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
