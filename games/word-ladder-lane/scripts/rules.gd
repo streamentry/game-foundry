@@ -54,7 +54,7 @@ static func complete(level:Dictionary,entries:Array)->bool:
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):return str(TranslationServer.translate("A complete word ladder. Every move changes one letter."))
     if not valid_entries(level,entries):return str(TranslationServer.translate("Use unique words, with one letter changed per move."))
-    return str(TranslationServer.translate("Reach %s using only shown words.")) % str(level["goal"])
+    return "" # nothing to report: the rule is already said under the heading
 
 static func options(level:Dictionary,entries:Array)->Array:
     var current:String=str(level["start"])

@@ -40,6 +40,8 @@ const SATISFIED_EDGE = Color("#1B3A0C")
 const SUCCESS = Color("#2F6018")
 const ERROR = Color("#9E3E40")
 const WHITE = Color("#FFFFFF")
+## Disabled navigation text: ink-muted blended toward the paper, 3.4:1 on bg (legible, clearly unavailable).
+const QUIET_DISABLED = Color("#828468")
 
 var state: Dictionary = {}
 var level: Dictionary = {}
@@ -150,23 +152,92 @@ func _raised(color: Color, shadow: int = 4) -> StyleBoxFlat:
     box.shadow_offset = Vector2(0, 2)
     return box
 
+## Three button roles (DESIGN.md section 5). primary: the one filled group (the digit pad, and
+## Next once solved). Default: an outline (Erase, Hint, Restart). Undo and navigation use the
+## tonal and quiet helpers below. Every role keeps the same node and callback.
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+    var item := _base_button(value, callback)
+    if primary:
+        _style_primary(item)
+    else:
+        _style_outline(item)
+    return item
+
+## Utility buttons share one width so the row reads evenly (four fit 343 px at 78 px each).
+func _utility(item: Button) -> Button:
+    item.custom_minimum_size.x = 78.0
+    return item
+
+func _tonal_button(value: String, callback: Callable) -> Button:
+    var item := _base_button(value, callback)
+    _style_tonal(item)
+    return item
+
+func _quiet_button(value: String, callback: Callable) -> Button:
+    var item := _base_button(value, callback)
+    _style_quiet(item)
+    return item
+
+func _base_button(value: String, callback: Callable) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 17)
-    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else PALE))
-    item.add_theme_stylebox_override("hover", _raised(ACCENT_HOVER if primary else PALE_HOVER))
-    item.add_theme_stylebox_override("pressed", _raised(ACCENT_PRESSED if primary else PALE_PRESSED, 0))
-    item.add_theme_stylebox_override("disabled", _raised(PALE if primary else FIXED, 0))
     item.add_theme_stylebox_override("focus", _focus_box(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-        item.add_theme_color_override(mode, WHITE if primary else INK)
-    item.add_theme_color_override("font_disabled_color", INK_MUTED)
     item.pressed.connect(callback)
     return item
+
+func _box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.border_color = edge
+    box.set_border_width_all(width)
+    box.set_corner_radius_all(12)
+    # Side padding is kept small so four utility buttons fit one row, even at Larger text.
+    box.content_margin_left = 6.0
+    box.content_margin_right = 6.0
+    return box
+
+func _set_ink(item: Button, ink: Color, disabled: Color) -> void:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, ink)
+    item.add_theme_color_override("font_disabled_color", disabled)
+
+## Primary: the filled accent. Only the digit pad, and Next once the board is solved.
+func _style_primary(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _raised(ACCENT))
+    item.add_theme_stylebox_override("hover", _raised(ACCENT_HOVER))
+    item.add_theme_stylebox_override("pressed", _raised(ACCENT_PRESSED, 0))
+    item.add_theme_stylebox_override("disabled", _raised(PALE, 0))
+    _set_ink(item, WHITE, INK_MUTED)
+
+## Undo only: the one tonal button. Pale fill with a 1 px ink edge, so it reads as the heavier one.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(PALE, INK, 1))
+    item.add_theme_stylebox_override("hover", _box(PALE_HOVER, INK, 1))
+    item.add_theme_stylebox_override("pressed", _box(PALE_PRESSED, INK, 1))
+    item.add_theme_stylebox_override("disabled", _box(FIXED, INK_MUTED, 1))
+    _set_ink(item, INK, INK_MUTED)
+
+## Erase, Hint, Restart: outline. Transparent, 2 px ink edge, ink text.
+func _style_outline(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0), INK, 2))
+    item.add_theme_stylebox_override("hover", _box(PALE, INK, 2))
+    item.add_theme_stylebox_override("pressed", _box(PALE_PRESSED, INK, 2))
+    item.add_theme_stylebox_override("disabled", _box(Color(0, 0, 0, 0), INK_MUTED, 2))
+    _set_ink(item, INK, INK_MUTED)
+
+## Navigation: no fill, no border, ink-muted text. Disabled keeps 3:1 contrast and drops to a
+## paler text tone with no outline.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    item.add_theme_stylebox_override("normal", empty)
+    item.add_theme_stylebox_override("disabled", empty)
+    item.add_theme_stylebox_override("hover", _box(Color(INK, 0.06), Color(0, 0, 0, 0), 0))
+    item.add_theme_stylebox_override("pressed", _box(Color(INK, 0.12), Color(0, 0, 0, 0), 0))
+    _set_ink(item, INK_MUTED, QUIET_DISABLED)
 
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
@@ -229,17 +300,19 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         digits.add_child(_button(str(digit), _enter.bind(digit), true))
     column.add_child(digits)
-    var actions := _row()
-    undo_button = _button("Undo", _undo)
+    # One utility row: Undo (tonal), then the outlines, with Restart always last.
+    # Four buttons share one row at normal text; the row wraps only when Larger text needs the room.
+    var actions := HFlowContainer.new()
+    actions.add_theme_constant_override("h_separation", 8)
+    actions.add_theme_constant_override("v_separation", 8)
+    undo_button = _utility(_tonal_button("Undo", _undo))
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    column.add_child(actions)
-    var help := _row()
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_utility(_button("Erase", _enter.bind(0))))
+    hint_button = _utility(_button("Hint", _hint))
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
-    help.add_child(hint_button)
-    column.add_child(help)
+    actions.add_child(hint_button)
+    actions.add_child(_utility(_button("Restart", _restart)))
+    column.add_child(actions)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -254,20 +327,23 @@ func _build_ui() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next", _next, true)
+    # One quiet flow row: Previous, Next and Today's board, wrapping (never clipping) at larger text.
+    var navigation := HFlowContainer.new()
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
+    prev_button = _quiet_button("Previous", _previous)
+    next_button = _quiet_button("Next", _next)
+    daily_button = _quiet_button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    navigation.add_child(daily_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _label("", 16)
     column.add_child(daily_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_quiet_button("Copy this challenge", _share))
     column.add_child(_label("A chevron between two squares points toward the smaller number. Solid moss green: not yet known. Solid green with a pale centre line: satisfied. Dashed red: broken. Select a square to read its relationships.", 16))
 
 func _load_level() -> void:
@@ -514,6 +590,11 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        _style_primary(next_button)
+    else:
+        _style_quiet(next_button)
     board_overlay.queue_redraw()
 
 ## One plain sentence saying which numbers can go in the selected square.

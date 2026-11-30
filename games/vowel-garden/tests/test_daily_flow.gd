@@ -78,8 +78,8 @@ func _run() -> void:
 		_enter(app, i, int(answer[i]))
 	expect(Rules.complete(app.level, app.state["entries"]), "journey level 1 is solved")
 	expect(Milestones.solved_count() == 1, "journey solve is counted once (%d)" % Milestones.solved_count())
-	expect(app.milestone_label.text.contains("9 more boards to the First Ten badge."),
-		"badge line after the first solve: " + app.milestone_label.text)
+	expect(app.meta_label.text.contains("9 more boards to the First Ten badge."),
+		"badge line after the first solve: " + app.meta_label.text)
 
 	var journey_level: int = int(app.state["level"])
 	var saved_before: Dictionary = Progress.load_saved()
@@ -118,8 +118,8 @@ func _run() -> void:
 	expect(int(app.state["unlocked"]) == int(saved_before["unlocked"]),
 		"the journey unlocked count is unchanged after returning")
 	expect(button.text == "Today's board", "the button reads Today's board again")
-	expect(app.milestone_label.text.contains("9 more boards to the First Ten badge."),
-		"badge line still shows after returning: " + app.milestone_label.text)
+	expect(app.meta_label.text.contains("9 more boards to the First Ten badge."),
+		"badge line still shows after returning: " + app.meta_label.text)
 
 	app.queue_free()
 	await process_frame

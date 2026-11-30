@@ -230,7 +230,7 @@ func _style_nav(item: Button) -> void:
     item.add_theme_stylebox_override("focus", _box(clear, 12, FOCUS, 3))
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
         item.add_theme_color_override(mode, INK_MUTED)
-    item.add_theme_color_override("font_disabled_color", Color(INK_MUTED, 0.5))
+    item.add_theme_color_override("font_disabled_color", Color(INK_MUTED, 0.6))
 
 
 func _row() -> HBoxContainer:

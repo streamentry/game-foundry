@@ -36,6 +36,8 @@ const ACCENT_INK := Color("#14212B")
 const ACCENT_SOFT := Color("#F6B8A6")
 const SUCCESS := Color("#2E6B57")
 const ERROR := Color("#A33A2C")
+## Disabled navigation text on BG: 3.35:1 (non-text 3:1 met), readable without an outline.
+const NAV_DISABLED := Color("#8A9BA8")
 
 var motion := Motion.new()
 var reduced_motion: bool = false
@@ -250,6 +252,7 @@ func _build_view() -> void:
     actions.add_theme_constant_override("v_separation", 7)
     column.add_child(actions)
     undo_button = _action("Undo", _undo)
+    _tonal(undo_button)
     actions.add_child(undo_button)
     actions.add_child(_action("Redo", _redo))
     hint_button = _action("Hint", _hint)
@@ -257,14 +260,11 @@ func _build_view() -> void:
     actions.add_child(hint_button)
     actions.add_child(_action("Restart", _restart))
 
-    # One segmented selector for the three boards; the current one has a ring and bold text.
-    var modes := PanelContainer.new()
-    modes.add_theme_stylebox_override("panel", _segment_frame())
-    column.add_child(modes)
+    # The board choice is one quiet text row: the current board is bold with an underline bar.
     var segments := HFlowContainer.new()  # wraps, rather than widening the column, when the text grows (QA Z4)
-    segments.add_theme_constant_override("h_separation", 2)
+    segments.add_theme_constant_override("h_separation", 16)
     segments.add_theme_constant_override("v_separation", 2)
-    modes.add_child(segments)
+    column.add_child(segments)
     daily_button = _segment("Today", _open_daily, "daily")
     segments.add_child(daily_button)
     segments.add_child(_segment("Small board", _open_practice.bind(4), "small"))
@@ -358,6 +358,19 @@ func _action(title: String, callback: Callable) -> Button:
     button.pressed.connect(callback)
     return button
 
+## Undo: the one tonal utility. A light fill with dark ink reads as the heavier button in
+## grayscale, and the outlines around it stay light lines on the slate.
+func _tonal(button: Button) -> void:
+    for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+        button.add_theme_color_override(key, INK)
+    button.add_theme_color_override("font_focus_color", INK)
+    button.add_theme_color_override("font_disabled_color", INK_MUTED)
+    button.add_theme_stylebox_override("normal", _outline_box(SURFACE_ALT, INK, 1))
+    button.add_theme_stylebox_override("hover", _outline_box(BUTTON_HOVER, INK, 1))
+    button.add_theme_stylebox_override("pressed", _outline_box(SURFACE_PRESSED, INK, 2))
+    button.add_theme_stylebox_override("disabled", _outline_box(SURFACE_ALT, Color(INK, 0.5), 1))
+    button.add_theme_stylebox_override("focus", _ring(INK, 12))
+
 ## Quiet text-style navigation: no fill or border, muted text.
 func _quiet(title: String, callback: Callable) -> Button:
     var button := _action(title, callback)
@@ -365,24 +378,32 @@ func _quiet(title: String, callback: Callable) -> Button:
         button.add_theme_stylebox_override(key, _box(Color.TRANSPARENT, 12))
     for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
         button.add_theme_color_override(key, BG_MUTED)
-    button.add_theme_color_override("font_disabled_color", Color(BG_MUTED, 0.5))
+    button.add_theme_color_override("font_disabled_color", NAV_DISABLED)
     return button
 
-## One board in the segmented selector. The key is remembered so _refresh can mark the current one.
+## One board in the choice row. The key is remembered so _refresh can mark the current one.
 func _segment(title: String, callback: Callable, key: String) -> Button:
     var button := _action(title, callback)
     button.custom_minimum_size = Vector2(0, 48)
+    button.size_flags_horizontal = Control.SIZE_FILL
     mode_buttons[key] = button
     return button
 
-## Shows the current board by shape and weight (a solid ring and bold text), never by colour alone.
+## Shows the current board by weight and an underline bar, never by colour alone: bold light
+## ink with a 3 px bar under it. The others are plain muted text with no box.
 func _style_segment(button: Button, selected: bool) -> void:
-    var clear := Color.TRANSPARENT
-    var normal_box: StyleBoxFlat = _outline_box(clear, INK_ON_BG, 3) if selected else _box(clear, 12)
-    normal_box.content_margin_left = 6.0
-    normal_box.content_margin_right = 6.0
+    var underline := StyleBoxFlat.new()
+    underline.bg_color = Color.TRANSPARENT
+    underline.content_margin_left = 6.0
+    underline.content_margin_right = 6.0
+    if selected:
+        underline.border_width_bottom = 3
+        underline.border_color = INK_ON_BG
     for key in ["normal", "hover", "pressed", "disabled"]:
-        button.add_theme_stylebox_override(key, normal_box)
+        button.add_theme_stylebox_override(key, underline)
+    var text_color: Color = INK_ON_BG if selected else BG_MUTED
+    for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        button.add_theme_color_override(key, text_color)
     button.add_theme_font_override("font", _segment_font(700 if selected else 400))
 
 ## One SystemFont per weight, created once: a new font on every refresh breaks text shaping.
@@ -393,12 +414,6 @@ func _segment_font(weight: int) -> SystemFont:
         font.font_weight = weight
         segment_fonts[weight] = font
     return segment_fonts[weight]
-
-## The outer frame of the selector: one 2 px light outline around the three segments.
-func _segment_frame() -> StyleBoxFlat:
-    var box := _outline_box(Color.TRANSPARENT, BG_MUTED, 2)
-    box.set_content_margin_all(3)
-    return box
 
 func _outline_box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
     var box := _box(fill, 12)

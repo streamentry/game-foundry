@@ -89,11 +89,14 @@ accessibility name), and the solved state carries "Solved." (or "Solved with N h
 - **Conflict cell:** no fill, a 3 px `error` outline, and a `!` after the number or on its own
   (the `!` has a `surface_alt` outline so the route line never hides it).
 - **Cell text:** a child label drawn above the route lines; its accessibility name lives on the cell.
-- **Focus:** 3 px `focus` outline on any control, radius 12.
+- **Focus:** 3 px `focus` outline on any control, radius 12. A selected square is ringed in neutral `ink`
+  (3 px), never in a pen colour, so the ring does not look like Pen 2 while Pen 1 is active.
 - **Primary group:** the pen chips are the one tool choice. They sit above the board and are the only
   filled controls on screen with the board. No button is filled `accent` any more.
-- **Secondary (outline) buttons (Undo, Restart, Hint):** paper fill, 2 px `ink` outline, `ink` label;
-  hover `surface`, pressed `surface_alt`, disabled 1 px `border` outline; focus ring.
+- **Utility row, in this order: Undo, Hint, Restart.** Undo is the one tonal button: `surface_alt` fill,
+  1 px `ink` outline, `ink` label; hover and pressed darken the fill slightly; disabled keeps the fill with a
+  1 px `border` outline and `ink_muted` label. Hint and Restart are outlines of the same size: paper fill,
+  2 px `ink` outline, `ink` label; hover `surface`, pressed `surface_alt`, disabled 1 px `border` outline; focus ring.
 - **Quiet buttons (Previous, Next puzzle, Today's board, Copy this challenge):** no fill, no border,
   `ink_muted` label (4.5:1 or better on paper), 54 px tall, focus ring.
 - **Reduce-motion switch:** a `CheckButton` labelled "Reduce motion", 54 px tall, in the controls.
@@ -103,6 +106,8 @@ accessibility name), and the solved state carries "Solved." (or "Solved with N h
 - **Header:** the eyebrow, the title and one rules paragraph; then the heading, one muted meta line
   (chapter and badge goal on a journey board, badge goal alone on today's board). The how-to line
   "Choose a pen, then tap squares to paint them." shows on the first journey board only.
+  Under the board there is one status line in total: the "n of m cells decided" count, then the status line
+  (empty when nothing needs saying). The pen-selected line was removed: the chosen chip already says it.
 
 ## 6. States
 

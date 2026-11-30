@@ -231,7 +231,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("AKARI EVENING / LAMPS IN THE DARK",16,INK_MUTED))
     column.add_child(_label("Light every open square.",28))
-    column.add_child(_label("Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.",16))
+    column.add_child(_label("Place lamps to light every open square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -258,16 +258,16 @@ func _build_ui()->void:
     status_label=_label("",16)
     column.add_child(status_label)
     # Shown on journey board 1 only (see _refresh).
-    help_label=_label("Tap a white square: lamp → cross note → blank.",16)
+    help_label=_label("Tap an open square: lamp → cross note → blank.",16)
     column.add_child(help_label)
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     _style_tonal(undo_button)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description="First press shows where to look. Press again to make that one step."
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart",_restart))
     column.add_child(actions)
     reduce_check=CheckButton.new()
     reduce_check.text="Reduce motion"

@@ -63,17 +63,19 @@ func _run() -> void:
 	root.add_child(scene)
 	for i in range(4):
 		await process_frame
-	expect(scene.chapter_label.visible, "the chapter line shows on a journey level")
+	# The chapter line is merged into the one meta line (round_label) above the board.
+	expect(scene.round_label.text.contains(Chapters.line(int(scene.state["level_index"]) + 1, count)),
+		"the chapter line shows in the meta line on a journey level")
 	expect(scene.chapter_label.text == Chapters.line(int(scene.state["level_index"]) + 1, count),
 		"the chapter line matches the journey level")
 	expect(scene.chapter_label.get_theme_font_size("font_size") >= 16, "chapter line is at least 16 px")
 
 	scene._switch_mode("daily")
-	expect(not scene.chapter_label.visible, "the chapter line is hidden in Daily Five")
+	expect(not scene.round_label.text.contains("Chapter "), "the chapter line is hidden in Daily Five")
 	scene._switch_mode("practice")
-	expect(not scene.chapter_label.visible, "the chapter line is hidden in Practice")
+	expect(not scene.round_label.text.contains("Chapter "), "the chapter line is hidden in Practice")
 	scene._switch_mode("levels")
-	expect(scene.chapter_label.visible, "the chapter line returns with Levels")
+	expect(scene.round_label.text.contains("Chapter "), "the chapter line returns with Levels")
 
 	# Passing level 10 finishes chapter 1.
 	scene.state["level_index"] = 9

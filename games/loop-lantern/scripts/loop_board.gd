@@ -7,7 +7,8 @@ signal cell_chosen(index: int)
 const PAPER = Color("#3B1450")
 const INK = Color("#F7EFDC")
 const GUIDES = Color("#8A6FA3")
-const LOOP = Color("#FDD241")
+const LOOP = Color("#FF8F3F")   # lantern flame: the drawn loop, its own token (not the gold selection)
+const LOOP_WIDTH: float = 6.0
 const DOTS = Color("#C9B3DE")
 ## Spacing of the dots that mark an unused side (the faint wick guide), in px.
 const WICK_STEP: float = 9.0
@@ -91,11 +92,17 @@ func _draw() -> void:
         var from: Vector2 = _vertex(int(a[0]))
         var to: Vector2 = _vertex(int(a[1]))
         if int(entries[edge_id]) == 1:
-            draw_line(from, to, LOOP, 7.0, true)
+            _draw_loop_segment(from, to)
         else:
             _draw_wick(from, to)
     for point in range((n + 1) * (n + 1)):
         draw_circle(_vertex(point), 3.5, DOTS)
+
+## A drawn side is a thick lantern-orange bar with round caps, heavier than the thin gold selection ring.
+func _draw_loop_segment(from: Vector2, to: Vector2) -> void:
+    draw_line(from, to, LOOP, LOOP_WIDTH, true)
+    draw_circle(from, LOOP_WIDTH * 0.5, LOOP)
+    draw_circle(to, LOOP_WIDTH * 0.5, LOOP)
 
 ## An unused side is a faint dotted wick: it shows where a side can go without
 ## competing with the bold drawn loop.

@@ -127,6 +127,25 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,outlined
 func _outline(item:Button)->void:
     _style(item,SURFACE,INK,false,true)
 
+## Utility buttons share one width so the four read as one row (four fit a 343 px column at 78 px).
+func _utility(item:Button)->Button:
+    item.custom_minimum_size.x=78.0
+    return item
+
+## Undo only: the one tonal button. Soft surface fill, 1 px ink edge, ink text.
+func _tonal(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=StyleBoxFlat.new()
+        shape.bg_color=_tint(SURFACE_ALT,mode)
+        shape.border_color=INK if mode!="disabled" else Color("#CDB18F")
+        shape.set_border_width_all(1)
+        shape.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",_focus_ring())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+        item.add_theme_color_override(mode,INK)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
 ## Navigation and copy: no fill, no border, muted ink text (6.8:1 on the paper colour), 54 px tall.
 func _quiet(item:Button)->void:
     for mode in ["normal","hover","pressed","disabled"]:
@@ -186,7 +205,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("NUMBER PYRAMID / STONES OF SUM",16,INK_MUTED))
     column.add_child(_label("Build from the foundation.",27))
-    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).",16))
+    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -231,20 +250,23 @@ func _build_ui()->void:
     reduce_toggle.add_theme_stylebox_override("focus",_focus_ring())
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
-    column.add_child(reduce_toggle)
-    var actions:=HFlowContainer.new()   # wraps onto a second line at Larger text (QA Z4)
+    # One utility row right under the keypad, above the fold: Undo (tonal), Erase, Hint, Restart last.
+    # It is always present; Undo and Hint disable when there is nothing to undo or hint.
+    var actions:=HFlowContainer.new()   # one row at normal text; wraps onto a second line at Larger text (QA Z4)
     actions.add_theme_constant_override("h_separation",8)
     actions.add_theme_constant_override("v_separation",8)
     undo_button=_button("Undo",_undo)
-    actions.add_child(undo_button)
+    actions.add_child(_utility(undo_button))
+    actions.add_child(_utility(_button("Erase",_enter.bind(0))))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one bottom stone.")
-    actions.add_child(hint_button)
-    actions.add_child(_button("Erase",_enter.bind(0)))
-    actions.add_child(_button("Restart",_restart))
+    actions.add_child(_utility(hint_button))
+    actions.add_child(_utility(_button("Restart",_restart)))
     for item in actions.get_children():
         _outline(item)
+    _tonal(undo_button)
     column.add_child(actions)
+    column.add_child(reduce_toggle)
     var navigation:=_row()
     prev_button=_button("Previous",_previous)
     next_button=_button("Next",_next)

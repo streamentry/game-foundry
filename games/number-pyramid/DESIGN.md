@@ -63,7 +63,7 @@ Godot fallback sans-serif, bold for headings.
 - **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
 - **Derived stone (upper, computed):** `surface` fill, disabled, shows `?` until its inputs are known.
 - **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
-- **Secondary (outline) buttons (Undo, Hint, Erase, Restart):** `surface` paper fill, 2 px `ink` outline, `ink` text, same state rules. The keypad is the only filled group.
+- **Utility row, directly under the keypad, in this order: Undo, Erase, Hint, Restart.** It is always shown; Undo and Hint disable when there is nothing to undo or hint. Undo is the one tonal button: `surface_alt` fill, 1 px `ink` outline, `ink` text. Erase, Hint and Restart are outlines of the same size: `surface` paper fill, 2 px `ink` outline, `ink` text, same state rules. The keypad is the only filled group. Reduce motion sits below this row, so the row is above the fold on a 375 pt phone.
 - **Quiet buttons (Previous, Next, Today's board, Copy challenge):** no fill, no border, `ink_muted` text (6.8:1 on `paper`), 54 px tall, focus ring.
 - **Panels:** `surface` with 12 px radius and a 4 px shadow at 16% opacity.
 - **Status banner:** text line under the board. Silent while unsolved (the progress line above the board carries the count); when solved it switches to `success` and says "All ten sums match every printed clue.".

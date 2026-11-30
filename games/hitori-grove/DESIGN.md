@@ -31,6 +31,7 @@ The screen keeps the icon's deep forest ground and mint text. The board is paper
 | `ring` | `#2D6A4F` | Ring around a kept square's digit |
 | `ink` | `#E6F2DF` | Headings, body text on the screen |
 | `ink_muted` | `#A8C6B0` | Captions, helper text |
+| `ink_disabled` | `#7A9784` | Disabled navigation text: dimmer than enabled, 4.8:1 on `bg` |
 | `accent` | `#A6E05A` | Primary button fill, selection glow, solved sweep |
 | `accent_ink` | `#0B1F16` | Text on accent |
 | `success` | `#7BD9A0` | Solved status text and celebration tile |
@@ -82,8 +83,8 @@ sentence; solved = status sentence plus celebration.
   - normal `accent` · hover `#B8E86E` · pressed `#8FC94A` · focus 3 px `focus` ring · disabled: `surface_alt` fill, `ink_muted` text.
   - Hitori has no number or tool pad: the board is the input, so before a solve no button is filled. This is a deliberate choice for this round, not an omission.
 - **Tonal button** (Undo, the one tonal action in the row): `paper_card` fill, 1 px `ink` border, `ink_board` text, radius 12, 54 px tall; hover lightens and pressed darkens the fill slightly · focus ring · disabled: `surface` fill with `ink_muted` border and text.
-- **Secondary button** (Restart, Hint): one compact outline row beside Undo: transparent fill, 2 px `ink` border, `ink` text, radius 12. hover and pressed add an 8 % and 16 % `ink` veil · focus ring · disabled border and text `ink_muted`.
-- **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy challenge on its own): quiet text style, no fill or border, `ink_muted` text, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, focus ring.
+- **Secondary button** (Hint, then Restart last): one compact outline row beside Undo, in the order Undo, Hint, Restart: transparent fill, 2 px `ink` border, `ink` text, radius 12. hover and pressed add an 8 % and 16 % `ink` veil · focus ring · disabled border and text `ink_muted`.
+- **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy challenge on its own): quiet text style, no fill or border, `ink_muted` text (disabled: `ink_disabled`, so an unavailable step reads dimmer), 54 px hit area, 8 % and 16 % `ink` veil on hover and press, focus ring.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink` text, 48 px high.
 - **Panels:** no raised cards on this screen; the board sits directly on `bg`, with a
   `surface` backing around the grid (radius 16, 1-step shadow `shade` at 40 %).

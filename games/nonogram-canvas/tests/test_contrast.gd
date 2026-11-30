@@ -35,6 +35,15 @@ func _run() -> void:
 		await process_frame
 	var low := Display.contrast_failures(scene, NORMAL, LARGE)
 	expect(low.is_empty(), "text contrast >= %.1f:1 (large %.1f:1); low: %s" % [NORMAL, LARGE, "; ".join(low)])
+	# Disabled controls are exempt from the text check above, but a disabled link must still be legible.
+	var dim_low: Array[String] = []
+	for node in scene.find_children("*", "BaseButton", true, false):
+		var button := node as BaseButton
+		if not button.is_visible_in_tree() or not button.disabled or button.text.strip_edges().is_empty():
+			continue
+		if Display.ratio(button.get_theme_color(&"font_disabled_color"), Display.background(button)) < 3.0:
+			dim_low.append(button.text)
+	expect(dim_low.is_empty(), "disabled buttons keep >= 3:1 text contrast; low: %s" % ", ".join(dim_low))
 	Display.set_high_contrast(true)
 	Display.apply(scene)
 	await process_frame

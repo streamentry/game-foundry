@@ -169,7 +169,7 @@ around the board stays cream paper, so the screen reads as a calm sheet with one
 | --- | --- | --- |
 | `bg` | `#FBF6E6` | Scene background (cream paper) |
 | `surface` | `#FFFDF6` | Status panel; outline button fill |
-| `surface_alt` | `#E9DDF5` | Reserved: no control uses it in the round-2 control hierarchy |
+| `surface_alt` | `#E9DDF5` | Undo fill: the one tonal button in the utility row |
 | `board` | `#3E026D` | The board plate behind the tiles (icon violet) |
 | `tile` | `#4B1487` | Empty and entered tiles |
 | `tile_selected` | `#5C2AA3` | The selected tile fill |
@@ -184,7 +184,7 @@ around the board stays cream paper, so the screen reads as a calm sheet with one
 | `success` | `#1E6B45` | "Complete." status text |
 | `error` | `#A3263A` | Conflict status text |
 | `focus` | `#FECB38` | 3 px focus ring on a tile (gold, on the violet board) |
-| `disabled_bg` | `#E2DAEA` | Disabled buttons (Next when locked, Undo with no history) |
+| `disabled_bg` | `#E2DAEA` | Reserved: no visible control uses it since round 4. Disabled keys and actions are quiet outlines (`ink_muted` 1 px border, `ink_muted` label) |
 | `disabled_ink` | `#5E4C7A` | Disabled button text |
 | `border` | `#B9A8D0` | 1 px control borders |
 
@@ -228,7 +228,7 @@ screen scrolls rather than shrinking type.
 
 - Base unit 4 px. Screen margins 17 px left/right, 21 px top, 22 px bottom.
 - Column separation 12 px; action row and keypad gaps 7–8 px; grid gutter 3 px.
-- Grid cells 71 × 71 px (4 × 4 board). Keypad buttons and action buttons are at least
+- Grid cells 71 × 71 px (4 × 4 board). Keypad keys are 48 px tall (down from 54) so the pad stays smaller than the board; action buttons are at least
   54 px tall, and full width of their column. **Minimum touch target 48 px**, met everywhere.
 - Layout tested at 414 × 896 (portrait). Vertical scroll is the overflow strategy; nothing
   overlaps or clips horizontally.
@@ -249,17 +249,17 @@ screen scrolls rather than shrinking type.
   tappable), same look in all states.
 - **Selected tile:** `tile_selected` fill, 3 px `trail` frame.
 - **Keypad (1 to the board's last number, 16/25/36) buttons: the one filled group.** `accent` fill,
-  `accent_ink` text, radius 10, at least 54 pt tall. A key whose number is already on the board is
+  `accent_ink` text, radius 10, 48 px tall. A key whose number is already on the board is
   disabled (`disabled_bg` fill, `ink_muted` text, accessibility text "N is already on the board."); keys keep
   their places, so the pad never jumps. Erase or Undo on the cell that holds the number frees it again.
-- **Secondary buttons (Undo, Erase, Restart, Hint), one 2 x 2 group (a single row fails the 30 % longer-text check on 390 pt):** outline, transparent-looking `surface`
+- **Utility group, one 2 x 2 grid in the order Undo, Erase / Hint, Restart** (Restart always last). Undo is the one tonal button (`surface_alt` fill, 1 px `ink` border, `ink` text). Erase, Hint and Restart are outlines of the same size (`surface` fill, 2 px `ink` border). Disabled: quiet outline (see `disabled_bg`). A single row fails the 30 % longer-text check on a 390 pt phone, so the four stay in a 2 x 2 grid.
   fill, 2 px `ink` border, `ink` text, radius 10. Disabled: `disabled_bg` fill with `ink_muted` text.
-- **Quiet navigation (Previous, Next puzzle, Today's board, Copy challenge):** no fill, no border,
-  `ink_muted` text (`ink` on hover, pressed and focus), at least 54 pt tall. Disabled as above.
-- **Help line (board 1 only):** the footnote explaining the diagonal rule and "No timer" shows only on the
-  first journey board (state level 0, not Today's board); every other board shows the rules once, in the intro line.
+- **Quiet navigation (Previous, Next puzzle, Today's board in one wrapping row; Copy challenge as its own text line):** no fill, no border,
+  `ink_muted` text (`ink` on hover, pressed and focus), at least 54 pt tall. Disabled: text only, `ink_muted` label (7.0:1 on `bg`), no fill.
+- **Help line (board 1 only):** the footnote "No timer or forced assistance." shows only on the
+  first journey board (state level 0, not Today's board). The rules are said once, in the intro line; the footnote does not repeat them.
 - **Button states:** normal, hover (fill +5 %, shadow +1), pressed (fill −8 %, no shadow),
-  focus (3 px `focus` ring), disabled (`disabled_bg`, `disabled_ink`, no shadow).
+  focus (3 px `focus` ring), disabled (quiet outline, `ink_muted` label, no fill, no shadow).
 - **Reduce-motion control:** `CheckButton` labelled "Reduce motion", 16 px, 48 px tall, below
   the navigation row.
 - **Panels / status banner:** the status line under the grid, 15 px. Text colour: `success`

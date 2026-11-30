@@ -21,6 +21,7 @@ const SURFACE = Color("#3B1450")
 const SURFACE_ALT = Color("#4D2366")
 const INK = Color("#F7EFDC")
 const INK_MUTED = Color("#C9B3DE")
+const INK_DISABLED = Color("#9A84B0")
 const ACCENT = Color("#FDD241")
 const ACCENT_HOVER = Color("#FFE68A")
 const ACCENT_PRESSED = Color("#E0B530")
@@ -128,6 +129,7 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
     var disabled := _box(Color.TRANSPARENT, INK_MUTED, 2)
     var text_color: Color = INK
     var hover_text: Color = INK
+    var disabled_text: Color = INK_MUTED
     if style == STYLE_TONAL:
         normal = _box(SURFACE_ALT, INK, 1)
         hover = _box(TONAL_HOVER, INK, 1)
@@ -144,6 +146,7 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
         pressed = _box(SURFACE_ALT, Color.TRANSPARENT, 0)
         disabled = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
         text_color = INK_MUTED
+        disabled_text = INK_DISABLED
         # Shrink to the label so the quiet links share one centred row.
         item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
         for box in [normal, hover, pressed, disabled]:
@@ -158,7 +161,7 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
     item.add_theme_color_override("font_hover_color", hover_text)
     item.add_theme_color_override("font_pressed_color", hover_text)
     item.add_theme_color_override("font_focus_color", hover_text)
-    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+    item.add_theme_color_override("font_disabled_color", disabled_text)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = ACCENT
@@ -236,12 +239,13 @@ func _build_ui() -> void:
         controls.add_child(side)
     column.add_child(controls)
     var actions := _row()
+    # Order: Undo (the one tonal button), Hint, then Restart last.
     undo_button = _button(tr("Undo"), _undo, STYLE_TONAL)
     actions.add_child(undo_button)
-    actions.add_child(_button(tr("Restart"), _restart))
     hint_button = _button(tr("Hint"), _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to draw one side.")
     actions.add_child(hint_button)
+    actions.add_child(_button(tr("Restart"), _restart))
     column.add_child(actions)
     # One quiet navigation row: Previous, Next loop, Today's board.
     var nav := HFlowContainer.new()

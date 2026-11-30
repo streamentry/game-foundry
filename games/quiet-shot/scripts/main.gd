@@ -256,9 +256,21 @@ func _segment(value: String, delta: float, turn: bool) -> Button:
     glyph.offset_bottom = 11.0
     button.add_child(glyph)
     glyph.draw.connect(_draw_glyph.bind(glyph, turn, delta))
+    # Keep the drawn arrow just left of the centred word, not pinned to the button edge.
+    button.resized.connect(_place_glyph.bind(button, glyph))
     aim_buttons.append(button)
     return button
 
+
+func _place_glyph(button: Button, glyph: Control) -> void:
+    var font: Font = button.get_theme_font("font")
+    var size_px: int = button.get_theme_font_size("font_size")
+    var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+    # Content area: 34 px left margin (room for the arrow), 6 px right margin.
+    var centre: float = (34.0 + button.size.x - 6.0) * 0.5
+    var right: float = maxf(32.0, centre - text_width * 0.5 - 10.0)
+    glyph.offset_left = right - 22.0
+    glyph.offset_right = right
 
 ## Rotate: a 160-degree arc with its arrowhead on the side the aim moves to.
 ## Nudge: a small chevron pointing the same way.

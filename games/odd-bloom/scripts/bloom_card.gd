@@ -1,7 +1,7 @@
 extends Button
 ## Botanical specimen-plate flower card. Original vector drawing, no textures or external
-## image assets. Each card is a herbarium plate: a cream ground, a hairline frame, a ground
-## line, and a thin-line flower. Differences are structural: petal count, petal shape
+## image assets. Each card is a herbarium plate: a cream ground, one hairline border (from the
+## game's card style), a ground line, and a thin-line flower. Differences are structural: petal count, petal shape
 ## (round or pointed), inner ring, leaf count, centre mark.
 
 ## Tokens from games/odd-bloom/DESIGN.md section 2 (petal, petal_pale, leaf olive, centre).
@@ -78,8 +78,7 @@ func _draw() -> void:
     var count: int = int(motif["petals"])
     var style: int = int(motif["style"])
 
-    # Hairline plate frame and the ground line the specimen stands on.
-    draw_rect(Rect2(Vector2(6.0, 6.0), size - Vector2(12.0, 12.0)), Color(INK, 0.22), false, 1.0)
+    # The ground line the specimen stands on (the tile's own border is the only frame).
     var ground_y: float = size.y * 0.86
     draw_line(Vector2(size.x * 0.28, ground_y), Vector2(size.x * 0.72, ground_y), Color(INK, 0.3), 1.0, true)
 

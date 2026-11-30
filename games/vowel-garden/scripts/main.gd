@@ -23,6 +23,8 @@ const ACCENT:Color=Color("#E9B449")
 const SUCCESS:Color=Color("#2F7A4E")
 const ERROR:Color=Color("#9B2F22")
 const FOCUS:Color=Color("#FFE08A")
+const ERROR_LIGHT:Color=Color("#FFC9BE")
+const TONAL:Color=Color("#D9EBD6")
 const GLOW:Color=Color(1.3,1.18,0.7)
 const COLUMN_W:int=382
 const TILE_MAX:int=50
@@ -37,16 +39,17 @@ var grid:HFlowContainer
 var tiles_by_char:Array=[]
 var holder:VBoxContainer
 var heading:Label
-var chapter_label:Label
-var milestone_label:Label
+var meta_label:Label
 var daily_button:Button
 var daily_label:Label
 var daily_mode:bool=false
 var journey:Dictionary={}
 var daily_state:Dictionary={}
 var feedback:Label
-var progress_label:Label
+var progress_text:String=""
+var message:String=""
 var preview:Label
+var rule_note:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
@@ -80,7 +83,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     shape.border_color=INK if focused else edge
     shape.set_border_width_all(6 if focused else edge_px)
     shape.set_corner_radius_all(11)
-    var raised:bool=background.a>0.0
+    var raised:bool=background.a>=1.0
     if raised:
         shape.shadow_size=3
         shape.shadow_color=Color(0.0,0.0,0.0,0.25)
@@ -124,21 +127,89 @@ func _style_well(item:Button,selected:bool)->void:
         item.add_theme_stylebox_override(mode,shape)
     item.add_theme_stylebox_override("focus",focus)
 
-func _button(value:String,action:Callable,primary:bool=false)->Button:
+func _sized(value:String,action:Callable)->Button:
     var item:=Button.new()
     item.text=value
     item.accessibility_name=tr(value)
     item.custom_minimum_size=Vector2(0,56)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",18)
-    _style(item,ACCENT if primary else SURFACE_ALT,INK if primary else SURFACE)
     item.pressed.connect(action)
     return item
 
-func _row()->HBoxContainer:
-    var row:=HBoxContainer.new()
-    row.add_theme_constant_override("separation",8)
-    return row
+## The one filled group: the A E I O U keypad (gold).
+func _button(value:String,action:Callable,primary:bool=false)->Button:
+    var item:=_sized(value,action)
+    _style(item,ACCENT if primary else SURFACE_ALT,INK if primary else SURFACE)
+    return item
+
+## Undo: the one tonal utility. A soft light fill, ink text, a 1 px cream edge, no shadow.
+func _tonal(value:String,action:Callable)->Button:
+    var item:=_sized(value,action)
+    _style(item,TONAL,INK,false,SURFACE,1)
+    _without_shadow(item)
+    return item
+
+## Erase, Hint, Restart: outline utilities. No fill, a 2 px cream edge, cream text.
+func _outline(value:String,action:Callable)->Button:
+    var item:=_sized(value,action)
+    _style(item,Color(0,0,0,0),SURFACE,false,SURFACE,2)
+    _fill_states(item,Color(SURFACE,0.12),Color(SURFACE,0.22))
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+    return item
+
+## Previous, Next, Today's board, Copy challenge: one quiet text row. No fill or edge.
+func _quiet(value:String,action:Callable)->Button:
+    var item:=_sized(value,action)
+    item.custom_minimum_size=Vector2(0,48)
+    _quiet_style(item)
+    return item
+
+## The text-only look; disabled text is INK_MUTED (5.1:1 on the ground), so it stays readable.
+func _quiet_style(item:Button)->void:
+    var fills:={"normal":Color(0,0,0,0),"hover":Color(SURFACE,0.12),"pressed":Color(SURFACE,0.22),"disabled":Color(0,0,0,0)}
+    for mode in fills:
+        var shape:=_box(fills[mode],Color(0,0,0,0),0)
+        shape.content_margin_left=12
+        shape.content_margin_right=12
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",_focus_box())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+        item.add_theme_color_override(mode,SURFACE)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
+## Next is filled gold only once the phrase is solved and there is a next board.
+func _set_next_primary(on:bool)->void:
+    if on:
+        _style(next_button,ACCENT,INK)
+    else:
+        _quiet_style(next_button)
+
+func _box(background:Color,edge:Color,edge_px:int)->StyleBoxFlat:
+    var shape:=StyleBoxFlat.new()
+    shape.bg_color=background
+    shape.border_color=edge
+    shape.set_border_width_all(edge_px)
+    shape.set_corner_radius_all(11)
+    return shape
+
+func _focus_box()->StyleBoxFlat:
+    var focus:=_box(Color.TRANSPARENT,FOCUS,3)
+    return focus
+
+func _fill_states(item:Button,hover_fill:Color,pressed_fill:Color)->void:
+    var normal:=item.get_theme_stylebox("normal") as StyleBoxFlat
+    for pair in [["hover",hover_fill],["pressed",pressed_fill]]:
+        var shape:=normal.duplicate() as StyleBoxFlat
+        shape.bg_color=pair[1]
+        item.add_theme_stylebox_override(pair[0],shape)
+
+func _without_shadow(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=item.get_theme_stylebox(mode).duplicate() as StyleBoxFlat
+        shape.shadow_size=0
+        shape.shadow_offset=Vector2.ZERO
+        item.add_theme_stylebox_override(mode,shape)
 
 ## Wraps a button row onto a second line when the text is too wide (Larger text, long translations).
 func _flow()->HFlowContainer:
@@ -173,10 +244,9 @@ func _build_ui()->void:
     column.add_child(_label(tr("%d original phrases have lost their vowels. Tap a blank, then supply A, E, I, O or U; use the topic as a clue.") % Factory.COUNT,16))
     heading=_label("",16)
     column.add_child(heading)
-    chapter_label=_label("",16,Color("#FFE08A"))
-    column.add_child(chapter_label)
-    milestone_label=_label("",16)
-    column.add_child(milestone_label)
+    # One muted meta line: the chapter, then the badge line (QA checklist A4 header).
+    meta_label=_label("",16,INK_MUTED)
+    column.add_child(meta_label)
     holder=VBoxContainer.new()
     holder.add_theme_constant_override("separation",7)
     holder.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -185,20 +255,9 @@ func _build_ui()->void:
     holder.add_child(grid)
     preview=_label("",16,INK_MUTED)
     column.add_child(preview)
-    progress_label=_label("",16)
-    column.add_child(progress_label)
-    var banner:=PanelContainer.new()
-    var banner_shape:=StyleBoxFlat.new()
-    banner_shape.bg_color=SURFACE
-    banner_shape.set_corner_radius_all(12)
-    banner_shape.content_margin_left=14
-    banner_shape.content_margin_right=14
-    banner_shape.content_margin_top=10
-    banner_shape.content_margin_bottom=10
-    banner.add_theme_stylebox_override("panel",banner_shape)
-    feedback=_label("",16,INK)
-    banner.add_child(feedback)
-    column.add_child(banner)
+    # Status under the board: one plain line, the count then a message only when there is one.
+    feedback=_label("",16)
+    column.add_child(feedback)
     var keypad:=GridContainer.new()
     keypad.columns=5
     keypad.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -210,15 +269,17 @@ func _build_ui()->void:
         key.add_theme_font_size_override("font_size",24)
         keypad.add_child(key)
     column.add_child(keypad)
-    column.add_child(_label("Every completed word must be a common English word. Any fill that passes this check is accepted.",16,INK_MUTED))
+    # Board 1 only: the acceptance rule, said once here (shown by _refresh on board 1).
+    rule_note=_label("Every completed word must be a common English word. Any fill that passes this check is accepted.",16,INK_MUTED)
+    column.add_child(rule_note)
     var actions:=_flow()
-    undo_button=_button("Undo",_undo)
+    undo_button=_tonal("Undo",_undo)
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase",_enter.bind(0)))
-    actions.add_child(_button("Restart",_restart))
-    hint_button=_button("Hint",_hint)
+    actions.add_child(_outline("Erase",_enter.bind(0)))
+    hint_button=_outline("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one vowel.")
     actions.add_child(hint_button)
+    actions.add_child(_outline("Restart",_restart))
     column.add_child(actions)
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
@@ -230,18 +291,21 @@ func _build_ui()->void:
         reduce_toggle.add_theme_color_override(mode,SURFACE)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    var navigation:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    var navigation:=_flow()
+    navigation.alignment=FlowContainer.ALIGNMENT_CENTER
+    prev_button=_quiet("Previous",_previous)
+    next_button=_quiet("Next",_next)
+    daily_button=_quiet("Today's board",_toggle_daily)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    navigation.add_child(daily_button)
     column.add_child(navigation)
-    daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    var extras:=_flow()
+    extras.add_child(_quiet("Copy challenge",_share))
+    column.add_child(extras)
 
 func _cell(label:String,size_px:int)->Button:
     var item:=Button.new()
@@ -313,7 +377,9 @@ func _set_entry(index:int,value:int)->void:
     var note:String=""
     if Rules.complete(level,state["entries"]):note=_record_solve()
     _refresh()
-    if note!="":feedback.text+=" "+note
+    if note!="":
+        message+=" "+note
+        _show_status()
     _play_entry(index,before,value)
 
 ## Records a solve for the open session. A journey solve may return a badge line.
@@ -382,16 +448,12 @@ func _hint()->void:
         var index:int=int(hint["cells"][0])
         _set_entry(index,int(hint["value"]))
         if not Rules.complete(level,state["entries"]):
-            feedback.text=str(hint["reveal_text"])
-            feedback.add_theme_color_override("font_color",INK)
-            feedback.add_theme_color_override("font_focus_color", INK)
-            feedback.add_theme_color_override("font_hover_pressed_color", INK)
+            _say(str(hint["reveal_text"]))
+            _status_colour(SURFACE)
         cells[index].grab_focus()
         return
-    feedback.text=str(hint["text"])
-    feedback.add_theme_color_override("font_color",INK)
-    feedback.add_theme_color_override("font_focus_color", INK)
-    feedback.add_theme_color_override("font_hover_pressed_color", INK)
+    _say(str(hint["text"]))
+    _status_colour(SURFACE)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)],0.08)
@@ -400,10 +462,23 @@ func _hint()->void:
 
 func _reject(index:int)->void:
     if index<cells.size():motion.shake(cells[index])
-    feedback.text=tr("That slot already has a vowel. Tap Erase, then choose another letter.")
-    feedback.add_theme_color_override("font_color",ERROR)
-    feedback.add_theme_color_override("font_focus_color", ERROR)
-    feedback.add_theme_color_override("font_hover_pressed_color", ERROR)
+    _say(tr("That slot already has a vowel. Tap Erase, then choose another letter."))
+    _status_colour(ERROR_LIGHT)
+
+## Sets the message part of the status line and redraws the line.
+func _say(text:String)->void:
+    message=text
+    _show_status()
+
+## The status line: the progress count, then the message when there is one.
+func _show_status()->void:
+    feedback.text=progress_text if message=="" else progress_text+"  •  "+message
+
+## Status text sits on the ground, so every colour here is light enough to pass 4.5:1 on it.
+func _status_colour(color:Color)->void:
+    feedback.add_theme_color_override("font_color",color)
+    feedback.add_theme_color_override("font_focus_color",color)
+    feedback.add_theme_color_override("font_hover_pressed_color",color)
 
 func _play_entry(index:int,before:Array,value:int)->void:
     var slot:Button=cells[index]
@@ -537,14 +612,9 @@ func _previous()->void:
     motion.slide_swap(holder,-1)
 
 func _refresh()->void:
-    if daily_mode:
-        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
-        chapter_label.text=""
-        chapter_label.visible=false
-    else:
-        heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
-        chapter_label.visible=true
+    # The board name is not repeated here: the topic already shows in the status line.
+    heading.text=tr("TODAY'S BOARD") if daily_mode else tr("PUZZLE %d OF %d")%[int(state["level"])+1,Factory.COUNT]
+    rule_note.visible=not daily_mode and int(state["level"])==0
     _refresh_daily_controls()
     var filled:int=0
     for value in state["entries"]:
@@ -562,21 +632,21 @@ func _refresh()->void:
             item.text=""
             item.accessibility_name=(tr("Blank %d, empty, selected") if i==selected else tr("Blank %d, empty"))%[i+1]
             _style_well(item,i==selected)
-    progress_label.text=tr("%d of %d blanks filled")%[filled,level["size"]]
-    feedback.text=Rules.status(level,state["entries"])
+    progress_text=tr("%d of %d blanks filled")%[filled,level["size"]]
+    message=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
     # The raw pattern ("M_LK W_TH CR__M") is never shown while unsolved; the full phrase appears once it is complete.
     preview.visible=solved
     preview.text=Rules.reveal(level,state["entries"]) if solved else ""
     var key:String=_hint_key()
     if solved and HintLog.used(key)>0:
-        feedback.text+=" "+HintLog.solved_note(key)
-    feedback.add_theme_color_override("font_color",INK)
-    feedback.add_theme_color_override("font_focus_color", INK)
-    feedback.add_theme_color_override("font_hover_pressed_color", INK)
+        message+=" "+HintLog.solved_note(key)
+    _show_status()
+    _status_colour(SURFACE)
     undo_button.disabled=history.is_empty()
     hint_button.disabled=solved
     next_button.disabled=daily_mode or not Progress.can_advance(state)
+    _set_next_primary(solved and not next_button.disabled)
     prev_button.disabled=daily_mode or int(state["level"])==0
 
 ## Today's board button, its status line and the badge line (QA checklist P2, P3, P4).
@@ -587,9 +657,10 @@ func _refresh_daily_controls()->void:
         if daily_mode else tr("Plays the same board as everyone today. Does not change your progress."))
     daily_label.text=Daily.status_text(Daily.today())
     var parts:Array[String]=[]
+    if not daily_mode:parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    milestone_label.text="  •  ".join(parts)
+    meta_label.text="  •  ".join(parts)
 
 ## The journey file is never written while today's board is open.
 func _save()->void:
@@ -605,7 +676,7 @@ func _share()->void:
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
-    feedback.text=tr("Challenge text prepared (clipboard permission may vary).")
+    _say(tr("Challenge text prepared (clipboard permission may vary)."))
 
 ## Board content on screen that is not UI text: the board's name, its topic and its phrase.
 func localization_exempt()->Array:

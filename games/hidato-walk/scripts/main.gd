@@ -146,8 +146,9 @@ func _box(background: Color, border: Color, border_width: int, radius: int, shad
     return box
 
 func _style_button(item: Button, background: Color, foreground: Color, border_width: int = 1,
-        disabled_bg: Color = Color(0, 0, 0, 0), disabled_fg: Color = Color(0, 0, 0, 0)) -> void:
-    var border: Color = BORDER if border_width <= 1 else INK
+        disabled_bg: Color = Color(0, 0, 0, 0), disabled_fg: Color = Color(0, 0, 0, 0),
+        edge: Color = Color(0, 0, 0, 0)) -> void:
+    var border: Color = edge if edge.a > 0.0 else (BORDER if border_width <= 1 else INK)
     var off_bg: Color = disabled_bg if disabled_bg.a > 0.0 else background
     var off_fg: Color = disabled_fg if disabled_fg.a > 0.0 else foreground
     item.add_theme_stylebox_override("normal", _box(background, border, border_width, 12, 2))
@@ -167,9 +168,10 @@ func _style_button(item: Button, background: Color, foreground: Color, border_wi
     item.add_theme_color_override("font_focus_color", foreground)
     item.add_theme_color_override("font_disabled_color", off_fg)
 
-## Control hierarchy: the number pad is the one filled group; Undo, Erase, Restart and Hint
-## are outlined secondary buttons; navigation and utility buttons are quiet text.
+## Control hierarchy: the number pad is the one filled group (keys still to place); Undo is the
+## one tonal button; Erase, Hint and Restart are outlines of the same size; navigation is quiet text.
 const STYLE_PRIMARY := "primary"
+const STYLE_TONAL := "tonal"
 const STYLE_SECONDARY := "secondary"
 const STYLE_NAV := "nav"
 
@@ -182,12 +184,24 @@ func _button(text_value: String, callback: Callable, style: String = STYLE_SECON
     button.add_theme_font_size_override("font_size", 17)
     if style == STYLE_PRIMARY:
         _style_button(button, ACCENT, ACCENT_INK, 1, DISABLED_BG, INK_MUTED)
+    elif style == STYLE_TONAL:
+        _style_button(button, SURFACE_ALT, INK, 1, DISABLED_BG, INK_MUTED, INK)
     elif style == STYLE_NAV:
         _style_button(button, Color(0, 0, 0, 0), INK_MUTED, 0, Color(0, 0, 0, 0), INK_MUTED)
     else:
         _style_button(button, SURFACE, INK, 2, DISABLED_BG, INK_MUTED)
+    # A disabled key or action keeps its place as a quiet outline: no fill, so it reads as
+    # unavailable by weight. Navigation has no outline to lose, so it keeps its text style.
+    if style != STYLE_NAV:
+        _quiet_disabled(button)
     button.pressed.connect(callback)
     return button
+
+## Disabled look for keys and actions: transparent, 1 px muted-ink outline, muted-ink label.
+func _quiet_disabled(button: Button) -> void:
+    var quiet := _box(Color(0, 0, 0, 0), INK_MUTED, 1, 12, 0)
+    button.add_theme_stylebox_override("disabled", quiet)
+    button.add_theme_color_override("font_disabled_color", INK_MUTED)
 
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
@@ -249,28 +263,32 @@ func _build_ui() -> void:
     pad.add_theme_constant_override("h_separation", 7)
     pad.add_theme_constant_override("v_separation", 7)
     column.add_child(pad)
-    # Four secondary buttons in a 2 x 2 group: a single row cannot hold them at Larger text on a 390 pt phone.
+    # Four utility buttons in a 2 x 2 group, in order Undo, Erase, Hint, Restart (Restart always last).
+    # A single row cannot hold them at Larger text on a 390 pt phone. Undo is the one tonal button.
     var actions := GridContainer.new()
     actions.columns = 2
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
-    undo_button = _button("Undo", _undo)
+    undo_button = _button("Undo", _undo, STYLE_TONAL)
     actions.add_child(undo_button)
     actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
-    var navigation := _row()
+    # Navigation: one quiet text row (Previous, Next puzzle, Today's board), wrapping at Larger text.
+    var navigation := HFlowContainer.new()
+    navigation.add_theme_constant_override("h_separation", 8)
+    navigation.add_theme_constant_override("v_separation", 4)
+    column.add_child(navigation)
     prev_button = _button("Previous", _previous, STYLE_NAV)
     next_button = _button("Next puzzle", _next, STYLE_NAV)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    navigation.add_child(prev_button)
+    navigation.add_child(next_button)
+    navigation.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
@@ -337,9 +355,12 @@ func _load_level() -> void:
         pad.remove_child(child)
         child.queue_free()
     for digit in range(1, total + 1):
-        pad.add_child(_button(str(digit), _enter.bind(digit), STYLE_PRIMARY))
+        var key := _button(str(digit), _enter.bind(digit), STYLE_PRIMARY)
+        # Compact keys: 48 px tall (the DESIGN touch minimum), not 54, so the pad stays smaller than the board.
+        key.custom_minimum_size.y = 48
+        pad.add_child(key)
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
-    footnote.text = tr("A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance.") % total
+    footnote.text = tr("No timer or forced assistance.")
     for index in range(total):
         _add_cell(index)
 

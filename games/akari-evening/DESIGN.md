@@ -63,7 +63,7 @@ Fallback Godot font; no custom font shipped.
 - **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
-- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Restart, Hint); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next, Today's board); Today's board's caption; Copy challenge; the privacy line.
+- **Layout order (top to bottom, one clear screen):** kicker and title; the rule paragraph (the only place the rules are stated); the heading "PUZZLE n OF 100 • name"; one muted meta line (chapter and badge goal, joined by "  •  "); the board; the progress line; the status line (blank when there is nothing to report: a conflict, a solve or a hint still show); the help line on journey board 1 only; the action row (Undo, Hint, Restart); the Reduce motion switch, then Sound and Vibration; the navigation row (Previous, Next, Today's board); Today's board's caption; Copy challenge; the privacy line.
 
 ## 5. Components
 
@@ -74,9 +74,9 @@ Fallback Godot font; no custom font shipped.
 - **Wall cell (fixed):** `wall` fill, `ink` number, disabled (not tappable), no focus ring.
 - **Primary button (Next, after a solve only):** `accent` fill, `accent_ink` label; normal, hover +6 % lighter, pressed −8 % darker with 1 px lower offset, focus 3 px `focus` ring, disabled `disabled_bg` with `ink_muted` label. Raised: `shadow_size` 3, `shadow_color` `ink` at 18 %. Akari has no input pad, so the only filled control is Next once the board is solved; before that Next is navigation and nothing on the screen is filled.
 - **Tonal button (Undo):** the one tonal action in the row: `tonal` fill, 1 px `paper` border, `ink` label, the same 54 px height as the others; hover lightens and pressed darkens the fill a little; disabled uses `disabled_bg` with `ink_muted` label; focus 3 px `focus` ring.
-- **Secondary button (Restart, Hint):** outline style in the same row as Undo: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Hint is the end of the row, not a fill.
+- **Secondary button (Hint, Restart):** outline style in the same row as Undo: transparent fill, 2 px `paper` border, `paper` label; hover and pressed add a 8 % and 16 % `paper` veil; disabled border and label `ink_muted`; focus 3 px `focus` ring. Restart ends the row, not a fill.
 - **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart; the row wraps rather than clipping at +30 % text; Copy challenge on its own):** quiet text style: no fill, no border, `ink_muted` label, 54 px tall hit area; hover and pressed add a faint veil; focus 3 px `focus` ring.
-- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed below the action row (Undo, Restart, Hint) and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
+- **Reduce-motion check row:** `CheckButton` labelled "Reduce motion", 48 px tall, `paper` label, placed below the action row (Undo, Hint, Restart) and above the Sound and Vibration switches. Its order is fixed: the switches follow it.
 - **Panels:** the status block is a `surface` panel with 12 px corners and `shadow_size` 2.
 - **Status banner:** a text line in the panel; `success` with ✓ when solved, `error` with ⚠ when a rule is violated, `ink` otherwise.
 
@@ -88,8 +88,8 @@ Fallback Godot font; no custom font shipped.
 - **Conflict:** a lamp that shines on another lamp gets a 3 px `ink` ring (a shape, so it is not colour alone) and is named "lamp, in conflict" for screen readers; the tapped square shakes; the status line names the conflict in text ("Two lamps see each other…"); no colour-only change.
 - **Completed group:** not used; Akari has no row or column completion rule.
 - **Hint:** the Hint button (disabled once solved) outlines one square with the 3 px accent border and writes the reason in the status line. It never places a lamp. Any move clears it. Two rules only: a numbered wall that needs every open neighbour that can still take a lamp (that square must hold a lamp), and a numbered wall already at its count (its other open neighbours must stay dark). Cross notes are ignored by the rules, so hints stay sound whatever the player noted. If neither rule applies, the status says so.
-- **Progress line:** "x of y white squares lit • n lamp(s)". Each cell's screen-reader name says its state: lamp, cross note, lit, empty, or wall needing n.
-- **Solved:** all white squares lit and no lamps see each other; the status reads "All white squares lit…" with ✓; one wave and a celebration burst.
+- **Progress line:** "x of y open squares lit • n lamp(s)". Each cell's screen-reader name says its state: lamp, cross note, lit, empty, or wall needing n.
+- **Solved:** all open squares lit and no lamps see each other; the status reads "All open squares lit…" with ✓; one wave and a celebration burst.
 
 ## 7. Motion system
 
@@ -161,11 +161,11 @@ Akari Evening gives an adult who likes a quiet logic puzzle one honest board wit
 read the board (walls with their numbers, lit squares, lamps already placed)
         |
         v
-decide: pick a white square that must hold a lamp, or one that must stay dark
+decide: pick an open square that must hold a lamp, or one that must stay dark
         |
         v
-act: tap a white square  ->  lamp (☀)  ->  cross note (×)  ->  blank
-     (Undo, Restart, Hint available at any time)
+act: tap an open square  ->  lamp (☀)  ->  cross note (×)  ->  blank
+     (Undo, Hint, Restart available at any time)
         |
         v
 feedback: the lamp pops and a gold glow sweeps the squares it newly lights;
@@ -194,7 +194,7 @@ One hundred authored boards, read from `scripts/level_factory.gd`. The generator
 | 19 | big5 | the first 5×5 board | 20, 21 |
 | 25 | touch | two numbered walls side by side | 26, 27 |
 | 31 | three | a numbered wall with 3 lamps around it | 32, 33 |
-| 37 | isolated | a white square boxed in by walls or the edge; its lamp is forced | 38, 39 |
+| 37 | isolated | an open square boxed in by walls or the edge; its lamp is forced | 38, 39 |
 | 41 | big6 | the first 6×6 board | 42, 43 |
 | 47 | four | a numbered wall with 4 lamps around it | 48, 49 |
 | 53 | corridor | a full row or column with no walls | 54, 55 |

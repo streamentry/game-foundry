@@ -24,3 +24,15 @@ reasons. Use ONE convention everywhere so reviewers do not flip-flop:
 
 ## Report back
 Per game: what changed (two or three sentences), which strings changed, tests and scans.
+
+## Round 4 addendum (applies to every game you touch)
+
+- **Undo is the one tonal button in every game**, pad games included. Every other utility
+  button (Hint, Erase, Restart, Redo) is an outline of the same size. Never two fill colours in
+  the utility row, never a full-width utility button.
+- **Order:** Undo, (Redo), (Erase), Hint, Restart — Restart always last, never next to Undo.
+- **Status under the board is plain text** (no filled card), one line: progress count, then a
+  message only when there is one.
+- **Disabled navigation** must stay legible: ≥ 3:1 contrast against its background (test it
+  with the same contrast helper the game's `tests/test_contrast.gd` uses, or compute it), and
+  look unavailable by weight or an outline-less, muted style, not by near-invisibility.

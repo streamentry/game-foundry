@@ -83,11 +83,12 @@ System face (no bundled fonts).
 - **Button weights.** One filled action at most; the board is the main action until a camp is solved.
   - **Primary** ("Next clearing", only once the camp is solved): accent fill, white text, 12 px radius, 4 px soft shadow
     that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`. Disabled falls back to the quiet style.
-  - **Outline** (Undo, Restart, Hint): `surface` fill, 2 px `ink` border, ink text, no shadow. Hover `surface_alt`, pressed `#E9BFA5`.
-  - **Quiet text** (Previous, Next before the solve, Today's board, Copy this challenge): no fill, no border, `ink_muted` text. Hover `surface_alt`, pressed `#E9BFA5`. Still 54 px tall.
+  - **Tonal** (Undo, the one utility with a fill): `surface_alt` `#F4DCCB` fill, 1 px `ink` border, ink text (8.61:1). Hover `#EFCDB8`, pressed `#E9BFA5`; disabled `#EADFD2` fill with 1 px `ink_muted` border.
+  - **Outline** (Hint, Restart; order Undo, Hint, Restart): `surface` fill, 2 px `ink` border, ink text, no shadow. Hover `surface_alt`, pressed `#E9BFA5`.
+  - **Quiet text** (Previous, Next before the solve and Today's board in one navigation row; Copy this challenge below it): no fill, no border, `ink_muted` text (5.71:1, disabled too). Hover `surface_alt`, pressed `#E9BFA5`. Still 54 px tall.
+- **Count checks:** a met column clue gets its check centred above its own number; a met row clue gets it in its top-right corner.
 - **Header:** kicker, title, rule paragraph, the clearing name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line shows on the first journey board only. The status line is empty while the board is neutral: the totals line above carries the tent count and the header carries the rule. Errors and the solve message appear in the status line in words.
-- **Reduce motion toggle** (`CheckButton`): 54 px tall, in the controls area under Undo and
-  Restart, ink text.
+- **Reduce motion toggle** (`CheckButton`): 54 px tall, under the action row (Undo, Hint, Restart), ink text.
 - **Focus** (all controls): 3 px accent ring drawn 3 px outside the control, no fill.
 - **Status banner**: one line under the totals; empty while the board is neutral, muted for an error or a hint, accent with "Camp complete."
   when solved.
@@ -190,8 +191,8 @@ A calm Tents & Trees clearing where every pine gets its own tent and you can che
   row and        square can    grass,        shows a check; line    no touching,     clearing
   column         hold a tent?) blank;        sweeps; conflict    pairing:         or
   counts)                      Undo,         shakes + text;      "Camp complete", Today's
-                               Restart,      Hint nudges,        burst, badge)    board)
-                               Hint)         then reveals)
+                               Hint,         Hint nudges,        burst, badge)    board)
+                               Restart)      then reveals)
 ```
 
 ## Level plan

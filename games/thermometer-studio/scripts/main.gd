@@ -51,8 +51,8 @@ var daily_button: Button
 var daily_label: Label
 var reduce_toggle: CheckButton
 
-## The status card's second line folds away when there is no message, so the card
-## never shows an empty line. Cheaper to check here than at every place that sets it.
+## The feedback line folds away when there is no message, so the status never shows an
+## empty line. Cheaper to check here than at every place that sets it.
 func _process(_delta: float) -> void:
     if feedback != null:
         var has_text: bool = feedback.text != ""
@@ -148,6 +148,28 @@ func _style_quiet(item: Button) -> void:
     item.add_theme_color_override("font_hover_color", Palette.HIGHLIGHT)
     item.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
 
+## Undo: the one tonal utility. A cream fill with dark ink reads as the heavier button, and
+## the cream outlines beside it stay light lines on the red field.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _tonal_box(Palette.SURFACE, Palette.INK))
+    item.add_theme_stylebox_override("hover", _tonal_box(Palette.SURFACE_ALT, Palette.INK))
+    item.add_theme_stylebox_override("pressed", _tonal_box(Palette.SURFACE_ALT, Palette.INK))
+    item.add_theme_stylebox_override("disabled", _tonal_box(Palette.SURFACE_ALT, Palette.INK_MUTED))
+    var ring := _focus_ring()
+    ring.border_color = Palette.INK
+    item.add_theme_stylebox_override("focus", ring)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, Palette.INK)
+    item.add_theme_color_override("font_disabled_color", Palette.INK_MUTED)
+
+func _tonal_box(fill: Color, border: Color) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.border_color = border
+    box.set_border_width_all(1)
+    box.set_corner_radius_all(12)
+    return box
+
 func _outline_box(border: Color) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = Color.TRANSPARENT
@@ -215,7 +237,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 11)
     column.add_child(_label("THERMOMETER STUDIO / CALM EXPERIMENTS", 16, Palette.ACCENT))
     column.add_child(_label("Fill from the bulb.", 29))
-    column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.", 16))
+    column.add_child(_label("Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid. A check marks a met line; a box, too much.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, Palette.HIGHLIGHT)   # one muted meta line: chapter and badge goal
@@ -236,41 +258,38 @@ func _build_ui() -> void:
     board_grid.add_theme_constant_override("v_separation", int(GAP))
     board.add_child(board_grid)
     board_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var card := PanelContainer.new()
-    var card_style := _box(Palette.SURFACE, 14)
-    card_style.set_content_margin_all(14)
-    card.add_theme_stylebox_override("panel", card_style)
-    column.add_child(card)
-    var card_column := VBoxContainer.new()
-    card_column.add_theme_constant_override("separation", 6)
-    card.add_child(card_column)
-    progress_label = _label("", 16, Palette.INK)
-    card_column.add_child(progress_label)
-    feedback = _label("", 16, Palette.INK)
-    card_column.add_child(feedback)
+    # The status is plain text on the field, not a card: the progress count, then one message line.
+    progress_label = _label("", 16)
+    column.add_child(progress_label)
+    feedback = _label("", 16)
+    column.add_child(feedback)
     help_label = _label("Tap a bulb or tip to fill. Tap again to empty.", 16)
     column.add_child(help_label)
-    # Legend for the counter marks, on every board (the marks appear on every board).
-    column.add_child(_label("A check marks a met line; a box marks too much liquid.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one thermometer.")
     actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
-    var navigation := _row()
+    # One quiet navigation row: Previous, Next studio and Today's board. A flow row, so at
+    # large text sizes an item wraps instead of pushing the column off screen.
+    var navigation := HFlowContainer.new()
+    navigation.alignment = FlowContainer.ALIGNMENT_CENTER
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous)
     _style_quiet(prev_button)
     next_button = _button("Next studio", _next)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
     _style_quiet(daily_button)
     daily_button.accessibility_description = tr(DAILY_HELP)
-    column.add_child(daily_button)
+    for item in [prev_button, next_button, daily_button]:
+        item.size_flags_horizontal = Control.SIZE_FILL
+        navigation.add_child(item)
+    column.add_child(navigation)
     daily_label = _label("", 16)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
@@ -419,9 +438,9 @@ func _hint() -> void:
         _set_entry(tube, int(hint["value"]))
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
-            feedback.add_theme_color_override("font_color", Palette.INK)
-            feedback.add_theme_color_override("font_focus_color", Palette.INK)
-            feedback.add_theme_color_override("font_hover_pressed_color", Palette.INK)
+            feedback.add_theme_color_override("font_color", Palette.TEXT_ON_BG)
+            feedback.add_theme_color_override("font_focus_color", Palette.TEXT_ON_BG)
+            feedback.add_theme_color_override("font_hover_pressed_color", Palette.TEXT_ON_BG)
         for id in _tube_cell_ids(tube):
             motion.pulse(cells[id], 0.08)
         cells[int(hint["cells"][0])].grab_focus()
@@ -436,9 +455,9 @@ func _hint() -> void:
             motion.pulse(cells[int(id)], 0.08)
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
-    feedback.add_theme_color_override("font_color", Palette.INK)
-    feedback.add_theme_color_override("font_focus_color", Palette.INK)
-    feedback.add_theme_color_override("font_hover_pressed_color", Palette.INK)
+    feedback.add_theme_color_override("font_color", Palette.TEXT_ON_BG)
+    feedback.add_theme_color_override("font_focus_color", Palette.TEXT_ON_BG)
+    feedback.add_theme_color_override("font_hover_pressed_color", Palette.TEXT_ON_BG)
 
 ## Solve bookkeeping. A journey board feeds the badges; Today's board feeds the streak.
 ## Runs after _refresh(), so it adds to the solve message and refreshes its labels.
@@ -608,11 +627,11 @@ func _refresh(animate: bool = true) -> void:
         if not note.is_empty():
             message += " " + note
     feedback.text = message
-    var color: Color = Palette.INK
+    var color: Color = Palette.TEXT_ON_BG
     if solved:
-        color = Palette.SUCCESS
+        color = Palette.SUCCESS_ON_BG
     elif Rules.over_target(level, state["entries"]):
-        color = Palette.ERROR
+        color = Palette.ERROR_ON_BG
     feedback.add_theme_color_override("font_color", color)
     feedback.add_theme_color_override("font_focus_color", color)
     feedback.add_theme_color_override("font_hover_pressed_color", color)

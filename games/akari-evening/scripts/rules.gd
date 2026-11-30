@@ -1,8 +1,8 @@
 extends RefCounted
-## Akari: lamps illuminate their own white square plus unobstructed
+## Akari: lamps illuminate their own open square plus unobstructed
 ## horizontal/vertical rays, walls stop light, no lamps may see each
 ## other, and each numbered wall needs exactly its adjacent lamp count.
-## Blank white squares and X notes may be left unmarked on success.
+## Blank open squares and X notes may be left unmarked on success.
 ## Boards are square; the size comes from level["size"] (4 to 7).
 
 const MIN_SIZE:int=3
@@ -109,7 +109,7 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return str(TranslationServer.translate("All white squares lit, and no lamps see each other."))
+    if complete(level,entries):return str(TranslationServer.translate("All open squares lit, and no lamps see each other."))
     if not no_collision(level,entries):return str(TranslationServer.translate("Two lamps see each other. Put a wall or move one lamp."))
     var n:int=size_of(level)
     var walls:Dictionary=wall_map(level)
@@ -196,7 +196,7 @@ static func hint(level:Dictionary,entries:Array)->Dictionary:
 ## Exhaustive backtracking solver. Every open cell is decided lamp or not-lamp
 ## in row-major order. Branches are pruned only when no solution can exist:
 ## a lamp that sees another lamp, a wall over its count, a wall that can no
-## longer reach its count, or a white cell whose every possible light is decided and dark.
+## longer reach its count, or an open cell whose every possible light is decided and dark.
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0
     var n:int=size_of(level)

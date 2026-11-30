@@ -27,9 +27,11 @@ Derived from `icon.png`: brown ground, wooden rails, cream letter tiles, gold fo
 | `error` | `#9E2A1B` | Reserved for invalid-input text; paired with text, never colour alone |
 | `focus` | `#FFE08A` ring on `bg`; `ink` ring on cream tiles; `surface` ring on gold and secondary buttons | 3 px keyboard focus ring |
 | `text_disabled` | `#A99177` | Disabled text and outline on the brown ground (cream at 45 % over `bg`); inactive controls are exempt from contrast |
+| `tonal` | `#E8D2A0` | Undo's soft accent-tint fill, the one tonal button, with `ink` text and a 1 px `surface` edge |
 
 **Contrast (computed, WCAG 2.x):**
 - `ink` on `surface` = 13.35:1
+- `ink` on `tonal` = 9.95:1
 - `ink_muted` on `surface` = 7.08:1
 - `accent_ink` on `accent` = 9.18:1 (hover `#F6C864` 10.53:1, pressed `#D9A23E` 7.24:1)
 - `error` on `surface` = 6.78:1
@@ -39,7 +41,7 @@ Derived from `icon.png`: brown ground, wooden rails, cream letter tiles, gold fo
 - `surface` on `frame` = 11.01:1
 - `focus` on `bg` = 7.02:1
 
-State is never colour-only. The changed letter is gold **and** carries a dark 2 px outline plus the caption line "The outlined gold letter is the one that changed." Solved is shown as the word "Solved!" in the status line. Empty slots are shown as `_` glyphs in outlined tiles.
+State is never colour-only. The changed letter is gold **and** carries a dark 2 px outline plus the caption line "The gold letter is the one that changed." Solved is shown as the word "Solved!" in the status line. Empty slots are shown as `_` glyphs in outlined tiles.
 
 ## 3. Typography scale
 
@@ -63,7 +65,7 @@ Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
 
 - Base unit 8 px. Page margins 20 px sides, 24 px top and bottom; column rhythm 13 px.
 - Ladder rows 10 px apart; tiles 6 px apart; ladder frame 14 px inner padding; 10 px wooden rails on left and right.
-- Choice grid 10 px gaps, two columns at 414 px width.
+- Word cards: one wrapping row with 10 px gaps, every card of the level shown.
 - Minimum touch target 48 px. Choice cards 64 px tall, buttons 58 px, toggle 48 px.
 - Tiles (64 × 68 px) are not tappable; they are visual readouts.
 - Layout reference width 414 × 896 (portrait). The screen scrolls vertically; no horizontal scroll.
@@ -73,21 +75,22 @@ Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
 - **Ladder tile:** cream `surface`, 12 px radius, 3 px shadow at 25 % black, bold letter 34 px in `ink`. Changed: `accent` fill, `accent_ink` 2 px outline and letter. Empty: `surface_alt`, 2 px `ink_muted` outline, `_` glyph.
 - **Ladder row:** caption (100 px wide column, 16 px bold, never wraps) then four tiles, so START, STEP n and GOAL never sit under the tiles. Reading order: START, STEP 1…n, then GOAL as the last row.
 - **Ladder frame:** `frame` fill, 16 px radius, `rail` 10 px left and right edges, 6 px shadow.
-- **Choice card (tile variant):** `surface` fill, 2 px `#C9B28A` edge, 64 px tall, 26 px bold word. States: normal `surface`, hover `#FBF3E0`→`surface_alt`, pressed `#E8D5AE`, disabled `#D8CBB0`, focus 3 px `ink` ring.
-- **The one filled group is the choice cards** (the input pad). No button is filled.
-- **Outline buttons (Undo, Restart, Hint):** transparent, 2 px `surface` outline, `surface` label, 14 px radius; hover `surface_alt` label; disabled `text_disabled` outline and label; focus 3 px `surface` ring. One compact row.
-- **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `surface` label on the ground; hover `surface_alt`; disabled `text_disabled`, which reads clearly unavailable; focus 3 px `surface` ring; at least 58 px tall.
+- **Word card (tile variant):** `surface` fill, 2 px `#C9B28A` edge, 64 px tall, 26 px bold word. Every word card of the level is shown, in one wrapping row, decoys included. States: normal `surface`, hover `#FBF3E0`→`surface_alt`, pressed `#E8D5AE`, used (already on the ladder) and disabled `#D8CBB0`, focus 3 px `ink` ring.
+- **The one filled group is the word cards** (the input pad). Next is the only other fill, and only after a solve.
+- **Tonal (Undo):** the one tonal button. `tonal` fill, `ink` label, 1 px `surface` edge, 58 px tall, 14 px radius; focus 3 px `ink` ring. One compact row, in this order: Undo, Hint, Restart.
+- **Outline buttons (Hint, Restart):** transparent, 2 px `surface` outline, `surface` label, 14 px radius; hover `surface_alt` label; disabled `text_disabled` outline and label; focus 3 px `surface` ring.
+- **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `surface` label on the ground; hover `surface_alt`; disabled `text_disabled` (3.0:1 on `bg`, the least that reads as unavailable); focus 3 px `surface` ring; at least 58 px tall. Next becomes the gold primary (`accent` fill, `accent_ink` label) only after a solve, when a next board exists.
 - **Help line (board 1 only):** "Tap a word card to take the next step." The rule sentence is said once, under the heading; the choices use no separate rule line.
 - **Header:** heading "CHALLENGE n OF N • name" then one muted meta line: chapter, badges and next goal, joined with "•".
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px min height, `surface` text.
-- **Status banner:** plain text line under the choices (16 px bold). Invalid input shakes the ladder and keeps the existing status text.
+- **Status line:** plain text under the choices (16 px bold), with no card. It shows a message only when there is one: a solve, a hint, or a card that cannot follow the word ("LOBE is not one letter from SORE." or "LOBE is already on the ladder.").
 
 ## 6. States
 
 - **Idle:** the next goal is shown as the GOAL row; START is cream; empty steps are outlined.
 - **Selected / pressed:** the tapped card dips to 92 % scale (press tier) before the rung is placed.
 - **Related / peer highlight:** the previous rung's letters are the reference for the gold change; no other highlight.
-- **Conflict / invalid:** a tap that is not a legal next word shakes the ladder frame; state is unchanged.
+- **Conflict / invalid:** a card that is not one letter from the current word shakes the ladder frame, shows the status message above, and leaves the state unchanged. A used card is disabled.
 - **Dead end:** "No legal continuation. Undo your last choice." in guidance text.
 - **Completed group:** each accepted rung is a completed group. It pops into place on acceptance.
 - **Solved:** every tile sweeps bottom to top in gold; the status line reads "Solved!"; celebration pieces burst once from the ladder centre.

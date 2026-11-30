@@ -61,6 +61,8 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - Side margin 18 px; bottom 26 px. Column scrolls on compact phones (414×896 checked).
 - Minimum touch target 48 px; all buttons are 54 px high, primary actions 60 px.
 - Board 320 px minimum height, full width.
+- **Reading order (414×896, first screen):** eyebrow, heading, one rule line, one meta line (level · chapter · badge goal), the journey strip, the board, the cut result, Move/Turn, **Cut shape** and Next (fully visible without scrolling), then the utility row, the status line, the daily line, the mode switch, Reduce motion, Sound and Vibration.
+- Above the board there are no mode tabs and no "new board" line: the header is one heading, one rule line, one meta line and the strip.
 
 ## 5. Components
 - **Board:** the `mat` ground with its fixed grain. The shape is a piece of cut paper (`shape`, outline 2.5 px `outline`) with a soft `shadow`; the two revealed parts each keep their own shadow as they part. The cut is a taut thread (see `cut`) with end dots of radius 6 px.
@@ -69,11 +71,11 @@ Floor: no text in the game is smaller than 16 px. Pairing: one family, four dist
 - **Controls row:** four equal 54 px buttons (Move −, Turn −, Turn +, Move +).
 - **Primary button (Cut shape):** fill `accent`, label `accent_ink`, radius 14, shadow 3 px at 18% `ink`, offset y 2.
   - normal: `accent` · hover: `accent_hover` · pressed: `accent_hover`, no shadow · focus: 3 px `focus` ring · disabled: `disabled` fill with `ink_muted` label.
-- **Secondary button:** fill `surface_alt`, label `ink`, same radius and shadow.
-  - hover: `surface_alt_hover` · pressed: same, no shadow · focus: ring · disabled: `disabled`.
-  - Levels shows Previous level, Retry shape and Share challenge is hidden; Practice and Daily show Retry shape and Share challenge.
+- **Utility row (outline):** Previous level, Hint, Share challenge, Retry shape. Each is an outline of one size: transparent fill, 2 px `ink` border, radius 14, `ink` label. Retry (the restart) is always last. hover: `surface_alt_hover` fill · focus: ring · disabled: no outline, label `ink_muted` (5.6:1 on `bg`), so it reads as unavailable by weight, not by near-invisibility.
+  - Levels shows Previous level and hides Share challenge; Practice and Daily hide Previous level and show Share challenge.
 - **Primary action in Levels:** Cut shape, then Next level (enabled only after a passing result).
-- **Mode toggle:** one inset track (`surface_alt` fill, 18 px radius, 4 px inset) holding three segments (Levels, Practice, Daily five). The active segment is a solid `accent` fill with `accent_ink` text; the others are flat on the track with `ink` text and a `surface_alt_hover` fill on hover. The fill difference shows the active mode without colour.
+- **Mode switch (quiet segmented row):** three text segments (Levels, Practice, Daily five) below the actions, no fill and no track, 48 px high. The active segment has a 2 px `ink` outline; the others have none. Hover: `surface_alt_hover` fill. The outline shows the active mode without colour.
+- **Daily line:** `Daily.status_text` in `ink_muted`, above the mode switch.
 - **Reduce motion toggle:** CheckButton, 48 px high, 16 px label, `ink`.
 - **Status banner:** 16 px `ink_muted` line under the board; `error` colour when the aim is invalid or a level is not yet passed.
 
@@ -270,8 +272,8 @@ Board 1 (score 3.00) ties with breather 9 (score 3.00) as the easiest boards, as
 ## Hints, daily board and badges
 
 - **Hints:** one Hint button. The first press nudges: it names the Move or Turn group to look at, and changes nothing on the board. A second press on the same unchanged line makes that one press (the reveal) through the normal Move or Turn handler; the opposite press reverses it. The per-shape hint count is kept on this device and shown in the solve message as "Solved with N hints" (never scored). Hints are free and unlimited. Logic is in `scripts/hints.gd`; counts and the nudge pairing are in `scripts/hint_log.gd`, keyed by level, round or Practice seed.
-- **Daily five:** the existing Daily mode (button "Daily five"). It uses five fixed shapes per UTC day, scores only the first cut of each round, and is blind (no retry). The day counts as solved once all five first attempts are scored; the shared forgiving streak (`scripts/daily.gd`, `Daily.record_solve`) then records it once per day, and a one-day gap does not break it. The label under the mode buttons shows `Daily.status_text`: "A new board is ready today." until the set is complete, then "Today's board is solved." with the streak when it is two days or more. Playing Daily never unlocks or changes the Levels position.
-- **Journey badges:** a passed Levels board calls `Milestones.record(str(level_index), Factory.COUNT)`, so the total is 200. The first pass of a board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Full Hundred at 100, Hundred and Fifty at 150, Two Hundred at 200, and Every Board at 200) adds its line to the solve message. The label under the level heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and level change.
+- **Daily five:** the existing Daily mode (button "Daily five"). It uses five fixed shapes per UTC day, scores only the first cut of each round, and is blind (no retry). The day counts as solved once all five first attempts are scored; the shared forgiving streak (`scripts/daily.gd`, `Daily.record_solve`) then records it once per day, and a one-day gap does not break it. The daily line above the mode switch shows `Daily.status_text`: "A new board is ready today." until the set is complete, then "Today's board is solved." with the streak when it is two days or more. Playing Daily never unlocks or changes the Levels position.
+- **Journey badges:** a passed Levels board calls `Milestones.record(str(level_index), Factory.COUNT)`, so the total is 200. The first pass of a board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Full Hundred at 100, Hundred and Fifty at 150, Two Hundred at 200, and Every Board at 200) adds its line to the solve message. The meta line above the board shows the level, the chapter and the badges earned with the next goal, joined by "  •  ", and refreshes on every solve and level change.
 
 ## Events
 
@@ -289,7 +291,7 @@ Good Eye collects no analytics: no network calls, no identifiers, no tracking. L
 ## Journey, first-pass feedback and best so far
 
 - **First-pass celebration:** the first pass of each Level celebrates once through `motion.celebrate` (reduced motion skips it), in addition to a near-perfect cut (within 1 point of an even split). Replays do not celebrate a pass. The Next button reads "Next: <level name>" and the status names the unlocked level (`Model.level_name`).
-- **Journey strip (Levels only):** the current chapter's 10 numbered cells from `Model.journey_marks`, below the chapter and badge lines. The cells share one row at 375 pt (each cell takes an equal share of the width, 36 pt high; the cells are not tappable, so they are not held to the 48 px touch target). Each cell is drawn by `scripts/journey_cell.gd`, not a text glyph: current = solid `accent` pill with `accent_ink` number; passed = outlined box with a drawn check badge (`ink` disc, white check); open = outlined box with the number; locked = bare number in `ink_muted`. Each cell's screen-reader name says its state ("Level N, done", "current", "open" or "locked"). Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
+- **Journey strip (Levels only):** the current chapter's 10 numbered cells from `Model.journey_marks`, below the meta line. The cells share one row at 375 pt (each cell takes an equal share of the width, 36 pt high; the cells are not tappable, so they are not held to the 48 px touch target). Each cell is drawn by `scripts/journey_cell.gd`, not a text glyph: current = solid `accent` pill with `accent_ink` number; passed = outlined box with a drawn check badge (`ink` disc, white check); open = outlined box with the number; locked = bare number in `ink_muted`. Each cell's screen-reader name says its state ("Level N, done", "current", "open" or "locked"). Built and restyled in `main.gd` (`_build_view()`, `_refresh_journey()`).
 - **Best so far:** after a cut on a Level, the detail line adds "Best so far: X points" from the player's own past cuts. It is not shown before the first cut on that Level.
 - **Daily five:** on completion, the status lists "Round N: A / B" entries (the two percentages of each round).
 - **Text size:** the only text-size setting is the shared "Larger text" switch in `scripts/display.gd` (x1.25, saved in `user://display.json`). The game has no separate larger-text toggle.

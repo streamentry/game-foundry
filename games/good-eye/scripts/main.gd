@@ -212,21 +212,41 @@ func _style_button(item: Button, primary: bool) -> void:
     item.add_theme_stylebox_override("focus", focus)
 
 
-## Mode tab: the active mode is a solid teal segment with white text; the others sit flat on the
-## track. The shape differs by fill as well as by colour, so the active tab reads in grayscale too.
-## Focus keeps the ring that _style_button set at creation.
+## Mode tab: quiet text with no fill. The active mode has a 2 px ink outline; the others have none.
+## The outline shows the active mode in grayscale too. Focus keeps the ring from _style_button.
 func _style_tab(item: Button, active: bool) -> void:
     var normal := StyleBoxFlat.new()
-    normal.bg_color = ACCENT if active else Color.TRANSPARENT
+    normal.bg_color = Color.TRANSPARENT
     normal.set_corner_radius_all(14)
+    if active:
+        normal.set_border_width_all(2)
+        normal.border_color = INK
     item.add_theme_stylebox_override("normal", normal)
     var hover: StyleBoxFlat = normal.duplicate()
-    hover.bg_color = ACCENT_HOVER if active else CREAM_HOVER
+    hover.bg_color = CREAM_HOVER
     item.add_theme_stylebox_override("hover", hover)
     item.add_theme_stylebox_override("pressed", hover)
-    var ink: Color = WHITE if active else INK
     for item_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-        item.add_theme_color_override(item_name, ink)
+        item.add_theme_color_override(item_name, INK)
+
+
+## Utility button: an outline of one size, 2 px ink border, transparent fill, ink text.
+## Disabled drops the outline and keeps the label in muted ink (contrast 5.6:1 on the paper).
+func _style_outline(item: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(14)
+    normal.set_border_width_all(2)
+    normal.border_color = INK
+    item.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = CREAM_HOVER
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", hover)
+    var disabled := StyleBoxFlat.new()
+    disabled.bg_color = Color.TRANSPARENT
+    disabled.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("disabled", disabled)
 
 
 func _row() -> HBoxContainer:
@@ -274,35 +294,16 @@ func _build_view() -> void:
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
-    # Mode switch: one inset track of three segments (see _style_tab), not three separate buttons.
-    var track := PanelContainer.new()
-    var track_style := StyleBoxFlat.new()
-    track_style.bg_color = CREAM
-    track_style.set_corner_radius_all(18)
-    track_style.content_margin_left = 4.0
-    track_style.content_margin_right = 4.0
-    track_style.content_margin_top = 4.0
-    track_style.content_margin_bottom = 4.0
-    track.add_theme_stylebox_override("panel", track_style)
-    column.add_child(track)
-    var modes := _wrap_row()
-    modes.add_theme_constant_override("h_separation", 4)
-    modes.add_theme_constant_override("v_separation", 4)
-    track.add_child(modes)
-    levels_button = _button("Levels", _switch_mode.bind("levels"))
-    practice_button = _button("Practice", _switch_mode.bind("practice"))
-    daily_button = _button("Daily five", _switch_mode.bind("daily"))
-    modes.add_child(levels_button)
-    modes.add_child(practice_button)
-    modes.add_child(daily_button)
-    daily_status_label = _label("", 16, MUTED)
-    column.add_child(daily_status_label)
-
+    # One meta line above the board: level, chapter and the next badge goal (see _refresh).
+    # chapter_label and journey_label keep their text for the checks, but are hidden: their
+    # content is merged into round_label.
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
     chapter_label = _label("", 16, MUTED)
+    chapter_label.visible = false
     column.add_child(chapter_label)
     journey_label = _label("", 16, MUTED)
+    journey_label.visible = false
     column.add_child(journey_label)
 
     # Journey strip: one numbered cell per level. Cells are created once; _refresh_journey() restyles them.
@@ -354,24 +355,35 @@ func _build_view() -> void:
     primary_actions.add_child(cut_button)
     primary_actions.add_child(next_button)
 
+    # Utility row: outline buttons of one size, Retry (the restart) always last.
     var secondary_actions := _wrap_row()
     column.add_child(secondary_actions)
     previous_button = _button("Previous level", _previous_level)
-    retry_button = _button("Retry shape", _retry_shape)
-    share_button = _button("Share challenge", _share_challenge)
-    secondary_actions.add_child(previous_button)
-    secondary_actions.add_child(retry_button)
-    secondary_actions.add_child(share_button)
-
-    var hint_row := _row()
-    column.add_child(hint_row)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.")
-    hint_row.add_child(hint_button)
+    share_button = _button("Share challenge", _share_challenge)
+    retry_button = _button("Retry shape", _retry_shape)
+    for item in [previous_button, hint_button, share_button, retry_button]:
+        _style_outline(item)
+        secondary_actions.add_child(item)
 
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
+
+    # Navigation: the daily line and the mode switch, quiet text below the actions.
+    daily_status_label = _label("", 16, MUTED, true)
+    column.add_child(daily_status_label)
+    var modes := _wrap_row()
+    modes.add_theme_constant_override("h_separation", 4)
+    modes.add_theme_constant_override("v_separation", 4)
+    column.add_child(modes)
+    levels_button = _button("Levels", _switch_mode.bind("levels"))
+    practice_button = _button("Practice", _switch_mode.bind("practice"))
+    daily_button = _button("Daily five", _switch_mode.bind("daily"))
+    for item in [levels_button, practice_button, daily_button]:
+        item.custom_minimum_size.y = 48
+        modes.add_child(item)
 
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
@@ -418,13 +430,17 @@ func _refresh() -> void:
     var daily: bool = state["mode"] == "daily"
     var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
+    # Journey levels only: Practice and Daily Five have no chapter.
+    var meta_parts: Array[String] = []
     if levels:
-        round_label.text = tr("LEVEL %d OF %d") % [state["level_index"] + 1, Factory.COUNT]
+        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
+        meta_parts.append(tr("LEVEL %d OF %d") % [state["level_index"] + 1, Factory.COUNT] + " · " + chapter_label.text)
     elif daily:
-        round_label.text = tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
-            state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
+        meta_parts.append(tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
+            state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]])
     else:
-        round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
+        meta_parts.append("PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE")
+    chapter_label.visible = false
 
     daily_status_label.text = Daily.status_text(state["daily_day"])
     var journey_parts: Array[String] = []
@@ -432,10 +448,10 @@ func _refresh() -> void:
         if not str(line).is_empty():
             journey_parts.append(str(line))
     journey_label.text = "  •  ".join(journey_parts)
-    # Journey levels only: Practice and Daily Five have no chapter.
-    chapter_label.visible = levels
-    if levels:
-        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
+    if not journey_parts.is_empty():
+        meta_parts.append(journey_label.text)
+    # One meta line: level, chapter and badge goal, merged into round_label.
+    round_label.text = "  •  ".join(meta_parts)
     _refresh_journey()
 
     _style_tab(levels_button, levels)

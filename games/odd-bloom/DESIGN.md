@@ -21,6 +21,7 @@ accents) so that the in-game world and the store icon read as one garden.
 | `bg` | `#FBF3E6` | Page background (cream, from icon tiles) |
 | `surface` | `#FFFDF8` | Flower tiles and raised panels |
 | `surface_alt` | `#F4E6D3` | Secondary buttons, disabled fill, progress band |
+| `bed` | `#F3E7D4` | Garden bed: the soft panel behind the flower grid (10 px inset, radius 16) |
 | `ink` | `#3A1B2B` | Headings, body text, bloom outlines (deep plum) |
 | `ink_muted` | `#6A4D5C` | Explanations, captions, disabled text |
 | `accent` | `#8A2F57` | Primary button, eyebrow label, focus ring (plum from icon field) |
@@ -64,7 +65,7 @@ System font (no bundled fonts; two-family limit respected).
 ## 4. Spacing and layout
 
 - Base unit 6 px; outer margin 18 px sides, 22 px top and bottom; vertical rhythm 12 px.
-- Order: eyebrow, title, one rules paragraph, heading, one muted meta line (chapter and badge goal on a journey board; badge goal alone on today's board), the grid, the count and status lines, the Hint and Try row, the navigation row (Previous, Next blooms, Today's board), the second quiet row (Practice, Copy this challenge), the daily line, Reduce motion, footer.
+- Order: eyebrow, title, one rules paragraph, heading, one muted meta line (chapter and badge goal on a journey board; badge goal alone on today's board), the grid on its garden bed, the count and status lines, the Hint and Try row, the navigation row (Previous, Next blooms, Today's board), the second quiet row (Practice, Copy this challenge), the daily line, Reduce motion. There is no footer: the rules are said once, in the paragraph under the title.
 - Grid gutter 7 px. Tiles fill the content width (the screen less 18 px margins), capped at 120 pt: about 120 pt for 3 columns and 89 pt for 4 on a 414 pt screen, 70 pt for 5 columns.
 - Corner radius: tiles 13 px, buttons 14 px.
 - Minimum touch target **48 px**; buttons 54 px tall; tiles at least 60 px.
@@ -73,10 +74,11 @@ System font (no bundled fonts; two-family limit respected).
 
 ## 5. Components
 
-- **Flower tile (`BloomCard`):** a herbarium specimen plate: `surface` card with a 1 px `#DDC8C6` hairline border and 13 px radius. Inside it, a 1 px `ink` hairline frame at 22 % sits 6 px in, and a ground line at 86 % height holds the stem. The flower is thin-line: petals and leaves are washed fills (gold petals in `petal` at 38 %, brick petals in `center` at 22 % for the pointed style, olive leaves in `leaf` at 22 %) with 1 px `ink` or `leaf` outlines; the centre is a `center` wash with a hairline edge. Petal count, inner ring, leaf count, petal shape (round or pointed with a midrib) and centre mark carry the difference.
+- **Flower tile (`BloomCard`):** a herbarium specimen plate: `surface` card with one 1 px `#DDC8C6` hairline border and 13 px radius (a single frame; there is no inner frame). A ground line at 86 % height holds the stem. The flower is thin-line: petals and leaves are washed fills (gold petals in `petal` at 38 %, brick petals in `center` at 22 % for the pointed style, olive leaves in `leaf` at 22 %) with 1 px `ink` or `leaf` outlines; the centre is a `center` wash with a hairline edge. Petal count, inner ring, leaf count, petal shape (round or pointed with a midrib) and centre mark carry the difference.
   Normal: as above. Hover: no change (touch-first). Pressed: uses the press motion. Focus:
   3 px `focus` ring, transparent fill. Disabled (tried or solved): fill stays `surface`, the
   tile is not tappable; a wrong tile keeps its cross.
+- **Garden bed:** the tiles sit on a `bed` panel (`BED_PAD` 10 px inside, radius 16), so the grid reads as one planting rather than six loose cards. The bed has no border.
 - **Primary group:** the flower grid is the primary group before a find. "Next blooms" is the one
   filled button, and only once it is enabled (after a find): `accent` fill, `accent_ink` text,
   14 px radius, soft shadow (`shadow_size` 4, `shadow_color` 20 % plum). Normal `accent`, hover
@@ -84,7 +86,8 @@ System font (no bundled fonts; two-family limit respected).
 - **Secondary (outline) buttons (Hint, Try this pattern again):** `surface` fill, 1 px `ink`
   outline, `ink` text, 14 px radius; hover `#F4E6D3`, pressed `#EBD6BE`; disabled `bg` fill with a
   1 px `ink_muted` outline and `ink_muted` text. The two sit side by side (equal halves) and wrap at Larger text.
-- **Quiet link rows (two rows, centred, shrink to their labels):** row one is Previous, Next blooms (before a find), Today's board; row two is Practice and Copy this challenge. Hover and focus use ink; nothing in the rows is filled or bordered. The Hint and Try row above them is the only outline group.
+- **Quiet link rows (centred, shrink to their labels):** the one navigation row is Previous, Next blooms (before a find), Today's board. Practice and Copy this challenge do not fit that row at 16 px on a 414 pt screen, so they form a second quiet extras row beneath it. Hover and focus use ink; nothing in the rows is filled or bordered. The Hint and Try row above them is the only outline group.
+- **Undo:** not in this game. A tapped flower locks, so there is nothing to step back to; Restart ("Try this pattern again") is the only reset and it is last in the outline row.
 - **Quiet buttons (Previous, Next blooms before a find, Today's board, Practice, Copy this challenge):**
   no fill, no border, `ink_muted` text (6.8:1 on `bg`), ink on hover and press, 54 px tall, focus ring.
 - **Reduce motion control:** a `CheckButton` labelled "Reduce motion", 54 px tall, `ink` text,
@@ -261,7 +264,7 @@ Largest gap between introductions: 12 (boards 43 to 55). Last introduction: boar
 
 ## Hints, daily board and badges
 
-- **Hints:** one Hint button. The first press on a board is a nudge, and changes nothing on the board. If a wrong flower is marked, it is pointed out first (once per board). Otherwise the nudge names the feature that differs and the half of the board that holds the odd flower. A second press on the unchanged board reveals the odd flower through the normal tap handler (`_choose`). Hints are free and unlimited; each reveal is counted per board key on this device and noted in the solve message ("Solved with 1 hint."). Logic: `scripts/hints.gd`; counts and nudge pairing: `scripts/hint_log.gd`.
+- **Hints:** one Hint button. The feature word reads "number of rings" (never "rings in the center"), so the sentences stay grammatical ("a different number of rings"). The first press on a board is a nudge, and changes nothing on the board. If a wrong flower is marked, it is pointed out first (once per board). Otherwise the nudge names the feature that differs and the half of the board that holds the odd flower. A second press on the unchanged board reveals the odd flower through the normal tap handler (`_choose`). Hints are free and unlimited; each reveal is counted per board key on this device. A board a hint solved says only "Solved with 1 hint." (or "Solved with N hints."); the tap count ("Found in N taps.") is shown only when no hint was used. Logic: `scripts/hints.gd`; counts and nudge pairing: `scripts/hint_log.gd`.
 - **Today's board:** the quiet button "Today's board" (54 pt tall, beside Practice) plays the board `Daily.index_for(Daily.today(), 200)` in a separate session. Entering it starts a fresh session copy and never changes the journey state, the saved round or the unlocks. While it is on screen the same button reads "Back to my boards" and returns to the journey level; Previous and Next are off. Its hints use the key `Daily.level_key(Daily.today())`. A solve calls `Daily.record_solve(Daily.today())`, refreshes the label and plays the normal solve celebration. The label under the button shows `Daily.status_text`: "A new board is ready today." until it is solved, then "Today's board is solved." (with the streak once it is 2 days or more). Today's board does not count as a journey board.
 - **Journey badges:** a journey board solved calls `Milestones.record(str(round), 200)`. The first solve of each board counts once. A new badge (First Ten at 10, Quarter Hundred at 25, Half Hundred at 50, Full Hundred at 100, Hundred and Fifty at 150, Two Hundred and Every Board at 200) is appended to the solve message. The line under the pattern heading shows the badges earned and the next goal, joined by "  •  ", and refreshes on every solve and board change.
 

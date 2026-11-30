@@ -16,7 +16,7 @@ const IDEA_NAMES := {
 	"big5": "a 5x5 board", # z4: not ui
 	"touch": "two numbered walls side by side", # z4: not ui
 	"three": "a numbered wall with 3 lamps around it", # z4: not ui
-	"isolated": "a white square boxed in by walls or the edge: its lamp is forced", # z4: not ui
+	"isolated": "an open square boxed in by walls or the edge: its lamp is forced", # z4: not ui
 	"big6": "a 6x6 board", # z4: not ui
 	"four": "a numbered wall with 4 lamps around it", # z4: not ui
 	"corridor": "a full row or column with no walls, so one lamp lights all of it", # z4: not ui

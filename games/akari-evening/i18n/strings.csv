@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 AKARI EVENING / LAMPS IN THE DARK,AKARI EVENING / LAMPS IN THE DARK
 Light every open square.,Light every open square.
-Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.,Place lamps to light every white square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.
+Place lamps to light every open square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.,Place lamps to light every open square. Light shines across and down until a wall stops it. No two lamps may shine on each other. A numbered wall needs exactly that many lamps next to it.
 Reduce motion,Reduce motion
 Undo,Undo
 Restart,Restart
@@ -42,7 +42,7 @@ Previous,Previous
 Next,Next
 Copy challenge,Copy challenge
 First press shows where to look. Press again to make that one step.,First press shows where to look. Press again to make that one step.
-Tap a white square: lamp → cross note → blank.,Tap a white square: lamp → cross note → blank.
+Tap an open square: lamp → cross note → blank.,Tap an open square: lamp → cross note → blank.
 "No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
@@ -53,7 +53,7 @@ cross note,cross note
 "lit, no lamp","lit, no lamp"
 "open, not lit","open, not lit"
 %d lamps placed  •  %d of %d open squares lit,%d lamps placed  •  %d of %d open squares lit
-"All white squares lit, and no lamps see each other.","All white squares lit, and no lamps see each other."
+"All open squares lit, and no lamps see each other.","All open squares lit, and no lamps see each other."
 Two lamps see each other. Put a wall or move one lamp.,Two lamps see each other. Put a wall or move one lamp.
 A numbered wall has more bulbs than allowed.,A numbered wall has more bulbs than allowed.
 "lamp in conflict","lamp, in conflict"

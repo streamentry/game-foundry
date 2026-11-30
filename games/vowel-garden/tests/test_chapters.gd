@@ -73,20 +73,20 @@ func _run() -> void:
 	await process_frame
 
 	var board_no: int = int(app.state["level"]) + 1
-	expect(app.chapter_label.visible, "chapter label is shown on a journey board")
-	expect(app.chapter_label.text == Chapters.line(board_no, count),
-		"chapter label shows the line for the journey board")
-	expect(app.chapter_label.get_theme_font_size("font_size") >= 16, "chapter label is at least 16 px")
+	expect(app.meta_label.visible, "meta line is shown on a journey board")
+	expect(app.meta_label.text.begins_with(Chapters.line(board_no, count)),
+		"meta line starts with the chapter line for the journey board")
+	expect(app.meta_label.get_theme_font_size("font_size") >= 16, "meta line is at least 16 px")
 
 	app.daily_button.pressed.emit()
 	await process_frame
-	expect(not app.chapter_label.visible or app.chapter_label.text.is_empty(),
-		"chapter label is hidden while Today's board is open")
+	expect(not app.meta_label.text.contains(Chapters.line(board_no, count)),
+		"chapter line is left out of the meta line while Today's board is open")
 
 	app.daily_button.pressed.emit()
 	await process_frame
-	expect(app.chapter_label.visible and app.chapter_label.text == Chapters.line(board_no, count),
-		"chapter label returns after Back to my boards")
+	expect(app.meta_label.text.begins_with(Chapters.line(board_no, count)),
+		"chapter line returns after Back to my boards")
 
 	# Solving board 10 finishes the first chapter and says so in the solve message.
 	Progress.set_level(app.state, 9)

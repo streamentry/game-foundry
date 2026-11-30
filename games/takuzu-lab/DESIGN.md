@@ -33,6 +33,7 @@ Derived from `icon.png` (slate field, cream tiles, coral and dark-slate tokens).
 | `success` | #2E6B57 | Solved status text (paired with the word "Complete") |
 | `error` | #A33A2C | Contradiction status text (paired with the word "Contradiction") |
 | `focus` | #EFEADF | 3 px focus ring on slate; 3 px `ink` ring on cream |
+| `nav_disabled` | #8A9BA8 | Disabled Previous / Next level text on `bg` (3.35 : 1) |
 
 Contrast (WCAG 2.x, computed):
 
@@ -80,10 +81,10 @@ Default Godot UI font (no bundled font yet), regular weight.
   - Value 0: open ring (`bg` stroke, 6 px), no digit.
   - normal: as above. hover: tile tint `#F7F3EA`. pressed: token scale 0.92 (motion `press`). focus: 3 px `ink` ring. disabled: n/a for editable cells.
 - **Clue cell (given):** tile `given_tile` with a 3 px `ink` tile border, the same token shapes inside. Always `disabled` (not focusable for input, still read by screen readers as "Fixed clue").
-- **Controls / action row:** `Undo`, `Redo`, `Hint`, `Restart` as secondary outline buttons: no fill at rest, a 2 px `bg_muted` outline, `ink_on_bg` label, 12 px radius, 48 px tall.
+- **Controls / action row (order Undo, Redo, Hint, Restart):** `Undo` is the one tonal button: `surface_alt` fill, 1 px `ink` border, `ink` label (10.17:1), 48 px tall, focus 3 px `ink` ring. `Redo`, `Hint` and `Restart` are secondary outline buttons: no fill at rest, a 2 px `bg_muted` outline, `ink_on_bg` label, 12 px radius, 48 px tall.
   - normal: 2 px `bg_muted` outline. hover: 2 px `ink_on_bg` outline. pressed: 3 px `ink_on_bg` outline. focus: 3 px `ink_on_bg` ring. disabled: 1 px outline at 50%, label `bg_muted`.
-- **Board selector (Today / Small board / Large board):** one segmented control. A 2 px `bg_muted` frame holds three equal segments with no fill. The current board has a solid 3 px `ink_on_bg` ring inside its segment and bold text, so the choice reads by shape and weight, not colour. Unselected segments have regular text.
-- **Navigation (Previous level / Next level):** quiet text row, no fill or border, `bg_muted` text (disabled at 50%).
+- **Board choice (Today / Small board / Large board):** one quiet text row, no frame and no fill. The current board is bold `ink_on_bg` text with a 3 px `ink_on_bg` underline bar; the others are regular `bg_muted` text (5.34:1). The bar and weight carry the choice, not colour.
+- **Navigation (Previous level / Next level):** quiet text row, no fill or border, `bg_muted` text. Disabled uses `nav_disabled` `#8A9BA8` (3.35:1 on `bg`, non-text 3:1 met), with no outline, so it reads as unavailable without near-invisibility.
 - **Board panel meta:** on today's board the date line ("Today's board · 30 Nov") is `ink_muted` meta text, not a headline. The chapter and badge goal share one `ink_muted` line below it (journey boards: chapter first).
 - **Help line:** the how-to-tap footnote (`bg_muted`) shows on the first journey board only.
 - **Primary:** the board tokens are the main action (no input pad), so no button is filled.
@@ -176,7 +177,7 @@ read the clues and the row or column  (fixed clues have a heavy ink tile border)
 decide: pick an empty square  --->  Hint names the rule that forces it
         |                           (no three in a row, or a line already half full)
         v
-act: tap cycles blank -> ring (0) -> disc (1) -> blank; Undo, Redo, Restart
+act: tap cycles blank -> ring (0) -> disc (1) -> blank; Undo, Redo, Hint, Restart
         |
         v
 feedback: the token pops; a broken rule shakes and reads "Contradiction";

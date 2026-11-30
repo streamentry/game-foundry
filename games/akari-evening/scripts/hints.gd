@@ -2,7 +2,7 @@ extends RefCounted
 ## Pure hint logic for Akari Evening (contract in hint_log.gd).
 ## Mistakes first: a lamp off the solution, or a cross note on a solution lamp.
 ## Otherwise, in order: a numbered wall whose remaining lamps are forced (the
-## open sides left equal the lamps it still needs), then a dark white square that
+## open sides left equal the lamps it still needs), then a dark open square that
 ## only one open square can light, then the first missing lamp in reading order.
 
 const Rules = preload("res://scripts/rules.gd")

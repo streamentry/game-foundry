@@ -39,6 +39,7 @@ tile with a serif numeral. Accent is the icon's moss, pushed lighter so the text
 | `focus` | `#3F5A17` | 3 px focus ring on every control |
 | `chevron_ok` | `#1B3A0C` | Inequality chevron edge when satisfied |
 | `chevron_open` | `#22380C` | Chevron outline while open (same as `moss_edge`) |
+| `quiet_disabled` | `#828468` | Disabled navigation text on `bg` (3.4:1); enabled navigation uses `ink_muted` |
 
 **Contrast (WCAG 2.x, computed):** `ink`/`surface` 13.67:1 · `ink`/`bg` 12.65:1 · `ink`/`surface_alt`
 10.63:1 · `accent_ink`/`accent` 7.82:1 · `error`/`surface` 6.29:1 · `success`/`bg` 6.67:1 ·
@@ -89,8 +90,8 @@ Font: system default. Text scales with the system setting; no fixed-height text 
 - **Digit keypad (1 2 3 4):** primary buttons, `accent` fill, `accent_ink` text, radius 12 px,
   `shadow_size` 4 px, `shadow_color` black 12%. Hover `#2E4410`; pressed `#243610`; focus ring 3 px
   `focus`; disabled `pale` fill with `ink_muted` text.
-- **Secondary buttons (Undo, Erase, Restart, Previous, Copy):** `pale` fill, `ink` text, radius 12 px,
-  same shadow. Hover `#D0DEB0`; pressed `#C4D49C`; disabled `surface_alt` with `ink_muted` text.
+- **Utility row (one row, in this order): Undo, Erase, Hint, Restart.** Undo is the one tonal button: `pale` fill, 1 px `ink` edge, `ink` text, hover `#D0DEB0`, pressed `#C4D49C`, disabled `surface_alt` fill with `ink_muted` text and edge. Erase, Hint and Restart are outlines of the same size: transparent fill, 2 px `ink` edge, `ink` text; hover adds the `pale` fill, pressed `#C4D49C`; disabled 2 px `ink_muted` edge and label. Restart is always last and never next to Undo.
+- **Navigation (Previous, Next, Today's board):** one quiet text row, 16 px apart, wrapping at larger text. No fill and no border; `ink_muted` text. Disabled uses `quiet_disabled` `#828468` (3.4:1 on `bg`) with no outline. Next takes the primary style only after a solve. "Copy this challenge" is quiet text on its own line; nothing under the board is a filled bar.
 - **Reduce motion switch:** a `CheckButton` labelled "Reduce motion", 48 px high, in the controls area.
 - **Status banner (feedback line):** 14 px text, no fill. Prefix text states the result: "contradicts"
   (error colour) or "satisfied" (success colour). Never colour alone.

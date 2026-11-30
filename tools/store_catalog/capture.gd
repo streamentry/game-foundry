@@ -8,6 +8,12 @@
 # the taps is removed after.
 extends SceneTree
 
+## Hint steps before shot 01. Single-decision games (one cut, one shot, one find)
+## would be solved by a hint, so they show the untouched board; picture games take
+## more steps so the picture starts to show.
+const HINT_STEPS := {"good-eye": 0, "odd-bloom": 0, "quiet-shot": 0,
+	"nonogram-canvas": 6, "loop-lantern": 5}
+
 var vp: SubViewport
 var out := ""
 
@@ -86,7 +92,8 @@ func _run() -> void:
 	var app: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	vp.add_child(app)
 	_hide_switches(app)
-	await _hint_steps(app, 2)
+	var slug := ProjectSettings.globalize_path("res://").trim_suffix("/").get_file()
+	await _hint_steps(app, int(HINT_STEPS.get(slug, 2)))
 	await _snap("01")
 	var w := float(logical.x)
 	var h := float(logical.y)

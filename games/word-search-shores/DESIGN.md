@@ -25,7 +25,7 @@ Palette taken from the app icon: a sea-teal ground, a sand-gold highlight capsul
 | `error` | `#FFB8A8` | Reserved for invalid-input text (paired with text, never colour alone) |
 | `focus` | `#A6E3EC` | Selection ring and keyboard focus (icon's wave aqua) |
 | `tonal` | `#1D6573` | Found word chips and Undo: the soft-filled tone (ink text 6.16 : 1; the gold check on it 4.25 : 1) |
-| `text_disabled` | `#7E9C9E` | Disabled text and outline on the teal ground (ink at 45 % over `bg`); inactive controls are exempt from contrast |
+| `text_disabled` | `#9DB8B9` | Disabled text and outline on the teal ground (4.1:1 on `bg`, legible but clearly quieter than active text) |
 
 **WCAG 2.x contrast (computed):**
 

@@ -26,6 +26,9 @@ const WHITE = Color("#FFFFFF")
 const GROUND = Color("#FDFBF3")
 const FOREST_BG = Color("#CCE0D1")
 const TENT_BG = Color("#F4DCCB")
+const TENT_HOVER = Color("#EFCDB8")
+const TENT_PRESSED = Color("#E9BFA5")
+const DISABLED = Color("#EADFD2")
 const WARNING = Color("#9A5244")
 const FOREST_PALE = Color("#78A489")
 const SHADOW = Color(0.153, 0.247, 0.216, 0.22)
@@ -135,6 +138,7 @@ func _focus_ring(radius: int) -> StyleBoxFlat:
 ## Button weights (DESIGN.md section 5): one filled primary action at most; outline for
 ## the tools; quiet text for navigation and sharing.
 const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
 const KIND_OUTLINE := "outline"
 const KIND_QUIET := "quiet"
 
@@ -160,6 +164,12 @@ func _restyle(item: Button, kind: String) -> void:
         item.add_theme_stylebox_override("hover", _raised(Color("#245341")))
         item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236")))
         item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
+    elif kind == KIND_TONAL:
+        # Undo: the one tonal utility, heavier than its outline neighbours in grayscale too.
+        item.add_theme_stylebox_override("normal", _box(TENT_BG, INK, 1))
+        item.add_theme_stylebox_override("hover", _box(TENT_HOVER, INK, 1))
+        item.add_theme_stylebox_override("pressed", _box(TENT_PRESSED, INK, 1))
+        item.add_theme_stylebox_override("disabled", _box(DISABLED, MUTED, 1))
     elif kind == KIND_OUTLINE:
         item.add_theme_stylebox_override("normal", _box(GROUND, INK, 2))
         item.add_theme_stylebox_override("hover", _box(TENT_BG, INK, 2))
@@ -246,12 +256,12 @@ func _build_ui() -> void:
     column.add_child(tap_help)
 
     var actions := _row()
-    undo_button = _button("Undo", _undo)
-    actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
+    undo_button = _button("Undo", _undo, KIND_TONAL)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one tent.")
+    actions.add_child(undo_button)
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
 
     reduce_toggle = CheckButton.new()
@@ -269,16 +279,20 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduce_toggle)
 
-    var navigation := _row()
+    # One quiet navigation row: Previous, Next clearing and Today's board. A flow row, so
+    # at large text sizes an item wraps instead of pushing the column off screen.
+    var navigation := HFlowContainer.new()
+    navigation.alignment = FlowContainer.ALIGNMENT_CENTER
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous, KIND_QUIET)
     next_button = _button("Next clearing", _next, KIND_QUIET)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
-
     daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    for item in [prev_button, next_button, daily_button]:
+        item.size_flags_horizontal = Control.SIZE_FILL
+        navigation.add_child(item)
+    column.add_child(navigation)
     daily_label = _text("", 16, MUTED)
     column.add_child(daily_label)
 
@@ -318,6 +332,7 @@ func _load_level() -> void:
     grid.add_child(_count_cell("", side, n >= 7))
     for c in range(n):
         var header: Label = _count_cell("", side)
+        header.set_meta("column", true)
         grid.add_child(header)
         top_counts.append(header)
     for r in range(n):
@@ -349,13 +364,17 @@ func _cell_box(bg: Color) -> StyleBoxFlat:
     return style
 
 
-## Draws a check in the corner of a met count, so met and unmet differ by shape
-## in grayscale (QA A2). The number itself is the target and nothing else.
+## Draws a check for a met count, so met and unmet differ by shape in grayscale (QA A2).
+## A column clue gets its check centred above its own number; a row clue gets it in its
+## top-right corner. The number itself is the target and nothing else.
 func _draw_count_check(item: Label) -> void:
     if not item.has_meta("met") or not bool(item.get_meta("met")):
         return
     var x: float = item.size.x - 5.0
     var y: float = 8.0
+    if item.has_meta("column"):
+        x = item.size.x * 0.5 + 0.5
+        y = 9.0
     var check: PackedVector2Array = PackedVector2Array([
         Vector2(x - 5.0, y), Vector2(x - 1.5, y + 3.5), Vector2(x + 4.0, y - 4.0)])
     item.draw_polyline(check, ACCENT, 2.2, true)

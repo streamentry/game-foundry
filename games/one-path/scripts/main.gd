@@ -48,7 +48,11 @@ var daily_button: Button
 var daily_label: Label
 var reduce_motion_toggle: CheckButton
 var node_buttons: Array = []
+var node_grid: GridContainer
+var dot_letters_toggle: Button
 var node_instructions: Label
+## Whether the A-H letter chips are shown under the board (remembered in settings).
+var show_dot_letters: bool = false
 var motion := Motion.new()
 ## The saved journey while a daily board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
@@ -63,7 +67,9 @@ func _ready() -> void:
     var share_level: int = _query_level()
     if share_level >= 0:
         Progress.set_level(state, share_level)
-    motion.reduced_motion = _load_settings()
+    var settings: Dictionary = _read_settings()
+    motion.reduced_motion = _setting_bool(settings, "reduced_motion")
+    show_dot_letters = _setting_bool(settings, "dot_letters")
     _build_ui()
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -242,13 +248,21 @@ func _build_ui() -> void:
     column.add_child(status_label)
 
     # The one board-1 help line: how to tap, and that a crossing is not a turn.
-    node_instructions = _label("Tap a dot or its letter. A crossing is never a turn unless there is a dot.", 16, MUTED)
+    node_instructions = _label("Tap a dot, or choose dots by letter below. A crossing is never a turn unless there is a dot.", 16, MUTED)
     column.add_child(node_instructions)
-    var node_grid := GridContainer.new()
+    # The letter chips duplicate tapping the board, so they sit behind one quiet toggle.
+    # They stay in the focus order (keyboard and switch access) once shown.
+    dot_letters_toggle = _button("Choose dots by letter", _on_dot_letters_pressed, KIND_QUIET)
+    dot_letters_toggle.toggle_mode = true
+    dot_letters_toggle.button_pressed = show_dot_letters
+    dot_letters_toggle.accessibility_description = tr("Shows or hides the letter buttons for dots A to H.")
+    column.add_child(dot_letters_toggle)
+    node_grid = GridContainer.new()
     node_grid.columns = 4
     node_grid.add_theme_constant_override("h_separation", 8)
     node_grid.add_theme_constant_override("v_separation", 8)
     node_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    node_grid.visible = show_dot_letters
     column.add_child(node_grid)
     for i in range(8):
         var label_name: String = char(65 + i)
@@ -485,27 +499,49 @@ func _celebrate() -> void:
     motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
 
 
-func _load_settings() -> bool:
+func _read_settings() -> Dictionary:
     if not FileAccess.file_exists(SETTINGS_PATH):
-        return false
+        return {}
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
     if file == null:
-        return false
+        return {}
     var parser := JSON.new()
     if parser.parse(file.get_as_text()) != OK or typeof(parser.data) != TYPE_DICTIONARY:
-        return false
-    var value: Variant = (parser.data as Dictionary).get("reduced_motion", false)
+        return {}
+    return parser.data
+
+
+func _load_settings() -> bool:
+    return _setting_bool(_read_settings(), "reduced_motion")
+
+
+func _setting_bool(settings: Dictionary, key: String) -> bool:
+    var value: Variant = settings.get(key, false)
     return typeof(value) == TYPE_BOOL and bool(value)
+
+
+## Writes every setting at once, so one switch never erases the other.
+func _save_settings() -> bool:
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+    if file == null:
+        return false
+    file.store_string(JSON.stringify({"reduced_motion": motion.reduced_motion, "dot_letters": show_dot_letters}))
+    file.close()
+    return true
 
 
 func _set_reduced_motion(on: bool) -> void:
     motion.reduced_motion = on
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-    if file == null:
+    if not _save_settings():
         push_warning("One Path reduce-motion setting could not be saved; it applies for this session.")
-        return
-    file.store_string(JSON.stringify({"reduced_motion": on}))
-    file.close()
+
+
+## The toggle's own state is the choice; its pressed signal carries no value.
+func _on_dot_letters_pressed() -> void:
+    show_dot_letters = dot_letters_toggle.button_pressed
+    node_grid.visible = show_dot_letters
+    if not _save_settings():
+        push_warning("One Path letter-button choice could not be saved; it applies for this session.")
 
 
 func _refresh(message: String = "", is_error: bool = false) -> void:
@@ -545,8 +581,9 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         status_label.text = message
         color = ERROR if is_error else MUTED
     elif state["path"].is_empty():
-        # A fresh board shows its own tip: each one introduces what is new on this board.
-        status_label.text = tr(str(graph["tip"]))
+        # A fresh board shows its own tip (later boards only): each one introduces what is new.
+        # Board 1 is covered by the help line above, so its tip stays hidden.
+        status_label.text = "" if first_board else tr(str(graph["tip"]))
     else:
         var options: Array = Rules.available(graph, state["path"])
         if options.is_empty():

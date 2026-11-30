@@ -43,6 +43,22 @@ func _run()->void:
     expect(int(app.state["entries"][0])==int(answer[0]),"first word card changes one letter")
     app._undo()
     expect(app.state["entries"]==before,"Undo removes last word")
+    # Every word card of the level is on screen, decoys included.
+    expect(app.choices.get_child_count()==board["words"].size(),"every word card of the level is shown")
+    var decoy:int=0
+    for i in range(board["words"].size()):
+        if not Rules.options(board,app.state["entries"]).has(i+1):
+            decoy=i+1
+            break
+    expect(decoy>0,"board 1 shows a card that is not a legal next word")
+    app.choice_buttons[decoy].pressed.emit()
+    expect(app.state["entries"]==before,"a decoy card leaves the ladder unchanged")
+    expect(app.status_label.text=="%s is not one letter from %s."%[str(board["words"][decoy-1]),str(board["start"])],
+        "a decoy card says why it cannot move: "+app.status_label.text)
+    app.choice_buttons[int(answer[0])].pressed.emit()
+    expect(int(app.state["entries"][0])==int(answer[0]),"a legal card still makes the move")
+    expect(app.choice_buttons[int(answer[0])].disabled,"a word already on the ladder is disabled")
+    app._undo()
     app._restart()
     for step in answer:
         app._choose(int(step))

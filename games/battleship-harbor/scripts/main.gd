@@ -23,7 +23,6 @@ const INK_MUTED: Color = Color("#3D5A73")
 const CHART: Color = Color("#0B2545")
 const ACCENT: Color = Color("#1F5F8B")
 const SECONDARY: Color = Color("#F2C879")
-const SHIP: Color = Color("#F0786F")
 const SOFT: Color = Color("#DCE8ED")
 const WHITE: Color = Color("#FFFFFF")
 const SUCCESS: Color = Color("#2E6F5E")
@@ -594,7 +593,7 @@ func _refresh_daily() -> void:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
-## Ship squares sit on the plain cell colour; the coral hull is drawn by cell_art.gd.
+## Ship squares sit on the plain cell colour; the navy hull is drawn by cell_art.gd.
 func _cell_colors(index: int, value: int) -> Array:
     if value == 2:
         return [SOFT, INK]
@@ -637,7 +636,7 @@ func _refresh() -> void:
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
         item.text = ""
-        marks[index].show_mark(value, _ship_links(index, n), SHIP, INK, INK_MUTED)
+        marks[index].show_mark(value, _ship_links(index, n), INK, INK_MUTED)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1], false, false, SECONDARY)
         if fixed:

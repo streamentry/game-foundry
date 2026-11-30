@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 THERMOMETER STUDIO / CALM EXPERIMENTS,THERMOMETER STUDIO / CALM EXPERIMENTS
 Fill from the bulb.,Fill from the bulb.
-"Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid.","Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid."
+"Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid. A check marks a met line; a box, too much.","Every glass tube is filled from its round bulb toward the tip, never the reverse. Match each row and column's amount of liquid. A check marks a met line; a box, too much."
 Undo,Undo
 Hint,Hint
 First press shows where to look. Press again to fill in one thermometer.,First press shows where to look. Press again to fill in one thermometer.
@@ -81,4 +81,3 @@ Midnight Ledger,Midnight Ledger
 Frost Works,Frost Works
 Winter Studio,Winter Studio
 Tap a bulb or tip to fill. Tap again to empty.,Tap a bulb or tip to fill. Tap again to empty.
-A check marks a met line; a box marks too much liquid.,A check marks a met line; a box marks too much liquid.

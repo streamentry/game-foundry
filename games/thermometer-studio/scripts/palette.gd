@@ -15,3 +15,6 @@ const ERROR := Color("#9B1C2C")
 const FOCUS := Color("#FFD27A")
 const TEXT_ON_BG := Color("#FBF4E4")
 const TEXT_DISABLED := Color("#AC7E7E")
+## Status text on the plain red field (plain text, no card): 8.55:1 and 8.67:1.
+const SUCCESS_ON_BG := Color("#BFE8D2")
+const ERROR_ON_BG := Color("#FFD6DE")

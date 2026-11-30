@@ -38,7 +38,9 @@ Graph of dots and connecting lines,Graph of dots and connecting lines
 Tap or drag along connected dots. For precise access use the named letter buttons underneath.,Tap or drag along connected dots. For precise access use the named letter buttons underneath.
 Dot %s,Dot %s
 Select dot %s,Select dot %s
-Tap a dot or its letter. A crossing is never a turn unless there is a dot.,Tap a dot or its letter. A crossing is never a turn unless there is a dot.
+"Tap a dot, or choose dots by letter below. A crossing is never a turn unless there is a dot.","Tap a dot, or choose dots by letter below. A crossing is never a turn unless there is a dot."
+Choose dots by letter,Choose dots by letter
+Shows or hides the letter buttons for dots A to H.,Shows or hides the letter buttons for dots A to H.
 Undo,Undo
 Hint,Hint
 "First press shows where to look next, or which line to check. Press again to draw one line.","First press shows where to look next, or which line to check. Press again to draw one line."

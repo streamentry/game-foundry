@@ -37,7 +37,6 @@ Join every pair.,Join every pair.
 "Join each pair of matching numbers with one path that moves up, down, left or right. Cover every square. Paths never split, cross themselves or share a square.","Join each pair of matching numbers with one path that moves up, down, left or right. Cover every square. Paths never split, cross themselves or share a square."
 Pen %d,Pen %d
 "Pen %d, selected","Pen %d, selected"
-Pen %d selected. Changes are reversible.,Pen %d selected. Changes are reversible.
 Undo,Undo
 Restart,Restart
 Hint,Hint

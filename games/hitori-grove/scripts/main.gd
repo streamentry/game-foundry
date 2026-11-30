@@ -27,6 +27,7 @@ const BLOCK_NUMERAL = Color("#86A08F")
 const RING = Color("#2D6A4F")
 const INK = Color("#E6F2DF")
 const INK_MUTED = Color("#A8C6B0")
+const INK_DISABLED = Color("#7A9784")
 const ACCENT = Color("#A6E05A")
 const ACCENT_INK = Color("#0B1F16")
 const SUCCESS = Color("#7BD9A0")
@@ -149,6 +150,8 @@ func _button(message: String, callback: Callable, primary: bool = false, quiet: 
         item.add_theme_stylebox_override("hover", _box(Color(INK, 0.08), 12))
         item.add_theme_stylebox_override("pressed", _box(Color(INK, 0.16), 12))
         _paint_text(item, INK_MUTED)
+        # Disabled navigation is dimmer than enabled (4.8:1 on the ground), so it reads as unavailable.
+        item.add_theme_color_override("font_disabled_color", INK_DISABLED)
     elif primary:
         item.add_theme_stylebox_override("normal", _box(ACCENT, 12))
         item.add_theme_stylebox_override("hover", _box(Color("#B8E86E"), 12))
@@ -255,14 +258,15 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _text("", 16)
     column.add_child(status_label)
+    # Utility row in the order Undo, Hint, Restart: Undo is the one tonal button, Restart always last.
     var buttons := _row()
     undo_button = _button("Undo", _undo)
     _style_tonal(undo_button)
     buttons.add_child(undo_button)
-    buttons.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to shade one square.")
     buttons.add_child(hint_button)
+    buttons.add_child(_button("Restart", _restart))
     column.add_child(buttons)
     # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
     var nav := HFlowContainer.new()
@@ -288,7 +292,7 @@ func _build_ui() -> void:
         reduce_motion_toggle.add_theme_color_override(mode, INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion_toggle)
-    column.add_child(_text("Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty.", 16, INK_MUTED))
+    column.add_child(_text(tr("No countdown, ads, or score penalty."), 16, INK_MUTED))
 
 ## A square's state is its shape, not only its colour: shaded = solid inked block with a
 ## knocked-back numeral and brushed strokes; kept = paper with a drawn ring; plain = paper.

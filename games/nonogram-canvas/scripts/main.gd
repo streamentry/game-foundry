@@ -28,6 +28,11 @@ const SUCCESS:Color=Color("#2F6B5A")
 const ERROR:Color=Color("#A32A2A")
 const FOCUS:Color=Color("#2B5F8C")
 const BORDER:Color=Color("#6F7A83")
+## Board tray (a card with depth) and the clue band behind row and column numbers.
+const TRAY:Color=Color("#E6DCC6")
+const CLUE_BAND:Color=Color("#D8CBAE")
+## Disabled quiet navigation: dimmer than the enabled link, still 3:1 on paper.
+const INK_DISABLED:Color=Color("#7A848D")
 const GLOW:Color=Color("#F7C9A6")
 
 var state:Dictionary={}
@@ -40,7 +45,6 @@ var heading:Label
 var chapter_label:Label
 var status_label:Label
 var help_label:Label
-var progress_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
@@ -174,8 +178,9 @@ func _quiet_style(item:Button)->void:
     for mode in ["normal","hover","pressed","disabled"]:
         item.add_theme_stylebox_override(mode,_frame(Color(0,0,0,0),Color(0,0,0,0),0))
     item.add_theme_stylebox_override("focus",_focus_ring())
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
         item.add_theme_color_override(mode,INK_MUTED)
+    item.add_theme_color_override("font_disabled_color",INK_DISABLED)
 
 ## One quiet navigation row: links shrink to their labels and share the row evenly.
 func _nav_item(item:Button)->void:
@@ -223,14 +228,23 @@ func _build_ui()->void:
     column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
+    # The board sits on a raised tray, so it reads as a board rather than a form.
+    var tray:=PanelContainer.new()
+    var tray_box:=_frame(TRAY,TRAY,0)
+    tray_box.shadow_color=Color(0.0,0.0,0.0,0.14)
+    tray_box.shadow_size=6
+    tray_box.shadow_offset=Vector2(0.0,3.0)
+    for kv in [["content_margin_left",10],["content_margin_right",10],["content_margin_top",10],["content_margin_bottom",10]]:
+        tray_box.set(kv[0],kv[1])
+    tray.add_theme_stylebox_override("panel",tray_box)
+    column.add_child(tray)
     var center:=CenterContainer.new()
-    column.add_child(center)
+    tray.add_child(center)
     grid=GridContainer.new()
     grid.add_theme_constant_override("h_separation",4)
     grid.add_theme_constant_override("v_separation",4)
     center.add_child(grid)
-    progress_label=_label("",16)
-    column.add_child(progress_label)
+    # One status line under the board: the clue count and squares marked, or a message.
     status_label=_label("",16)
     column.add_child(status_label)
     help_label=_label("Tap a square: filled → crossed empty → unknown.",16,INK_MUTED)
@@ -239,10 +253,10 @@ func _build_ui()->void:
     undo_button=_button("Undo",_undo)
     _tonal_style(undo_button)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one square.")
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart",_restart))
     for item in actions.get_children():
         if item!=undo_button:
             _outline_style(item)
@@ -307,7 +321,7 @@ func _bold_face()->Font:
         _clue_face=face
     return _clue_face
 
-## A clue is plain numbers on the board background: no tile, no border, bold ink.
+## A clue sits on the clue band: a subtle filled margin behind the row and column numbers, bold ink.
 func _new_clue(text_value:String,px:int,font:int)->Button:
     var button:=Button.new()
     button.text=text_value
@@ -316,7 +330,7 @@ func _new_clue(text_value:String,px:int,font:int)->Button:
     button.add_theme_font_size_override("font_size",font)
     button.add_theme_font_override("font",_bold_face())
     for mode in ["normal","hover","pressed","focus","disabled"]:
-        button.add_theme_stylebox_override(mode,_frame(Color(0,0,0,0),Color(0,0,0,0),0))
+        button.add_theme_stylebox_override(mode,_frame(CLUE_BAND,CLUE_BAND,0))
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
         button.add_theme_color_override(mode,INK)
     return button
@@ -351,7 +365,7 @@ func _load_level()->void:
             art.mouse_filter=Control.MOUSE_FILTER_IGNORE
             item.add_child(art)
             # Guides: every fifth line inside the grid only; the outer frame is not drawn.
-            art.configure([row>0 and row%5==0, col<n-1 and (col+1)%5==0, row<n-1 and (row+1)%5==0, col>0 and col%5==0], Color(BORDER,0.16), INK, INK_MUTED)
+            art.configure([row>0 and row%5==0, col<n-1 and (col+1)%5==0, row<n-1 and (row+1)%5==0, col>0 and col%5==0], Color(BORDER,0.16), INK, INK)
             arts.append(art)
             grid.add_child(item)
             cells.append(item)
@@ -539,7 +553,7 @@ func _refresh()->void:
         var background:Color=SURFACE
         var foreground:Color=INK
         if value==1:
-            background=ACCENT
+            background=INK   # a filled square is a solid ink fill; the fill is the mark
             foreground=WHITE
         if value>0:filled+=1
         item.text=""
@@ -548,9 +562,14 @@ func _refresh()->void:
         item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
         _style(item,background,foreground)
-    progress_label.text=tr("%d of %d squares marked")%[filled,int(level["size"])*int(level["size"])]
-    status_label.text=Rules.status(level,entries)
+        # Squares carry no outline: the tray and the fills separate them.
+        for mode in ["normal","hover","pressed","disabled"]:
+            (item.get_theme_stylebox(mode) as StyleBoxFlat).set_border_width_all(0)
     var solved:bool=Rules.complete(level,entries)
+    var squares_text:String=tr("%d of %d squares marked")%[filled,int(level["size"])*int(level["size"])]
+    status_label.text=Rules.status(level,entries)
+    if not solved:
+        status_label.text+="  •  "+squares_text
     if not solved:
         milestone_line=""
     var key:String=_hint_key()

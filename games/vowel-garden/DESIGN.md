@@ -25,12 +25,16 @@ Derived from the icon: forest green ground, cream letter tiles, warm gold vowel 
 | `accent` | `#E9B449` | Gold vowel tiles, primary button, selected ring |
 | `accent_ink` | `#1A4329` | Letters on gold |
 | `success` | `#2F7A4E` | Completed banner text and rule |
-| `error` | `#9B2F22` | Error text on the cream banner (never on green) |
+| `error` | `#9B2F22` | Error text on a cream surface (none in the current layout) |
+| `error_light` | `#FFC9BE` | Error text on `bg` (the status line sits on the green ground) |
+| `tonal` | `#D9EBD6` | Undo's soft fill (the one tonal button), with `ink` text |
+| `edge` | `#4F8A66` | Hairline edge on the gold keys and consonant tiles (decorative, not state) |
 | `focus` | `#FFE08A` | Keyboard focus ring on `bg` |
 
 **Contrast (WCAG 2.x):** `ink` on `surface` **10.1:1** · `accent_ink` on `accent` **5.9:1** ·
 `error` on `surface` **6.7:1** · `success` on `surface` **4.7:1** · `surface` on `bg` **6.3:1** ·
-`surface` on `surface_alt` **8.8:1** · `ink_muted` on `bg` **5.1:1** · `focus` on `bg` **5.4:1**.
+`surface` on `surface_alt` **8.8:1** · `ink_muted` on `bg` **5.1:1** · `focus` on `bg` **5.4:1** ·
+`error_light` on `bg` **4.8:1** · `ink` on `tonal` **8.9:1**.
 
 **State is never color-only.** A filled vowel changes letter and tile color together; an empty slot
 is a recessed well with no character; a selected slot has a 6 px border (cream on an empty well, ink on a
@@ -73,11 +77,22 @@ gold tile, against 3 px gold or 1 px edges) and "selected" in its accessible nam
 - **Space:** no tile.
 - **Keypad (A E I O U):** primary buttons, gold `accent` fill, `accent_ink` 24 px letters, 16 px
   radius. Hover/pressed/focus/disabled as above.
-- **Primary button (Next):** gold fill. **Secondary buttons (Undo, Erase, Restart, Previous, Copy
-  challenge):** `surface_alt` fill with `surface` text, 12 px radius, 1 px `#4F8A66` border.
+- **Keypad is the one filled group.** Gold `accent` keys (above).
+- **Utility row, in this order: Undo, Erase, Hint, Restart.** Undo is the one tonal button: `tonal`
+  fill, `ink` text, 1 px `surface` edge, no shadow. Erase, Hint and Restart are outlines: no fill, a 2 px
+  `surface` edge, `surface` text, 11 px radius; hover and pressed add a 12 % and 22 % `surface` wash.
+  Hint, once solved, is disabled with `ink_muted` text. All four are 56 px tall.
+- **Navigation: one quiet text row** (Previous, Next, Today's board), centred, 48 px tall. No fill, no
+  edge, `surface` text; disabled text is `ink_muted` (5.1:1). **Next turns gold (`accent`, `ink` text)
+  only after a solve**, when a next board exists. Copy challenge is a quiet text button in its own row.
 - **Reduce motion toggle:** `CheckButton`, `surface` text, 48 px high row, in the controls area.
-- **Status banner:** `surface` panel, 12 px radius, `ink` text 16 px; a completed phrase switches the
-  rule to `success`.
+- **Header:** the heading "PUZZLE n OF 120" (the board name is in the status line's topic, not repeated),
+  then one muted meta line: chapter, badges and next goal, joined with "  •  " (it wraps as a paragraph).
+- **Board 1 help line:** the acceptance rule under the keypad shows on board 1 only.
+- **Status line:** plain text under the board, no card: the progress count, then the message when there is
+  one ("The topic is ...", a hint, the error, "The phrase is complete."). Errors use `error_light`.
+- **Reduce motion toggle:** `CheckButton`, `surface` text, 48 px high row, in the controls area.
+- **Status line:** plain text, 16 px, `surface` on `bg` (`error_light` for a rejected entry); no panel.
 
 ## 6. States
 

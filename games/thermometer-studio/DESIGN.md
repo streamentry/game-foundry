@@ -15,17 +15,19 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#6B1D2B` | Screen background (deep red, the icon's field family) |
-| `surface` | `#FBF4E4` | Glass tube body, status card, secondary buttons (cream, icon thermometers) |
+| `surface` | `#FBF4E4` | Glass tube body, Undo (tonal) fill (cream, icon thermometers) |
 | `surface_alt` | `#F2E3C8` | Empty tube interior, secondary-button pressed state |
 | `ink` | `#3A0E18` | Text on cream and on pink; tube outline |
 | `ink_muted` | `#6B3F4A` | Secondary help text on cream only |
 | `accent` | `#F08CA0` | Mercury (liquid) fill, primary button (rose pink from the icon) |
 | `accent_ink` | `#3A0E18` | Text on primary button |
-| `success` | `#2E6B4F` | Solved heading on the cream status card |
-| `error` | `#9B1C2C` | Conflict message on the cream status card |
+| `success` | `#2E6B4F` | Solved status text on cream (tube and button colour; the status line uses `success_on_bg`) |
+| `error` | `#9B1C2C` | Conflict message on cream only (the status line uses `error_on_bg`) |
 | `focus` | `#FFD27A` | Keyboard focus ring (gold, reads on both red and cream) |
 | `text_on_bg` | `#FBF4E4` | Headings and counters on the red field |
 | `highlight` | `#FFD6DE` | Bulb glint, the muted meta line (chapter and badge goal) on the burgundy background, and hovered text buttons |
+| `success_on_bg` | `#BFE8D2` | Solved status line, plain text on `bg` (8.55 : 1) |
+| `error_on_bg` | `#FFD6DE` | Over-target status line, plain text on `bg` (8.67 : 1); same value as `highlight` |
 | `text_disabled` | `#AC7E7E` | Disabled text and outline on the red field (cream at 45 % over `bg`); inactive controls are exempt from contrast |
 
 **Contrast (WCAG 2.x, computed):**
@@ -67,7 +69,7 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 
 ## 5. Components
 
-**Screen order (top to bottom).** Kicker, title, one rule sentence, the experiment heading ("EXPERIMENT 1 OF 100 · Willow Flask"), one muted meta line (chapter, badge goal), the board, the status card (progress count, then the neutral note or the error/solved sentence), a single short help line on board 1 only, the outline row (Undo, Hint, Restart), the quiet navigation (Previous, Next), Today's board, Reduce motion with Sound and Vibration, and Copy this challenge. The fill rule is stated once, under the title; the status line never restates it.
+**Screen order (top to bottom).** Kicker, title, one rule sentence, the experiment heading ("EXPERIMENT 1 OF 100 · Willow Flask"), one muted meta line (chapter, badge goal), the board, the plain status lines (progress count, then the error or solved sentence; the message line folds away when empty), a single short help line on board 1 only, the action row (Undo, Hint, Restart), one quiet navigation row (Previous, Next, Today's board), Today's board, Reduce motion with Sound and Vibration, and Copy this challenge. The fill rule and the counter legend ("A check marks a met line; a box, too much.") are stated once, in the rule sentence under the title; the status line never restates them.
 
 **Board cell (hit area).** Transparent `Button`, 65 × 65 px. Normal, hover and pressed styles are all transparent so the drawn tube shows through. Focus: 3 px rounded `focus` ring, radius 10. Accessibility name: "Row, col, tube, bulb or tip, filled or empty".
 
@@ -78,13 +80,15 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 **Primary button ("Next studio", only after a solve).** The one filled action: fill `accent`, text `accent_ink`, radius 12.
 - normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring. It is filled only while the board is solved and Next is enabled; otherwise Next is quiet text.
 
-**Outline button (Undo, Hint, Restart).** Transparent fill, 2 px cream (`text_on_bg`) outline, cream text, radius 12, one compact row. Hover: `highlight` text and outline. Disabled: `text_disabled` outline and text. The cream outline is used instead of an `ink` outline because `ink` on the red field would be invisible.
+**Tonal button (Undo).** The one tonal utility: `surface` fill, 1 px `ink` border, `ink` text (15.26 : 1), radius 12. Hover `surface_alt`; focus 3 px `ink` ring; disabled `surface_alt` fill with a 1 px `ink_muted` border and `ink_muted` text.
 
-**Quiet navigation (Previous, Next, Today's board, Copy this challenge).** No fill, no border, cream text; hover `highlight`; disabled `text_disabled`, which reads clearly unavailable. Every one is at least 54 px tall. The brief's muted `ink` text is not used here: on the red field `ink` would fail contrast, so the muted state is `text_disabled`.
+**Outline button (Hint, Restart; order Undo, Hint, Restart).** Transparent fill, 2 px cream (`text_on_bg`) outline, cream text, radius 12, one compact row. Hover: `highlight` text and outline. Disabled: `text_disabled` outline and text. The cream outline is used instead of an `ink` outline because `ink` on the red field would be invisible.
 
-**Panels.** One cream status card holds the feedback sentence and progress line (radius 14, shadow size 4 px, `ink` text). The rest of the screen is flat `bg`.
+**Quiet navigation (Previous, Next, Today's board in one row; Copy this challenge below).** No fill, no border, cream text; hover `highlight`; disabled `text_disabled` (3.29 : 1 on `bg`, non-text 3:1 met), with no outline, so it reads as unavailable without near-invisibility. Every one is at least 54 px tall. The brief's muted `ink` text is not used here: on the red field `ink` would fail contrast, so the muted state is `text_disabled`.
 
-**Status banner.** Cream card, 16 px text. Conflict messages begin "Too much liquid in…" in `error`; solved begins "All thermometers…" in `success`.
+**Panels.** None behind the status. The progress line and the feedback sentence are plain cream text on the flat `bg`; the feedback line folds away when empty.
+
+**Status banner.** Plain text on `bg`, 16 px. Conflict messages begin "Too much liquid in…" in `error_on_bg`; solved begins "All thermometers…" in `success_on_bg`; neutral text is `text_on_bg`.
 
 ## 6. States
 
@@ -120,7 +124,7 @@ Game state always updates immediately; motion only follows. Input is never locke
 Reduced motion is a visible toggle, "Reduce motion", in the controls area, saved to `user://settings.json`.
 - Every motion call becomes instant: the final state is applied at once.
 - Mercury snaps to its new level with no rise.
-- Celebration pieces are not created; the solved state is conveyed by text and the status card.
+- Celebration pieces are not created; the solved state is conveyed by text and the status line.
 - No flashing at any setting. Nothing blinks or strobes; the photosensitivity guidance (WCAG 2.3.1) is met by design.
 
 ## 9. Haptics, accessibility, icon and screenshots
@@ -180,7 +184,7 @@ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next board
  bulbs,        fill next)    both; tap again      status line)    Next unlocks)
  tips)                       empties)
                  ^                                                  |
-                 |_________ Undo, Restart, Hint (nudge, then reveal) _|
+                 |_________ Undo, Hint, Restart (nudge, then reveal) _|
                  Today's board runs the same loop on the shared daily board.
 ```
 

@@ -19,6 +19,9 @@ const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from games/odd-bloom/DESIGN.md section 2.
 const PAPER = Color("#FBF3E6")
 const SURFACE = Color("#FFFDF8")
+## Garden bed: the soft panel behind the flower grid.
+const BED = Color("#F3E7D4")
+const BED_PAD: int = 10
 const INK = Color("#3A1B2B")
 const MUTED = Color("#6A4D5C")
 const ACCENT = Color("#8A2F57")
@@ -283,9 +286,18 @@ func _build_view() -> void:
     journey_label = _label("", 16, MUTED)
     column.add_child(journey_label)
 
+    # The flowers sit in a garden bed: one soft panel behind the grid.
+    var bed := PanelContainer.new()
+    var bed_box := StyleBoxFlat.new()
+    bed_box.bg_color = BED
+    bed_box.set_corner_radius_all(16)
+    for side in ["left", "right", "top", "bottom"]:
+        bed_box.set("content_margin_" + side, BED_PAD)
+    bed.add_theme_stylebox_override("panel", bed_box)
+    column.add_child(bed)
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    column.add_child(center)
+    bed.add_child(center)
 
     card_grid = GridContainer.new()
     card_grid.add_theme_constant_override("h_separation", 7)
@@ -360,7 +372,6 @@ func _build_view() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Petal shapes, number of petals, leaves and center marks can differ. The right answer is never based on color alone.", 16, MUTED))
 
 
 func _card_style(button: Button) -> void:
@@ -404,7 +415,7 @@ func _make_board() -> Dictionary:
 ## Card side for a board's column count: the grid fills the content width (the phone width less
 ## the 18 pt margins) with 7 pt gaps, capped at 120 pt so a 3-column board stays a calm size.
 func _card_side(columns: int) -> int:
-    var width: float = minf(get_viewport_rect().size.x, 480.0) - 36.0
+    var width: float = minf(get_viewport_rect().size.x, 480.0) - 36.0 - 2.0 * float(BED_PAD)
     return clampi(int((width - 7.0 * float(columns - 1)) / float(columns)), 60, 120)
 
 func _load_round(direction: int = 0) -> void:
@@ -445,7 +456,9 @@ func _choose(index: int) -> void:
     _save()
     if choice["correct"]:
         var found: int = play["tried"].size()
-        var message: String = (tr("Found in %d tap.") if found == 1 else tr("Found in %d taps.")) % found + _solve_note()
+        # A hint that found the flower is named once ("Solved with 1 hint."), not with the tap count.
+        var found_line: String = "" if HintLog.used(_play_key()) > 0 else (tr("Found in %d tap.") if found == 1 else tr("Found in %d taps.")) % found
+        var message: String = (found_line + _solve_note()).strip_edges()
         var milestone: String = _record_solve()
         if not milestone.is_empty():
             message += " " + milestone

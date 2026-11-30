@@ -57,7 +57,6 @@ var daily_label: Label
 var chapter_label: Label
 var status_label: Label
 var progress_label: Label
-var info_label: Label
 var how_label: Label
 var undo_button: Button
 var next_button: Button
@@ -152,6 +151,23 @@ func _outline(item: Button) -> void:
         box.set_corner_radius_all(RADIUS)
         item.add_theme_stylebox_override(mode, box)
 
+## Undo only: the one tonal button. Soft tint fill, 1 px ink edge, ink text, so it reads as the heavier one.
+func _tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = SOFT
+        if mode == "hover":
+            box.bg_color = SOFT.darkened(0.04)
+        elif mode == "pressed":
+            box.bg_color = SOFT.darkened(0.12)
+        box.border_color = BORDER if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(RADIUS)
+        item.add_theme_stylebox_override(mode, box)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
 ## Navigation and copy: no fill, no border, muted ink text (4.5:1 or better on the paper colour), 54 px tall.
 func _quiet(item: Button) -> void:
     for mode in ["normal", "hover", "pressed", "disabled"]:
@@ -228,32 +244,34 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 16, INK)
-    column.add_child(info_label)
     how_label = _label("Choose a pen, then tap squares to paint them.", 16, MUTED)
     column.add_child(how_label)
+    # One utility row: Undo (tonal), then Hint and Restart (outlines), Restart always last.
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to paint one square.")
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     for item in actions.get_children():
         _outline(item)
+    _tonal(undo_button)
     column.add_child(actions)
-    var nav := _row()
+    # One quiet flow row: Previous, Next and Today's board, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    nav.add_child(daily_button)
     for item in nav.get_children():
         _quiet(item)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    _quiet(daily_button)
-    column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
     reduce_check = CheckButton.new()
@@ -605,7 +623,8 @@ func _cell_style(item: Button, fill: Color, border: Color, border_width: int, ra
         item.add_theme_stylebox_override(mode, box)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
-    focus.border_color = SECONDARY
+    # The selection ring is a neutral ink ring, not a pen colour (Pen 2's orange read as the selected pen).
+    focus.border_color = INK
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(RADIUS)
     item.add_theme_stylebox_override("focus", focus)
@@ -699,7 +718,6 @@ func _refresh() -> void:
         _chip_style(chip, PEN_COLOURS[i], i + 1 == pen)
         chip.accessibility_name = (tr("Pen %d, selected") if i + 1 == pen else tr("Pen %d")) % (i + 1)
     progress_label.text = tr("%d of %d cells decided") % [filled, n * n]
-    info_label.text = tr("Pen %d selected. Changes are reversible.") % pen
     var solved: bool = Rules.complete(level, state["entries"])
     status_label.text = Rules.status(level, state["entries"])
     if solved:

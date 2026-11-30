@@ -66,7 +66,9 @@ GOAL,GOAL
 START,START
 STEP %d,STEP %d
 not filled yet,not filled yet
-%d of %d moves used. The outlined gold letter is the one that changed.,%d of %d moves used. The outlined gold letter is the one that changed.
+%d of %d moves used. The gold letter is the one that changed.,%d of %d moves used. The gold letter is the one that changed.
+%s is not one letter from %s.,%s is not one letter from %s.
+%s is already on the ladder.,%s is already on the ladder.
 No legal continuation. Undo your last choice.,No legal continuation. Undo your last choice.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 CHALLENGE %d OF %d  •  %s,CHALLENGE %d OF %d  •  %s
@@ -87,5 +89,4 @@ STEP %d is %s.,STEP %d is %s.
 No shown word keeps this ladder on course. Undo to find a route.,No shown word keeps this ladder on course. Undo to find a route.
 A complete word ladder. Every move changes one letter.,A complete word ladder. Every move changes one letter.
 "Use unique words, with one letter changed per move.","Use unique words, with one letter changed per move."
-Reach %s using only shown words.,Reach %s using only shown words.
 Tap a word card to take the next step.,Tap a word card to take the next step.

@@ -46,8 +46,8 @@ Previous,Previous
 Next,Next
 Copy challenge,Copy challenge
 "That slot already has a vowel. Tap Erase, then choose another letter.","That slot already has a vowel. Tap Erase, then choose another letter."
-TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
-PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+TODAY'S BOARD,TODAY'S BOARD
+PUZZLE %d OF %d,PUZZLE %d OF %d
 "Missing vowel %d, %s","Missing vowel %d, %s"
 "Missing vowel %d, %s, selected","Missing vowel %d, %s, selected"
 %d of %d blanks filled,%d of %d blanks filled

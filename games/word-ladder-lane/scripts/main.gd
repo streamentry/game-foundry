@@ -26,6 +26,7 @@ const ACCENT:Color=Color("#EDB94F")
 const ACCENT_INK:Color=Color("#2E1A0B")
 const SUCCESS:Color=Color("#2F6B2A")
 const TEXT_DISABLED:Color=Color("#A99177")
+const TONAL:Color=Color("#E8D2A0") # Undo's soft accent tint
 const TILE_SIZE:Vector2=Vector2(64,68)
 const CAPTION_WIDTH:float=100.0 # room for "STEP 10" at Larger text
 
@@ -43,7 +44,7 @@ var board_box:PanelContainer
 var shown_words:VBoxContainer
 var goal_tiles:Array=[]
 var ladder_rows:Array=[]
-var choices:GridContainer
+var choices:HFlowContainer
 var choice_buttons:Dictionary={}
 var reduce_toggle:CheckButton
 var heading:Label
@@ -102,6 +103,26 @@ func _style(item:Button,variant:String)->void:
             item.add_theme_stylebox_override(states[i],shape)
         focus.border_color=INK
         colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
+    elif variant=="tonal":
+        # Undo: the one tonal utility. A soft accent-tint fill, ink label, 1 px cream edge.
+        for mode in states:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=TONAL.darkened(0.08) if mode=="pressed" else TONAL
+            shape.set_corner_radius_all(14)
+            shape.set_border_width_all(1)
+            shape.border_color=SURFACE
+            item.add_theme_stylebox_override(mode,shape)
+        focus.border_color=INK
+        colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
+    elif variant=="primary":
+        # Next after a solve: the one gold fill, ink label.
+        for mode in states:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=ACCENT.darkened(0.08) if mode=="pressed" else ACCENT
+            shape.set_corner_radius_all(14)
+            item.add_theme_stylebox_override(mode,shape)
+        focus.border_color=SURFACE
+        colors={"font_color":ACCENT_INK,"font_hover_color":ACCENT_INK,"font_pressed_color":ACCENT_INK,"font_disabled_color":ACCENT_INK,"font_focus_color":ACCENT_INK}
     elif variant=="outline":
         # Secondary: transparent, 2 px cream outline, cream text on the brown ground.
         for mode in states:
@@ -137,7 +158,8 @@ func _button(message:String,callback:Callable,variant:String="outline")->Button:
 
 func _choice_button(word:String,index:int)->Button:
     var item:=_button(word,_choose.bind(index),"tile")
-    item.custom_minimum_size=Vector2(0,64)
+    item.custom_minimum_size=Vector2(96,64)   # equal cards in the wrapping row
+    item.size_flags_horizontal=Control.SIZE_FILL
     item.add_theme_font_size_override("font_size",26)
     item.add_theme_font_override("font",bold)
     return item
@@ -242,32 +264,37 @@ func _build_ui()->void:
     board_box.add_child(shown_words)
     guidance=_label("",16)
     column.add_child(guidance)
-    choices=GridContainer.new()
-    choices.columns=2
+    # Every word card of the level, in one wrapping row; only a legal card makes a move.
+    choices=HFlowContainer.new()
     choices.add_theme_constant_override("h_separation",10)
     choices.add_theme_constant_override("v_separation",10)
+    choices.alignment=FlowContainer.ALIGNMENT_CENTER
     column.add_child(choices)
     status_label=_label("",16,SURFACE,true)
     column.add_child(status_label)
     help_label=_label("Tap a word card to take the next step.",16,SURFACE_ALT)
     column.add_child(help_label)
     var commands:=_row()
-    undo_button=_button("Undo",_undo)
+    undo_button=_button("Undo",_undo,"tonal")
     commands.add_child(undo_button)
-    commands.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one step.")
     commands.add_child(hint_button)
+    commands.add_child(_button("Restart",_restart))
     column.add_child(commands)
-    var nav:=_row()
+    # One quiet text row: Previous, Next, Today's board. It wraps at Larger text or long translations.
+    var nav:=HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation",16)
+    nav.add_theme_constant_override("v_separation",8)
+    nav.alignment=FlowContainer.ALIGNMENT_CENTER
     prev_button=_button("Previous",_previous,"quiet")
     next_button=_button("Next",_next,"quiet")
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
     daily_button=_button("Today's board",_toggle_daily,"quiet")
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    for item in [prev_button,next_button,daily_button]:
+        item.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+        nav.add_child(item)
+    column.add_child(nav)
     daily_label=_label("",16,SURFACE_ALT)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share,"quiet"))
@@ -325,7 +352,7 @@ func _choose(index:int)->void:
     var position:int=state["entries"].find(0)
     if position<0:return
     if not Rules.options(level,state["entries"]).has(index):
-        motion.shake(board_box)
+        _decline(index)
         return
     if choice_buttons.has(index):motion.press(choice_buttons[index])
     var was_solved:bool=Rules.complete(level,state["entries"])
@@ -341,6 +368,28 @@ func _choose(index:int)->void:
     _refresh()
     _pop_row(position)
     if Rules.complete(level,state["entries"]):_celebrate()
+
+## A card that cannot follow the current word: no move, a calm note, and the board shakes.
+func _decline(index:int)->void:
+    motion.shake(board_box)
+    var word:String=str(level["words"][index-1])
+    if _used(index):
+        status_label.text=tr("%s is already on the ladder.")%word
+    else:
+        status_label.text=tr("%s is not one letter from %s.")%[word,_current_word()]
+
+func _used(index:int)->bool:
+    for v in state["entries"]:
+        if int(v)==index:return true
+    return false
+
+## The word the ladder has reached: the last filled step, or START.
+func _current_word()->String:
+    var word:String=str(level["start"])
+    for v in state["entries"]:
+        if int(v)==0:break
+        word=str(level["words"][int(v)-1])
+    return word
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
@@ -486,13 +535,15 @@ func _refresh()->void:
             ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
     # Reading order: START, the steps, then GOAL as the last row.
     goal_tiles=_word_row("GOAL",str(level["goal"]),"",false)
-    guidance.text=tr("%d of %d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
+    guidance.text=tr("%d of %d moves used. The gold letter is the one that changed.")%[filled,int(level["moves"])]
     var allowed:Array=Rules.options(level,state["entries"])
-    for id in allowed:
-        var label:String=str(level["words"][int(id)-1])
-        var button:Button=_choice_button(label,int(id))
+    var moves_left:bool=state["entries"].has(0)
+    for i in range(level["words"].size()):
+        var id:int=i+1
+        var button:Button=_choice_button(str(level["words"][i]),id)
+        button.disabled=not moves_left or _used(id)
         choices.add_child(button)
-        choice_buttons[int(id)]=button
+        choice_buttons[id]=button
     if allowed.is_empty() and not Rules.complete(level,state["entries"]):
         guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
@@ -504,6 +555,7 @@ func _refresh()->void:
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    _style(next_button,"primary" if solved and not next_button.disabled else "quiet")
     prev_button.disabled=_in_daily() or int(state["level"])==0
     undo_button.disabled=history.is_empty()
 

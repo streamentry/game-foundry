@@ -6,7 +6,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 
 **Three adjectives:** nautical · exact · unhurried.
 
-**Signature interaction:** the chart. Ship marks sit on a navy grid that mirrors the app icon's chart. Placing a ship pops its coral hull; completing a row or column sweeps a soft mint wave across that line and its counter; solving the chart sends a short, restrained burst of harbor-coloured tiles from the board's centre.
+**Signature interaction:** the chart. Ship marks sit on a navy grid that mirrors the app icon's chart. Placing a ship pops its navy hull; completing a row or column sweeps a soft mint wave across that line and its counter; solving the chart sends a short, restrained burst of harbor-coloured tiles from the board's centre.
 
 ## 2. Color tokens
 
@@ -16,12 +16,11 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `surface` | `#FFFFFF` | Empty editable square, cards |
 | `surface_alt` | `#DCE8ED` | Water note square, disabled water given |
 | `chart` | `#0B2545` | Chart frame and grid gaps (same navy as icon background) |
-| `ink` | `#0B2545` | Body text, headings, numbered clues on `bg` |
+| `ink` | `#0B2545` | Body text, headings, numbered clues on `bg`; ship hull (solid, no deck line) |
 | `ink_muted` | `#3D5A73` | Captions, helper copy |
 | `clue` | `#EEF4F6` | Row and column totals drawn on `chart` |
 | `accent` | `#1F5F8B` | Primary buttons (white label), progress eyebrow |
 | `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `ship` | `#F0786F` | Ship hull drawn across its squares (coral from the icon); deck line is `ink` |
 | `success` | `#2E6F5E` | Solved banner text |
 | `error` | `#B3372F` | Rule-violation text |
 | `focus` | `#0B2545` | 3 px focus ring on controls over `bg` |
@@ -37,7 +36,6 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `ink` on `bg` | 13.85:1 | AAA |
 | `ink` on `surface_alt` | 12.32:1 | AAA |
 | `accent_ink` on `accent` | 6.84:1 | AA |
-| `ink` on `ship` | 5.58:1 | AA |
 | `error` on `surface` | 5.99:1 | AA |
 | `error` on `bg` | 5.40:1 | AA |
 | `success` on `surface` | 5.91:1 | AA |
@@ -45,7 +43,7 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 | `focus` on `bg` (non-text) | 13.85:1 | exceeds 3:1 |
 | `focus_chart` on `chart` (non-text) | 9.75:1 | exceeds 3:1 |
 
-**State is never colour-only.** A ship is a hull shape: rounded bow and stern caps on the end squares, a plain hull block through the middle, and a dark deck line, so a ship reads as one object across its squares. A water note is a drawn wave mark on the pale square; an empty square is plain. The words "SHIP", "WATER" and "EMPTY" live only in the accessibility names. A completed line gets a drawn check and filled pips; errors are written in words ("Row 2 has too many ship cells"); a solved board says "Fleet found". The mint glow is an extra cue, never the only one.
+**State is never colour-only.** A ship is a solid navy hull: rounded caps on the two ends of the ship and a plain block through the squares between (a one-square ship is a rounded block), with no line across it, so a ship reads as one object and never as a minus sign. A water note is a drawn wave mark on the pale square; an empty square is plain. The words "SHIP", "WATER" and "EMPTY" live only in the accessibility names. A completed line gets a drawn check and filled pips; errors are written in words ("Row 2 has too many ship cells"); a solved board says "Fleet found". The mint glow is an extra cue, never the only one.
 
 ## 3. Typography scale
 
@@ -71,7 +69,7 @@ System font (no bundled font, so the layout stays legible at 414 × 896 and unde
 
 ## 5. Components
 
-- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`; water = `surface_alt` with a drawn wave mark; ship = `surface` with a `ship` hull drawn over it (`scripts/cell_art.gd`). Clue cells draw the total on the navy chart, not in a cell.
+- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`; water = `surface_alt` with a drawn wave mark; ship = `surface` with a solid `ink` hull drawn over it (`scripts/cell_art.gd`). Clue cells draw the total on the navy chart, not in a cell.
 - **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
 - **Row/column clue:** the target number alone, `clue` text on `chart`. Under it, one pip per ship cell the line needs: filled when placed, hollow while missing. A met line gets a drawn check in its corner (`scripts/main.gd` `_draw_clue`), so met and unmet differ by shape in grayscale. No slash, no fraction.
 - **Primary button** (Next puzzle, only after a solve): `accent` fill, `white` label, radius 12, raised shadow. The board has no input pad, so the filled control is Next once the fleet is found; before that, Next is quiet navigation and nothing below the board is filled.
