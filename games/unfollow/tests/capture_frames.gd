@@ -2,7 +2,8 @@ extends SceneTree
 ## Plays one scripted walk through the real scene (no injected crowd) and saves
 ## frames for human review. Needs a real display or Xvfb; set
 ## UNFOLLOW_SCREENSHOTS to an absolute directory. Exits 1 if a state is never
-## reached, so a tuning change that removes a moment is noticed.
+## reached, so a tuning change that removes a moment is noticed. Release checks
+## apply to variant A (the default); UNFOLLOW_VARIANT=B/C captures still run.
 const DT := 1.0 / 60.0
 var game
 var directory := ""
@@ -81,7 +82,8 @@ func run() -> void:
 	var group: int = game.model.followers
 	keep_running()
 	game.release_group()
-	check(game.model.freed == group and group > 0, "release frees the group")
+	if game.model.release_rule == 0:
+		check(game.model.freed == group and group > 0, "release frees the group")
 	step(20)
 	await shot("04-release-wave")
 	game.holding = false
