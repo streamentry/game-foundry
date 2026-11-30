@@ -41,10 +41,14 @@ var reduce_toggle: CheckButton
 var heading: Label
 var status_label: Label
 var progress_label: Label
+var harbors_label: Label
 var info_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
+var hint_button: Button
+var hint_index: int = -1
+var hint_message: String = ""
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -189,6 +193,8 @@ func _build_ui() -> void:
     board_box.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
+    harbors_label = _label("", 16, ACCENT)
+    column.add_child(harbors_label)
     status_label = _label("", 16)
     column.add_child(status_label)
     info_label = _label("", 16, INK)
@@ -206,6 +212,8 @@ func _build_ui() -> void:
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
+    hint_button = _button("Hint", _show_hint)
+    actions.add_child(hint_button)
     if MODE in ["kropki-pairs", "ripple-rooms"]:
         actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
@@ -247,6 +255,7 @@ func _add_cell(index: int) -> void:
         selected = index
 
 func _load_level() -> void:
+    _clear_hint()
     level = Factory.make(int(state["level"]))
     selected = -1
     history.clear()
@@ -277,6 +286,7 @@ func _load_level() -> void:
     motion.stagger_in(cells)
 
 func _tap(index: int) -> void:
+    _clear_hint()
     if int(Rules.blank(level)[index]) != 0:
         return
     if MODE in ["kropki-pairs", "ripple-rooms"]:
@@ -295,7 +305,7 @@ func _tap(index: int) -> void:
         return
     _save()
     motion.pop(cells[index])
-    if Rules.status(level, state["entries"]).to_lower().contains("too many"):
+    if Rules.violation(level, state["entries"]) != "" or Rules.status(level, state["entries"]).to_lower().contains("too many"):
         motion.shake(cells[index])
     if Rules.complete(level, state["entries"]):
         if not was_solved:
@@ -340,7 +350,22 @@ func _enter(value: int) -> void:
     _save()
     _refresh()
 
+func _show_hint() -> void:
+    var found: Dictionary = Rules.hint(level, state["entries"])
+    if found.is_empty():
+        hint_index = -1
+        hint_message = Rules.hint_text_none()
+    else:
+        hint_index = int(found["index"])
+        hint_message = str(found["text"])
+    _refresh()
+
+func _clear_hint() -> void:
+    hint_index = -1
+    hint_message = ""
+
 func _undo() -> void:
+    _clear_hint()
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
@@ -348,13 +373,19 @@ func _undo() -> void:
     _refresh()
 
 func _restart() -> void:
-    history.clear()
-    state["entries"] = Rules.blank(level)
+    _clear_hint()
+    var blank: Array = Rules.blank(level)
+    if state["entries"] != blank:
+        history.append(state["entries"].duplicate())
+        if history.size() > 60:
+            history.pop_front()
+    state["entries"] = blank
     _save()
     _refresh()
     motion.stagger_in(cells)
 
 func _next() -> void:
+    _clear_hint()
     if not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
@@ -363,6 +394,7 @@ func _next() -> void:
     motion.slide_swap(board_box, 1)
 
 func _previous() -> void:
+    _clear_hint()
     if int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
@@ -448,7 +480,7 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], false, SECONDARY)
+        _style(item, colors[0], colors[1], (index == selected and MODE in ["kropki-pairs","ripple-rooms"]) or (MODE == "battleship-harbor" and index == hint_index), false, SECONDARY)
         item.accessibility_name = "Row %d, column %d, %s%s" % [
             int(index / n) + 1, index % n + 1,
             "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
@@ -460,6 +492,7 @@ func _refresh() -> void:
             top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
             right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
         progress_label.text = "%d of 6 ship squares marked" % ships
+        harbors_label.text = "Harbors found: %d of %d" % [Progress.solved_count(state), Factory.COUNT]
     else:
         progress_label.text = "%d of 16 cells decided" % filled
     if MODE == "kropki-pairs":
@@ -483,15 +516,18 @@ func _refresh() -> void:
             int(selected / 4) + 1, selected % 4 + 1, room_name]
     else:
         info_label.text = "Changes are reversible. No precision swipe is required."
+    if MODE == "battleship-harbor" and hint_message != "":
+        info_label.text = hint_message
     var status_text: String = Rules.status(level, state["entries"])
     status_label.text = status_text
     var status_color: Color = INK
     if Rules.complete(level, state["entries"]):
         status_color = SUCCESS
-    elif status_text.to_lower().contains("too many"):
+    elif Rules.violation(level, state["entries"]) != "" or status_text.to_lower().contains("too many"):
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = Rules.complete(level, state["entries"])
     next_button.disabled = not Progress.can_advance(state)
     prev_button.disabled = int(state["level"]) == 0
 

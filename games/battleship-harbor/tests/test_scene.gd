@@ -47,6 +47,16 @@ func _run() -> void:
     expect(app.state["entries"] == original,"Undo restores the initial board")
     app._restart()
     expect(app.state["entries"] == original,"Restart preserves givens only")
+    app._tap(first_editable)
+    var before_restart: Array = app.state["entries"].duplicate()
+    app._restart()
+    expect(app.state["entries"] == original, "Restart clears marks")
+    app._undo()
+    expect(app.state["entries"] == before_restart, "Undo brings back marks cleared by Restart")
+    app._restart()
+    var size_before: int = app.history.size()
+    app._restart()
+    expect(app.history.size() == size_before, "Restart on blank board adds no history")
 
     for p in range(answer.size()):
         if int(original[p])==0:
