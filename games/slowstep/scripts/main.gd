@@ -13,6 +13,7 @@ const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 const Ui = preload("res://scripts/ui_kit.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const BoardScript = preload("res://scripts/board.gd")
+const OverlayFit = preload("res://scripts/overlay_fit.gd")
 
 const SIDE_MARGIN: int = 16
 const TOP_MARGIN: int = 12
@@ -25,7 +26,6 @@ const STEP_MIN_H: float = 100.0
 const STEP_LANDSCAPE_H: float = 88.0
 const OVERLAY_MAX_W: float = 560.0
 const MIN_LAID_OUT_W: float = 100.0
-const OVERLAY_MAX_H: float = 520.0
 const BOARD_MIN_H: float = 150.0
 const BOARD_MAX_H: float = 520.0
 ## Portrait painting height is a share of the screen, not of its content, so the
@@ -66,6 +66,8 @@ var scale_buttons: Dictionary = {}
 var motion_button: Button
 var overlay: PanelContainer
 var overlay_button: Button
+var overlay_scroll: ScrollContainer
+var overlay_body: Label
 var pages: Dictionary = {}
 var stack: Control
 var gallery_list: VBoxContainer
@@ -378,17 +380,21 @@ func _build_overlay() -> void:
     var box := VBoxContainer.new()
     box.add_theme_constant_override("separation", SEPARATION)
     overlay.add_child(box)
-    box.add_child(Ui.label("How to play", TITLE, false))
-    var scroll := _scroll()
-    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    box.add_child(scroll)
-    var body := Ui.label(Copy.HOW_TO_PLAY, BODY)
-    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    scroll.add_child(body)
+    box.add_child(Ui.label("How to play", TITLE))
+    overlay_scroll = _scroll()
+    box.add_child(overlay_scroll)
+    overlay_body = Ui.label(Copy.HOW_TO_PLAY, BODY)
+    overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    overlay_body.resized.connect(_place_overlay)
+    overlay_scroll.add_child(overlay_body)
     overlay_button = Ui.button("Start walking", BODY, BUTTON_H)
     overlay_button.add_to_group("primary")
     overlay_button.pressed.connect(_dismiss_overlay)
     box.add_child(overlay_button)
+    # The card is fitted to its children; any child whose width or height settles later refits it.
+    overlay.resized.connect(_place_overlay)
+    for node in box.get_children():
+        node.resized.connect(_place_overlay)
 
 
 func _scroll() -> ScrollContainer:
@@ -455,16 +461,13 @@ func _relayout() -> void:
 
 ## Centred, at most 90% of the screen in each direction and never larger than the text needs.
 func _place_overlay() -> void:
-    var w: float = minf(size.x * 0.9, OVERLAY_MAX_W)
-    var h: float = minf(size.y * 0.9, OVERLAY_MAX_H)
+    if overlay == null:
+        return
     overlay.anchor_left = 0.5
     overlay.anchor_right = 0.5
     overlay.anchor_top = 0.5
     overlay.anchor_bottom = 0.5
-    overlay.offset_left = -w * 0.5
-    overlay.offset_right = w * 0.5
-    overlay.offset_top = -h * 0.5
-    overlay.offset_bottom = h * 0.5
+    OverlayFit.fit(size, overlay, overlay_scroll, overlay_body, OVERLAY_MAX_W)
 
 
 func _place(node: Node, parent: Node, index: int) -> void:
@@ -488,6 +491,7 @@ func _show_page(key: String) -> void:
 
 func _show_overlay() -> void:
     overlay.visible = true
+    _place_overlay()
     _sync_overlay()
 
 
