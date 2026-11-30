@@ -1274,3 +1274,12 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 - Every generator's `--fresh` mode now names new boards from a hand-written reserve list (60–77 names per game; Word Ladder Lane keeps its "START to GOAL" names). Vowel Garden draws from 45 authored everyday phrases and Nonogram Canvas from 32 hand-drawn pictures instead of recombining or altering shipped content. All 33 generators make 24 verified boards for any seed, more than the 20 a month the checklist asks for, with shipped boards unchanged.
 - A person should still read each batch before it ships: the checks prove a unique answer and the word rules, not that a phrase or picture is pleasant.
 - Audit r2: 51 pass, 12 pass in code pending a device check, 1 partly met (L7: needs measured solve times), 2 fail (R2, Z3).
+
+### 2026-11-30 update — screens, solve reward and monkey test; build 8 (1.0.1) to the stores (QA U1, U5, A1, A2, X1, Z4, A6, T3)
+
+- Screen review on the real phone canvases, in grayscale, with Larger text and in a 30%-longer pseudo-locale, plus each game on an iPhone 16 Pro simulator: U1, U5, A1, A2, X1 and Z4 pass (`docs/qa/screen-review-2026-11-30.md`). It found that every build opened on Godot's default logo (engine boot splash and the iOS launch storyboard); launch now shows the game's own background colour, fixed in build 8.
+- A6: board 1 solved by hints in all 33 games, frames show the burst and each game's reveal and settle by 1.5 s. The first capture's solved check was too loose (help text saying "complete"); tightened and all 33 re-captured.
+- T3: 30 minutes of random taps per game on the real scene, about 180,000–260,000 actions each with a restart every 2,000: 33/33 with 0 crashes and 0 script errors (`docs/qa/monkey-2026-11-30.md`). Store vitals after launch are the other half.
+- Releases (owner-approved): version 1.0.1, build 8, uploaded to App Store Connect for all 33; Apple 1.0.0 is still waiting for review, so build 8 is attached to 1.0.1 only after that. Google Play: build 8 sent to production review for the 14 apps that exist in Play Console; the other 19 (Numberlink Paths through Word Square Studio) have no Play Console app yet and must be created by the owner before the API can upload.
+- Audit r2: 58 of 98 pass, 4 pass in code pending a phone or players (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 need people, devices or the owner, 1 N/A. Correction: the checklist has 98 checks, not 99, and the earlier "51 pass" counted one more than its list held (50).
+

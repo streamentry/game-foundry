@@ -43,14 +43,27 @@ func _texts(node: Node, acc: PackedStringArray) -> void:
 		_texts(child, acc)
 
 
-func _solved(app: Node) -> bool:
+## Labels that already mention a win word before any move (help text such as "every completed
+## word...") are the baseline; only a new one counts as the solved message.
+var baseline := {}
+
+
+func _win_lines(app: Node) -> Array:
 	var acc: PackedStringArray = []
 	_texts(app, acc)
+	var hits: Array = []
 	for t in acc:
+		if t.begins_with("look at") or t.contains("hint again"):
+			continue  # a hint's own explanation ("its island is complete"), not the solved message
 		if t.contains("solved") or t.contains("complete") or t.contains("well done") \
 				or t.contains("cleared") or t.contains("found it") or t.begins_with("passed."):
-			if not t.contains("today's board is solved") and not t.contains("solved with"):
-				return true
+			hits.append(t)
+	return hits
+
+
+func _solved(app: Node) -> bool:
+	for t in _win_lines(app):
+		if not baseline.has(t):
 			return true
 	return false
 
@@ -78,7 +91,10 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 	await create_timer(1.2).timeout
+	for t in _win_lines(app):
+		baseline[t] = true
 	var presses := 0
+	var last_texts := PackedStringArray()
 	while presses < 400:
 		var hint := _find(app, ["hint"])
 		if hint == null:
@@ -87,8 +103,14 @@ func _run() -> void:
 		presses += 1
 		for i in 3:
 			await process_frame
-		# Games where the hint sets up a move that a second control commits (Good Eye: Cut).
-		var commit := _find(app, ["cut", "fire once"])
+		# Games where a second control commits the move. Quiet Shot fires after each hint;
+		# Good Eye cuts only once Hint stops changing anything (the line is at its best split).
+		var texts := PackedStringArray()
+		_texts(app, texts)
+		var commit := _find(app, ["fire once"])
+		if commit == null and texts == last_texts:
+			commit = _find(app, ["cut"])
+		last_texts = texts
 		if commit:
 			commit.emit_signal("pressed")
 			for i in 3:

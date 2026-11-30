@@ -33,5 +33,19 @@ Kropki Pairs overflowing. At the real SE canvas (504 units) it fits; the automat
 used the real rule. Rendered shots also show the scroll area ending at 80% height: that comes from
 the desktop capture window's safe-area insets, not the game; the simulator shots fill the screen.
 
+## A6 solve reward
+
+`tools/store_catalog/solve_capture.gd` loads each game's real main scene, solves board 1 with the
+game's own Hint button (Good Eye then cuts once hints stop moving the line; Quiet Shot fires after
+each hint), and saves frames 0.0, 0.3, 0.7 and 1.5 s after the solving move. A board counts as
+solved only when a new solved message appears: help text and hint explanations that already say
+"complete" are ignored (an earlier, looser check let Kakuro, Takuzu, Vowel Garden and Nurikabe
+through unsolved; all four were re-captured solved). Sheets: `docs/qa/screens/solve_0.0.jpg`,
+`solve_0.3.jpg`, `solve_1.5.jpg`.
+
+| Check | Result | Notes |
+|---|---|---|
+| A6 visual reward | Pass | 33/33 solved by hints (1–50 presses). At 0.3 s every game shows its solve burst over the board plus its own reveal: the finished picture (Nonogram), the lit loop or path (Loop Lantern, One Path, Pipe Garden), the sea filling in (Nurikabe), filled words lighting up (Vowel Garden, Word Square), stars and trees placed, with a solved line in words. By 1.5 s the burst has cleared and the board rests in its solved colours, so nothing keeps moving. Whether the reward feels worth it is a player question (H-checks). |
+
 Not covered here: sound (S2), haptics (S3), crash rate on store vitals, and board timings with
-players (G7). A6 (solve reward) and T3 (monkey test) have their own records.
+players (G7). T3 (monkey test) is in `docs/qa/monkey-2026-11-30.md`.
