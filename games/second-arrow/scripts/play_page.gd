@@ -22,6 +22,9 @@ const LOST_TEXT: String = "Steadiness ran out."
 const PAUSED_TEXT: String = "Press Start first."
 const OVERLAY_DIM_ALPHA: float = 0.96
 const CARD_INSET: float = 0.05
+const PANEL_MAX: float = 0.9
+const CARD_SEPARATION: int = 10
+const SCROLL_ALLOWANCE: float = 16.0
 const CAPTURE_STEPS: int = 100000
 const CAPTURE_STEP: float = 0.25
 const HEADER_SEPARATION: int = 10
@@ -55,6 +58,7 @@ var _how_scroll: ScrollContainer
 var _got_it: Button
 var _how_panel: VBoxContainer
 var _menu_panel: VBoxContainer
+var _menu_list: VBoxContainer
 var _wide: bool = false
 
 
@@ -329,10 +333,7 @@ func _build_overlays() -> void:
 	_overlay.add_child(dim)
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", Palette.card_style())
-	_card.anchor_left = CARD_INSET
-	_card.anchor_top = CARD_INSET
-	_card.anchor_right = 1.0 - CARD_INSET
-	_card.anchor_bottom = 1.0 - CARD_INSET
+	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_overlay.add_child(_card)
 	var card_col := VBoxContainer.new()
 	card_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,22 +361,25 @@ func _build_overlays() -> void:
 	var menu_scroll := ScrollContainer.new()
 	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var menu_list := VBoxContainer.new()
-	menu_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_list.add_theme_constant_override("separation", 10)
-	menu_list.add_child(make_button("Restart this stage", _on_restart_stage,
+	_menu_list = VBoxContainer.new()
+	_menu_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_list.add_theme_constant_override("separation", 10)
+	_menu_list.add_child(make_button("Restart this stage", _on_restart_stage,
 		"Start this stage again from the beginning"))
-	menu_list.add_child(make_button("Choose a stage", _on_choose_stage,
+	_menu_list.add_child(make_button("Choose a stage", _on_choose_stage,
 		"Open the stage list. The current run is saved."))
-	menu_list.add_child(make_button("How to play", func() -> void: _show_overlay("how"),
+	_menu_list.add_child(make_button("How to play", func() -> void: _show_overlay("how"),
 		"Read how to play again"))
-	menu_list.add_child(make_button("Settings", _on_settings,
+	_menu_list.add_child(make_button("Settings", _on_settings,
 		"Open settings. Pace, text size and reduce motion."))
-	menu_scroll.add_child(menu_list)
+	menu_scroll.add_child(_menu_list)
 	_menu_panel.add_child(menu_scroll)
 	_menu_panel.add_child(make_button("Back to the stage", _hide_overlay, "Close the menu"))
 	card_col.add_child(_menu_panel)
 	app.overlay_host().add_child(_overlay)
+	# Wrapped minimum heights are only known after the first layout pass; re-fit then.
+	for panel in [_how_panel, _menu_panel]:
+		panel.minimum_size_changed.connect(_queue_fit)
 	_how_panel.visible = false
 	_menu_panel.visible = false
 
@@ -397,6 +401,7 @@ func _show_overlay(which: String) -> void:
 	_overlay.visible = true
 	_how_panel.visible = which == "how"
 	_menu_panel.visible = which == "menu"
+	_fit_card()
 
 
 func _show_menu() -> void:
@@ -406,6 +411,54 @@ func _show_menu() -> void:
 func _hide_overlay() -> void:
 	if _overlay != null:
 		_overlay.visible = false
+
+
+## Sizes the visible card to its content, centred. The card is 90% of the screen
+## wide; its height is the content height, capped at 90% of the screen. The how-to
+## text keeps its own height so it scrolls only when the card is too short for it.
+func _queue_fit() -> void:
+	call_deferred("_fit_card")
+
+
+func _fit_card() -> void:
+	if _card == null or _overlay == null:
+		return
+	var screen: Vector2 = _overlay.size
+	if screen.x <= 0.0 or screen.y <= 0.0:
+		return
+	var pad: Vector2 = _card.get_theme_stylebox("panel").get_minimum_size()
+	var width: float = screen.x * (1.0 - 2.0 * CARD_INSET)
+	var body: float = _how_body_height(width - pad.x) if _how_panel.visible else _menu_body_height()
+	var height: float = minf(body + pad.y, screen.y * PANEL_MAX)
+	_card.offset_left = -width * 0.5
+	_card.offset_right = width * 0.5
+	_card.offset_top = -height * 0.5
+	_card.offset_bottom = height * 0.5
+
+
+## Height of the how-to text (at its wrapped height for the card width) plus the
+## dismiss button. The text label's minimum height is set to that same value.
+func _how_body_height(inner_width: float) -> float:
+	var text: Label = _how_scroll.get_child(0)
+	var font: Font = text.get_theme_font("font")
+	var font_px: int = text.get_theme_font_size("font_size")
+	var wrap_width: float = maxf(inner_width - SCROLL_ALLOWANCE, 1.0)
+	var lines_h: float = font.get_multiline_string_size(
+		text.text, HORIZONTAL_ALIGNMENT_LEFT, wrap_width, font_px).y
+	var line_count: float = roundf(lines_h / font.get_height(font_px))
+	var gaps: float = maxf(line_count - 1.0, 0.0) * float(text.get_theme_constant("line_spacing"))
+	var text_h: float = ceilf(lines_h + gaps)
+	text.custom_minimum_size.y = text_h
+	return text_h + CARD_SEPARATION + _got_it.get_combined_minimum_size().y
+
+
+## Height of the Menu title, the list of actions and the Back button.
+func _menu_body_height() -> float:
+	var title: Control = _menu_panel.get_child(0)
+	var back: Control = _menu_panel.get_child(_menu_panel.get_child_count() - 1)
+	return title.get_combined_minimum_size().y + CARD_SEPARATION \
+		+ _menu_list.get_combined_minimum_size().y + CARD_SEPARATION \
+		+ back.get_combined_minimum_size().y
 
 
 ## Capture helper: dismisses overlays and plays the rules, absorbing each First
@@ -497,3 +550,4 @@ func _relayout() -> void:
 			_stack.visible = true
 			set_margin(MARGIN)
 	_board.custom_minimum_size = Vector2(0.0, BOARD_MIN)
+	_fit_card()
