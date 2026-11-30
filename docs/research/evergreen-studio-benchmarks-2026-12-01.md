@@ -14,6 +14,10 @@
 
 Secondary study / guardrail cases: MTG and Nazara as acquirers and shared-capability operators; G5 as a declining-MAU/concentration counterexample; Playtika as a monetization-intensity contrast; Scopely/Niantic as a strategic-IP/community outlier. These are not identified prospective buyers, endorsements, or generic mobile valuation benchmarks. Do not spend more time investigating them unless it changes the next experiment.
 
+## 1a. Specialist and age-focused references
+
+For practical lessons closer to the studio's current scale, use the [ten niche evergreen games research](ten-niche-games-10k-mau-2026-12-01.md). Prioritize comparative audits of Razzle Puzzles (fill-ins), Egghead Games (logic grids), FunCraft (dice/word), and KARMAN Games (traditional cards); also investigate Vita Studio's age-focused positioning, MobilityWare's Cribbage, Conceptis, Pipi Chick Studio, LR Studios and Games By Post. These are product and distribution research candidates, not proven ASO-only models or changes to the three core strategic cases. Validate actual recent acquisition, player preference and economics before drawing business conclusions.
+
 ## 2. What all three core cases suggest
 
 A successful studio combines three interdependent assets:
