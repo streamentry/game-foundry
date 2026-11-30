@@ -8,15 +8,28 @@ const INK = Color("#173B42")
 const BRIDGE = Color("#1E6E76")
 const GOLD = Color("#F2C46D")
 const FOCUS = Color("#B5770D")
+const DONE_FILL = Color("#1E6E76")
+const DONE_INK = Color("#FFFFFF")
+const ERROR = Color("#A3352A")
+const LETTER_PX: int = 16
+const NUMERAL_PX: int = 23
 
 var level: Dictionary = {}
 var bridges: Array = []
 var selected: int = -1
+var hint_edge: int = -1
+var states: Array = []
 
-func show_level(board: Dictionary, strengths: Array, selected_node: int) -> void:
+func show_level(board: Dictionary, strengths: Array, selected_node: int,
+        island_states: Array = []) -> void:
     level = board
     bridges = strengths.duplicate()
     selected = selected_node
+    states = island_states.duplicate()
+    queue_redraw()
+
+func show_hint(edge: int) -> void:
+    hint_edge = edge
     queue_redraw()
 
 func _origin() -> Vector2:
@@ -49,17 +62,27 @@ func _draw() -> void:
             var normal: Vector2 = (b - a).normalized().orthogonal() * 5.0
             draw_line(a + normal, b + normal, BRIDGE, 5.0, true)
             draw_line(a - normal, b - normal, BRIDGE, 5.0, true)
+    if hint_edge >= 0 and hint_edge < level["edges"].size():
+        var hint_pair: Array = level["edges"][hint_edge]
+        draw_dashed_line(_point(int(hint_pair[0])), _point(int(hint_pair[1])), FOCUS, 3.0, 8.0)
     var font: Font = ThemeDB.fallback_font
     for id in range(level["nodes"].size()):
         var p: Vector2 = _point(id)
-        draw_circle(p, 25.0 if id == selected else 23.0, FOCUS if id == selected else INK)
-        draw_circle(p, 21.0 if id == selected else 19.0, GOLD)
+        var is_selected: bool = id == selected
+        var done: bool = states.size() > id and states[id] == "done"
+        var over: bool = states.size() > id and states[id] == "over"
+        draw_circle(p, 25.0 if is_selected else 23.0, FOCUS if is_selected else INK)
+        draw_circle(p, 21.0 if is_selected else 19.0, DONE_FILL if done else GOLD)
         var text_value: String = str(level["clues"][id])
-        var dimensions: Vector2 = font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 23)
+        var dimensions: Vector2 = font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMERAL_PX)
         draw_string(font, p + Vector2(-dimensions.x * 0.5, dimensions.y * 0.35), text_value,
-            HORIZONTAL_ALIGNMENT_LEFT, -1, 23, INK)
-        draw_string(font, p + Vector2(-25.0, -27.0), char(65 + id),
-            HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+            HORIZONTAL_ALIGNMENT_LEFT, -1, NUMERAL_PX, DONE_INK if done else INK)
+        if over:
+            for k in range(12):
+                var start: float = float(k) * TAU / 12.0
+                draw_arc(p, 27.0, start, start + TAU / 24.0, 4, ERROR, 3.0, true)
+        draw_string(font, p + Vector2(-38.0, -21.0), char(65 + id),
+            HORIZONTAL_ALIGNMENT_LEFT, -1, LETTER_PX, INK)
 
 func _hit_at(position: Vector2) -> int:
     if level.is_empty():
