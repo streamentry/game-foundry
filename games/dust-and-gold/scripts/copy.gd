@@ -11,6 +11,8 @@ Tap Sweep once, then tap it again, to clear every tile and all dust. Points bank
 
 The chips above the board show the garden number, the beauty now, the best beauty so far, points banked against the target, placements left, and dust against the count that locks the garden.
 
+Undo takes back your last placement, one step only. It cannot undo a sweep.
+
 Restart this garden is in the Menu. It asks you to tap twice.
 
 Each garden has a target and a limited number of placements. Reach the target to pass the garden and open the next one. A sweep does not give placements back.
@@ -40,4 +42,6 @@ const ALL_PASSED_TEXT: String = "Every garden is passed. You can replay any gard
 const RESTART_TEXT: String = "Garden started again. Points already banked are kept; this attempt's points are not."
 const PLACED_TEXT: String = "Placed. Every tile has aged one turn."
 const PACE_TEXT: String = "Pace"
-const RESTART_ARM_TEXT: String = "Tap Restart again to start this garden over. This attempt's points are lost; points already banked are kept."
+const UNDO_TEXT: String = "Placement taken back."
+const UNDO_LABEL: String = "Undo"
+const RESTART_ARM_TEXT: String ="Tap Restart again to start this garden over. This attempt's points are lost; points already banked are kept."

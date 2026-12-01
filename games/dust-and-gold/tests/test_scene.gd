@@ -7,6 +7,7 @@ const Rules = preload("res://scripts/dust_rules.gd")
 const GardenRun = preload("res://scripts/garden_run.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Copy = preload("res://scripts/copy.gd")
+const Seam = preload("res://scripts/seam.gd")
 var checks: int = 0
 var failures: int = 0
 var vp: SubViewport
@@ -40,6 +41,15 @@ func _all(node: Node, kind: String, out: Array) -> void:
 		out.append(node)
 	for child in node.get_children():
 		_all(child, kind, out)
+
+
+func _button_named(text: String) -> Button:
+	var buttons: Array = []
+	_all(app, "Button", buttons)
+	for button in buttons:
+		if String((button as Button).text) == text:
+			return button
+	return null
 
 
 func _first_open(state: Dictionary, except: int = -1) -> int:
@@ -117,6 +127,9 @@ func _run() -> void:
 	expect(chips.is_in_group("primary") and chips.labels.size() == 6, "six status chips are in the primary group")
 	expect(String(chips.labels[0].text).begins_with("Garden 1/") and String(chips.labels[4].text).begins_with("Left "), "status chips show the garden and placements left")
 
+	var undo_button: Button = _button_named(Copy.UNDO_LABEL)
+	expect(undo_button != null and undo_button.disabled, "the undo button exists and is disabled before any placement")
+
 	# Controls and layout
 	var board: Control = app.play_page.board
 	expect(board.is_in_group("board") and String(board.accessibility_name) != "", "the garden board is in the board group and named")
@@ -178,6 +191,23 @@ func _run() -> void:
 	expect(app.page_scroll.scroll_vertical == scroll_before, "a drag that starts on the board does not scroll the page")
 	expect(int(app.progress["run"]["placed"]) == before + 2, "the touch that started on the board still reached the game")
 
+	# Undo: enabled after a real board tap, and takes that placement back
+	expect(undo_button != null and undo_button.get_combined_minimum_size().y >= 56.0, "the undo button is at least 56 px tall")
+	expect(undo_button != null and not undo_button.disabled, "undo is enabled after placements")
+	var fresh_cell: int = _first_open(app.progress["run"]["board"])
+	var board_before_tap: String = JSON.stringify(app.progress["run"]["board"])
+	var tiles_before_tap: int = Rules.tile_count(app.progress["run"]["board"])
+	_touch(_cell_point(board, fresh_cell), true)
+	_touch(_cell_point(board, fresh_cell), false)
+	await _frames(1)
+	expect(Rules.tile_count(app.progress["run"]["board"]) == tiles_before_tap + 1, "a board tap places one more tile before undo")
+	expect(not undo_button.disabled, "undo stays enabled after the board tap")
+	undo_button.pressed.emit()
+	await _frames(1)
+	expect(Rules.tile_count(app.progress["run"]["board"]) == tiles_before_tap, "undo restores the tile count")
+	expect(JSON.stringify(app.progress["run"]["board"]) == board_before_tap, "undo restores the garden exactly as it was")
+	expect(undo_button.disabled and not app.progress["run"].has("last"), "undo is disabled again after one step")
+
 	# Sweep needs a second tap
 	var sweeps: int = int(app.progress["sweeps"])
 	app.sweep_pressed()
@@ -198,6 +228,30 @@ func _run() -> void:
 		settled = settled and absf(float(app.play_page.fades[index]) - Rules.fade_target(cells[index], prime)) < 0.01
 	expect(settled, "with reduce motion on, fading shows at once")
 	app.toggle_motion()
+
+	# Strong contrast: the Menu button flips the setting, the board follows it, and it is switched back off
+	app.show_page("menu")
+	app.menu_page.refresh()
+	var contrast_button: Button = null
+	var menu_buttons: Array = []
+	_all(app.menu_page, "Button", menu_buttons)
+	for candidate in menu_buttons:
+		if String((candidate as Button).text).begins_with("Strong contrast"):
+			contrast_button = candidate
+	expect(contrast_button != null and contrast_button.text.ends_with("Off"), "the Menu has a Strong contrast button, off at the start")
+	if contrast_button != null:
+		contrast_button.pressed.emit()
+		await _frames(2)
+		expect(bool(app.progress["settings"]["strong_contrast"]), "pressing Strong contrast turns the setting on")
+		app.play_page.refresh()
+		expect(app.play_page.board.strong, "the board draws in strong contrast after the setting changes")
+		expect(contrast_button.text.ends_with("On"), "the Strong contrast button reads On")
+		contrast_button.pressed.emit()
+		await _frames(2)
+		expect(not bool(app.progress["settings"]["strong_contrast"]), "pressing Strong contrast again turns it off")
+		app.play_page.refresh()
+		expect(not app.play_page.board.strong and contrast_button.text.ends_with("Off"), "the board and button return to off")
+	app.show_page("play")
 
 	# Reduce motion: the board's flag follows the setting, and a seeded outcome does not depend on it
 	app.toggle_motion()
@@ -255,6 +309,24 @@ func _run() -> void:
 	app.sweep_pressed()
 	expect(int(app.progress["passed"]) == 1 and int(app.progress["run"]["garden"]) == 1, "passing garden 1 opens garden 2")
 	expect(app.gardens_page.buttons[1].disabled == false, "the next garden is listed as open")
+	expect(String(app.message).begins_with("Garden 1, Gate Stones, passed") and String(app.message).find("Garden 2, Bare Corner, is open.") != -1, "the pass message names garden 1 and the next garden")
+
+	# Gold seam card: a pass covers the board; a tap on it closes the card and places nothing, the next tap places
+	await _frames(2)
+	var card_board: Control = app.play_page.board
+	expect(card_board.card_visible, "a pass shows the gold seam card over the board")
+	expect(Seam.reveal(card_board.card_elapsed, true) == 1.0, "with reduce motion on the seam is drawn in full at once")
+	var card_cell: int = _first_open(app.progress["run"]["board"])
+	var tiles_on_card: int = Rules.tile_count(app.progress["run"]["board"])
+	_touch(_cell_point(card_board, card_cell), true)
+	_touch(_cell_point(card_board, card_cell), false)
+	await _frames(1)
+	expect(not card_board.card_visible, "a tap on the board closes the seam card")
+	expect(Rules.tile_count(app.progress["run"]["board"]) == tiles_on_card, "the tap that closes the seam card places no tile")
+	_touch(_cell_point(card_board, card_cell), true)
+	_touch(_cell_point(card_board, card_cell), false)
+	await _frames(1)
+	expect(Rules.tile_count(app.progress["run"]["board"]) == tiles_on_card + 1, "the next tap places a tile")
 
 	# Fail flow: using every placement without the target counts a failure
 	app.progress["run"]["budget"] = 1
@@ -266,6 +338,21 @@ func _run() -> void:
 	app.restart_pressed()
 	expect(String(app.progress["run"]["status"]) == GardenRun.PLAYING and int(app.progress["failures"]) == 1, "a confirmed restart starts the garden again and keeps the failure count")
 	expect(FileAccess.file_exists(Progress.FILE_PATH), "progress is saved to the device")
+
+	# Garden names and stage groups on the Gardens page
+	app.show_page("gardens")
+	await _frames(2)
+	var gardens_labels: Array = []
+	_all(app, "Label", gardens_labels)
+	var has_courtyard: bool = false
+	var has_old_cloister: bool = false
+	for label in gardens_labels:
+		var label_text: String = String((label as Label).text)
+		has_courtyard = has_courtyard or label_text.begins_with("Courtyard")
+		has_old_cloister = has_old_cloister or label_text.begins_with("Old Cloister")
+	expect(has_courtyard, "the Gardens page has a Courtyard group heading")
+	expect(has_old_cloister, "the Gardens page has an Old Cloister group heading")
+	expect(app.gardens_page.buttons[0].text.begins_with("1 · Gate Stones"), "the first garden button is named Gate Stones")
 
 	app.show_page("menu")
 	expect(app.menu_page.visible and not app.play_page.visible, "showing the menu hides the garden page")

@@ -37,8 +37,12 @@ static func px(base: int, scale: float) -> int:
 	return roundi(float(base) * scale)
 
 
-static func make(scale: float) -> Theme:
+## strong: full ink text on disabled buttons and a 2 px ink border on buttons (7:1 mode).
+## Sizes and content margins are the same in both modes, so the layout does not move.
+static func make(scale: float, strong: bool = false) -> Theme:
 	var theme := Theme.new()
+	var edge: Color = Palette.INK if strong else Palette.EDGE
+	var edge_width: int = 2 if strong else HAIRLINE
 	theme.default_font = body_font()
 	theme.default_font_size = px(BODY_PX, scale)
 	theme.set_font_size("font_size", "Label", px(BODY_PX, scale))
@@ -52,13 +56,13 @@ static func make(scale: float) -> Theme:
 	theme.set_font_size("font_size", "Button", px(BODY_PX, scale))
 	for colour_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		theme.set_color(colour_name, "Button", Palette.INK)
-	theme.set_color("font_disabled_color", "Button", Palette.DISABLED_INK)
-	theme.set_stylebox("normal", "Button", _box(Palette.BUTTON_FILL, Palette.EDGE, HAIRLINE))
-	theme.set_stylebox("hover", "Button", _box(Palette.BUTTON_HOVER, Palette.EDGE, HAIRLINE))
-	theme.set_stylebox("pressed", "Button", _box(Palette.BUTTON_PRESSED, Palette.EDGE, HAIRLINE))
-	theme.set_stylebox("disabled", "Button", _box(Palette.BUTTON_DISABLED, Palette.EDGE, HAIRLINE))
+	theme.set_color("font_disabled_color", "Button", Palette.INK if strong else Palette.DISABLED_INK)
+	theme.set_stylebox("normal", "Button", _box(Palette.BUTTON_FILL, edge, edge_width))
+	theme.set_stylebox("hover", "Button", _box(Palette.BUTTON_HOVER, edge, edge_width))
+	theme.set_stylebox("pressed", "Button", _box(Palette.BUTTON_PRESSED, edge, edge_width))
+	theme.set_stylebox("disabled", "Button", _box(Palette.BUTTON_DISABLED, edge, edge_width))
 	theme.set_stylebox("focus", "Button", _box(Palette.BUTTON_FILL, Palette.FOCUS_RING, 3))
-	theme.set_stylebox("hover_pressed", "Button", _box(Palette.BUTTON_PRESSED, Palette.EDGE, HAIRLINE))
+	theme.set_stylebox("hover_pressed", "Button", _box(Palette.BUTTON_PRESSED, edge, edge_width))
 	for bar in ["VScrollBar", "HScrollBar"]:
 		theme.set_stylebox("scroll", bar, _rail(Palette.EDGE, 0.10, 4.0))
 		theme.set_stylebox("grabber", bar, _rail(Palette.EDGE, 0.55, 6.0))

@@ -26,6 +26,7 @@ var primary: VBoxContainer
 var chips: StatusChips
 var kind_buttons: Array = []
 var sweep_button: Button
+var undo_button: Button
 var status_label: Label
 var hint_label: Label
 var fades: Array = []
@@ -64,10 +65,17 @@ func build(owner: Node) -> void:
 		tile.pressed.connect(host.select_kind.bind(index + 1))
 		tiles.add_child(tile)
 		kind_buttons.append(tile)
+	undo_button = UiKit.button(Copy.UNDO_LABEL, false)
+	undo_button.add_to_group("primary")
+	undo_button.pressed.connect(host.undo_pressed)
+	## Undo shares a row with Sweep so it never adds a row of its own (landscape phones are short).
+	var actions := UiKit.flow(8)
+	primary.add_child(actions)
+	actions.add_child(undo_button)
 	sweep_button = UiKit.button("Sweep garden")
 	sweep_button.add_to_group("primary")
 	sweep_button.pressed.connect(host.sweep_pressed)
-	primary.add_child(sweep_button)
+	actions.add_child(sweep_button)
 
 	status_label = UiKit.label("")
 	right.add_child(status_label)
@@ -80,6 +88,7 @@ func build(owner: Node) -> void:
 func set_controls_shown(shown: bool) -> void:
 	for tile in kind_buttons:
 		(tile as Button).visible = shown
+	undo_button.visible = shown
 	sweep_button.visible = shown
 
 
@@ -105,6 +114,7 @@ func refresh() -> void:
 		fades = _settled_fades(state)
 	board.set_garden(state, fades, Palettes.get_set(int(progress["palette"])), host.text_scale)
 	board.reduce_motion = bool(progress["settings"]["reduce_motion"])
+	board.strong = bool(progress["settings"]["strong_contrast"])
 	chips.set_text(0, "Garden %d/%d" % [int(run["garden"]) + 1, Gardens.count()])
 	chips.set_text(1, "Beauty %d" % Rules.beauty(state))
 	chips.set_text(2, "Peak %d" % int(state["peak"]))
@@ -117,6 +127,7 @@ func refresh() -> void:
 			tile.add_theme_stylebox_override("normal", UiTheme.selected_box())
 		else:
 			tile.remove_theme_stylebox_override("normal")
+	undo_button.disabled = not GardenRun.can_undo(run)
 	sweep_button.text = "Tap Sweep again to confirm" if bool(host.sweep_armed) else "Sweep garden"
 	var lines: String = String(host.message)
 	if String(run["status"]) == GardenRun.PLAYING:
@@ -142,6 +153,7 @@ func _settled_fades(state: Dictionary) -> Array:
 func _process(delta: float) -> void:
 	if host == null or board == null or not is_visible_in_tree():
 		return
+	board.advance_card(delta)
 	var progress: Dictionary = host.progress
 	var state: Dictionary = progress["run"]["board"]
 	if fades.size() != state["cells"].size():

@@ -12,6 +12,7 @@ const PACE_NAMES: Array = ["Slow", "Normal"]
 var host: Node
 var pace_button: Button
 var text_button: Button
+var contrast_button: Button
 var motion_button: Button
 var palette_button: Button
 var restart_button: Button
@@ -39,6 +40,9 @@ func build(owner: Node) -> void:
 	text_button = UiKit.button("")
 	text_button.pressed.connect(host.cycle_text)
 	add_child(text_button)
+	contrast_button = UiKit.button("")
+	contrast_button.pressed.connect(host.toggle_contrast)
+	add_child(contrast_button)
 	motion_button = UiKit.button("")
 	motion_button.pressed.connect(host.toggle_motion)
 	add_child(motion_button)
@@ -56,6 +60,7 @@ func refresh() -> void:
 	var settings: Dictionary = progress["settings"]
 	pace_button.text = "Pace: " + PACE_NAMES[int(settings["pace"])]
 	text_button.text = "Text size: %d%%" % int(settings["text_percent"])
+	contrast_button.text = "Strong contrast: " + ("On" if bool(settings["strong_contrast"]) else "Off")
 	motion_button.text = "Reduce motion: " + ("On" if bool(settings["reduce_motion"]) else "Off")
 	var unlocked: int = Rules.unlocked_palettes(int(progress["total_banked"])).size()
 	restart_button.text = "Tap again to restart this garden" if bool(host.restart_armed) else "Restart this garden"

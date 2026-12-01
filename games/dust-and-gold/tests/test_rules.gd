@@ -47,6 +47,13 @@ func _first_open(state: Dictionary) -> int:
 	return -1
 
 
+## The run as JSON with its undo step removed, so two runs can be compared on play alone.
+func _without_last(run: Dictionary) -> String:
+	var plain: Dictionary = run.duplicate(true)
+	plain.erase("last")
+	return JSON.stringify(plain)
+
+
 func _kind_for(turn: int) -> int:
 	return Rules.STONE + (turn % 3)
 
@@ -273,6 +280,80 @@ func _initialize() -> void:
 	wrong_garden["garden"] = 99
 	expect(not GardenRun.valid_run(wrong_garden), "an attempt for a garden that does not exist is rejected")
 	expect(Gardens.count() >= 50, "the catalogue holds at least fifty gardens")
+
+	# Undo: one step back to the run before the last placement
+	var undo_base: Dictionary = GardenRun.start(0)
+	var undo_cell: int = _first_open(undo_base["board"])
+	var undo_moved: Dictionary = GardenRun.place(undo_base, undo_cell, Rules.STONE)
+	expect(bool(undo_moved["ok"]) and GardenRun.can_undo(undo_moved["run"]), "a placement can be taken back")
+	expect(GardenRun.valid_run(undo_moved["run"]), "a run holding an undo step is still valid")
+	var undo_back: Dictionary = GardenRun.undo(undo_moved["run"])
+	expect(bool(undo_back["ok"]) and _without_last(undo_back["run"]) == _without_last(undo_base), "undo after one placement restores the run before it")
+	expect(not undo_back["run"].has("last") and not GardenRun.can_undo(undo_back["run"]), "undo leaves no further step")
+	var refused_fresh: Dictionary = GardenRun.undo(undo_base)
+	expect(not bool(refused_fresh["ok"]) and String(refused_fresh["reason"]) == "There is no placement to take back.", "undo is refused with nothing to take back")
+	expect(_snap(refused_fresh["run"]) == _snap(undo_base), "a refused undo returns the run unchanged")
+	expect(not bool(GardenRun.undo(undo_back["run"])["ok"]), "a second undo in a row is refused")
+	var undo_snap: String = _snap(undo_moved["run"])
+	GardenRun.undo(undo_moved["run"])
+	expect(_snap(undo_moved["run"]) == undo_snap, "undo does not change the run it was given")
+	var refused_occupied: Dictionary = GardenRun.place(undo_moved["run"], undo_cell, Rules.REED)
+	expect(not bool(refused_occupied["ok"]) and GardenRun.can_undo(refused_occupied["run"]), "a refused placement keeps the undo step")
+	var undo_second: Dictionary = GardenRun.place(undo_moved["run"], _first_open(undo_moved["run"]["board"]), Rules.REED)
+	expect(bool(undo_second["ok"]) and int(undo_second["run"]["placed"]) == 2 and int(undo_second["run"]["last"]["placed"]) == 1, "a second placement replaces the undo step with the newer one")
+	var undo_swept: Dictionary = GardenRun.sweep(undo_moved["run"])
+	expect(bool(undo_swept["ok"]) and not undo_swept["run"].has("last") and not GardenRun.can_undo(undo_swept["run"]), "a sweep clears the undo step")
+	expect(not bool(GardenRun.undo(undo_swept["run"])["ok"]), "undo is refused after a sweep")
+	var budget_two: Dictionary = GardenRun.start(0)
+	budget_two["budget"] = 2
+	var budget_first: Dictionary = GardenRun.place(budget_two, _first_open(budget_two["board"]), Rules.STONE)["run"]
+	var budget_end: Dictionary = GardenRun.place(budget_first, _first_open(budget_first["board"]), Rules.REED)["run"]
+	expect(GardenRun.can_undo(budget_first) and not budget_end.has("last") and not GardenRun.can_undo(budget_end), "the placement that uses the last square clears the undo step")
+	var one_square: Dictionary = GardenRun.start(0)
+	one_square["budget"] = 1
+	var used_up: Dictionary = GardenRun.place(one_square, _first_open(one_square["board"]), Rules.STONE)
+	expect(bool(used_up["ok"]) and String(used_up["run"]["status"]) != GardenRun.PLAYING, "a one-placement budget ends the attempt on its first placement")
+	expect(not used_up["run"].has("last") and not bool(GardenRun.undo(used_up["run"])["ok"]), "undo is refused after the placement that ended the attempt")
+	var undo_input: String = _snap(undo_moved["run"])
+	GardenRun.undo(undo_moved["run"])
+	expect(_snap(undo_moved["run"]) == undo_input, "undo leaves its input exactly as it was")
+
+	# 1,000 seeded place-and-undo pairs over gardens 0, 15, 35 and 55
+	var walk_rng := RandomNumberGenerator.new()
+	walk_rng.seed = 20261201
+	var walk_gardens: Array = [0, 15, 35, 55]
+	var pairs: int = 0
+	var mismatches: int = 0
+	var tries: int = 0
+	var walk: Dictionary = GardenRun.start(0)
+	while pairs < 1000 and tries < 50000:
+		tries += 1
+		var state: Dictionary = walk["board"]
+		var free_squares: Array = []
+		for index in range(state["cells"].size()):
+			var square: Dictionary = state["cells"][index]
+			if int(square["kind"]) == Rules.EMPTY and not bool(square["dust"]):
+				free_squares.append(index)
+		if String(walk["status"]) != GardenRun.PLAYING or free_squares.is_empty() or Rules.is_locked(state):
+			walk = GardenRun.start(int(walk_gardens[walk_rng.randi_range(0, walk_gardens.size() - 1)]))
+			continue
+		var pick_cell: int = int(free_squares[walk_rng.randi_range(0, free_squares.size() - 1)])
+		var allowed: Array = state["kinds"]
+		var pick_kind: int = int(allowed[walk_rng.randi_range(0, allowed.size() - 1)])
+		var before_run: Dictionary = walk
+		var pair_step: Dictionary = GardenRun.place(walk, pick_cell, pick_kind)
+		if not bool(pair_step["ok"]):
+			mismatches += 1
+			break
+		if GardenRun.can_undo(pair_step["run"]):
+			var rewound: Dictionary = GardenRun.undo(pair_step["run"])
+			if not bool(rewound["ok"]) or _without_last(rewound["run"]) != _without_last(before_run):
+				mismatches += 1
+			walk = GardenRun.place(rewound["run"], pick_cell, pick_kind)["run"]
+		else:
+			walk = pair_step["run"]
+		pairs += 1
+	expect(pairs == 1000 and mismatches == 0, "1,000 seeded place and undo pairs restore the run exactly (%d pairs, %d mismatches)" % [pairs, mismatches])
 
 	print("Dust & Gold rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
