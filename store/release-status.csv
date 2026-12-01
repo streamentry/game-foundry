@@ -1,67 +1,73 @@
 game,platform,store_id,version,build,state,release_setting,next_step,checked
-Akari Evening,iOS,Apple ID 6840298882,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Akari Evening,Android,package com.streamentry.akarievening,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Battleship Harbor,iOS,Apple ID 6840298979,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Battleship Harbor,Android,package com.streamentry.battleshipharbor,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Bridge Isles,iOS,Apple ID 6840299138,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Bridge Isles,Android,package com.streamentry.bridgeisles,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Cage Hearth,iOS,Apple ID 6840299254,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Cage Hearth,Android,package com.streamentry.cagehearth,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Futoshiki Terrace,iOS,Apple ID 6840299005,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Futoshiki Terrace,Android,package com.streamentry.futoshikiterrace,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Good Eye: Split the Shape,iOS,Apple ID 6840299682,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Good Eye: Split the Shape,Android,package com.streamentry.goodeye,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Hidato Walk,iOS,Apple ID 6840299321,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Hidato Walk,Android,package com.streamentry.hidatowalk,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Hitori Grove,Android,package com.streamentry.hitorigrove,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Kakuro Compass,iOS,Apple ID 6840299757,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Kakuro Compass,Android,package com.streamentry.kakurocompass,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Kropki Pairs,iOS,Apple ID 6840299344,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Kropki Pairs,Android,package com.streamentry.kropkipairs,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Kuromasu Windows,iOS,Apple ID 6840299733,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Kuromasu Windows,Android,package com.streamentry.kuromasuwindows,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Loop Lantern,iOS,Apple ID 6840299895,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Loop Lantern,Android,package com.streamentry.looplantern,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Number Pyramid: Sum Stack,Android,package com.streamentry.numberpyramid,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Numberlink Paths,Android,package com.streamentry.numberlinkpaths,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Nurikabe Bay,iOS,Apple ID 6840300266,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Nurikabe Bay,Android,package com.streamentry.nurikabebay,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Odd Bloom,iOS,Apple ID 6840300322,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Odd Bloom,Android,package com.streamentry.oddbloom,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-One Path: Graph Puzzles,iOS,Apple ID 6840300553,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-One Path: Graph Puzzles,Android,package com.streamentry.onepath,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Pipe Garden: Flow Tiles,Android,package com.streamentry.pipegarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Quiet Camp,iOS,Apple ID 6840300702,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Quiet Camp,Android,package com.streamentry.quietcamp,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Quiet Shot,iOS,Apple ID 6840300705,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Quiet Shot,Android,package com.streamentry.quietshot,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Renzoku Meadow,iOS,Apple ID 6840300821,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Renzoku Meadow,Android,package com.streamentry.renzokumeadow,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Ripple Rooms,iOS,Apple ID 6840300629,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Ripple Rooms,Android,package com.streamentry.ripplerooms,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Shikaku Garden: Box Logic,iOS,Apple ID 6840299526,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Shikaku Garden: Box Logic,Android,package com.streamentry.shikakugarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Skyline Steps,iOS,Apple ID 6840300869,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Skyline Steps,Android,package com.streamentry.skylinesteps,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Sliding Tiles: Quiet Slide,iOS,Apple ID 6840301246,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Sliding Tiles: Quiet Slide,Android,package com.streamentry.slidingtiles,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Star Atlas: Star Placement,iOS,Apple ID 6840301027,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Star Atlas: Star Placement,Android,package com.streamentry.staratlas,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Word Ladder Lane,Android,package com.streamentry.wordladderlane,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-Word Square Studio,iOS,Apple ID 6840301933,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Word Square Studio,Android,package com.streamentry.wordsquarestudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Akari Evening,iOS,Apple ID 6840298882,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Akari Evening,Android,package com.streamentry.akarievening,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Battleship Harbor,iOS,Apple ID 6840298979,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Battleship Harbor,Android,package com.streamentry.battleshipharbor,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Bridge Isles,iOS,Apple ID 6840299138,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Bridge Isles,Android,package com.streamentry.bridgeisles,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Cage Hearth,iOS,Apple ID 6840299254,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Cage Hearth,Android,package com.streamentry.cagehearth,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Futoshiki Terrace,iOS,Apple ID 6840299005,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Futoshiki Terrace,Android,package com.streamentry.futoshikiterrace,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Good Eye: Split the Shape,iOS,Apple ID 6840299682,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Good Eye: Split the Shape,Android,package com.streamentry.goodeye,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Hidato Walk,iOS,Apple ID 6840299321,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Hidato Walk,Android,package com.streamentry.hidatowalk,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Hitori Grove,Android,package com.streamentry.hitorigrove,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Kakuro Compass,iOS,Apple ID 6840299757,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Kakuro Compass,Android,package com.streamentry.kakurocompass,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Kropki Pairs,iOS,Apple ID 6840299344,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Kropki Pairs,Android,package com.streamentry.kropkipairs,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Kuromasu Windows,iOS,Apple ID 6840299733,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Kuromasu Windows,Android,package com.streamentry.kuromasuwindows,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Loop Lantern,iOS,Apple ID 6840299895,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Loop Lantern,Android,package com.streamentry.looplantern,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Monsoon Arcology,iOS,Apple ID 6840933359,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Monsoon Arcology,Android,package com.streamentry.monsoonarcology,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Number Pyramid: Sum Stack,Android,package com.streamentry.numberpyramid,1.0.0,8,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-30
+Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Numberlink Paths,Android,package com.streamentry.numberlinkpaths,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Nurikabe Bay,iOS,Apple ID 6840300266,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Nurikabe Bay,Android,package com.streamentry.nurikabebay,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Odd Bloom,iOS,Apple ID 6840300322,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Odd Bloom,Android,package com.streamentry.oddbloom,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+One Path: Graph Puzzles,iOS,Apple ID 6840300553,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+One Path: Graph Puzzles,Android,package com.streamentry.onepath,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Orbit Decay: Merge Lab,iOS,Apple ID 6840933243,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Orbit Decay: Merge Lab,Android,package com.streamentry.orbitdecay,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Pipe Garden: Flow Tiles,Android,package com.streamentry.pipegarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Quiet Camp,iOS,Apple ID 6840300702,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Quiet Camp,Android,package com.streamentry.quietcamp,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Quiet Shot,iOS,Apple ID 6840300705,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Quiet Shot,Android,package com.streamentry.quietshot,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Renzoku Meadow,iOS,Apple ID 6840300821,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Renzoku Meadow,Android,package com.streamentry.renzokumeadow,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Ripple Rooms,iOS,Apple ID 6840300629,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Ripple Rooms,Android,package com.streamentry.ripplerooms,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Shikaku Garden: Box Logic,iOS,Apple ID 6840299526,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Shikaku Garden: Box Logic,Android,package com.streamentry.shikakugarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Skyline Steps,iOS,Apple ID 6840300869,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Skyline Steps,Android,package com.streamentry.skylinesteps,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Sliding Tiles: Quiet Slide,iOS,Apple ID 6840301246,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Sliding Tiles: Quiet Slide,Android,package com.streamentry.slidingtiles,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Star Atlas: Star Placement,iOS,Apple ID 6840301027,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Star Atlas: Star Placement,Android,package com.streamentry.staratlas,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Stomplands,iOS,Apple ID 6840933609,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Stomplands,Android,package com.streamentry.stomplands,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Word Ladder Lane,Android,package com.streamentry.wordladderlane,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Word Square Studio,iOS,Apple ID 6840301933,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
+Word Square Studio,Android,package com.streamentry.wordsquarestudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
