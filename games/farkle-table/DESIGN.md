@@ -1,5 +1,7 @@
-# Farkle Table
+# Farkle Table — The Dice Room
 
-Six dice. Bank or risk another roll. Calm, readable, tactile. Warm felt and large numbered dice, explicit bank and roll decisions, no real-money mechanics.
+**Promise:** the feeling of playing honest dice at a familiar table. Deep felt #294B3A, ivory #FFFAF0, warm brass #DBB975, green ink #193A2F. Real pip arrangements with numeric labels, 80×92 logical minimum die targets, large scoreboards with explicit turn indicator and progress, two distinct decisions. No casino language, money, lights or artificial pressure.
 
-Palette: #E5EADF paper, #193A2F ink, #DBB975 accent. 28 pt title, 17–24 pt labels, A+ text toggle; 48×52 logical minimum controls, 16 px outer inset, 12 px spacing. Scroll instead of compressing controls; state conveyed with text as well as color. No forced timer, sound, haptics or animations. Original icon and screenshots pending actual gameplay QA. Device contrast, touch and assistive technology need independent verification.
+Every state explains what happened: kept points, banked points, scoring combination, turn-ending roll, and recent turn history. Optional exact risk is educational, off by default. Opponent temperament is transparent and does not change the dice. Quick match respects time; full match supports longer play. No forced streak, timer or loss aversion prompts. New-match confirmation prevents accidental progress loss. A+ persists.
+
+The first visual implementation uses original scalable SVG dice, text-first controls, no sound/haptics or animated roll. Real-phone contrast, text overflow, one-hand play and screen-reader testing remain essential.

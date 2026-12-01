@@ -23,6 +23,15 @@ func run() -> void:
     scene.keep(false)
     check(scene.points==200 and scene.left==6,"hot dice")
     check(scene.read_data().get("scores",[]).size()==2,"save readback")
+    check(scene.read_data().get("points",0)==200,"kept points saved mid-turn")
+    scene.bank_kept()
+    check(scene.scores[1]==200 and scene.turn==0,"bank without forced reroll")
+    scene.dice=[1,5,2,3,4,6]
+    scene.left=6
+    scene.mask=3
+    scene.persist()
+    var saved=scene.read_data()
+    check(R.valid_round(saved) and saved["mask"]==3,"mid-turn roll and selection resume")
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

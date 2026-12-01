@@ -1,9 +1,10 @@
-# Farkle Table
+# Farkle Table — The Dice Room
 
-Original Godot 4.7.2 offline engineering playtest. No ads, account, network or store release.
+A quiet offline dice table for one person or two local players. Six ivory pip dice on felt, clear scores and decisions. Choose a quick 3,000-point match or a classic 10,000-point match, and a careful, balanced or bold computer. The computer uses only its own rolls and public score; no biased dice or hidden player modeling.
 
-## Play
-Roll six dice, tap scoring dice, then keep & roll or bank. Solo vs computer or local 2-player. First to 10,000 wins. Singles 1=100, 5=50; triples face×100 (ones=1000); 4/5/6 of a kind 2/3/4× triple; straight or three pairs 1500. Two triples score their sum. No score busts the turn; hot dice restore six. All selected dice must score.
+Roll, select scoring dice, keep and roll or bank. After keeping, you can also bank before the next roll. All selected dice must score. Hot dice restore six. First to target wins immediately (house rules; no final-round response, opening threshold or tournament claim). Optional mathematical odds show the exact probability of a roll with no scoring subset, not expected winnings or a promise of success. Score guide and explanations are always available; odds default off. No money, purchases, wagers or rewards outside the game.
+
+Local save includes the current dice, selection, points, turn, match settings and recent turn journal; leaving does not reroll a pending turn. New-match changes require confirmation when a game is in progress. Card art is six original SVG dice faces, not licensed external assets.
 
 ## Run
 ```bash
@@ -13,7 +14,4 @@ godot --headless --path games/farkle-table --script res://tests/test_scene.gd
 godot --path games/farkle-table
 ```
 
-## Scope and validation
-House rules disclosed; no tournament final-round or opening threshold. Computer uses highest-scoring subset and banks at 500 points or when few dice remain. Saves completed turns; an unfinished turn restarts on relaunch.
-
-See [10K MAU research](../../docs/research/ten-niche-games-10k-mau-2026-12-01.md). Device, age-40+ playtests, accessibility, distribution and retention are unverified; no production or release approval.
+Rules are a disclosed practice variant. Real-device, accessibility, visual quality, target-player preference, retention and organic acquisition remain unvalidated. No production release approval.
