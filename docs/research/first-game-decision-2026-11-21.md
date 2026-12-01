@@ -1,6 +1,8 @@
 # First game decision — Kakuro
 
 > **Update 2026-12-01:** the U.S. [storefront desk audit](kakuro-storefront-desk-audit-2026-12-01.md) returned `no_wedge`. Conceptis already offers hints, combinations, zoom and ad-free offline play for free, and the repeated complaints come from ad-heavy apps players can leave. No new Kakuro features until a five-player head-to-head against Conceptis passes. Shikaku must pass the same desk audit before it becomes the fallback.
+>
+> **Update 2026-12-01 (later):** Shikaku's [desk audit](shikaku-storefront-desk-audit-2026-12-01.md) passes on player need: the leading app (Voodoo) draws dozens of mid-puzzle-ad complaints and the ad-free apps are small. Acquisition is unproven, though: about 24 apps launched after LinkedIn's Shikaku game (March 2026). Next is a device rank capture for `shikaku`; until then no first-game candidate is confirmed.
 
 **Choose Kakuro as the first game to build, starting with an English proof of play for U.S. adults aged 50–75.** Validate the UK next with the same English build. Japan is the first localization candidate. Production depends on the storefront and player gates below. Confidence is moderate in the order of the three concepts and low in acquisition or commercial outcomes.
 

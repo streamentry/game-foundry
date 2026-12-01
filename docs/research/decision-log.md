@@ -1520,3 +1520,14 @@ At the user's direction ("complete the game and submit to store", then "Pick top
 - **Falsification:** at least 3 of 5 U.S. adults 50–75 hit a specific Conceptis reading or help problem **and** at least 4 of 5 complete and prefer Kakuro Compass's first board. Otherwise park Kakuro.
 - **Strongest counterargument:** Real Kakuro's loyal, unswitched audience suggests something Conceptis doesn't match; review samples miss quiet players.
 - **Next:** the same desk audit for Shikaku before treating it as the fallback.
+
+## 2026-12-01 — Shikaku U.S. desk audit: real player need, acquisition unproven
+
+**Decision:** Shikaku passes the player-need test Kakuro failed, but stays a candidate, not the first game, until a device rank capture shows small apps can reach the top 10 for `shikaku`. No Shikaku Garden feature work yet. [Audit](shikaku-storefront-desk-audit-2026-12-01.md).
+
+- **Observed (Apple public API and review feed, US, 2026-12-01):** Voodoo holds 95.7% of ratings in the first ten `shikaku` results (Fill Shikaku 3,227, not updated since Jan 2025; Shikaku - Brain Workout 1,117 since May 2026). 24 of 32 Shikaku-type apps launched after LinkedIn's *Patches* (2026-03-18). Ad-free or logic-first apps exist but have ≤ 85 ratings (MoreThanThat *Rectangles*, *Tatami ∞*, Bridge *Shikaku: Rectangles*).
+- **Reviews (119 in 24 months):** 56 of Fill Shikaku's 61 complain about ads, mostly mid-puzzle; 7 paid for ad removal and still got ads. Brain Workout: repeated levels and boards with no logical path. Small ad-free apps are praised (38 reviews at 4–5★).
+- **Gap:** Shikaku Garden has 60 boards, no hints, no daily puzzle and no generator; heavy players clear hundreds of levels in days.
+- **Not measured:** organic rank, search volume, installs, ages.
+- **Falsification:** stop if the device top 10 for `shikaku` is all Voodoo or other paid-acquisition apps, or if adults 50–75 don't prefer Shikaku Garden over MoreThanThat's *Rectangles* (same 3-of-5 / 4-of-5 gate as Kakuro).
+- **Strongest counterargument:** good ad-free Shikaku apps already exist and haven't grown; ours probably wouldn't either. LinkedIn-driven interest may fade, and its *Patches* name is off-limits.
