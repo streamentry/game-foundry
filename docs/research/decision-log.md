@@ -1531,3 +1531,36 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 - **Did:** at the founder's request ("Build all eight"), exported signed iOS IPAs and Android AABs with Godot 4.7.2 (`build_all.sh`, all eight exit 0), uploaded the IPAs to App Store Connect (`upload_ios.sh`, `API_PRIVATE_KEYS_DIR` pointing at the key folder) and staged each AAB as a **draft** production release 1.0.1 (8) on Google Play with the new bundle-only `tools/store_catalog/play_bundle.py`, which leaves listings and graphics untouched.
 - **Observed:** Apple builds read back VALID; Play production tracks read back `draft` with version code 8. One altool upload (Daily Logic Mystery) hung for 10 minutes and succeeded on retry.
 - **Not done:** nothing submitted for review. Builds are not attached to the Apple versions. Still with the owner: Apple age rating, content rights, App Privacy, price/availability, review contact and release type; Play content rating, Data safety, target audience, app access, ads declaration and category. Builds are not yet checked on a real device, and age fit for adults 40+ is not validated.
+
+## 2026-12-01 — Competitor catalogs filed and checked; Kakuro needs a storefront audit first
+
+**Decision:** File the external catalog report on nine evergreen publishers as research, check what can be checked, and gate further Kakuro production on a storefront audit of Conceptis Kakuro. No product, store or release change. [Overview and overlap](competitors/README.md) · [Catalog report](competitors/studio-catalogs-2026-12-01.md).
+
+- **Observed:** 67 of 72 cited Apple IDs match the claimed title and seller; one is mislabeled (Vita Crossword → Wordsect); four are absent from US, UK, AU and CA (Vita Sudoku plus three FunCraft titles, so FunCraft ≥ 51 current games, not 54). Conceptis Kakuro on 2026-12-01: free, 4.83 from 1,977 US ratings, updated 2026-07-28. Ten tracker games have a Conceptis counterpart (seven apps, three web puzzles).
+- **Assumptions / unknown:** Google Play links, web-only Conceptis puzzles and company-history claims are the report's, not checked. No demand, install or 40+ evidence in any of it. The 180 citation markers in the export were unresolvable and were removed.
+- **Delete:** no new tooling; the lookup is a one-off snapshot ([JSON](competitors/apple-lookup-2026-12-01.json)).
+- **Falsification:** if the Kakuro audit (top 10 US results, about 20 dated reviews) shows incumbents already explain deductions with large type, offline and fair pricing, and no repeated unmet need, Kakuro's wedge is unproven → Shikaku fallback.
+- **Strongest counterargument:** a well-rated incumbent also proves the search has buyers; a better first session can still win. Only the audit and a 40+ comparison test decide.
+- **Also:** catalogs show one-game-per-app publishers still listing new apps in 2026 (FunCraft), but each app is distinct; this is context for the 4.3 memo, not grounds to resubmit 33 similar apps.
+
+## 2026-12-01 — Kakuro U.S. desk audit: no wedge; stop new Kakuro feature work
+
+**Decision:** Kakuro stays the search-led candidate on paper, but new Kakuro features and the Japan localization are paused until a five-player head-to-head against Conceptis passes. Kakuro Compass stays in the store tracker unchanged. [Audit](kakuro-storefront-desk-audit-2026-12-01.md).
+
+- **Observed (Apple public API and review feed, US, 2026-12-01):** four apps hold 5,699 of about 6,100 ratings in the first ten `kakuro` results. The two most-rated besides Conceptis (Real Kakuro, Kakuro Endless) have not been updated since mid-2023. Eight 2024–2026 entrants have 0–6 ratings each. The four leaders drew about 57 written U.S. reviews in 24 months. Conceptis lists unlimited hints, sum combinations and remainders, zoom, undo/redo, no ads and 200 free puzzles.
+- **Reviews:** the repeated recent complaints are ad burden and unsafe ads (9, all Real Kakuro), notes/undo/save tooling (6) and low contrast (4, none for Conceptis). Each already has an ad-free, readable alternative.
+- **Not measured:** organic rank on a device, search volume, installs, 40+ preference. Catalog order is not rank.
+- **Falsification:** at least 3 of 5 U.S. adults 50–75 hit a specific Conceptis reading or help problem **and** at least 4 of 5 complete and prefer Kakuro Compass's first board. Otherwise park Kakuro.
+- **Strongest counterargument:** Real Kakuro's loyal, unswitched audience suggests something Conceptis doesn't match; review samples miss quiet players.
+- **Next:** the same desk audit for Shikaku before treating it as the fallback.
+
+## 2026-12-01 — Shikaku U.S. desk audit: real player need, acquisition unproven
+
+**Decision:** Shikaku passes the player-need test Kakuro failed, but stays a candidate, not the first game, until a device rank capture shows small apps can reach the top 10 for `shikaku`. No Shikaku Garden feature work yet. [Audit](shikaku-storefront-desk-audit-2026-12-01.md).
+
+- **Observed (Apple public API and review feed, US, 2026-12-01):** Voodoo holds 95.7% of ratings in the first ten `shikaku` results (Fill Shikaku 3,227, not updated since Jan 2025; Shikaku - Brain Workout 1,117 since May 2026). 24 of 32 Shikaku-type apps launched after LinkedIn's *Patches* (2026-03-18). Ad-free or logic-first apps exist but have ≤ 85 ratings (MoreThanThat *Rectangles*, *Tatami ∞*, Bridge *Shikaku: Rectangles*).
+- **Reviews (119 in 24 months):** 56 of Fill Shikaku's 61 complain about ads, mostly mid-puzzle; 7 paid for ad removal and still got ads. Brain Workout: repeated levels and boards with no logical path. Small ad-free apps are praised (38 reviews at 4–5★).
+- **Gap:** Shikaku Garden has 60 boards, no hints, no daily puzzle and no generator; heavy players clear hundreds of levels in days.
+- **Not measured:** organic rank, search volume, installs, ages.
+- **Falsification:** stop if the device top 10 for `shikaku` is all Voodoo or other paid-acquisition apps, or if adults 50–75 don't prefer Shikaku Garden over MoreThanThat's *Rectangles* (same 3-of-5 / 4-of-5 gate as Kakuro).
+- **Strongest counterargument:** good ad-free Shikaku apps already exist and haven't grown; ours probably wouldn't either. LinkedIn-driven interest may fade, and its *Patches* name is off-limits.
