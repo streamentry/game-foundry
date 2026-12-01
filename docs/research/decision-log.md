@@ -1324,6 +1324,7 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
   - 19 Play apps still need creating in Play Console.
   - The layout and board changes reach players only with the next build (1.0.2).
 - **Not established:** any player, device or audience fit. A4/A5 are reviewer judgements on screenshots, not player evidence.
+- **Closed at 72 of 99 (owner's decision, 2026-12-01):** the code-and-repo work toward the max score stops here. The other 27 checks need adult 40+ playtests, real phones, native speakers, store-console access or Godot 4.8; `docs/qa/playtest-and-device-kit-2026-12-01.md` lists the steps and which notes close which check. Re-score after the 1.0.2 build and those sessions.
 
 ## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
 

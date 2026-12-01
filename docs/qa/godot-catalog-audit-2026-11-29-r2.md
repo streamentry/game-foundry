@@ -47,6 +47,8 @@ Counting each check once for the catalog: **72 pass**, 4 pass in code or repo wi
 
 Correction (2026-12-01): the checklist has 99 checks (counted by ID: C5 H7 G8 L10 D4 F6 A6 U8 X5 S3 P5 M3 T7 Z4 O6 R6 E3 Q3), not 98. The 2026-11-30 note that changed "51 of 99" to "58 of 98" was itself wrong: that pass list held 59 IDs, so it was 59 of 99. Every list in the table above is checked against the checklist IDs (99 unique, none missing).
 
+Closed at 72 of 99 on 2026-12-01 by the owner's decision. The remaining checks wait on the playtest and device kit (`playtest-and-device-kit-2026-12-01.md`).
+
 ## Per game
 
 All 33 games pass every headless test file (see `docs/qa/test-run-2026-11-29.md` for exit codes and summary lines). Per-game findings that remain open are recorded at the end of each `DESIGN.md`:
