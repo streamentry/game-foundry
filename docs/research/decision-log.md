@@ -1324,6 +1324,17 @@ No title is live yet, so these are written before data arrives, as `AGENTS.md` r
 
 **Follow-up (same day): Attention Span defaults to Gentle.** New installs and new games without a pace choice now use Gentle (6-move countdown). Standard (4) stays selectable, and existing saves keep the pace the player chose. Reason: on Standard even the greedy simulated player had a median best tier of 3, so the focus-aura rule barely appeared (greedy median 34 moves Standard, 54 Gentle).
 
+## 2026-11-29 — 33-game Godot release QA audit
+
+**Decision:** Hold Game Foundry release sign-off for all 33 pending candidate-specific physical-device and release evidence. The founder requested the audit and checklist copies. The store tracker records submissions that may proceed automatically on approval.
+
+- **Observed:** 33 headless imports, 199 Godot scripts and 162 Python tests passed at source commit `802144cc`. Four titles have active font sizes below the checklist minimum. The review log records build 4 under review without the requested physical-iPhone recordings. Build 5 source results apply to that later snapshot.
+- **Unknown:** app-by-app review messages where unread, physical-device behavior, 40+ player fit, verified organic demand and retention. The exact tests and status for all checklist IDs are in the audit.
+- **Remove:** Defer extra content and store creative work until candidate QA. The cheapest screen is one signed, installed candidate on each shipping platform, followed by five unguided sessions in the intended age band for the chosen pilot.
+- **Stop:** Hold any candidate that fails a core task, loses progress or leaves a mandatory gate without evidence. If fewer than four of five pilot testers can explain the goal, fix the earliest observed point of confusion and rerun the test. Check discovery and return by title before expanding the batch.
+
+[Catalog results and ranked fixes](../qa/godot-catalog-audit-2026-11-29.md)
+
 ## 2026-11-29 — Ten mindful-mechanics prototypes started (MM-001–MM-010)
 
 The founder supplied ten Dharma-inspired concepts in which the mechanic carries the insight (holding on breaks the game; letting go works) and asked for them to be recorded and implemented with Haiku subagents. They are recorded in [docs/ideas/mindful-mechanics-2026-11-29.md](../ideas/mindful-mechanics-2026-11-29.md) as `MM-*` hypotheses, separate from the `GF-*` keyword catalog.
