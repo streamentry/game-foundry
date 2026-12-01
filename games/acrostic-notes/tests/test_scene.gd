@@ -23,6 +23,14 @@ func run() -> void:
     scene.undo()
     check(not R.complete(p,scene.a),"undo")
     check(scene.read_data().get("a",[]).size()==p["items"].size(),"save readback")
+    # Clue bar: ‹ › skip completed clues while an open one remains.
+    var last: int = p["items"].size() - 1
+    scene.pick(0)
+    scene.step_clue(1)
+    check(scene.selected==last,"next clue skips completed clues")
+    scene.step_clue(1)
+    check(scene.selected==0,"next clue wraps when no other clue is open")
+    check(scene.dock.slot_letters.size()==p["items"][0]["answer"].length(),"clue bar shows the selected clue's slots")
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

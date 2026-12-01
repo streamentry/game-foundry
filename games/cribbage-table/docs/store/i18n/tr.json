@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Her puan sesli sayılır",
+ "keywords": "kribbage,peg tahtası,121,kart oyunu,on beş,klasik,çevrimdışı,sayma",
+ "short_description": "Sabırlı bilgisayara karşı altı kartlık klasik kribbage, her puan açıklanır.",
+ "description": "Acele ettirmeyen, sabırlı bir bilgisayara karşı, ağır tempoda altı kartlık klasik kribbage.\n\nCrib için iki kart seçin, başlangıç kartını açın, sonra 31'e doğru pegleyin. On beşler, çiftler, diziler, Go ve 31 puan getirir. Gösterimde her el bir satır bir satır sayılır (on beşler, çiftler, diziler, flaş ve nobs) ve her satır onu oluşturan kartları aydınlatır. Pegleriniz ardından akçaağaç tahtası üzerinde 121'e doğru ilerler.\n\n• Her puan açıklanır, bu yüzden her elde sayma öğrenmek kolaylaşır\n• Pegleme sırasında büyük, çalışan bir sayaç var, baskı altında zihinden hesaplamanız gerekmez\n• Kart değeri ve türü hem yazı hem sembol olarak gösterilen net kartlar; isteğe bağlı dört renkli türler\n• Öğrenirken isteğe bağlı bir atma ipucu\n• Oyun her elden sonra kaydedilir\n• Daha büyük metin, yüksek kontrast, hareketi azalt ve Ses ile Titreşim anahtarları\n\nPara, bahis ve zamanlayıcı yoktur.\n\nÇevrimdışı çalışır. Reklam, hesap ve veri toplama yok.",
+ "promotional_text": "On beş iki, on beş dört ve bir çift altı eder. Her sayımın kendi kartlarını nasıl aydınlattığını ve peginizin akçaağaç tahtada ilerlediğini izleyin.",
+ "release_notes": "İlk sürüm: 121'e kadar altı kartlık kribbage, sesli sayım, çizilmiş peg tahtası ve isteğe bağlı dört renkli türler."
+}

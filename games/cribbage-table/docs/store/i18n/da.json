@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Hvert point talt højt",
+ "keywords": "pegbræt,121,kortspil,femten,klassisk,to spillere,patience,offline,optælling",
+ "short_description": "Klassisk cribbage med seks kort mod en tålmodig computer. Alle point forklares.",
+ "description": "Klassisk cribbage med seks kort i et roligt tempo, mod en tålmodig computer, der aldrig presser dig.\n\nVælg to kort til cribben, vend startkortet, og flyt derefter dine pinde frem mod 31. Femtener, par, rækker, Go og 31 giver point. Ved opgørelsen tælles hver hånd linje for linje højt (femtener, par, rækker, farve og nobs), og hver linje fremhæver de kort, der udgør den. Din pind bevæger sig derefter over ahornbrættet mod 121.\n\n• Hvert point forklares, så det bliver lettere at tælle med hver uddeling\n• En stor løbende sum under spillet, så du ikke skal regne i hovedet under pres\n• Tydelige kort, der viser værdi og farve både som tekst og symbol, med valgfri firefarvede symboler\n• Et valgfrit tip til hvilke kort du skal lægge fra, mens du lærer\n• Spillet gemmes efter hver uddeling\n• Indstillinger for større tekst, høj kontrast, reduceret bevægelse og kontakter til lyd og vibration\n\nDer er ingen penge, væddemål eller timer.\n\nVirker offline. Ingen annoncer, ingen konto og ingen dataindsamling.",
+ "promotional_text": "Femten to, femten fire og et par er seks. Se hver optælling lyse sine kort op, og din pind rykke frem over ahornbrættet.",
+ "release_notes": "Første udgave: cribbage med seks kort til 121, optælling der siges højt, tegnet pegbræt og valgfrie firefarvede symboler."
+}

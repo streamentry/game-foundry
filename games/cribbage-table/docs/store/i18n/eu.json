@@ -1,0 +1,10 @@
+{
+ "lang": "eu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Puntu guztiak ozen zenbatuta",
+ "keywords": "crib,zulo-taula,121,kartak,kinzea,klasikoa,bi jokalari,bakarka,linean gabe",
+ "short_description": "Sei kartako Cribbage klasikoa ordenagailu pazientearen aurka. Puntuak azalduta.",
+ "description": "Sei kartako cribbage klasikoa erritmo lasaian, ordenagailu pazientearen aurka, zure presarik ez duena.\n\nAukeratu bi karta cribera, moztu hasierako karta eta gero joan 31rantz. Hamabost, bikoteak, segidak, Go eta 31 puntuatzen dute. Erakustean, esku bakoitza lerro batez zenbatzen da (hamabost, bikoteak, segidak, kolorea eta nobs), eta lerro bakoitzak bere kartak argitzen ditu. Zure klavija zurezko taulan 121erantz mugitzen da ondoren.\n\n• Puntu guztiak azaltzen dira, beraz zenbatzen ikastea errazagoa da banaketa bakoitzean\n• Zenbaketa korronte handia partida-fasean, presio pean kalkulu mentalik egin behar izan gabe\n• Karta argiak, balioa eta palua testuz eta ikurrez erakusten dituztenak, kolore-palo laukoiekin aukeran\n• Descarte-aholku aukerakoa ikasten ari zarenean\n• Partida banaketa bakoitzaren ondoren gordetzen da\n• Testu handiagoa, Kontraste altua, Mugimendu murriztua eta Soinua eta Dardara etengailuak\n\nEz dago dirurik, apustu edo denborarik.\n\nLinean gabe funtzionatzen du. Iragarkirik, konturik edo datu-bilketarik gabe.",
+ "promotional_text": "Hamabost bi, hamabost lau eta pare bat sei dira. Ikusi nola argitzen den karta-zenbaketa bakoitza eta nola mugitzen den zure klavija zurezko taulan.",
+ "release_notes": "Lehen bertsioa: 121erainoko sei kartako cribbage, zenbaketa ozenki, zulo-taula marrazkiekin eta kolore-palo laukoiak aukeran."
+}

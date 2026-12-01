@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mirni logični primeri",
+ "keywords": "logična mreža,dedukcija,skrivnost,uganka,namigi,detektiv,offline",
+ "short_description": "Rešujte majhne zgodbe v veliki mreži, namig za namigom. Brez časovnika.",
+ "description": "Majhne, nežne skrivnosti, ki jih rešujemo z mirnim sklepanjem: manjkajoča rezervacija v čajnici, pozabljen paket, jutranji trajekt. Ni zločina in ni ure. Namigi so v angleščini.\n\nVsak primer je logična mreža. Tapnite polje enkrat, da ga z rdečim svinčnikom izključite, in še enkrat, da ujemanje potrdite z vijolično kljukico. Samodejni križec za vas označi preostanek vrstice in stolpca, izključite pa ga lahko, če raje delate sami. Tapnite namig, da ga prečrtate, ko ste ga uporabili. Ko je vsaka vrstica potrjena, se primer zaključi z žigom in enovrstičnim povzetkom dogajanja.\n\n• 24 izvirnih map primerov: 12 uvodnih primerov s tremi osebami in 12 s štirimi\n• Vsak primer ima natanko eno rešitev\n• Preverjanje pove, koliko potrjenih polj nasprotuje namigom, ne pove pa katerih\n• Pomoč pokaže en namig ali polje in razloži zakaj; nikoli ne vpiše odgovora\n• Vsak primer se shrani posebej v vaš Zvezek primerov\n• Velika polja in berljivo besedilo namigov, z nastavitvami Večje besedilo, Visok kontrast, Zmanjšano gibanje ter stikali za zvok in vibriranje\n\nDeluje brez povezave. Brez oglasov, računa in zbiranja podatkov.",
+ "promotional_text": "V knjigi rezervacij manjka ena vrstica. Izključite polja, potrdite ujemanje in zaprite primer. Namigi so v angleščini.",
+ "release_notes": "Prva izdaja: 24 izvirnih map primerov, velika dedukcijska mreža, prečrtljivi namigi in namigi, ki razlagajo namesto da rešujejo."
+}

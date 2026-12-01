@@ -1,0 +1,10 @@
+{
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cada punto contado en voz alta",
+ "keywords": "crib,taboleiro de pinos,121,baralla,quince,clásico,dous xogadores,solitario,sen conexión",
+ "short_description": "Cribbage de seis cartas contra un ordenador paciente, con cada punto explicado.",
+ "description": "Cribbage clásico de seis cartas a un ritmo sosegado, contra un ordenador paciente que nunca che mete présa.\n\nEscolle dúas cartas para o crib, corta a carta inicial e logo avanza cara ao 31. Quince, parellas, sucesións, Go e 31 puntúan todos. Na mostra, cada man se conta unha liña de cada vez (quinces, parellas, sucesións, cor e nobs), e cada liña ilumina as cartas que a forman. A túa clavilla avanza despois polo taboleiro de ácer cara ao 121.\n\n• Cada punto se explica, así que aprender a contar é máis doado en cada reparto\n• Un contador corrente grande durante a fase de clavillas, sen cálculos mentais baixo presión\n• Cartas claras que amosan o valor e o pau como texto e como símbolo, con paus de catro cores opcionais\n• Unha pista de descarte opcional mentres aprendes\n• A partida gárdase despois de cada reparto\n• Texto máis grande, Alto contraste, Reducir movemento, e interruptores de Son e Vibración\n\nNon hai diñeiro, apostas nin reloxo.\n\nFunciona sen conexión. Sen anuncios, sen conta e sen recollida de datos.",
+ "promotional_text": "Quince dous, quince catro e unha parella son seis. Mira como se ilumina cada conto de cartas e como a túa clavilla avanza polo taboleiro de ácer.",
+ "release_notes": "Primeira versión: cribbage de seis cartas ata 121, con mostra contada en voz alta, un taboleiro de clavillas debuxado e paus de catro cores opcionais."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mỗi điểm được đếm thành tiếng",
+ "keywords": "cribbage,bàn chốt,121,bài,mười lăm,hai người,ngoại tuyến",
+ "short_description": "Cribbage sáu lá cổ điển đấu máy tính kiên nhẫn, mọi điểm đều được giải thích.",
+ "description": "Cribbage sáu lá cổ điển với nhịp độ thong thả, đấu với một máy tính kiên nhẫn không bao giờ thúc giục bạn.\n\nChọn hai lá cho crib, cắt lá mở, rồi đánh chốt tới 31. Mười lăm, đôi, chuỗi, Go và 31 đều được tính điểm. Ở phần show, mỗi bộ bài được đếm từng dòng (mười lăm, đôi, chuỗi, flush và nobs), và mỗi dòng làm sáng các lá tạo nên nó. Quân chốt của bạn sau đó di chuyển trên bàn gỗ phong về phía 121.\n\n• Mọi điểm đều được giải thích, để việc học đếm dễ hơn sau mỗi ván\n• Bộ đếm chạy lớn trong lúc đánh chốt, nên không phải tính nhẩm dưới áp lực\n• Lá bài rõ ràng hiển thị cấp và chất bằng chữ và ký hiệu, với chất bốn màu tùy chọn\n• Gợi ý bỏ bài tùy chọn khi đang học\n• Ván chơi được lưu sau mỗi lần chia bài\n• Chữ lớn hơn, Tương phản cao, Giảm chuyển động, cùng công tắc Âm thanh và Rung\n\nKhông có tiền, cược hay đồng hồ đếm giờ.\n\nChơi ngoại tuyến. Không quảng cáo, không cần tài khoản và không thu thập dữ liệu.",
+ "promotional_text": "Mười lăm hai, mười lăm bốn và một đôi là sáu. Xem mỗi lần đếm làm sáng lá bài và quân chốt của bạn chạy quanh bàn gỗ phong.",
+ "release_notes": "Bản đầu tiên: cribbage sáu lá tới 121 với phần show đếm thành tiếng, bàn chốt được vẽ và chất bốn màu tùy chọn."
+}

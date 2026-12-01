@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Trenca el crucigrama xifrat",
+ "keywords": "xifrat,crucigrama,criptògraf,puzle de paraules,descodificar,lletres,sense connexió,lletra gran",
+ "short_description": "Cada número amaga una lletra. Descodifica la graella amb un teclat gran.",
+ "description": "Un crucigrama xifrat en una impremta tranquil·la de nit. Cada número de la graella representa una lletra, i el mateix número és sempre la mateixa lletra. Al principi se't donen dos codis per començar.\n\nToca una casella numerada i s'il·luminen totes les caselles amb aquest número. Tria una lletra i les omple totes alhora. La clau del xifrat, a dalt, mostra tots els codis que has descobert, i una llista breu de paraules ajuda els principiants: cada paraula es ratlla quan apareix a la graella.\n\n• 16 crucigrames xifrats originals\n• Caselles grans i llegibles i un teclat gran\n• Desfer, esborrar codi i Comprova, que t'indica quants codis són incorrectes sense dir quins\n• Cada trencaclosques es desa en aquest dispositiu\n• Text més gran, Alt contrast, Redueix el moviment, i interruptors de So i Vibració\n\nEls trencaclosques són en anglès.\n\nFunciona sense connexió. Sense anuncis, sense compte i sense recollida de dades.",
+ "promotional_text": "Tria un número, escull una lletra i mira com s'estén a totes les caselles que el comparteixen. Un trencaclosques silenciós per a qui resol amb calma.",
+ "release_notes": "Primera versió: 16 crucigrames xifrats, una clau de codis que fa el seguiment de cada codi i un teclat gran."
+}

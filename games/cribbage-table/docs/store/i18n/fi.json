@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pisteet lasketaan ääneen",
+ "keywords": "pegilauta,121,korttipeli,viisitoista,klassikko,kaksi pelaajaa,yksinpeli,offline,laskeminen",
+ "short_description": "Klassinen kuuden kortin cribbage, jokainen pistelasku selitettynä.",
+ "description": "Klassinen kuuden kortin Cribbage rauhallisessa tahdissa, kärsivällisen tietokoneen kanssa, joka ei koskaan kiirehdi sinua.\n\nValitse kaksi korttia cribiin, nosta alkukortti ja pelaa kohti 31:tä. Viisitoista, parit, sarjat, Go ja 31 tuovat pisteitä. Näytössä jokainen käsi lasketaan yksi rivi kerrallaan (viisitoista, parit, sarjat, väri ja nipit), ja jokainen rivi valaisee kortit, jotka sen muodostavat. Pelinappulasi liikkuu sitten vaahterapelilaudalla kohti 121:tä.\n\n• Jokainen piste selitetään, joten laskeminen helpottuu jokaisen jaon myötä\n• Suuri juokseva summa pelatessa, joten pään laskeminen ei kiristä tilannetta\n• Selkeät kortit, joissa arvo ja maa näkyvät tekstinä ja symbolina, valinnaisesti nelivärisinä maina\n• Valinnainen vihje korttien poistamiseen opetteluvaiheessa\n• Peli tallentuu jokaisen jaon jälkeen\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nEi rahaa, ei panoksia eikä ajastinta.\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta.",
+ "promotional_text": "Viisitoista kaksi, viisitoista neljä ja pari on kuusi. Katso, miten jokainen lasku valaisee korttinsa ja pelinappulasi liikkuu vaahterapelilaudalla.",
+ "release_notes": "Ensimmäinen julkaisu: kuuden kortin cribbage 121 pisteeseen, ääneen laskettu näyttö ja valinnaiset nelivriset maat."
+}

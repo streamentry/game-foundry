@@ -1,0 +1,10 @@
+{
+ "lang": "sk",
+ "status": "machine translation — native review pending",
+ "subtitle": "Každý bod sa počíta nahlas",
+ "keywords": "kolíček,121,kartová hra,pätnásť,klasika,dvaja hráči,offline,počítanie",
+ "short_description": "Klasický cribbage so šiestimi kartami a vysvetleným počítaním každého bodu.",
+ "description": "Klasický cribbage so šiestimi kartami v pokojnom tempe, proti trpezlivému počítaču, ktorý vás nikdy neponáhľa.\n\nVyberte dve karty do cribu, odkryte štartovaciu kartu a hrajte k 31. Pätnástky, páry, postupnosti, Go a 31 prinášajú body. Pri vyhodnotení sa každá ruka počíta riadok po riadku (pätnástky, páry, postupnosti, farba a nobs) a každý riadok zvýrazní karty, ktoré ho tvoria. Váš kolík sa potom posúva po drevenej doske k 121.\n\n• Každý bod je vysvetlený, takže počítanie sa s každým rozdaním ľahšie\n• Veľký priebežný súčet počas hry, takže nie je treba počítať z hlavy pod tlakom\n• Jasné karty, ktoré zobrazujú hodnotu a farbu ako text aj symbol, s voliteľnými štvorfarebnými symbolmi\n• Voliteľná nápoveda, ktoré karty odhodiť, kým sa učíte\n• Hra sa uloží po každom rozdaní\n• Väčší text, Vysoký kontrast, Menej pohybu a prepínače zvuku a vibrácií\n\nNie sú tu peniaze, stávky ani časovač.\n\nFunguje offline. Bez reklám, účtu a zberu údajov.",
+ "promotional_text": "Pätnásť dva, pätnásť štyri a jeden pár je šesť. Sledujte, ako každé počítanie rozsvieti svoje karty a váš kolík sa pohybuje po doske.",
+ "release_notes": "Prvá verzia: cribbage so šiestimi kartami do 121, s vyhodnotením počítaným nahlas a voliteľnými štvorfarebnými symbolmi."
+}

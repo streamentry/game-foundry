@@ -1,4 +1,4 @@
-# Bridge Isles — visual and motion system (v0.2, icon-harmonized)
+# Bridge Isles — visual and motion system (v0.3, sea-teal / sand / wood)
 
 ## 1. Positioning and emotional promise
 
@@ -15,99 +15,99 @@ The pair of islands is the only "cell" the player ever needs to think about.
 
 ## 2. Color tokens
 
-The palette is taken from the app icon: a deep teal ground, warm gold islands and dark teal
-numerals. Teal carries structure and action; gold marks islands; ink carries all information.
+The identity is a **sea-teal / sand / wood** harbor map on warm paper, matching the app icon's
+teal ground and gold islands. The board is a dark sea card with paper grain and wave strokes;
+islands are sand discs; bridges are wooden planks. Ink carries all information around the board.
+Board tokens live in `scripts/harbor_board.gd`, screen tokens in `scripts/main.gd`.
+
+**Screen (paper and controls)**
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F3EFE2` | Screen background (warm paper, the icon's gold family, lightened) |
-| `surface` | `#FFFCF3` | Board card, raised panels |
-| `surface_alt` | `#DCEBE8` | Secondary button, selected helper chip |
-| `water` | `#E6F0EC` | Board water inside the map |
-| `ink` | `#173B42` | All text, island numerals, island outlines (icon numerals) |
-| `ink_muted` | `#4D6A6E` | Helper and caption text |
-| `accent` | `#1E6E76` | Primary button fill, bridges, kicker label (icon ground) |
-| `accent_hover` | `#17606A` | Primary hover |
-| `accent_pressed` | `#114B53` | Primary pressed |
-| `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `pale_hover` | `#CFE4E0` | Secondary hover |
-| `pale_pressed` | `#C5DFDD` | Secondary pressed |
-| `gold` | `#F2C46D` | Island fill (decorative), completed-island glow |
-| `success` | `#2F6B3E` | Solved banner text (always with the word "Solved") |
-| `error` | `#A3352A` | Invalid-move text (always with a sentence explaining why) |
-| `focus` | `#B5770D` | Keyboard / switch focus ring, selected island ring |
-| `disabled_bg` | `#E4E8E3` | Disabled button fill |
-| `disabled_ink` | `#56686B` | Disabled button text |
+| `bg` | `#F3EFE2` | Screen background (warm paper with a 4 % ink grain) |
+| `surface` | `#FFFCF3` | Raised panels |
+| `surface_alt` | `#DCEBE8` | Secondary button fill, progress chip |
+| `ink` | `#173B42` | All text, title, hairline-adjacent heading |
+| `ink_muted` | `#4D6A6E` | Matched count, chapter and badge lines, helper text |
+| `accent` | `#1E6E76` | Primary button (Next harbor), masthead hairline |
+| `accent_hover` / `accent_pressed` | `#17606A` / `#114B53` | Primary hover / pressed |
+| `pale_hover` / `pale_pressed` | `#CFE4E0` / `#C5DFDD` | Secondary hover / pressed |
+| `success` / `error` | `#2F6B3E` / `#A3352A` | Solved sentence / invalid-move sentence |
+| `focus` | `#B5770D` | Keyboard / switch focus ring on controls |
+| `disabled_bg` / `disabled_ink` | `#E4E8E3` / `#56686B` | Disabled button |
 
-**Contrast (WCAG 2.2, computed):**
-- `ink` on `surface` **11.76 : 1**; `ink` on `bg` **10.49 : 1**.
-- `accent_ink` on `accent` **5.92 : 1** (and on `accent_hover` 7.20, on `accent_pressed` 9.74).
-- `error` on `surface` **6.60 : 1**; `error` on `bg` 5.89 : 1.
-- Also: `success` on `surface` 6.22; `ink_muted` on `surface` 5.68; `ink` on `pale_hover` 9.09.
-- Non-text: `accent` on `water` 5.09; `ink` outline on `water` 10.36; `focus` on `bg` 3.25 and on `surface` 3.65 (meets the 3:1 focus-indicator minimum).
-- Gold on water is only 1.40:1, so gold never carries meaning alone: the **ink outline** (10.36:1) defines the island shape and the numerals carry the number.
+**Board (sea, sand, wood)**
 
-**State is never color-only:** finished island = teal disc with a white numeral (a light-to-dark change that survives grayscale) and "finished" in its accessibility description; over-full island = dashed `error` ring plus the status sentence; selected = larger focus ring + "Island B selected" text;
-connected = bridge line plus "N of M island totals matched"; error = text sentence starting
-"Those islands cannot connect directly"; solved = "Solved" banner; disabled = greyed
-fill plus the button's native disabled state.
+| Token | Hex | Use |
+| --- | --- | --- |
+| `sea` / `sea_deep` | `#2B7A82` / `#17525B` | Board water / 3 px frame, radius 18, soft drop shadow |
+| `wave`, `guide` | pale teal at 16 % / `#EDFCFA` at 80 % | Fixed wave arcs (decorative); 3 px guide line for every legal pair |
+| `sand` / `sand_rim` / `sand_hilite` | `#F2C46D` / `#B98338` / `#FFE7A8` | Open island disc, rim, top-left highlight |
+| `wood` / `walnut` / `wood_light` | `#B9824C` / `#2A1808` / `#E2B983` | Bridge plank core, 3 px walnut edge, grain line |
+| `done_fill` / `done_rim` | `#14343A` / `#F2C46D` | Finished island (dark disc, sand rim, white numeral) |
+| `ink_edge` | `#071A1F` | Island outline, letter badge, dark ring under the selection ring |
+| `brass_light` | `#FFD36E` | Selected-island ring (inner and outer) |
+| `hint` | `#FFE08A` | Dashed hint line |
+| `error_ring` | `#FFC4BE` | Dashed ring on an over-full island |
+
+**Contrast (WCAG 2.2, computed 2026-12-01):**
+- Text: `ink` on `bg` 10.49; `ink` on `surface_alt` 9.82; `ink_muted` on `bg` 5.07; white on `accent` 5.92.
+- Board text: `ink` numeral on `sand` **7.41**; white numeral on `done_fill` **13.27**; cream letter on its `ink` badge **11.76**.
+- Board non-text marks (WCAG 1.4.11, need 3 : 1 against the water; tested in `tests/test_board_contrast.gd` on plain `sea` and on `sea` with the darkest grain the texture adds):
+  - `ink_edge` island outline **3.58** (was `ink` 2.42); letter badge fill **3.58** (was 2.42); dark ring under the selection **3.58**.
+  - `brass_light` selection ring **3.52** (was `brass` #E0A93B 2.35); `error_ring` over-full dashes **3.30** (was 2.46).
+  - `walnut` plank edge **3.41** (was `wood_dark` 1.94); the `wood` fill (1.51) sits inside that edge and is not counted on its own.
+  - Guide line (80 % `#EDFCFA`) **3.66** (was 30 % pale teal 1.72); `hint` on `sea` 3.87; `sand` island disc **3.06** and finished rim 3.06 (the island shape cue; the ink outline is the edge that is tested).
+  - Darkest-grain figures are 0.1–0.2 lower; the test reports both.
+  - Wave arcs are decorative and not counted.
+- Selection, over-full and bridges are always also stated in text ("Island B selected…", "too many bridges", "N of M island totals matched").
+
+**State is never color-only:** finished island = dark disc with white numeral and a check mark (survives grayscale) and "finished" in its accessibility description; over-full = dashed ring plus the status sentence; selected = double ring plus "Island B selected" text; solved = "All islands match…" sentence; disabled = greyed fill plus the native disabled state.
 
 ## 3. Typography scale
 
-System font (no bundled font in this release). All sizes in px at 414 pt width.
+Literata (variable, bundled in `fonts/`, pinned to weight 700) for the title, island numerals and
+letters; the engine default sans for everything else. All sizes in px at 414 pt width; nothing
+renders below 16 px (`test_text_size`). Larger text scales every size by 1.25.
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker (`BRIDGE ISLES / STILL WATERS`) | 12 | regular, caps | `accent` |
-| Title (`Connect the islands.`) | 29 | bold | `ink` |
-| Heading (`HARBOR n OF 180 • name`) | 16 | semibold | `ink` |
-| Body / instructions / status | 15 | regular | `ink`, line wrap on |
-| Button label | 16 | semibold | min 48 px tall |
-| Island numeral (cell digit) | 23 | bold | `ink` on island fill |
-| Island letter | 16 | regular | `ink`, upper-left of island (was 13 px before run 20261130-1603) |
-| Helper text | 13 | regular | `ink_muted` |
+| Title (`Bridge Isles`) | 27 (fits down to 18) | Literata 700 | `ink`; shrinks to stay on one line beside the chip (22 px at 375 pt) |
+| Progress chip (`Harbors charted: n of 180`) | 16 | regular | `ink` on `surface_alt`, never wraps |
+| Heading (`HARBOR n OF 180 • name`) | 16 | regular | `ink` |
+| Body / status / buttons | 16 | regular | wrap on; buttons 54 px tall |
+| Island numeral | 23 | Literata 700 | `ink` on sand; white on finished |
+| Island letter | 16 | Literata 700 | cream on an `ink` badge, upper left of the island |
 
 ## 4. Spacing and layout
 
-- **Base unit:** 4 px. Side margin **17 px**, top 22, bottom 24.
-- **Vertical rhythm:** 11 px between column items; 8 px gap between grid and row buttons.
-- **Board:** minimum 340 px tall, expands horizontally, island ring at least 23 px radius.
-- **Touch target:** minimum **48 px** (buttons 54 px, island buttons 54 px tall, 4 per row).
-- **Safe margins:** the scroll container handles short screens; no essential control is shrunk below 48 px.
-- Layout is the same in portrait at 414×896 and at smaller phone sizes; nothing sits under the bottom safe area.
+- **Base unit:** 4 px. Side margin **17 px**, top 14, bottom 24; 10 px between column items.
+- **Order (top to bottom):** masthead (title + chip) · accent hairline · harbor heading · board (min 352 px) · **Undo · Restart · Hint** · **Previous · Next harbor** · caption (matched count + status sentence, 2 px apart) · Island A–E letter buttons · chapter line · badge line · How to play (rules, plus the letter-button explanation) · Today's board · settings · Copy this challenge · footer note.
+- The board and every play control fit above the fold at 414×896 and at 375×667.
+- **Touch target:** minimum **48 px** (buttons and island letter buttons 54 px; board hit radius 33 px).
+- **Safe areas:** content is inset by `SafeArea`; the paper background stays full-bleed.
 
 ## 5. Components
 
-- **Board island (cell):** `water` map; ink 2 px outline circle (r 23) with `gold` fill (r 19) and
-  an ink numeral (23 px). Selected: `focus` ring (r 25) plus an outer `focus` ring (r 31, 3 px), and
-  the island's accessibility description ends with ", selected". Completed (total matched): a small
-  `water` disc with an ink check mark at the island's upper right, plus the gold glow sweep; the
-  accessibility description reads "Required n, currently n bridges".
-- **Bridge:** guide line `#C9D6CF` 3 px under; one bridge = `accent` 7 px line; two bridges = two
-  parallel `accent` 5 px lines offset 5 px.
-- **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt` fill, ink text.
-- **Primary button (Next harbor):** normal `accent`; hover `accent_hover`; pressed `accent_pressed`;
-  focus 3 px `focus` border; disabled `disabled_bg`/`disabled_ink`; radius 12; subtle shadow
-  (2 px, `#000000` at 15 %, offset y 2).
-- **Secondary button (Undo, Hint, Restart, Previous, Copy challenge):** normal `surface_alt`;
-  hover `pale_hover`; pressed `pale_pressed`; focus 3 px `focus` border; disabled as above.
-- **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, `ink` text,
-  placed under the navigation row.
-- **Status banner (feedback label):** 16 px `ink` text with a leading word that states the state
-  ("Solved", "Cannot connect", "Island B selected"). Never a color-only indicator.
+- **Board island:** drop shadow, `sand_rim` disc (r 23) with a `sand` fill and highlight, 2.5 px `ink_edge` outline, Literata numeral. Finished: `done_rim` disc, `done_fill` centre, white numeral, cream check badge at the upper right. Selected: `ink_edge` 6 px ring with a `brass_light` 3 px ring at r 29 and an outer `brass_light` ring at r 35; the accessibility description ends ", selected".
+- **Bridge:** a 3 px `guide` line marks each legal pair. One bridge = one wooden plank (10 px core, 2 px dark edge, light grain line, 3 px drop shadow); two bridges = two 6 px planks offset 8 px.
+- **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt`, ink text, after the caption.
+- **Primary button (Next harbor):** `accent` with hover/pressed tokens, 3 px `focus` border, radius 12, subtle shadow.
+- **Secondary buttons (Undo, Restart, Hint, Previous, How to play, Today's board, Copy):** `surface_alt` with pale hover/pressed, 3 px `focus` border.
+- **Caption:** matched count in `ink_muted`, then the status sentence in `ink` (`success` when solved, `error` for an invalid move), set 2 px apart under the controls.
 
 ## 6. States
 
 | State | Visual | Text / non-color cue |
 | --- | --- | --- |
-| Idle | island gold, ink outline, no ring | counts line |
-| Selected | `focus` ring r 25 and outer ring r 31 | "Island B selected. Now choose its neighbor." |
+| Idle | sand island, ink outline, no ring | counts line |
+| Selected | `ink_edge` + `brass_light` ring r 29 and outer `brass_light` ring r 35 | "Island B selected. Now choose its neighbor." |
 | Related / peer | none shipped; the board does not highlight neighbors | the helper line names the rule |
 | Conflict | the two islands shake 7 px (medium tier) | "Those islands cannot connect directly; choose a visible neighbor." |
-| Completed island | teal fill with a white numeral and a check mark at the upper right on the board; gold glow sweep on that island (medium tier) | "N of M island totals matched"; button description ends ", finished" |
-| Over-full island | dashed `error` ring, 3 px, around the island | "Island X has too many bridges." |
-| Hint shown | dotted `focus` line along the named pair, no motion | the hint sentence; cleared by the next tap, Undo, Restart, a reveal or a harbor change |
-| Solved | every island sweeps, then 22-piece burst (large tier) | "Solved" banner from `Rules.status` |
+| Completed island | dark `done_fill` disc with a sand rim, a white numeral and a check mark at the upper right on the board; gold glow sweep on that island (medium tier) | "N of M island totals matched"; button description ends ", finished" |
+| Over-full island | dashed `error_ring`, 3 px, r 28 around the island | "Island X has too many bridges." |
+| Hint shown | dashed `hint` line along the named pair, no motion | the hint sentence; cleared by the next tap, Undo, Restart, a reveal or a harbor change |
+| Solved | every island sweeps, then 22-piece burst (large tier) | "All islands match and every bridge connects. Well done." from `Rules.status`, in `success` |
 
 ## 7. Motion system
 
@@ -150,6 +150,7 @@ held for the sweep duration only.
 
 1. Every text pair in §2 is at or above its listed ratio (recompute if a hex changes).
 2. Every island, letter button and control is ≥ 48 px tall and reachable at 414×896 without horizontal scroll.
+2a. `tests/test_board_contrast.gd` passes: every board mark is at or above 3 : 1 on the sea and on the darkest grain.
 3. Reduce motion on: placing a bridge, a conflict, a level change and a solve produce no tween and no celebration pieces.
 4. Reduce motion off: each motion in §7 ends with scale 1, position 0, alpha 1 and no running tween.
 5. Selecting, placing, undoing, restarting and navigating harbors never leaves an island misaligned or half-faded.

@@ -1,0 +1,10 @@
+{
+ "lang": "az",
+ "status": "machine translation — native review pending",
+ "subtitle": "Şifrə krossvordunu aç",
+ "keywords": "şifrə,krossvord,kodqıran,söz tapmacası,şifrəni aç,hərflər,oflayn,böyük şrift",
+ "short_description": "Hər nömrə bir hərfi gizlədir. Böyük klaviatura ilə şəbəkəni açın, taymer yoxdur.",
+ "description": "Sakit, gecə çap evində şifrəli krossvord. Şəbəkədəki hər nömrə bir hərfi bildirir və eyni nömrə həmişə eyni hərfdir. Başlamaq üçün iki kod verilir.\n\nNömrəli xanaya toxunun və həmin nömrəyə malik bütün xanalar işıqlanır. Hərf seçin və hamısını bir anda doldurur. Yuxarıdakı şifrə açarı sındırdığınız bütün kodları göstərir və qısa söz siyahısı yeni başlayanlara kömək edir: hər söz şəbəkədə göründükdə üstü xətlənir.\n\n• 16 orijinal şifrəli krossvord\n• Böyük, oxunaqlı xanalar və böyük klaviatura\n• Geri al, kodu təmizlə və Yoxla, neçə kodun səhv olduğunu deyir, lakin hansı olduğunu demir\n• Hər tapmaca bu cihazda saxlanılır\n• Daha böyük mətn, Yüksək kontrast, Hərəkəti azalt, və Səs və Titrəmə açarları\n\nBulmacalar ingilis dilindədir.\n\nOflayn oynanılır. Reklam, hesab və məlumat toplanması yoxdur.",
+ "promotional_text": "Bir nömrə seçin, bir hərf seçin və eyni nömrəni paylaşan bütün xanalara necə yayıldığını izləyin. Diqqətli həll edənlər üçün sakit gecə çapı tapmacası.",
+ "release_notes": "İlk buraxılış: 16 şifrəli krossvord, hər kodu izləyən şifrə açarı və böyük klaviatura."
+}

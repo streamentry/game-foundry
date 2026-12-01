@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "acrostic-notes",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Acrostic Notes",
+    "subtitle": "Reveal a hidden note",
+    "promotional_text": "Each answer sends its letters up into a hidden note. Guess the note's words to crack the remaining clues, then keep it in your Notebook.",
+    "description": "A gentle word puzzle with a secret to uncover. Each answer you type sends its letters up into a hidden note, and once a few words show, you can start guessing the note itself to help with the clues you haven't solved.\n\nPick a clue, type with the large keyboard, and watch the linked letters appear in the note. Move between clues with the clue bar above the keyboard, or tap any clue in the list. When the note is complete, it's revealed in full and kept in your Notebook to reread whenever you like.\n\n• 12 original mini acrostics with short, warm notes\n• Letters link both ways: tap a letter in the note to jump to its clue\n• Check marks the letters that need another look, without giving the answer\n• Undo and clear, with no timer and no penalties\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "word puzzle,crossword,hidden quote,clues,anagram,letters,vocabulary,offline,large print",
+    "release_notes": "First release: 12 original mini acrostics, a clue bar with a large keyboard, and a Notebook of revealed notes.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/acrostic-notes/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Acrostic Notes",
+    "short_description": "Answer word clues to reveal a short hidden note, letter by letter. No timer.",
+    "full_description": "A gentle word puzzle with a secret to uncover. Each answer you type sends its letters up into a hidden note, and once a few words show, you can start guessing the note itself to help with the clues you haven't solved.\n\nPick a clue, type with the large keyboard, and watch the linked letters appear in the note. Move between clues with the clue bar above the keyboard, or tap any clue in the list. When the note is complete, it's revealed in full and kept in your Notebook to reread whenever you like.\n\n• 12 original mini acrostics with short, warm notes\n• Letters link both ways: tap a letter in the note to jump to its clue\n• Check marks the letters that need another look, without giving the answer\n• Undo and clear, with no timer and no penalties\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/acrostic-notes/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.acrosticnotes",
+    "package_id": "com.streamentry.acrosticnotes",
+    "version_name": "1.0.1",
+    "version_code": 8,
+    "price": "free",
+    "territories": "all available — English-language puzzles",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Word (primary), Games › Puzzle (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "6841286993",
+    "play_app_id": "4973339791081217339",
+    "play_record_note": "Created 2026-12-01 in Play Console (Cloudjet Solutions PTE.), free game, en-US default; policy and US-export declarations ticked with the founder's explicit authorization for these 8 apps. Store listing, content rating, Data safety, target audience and app access not yet completed.",
+    "apple_record_note": "Created 2026-12-01 in App Store Connect (iOS, en-US, SKU = slug, Full Access) with the founder's authorization; bundle ID and App Store distribution profile registered via API. Metadata, age rating, App Privacy and pricing not yet set.",
+    "apple_listing_note": "2026-12-01 via API (asc_listing_text.py, i18n_store.py, asc_media.py --brand): version 1.0.1, copyright, categories, en-US + 49 machine-translated locales (name, subtitle, description, keywords, promotional text, URLs), 4 6.9-inch screenshots; read back complete. Age rating, content rights, App Privacy, price/availability, review details and release type (Apple default: automatic after approval) left for the owner.",
+    "play_listing_note": "2026-12-01 via API (play_listing.py) after the founder granted the upload service account access: contact details, en-US + 86 machine-translated listings, 512 px icon, feature graphic, 4 phone screenshots (1080x1920); read back complete. Content rating, Data safety, target audience, app access, ads declaration and store category left for the owner; no bundle or release."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

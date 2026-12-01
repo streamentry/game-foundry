@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crucigrames tranquils",
+ "keywords": "crucigrama,paraules creuades,trencaclosques,lletra gran,sense connexió,diari,llapis",
+ "short_description": "Encaixa cada paraula a la graella. Lletra gran, pistes suaus i sense rellotge.",
+ "description": "Un crucigrama de diari tranquil, a l'estil de la premsa. No cal desxifrar pistes: cada paraula es dona i la teva tasca és encaixar-la a la graella una sola vegada, perquè cada casella creuada coincideixi.\n\nToca una casella per triar-ne la fila o la columna, i després toca una paraula. Les lletres s'escriuen, la següent fila buida se selecciona per a tu, i una paraula col·locada es marca a la llista com un traç de llapis. Si una paraula no hi cap, el joc et mostra quina lletra creuada no coincideix.\n\n• Diari d'avui: una edició nova de sis paraules cada dia, amb els diaris anteriors guardats com a números endarrerits\n• 24 edicions curtes de quatre paraules i 46 edicions clàssiques, sempre disponibles, cadascuna desada per separat\n• Pistes que expliquen quines paraules hi caben encara i que mai no les omplen per tu\n• Desfer, esborrar i reiniciar sempre són a l'abast, i no hi ha rellotge\n• Lletres i botons grans, opcions de Text més gran i Alt contrast, Redueix el moviment, i interruptors de So i Vibració\n\nEls trencaclosques són en anglès.\n\nFunciona sense connexió. Sense anuncis, sense compte i sense recollida de dades. El teu progrés es queda en aquest dispositiu.",
+ "promotional_text": "El diari d'avui ja és sobre la taula: encaixa sis paraules perquè cada creuament coincideixi. Lletra gran, pistes suaus, sense rellotge.",
+ "release_notes": "Primera versió: un diari nou cada dia, 70 trencaclosques sempre disponibles, pistes suaus i opcions de lletra gran."
+}

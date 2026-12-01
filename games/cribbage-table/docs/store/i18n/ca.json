@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cada punt comptat en veu alta",
+ "keywords": "crib,tauler de clavilles,121,joc de cartes,quinze,clàssic,dos jugadors,solitari,sense connexió",
+ "short_description": "Cribbage clàssic de sis cartes contra un ordinador pacient i punts explicats.",
+ "description": "Cribbage clàssic de sis cartes a un ritme tranquil, contra un ordinador pacient que mai no et fa córrer.\n\nTria dues cartes per al crib, talla la carta inicial i després avança cap al 31. Quinzes, parelles, escales, Go i el 31 sumen punts. A la mostra, cada mà es compta una línia cada vegada (quinzes, parelles, escales, color i nobs), i cada línia il·lumina les cartes que la formen. La teva clavilla avança després pel tauler d'auró cap al 121.\n\n• Cada punt s'explica, de manera que aprendre a comptar és més fàcil a cada repartiment\n• Un comptador corrent gran durant el joc de clavilles, perquè no calgui fer càlculs mentals sota pressió\n• Cartes clares que mostren el valor i el pal com a text i símbol, amb pals de quatre colors opcionals\n• Una pista de descart opcional mentre aprens\n• La partida es desa després de cada repartiment\n• Text més gran, Alt contrast, Redueix el moviment, i interruptors de So i Vibració\n\nNo hi ha diners, ni apostes ni rellotge.\n\nFunciona sense connexió. Sense anuncis, sense compte i sense recollida de dades.",
+ "promotional_text": "Quinze dos, quinze quatre i una parella són sis. Mira com s'il·lumina cada recompte de cartes i com la teva clavilla avança pel tauler d'auró.",
+ "release_notes": "Primera versió: cribbage de sis cartes fins a 121, amb la mostra comptada en veu alta, un tauler de clavilles dibuixat i pals de quatre colors opcionals."
+}

@@ -1,0 +1,184 @@
+{
+ "daily-fill-in": {
+  "name": "Daily Fill-In",
+  "tagline": "The quiet crossword room",
+  "icon": "icon-v1.png",
+  "bg": "#F4EFE4",
+  "bg2": "#EAE2D1",
+  "ink": "#1C2628",
+  "muted": "#55595C",
+  "accent": "#B23F2B",
+  "display": {
+   "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
+   "weight": 760
+  },
+  "text": {
+   "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
+ },
+ "farkle-table": {
+  "name": "Farkle Table",
+  "tagline": "Honest dice, one more roll",
+  "icon": "icon-v1.png",
+  "bg": "#1F4A3A",
+  "bg2": "#163829",
+  "ink": "#FFF8EA",
+  "muted": "#E9DFC8",
+  "accent": "#D8B26A",
+  "display": {
+   "path": "games/gateless-gate/fonts/Alegreya-Variable.ttf",
+   "weight": 760
+  },
+  "text": {
+   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "daily-logic-mystery": {
+  "name": "Daily Logic Mystery",
+  "tagline": "Small cases, careful reasoning",
+  "icon": "icon-v1.png",
+  "bg": "#2A2633",
+  "bg2": "#1E1B25",
+  "ink": "#FBF6EC",
+  "muted": "#E6CF9F",
+  "accent": "#A3352B",
+  "display": {
+   "path": "games/stillness-detective/fonts/IBMPlexSerif-Bold.ttf"
+  },
+  "text": {
+   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "cribbage-table": {
+  "name": "Cribbage Table",
+  "tagline": "Every point counted aloud",
+  "icon": "icon-v1.png",
+  "bg": "#3B2A20",
+  "bg2": "#2A1E17",
+  "ink": "#F3E6D3",
+  "muted": "#E5BE86",
+  "accent": "#E8B04A",
+  "display": {
+   "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/pneuma/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "codeword-press": {
+  "name": "Codeword Press",
+  "tagline": "Crack the code, letter by letter",
+  "icon": "icon-v2.png",
+  "bg": "#1E242B",
+  "bg2": "#151A1F",
+  "ink": "#EDE4D3",
+  "muted": "#AEB6BF",
+  "accent": "#D08A4E",
+  "display": {
+   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
+ },
+ "acrostic-notes": {
+  "name": "Acrostic Notes",
+  "tagline": "Reveal the hidden note",
+  "icon": "icon-v2.png",
+  "bg": "#F4ECE6",
+  "bg2": "#EBDDD5",
+  "ink": "#3F2342",
+  "muted": "#6E5A6C",
+  "accent": "#5E7A5A",
+  "display": {
+   "path": "games/difficult-guest/fonts/SourceSerif4-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "hanafuda-garden": {
+  "name": "Hanafuda Garden",
+  "tagline": "Match the months, choose koi-koi",
+  "icon": "icon-v1.png",
+  "bg": "#2B2622",
+  "bg2": "#1F1B18",
+  "ink": "#F2EADB",
+  "muted": "#D2AE5C",
+  "accent": "#D2AE5C",
+  "display": {
+   "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
+   "weight": 600,
+   "axes": {
+    "Softness": 100
+   }
+  },
+  "text": {
+   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "pinochle-parlor": {
+  "name": "Pinochle Parlor",
+  "tagline": "Fine melds, patient tricks",
+  "icon": "icon-v1.png",
+  "bg": "#18203A",
+  "bg2": "#10162A",
+  "ink": "#F1E9D6",
+  "muted": "#D3AE63",
+  "accent": "#D3AE63",
+  "display": {
+   "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "bridge-isles": {
+  "name": "Bridge Isles",
+  "tagline": "Link the islands",
+  "icon": "icon-v1.png",
+  "apply_to_game": false,
+  "bg": "#E6F1EF",
+  "bg2": "#D2E6E3",
+  "ink": "#163B44",
+  "muted": "#3E5F66",
+  "accent": "#C98B3A",
+  "display": {
+   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "kakuro-compass": {
+  "name": "Kakuro Compass",
+  "tagline": "Find your way by the numbers",
+  "icon": "icon-v1.png",
+  "apply_to_game": false,
+  "bg": "#1C2B45",
+  "bg2": "#142036",
+  "ink": "#F5EEDD",
+  "muted": "#C9B27A",
+  "accent": "#C9B27A",
+  "display": {
+   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+   "weight": 500
+  }
+ }
+}

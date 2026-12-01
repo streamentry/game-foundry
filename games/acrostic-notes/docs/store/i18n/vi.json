@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Khám phá ghi chú ẩn",
+ "keywords": "câu đố từ,trích dẫn ẩn,manh mối,từ vựng,ngoại tuyến",
+ "short_description": "Trả lời gợi ý từ để lộ một ghi chú ẩn, từng chữ cái. Không hẹn giờ.",
+ "description": "Một câu đố từ nhẹ nhàng với một bí mật cần khám phá. Mỗi đáp án bạn gõ sẽ gửi các chữ cái của nó lên một ghi chú ẩn, và khi đã có vài từ hiện ra, bạn có thể bắt đầu đoán chính ghi chú để giúp những manh mối chưa giải.\n\nChọn một manh mối, gõ bằng bàn phím lớn và xem các chữ cái được liên kết xuất hiện trong ghi chú. Di chuyển giữa các manh mối bằng thanh manh mối phía trên bàn phím, hoặc chạm vào bất kỳ manh mối nào trong danh sách. Khi ghi chú hoàn tất, nó được hiển thị đầy đủ và được lưu trong Sổ tay để bạn đọc lại bất cứ lúc nào.\n\n• 12 mini acrostic gốc với ghi chú ngắn và ấm áp\n• Chữ liên kết hai chiều: chạm một chữ trong ghi chú để nhảy đến manh mối của nó\n• Kiểm tra đánh dấu các chữ cần xem lại, mà không đưa ra đáp án\n• Hoàn tác và xóa, không có đồng hồ và không có hình phạt\n• Chữ lớn hơn, Tương phản cao, Giảm chuyển động, cùng công tắc Âm thanh và Rung\n\nCác câu đố bằng tiếng Anh.\n\nChơi ngoại tuyến. Không quảng cáo, không cần tài khoản và không thu thập dữ liệu.",
+ "promotional_text": "Mỗi đáp án gửi chữ cái của nó lên một ghi chú ẩn. Đoán các từ trong ghi chú để giải nốt manh mối, rồi cất vào Sổ tay của bạn.",
+ "release_notes": "Bản đầu tiên: 12 mini acrostic gốc, thanh manh mối với bàn phím lớn, và Sổ tay cho các ghi chú đã mở."
+}

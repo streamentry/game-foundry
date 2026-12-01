@@ -1,0 +1,10 @@
+{
+ "lang": "sv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Lugna ordfyllnadsgåtor",
+ "keywords": "korsord,tidning,stor text,offline,penna,fyll i ord,korsning",
+ "short_description": "Passa in varje ord i rutnätet. Stor text, milda ledtrådar, ingen timer.",
+ "description": "Ett lugnt ifyllnadskorsord i tidningsstil. Det finns inga ledtrådar att knäcka: varje ord är givet, och din uppgift är att passa in varje ord exakt en gång i rutnätet så att alla korsande rutor stämmer.\n\nTryck på en ruta för att välja dess rad eller kolumn, och tryck sedan på ett ord. Bokstäverna skrivs in, nästa tomma rad väljs åt dig, och ett placerat ord stryks över på din lista som ett pennstreck. Om ett ord inte får plats visar spelet vilken korsningsbokstav som inte stämmer.\n\n• Dagens tidning: en ny utgåva med sex ord varje dag, och tidigare tidningar sparas som äldre nummer\n• 24 uppvärmningar med fyra ord och 46 klassiska utgåvor, alltid tillgängliga och sparade var för sig\n• Tips som förklarar vilka ord som fortfarande passar, och som aldrig fyller i svaret åt dig\n• Ångra, rensa och börja om finns alltid, och det finns ingen timer\n• Stora bokstäver och knappar, samt inställningar för större text, hög kontrast, minskad rörelse och ljud- och vibrationsreglage\n\nGåtorna är på engelska. Fungerar offline. Inga annonser, inget konto och ingen datainsamling. Dina framsteg stannar på den här enheten.",
+ "promotional_text": "Dagens tidning är framme: passa in sex ord så att varje korsning stämmer. Stor text, milda ledtrådar, ingen timer.",
+ "release_notes": "Första version: en ny tidning varje dag, 70 alltid tillgängliga gåtor, milda tips och inställningar för stor text."
+}

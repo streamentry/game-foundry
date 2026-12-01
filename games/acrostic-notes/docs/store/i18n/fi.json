@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Paljasta piilotettu viesti",
+ "keywords": "sanapeli,ristikko,piilotettu lause,vihjeet,anagrammi,kirjaimet,sanasto,offline,suuri teksti",
+ "short_description": "Ratkaise sanavihjeet ja paljasta lyhyt viesti kirjain kerrallaan. Ei ajastinta.",
+ "description": "Lempeä sanapeli, jonka salaisuus odottaa paljastamista. Jokainen kirjoittamasi vastaus lähettää kirjaimensa piilotettuun viestiin, ja kun muutama sana näkyy, voit alkaa arvata viestin itseään, mikä auttaa ratkaisemaan vielä selvittämättömät vihjeet. Palapelit ovat englanninkielisiä.\n\nValitse vihje, kirjoita suurella näppäimistöllä ja katso, miten linkitetyt kirjaimet ilmestyvät viestiin. Siirry vihjeiden välillä vihjepalkilla näppäimistön yläpuolella tai napauta mitä tahansa vihjettä listassa. Kun viesti on valmis, se paljastetaan kokonaan ja tallennetaan Muistikirjaasi luettavaksi milloin tahansa.\n\n• 12 alkuperäistä minisanakirjoitusta, joissa on lyhyet ja lämpimät viestit\n• Kirjaimet linkittyvät molempiin suuntiin: napauta viestin kirjainta hyptääksesi sen vihjeeseen\n• Tarkista merkitsee kirjaimet, jotka kaipaavat toista katsetta, paljastamatta vastausta\n• Kumoa ja tyhjennä, ei ajastinta eikä rangaistuksia\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta.",
+ "promotional_text": "Jokainen vastaus lähettää kirjaimensa piilotettuun viestiin. Arvaa viestin sanat, ratkaise loput vihjeet ja tallenna viesti Muistikirjaan.",
+ "release_notes": "Ensimmäinen julkaisu: 12 alkuperäistä minisanakirjoitusta, vihjepalkki suurella näppäimistöllä ja Muistikirja paljastetuille viesteille."
+}

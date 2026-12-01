@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minden pont hangosan",
+ "keywords": "pegtábla,121,kártyajáték,tizenöt,klasszikus,két játékos,offline,számolás",
+ "short_description": "Klasszikus hatlapos cribbage gép ellen, minden pontszám magyarázattal.",
+ "description": "Klasszikus, hatlapos cribbage nyugodt tempóban, egy türelmes gép ellen, amely soha nem siettet.\n\nVálassz két lapot a cribbe, fordíts egy kezdőlapot, és játssz 31-ig. A tizenötösök, párok, sorok, a Go és a 31 pontot érnek. A show-ban minden kezet egy sorban számolunk (tizenötösök, párok, sorok, szín és nobs), és minden sor kiemeli a hozzá tartozó lapokat. A bábud ezután a juharfa táblán halad 121 felé.\n\n• Minden pont magyarázatot kap, így minden osztással könnyebb lesz a számolás\n• Nagy futó összeg a lerakás alatt, így nincs fejben számolás nyomás alatt\n• Tiszta lapok, amelyek értéket és színt is mutatnak szövegként és szimbólumként, opcionális négyszínű jelekkel\n• Opcionális tipp a kidobandó lapokra tanulás közben\n• A játék minden osztás után mentődik\n• Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nNincs pénz, tét és időzítő.\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés.",
+ "promotional_text": "Tizenöt kettő, tizenöt négy és egy pár hat. Nézd, ahogy minden számolás kiemeli a lapjait, és a bábud végigmegy a juharfa táblán.",
+ "release_notes": "Első kiadás: hatlapos cribbage 121-ig, hangosan felolvasott show-val és opcionális négyszínű lapokkal."
+}

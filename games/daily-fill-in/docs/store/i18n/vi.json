@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Ô chữ khớp từ nhẹ nhàng",
+ "keywords": "ô chữ,crossword,khớp từ,chữ lớn,ngoại tuyến,bút chì",
+ "short_description": "Ghép từng từ vào lưới kiểu báo. Chữ lớn, gợi ý nhẹ, không hẹn giờ.",
+ "description": "Ô chữ kiểu báo nhẹ nhàng. Không có manh mối cần giải mã: mọi từ đã được cho sẵn, và nhiệm vụ của bạn là đặt mỗi từ vào lưới đúng một lần sao cho mọi ô giao nhau đều khớp.\n\nChạm vào một ô để chọn hàng hoặc cột của ô đó, rồi chạm vào một từ. Các chữ cái sẽ hiện ra, hàng trống tiếp theo được chọn cho bạn, và từ đã đặt sẽ được gạch khỏi danh sách như một nét bút chì. Nếu một từ không vừa, trò chơi sẽ chỉ ra chữ cái giao nhau nào không khớp.\n\n• Báo hôm nay: một số mới gồm sáu từ mỗi ngày, các số báo cũ được lưu làm số lưu trữ\n• 24 bài khởi động bốn từ và 46 số kinh điển, luôn có sẵn, mỗi số được lưu riêng\n• Gợi ý cho biết từ nào vẫn còn có thể đặt, và không bao giờ tự điền ô cho bạn\n• Hoàn tác, xóa và chơi lại luôn có sẵn, và không có đồng hồ đếm giờ\n• Chữ và nút lớn, cài đặt Chữ lớn hơn và Tương phản cao, Giảm chuyển động, cùng công tắc Âm thanh và Rung\n\nCác câu đố bằng tiếng Anh.\n\nChơi ngoại tuyến. Không quảng cáo, không cần tài khoản và không thu thập dữ liệu. Tiến trình của bạn được lưu trên thiết bị này.",
+ "promotional_text": "Báo hôm nay đã có trên bàn: đặt sáu từ sao cho mọi giao điểm đều khớp. Chữ lớn, gợi ý nhẹ nhàng, không đồng hồ đếm giờ.",
+ "release_notes": "Bản đầu tiên: báo mới mỗi ngày, 70 câu đố luôn sẵn sàng, gợi ý nhẹ nhàng và cài đặt chữ lớn."
+}

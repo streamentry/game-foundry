@@ -1,0 +1,10 @@
+{
+ "lang": "id",
+ "status": "machine translation — native review pending",
+ "subtitle": "Teka-teki isi kata tenang",
+ "keywords": "teka-teki silang,crossword,cocok kata,huruf besar,offline,pensil",
+ "short_description": "Pas-kan tiap kata ke kisi koran. Huruf besar, petunjuk lembut, tanpa timer.",
+ "description": "Teka-teki silang gaya koran yang tenang. Tidak ada petunjuk yang perlu dipecahkan: setiap kata sudah diberikan, dan tugas Anda adalah memasukkan setiap kata ke kisi tepat satu kali sehingga setiap kotak persilangan cocok.\n\nKetuk kotak untuk memilih barisnya atau kolomnya, lalu ketuk sebuah kata. Huruf-huruf akan terisi, baris kosong berikutnya dipilih untuk Anda, dan kata yang sudah dipasang dicoret dari daftar seperti tanda pensil. Jika sebuah kata tidak muat, permainan menunjukkan huruf persilangan mana yang tidak cocok.\n\n• Koran hari ini: edisi baru berisi enam kata setiap hari, dengan koran sebelumnya disimpan sebagai edisi lama\n• 24 pemanasan empat kata dan 46 edisi klasik, selalu tersedia, masing-masing disimpan terpisah\n• Petunjuk yang menjelaskan kata mana yang masih bisa dipasang, dan tidak pernah mengisi kotak untuk Anda\n• Batalkan, hapus, dan mulai ulang selalu tersedia, dan tidak ada timer\n• Huruf dan tombol besar, pengaturan Teks lebih besar dan Kontras tinggi, Kurangi gerakan, serta sakelar Suara dan Getaran\n\nTeka-teki dalam bahasa Inggris.\n\nBisa dimainkan offline. Tanpa iklan, tanpa akun, dan tanpa pengumpulan data. Kemajuan Anda tetap tersimpan di perangkat ini.",
+ "promotional_text": "Koran hari ini sudah di meja: pas-kan enam kata sehingga setiap persilangan cocok. Huruf besar, petunjuk lembut, tanpa timer.",
+ "release_notes": "Rilis pertama: koran baru setiap hari, 70 teka-teki yang selalu tersedia, petunjuk lembut, dan pengaturan huruf besar."
+}

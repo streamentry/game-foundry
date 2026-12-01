@@ -7,6 +7,7 @@ import json
 import sys
 
 LIMITS = {"subtitle": 30, "keywords": 100, "short_description": 80, "description": 4000}
+OPTIONAL = {"promotional_text": 170, "release_notes": 4000}  # checked when present
 
 
 def main(argv):
@@ -28,6 +29,10 @@ def main(argv):
                 bad.append(f"{p}: missing {k}")
             elif len(v) > lim or (k == "keywords" and len(v.encode('utf-8')) > 100):
                 bad.append(f"{p}: {k} too long ({len(v)} chars / {len(v.encode('utf-8'))} bytes)")
+        for k, lim in OPTIONAL.items():
+            v = d.get(k)
+            if v is not None and (not isinstance(v, str) or len(v) > lim):
+                bad.append(f"{p}: {k} invalid or too long")
     print(f"checked {n} files, {len(bad)} problems")
     for b in bad[:80]:
         print(b)

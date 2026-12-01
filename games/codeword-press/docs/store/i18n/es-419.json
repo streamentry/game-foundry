@@ -1,0 +1,10 @@
+{
+ "lang": "es-419",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crucigramas en clave",
+ "keywords": "cifrado,crucigrama,descifrar,criptograma,letras,sin conexión,letra grande,rompecabezas",
+ "short_description": "Cada número oculta una letra. Descifra la cuadrícula, sin temporizador.",
+ "description": "Un crucigrama cifrado en una imprenta nocturna y tranquila. Cada número de la cuadrícula representa una sola letra, y el mismo número es siempre la misma letra. Se dan dos claves para empezar.\n\nToca una casilla numerada y todas las casillas con ese número se iluminan. Elige una letra y las rellena todas a la vez. La clave de cifrado de arriba muestra cada código que has descubierto, y una lista corta de palabras ayuda a los principiantes: cada palabra se tacha en cuanto aparece en la cuadrícula.\n\n• 16 crucigramas cifrados originales\n• Casillas grandes y legibles, y un teclado grande\n• Deshacer, borrar código y Comprobar, que indica cuántos códigos están mal sin decir cuáles\n• Cada rompecabezas se guarda en este dispositivo\n• Ajustes de texto más grande, alto contraste, reducir movimiento, y sonido y vibración\n\nLos rompecabezas están en inglés.\n\nFunciona sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos.",
+ "promotional_text": "Elige un número, elige una letra y mira cómo se extiende a cada casilla que lo comparte. Un rompecabezas nocturno tranquilo para solucionistas atentos.",
+ "release_notes": "Primera versión: 16 crucigramas cifrados, una clave de cifrado que registra cada código y un teclado grande."
+}

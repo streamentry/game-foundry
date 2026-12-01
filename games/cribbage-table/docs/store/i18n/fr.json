@@ -1,0 +1,10 @@
+{
+ "lang": "fr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Chaque point est compté",
+ "keywords": "plateau à chevilles,121,jeu de cartes,quinze,classique,deux joueurs,solitaire,hors ligne,comptage",
+ "short_description": "Cribbage classique à six cartes contre un ordinateur patient, scores expliqués.",
+ "description": "Cribbage classique à six cartes, à un rythme tranquille, contre un ordinateur patient qui ne vous presse jamais.\n\nChoisissez deux cartes pour le crib, retournez la carte de départ, puis avancez vos chevilles vers 31. Quinze, paires, suites, Go et 31 rapportent des points. Au décompte, chaque main est comptée ligne par ligne (quinze, paires, suites, couleur et valet de même couleur), et chaque ligne éclaire les cartes qui la forment. Votre cheville avance ensuite sur le plateau en érable vers 121.\n\n• Chaque point est expliqué, pour mieux compter à chaque donne\n• Un grand compteur de jeu pendant la phase de pose, pour éviter les calculs de tête sous pression\n• Cartes lisibles qui montrent le rang et la couleur en texte et en symbole, avec des couleurs à quatre teintes en option\n• Une aide facultative pour choisir les cartes à écarter pendant l'apprentissage\n• La partie est sauvegardée après chaque donne\n• Réglages de texte agrandi, de contraste élevé, de réduction des animations, de sons et de vibrations\n\nPas d'argent, pas de mise, pas de minuteur.\n\nFonctionne hors ligne. Sans publicité, sans compte et sans collecte de données.",
+ "promotional_text": "Quinze deux, quinze quatre et une paire font six. Regardez chaque décompte éclairer ses cartes et votre cheville avancer sur le plateau en érable.",
+ "release_notes": "Première version : cribbage à six cartes jusqu'à 121, décompte à voix haute, plateau dessiné et couleurs à quatre teintes en option."
+}

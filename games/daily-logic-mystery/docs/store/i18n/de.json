@@ -1,0 +1,10 @@
+{
+ "lang": "de",
+ "status": "machine translation — native review pending",
+ "subtitle": "Sanfte Fälle mit Rätselgitter",
+ "keywords": "Rätselgitter,Deduktion,Knobelei,Zebrarätsel,Denkspiel,Rätsel,Detektiv,offline",
+ "short_description": "Kleine Fälle mit großem Rätselgitter lösen, Indiz für Indiz. Ohne Timer.",
+ "description": "Kleine, sanfte Rätsel, die man mit sorgfältigem Denken löst: die fehlende Reservierung in einem Teesalon, ein vergessenes Paket, die Morgenfähre. Hier gibt es kein Verbrechen und keine Uhr.\n\nJeder Fall ist ein Rätselgitter. Tippe ein Feld einmal an, um es mit einem roten Bleistiftkreuz auszuschließen, und ein zweites Mal, um einen Treffer mit einem violetten Haken zu bestätigen. Die Automatik für Kreuze markiert für dich den Rest der Zeile und Spalte; du kannst sie abschalten, wenn du lieber alles selbst machst. Tippe auf ein Indiz, um es durchzustreichen, sobald du es verwendet hast. Wenn jede Zeile bestätigt ist, wird der Fall mit einem Stempel und einer Zeile abgeschlossen, die zusammenfasst, was geschehen ist.\n\n• 24 eigenständige Fallakten: 12 Einstiegsfälle mit drei Personen und 12 Fälle mit vier Personen\n• Jeder Fall hat genau eine Lösung\n• Prüfen zeigt, wie viele bestätigte Felder den Indizien widersprechen, ohne zu sagen, welche\n• Tipp zeigt auf ein Indiz oder Feld und erklärt warum; er trägt nie eine Antwort ein\n• Jeder Fall wird in deinem Fallbuch separat gespeichert\n• Große Felder und gut lesbarer Indiztext sowie Schalter für größeren Text, hohen Kontrast, reduzierte Bewegung, Ton und Vibration\n\nDie Indizien sind auf Englisch. Funktioniert offline. Keine Werbung, kein Konto und keine Datenerhebung.",
+ "promotional_text": "In einem Reservierungsbuch fehlt eine Zeile. Lies die Indizien, schließe Felder mit rotem Bleistift aus, bestätige den Treffer und schließe den Fall.",
+ "release_notes": "Erste Version: 24 eigenständige Fallakten, ein großes Deduktionsgitter, durchstreichbare Indizien und Tipps, die erklären statt zu lösen."
+}

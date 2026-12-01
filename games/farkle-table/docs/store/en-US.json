@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "farkle-table",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Farkle Table",
+    "subtitle": "Honest dice, no casino",
+    "promotional_text": "Roll six ivory dice, set aside the scorers, then push your luck or bank. Every score is explained, and the computer plays fair.",
+    "description": "Farkle the way it's played at a friend's kitchen table: six ivory dice on green felt, clear scores and an honest opponent.\n\nRoll the dice and set aside the ones that score. Then decide whether to push your luck and roll the rest, or bank this turn's points. Roll no scoring dice and you Farkle, losing the turn's points. Score with all six and you get hot dice: roll all six again.\n\n• Play the computer or pass the phone to a second player\n• Three computer temperaments, Careful, Steady and Bold, described in plain words. The computer uses its own rolls and the public score, and never gets better dice.\n• A quick match to 3,000 or a classic match to 10,000\n• Every selection shows its points, with a score guide always available\n• Optional exact odds of a no-score roll, off by default\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nHouse rules are listed in the score guide. There's no money, no chips, no wagers and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "dice,10000,zilch,greed,hot dice,family,offline,board game,score",
+    "release_notes": "First release: solo or two-player Farkle with three computer temperaments, quick and classic matches, and clear scoring help.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/farkle-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Farkle Table",
+    "short_description": "Classic six-dice Farkle with clear scoring, a fair computer and no casino noise.",
+    "full_description": "Farkle the way it's played at a friend's kitchen table: six ivory dice on green felt, clear scores and an honest opponent.\n\nRoll the dice and set aside the ones that score. Then decide whether to push your luck and roll the rest, or bank this turn's points. Roll no scoring dice and you Farkle, losing the turn's points. Score with all six and you get hot dice: roll all six again.\n\n• Play the computer or pass the phone to a second player\n• Three computer temperaments, Careful, Steady and Bold, described in plain words. The computer uses its own rolls and the public score, and never gets better dice.\n• A quick match to 3,000 or a classic match to 10,000\n• Every selection shows its points, with a score guide always available\n• Optional exact odds of a no-score roll, off by default\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nHouse rules are listed in the score guide. There's no money, no chips, no wagers and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/farkle-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.farkletable",
+    "package_id": "com.streamentry.farkletable",
+    "version_name": "1.0.1",
+    "version_code": 8,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Board (primary), Games › Casual (secondary); stores have no Dice category",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "6841286740",
+    "play_app_id": "4974332504618514672",
+    "play_record_note": "Created 2026-12-01 in Play Console (Cloudjet Solutions PTE.), free game, en-US default; policy and US-export declarations ticked with the founder's explicit authorization for these 8 apps. Store listing, content rating, Data safety, target audience and app access not yet completed.",
+    "apple_record_note": "Created 2026-12-01 in App Store Connect (iOS, en-US, SKU = slug, Full Access) with the founder's authorization; bundle ID and App Store distribution profile registered via API. Metadata, age rating, App Privacy and pricing not yet set.",
+    "apple_listing_note": "2026-12-01 via API (asc_listing_text.py, i18n_store.py, asc_media.py --brand): version 1.0.1, copyright, categories, en-US + 49 machine-translated locales (name, subtitle, description, keywords, promotional text, URLs), 6 6.9-inch screenshots; read back complete. Age rating, content rights, App Privacy, price/availability, review details and release type (Apple default: automatic after approval) left for the owner.",
+    "play_listing_note": "2026-12-01 via API (play_listing.py) after the founder granted the upload service account access: contact details, en-US + 86 machine-translated listings, 512 px icon, feature graphic, 6 phone screenshots (1080x1920); read back complete. Content rating, Data safety, target audience, app access, ads declaration and store category left for the owner; no bundle or release."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

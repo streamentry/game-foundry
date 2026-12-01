@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Giải ô chữ mật mã",
+ "keywords": "mật mã,ô chữ,giải mã,chữ cái,ngoại tuyến",
+ "short_description": "Mỗi số ẩn một chữ cái. Giải lưới bằng bàn phím lớn, không hẹn giờ.",
+ "description": "Ô chữ mật mã trong không khí yên tĩnh của một xưởng in ban đêm. Mỗi số trong lưới đại diện cho một chữ cái, và cùng một số luôn là cùng một chữ. Hai mật mã được cho sẵn để bạn bắt đầu.\n\nChạm vào một ô có số, và mọi ô mang số đó sẽ sáng lên. Chọn một chữ cái và tất cả sẽ được điền cùng lúc. Bảng khóa mật mã ở trên cùng hiển thị mọi mật mã bạn đã giải, và danh sách từ ngắn giúp người mới: mỗi từ được gạch khi xuất hiện trong lưới.\n\n• 16 ô chữ mật mã gốc\n• Ô lớn, dễ đọc và bàn phím lớn\n• Hoàn tác, xóa mật mã, và Kiểm tra cho biết có bao nhiêu mật mã sai mà không nói là mật mã nào\n• Mỗi câu đố được lưu trên thiết bị này\n• Chữ lớn hơn, Tương phản cao, Giảm chuyển động, cùng công tắc Âm thanh và Rung\n\nCác câu đố bằng tiếng Anh.\n\nChơi ngoại tuyến. Không quảng cáo, không cần tài khoản và không thu thập dữ liệu.",
+ "promotional_text": "Chọn một số, rồi chọn một chữ cái, và xem nó lan sang mọi ô chia sẻ số ấy. Một câu đố đêm yên tĩnh cho người giải tỉ mỉ.",
+ "release_notes": "Bản đầu tiên: 16 ô chữ mật mã, bảng khóa theo dõi mọi mật mã, và bàn phím lớn."
+}

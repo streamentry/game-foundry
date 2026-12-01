@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Vsaka točka na glas",
+ "keywords": "zatič,121,kartaška igra,petnajst,klasika,dva igralca,offline,štetje",
+ "short_description": "Klasični cribbage s šestimi kartami in razloženim točkovanjem vsake roke.",
+ "description": "Klasični cribbage s šestimi kartami v mirnem tempu, proti potrpežljivemu računalniku, ki vas nikoli ne priganja.\n\nIzberite dve karti za crib, odkrijte začetno karto in igrajte do 31. Petnajstice, pari, zaporedja, Go in 31 prinašajo točke. Pri razkritju se vsaka roka šteje vrstico za vrstico (petnajstice, pari, zaporedja, barva in nobs), vsaka vrstica pa osvetli karte, ki jo sestavljajo. Vaš zatič se nato premika po leseni plošči proti 121.\n\n• Vsaka točka je razložena, zato se štetje z vsako razdelitvijo olajša\n• Velika tekoča vsota med igro, zato ni treba računati na pamet pod pritiskom\n• Jasne karte, ki prikazujejo vrednost in barvo kot besedilo in simbol, z izbirnimi štiribarvnimi simboli\n• Izbirni namig, katere karte odložiti med učenjem\n• Igra se shrani po vsaki razdelitvi\n• Večji tekst, Visok kontrast, Zmanjšano gibanje ter stikali za zvok in vibriranje\n\nBrez denarja, stav in časovnika.\n\nDeluje brez povezave. Brez oglasov, računa in zbiranja podatkov.",
+ "promotional_text": "Petnajst dva, petnajst štiri in en par je šest. Oglejte si, kako vsako štetje osvetli karte, medtem ko se vaš zatič premika po plošči.",
+ "release_notes": "Prva izdaja: cribbage s šestimi kartami do 121, s prikazom, štetim na glas, in izbirnimi štiribarvnimi simboli."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rehelliset nopat, ei kasinoa",
+ "keywords": "noppa,10000,zilch,rohkeus,hot dice,perhe,offline,lautapeli,pisteet",
+ "short_description": "Klassinen kuuden nopan Farkle, selkeät pisteet ja reilu tietokone.",
+ "description": "Farklea pelataan kuten ystävän keittiönpöydän ääressä: kuusi norsunluunväristä noppaa vihreällä huovalla, selkeät pisteet ja rehellinen vastustaja.\n\nHeitä noppia ja poista pisteitä tuovat nopat. Sitten päätät, uskallatko heittää loput nopat uudelleen vai kirjata tämän vuoron pisteet. Jos et saa yhtään pistettä tuottavaa noppaa, teet Farklen ja menetät vuoron pisteet. Jos pisteität kaikilla kuudella, saat hot dice -vuoron ja voit heittää kaikki kuusi uudelleen.\n\n• Pelaa tietokonetta vastaan tai anna puhelin toiselle pelaajalle\n• Kolme tietokoneen luonnetta, Varovainen, Tasainen ja Rohkea, kuvattuna selkein sanoin. Tietokone käyttää omia heittojaan ja julkista pistetilannetta eikä saa parempia noppia.\n• Pikaottelu 3 000 pisteeseen tai klassinen ottelu 10 000 pisteeseen\n• Jokainen valinta näyttää pisteensä, ja pistekartta on aina saatavilla\n• Valinnainen tarkka todennäköisyys nollaheitolle, oletuksena pois päältä\n• Voit poistua kesken vuoron ja palata samoihin noppiin\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nKotisäännöt on lueteltu pistekartassa. Ei rahaa, ei sirujaa, ei panoksia eikä ostoksia.\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta.",
+ "promotional_text": "Heitä kuusi norsunluunväristä noppaa, poista pisteet tuovat nopat ja valitse: jatka riskillä vai kirjaa pisteet. Jokainen piste selitetään.",
+ "release_notes": "Ensimmäinen julkaisu: Farkle yksin tai kahdelle pelaajalle, kolme tietokoneen luonnetta, pikaottelu ja klassinen ottelu sekä selkeä pisteohje."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rebusuri liniștite de cuvinte",
+ "keywords": "rebus,cuvinte,ziar,offline,litere mari,puzzle",
+ "short_description": "Potrivește toate cuvintele în grilă. Litere mari, indicii blânde, fără timp.",
+ "description": "Un rebus liniștit de completat, în stil de ziar. Nu există definiții de descifrat: fiecare cuvânt este dat, iar sarcina ta este să așezi fiecare cuvânt în grilă exact o dată, astfel încât fiecare căsuță de intersecție să se potrivească. Cuvintele rebusurilor sunt în engleză.\n\nAtinge o căsuță ca să alegi rândul sau coloana, apoi atinge un cuvânt. Literele apar în căsuțe, următorul rând gol este ales pentru tine, iar un cuvânt plasat se taie din listă ca un semn de creion. Dacă un cuvânt nu încape, jocul arată ce literă de intersecție nu se potrivește.\n\n• Ziarul zilei: o ediție nouă cu șase cuvinte în fiecare zi, iar edițiile vechi rămân în arhivă\n• 24 de rebusuri de încălzire cu patru cuvinte și 46 de ediții clasice, mereu disponibile, fiecare salvată separat\n• Indicii care îți spun ce cuvinte mai încap, fără să le completeze niciodată pentru tine\n• Anulare, ștergere și reluare sunt mereu disponibile, iar nu există cronometru\n• Litere și butoane mari, setările Text mai mare și Contrast ridicat, Reducerea animațiilor, și comutatoarele pentru sunet și vibrație\n\nFuncționează offline. Fără reclame, fără cont și fără colectare de date. Progresul tău rămâne pe acest dispozitiv.",
+ "promotional_text": "Ziarul zilei este pe masă: așază șase cuvinte astfel încât toate intersecțiile să se potrivească. Litere mari, indicii blânde, fără cronometru.",
+ "release_notes": "Prima versiune: un ziar nou în fiecare zi, 70 de rebusuri mereu disponibile, indicii blânde și setări pentru text mare."
+}

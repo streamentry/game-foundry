@@ -1,0 +1,10 @@
+{
+ "lang": "id",
+ "status": "machine translation — native review pending",
+ "subtitle": "Setiap poin dihitung keras",
+ "keywords": "cribbage,papan pasak,121,kartu,lima belas,dua pemain,offline",
+ "short_description": "Cribbage enam kartu klasik melawan komputer sabar, setiap skor dijelaskan.",
+ "description": "Cribbage enam kartu klasik dengan tempo santai, melawan komputer sabar yang tidak pernah membuat Anda terburu-buru.\n\nPilih dua kartu untuk crib, potong kartu starter, lalu pasak menuju 31. Lima belas, pasangan, urutan, Go, dan 31 semuanya mencetak poin. Saat show, setiap tangan dihitung baris demi baris (lima belas, pasangan, urutan, flush, dan nobs), dan setiap baris menyorot kartu yang membentuknya. Pasak Anda kemudian bergerak di papan kayu maple menuju 121.\n\n• Setiap poin dijelaskan, sehingga belajar menghitung menjadi lebih mudah dengan setiap pembagian\n• Hitungan berjalan yang besar selama fase pasak, sehingga tidak perlu berhitung di kepala di bawah tekanan\n• Kartu yang jelas menampilkan nilai dan jenis sebagai teks dan simbol, dengan jenis empat warna opsional\n• Petunjuk buang kartu opsional saat belajar\n• Permainan tersimpan setelah setiap pembagian\n• Teks lebih besar, Kontras tinggi, Kurangi gerakan, serta sakelar Suara dan Getaran\n\nTidak ada uang, taruhan, atau timer.\n\nBisa dimainkan offline. Tanpa iklan, tanpa akun, dan tanpa pengumpulan data.",
+ "promotional_text": "Lima belas dua, lima belas empat, dan satu pasangan jadi enam. Lihat setiap hitungan menyorot kartunya dan pasak Anda bergerak mengelilingi papan maple.",
+ "release_notes": "Rilis pertama: cribbage enam kartu hingga 121 dengan tampilan hitungan keras, papan pasak tergambar, dan jenis empat warna opsional."
+}

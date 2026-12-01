@@ -1,5 +1,66 @@
-# Pinochle Parlor
+# Pinochle Parlor — design system
 
-Quiet green-gray parlor and high-contrast suit/rank cards. A clear trick table, trump marker, stock count, legal-move guidance and separate meld/trick totals.
+> **Emotional promise:** the club-room satisfaction of laying down a fine meld — *"double pinochle!"* — then winning the tricks that matter.
 
-Palette: #E6E9E5 paper, #283944 ink, #C9D5B9 accent. Large 28 pt heading, 17–24 pt body, A+ toggle; 48×52 logical minimum touch controls, 16 px inset, 12 px spacing. Suits and card states use text, not color alone. No timer or forced motion. No audio/haptics until user-controlled. Original card labels only, icon/screenshot assets and physical accessibility tests pending.
+## Why this game exists
+Pinochle players skew older and loyal, but mobile versions are cramped, partner/auction-heavy, and assume full rules knowledge. Ours is a **two-player practice parlor: melds explained and highlighted, legal cards marked, trick values shown, a patient opponent**. Documented practice variant (README) — not full auction partnership pinochle.
+
+## Fantasy & context
+An art-deco card room: midnight navy walls, brass lamps, a green baize table, cream cards. Sessions 8–12 minutes per deal.
+
+## First 30 seconds
+1. Opens on a dealt 12-card hand with melds auto-detected and listed ("Pinochle (J♦ + Q♠) · 4"). Coach: *"Your melds score once — they're highlighted for you."*
+2. Coach: *"Lead any card. While cards remain in the stock, you don't have to follow suit."*
+3. Coach: *"Legal cards stay bright. Aces and tens win the most points."*
+
+## Core loop & pacing
+Meld review (one tap "Score melds") → trick play (you lead/follow; computer plays after 0.6 s) → winner draws first from stock → stock exhausted: strict follow rules with legal-card highlighting → last trick +10 → deal summary (meld + trick points) → next deal.
+
+## Retention (ethical)
+Deal history, best meld, games won vs the computer's two styles. No streaks.
+
+## Visual system (dark theme)
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `NAVY` | `#18203A` | full-bleed wall + subtle deco line pattern (thin brass lines at 8% alpha) | |
+| `BAIZE` | `#1F5A47` | table surface (rounded, inset shadow) | |
+| `CREAM` | `#FFFBF1` | cards, panels | |
+| `INK` | `#1A1A24` | text on cream | 17:1 |
+| `BRASS` | `#D3AE63` | primary keys, trump marker frame, legal highlight ring | INK on BRASS 9:1 |
+| `IVORY_TEXT` | `#F1E9D6` | text on navy/baize | 13.9:1 / 7.6:1 |
+| `CARD_RED` | `#B3261E` | hearts/diamonds | 6.2:1 on CREAM |
+
+**Type:** Lora (`games/note-and-dissolve/fonts/Lora-Variable.ttf`) 600–700 for title, scores, meld names (deco-ish elegance); Figtree (`games/slowstep/fonts/Figtree-Variable.ttf`) UI.
+
+**Layout:** title + Menu; scoreboard plaques (You / Parlor Host) with meld + trick split; **trump marker** — the turned card in a brass frame labeled "Trump: ♥ Hearts"; stock count "Stock 14"; **baize table** — trick area with led card and reply; **your hand** of 12 `card_face` cards in two overlapping rows if needed (≥ 56×80 each, tap targets still ≥48 wide via overlap 40%); legal cards bright + brass ring, illegal dimmed with "can't play: must follow hearts" on tap; action key; narration.
+
+**Cards:** `card_face.gd`, `four_color` setting available.
+
+**Iconography:** art-deco fan (three brass lines), cards. App icon: J♦ + Q♠ fanned on navy with a brass deco sunburst.
+
+## Motion language
+| Event | Motion | Sound/haptic |
+|---|---|---|
+| Meld detected | meld cards `sweep` brass in sequence, meld chips `pop` | chime |
+| Play card | card glides to table | place |
+| Trick won | both cards slide to winner's side, points chip "+21" floats up | tap |
+| Illegal tap | card `shake`, reason line | error |
+| Deal won | `celebrate` brass/cream/baize, summary **Next deal** | solve |
+
+## Audio
+Marimba (generated), low and warm.
+
+## Accessibility
+Text suits + shapes; legal state in names ("Ace of hearts, playable"); 16 px floor; meld explanations in words.
+
+## Copy voice
+Courteous host. "You must follow hearts now that the stock is empty."
+
+## QA modes
+`mid`, `melds`, `win`, `menu`.
+
+## Not doing
+Auction, partners, online play, ads, timers, wagering.
+
+## Open validation
+Experienced pinochle players must review the practice variant before release; learnability with newcomers 40+ untested.

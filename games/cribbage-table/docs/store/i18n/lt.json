@@ -1,0 +1,10 @@
+{
+ "lang": "lt",
+ "status": "machine translation — native review pending",
+ "subtitle": "Kiekvienas taškas garsiai",
+ "keywords": "crib,kaiščių lenta,121,kortų žaidimas,penkiolika,klasikinis,du žaidėjai,neprisijungus",
+ "short_description": "Klasikinis šešių kortų cribbage prieš kantrų kompiuterį, taškai paaiškinti.",
+ "description": "Klasikinis šešių kortų cribbage neskubiu tempu, prieš kantrų kompiuterį, kuris niekada neskubina.\n\nPasirinkite dvi kortas kribui, nukirskite pradinę kortą, tada judėkite link 31. Penkiolika, poros, sekos, Go ir 31 visi duoda taškų. Parodymo metu kiekviena ranka skaičiuojama po vieną eilutę (penkiolikos, poros, sekos, spalva ir nobs), o kiekviena eilutė paryškina kortas, kurios ją sudaro. Jūsų kaištis po to juda klevo lenta link 121.\n\n• Kiekvienas taškas paaiškinamas, todėl kiekvienu dalinimu skaičiuoti išmokti lengviau\n• Didelis bėgantis skaitiklis kaiščių metu, kad nereikėtų skaičiuoti galvoje spaudimo sąlygomis\n• Aiškios kortos, rodančios vertę ir kostiumą tiek tekstu, tiek simboliu, su pasirinktiniais keturspalviais kostiumais\n• Pasirinktinis nuleidimo patarimas, kol mokotės\n• Žaidimas išsaugomas po kiekvieno dalinimo\n• Didesnis tekstas, Didelis kontrastas, Mažiau judesio bei Garso ir Vibracijos jungikliai\n\nNėra pinigų, lažybų ar laikmačio.\n\nVeikia neprisijungus. Be skelbimų, paskyros ir duomenų rinkimo.",
+ "promotional_text": "Penkiolika du, penkiolika keturi ir pora yra šeši. Stebėkite, kaip kiekvienas skaičiavimas paryškina savo korteles ir kaip jūsų kaištis juda klevo lenta.",
+ "release_notes": "Pirmoji versija: šešių kortų cribbage iki 121, garsiai skaičiuojamas parodymas, nupieštas kaiščių lentos vaizdas ir pasirinktiniai keturspalviai kostiumai."
+}

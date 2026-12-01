@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Milde sager på gitter",
+ "keywords": "deduktionsgitter,deduktion,gåde,tankespil,ledetråde,detektiv,offline,zebra",
+ "short_description": "Løs små sager på et stort gitter, ledetråd for ledetråd. Ingen timer.",
+ "description": "Små, milde mysterier, der løses med omhyggelig ræsonnement: en tesalons forsvundne reservation, en glemt pakke, morgenfærgen. Der er ingen forbrydelse og intet ur.\n\nHver sag er et deduktionsgitter. Tryk på et felt én gang for at udelukke det med et rødt blyantskryds, og én gang til for at bekræfte et match med et violet flueben. Automatisk kryds markerer resten af rækken og kolonnen for dig; du kan slå det fra, hvis du hellere vil gøre det selv. Tryk på en ledetråd for at strege den over, når du har brugt den. Når hver række er bekræftet, afsluttes sagen med et stempel og en sætning, der opsummerer, hvad der skete.\n\n• 24 originale sagsmapper: 12 indledende sager med tre personer og 12 sager med fire personer\n• Hver sag har præcis én løsning\n• Kontroller viser, hvor mange bekræftede felter der ikke stemmer med ledetrådene, uden at sige hvilke\n• Hint peger på en ledetråd eller et felt og forklarer hvorfor; det udfylder aldrig et svar\n• Hver sag gemmes for sig i din sagsbog\n• Store felter og let læselig ledetrådstekst samt indstillinger for større tekst, høj kontrast, reduceret bevægelse og kontakter til lyd og vibration\n\nLedetrådene er på engelsk. Virker offline. Ingen annoncer, ingen konto og ingen dataindsamling.",
+ "promotional_text": "Der mangler en linje i reservationsbogen. Læs ledetrådene, udeluk felter med rødt blyant, bekræft matchet og luk sagen.",
+ "release_notes": "Første udgave: 24 originale sagsmapper, et stort deduktionsgitter, overstregelige ledetråde og hint, der forklarer frem for at løse."
+}

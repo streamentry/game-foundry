@@ -1,0 +1,10 @@
+{
+ "lang": "it",
+ "status": "machine translation — native review pending",
+ "subtitle": "Decifra il cruciverba cifrato",
+ "keywords": "cifrario,cruciverba,decifrare,crittogramma,lettere,offline,caratteri grandi,enigmistica",
+ "short_description": "Ogni numero nasconde una lettera. Decifra la griglia, senza timer.",
+ "description": "Un cruciverba cifrato in una tipografia notturna e tranquilla. Ogni numero della griglia rappresenta una sola lettera, e lo stesso numero indica sempre la stessa lettera. Due codici sono già dati per iniziare.\n\nTocca una casella numerata e tutte le caselle con quel numero si illuminano. Scegli una lettera e le riempie tutte insieme. La chiave del cifrario in alto mostra ogni codice che hai decifrato, e un breve elenco di parole aiuta i principianti: ogni parola viene barrata quando compare nella griglia.\n\n• 16 cruciverba cifrati originali\n• Caselle grandi e leggibili e una tastiera grande\n• Annulla, cancella codice e Verifica, che indica quanti codici sono sbagliati senza dire quali\n• Ogni puzzle viene salvato su questo dispositivo\n• Impostazioni per testo più grande, contrasto elevato, riduzione del movimento e interruttori per suono e vibrazione\n\nI puzzle sono in inglese.\n\nFunziona offline. Nessuna pubblicità, nessun account e nessuna raccolta di dati.",
+ "promotional_text": "Scegli un numero, scegli una lettera e guarda come si diffonde in ogni casella che lo condivide. Un puzzle notturno e tranquillo per solutori attenti.",
+ "release_notes": "Prima versione: 16 cruciverba cifrati, una chiave del cifrario che tiene traccia di ogni codice e una tastiera grande."
+}
