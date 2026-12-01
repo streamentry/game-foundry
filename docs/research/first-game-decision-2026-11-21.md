@@ -1,5 +1,7 @@
 # First game decision — Kakuro
 
+> **Update 2026-12-01:** the U.S. [storefront desk audit](kakuro-storefront-desk-audit-2026-12-01.md) returned `no_wedge`. Conceptis already offers hints, combinations, zoom and ad-free offline play for free, and the repeated complaints come from ad-heavy apps players can leave. No new Kakuro features until a five-player head-to-head against Conceptis passes. Shikaku must pass the same desk audit before it becomes the fallback.
+
 **Choose Kakuro as the first game to build, starting with an English proof of play for U.S. adults aged 50–75.** Validate the UK next with the same English build. Japan is the first localization candidate. Production depends on the storefront and player gates below. Confidence is moderate in the order of the three concepts and low in acquisition or commercial outcomes.
 
 **Scope clarification:** this remains the first candidate under the search-led track. The later [global visual playtest shortlist](global-45plus-top-three-games-2026-11-21.md) orders Good Eye, Quiet Shot and One Path as exploratory mechanic tests. It does not supersede this track's evidence or production gates.

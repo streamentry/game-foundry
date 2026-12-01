@@ -1509,3 +1509,14 @@ At the user's direction ("complete the game and submit to store", then "Pick top
 - **Falsification:** if the Kakuro audit (top 10 US results, about 20 dated reviews) shows incumbents already explain deductions with large type, offline and fair pricing, and no repeated unmet need, Kakuro's wedge is unproven → Shikaku fallback.
 - **Strongest counterargument:** a well-rated incumbent also proves the search has buyers; a better first session can still win. Only the audit and a 40+ comparison test decide.
 - **Also:** catalogs show one-game-per-app publishers still listing new apps in 2026 (FunCraft), but each app is distinct; this is context for the 4.3 memo, not grounds to resubmit 33 similar apps.
+
+## 2026-12-01 — Kakuro U.S. desk audit: no wedge; stop new Kakuro feature work
+
+**Decision:** Kakuro stays the search-led candidate on paper, but new Kakuro features and the Japan localization are paused until a five-player head-to-head against Conceptis passes. Kakuro Compass stays in the store tracker unchanged. [Audit](kakuro-storefront-desk-audit-2026-12-01.md).
+
+- **Observed (Apple public API and review feed, US, 2026-12-01):** four apps hold 5,699 of about 6,100 ratings in the first ten `kakuro` results. The two most-rated besides Conceptis (Real Kakuro, Kakuro Endless) have not been updated since mid-2023. Eight 2024–2026 entrants have 0–6 ratings each. The four leaders drew about 57 written U.S. reviews in 24 months. Conceptis lists unlimited hints, sum combinations and remainders, zoom, undo/redo, no ads and 200 free puzzles.
+- **Reviews:** the repeated recent complaints are ad burden and unsafe ads (9, all Real Kakuro), notes/undo/save tooling (6) and low contrast (4, none for Conceptis). Each already has an ad-free, readable alternative.
+- **Not measured:** organic rank on a device, search volume, installs, 40+ preference. Catalog order is not rank.
+- **Falsification:** at least 3 of 5 U.S. adults 50–75 hit a specific Conceptis reading or help problem **and** at least 4 of 5 complete and prefer Kakuro Compass's first board. Otherwise park Kakuro.
+- **Strongest counterargument:** Real Kakuro's loyal, unswitched audience suggests something Conceptis doesn't match; review samples miss quiet players.
+- **Next:** the same desk audit for Shikaku before treating it as the fallback.
