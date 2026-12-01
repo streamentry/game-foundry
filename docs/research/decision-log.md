@@ -1483,3 +1483,7 @@ At the user's direction ("complete the game and submit to store", then "Pick top
 - **Support site:** support pages for the three games added and deployed (`https://streamentry-puzzles.4rqnf2gvxf.workers.dev/`, version `f989a3d7`). The other games' pages were not redeployed: their regenerated copy describes 1.0.1, which is not live.
 - **Google Play:** not created. Creating each app and its policy, export, Data safety, content rating and target-audience declarations is left to the owner; the AABs are ready.
 - **Not established:** no physical-device run (Apple may again ask under guideline 2.1 for a physical-device recording), no 40+ player test, no demand evidence. Approval would not validate organic demand.
+
+## 2026-12-01 — Implement ten niche opportunity candidates as playtests
+
+**Decision:** At the founder's request, implement eight new offline Godot slices and reuse existing Hashi/Kakuro. [Implementation and verification status](niche-evergreen-playtest-implementation-2026-12-01.md). No production or publishing approval. Independent content checks during authoring; Godot/CI execution and devices not yet verified. Practice variants and limited content are documented. Strongest objection: more code is not evidence of market demand; prioritize real comparisons of Daily Fill-In, Farkle Table and Daily Logic Mystery. Stop expansion if discovery or preference fails; unresolved Apple review issue remains a release blocker. Record actual feedback, mature retention and acquisition before scaling.

@@ -1,0 +1,19 @@
+# Hanafuda Garden
+
+Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no network, account, ads, payments, gambling, publishing or production approval.
+
+## Play
+Koi-koi-inspired two-player Japanese flower-card game, six rounds against a computer. Deal eight cards each and eight to the table. Play a card; capture same-month cards (choose when two match, take all when three match), otherwise leave it. Draw from stock and apply the same capture rule. Check yaku after both actions. When a new/higher scoring combination forms, choose Stop to score or Koi-koi to continue. Computer stops at its first yaku; rounds with exhausted hands and no stop score zero. Most points after six rounds wins. No real-money stakes.
+
+## Run
+```bash
+godot --headless --path games/hanafuda-garden --editor --import --quit
+godot --headless --path games/hanafuda-garden --script res://tests/test_rules.gd
+godot --headless --path games/hanafuda-garden --script res://tests/test_scene.gd
+godot --path games/hanafuda-garden
+```
+
+## Variant and validation limits
+Explicit practice variant: bright, animal, ribbon and plain sets, boar/deer/butterfly, red poetry and blue ribbon combinations; no sake-view special sets, opening hand bonuses, double scoring or multipliers. Table deals containing all four cards of one month are redealt; full competitive regional rules and Japanese localization need review. Round-boundary save, not an in-progress match save. Cards use original month/plant/type text, not finished illustrated hanafuda artwork.
+
+See [10K MAU research](../../docs/research/ten-niche-games-10k-mau-2026-12-01.md). Real-device QA, accessibility, age-40+ preference, distribution, retention and economics remain unverified.

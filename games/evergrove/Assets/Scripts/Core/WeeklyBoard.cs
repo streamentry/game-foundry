@@ -79,6 +79,68 @@ namespace Evergrove.Core
             }
         }
 
+        /// <summary>
+        /// Vision run 20261201-0801, idea 1: the board a garden is dealt for a kind in a week, at the
+        /// deepest level. Sudoku, Sums and Doorstep search from SeedFor for the first board that measures
+        /// the deepest leaves; the other kinds keep SeedFor and the weekly tier (DifficultyChoice.DealAt).
+        /// </summary>
+        public static DifficultyChoice.Deal Deal(int garden, PuzzleKind kind, int weekKey)
+        {
+            return DifficultyChoice.DealAt(kind, SeedFor(garden, kind, weekKey), DifficultyChoice.Levels);
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0801, idea 2: the sheet's menu label. It says "deepest", the level the
+        /// board is dealt at, and never "deeper".
+        /// </summary>
+        public const string MenuLabel = "This week's deepest boards";
+
+        /// <summary>Vision run 20261201-0801, idea 2: the weekly sheet's title.</summary>
+        public const string SheetTitle = "Deepest boards";
+
+        /// <summary>Vision run 20261201-0801, idea 2: the weekly sheet's header.</summary>
+        public const string SheetHeader = "One board a week for each kind, at the deepest level. No timer, and it pays nothing.";
+
+        /// <summary>Vision run 20261201-0801, idea 2: the name of a weekly kind as players see it.</summary>
+        public static string KindName(PuzzleKind kind)
+        {
+            switch (kind)
+            {
+                case PuzzleKind.Water: return "Water";
+                case PuzzleKind.Sudoku: return "Sudoku";
+                case PuzzleKind.Plots: return "Plots";
+                case PuzzleKind.StreamPath: return "Stream";
+                case PuzzleKind.Sums: return "Sums";
+                case PuzzleKind.Doorstep: return "Doorstep";
+                default: return kind.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0801, idea 2: a kind button's caption. It names the chosen level only when
+        /// that level is the deepest, so the caption never claims more than the board gives.
+        /// </summary>
+        public static string KindCaption(PuzzleKind kind, int chosenLevel)
+        {
+            return chosenLevel == DifficultyChoice.Levels ? KindName(kind) + ", the level you chose" : KindName(kind);
+        }
+
+        /// <summary>Vision run 20261201-0801, idea 4: the open card's name, which names its kind.</summary>
+        public static string CardName(PuzzleKind kind)
+        {
+            return "This week's " + KindName(kind) + " board";
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0801, idea 5: the long-press and screen-reader caption for a kind button.
+        /// It adds "It is the level you chose." only when that level is the deepest.
+        /// </summary>
+        public static string SpokenCaption(PuzzleKind kind, int chosenLevel)
+        {
+            string spoken = KindName(kind) + " board at the deepest level. No timer.";
+            return chosenLevel == DifficultyChoice.Levels ? spoken + " It is the level you chose." : spoken;
+        }
+
         private static uint Mix(uint x)
         {
             unchecked
