@@ -344,3 +344,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Every weekly sheet string reads aloud for a seven-year-old (no digits, ≤ 12 words a sentence, ≤ 8 letters a word). Tests: `WeeklyWordsTests`. No child has read it.
 - The weekly card names its kind ("This week's Sudoku board"). Tests: `WeeklyWordsTests`. Not seen on screen.
 - Holding a weekly kind button says what it opens ("Sudoku board at the deepest level. No timer."). Tests: `WeeklyWordsTests`. Screen reader and device: not run.
+
+## Vision run 20261202-0102 (outside the v1 checklist)
+
+- **Finding:** a village choice changes how many taps the next water board needs in 9 of 11 chapters, by at most 2 taps; Bridge is the gentlest most often (4 chapters, 175 taps in total against 177 and 180), but no choice is always the gentlest (`ChoiceEffort`, not wired). Tests: `ChoiceEffortTests`.
+- The text postcard names the pipe the latest choice holds ("A pipe in stream 5 is rooted in place by the horse chestnut."), only when the saved board variant proves it; English only. Tests: `PostcardCauseTests`. Share sheet and device: not run.
+- The choice heading, card captions and cause lines (212 strings) read aloud for a seven-year-old (≤ 12 words a sentence, ≤ 8 letters a word, choice and item names excepted); none failed. Tests: `ChoiceReadAloudTests`.
+- Nonogram clue numbers read at arm's length: active clues #4A3A2A at ≥ 5.29:1 on the bed (was 2.95:1), finished clues #6E5A44 at ≥ 3.16:1 (was 1.50:1), under all four colour-vision simulations. Tests: `ClueInkTests`. On-screen look: not checked. **Finding, not fixed:** `SowBoard.cs` "Distance" labels (and possibly `PlotsBoard.cs:63`) also draw `EarthInk` text straight on the bed.
+- A copied and restored garden sends the same postcard and cause line (39 gardens, 34 with a cause line). Tests: `PostcardRestoreTests`. Restore on device: not run.

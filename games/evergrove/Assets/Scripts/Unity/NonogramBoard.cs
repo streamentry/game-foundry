@@ -67,10 +67,10 @@ namespace Evergrove.UnityClient
             {
                 rowClues[i] = BoardKit.Label(board, "Row " + (i + 1) + " numbers", Runs(game.RowClues[i], "  "),
                     new Vector2(0f, clueH + i * cell), new Vector2(clueW - 6f, cell), font, clueSize,
-                    MosseloraTheme.EarthInk, TextAnchor.MiddleRight);
+                    new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f), TextAnchor.MiddleRight);
                 columnClues[i] = BoardKit.Label(board, "Column " + (i + 1) + " numbers", Runs(game.ColumnClues[i], "\n"),
                     new Vector2(clueW + i * cell, 0f), new Vector2(cell, clueH - 4f), font, clueSize,
-                    MosseloraTheme.EarthInk, TextAnchor.LowerCenter);
+                    new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f), TextAnchor.LowerCenter);
                 columnClues[i].lineSpacing = 0.9f;
             }
             cells = new Image[n * n];
@@ -122,8 +122,12 @@ namespace Evergrove.UnityClient
             for (int i = 0; i < n; i++)
             {
                 // A row or column that is right steps back, so the eye goes where work remains.
-                rowClues[i].color = game.RowDone(i) ? new Color(0.36f, 0.33f, 0.26f, 0.35f) : MosseloraTheme.EarthInk;
-                columnClues[i].color = game.ColumnDone(i) ? new Color(0.36f, 0.33f, 0.26f, 0.35f) : MosseloraTheme.EarthInk;
+                rowClues[i].color = game.RowDone(i)
+                    ? new Color(BoardInks.RestingClue[0], BoardInks.RestingClue[1], BoardInks.RestingClue[2], 1f)
+                    : new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f);
+                columnClues[i].color = game.ColumnDone(i)
+                    ? new Color(BoardInks.RestingClue[0], BoardInks.RestingClue[1], BoardInks.RestingClue[2], 1f)
+                    : new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f);
             }
             if (undo != null) undo.Refresh(locked);
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace Evergrove.Core
 {
@@ -66,25 +67,76 @@ namespace Evergrove.Core
         /// </summary>
         public static string Specific(WorldModel world)
         {
-            if (world == null) return "";
-            if (world.Completed || world.Mode != PlayMode.Living) return "";
+            if (!TryCause(world, out VillageChoice choice, out string board, out string item)) return "";
+            // An empty item falls back to the family-only sentence inside Line.
+            return Line(choice, board, item);
+        }
+
+        /// <summary>
+        /// Vision run 20261202-0102, idea 2: the sentence the postcard shows for the pipe a choice
+        /// holds, for example "A pipe in stream 2 is held in place by the stepping stones."
+        /// Stream N is the one now open (Round + 1, 1-based). Empty exactly when <see cref="Specific"/>
+        /// is empty, so a card and the tap path never disagree on whether the cause is proven.
+        /// Falls back to the family noun when the item cannot be named.
+        /// </summary>
+        public static string PostcardLine(WorldModel world)
+        {
+            if (!TryCause(world, out VillageChoice choice, out string board, out string item)) return "";
+            string noun = item.Length == 0 ? FamilyNoun(choice) : item.Trim();
+            string stream = (world.Round + 1).ToString(CultureInfo.InvariantCulture);
+            switch (choice)
+            {
+                case VillageChoice.ShadeTree:
+                    return "A pipe in stream " + stream + " is rooted in place by the " + noun + ".";
+                case VillageChoice.Bridge:
+                    return "A pipe in stream " + stream + " is held in place by the " + noun + ".";
+                case VillageChoice.Flowers:
+                    return "A pipe in stream " + stream + " is kept in place by the " + noun + ".";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(choice));
+            }
+        }
+
+        /// <summary>
+        /// The truth guard shared by Specific and PostcardLine. Returns false when the saved state
+        /// does not prove the cause. On success, <paramref name="item"/> is the catalogue item name,
+        /// or "" when the garden or chapter cannot be named (family-only fallback).
+        /// </summary>
+        private static bool TryCause(WorldModel world, out VillageChoice choice, out string board, out string item)
+        {
+            choice = VillageChoice.ShadeTree;
+            board = "";
+            item = "";
+            if (world == null) return false;
+            if (world.Completed || world.Mode != PlayMode.Living) return false;
 
             int[] choices = world.Choices;
-            if (choices.Length == 0) return "";
+            if (choices.Length == 0) return false;
 
             int last = choices.Length - 1;
             int chosen = choices[last];
-            if (chosen < 0 || chosen > 2) return "";
-            if (world.BoardVariant != chosen + 1) return "";
-            if (GameLocalization.Current != GameLocalization.Fallback) return "";
+            if (chosen < 0 || chosen > 2) return false;
+            if (world.BoardVariant != chosen + 1) return false;
+            if (GameLocalization.Current != GameLocalization.Fallback) return false;
 
             // Choose() records choice i while Round == i (board i just solved); Advance() then
             // applies that choice's variant to board i + 1. So the cause lives on board i.
-            var choice = (VillageChoice)chosen;
-            string board = PuzzleCatalog.Get(last).Name;
-            if (world.Garden < 0 || last >= GardenCatalog.ChaptersPerGarden)
-                return Line(choice, board);
-            return Line(choice, board, GardenCatalog.For(world.Garden, last, choice).Name);
+            choice = (VillageChoice)chosen;
+            board = PuzzleCatalog.Get(last).Name;
+            if (world.Garden >= 0 && last < GardenCatalog.ChaptersPerGarden)
+                item = GardenCatalog.For(world.Garden, last, choice).Name;
+            return true;
+        }
+
+        private static string FamilyNoun(VillageChoice choice)
+        {
+            switch (choice)
+            {
+                case VillageChoice.ShadeTree: return "shade tree";
+                case VillageChoice.Bridge: return "footbridge";
+                case VillageChoice.Flowers: return "wildflowers";
+                default: throw new ArgumentOutOfRangeException(nameof(choice));
+            }
         }
 
         /// <summary>

@@ -9,6 +9,8 @@ namespace Evergrove.Core
     /// message (vision 4.4, rung 1: no-server sharing). It shows only what the
     /// player chose and how far they have walked; no puzzle layouts, no score,
     /// no identifiers, no link tracking. Deterministic for a given world.
+    /// Vision run 20261202-0102, idea 2 adds one line naming the pipe the latest choice holds,
+    /// only when the saved state proves it (LandmarkCause.PostcardLine).
     /// </summary>
     public static class GardenPostcard
     {
@@ -45,6 +47,9 @@ namespace Evergrove.Core
             if (!string.IsNullOrEmpty(streamLine)) text.Append("  ").Append(streamLine);
             text.Append('\n');
             text.Append(SeasonLine(world));
+            // Vision run 20261202-0102, idea 2: which pipe the latest choice holds, only when proven.
+            string cause = LandmarkCause.PostcardLine(world);
+            if (cause.Length > 0) text.Append(cause).Append('\n');
             string together = SolvedTogetherLine(world);
             if (together.Length > 0) text.Append(together).Append('\n');
             return text.ToString();
