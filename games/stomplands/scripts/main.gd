@@ -350,7 +350,11 @@ func _build_panels() -> void:
 	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	help_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	help_col.add_child(help_scroll)
-	help_scroll.add_child(_label(HOW_TO, 16, Palette.INK, true))
+	var help_text := _label(HOW_TO, 16, Palette.INK, true)
+	# A wrapping label inside a ScrollContainer needs to fill the width, or it
+	# collapses to zero width and wraps after every letter.
+	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_scroll.add_child(help_text)
 	help_col.add_child(_button("Close", _hide_help, true))
 	over_panel = _panel()
 	over_panel.visible = false

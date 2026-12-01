@@ -16,6 +16,16 @@ from pathlib import Path
 from catalog import Game, select
 
 NOTES_LIMIT = 4000
+# Endless merge-grid games (GF-101-GF-110): no levels, a run ends when no move is left.
+MERGE_GAMES = {"heat-run", "twin-frames", "made-by-hand", "stomplands", "cutting-room", "spark-and-ore",
+               "orbit-decay", "right-of-way", "attention-span", "monsoon-arcology"}
+SETUP_LEVELS = ("no account, login, sample file or configuration. Launch the app and the first "
+                "board is ready; the rules are on screen. Tap cells or the labelled controls to play; a board can "
+                "be restarted at any time, and finishing a level unlocks the next. Progress is saved on the device only.")
+SETUP_MERGE = ("no account, login, sample file or configuration. Launch the app and a new run "
+               "starts at once; How to play explains the rules. Swipe the board or use the on-screen arrow buttons "
+               "to play; Undo and a restart button are always on screen. A run ends when no move is left, and the best "
+               "score is saved on the device only.")
 
 
 def build_notes(game: Game, video_url: str | None) -> str:
@@ -26,13 +36,10 @@ def build_notes(game: Game, video_url: str | None) -> str:
     notes = "\n".join([
         f"1. {rec}",
         "2. Purpose and audience: " + own.get("purpose",
-            f"{apple['name']} is an original, offline single-player puzzle game for "
-            "adults who enjoy calm logic and word puzzles. It offers readable, large-touch boards, no timers, "
-            "and fair rules with no ads or purchases.") + " " + apple["description"],
-        "3. Setup and access: " + own.get("setup",
-            "no account, login, sample file or configuration. Launch the app and the first "
-            "board is ready; the rules are on screen. Tap cells or the labelled controls to play; a board can "
-            "be restarted at any time, and finishing a level unlocks the next. Progress is saved on the device only."),
+            f"{apple['name']} is an original, offline single-player puzzle game for adults who enjoy calm "
+            f"{'merge' if game.slug in MERGE_GAMES else 'logic and word'} puzzles. It offers readable, "
+            "large-touch boards, no timers, and fair rules with no ads or purchases.") + " " + apple["description"],
+        "3. Setup and access: " + own.get("setup", SETUP_MERGE if game.slug in MERGE_GAMES else SETUP_LEVELS),
         "4. External services: none. The app makes no network requests and contains no third-party SDKs, "
         "analytics, advertising, authentication, payment or AI services. It is built with the Godot engine.",
         "5. Regional differences: none. The app and its content are identical in every region.",

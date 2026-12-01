@@ -271,7 +271,7 @@ func _overlay() -> Control:
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.visible = false
 	var shade := ColorRect.new()
-	shade.color = Color(BG.r, BG.g, BG.b, 0.97)
+	shade.color = BG  # fully opaque: the game must not show through panel text
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(shade)
