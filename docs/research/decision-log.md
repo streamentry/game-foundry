@@ -1498,3 +1498,14 @@ At the user's direction ("complete the game and submit to store", then "Pick top
 ## 2026-12-01 — Implement ten niche opportunity candidates as playtests
 
 **Decision:** At the founder's request, implement eight new offline Godot slices and reuse existing Hashi/Kakuro. [Implementation and verification status](niche-evergreen-playtest-implementation-2026-12-01.md). No production or publishing approval. Independent content checks during authoring; Godot/CI execution and devices not yet verified. Practice variants and limited content are documented. Strongest objection: more code is not evidence of market demand; prioritize real comparisons of Daily Fill-In, Farkle Table and Daily Logic Mystery. Stop expansion if discovery or preference fails; unresolved Apple review issue remains a release blocker. Record actual feedback, mature retention and acquisition before scaling.
+
+## 2026-12-01 — Competitor catalogs filed and checked; Kakuro needs a storefront audit first
+
+**Decision:** File the external catalog report on nine evergreen publishers as research, check what can be checked, and gate further Kakuro production on a storefront audit of Conceptis Kakuro. No product, store or release change. [Overview and overlap](competitors/README.md) · [Catalog report](competitors/studio-catalogs-2026-12-01.md).
+
+- **Observed:** 67 of 72 cited Apple IDs match the claimed title and seller; one is mislabeled (Vita Crossword → Wordsect); four are absent from US, UK, AU and CA (Vita Sudoku plus three FunCraft titles, so FunCraft ≥ 51 current games, not 54). Conceptis Kakuro on 2026-12-01: free, 4.83 from 1,977 US ratings, updated 2026-07-28. Ten tracker games have a Conceptis counterpart (seven apps, three web puzzles).
+- **Assumptions / unknown:** Google Play links, web-only Conceptis puzzles and company-history claims are the report's, not checked. No demand, install or 40+ evidence in any of it. The 180 citation markers in the export were unresolvable and were removed.
+- **Delete:** no new tooling; the lookup is a one-off snapshot ([JSON](competitors/apple-lookup-2026-12-01.json)).
+- **Falsification:** if the Kakuro audit (top 10 US results, about 20 dated reviews) shows incumbents already explain deductions with large type, offline and fair pricing, and no repeated unmet need, Kakuro's wedge is unproven → Shikaku fallback.
+- **Strongest counterargument:** a well-rated incumbent also proves the search has buyers; a better first session can still win. Only the audit and a 40+ comparison test decide.
+- **Also:** catalogs show one-game-per-app publishers still listing new apps in 2026 (FunCraft), but each app is distinct; this is context for the 4.3 memo, not grounds to resubmit 33 similar apps.
