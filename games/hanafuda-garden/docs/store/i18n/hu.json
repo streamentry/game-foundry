@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Virágkártyák, szelíden",
+ "keywords": "koi-koi,virágkártya,japán kártyák,kártyajáték,hónapok,offline",
+ "short_description": "Párosítsd a tizenkét hónapot egy nyugodt koi-koi-stílusú kártyajátékban.",
+ "description": "Nyugodt, japán ihletésű virágkártyajáték koi-koi-stílusban. Tizenkét kártyacsaládja az év tizenkét hónapja: fenyő, szilva, cseresznye, glicínia és a többi.\n\nJátssz ki egy kártyát a kezedből, hogy elvedd az asztalon lévő, ugyanabban a hónapban lévő kártyát, majd húzz a pakliból, és ismét vegyél el. Gyűjts kártyákat pontozó kombinációkba. Amikor egyet befejezel, döntsd el: Stop a kör pontozásához, vagy mondd Koi-koi, hogy több pontért folytasd, azzal a kockázattal, hogy semmit nem kapsz, ha a Kert Őrzője előbb fejez be egy kombinációt.\n\n• Eredeti kártyarajzok: minden kártya mutatja a hónap számát és nevét, a kategóriát szóban (Fényes, Állat, Szalag, Sima) és egy alakzatot, így a szín nem az egyetlen támpont\n• Koppints egyszer egy kártyára, hogy lásd, mely asztali kártyákhoz illik, és még egyszer, hogy kijátszd\n• A Stop és a Koi-koi egy-egy sorban magyarázva szerepel a gombokon\n• Hatkörös meccs egy számítógépes ellenfél ellen\n• Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nEzek gyakorlási szabályok tanuláshoz és laza játékhoz, és a Játékleírásban találhatók.\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés.",
+ "promotional_text": "Vedd el a cseresznyevirágot cseresznyevirággal, építs kombinációt, és válassz: állj meg és pontozz, vagy mondd koi-koi-t és játssz tovább.",
+ "release_notes": "Első kiadás: hatkörös koi-koi-stílusú meccs a Kert Őrzője ellen, eredeti hónapkártyák és egyszerű kombinációk."
+}

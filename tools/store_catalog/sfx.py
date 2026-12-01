@@ -41,6 +41,10 @@ TIMBRES: dict[str, list[tuple[float, float, float]]] = {
 }
 
 THEME: dict[str, str] = {
+    # evergreen ten (2026-12-01): paper/wood for word & card tables, glass for night, kalimba for water
+    "daily-fill-in": "piano", "codeword-press": "piano", "acrostic-notes": "piano",
+    "farkle-table": "marimba", "cribbage-table": "marimba", "pinochle-parlor": "marimba",
+    "daily-logic-mystery": "bell", "hanafuda-garden": "kalimba",
     # wood
     "hitori-grove": "marimba", "renzoku-meadow": "marimba", "shikaku-garden": "marimba",
     "pipe-garden": "marimba", "vowel-garden": "marimba", "quiet-camp": "marimba",

@@ -1,0 +1,10 @@
+{
+ "lang": "fil",
+ "status": "machine translation — native review pending",
+ "subtitle": "Tahimik na kaso ng pag-iisip",
+ "keywords": "deduksyon,zebra puzzle,pangangatwiran,palatandaan,detektib,offline",
+ "short_description": "Lutasin ang maliliit na kaso sa malaking grid, palatandaan kada palatandaan.",
+ "description": "Maliliit at banayad na misteryo na nilulutas sa maingat na pag-iisip: isang nawawalang reserbasyon sa tea room, isang nakalimutang parcel, at ang umagang ferry. Walang krimen at walang orasan.\n\nAng bawat kaso ay isang grid. I-tap ang isang kuwadro nang isang beses para i-rule out ito gamit ang red-pencil na krus, at muli para kumpirmahin ang tugma gamit ang violet na tik. Minamarkahan ng Auto-cross ang natitirang hanay at kolum para sa iyo, at maaari mo itong i-off kung gusto mong gawin ito nang mag-isa. I-tap ang isang palatandaan para ikrus ito kapag nagamit mo na. Kapag nakumpirma na ang bawat hanay, magsasara ang kaso na may selyo at isang linyang buod ng nangyari.\n\n• 24 na orihinal na case file: 12 panimulang kaso para sa tatlong tao at 12 kaso para sa apat na tao\n• Iisa lang ang solusyon ng bawat kaso\n• Sinasabi ng Check kung ilang nakumpirmang kuwadro ang hindi tugma sa mga palatandaan, nang hindi sinasabi kung alin\n• Itinuturo ng Hint ang isang palatandaan o kuwadro at ipinapaliwanag ang dahilan; hindi ito kailanman pumupuno ng sagot\n• Hiwalay na nase-save ang bawat kaso sa iyong Casebook\n• Malalaking kuwadro at madaling basahing teksto ng palatandaan, kasama ang Mas malaking text, High contrast, Reduce motion, at mga switch ng Sound at Vibration\n\nNasa Ingles ang mga palatandaan.\n\nMaaaring laruin offline. Walang ad, walang account, at walang pangongolekta ng data.",
+ "promotional_text": "Nawawala ang isang linya sa aklat ng reserbasyon. Basahin ang mga palatandaan, i-rule out ang mga kuwadro gamit ang red pencil, kumpirmahin ang tugma, at isara ang kaso.",
+ "release_notes": "Unang release: 24 na orihinal na case file, malaking deduction grid, mga palatandaang maaaring ikrus, at mga hint na nagpapaliwanag sa halip na lumutas."
+}

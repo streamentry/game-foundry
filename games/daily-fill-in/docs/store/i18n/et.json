@@ -1,0 +1,10 @@
+{
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rahulikud ristsõnad",
+ "keywords": "ristsõna,sõnamõistatus,sõnade paigutamine,suur kiri,võrguühenduseta,ajaleht,pliiats",
+ "short_description": "Paiguta iga sõna ruudustikku. Suur kiri, leebed vihjed ja ilma taimerita.",
+ "description": "Rahulik ajalehelaadne ristsõna. Vihjeid ei ole vaja lahti mõista: iga sõna on antud ja sinu ülesanne on paigutada iga sõna ruudustikku täpselt üks kord nii, et kõik ristuvad ruudud klapiksid.\n\nPuuduta ruutu, et valida rida või veerg, ja seejärel puuduta sõna. Tähed kirjutatakse sisse, järgmine tühi rida valitakse sinu eest ja paigutatud sõna kriipsutatakse nimekirjas maha nagu pliiatsimärk. Kui sõna ei mahu, näitab mäng, milline ristuv täht ei klapi.\n\n• Tänane leht: iga päev uus kuue sõnaga väljaanne, varasemad lehed on tagasiväljaannetena alles\n• 24 neljasõnalist soojendust ja 46 klassikalist väljaannet, alati saadaval ja igaüks eraldi salvestatud\n• Vihjed, mis selgitavad, milliste sõnadeni sobivad veel, ja mida ei täida sinu eest\n• Tagasivõtmine, kustutamine ja uuesti alustamine on alati olemas ning taimerit ei ole\n• Suured tähed ja nupud, Suurem tekst ja Kõrge kontrast seaded, Vähenda liikumist ning Heli ja Vibratsiooni lülitid\n\nRistsõnad on inglise keeles.\n\nTöötab võrguühenduseta. Reklaame, kontot ega andmekogumist ei ole. Sinu edenemine jääb sellesse seadmesse.",
+ "promotional_text": "Tänane leht on laual: paiguta kuus sõna nii, et kõik ristumised klapiksid. Suur kiri, leebed vihjed, ilma taimerita.",
+ "release_notes": "Esimene versioon: iga päev uus leht, 70 alati saadaval olevat mõistatust, leebed vihjed ja suure kirja seaded."
+}

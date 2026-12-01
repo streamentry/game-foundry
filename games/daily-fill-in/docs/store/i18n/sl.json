@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mirne križanke za vpisovanje",
+ "keywords": "križanka,besede,časopis,offline,velike črke,uganka",
+ "short_description": "Vstavite vsako besedo v mrežo. Velike črke, nežni namigi, brez časovnika.",
+ "description": "Mirna križanka za vpisovanje v slogu časopisa. Namigov za reševanje ni: vsaka beseda je podana, vaša naloga pa je, da vsako besedo vstavite v mrežo natanko enkrat, tako da se vsako presečno polje ujema. Besede v uganki so v angleščini.\n\nTapnite polje, da izberete vrstico ali stolpec, nato tapnite besedo. Črke se vpišejo, naslednja prazna vrstica se izbere samodejno, postavljena beseda pa se na seznamu prečrta kot s svinčnikom. Če beseda ne gre v mrežo, igra pokaže, katera presečna črka je v nasprotju.\n\n• Današnja številka: nova izdaja s šestimi besedami vsak dan, starejše številke ostanejo kot arhiv\n• 24 ogrevalnih križank s štirimi besedami in 46 klasičnih izdaj, vedno na voljo, vsaka shranjena posebej\n• Namigi povedo, katere besede se še prilegajo, nikoli pa jih ne izpolnijo namesto vas\n• Razveljavi, izbriši in začni znova so vedno na voljo, časovnika ni\n• Velike črke in gumbi, nastavitvi Večje besedilo in Visok kontrast, Zmanjšano gibanje ter stikali za zvok in vibriranje\n\nDeluje brez povezave. Brez oglasov, računa in zbiranja podatkov. Vaš napredek ostane v tej napravi.",
+ "promotional_text": "Današnja številka je na mizi: postavite šest besed tako, da se vsa presečišča ujemajo. Velike črke, nežni namigi, brez časovnika.",
+ "release_notes": "Prva izdaja: nova številka vsak dan, 70 vedno dostopnih uganek, nežni namigi in nastavitve velikega besedila."
+}

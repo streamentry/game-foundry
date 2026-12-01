@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Fiecare punct se numără",
+ "keywords": "tabla de pegi,121,joc de cărți,cincisprezece,clasic,doi jucători,offline,numărare",
+ "short_description": "Cribbage clasic cu șase cărți, cu fiecare punctaj explicat.",
+ "description": "Cribbage clasic cu șase cărți, într-un ritm negrăbit, împotriva unui calculator răbdător care nu te grăbește niciodată.\n\nAlege două cărți pentru crib, întoarce cartea de start și joacă spre 31. Cincisprezecele, perechile, secvențele, Go și 31 aduc puncte. La arătare, fiecare mână se numără pe rând, linie cu linie (cincisprezeci, perechi, secvențe, culoare și nobs), iar fiecare linie aprinde cărțile care o formează. Pionul tău se mișcă apoi pe tabla de arțar spre 121.\n\n• Fiecare punct este explicat, astfel că numărarea devine mai ușoară cu fiecare mână\n• Un total mare, care rulează în timpul jocului, ca să nu fie nevoie de calcul mintal sub presiune\n• Cărți clare care arată rangul și culoarea ca text și simbol, cu opțiunea de patru culori pentru simboluri\n• Un indiciu opțional despre ce cărți să arunci, în timp ce înveți\n• Jocul se salvează după fiecare mână\n• Text mai mare, Contrast ridicat, Reducerea animațiilor și comutatoarele pentru sunet și vibrație\n\nNu există bani, pariuri sau cronometru.\n\nFuncționează offline. Fără reclame, fără cont și fără colectare de date.",
+ "promotional_text": "Cincisprezece doi, cincisprezece patru și o pereche fac șase. Vezi fiecare numărătoare aprinzând cărțile și pionul tău mergând pe tabla de arțar.",
+ "release_notes": "Prima versiune: cribbage cu șase cărți până la 121, cu arătare numărată cu voce tare și simboluri opționale în patru culori."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "az",
+ "status": "machine translation — native review pending",
+ "subtitle": "Gizli qeydi aç",
+ "keywords": "söz tapmacası,krossvord,gizli sitat,ipucları,anaqram,hərflər,lüğət,oflayn,böyük şrift",
+ "short_description": "Söz ipucularına cavab verin və qısa gizli qeydi hərf-hərf açın. Taymer yoxdur.",
+ "description": "Açılacaq sirri olan yumşaq söz tapmacası. Yazdığınız hər cavab öz hərflərini gizli qeydə göndərir və bir neçə söz göründükdən sonra həll etmədiyiniz ipucları üçün kömək olaraq qeydin özünü təxmin etməyə başlaya bilərsiniz.\n\nİpucu seçin, böyük klaviaturada yazın və əlaqəli hərflərin qeyddə necə göründüyünü izləyin. Klaviaturanın üstündəki ipucu paneli ilə ipucular arasında hərəkət edin və ya siyahıdakı istənilən ipucuna toxunun. Qeyd tamamlandıqda o, tam açılır və istədiyiniz vaxt yenidən oxumaq üçün Dəftərinizdə saxlanılır.\n\n• Qısa, isti qeydlərlə 12 orijinal mini akrostik\n• Hərflər hər iki istiqamətdə bağlanır: qeyddəki hərfə toxunun və onun ipucuna keçin\n• Yoxla, cavabı vermədən yenidən baxılmalı olan hərfləri işarələyir\n• Geri al və təmizlə, taymer və cəza yoxdur\n• Daha böyük mətn, Yüksək kontrast, Hərəkəti azalt, və Səs və Titrəmə açarları\n\nBulmacalar ingilis dilindədir.\n\nOflayn oynanılır. Reklam, hesab və məlumat toplanması yoxdur.",
+ "promotional_text": "Hər cavab öz hərflərini gizli qeydə göndərir. Qalan ipucları açmaq üçün qeydin sözlərini təxmin edin, sonra onu Dəftərinizdə saxlayın.",
+ "release_notes": "İlk buraxılış: 12 orijinal mini akrostik, böyük klaviaturalı ipucu paneli və açılmış qeydlərin Dəftəri."
+}

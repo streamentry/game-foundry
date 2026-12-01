@@ -1,0 +1,10 @@
+{
+ "lang": "de",
+ "status": "machine translation — native review pending",
+ "subtitle": "Chiffrekreuzwort knacken",
+ "keywords": "Chiffre,Kreuzworträtsel,Entschlüsseln,Buchstaben,Rätsel,offline,Großdruck,Geheimschrift",
+ "short_description": "Jede Zahl steht für einen Buchstaben. Entschlüssle das Raster, ohne Timer.",
+ "description": "Ein Chiffre-Kreuzworträtsel in einer ruhigen, nächtlichen Druckerei. Jede Zahl im Raster steht für genau einen Buchstaben, und dieselbe Zahl ist immer derselbe Buchstabe. Zum Start sind zwei Codes schon gegeben.\n\nTippe auf ein nummeriertes Feld, und alle Felder mit dieser Nummer leuchten auf. Wähle einen Buchstaben, und er füllt alle auf einmal. Der Chiffreschlüssel oben zeigt jeden Code, den du geknackt hast, und eine kurze Wortliste hilft Einsteigern: Jedes Wort wird durchgestrichen, sobald es im Raster erscheint.\n\n• 16 eigenständige Chiffre-Kreuzworträtsel\n• Große, gut lesbare Felder und eine große Tastatur\n• Rückgängig, Code leeren und Prüfen, das zeigt, wie viele Codes falsch sind, ohne zu sagen, welche\n• Jedes Rätsel wird auf diesem Gerät gespeichert\n• Schalter für größeren Text, hohen Kontrast, reduzierte Bewegung, Ton und Vibration\n\nDie Rätsel sind auf Englisch.\n\nFunktioniert offline. Keine Werbung, kein Konto und keine Datenerhebung.",
+ "promotional_text": "Wähle eine Zahl, wähle einen Buchstaben, und sieh zu, wie er in jedes Feld mit derselben Zahl wandert. Ein ruhiges Nachträtsel für aufmerksame Löser.",
+ "release_notes": "Erste Version: 16 Chiffre-Kreuzworträtsel, ein Chiffreschlüssel, der jeden Code festhält, und eine große Tastatur."
+}

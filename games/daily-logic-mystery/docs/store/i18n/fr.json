@@ -1,0 +1,10 @@
+{
+ "lang": "fr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Enquêtes douces en grille",
+ "keywords": "grille de déduction,déduction,casse-tête,énigme,indices,détective,hors ligne,zèbre",
+ "short_description": "Petites affaires à élucider sur grille, indice par indice. Sans chrono.",
+ "description": "De petites enquêtes douces, à résoudre par un raisonnement attentif : la réservation manquante d'un salon de thé, un colis oublié, le ferry du matin. Il n'y a ni crime ni horloge.\n\nChaque affaire est une grille de déduction. Touchez une case une fois pour l'exclure avec une croix au crayon rouge, puis une deuxième fois pour confirmer une correspondance avec une coche violette. La croix automatique marque pour vous le reste de la ligne et de la colonne ; vous pouvez la désactiver si vous préférez tout faire à la main. Touchez un indice pour le barrer lorsque vous l'avez utilisé. Quand chaque ligne est confirmée, le dossier se clôt avec un tampon et une phrase qui résume ce qui s'est passé.\n\n• 24 dossiers originaux : 12 affaires d'initiation à trois personnes et 12 affaires à quatre personnes\n• Chaque affaire n'a qu'une seule solution\n• Vérifier indique combien de cases confirmées contredisent les indices, sans dire lesquelles\n• Indice désigne un indice ou une case et explique pourquoi ; il ne remplit jamais une réponse\n• Chaque affaire est sauvegardée à part dans votre carnet d'enquêtes\n• Grandes cases et texte d'indices lisible, avec réglages de texte agrandi, de contraste élevé, de réduction des animations, de sons et de vibrations\n\nLes indices sont en anglais. Fonctionne hors ligne. Sans publicité, sans compte et sans collecte de données.",
+ "promotional_text": "Un registre de réservations a perdu une ligne. Lisez les indices, barrez des cases au crayon rouge, confirmez la correspondance et clôturez l'affaire.",
+ "release_notes": "Première version : 24 dossiers originaux, une grande grille de déduction, des indices à barrer et des indices qui expliquent au lieu de résoudre."
+}

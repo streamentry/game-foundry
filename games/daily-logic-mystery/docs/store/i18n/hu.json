@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Nyugodt logikai esetek",
+ "keywords": "logikai rács,dedukció,rejtély,agytorna,nyomok,nyomozó,offline,fejtörő",
+ "short_description": "Oldj meg kis történeteket egy nagy rácsban, nyomról nyomra. Nincs időzítő.",
+ "description": "Kis, szelíd rejtélyek, amelyek gondos következtetéssel oldhatók meg: egy teaház hiányzó foglalása, egy elfelejtett csomag, a reggeli komp. Nincs bűnügy és nincs óra. A nyomok angol nyelvűek.\n\nMinden eset egy logikai rács. Koppints egyszer egy mezőre, hogy piros ceruzával kizárd, és még egyszer, hogy lila pipával megerősítsd az egyezést. Az automatikus kereszt a sor és az oszlop többi mezőjét jelöli neked, és kikapcsolható, ha inkább kézzel szeretnéd. Koppints egy nyomra, hogy áthúzd, ha már felhasználtad. Ha minden sor megerősítődött, az eset bélyegzővel és egyetlen soros összefoglalóval zárul arról, mi történt.\n\n• 24 eredeti esetakta: 12 bemutató, három személyes eset és 12 négy személyes eset\n• Minden esetnek pontosan egy megoldása van\n• Az Ellenőrzés megmondja, hány megerősített mező ütközik a nyomokkal, de azt nem, hogy melyek\n• A Tipp egy nyomra vagy mezőre mutat, és elmagyarázza, miért; soha nem tölti ki a választ\n• Minden eset külön mentődik az Esetkönyvedbe\n• Nagy mezők és jól olvasható nyomszöveg, Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés.",
+ "promotional_text": "Egy foglalási könyvből hiányzik egy sor. Zárd ki a mezőket, erősítsd meg a találatot és zárd le az esetet. A nyomok angolul vannak.",
+ "release_notes": "Első kiadás: 24 eredeti esetakta, nagy következtető rács, áthúzható nyomok, és tippek, amelyek magyaráznak, nem megoldanak."
+}

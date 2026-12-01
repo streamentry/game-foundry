@@ -1,0 +1,10 @@
+{
+ "lang": "sq",
+ "status": "machine translation — native review pending",
+ "subtitle": "Zgjidh fjalëkryqin e koduar",
+ "keywords": "kod,fjalëkryq,kriptograf,lojë fjalësh,shpërkodo,shkronja,pa internet,shkronja të mëdha",
+ "short_description": "Çdo numër fsheh një shkronjë. Shpërkodo rrjetin me një tastierë të madhe.",
+ "description": "Një fjalëkryq i koduar në një shtypshkronjë të qetë nate. Çdo numër në rrjet përfaqëson një shkronjë, dhe i njëjti numër është gjithmonë e njëjta shkronjë. Dy kode jepen për të filluar.\n\nTrokit një katror të numëruar dhe të gjithë katrorët me atë numër ndriçojnë. Zgjidh një shkronjë dhe ato plotësohen të gjitha njëherësh. Çelësi i kodit në krye tregon çdo kod që ke zbuluar, dhe një listë e shkurtër fjalësh ndihmon fillestarët: çdo fjalë kryqëzohet kur shfaqet në rrjet.\n\n• 16 fjalëkryqe të koduar origjinalë\n• Katrorë të mëdhenj, të lexueshëm dhe një tastierë e madhe\n• Anulo, pastro kodin dhe Kontrollo, që tregon sa kode janë të gabuara, pa thënë cilat\n• Çdo enigmë ruhet në këtë pajisje\n• Tekst më i madh, Kontrast i lartë, Zvogëlo lëvizjen, dhe çelësat e Zërit dhe Dridhjes\n\nEnigmat janë në anglisht.\n\nFunksionon pa internet. Pa reklama, pa llogari dhe pa mbledhje të dhënash.",
+ "promotional_text": "Zgjidh një numër, zgjidh një shkronjë dhe shiko si përhapet në çdo katror që e ndan. Një enigmë e qetë shtypshkronje nate për zgjidhësit e kujdesshëm.",
+ "release_notes": "Versioni i parë: 16 fjalëkryqe të koduar, një çelës kodesh që ndjek çdo kod, dhe një tastierë e madhe."
+}

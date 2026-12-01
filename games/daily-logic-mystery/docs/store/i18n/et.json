@@ -1,0 +1,10 @@
+{
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rahulikud loogikajuhtumid",
+ "keywords": "ruudustik,järeldamine,mõistatus,pusle,vihjed,detektiiv,võrguühenduseta,peamurdmine",
+ "short_description": "Lahenda väikesed lood suurel ruudustikul, vihje haaval. Ilma taimerita.",
+ "description": "Väikesed rahulikud mõistatused, mida lahendatakse mõtlemisega: teesaali kadunud broneering, unustatud pakk, hommikune praam. Kuritegu ega kella ei ole.\n\nIga juhtum on loogikaruudustik. Puuduta ruutu üks kord, et see punase pliiatsiga välja jätta, ja veel kord, et kinnitada vaste violetse märgiga. Automaatne ristmärgistus märgib sinu eest ülejäänud rea ja veeru ning seda saab välja lülitada, kui soovid teha käsitsi. Puuduta vihjet, et see läbi kriipsutada, kui oled selle kasutanud. Kui iga rida on kinnitatud, sulgub juhtum templi ja ühe lausega kokkuvõttega, mis juhtus.\n\n• 24 algupärast juhtumifaili: 12 sissejuhatavat kolme inimesega juhtumit ja 12 neljaga juhtumit\n• Igal juhtumil on täpselt üks lahendus\n• Kontrolli näitab, mitu kinnitatud ruutu ei klapi vihjetega, ilma et ütleks, millised\n• Vihje osutab ühele vihjele või ruudule ja selgitab põhjust; see ei täida kunagi vastust\n• Iga juhtum salvestatakse eraldi sinu Juhtumiraamatusse\n• Suured ruudud ja loetav vihjetekst, Suurem tekst, Kõrge kontrast, Vähenda liikumist ning Heli ja Vibratsiooni lülitid\n\nVihjed on inglise keeles.\n\nTöötab võrguühenduseta. Reklaame, kontot ega andmekogumist ei ole.",
+ "promotional_text": "Teesaali broneeringute raamatust on rida puudu. Loe vihjed, jäta ruudud punase pliiatsiga välja, kinnita vaste ja sule juhtum.",
+ "release_notes": "Esimene versioon: 24 algupärast juhtumifaili, suur järeldusruudustik, läbikriipsutatavad vihjed ja selgitavad, mitte lahendavad abivihjed."
+}

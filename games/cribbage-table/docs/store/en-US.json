@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "cribbage-table",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Cribbage Table: Card Game",
+    "subtitle": "Every point counted aloud",
+    "promotional_text": "Fifteen two, fifteen four, and a pair is six. Watch every count light up its cards and your peg move round the maple board.",
+    "description": "Classic six-card cribbage at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "crib,peg board,121,card game,fifteen,classic,two player,solitaire,offline,counting",
+    "release_notes": "First release: six-card cribbage to 121 with a counted-aloud show, a drawn peg board and optional four-colour suits.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/cribbage-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Cribbage Table",
+    "short_description": "Classic six-card cribbage vs a patient computer, with every score explained.",
+    "full_description": "Classic six-card cribbage at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/cribbage-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.cribbagetable",
+    "package_id": "com.streamentry.cribbagetable",
+    "version_name": "1.0.1",
+    "version_code": 8,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Card (primary), Games › Board (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "6841287356",
+    "play_app_id": "4976215353417806084",
+    "play_record_note": "Created 2026-12-01 in Play Console (Cloudjet Solutions PTE.), free game, en-US default; policy and US-export declarations ticked with the founder's explicit authorization for these 8 apps. Store listing, content rating, Data safety, target audience and app access not yet completed.",
+    "apple_record_note": "Created 2026-12-01 in App Store Connect (iOS, en-US, SKU = slug, Full Access) with the founder's authorization; bundle ID and App Store distribution profile registered via API. Metadata, age rating, App Privacy and pricing not yet set.",
+    "apple_listing_note": "2026-12-01 via API (asc_listing_text.py, i18n_store.py, asc_media.py --brand): version 1.0.1, copyright, categories, en-US + 49 machine-translated locales (name, subtitle, description, keywords, promotional text, URLs), 5 6.9-inch screenshots; read back complete. Age rating, content rights, App Privacy, price/availability, review details and release type (Apple default: automatic after approval) left for the owner.",
+    "play_listing_note": "2026-12-01 via API (play_listing.py) after the founder granted the upload service account access: contact details, en-US + 86 machine-translated listings, 512 px icon, feature graphic, 5 phone screenshots (1080x1920); read back complete. Content rating, Data safety, target audience, app access, ads declaration and store category left for the owner; no bundle or release."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

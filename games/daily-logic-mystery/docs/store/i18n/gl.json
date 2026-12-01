@@ -1,0 +1,10 @@
+{
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casos suaves de dedución",
+ "keywords": "cuadrícula,dedución,quebracabezas,adiviña,pistas,detective,sen conexión",
+ "short_description": "Resolve casos pequenos cunha cuadrícula grande, pista a pista. Sen cronómetro.",
+ "description": "Pequenos misterios resoltos con raciocinio: unha reserva perdida dun salón de té, un paquete esquecido, o ferry da mañá. Non hai delito nin reloxo.\n\nCada caso é unha cuadrícula lóxica. Toca unha casilla unha vez para descartala cunha cruz de lapis vermello, e outra para confirmar unha coincidencia cunha marca violeta. A cruz automática marca o resto da fila e da columna por ti, e podes desactivala se prefires facelo a man. Toca unha pista para riscala cando a uses. Cando todas as filas están confirmadas, o caso péchase cun selo e un resumo dunha liña do que pasou.\n\n• 24 casos orixinais: 12 casos introdutorios de tres persoas e 12 casos de catro persoas\n• Cada caso ten exactamente unha solución\n• Comprobar indícache cantas casillas confirmadas non coinciden coas pistas, sen dicir cales\n• A pista sinala unha pista ou unha casilla e explica o motivo; nunca enche unha resposta\n• Cada caso se garda por separado no teu Caderno de casos\n• Casillas grandes e texto de pistas lexible, con axustes de Texto máis grande, Alto contraste, Reducir movemento e interruptores de Son e Vibración\n\nAs pistas están en inglés.\n\nFunciona sen conexión. Sen anuncios, sen conta e sen recollida de datos.",
+ "promotional_text": "Falta unha liña no libro de reservas. Lee as pistas, descarta casillas con lapis vermello, confirma a coincidencia e pecha o caso.",
+ "release_notes": "Primeira versión: 24 casos orixinais, unha cuadrícula de dedución grande, pistas riscables e indicacións que explican sen resolver."
+}

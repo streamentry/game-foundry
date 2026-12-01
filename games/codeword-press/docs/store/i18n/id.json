@@ -1,0 +1,10 @@
+{
+ "lang": "id",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pecahkan teka-teki sandi",
+ "keywords": "sandi,teka-teki silang,pemecah kode,teka-teki kata,huruf,offline",
+ "short_description": "Setiap angka menyimpan satu huruf. Pecahkan kisi, tanpa timer.",
+ "description": "Teka-teki silang sandi dalam suasana percetakan malam yang tenang. Setiap angka di kisi melambangkan satu huruf, dan angka yang sama selalu berarti huruf yang sama. Dua sandi diberikan untuk memulai.\n\nKetuk kotak bernomor dan setiap kotak dengan nomor yang sama akan menyala. Pilih sebuah huruf dan semuanya akan terisi sekaligus. Kunci sandi di bagian atas menampilkan setiap sandi yang sudah Anda pecahkan, dan daftar kata pendek membantu pemula: setiap kata dicoret saat muncul di kisi.\n\n• 16 teka-teki silang sandi asli\n• Kotak besar yang mudah dibaca dan keyboard besar\n• Batalkan, hapus sandi, dan Periksa yang memberi tahu berapa sandi yang salah, tanpa menyebut yang mana\n• Setiap teka-teki tersimpan di perangkat ini\n• Teks lebih besar, Kontras tinggi, Kurangi gerakan, serta sakelar Suara dan Getaran\n\nTeka-teki dalam bahasa Inggris.\n\nBisa dimainkan offline. Tanpa iklan, tanpa akun, dan tanpa pengumpulan data.",
+ "promotional_text": "Pilih angka, lalu pilih huruf, dan lihat huruf itu menyebar ke setiap kotak yang memakai angka yang sama. Teka-teki malam yang tenang untuk pemecah yang teliti.",
+ "release_notes": "Rilis pertama: 16 teka-teki silang sandi, kunci sandi yang melacak setiap sandi, dan keyboard besar."
+}

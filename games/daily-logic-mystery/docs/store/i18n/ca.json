@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casos suaus de deducció",
+ "keywords": "graella,deducció,puzle,trencaclosques,endevinalla,pistes,detectiu,sense connexió",
+ "short_description": "Resol casos petits amb una graella gran, pista a pista. Sense rellotge.",
+ "description": "Petits misteris resolts amb raonament: una reserva perduda d'una sala de te, un paquet oblidat, el ferri del matí. No hi ha delicte ni rellotge.\n\nCada cas és una graella lògica. Toca una casella una vegada per descartar-la amb una creu de llapis vermell, i una altra per confirmar una coincidència amb una marca violeta. La creu automàtica marca la resta de la fila i de la columna per a tu, i la pots desactivar si ho vols fer a mà. Toca una pista per ratllar-la quan l'hagis fet servir. Quan cada fila està confirmada, el cas es tanca amb un segell i un resum d'una línia del que va passar.\n\n• 24 casos originals: 12 casos introductoris amb tres persones i 12 casos amb quatre persones\n• Cada cas té exactament una solució\n• Comprova t'indica quantes caselles confirmades no coincideixen amb les pistes, sense dir quines\n• La pista assenyala una pista o una casella i n'explica el motiu; mai no omple una resposta\n• Cada cas es desa per separat al teu Quadern de casos\n• Caselles grans i text de pistes llegible, amb opcions de Text més gran, Alt contrast, Redueix el moviment, i interruptors de So i Vibració\n\nLes pistes són en anglès.\n\nFunciona sense connexió. Sense anuncis, sense compte i sense recollida de dades.",
+ "promotional_text": "Falta una línia al llibre de reserves. Llegeix les pistes, descarta caselles amb llapis vermell, confirma la coincidència i tanca el cas.",
+ "release_notes": "Primera versió: 24 casos originals, una graella de deducció gran, pistes que es poden ratllar i indicacions que expliquen sense resoldre."
+}

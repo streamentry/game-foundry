@@ -1,0 +1,10 @@
+{
+ "lang": "sv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Milda fall med rutnät",
+ "keywords": "deduktionsrutnät,deduktion,pussel,gåta,ledtrådar,detektiv,offline,zebra",
+ "short_description": "Lös små fall på ett stort rutnät, ledtråd för ledtråd. Ingen timer.",
+ "description": "Små, milda gåtor som löses med noggrant resonemang: en tebutiks försvunna bokning, ett bortglömt paket, morgonfärjan. Det finns inget brott och ingen klocka.\n\nVarje fall är ett deduktionsrutnät. Tryck på en ruta en gång för att utesluta den med ett rött pennkryss, och en gång till för att bekräfta en träff med en lila bock. Autokryss markerar resten av raden och kolumnen åt dig; du kan stänga av det om du hellre gör allt för hand. Tryck på en ledtråd för att stryka över den när du har använt den. När varje rad är bekräftad avslutas fallet med en stämpel och en mening som sammanfattar vad som hände.\n\n• 24 originalfall: 12 introduktionsfall med tre personer och 12 fall med fyra personer\n• Varje fall har exakt en lösning\n• Kontrollera visar hur många bekräftade rutor som inte stämmer med ledtrådarna, utan att säga vilka\n• Tips pekar ut en ledtråd eller ruta och förklarar varför; det fyller aldrig i ett svar\n• Varje fall sparas separat i din fallbok\n• Stora rutor och lättläst ledtrådstext, samt inställningar för större text, hög kontrast, minskad rörelse och ljud- och vibrationsreglage\n\nLedtrådarna är på engelska. Fungerar offline. Inga annonser, inget konto och ingen datainsamling.",
+ "promotional_text": "I bokningsboken saknas en rad. Läs ledtrådarna, utesluta rutor med rött pennkryss, bekräfta träffen och avsluta fallet.",
+ "release_notes": "Första version: 24 originalfall, ett stort deduktionsrutnät, överstrykbara ledtrådar och tips som förklarar i stället för att lösa."
+}

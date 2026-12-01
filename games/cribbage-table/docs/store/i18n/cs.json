@@ -1,0 +1,10 @@
+{
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Každý bod nahlas",
+ "keywords": "kolíčky,121,karetní hra,patnáct,offline,počítání",
+ "short_description": "Klasický kribbage na šest karet proti trpělivému počítači, každý bod vysvětlen.",
+ "description": "Klasický kribbage na šest karet v klidném tempu, proti trpělivému počítači, který vás nikdy nepospíchá.\n\nVyberte dvě karty do cribu, odhalte startovní kartu a pak hrajte k 31. Body se počítají za patnáct, páry, postupky, Go a 31. Při vyhodnocení se každá ruka počítá řádek po řádku (patnáct, páry, postupky, barva a nobs) a každý řádek rozsvítí karty, které jej tvoří. Vaše kolíček se poté posune po javorové desce k 121.\n\n• Každý bod je vysvětlen, takže počítání je s každým rozdáním snazší\n• Velký průběžný součet během kolíčkování, takže nemusíte pod tlakem počítat zpaměti\n• Jasné karty ukazují hodnotu a barvu textem i symbolem, s volitelnými čtyřbarevnými symboly\n• Volitelná nápověda k odhazování při učení\n• Hra se ukládá po každém rozdání\n• Větší text, vysoký kontrast, omezit pohyb a přepínače zvuku a vibrací\n\nNejsou zde žádné peníze, sázky ani časovač.\n\nFunguje offline. Bez reklam, bez účtu a bez sběru dat.",
+ "promotional_text": "Patnáct dva, patnáct čtyři a pár je šest. Sledujte, jak každé počítání rozsvítí své karty a váš kolíček se posune po desce.",
+ "release_notes": "První verze: kribbage na šest karet do 121 s nahlas počítanými body, nakreslenou kolíčkovou deskou a volitelnými čtyřbarevnými symboly."
+}

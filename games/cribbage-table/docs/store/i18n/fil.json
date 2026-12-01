@@ -1,0 +1,10 @@
+{
+ "lang": "fil",
+ "status": "machine translation — native review pending",
+ "subtitle": "Malinaw ang bilang ng puntos",
+ "keywords": "cribbage,peg board,121,baraha,labinlima,dalawang manlalaro,offline",
+ "short_description": "Klasikong cribbage na anim na baraha laban sa matiyagang computer.",
+ "description": "Klasikong six-card cribbage sa mahinahong bilis, laban sa matiyagang computer na hindi ka kailanman minamadali.\n\nPumili ng dalawang baraha para sa crib, i-cut ang starter, saka mag-peg patungong 31. Lahat ng labinlima, pares, run, Go, at 31 ay may iskor. Sa show, binibilang ang bawat kamay nang linya-linya (labinlima, pares, run, flush, at nobs), at bawat linya ay nagpapailaw sa mga baraha na bumubuo rito. Pagkatapos ay gumagalaw ang iyong peg sa maple board patungong 121.\n\n• Ipinapaliwanag ang bawat puntos, kaya mas madaling matutong magbilang sa bawat deal\n• Malaking running count habang nagpe-peg, kaya walang mental arithmetic sa ilalim ng pressure\n• Malilinaw na baraha na nagpapakita ng rank at suit bilang teksto at simbolo, na may opsyonal na apat-na-kulay na suit\n• Opsyonal na hint sa pagtapon ng baraha habang natututo\n• Nase-save ang laro pagkatapos ng bawat deal\n• Mas malaking text, High contrast, Reduce motion, at mga switch ng Sound at Vibration\n\nWalang pera, taya, o timer.\n\nMaaaring laruin offline. Walang ad, walang account, at walang pangongolekta ng data.",
+ "promotional_text": "Labinlima dalawa, labinlima apat, at isang pares ay anim. Panoorin ang bawat bilang na nagpapailaw sa kanilang baraha at ang iyong peg na gumagalaw sa maple board.",
+ "release_notes": "Unang release: six-card cribbage hanggang 121 na may show na binibilang nang malakas, iginuhit na peg board, at opsyonal na apat-na-kulay na suit."
+}

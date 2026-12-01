@@ -1,0 +1,10 @@
+{
+ "lang": "de",
+ "status": "machine translation — native review pending",
+ "subtitle": "Jeder Punkt laut gezählt",
+ "keywords": "Zählbrett,121,Kartenspiel,Fünfzehn,klassisch,zwei Spieler,Patience,offline,Zählen",
+ "short_description": "Klassisches Sechskarten-Spiel gegen geduldigen Computer, jede Wertung erklärt.",
+ "description": "Klassisches Cribbage mit sechs Karten in ruhigem Tempo, gegen einen geduldigen Computer, der dich nie drängt.\n\nWähle zwei Karten für den Crib, decke die Startkarte auf und zähle dann mit den Stiften Richtung 31. Fünfzehner, Paare, Reihen, Go und 31 bringen Punkte. Bei der Auswertung wird jede Hand Zeile für Zeile laut gezählt (Fünfzehner, Paare, Reihen, Farbe und Nobs), und jede Zeile markiert die Karten, aus denen sie besteht. Dein Stift wandert dann über das Ahornbrett Richtung 121.\n\n• Jeder Punkt wird erklärt, damit das Zählen mit jedem Geben leichter wird\n• Ein großer laufender Zählstand während des Spielens, damit du unter Druck nicht im Kopf rechnen musst\n• Klare Karten, die Rang und Farbe als Text und Symbol zeigen, optional mit vierfarbigen Symbolen\n• Ein optionaler Ablagetipp zum Lernen\n• Das Spiel wird nach jedem Geben gespeichert\n• Schalter für größeren Text, hohen Kontrast, reduzierte Bewegung, Ton und Vibration\n\nEs gibt kein Geld, keine Wetten und keinen Timer.\n\nFunktioniert offline. Keine Werbung, kein Konto und keine Datenerhebung.",
+ "promotional_text": "Fünfzehn zwei, fünfzehn vier und ein Paar macht sechs. Sieh zu, wie jede Zählung ihre Karten markiert und dein Stift über das Ahornbrett wandert.",
+ "release_notes": "Erste Version: Sechskarten-Cribbage bis 121 mit laut gezählter Auswertung, einem gezeichneten Zählbrett und optionalen vierfarbigen Symbolen."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Katrs punkts skaļi saskaitīts",
+ "keywords": "crib,dēlis,121,kāršu spēle,piecpadsmit,klasisks,divi spēlētāji,bezsaistē",
+ "short_description": "Klasiskais sešu kāršu cribbage pret pacietīgu datoru, katrs punkts izskaidrots.",
+ "description": "Klasiskais sešu kāršu cribbage mierīgā tempā, pret pacietīgu datoru, kas tevi nekad nesteidz.\n\nIzvēlies divas kārtis cribam, nogriez sākuma kārti un tad virzies uz 31. Piecpadsmit, pāri, secības, Go un 31 visi dod punktus. Parādīšanas laikā katra roka tiek saskaitīta pa vienai rindai (piecpadsmiti, pāri, secības, krāsa un nobs), un katra rinda izgaismo kārtis, kas to veido. Tavs tapiņas gājējs pēc tam pārvietojas pa kļavas dēli līdz 121.\n\n• Katrs punkts ir izskaidrots, tāpēc skaitīt iemācīties kļūst vieglāk katrā dalījumā\n• Liels skaitītājs tapiņu fāzē, lai spiediena apstākļos nebūtu jārēķina prātā\n• Skaidras kārtis, kas rāda vērtību un masti gan kā tekstu, gan simbolu, ar izvēles četru krāsu mastiem\n• Izvēles noraides padoms, kamēr mācies\n• Spēle saglabājas pēc katra dalījuma\n• Lielāks teksts, Augsts kontrasts, Mazāk kustības, kā arī skaņas un vibrācijas slēdži\n\nNav naudas, derību vai taimera.\n\nDarbojas bezsaistē. Bez reklāmām, konta un datu vākšanas.",
+ "promotional_text": "Piecpadsmit divi, piecpadsmit četri un pāris ir seši. Skaties, kā katrs skaitījums izgaismo savas kārtis un kā tavs tapiņas gājējs virzās pa kļavas dēli.",
+ "release_notes": "Pirmā versija: sešu kāršu cribbage līdz 121, skaļi skaitīta parādīšana, zīmēts tapiņu dēlis un izvēles četru krāsu masti."
+}

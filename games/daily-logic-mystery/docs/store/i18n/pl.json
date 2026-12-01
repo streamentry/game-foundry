@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Łagodne sprawy logiczne",
+ "keywords": "siatka logiczna,dedukcja,zagadka,poszlaki,offline,detektyw",
+ "short_description": "Rozwiąż małe historie, wykreślając pola na dużej siatce logicznej. Bez zegara.",
+ "description": "Małe, łagodne tajemnice rozwiązywane za pomocą uważnego rozumowania: zaginiona rezerwacja w herbaciarni, zapomniana paczka, poranny prom. Nie ma tu przestępstw ani zegara.\n\nKażda sprawa to siatka logiczna. Dotknij pola raz, aby je wykluczyć czerwonym krzyżykiem ołówka, i jeszcze raz, aby potwierdzić dopasowanie fioletowym znaczkiem. Automatyczny krzyżyk zaznacza resztę wiersza i kolumny, a tę funkcję można wyłączyć, jeśli wolisz robić to ręcznie. Dotknij wskazówki, by ją przekreślić po użyciu. Gdy każdy wiersz jest potwierdzony, sprawa zamyka się pieczęcią i jednozdaniowym podsumowaniem tego, co się wydarzyło.\n\n• 24 oryginalne teczki spraw: 12 wprowadzających, dla trzech osób, i 12 dla czterech osób\n• Każda sprawa ma dokładnie jedno rozwiązanie\n• Sprawdzenie pokazuje, ile potwierdzonych pól nie zgadza się ze wskazówkami, ale nie mówi, które\n• Podpowiedź wskazuje jedną wskazówkę lub pole i wyjaśnia dlaczego; nigdy nie wpisuje odpowiedzi\n• Każda sprawa zapisuje się osobno w Twoim Zeszycie spraw\n• Duże pola i czytelny tekst wskazówek, a także ustawienia Większy tekst, Wysoki kontrast, Ogranicz ruch oraz przełączniki dźwięku i wibracji\n\nWskazówki i opisy są po angielsku.\n\nDziała offline. Bez reklam, bez konta i bez zbierania danych.",
+ "promotional_text": "W książce rezerwacji brakuje jednej linijki. Czytaj wskazówki, wykluczaj pola czerwonym ołówkiem, potwierdź dopasowanie i zamknij sprawę.",
+ "release_notes": "Pierwsza wersja: 24 oryginalne teczki spraw, duża siatka dedukcji, przekreślane wskazówki i podpowiedzi, które tłumaczą zamiast rozwiązywać."
+}

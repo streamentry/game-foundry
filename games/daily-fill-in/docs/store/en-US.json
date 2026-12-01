@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "daily-fill-in",
+  "source_commit": "pending",
+  "source_note": "Listing master drafted from the current build (scripts/main.gd, rules.gd) and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Daily Fill-In",
+    "subtitle": "Calm word-fit crosswords",
+    "promotional_text": "Today's paper is on the table: fit six words so every crossing agrees. Large type, gentle hints, no timer.",
+    "description": "A calm newspaper-style fill-in crossword. There are no clues to decode: every word is given, and your task is to fit each one into the grid exactly once so that every crossing square agrees.\n\nTap a square to choose its row or column, then tap a word. Letters ink in, the next empty row is chosen for you, and a placed word is crossed off your list like a pencil mark. If a word won't fit, the game shows you which crossing letter disagrees.\n\n• Today's paper: a new six-word edition every day, with past papers kept as back issues\n• 24 four-word warm-ups and 46 classic editions, always available, each saved separately\n• Hints that explain which words still fit and never fill them in for you\n• Undo, clear and restart are always there, and there's no timer\n• Large letters and buttons, Larger text and High contrast settings, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection. Your progress stays on this device.",
+    "keywords": "crossword,fillit,word fit,crisscross,newspaper,word puzzle,large print,offline,pencil",
+    "release_notes": "First release: a new paper every day, 70 always-available puzzles, gentle hints and large-type settings.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/daily-fill-in/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Daily Fill-In",
+    "short_description": "Fit every word into a newspaper-style grid. Large type, gentle hints, no timer.",
+    "full_description": "A calm newspaper-style fill-in crossword. There are no clues to decode: every word is given, and your task is to fit each one into the grid exactly once so that every crossing square agrees.\n\nTap a square to choose its row or column, then tap a word. Letters ink in, the next empty row is chosen for you, and a placed word is crossed off your list like a pencil mark. If a word won't fit, the game shows you which crossing letter disagrees.\n\n• Today's paper: a new six-word edition every day, with past papers kept as back issues\n• 24 four-word warm-ups and 46 classic editions, always available, each saved separately\n• Hints that explain which words still fit and never fill them in for you\n• Undo, clear and restart are always there, and there's no timer\n• Large letters and buttons, Larger text and High contrast settings, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection. Your progress stays on this device.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/daily-fill-in/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.dailyfillin",
+    "package_id": "com.streamentry.dailyfillin",
+    "version_name": "1.0.1",
+    "version_code": 8,
+    "price": "free",
+    "territories": "all available — English-language puzzles",
+    "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Word (primary), Games › Puzzle (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "6841286355",
+    "play_app_id": "4976307594860672631",
+    "play_record_note": "Created 2026-12-01 in Play Console (Cloudjet Solutions PTE.), free game, en-US default; policy and US-export declarations ticked with the founder's explicit authorization for these 8 apps. Store listing, content rating, Data safety, target audience and app access not yet completed.",
+    "apple_record_note": "Created 2026-12-01 in App Store Connect (iOS, en-US, SKU = slug, Full Access) with the founder's authorization; bundle ID and App Store distribution profile registered via API. Metadata, age rating, App Privacy and pricing not yet set.",
+    "apple_listing_note": "2026-12-01 via API (asc_listing_text.py, i18n_store.py, asc_media.py --brand): version 1.0.1, copyright, categories, en-US + 49 machine-translated locales (name, subtitle, description, keywords, promotional text, URLs), 5 6.9-inch screenshots; read back complete. Age rating, content rights, App Privacy, price/availability, review details and release type (Apple default: automatic after approval) left for the owner.",
+    "play_listing_note": "2026-12-01 via API (play_listing.py) after the founder granted the upload service account access: contact details, en-US + 86 machine-translated listings, 512 px icon, feature graphic, 5 phone screenshots (1080x1920); read back complete. Content rating, Data safety, target audience, app access, ads declaration and store category left for the owner; no bundle or release."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

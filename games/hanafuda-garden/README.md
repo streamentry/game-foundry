@@ -5,6 +5,8 @@ Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no
 ## Play
 Koi-koi-inspired two-player Japanese flower-card game, six rounds against a computer. Deal eight cards each and eight to the table. Play a card; capture same-month cards (choose when two match, take all when three match), otherwise leave it. Draw from stock and apply the same capture rule. Check yaku after both actions. When a new/higher scoring combination forms, choose Stop to score or Koi-koi to continue. Computer stops at its first yaku; rounds with exhausted hands and no stop score zero. Most points after six rounds wins. No real-money stakes.
 
+Presentation: each card shows its month number and short month name, its category as a word pill, and a shape mark (never colour alone). Tap a hand card once to preview its matches on the table, again to play it. The first launch opens straight into play with a short coach strip. Stop and Koi-koi are large decision keys with a one-line explanation each. Cards are original procedural month emblems (`scripts/flower_card.gd`), not traditional artwork.
+
 ## Run
 ```bash
 godot --headless --path games/hanafuda-garden --editor --import --quit

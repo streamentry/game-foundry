@@ -3,7 +3,9 @@
 Screenshots come from $STORE_OUT/<slug>/shots/apple/*.png (1242x2688, rendered
 from the real game scene by capture.gd). Existing screenshots in the set are
 left alone when the set is already full.
-Usage: python3 tools/store_catalog/asc_media.py <apple_apps.json> [slug ...]
+--brand uploads store/assets/<slug>/v1/screenshots/framed/*.png (1290x2796 from
+tools/brand/store_shots.py) to the 6.9" set (APP_IPHONE_67) instead.
+Usage: python3 tools/store_catalog/asc_media.py [--replace] [--brand] <apple_apps.json> [slug ...]
 """
 from __future__ import annotations
 
@@ -15,9 +17,10 @@ import urllib.request
 from pathlib import Path
 
 import asc_client as asc
-from catalog import select
+from catalog import ROOT, select
 
 DISPLAY_TYPE = "APP_IPHONE_65"
+BRAND_DISPLAY_TYPE = "APP_IPHONE_67"
 
 
 def en_us_localization(app_id: str) -> str:
@@ -27,13 +30,13 @@ def en_us_localization(app_id: str) -> str:
     return [l for l in locs if l["attributes"]["locale"] == "en-US"][0]["id"]
 
 
-def screenshot_set(loc_id: str) -> tuple[str, int]:
+def screenshot_set(loc_id: str, display: str = DISPLAY_TYPE) -> tuple[str, int]:
     sets = asc.get(f"/v1/appStoreVersionLocalizations/{loc_id}/appScreenshotSets?include=appScreenshots")
     for s in sets["data"]:
-        if s["attributes"]["screenshotDisplayType"] == DISPLAY_TYPE:
+        if s["attributes"]["screenshotDisplayType"] == display:
             count = len(s["relationships"]["appScreenshots"]["data"])
             return s["id"], count
-    made = asc.post("appScreenshotSets", "/v1/appScreenshotSets", {"screenshotDisplayType": DISPLAY_TYPE},
+    made = asc.post("appScreenshotSets", "/v1/appScreenshotSets", {"screenshotDisplayType": display},
                     {"appStoreVersionLocalization": asc.rel("appStoreVersionLocalizations", loc_id)})
     return made["data"]["id"], 0
 
@@ -59,13 +62,19 @@ def clear_set(set_id: str) -> None:
 
 def main(argv: list[str]) -> int:
     replace = "--replace" in argv
-    argv = [a for a in argv if a != "--replace"]
+    brand = "--brand" in argv
+    argv = [a for a in argv if a not in ("--replace", "--brand")]
     apps = json.loads(Path(argv[0]).read_text())
-    out = Path(os.environ["STORE_OUT"])
+    display = BRAND_DISPLAY_TYPE if brand else DISPLAY_TYPE
     for game in select(argv[1:]):
-        shots = sorted((out / game.slug / "shots" / "apple").glob("*.png"))
+        src = (ROOT / "store" / "assets" / game.slug / "v1" / "screenshots" / "framed" if brand
+               else Path(os.environ["STORE_OUT"]) / game.slug / "shots" / "apple")
+        shots = sorted(src.glob("*.png"))
+        if not shots:
+            print(game.slug, "FAIL no screenshots in", src, flush=True)
+            continue
         try:
-            set_id, existing = screenshot_set(en_us_localization(apps[game.slug]["apple_id"]))
+            set_id, existing = screenshot_set(en_us_localization(apps[game.slug]["apple_id"]), display)
             if replace and existing:
                 clear_set(set_id)
                 existing = 0

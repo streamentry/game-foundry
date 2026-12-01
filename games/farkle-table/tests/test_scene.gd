@@ -1,5 +1,6 @@
 extends SceneTree
 const R=preload("res://scripts/rules.gd")
+const DieFace=preload("res://scripts/kit/die_face.gd")
 var failures=0
 func check(ok: bool,what: String) -> void:
     if not ok:
@@ -32,6 +33,21 @@ func run() -> void:
     scene.persist()
     var saved=scene.read_data()
     check(R.valid_round(saved) and saved["mask"]==3,"mid-turn roll and selection resume")
+    # Presentation contract: dice are die_face instances, the Menu carries the motion switch.
+    check(scene.slots.size()==6 and scene.slots[0] is DieFace,"dice are die_face instances")
+    scene._open_menu(false)
+    check(scene.find_children("ReduceMotionToggle","CheckButton",true,false).size()==1,"menu has Reduce motion switch")
+    scene._close_sheets()
+    # Farkle: the turn is lost and passes on; the points are not banked.
+    scene.restart(false)
+    scene.points=300
+    scene._resolve_roll([2,3,4,6,2,3])
+    check(scene.scores==[0,0] and scene.turn==1 and scene.points==0,"farkle loses unbanked points and passes the turn")
+    check(scene.journal.back().ends_with("Farkle"),"farkle is journaled")
+    # Win state: reaching the target ends the match and records it.
+    scene.qa_mode("win")
+    check(scene.done() and scene.scores[0]>=scene.target,"win mode reaches the target")
+    check(scene.matches.size()>=1,"finished match is recorded")
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

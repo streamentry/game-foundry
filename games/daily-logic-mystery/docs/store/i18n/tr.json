@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Nazik mantık vakaları",
+ "keywords": "mantık ızgarası,çıkarım,bulmaca,ipucu,dedektif,çevrimdışı",
+ "short_description": "Büyük mantık ızgarasıyla küçük hikâyeleri ipucu ipucu çözün. Zamanlayıcı yok.",
+ "description": "Dikkatli akıl yürütmeyle çözülen küçük, nazik gizemler: bir çay salonunun kayıp rezervasyonu, unutulmuş bir koli, sabah feribotu. Burada suç ya da saat yok.\n\nHer vaka bir mantık ızgarasıdır. Bir kareye bir kez dokunarak kırmızı kurşun kalemle elemeyi, tekrar dokunarak mor bir işaretle eşleşmeyi onaylayın. Otomatik çarpı satırın ve sütunun geri kalanını sizin için işaretler; isterseniz bunu kapatıp elle de yapabilirsiniz. Kullandığınız bir ipucuna dokunarak onu çizebilirsiniz. Her satır onaylandığında vaka bir mühür ve neler olduğunu anlatan tek satırlık bir özetle kapanır.\n\n• 24 özgün vaka dosyası: 12 giriş seviyesi üç kişilik vaka ve 12 dört kişilik vaka\n• Her vakanın tam olarak bir çözümü vardır\n• Kontrol, hangi onaylı karelerin ipuçlarıyla uyuşmadığını söylemeden kaç tanesinin uyuşmadığını gösterir\n• İpucu, tek bir ipucuna ya da kareye işaret eder ve nedenini açıklar; cevabı asla doldurmaz\n• Her vaka Vaka Defterinizde ayrı ayrı kaydedilir\n• Büyük kareler ve okunabilir ipucu metni, ayrıca Daha büyük metin, Yüksek kontrast, Hareketi azalt ve Ses ile Titreşim anahtarları\n\nİpuçları ve bulmacaların metni İngilizcedir.\n\nÇevrimdışı çalışır. Reklam, hesap ve veri toplama yok.",
+ "promotional_text": "Bir rezervasyon defterinden bir satır eksik. İpuçlarını okuyun, kırmızı kurşun kalemle eleyin, eşleşmeyi onaylayın ve vakayı kapatın.",
+ "release_notes": "İlk sürüm: 24 özgün vaka dosyası, büyük bir çıkarım ızgarası, çizilebilir ipuçları ve çözmek yerine açıklayan ipuçları."
+}

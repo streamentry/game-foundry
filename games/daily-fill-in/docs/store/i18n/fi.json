@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rauhalliset sanaristikot",
+ "keywords": "ristikko,sanaristikko,sanapeli,sanat,lehti,suuri kirjasin,offline,kynä",
+ "short_description": "Sovita sanat ruudukkoon. Suuret kirjaimet, lempeät vihjeet, ei ajastinta.",
+ "description": "Rauhallinen sanomalehtityylinen täytettävä ristikko. Ei vihjeitä purettavaksi: jokainen sana annetaan, ja tehtäväsi on sovittaa kukin sana ruudukkoon täsmälleen kerran niin, että jokainen risteyksen ruutu täsmää. Ristikkojen sanat ovat englanniksi.\n\nNapauta ruutua valitaksesi sen rivin tai sarakkeen, ja napauta sitten sanaa. Kirjaimet ilmestyvät ruutuihin, seuraava tyhjä rivi valitaan puolestasi, ja sijoitettu sana yliviivataan listaltasi kuin kynämerkki. Jos sana ei mahdu, peli näyttää, mikä risteava kirjain on ristiriidassa.\n\n• Päivän lehti: uusi kuuden sanan painos joka päivä, menneet lehdet tallessa taustanumeroina\n• 24 neljän sanan lämmittelytehtävää ja 46 klassista painosta, aina saatavilla, jokainen tallennettuna erikseen\n• Vihjeet kertovat, mitkä sanat vielä mahtuvat, eivätkä täytä niitä puolestasi\n• Kumoa, tyhjennä ja aloita alusta ovat aina käytettävissä, eikä ajastinta ole\n• Suuret kirjaimet ja painikkeet, Suurempi teksti ja Korkea kontrasti -asetukset, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta. Edistymisesi pysyy tällä laitteella.",
+ "promotional_text": "Päivän lehti on pöydällä: sovita kuusi sanaa niin, että kaikki risteykset täsmäävät. Suuri teksti, lempeät vihjeet, ei ajastinta.",
+ "release_notes": "Ensimmäinen julkaisu: uusi lehti joka päivä, 70 aina saatavilla olevaa tehtävää, lempeät vihjeet ja suuren tekstin asetukset."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Klidné doplňovací křížovky",
+ "keywords": "křížovka,hádanka,noviny,velké písmo,offline",
+ "short_description": "Vepište slova do novinové mřížky. Velké písmo, jemné nápovědy, bez časovače.",
+ "description": "Klidná doplňovací křížovka v novinovém stylu. Nejsou zde žádné definice k rozluštění: každé slovo je dáno a vaším úkolem je vepsat každé z nich do mřížky právě jednou tak, aby se všechna křížící se políčka shodovala.\n\nKlepněte na políčko a vyberte jeho řádek nebo sloupec, potom klepněte na slovo. Písmena se vepíší, další prázdný řádek se vybere za vás a umístěné slovo se na seznamu škrtne jako tužková značka. Pokud se slovo nevejde, hra ukáže, které křížící písmeno nesouhlasí.\n\n• Dnešní noviny: každý den nové vydání o šesti slovech, starší čísla zůstávají v archivu\n• 24 rozcvičení se čtyřmi slovy a 46 klasických vydání, vždy dostupných, každé uložené zvlášť\n• Nápovědy vysvětlují, která slova ještě sedí, a nikdy za vás odpověď nevyplní\n• Zpět, vymazat a začít znovu jsou vždy po ruce a časovač není\n• Velká písmena a tlačítka, nastavení Větší text a Vysoký kontrast, Omezit pohyb a přepínače zvuku a vibrací\n\nHádanky jsou v angličtině.\n\nFunguje offline. Bez reklam, bez účtu a bez sběru dat. Váš postup zůstává pouze v tomto zařízení.",
+ "promotional_text": "Dnešní noviny leží na stole: vepište šest slov tak, aby se všechna křížení shodovala. Velké písmo, jemné nápovědy, bez časovače.",
+ "release_notes": "První verze: nové noviny každý den, 70 vždy dostupných hádanek, jemné nápovědy a nastavení velkého písma."
+}

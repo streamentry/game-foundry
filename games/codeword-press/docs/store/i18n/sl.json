@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Razrešite šifrirano križanko",
+ "keywords": "šifra,križanka,dekodiranje,besede,črke,offline,velike črke",
+ "short_description": "Vsaka številka skriva eno črko. Razrešite mrežo z veliko tipkovnico.",
+ "description": "Šifrirana križanka v mirni nočni tiskarni. Vsaka številka v mreži pomeni eno črko, ista številka pa je vedno ista črka. Na začetku sta podana dva kodeksa, da lahko začnete.\n\nTapnite oštevilčeno polje in zasvetijo vsa polja z isto številko. Izberite črko in vsa se napolnijo naenkrat. Ključ kod na vrhu prikazuje vsako razrešeno kodo, kratek seznam besed pa pomaga začetnikom: vsaka beseda se prečrta, ko se pojavi v mreži.\n\n• 16 izvirnih šifriranih križank\n• Velika, lahko berljiva polja in velika tipkovnica\n• Razveljavi, izbriši kodo in Preveri, ki pove, koliko kod je napačnih, ne pove pa katerih\n• Vsaka uganka se shrani v tej napravi\n• Večji tekst, Visok kontrast, Zmanjšano gibanje ter stikali za zvok in vibriranje\n\nUganke so v angleščini.\n\nDeluje brez povezave. Brez oglasov, računa in zbiranja podatkov.",
+ "promotional_text": "Izberite številko, izberite črko in glejte, kako se razlije v vsako polje s to številko. Mirna nočna uganka za pozorne reševalce.",
+ "release_notes": "Prva izdaja: 16 šifriranih križank, ključ kod, ki spremlja vsako kodo, in velika tipkovnica."
+}

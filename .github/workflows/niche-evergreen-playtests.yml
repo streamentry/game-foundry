@@ -11,6 +11,9 @@ on:
       - 'games/hanafuda-garden/**'
       - 'games/pinochle-parlor/**'
       - 'tools/check_niche_playtest_content.py'
+      - 'shared/parlor-kit/**'
+      - 'tools/sync_parlor_kit.py'
+      - 'tools/run_game_tests.sh'
       - '.github/workflows/niche-evergreen-playtests.yml'
   push:
     branches: [main, 'feat/evergreen-10k-playtests']
@@ -24,6 +27,9 @@ on:
       - 'games/hanafuda-garden/**'
       - 'games/pinochle-parlor/**'
       - 'tools/check_niche_playtest_content.py'
+      - 'shared/parlor-kit/**'
+      - 'tools/sync_parlor_kit.py'
+      - 'tools/run_game_tests.sh'
       - '.github/workflows/niche-evergreen-playtests.yml'
   workflow_dispatch:
 permissions:
@@ -37,6 +43,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_niche_playtest_content.py
+      - name: Vendored parlor kit matches shared/parlor-kit
+        run: python3 tools/sync_parlor_kit.py --check daily-fill-in farkle-table daily-logic-mystery codeword-press acrostic-notes cribbage-table hanafuda-garden pinochle-parlor
+      - name: Store listing translations within store limits
+        run: python3 tools/store_catalog/check_i18n.py
   godot:
     runs-on: ubuntu-24.04
     strategy:
@@ -54,17 +64,10 @@ jobs:
           unzip -q /tmp/godot.zip -d /tmp
           sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
           godot --version
-      - name: Import and run isolated rules and scene tests
+      - name: Import and run every test (rules, scene, contrast, 16px text, safe area, 3,000-tap UI sweep)
         env:
           GAME: ${{ matrix.game }}
+          GODOT: godot
         run: |
           set -euo pipefail
-          export XDG_DATA_HOME="$(mktemp -d)"
-          project="games/$GAME"
-          bash tools/godot_import.sh "$project" 120s 2>&1 | tee /tmp/import.log
-          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/import.log; then exit 1; fi
-          timeout 120s godot --headless --path "$project" --script res://tests/test_rules.gd 2>&1 | tee /tmp/rules.log
-          grep -Fx 'Failures: 0' /tmp/rules.log
-          timeout 120s godot --headless --path "$project" --script res://tests/test_scene.gd 2>&1 | tee /tmp/scene.log
-          grep -Fx 'SCENE_FAILURES: 0' /tmp/scene.log
-          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/rules.log /tmp/scene.log; then exit 1; fi
+          bash tools/run_game_tests.sh "games/$GAME"

@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cazuri liniștite de logică",
+ "keywords": "grilă logică,deducție,mister,indicii,detectiv,offline,puzzle",
+ "short_description": "Rezolvă povești mici într-o grilă mare, indiciu cu indiciu. Fără cronometru.",
+ "description": "Mistere mici și blânde, rezolvate prin raționament atent: o rezervare dispărută dintr-o ceainărie, un colet uitat, bacul de dimineață. Nu există crimă și nu există ceas. Indiciile sunt în engleză.\n\nFiecare caz este o grilă logică. Atinge o căsuță o dată ca s-o excluzi cu un creion roșu, și încă o dată ca să confirmi o potrivire cu un semn violet. Tăierea automată marchează restul rândului și al coloanei în locul tău, iar o poți dezactiva dacă preferi să faci singur. Atinge un indiciu ca să-l tai când l-ai folosit. Când fiecare rând este confirmat, cazul se închide cu o ștampilă și un rezumat de o linie despre ce s-a întâmplat.\n\n• 24 de dosare originale: 12 cazuri introductive cu trei persoane și 12 cazuri cu patru persoane\n• Fiecare caz are exact o soluție\n• Verificarea îți spune câte căsuțe confirmate contrazic indiciile, fără să spună care\n• Indiciul arată un indiciu sau o căsuță și explică de ce; nu completează niciodată un răspuns\n• Fiecare caz se salvează separat în Carnetul tău de cazuri\n• Căsuțe mari și text clar pentru indicii, cu setările Text mai mare, Contrast ridicat, Reducerea animațiilor și comutatoarele pentru sunet și vibrație\n\nFuncționează offline. Fără reclame, fără cont și fără colectare de date.",
+ "promotional_text": "Un registru de rezervări are un rând lipsă. Exclude căsuțe, confirmă potrivirea și închide cazul. Indiciile sunt în engleză.",
+ "release_notes": "Prima versiune: 24 de dosare originale, o grilă mare de deducție, indicii care pot fi tăiate și indicii care explică în loc să rezolve."
+}

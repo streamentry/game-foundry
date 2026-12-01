@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rejtett üzenet felfedése",
+ "keywords": "szójáték,rejtvény,rejtett idézet,nyomok,anagramma,offline,szókincs",
+ "short_description": "Válaszolj a nyomokra, és fedd fel a rövid üzenetet betűnként. Nincs időzítő.",
+ "description": "Szelíd szójáték, egy titokkal, amelyet fel kell fednöd. Minden beírt válasz a betűit a rejtett üzenetbe küldi, és amint néhány szó már látszik, elkezdheted magát az üzenetet találgatni, hogy segítsen a még megoldatlan nyomokkal. A rejtvények angol nyelvűek.\n\nVálassz egy nyomot, írj a nagy billentyűzettel, és nézd, ahogy a kapcsolódó betűk megjelennek az üzenetben. A nyomok között a billentyűzet fölötti nyombarral léphetsz, vagy koppinthatsz a lista bármelyik nyomára. Ha az üzenet kész, teljesen feltárul, és a Jegyzetfüzetedbe kerül, hogy bármikor újraolvashasd.\n\n• 12 eredeti mini akrosztichon rövid, meleg üzenetekkel\n• A betűk mindkét irányba kapcsolódnak: koppints az üzenet egy betűjére, és az ahhoz tartozó nyomra ugrasz\n• Az Ellenőrzés megjelöli a betűket, amelyeket érdemes újra megnézni, a választ nem árulja el\n• Visszavonás és törlés, időzítő és büntetés nélkül\n• Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés.",
+ "promotional_text": "Minden válasz a betűit egy rejtett üzenetbe küldi. Találgasd az üzenet szavait a többi nyom megfejtéséhez, és őrizd a Jegyzetfüzetedben.",
+ "release_notes": "Első kiadás: 12 eredeti mini akrosztichon, nyombarra és nagy billentyűzet, és Jegyzetfüzet a feltárt üzenetekhez."
+}

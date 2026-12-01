@@ -1,88 +1,839 @@
-extends "res://scripts/ui.gd"
-const R=preload("res://scripts/rules.gd")
-var index=0
-var selected=0
-var a: Array=R.blank(R.PUZZLES[0])
-var history: Array=[]
-var note="Solve a clue to reveal part of the passage."
+extends Control
+## Acrostic Notes: a blush note card that fills in as clues are answered.
+## Presentation and flow; rules live in rules.gd. Identity: see ../DESIGN.md.
+
+const R = preload("res://scripts/rules.gd")
+const Motion = preload("res://scripts/kit/motion.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
+const SafeArea = preload("res://scripts/kit/safe_area.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const Dock = preload("res://scripts/dock.gd")
+const ClueList = preload("res://scripts/clue_list.gd")
+
+# ── tokens (DESIGN.md §Visual system) ───────────────────────────────────────
+const LINEN := Color("#F4ECE6")
+const CARD := Color("#FFFAF6")
+const PLUM := Color("#3F2342")
+const BLUSH := Color("#EBC9C0")
+const SAGE := Color("#5E7A5A")
+const RULE := Color("#D9C6C2")
+const MUTED := Color("#6E5A6C")
+const SHADOW := Color(0.25, 0.13, 0.26, 0.16)
+
+const SAVE := "user://playtest_v1.json"
+const COACH := [
+	"Answer a clue to reveal letters in the note above.",
+	"Type with the keyboard — letters travel up into the note.",
+	"Guess words in the note to help solve the remaining clues. Tap a note letter to select its clue.",
+]
+
+# ── state ───────────────────────────────────────────────────────────────────
+var index := 0
+var selected := 0
+var a: Array = R.blank(R.PUZZLES[0])
+var history: Array = []
+var solved: Array = []
+var coach_step := 0
+var reduced_motion := false
+var note := ""
+var wrong: Dictionary = {}     # "item:letter" -> true after Check
+var link: Array = []           # per phrase position: [item, letter] or []
+var word_of: Array = []        # per phrase position: 1-based word number
+
+# ── nodes and fonts ─────────────────────────────────────────────────────────
+var motion := Motion.new()
+var page: VBoxContainer
+var scroll: ScrollContainer
+var margin: MarginContainer
+var title_sub: Label
+var passage_card: PanelContainer
+var passage_flow: HFlowContainer
+var status_label: Label
+var sprig_node: Control
+var clue_list: VBoxContainer
+var slot_nodes: Array = []
+var slot_num: Array = []
+var slot_letter: Array = []
+var clues := ClueList.new()
+var dock: PanelContainer
+var fx_layer: Control
+var sheet_layer: Control
+var f_serif: Font
+var f_serif_bold: Font
+var f_ui: Font
+var f_ui_bold: Font
+
+
 func _ready() -> void:
-    setup()
-    var s=read_data()
-    var i=s.get("level",-1)
-    if (i is int or i is float) and i>=0 and i<R.PUZZLES.size() and s.get("a") is Array and R.valid(R.PUZZLES[int(i)],s["a"]):
-        index=int(i)
-        a=s["a"]
-    render()
+	motion.owner = self
+	_fonts()
+	_load()
+	motion.reduced_motion = reduced_motion
+	_build()
+	_open_puzzle(false)
+	Display.watch(self)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func puzzle() -> Dictionary:
+	return R.PUZZLES[index]
+
+
+func _fonts() -> void:
+	f_serif = Look.font("res://fonts/SourceSerif4-Variable.ttf", 400, {"opsz": 24})
+	f_serif_bold = Look.font("res://fonts/SourceSerif4-Variable.ttf", 650, {"opsz": 36})
+	f_ui = Look.font("res://fonts/Figtree-Variable.ttf", 500)
+	f_ui_bold = Look.font("res://fonts/Figtree-Variable.ttf", 700)
+
+
+# ── persistence ─────────────────────────────────────────────────────────────
+func _load() -> void:
+	var s := read_data()
+	var i: Variant = s.get("level", -1)
+	if (i is int or i is float) and i == int(i) and int(i) >= 0 and int(i) < R.PUZZLES.size():
+		index = int(i)
+		if s.get("a") is Array and R.valid(R.PUZZLES[index], s["a"]):
+			a = s["a"]
+		else:
+			a = R.blank(puzzle())
+	var solved_in: Variant = s.get("solved", [])
+	if solved_in is Array:
+		for n in solved_in:
+			if (n is int or n is float) and n == int(n) and int(n) >= 0 and int(n) < R.PUZZLES.size():
+				if not int(n) in solved:
+					solved.append(int(n))
+	reduced_motion = s.get("reduced_motion", false) == true
+	var c: Variant = s.get("coach", 0 if s.is_empty() else COACH.size())
+	coach_step = clampi(int(c), 0, COACH.size()) if (c is int or c is float) else COACH.size()
+
+
 func persist() -> void:
-    save_data({"level":index,"a":a})
+	if R.complete(puzzle(), a) and not index in solved:
+		solved.append(index)
+	save_data({"level": index, "a": a, "solved": solved, "coach": coach_step, "reduced_motion": reduced_motion})
+
+
+func save_data(v: Dictionary) -> bool:
+	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
+	if f == null:
+		push_warning("Save failed: %s" % FileAccess.get_open_error())
+		return false
+	f.store_string(JSON.stringify({"version": 1, "state": v}))
+	f.close()
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE)) == OK
+
+
+func read_data() -> Dictionary:
+	if not FileAccess.file_exists(SAVE):
+		return {}
+	var f := FileAccess.open(SAVE, FileAccess.READ)
+	if f == null or f.get_length() > 131072:
+		return {}
+	var v: Variant = JSON.parse_string(f.get_as_text())
+	if v is Dictionary and v.get("version") == 1 and v.get("state") is Dictionary:
+		return v["state"]
+	return {}
+
+
+# ── layout (built once; render() updates) ───────────────────────────────────
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = LINEN
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	Look.texture_layer(self, Look.grain(PLUM, 0.04, 128, 5))
+	scroll = ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	margin = MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	margin.add_theme_constant_override("margin_top", 8)
+	scroll.add_child(margin)
+	page = VBoxContainer.new()
+	page.add_theme_constant_override("separation", 10)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(page)
+	SafeArea.attach(scroll)
+	_build_masthead()
+	_build_passage_card()
+	var head := Look.label(page, "Clues", f_ui_bold, 16, MUTED)
+	head.accessibility_name = "Clues"
+	clue_list = VBoxContainer.new()
+	clue_list.add_theme_constant_override("separation", 10)
+	clue_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(clue_list)
+	clues.setup(clue_list, motion, {"serif": f_serif, "serif_bold": f_serif_bold, "ui_bold": f_ui_bold}, pick)
+	_build_dock()
+	fx_layer = _layer()
+	sheet_layer = _layer()
+
+
+func _layer() -> Control:
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	return c
+
+
+func _build_masthead() -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	page.add_child(r)
+	var title := Look.label(r, "Acrostic Notes", f_serif_bold, 28, PLUM, HORIZONTAL_ALIGNMENT_LEFT, false)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title.accessibility_name = "Acrostic Notes"
+	_text_button(r, "Menu", _open_menu)
+	var sub := HBoxContainer.new()
+	sub.add_theme_constant_override("separation", 6)
+	page.add_child(sub)
+	title_sub = Look.label(sub, "", f_ui_bold, 16, MUTED)
+	title_sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_text_button(sub, "Notebook", _open_notebook)
+
+
+func _build_passage_card() -> void:
+	passage_card = PanelContainer.new()
+	passage_card.add_theme_stylebox_override("panel", Look.box(CARD, 14, RULE, 1, SHADOW, 14, Vector2(0, 6), Vector4(18, 14, 18, 16)))
+	page.add_child(passage_card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	passage_card.add_child(v)
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	var label := Look.label(head, "Your note", f_ui_bold, 16, MUTED)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sprig_node = _sprig()
+	head.add_child(sprig_node)
+	passage_flow = HFlowContainer.new()
+	passage_flow.add_theme_constant_override("h_separation", 14)
+	passage_flow.add_theme_constant_override("v_separation", 4)
+	passage_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(passage_flow)
+	status_label = Look.label(v, "", f_ui, 16, MUTED)
+
+
+## A sage sprig for the card corner: a stem with three leaves (drawn at 0.6x).
+func _sprig() -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(20, 26)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.6, 0.6))
+		c.draw_line(Vector2(17, 42), Vector2(17, 6), SAGE, 2.0, true)
+		for k in 3:
+			var side := -1.0 if k % 2 == 0 else 1.0
+			c.draw_colored_polygon(_leaf(Vector2(17 + side * 7.0, 30.0 - k * 9.0), -0.5 * side, 8.0, 4.0), SAGE))
+	return c
+
+
+func _leaf(center: Vector2, angle: float, rx: float, ry: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 14:
+		var t := TAU * k / 14.0
+		pts.append(center + Vector2(cos(t) * rx, sin(t) * ry).rotated(angle))
+	return pts
+
+
+## Docked clue bar, keyboard and actions (scripts/dock.gd). Signals route to the flow below.
+func _build_dock() -> void:
+	dock = Dock.new()
+	dock.setup(motion, {"serif": f_serif, "ui": f_ui, "ui_bold": f_ui_bold})
+	add_child(dock)
+	dock.typed.connect(type_letter)
+	dock.undo_pressed.connect(undo)
+	dock.clear_pressed.connect(clear_answer)
+	dock.check_pressed.connect(check_answers)
+	dock.coach_ok_pressed.connect(_advance_coach)
+	dock.step_pressed.connect(step_clue)
+	dock.minimum_size_changed.connect(_layout)
+
+
+func _layout() -> void:
+	if dock == null or not is_inside_tree():
+		return
+	var ins := SafeArea.insets(get_viewport())
+	var h := dock.get_combined_minimum_size().y
+	dock.offset_left = ins["left"]
+	dock.offset_right = -ins["right"]
+	dock.offset_bottom = -ins["bottom"]
+	dock.offset_top = -ins["bottom"] - h
+	margin.add_theme_constant_override("margin_bottom", int(ceil(h)) + 18)
+
+
+# ── button and surface helpers ──────────────────────────────────────────────
+func _pill(parent: Node, text: String, cb: Callable, primary: bool) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fill := PLUM if primary else CARD
+	var ink := CARD if primary else PLUM
+	var pressed := Look.box(PLUM.lightened(0.2), 12, PLUM, 1) if primary else Look.box(BLUSH, 12, PLUM, 1)
+	Look.dress(b, {"normal": Look.key(fill, 12, PLUM, 2), "hover": Look.key(fill.lightened(0.14), 12, PLUM, 2),
+		"pressed": pressed, "disabled": Look.box(LINEN.darkened(0.04), 12, RULE, 1),
+		"focus": Look.focus_ring(PLUM, 12), "ink": ink, "ink_disabled": MUTED}, f_ui_bold, 18)
+	b.pressed.connect(func() -> void:
+		motion.press(b)
+		cb.call())
+	parent.add_child(b)
+	return b
+
+
+func _text_button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(84, 48)
+	var clear := Look.box(Color(0, 0, 0, 0), 10, Color(0, 0, 0, 0), 0)
+	Look.dress(b, {"normal": clear, "hover": Look.box(CARD, 10, RULE, 1), "pressed": Look.box(BLUSH, 10, PLUM, 1),
+		"disabled": clear, "focus": Look.focus_ring(PLUM, 10), "ink": PLUM, "ink_disabled": MUTED}, f_ui_bold, 17)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func _underline(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.border_color = edge
+	s.border_width_bottom = width
+	s.set_corner_radius_all(4)
+	s.set_content_margin_all(0)
+	return s
+
+
+func _free_children(node: Node) -> void:
+	for c in node.get_children():
+		node.remove_child(c)
+		c.queue_free()
+
+
+# ── puzzle flow ─────────────────────────────────────────────────────────────
+func _index_puzzle() -> void:
+	var p := puzzle()
+	var phrase: String = p["phrase"]
+	link = []
+	word_of = []
+	var word := 0
+	var in_word := false
+	for pos in phrase.length():
+		link.append([])
+		word_of.append(0)
+		var ch := phrase.substr(pos, 1)
+		if ch == " ":
+			in_word = false
+		else:
+			if not in_word:
+				word += 1
+			in_word = true
+			word_of[pos] = word
+	for i in p["items"].size():
+		var positions: Array = p["items"][i]["positions"]
+		for j in positions.size():
+			link[positions[j]] = [i, j]
+
+
+func _build_passage() -> void:
+	_free_children(passage_flow)
+	var phrase: String = puzzle()["phrase"]
+	slot_nodes.clear()
+	slot_num.clear()
+	slot_letter.clear()
+	slot_nodes.resize(phrase.length())
+	slot_num.resize(phrase.length())
+	slot_letter.resize(phrase.length())
+	var row: HBoxContainer = null
+	for pos in phrase.length():
+		var ch := phrase.substr(pos, 1)
+		if ch == " ":
+			row = null
+			continue
+		if row == null:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 3)
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			passage_flow.add_child(row)
+		var slot := _make_slot(pos, ch)
+		row.add_child(slot)
+		slot_nodes[pos] = slot
+
+
+func _make_slot(pos: int, ch: String) -> PanelContainer:
+	var linked: bool = not (link[pos] as Array).is_empty()
+	var slot := PanelContainer.new()
+	slot.custom_minimum_size = Vector2(22, 56)
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP if linked else Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(v)
+	var num := Look.label(v, "", f_ui_bold, 16, PLUM, HORIZONTAL_ALIGNMENT_CENTER, false)
+	num.custom_minimum_size = Vector2(0, 18)
+	var letter := Look.label(v, ch, f_serif, 26, PLUM, HORIZONTAL_ALIGNMENT_CENTER, false)
+	letter.custom_minimum_size = Vector2(0, 38)
+	slot_num[pos] = num
+	slot_letter[pos] = letter
+	if linked:
+		slot.gui_input.connect(_on_slot_input.bind(pos))
+	return slot
+
+
+func _on_slot_input(event: InputEvent, pos: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_slot_tapped(pos)
+
+
+func _slot_tapped(pos: int) -> void:
+	var l: Array = link[pos]
+	if l.is_empty():
+		return
+	motion.press(slot_nodes[pos])
+	if coach_step == 2:
+		coach_step = 3
+		persist()
+	pick(int(l[0]))
+
+
+func _open_puzzle(animate: bool) -> void:
+	_index_puzzle()
+	_build_passage()
+	clues.build(puzzle())
+	wrong.clear()
+	selected = clampi(selected, 0, puzzle()["items"].size() - 1)
+	render()
+	_layout()
+	if animate and is_inside_tree():
+		motion.slide_swap(passage_card, 1)
+		motion.stagger_in(clues.cards)
+
+
 func level(i: int) -> void:
-    index=posmod(i,R.PUZZLES.size())
-    selected=0
-    a=R.blank(R.PUZZLES[index])
-    history.clear()
-    note="New passage."
-    persist()
-    render()
+	_close_sheets()
+	index = posmod(i, R.PUZZLES.size())
+	a = R.blank(puzzle())
+	selected = 0
+	history.clear()
+	note = "New note. Tap a clue to begin."
+	persist()
+	_open_puzzle(true)
+
+
+func today_index() -> int:
+	return posmod(int(Time.get_unix_time_from_system() / 86400), R.PUZZLES.size())
+
+
+func daily() -> void:
+	level(today_index())
+
+
+func next_note() -> void:
+	level(index + 1)
+
+
 func pick(i: int) -> void:
-    selected=i
-    render()
+	selected = clampi(i, 0, puzzle()["items"].size() - 1)
+	render()
+
+
+## ‹ / › in the clue bar: the next clue still open, skipping completed ones when any remain.
+func step_clue(dir: int) -> void:
+	var items: Array = puzzle()["items"]
+	var n := items.size()
+	for k in range(1, n):
+		var i := posmod(selected + dir * k, n)
+		if a[i] != items[i]["answer"]:
+			pick(i)
+			return
+	pick(posmod(selected + dir, n))
+
+
+func _clear_wrong_for(i: int) -> void:
+	for j in puzzle()["items"][i]["answer"].length():
+		wrong.erase("%d:%d" % [i, j])
+
+
+func _coach_to(step: int) -> void:
+	if coach_step < step and coach_step < COACH.size():
+		coach_step = step
+
+
 func type_letter(c: String) -> void:
-    var limit=R.PUZZLES[index]["items"][selected]["answer"].length()
-    if c!="" and a[selected].length()>=limit:
-        note="This answer is full. Use backspace or clear."
-        render()
-        return
-    history.append(a.duplicate())
-    if c=="":
-        a[selected]=a[selected].substr(0,maxi(0,a[selected].length()-1))
-    else:
-        a[selected]+=c
-    if R.complete(R.PUZZLES[index],a):
-        note="Passage revealed. All clues agree!"
-    else:
-        note="Letters linked to the passage."
-    persist()
-    render()
+	var p := puzzle()
+	if R.complete(p, a):
+		return
+	var answer: String = p["items"][selected]["answer"]
+	var before: String = a[selected]
+	if c != "" and before.length() >= answer.length():
+		note = "This answer is full. Use Back or Clear to change it."
+		render()
+		return
+	if c == "" and before == "":
+		return
+	var was_done := before == answer
+	history.append(a.duplicate())
+	_clear_wrong_for(selected)
+	a[selected] = before.substr(0, before.length() - 1) if c == "" else before + c
+	var now_done: bool = a[selected] == answer
+	var solved_now := R.complete(p, a)
+	if solved_now:
+		note = "The note is revealed."
+	elif now_done and not was_done:
+		note = "Clue %s is complete." % char(65 + selected)
+	elif c != "":
+		note = "Letter linked to the note."
+	else:
+		note = ""
+	if c != "":
+		_coach_to(1)
+	if now_done and not was_done:
+		_coach_to(2)
+	persist()
+	render()
+	if c != "":
+		_pop_letter(selected, before.length())
+	if now_done and not was_done and not solved_now:
+		_sweep_clue(selected)
+	if solved_now:
+		_ceremony()
+
+
 func undo() -> void:
-    if not history.is_empty():
-        a=history.pop_back()
-        persist()
-        note="Undone."
-        render()
+	if not history.is_empty():
+		a = history.pop_back()
+		wrong.clear()
+		persist()
+		note = "Undone."
+		render()
+
+
 func clear_answer() -> void:
-    history.append(a.duplicate())
-    a[selected]=""
-    persist()
-    render()
+	if a[selected] == "":
+		return
+	history.append(a.duplicate())
+	a[selected] = ""
+	_clear_wrong_for(selected)
+	note = "Cleared clue %s." % char(65 + selected)
+	persist()
+	render()
+
+
 func check_answers() -> void:
-    note="Solved!" if R.complete(R.PUZZLES[index],a) else "Review the clues and the revealed passage."
-    render()
+	var answer: String = puzzle()["items"][selected]["answer"]
+	if a[selected] == "":
+		note = "Type an answer first, then check it."
+		render()
+		return
+	wrong.clear()
+	var bad: Array = []
+	for j in a[selected].length():
+		if a[selected][j] != answer[j]:
+			wrong["%d:%d" % [selected, j]] = true
+			bad.append(j + 1)
+	if bad.is_empty():
+		note = "Clue %s is right so far." % char(65 + selected)
+	else:
+		var numbers := ""
+		for n in bad:
+			numbers += (", " if numbers != "" else "") + str(n)
+		note = "Check this letter: letter %s of clue %s does not match." % [numbers, char(65 + selected)]
+		for key in wrong:
+			var parts: PackedStringArray = str(key).split(":")
+			var k := int(parts[1])
+			motion.shake(clues.cells[selected][k], 5.0)
+			motion.shake(slot_nodes[_pos_of(selected, k)], 4.0)
+	render()
+
+
+func _pos_of(i: int, j: int) -> int:
+	return int(puzzle()["items"][i]["positions"][j])
+
+
+func _pop_letter(i: int, j: int) -> void:
+	motion.pop(clues.cells[i][j])
+	var tw := create_tween()
+	tw.tween_interval(0.06)
+	tw.tween_callback(_late_pop.bind(slot_nodes[_pos_of(i, j)]))
+
+
+func _late_pop(node: Control) -> void:
+	if is_instance_valid(node) and node.is_inside_tree():
+		motion.pop(node)
+
+
+func _sweep_clue(i: int) -> void:
+	var cells: Array = []
+	for j in puzzle()["items"][i]["positions"].size():
+		cells.append(slot_nodes[_pos_of(i, j)])
+	motion.sweep(cells, BLUSH)
+	motion.pop(clues.cards[i], 0.6)
+
+
+# ── render (updates existing nodes only) ───────────────────────────────────
 func render() -> void:
-    clear()
-    var p=R.PUZZLES[index]
-    header("Acrostic Notes","Passage %d/%d · original mini puzzle" % [index+1,R.PUZZLES.size()],render)
-    var nav=row(page)
-    btn(nav,"Daily",func(): level(int(Time.get_unix_time_from_system()/86400)))
-    btn(nav,"Restart",func(): level(index))
-    label(page,R.reveal(p,a),24)
-    for i in range(p["items"].size()):
-        var item=p["items"][i]
-        var slots=a[i]+"·".repeat(item["answer"].length()-a[i].length())
-        label(page,"%d. %s (%d)" % [i+1,item["clue"],item["answer"].length()],18)
-        var positions: Array[String]=[]
-        for position_index in item["positions"]:
-            positions.append(str(position_index+1))
-        label(page,"Passage positions: "+", ".join(positions),15)
-        btn(page,slots,func(): pick(i),true,selected==i,22)
-    label(page,"Answer %d" % (selected+1),20)
-    var keys=grid(page,6)
-    for c in R.LETTERS:
-        btn(keys,c,func(): type_letter(c),true,false,20)
-    var editing=row(page)
-    btn(editing,"Backspace",func(): type_letter(""),a[selected]!="",false,16)
-    btn(editing,"Clear",clear_answer,a[selected]!="",false,16)
-    btn(editing,"Undo",undo,not history.is_empty(),false,16)
-    label(page,note)
-    var actions=row(page)
-    btn(actions,"Check",check_answers)
-    btn(actions,"Next",func(): level(index+1),R.complete(p,a))
+	var p := puzzle()
+	var done := R.complete(p, a)
+	title_sub.text = "Note %d of %d · %s" % [index + 1, R.PUZZLES.size(), "today's note" if index == today_index() else "mini puzzle"]
+	_render_passage(p)
+	clues.render(p, a, selected, wrong)
+	_render_dock(p, done)
+
+
+func _render_passage(p: Dictionary) -> void:
+	var phrase: String = p["phrase"]
+	for pos in phrase.length():
+		var slot: PanelContainer = slot_nodes[pos]
+		if slot == null:
+			continue
+		var ch := phrase.substr(pos, 1)
+		var num: Label = slot_num[pos]
+		var letter: Label = slot_letter[pos]
+		var l: Array = link[pos]
+		if l.is_empty():
+			num.text = ""
+			letter.text = ch
+			slot.add_theme_stylebox_override("panel", _underline(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0))
+			if ch.to_upper() != ch.to_lower():
+				slot.accessibility_name = "Given letter %d, word %d: %s" % [pos + 1, word_of[pos], ch]
+			else:
+				slot.accessibility_name = "Punctuation %s" % ch
+			continue
+		var i: int = l[0]
+		var j: int = l[1]
+		var typed: String = a[i].substr(j, 1)
+		var is_sel := i == selected
+		var bad := wrong.has("%d:%d" % [i, j])
+		letter.text = typed
+		num.text = str(pos + 1) if is_sel else ""
+		num.add_theme_color_override("font_color", PLUM)
+		var fill := BLUSH if is_sel else Color(0, 0, 0, 0)
+		var edge := PLUM if (typed != "" or bad) else MUTED
+		slot.add_theme_stylebox_override("panel", _underline(fill, edge, 4 if bad else 2))
+		slot.accessibility_name = "Note letter %d, word %d: %s, from clue %s" % [
+			pos + 1, word_of[pos], ("letter " + typed) if typed != "" else "empty", char(65 + i)]
+
+
+func _render_dock(p: Dictionary, done: bool) -> void:
+	var items: Array = p["items"]
+	var typed: String = a[selected]
+	var bad: Array = []
+	for j in typed.length():
+		if wrong.has("%d:%d" % [selected, j]):
+			bad.append(j)
+	status_label.text = note if note != "" else "Tap a clue, then type its answer."
+	dock.show_state({"done": done, "coaching": coach_step < COACH.size() and not done,
+		"coach": COACH[mini(coach_step, COACH.size() - 1)], "letter": char(65 + selected),
+		"clue": items[selected]["clue"], "answer_len": items[selected]["answer"].length(),
+		"typed": typed, "bad": bad, "can_step": items.size() > 1,
+		"can_undo": not history.is_empty(), "can_edit": not done})
+
+
+func _advance_coach() -> void:
+	if coach_step < COACH.size():
+		coach_step += 1
+		persist()
+		render()
+
+
+# ── completion ceremony ─────────────────────────────────────────────────────
+func _ceremony() -> void:
+	var cells: Array = []
+	for pos in slot_nodes.size():
+		if slot_nodes[pos] != null and not (link[pos] as Array).is_empty():
+			cells.append(slot_nodes[pos])
+	motion.sweep(cells, BLUSH)
+	motion.pop(sprig_node, 1.4)
+	motion.celebrate(fx_layer, passage_card.get_global_rect().get_center(), [BLUSH, SAGE, CARD])
+	var delay := 0.0 if motion.reduced_motion else 0.9
+	get_tree().create_timer(delay).timeout.connect(_show_revealed)
+
+
+func _show_revealed() -> void:
+	if not is_inside_tree() or not R.complete(puzzle(), a):
+		return
+	var card := _sheet(false)
+	var title := Look.label(card, "The note is revealed.", f_serif_bold, 26, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
+	title.accessibility_name = "The note is revealed"
+	var passage := Look.label(card, puzzle()["phrase"], f_serif, 22, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
+	Look.label(card, "Kept in your Notebook. Reread it any time.", f_ui, 17, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	card.add_child(row)
+	_pill(row, "Notebook", _open_notebook, false)
+	var nx := _pill(row, "Next note", next_note, true)
+	nx.grab_focus.call_deferred()
+	if not motion.reduced_motion:
+		passage.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(passage, "modulate:a", 1.0, 0.5).set_delay(0.1)
+	Feedback.play("chime", self)
+
+
+# ── sheets ──────────────────────────────────────────────────────────────────
+func _close_sheets() -> void:
+	for c in sheet_layer.get_children():
+		sheet_layer.remove_child(c)
+		c.queue_free()
+	sheet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _sheet(bottom: bool) -> VBoxContainer:
+	_close_sheets()
+	sheet_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(PLUM, 0.42)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			_close_sheets())
+	sheet_layer.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Look.box(CARD, 18, RULE, 1, Color(0, 0, 0, 0.25), 24, Vector2(0, 8), Vector4(20, 20, 20, 20)))
+	if bottom:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		panel.offset_left = 10
+		panel.offset_right = -10
+		panel.offset_bottom = -10
+	else:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+		panel.custom_minimum_size = Vector2(minf(get_viewport_rect().size.x - 32, 420), 0)
+	sheet_layer.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	panel.add_child(v)
+	if not motion.reduced_motion and is_inside_tree():
+		panel.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(panel, "modulate:a", 1.0, 0.18)
+	return v
+
+
+func _open_notebook() -> void:
+	var v := _sheet(true)
+	Look.label(v, "Notebook", f_serif_bold, 30, PLUM)
+	Look.label(v, "%d kept. Every note you reveal stays here to reread." % solved.size(), f_ui, 17, MUTED)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, minf(get_viewport_rect().size.y * 0.55, 480))
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", 10)
+	sc.add_child(inner)
+	if solved.is_empty():
+		Look.label(inner, "Solve a note and it will be kept here.", f_ui, 18, PLUM)
+	var order := solved.duplicate()
+	order.sort()
+	for i in order:
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", Look.box(LINEN, 12, RULE, 1, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(14, 10, 14, 10)))
+		inner.add_child(pc)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 6)
+		pc.add_child(cv)
+		Look.label(cv, "Note %d" % (i + 1), f_ui_bold, 16, MUTED)
+		Look.label(cv, R.PUZZLES[i]["phrase"], f_serif, 19, PLUM)
+		_pill(cv, "Reread this note", _reread.bind(i), false)
+	_pill(v, "Close", _close_sheets, false)
+
+
+func _open_menu() -> void:
+	var v := _sheet(true)
+	Look.label(v, "Acrostic Notes", f_serif_bold, 30, PLUM)
+	Look.label(v, "Answer each clue. Its letters settle into the note, where crossing words help you guess the rest. Tap a note letter to select its clue.", f_ui, 18, PLUM)
+	var rm := CheckButton.new()
+	rm.text = "Reduce motion"
+	rm.name = "ReduceMotionToggle"
+	rm.button_pressed = reduced_motion
+	rm.add_theme_font_override("font", f_ui_bold)
+	rm.add_theme_font_size_override("font_size", 18)
+	rm.add_theme_color_override("font_color", PLUM)
+	rm.custom_minimum_size.y = 48
+	Look.dress_switch(rm, PLUM, RULE.darkened(0.15), CARD)
+	rm.toggled.connect(func(on: bool) -> void:
+		reduced_motion = on
+		motion.reduced_motion = on
+		persist())
+	v.add_child(rm)
+	Feedback.attach_toggles(self)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	v.add_child(row)
+	_pill(row, "Daily note", daily, false)
+	_pill(row, "Restart note", restart_note, false)
+	_pill(v, "Replay tips", replay_tips, false)
+	Look.label(v, "No ads, no account, no tracking. Plays offline.", f_ui, 16, MUTED)
+	_pill(v, "Close", _close_sheets, false)
+
+
+func _reread(i: int) -> void:
+	level(i)
+
+
+func replay_tips() -> void:
+	coach_step = 0
+	_close_sheets()
+	persist()
+	render()
+
+
+func restart_note() -> void:
+	_close_sheets()
+	if a == R.blank(puzzle()):
+		return
+	history.append(a.duplicate())
+	a = R.blank(puzzle())
+	selected = 0
+	note = "Fresh note. Undo brings your letters back."
+	persist()
+	render()
+
+
+# ── QA hooks (tools/qa_shot.gd) ─────────────────────────────────────────────
+func qa_reset(_seed: int) -> void:
+	index = 0
+	a = R.blank(puzzle())
+	selected = 0
+	solved.clear()
+	history.clear()
+	coach_step = COACH.size()
+	note = ""
+	_open_puzzle(false)
+
+
+func qa_play_moves(n: int) -> void:
+	var count := 0
+	for i in puzzle()["items"].size():
+		selected = i
+		for c in puzzle()["items"][i]["answer"]:
+			if count >= n:
+				return
+			type_letter(c)
+			count += 1
+
+
+## Screenshot states for capture tools (no effect on play).
+func qa_mode(mode: String) -> void:
+	match mode:
+		"mid":
+			qa_reset(0)
+			qa_play_moves(13)
+		"win", "solved":
+			qa_reset(0)
+			qa_play_moves(999)
+		"menu":
+			qa_reset(0)
+			qa_play_moves(13)
+			_open_menu()
+		"notebook":
+			qa_reset(0)
+			solved = [0, 2]
+			_open_notebook()

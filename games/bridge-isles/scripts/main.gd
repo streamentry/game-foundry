@@ -14,6 +14,13 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const Display = preload("res://scripts/display.gd")
+## Masthead title size: full size where it fits beside the chip, smaller on narrow phones.
+const TITLE_PX: int = 27
+const TITLE_MIN_PX: int = 18
+const MASTHEAD_GAP: int = 8
+const FONT_PATH: String = "res://fonts/Literata-Variable.ttf"
 const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#F3EFE2")
 const SURFACE = Color("#FFFCF3")
@@ -61,6 +68,12 @@ var undo_button: Button
 var hint_button: Button
 var reduced_check: CheckButton
 var motion := Motion.new()
+var f_title: Font
+var scroll_box: ScrollContainer
+var rules_box: VBoxContainer
+var rules_button: Button
+var title_label: Label
+var masthead_chip: Control
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -70,6 +83,7 @@ func _ready() -> void:
     motion.owner = self
     motion.reduced_motion = _load_reduced_motion()
     _build_ui()
+    _set_rules_open(Progress.solved_count(state) == 0)
     reduced_check.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
     if DailyBoard.was_open(Daily.today()):
@@ -138,57 +152,40 @@ func _row() -> HBoxContainer:
     return row
 
 func _build_ui() -> void:
+    f_title = Look.font(FONT_PATH, 700)
     var bg := ColorRect.new()
     bg.color = BG
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    Look.texture_layer(self, Look.grain(INK, 0.04, 128, 11))
     var scroll := ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    scroll_box = scroll
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(margin)
-    for setting in [["margin_left", 17], ["margin_right", 17], ["margin_top", 22], ["margin_bottom", 24]]:
+    for setting in [["margin_left", 17], ["margin_right", 17], ["margin_top", 14], ["margin_bottom", 24]]:
         margin.add_theme_constant_override(setting[0], setting[1])
     var column := VBoxContainer.new()
     margin.add_child(column)
-    column.add_theme_constant_override("separation", 11)
-    column.add_child(_label("BRIDGE ISLES  /  STILL WATERS", 16, ACCENT))
-    column.add_child(_label("Connect the islands.", 29))
-    column.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
+    column.add_theme_constant_override("separation", 10)
+    column.add_child(_masthead())
+    column.add_child(_hairline())
     heading = _label("", 16)
     column.add_child(heading)
-    chapter_label = _label("", 16, INK_MUTED)
-    column.add_child(chapter_label)
-    journey_label = _label("", 16, INK_MUTED)
-    column.add_child(journey_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     board = HarborBoard.new()
-    board.custom_minimum_size = Vector2(0, 340)
+    board.custom_minimum_size = Vector2(0, 352)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.accessibility_name = "Island board with bridge totals"
     board.island_pressed.connect(_select_island)
     column.add_child(board)
-    progress_label = _label("", 16)
-    column.add_child(progress_label)
-    feedback = _label("", 16)
-    column.add_child(feedback)
-    column.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
-    var island_grid := HFlowContainer.new()
-    island_grid.add_theme_constant_override("h_separation", 8)
-    island_grid.add_theme_constant_override("v_separation", 8)
-    column.add_child(island_grid)
-    for i in range(8):
-        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
-        item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
-        island_buttons.append(item)
-        island_grid.add_child(item)
+    # Play controls sit directly under the board so they stay above the fold.
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
@@ -203,6 +200,28 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    # Board caption: the matched count and the status sentence, set tight together.
+    var caption := VBoxContainer.new()
+    caption.add_theme_constant_override("separation", 2)
+    progress_label = _label("", 16, INK_MUTED)
+    caption.add_child(progress_label)
+    feedback = _label("", 16)
+    caption.add_child(feedback)
+    column.add_child(caption)
+    var island_grid := HFlowContainer.new()
+    island_grid.add_theme_constant_override("h_separation", 8)
+    island_grid.add_theme_constant_override("v_separation", 8)
+    column.add_child(island_grid)
+    for i in range(8):
+        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
+        item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
+        island_buttons.append(item)
+        island_grid.add_child(item)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
+    column.add_child(_rules_section())
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
     column.add_child(daily_button)
@@ -219,6 +238,83 @@ func _build_ui() -> void:
     column.add_child(reduced_check)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
+
+
+## Compact masthead: the serif title and a small progress chip on one line.
+func _masthead() -> Control:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", MASTHEAD_GAP)
+    title_label = _label("Bridge Isles", TITLE_PX)
+    title_label.add_theme_font_override("font", f_title)
+    title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    row.add_child(title_label)
+    journey_label = _label("", 16)
+    # One line only: a wrapping chip collapses to a column of letters.
+    journey_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+    var chip := PanelContainer.new()
+    chip.add_theme_stylebox_override("panel", Look.box(SURFACE_ALT, 12, Color(0, 0, 0, 0), 0,
+        Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(8, 4, 8, 4)))
+    chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    chip.add_child(journey_label)
+    row.add_child(chip)
+    masthead_chip = chip
+    row.resized.connect(_fit_title)
+    chip.resized.connect(_fit_title)
+    return row
+
+
+## Picks the largest title size (TITLE_PX down to TITLE_MIN_PX) that keeps
+## "Bridge Isles" on one line beside the chip; Larger text scales the result.
+## If even the smallest size does not fit, the title wraps as before.
+func _fit_title() -> void:
+    if title_label == null or masthead_chip == null or not title_label.is_inside_tree():
+        return
+    var row := title_label.get_parent() as Control
+    var room: float = row.size.x - masthead_chip.get_combined_minimum_size().x - MASTHEAD_GAP - 2.0
+    var grow: float = Display.LARGE_SCALE if Display.large_text else 1.0
+    var text: String = tr(title_label.text)
+    var base: int = TITLE_MIN_PX
+    for px in range(TITLE_PX, TITLE_MIN_PX - 1, -1):
+        if f_title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(px * grow))).x <= room:
+            base = px
+            break
+    # Keep the Larger-text module's base size in step so toggling it scales this size.
+    title_label.set_meta(&"_display_px", base)
+    var shown: int = int(round(base * grow))
+    if title_label.get_theme_font_size("font_size") != shown:
+        title_label.add_theme_font_size_override("font_size", shown)
+
+
+func _hairline() -> Control:
+    var rule := ColorRect.new()
+    rule.color = ACCENT
+    rule.custom_minimum_size = Vector2(0, 2)
+    rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return rule
+
+
+## "How to play" disclosure: open until the first solve, then collapsed.
+func _rules_section() -> Control:
+    var section := VBoxContainer.new()
+    section.add_theme_constant_override("separation", 6)
+    rules_button = _button("How to play", _toggle_rules)
+    section.add_child(rules_button)
+    rules_box = VBoxContainer.new()
+    rules_box.add_theme_constant_override("separation", 6)
+    rules_box.add_child(_label("Each island's number is its total bridges. Only nearest islands in a straight line can join; no crossing bridges. All islands must connect.", 16))
+    rules_box.add_child(_label("Alternatively, select island letters here. Choose A, then B. Selecting the same pair cycles 0 → 1 → 2 bridges.", 16, INK_MUTED))
+    section.add_child(rules_box)
+    return section
+
+
+func _toggle_rules() -> void:
+    _set_rules_open(not rules_box.visible)
+
+
+func _set_rules_open(open: bool) -> void:
+    if rules_box != null:
+        rules_box.visible = open
 
 
 func _load_level() -> void:
@@ -328,6 +424,7 @@ func _resume_daily_entries() -> void:
 
 ## Called once a board becomes solved (safe to call again: both records are idempotent).
 func _on_solved() -> void:
+    _set_rules_open(false)
     if _in_daily():
         Daily.record_solve(daily_key)
         return
@@ -537,3 +634,28 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = "Challenge text prepared where clipboard access is allowed."
+
+
+## Screenshot states for tools/qa_shot.gd (no effect on play).
+func qa_mode(mode: String) -> void:
+    match mode:
+        "mid":
+            _qa_place(3)
+        "solved":
+            _qa_place(-1)
+        "menu":
+            # The lower part of the screen: Today's board, settings and share.
+            _set_rules_open(false)
+            (func() -> void: scroll_box.scroll_vertical = int(scroll_box.get_v_scroll_bar().max_value)).call_deferred()
+
+
+## Places the first `count` reference bridges (all of them when count is negative).
+func _qa_place(count: int) -> void:
+    var answer: Array = Factory.reference_bridges(int(state["level"]))
+    var placed: int = 0
+    for edge in range(answer.size()):
+        if int(answer[edge]) > 0 and (count < 0 or placed < count):
+            _set_bridge(edge, int(answer[edge]))
+            placed += 1
+    selected_node = -1
+    _refresh()

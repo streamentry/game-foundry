@@ -1,0 +1,190 @@
+{
+ "daily-fill-in": [
+  [
+   "launch",
+   "The quiet crossword room"
+  ],
+  [
+   "mid",
+   "Tap a word. Watch it fit."
+  ],
+  [
+   "solved",
+   "Today's paper, filed"
+  ],
+  [
+   "archive",
+   "70 puzzles, every one saved"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. Calm."
+  ]
+ ],
+ "farkle-table": [
+  [
+   "launch",
+   "Six ivory dice. One honest table."
+  ],
+  [
+   "mid",
+   "Every score explained"
+  ],
+  [
+   "farkle",
+   "Push your luck, or bank it"
+  ],
+  [
+   "cpu",
+   "A fair opponent you can watch"
+  ],
+  [
+   "win",
+   "Win the table"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No casino."
+  ]
+ ],
+ "codeword-press": [
+  [
+   "launch",
+   "Every number hides a letter"
+  ],
+  [
+   "mid",
+   "One letter fills every match"
+  ],
+  [
+   "win",
+   "Press printed"
+  ],
+  [
+   "menu",
+   "Big keys. Calm nights."
+  ]
+ ],
+ "cribbage-table": [
+  [
+   "launch",
+   "Cribbage, counted aloud"
+  ],
+  [
+   "mid",
+   "A big running count to 31"
+  ],
+  [
+   "show",
+   "Every point lights its cards"
+  ],
+  [
+   "win",
+   "Race your peg to 121"
+  ],
+  [
+   "menu",
+   "Four-colour suits. Larger text."
+  ]
+ ],
+ "acrostic-notes": [
+  [
+   "launch",
+   "Answer clues. Reveal a note."
+  ],
+  [
+   "mid",
+   "Letters fly into the note"
+  ],
+  [
+   "win",
+   "Kept in your Notebook"
+  ],
+  [
+   "menu",
+   "Large keys, no timer"
+  ]
+ ],
+ "daily-logic-mystery": [
+  [
+   "launch",
+   "Small cases, careful reasoning"
+  ],
+  [
+   "mid",
+   "Rule out. Confirm. Close."
+  ],
+  [
+   "win",
+   "Case closed"
+  ],
+  [
+   "casebook",
+   "24 original case files"
+  ]
+ ],
+ "hanafuda-garden": [
+  [
+   "launch",
+   "Twelve months of flower cards"
+  ],
+  [
+   "mid",
+   "Tap to see every match"
+  ],
+  [
+   "koikoi",
+   "Stop, or koi-koi?"
+  ],
+  [
+   "win",
+   "An original garden deck"
+  ]
+ ],
+ "bridge-isles": [
+  [
+   "launch",
+   "Link every island"
+  ],
+  [
+   "mid",
+   "Bridges you can read at a glance"
+  ],
+  [
+   "solved",
+   "180 calm harbors"
+  ]
+ ],
+ "kakuro-compass": [
+  [
+   "launch",
+   "Two clues. One number."
+  ],
+  [
+   "mid",
+   "The compass narrows every square"
+  ],
+  [
+   "solved",
+   "120 boards, no timer"
+  ]
+ ],
+ "pinochle-parlor": [
+  [
+   "launch",
+   "Your melds, found for you"
+  ],
+  [
+   "mid",
+   "Legal cards ringed in brass"
+  ],
+  [
+   "melds",
+   "Pinochle, marriage, nine of trump"
+  ],
+  [
+   "win",
+   "A quiet art-deco card room"
+  ]
+ ]
+}

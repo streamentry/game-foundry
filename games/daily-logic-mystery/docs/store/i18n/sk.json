@@ -1,0 +1,10 @@
+{
+ "lang": "sk",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pokojné logické prípady",
+ "keywords": "logická mriežka,dedukcia,záhada,hádanka,nápovedy,detektív,offline",
+ "short_description": "Riešte malé príbehy vo veľkej mriežke, stopu po stope. Bez časovača.",
+ "description": "Malé, jemné záhady riešené pokojným uvažovaním: chýbajúca rezervácia v čajovni, zabudnutý balík, ranný trajekt. Nie je tu žiadny zločin a žiadne hodiny. Stopy sú v angličtine.\n\nKaždý prípad je logická mriežka. Klepnite na políčko raz, aby ste ho červenou ceruzkou vylúčili, a znova, aby ste fialovou fajkou potvrdili zhodu. Automatické prečiarknutie za vás označí zvyšok riadku a stĺpca a môžete ho vypnúť, ak to chcete urobiť sami. Klepnite na stopu, aby ste ju po použití prečiarkli. Keď je každý riadok potvrdený, prípad sa uzavrie pečiatkou a jednovetovým zhrnutím toho, čo sa stalo.\n\n• 24 pôvodných spisov: 12 úvodných prípadov pre troch ľudí a 12 prípadov pre štyroch\n• Každý prípad má presne jedno riešenie\n• Kontrola povie, koľko potvrdených políčok je v rozpore so stopami, ale nepovie, ktoré\n• Nápoveda ukazuje jednu stopu alebo políčko a vysvetľuje prečo; nikdy nevypĺňa odpoveď\n• Každý prípad sa ukladá samostatne do vášho Zošita prípadov\n• Veľké políčka a čitateľný text stôp, s nastaveniami Väčší text, Vysoký kontrast, Menej pohybu a prepínače zvuku a vibrácií\n\nFunguje offline. Bez reklám, účtu a zberu údajov.",
+ "promotional_text": "V knihe rezervácií chýba jeden riadok. Vylúčte políčka, potvrďte zhodu a uzavrite prípad. Stopy sú v angličtine.",
+ "release_notes": "Prvá verzia: 24 pôvodných spisov, veľká dedukčná mriežka, prečiarkavateľné stopy a nápovedy, ktoré vysvetľujú namiesto riešenia."
+}

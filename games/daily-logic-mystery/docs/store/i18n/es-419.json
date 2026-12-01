@@ -1,0 +1,10 @@
+{
+ "lang": "es-419",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casos suaves en cuadrícula",
+ "keywords": "cuadrícula de deducción,deducción,acertijo,juego de pistas,pistas,detective,offline,cebra",
+ "short_description": "Resuelve casos con una gran cuadrícula, pista a pista. Sin temporizador.",
+ "description": "Pequeños misterios suaves que se resuelven razonando con calma: la reserva perdida de una salita de té, un paquete olvidado, el transbordador de la mañana. No hay delito ni reloj.\n\nCada caso es una cuadrícula de deducción. Toca una casilla una vez para descartarla con una cruz de lápiz rojo, y otra vez para confirmar una coincidencia con una marca violeta. La cruz automática marca por ti el resto de la fila y la columna; puedes desactivarla si prefieres hacerlo a mano. Toca una pista para tacharla cuando la hayas usado. Cuando todas las filas estén confirmadas, el caso se cierra con un sello y un resumen de una línea de lo que pasó.\n\n• 24 expedientes originales: 12 casos de iniciación con tres personas y 12 casos con cuatro personas\n• Cada caso tiene exactamente una solución\n• Comprobar indica cuántas casillas confirmadas no coinciden con las pistas, sin decir cuáles\n• Pista señala una pista o una casilla y explica por qué; nunca rellena una respuesta\n• Cada caso se guarda por separado en tu cuaderno de casos\n• Casillas grandes y texto de pistas legible, con ajustes de texto más grande, alto contraste, reducir movimiento, y sonido y vibración\n\nLas pistas están en inglés. Funciona sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos.",
+ "promotional_text": "Al libro de reservas le falta una línea. Lee las pistas, descarta casillas con lápiz rojo, confirma la coincidencia y cierra el caso.",
+ "release_notes": "Primera versión: 24 expedientes originales, una gran cuadrícula de deducción, pistas tachables y ayudas que explican en lugar de resolver."
+}

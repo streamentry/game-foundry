@@ -1,0 +1,10 @@
+{
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Jemné logické případy",
+ "keywords": "logická mřížka,dedukce,hádanka,stopy,detektiv,offline",
+ "short_description": "Rozřešte malé příběhy podle nápověd na velké logické mřížce. Bez časovače.",
+ "description": "Malá, jemná tajemství řešená pečlivým uvažováním: ztracená rezervace v čajovně, zapomenutý balík, ranní trajekt. Není zde žádný zločin ani hodiny.\n\nKaždý případ je logická mřížka. Klepnutím na políčko jednou je vyloučíte červeným tužkovým křížkem a dalším klepnutím potvrdíte shodu fialovou fajfkou. Automatický křížek označí zbytek řádku a sloupce, a pokud chcete vše dělat ručně, lze jej vypnout. Klepnutím na nápovědu ji po použití přeškrtnete. Když jsou všechny řádky potvrzeny, případ se uzavře razítkem a jednou větou o tom, co se stalo.\n\n• 24 původních spisů: 12 úvodních případů pro tři osoby a 12 pro čtyři osoby\n• Každý případ má přesně jedno řešení\n• Kontrola ukáže, kolik potvrzených políček nesouhlasí s nápovědami, ale neřekne, které\n• Nápověda ukáže jednu nápovědu nebo políčko a vysvětlí proč; odpověď nikdy nevyplní\n• Každý případ se ukládá samostatně do vašeho Deníku případů\n• Velká políčka a čitelný text nápověd, plus nastavení Větší text, Vysoký kontrast, Omezit pohyb a přepínače zvuku a vibrací\n\nNápovědy a texty hádanek jsou v angličtině.\n\nFunguje offline. Bez reklam, bez účtu a bez sběru dat.",
+ "promotional_text": "V rezervační knize chybí řádek. Čtěte nápovědy, vylučujte políčka červenou tužkou, potvrďte shodu a případ uzavřete.",
+ "release_notes": "První verze: 24 původních spisů, velká dedukční mřížka, přeškrtávané nápovědy a vysvětlení místo hotového řešení."
+}

@@ -16,6 +16,8 @@ const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const UndoStack = preload("res://scripts/undo_stack.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const CompassMark = preload("res://scripts/compass_mark.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
@@ -35,7 +37,10 @@ const ACCENT := Color("#C9A24B")
 const ACCENT_HOVER := Color("#D9B25E")
 const ACCENT_PRESSED := Color("#B8903A")
 const CLUE := Color("#0E2550")
-const CLUE_INK := Color("#F6EDD2")
+const CLUE_INK := Color("#E9C974")       # brass sums on the navy clue tile (about 9:1)
+const BOARD_FRAME := Color("#081733")   # deeper navy behind the grid
+const CLUE_EDGE := Color("#2A4A7A")     # hairline bevel on clue tiles
+const OPEN_LIP := Color("#B9B08E")      # bottom lip that makes an open tile read as set into the board
 const SELECTED := Color("#F4DE95")
 const PEER := Color("#EDE3C8")
 const SUCCESS := Color("#2F6B4A")
@@ -57,16 +62,21 @@ var selected: int = -1
 var history: Array = []
 var reduced_motion: bool = false
 var motion := Motion.new()
-var serif: SystemFont
+var serif: Font
 var board_frame: PanelContainer
 var board_grid: GridContainer
 var cells: Array = []
 var heading: Label
+var progress_chip: PanelContainer
+var chip_label: Label
+var title_label: Label
+var rules_label: Label
 var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 var progress_label: Label
+var inspector_card: PanelContainer
 var inspector_title: Label
 var inspector_across: Label
 var inspector_down: Label
@@ -89,6 +99,7 @@ func _ready() -> void:
     serif = _make_serif()
     _build_ui()
     _load_level()
+    get_viewport().size_changed.connect(_fit_board)
     if DailyBoard.was_open(Daily.today()):
         _toggle_daily()   # the player closed the app while today's board was on screen
 
@@ -139,11 +150,9 @@ func _set_reduced_motion(on: bool) -> void:
     _save_settings()
 
 
-func _make_serif() -> SystemFont:
-    var face := SystemFont.new()
-    face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"]) # z4: not ui
-    face.font_weight = 700
-    return face
+func _make_serif() -> Font:
+    # Literata (OFL) at a pinned weight: the board numbers, sums and headline.
+    return Look.font("res://fonts/Literata-Variable.ttf", 700, {"opsz": 24})
 
 
 ## One rounded box. Margins are the content inset for buttons, frames and cards.
@@ -268,45 +277,38 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 10)
     margin.add_child(column)
 
-    column.add_child(_label("KAKURO COMPASS  /  CROSSING CLUES", 16, INK_MUTED))
-    column.add_child(_label("Two clues. One number.", 29, INK, false, true))
-    column.add_child(_label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 16, INK_MUTED))
+    var header := HBoxContainer.new()
+    header.add_theme_constant_override("separation", 10)
+    column.add_child(header)
+    title_label = _label("Two clues. One number.", 24, INK, false, true)
+    title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    header.add_child(title_label)
+    progress_chip = PanelContainer.new()
+    progress_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    progress_chip.add_theme_stylebox_override("panel", _box(SURFACE_ALT, CLEAR, 0, 12, 6))
+    header.add_child(progress_chip)
+    chip_label = _label("", 16, INK, true)
+    chip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+    progress_chip.add_child(chip_label)
 
     heading = _label("", 16, INK)
     column.add_child(heading)
-    chapter_label = _label("", 16, INK_MUTED)
-    column.add_child(chapter_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(center)
     board_frame = PanelContainer.new()
-    board_frame.add_theme_stylebox_override("panel", _box(CLUE, CLEAR, 0, 14, 6))
+    var frame_box := _box(BOARD_FRAME, Color(ACCENT, 0.6), 1, 14, 6)
+    _raise(frame_box, 8)
+    board_frame.add_theme_stylebox_override("panel", frame_box)
     center.add_child(board_frame)
     board_grid = GridContainer.new()
     board_grid.add_theme_constant_override("h_separation", 3)
     board_grid.add_theme_constant_override("v_separation", 3)
     board_frame.add_child(board_grid)
+    board_frame.add_child(CompassMark.new())
 
-    progress_label = _label("", 16, INK, true)
-    column.add_child(progress_label)
-
-    var inspector_card := PanelContainer.new()
-    inspector_card.add_theme_stylebox_override("panel", _card_box())
-    column.add_child(inspector_card)
-    var inspector := VBoxContainer.new()
-    inspector.add_theme_constant_override("separation", 6)
-    inspector_card.add_child(inspector)
-    inspector_title = _label("", 17, INK, false, true)
-    inspector.add_child(inspector_title)
-    inspector_across = _label("", 16, INK_MUTED)
-    inspector.add_child(inspector_across)
-    inspector_down = _label("", 16, INK_MUTED)
-    inspector.add_child(inspector_down)
-    inspector_both = _label("", 16, INK)
-    inspector.add_child(inspector_both)
-
+    # Primary input first: the keypad and its edit row sit directly under the board.
     var number_pad := GridContainer.new()
     number_pad.columns = 3
     number_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -326,12 +328,41 @@ func _build_ui() -> void:
     edit.add_child(_button("Restart", _restart))
     column.add_child(edit)
 
+    progress_label = _label("", 16, INK, true)
+    column.add_child(progress_label)
+
+    inspector_card = PanelContainer.new()
+    inspector_card.add_theme_stylebox_override("panel", _card_box())
+    column.add_child(inspector_card)
+    var inspector := VBoxContainer.new()
+    inspector.add_theme_constant_override("separation", 6)
+    inspector_card.add_child(inspector)
+    inspector_title = _label("", 17, INK, false, true)
+    inspector.add_child(inspector_title)
+    inspector_across = _label("", 16, INK_MUTED)
+    inspector.add_child(inspector_across)
+    inspector_down = _label("", 16, INK_MUTED)
+    inspector.add_child(inspector_down)
+    inspector_both = _label("", 16, INK)
+    inspector.add_child(inspector_both)
+
+    # Status sits under the helper; once solved the helper hides (see _refresh), so
+    # the success message and Next puzzle rise to just under the digit count.
+    feedback = _label("", 16, INK_MUTED, true)
+    column.add_child(feedback)
     var navigation := _flow()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+
+    chapter_label = _label("", 16, INK_MUTED, true)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16, INK_MUTED, true)
+    column.add_child(badge_label)
+    rules_label = _label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 16, INK_MUTED)
+    column.add_child(rules_label)
 
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
@@ -348,8 +379,6 @@ func _build_ui() -> void:
     column.add_child(reduce_toggle)
     column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 16, INK_MUTED))
 
-    feedback = _label("", 16, INK_MUTED, true)
-    column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("Tap a light square. The Compass lists the digits that can still satisfy each crossing sum. A digit listed under Both sums passes both LOCAL constraints; it is not a revealed solution.", 16, INK_MUTED))
 
@@ -388,6 +417,7 @@ func _load_level(slide_direction: int = 0) -> void:
         if selected == -1 and Rules.open_cell(level, index):
             selected = index
     _refresh()
+    _fit_board()
     if slide_direction != 0:
         motion.slide_swap(board_frame, slide_direction)
     else:
@@ -396,10 +426,12 @@ func _load_level(slide_direction: int = 0) -> void:
 
 func _cell_style(item: Button, open: bool, active: bool, peer: bool, conflict: bool) -> void:
     var fill: Color = CLUE
-    var border: Color = CLUE
-    var border_width: int = 0
+    var border: Color = CLUE_EDGE
+    var border_width: int = 1
     var ink: Color = CLUE_INK
     var hover_fill: Color = CLUE
+    var glow: Color = CLEAR
+    var lip: bool = false
     if open:
         ink = INK
         # Peers differ from plain open cells by an outline as well as the tint (X1).
@@ -407,17 +439,51 @@ func _cell_style(item: Button, open: bool, active: bool, peer: bool, conflict: b
         border_width = 3 if active else (2 if peer else 1)
         fill = SELECTED if active else (PEER if peer else SURFACE)
         hover_fill = fill if active else SURFACE_HOVER
+        lip = not active
+        if active:
+            glow = ACCENT   # brass ring around the selected square
         if conflict:
             border = ERROR
             border_width = 3
-    var normal := _box(fill, border, border_width, 7)
+    var normal := _tile(fill, border, border_width, glow, lip)
     item.add_theme_stylebox_override("normal", normal)
-    item.add_theme_stylebox_override("hover", _box(hover_fill, border, border_width, 7))
-    item.add_theme_stylebox_override("pressed", _box(SELECTED if open else CLUE, border, border_width, 7))
+    item.add_theme_stylebox_override("hover", _tile(hover_fill, border, border_width, glow, lip))
+    item.add_theme_stylebox_override("pressed", _tile(SELECTED if open else CLUE, border, border_width, glow, lip))
     item.add_theme_stylebox_override("disabled", normal)
     item.add_theme_stylebox_override("focus", _box(CLEAR, FOCUS, 3, 7))
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
         item.add_theme_color_override(mode, ink)
+
+
+## Squares keep the table size, and shrink only when the screen is too narrow for it.
+func _cell_px(board_size: int) -> int:
+    var table_px: int = int(CELL_PX_BY_SIZE.get(board_size, 50))
+    var room: float = get_viewport_rect().size.x - 32.0 - 12.0 - 3.0 * float(board_size - 1)
+    return mini(table_px, int(floor(room / float(board_size))))
+
+
+func _fit_board() -> void:
+    if level.is_empty() or cells.is_empty():
+        return
+    var px: int = _cell_px(int(level["size"]))
+    for item in cells:
+        (item as Button).custom_minimum_size = Vector2(px, px)
+    # The headline steps down a size on narrow phones so it stays on one line with the chip.
+    title_label.add_theme_font_size_override("font_size", 24 if get_viewport_rect().size.x >= 400.0 else 21)
+
+
+## One board square: radius 7, optional brass halo (selected) and a thicker bottom lip (open squares).
+func _tile(fill: Color, border: Color, width: int, glow: Color, lip: bool) -> StyleBoxFlat:
+    var box := _box(fill, border, width, 7)
+    if lip:
+        box.border_width_bottom = width + 1
+        if width == 1:
+            box.border_color = OPEN_LIP
+    if glow.a > 0.0:
+        box.shadow_color = Color(glow, 0.85)
+        box.shadow_size = 5
+        box.shadow_offset = Vector2.ZERO
+    return box
 
 
 func _select(index: int) -> void:
@@ -700,6 +766,8 @@ func _refresh() -> void:
     else:
         heading.text = tr("BOARD %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    progress_chip.visible = not _in_daily()
+    chip_label.text = "%d / %d" % [int(state["level"]) + 1, Factory.COUNT]
     chapter_label.visible = not _in_daily()
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     _refresh_badges()
@@ -761,6 +829,8 @@ func _refresh() -> void:
 
     var solved: bool = Rules.complete(level, state["entries"])
     hint_button.disabled = solved
+    # A finished board has nothing left to inspect; the success line and Next take its place.
+    inspector_card.visible = not solved
     if solved:
         feedback.text = tr("All crossing sums agree. You solved this puzzle!")
         feedback.text += " " + HintLog.solved_note(_level_key())
@@ -822,3 +892,41 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func localization_exempt() -> Array:
     var board_name: String = str(level.get("name", ""))
     return [] if board_name == "" else [board_name]
+
+
+## Store/QA captures only (tools/qa_shot.gd): one fixed state per mode.
+func qa_mode(mode: String) -> void:
+    match mode:
+        "mid":
+            _qa_fill(5)
+        "solved":
+            _qa_fill(-1)
+        "menu":
+            _qa_scroll_to(reduce_toggle)
+
+
+## Fills the first `count` open squares with the reference answer (all when negative),
+## then selects the next empty square so its two runs are shown.
+func _qa_fill(count: int) -> void:
+    var answer: Array = Hints.solution_grid(level, Factory.reference_answer(int(state["level"])))
+    var filled := 0
+    for index in range(cells.size()):
+        if not Rules.open_cell(level, index):
+            continue
+        if count >= 0 and filled >= count:
+            break
+        _set_entry(index, int(answer[index]))
+        filled += 1
+    for index in range(cells.size()):
+        if Rules.open_cell(level, index) and int(state["entries"][index]) == 0:
+            selected = index
+            break
+    _refresh()
+
+
+## Scrolls the page so `control` sits near the top of the visible area.
+func _qa_scroll_to(control: Control) -> void:
+    for node in find_children("*", "ScrollContainer", true, false):
+        var scroller := node as ScrollContainer
+        var offset: float = control.get_global_rect().position.y - scroller.get_global_rect().position.y
+        scroller.scroll_vertical = int(offset + scroller.scroll_vertical - 90.0)

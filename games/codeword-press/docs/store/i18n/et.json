@@ -1,0 +1,10 @@
+{
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Lahenda šifriristsõna",
+ "keywords": "šifr,ristsõna,šifrilahendaja,sõnamäng,dešifreerimine,tähed,võrguühenduseta,suur kiri",
+ "short_description": "Iga number peidab ühte tähte. Dešifreeri ruudustik suure klaviatuuriga.",
+ "description": "Šifrristsõna rahulikus öises trükikojas. Iga number ruudustikus tähistab ühte tähte ja sama number on alati sama täht. Alguseks antakse kaks koodi.\n\nPuuduta nummerdatud ruutu ja kõik selle numbriga ruudud süttivad. Vali täht ja need täidetakse kõik korraga. Ülal olev šifrivõti näitab kõiki avastatud koode ning lühike sõnaloend aitab algajaid: iga sõna kriipsutatakse maha, kui see ilmub ruudustikku.\n\n• 16 algupärast šifrristsõna\n• Suured, loetavad ruudud ja suur klaviatuur\n• Tagasivõtmine, koodi kustutamine ja Kontrolli, mis ütleb, mitu koodi on valed, ütlemata millised\n• Iga mõistatus salvestatakse sellesse seadmesse\n• Suurem tekst, Kõrge kontrast, Vähenda liikumist ning Heli ja Vibratsiooni lülitid\n\nMõistatused on inglise keeles.\n\nTöötab võrguühenduseta. Reklaame, kontot ega andmekogumist ei ole.",
+ "promotional_text": "Vali number, vali täht ja vaata, kuidas see levib kõikidesse selle numbriga ruutudesse. Vaikne öise trükikoja mõistatus rahulikele lahendajatele.",
+ "release_notes": "Esimene versioon: 16 šifrristsõna, šifrivõti, mis jälgib iga koodi, ja suur klaviatuur."
+}

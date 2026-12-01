@@ -27,7 +27,8 @@ competence. No health, memory or cognitive-benefit claim is made.
 | `accent` | `#C9A24B` | Primary button fill, progress glow (icon gold) |
 | `accent_ink` | `#0B1A3B` | Text on the accent fill |
 | `clue` | `#0E2550` | Non-editable clue tiles (icon navy) |
-| `clue_ink` | `#F6EDD2` | Clue sums on the navy tile |
+| `clue_ink` | `#E9C974` | Brass clue sums on the navy tile (about 9:1); v0.3 |
+| `board_frame` | `#081733` | Navy board behind the grid, with a brass hairline; v0.3 |
 | `selected` | `#F4DE95` | Active cell fill (gold tint), with a 3 px navy border |
 | `peer` | `#EDE3C8` | Cells in the selected cell's across or down run |
 | `success` | `#2F6B4A` | Solved status text, always with a check mark |
@@ -39,7 +40,7 @@ competence. No health, memory or cognitive-benefit claim is made.
 - `ink` on `bg` 14.17:1; `ink` on `surface` 15.88:1
 - `ink_muted` on `surface` 7.49:1
 - `accent_ink` on `accent` 7.14:1
-- `clue_ink` on `clue` 12.84:1
+- `clue_ink` on `clue` 9.34:1 (brass sums, v0.3; was cream at 12.84:1)
 - `error` on `surface` 6.82:1; `success` on `surface` 5.85:1
 - `focus` on `surface` 15.88:1 (non-text 3:1 met)
 
@@ -52,7 +53,7 @@ never color-only: a selected cell has a thicker border, conflicts say "!" and so
 | Role | Face | Size px | Weight |
 | --- | --- | --- | --- |
 | Kicker | system sans | 12 | semibold, tracking via caps |
-| Title | serif (Georgia, Times New Roman fallback) | 29 | bold |
+| Title | Literata 700 (OFL, `fonts/`), pinned weight; v0.3 | 29 | bold |
 | Heading / inspector title | serif | 17 | bold |
 | Body / helper | system sans | 15 | regular |
 | Caption / legal line | system sans | 13 | regular |

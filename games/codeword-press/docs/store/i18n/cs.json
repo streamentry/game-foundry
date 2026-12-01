@@ -1,0 +1,10 @@
+{
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rozluštěte šifrovanou křížovku",
+ "keywords": "šifra,křížovka,luštění,písmena,offline,velké písmo",
+ "short_description": "Každé číslo skrývá písmeno. Rozluštěte mřížku velkou klávesnicí, bez časovače.",
+ "description": "Šifrovaná křížovka v klidné noční tiskárně. Každé číslo v mřížce znamená jedno písmeno a stejné číslo je vždy stejné písmeno. Dva kódy jsou dány, abyste začali.\n\nKlepněte na očíslované políčko a všechna políčka s tímto číslem se rozsvítí. Zvolte písmeno a vyplní je všechna najednou. Klíč šifry nahoře ukazuje každý rozluštěný kód a krátký seznam slov pomáhá začátečníkům: každé slovo se škrtne, jakmile se objeví v mřížce.\n\n• 16 původních šifrovaných křížovek\n• Velká, dobře čitelná políčka a velká klávesnice\n• Zpět, vymazat kód a Kontrola, která ukáže, kolik kódů je špatně, ale neřekne které\n• Každá hádanka se ukládá v tomto zařízení\n• Větší text, vysoký kontrast, omezit pohyb a přepínače zvuku a vibrací\n\nHádanky jsou v angličtině.\n\nFunguje offline. Bez reklam, bez účtu a bez sběru dat.",
+ "promotional_text": "Vyberte číslo, zvolte písmeno a sledujte, jak se rozleje do všech políček se stejným číslem. Klidná noční hádanka pro pozorné luštitele.",
+ "release_notes": "První verze: 16 šifrovaných křížovek, klíč šifry sledující každý kód a velká klávesnice."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "fr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Percez le chiffre croisé",
+ "keywords": "chiffre,mots croisés,décrypter,cryptogramme,lettres,énigme,hors ligne,gros caractères",
+ "short_description": "Chaque chiffre cache une lettre. Décryptez la grille, sans minuteur.",
+ "description": "Une grille de mots croisés chiffrés, dans une imprimerie nocturne et calme. Chaque chiffre de la grille représente une seule lettre, et le même chiffre est toujours la même lettre. Deux codes sont donnés pour bien commencer.\n\nTouchez une case numérotée et toutes les cases portant ce numéro s'éclairent. Choisissez une lettre, et elle remplit toutes ces cases d'un coup. La clé de chiffrement en haut montre chaque code découvert, et une courte liste de mots aide les débutants : chaque mot est barré dès qu'il apparaît dans la grille.\n\n• 16 grilles de mots croisés chiffrés originales\n• Cases grandes et lisibles, et grand clavier\n• Annuler, effacer le code et Vérifier, qui indique combien de codes sont faux sans dire lesquels\n• Chaque puzzle est sauvegardé sur cet appareil\n• Réglages de texte agrandi, de contraste élevé, de réduction des animations, de sons et de vibrations\n\nLes puzzles sont en anglais.\n\nFonctionne hors ligne. Sans publicité, sans compte et sans collecte de données.",
+ "promotional_text": "Choisissez un chiffre, choisissez une lettre, et voyez-la se propager dans chaque case qui la partage. Un puzzle calme de nuit pour les solveurs attentifs.",
+ "release_notes": "Première version : 16 mots croisés chiffrés, une clé de chiffrement qui suit chaque code, et un grand clavier."
+}

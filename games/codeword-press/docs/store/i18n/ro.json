@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Descifrează rebusul secret",
+ "keywords": "cifru,cuvinte încrucișate,decodare,joc de cuvinte,litere,offline,litere mari",
+ "short_description": "Fiecare cifră ascunde o literă. Descifrează grila cu o tastatură mare.",
+ "description": "Un rebus cu cifru într-o tipografie liniștită de noapte. Fiecare cifră din grilă reprezintă o literă, iar aceeași cifră este mereu aceeași literă. Două coduri sunt date la început ca să te ajute să pornești.\n\nAtinge o căsuță numerotată și toate căsuțele cu același număr se aprind. Alege o literă și le umple pe toate deodată. Cheia de coduri din partea de sus arată fiecare cod descifrat, iar o listă scurtă de cuvinte ajută începătorii: fiecare cuvânt se taie când apare în grilă.\n\n• 16 rebusuri originale cu cifru\n• Căsuțe mari, ușor de citit, și o tastatură mare\n• Anulare, golire cod și Verifică, ce arată câte coduri sunt greșite fără să spună care\n• Fiecare rebus se salvează pe acest dispozitiv\n• Text mai mare, Contrast ridicat, Reducerea animațiilor și comutatoarele pentru sunet și vibrație\n\nRebusurile sunt în engleză.\n\nFuncționează offline. Fără reclame, fără cont și fără colectare de date.",
+ "promotional_text": "Alege un număr, alege o literă și vezi-o răspândindu-se în fiecare căsuță care împarte același număr. Un puzzle liniștit de noapte pentru rezolvitorii atenți.",
+ "release_notes": "Prima versiune: 16 rebusuri cu cifru, o cheie de coduri care urmărește fiecare cod și o tastatură mare."
+}

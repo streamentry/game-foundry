@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Kukkakortit, helppo aloitus",
+ "keywords": "koi-koi,kukkakortit,japanilaiset kortit,pari,korttipeli,kuukaudet,offline,kaksi pelaajaa",
+ "short_description": "Yhdistä kaksitoista kuukautta rauhallisessa koi-koi-korttipelissä.",
+ "description": "Rauhallinen japanilaisvaikutteinen kukkakorttipeli koi-koi-tyyliin. Sen kaksitoista maata ovat vuoden kaksitoista kuukautta: mänty, luumu, kirsikka, wisteria ja muut.\n\nPelaa kortti kädestäsi ja ota pöydältä saman kuukauden kortti, sitten nosta pakasta ja ota uudelleen. Kerää kortit pistesarjoiksi. Kun saat yhden valmiiksi, päätät: Lopeta ja laske kierroksen pisteet tai sano Koi-koi ja jatka pelaamista lisäpisteitä varten, uhalla että et saa mitään, jos Puutarhanvartija saa oman sarjansa ensin.\n\n• Alkuperäinen korttitaide: jokaisessa kortissa näkyy kuukauden numero ja nimi, kategoria sanana (Kirkas, Eläin, Nauha, Tavallinen) sekä muoto, joten väri ei ole ainoa vihje\n• Napauta korttia kerran nähdäksesi, mihin pöydän kortteihin se sopii, ja uudelleen pelataksesi sen\n• Lopeta ja Koi-koi selitetään yhdellä rivillä suoraan painikkeissa\n• Kuuden kierroksen ottelu tietokonevastustajaa vastaan\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nNämä ovat harjoitementsääntöjä opiskeluun ja rentoon pelaamiseen, ja ne on lueteltu kohdassa Pelin ohje.\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta.",
+ "promotional_text": "Kerää kirsikankukka kirsikankukalla, rakenna sarja ja valitse: lopeta ja laske pisteet tai sano koi-koi ja jatka.",
+ "release_notes": "Ensimmäinen julkaisu: kuuden kierroksen koi-koi-tyylinen ottelu Puutarhanvartijaa vastaan, alkuperäiset kuukausikortit ja selkeät sarjat."
+}

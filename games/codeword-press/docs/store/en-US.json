@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "codeword-press",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Codeword Press",
+    "subtitle": "Crack the cipher crossword",
+    "promotional_text": "Pick a number, choose a letter, and watch it ripple into every square that shares it. A quiet night-press puzzle for careful solvers.",
+    "description": "A cipher crossword in a calm, night-time print shop. Every number in the grid stands for one letter, and the same number is always the same letter. Two codes are given to start you off.\n\nTap a numbered square and every square with that number lights up. Choose a letter and it fills them all at once. The cipher key at the top shows every code you've cracked, and a short word list helps beginners: each word is crossed off when it appears in the grid.\n\n• 16 original cipher crosswords\n• Large, readable squares and a big keyboard\n• Undo, clear code, and Check, which tells you how many codes are wrong without saying which\n• Every puzzle saves on this device\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "cipher,crossword,codebreaker,word puzzle,decode,letters,offline,large print",
+    "release_notes": "First release: 16 cipher crosswords, a cipher key that tracks every code, and a large keyboard.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/codeword-press/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+  },
+  "google_play": {
+    "title": "Codeword Press",
+    "short_description": "Every number hides one letter. Decode the grid with a big keyboard and no timer.",
+    "full_description": "A cipher crossword in a calm, night-time print shop. Every number in the grid stands for one letter, and the same number is always the same letter. Two codes are given to start you off.\n\nTap a numbered square and every square with that number lights up. Choose a letter and it fills them all at once. The cipher key at the top shows every code you've cracked, and a short word list helps beginners: each word is crossed off when it appears in the grid.\n\n• 16 original cipher crosswords\n• Large, readable squares and a big keyboard\n• Undo, clear code, and Check, which tells you how many codes are wrong without saying which\n• Every puzzle saves on this device\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/codeword-press/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.codewordpress",
+    "package_id": "com.streamentry.codewordpress",
+    "version_name": "1.0.1",
+    "version_code": 8,
+    "price": "free",
+    "territories": "all available — English-language puzzles",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Word (primary), Games › Puzzle (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "6841287037",
+    "play_app_id": "4975073401439663301",
+    "play_record_note": "Created 2026-12-01 in Play Console (Cloudjet Solutions PTE.), free game, en-US default; policy and US-export declarations ticked with the founder's explicit authorization for these 8 apps. Store listing, content rating, Data safety, target audience and app access not yet completed.",
+    "apple_record_note": "Created 2026-12-01 in App Store Connect (iOS, en-US, SKU = slug, Full Access) with the founder's authorization; bundle ID and App Store distribution profile registered via API. Metadata, age rating, App Privacy and pricing not yet set.",
+    "apple_listing_note": "2026-12-01 via API (asc_listing_text.py, i18n_store.py, asc_media.py --brand): version 1.0.1, copyright, categories, en-US + 49 machine-translated locales (name, subtitle, description, keywords, promotional text, URLs), 4 6.9-inch screenshots; read back complete. Age rating, content rights, App Privacy, price/availability, review details and release type (Apple default: automatic after approval) left for the owner.",
+    "play_listing_note": "2026-12-01 via API (play_listing.py) after the founder granted the upload service account access: contact details, en-US + 86 machine-translated listings, 512 px icon, feature graphic, 4 phone screenshots (1080x1920); read back complete. Content rating, Data safety, target audience, app access, ads declaration and store category left for the owner; no bundle or release."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

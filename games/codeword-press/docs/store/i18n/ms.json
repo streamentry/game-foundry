@@ -1,0 +1,10 @@
+{
+ "lang": "ms",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pecahkan teka silang kod",
+ "keywords": "kod,teka silang,pemecah kod,teka perkataan,huruf,luar talian",
+ "short_description": "Setiap nombor menyembunyikan satu huruf. Pecahkan grid tanpa pemasa.",
+ "description": "Teka silang kod dalam suasana kedai cetak malam yang tenang. Setiap nombor dalam grid mewakili satu huruf, dan nombor yang sama sentiasa membawa huruf yang sama. Dua kod diberikan untuk anda mula.\n\nKetik kotak bernombor dan setiap kotak yang mempunyai nombor sama akan bercahaya. Pilih satu huruf dan semuanya terisi sekaligus. Kunci kod di bahagian atas menunjukkan setiap kod yang anda telah pecahkan, dan senarai perkataan pendek membantu pemula: setiap perkataan dipangkah apabila muncul dalam grid.\n\n• 16 teka silang kod asal\n• Kotak besar yang mudah dibaca dan papan kekunci besar\n• Buat asal, kosongkan kod dan Semak yang memberitahu berapa kod yang salah, tanpa menyatakan yang mana\n• Setiap teka-teki disimpan pada peranti ini\n• Teks lebih besar, Kontras tinggi, Kurangkan pergerakan, serta suis Bunyi dan Getaran\n\nTeka-teki dalam bahasa Inggeris.\n\nBoleh dimainkan luar talian. Tiada iklan, tiada akaun dan tiada pengumpulan data.",
+ "promotional_text": "Pilih nombor, kemudian pilih huruf, dan lihat ia merebak ke setiap kotak yang berkongsi nombor itu. Teka-teki malam yang tenang untuk penyelesai yang teliti.",
+ "release_notes": "Keluaran pertama: 16 teka silang kod, kunci kod yang menjejak setiap kod, dan papan kekunci besar."
+}
