@@ -2097,6 +2097,8 @@ internal static class Program
             assertions += SeatNameTests.Run(); // vision 20261201-0401 idea 3
             assertions += ChooserContrastTests.Run(); // vision 20261201-0401 idea 4
             assertions += DeeperBoardTests.Run(); // vision 20261201-0401 idea 5
+            assertions += WeeklyLeavesTests.Run(); // vision 20261201-0801 idea 1
+            assertions += WeeklyWordsTests.Run(); // vision 20261201-0801 ideas 2-5
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");

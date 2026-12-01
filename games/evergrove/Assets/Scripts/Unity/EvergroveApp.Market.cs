@@ -29,7 +29,7 @@ namespace Evergrove.UnityClient
             foreach (PuzzleKind kind in (PuzzleKind[])Enum.GetValues(typeof(PuzzleKind)))
                 if (WeeklyBoardOffered(kind)) { anyWeekly = true; break; }
             if (anyWeekly)
-                Button(content, "Open deeper boards", "This week's deeper boards", () => { SetMenu(false); OpenWeeklyBoardSheet(); });
+                Button(content, "Open deeper boards", WeeklyBoard.MenuLabel, () => { SetMenu(false); OpenWeeklyBoardSheet(); });
         }
 
         internal void OpenMarketSheet()
@@ -260,10 +260,10 @@ namespace Evergrove.UnityClient
         internal void OpenWeeklyBoard(PuzzleKind kind)
         {
             if (titleScreen == null || !WeeklyBoardOffered(kind)) return;
-            int seed = WeeklyBoard.SeedFor(world.Garden, kind, WeeklyBoard.IsoWeekOf(LocalDayStamp()));
+            DifficultyChoice.Deal deal = WeeklyBoard.Deal(world.Garden, kind, WeeklyBoard.IsoWeekOf(LocalDayStamp()));
             CloseWeeklyBoardSheet();
-            OpenThingPuzzle(seed, WeeklyBoard.Tier, kind, MosseloraArt.Load("build-05"), "This week's board", 0,
-                Mathf.Abs(seed % 97), () => 0, ownBoard: false);
+            OpenThingPuzzle(deal.Seed, deal.Tier, kind, MosseloraArt.Load("build-05"), WeeklyBoard.CardName(kind), 0,
+                Mathf.Abs(deal.Seed % 97), () => 0, ownBoard: false);
         }
 
         // Lists the offered kinds, one button each, under the header that explains the board.
@@ -274,9 +274,9 @@ namespace Evergrove.UnityClient
             weeklySheet = BuildSheet(titleScreen.transform, "Deeper boards", CloseWeeklyBoardSheet,
                 out RectTransform content, out ScrollRect scroll);
             SheetClose(content, "Close deeper boards", CloseWeeklyBoardSheet);
-            Text title = Label(content, "Deeper boards title", "Deeper boards", 26, 0, Ink, TextAnchor.MiddleCenter);
+            Text title = Label(content, "Deeper boards title", WeeklyBoard.SheetTitle, 26, 0, Ink, TextAnchor.MiddleCenter);
             Emphasize(title);
-            Text header = Label(content, "Deeper boards header", "This week's deeper board. No timer, and it pays nothing.",
+            Text header = Label(content, "Deeper boards header", WeeklyBoard.SheetHeader,
                 18, 0, Ink, TextAnchor.MiddleLeft);
             header.GetComponent<LayoutElement>().flexibleWidth = 1f;
 
@@ -285,12 +285,18 @@ namespace Evergrove.UnityClient
             {
                 if (!WeeklyBoardOffered(kind)) continue;
                 any = true;
-                string name = WeeklyKindName(kind);
-                Button(content, "Deeper " + name, name, () => OpenWeeklyBoard(kind), 52, true);
+                string name = WeeklyBoard.KindName(kind);
+                int level = ChosenLeaves(kind);
+                Button button = Button(content, "Deeper " + name, WeeklyBoard.KindCaption(kind, level),
+                    () => OpenWeeklyBoard(kind), 52, true);
+                // Vision 20261201-0801 idea 5. The button helper already attached a hold caption with the visible
+                // text, and Attach keeps an existing one, so the spoken words go in as its live source.
+                string spoken = WeeklyBoard.SpokenCaption(kind, level);
+                LongPressCaption.AttachLive(button.gameObject, spoken, () => spoken, font);
             }
             if (!any)
             {
-                Text none = Label(content, "Deeper boards none", "No deeper boards yet. Solve a puzzle first and they will appear here.",
+                Text none = Label(content, "Deeper boards none", "No weekly boards yet. Solve a puzzle first and they will appear here.",
                     18, 0, Ink, TextAnchor.MiddleLeft);
                 none.GetComponent<LayoutElement>().flexibleWidth = 1f;
             }
@@ -312,18 +318,5 @@ namespace Evergrove.UnityClient
             semanticsDirty = true;
         }
 
-        private static string WeeklyKindName(PuzzleKind kind)
-        {
-            switch (kind)
-            {
-                case PuzzleKind.Water: return "Water";
-                case PuzzleKind.Sudoku: return "Sudoku";
-                case PuzzleKind.Plots: return "Plots";
-                case PuzzleKind.StreamPath: return "Stream";
-                case PuzzleKind.Sums: return "Sums";
-                case PuzzleKind.Doorstep: return "Doorstep";
-                default: return kind.ToString();
-            }
-        }
     }
 }
