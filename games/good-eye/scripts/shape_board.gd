@@ -10,6 +10,7 @@ const SHAPE = Color("#DFC68F")
 const PART_A = Color("#6FA99C")
 const PART_B = Color("#DCA36D")
 const CUT = Color("#203D36")
+const INK_TEXT = Color("#223D35")
 
 var shape: PackedVector2Array = PackedVector2Array()
 var angle_degrees: float = 0.0
@@ -85,6 +86,19 @@ func _paint_shape(points: PackedVector2Array, fill: Color, shift: Vector2 = Vect
         draw_line(mapped[i], mapped[(i + 1) % mapped.size()], OUTLINE, 2.5, true)
 
 
+## Letter drawn at the vertex mean of a convex part (always inside it). 24 px, ink on the fill.
+func _draw_side_letter(points: PackedVector2Array, letter: String, shift: Vector2) -> void:
+    if points.size() < 3:
+        return
+    var mean := Vector2.ZERO
+    for point in points:
+        mean += point
+    mean /= float(points.size())
+    var centre: Vector2 = size * 0.5 + mean * _scale() + shift
+    draw_string(get_theme_default_font(), Vector2(centre.x - 16.0, centre.y + 9.0), letter,
+        HORIZONTAL_ALIGNMENT_CENTER, 32.0, 24, INK_TEXT)
+
+
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO, size), PAPER, true)
     if shape.size() < 3:
@@ -96,6 +110,9 @@ func _draw() -> void:
         var gap: Vector2 = normal * reveal_gap
         _paint_shape(evaluation["part_a"], PART_A, gap)
         _paint_shape(evaluation["part_b"], PART_B, -gap)
+        # Side A and side B are also named by letter, so they never differ by colour alone.
+        _draw_side_letter(evaluation["part_a"], "A", gap)
+        _draw_side_letter(evaluation["part_b"], "B", -gap)
         return
 
     _paint_shape(shape, SHAPE)

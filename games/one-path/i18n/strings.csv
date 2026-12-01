@@ -1,0 +1,109 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+ONE PATH  /  A QUIET LOGIC CHALLENGE,ONE PATH  /  A QUIET LOGIC CHALLENGE
+"Connect every line, once.","Connect every line, once."
+"You can revisit dots, but never reuse a line. No timer.","You can revisit dots, but never reuse a line. No timer."
+Graph of dots and connecting lines,Graph of dots and connecting lines
+Tap or drag along connected dots. For precise access use the named letter buttons underneath.,Tap or drag along connected dots. For precise access use the named letter buttons underneath.
+Dot %s,Dot %s
+Select dot %s,Select dot %s
+Choose a dot (A–H). The letter buttons also work without dragging.,Choose a dot (A–H). The letter buttons also work without dragging.
+Undo,Undo
+Hint,Hint
+"First press shows where to look next, or which line to check. Press again to draw one line.","First press shows where to look next, or which line to check. Press again to draw one line."
+Restart,Restart
+Previous,Previous
+Next puzzle,Next puzzle
+Reduce motion,Reduce motion
+Turns off board animations. Puzzle rules are unchanged.,Turns off board animations. Puzzle rules are unchanged.
+Copy challenge,Copy challenge
+Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.,Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.
+Last connection undone.,Last connection undone.
+Start again. Choose any valid starting dot.,Start again. Choose any valid starting dot.
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+%d of %d lines connected,%d of %d lines connected
+%d of %d lines connected  •  Trail starts at dot %s,%d of %d lines connected  •  Trail starts at dot %s
+Complete! Every line used exactly once.,Complete! Every line used exactly once.
+Dead end. Undo a step.,Dead end. Undo a step.
+Choose another connected dot.,Choose another connected dot.
+One Path: can you use every line once on puzzle %d?,One Path: can you use every line once on puzzle %d?
+Challenge text copied where your browser allows it.,Challenge text copied where your browser allows it.
+That dot is outside the board.,That dot is outside the board.
+Start at one of the highlighted end dots.,Start at one of the highlighted end dots.
+First dot selected.,First dot selected.
+Complete! Go to the next board.,Complete! Go to the next board.
+No connection from this dot to that one.,No connection from this dot to that one.
+That line has already been used. Try another.,That line has already been used. Try another.
+Every line connected exactly once!,Every line connected exactly once!
+Dead end: Undo a step and try another route.,Dead end: Undo a step and try another route.
+Nice. Choose your next connected dot.,Nice. Choose your next connected dot.
+Every line is connected.,Every line is connected.
+"Start at dot %s, one of the two highlighted end dots. An open trail must begin at one of them.","Start at dot %s, one of the two highlighted end dots. An open trail must begin at one of them."
+Start at dot %s. A loop can begin at any dot that has lines.,Start at dot %s. A loop can begin at any dot that has lines.
+Dot %s is where the trail starts.,Dot %s is where the trail starts.
+"From %s, go to %s next.","From %s, go to %s next."
+"From %s, go to %s next. Going to %s would strand %d line.","From %s, go to %s next. Going to %s would strand %d line."
+"From %s, go to %s next. Going to %s would strand %d lines.","From %s, go to %s next. Going to %s would strand %d lines."
+"From %s, go to %s next. Going to %s would leave the lines with no way to finish.","From %s, go to %s next. Going to %s would leave the lines with no way to finish."
+The next line goes from %s to %s.,The next line goes from %s to %s.
+Dot %s cannot start a trail through every line. Undo it.,Dot %s cannot start a trail through every line. Undo it.
+The line %s to %s leaves some lines impossible to finish. Undo this line.,The line %s to %s leaves some lines impossible to finish. Undo this line.
+The line %s to %s leaves some lines impossible to finish. Undo back to before it.,The line %s to %s leaves some lines impossible to finish. Undo back to before it.
+Dawn Causeway,Dawn Causeway
+Harbor Steps,Harbor Steps
+Winter Crossing,Winter Crossing
+Spring Lanes,Spring Lanes
+Summer Quay,Summer Quay
+Autumn Path,Autumn Path
+Hillside Trail,Hillside Trail
+Ferry Landing,Ferry Landing
+Lantern Road,Lantern Road
+Fern Gate,Fern Gate
+Dune Crossing,Dune Crossing
+Cedar Lanes,Cedar Lanes
+Willow Ford,Willow Ford
+Copper Ridge,Copper Ridge
+Evening Quay,Evening Quay
+Stone Causeway,Stone Causeway
+Silver Trail,Silver Trail
+Starlit Landing,Starlit Landing
+Homeward Road,Homeward Road
+"Every dot has an even number of lines, so any dot can start.","Every dot has an even number of lines, so any dot can start."
+Only the highlighted dots can begin this trail.,Only the highlighted dots can begin this trail.
+Begin at a highlighted dot. The other one is where you finish.,Begin at a highlighted dot. The other one is where you finish.
+The highlighted dots mark where an open trail can start and end.,The highlighted dots mark where an open trail can start and end.
+Trace carefully: a line can only be used once.,Trace carefully: a line can only be used once.
+A loop can finish where it began.,A loop can finish where it began.
+"You may revisit dots, but each line still gets exactly one trip.","You may revisit dots, but each line still gets exactly one trip."

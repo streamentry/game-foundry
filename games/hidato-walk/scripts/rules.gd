@@ -93,19 +93,38 @@ static func status(level: Dictionary, entries: Array) -> String:
     var size: int = side(level)
     var total: int = size * size
     if complete(level, entries):
-        return "One continuous path from 1 to %d. Complete!" % total
+        return str(TranslationServer.translate("One continuous path from 1 to %d. Complete!")) % total
     var positions: Dictionary = {}
     for i in range(total):
         var n: int = int(entries[i])
         if n <= 0:
             continue
         if positions.has(n):
-            return "A number is repeated. Use each number once."
+            return str(TranslationServer.translate("A number is repeated. Use each number once."))
         positions[n] = i
     for n in range(1, total):
         if positions.has(n) and positions.has(n + 1) and not adjacent(positions[n], positions[n + 1], size):
-            return "%d and %d must touch, including diagonally." % [n, n + 1]
-    return "Connect every number to the next, even around diagonal corners."
+            return str(TranslationServer.translate("%d and %d must touch, including diagonally.")) % [n, n + 1]
+    return str(TranslationServer.translate("Connect every number to the next, even around diagonal corners."))
+
+## True when two equal numbers are placed, or two neighbouring numbers do not touch.
+static func conflicting(level: Dictionary, entries: Array) -> bool:
+    if complete(level, entries):
+        return false
+    var size: int = side(level)
+    var total: int = size * size
+    var positions: Dictionary = {}
+    for i in range(total):
+        var n: int = int(entries[i])
+        if n <= 0:
+            continue
+        if positions.has(n):
+            return true
+        positions[n] = i
+    for n in range(1, total):
+        if positions.has(n) and positions.has(n + 1) and not adjacent(positions[n], positions[n + 1], size):
+            return true
+    return false
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

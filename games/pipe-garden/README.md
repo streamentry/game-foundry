@@ -6,7 +6,7 @@
 
 Rotate every pipe on a square board (3×3, 4×4 or 5×5) into a single continuous, leak-free route from one endpoint to the other.
 
-**Interaction:** Tap a tile to rotate; curved and end pieces have four orientations, straights have two. **Content:** 60 original pipe layouts with one distinct valid port-direction solution each: levels 1, 3, 4 are 3×3; 2, 5, 6 and 7–30 are 4×4; 31–60 are 5×5. Generated and verified by `tools/levelgen/pipe-garden.py`. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap a tile to rotate; curved and end pieces have four orientations, straights have two. **Content:** 100 original pipe layouts with one distinct valid port-direction solution each: level 1 is 3×3; 2–11 are 4×4; 12–100 are 5×5. Breathers (easier boards) are 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99. Generated and verified by `tools/levelgen/pipe-garden.py`. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

@@ -4,25 +4,22 @@ extends Control
 ## Motion is visual only (scripts/motion.gd); game state updates before any animation.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/kakuro_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
-const UndoStack = preload("res://scripts/undo_stack.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const UndoStack = preload("res://scripts/undo_stack.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
 const CELL_PX_BY_SIZE: Dictionary = {5: 69, 6: 58, 7: 50}
-## Text px per role. The larger set applies when the Larger text setting is on.
-## On 7 x 7 boards clue text stays at 18 px or less so two lines fit a 50 px cell.
-const TEXT_PX_NORMAL: Dictionary = {
-    "cell": 24, "clue": 16, "body": 16, "subhead": 17, "title": 29, "keypad": 22, "button": 17,
-}
-const TEXT_PX_LARGER: Dictionary = {
-    "cell": 30, "clue": 18, "body": 19, "subhead": 19, "title": 33, "keypad": 26, "button": 19,
-}
 
 # Navy, cream and gold, drawn from the icon. Tokens are documented in DESIGN.md section 2.
 const PAPER := Color("#F2E9D2")
@@ -48,19 +45,27 @@ const SHADOW := Color(0.04, 0.10, 0.23, 0.16)
 const CLEAR := Color(0.0, 0.0, 0.0, 0.0)
 
 var state: Dictionary = {}
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+var daily_index: int = -1
+## Milestone and chapter lines for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
 var level: Dictionary = {}
 var selected: int = -1
+## Undo snapshots of the board (capped by UndoStack). Restart pushes one too.
 var history: Array = []
 var reduced_motion: bool = false
-var larger_text: bool = false
-## Milestone line kept while the just-solved board stays on screen; cleared on board change.
-var solved_note: String = ""
 var motion := Motion.new()
 var serif: SystemFont
 var board_frame: PanelContainer
 var board_grid: GridContainer
 var cells: Array = []
 var heading: Label
+var chapter_label: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 var progress_label: Label
 var inspector_title: Label
 var inspector_across: Label
@@ -70,9 +75,8 @@ var feedback: Label
 var prev_button: Button
 var next_button: Button
 var undo_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
-var larger_toggle: CheckButton
-var text_items: Array = []
 
 
 func _ready() -> void:
@@ -84,8 +88,9 @@ func _ready() -> void:
     motion.reduced_motion = reduced_motion
     serif = _make_serif()
     _build_ui()
-    _apply_text_size()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()   # the player closed the app while today's board was on screen
 
 
 func _linked_level() -> int:
@@ -105,7 +110,6 @@ func _linked_level() -> int:
 
 func _load_settings() -> void:
     reduced_motion = false
-    larger_text = false
     if not FileAccess.file_exists(SETTINGS_PATH):
         return
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
@@ -114,13 +118,8 @@ func _load_settings() -> void:
     var parser := JSON.new()
     if parser.parse(file.get_as_text()) != OK:
         return
-    if typeof(parser.data) != TYPE_DICTIONARY:
-        return
-    # Optional keys: older files hold only reduced_motion, so a missing key keeps its default.
-    if typeof(parser.data.get("reduced_motion")) == TYPE_BOOL:
+    if typeof(parser.data) == TYPE_DICTIONARY and typeof(parser.data.get("reduced_motion")) == TYPE_BOOL:
         reduced_motion = bool(parser.data["reduced_motion"])
-    if typeof(parser.data.get("larger_text")) == TYPE_BOOL:
-        larger_text = bool(parser.data["larger_text"])
 
 
 func _save_settings() -> void:
@@ -128,7 +127,7 @@ func _save_settings() -> void:
     if file == null:
         push_warning("Kakuro Compass settings could not be saved.")
         return
-    file.store_string(JSON.stringify({"reduced_motion": reduced_motion, "larger_text": larger_text}))
+    file.store_string(JSON.stringify({"reduced_motion": reduced_motion}))
     file.close()
 
 
@@ -140,39 +139,9 @@ func _set_reduced_motion(on: bool) -> void:
     _save_settings()
 
 
-func _set_larger_text(on: bool) -> void:
-    larger_text = on
-    _save_settings()
-    if larger_toggle != null:
-        larger_toggle.set_pressed_no_signal(on)
-    _apply_text_size()
-
-
-## Font px for a text role, from the active size set.
-func _text_px(role: String) -> int:
-    var sizes: Dictionary = TEXT_PX_LARGER if larger_text else TEXT_PX_NORMAL
-    return int(sizes[role])
-
-
-## Registers a text-bearing control so _apply_text_size() can resize it later.
-func _track(item: Control, role: String) -> void:
-    item.set_meta("text_role", role)
-    text_items.append(item)
-    item.add_theme_font_size_override("font_size", _text_px(role))
-
-
-## Resizes every registered control, then redraws the board so cells and clue tiles pick up their size.
-func _apply_text_size() -> void:
-    for node in text_items:
-        var item: Control = node
-        item.add_theme_font_size_override("font_size", _text_px(str(item.get_meta("text_role"))))
-    if not cells.is_empty():
-        _refresh()
-
-
 func _make_serif() -> SystemFont:
     var face := SystemFont.new()
-    face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+    face.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"]) # z4: not ui
     face.font_weight = 700
     return face
 
@@ -199,12 +168,12 @@ func _raise(box: StyleBoxFlat, size_px: int) -> void:
     box.shadow_offset = Vector2(0, 2)
 
 
-func _label(value: String, role: String = "body", color: Color = INK,
+func _label(value: String, size_px: int, color: Color = INK,
         centered: bool = false, face_serif: bool = false) -> Label:
     var label := Label.new()
     label.text = value
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    _track(label, role)
+    label.add_theme_font_size_override("font_size", size_px)
     label.add_theme_color_override("font_color", color)
     if face_serif:
         label.add_theme_font_override("font", serif)
@@ -234,14 +203,13 @@ func _style_button(item: Button, primary: bool = false) -> void:
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
     item.text = text_value
-    item.accessibility_name = text_value
+    item.accessibility_name = tr(text_value)
     item.custom_minimum_size = Vector2(0, 52)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    item.add_theme_font_size_override("font_size", 17)
     if text_value.is_valid_int():
         item.add_theme_font_override("font", serif)
-        _track(item, "keypad")
-    else:
-        _track(item, "button")
+        item.add_theme_font_size_override("font_size", 22)
     _style_button(item, primary)
     item.pressed.connect(callback)
     return item
@@ -249,7 +217,7 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
 
 func _style_toggle(item: CheckButton) -> void:
     item.add_theme_stylebox_override("focus", _box(CLEAR, FOCUS, 3, 12, 7))
-    _track(item, "body")
+    item.add_theme_font_size_override("font_size", 16)
     for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
         item.add_theme_color_override(mode, INK)
 
@@ -257,6 +225,14 @@ func _style_toggle(item: CheckButton) -> void:
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
     item.add_theme_constant_override("separation", 8)
+    return item
+
+
+## Button row that wraps onto a second line when text is too wide for one.
+func _flow() -> HFlowContainer:
+    var item := HFlowContainer.new()
+    item.add_theme_constant_override("h_separation", 8)
+    item.add_theme_constant_override("v_separation", 8)
     return item
 
 
@@ -277,6 +253,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -291,12 +268,16 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 10)
     margin.add_child(column)
 
-    column.add_child(_label("KAKURO COMPASS  /  CROSSING CLUES", "body", INK_MUTED))
-    column.add_child(_label("Two clues. One number.", "title", INK, false, true))
-    column.add_child(_label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", "body", INK_MUTED))
+    column.add_child(_label("KAKURO COMPASS  /  CROSSING CLUES", 16, INK_MUTED))
+    column.add_child(_label("Two clues. One number.", 29, INK, false, true))
+    column.add_child(_label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 16, INK_MUTED))
 
-    heading = _label("", "body", INK)
+    heading = _label("", 16, INK)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(center)
@@ -308,7 +289,7 @@ func _build_ui() -> void:
     board_grid.add_theme_constant_override("v_separation", 3)
     board_frame.add_child(board_grid)
 
-    progress_label = _label("", "body", INK, true)
+    progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
 
     var inspector_card := PanelContainer.new()
@@ -317,13 +298,13 @@ func _build_ui() -> void:
     var inspector := VBoxContainer.new()
     inspector.add_theme_constant_override("separation", 6)
     inspector_card.add_child(inspector)
-    inspector_title = _label("", "subhead", INK, false, true)
+    inspector_title = _label("", 17, INK, false, true)
     inspector.add_child(inspector_title)
-    inspector_across = _label("", "body", INK_MUTED)
+    inspector_across = _label("", 16, INK_MUTED)
     inspector.add_child(inspector_across)
-    inspector_down = _label("", "body", INK_MUTED)
+    inspector_down = _label("", 16, INK_MUTED)
     inspector.add_child(inspector_down)
-    inspector_both = _label("", "body", INK)
+    inspector_both = _label("", 16, INK)
     inspector.add_child(inspector_both)
 
     var number_pad := GridContainer.new()
@@ -335,42 +316,42 @@ func _build_ui() -> void:
     for digit in range(1, 10):
         number_pad.add_child(_button(str(digit), _enter.bind(digit), true))
 
-    var edit := _row()
+    var edit := _flow()
     undo_button = _button("Undo", _undo)
     edit.add_child(undo_button)
-    edit.add_child(_button("Hint", _hint))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
+    edit.add_child(hint_button)
     edit.add_child(_button("Erase", _enter.bind(0)))
     edit.add_child(_button("Restart", _restart))
     column.add_child(edit)
 
-    var navigation := _row()
+    var navigation := _flow()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
 
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
+
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     _style_toggle(reduce_toggle)
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", "body", INK_MUTED))
-    larger_toggle = CheckButton.new()
-    larger_toggle.text = "Larger text"
-    larger_toggle.accessibility_name = "Larger text"
-    _style_toggle(larger_toggle)
-    larger_toggle.set_pressed_no_signal(larger_text)
-    larger_toggle.toggled.connect(_set_larger_text)
-    column.add_child(larger_toggle)
-    column.add_child(_label("Makes digits, clues and instructions bigger.", "body", INK_MUTED))
+    column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 16, INK_MUTED))
 
-    feedback = _label("", "body", INK_MUTED, true)
+    feedback = _label("", 16, INK_MUTED, true)
     column.add_child(feedback)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Tap a light square. The Compass lists the digits that still fit each crossing sum. They are possibilities, not the answer.", "body", INK_MUTED))
+    column.add_child(_label("Tap a light square. The Compass lists the digits that can still satisfy each crossing sum. A digit listed under Both sums passes both LOCAL constraints; it is not a revealed solution.", 16, INK_MUTED))
 
 
 func _clue_description(index: int) -> Dictionary:
@@ -384,9 +365,10 @@ func _clue_description(index: int) -> Dictionary:
 ## slide_direction: 0 = fresh load or restart (cells fade in), +1 / -1 = next / previous board.
 func _load_level(slide_direction: int = 0) -> void:
     level = Factory.make(int(state["level"]))
-    solved_note = ""
     selected = -1
     history.clear()
+    HintLog.reset_pending()
+    solve_note = ""
     for child in board_grid.get_children():
         board_grid.remove_child(child)
         child.queue_free()
@@ -399,7 +381,7 @@ func _load_level(slide_direction: int = 0) -> void:
         item.custom_minimum_size = Vector2(cell_px, cell_px)
         item.focus_mode = Control.FOCUS_ALL
         item.add_theme_font_override("font", serif)
-        item.add_theme_font_size_override("font_size", _text_px("cell"))
+        item.add_theme_font_size_override("font_size", 24)
         item.pressed.connect(_select.bind(index))
         board_grid.add_child(item)
         cells.append(item)
@@ -420,8 +402,9 @@ func _cell_style(item: Button, open: bool, active: bool, peer: bool, conflict: b
     var hover_fill: Color = CLUE
     if open:
         ink = INK
-        border = INK if active else HAIRLINE
-        border_width = 3 if active else 1
+        # Peers differ from plain open cells by an outline as well as the tint (X1).
+        border = INK if active else (INK_MUTED if peer else HAIRLINE)
+        border_width = 3 if active else (2 if peer else 1)
         fill = SELECTED if active else (PEER if peer else SURFACE)
         hover_fill = fill if active else SURFACE_HOVER
         if conflict:
@@ -491,33 +474,45 @@ func _peer_indices() -> Dictionary:
 func _enter(digit: int) -> void:
     if selected < 0 or not Rules.open_cell(level, selected):
         return
-    if int(state["entries"][selected]) == digit:
+    _set_entry(selected, digit)
+
+
+## The one move path for typed digits, the keypad and Hint reveals (undoable).
+func _set_entry(index: int, digit: int) -> void:
+    if not Rules.open_cell(level, index) or int(state["entries"][index]) == digit:
         return
     var runs_before: Array = _completed_runs(state["entries"])
     var was_solved: bool = Rules.complete(level, state["entries"])
-    var unlocked_before: int = int(state["unlocked"])
     UndoStack.push(history, state["entries"])
-    Progress.place(state, selected, digit)
+    Progress.place(state, index, digit)
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
     _refresh()
-    _react_to_entry(runs_before, was_solved)
-    if not was_solved and Rules.complete(level, state["entries"]):
-        var message: String = ""
-        if int(state["level"]) == Factory.COUNT - 1:
-            message = Chapters.final_message()
-        else:
-            message = Chapters.milestone(unlocked_before, int(state["unlocked"]))
-        if not message.is_empty():
-            solved_note = message
-            feedback.text = message
-            feedback.add_theme_color_override("font_color", SUCCESS)
+    _react_to_entry(index, runs_before, was_solved)
+
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges and, at a chapter's end, the chapter note. Neither changes the
+## other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        var chapter_note: String = Chapters.completion_note(int(state["level"]) + 1, Factory.COUNT)
+        if chapter_note != "":
+            solve_note = chapter_note if solve_note == "" else solve_note + " " + chapter_note
 
 
 ## Visual reaction only; the state above is already final.
-func _react_to_entry(runs_before: Array, was_solved: bool) -> void:
-    var entry_cell: Button = cells[selected]
+func _react_to_entry(index: int, runs_before: Array, was_solved: bool) -> void:
+    var entry_cell: Button = cells[index]
     motion.pop(entry_cell)
-    var crossing: Dictionary = Rules.intersecting(level, selected)
+    var crossing: Dictionary = Rules.intersecting(level, index)
     if not Rules.run_possible(crossing["across"], state["entries"]) \
             or not Rules.run_possible(crossing["down"], state["entries"]):
         motion.shake(entry_cell)
@@ -531,12 +526,43 @@ func _react_to_entry(runs_before: Array, was_solved: bool) -> void:
             motion.sweep(_cells_of(level["runs"][run_index]["cells"]), ACCENT)
 
 
+## Hint: the first press points at a wrong digit or at the square and run to look at;
+## the second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var solution: Array = Hints.solution_grid(level, Factory.reference_answer(index))
+    var hint: Dictionary = Hints.hint_for_board(level, state["entries"], solution)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", INK)
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", INK)
+
+
 func _undo() -> void:
     var before: Array = state["entries"].duplicate()
     var previous: Array = UndoStack.pop(history)
     if previous.is_empty():
         return
     state["entries"] = previous
+    HintLog.reset_pending()
     _save()
     var changed: int = _first_changed_open(before, previous)
     if changed >= 0:
@@ -547,8 +573,9 @@ func _undo() -> void:
         _refresh()
 
 
-## Restart keeps the undo history so the cleared digits can be brought back.
+## Restart is undoable: the cleared digits go onto the undo history first.
 func _restart() -> void:
+    HintLog.reset_pending()
     if not _has_digits():
         motion.stagger_in(cells)
         return
@@ -557,7 +584,7 @@ func _restart() -> void:
     _save()
     _refresh()
     motion.stagger_in(cells)
-    feedback.text = "Board cleared. Undo brings your digits back."
+    feedback.text = tr("Board cleared. Undo brings your digits back.")
     feedback.add_theme_color_override("font_color", INK_MUTED)
 
 
@@ -575,20 +602,8 @@ func _first_changed_open(before: Array, after: Array) -> int:
     return -1
 
 
-## Moves the selection to the suggested square and explains why. Never edits entries or history.
-func _hint() -> void:
-    var step: Dictionary = Hints.next_step(level, state["entries"])
-    var cell: int = int(step["cell"])
-    if cell >= 0 and Rules.open_cell(level, cell):
-        selected = cell
-        _refresh()
-        motion.press(cells[selected])
-    feedback.text = str(step["text"])
-    feedback.add_theme_color_override("font_color", INK)
-
-
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -596,16 +611,71 @@ func _previous() -> void:
 
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
     _load_level(1)
 
 
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    daily_index = Daily.index_for(Daily.today(), Factory.COUNT)
+    state = state.duplicate(true)
+    Progress.set_level(state, daily_index)
+    _resume_saved_daily()
+    _load_level(0)
+    DailyBoard.save(Daily.today(), true, state)
+
+
+## Uses today's saved entries when they are for this same board and pass the game's own
+## save check. Otherwise the board stays fresh. The journey's unlocked count is kept.
+func _resume_saved_daily() -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty() or int(saved.get("level", -1)) != daily_index:
+        return
+    var candidate: Dictionary = {
+        "version": Progress.VERSION,
+        "level": daily_index,
+        "unlocked": int(state["unlocked"]),
+        "entries": saved.get("entries", null)
+    }
+    var checked: Dictionary = Progress.validated(candidate)
+    if int(checked["level"]) == daily_index:
+        state["entries"] = checked["entries"]
+
+
+func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
+    state = journey_state
+    journey_state = {}
+    daily_index = -1
+    _load_level(0)
+
+
 func _format_candidates(options: Array) -> String:
     if options.is_empty():
-        return "none"
+        return tr("none")
     var parts: PackedStringArray = []
     for value in options:
         parts.append(str(value))
@@ -625,8 +695,15 @@ func _conflict_maps() -> Array:
 
 
 func _refresh() -> void:
-    heading.text = "%s\n%s  •  board %d of %d" % [
-        Chapters.heading(int(state["level"])), level["name"], int(state["level"]) + 1, Factory.COUNT]
+    if _in_daily():
+        heading.text = tr("TODAY'S BOARD  •  %s") % level["name"]
+    else:
+        heading.text = tr("BOARD %d OF %d  •  %s") % [
+            int(state["level"]) + 1, Factory.COUNT, level["name"]]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    _refresh_badges()
+    _refresh_daily()
     var peers: Dictionary = _peer_indices()
     var hits: Array = _conflict_maps()
     var cell_conflicts: Dictionary = hits[0]
@@ -645,12 +722,12 @@ func _refresh() -> void:
             if number > 0:
                 filled += 1
             item.text = str(number) if number > 0 else ""
-            item.add_theme_font_size_override("font_size", _text_px("cell"))
-            item.accessibility_name = "Row %d, column %d, %s%s" % [
-                int(index / board_size) + 1, index % board_size + 1,
-                ("digit %d" % number if number > 0 else "empty"),
-                ", in a conflicting run" if cell_conflicts.has(index) else ""]
-            item.accessibility_description = "Select this cell; the two crossing clues appear beneath the grid."
+            item.add_theme_font_size_override("font_size", 24)
+            var digit_text: String = (tr("digit %d") % number) if number > 0 else tr("empty")
+            item.accessibility_name = tr("Row %d, column %d, %s") % [
+                int(index / board_size) + 1, index % board_size + 1, digit_text] \
+                + (tr(", in a conflicting run") if cell_conflicts.has(index) else "")
+            item.accessibility_description = tr("Select this cell; the two crossing clues appear beneath the grid.")
         else:
             var sums: Dictionary = _clue_description(index)
             var across_hit: bool = sum_conflicts.has("%d:A" % index)
@@ -661,49 +738,73 @@ func _refresh() -> void:
             if sums["A"] > 0:
                 mark.append("→%d%s" % [sums["A"], "!" if across_hit else ""])
             item.text = "\n".join(mark)
-            item.add_theme_font_size_override("font_size", _text_px("clue"))
-            item.accessibility_name = "Clue row %d, col %d: down %d, across %d%s" % [
-                int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"],
-                ", conflict" if (across_hit or down_hit) else ""]
+            item.add_theme_font_size_override("font_size", 16)
+            item.accessibility_name = tr("Clue row %d, col %d: down %d, across %d") % [
+                int(index / board_size) + 1, index % board_size + 1, sums["D"], sums["A"]] \
+                + (tr(", conflict") if (across_hit or down_hit) else "")
 
-    progress_label.text = "%d of %d digits placed" % [filled, total]
+    progress_label.text = tr("%d of %d digits placed") % [filled, total]
     undo_button.disabled = history.is_empty()
-    prev_button.disabled = int(state["level"]) == 0
-    next_button.disabled = not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
 
     if selected >= 0:
         var info: Dictionary = Rules.candidates(level, state["entries"], selected)
         var crossing: Dictionary = Rules.intersecting(level, selected)
-        inspector_title.text = "Compass  •  row %d, column %d" % [
+        inspector_title.text = tr("Compass  •  row %d, column %d") % [
             int(selected / board_size) + 1, selected % board_size + 1]
-        inspector_across.text = "→ Across %d: possible %s" % [
+        inspector_across.text = tr("→ Across %d: possible %s") % [
             crossing["across"]["target"], _format_candidates(info["across"])]
-        inspector_down.text = "↓ Down %d: possible %s" % [
+        inspector_down.text = tr("↓ Down %d: possible %s") % [
             crossing["down"]["target"], _format_candidates(info["down"])]
-        inspector_both.text = "Both sums allow: %s" % _format_candidates(info["both"])
+        inspector_both.text = tr("Both sums allow: %s") % _format_candidates(info["both"])
 
-    if Rules.complete(level, state["entries"]):
-        feedback.text = solved_note if not solved_note.is_empty() else "✓ All crossing sums agree. You solved this puzzle!"
+    var solved: bool = Rules.complete(level, state["entries"])
+    hint_button.disabled = solved
+    if solved:
+        feedback.text = tr("All crossing sums agree. You solved this puzzle!")
+        feedback.text += " " + HintLog.solved_note(_level_key())
+        if solve_note != "":
+            feedback.text += " " + solve_note
         feedback.add_theme_color_override("font_color", SUCCESS)
     else:
         feedback.text = Rules.status(level, state["entries"])
         feedback.add_theme_color_override("font_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
 
 
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = tr(caption)
+    daily_label.text = Daily.status_text(Daily.today())
+
+
 func _save() -> void:
-    if not Progress.save(state):
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Kakuro Compass progress could not be saved.")
+    if _in_daily():
+        # Today's board is kept apart from the journey save, so it survives an app restart.
+        DailyBoard.save(Daily.today(), true, state)
 
 
 func _share() -> void:
-    var message: String = "Kakuro Compass: solve crossing sums on board %d!" % (int(state["level"]) + 1)
+    var message: String = tr("Kakuro Compass: solve crossing sums on board %d!") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared. Clipboard access depends on browser permissions."
-    feedback.add_theme_color_override("font_color", INK_MUTED)
+    feedback.text = tr("Challenge text prepared. Clipboard access depends on browser permissions.")
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -715,3 +816,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
     elif event.keycode in [KEY_BACKSPACE, KEY_DELETE]:
         _enter(0)
         get_viewport().set_input_as_handled()
+
+
+## Board content on screen that is not UI text: the current board name.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]

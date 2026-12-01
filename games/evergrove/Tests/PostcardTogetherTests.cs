@@ -63,7 +63,7 @@ internal static class PostcardTogetherTests
         WorldModel fresh = WorldModel.New(PlayMode.Living);
         string freshCard = GardenPostcard.Build(fresh, Stream);
         Expect(!freshCard.Contains("Solved together"), "fresh postcard has no together line");
-        Expect(freshCard.EndsWith("  " + Stream + "\n"), "fresh postcard ends at the stream line");
+        Expect(freshCard.EndsWith("  " + Stream + "\n\U0001F338 Spring in the garden\n"), "fresh postcard ends at the season line after the stream line");
 
         // One grown thing solved and marked: one name, the real item name.
         WorldModel one = Grown(1);

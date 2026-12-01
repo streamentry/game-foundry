@@ -31,6 +31,7 @@ paper and moves the accent and ink toward those icon hues.
 | `focus` | `#4A1E14` | 3 px focus ring on every control (high contrast on all surfaces) |
 | `selected` | `#C4E3DD` | Selected empty cell background (also carries a 3 px ink outline) |
 | cage tints | `#EEDCD3` `#F5E9D2` `#E0E8D7` `#E3E4EE` `#F1DFE7` `#E6E2D9` | Cage group backgrounds, cycled by cage serial |
+| `fixed` | `#E8D2BE` | Given (fixed) cell background |
 
 **WCAG 2.2 contrast ratios (computed):**
 - `ink` on `surface` 14.12:1; `ink` on `bg` 13.03:1; `ink` on `surface_alt` 11.35:1 (all ≥ 4.5:1)
@@ -86,11 +87,20 @@ Text scales with the system setting; do not shrink critical type to fit.
 ## 6. States
 
 - **Idle:** empty cell `surface`; tinted cage background shows membership.
+- **Cage edge:** a square whose neighbour is in another cage, or that sits on the board edge,
+  has a 3 px border; squares inside one cage have 1 px. Cell borders use `ink_muted`, so cage
+  groups read by shape as well as by tint and by the target label on the first square.
+  Selected squares take a 3 px `ink` outline on all four sides.
 - **Selected:** `selected` fill, 3 px `ink` outline, keypad enabled.
-- **Related / peer highlight:** the other cells of the selected cell's cage share a 1 px
-  `ink_muted` inner outline (no fill change, so cage tint still reads).
-- **Conflict:** the new entry that repeats a row or column value, or breaks a cage total, shows
-  the `error` status line; the entered cell shakes once (only when the conflict is new).
+- **Related / peer highlight:** the other squares of the selected square's cage draw their
+  borders in full `ink` instead of `ink_muted` (edge widths and fill unchanged, so cage tint and
+  cage shape still read). Spoken descriptions add ", in the selected cage" and, when the cage
+  clue is satisfied, ", met".
+- **Clash:** a square holding a number that repeats in its row or column, or sits in a cage that
+  cannot meet its clue, gets a 3 px `error` border on all sides and ", clashes" in its spoken
+  name; the status line names the first problem (for example "Two 3s in row 2.").
+- **Conflict:** the new entry that creates a clash shows the `error` status line; the entered
+  cell shakes once (only when the conflict is new).
 - **Completed cage:** the cage seal sweep (see §7); the status line names it.
 - **Solved:** the status line reads "A complete little mosaic!"; all cells sweep and a restrained
   ember tile burst plays from the board center.
@@ -122,7 +132,7 @@ cages, so it fires once per cage, not on every tap.
 
 ## 9. Haptics, accessibility, icon & screenshots
 
-- **Haptics:** none shipped. Intent: none unless a later playtest shows value.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none by default.
 - **Accessibility checklist:** 48 px targets; cell accessible names give row, column and digit
   or "empty"; cage accessible descriptions give target and operator; focus ring on every
@@ -144,3 +154,139 @@ cages, so it fires once per cage, not on every tap.
 6. Cage seal fires once per newly satisfied cage, never on unchanged cages.
 7. Level change slides the board and the new board's cells stagger; undo/erase do not slide.
 8. Real-phone and 200% text checks are still pending and must be recorded before release.
+
+## Sound and haptics
+
+- **Voice:** wooden marimba in F major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Cage Hearth gives adults who like a quiet arithmetic puzzle 130 fair 4×4 boards, each with one answer, no timer and no score, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: a 4×4 grid of coloured cages, each with a clue such as 6× or 2÷
+        |
+        v
+decide: which number fits this square, given its row, its column and its cage?
+        |
+        v
+act: tap a square, then 1–4 or Erase; or Hint (press twice), Undo, Restart
+        |
+        v
+feedback: a repeated number or impossible cage total shows a red sentence and shakes
+          the square; a cage whose clue is met gets a warm seal sweep; the status line
+          says what is true now
+        |
+        v
+solve: every row, column and cage agrees  --> "A complete little mosaic!" and celebration
+        |
+        v
+next: Next puzzle (journey), or Today's board (the shared board for the date)
+```
+
+## Level plan
+
+130 authored boards, read from `scripts/level_factory.gd` (cage layouts and clues only; the reference solutions are checked by `tests/test_levels.gd`). The file is generated by `tools/levelgen/cage-hearth.py` (fixed seed), which also sets the order. Every board is 4×4. Board size stays at 4×4: `rules.gd` fixes 16 cells, a 4-wide index and cages of one to three squares, so a 5×5 board would need a rules rewrite and a 44 pt cell check (see "Ideas not used" below).
+
+**Ideas.** An idea is a rule or clue type a board can add. Each board's tags are computed from its data by `board_ideas()` in the generator and `ideas_in()` in `scripts/level_plan.gd` (names in `IDEA_NAMES`). Twelve ideas:
+
+| Board | Idea | Meaning |
+| --- | --- | --- |
+| 1 | `add` | a two-square + cage (any sum) |
+| 12 | `eq` | a single square with a fixed digit (=) |
+| 23 | `mul` | a two-square × cage |
+| 34 | `sub` | a two-square − cage |
+| 45 | `div` | a two-square ÷ cage |
+| 56 | `tri_add` | a three-square + cage |
+| 67 | `tri_mul` | a three-square × cage |
+| 78 | `bigprod` | a × clue of 12 or more |
+| 89 | `big_diff` | a − clue of 2 or more |
+| 100 | `bigquot` | a ÷ clue of 3 or more |
+| 111 | `sparse` | six or fewer cages (bigger groups) |
+| 122 | `crowded` | eleven or more cages (smaller groups) |
+
+Board 1 has one tag (`add`) and is the easiest board by score. Each later board adds at most one tag not seen earlier (checked by `tests/test_level_plan.gd`). The gap between introductions is 11 boards, and the last idea arrives at board 122, which is at or after 130 − 12 = 118.
+
+- **Introduce → test → combine:** each new idea appears on its introduction board and on each of the next three boards, except `crowded` (122): no board after it is crowded, so its test stage is missing. Combining with earlier ideas is not measured by the test.
+- **Ideas not used:** a separate "cage with a unique combination" idea. Almost every two-square + (except sum 5), × , − and ÷ clue fixes its digits, and no sum-only board with all sums 6 or less is unique, so a unique-clue cage cannot be taught apart from the clue types above. Cages of four squares and 5×5 boards are not supported by `rules.gd`.
+- **Same board under symmetry:** none. The clue layouts are distinct under the eight grid symmetries (`tests/test_level_symmetry.gd`, 130 distinct keys). Solutions may repeat: there are fewer 4×4 Latin squares than boards needed under the symmetries.
+
+**Difficulty score (solver effort).** A row-major backtracking search fills cells 0–15 in order, trying values 1–4. A value is legal when it repeats nothing in its row or column and, if it completes a cage, that cage holds. Each legal placement counts one node. The search runs over the whole board with no early stop. The score is the node count. `difficulty()` in the generator and `tests/test_breathers.gd` compute the same count.
+
+**Deduction path (G3).** `scripts/deduce.gd` solves a board without guessing: candidates 1–4 per square, removing digits already in the row or column and digits the square's cage could not use with its other squares' candidates, then placing one naked single or hidden single (row or column) at a time. `tests/test_deduce.gd` checks that every placed digit matches the reference solution. On 2026-11-30, **120 of 130** boards solve this way; boards 35, 56, 77, 92, 101, 109, 112, 115, 119 and 126 stall and need a stronger step (for example a pair, or a cage combination across two lines). They are still unique by the brute-force check. The test fails if fewer than 120 solve.
+
+**Breathers.** Boards 9, 18, 27, …, 126 (14 of them, one per 9 boards). Each one scores below the mean of the four boards before it and below the board after it, and sits in its window (9k − 1 to 9k + 1). Checked by `tests/test_breathers.gd`, which also requires board 1 to be among the three easiest.
+
+| Breather | Score | Mean of previous four | Next board |
+| --- | --- | --- | --- |
+| 9 | 52 | 55.8 | 59 |
+| 18 | 65 | 71.0 | 75 |
+| 27 | 77 | 84.0 | 87 |
+| 36 | 88 | 95.0 | 107 |
+| 45 | 108 | 117.0 | 111 |
+| 54 | 105 | 127.8 | 135 |
+| 63 | 126 | 136.5 | 142 |
+| 72 | 139 | 151.0 | 155 |
+| 81 | 150 | 163.5 | 169 |
+| 90 | 163 | 176.8 | 182 |
+| 99 | 175 | 190.0 | 195 |
+| 108 | 187 | 203.5 | 209 |
+| 117 | 200 | 217.0 | 222 |
+| 126 | 209 | 227.5 | 236 |
+
+Board 1 (Kindling Row) scores 47, the lowest of the 130; the sum-only boards cannot score lower in this pool. Boards 2–11 are sum-only too, so the first breather (9) is set just under their mean. The target for a breather is 0.92 times the mean of the four boards before it, and the ramp for other boards runs from 48 to 240 across the 130 boards.
+
+**Names.** 130 names, all distinct (checked by the generator). Six authored boards (First Ember, Warm Numbers, The Little Fire, Evening Cages, Brick Mosaic, Hearthlight) are in the candidate pool. Only Evening Cages (board 123) was chosen; the rest did not fit the idea schedule and are not in the game file.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. The minutes per board depend on the cage count.
+
+| Cages per board | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 11 or more | 1 | 6 | 6 min |
+| 8–10 | 88 | 5 | 440 min |
+| 6–7 | 41 | 4 | 164 min |
+| **Total** | **130** | | **610 min ≈ 10.2 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. The runway meets it at about 610 minutes, so 130 boards last about 41 days at 15 minutes a day. Today's board draws from the same 130, so it adds no new content.
+
+### Content pipeline (L8)
+
+`python3 tools/levelgen/cage-hearth.py --fresh SEED [--count N] [--out PATH]` (default N = 20) makes N new puzzles from SEED with the same builder and checks as the shipped set: exactly one Latin-square solution, every cage satisfied by the reference solution, valid cage topology, and no clue layout equal to a shipped one under the eight symmetries. It never writes into `games/`; `--out` writes JSON only to the path given. Its last line is `FRESH cage-hearth seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, and it exits 0 only when made == verified == N. Example: `--fresh 424242` gave `made=20 verified=20 shipped_duplicates=0` in 0.4 s. Fresh puzzles skip the idea schedule and breathers. The 129 names in the generator are all used by shipped puzzles, so fresh puzzles reuse them, and an adopted puzzle must be renamed if it clashes. No new hand-written content is needed. Running without `--fresh` still writes the same `level_factory.gd`, byte for byte.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint on the same board. The first press changes nothing: a wrong number is pointed out first; otherwise the empty square with the fewest numbers still allowed by its row, column and cage is chosen, and its cage is named ("Look at the cage marked 6× in the top row…"). The second press fills that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key (`_level_key()`); daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 130)`. `_enter_daily` copies the journey state and plays the daily board in that copy. Previous and Next are disabled while it is open, `_save` writes only the journey copy, and **Back to my boards** (`_leave_daily`) restores the journey board with its unlocked boards unchanged. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; `_set_entry` resets `unlocked` to the journey value, so a daily board never unlocks journey boards. The streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 130)` once per journey board, and a new milestone line is added to the solve message. The line under the heading (`badge_label`) shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 130 boards (Every Board). Daily solves do not count toward badges.
+- **Undo and Restart (G4):** each undo step stores the squares and the selected square, so Undo brings both back. Restart is one undoable step (a board that is already empty adds no step); changing board or opening Today's board starts a fresh history. Undo does not restore the unlocked count, the streak or a badge: undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` runs 1,000 seeded moves with Restart mixed in (about 1 in 15) and compares state, undo depth and selection after every undo; it starts each board with at most 14 correct squares, so no move completes a board.
+- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` calls `_on_solved()` on the move that completes the board; the solved branch of `_refresh()` shows it. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

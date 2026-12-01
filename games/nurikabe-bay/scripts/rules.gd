@@ -137,11 +137,27 @@ static func complete(level: Dictionary, entries: Array) -> bool:
         found += 1
     return found == known.size()
 
+const STATUS_TEXT := {
+    "solved": "One connected sea, correctly sized islands. Solved!",
+    "block": "A 2×2 sea square is not allowed.",
+    "touching": "Two numbered islands are touching. Keep them separate.",
+    "too_big": "An island has more cells than its number.",
+    "open": "Mark sea or island. Every island has one number; sea must connect.",
+}
+
+## Shown text for a status code, translated through the string table.
+static func status_text(code: String) -> String:
+    return str(TranslationServer.translate(STATUS_TEXT.get(code, STATUS_TEXT["open"])))
+
 static func status(level: Dictionary, entries: Array) -> String:
+    return status_text(status_code(level, entries))
+
+## Language-free status: "solved", "block", "touching", "too_big" or "open".
+static func status_code(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "One connected sea, correctly sized islands. Solved!"
+        return "solved"
     if _all_sea_block(entries):
-        return "A 2×2 sea square is not allowed."
+        return "block"
     var known: Dictionary = clues_by_cell(level)
     var seen: Dictionary = {}
     for id in range(entries.size()):
@@ -155,10 +171,10 @@ static func status(level: Dictionary, entries: Array) -> String:
                 clues_here += 1
                 size_limit = int(known[cell])
         if clues_here > 1:
-            return "Two numbered islands are touching. Keep them separate."
+            return "touching"
         if land.size() > size_limit:
-            return "An island has more cells than its number."
-    return "Mark sea or island. Every island has one number; sea must connect."
+            return "too_big"
+    return "open"
 
 ## Exact solution counter: row-major backtracking with pruning. Each pruning
 ## rule only discards partial boards that can never be completed, so the count

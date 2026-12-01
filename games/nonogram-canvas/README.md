@@ -6,7 +6,7 @@
 
 Fill a 5×5 or 6×6 image using exact row/column runs separated by at least one empty cell.
 
-**Interaction:** Tap a cell filled → crossed empty → unknown. All row/column clue lines stay visible (10 on 5×5, 12 on 6×6). **Content:** 60 original hand-drawn pixel pictures (25 at 5×5, 35 at 6×6) with uniquely determined row and column clues. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap a cell filled → crossed empty → unknown. All row/column clue lines stay visible (10 on 5×5, 12 on 6×6). **Content:** 130 original hand-drawn pixel pictures (60 at 5×5, 70 at 6×6) with uniquely determined row and column clues. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

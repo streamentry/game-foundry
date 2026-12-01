@@ -16,7 +16,8 @@ from catalog import ROOT, games
 OUT = ROOT / "sites" / "puzzles" / "public"
 PUBLISHER = "CLOUDJET SOLUTIONS PTE. LTD."
 EMAIL = "hi@mosselora.com"
-UPDATED = "28 November 2026"
+UPDATED = "30 November 2026"
+PROGRESS_NOTE = "Progress is saved on your device only. Deleting the app removes it; there is no cloud backup."
 
 CSS = """
 :root{--paper:#f7f3ea;--ink:#1d2430;--muted:#5b6472;--line:#ddd5c4;--accent:#2d5b8a;
@@ -46,14 +47,14 @@ def page(title: str, body: str, depth: int) -> str:
 def privacy() -> str:
     return page("Privacy policy — Streamentry Puzzles", f"""
 <p class="eyebrow">Streamentry Puzzles</p><h1>Privacy policy</h1>
-<p>Last updated {UPDATED}. This policy covers every puzzle game listed on <a href="../">this site</a>,
+<p>Last updated {UPDATED}. This policy covers every game listed on <a href="../">this site</a>,
 published by {PUBLISHER} on the App Store and Google Play.</p>
 <h2>What we collect</h2><p>Nothing. The games play fully offline. They contain no advertising,
 analytics, crash-reporting or tracking software, no account or sign-in, and they do not request
 internet access. We do not collect, store, sell or share any personal data.</p>
-<h2>Data kept on your device</h2><p>Each game saves your puzzle progress and settings in its own
+<h2>Data kept on your device</h2><p>Games that keep your progress or settings save them in their own
 private storage on your device so you can continue where you left off. That file never leaves your
-device. Deleting the app deletes it.</p>
+device. Deleting the app deletes it. Some games keep nothing between launches.</p>
 <h2>Children</h2><p>The games are made for adults and are suitable for all ages. Because no data
 is collected, no data from children is collected.</p>
 <h2>Contact</h2><p>Questions about privacy: <a href="mailto:{EMAIL}">{EMAIL}</a>.
@@ -68,8 +69,7 @@ def support(game) -> str:
 <p class="eyebrow">Support</p><h1>{html.escape(game.name)}</h1>{desc}
 <h2>Get help</h2><p>Email <a href="mailto:{EMAIL}?subject={html.escape(game.name)}">{EMAIL}</a> with your
 device model and what happened. We read every message.</p>
-<h2>Your progress</h2><p>Progress is saved on your device only. Deleting the app removes it;
-there is no cloud backup.</p>""", 1)
+<h2>Your progress</h2><p>{html.escape(meta.get("support_progress_note", PROGRESS_NOTE))}</p>""", 1)
 
 
 def index(all_games) -> str:

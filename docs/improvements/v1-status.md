@@ -306,3 +306,36 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 
 - Every base water puzzle opens with at least two legal first moves (measured on all 12 base boards: 7 or 14 turnable tiles each, none fewer than two). A regression guard for future boards; not a new player feature. Tests: `FirstMoveChoiceTests`. Tour and device: not run.
 - Hand-off and turn lines (`TakeTurns`: table caption, spoken turn, back-to-turn, hint, solved-together) never use ranking or pressure words, checked for 1 to 5 seats in English. Tests: `HandOffWordsTests`. Tour and device: not run.
+
+## Vision run 20261130-1201 (outside the v1 checklist)
+
+- Every shipped base water puzzle (12 boards) is fingerprinted by a fixed 64-bit FNV-1a hash over its name, layout, opening, stored solution, anchor and environmental rule, so an update cannot silently change a puzzle a saved garden references. A durability guard; no visible change. Tests: `ShippedBoardPinTests`. Tour and device: not run.
+
+## Vision run 20261130-1601 (outside the v1 checklist)
+
+- The focused hint says why: in English, the spoken second-stage clue adds "It can only face one way: any other turn spills water off the edge." or "…can't join its neighbours." (`HintReason`), and "It joins the water already running." only for a tile touching wet water. On all 45 boards every hinted tile gets a true edge or neighbour reason. Tests: `HintReasonTests`. VoiceOver/TalkBack: not run.
+- With gentle motion off, a solved board keeps the stream the player made as a still shade deepening from spring to outlet (`StillBloom`, max 35% mix; lightest-to-deepest luminance 0.88→0.80). Tests: `StillBloomTests`. On-screen look: not checked.
+- A saved step-1 or step-2 hint restores and finishes on its stored tile, never a recomputed one. Tests: `HintCarryTests`.
+- **Finding, dropped:** preferring a deducible tile for the hint changes nothing: the old pick already is one in all 45 openings, 1,814 one-tile-off states and 466 hint-walk steps, because local deduction alone fixes every non-anchored tile on every board (272 by the edge, 268 by neighbours). The hint cannot teach a deeper step because the boards hold none.
+- **Finding:** take-turns exists only in the tree puzzles; the water board has no table. Needs a spec, not a 20-minute change.
+
+## Vision run 20261130-2001 (outside the v1 checklist)
+
+- **Finding:** all 276 distinct 4×4 single-stream layouts have exactly one solution and are solved by neighbour deduction alone. None needs a one-tile trial, so depth can't come from more 4×4 stream boards (`StreamCensus`, not wired). Tests: `StreamCensusTests`.
+- Every village choice opens a different next board: 33 pairs over 11 chapters, all differing in starting turns. **Finding, not fixed:** catalog index 3, ShadeTree vs Flowers, is the same puzzle (same layout and protected cell) with a different shuffle. Tests: `ChoiceChangesBoardTests`.
+- Everyone at the take-turns table gets a first move: starts stay within one per seat across 200 seeded sessions with 2,113 resizes, and the next starter is kept whenever their seat remains. Tests: `TableFairnessTests`.
+- Pipe, hint-ring and axle inks stay ≥ 3:1 on the still shade at every mix weight under all four colour-vision simulations (lowest about 3.45:1, SolvedPipe, protanopia). Tests: `StillShadeInkTests`. On-screen look: not checked.
+- The fullest reachable garden exports to 12,865 bytes (1.23% of the 1 MiB cap), imports with the same summary and re-exports byte for byte. Tests: `FullGardenFileTests`. Restore on device: not run.
+
+## Vision run 20261201-0001 (outside the v1 checklist)
+
+- **Finding:** all 4,324 distinct 5×5 single-stream layouts have exactly one solution and are solved by neighbour deduction alone, as at 4×4, so bigger single streams won't add reasoning depth (`StreamCensus5`, not wired; reproduces the 4×4 census exactly). Tests: `StreamCensus5Tests`.
+- The text postcard says what was made in words after the emoji ("1 tree planted · 1 thing built · 2 flower patches sown"; no line before the first choice). English only. Tests: `PostcardWordsTests`. Share sheet and device: not run.
+- Every take-turns line (69 distinct, 1–5 players) reads aloud for a seven-year-old: ≤ 12 words a sentence, ≤ 8 letters a word (seat colours excepted), no digits, no exclamation marks. No wording changed. Tests: `TableReadAloudTests`.
+- A living garden's postcard names its season by progress ("🍂 Autumn in the garden"; Puzzle Only has none). Tests: `PostcardSeasonTests`. Share sheet and device: not run.
+- A garden file curled by a chat app still restores: on a Malformed or ChecksumMismatch failure, `TryImport` retries with quotes, line endings and invisible characters repaired, and the checksum still has to match. A leading non-breaking space now restores. Tests: `PastedGardenFileTests`, `GardenTransferTests`. Real messaging apps: not measured.
+- The difficulty chooser says what it changes: "Leaves" (logic kinds), "Size" (size grows at every level), otherwise "Level". Only water changes, to "Level", since its levels 2 and 3 are both 4×4. Tests: `SizeStepTests`. Unity editor and device: not run.
+- Each level button's long-press caption now starts with the chooser's own word ("Size 2. Tap to choose it.") instead of "Leaves" for every kind. Tests: `ChooserWordsTests`. Screen reader and device: not run.
+- The first take-turns seat is "leaf" instead of "sage", so every seat name is an everyday word. The read-aloud guard no longer exempts seat names. Tests: `SeatNameTests`, `TableReadAloudTests`. No child has heard it.
+- Chooser colours checked for every eye: the lowest pair is the EarthInk numeral on QuietAction under deuteranopia, at 4.74:1 (minimum 4.5). No colour changed. Tests: `ChooserContrastTests`.
+- "This week's deeper board" checked: for every weekly kind, the weekly board measures above level 1 and not below level 2 (156 boards each). Two findings, not fixed: for a player already on level 3, the weekly board is the same tier, and Doorstep's level-2 leaves average below level 1 (1.92 vs 2.01). Tests: `DeeperBoardTests`.

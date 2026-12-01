@@ -1,10 +1,17 @@
 extends Control
 ## Hidato Walk: standalone Godot 4.7.2 player scene; no account or timer.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from DESIGN.md (palette matched to the violet and gold icon).
 const PAPER = Color("#FBF6E6")
@@ -32,14 +39,24 @@ var intro: Label
 var footnote: Label
 var cell_px: int = 71
 var heading: Label
+var chapter_label: Label
 var progress_label: Label
 var feedback: Label
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
+var hint_button: Button
 var reduce_toggle: CheckButton
 var reduced_motion: bool = false
 var motion := Motion.new()
+## The saved journey while today's board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -50,6 +67,9 @@ func _ready() -> void:
         Progress.set_level(state, link)
     _build_ui()
     _load_level()
+    # A player who closed the app while today's board was open comes back to it.
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -138,7 +158,7 @@ func _style_button(item: Button, background: Color, foreground: Color, border_wi
 func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
     var button := Button.new()
     button.text = text_value
-    button.accessibility_name = text_value
+    button.accessibility_name = tr(text_value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 17)
@@ -164,6 +184,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     scroll.add_child(margin)
@@ -180,6 +201,10 @@ func _build_ui() -> void:
     column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -202,15 +227,25 @@ func _build_ui() -> void:
     actions.add_child(_button("Erase", _enter.bind(0)))
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    var hints := _row()
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
+    hints.add_child(hint_button)
+    column.add_child(hints)
     var navigation := _row()
     prev_button = _button("Previous", _previous)
     next_button = _button("Next puzzle", _next, true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
-    reduce_toggle.accessibility_name = "Reduce motion"
+    reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
@@ -243,6 +278,7 @@ func _add_cell(index: int) -> void:
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     selected = -1
+    solve_note = ""
     history.clear()
     for child in grid.get_children():
         grid.remove_child(child)
@@ -259,8 +295,8 @@ func _load_level() -> void:
         child.queue_free()
     for digit in range(1, total + 1):
         pad.add_child(_button(str(digit), _enter.bind(digit), true))
-    intro.text = "Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number." % total
-    footnote.text = "A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance." % total
+    intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
+    footnote.text = tr("A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance.") % total
     for index in range(total):
         _add_cell(index)
 
@@ -277,24 +313,50 @@ func _select(index: int) -> void:
 func _enter(digit: int) -> void:
     if selected < 0 or int(state["entries"][selected]) == digit:
         return
+    _set_entry(selected, digit)
+
+## Every number change (tap or hint) goes through here so Undo and saving stay correct.
+func _set_entry(index: int, digit: int) -> void:
+    var was_solved: bool = Rules.complete(level, state["entries"])
     history.append(state["entries"].duplicate())
     if history.size() > 50:
         history.pop_front()
-    if not Progress.update(state, selected, digit):
+    if not Progress.update(state, index, digit):
         history.pop_back()
         return
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
-    var cell: Button = cells[selected]
+    var cell: Button = cells[index]
     motion.pop(cell)
     if Rules.complete(level, state["entries"]):
         motion.sweep(_trail_order(), TRAIL)
         motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, TRAIL])
-    elif digit > 0 and _is_conflict(Rules.status(level, state["entries"])):
+    elif digit > 0 and Rules.conflicting(level, state["entries"]):
         motion.shake(cell)
     _refresh()
 
-func _is_conflict(message: String) -> bool:
-    return message.begins_with("A number is repeated") or message.ends_with("must touch, including diagonally.")
+func _hint() -> void:
+    var index: int = int(state["level"])
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], Factory.reference_solution(index))
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            feedback.text = str(hint["reveal_text"])
+            feedback.add_theme_color_override("font_color", ACCENT)
+        (cells[cell_index] as Button).grab_focus()
+        return
+    feedback.text = str(hint["text"])
+    feedback.add_theme_color_override("font_color", ACCENT)
+    Feedback.play("tap", self)
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if action == "mistake":
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 ## Cells in path order (the cell holding 1, then 2, ... 16) for the solve sweep.
 func _trail_order() -> Array:
@@ -321,7 +383,7 @@ func _restart() -> void:
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -329,7 +391,7 @@ func _next() -> void:
     motion.slide_swap(grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -343,8 +405,14 @@ func _cage_at(id: int) -> Dictionary:
     return {}
 
 func _refresh() -> void:
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if _in_daily():
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
+    else:
+        heading.text = tr("PUZZLE %d OF %d  •  %s") % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    _refresh_badges()
+    _refresh_daily()
+    _refresh_chapter()
     var solved: bool = Rules.complete(level, state["entries"])
     var side: int = Rules.side(level)
     var total: int = side * side
@@ -363,33 +431,126 @@ func _refresh() -> void:
             background = TRAIL
             border_width = 3
         cell.text = str(digit) if digit > 0 else "·"
-        cell.accessibility_name = "Row %d, column %d, %s%s" % [
+        cell.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(id / side) + 1, id % side + 1,
-            str(digit) if digit > 0 else "empty",
-            ", given" if fixed else ""]
+            str(digit) if digit > 0 else tr("empty"),
+            tr(", given") if fixed else ""]
         _style_button(cell, background, INK, border_width)
-    progress_label.text = "%d of %d squares filled" % [filled, total]
+    progress_label.text = tr("%d of %d squares filled") % [filled, total]
     var message: String = Rules.status(level, state["entries"])
+    if solved and HintLog.used(_level_key()) > 0:
+        message += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        message += " " + solve_note
     feedback.text = message
     var message_color: Color = INK
     if solved:
         message_color = SUCCESS
-    elif _is_conflict(message):
+    elif Rules.conflicting(level, state["entries"]):
         message_color = ERROR
     feedback.add_theme_color_override("font_color", message_color)
     undo_button.disabled = history.is_empty()
-    prev_button.disabled = int(state["level"]) == 0
-    next_button.disabled = not Progress.can_advance(state)
+    hint_button.disabled = solved
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        var notes: PackedStringArray = []
+        var milestone: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if milestone != "":
+            notes.append(milestone)
+        var number: int = int(state["level"]) + 1
+        if Chapters.is_last_in_chapter(number, Factory.COUNT):
+            notes.append(str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(number))
+        solve_note = " ".join(notes)
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = state.duplicate(true)
+    Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
+    _restore_daily()
+    _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
+    state = journey_state
+    journey_state = {}
+    _load_level()
+
+## Resumes today's board saved earlier the same day, if it passes the same validation as
+## the journey save and is for this board. Only its entries are used; unlocked stays.
+func _restore_daily() -> void:
+    var raw: Dictionary = DailyBoard.state_for(Daily.today())
+    if raw.is_empty():
+        return
+    var saved: Dictionary = Progress.validated(raw)
+    if int(saved["level"]) == int(state["level"]):
+        state["entries"] = saved["entries"]
+
+func _refresh_chapter() -> void:
+    if _in_daily():
+        chapter_label.text = ""
+        chapter_label.visible = false
+    else:
+        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+        chapter_label.visible = true
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = tr(caption)
+    daily_label.text = Daily.status_text(Daily.today())
 
 func _save() -> void:
-    if not Progress.save(state):
+    # Today's board keeps its own copy (G7); the journey save is only written from the journey copy.
+    if _in_daily():
+        DailyBoard.save(Daily.today(), true, state)
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning("Hidato Walk could not save locally.")
 
 func _share() -> void:
-    var message: String = "Hidato Walk: can you solve puzzle %d?" % (int(state["level"]) + 1)
+    var message: String = tr("Hidato Walk: can you solve puzzle %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    feedback.text = "Challenge text prepared where browser clipboard access is allowed."
+    feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")
+
+## Board content on screen that is not UI text: the current board name.
+func localization_exempt() -> Array:
+    var board_name: String = str(level.get("name", ""))
+    return [] if board_name == "" else [board_name]

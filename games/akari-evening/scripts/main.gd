@@ -1,10 +1,17 @@
 extends Control
 ## Akari Evening: an original, touch-first Light Up puzzle. Pure rules live in rules.gd.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
+const Hints=preload("res://scripts/hints.gd")
+const HintLog=preload("res://scripts/hint_log.gd")
+const Daily=preload("res://scripts/daily.gd")
+const Milestones=preload("res://scripts/milestones.gd")
+const DailyBoard=preload("res://scripts/daily_board.gd")
+const Chapters=preload("res://scripts/chapters.gd")
 ## Usable width on a 375-pt phone minus the 16-pt side gutters. At 7x7 this keeps cells >= 44 px.
 const BOARD_WIDTH:float=343.0
 const TITLE:String="Akari Evening"
@@ -25,11 +32,21 @@ const DISABLED_BG:Color=Color("#E4DCC7")
 const HISTORY_LIMIT:int=60
 
 var state:Dictionary={}
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state:Dictionary={}
+var daily_index:int=-1
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note:String=""
 var level:Dictionary={}
 var history:Array=[]
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
+var chapter_label:Label
+var badge_label:Label
+var daily_button:Button
+var daily_label:Label
 var status_label:Label
 var progress_label:Label
 var next_button:Button
@@ -41,12 +58,14 @@ var reduce_check:CheckButton
 var hint_cell:int=-1
 var hint_text:String=""
 var motion:=Motion.new()
+var solution:Array=[]
 
 func _ready()->void:
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):_toggle_daily()
 
 func _load_reduced_motion()->bool:
     if not FileAccess.file_exists(SETTINGS_PATH):return false
@@ -133,6 +152,7 @@ func _build_ui()->void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
     var margin:=MarginContainer.new()
     scroll.add_child(margin)
@@ -147,6 +167,10 @@ func _build_ui()->void:
     column.add_child(_label("Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.",16))
     heading=_label("",16)
     column.add_child(heading)
+    chapter_label=_label("",16,INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label=_label("",16,INK_MUTED)
+    column.add_child(badge_label)
     var center:=CenterContainer.new()
     column.add_child(center)
     grid=GridContainer.new()
@@ -170,9 +194,10 @@ func _build_ui()->void:
     var actions:=_row()
     undo_button=_button("Undo",_undo)
     actions.add_child(undo_button)
-    hint_button=_button("Hint",_show_hint)
-    actions.add_child(hint_button)
     actions.add_child(_button("Restart",_restart))
+    hint_button=_button("Hint",_hint)
+    hint_button.accessibility_description="First press shows where to look. Press again to make that one step."
+    actions.add_child(hint_button)
     column.add_child(actions)
     var nav:=_row()
     prev_button=_button("Previous",_previous)
@@ -180,11 +205,19 @@ func _build_ui()->void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button=_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description="Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label=_label("",16,INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
+    solution=Rules.lamps(Factory.reference_solution(int(state["level"])))
+    solve_note=""
+    HintLog.reset_pending()
     history.clear()
     _clear_hint()
     for old in grid.get_children():
@@ -223,17 +256,26 @@ func _push_history(snapshot:Array)->void:
 
 func _tap(index:int)->void:
     if Rules.wall_map(level).has(index):return
-    _clear_hint()
     var cell:Button=cells[index]
     motion.press(cell)
+    if not _set_entry(index,(int(state["entries"][index])+1)%3):
+        motion.shake(cell)
+
+## One undoable board change, shared by taps and hints. Returns false if refused.
+func _set_entry(index:int,next:int)->bool:
+    _clear_hint()
+    var cell:Button=cells[index]
     _push_history(state["entries"].duplicate())
     var was_complete:bool=Rules.complete(level,state["entries"])
     var lit_before:Array=_lit_cells()
-    var next:int=(int(state["entries"][index])+1)%3
-    if not Progress.update(state,index,next):
+    var success:bool=Progress.update(state,index,next)
+    if not success:
         history.pop_back()
-        motion.shake(cell)
-        return
+        return false
+    if _in_daily():
+        state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if not was_complete and Rules.complete(level,state["entries"]):
+        _on_solved()
     _save()
     _refresh()
     motion.pop(cell)
@@ -242,6 +284,63 @@ func _tap(index:int)->void:
     if not was_complete and Rules.complete(level,state["entries"]):
         motion.sweep(cells,LAMP)
         motion.celebrate(self,grid.get_global_rect().get_center(),[ACCENT,LAMP,BG])
+    return true
+
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved()->void:
+    solve_note=""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note=Milestones.record(str(int(state["level"])),Factory.COUNT)
+        var board:int=int(state["level"])+1
+        if Chapters.is_last_in_chapter(board,Factory.COUNT):
+            solve_note=_joined(solve_note,TranslationServer.translate("Chapter complete: %s.")%Chapters.name_of(board))
+
+## Joins two short sentences with one space, skipping an empty first one.
+func _joined(first:String,second:String)->String:
+    return second if first=="" else first+" "+second
+
+## The Hint button: nudge first (the square to look at, nothing changes), reveal on a
+## second press of the same board. A mistake comes first; then the calm forced step.
+func _hint()->void:
+    if Rules.complete(level,state["entries"]):return
+    var hint:Dictionary=_next_step()
+    var action:=HintLog.step(_level_key(),str(state["entries"]),hint)
+    if action=="reveal":
+        var cell_index:=int(hint["cells"][0])
+        _set_entry(cell_index,int(hint["value"]))
+        if not Rules.complete(level,state["entries"]):
+            status_label.text=str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color",ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    _show_nudge(hint)
+
+## The step the Hint button works from: a mistake from Hints, else a forced deduction
+## from Rules.hint (a lamp or a cross note), else Hints' own next step.
+func _next_step()->Dictionary:
+    var hint:Dictionary=Hints.next_hint(level,state["entries"],solution)
+    if hint["kind"]=="mistake":return hint
+    var calm:Dictionary=Rules.hint(level,state["entries"])
+    if calm.is_empty():return hint
+    var n:int=int(level["size"])
+    var cell:int=int(calm["cell"])
+    var lamp:bool=str(calm["kind"])=="lamp"
+    var template:String=TranslationServer.translate("A lamp belongs in row %d, column %d.") if lamp else TranslationServer.translate("A cross note marks row %d, column %d as dark.")
+    return {"kind":"reveal","cells":[cell],"value":Hints.LAMP if lamp else Hints.CROSS,
+        "area":[int(calm["wall"]),cell],"text":str(calm["text"]),
+        "reveal_text":template%[int(cell/n)+1,cell%n+1]}
+
+## Shows a nudge: the square to look at and the words for it. The board does not change.
+func _show_nudge(hint:Dictionary)->void:
+    hint_cell=int(hint["cells"][0]) if not hint["cells"].is_empty() else -1
+    hint_text=str(hint["text"])
+    _refresh()
+    Feedback.play("tap",self)
+    for i in hint["area"]:motion.pulse(cells[int(i)],0.08)
+    if hint_cell>=0:cells[hint_cell].grab_focus()
 
 func _undo()->void:
     if history.is_empty():return
@@ -252,6 +351,7 @@ func _undo()->void:
 
 ## Restart is itself undoable: the board before the restart goes on the history stack.
 func _restart()->void:
+    HintLog.reset_pending()
     _clear_hint()
     var blank:Array=Rules.blank(level)
     if state["entries"]!=blank:
@@ -261,95 +361,152 @@ func _restart()->void:
     _refresh()
     motion.stagger_in(cells)
 
-func _show_hint()->void:
-    if Rules.complete(level,state["entries"]):return
-    var found:Dictionary=Rules.hint(level,state["entries"])
-    if found.is_empty():
-        hint_cell=-1
-        hint_text="No single forced square is visible from the wall numbers yet. Try a lamp and use Undo if it leads nowhere."
-    else:
-        hint_cell=int(found["cell"])
-        hint_text=str(found["text"])
-    _refresh()
-
 func _clear_hint()->void:
     hint_cell=-1
     hint_text=""
 
 func _next()->void:
-    if not Progress.can_advance(state):return
+    if _in_daily() or not Progress.can_advance(state):return
     Progress.set_level(state,int(state["level"])+1)
     _save()
     _load_level()
     motion.slide_swap(grid,1)
 
 func _previous()->void:
-    if int(state["level"])==0:return
+    if _in_daily() or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
     _save()
     _load_level()
     motion.slide_swap(grid,-1)
 
-## Describes one square for screen readers: its content plus whether it is lit.
-func _cell_state(value:int,lit:bool)->String:
-    var base:String="lamp" if value==1 else ("cross note" if value==2 else "empty")
-    if value!=1 and lit:
-        base="lit" if value==0 else base+", lit"
-    return base
+func _in_daily()->bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key()->String:
+    if _in_daily():return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily()->void:
+    if _in_daily():_leave_daily()
+    else:_enter_daily()
+
+func _enter_daily()->void:
+    journey_state=state.duplicate(true)
+    daily_index=Daily.index_for(Daily.today(),Factory.COUNT)
+    state=state.duplicate(true)
+    Progress.set_level(state,daily_index)
+    _resume_daily()
+    _load_level()
+    DailyBoard.save(Daily.today(),true,state)
+
+## Restores today's board from its own save when that save passes the game's validation
+## and is for today's index. The journey's unlocked count is not checked here: validated()
+## is given the full count, and a rejected save comes back as fresh() with unlocked 1.
+func _resume_daily()->void:
+    var saved:Dictionary=DailyBoard.state_for(Daily.today())
+    if saved.is_empty():return
+    var checked:Dictionary=Progress.validated(saved.merged({"unlocked":Factory.COUNT},true))
+    if int(checked["unlocked"])!=Factory.COUNT or int(checked["level"])!=daily_index:return
+    state["entries"]=checked["entries"]
+
+func _leave_daily()->void:
+    DailyBoard.save(Daily.today(),false,state)
+    state=journey_state
+    journey_state={}
+    daily_index=-1
+    _load_level()
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges()->void:
+    var parts:PackedStringArray=[]
+    for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
+        if line!="":parts.append(line)
+    badge_label.text="  •  ".join(parts)
+
+func _refresh_daily()->void:
+    var caption:="Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text=caption
+    daily_button.accessibility_name=caption
+    daily_label.text=Daily.status_text(Daily.today())
 
 func _refresh()->void:
-    heading.text="PUZZLE %d OF %d  •  %s"%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    var walls:Dictionary=Rules.wall_map(level)
-    var n:int=int(level["size"])
+    if _in_daily():
+        heading.text=TranslationServer.translate("TODAY'S BOARD  •  %s")%str(level["name"])
+    else:
+        heading.text=TranslationServer.translate("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    var on_journey:bool=not _in_daily()
+    chapter_label.visible=on_journey
+    chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if on_journey else ""
+    _refresh_badges()
+    _refresh_daily()
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
         var tile:String=""
+        var spoken:String=""
         var background:Color=SURFACE
         var foreground:Color=INK
-        var lit:bool=value!=1 and Rules.illuminated(level,state["entries"],i)
-        var word:String=""
-        if walls.has(i):
-            tile="▣ "+str(walls[i])
+        var fixed:bool=value==3
+        if fixed:
+            for pair in level["walls"]:
+                if int(pair[0])==i:
+                    tile="▣ "+str(pair[1])
+                    spoken=TranslationServer.translate("wall with number %d")%int(pair[1])
             background=INK
             foreground=SURFACE
-            word="wall, needs %d"%int(walls[i])
         else:
-            tile="☀" if value==1 else ("×" if value==2 else "·")
-            if value==1:background=LAMP
-            elif lit:background=SURFACE_ALT
-            word=_cell_state(value,lit)
-        if i==hint_cell:word+=", hint"
+            # Each state has its own glyph as well as its fill (DESIGN.md section 2, X1):
+            # lamp = sun, cross note = ×, lit with no lamp = dot, dark = no mark.
+            var lit:bool=Rules.illuminated(level,state["entries"],i)
+            tile="☀" if value==1 else ("×" if value==2 else ("•" if lit else ""))
+            spoken=TranslationServer.translate("lamp") if value==1 else (TranslationServer.translate("cross note") if value==2 else (TranslationServer.translate("lit, no lamp") if lit else TranslationServer.translate("open, not lit")))
+            if value==1:
+                background=LAMP
+            elif lit:
+                background=SURFACE_ALT
+        if i==hint_cell:spoken+=", "+TranslationServer.translate("hint")
         item.text=tile
-        item.disabled=walls.has(i)
-        item.accessibility_name="Row %d, column %d, %s"%[int(i/n)+1,i%n+1,word]
+        item.disabled=fixed
+        item.accessibility_name=TranslationServer.translate("Row %d, column %d, %s")%[
+            int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken if spoken!="" else tile.replace("\n"," ")]
         _style(item,background,foreground,i==hint_cell,false,background)
-    var lit_counts:Array=Rules.lit_count(level,state["entries"])
-    progress_label.text="%d of %d white squares lit  •  %d lamp(s)"%[int(lit_counts[0]),int(lit_counts[1]),Rules.lamps(state["entries"]).size()]
-    var done:bool=Rules.complete(level,state["entries"])
+    progress_label.text=TranslationServer.translate("%d lamps placed  •  %d of %d open squares lit")%[
+        Rules.lamps(state["entries"]).size(),_lit_cells().size(),cells.size()-level["walls"].size()]
     var status:String=Rules.status(level,state["entries"])
-    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with("A numbered")
-    if done and Progress.can_advance(state):
-        status+=" Tap Next for the next board."
-    elif hint_text!="" and not broken:
+    var done:bool=Rules.complete(level,state["entries"])
+    var broken:bool=not Rules.no_collision(level,state["entries"]) or status.begins_with(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
+    if done and HintLog.used(_level_key())>0:
+        status+=" "+HintLog.solved_note(_level_key())
+    if done and solve_note!="":
+        status+=" "+solve_note
+    var can_next:bool=not _in_daily() and Progress.can_advance(state)
+    if done and can_next:
+        status+=" "+TranslationServer.translate("Tap Next for the next board.")
+    elif hint_text!="" and not done:
         status=hint_text
     status_label.text=("✓ " if done else ("⚠ " if broken else ""))+status
-    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else INK))
+    status_label.add_theme_color_override("font_color",SUCCESS if done else (ERROR if broken else (ACCENT if hint_text!="" else INK)))
     undo_button.disabled=history.is_empty()
     hint_button.disabled=done
-    prev_button.disabled=int(state["level"])==0
-    next_button.disabled=not Progress.can_advance(state)
-    next_button.text="Next puzzle" if done and not next_button.disabled else "Next"
+    prev_button.disabled=_in_daily() or int(state["level"])==0
+    next_button.disabled=not can_next
+    next_button.text=TranslationServer.translate("Next puzzle") if done and not next_button.disabled else TranslationServer.translate("Next")
     next_button.accessibility_name=next_button.text
 
+## Writes the journey while on a journey board, and the saved journey (never the copy) while on today's board.
 func _save()->void:
-    if not Progress.save(state):push_warning(TITLE+" failed to save local progress.")
+    var saved:Dictionary=journey_state if _in_daily() else state
+    if not Progress.save(saved):push_warning(TITLE+" failed to save local progress.")
+    if _in_daily() and not DailyBoard.save(Daily.today(),true,state):push_warning(TITLE+" failed to save today's board.")
 
 func _share()->void:
-    var challenge:String=TITLE+": play puzzle %d"%(int(state["level"])+1)
+    var challenge:String=TITLE+TranslationServer.translate(": play puzzle %d")%(int(state["level"])+1)
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             challenge+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(challenge)
-    status_label.text="Challenge text prepared where clipboard access allows."
+    status_label.text=TranslationServer.translate("Challenge text prepared where clipboard access allows.")

@@ -2,6 +2,7 @@ extends SceneTree
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
 var checks: int = 0
 var failures: int = 0
 
@@ -15,6 +16,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var scene: PackedScene = load("res://scenes/main.tscn")
@@ -47,6 +49,16 @@ func _run() -> void:
     expect(app.state["entries"] == original,"Undo restores the initial board")
     app._restart()
     expect(app.state["entries"] == original,"Restart preserves givens only")
+    app._tap(first_editable)
+    var before_restart: Array = app.state["entries"].duplicate()
+    app._restart()
+    expect(app.state["entries"] == original, "Restart clears marks")
+    app._undo()
+    expect(app.state["entries"] == before_restart, "Undo brings back marks cleared by Restart")
+    app._restart()
+    var size_before: int = app.history.size()
+    app._restart()
+    expect(app.history.size() == size_before, "Restart on blank board adds no history")
 
     for p in range(answer.size()):
         if int(original[p])==0:
@@ -63,6 +75,7 @@ func _run() -> void:
     expect(app.state["level"] == 0,"Previous returns to first board")
     app.queue_free()
     await process_frame
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     print("Scene: %d checks, %d failures" % [checks,failures])

@@ -1201,6 +1201,88 @@ The founder said each game needs at least 50 levels ("chỉ chơi vài vòng là
 - **Release:** version 1.0.1 build 5. Version 1.0 (build 4) stays in Apple review at the founder's choice and will release automatically if approved; 1.0.1 follows as an update. Apple's daily upload limit stopped build 5 after 18 of 33 uploads; a background retry uploads the rest. Google Play: 14 apps stay in review on build 3 (changing them would restart review); 19 apps still await the weekly new-app limit and will launch on build 5.
 - **Not established:** difficulty curves are solver-based, not playtested with adults 40+; translations are machine output pending native review; no device QA.
 
+### 2026-11-29 update — catalog audit: four text-size regressions fixed, live listings checked
+
+- **Trigger:** the Godot catalog audit (`docs/qa/godot-catalog-audit-2026-11-29.md` in the main checkout) failed U2 for Battleship Harbor, Numberlink Paths, Star Atlas and Word Ladder Lane.
+- **Cause:** the earlier 16 px pass grepped `font_size` overrides only; sizes 12–15 passed through `_label()`/`_text()` helpers, the Battleship cell font (14) and the Star Atlas motion switch (15, copied by the new Sound and Vibration switches) were missed.
+- **Fix:** all raised to 16. New `tests/test_text_size.gd` in all 33 games loads the real main scene at 390×844 and fails on any Label, button, text field or rich text under 16 px or a horizontal scroll bar. It fails on the old Star Atlas source (seven controls at 12–15 px) and passes 33/33 now; the four games' full suites pass.
+- **Build 6:** the four games were rebuilt before any build-6 upload landed (Apple daily cap), so the uploaded build 6 carries the fix.
+- **Live listings vs binaries (App Store API, 2026-11-29):** 33/33 apps are 1.0.0 WAITING_FOR_REVIEW on build 4. No live listing mentions 60 levels; the only counts (Kakuro Compass and Quiet Camp, 8 boards) match build 4 (`COUNT = 8` at 11cc092a). The 60-level copy goes live only with 1.0.1 and build 6.
+- **Still open from the audit:** physical-iPhone recording for Apple, VoiceOver/TalkBack, save under interruption, native translation review, title-level launch metrics and a reporting dry run, playtests with adults 40+ (start with Kakuro Compass and Good Eye).
+
+### 2026-11-29 update — QA improvement pass across all 33 Godot games (r2 audit)
+
+- **Trigger:** founder goal "improve all games to make qa audit score max then commit push", after the first catalog audit held sign-off for all 33 games.
+- **Done (source + headless tests):** two-press hints, today's board with a forgiving streak, milestone badges, Larger text and High contrast switches, contrast/size/touch/undo/duplicate tests, colour-plus-shape cues, design-doc sections (promise, loop, level plan, runway, events), word-reuse caps in the word-game generators, release checks, asset register, icon sheet and a launch measurement plan. Real bugs fixed on the way: white text on switches that are on (8 games), 31-pt switches (5 games), layout overflow at some phone widths (4 games), Shikaku Garden undo removing the wrong rectangle, Number Pyramid showing 0 for empty stones, a duplicate word set in Word Search Shores.
+- **Evidence:** `docs/qa/test-run-2026-11-29.md` — 33/33 games clean, 561/561 Godot test files; 162 Python tests; `qa_checks.py` 33/33; `check_i18n.py` 2508 files, 0 problems.
+- **Score (r2):** 44/99 checks pass on source, 8 pass in code pending a device check, 7 partly met, 7 fail, 32 need people, devices or the owner. Details: `docs/qa/godot-catalog-audit-2026-11-29-r2.md`.
+- **Still open:** level plans (teach one rule first, breathers, 10-hour runway — estimated 1–8.4 h per game), Apple's device recording, native translation review, in-game localization, playtests with adults 40+, VoiceOver/TalkBack, device timings, Apple 4.3 portfolio review, owner declarations, and an App Store Connect key with analytics access.
+- **Build 6:** the upload loop was paused before any build-6 upload landed, because the binaries predate this pass; all 33 games must be rebuilt before uploading.
+
+### 2026-11-29 update — breather boards in all 33 games (QA L6)
+
+- Each game's 60 boards are reordered (content and names unchanged) so boards 9, 18, 27, 36, 45 and 54 (±1) are easier than the four before and the one after, using a solver-effort score where one exists; board 1 is among the three easiest. Several games got a new, easier board 1 (e.g. Kakuro Compass, Cage Hearth, Futoshiki Terrace).
+- Side effects worth knowing: Bridge Isles now opens with single bridges only and Cage Hearth introduces operators gradually (partial L5); Shikaku Garden's size bands now ascend; Vowel Garden's four reuse-capped phrases now actually ship (its generator only printed before); Takuzu Lab and Word Ladder Lane dips are small; Word Search Shores checks within direction tiers.
+- Evidence: `tests/test_breathers.gd` in every game; full run 33/33 games, 561/561 test files. Board order changes are safe because no build with these boards has been released (1.0 build 4 has 6-12 boards).
+- Audit r2 now 45/99 pass on source; L5, L7, G6 remain for a level-design round.
+
+### 2026-11-29 update — level-design round in all 33 games (QA L5, G6, L7)
+
+- Every game was rebuilt from its generator with 84–200 boards (4,474 in all; Hitori Grove stops at 84, the largest count its board pool supports with ideas at most 12 boards apart). Each board is solver-checked for one solution and checked for duplicates under the game's symmetries; word games keep the reuse cap of 3 and drop slang and loaded words.
+- Ideas are derived from board data (`scripts/level_plan.gd`): rules, solving techniques a board needs (found by removing a technique and seeing the solver fail), sizes and clue types. Board 1 uses the core only; each board adds at most one new idea; ideas arrive at most 12 boards apart, to within 12 boards of the end (`tests/test_level_plan.gd`). Breathers stay at every ninth board.
+- Runway (L7) is an estimate (boards × unmeasured minutes per board): 25 games reach about 10 hours; six fall 0.1–1.7 h short; Good Eye (6.7 h) and Odd Bloom (3.3 h) lean on endless Practice. What would change this: timed first solves from adults 40+ — if real solve times are shorter than the estimates, every runway figure falls.
+- Nurikabe Bay and Ripple Rooms needed manual schedules: Nurikabe's search could not fit nine ideas around two pinned size bands, and seven-room Ripple Rooms layouts almost never have a unique solution, so that idea became "three or more four-square rooms".
+- Store copy: en-US and all 76 translations carry the new counts (digits by script; numbers spelled in words by translation workers). All 33 Apple 1.0 submissions are still waiting for review with the earlier 60-board binaries; the new boards ship in the next build (1.0.1).
+- Evidence: full run 33/33 games, 596/596 test files (`docs/qa/test-run-2026-11-29.md`). Audit r2 now 47/99 pass on source, 8 partly met (L7 added), 3 fail (R2, Z3, Z4).
+
+### 2026-11-30 update — QA pass 2: today's board kept, themed chapters, fresh boards (G7, L9, L8)
+
+- Today's board now survives closing the app in all 33 games: `scripts/daily_board.gd` (shared) keeps the daily copy, its date and whether it was open, apart from the journey save; the game reopens it on launch only for the same date and only after its own save validation. `tests/test_daily_resume.gd` frees and reloads the real scene to prove it. G7 still needs real board timings.
+- Every game groups its boards into chapters of 10 with names from its own world, in order (e.g. Sliding Tiles runs from Pine Shavings to Finished Chest; Odd Bloom from Seed Packets to Snowdrop Morning). Generic copied names were replaced. The chapter line shows on journey boards only; finishing a chapter adds "Chapter complete" to the solve message.
+- Every generator has `--fresh SEED --count N`: 33/33 made 20 boards that pass the generator's own checks, none equal to a shipped board (`docs/qa/fresh-levels-2026-11-30.md`). Limits kept honest: Vowel Garden's fresh phrases are recombinations that need editing, Nonogram's fresh pictures need art review, and several games need hand-written names for new boards — so L8 stays partly met.
+- A shared test leak was fixed: the random-tap UI sweep can open today's board, so it now clears the daily file before and after.
+- Evidence: full run 33/33 games, 695/695 test files. Audit r2: 48 pass, 9 pass in code pending a device check, 6 partly met, 3 fail.
+
+### 2026-11-30 — retention targets for the 33 Godot titles, recorded before any data (QA E3)
+
+No title is live yet, so these are written before data arrives, as `AGENTS.md` requires. They are studio experiment thresholds (checklist §19), not industry benchmarks or forecasts. Full method: `docs/qa/launch-measurement-plan-2026-11-29.md`.
+
+| Measure (per title, mature weekly cohort ≥ 100 installers) | Keep | Hit |
+|---|---|---|
+| D1 retention | ≥ 35% | ≥ 40% |
+| D7 retention | ≥ 15% | ≥ 20% |
+| D30 retention (Android D30; iOS D28, labelled) | ≥ 6% | ≥ 10% |
+| Crash-free users | ≥ 99.5% | — |
+| Store rating | ≥ 4.5 | — |
+
+- **Stop rule:** below "keep" on D7 for two mature cohorts → stop new content for that title and record why here.
+- **Hit rule:** at or above "hit" on D1, D7 and D30 → candidate for more content, a store experiment and localization review.
+- **Organic goal (experiment):** 1,000 non-branded organic installs per title within 60 days of release.
+- **Review dates:** first review 14 days after the first title goes live (installs, crashes, ratings only); first retention decision 45 days after release; then monthly.
+- **What would change these:** none until real cohorts arrive; thresholds change only by a new dated entry here, never after looking at a cohort.
+
+### 2026-11-30 update — in-game text in string tables, one coherent style (QA Z4, A1, A6, C1, E3)
+
+- Every game keeps its UI text in `i18n/strings.csv` (English keys, 74–113 per game), registered as a translation; formatted strings go through `tr()`, plurals use separate singular and plural keys (several "1 squares"-style slips are fixed), and colour or effect decisions read rule codes instead of English text. The shared helpers (daily status, badges, hint notes, toggles) translate their lines too, and the Sound/Vibration toggles no longer find their anchor by the English word "motion".
+- `tests/test_pseudo_locale.gd` (shared) loads the real scene with every string 30% longer and marked, normal and with Larger text, and fails on untranslated UI text, anything past the screen edge or buttons under 44 pt. Several games' button rows now wrap. No real translation ships yet: in-game localization waits for reviewed translations (Z3), because machine-only text in the game would be worse than English.
+- Style (A1): every game sets a system sans project font (San Francisco on iOS, Roboto on Android) instead of Godot's built-in face, and every colour in its scripts is a DESIGN.md token. Code copied from other games' modes was removed from 12 `main.gd` files (about 1,100 lines); tests pass unchanged. Renzoku Meadow now plays the solve burst like the others (A6).
+- Re-scored C1 and E3 to pass: each DESIGN.md states the promise and the band to test; retention targets are recorded above before any data.
+- Evidence: 33/33 games, 728/728 test files; `z4_scan.py` and `a1_scan.py` clean for all 33. Audit r2: 50 pass, 12 pass in code pending a device check, 2 partly met, 2 fail.
+
+### 2026-11-30 update — fresh boards come with hand-made content (QA L8)
+
+- Every generator's `--fresh` mode now names new boards from a hand-written reserve list (60–77 names per game; Word Ladder Lane keeps its "START to GOAL" names). Vowel Garden draws from 45 authored everyday phrases and Nonogram Canvas from 32 hand-drawn pictures instead of recombining or altering shipped content. All 33 generators make 24 verified boards for any seed, more than the 20 a month the checklist asks for, with shipped boards unchanged.
+- A person should still read each batch before it ships: the checks prove a unique answer and the word rules, not that a phrase or picture is pleasant.
+- Audit r2: 51 pass, 12 pass in code pending a device check, 1 partly met (L7: needs measured solve times), 2 fail (R2, Z3).
+
+### 2026-11-30 update — screens, solve reward and monkey test; build 8 (1.0.1) to the stores (QA U1, U5, A1, A2, X1, Z4, A6, T3)
+
+- Screen review on the real phone canvases, in grayscale, with Larger text and in a 30%-longer pseudo-locale, plus each game on an iPhone 16 Pro simulator: U1, U5, A1, A2, X1 and Z4 pass (`docs/qa/screen-review-2026-11-30.md`). It found that every build opened on Godot's default logo (engine boot splash and the iOS launch storyboard); launch now shows the game's own background colour, fixed in build 8.
+- A6: board 1 solved by hints in all 33 games, frames show the burst and each game's reveal and settle by 1.5 s. The first capture's solved check was too loose (help text saying "complete"); tightened and all 33 re-captured.
+- T3: 30 minutes of random taps per game on the real scene, about 180,000–260,000 actions each with a restart every 2,000: 33/33 with 0 crashes and 0 script errors (`docs/qa/monkey-2026-11-30.md`). Store vitals after launch are the other half.
+- Releases (owner-approved): version 1.0.1, build 8, uploaded to App Store Connect for all 33; Apple 1.0.0 is still waiting for review, so build 8 is attached to 1.0.1 only after that. Google Play: build 8 sent to production review for the 14 apps that exist in Play Console; the other 19 (Numberlink Paths through Word Square Studio) have no Play Console app yet and must be created by the owner before the API can upload.
+- Audit r2: 58 of 98 pass, 4 pass in code pending a phone or players (S2, S3, P1, G7), 1 partly met (L7), 2 fail (R2, Z3), 32 need people, devices or the owner, 1 N/A. Correction: the checklist has 98 checks, not 99, and the earlier "51 pass" counted one more than its list held (50).
+
 ## 2026-11-29 — Ten merge-grid variants (GF-101–GF-110), founder-directed prototypes
 
 **Decision:** prototype. Build ten standalone Godot 4.7.2 sliding-merge games, each with one rule that defeats the park-in-a-corner strategy. Spec and trademark scrub: `docs/ideas/merge-grid-variants-2026-11-29.md`.
@@ -1331,6 +1413,66 @@ The playtest-ready entry above called simulator runs a follow-up. All ten games 
 - **Polish seen, not fixed:** several first-run panels are taller than their text on a phone (Second Arrow, Ripples, Slowstep, Gateless Gate); Gateless Gate's How to play text sits flush against the panel edge and its Menu button has little padding.
 - **Lesson:** desktop and headless runs have a zero safe-area inset and a fast frame rate. Layout that reacts to a late inset, and anything that depends on frame size or on controls not moving, needs a simulator pass or a test that fakes those conditions.
 - **Still unknown:** behaviour on a physical device, VoiceOver, and adults 40+ playing any of these.
+- 2026-11-30 · battleship-harbor game-improve run 20261130-1203: added undoable Restart, fleet-shape messages, a sound one-step Hint and a harbors-found count (tests green; no player or device validation). Cell captions stayed at 14 px because 16 px WATER does not fit the grid. See `docs/game-improve-runs/20261130-1203-battleship-harbor.md`.
+- 2026-11-30 · bridge-isles game-improve run 20261130-1603: added a sound one-step counting Hint, board marks for finished and over-full islands with 16 px letters, undoable Restart with a 1,000-move undo test, "Harbors charted" with milestones, a symmetry duplicate check and a written level plan (tests green; no player or device validation). Hints alone solve 58 of 60 boards, which may make them too strong. See `docs/game-improve-runs/20261130-1603-bridge-isles.md`.
+- 2026-11-30 · cage-hearth game-improve run 20261130-2003: the status line now names the first clash ("Two 3s in row 2.") and marks clashing squares with a 3 px red border and "clashes" in their spoken name; Restart is undoable and Undo restores the selected square (1,000-move fuzz with 76 restarts, 0 mismatches); a deduction trace solves 120 of 130 boards without guessing (10 listed boards need a stronger step; G3 partial); a 130-tile hearth wall shows solved journey boards; the selected square's cage draws its borders in full ink. Headless tests only (26/26 files rc=0); no device, screenshot or 40+ player check; log `docs/game-improve-runs/20261130-2003-cage-hearth.md`.
+- 2026-12-01 · cutting-room game-improve run 20261201-0003: added a Next cut hint that names the best swipe without changing anything, tier-scaled pops with Tier 4-5 scenes named in the status line, a Film shelf of the last five wrapped films, a one-time notice (plus a .bad copy) when a save cannot be read, a 1,000-sequence undo fuzz and a design-only event list. The action buttons now share one wrapping flow so a 375 x 812 phone still fits at 100% text (layout capture 20 shots, 0 issues; 16 test files green). No player, device or screen-reader validation; whether the hint shortcuts the recipe book is untested. See `docs/game-improve-runs/20261201-0003-cutting-room.md`.
+- 2026-12-01 · difficult-guest game-improve run 20261201-0403: the track pointer now glides (eased, snaps with reduce motion), each visit ending shows a still picture by shape (two cups, empty stool, back view), a night ends with one cup per visit and a calm tally sentence, a "You said" line repeats the last reply (optional in the v2 save), a middle hint at four early exits points at the track, and DESIGN.md gained a night plan and a design-only event list; `tests/test_plan.gd` found no repeated lines. Headless tests only (9 files, 0 failures); no device, player or store check. Log: `docs/game-improve-runs/20261201-0403-difficult-guest.md`.
+
+### 2026-11-30 — Each mindful-mechanics game gets its own design system and app icon
+
+The founder asked that every game have a unique design system and app icon. An audit of `main` found that none of the ten mindful-mechanics games had an app icon (Unfollow had none either), eight of the ten shared the same cream paper, dark ink, 4 px corners and Godot's default font, and Attention Span's icon carried an alpha channel, which the App Store rejects.
+
+- **Typefaces.** With the founder's approval, ten open-licence families were downloaded from Google Fonts' repository and bundled one per game with its `OFL.txt`: Literata (Dust & Gold), Manrope (Second Arrow), Nunito (Pneuma), Lora (Note & Dissolve), Fraunces (Empty Boat), Alegreya (Gateless Gate), Atkinson Hyperlegible (Ripples), IBM Plex Serif (Stillness Detective), Figtree (Slowstep), Source Serif 4 (Difficult Guest). Four variable fonts default to a non-regular weight (Manrope 200, Nunito 200, Figtree 300, Fraunces 900 with "wonky" forms), so those games load a `fonts/body.tres` variation at weight 400.
+- **Palettes and shapes.** Each game now has its own ground and shape language: ochre sand and near-square hairline frames (Dust & Gold), dark slate pills (Second Arrow), aqua-mist capsules (Pneuma), cool stone with ring borders (Note & Dissolve), night navy with an amber lantern accent (Empty Boat), sage with square architectural frames and hard shadows (Gateless Gate), clay with chunky shadowed buttons (Ripples), lavender case-file cards (Stillness Detective), lichen with rounded moss frames (Slowstep), rose place cards (Difficult Guest). Every text pair still passes the 4.5:1 contrast test. Each game's `DESIGN.md` has a Design system section.
+- **Icons.** Each of the eleven games has a Pillow script (`tools/make_icon.py`) that draws an original, text-free 1024 px opaque icon plus Android adaptive layers, with a motif from its own rules. All were checked at 1024 and 60 px; five were redrawn after review (crown-like seam, off-axis arrowhead, bowl-like hull, letter-like steam, and a third concentric-ring icon).
+- **Guard.** `tools/tests/test_game_identity.py` fails if any Godot game lacks an opaque 1024 px icon set in `project.godot`, if two games share an icon or a font file, or if two mindful-mechanics games set the same typeface.
+- **Observed.** All 88 headless test scripts pass for the ten games and Unfollow (exit 0, no script errors), and each game's screenshots were regenerated and reviewed at phone and tablet sizes.
+- **Unknown.** Whether adults 40+ find the new typefaces and grounds readable on real devices, and how the icons read on a real home screen. Age fit not validated.
+
+## 2026-11-30 — UNFOLLOW: M0 closed locally, M1 playtest kit ready (no players yet)
+
+Goal set by the founder: take UNFOLLOW (`games/unfollow`, merged in #215) from "source authored, never run locally" to a verified, playtest-ready build, stopping at human gates. Branch `unfollow/playtest-ready`.
+
+- **Observed.** On the pinned Godot 4.7.2 (macOS, Apple M4) the unchanged `main` passed import, the three original test scripts and the 120-frame smoke run. Three new test scripts (edge cases, safe-area/touch size on six devices, playtest kit) and all old ones exit 0 locally and in CI. The CI web artifact was served on localhost and played in a browser at phone size: walk, conversion, Let go, pause, end walk, recap and walk again worked with zero console errors. The iOS 18.5 simulator build (x86_64 under Rosetta, unsigned) was toured end to end with real touch input.
+- **Defects found by looking, now fixed.** The walker disappeared inside a pale crowd (now on a warm lit disc); the recap showed a stale "Let go · 77"; End walk was below 44 pt; Let go overlapped the iPad home-indicator strip; mobile exports failed for lack of ETC2/ASTC import; review PNGs were being imported into the game.
+- **Added for M1, off by default.** Release variants B (gathering places) and C (gradual automatic) behind facilitator-only URL/env/command-line settings, an opt-in local event log, and `games/unfollow/docs/playtest-protocol.md` (five uncoached sessions, age band, results sheet matching VALIDATION.md gates).
+- **Performance (not device evidence).** Desktop M4 under heavy load: 300 people p95 frame 7.6 ms, 1,000 people p95 16.2 ms. A real 60 s walk peaks near 230 people. The iOS simulator renders in software (~2.4–3.6 s per frame), so its frame times are meaningless for phones; its script cost was ~4.6 ms per frame at 300 people and ~14 ms at 1,000 (x86 under Rosetta). Details in `games/unfollow/IMPLEMENTATION.md`.
+- **Not done (human gates).** Five uncoached player sessions; the 30-adult replay study; physical iOS/Android profiling; Android build; Thai cultural review; name/trademark clearance; market tests (M3–M6). Key-art PNG not found on this machine.
+- **Open questions for the sessions.** HUD text is ≈10–12.5 pt on a 375 pt phone, small for adults 40+. Founder decided (D015) that followers still with the walker when the walk ends are freed and counted, logged as `freed_at_end` and not as a release.
+- **Next test and stop rule.** Run the five A-only sessions across 40–49/50–64/65+. Fix first if anyone cannot start walking unaided within 60 s or hits a readability problem; try variant B or C if release reads as tapping a lit button; proceed to the 30-adult study only if at least 4 of 5 start a second walk unprompted.
+
+### 2026-11-30 — Bridge Isles: two shifted duplicate boards replaced
+
+While merging `main` into the store release (#214), main's new level test found two pairs in the 180-board set that are the same puzzle moved across the grid: board 32 was board 28 moved up one row, and board 36 was board 27 reflected and moved. The generator's duplicate check covered the eight rotations and reflections but not shifts. The merge listed the two pairs as known exceptions; this change removes them.
+
+- **Fix.** `tools/levelgen/bridge-isles.py` now has a shift-invariant `canonical()` for `verify()` and `--fresh`. The seeded pools still use the old symmetry-only key, because making the pools shift-aware would have reshuffled 77 of the 180 boards (breaking saves and level numbers). A new step, `replace_shift_copies()`, swaps each later copy for an unused pool board with the same island count and idea tags and the closest difficulty, and `check_plan()` must still pass.
+- **Observed.** Only the contents of boards 32 and 36 changed; their names and the other 178 boards are byte-identical, and board 36 still meets the breather rule. `tests/test_levels.gd` has no exceptions left. Bridge Isles 22/22 test scripts, the generator's `--check`, and 166 tool tests pass.
+- **Unknown.** A player saved partway through board 32 or 36 keeps their in-progress bridges on the new board (same number of bridge pairs, so it loads); Restart clears them. Not checked on a device; age fit not validated.
+
+## 2026-11-30 — UNFOLLOW sent to App Review; Google Play blocked by the weekly app limit
+
+At the founder's direction ("publish this game into play store and app store using api"; full review with automatic release; merge #233 first), UNFOLLOW went through the catalog store pipeline (D016 in `games/unfollow/DECISIONS.md`).
+
+- **Source:** `main` at 3d90472d (#233 merged) plus release presets on `unfollow/store-release`. Godot 4.7.2 exported an iPhone-only, distribution-signed IPA (`com.streamentry.unfollow`, 1.0.1 build 5, `ITSAppUsesNonExemptEncryption=false`, portrait) and an AAB signed with the catalog upload key. Release exports exclude tests, tools, debug and docs; checked in the IPA.
+- **Apple:** bundle ID and App Store profile created through the API. "UNFOLLOW" was taken, so the record is **UNFOLLOW: Let Them Go** (Apple ID 6840959152), created in the App Store Connect console. Through the API: content rights, Games/Casual, age rating all None, subtitle, description, keywords, support/privacy URLs, review contact, review notes answering guideline 2.1 items 2–6 (no device recording), free price, 174 territories, four 1242×2688 screenshots from the real scene (the 9:16 game letterboxed in its own ink colour, as on a tall phone), build upload with altool. App Privacy "Data Not Collected" was published in the console. Read back 2026-11-30 11:54 UTC: version 1.0.1 build 5 `WAITING_FOR_REVIEW`, release type `AFTER_APPROVAL`.
+- **Google Play:** Play Console refused to create the app ("You've reached your weekly limit for creating new apps"). Nothing was created; the API cannot create apps. Next: create it after the limit resets, then the founder-authorized declarations, AAB, listing and first send from the console.
+- **Support/privacy site:** UNFOLLOW page added to the shared Worker; the privacy policy now covers games that keep no progress. No other page was removed.
+- **Founder-authorized declarations:** listed in D016. The Play create-app form also requires confirming the Developer Program Policies and US export laws; both were ticked but not saved because creation failed.
+- **Not established:** any player session, physical-device behaviour, name/trademark clearance, Thai cultural review, demand or age fit. Approval would not validate any of these. Apple may reject a 60-second single-loop game under 4.2 or ask for a device recording under 2.1.
+
+## 2026-11-30 — UNFOLLOW in 76 languages; build 6 resubmitted to App Review
+
+At the founder's direction ("make it available to +60 languages"), UNFOLLOW's game text and store listings were translated (D017 in `games/unfollow/DECISIONS.md`).
+
+- **Game text:** 33 strings through Godot translations (`games/unfollow/i18n/`), English plus 75 machine translations, native review pending. `tools/i18n_build.py` checks placeholders and line breaks; `tests/test_i18n.gd` checks every locale, every state's text fit and the font check.
+- **Fonts, found by testing on the iOS 18.5 simulator:** Godot's automatic system-font fallback drew Thai, Arabic and Hindi blank on iOS; the game now loads covering device fonts and attaches them explicitly. iOS gives Godot no readable Chinese font (PingFang sits in a private folder) and draws Sinhala with zero width, so those two show English. Verified on the simulator: Thai, Arabic, Hebrew, Hindi, Bengali, Tamil, Burmese, Khmer, Georgian, Amharic, Russian, Japanese and Korean render; Chinese and Sinhala show English. Android not checked.
+- **Store:** 75 listing translations (`check_i18n.py`: 0 problems); 49 App Store locales pushed through the API. The build-5 review submission was withdrawn and build 6 (1.0.1, blank launch image instead of the Godot logo) was uploaded and resubmitted; state in `store/release-status.csv`.
+- **Same gap likely in the puzzle catalog:** its new string tables rely on the system font's automatic fallback, which drew nothing on iOS here. Not checked for those games.
+- **Read back:** build 6 `WAITING_FOR_REVIEW`, release type `AFTER_APPROVAL` (review submission 9fbd51c1). CI on Linux fonts then showed Marathi and Nepali "Resume" and the Burmese pause text overflowing at the smallest size; they were shortened after build 6 was uploaded and ship in the next build. The UNFOLLOW workflow now also requires each test's own "failures: 0" line, because Godot exits 0 when a test script fails to parse.
+- **Not established:** native-speaker quality, Android rendering, any player in any language.
+- **Update (same day):** at the founder's approval, Noto Sans SC/TC (SIL OFL) were downloaded from google/fonts and bundled as 90/94 KB subsets of the characters UNFOLLOW's Chinese text uses (D018). Chinese now renders on the iOS simulator in both scripts; Sinhala still falls back to English on iOS. Build 7 (bundled Chinese fonts and the three shortened translations) replaced build 6 in review: read back `WAITING_FOR_REVIEW`, release type `AFTER_APPROVAL`, build 7.
+
 
 ## 2026-11-30 — Three merge-grid games submitted to App Review (Orbit Decay, Monsoon Arcology, Stomplands)
 

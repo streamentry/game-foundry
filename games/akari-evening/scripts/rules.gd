@@ -109,16 +109,16 @@ static func complete(level:Dictionary,entries:Array)->bool:
     return true
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return "All white squares lit, and no lamps see each other."
-    if not no_collision(level,entries):return "Two lamps see each other. Put a wall or move one lamp."
+    if complete(level,entries):return str(TranslationServer.translate("All white squares lit, and no lamps see each other."))
+    if not no_collision(level,entries):return str(TranslationServer.translate("Two lamps see each other. Put a wall or move one lamp."))
     var n:int=size_of(level)
     var walls:Dictionary=wall_map(level)
     for p in walls:
         var actual:int=0
         for q in neighbors(int(p),n):
             if int(entries[q])==1:actual+=1
-        if actual>int(walls[p]):return "A numbered wall has more bulbs than allowed."
-    return "Illuminate every unblocked white cell. Meet the wall counts."
+        if actual>int(walls[p]):return str(TranslationServer.translate("A numbered wall has more bulbs than allowed."))
+    return str(TranslationServer.translate("Illuminate every unblocked white cell. Meet the wall counts."))
 
 ## Lit open squares and total open squares, as [lit, open]. Walls are not counted.
 static func lit_count(level:Dictionary,entries:Array)->Array:
@@ -172,7 +172,7 @@ static func hint(level:Dictionary,entries:Array)->Dictionary:
                     target=int(q)
                     break
             found={"cell":target,"kind":"lamp","wall":int(w),
-                "text":"Hint: the wall marked %d still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square must hold a lamp; tap it until it shows a lamp."%[need,remaining,candidates.size()]}
+                "text":TranslationServer.translate("Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp.")%[need,int(int(w)/n)+1,int(w)%n+1,remaining,candidates.size()]}
             break
     if found.is_empty():
         for w in wall_ids:
@@ -187,7 +187,7 @@ static func hint(level:Dictionary,entries:Array)->Dictionary:
             for q in open_dark:
                 if int(entries[q])==0:
                     found={"cell":int(q),"kind":"dark","wall":int(w),
-                        "text":"Hint: the wall marked %d already has its %d lamp(s), so the highlighted square must stay dark. Cross notes are optional."%[need_dark,need_dark]}
+                        "text":TranslationServer.translate("Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark.")%[need_dark,int(int(w)/n)+1,int(w)%n+1,need_dark]}
                     break
             if not found.is_empty():break
     return found

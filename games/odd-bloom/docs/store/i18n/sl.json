@@ -4,5 +4,5 @@
  "subtitle": "Poišči drugačen cvet",
  "keywords": "roža,vzorec,vid,logika,iskanje razlik,uganka",
  "short_description": "Poišči cvet z drugačno strukturo.",
- "description": "Poišči en izviren cvet, katerega struktura se razlikuje od drugih. Plošče rastejo od 6 do 16 cvetov skozi 60 determinističnih krogov. Tapni za izbiro, vrni se k prejšnjim krogom, ponovno predvajaj vzorec in shrani napredek v tej napravi. Ni časovnika, kazenskih točk ali prisilnih nizov zaporednih uspehov."
+ "description": "Poišči en izviren cvet, katerega struktura se razlikuje od drugih. Plošče rastejo od 6 do 25 cvetov skozi 200 determinističnih krogov. Tapni za izbiro, vrni se k prejšnjim krogom, ponovno predvajaj vzorec in shrani napredek v tej napravi. Ni časovnika, kazenskih točk ali prisilnih nizov zaporednih uspehov."
 }

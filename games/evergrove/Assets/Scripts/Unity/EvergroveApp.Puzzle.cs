@@ -136,7 +136,13 @@ namespace Evergrove.UnityClient
             // turning-arrow mark: "tap turns a tile", shown rather than told (I138).
             int firstTurn = world.Round == 0 && !world.CanUndo && !world.Solved
                 ? HintPlanner.SelectTarget(puzzle, rotations) : -1;
-            int[] flowSteps = celebrateSolve ? FlowOrder.StepsFromSpring(puzzle, rotations) : null;
+            // Gentle motion off: a solved board keeps the stream as a still shade, on every rebuild (vision run 20261130-1601 idea 4).
+            bool stillStream = world.Solved && !gentleMotion;
+            int[] flowSteps = celebrateSolve || stillStream ? FlowOrder.StepsFromSpring(puzzle, rotations) : null;
+            int lastFlowStep = 0;
+            if (flowSteps != null)
+                for (int flowStep = 0; flowStep < flowSteps.Length; flowStep++)
+                    if (flowSteps[flowStep] > lastFlowStep) lastFlowStep = flowSteps[flowStep];
             for (int index = 0; index < puzzle.CellCount; index++)
             {
                 int tappedIndex = index;
@@ -171,12 +177,15 @@ namespace Evergrove.UnityClient
                 if (qaInMemoryOnly) settle = false; // tour screenshots need settled boards
 #endif
                 if (settle) SettleIn.Add(tileNode, 0.03f + index * 0.035f);
-                else if (celebrateSolve)
+                else if (celebrateSolve && gentleMotion)
                 {
                     // The finished creek blooms along the stream the player made, tile by tile.
                     int steps = flowSteps != null && flowSteps[index] >= 0 ? flowSteps[index] : 0;
-                    if (gentleMotion) BloomPulse.Add(tileNode, 0.08f + steps * 0.07f);
+                    BloomPulse.Add(tileNode, 0.08f + steps * 0.07f);
                 }
+                else if (stillStream && flowSteps != null && flowSteps[index] >= 0 && !puzzle.IsAnchored(index))
+                    image.color = Color.Lerp(MosseloraTheme.SolvedTile, MosseloraTheme.StillStreamDeep,
+                        StillBloom.MaxMix * StillBloom.Weight(flowSteps[index], lastFlowStep));
                 visibleTiles[index] = tile;
                 tileBackgrounds[index] = image;
 
@@ -464,10 +473,17 @@ namespace Evergrove.UnityClient
                     int hintColumn = world.HintTile % puzzle.Size + 1;
                     // Spoken, not shown: the honey row tint and the breathing tile
                     // glow already point at the place to look.
+                    string focusClue = GameLocalization.Text("hint_focus", hintRow, hintColumn);
+                    // English only: the focused clue says why (vision run 20261130-1601 idea 2).
+                    if (GameLocalization.Current == "en" && world.HintStep == 2)
+                    {
+                        string reason = HintReason.Line(puzzle, world.Rotations, world.HintTile);
+                        if (reason.Length > 0) focusClue += " " + reason;
+                    }
                     Text clue = Label(content, "Optional progressive clue",
                         world.HintStep == 1 ?
                             GameLocalization.Text("hint_notice", hintRow) :
-                            GameLocalization.Text("hint_focus", hintRow, hintColumn),
+                            focusClue,
                         14, 0, new Color(0f, 0f, 0f, 0f), TextAnchor.MiddleCenter);
                     clue.GetComponent<LayoutElement>().ignoreLayout = true;
                 }

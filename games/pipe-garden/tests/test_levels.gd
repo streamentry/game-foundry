@@ -40,7 +40,7 @@ static func _canonical(types:Array,n:int)->String:
 
 func _initialize()->void:
     expect(Factory.COUNT>=50,"at least 50 levels")
-    expect(Factory.COUNT==60,"catalogue holds the 60 verified levels")
+    expect(Factory.COUNT==100,"catalogue holds the 100 verified levels")
     var names:Dictionary={}
     var signatures:Dictionary={}
     var layouts:Dictionary={}

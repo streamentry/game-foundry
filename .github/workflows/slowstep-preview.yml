@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run every headless test
         run: |
           set -euo pipefail
-          godot --headless --path games/slowstep --editor --import --quit
+          bash tools/godot_import.sh games/slowstep
           for t in games/slowstep/tests/test_*.gd; do
             name=$(basename "$t")
             echo "::group::$name"

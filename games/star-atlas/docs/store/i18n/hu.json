@@ -4,5 +4,5 @@
  "subtitle": "Csillagelhelyezés",
  "keywords": "régiók,sorok,oszlopok,logika,rács,térkép,rejtvény",
  "short_description": "Helyezz egy csillagot minden sorba, oszlopba és régióba, érintés nélkül.",
- "description": "Helyezz csillagokat a rácsra úgy, hogy minden sorban, oszlopban és megjelölt régióban pontosan egy csillag legyen, és két csillag se érintkezzen, még átlósan sem.\n\nKoppints egy négyzetre a csillag, pont és üres állapot közötti váltáshoz; a pontok azokat a négyzeteket jelölik, amelyeket már kizártál.\n\n60 eredeti tábla van, 5×5-ös és 8×8-as méretben, és mindegyiket az előző megoldása nyitja meg. A visszavonás és az újrakezdés mindig elérhető, nincs időzítő, a haladás pedig ezen az eszközön mentődik. Offline is játszható. Nincs hirdetés, fiók és adatgyűjtés."
+ "description": "Helyezz csillagokat a rácsra úgy, hogy minden sorban, oszlopban és megjelölt régióban pontosan egy csillag legyen, és két csillag se érintkezzen, még átlósan sem.\n\nKoppints egy négyzetre a csillag, pont és üres állapot közötti váltáshoz; a pontok azokat a négyzeteket jelölik, amelyeket már kizártál.\n\n100 eredeti tábla van, 5×5-ös és 8×8-as méretben, és mindegyiket az előző megoldása nyitja meg. A visszavonás és az újrakezdés mindig elérhető, nincs időzítő, a haladás pedig ezen az eszközön mentődik. Offline is játszható. Nincs hirdetés, fiók és adatgyűjtés."
 }

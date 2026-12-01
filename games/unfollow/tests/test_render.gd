@@ -11,6 +11,7 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
+	TranslationServer.set_locale("en")  # tests assert English text
 	call_deferred("run_checks")
 
 func capture(game: Node, directory: String, label: String) -> void:

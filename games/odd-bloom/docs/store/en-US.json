@@ -8,7 +8,7 @@
   "apple": {
     "name": "Odd Bloom",
     "subtitle": "Find the different bloom",
-    "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 16 flowers across 60 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
+    "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 25 flowers across 200 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
     "keywords": "flower,pattern,visual,logic,spot difference,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/odd-bloom/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Odd Bloom",
     "short_description": "Find the flower with the different structure.",
-    "full_description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 16 flowers across 60 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
+    "full_description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 25 flowers across 200 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/odd-bloom/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

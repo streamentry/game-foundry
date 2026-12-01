@@ -26,6 +26,9 @@ Palette is taken from the app icon: forest green field, cream tiles, copper pipe
 | `success` | `#2F6B3A` | Completed-route status text (always with words) |
 | `error` | `#9E3E40` | Reserved for rule-violation text (none shipped in pipe mode) |
 | `focus` | `#1E3A2B` | 3 px focus ring around every control |
+| `copper_hi` | `#E3A574` | Pipe shine line and hub on an idle (copper) tile |
+| `water_hi` | `#9ED2A6` | Pipe shine line and hub on a connected (water) tile |
+| `glow` | `#F2C9A0` | Completed-route sweep tint across the board (`self_modulate`, none in reduced motion) |
 
 Contrast (WCAG 2.x, computed):
 
@@ -81,6 +84,7 @@ for this research build, not a brand face.
 
 - **Idle:** surface fill, neutral border.
 - **Selected (last tapped):** 3 px `accent` border; the same tile carries the pop motion.
+- **Carries water (connected):** a cream ring round the hub, in addition to the green body, so the route is not shown by colour alone. Idle pipes have no ring.
 - **Related / peer:** none in pipe mode (no peer highlighting is shipped).
 - **Conflict:** none in pipe mode. Rotation always succeeds, so there is no rejected input to shake.
 - **Completed group:** the route is one group; it sweeps as one wave on completion.
@@ -116,13 +120,12 @@ Game state updates immediately on every tap; motion only follows.
 
 ## 8. Haptics and sound
 
-No haptics and no sound are shipped. Any future haptic must be a single short tap on completion
-only, and must respect the same reduced-motion setting where the OS exposes one.
+Sound and light haptics ship with separate Sound and Vibration switches (see § Sound and haptics). The solve haptic is the strongest; tile turns get only a light tick.
 
 ## 9. Accessibility checklist, icon and screenshots
 
 - Accessibility: every tile has an accessible name with row, column and shape; every control is
-  focusable with a 3 px ring; text is 12 px minimum; no timers; no color-only cues.
+  focusable with a 3 px ring; text is 16 px minimum; no timers; no color-only cues.
 - Icon: deep forest green field, cream tiles, copper pipe, leaf sprigs. The in-game palette uses
   the same greens, cream and copper so the app and icon read as one family.
 - Screenshots to capture on real devices: initial board, mid-route with a rotation, the completed
@@ -138,3 +141,115 @@ only, and must respect the same reduced-motion setting where the OS exposes one.
 6. Reduce motion on: no tweens run after a tap or a level load; the state is saved and restored.
 7. At 414×896 and at the 200 % text setting, no control is clipped and the column scrolls.
 8. Headless tests pass: rules, progress, scene and motion.
+
+## Sound and haptics
+
+- **Voice:** wooden marimba in D major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Pipe Garden gives an adult who likes quiet logic a calm greenhouse route to find, one fair answer, no timer and no account, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: 3 to 5 tiles a side, one source and one end, no other clue
+        |
+        v
+decide: which way must this pipe face to join the route from the source?
+        |
+        v
+act: tap a tile (turns it 90 degrees), or Hint, Undo, Restart
+        |
+        v
+feedback: the tile settles; connected pipes turn green and get a ring;
+          the status line counts matching tiles
+        |
+        v
+solve: every tile joins one route from source to end  --> sweep, celebration,
+          solve message (hints used, badge line)
+        |
+        v
+next: Next (journey board), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+One hundred authored boards, read from `scripts/level_data.gd`. The only rule is one open route through every tile, and it never changes. Each board is square and has one source and one end; the ends may sit on the edge or inside. Board 1 is the core rule on the smallest board: 3×3 with no idea tag. Counts below are read from the data. `tests/test_levels.gd` checks that the reference solution is accepted; the generator checks that every board has exactly one solution.
+
+| Boards | Size | Straights (I) per board | Corners (L) per board | What is new |
+| --- | --- | --- | --- | --- |
+| 1 | 3×3 | 3 | 4 | The core rule on the smallest board. |
+| 2–11 | 4×4 | 4–8 | 6–10 | 4×4 arrives at board 2. |
+| 12–100 | 5×5 | 6–15 | 8–17 | 5×5 arrives at board 12. |
+
+- **Idea schedule.** Each idea is a tag computed from the board data by `ideas_in()` in `scripts/level_plan.gd`. `static_tags()` and `dynamic_tags()` in `tools/levelgen/pipe-garden.py` mirror it. Board 1 has no tag.
+
+| Board | Idea introduced | Plain description |
+| --- | --- | --- |
+| 2 | `size4` | 4×4 boards |
+| 12 | `size5` | 5×5 boards |
+| 23 | `ends_across` | the two ends sit at least a board side apart |
+| 34 | `dense_corners` | corner pieces make up two thirds of the board |
+| 45 | `both_ends_inside` | both ends sit away from the edge |
+| 56 | `corners_all_wrong` | every corner piece starts in the wrong orientation |
+| 67 | `straights_all_wrong` | every straight piece starts in the wrong orientation |
+| 78 | `one_tile_right` | exactly one piece starts in its answer orientation |
+| 89 | `ends_same_edge` | both ends sit on the same edge of the board |
+
+- **Spacing.** Board 1 to board 2 is 1; every later gap is 10 or 11, so the last idea (board 89) falls inside the final 12 boards. Each board adds at most one tag not seen earlier; the boards between introductions use only ideas already introduced.
+- **Introduce → test → combine:** partly met. Each idea is introduced on the board that adds it, reused by later boards, and mixed with earlier ideas (the start ideas interleave with the layout ideas). The schedule does not check each introduction for easiness; the difficulty ramp is checked by the breather rule only.
+- **Ideas considered and not shipped.** Dense straights: no 4×4 or 5×5 layout has two thirds straight pieces, so the idea cannot appear. Spiral and doubling-back routes: they need a definition the tag code can test, and none is written. Decoy tiles, T or cross pieces: `rules.gd` requires every tile on the route and has no T or cross piece. 6×6 boards: not built, since the 44 pt tile fit on device is not verified.
+- **Difficulty score** (`difficulty()` in `tools/levelgen/pipe-garden.py`, mirrored in `tests/test_breathers.gd`): rotations to solve from the start orientations (fewest turns per tile, summed) + corner (L) tiles on the route + ambiguous tiles (tiles with two or more orientations that keep every port on the board). Route length in tiles is always the board's tile count, so the corner count stands in for route complexity.
+- **Breathers:** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99 (every ninth board; the last one is board 99, next to the final board). Each breather scores below the mean of the up to four same-size boards before it and below the board after it. Scores: 9 is 30 (the four before average 32, board 10 scores 37), 18 is 38, 27 is 40, 36 is 42, 45 is 44, 54 is 46, 63 is 47, 72 is 49, 81 is 51, 90 is 53, 99 is 55. Board 1 scores 14, the lowest of the 100.
+- **Board numbers moved:** the whole list was regenerated, so every number now points at a different board. Saved progress and per-board hint counts are keyed by number, so a save from the 60-board build points at different boards.
+- **Names:** 100 names, all distinct (checked by counting `scripts/level_data.gd`), 8 to 18 characters, drawn from garden and water words (First Bend, Rain Barrel, Still Pond).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Estimated minutes per board: 3 for 3×3, 5 for 4×4, 8 for 5×5.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 3×3 | 1 | 3 | 3 min |
+| 4×4 | 10 | 5 | 50 min |
+| 5×5 | 89 | 8 | 712 min |
+| **Total** | **100** | | **765 min ≈ 12.75 hours** |
+
+The checklist target (L7) is about 600 minutes, so the runway overshoots it by about 165 minutes on these estimates. The target would need about 65 4×4 boards, but only 38 symmetry-distinct, uniquely solvable 4×4 layouts exist; with all 38 the lowest possible total is 681 minutes. At 15 minutes a day, the 100 boards last about 51 days. Today's board draws from the same 100, so it adds no new content.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/pipe-garden.py --fresh 20261201 --count 20 --out <path outside games/>` makes 20 new boards from another seed. Each has a layout with exactly one solution, a scramble that is not already solved, and a layout that is not a shipped layout under rotation or reflection. It never writes into `games/`. Result on the current generator: `FRESH pipe-garden seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=118.7`. Fresh boards do not follow the shipped idea schedule or breathers, so those plan-level checks are not run for them; the shipped plan is unchanged (`--write` output is byte-identical).
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/main.gd` `_hint()`): a two-press hint. The first press names the next pipe on the reference route from the source that does not yet match its solution, and pulses that tile; the status line says which way it must face. The second press on the same board turns that pipe into place through `_turn()`, so Undo removes it. Pipes are never marks, so there is no "mistake" hint. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open, and `_turn()` restores the journey's unlocked count after every daily move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every refresh. A solve calls `Daily.record_solve`; the streak forgives one missed day. Daily progress is kept in memory only: a daily board that is quit before it is solved starts again next time.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)` from `_on_solved()`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
+- **Known gap (G4):** Undo after the move that solves a journey board restores the pipes, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` never picks a tap that would finish the board, so its 1,000 taps do not reach this case. Not changed here.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_turn()` calls `_on_solved()` once, when the board first becomes complete; the solved branch of `_refresh()` shows the message. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge or reveal. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |

@@ -6,7 +6,7 @@
 
 Place lamps that illuminate all open cells without any pair seeing each other, while honoring numbered wall adjacency.
 
-**Interaction:** Tap an open cell to cycle lamp → cross note → empty; the board highlights lit cells. **Content:** 60 original numbered-wall boards, from 4×4 to 7×7, each with exactly one valid lamp arrangement (proven by an exhaustive solver in `tools/levelgen/akari-evening.py`). Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap an open cell to cycle lamp → cross note → empty; the board highlights lit cells. **Content:** 100 original numbered-wall boards, from 4×4 to 7×7, each with exactly one valid lamp arrangement (proven by an exhaustive solver in `tools/levelgen/akari-evening.py`). Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

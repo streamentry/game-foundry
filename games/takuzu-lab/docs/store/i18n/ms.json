@@ -4,5 +4,5 @@
  "subtitle": "Teka-teki binari harian",
  "keywords": "binari,binairo,logik,teka-teki nombor,harian,grid",
  "short_description": "Selesaikan grid binari dengan petunjuk dan kemajuan setempat.",
- "description": "Main 60 papan tetap: dua belas pertama pada grid 4×4 dan selebihnya 6×6, atau teka-teki 4×4 harian. Baris dan lajur mesti seimbang, elakkan tiga nombor yang sama berturut-turut, dan elakkan baris lengkap yang berulang. Gunakan petunjuk, buat asal, buat semula, dan mula semula. Kemajuan disimpan secara setempat."
+ "description": "Main 120 papan tetap: dua belas pertama pada grid 4×4 dan selebihnya 6×6, atau teka-teki 4×4 harian. Baris dan lajur mesti seimbang, elakkan tiga nombor yang sama berturut-turut, dan elakkan baris lengkap yang berulang. Gunakan petunjuk, buat asal, buat semula, dan mula semula. Kemajuan disimpan secara setempat."
 }

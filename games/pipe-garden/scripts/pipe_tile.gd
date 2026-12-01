@@ -7,6 +7,7 @@ const COPPER:Color=Color("#A4572A")
 const COPPER_HI:Color=Color("#E3A574")
 const WATER:Color=Color("#2F6B3A")
 const WATER_HI:Color=Color("#9ED2A6")
+const RING:Color=Color("#FBF8EE")
 const DIRS:Array=[Vector2(0,-1),Vector2(1,0),Vector2(0,1),Vector2(-1,0)]
 const EDGE_OVERLAP:float=2.0
 const TURN_SECONDS:float=0.16
@@ -59,3 +60,6 @@ func _draw()->void:
 	if kind=="E":
 		draw_circle(Vector2.ZERO,width*0.85,body.darkened(0.12))
 		draw_circle(Vector2.ZERO,width*0.3,shine)
+	# Shape, not only colour: a connected tile carries a cream ring round its hub.
+	if connected:
+		draw_arc(Vector2.ZERO,width*0.42,0.0,TAU,24,RING,2.0,true)

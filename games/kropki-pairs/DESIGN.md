@@ -1,10 +1,17 @@
 # Kropki Pairs — design spec (v0.2, upgrade)
 
+## Promise
+
+Kropki Pairs gives a calm 4×4 logic board to a player who likes exact rules: every dot is one
+checkable sentence about two neighbouring squares, and the game shows where to look before it
+fills anything in. Audience: adults 40+; primary band to test: 50–64, unverified.
+
 ## 1. Positioning and emotional promise
 
 Kropki Pairs is a quiet logic board for a player who likes exact rules. Each dot is a small
 sentence about two neighbouring squares, and a solved row feels like a sentence that finally
-reads right. It makes no health, memory or cognitive claims, has no timer and no streak.
+reads right. It makes no health, memory or cognitive claims and has no timer. Its only streak is the forgiving
+streak for today's board (see Hints, daily board and badges).
 
 **Three adjectives:** exact · calm · legible.
 
@@ -29,6 +36,7 @@ The gold is too light for text on paper, so the focus ring uses a deepened gold.
 | `success` | `#1E6B55` | "Sealed" and "Solved" status text (always with words) |
 | `error` | `#A3322E` | Rule-conflict status text (always with words and shake) |
 | `focus` | `#9A6A00` | 3 px focus ring (deepened gold; the icon's `#EABB3A` fails 3:1 on paper) |
+| `dot_cream` | `#FFF8E7` | Fill of a white (consecutive) dot drawn between two cells, with an `ink` outline |
 
 **Contrast (WCAG 2.2, computed):**
 
@@ -40,7 +48,8 @@ The gold is too light for text on paper, so the focus ring uses a deepened gold.
 
 **State is never color-only.** Conflict = red text "Repeated number..." + shake + outline.
 Sealed = gold glow + the word "sealed" in the status line. Given = `surface_alt` fill,
-the digit is never editable (disabled) and the caption says "fixed".
+the digit is never editable (disabled) and the caption says "fixed". A dot's ring is solid green
+when its rule holds and dashed red when the rule is broken.
 
 ## 3. Typography scale (system font, px)
 
@@ -110,7 +119,7 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 
 ## 9. Haptics and accessibility
 
-- **Haptics:** none shipped. Intent: a single light tap on conflict only, opt-in, if a real
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
   device test shows it helps; never on every placement.
 - **Accessibility checklist:** 48 px+ targets; every cell has a row/column accessibility label
   with its fixed/editable state and caption; status changes are text; reduce-motion toggle is
@@ -129,3 +138,145 @@ is saved to `user://settings.json` as `{"reduced_motion": bool}` and applied on 
 6. Sealed rows and columns are announced in the status text, not only by the gold wave.
 7. Screenshots at 414×896 show no clipped text and no overlap at the scroll top.
 8. Reduce-motion setting survives an app restart.
+
+## Sound and haptics
+
+- **Voice:** soft piano in C major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Core loop
+
+```
+ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
+ (W/B dots,      (tap a      (keypad 1-4,       (status line,   (sealed rows,   (Next puzzle,
+  givens,         square;     Erase, Undo,       dot ring:       "Solved!",      or Today's
+  inspector)      inspector   Hint twice)        solid green ok, badge line)     board)
+                  names dots)                    dashed red bad,
+                                                 shake, pop)
+   ^                                                                              |
+   '------------------------------------------------------------------------------'
+```
+
+## Level plan
+
+All 120 boards are 4×4 with one unique solution (`test_levels.gd`). `rules.gd` accepts only 4×4
+boards, so board size is not an idea. The ideas are clue kinds, clue counts and clue positions.
+
+**Ideas (QA L5, G6).** An idea is a board feature computed from the board data by `ideas_in()` in
+`scripts/level_plan.gd` (mirrored by `tags_of()` in `tools/levelgen/kropki-pairs.py`). Givens are
+the baseline and carry no idea tag, so "bare" (no givens) is the idea for a board without them.
+Twelve ideas, one per 10 boards:
+
+| Board | Idea | Plain description |
+| --- | --- | --- |
+| 1 | white | white dots: neighbouring digits differ by one |
+| 11 | black | black dots: one digit is double the other |
+| 21 | border | a dot running along the outer edge |
+| 31 | dense | ten or more dots |
+| 41 | center | a dot joining two central squares |
+| 51 | junction | a square touched by three dots |
+| 61 | meet | a square where a white and a black dot meet |
+| 71 | corner | a given digit in a corner square |
+| 81 | three_givens | three or more given digits |
+| 91 | very_dense | thirteen or more dots |
+| 101 | sparse | five or fewer dots |
+| 111 | bare | no givens: the board starts from dots alone |
+
+Rules checked by `tests/test_level_plan.gd`: board 1 has the fewest ideas (only white); no board
+adds more than one new idea; each new idea is used again on the next two boards (test) and is
+then mixed with earlier ideas (combine); the gap between new ideas is 10 boards (limit 12); the
+last idea falls on board 111, inside the last 12 boards.
+
+Board 1 has givens: with white dots only and no givens, the puzzle can never be unique, because
+replacing every digit v with 5 − v keeps every white dot. So "no givens" is introduced late.
+The game has no "no dot means neither" rule and no board sizes other than 4×4; neither was added.
+
+**Difficulty score.** `difficulty()` in `tools/levelgen/kropki-pairs.py`, mirrored in
+`tests/test_breathers.gd`: the number of legal partial placements a row-major backtracking
+search makes over the whole board, with no early stop. Cells fill 0..15 in order and digits 1..4
+ascending. A digit is legal when it repeats nothing in its row or column, matches a given on its
+cell, and satisfies every dot whose later cell it fills. Each legal placement counts one node.
+
+**Breathers (QA L6).** Boards 9, 18, 27, …, 117 (every ninth board, 13 in all). Each scores below
+the mean of the four boards before it and below the board after it:
+
+| Board | Name | Solver nodes | Givens | Dots (W / B) |
+| --- | --- | --- | --- | --- |
+| 9 | Quiet Brook | 49 | 2 | 6 (6 / 0) |
+| 18 | North Orchard | 55 | 2 | 6 (3 / 3) |
+| 27 | Velvet Ferry | 62 | 2 | 9 (5 / 4) |
+| 36 | Cedar Hollow | 69 | 1 | 8 (5 / 3) |
+| 45 | Wheat Field | 77 | 2 | 8 (7 / 1) |
+| 54 | Birch Terrace | 86 | 1 | 9 (7 / 2) |
+| 63 | Cricket Lane | 97 | 1 | 8 (4 / 4) |
+| 72 | Marigold Row | 108 | 2 | 9 (4 / 5) |
+| 81 | Violet Glen | 121 | 3 | 12 (10 / 2) |
+| 90 | Gull Point | 135 | 1 | 6 (2 / 4) |
+| 99 | Pebble Cove | 151 | 1 | 13 (8 / 5) |
+| 108 | Brook Corner | 168 | 3 | 7 (4 / 3) |
+| 117 | Kelp Cove | 188 | 0 | 8 (3 / 5) |
+
+**Order.** Boards are generated in order (`python3 tools/levelgen/kropki-pairs.py --write`, seed
+fixed). Each board is the candidate closest to a difficulty target on a ramp from 60 to 260 nodes,
+dipped to 0.75 of the ramp on breathers and 0.8 on idea-introduction boards. Board 1 is the
+easiest candidate (34 nodes). A candidate may use only the ideas introduced so far, and each
+board is unique under the 8 grid symmetries. Board 1 is Pebble Dots.
+
+**Names.** 120 names, all distinct (asserted in `test_levels.gd`), 1–3 words each (average 2.0).
+
+## Content runway
+
+- Estimate, not measured: about 5 minutes per first solve on a 4×4 board.
+- 120 boards × 5 min = 600 minutes = **10 hours** of first solves.
+- Target (L7): 10 hours at 15 minutes a day = 600 minutes. **Met.**
+- Today's board cycles through the same 120 boards (`Daily.index_for` with the board count), so it
+  adds no new content to the runway.
+
+**Content pipeline (L8).** `python3 tools/levelgen/kropki-pairs.py --fresh SEED [--count 20] [--out PATH]` makes new boards from another seed. It uses the same candidate builder and checks as the shipped boards (exactly one solution, rules satisfied, distinct under the 8 symmetries), rejects any layout equal to a shipped board, and writes nothing under `games/`. It does not follow the idea schedule or breather rule, and it adds no new hand-written content. The last line reads `FRESH kropki-pairs seed=SEED made=N verified=N shipped_duplicates=0 seconds=T`; the exit code is 0 only when made equals verified equals N. Example: seed 7 gave `made=20 verified=20 shipped_duplicates=0`. Without `--fresh` the command is unchanged and writes the same 120 boards.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`). Free and unlimited. The first press on a
+  board either points at a wrong number ("mistake") or highlights the square with the fewest
+  possible numbers and says why (row, column, dot neighbours). The second press on the same board
+  fills that one square through the normal move path, so Undo takes it back. Reveals are counted
+  per board and shown only in the solve message ("Solved with 2 hints."). Nothing is scored.
+- **Today's board** (`scripts/daily.gd`, `main.gd` `_toggle_daily`). The button sits under Next /
+  Previous. It opens the board `Daily.index_for(today, 120)`, the same for everyone on that local
+  date. Opening it does not change the journey level, the unlocked boards or the journey
+  entries; Next and Previous are off while it is open; `Back to my boards` returns to the
+  journey board. Today's entries are kept in memory for the app session only. A solve calls
+  `Daily.record_solve`, and the label under the button reads "Today's board is solved." (with
+  the streak once it is two or more). Hints on today's board use `Daily.level_key(today)`.
+- **Streak.** One missed day is forgiven; two or more start a new streak. Solved dates and the
+  streak are saved in `user://daily.json`.
+- **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record`
+  with the board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50),
+  Full Hundred (100) and Every Board (all 120). Checklist P4 lists 100, which the 120-board
+  catalogue now reaches. The line under the heading shows earned badges and the next goal, joined by
+  "  •  ". A badge is never removed, even if a solve is undone.
+
+## Events
+
+The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
+makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: `Progress.load_saved()` returns a fresh state when `user://kropki_pairs_v1.json` does not exist |
+| Level start | `main.gd` `_load_level()` (journey boards, Today's board, Next, Previous, `?level=` links) |
+| Level solve | `main.gd` `_set_entry()` when the board first becomes complete (also reached by a Hint reveal); `_on_solved()` records the badge or the daily solve |
+| Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
+| Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
+| Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |

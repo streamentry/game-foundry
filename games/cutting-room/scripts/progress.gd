@@ -94,21 +94,22 @@ static func _clean_poster(raw: Variant) -> Dictionary:
 	}
 
 
-static func validated(raw: Variant, seed_value: int) -> Dictionary:
+## The cleaned save, or {} when anything in it is rejected.
+static func _validated_or_empty(raw: Variant) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
-		return fresh(seed_value)
+		return {}
 	var d: Dictionary = raw
 	if not _whole(d.get("version"), VERSION, VERSION) or not _whole(d.get("best"), 0, MAX_NUMBER) \
 			or typeof(d.get("reduce_motion")) != TYPE_BOOL or typeof(d.get("posters")) != TYPE_ARRAY:
-		return fresh(seed_value)
+		return {}
 	var game: Dictionary = _clean_state(d.get("game"), false)
 	if game.is_empty():
-		return fresh(seed_value)
+		return {}
 	var posters: Array = []
 	for p in d["posters"]:
 		var poster: Dictionary = _clean_poster(p)
 		if poster.is_empty():
-			return fresh(seed_value)
+			return {}
 		posters.append(poster)
 	if posters.size() > MAX_POSTERS:
 		posters = posters.slice(posters.size() - MAX_POSTERS)
@@ -119,16 +120,42 @@ static func validated(raw: Variant, seed_value: int) -> Dictionary:
 	}
 
 
+static func validated(raw: Variant, seed_value: int) -> Dictionary:
+	var clean: Dictionary = _validated_or_empty(raw)
+	return clean if not clean.is_empty() else fresh(seed_value)
+
+
 static func load_saved(seed_value: int) -> Dictionary:
+	return load_result(seed_value)["data"]
+
+
+## {"data": the save or a fresh game, "reset": true when a file exists but could
+## not be opened, parsed or validated}. An unreadable file is copied to FILE_PATH + ".bad"
+## first; the original is left in place until the next save replaces it.
+static func load_result(seed_value: int) -> Dictionary:
 	if not FileAccess.file_exists(FILE_PATH):
-		return fresh(seed_value)
+		return {"data": fresh(seed_value), "reset": false}
 	var file: FileAccess = FileAccess.open(FILE_PATH, FileAccess.READ)
 	if file == null:
-		return fresh(seed_value)
+		return {"data": fresh(seed_value), "reset": true}
+	var text: String = file.get_as_text()
+	file.close()
 	var parser: JSON = JSON.new()
-	if parser.parse(file.get_as_text()) != OK:
-		return fresh(seed_value)
-	return validated(parser.data, seed_value)
+	if parser.parse(text) == OK:
+		var clean: Dictionary = _validated_or_empty(parser.data)
+		if not clean.is_empty():
+			return {"data": clean, "reset": false}
+	_keep_bad_copy()
+	return {"data": fresh(seed_value), "reset": true}
+
+
+static func _keep_bad_copy() -> void:
+	var original: PackedByteArray = FileAccess.get_file_as_bytes(FILE_PATH)
+	var bad: FileAccess = FileAccess.open(FILE_PATH + ".bad", FileAccess.WRITE)
+	if bad == null:
+		return
+	bad.store_buffer(original)
+	bad.close()
 
 
 static func save(data: Dictionary) -> bool:

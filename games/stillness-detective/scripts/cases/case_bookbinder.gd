@@ -3,9 +3,10 @@ extends RefCounted
 ## five clues carry a 6-second or longer hold or a dim; the stub clue chains on
 ## the clean cut. Target rings are radius 44.
 
+const Palette = preload("res://scripts/palette.gd")
 const Shapes = preload("res://scripts/case_shapes.gd")
 
-const WALL: Color = Color("#D8C3A0")
+const WALL: Color = Palette.WALL_BOOKBINDER
 const FLOOR: Color = Color("#9C7A5B")
 const BENCH: Color = Color("#6F5239")
 const FRAME: Color = Color("#5B4636")

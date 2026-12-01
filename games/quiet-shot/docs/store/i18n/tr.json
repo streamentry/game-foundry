@@ -4,5 +4,5 @@
  "subtitle": "Tek atışlık ayna bulmacası",
  "keywords": "yansıma,ışın,ayna,hedef,fizik,mantık",
  "short_description": "Bir kez nişan al, yansımaları tahmin et ve her tahtayı temizle.",
- "description": "Bir kez nişan al, ateşle ve sabit aynalardan bir ışının nasıl yansıdığını tahmin ederek her hedefi vur. Açını ayarla ve zamanlayıcı olmadan yeniden dene. 60 özgün tahtayı keşfet ve ilerlemeni yerel olarak kaydet. Atış; hedefler temizlendiğinde, tahtadan çıktığında ya da dört yansıma sınırına ulaşıldığında durur."
+ "description": "Bir kez nişan al, ateşle ve sabit aynalardan bir ışının nasıl yansıdığını tahmin ederek her hedefi vur. Açını ayarla ve zamanlayıcı olmadan yeniden dene. 200 özgün tahtayı keşfet ve ilerlemeni yerel olarak kaydet. Atış; hedefler temizlendiğinde, tahtadan çıktığında ya da dört yansıma sınırına ulaşıldığında durur."
 }

@@ -195,13 +195,19 @@ static func _line(direction: String, k: int) -> Array:
 ## Tiles in leading-edge order. Each result tile may merge at most once.
 ## A cut to black removes both Montages, so the line compacts past them and the
 ## next tile may meet the one before them in the same move.
+## made_pos lists, in order, the index in out of every entry a merge produced
+## (a recipe tile or a Montage). A cut to black adds nothing to it. A cut only
+## pops an unmerged lead, and recorded positions are always merged entries, so
+## a recorded position never moves or goes out of range.
 static func _merge_line(tiles: Array) -> Dictionary:
 	var out: Array = []
 	var merged: Array = []
+	var made_pos: Array = []
 	var gained: int = 0
 	var merges: int = 0
 	var montages: int = 0
 	var blackouts: int = 0
+	var events: Array = []
 	for tile in tiles:
 		var last: int = out.size() - 1
 		var free: bool = last >= 0 and not bool(merged[last])
@@ -212,31 +218,38 @@ static func _merge_line(tiles: Array) -> Dictionary:
 			gained += MONTAGE_SCORE
 			merges += 1
 			blackouts += 1
+			events.append({"a": lead, "b": str(tile), "result": ""})
 			continue
 		var made: String = combine(lead, str(tile)) if free else ""
 		if made != "":
 			out[last] = made
 			merged[last] = true
+			made_pos.append(last)
 			gained += MONTAGE_SCORE if made == MONTAGE else MERGE_SCORE[tier_of(made)]
 			merges += 1
 			if made == MONTAGE:
 				montages += 1
+			events.append({"a": lead, "b": str(tile), "result": made})
 		else:
 			out.append(tile)
 			merged.append(false)
-	return {"out": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts}
+	return {"out": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts,
+		"events": events, "made_pos": made_pos}
 
 
-## Slide the whole board one step. Returns {board, gained, merges, montages, blackouts}.
+## Slide the whole board one step. Returns {board, gained, merges, montages, blackouts, made}.
 ## merges counts every scoring event: recipe merges, Montages made and cuts to black.
+## made lists the board cell indices (ascending) that a recipe or Montage filled
+## this slide. It has merges - blackouts entries; a cut to black makes no tile.
 static func slide_board(board: Array, direction: String) -> Dictionary:
 	var out: Array = board.duplicate()
 	var gained: int = 0
 	var merges: int = 0
 	var montages: int = 0
 	var blackouts: int = 0
+	var made: Array = []
 	if not DIRECTIONS.has(direction):
-		return {"board": out, "gained": 0, "merges": 0, "montages": 0, "blackouts": 0}
+		return {"board": out, "gained": 0, "merges": 0, "montages": 0, "blackouts": 0, "made": []}
 	for k in range(SIZE):
 		var seq: Array = _line(direction, k)
 		var tiles: Array = []
@@ -251,7 +264,45 @@ static func slide_board(board: Array, direction: String) -> Dictionary:
 		var packed: Array = res["out"]
 		for j in range(SIZE):
 			out[seq[j]] = packed[j] if j < packed.size() else ""
-	return {"board": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts}
+		for pos in res["made_pos"]:
+			made.append(seq[int(pos)])
+	made.sort()
+	return {"board": out, "gained": gained, "merges": merges, "montages": montages, "blackouts": blackouts, "made": made}
+
+
+## Every merge event one slide would make, in line order: [{a, b, result}].
+static func _slide_events(board: Array, direction: String) -> Array:
+	var events: Array = []
+	for k in range(SIZE):
+		var tiles: Array = []
+		for idx in _line(direction, k):
+			if str(board[idx]) != "":
+				tiles.append(board[idx])
+		events.append_array(_merge_line(tiles)["events"])
+	return events
+
+
+## Ranking for hint(): tier first, then a recipe over a Montage; a cut to black ranks lowest.
+static func _hint_rank(result: String) -> int:
+	if result == "":
+		return 0
+	var recipe_bonus: int = 0 if result == MONTAGE else 1
+	return tier_of(result) * 2 + recipe_bonus
+
+
+## The best merge a single swipe can make, as {direction, a, b, result}, or {}
+## when no swipe merges anything. Pure: the board is not changed. Directions are
+## tried in DIRECTIONS order and a later event only wins when strictly better.
+static func hint(board: Array) -> Dictionary:
+	var best: Dictionary = {}
+	var best_rank: int = -1
+	for direction in DIRECTIONS:
+		for event in _slide_events(board, str(direction)):
+			var rank: int = _hint_rank(str(event["result"]))
+			if best.is_empty() or rank > best_rank:
+				best_rank = rank
+				best = {"direction": str(direction), "a": str(event["a"]), "b": str(event["b"]), "result": str(event["result"])}
+	return best
 
 
 # ---------------------------------------------------------------- spawns

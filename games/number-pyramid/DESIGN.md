@@ -60,7 +60,7 @@ Godot fallback sans-serif, bold for headings.
 ## 5. Components
 
 - **Board stone (editable):** 69×65 px, `surface` fill, 1 px `#CDB18F` border, 12 px radius, 4 px soft shadow. Selected: 3 px `accent` border.
-- **Clue stone (fixed):** `surface_alt` fill, disabled, same geometry, no hover.
+- **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
 - **Derived stone (upper, computed):** `surface` fill, disabled, shows `?` until its inputs are known.
 - **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text, same state rules.
@@ -73,7 +73,7 @@ Godot fallback sans-serif, bold for headings.
 | State | Visual |
 | --- | --- |
 | Idle | Stones at rest, no outline |
-| Selected | 3 px `accent` border on the foundation stone |
+| Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Selected: bottom stone N" |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
 | Conflict | The rejected stone shakes horizontally (the keypad currently cannot reach a rejected entry, so this is wired but rarely visible) |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
@@ -103,7 +103,7 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 
 ## 9. Haptics, accessibility, icon and screenshots
 
-- **Haptics:** none shipped. Intent: none, to keep the game quiet.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** 48 px targets; text 12–27 px with 200% scaling still scrolls rather than clipping; contrast table above; focus ring on every control; accessibility names on stones (`Stone N, value`, clue flagged); reduce-motion toggle visible on the first screen; no timer; no color-only signals.
 - **Icon:** keep the existing icon (orange field, cream stones, dark digits). Palette is drawn from it.
@@ -119,3 +119,122 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 6. Solve the first puzzle with keypad input only; the status changes to the success line and the wave plays.
 7. Restart and Undo still update state immediately; animations never gate state.
 8. Real phone check (iPhone compact and large, Android) is still required before any release.
+
+## Sound and haptics
+
+- **Voice:** soft piano in F major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Adults 40+ (primary band to test: 50–64, unverified) get a calm, original sum-pyramid puzzle: rebuild four bottom digits from printed clues, with no timer, no ads and no account.
+
+## Core loop
+
+```
+read the printed clues and the sums above them
+        |
+        v
+decide which bottom stone is still open      Hint: 1st press points, 2nd press fills one stone
+        |
+        v
+act: select a bottom stone, tap 1-9 (0 = Erase)     _select(), _enter(), Undo / Restart to step back
+        |
+        v
+feedback: sums above recompute, stone pops, "Bottom n/4" line     _set_entry(), _refresh()
+        |
+        v
+solve: every sum matches every printed clue     Rules.complete(); wave from foundation to apex
+        |
+        v
+next: Next unlocks the following board; today's board is recorded     Progress.update(), _next()
+        |
+        +--> back to "read the printed clues"
+```
+
+## Level plan
+
+All 200 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Each board has exactly one base answer (checked by brute force over 9^4 bases). The printed clues set the difficulty.
+
+**Ideas.** An idea is one feature a board can add: how many clues are printed, how many foundation digits are printed, a sum printed on a row, a large or small printed sum, or a printed 9 on the foundation. `ideas_in()` in `scripts/level_plan.gd` computes a board's idea tags from its clues, and `ideas_of()` in `tools/levelgen/number-pyramid.py` mirrors it. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
+
+- **Board 1** uses the base set only: four printed clues, one foundation digit and three middle-row sums (`four_clues`, `one_bottom`, `mid`, `mid_all`). Some later boards use three ideas (five clues, three foundation digits, two middle-row sums), so board 1 is at most the base size, not the strict minimum.
+- **One at a time.** Each later board adds at most one idea not seen on an earlier board. The 16 introductions come every 11 or 12 boards, and the last one is at board 188.
+- **Not used:** subtraction reasoning and two-step chains. These are solving techniques, and no board-data feature measures them without a deduction solver. Board difficulty is measured separately by the solver score below.
+
+**Idea schedule** (board → idea introduced):
+
+| Board | Idea introduced |
+| --- | --- |
+| 1 | Base set: four printed clues, one foundation digit, three middle-row sums |
+| 13 | A sum on the second row (`row2`) |
+| 24 | The top stone printed (`apex`) |
+| 36 | Two foundation digits printed (`two_bottom`); breather |
+| 48 | Five printed clues (`five_clues`) |
+| 59 | Three foundation digits printed (`three_bottom`) |
+| 71 | Six printed clues (`six_clues`) |
+| 83 | Both end foundation stones printed (`outer_pair`) |
+| 95 | Both second-row sums printed (`row2_both`) |
+| 106 | A middle-row sum of 4 or less (`small_mid`) |
+| 118 | A middle-row sum of 15 or more (`big_mid`) |
+| 130 | A second-row sum of 30 or more (`big_row2`) |
+| 141 | A top sum of 50 or more (`big_apex`) |
+| 153 | A top sum of 20 or less (`apex_small`); breather |
+| 165 | A foundation digit of 9 printed (`nine_bottom`) |
+| 176 | Seven printed clues (`seven_clues`) |
+| 188 | No foundation digit printed (`no_bottom`) |
+
+**Difficulty score (solver effort).** A bottom-up backtracking search tries the four bottom digits in order x0..x3, values 1..9 ascending. A digit is legal when every printed clue whose stone is now fully determined holds; the digit each stone waits for is `DEPTH_OF` in `tools/levelgen/number-pyramid.py`. Every legal placement counts one node; the search runs over the whole tree with no early stop. The score is that node count, computed by `difficulty()` in the generator and by `tests/test_breathers.gd`. A board with a foundation digit at x0 scores 4; boards with no printed foundation digit or with only sums score higher.
+
+**Breathers.** Boards 9, 18, 27, …, 198 (every ninth board, 22 in all) score below the mean of the four boards before them and below the board after them (`tests/test_breathers.gd` checks all 22 windows). Breather scores run from 4 to 19, against neighbours from 12 to 145. Breathers carry no reward or theme change. Board 36 and board 153 are breathers that also introduce an idea.
+
+**Ramp.** The generator aims at a geometric score curve from 12 (board 2) to 130 (board 200) and keeps each board in a band around that curve. The median score for each block of 20 boards is 12, 19, 20, 25, 28, 50, 60, 80, 92, 100. The rise is stepped, not smooth: the printed-clue patterns cluster at low scores (4–28) and at high scores (about 90–145), so the middle of the curve is thin. Eleven boards (83, 91–98, 100–101) needed the wider of the two bands to satisfy their idea.
+
+## Content runway
+
+- Boards: 200.
+- Estimate (unmeasured): about 3 minutes per board for a first solve.
+- Runway: 200 × 3 min = 600 min = **10.0 hours**, the L7 target (10 hours at 15 minutes a day). The estimate is unmeasured.
+- Today's board repeats after 200 days, because it draws from the same 200 boards.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/number-pyramid.py --fresh 20261201 --count 20` makes 20 new boards from a seed the shipped set does not use. Each board passes the same unique-solution, rules and duplicate checks as the shipped boards, and any board equal to a shipped one is rejected. Nothing is written to `games/` (`--out PATH` writes JSON to a path you give). Result line: `FRESH number-pyramid seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.4`. The generator exits 0 only when made = verified = count. Fresh boards use the same sampler and reuse the existing name lists, and they do not follow the idea schedule.
+
+- **Names:** 200 distinct two-word names, no repeats, checked by `test_levels.gd`.
+- **Duplicates:** none. The mirror-canonical clue sets are all distinct (`test_level_symmetry.gd`). Five pairs share a base answer with different clues (boards 2 and 100, 38 and 174, 65 and 94, 115 and 125, 149 and 186). Those are not duplicate boards.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, pure logic, and `scripts/hint_log.gd`): a mistake is flagged first (a bottom digit that differs from the answer). Otherwise the hint names the bottom stone with the fewest possible digits, given the digits placed and the printed clues. The first press is a nudge: it pulses the upper stones and names the printed clue to look at, and it changes nothing. A second press on the same board fills that one stone through the normal, undoable move path. Hints are free and unlimited. Reveals are counted per board and shown on the solve message ("Solved with 1 hint."). The Hint button is disabled once the board is solved.
+- **Hint key:** the journey board number, or `Daily.level_key(today)` while today's board is open.
+- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 200)`. The button sits under the Previous/Next row (54 pt tall). Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
+- **Badges** (`scripts/milestones.gd`): each distinct journey board solved calls `Milestones.record(board number, 200)`, which returns the badge line appended to the solve message. Badges at 10 (First Ten), 25 (Quarter Hundred) and 50 (Half Hundred), and "Every Board" at 200. The line under the heading shows `Milestones.badges_text(200)` and `Milestones.next_text(200)`, joined by "  •  ".
+- **Known gap:** an in-progress daily board is not written to disk, so it is lost if the app is closed before the solve. Only the daily solve (streak) is saved.
+
+## Events
+
+Planned events for E2. None is emitted yet; the game has no analytics SDK and no network calls.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`, when `Progress.load_saved()` finds no save file and returns `fresh()` (`scripts/progress.gd`). |
+| Level start | `main.gd` `_load_level()`, the one place a board is loaded (journey start, today's board, Next, Previous). |
+| Level solve | `main.gd` `_set_entry()`, where `Rules.complete()` turns true (`_on_solved()`). |
+| Level quit | No hook. `main.gd` saves after every move (`_save()`), so leaving never loses progress, but no quit event is sent. |
+| Hint | `main.gd` `_hint()`, on each `HintLog.step()` result: "nudge", "reveal", "mistake" or "none". |
+| Daily play | `main.gd` `_enter_daily()`, when today's board starts. |
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports (E1).

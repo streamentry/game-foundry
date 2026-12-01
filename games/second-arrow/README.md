@@ -94,6 +94,10 @@ These are simulated policies with fixed tap cadence, not human play. The imperfe
 - Store icon, screenshots from a device, review notes, translations, and the owner's privacy and age declarations.
 - Playtests with adults 40+ (`docs/playtest.md` is written; no sessions have run).
 
+## Credits
+
+Manrope by The Manrope Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
+
 ## Files
 
 - `scripts/second_arrow_rules.gd`: pure rules (no nodes, no input, no OS time). Default and per-stage configs, hint tiers, save validation.

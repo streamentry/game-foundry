@@ -132,16 +132,32 @@ static func complete(level: Dictionary, entries: Array) -> bool:
         return false
     return _degrees(level, entries) == level["clues"] and _connected(level, entries)
 
+## One state per island: "done" when its total matches, "over" when too
+## many bridges touch it, otherwise "open". Pure; entries are not changed.
+static func island_states(level: Dictionary, entries: Array) -> Array:
+    var degrees: Array = _degrees(level, entries)
+    var out: Array = []
+    for i in range(degrees.size()):
+        var clue: int = int(level["clues"][i])
+        var degree: int = int(degrees[i])
+        if degree == clue:
+            out.append("done")
+        elif degree > clue:
+            out.append("over")
+        else:
+            out.append("open")
+    return out
+
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "All islands match and every bridge connects. Well done."
+        return str(TranslationServer.translate("All islands match and every bridge connects. Well done."))
     if not _no_crossing(level, entries):
-        return "Two bridges cross; remove one of them."
+        return str(TranslationServer.translate("Two bridges cross; remove one of them."))
     var degrees: Array = _degrees(level, entries)
     for i in range(degrees.size()):
         if int(degrees[i]) > int(level["clues"][i]):
-            return "Island %s has too many bridges." % char(65 + i)
-    return "Tap two aligned islands. Keep every island connected."
+            return str(TranslationServer.translate("Island %s has too many bridges.")) % char(65 + i)
+    return str(TranslationServer.translate("Tap two aligned islands. Keep every island connected."))
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
@@ -175,3 +191,59 @@ static func _search(level: Dictionary, entries: Array, edge_index: int,
             if int(state["count"]) >= limit:
                 break
     entries[edge_index] = 0
+
+static func _edges_at(level: Dictionary, island: int) -> Array:
+    var found: Array = []
+    for e in range(level["edges"].size()):
+        var pair: Array = level["edges"][e]
+        if int(pair[0]) == island or int(pair[1]) == island:
+            found.append(e)
+    return found
+
+static func _other_end(level: Dictionary, edge: int, island: int) -> int:
+    var pair: Array = level["edges"][edge]
+    return int(pair[1]) if int(pair[0]) == island else int(pair[0])
+
+static func _addable(level: Dictionary, entries: Array, degrees: Array, edge: int, nbr: int) -> int:
+    for j in range(entries.size()):
+        if j != edge and int(entries[j]) > 0 and edge_crosses(level, edge, j):
+            return 0
+    var room: int = mini(2 - int(entries[edge]), int(level["clues"][nbr]) - int(degrees[nbr]))
+    return maxi(room, 0)
+
+## One counting step that never reveals the full solution.
+static func hint(level: Dictionary, entries: Array) -> Dictionary:
+    if complete(level, entries):
+        return {"edge": -1, "need": 0, "text": str(TranslationServer.translate("This harbor is already solved."))}
+    var degrees: Array = _degrees(level, entries)
+    var over: bool = false
+    for i in range(degrees.size()):
+        if int(degrees[i]) > int(level["clues"][i]):
+            over = true
+    if over or not _no_crossing(level, entries):
+        return {"edge": -1, "need": 0,
+            "text": str(TranslationServer.translate("First fix this: %s")) % status(level, entries)}
+    for i in range(degrees.size()):
+        var remaining: int = int(level["clues"][i]) - int(degrees[i])
+        if remaining <= 0:
+            continue
+        var touching: Array = _edges_at(level, i)
+        var caps: Dictionary = {}
+        for e in touching:
+            caps[e] = _addable(level, entries, degrees, int(e), _other_end(level, int(e), i))
+        for e in touching:
+            var others: int = 0
+            for o in touching:
+                if o != e:
+                    others += int(caps[o])
+            var k: int = remaining - others
+            if k > 0 and k <= int(caps[e]):
+                var nbr: int = _other_end(level, int(e), i)
+                var need: int = int(entries[int(e)]) + k
+                var key: String = "Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridge together." \
+                    if need == 1 else "Island %s needs %d more. Its other neighbors can take at most %d, so %s and %s need at least %d bridges together."
+                return {"edge": int(e), "need": need,
+                    "text": str(TranslationServer.translate(key)) % [
+                        char(65 + i), remaining, others, char(65 + i), char(65 + nbr), need]}
+    return {"edge": -1, "need": 0,
+        "text": str(TranslationServer.translate("No counting step is left. Look for a bridge that would cut part of the harbor off."))}

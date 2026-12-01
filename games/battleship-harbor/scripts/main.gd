@@ -1,12 +1,18 @@
 extends Control
 ## Original independent offline-first mobile puzzle experiment.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
-const MODE: String = "battleship-harbor"
 const TITLE: String = "Battleship Harbor"
 const SETTINGS_PATH: String = "user://settings.json"
 ## Palette follows DESIGN.md tokens (sampled from the icon's navy chart, coral ships, mint).
@@ -29,7 +35,6 @@ const CELL_SIDE: int = 53
 var state: Dictionary = {}
 var level: Dictionary = {}
 var history: Array = []
-var selected: int = -1
 var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
@@ -41,10 +46,24 @@ var reduce_toggle: CheckButton
 var heading: Label
 var status_label: Label
 var progress_label: Label
+var harbors_label: Label
 var info_label: Label
 var undo_button: Button
+var hint_button: Button
 var next_button: Button
 var prev_button: Button
+## The saved journey while a daily board is open (empty otherwise). The journey is
+## never written while a daily board is open, so the daily board cannot move it.
+var journey_state: Dictionary = {}
+## Milestone line for the latest journey solve, shown with the solve message.
+var solve_note: String = ""
+var chapter_label: Label
+var badge_label: Label
+var daily_button: Button
+var daily_label: Label
+## The cell a clear deduction (Rules.hint) points at after a first Hint press, or -1.
+## Cleared by any move, Undo, Restart and level change; it never changes the marks.
+var hint_index: int = -1
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -55,6 +74,8 @@ func _ready() -> void:
     motion.reduced_motion = reduced_motion
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _enter_daily()
 
 func _load_reduced_motion() -> bool:
     if not FileAccess.file_exists(SETTINGS_PATH):
@@ -155,6 +176,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -170,6 +192,10 @@ func _build_ui() -> void:
     column.add_child(_label("Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.", 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    badge_label = _label("", 16, INK_MUTED)
+    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -189,25 +215,19 @@ func _build_ui() -> void:
     board_box.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
+    harbors_label = _label("", 16, ACCENT)
+    column.add_child(harbors_label)
     status_label = _label("", 16)
     column.add_child(status_label)
     info_label = _label("", 16, INK)
     column.add_child(info_label)
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        var keypad := GridContainer.new()
-        keypad.columns = 4
-        keypad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        keypad.add_theme_constant_override("h_separation", 7)
-        keypad.add_theme_constant_override("v_separation", 7)
-        for digit in range(1, 5):
-            keypad.add_child(_button(str(digit), _enter.bind(digit), true))
-        column.add_child(keypad)
     column.add_child(_label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16))
     var actions := _row()
     undo_button = _button("Undo", _undo)
     actions.add_child(undo_button)
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        actions.add_child(_button("Erase", _enter.bind(0)))
+    hint_button = _button("Hint", _hint)
+    hint_button.accessibility_description = "First press shows where to look. Press again to fill in one ship square."
+    actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     reduce_toggle = CheckButton.new()
@@ -227,6 +247,11 @@ func _build_ui() -> void:
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
+    daily_button = _button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
@@ -238,18 +263,18 @@ func _clue() -> Label:
 func _add_cell(index: int) -> void:
     var item := Button.new()
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
-    item.add_theme_font_size_override("font_size", 14 if MODE == "battleship-harbor" else (17 if MODE in ["kropki-pairs", "ripple-rooms"] else 21))
+    item.add_theme_font_size_override("font_size", 16)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
     grid.add_child(item)
     cells.append(item)
-    if selected < 0 and int(Rules.blank(level)[index]) == 0:
-        selected = index
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
-    selected = -1
+    solve_note = ""
+    hint_index = -1
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -257,45 +282,48 @@ func _load_level() -> void:
     top_counts.clear()
     right_counts.clear()
     var n: int = int(level["size"])
-    grid.columns = n + 1 if MODE == "battleship-harbor" else n
-    if MODE == "battleship-harbor":
+    grid.columns = n + 1
+    for col in range(n):
+        var number: Label = _clue()
+        grid.add_child(number)
+        top_counts.append(number)
+    grid.add_child(_clue())
+    for row in range(n):
         for col in range(n):
-            var number: Label = _clue()
-            grid.add_child(number)
-            top_counts.append(number)
-        grid.add_child(_clue())
-        for row in range(n):
-            for col in range(n):
-                _add_cell(row * n + col)
-            var label: Label = _clue()
-            right_counts.append(label)
-            grid.add_child(label)
-    else:
-        for index in range(n * n):
-            _add_cell(index)
+            _add_cell(row * n + col)
+        var label: Label = _clue()
+        right_counts.append(label)
+        grid.add_child(label)
     _refresh()
     motion.stagger_in(cells)
 
 func _tap(index: int) -> void:
     if int(Rules.blank(level)[index]) != 0:
         return
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        selected = index
-        _refresh()
-        return
     motion.press(cells[index])
+    var next_value: int = (int(state["entries"][index]) + 1) % 3
+    _set_entry(index, next_value)
+
+## The one move path for taps and Hint reveals (undoable, saved, celebrated).
+## Returns false when the square is fixed or the move is refused.
+func _set_entry(index: int, value: int) -> bool:
+    hint_index = -1
     history.append(state["entries"].duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = (int(state["entries"][index]) + 1) % 3
     var was_solved: bool = Rules.complete(level, state["entries"])
     var done_before: Array = _done_groups()
-    if not Progress.update(state, index, next_value):
+    if not Progress.update(state, index, value):
         history.pop_back()
-        return
+        return false
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+        state["solved"] = (journey_state["solved"] as Array).duplicate()   # nor counts as a harbor found
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _on_solved()
     _save()
     motion.pop(cells[index])
-    if Rules.status(level, state["entries"]).to_lower().contains("too many"):
+    if _warned():
         motion.shake(cells[index])
     if Rules.complete(level, state["entries"]):
         if not was_solved:
@@ -306,6 +334,64 @@ func _tap(index: int) -> void:
             if not done_before.has(group):
                 motion.sweep(_group_cells(group), MINT)
     _refresh()
+    return true
+
+## One Hint button. The first press names a wrong mark first (a ship on water, or water on
+## a ship). Otherwise it points at the row or column to look at, with a clear deduction from
+## Rules.hint added when one applies (_with_clue). Nothing changes on the first press. The
+## second press, on the same board, places one ship square through _set_entry, so Undo works.
+## Water is named and highlighted, never placed.
+func _hint() -> void:
+    if Rules.complete(level, state["entries"]):
+        return
+    var index: int = int(state["level"])
+    var solution: Array = Rules.ship_cells(Factory.reference_solution(index))
+    var hint: Dictionary = Hints.next_hint(level, state["entries"], solution)
+    var clue_cell: int = -1
+    if str(hint["kind"]) != "mistake":
+        var clue: Dictionary = Rules.hint(level, state["entries"])
+        if not clue.is_empty():
+            clue_cell = int(clue["index"])
+            hint = _with_clue(hint, clue)
+    var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, state["entries"]):
+            status_label.text = str(hint["reveal_text"])
+            status_label.add_theme_color_override("font_color", ACCENT)
+        cells[cell_index].grab_focus()
+        return
+    hint_index = clue_cell if action == "nudge" else -1
+    _refresh()
+    for i in hint["area"]:
+        motion.pulse(cells[int(i)], 0.08)
+    if not hint["cells"].is_empty():
+        (cells[int(hint["cells"][0])] as Button).grab_focus()
+    if action != "none":
+        Feedback.play("tap", self)
+    status_label.text = str(hint["text"])
+    status_label.add_theme_color_override("font_color", ACCENT)
+
+## Adds a Rules.hint deduction to a line hint. A water deduction is appended to the text
+## only. A ship deduction also becomes the square the second press fills in.
+func _with_clue(line: Dictionary, clue: Dictionary) -> Dictionary:
+    if str(line["kind"]) != "reveal":
+        return line
+    var text: String = str(line["text"]) + " " + str(clue["text"])
+    if int(clue["value"]) != Hints.SHIP:
+        var named: Dictionary = line.duplicate()
+        named["text"] = text
+        return named
+    var cell: int = int(clue["index"])
+    return {"kind": "reveal", "cells": [cell], "value": Hints.SHIP, "area": line["area"],
+        "text": text,
+        "reveal_text": TranslationServer.translate("Row %d, column %d is a ship square.") % [cell / 5 + 1, cell % 5 + 1]}
+
+## True when the marks break the fleet rules in a way the player should see now:
+## the counts and six-square limit (over_limit) or a touching, bent or long ship.
+func _warned() -> bool:
+    return Rules.over_limit(level, state["entries"]) or Rules.violation(level, state["entries"]) != ""
 
 ## Row and column keys ("r0".."r4", "c0".."c4") whose ship count equals the clue.
 func _done_groups() -> Array:
@@ -326,36 +412,32 @@ func _group_cells(group: String) -> Array:
         out.append(cells[index])
     return out
 
-func _enter(value: int) -> void:
-    if MODE not in ["kropki-pairs", "ripple-rooms"]:
-        return
-    if selected < 0 or int(state["entries"][selected]) == value:
-        return
-    history.append(state["entries"].duplicate())
-    if history.size() > 60:
-        history.pop_front()
-    if not Progress.update(state, selected, value):
-        history.pop_back()
-        return
-    _save()
-    _refresh()
-
 func _undo() -> void:
+    hint_index = -1
     if history.is_empty():
         return
     state["entries"] = history.pop_back()
+    HintLog.reset_pending()
     _save()
     _refresh()
 
+## Restart is undoable: the marks it clears go onto the history, so Undo brings them back.
+## Restart on a board with no marks to clear adds nothing.
 func _restart() -> void:
-    history.clear()
-    state["entries"] = Rules.blank(level)
+    hint_index = -1
+    HintLog.reset_pending()
+    var blank: Array = Rules.blank(level)
+    if state["entries"] != blank:
+        history.append(state["entries"].duplicate())
+        if history.size() > 60:
+            history.pop_front()
+    state["entries"] = blank
     _save()
     _refresh()
     motion.stagger_in(cells)
 
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if _in_daily() or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -363,147 +445,173 @@ func _next() -> void:
     motion.slide_swap(board_box, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if _in_daily() or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
     motion.slide_swap(board_box, -1)
 
+## Records a solve once: a daily board counts toward the streak, a journey board
+## toward the badges. Neither changes the other or the journey's unlocked boards.
+func _on_solved() -> void:
+    solve_note = ""
+    if _in_daily():
+        Daily.record_solve(Daily.today())
+    else:
+        solve_note = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        if Chapters.is_last_in_chapter(int(state["level"]), Factory.COUNT):
+            var chapter_note: String = TranslationServer.translate("Chapter complete: %s.") % Chapters.name_of(int(state["level"]))
+            solve_note = (solve_note + " " + chapter_note) if solve_note != "" else chapter_note
+
+func _in_daily() -> bool:
+    return not journey_state.is_empty()
+
+## Key for hint bookkeeping: the journey board number, or today's daily key.
+func _level_key() -> String:
+    if _in_daily():
+        return Daily.level_key(Daily.today())
+    return str(int(state["level"]))
+
+## Today's board: remember the journey, then play the shared daily board in a copy
+## of the state. Pressing the same button again returns to the journey board.
+func _toggle_daily() -> void:
+    if _in_daily():
+        _leave_daily()
+    else:
+        _enter_daily()
+
+func _enter_daily() -> void:
+    journey_state = state.duplicate(true)
+    state = state.duplicate(true)
+    var index: int = Daily.index_for(Daily.today(), Factory.COUNT)
+    Progress.set_level(state, index)
+    _restore_daily_entries(index)
+    _load_level()
+    DailyBoard.save(Daily.today(), true, state)
+
+## Keeps the entries saved for today's board when they pass the journey's own
+## validation and belong to this board; otherwise today's board starts fresh.
+func _restore_daily_entries(index: int) -> void:
+    var saved: Dictionary = DailyBoard.state_for(Daily.today())
+    if saved.is_empty():
+        return
+    var checked: Dictionary = Progress.validated(saved)
+    if int(checked["level"]) == index:
+        state["entries"] = checked["entries"]
+
+func _leave_daily() -> void:
+    DailyBoard.save(Daily.today(), false, state)
+    state = journey_state
+    journey_state = {}
+    _load_level()
+
+## Badges earned and the next goal, joined on one line under the heading.
+func _refresh_badges() -> void:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    badge_label.text = "  •  ".join(parts)
+
+func _refresh_daily() -> void:
+    var caption := "Back to my boards" if _in_daily() else "Today's board"
+    daily_button.text = caption
+    daily_button.accessibility_name = caption
+    daily_label.text = Daily.status_text(Daily.today())
+
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
-func _cell_caption(index: int, value: int) -> String:
-    if MODE == "numberlink-paths":
-        return ("A" if value == 1 else ("B" if value == 2 else "·")) + ("\n● END" if _lookup_fixed(index) else "")
-    if MODE == "kropki-pairs":
-        var arrows: PackedStringArray = []
-        for dot in level["dots"]:
-            if int(dot[0]) == index:
-                var symbol: String = "→" if int(dot[1]) == index + 1 else "↓"
-                arrows.append(symbol + str(dot[2]))
-        return (str(value) if value > 0 else "·") + ("\n" + " ".join(arrows) if not arrows.is_empty() else "")
-    if MODE == "ripple-rooms":
-        var region: int = 0
-        var size: int = 0
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(index):
-                region = i
-                size = level["rooms"][i].size()
-                break
-        return (str(value) if value > 0 else "·") + "\n" + char(65 + region) + str(size)
-    if MODE == "battleship-harbor":
-        return ("SHIP" if value == 1 else ("WATER" if value == 2 else "·"))
-    if MODE == "kuromasu-windows":
-        if _lookup_fixed(index):
-            for pair in level["clues"]:
-                if int(pair[0]) == index:
-                    return str(pair[1])
-        return "BLACK" if value == 1 else ("WHITE" if value == 2 else "·")
-    return "·"
+func _cell_caption(value: int) -> String:
+    # "~" keeps the 6-column board within the phone width at Larger text;
+    # the word WATER is still spoken (see _refresh).
+    return (str(TranslationServer.translate("SHIP")) if value == 1 else ("~" if value == 2 else "·"))
 
 func _cell_colors(index: int, value: int) -> Array:
-    if MODE == "numberlink-paths":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [SECONDARY, WHITE]
-        return [WHITE, INK]
-    if MODE == "ripple-rooms":
-        var palette: Array = [Color("#E2F0D9"), Color("#F5E6D7"),
-            Color("#E1E6F2"), Color("#F1DDEB"), Color("#EBE9CE")]
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(index):
-                return [palette[i % palette.size()], INK]
-    if MODE == "kuromasu-windows":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [Color("#F7F1E3"), INK]
-    if MODE == "battleship-harbor":
-        if value == 1:
-            return [SHIP, INK]
-        if value == 2:
-            return [SOFT, INK]
+    if value == 1:
+        return [SHIP, INK]
+    if value == 2:
+        return [SOFT, INK]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
 
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    var filled: int = 0
+    if _in_daily():
+        heading.text = TranslationServer.translate("TODAY'S BOARD  •  %s") % str(level["name"])
+    else:
+        heading.text = TranslationServer.translate("PUZZLE %d OF %d  •  %s") % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    chapter_label.visible = not _in_daily()
+    chapter_label.text = Chapters.line(int(state["level"]), Factory.COUNT) if not _in_daily() else ""
+    _refresh_badges()
+    _refresh_daily()
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
     var current_cols: Array = [0,0,0,0,0]
     for index in range(cells.size()):
         var value: int = int(state["entries"][index])
-        if value != 0:
-            filled += 1
-        if MODE == "battleship-harbor" and value == 1:
+        if value == 1:
             ships += 1
             current_rows[int(index / 5)] += 1
             current_cols[index % 5] += 1
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
-        item.text = _cell_caption(index, value)
+        item.text = _cell_caption(value)
         var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"], false, SECONDARY)
-        item.accessibility_name = "Row %d, column %d, %s%s" % [
+        _style(item, colors[0], colors[1], index == hint_index, false, SECONDARY)
+        if fixed:
+            # Given squares carry a heavy ink frame, so they differ from
+            # player marks by shape, not only by being untappable (QA A2).
+            var given_box := (item.get_theme_stylebox("disabled") as StyleBoxFlat).duplicate() as StyleBoxFlat
+            given_box.border_color = INK
+            given_box.set_border_width_all(3)
+            item.add_theme_stylebox_override("disabled", given_box)
+        var spoken: String = item.text.replace("\n", " ")
+        if value == 2:
+            spoken = TranslationServer.translate("WATER")
+        if value == 0:
+            spoken = TranslationServer.translate("EMPTY")
+        item.accessibility_name = TranslationServer.translate("Row %d, column %d, %s %s") % [
             int(index / n) + 1, index % n + 1,
-            "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
-        item.accessibility_description = (
-            "Tap to select, then use keypad" if MODE in ["kropki-pairs","ripple-rooms"]
-            else "Tap to cycle marks; fixed endpoints or numbered clues cannot change")
-    if MODE == "battleship-harbor":
-        for i in range(5):
-            top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
-            right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
-        progress_label.text = "%d of 6 ship squares marked" % ships
-    else:
-        progress_label.text = "%d of 16 cells decided" % filled
-    if MODE == "kropki-pairs":
-        var details: PackedStringArray = []
-        for dot in level["dots"]:
-            if selected == int(dot[0]) or selected == int(dot[1]):
-                details.append("r%dc%d %s r%dc%d (%s)" % [
-                    int(int(dot[0]) / 4) + 1, int(dot[0]) % 4 + 1,
-                    "→" if int(dot[1]) == int(dot[0]) + 1 else "↓",
-                    int(int(dot[1]) / 4) + 1, int(dot[1]) % 4 + 1,
-                    "consecutive" if dot[2] == "W" else "double"])
-        info_label.text = "Selected r%dc%d: %s" % [
-            int(selected / 4) + 1, selected % 4 + 1,
-            "; ".join(details) if not details.is_empty() else "No dot on this square"]
-    elif MODE == "ripple-rooms":
-        var room_name: String = ""
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(selected):
-                room_name = "%s, %d squares" % [char(65 + i), level["rooms"][i].size()]
-        info_label.text = "Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column." % [
-            int(selected / 4) + 1, selected % 4 + 1, room_name]
-    else:
-        info_label.text = "Changes are reversible. No precision swipe is required."
+            TranslationServer.translate("fixed" if fixed else "editable"), spoken]
+        item.accessibility_description = TranslationServer.translate("Tap to cycle marks; fixed endpoints or numbered clues cannot change")
+    for i in range(5):
+        top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
+        right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
+    progress_label.text = TranslationServer.translate("%d of 6 ship squares marked") % ships
+    harbors_label.text = TranslationServer.translate("Harbors found: %d of %d") % [Progress.solved_count(state), Factory.COUNT]
     var status_text: String = Rules.status(level, state["entries"])
+    var solved: bool = Rules.complete(level, state["entries"])
+    if solved and HintLog.used(_level_key()) > 0:
+        status_text += " " + HintLog.solved_note(_level_key())
+    if solved and solve_note != "":
+        status_text += " " + solve_note
     status_label.text = status_text
     var status_color: Color = INK
-    if Rules.complete(level, state["entries"]):
+    if solved:
         status_color = SUCCESS
-    elif status_text.to_lower().contains("too many"):
+    elif _warned():
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
     undo_button.disabled = history.is_empty()
-    next_button.disabled = not Progress.can_advance(state)
-    prev_button.disabled = int(state["level"]) == 0
+    hint_button.disabled = solved
+    next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    prev_button.disabled = _in_daily() or int(state["level"]) == 0
 
 func _save() -> void:
-    if not Progress.save(state):
+    if _in_daily() and not DailyBoard.save(Daily.today(), true, state):
+        push_warning(TITLE + " could not save today's board locally.")
+    var saved: Dictionary = journey_state if _in_daily() else state
+    if not Progress.save(saved):
         push_warning(TITLE + " could not save progress locally.")
 
 func _share() -> void:
-    var message: String = TITLE + ": can you solve puzzle %d?" % (int(state["level"]) + 1)
+    var message: String = TITLE + TranslationServer.translate(": can you solve puzzle %d?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status_label.text = "Challenge text prepared. Clipboard access may vary."
+    status_label.text = TranslationServer.translate("Challenge text prepared. Clipboard access may vary.")

@@ -5,7 +5,7 @@ A nonviolent reverse horde-survivor. Walk through a restless, fictional Bangkok-
 
 ## Play locally
 Open `project.godot` in the Foundry-pinned Godot 4.7.2 standard editor and press F5.
-- Drag/hold one finger or mouse on the street to walk. Release pointer to stop. Desktop: arrows or WASD.
+- Drag/hold one finger or mouse on the street to walk. You stand on a warm lit disc. Release pointer to stop. Desktop: arrows or WASD.
 - Walk toward new groups. People nearby pursue and gradually turn their phones off.
 - A larger group expands the quiet field, but attention pressure makes movement slower. At full pressure the temporary crowd disperses and may later pursue again.
 - Tap **Let go** (Space) before overload. People move to independent destinations and the street becomes warmer. Released people never rejoin during that run. After release, a two-second recovery briefly contracts the circle; use that moment to move toward new people.
@@ -20,11 +20,20 @@ godot --headless --path games/unfollow --editor --import --quit
 godot --headless --path games/unfollow --script res://tests/test_crowd.gd
 godot --headless --path games/unfollow --script res://tests/test_scene.gd
 godot --headless --path games/unfollow --script res://tests/test_render.gd
+godot --headless --path games/unfollow --script res://tests/test_edges.gd
+godot --headless --path games/unfollow --script res://tests/test_layout.gd
+godot --headless --path games/unfollow --script res://tests/test_playtest.gd
 godot --headless --path games/unfollow --quit-after 120
 ```
 A dedicated [UNFOLLOW Web Playtest workflow](../../.github/workflows/unfollow-preview.yml) runs these checks and attempts a single-threaded WebGL2 export. If successful, download its artifact, extract everything and run `python3 serve.py` in the extracted folder. Open the displayed localhost URL, not index.html via file://. This is not a public hosted game.
 
-**Evidence status:** source and tests committed; local Godot execution unavailable (no executable and network DNS unavailable in authoring container). The preceding 2D commit 9b64a910 passed UNFOLLOW Web Playtest (run 46274032789) and Verify Foundry (run 46274032798). These checks do not certify the new renderer. The latest revision needs its own CI result; real browser rendering, mobile performance and player replay remain unverified. No store build or release. Name clearance, demand and audience fit unknown.
+**Evidence status (2026-11-30):** every command above exits 0 locally on Godot 4.7.2 (macOS, Apple M4) and in CI. Real frames were reviewed (`docs/screens/`), the iOS 18.5 simulator build was toured end to end, and a desktop/simulator frame-time probe was run; see [IMPLEMENTATION.md](IMPLEMENTATION.md). Not yet observed: any player, any physical phone, Android, cultural review, name clearance, demand or age fit. Store release (founder direction, 2026-11-30): App Store record "UNFOLLOW: Let Them Go" (Apple ID 6840959152), build 1.0.1 (5) sent for review with automatic release after approval; Google Play app not yet created (weekly new-app limit). See [docs/store/STORE.md](docs/store/STORE.md). In-game text and listings exist in 76 languages (machine translation, native review pending; D017); Chinese uses bundled Noto Sans SC/TC subsets (SIL OFL); on iOS only Sinhala falls back to English.
+
+## Playtest kit
+- [Uncoached five-session protocol and results sheet](docs/playtest-protocol.md).
+- Facilitator-only settings (URL `?variant=B&log=1&age=50-64`, env `UNFOLLOW_VARIANT`/`UNFOLLOW_LOG`/`UNFOLLOW_AGE`, or `-- variant=B`): release variant A (default), B or C; opt-in local event log; age band. Players never see them.
+- Frame review: `UNFOLLOW_SCREENSHOTS=/abs/dir godot --path games/unfollow --resolution 720x1280 --script res://tests/capture_frames.gd` (needs a display).
+- Frame-time probe (debug builds): `UNFOLLOW_PERF=1 godot --path games/unfollow --resolution 720x1280`; results in `user://perf.csv`. Not device evidence.
 
 ## Documentation
 - [Vision and founder-approved north star](VISION.md)

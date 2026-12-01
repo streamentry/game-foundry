@@ -26,7 +26,7 @@ func _winning_runs(level: Dictionary) -> int:
 
 func _initialize() -> void:
     expect(Factory.COUNT >= 50, "at least 50 levels (found %d)" % Factory.COUNT)
-    expect(Factory.COUNT == 60, "target count is 60 (found %d)" % Factory.COUNT)
+    expect(Factory.COUNT == 200, "target count is 200 (found %d)" % Factory.COUNT)
     var names: Dictionary = {}
     var seen: Dictionary = {}
     for index in range(Factory.COUNT):

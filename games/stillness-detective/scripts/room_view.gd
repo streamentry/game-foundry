@@ -128,7 +128,9 @@ func _draw() -> void:
 func _draw_shape(shape: Dictionary) -> void:
 	var kind: String = String(shape["k"])
 	if kind == "rect":
-		draw_rect(shape["r"], shape["c"], bool(shape["fill"]), float(shape["w"]))
+		var filled: bool = bool(shape["fill"])
+		# Godot ignores width on filled rects and warns when one is passed, so pass -1 there.
+		draw_rect(shape["r"], shape["c"], filled, -1.0 if filled else float(shape["w"]))
 	elif kind == "disc":
 		draw_circle(shape["at"], float(shape["r"]), shape["c"])
 	elif kind == "arc":

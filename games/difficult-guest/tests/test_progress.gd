@@ -93,9 +93,50 @@ func _initialize() -> void:
 	_write(JSON.stringify({"version": 1, "revealed": {}, "nights": "3", "pace": "normal"}))
 	expect(int(Progress.load_saved()["nights_done"]) == 0, "a version 1 save with text nights falls back to zero")
 
+	_check_last_reply()
 	_cleanup()
 	print("Difficult Guest progression: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _reply_of(saved: Dictionary) -> String:
+	var run: Variant = saved.get("run")
+	if typeof(run) != TYPE_DICTIONARY:
+		return "<no run>"
+	return String(Dictionary(run).get("last_reply", "<missing>"))
+
+
+func _check_last_reply() -> void:
+	var base_run: Dictionary = {"night": 1, "index": 0, "phase": "talking", "node": "open", "openness": 0,
+		"beats": 0, "calm": 0, "outcome": "", "tea": 0, "note": "", "ledger": []}
+
+	_write(JSON.stringify({"version": 2, "night": 1, "run": base_run}))
+	expect(_reply_of(Progress.load_saved()) == "", "an old version 2 run without the echo still loads")
+
+	var wrong_type: Dictionary = base_run.duplicate(true)
+	wrong_type["last_reply"] = 12
+	_write(JSON.stringify({"version": 2, "night": 1, "run": wrong_type}))
+	expect(_reply_of(Progress.load_saved()) == "", "a non-text echo falls back to empty and keeps the run")
+
+	var long_run: Dictionary = base_run.duplicate(true)
+	long_run["last_reply"] = "x".repeat(500)
+	_write(JSON.stringify({"version": 2, "night": 1, "run": long_run}))
+	expect(_reply_of(Progress.load_saved()).length() == Progress.MAX_REPLY, "a long echo is capped at 400 characters")
+
+	var saved_run: Dictionary = base_run.duplicate(true)
+	saved_run["last_reply"] = "Tell me more about the tea"
+	var data: Dictionary = Progress.fresh()
+	data["run"] = saved_run
+	expect(Progress.save(data), "save with an echo succeeds")
+	expect(_reply_of(Progress.load_saved()) == "Tell me more about the tea", "the echo survives a save and load")
+
+	var fresh_run: Dictionary = Rules.new_night(1)
+	fresh_run = Rules.choose(fresh_run, _first_listen(fresh_run))["state"]
+	var round: Dictionary = Progress.fresh()
+	round["run"] = Rules.snapshot(fresh_run)
+	expect(Progress.save(round), "save with a real snapshot succeeds")
+	expect(_reply_of(Progress.load_saved()) == String(fresh_run["last_reply"]) and not String(fresh_run["last_reply"]).is_empty(),
+		"a real visit's echo round trips through the save file")
 
 
 func _first_listen(state: Dictionary) -> String:

@@ -41,10 +41,10 @@ internal static class TableCaptionTests
 
         // Vision run 20261129-0001, idea 3: the caption also says whose turn it is.
         Expect(TakeTurns.TableCaption(2, 1) == "Two at the table, Honey's turn. Tap for three.", "two, Honey");
-        Expect(TakeTurns.TableCaption(2, 0) == "Two at the table, Sage's turn. Tap for three.", "two, Sage");
-        Expect(TakeTurns.TableCaption(3, 0) == "Three at the table, Sage's turn. Tap for four.", "three, Sage");
+        Expect(TakeTurns.TableCaption(2, 0) == "Two at the table, Leaf's turn. Tap for three.", "two, Leaf");
+        Expect(TakeTurns.TableCaption(3, 0) == "Three at the table, Leaf's turn. Tap for four.", "three, Leaf");
         Expect(TakeTurns.TableCaption(3, 2) == "Three at the table, Sky's turn. Tap for four.", "three, last seat");
-        Expect(TakeTurns.TableCaption(4, 0) == "Four at the table, Sage's turn. Tap to play alone.", "four, Sage");
+        Expect(TakeTurns.TableCaption(4, 0) == "Four at the table, Leaf's turn. Tap to play alone.", "four, Leaf");
         Expect(TakeTurns.TableCaption(4, 3) == "Four at the table, Rose's turn. Tap to play alone.", "four, last seat");
 
         // Alone ignores the turn.

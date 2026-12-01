@@ -3,9 +3,10 @@ extends RefCounted
 ## Holds run to 6 seconds and the rings are radius 44. The last clue chains on
 ## the cotton fibre found on the rope.
 
+const Palette = preload("res://scripts/palette.gd")
 const Shapes = preload("res://scripts/case_shapes.gd")
 
-const WALL: Color = Color("#B9A58A")
+const WALL: Color = Palette.WALL_ATTIC
 const FLOOR: Color = Color("#7F6A55")
 const BEAM: Color = Color("#5A4636")
 const BRONZE: Color = Color("#A9803F")

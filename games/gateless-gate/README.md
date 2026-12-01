@@ -113,3 +113,7 @@ two presses. These are review captures, not store screenshots.
 - **Not built:** sound and haptics, an undo, a solve animation, translations, a daily set, a level generator, store icon and screenshots, and a web export that has been run in a browser. `export_presets.cfg` holds only the Web Playtest preset.
 - **Store:** `docs/store/en-US.json` and `STORE.md` are drafts, not release approved. The English review is not done, and the account owner has not confirmed the privacy declaration or the rating.
 - **Content scale:** 24 hand-authored rooms are a prototype, not a launch catalogue.
+
+## Credits
+
+Alegreya by The Alegreya Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).

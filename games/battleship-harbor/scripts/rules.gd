@@ -148,16 +148,51 @@ static func complete(level:Dictionary,entries:Array)->bool:
                         return false
     return true
 
+## The first fleet-shape problem (touching ships, a bent ship, a ship over three squares), or "".
+static func violation(level:Dictionary,entries:Array)->String:
+    var components:Array=_components(entries)
+    for i in range(components.size()):
+        var piece:Array=components[i].duplicate()
+        piece.sort()
+        for a in piece:
+            for j in range(components.size()):
+                if j==i:continue
+                for b in components[j]:
+                    if king_touch(int(a),int(b)):
+                        var lower:int=mini(int(a),int(b))
+                        return str(TranslationServer.translate("Ships touch at row %d, column %d. Keep a clear square between ships, even diagonally.")) % [int(lower/5)+1,lower%5+1]
+    for component in components:
+        var ordered:Array=component.duplicate()
+        ordered.sort()
+        var first:int=int(ordered[0])
+        if not _straight(component):
+            return str(TranslationServer.translate("A ship bends at row %d, column %d. Each ship is one straight line.")) % [int(first/5)+1,first%5+1]
+        if component.size()>3:
+            return str(TranslationServer.translate("A ship is too long at row %d, column %d. The fleet has ships of 3, 2 and 1 squares.")) % [int(first/5)+1,first%5+1]
+    return ""
+
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return "Fleet found: one ship of 3, one of 2, one of 1."
+        return str(TranslationServer.translate("Fleet found: one ship of 3, one of 2, one of 1."))
     var marked:int=ship_cells(entries).size()
-    if marked>6:return "Too many ship squares; the fleet occupies exactly six."
+    if marked>6:return str(TranslationServer.translate("Too many ship squares; the fleet occupies exactly six."))
     var line:Dictionary=counts(entries)
     for i in range(5):
-        if int(line["rows"][i])>int(level["rows"][i]):return "Row %d has too many ship cells." % (i+1)
-        if int(line["cols"][i])>int(level["cols"][i]):return "Column %d has too many ship cells." % (i+1)
-    return "Place 3, 2 and 1 ships. Ships never touch, even diagonally."
+        if int(line["rows"][i])>int(level["rows"][i]):return str(TranslationServer.translate("Row %d has too many ship cells.")) % (i+1)
+        if int(line["cols"][i])>int(level["cols"][i]):return str(TranslationServer.translate("Column %d has too many ship cells.")) % (i+1)
+    var problem:String=violation(level,entries)
+    if problem!="":
+        return problem
+    return str(TranslationServer.translate("Place 3, 2 and 1 ships. Ships never touch, even diagonally."))
+
+## True when the marks break the six-square limit or a row or column count. Drives the
+## warning colour and shake without matching the translated status text.
+static func over_limit(level:Dictionary,entries:Array)->bool:
+    if ship_cells(entries).size()>6:return true
+    var line:Dictionary=counts(entries)
+    for i in range(5):
+        if int(line["rows"][i])>int(level["rows"][i]) or int(line["cols"][i])>int(level["cols"][i]):return true
+    return false
 
 static func _placements(length:int)->Array:
     var list:Array=[]
@@ -222,3 +257,46 @@ static func _search(level:Dictionary,options:Array,stage:int,placed:Array,
         next_placed.append(candidate)
         _search(level,options,stage+1,next_placed,rows,cols,result,limit)
         if int(result["count"])>=limit:return
+
+## Returns one single-step deduction as {"index", "value", "text"}, or {} when none applies.
+## Hints only target empty squares (no clue, no entry) and never reveal a set value.
+static func hint(level:Dictionary,entries:Array)->Dictionary:
+    var fixed_cells:Array=blank(level)
+    for s in range(25):
+        if int(fixed_cells[s])!=0 or int(entries[s])!=0:continue
+        for d in [[-1,-1],[-1,1],[1,-1],[1,1]]:
+            var rr:int=int(s/5)+int(d[0])
+            var cc:int=s%5+int(d[1])
+            if rr>=0 and rr<5 and cc>=0 and cc<5 and int(entries[rr*5+cc])==1:
+                return {"index":s,"value":2,"text":str(TranslationServer.translate("Row %d, column %d is diagonally next to a ship, so it must be water.")) % [int(s/5)+1,s%5+1]}
+    var current:Dictionary=counts(entries)
+    for r in range(5):
+        if int(current["rows"][r])==int(level["rows"][r]):
+            for c in range(5):
+                var s:int=r*5+c
+                if int(fixed_cells[s])==0 and int(entries[s])==0:
+                    return {"index":s,"value":2,"text":str(TranslationServer.translate("Row %d already has its %d ship squares, so the empty squares in row %d are water.")) % [r+1,int(level["rows"][r]),r+1]}
+    for c in range(5):
+        if int(current["cols"][c])==int(level["cols"][c]):
+            for r in range(5):
+                var s:int=r*5+c
+                if int(fixed_cells[s])==0 and int(entries[s])==0:
+                    return {"index":s,"value":2,"text":str(TranslationServer.translate("Column %d already has its %d ship squares, so the empty squares in column %d are water.")) % [c+1,int(level["cols"][c]),c+1]}
+    for r in range(5):
+        var need:int=int(level["rows"][r])-int(current["rows"][r])
+        var empties:Array=[]
+        for c in range(5):
+            var s:int=r*5+c
+            if int(fixed_cells[s])==0 and int(entries[s])==0:empties.append(s)
+        if need>0 and need==empties.size():
+            return {"index":int(empties[0]),"value":1,"text":str(TranslationServer.translate("Row %d needs %d more ship squares and has %d empty squares, so this square is a ship.")) % [r+1,need,empties.size()]}
+    for c in range(5):
+        var need:int=int(level["cols"][c])-int(current["cols"][c])
+        var empties:Array=[]
+        for r in range(5):
+            var s:int=r*5+c
+            if int(fixed_cells[s])==0 and int(entries[s])==0:empties.append(s)
+        if need>0 and need==empties.size():
+            return {"index":int(empties[0]),"value":1,"text":str(TranslationServer.translate("Column %d needs %d more ship squares and has %d empty squares, so this square is a ship.")) % [c+1,need,empties.size()]}
+    return {}
+

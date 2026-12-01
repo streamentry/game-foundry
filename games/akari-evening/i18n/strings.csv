@@ -1,0 +1,87 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+AKARI EVENING / LAMPS IN THE DARK,AKARI EVENING / LAMPS IN THE DARK
+Light every open square.,Light every open square.
+Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.,Place lamps to illuminate all white squares horizontally and vertically. Walls stop light. No two lamps may see each other; numbered walls demand that many adjacent lamps.
+Reduce motion,Reduce motion
+Undo,Undo
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next,Next
+Copy challenge,Copy challenge
+First press shows where to look. Press again to make that one step.,First press shows where to look. Press again to make that one step.
+Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.,Tap a white square: lamp → cross note → blank. Wall numbers are fixed. Cross notes are optional. Undo also reverts Restart.
+"No timer, no account, no ads. Your progress stays on this device.","No timer, no account, no ads. Your progress stays on this device."
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+"Row %d, column %d, %s","Row %d, column %d, %s"
+wall with number %d,wall with number %d
+lamp,lamp
+cross note,cross note
+"lit, no lamp","lit, no lamp"
+"open, not lit","open, not lit"
+%d lamps placed  •  %d of %d open squares lit,%d lamps placed  •  %d of %d open squares lit
+"All white squares lit, and no lamps see each other.","All white squares lit, and no lamps see each other."
+Two lamps see each other. Put a wall or move one lamp.,Two lamps see each other. Put a wall or move one lamp.
+A numbered wall has more bulbs than allowed.,A numbered wall has more bulbs than allowed.
+Illuminate every unblocked white cell. Meet the wall counts.,Illuminate every unblocked white cell. Meet the wall counts.
+Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
+: play puzzle %d,: play puzzle %d
+This lamp does not belong here. Tap it to change it.,This lamp does not belong here. Tap it to change it.
+A lamp belongs on this square. Tap it to clear the cross.,A lamp belongs on this square. Tap it to clear the cross.
+Every lamp is in place.,Every lamp is in place.
+"row %d, column %d","row %d, column %d"
+Look at the %d wall in %s: all %d of its open sides need lamps.,Look at the %d wall in %s: all %d of its open sides need lamps.
+Look at the %d wall in %s: its only open side needs a lamp.,Look at the %d wall in %s: its only open side needs a lamp.
+"Look at the dark square in row %d, column %d: only one open square can still light it.","Look at the dark square in row %d, column %d: only one open square can still light it."
+"Look at row %d, column %d: a lamp fits on this square.","Look at row %d, column %d: a lamp fits on this square."
+"A lamp belongs in row %d, column %d.","A lamp belongs in row %d, column %d."
+First Lamp,First Lamp
+Porch Light,Porch Light
+Lane Lamps,Lane Lamps
+Window Glow,Window Glow
+Market Lanterns,Market Lanterns
+Supper Hour,Supper Hour
+Reading Light,Reading Light
+Late Candles,Late Candles
+Moonlit Roofs,Moonlit Roofs
+Midnight Glow,Midnight Glow
+Akari Evening,Akari Evening
+Next puzzle,Next puzzle
+Tap Next for the next board.,Tap Next for the next board.
+hint,hint
+"Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp.","Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp."
+"Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark.","Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark."
+"A cross note marks row %d, column %d as dark.","A cross note marks row %d, column %d as dark."

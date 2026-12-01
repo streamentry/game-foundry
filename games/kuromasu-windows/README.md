@@ -6,7 +6,7 @@
 
 Shade black cells so black cells never share an edge, all white cells stay connected, and each numbered white square sees exactly its indicated white squares in its row and column.
 
-**Controls:** Tap a blank square black → white → unknown. Numbered clues remain fixed white; text reports sight-line and connectivity violations. Includes **60 original uniquely determined visibility boards, 4×4 through 7×7**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Controls:** Tap a blank square black → white → unknown. Numbered clues remain fixed white; text reports sight-line and connectivity violations. Includes **110 original uniquely determined visibility boards, 4×4 through 7×7**, offline-only versioned saved progress, Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 

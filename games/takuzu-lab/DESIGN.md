@@ -1,6 +1,6 @@
 # Takuzu Lab — game design spec
 
-Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 60 fixed levels (levels 1–12 at 4×4, 13–60 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
+Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 120 fixed boards (boards 1–12 at 4×4, 13–120 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
 
 ## 1. Positioning & emotional promise
 
@@ -121,7 +121,7 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 
 ## 9. Haptics & accessibility
 
-- **Haptics:** none shipped. Intent: none for this build; if added later, light impact only on a contradiction, with a setting.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:**
   - Every cell has a screen-reader name ("Row r, column c: value") and description ("Fixed clue" or "Editable cell…").
   - Touch targets ≥ 48 px.
@@ -141,3 +141,132 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 6. A contradiction shakes the cell and shows the "Contradiction" text.
 7. Solving sweeps the board and celebrates, then leaves no stray pieces.
 8. No overflow or clipped text at 414×896 and 320 px-wide content.
+
+## Sound and haptics
+
+- **Voice:** soft piano in C♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Takuzu Lab gives an adult who enjoys quiet logic a calm, exact 4×4 and 6×6 board with one fair answer, no timer and no guessing, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the clues and the row or column  (fixed clues have a cream inner ring)
+        |
+        v
+decide: pick an empty square  --->  Hint names the rule that forces it
+        |                           (no three in a row, or a line already half full)
+        v
+act: tap cycles blank -> 0 -> 1 -> blank; Undo, Redo, Restart
+        |
+        v
+feedback: the token pops; a broken rule shakes and reads "Contradiction";
+          a finished row or column glows
+        |
+        v
+solve: every square filled and every rule holds  --->  "Complete.", sweep, burst
+        |
+        v
+next: Next level (journey), Daily 4×4 (one shared board a day), New 4×4 or 6×6
+```
+
+## Level plan
+
+120 fixed boards, read from `scripts/level_data.gd`. Every board has exactly one solution under the three rules, checked by the in-game solver (`tests/test_levels.gd`) and by the generator. The rules are the same from board 1; the game's validator always enforces all three. What the player meets one at a time are the **ideas** a board needs. Each idea is computed from the board data by `ideas_in()` in `scripts/level_plan.gd` (mirrored by `idea_tags()` in `tools/levelgen/takuzu-lab.py`):
+
+- a rule the board's unique solution needs: the solver is run with that rule switched off, and the board counts as using the rule when the count is not 1;
+- a feature of the clues (size, corner, centre, clue count, uniform tokens, an empty or crowded line).
+
+Board 1 uses no idea: a 4×4 board whose unique solution needs only the balance rule (equal 0s and 1s in each line). The no-three rule is redundant on 4×4 (balance already forbids it), so it is first met on 6×6.
+
+**Idea schedule** (introduce → test → combine; the test is checked in `tests/test_level_plan.gd`, which also prints the schedule):
+
+| Board | New idea | What it means |
+| --- | --- | --- |
+| 2 | identical | two finished lines may not match |
+| 13 | size6 | the first 6×6 board |
+| 25 | triple | no three equal tokens in a row |
+| 37 | corner | a clue in a corner square |
+| 49 | centre | a clue in one of the four centre squares of a 6×6 board |
+| 61 | few_clues | 5 or fewer clues on 4×4, 10 or fewer on 6×6 |
+| 73 | many_clues | 20 or more clues on 6×6 |
+| 85 | uniform | every clue has the same token |
+| 97 | empty_line | a row or column with no clue |
+| 109 | crowded_line | 5 or more clues in one row or column of a 6×6 board |
+
+- Each new idea appears on the next two boards too (the test step), then is mixed with the earlier ideas.
+- No board introduces two ideas. The gaps between introductions are 11 or 12 boards; the last idea falls at board 109, after the cut-off at board 108 (N − 12).
+- **Size 8×8 is not added.** At 414 pt width the board panel has 324 pt for the grid; eight cells with 6 pt gaps would be 35 pt each, below the 44 pt minimum, so the UI does not fit it. Eight-by-eight would need a layout change first.
+- The game's rules are not taught by a separate screen. The hint text may name a rule that the board does not need; this is not checked.
+
+**Breathers** (QA L6): boards 9, 18, 27, …, 117 (13 of them). Each breather is the lowest-effort board of its pool. Effort is the solver's effort for the board: row placements made by a full search that stops only at the end (`LevelPlan.effort`, the same search as `solve()` in the generator). It is a proxy, not a measured solve time. A breather is below the mean of the four boards before it and below the board after it. Board 1 is the easiest board of all 120 by effort (rank 1).
+
+| Breather | Effort | Mean of 4 before | Next |
+| --- | --- | --- | --- |
+| 9 | 4 | 7.00 | 6 |
+| 18 | 7 | 25.50 | 40 |
+| 27 | 10 | 34.50 | 51 |
+| 36 | 10 | 37.25 | 51 |
+| 45 | 14 | 45.50 | 76 |
+| 54 | 15 | 36.75 | 47 |
+| 63 | 14 | 74.00 | 52 |
+| 72 | 11 | 35.50 | 14 |
+| 81 | 10 | 51.00 | 28 |
+| 90 | 18 | 32.25 | 22 |
+| 99 | 7 | 44.25 | 40 |
+| 108 | 6 | 76.00 | 16 |
+| 117 | 7 | 53.25 | 130 |
+
+- The effort score replaces the earlier size × blanks score, which was too flat (6×6 boards scored 616–624).
+- **Daily and free play:** not affected. They use `Factory.for_day` and `Factory.make`, not the level table.
+- **Names:** 120 names, all distinct (checked in `tests/test_levels.gd`), drawn from places, weather and plants.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 12 | 3 | 36 min |
+| 6×6 | 108 | 6 | 648 min |
+| **Total** | **120** | | **684 min ≈ 11.4 hours** |
+
+The checklist target (L7) is about 600 minutes. **The runway is over the target by about 84 minutes (684 against 600)** on these estimates. The estimates were not changed to meet the target. At 15 minutes a day the 120 boards last about 46 days. Daily 4×4 and free play are generated, so they are not counted here.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `main.gd` `_hint()`): two presses on the same board. Press one names a mistake (the wrong token is shown; the board does not change), or the rule that forces the next square ("no three in a row", "already has two 0s"), or else the line with the fewest empty squares. Press two fills in one correct square through the normal move path, so Undo removes it. Hint is disabled on a solved board. Reveals are counted per board key: `level-N` for journey levels, `daily-YYYY-MM-DD` for the daily board (`Daily.level_key`), and size and seed for free play. The solve line reads "Solved with N hints."
+- **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
+- **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, Factory.COUNT)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Re-solving a board earns nothing new.
+
+## Content pipeline (L8)
+
+`python3 tools/levelgen/takuzu-lab.py --fresh SEED [--count 20]` makes new boards from SEED (every fourth is 4x4, the rest 6x6) with the same solver and checks as shipped boards: the three rules, exactly one solution, no symmetric duplicate of a shipped board, and unique names. It never writes into `games/`; `--out PATH` writes the boards as JSON to a path you give. Result line, seed 20261201: `FRESH takuzu-lab seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=0.1`. Fresh names pair the first and second words of the existing names, so no new hand-written content is needed.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: no saved progress from `Store.restore()`, so the board opens as today's daily 4×4. |
+| Level start | `main.gd` `_open_level()` (launch, Previous and Next) via `_begin_puzzle()`. |
+| Level solve | `main.gd` `_apply_move()` calls `_record_completion()` once the board is solved (also reached from a Hint reveal). |
+| Level quit | No hook. The game has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: mistake, nudge or reveal. |
+| Daily play | `main.gd` `_open_daily()` (start) and `_record_completion()` in daily mode (solve, `Daily.record_solve`). |

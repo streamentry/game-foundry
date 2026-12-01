@@ -1,19 +1,24 @@
 extends Control
 ## Original independent offline-first mobile puzzle experiment.
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Motion = preload("res://scripts/motion.gd")
 const DotOverlay = preload("res://scripts/dot_overlay.gd")
+const Hints = preload("res://scripts/hints.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Chapters = preload("res://scripts/chapters.gd")
 
-const MODE: String = "kropki-pairs"
 const TITLE: String = "Kropki Pairs"
 const PAPER: Color = Color("#F3F4F8")
 const INK: Color = Color("#242949")
 const INK_MUTED: Color = Color("#4A5170")
 const ACCENT: Color = Color("#4D547F")
-const SECONDARY: Color = Color("#896C49")
 const FOCUS: Color = Color("#9A6A00")
 const GOLD: Color = Color("#EABB3A")
 const SUCCESS: Color = Color("#1E6B55")
@@ -31,16 +36,28 @@ var level: Dictionary = {}
 var history: Array = []
 var selected: int = -1
 var cells: Array = []
-var top_counts: Array = []
-var right_counts: Array = []
 var grid: GridContainer
 var heading: Label
+var chapter_label: Label
 var status_label: Label
 var progress_label: Label
 var info_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
+var hint_button: Button
+var journey_label: Label
+var daily_button: Button
+var daily_label: Label
+## Today's board session. While open, the journey (state["level"], state["entries"],
+## state["unlocked"]) is untouched; the daily board keeps its own entries.
+var daily_session: bool = false
+var daily_date: String = ""
+var daily_index: int = -1
+var daily_entries: Array = []
+var daily_entries_date: String = ""
+## Extra line for the solve message (a newly earned badge), shown while solved.
+var solve_message: String = ""
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -51,6 +68,8 @@ func _ready() -> void:
         Progress.set_level(state, linked)
     _build_ui()
     _load_level()
+    if DailyBoard.was_open(Daily.today()):
+        _toggle_daily()   # the player closed the app while today's board was on screen
 
 func _load_settings() -> void:
     if not FileAccess.file_exists(SETTINGS_PATH):
@@ -165,6 +184,7 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -175,11 +195,15 @@ func _build_ui() -> void:
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
-    column.add_child(_label("KROPKI PAIRS / DOT LOGIC", 16, ACCENT))
-    column.add_child(_label("Numbers in conversation.", 28))
-    column.add_child(_label("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.", 16))
+    column.add_child(_label(tr("KROPKI PAIRS / DOT LOGIC"), 16, ACCENT))
+    column.add_child(_label(tr("Numbers in conversation."), 28))
+    column.add_child(_label(tr("Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other."), 16))
     heading = _label("", 16)
     column.add_child(heading)
+    chapter_label = _label("", 16, INK_MUTED)
+    column.add_child(chapter_label)
+    journey_label = _label("", 16, INK_MUTED)
+    column.add_child(journey_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
@@ -193,25 +217,26 @@ func _build_ui() -> void:
     column.add_child(status_label)
     info_label = _label("", 16, INK)
     column.add_child(info_label)
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        var keypad := GridContainer.new()
-        keypad.columns = 4
-        keypad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        keypad.add_theme_constant_override("h_separation", 7)
-        keypad.add_theme_constant_override("v_separation", 7)
-        for digit in range(1, 5):
-            keypad.add_child(_button(str(digit), _enter.bind(digit), true))
-        column.add_child(keypad)
-    column.add_child(_label("Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.", 16, INK_MUTED))
+    var keypad := GridContainer.new()
+    keypad.columns = 4
+    keypad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    keypad.add_theme_constant_override("h_separation", 7)
+    keypad.add_theme_constant_override("v_separation", 7)
+    for digit in range(1, 5):
+        keypad.add_child(_button(str(digit), _enter.bind(digit), true))
+    column.add_child(keypad)
+    column.add_child(_label(tr("Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant."), 16, INK_MUTED))
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _button(tr("Undo"), _undo)
     actions.add_child(undo_button)
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
+    actions.add_child(_button(tr("Erase"), _enter.bind(0)))
+    actions.add_child(_button(tr("Restart"), _restart))
     column.add_child(actions)
+    hint_button = _button(tr("Hint"), _hint)
+    hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
+    column.add_child(hint_button)
     var motion_toggle := CheckButton.new()
-    motion_toggle.text = "Reduce motion"
+    motion_toggle.text = tr("Reduce motion")
     motion_toggle.custom_minimum_size = Vector2(0, 48)
     motion_toggle.add_theme_font_size_override("font_size", 16)
     motion_toggle.add_theme_color_override("font_color", INK)
@@ -222,13 +247,18 @@ func _build_ui() -> void:
     motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(motion_toggle)
     var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _button(tr("Previous"), _previous)
+    next_button = _button(tr("Next puzzle"), _next, true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
     column.add_child(nav)
-    column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16, INK_MUTED))
+    daily_button = _button(tr("Today's board"), _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
+    column.add_child(_button(tr("Copy this challenge"), _share))
+    column.add_child(_label(tr("No timer, no account, no ads or tracking. Your progress stays on this device."), 16, INK_MUTED))
     dot_overlay = DotOverlay.new()
     dot_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dot_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -240,11 +270,9 @@ func _on_scrolled(_value: float) -> void:
     dot_overlay.queue_redraw()
 
 func _update_overlay() -> void:
-    if MODE != "kropki-pairs":
-        return
     dot_overlay.cells = cells
     dot_overlay.dots = level["dots"]
-    dot_overlay.entries = state["entries"]
+    dot_overlay.entries = _entries()
     dot_overlay.queue_redraw()
 
 ## Plain-words relation for one cell, used for tooltip and screen readers.
@@ -256,16 +284,16 @@ func _relation_text(index: int) -> String:
         if index != a and index != b:
             continue
         var other: int = b if index == a else a
-        var direction: String = "below"
+        var direction: String = tr("below")
         if other == index + 1:
-            direction = "to the right"
+            direction = tr("to the right")
         elif other == index - 1:
-            direction = "to the left"
+            direction = tr("to the left")
         elif other < index:
-            direction = "above"
-        var colour: String = "white dot" if str(dot[2]) == "W" else "black dot"
-        var meaning: String = "consecutive" if str(dot[2]) == "W" else "double"
-        parts.append("%s %s: %s" % [colour, direction, meaning])
+            direction = tr("above")
+        var colour: String = tr("white dot") if str(dot[2]) == "W" else tr("black dot")
+        var meaning: String = tr("consecutive") if str(dot[2]) == "W" else tr("double")
+        parts.append(tr("%s %s: %s") % [colour, direction, meaning])
     return "; ".join(parts)
 
 func _clue() -> Label:
@@ -276,7 +304,7 @@ func _clue() -> Label:
 func _add_cell(index: int) -> void:
     var item := Button.new()
     item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
-    item.add_theme_font_size_override("font_size", 17 if MODE in ["kropki-pairs", "ripple-rooms", "battleship-harbor"] else 21)
+    item.add_theme_font_size_override("font_size", 17)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
     grid.add_child(item)
@@ -285,32 +313,19 @@ func _add_cell(index: int) -> void:
         selected = index
 
 func _load_level() -> void:
-    level = Factory.make(int(state["level"]))
+    level = Factory.make(_board_index())
     selected = -1
+    solve_message = ""
     history.clear()
+    HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
-    top_counts.clear()
-    right_counts.clear()
     var n: int = int(level["size"])
-    grid.columns = n + 1 if MODE == "battleship-harbor" else n
-    if MODE == "battleship-harbor":
-        for col in range(n):
-            var number: Label = _clue()
-            grid.add_child(number)
-            top_counts.append(number)
-        grid.add_child(_clue())
-        for row in range(n):
-            for col in range(n):
-                _add_cell(row * n + col)
-            var label: Label = _clue()
-            right_counts.append(label)
-            grid.add_child(label)
-    else:
-        for index in range(n * n):
-            _add_cell(index)
+    grid.columns = n
+    for index in range(n * n):
+        _add_cell(index)
     _refresh()
     motion.stagger_in(cells)
     # Cell rects are only final after the first layout pass; redraw the dot overlay then.
@@ -319,45 +334,53 @@ func _load_level() -> void:
 func _tap(index: int) -> void:
     if int(Rules.blank(level)[index]) != 0:
         return
-    if MODE in ["kropki-pairs", "ripple-rooms"]:
-        selected = index
-        motion.press(cells[index])
-        _refresh()
-        return
-    history.append(state["entries"].duplicate())
+    selected = index
+    motion.press(cells[index])
+    _refresh()
+    return
+    history.append(_entries().duplicate())
     if history.size() > 60:
         history.pop_front()
-    var next_value: int = (int(state["entries"][index]) + 1) % 3
-    if not Progress.update(state, index, next_value):
+    var next_value: int = (int(_entries()[index]) + 1) % 3
+    if not _place(index, next_value):
         history.pop_back()
         return
     _save()
     _refresh()
 
 func _enter(value: int) -> void:
-    if MODE not in ["kropki-pairs", "ripple-rooms"]:
+    if selected < 0:
         return
-    if selected < 0 or int(state["entries"][selected]) == value:
+    _set_entry(selected, value)
+
+## The one move path for typed numbers, the keypad and Hint reveals (undoable).
+func _set_entry(index: int, value: int) -> void:
+    if int(_entries()[index]) == value:
         return
-    history.append(state["entries"].duplicate())
+    history.append(_entries().duplicate())
     if history.size() > 60:
         history.pop_front()
-    if not Progress.update(state, selected, value):
+    if not _place(index, value):
         history.pop_back()
         return
     var before: Array = history.back()
-    var placed: Control = cells[selected]
+    var placed: Control = cells[index]
+    var solved_now: bool = Rules.complete(level, _entries()) and not Rules.complete(level, before)
+    if solved_now:
+        var line: String = _on_solved()
+        if line != "":
+            solve_message = line
     _save()
     _refresh()
     motion.pop(placed)
-    if value != 0 and _conflicted(state["entries"]) and not _conflicted(before):
+    if value != 0 and _conflicted(_entries()) and not _conflicted(before):
         motion.shake(placed)
-    _sweep_new_seals(before, state["entries"])
-    if Rules.complete(level, state["entries"]) and not Rules.complete(level, before):
+    _sweep_new_seals(before, _entries())
+    if solved_now:
         _celebrate()
 
 func _conflicted(entries: Array) -> bool:
-    return Rules.status(level, entries).begins_with("Repeated")
+    return Rules.broken(level, entries)
 
 ## A row or column is "sealed" when all four squares hold distinct values 1-4.
 ## Returns {"r0".."r3", "c0".."c3": Array of cell indices} for every sealed line.
@@ -396,22 +419,126 @@ func _celebrate() -> void:
     motion.sweep(cells, GOLD)
     motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, WHITE])
 
+## Hint: the first press points at a wrong number or at the square to look at; the
+## second press (same board) fills in one square through _set_entry, so Undo works.
+func _hint() -> void:
+    var hint: Dictionary = Hints.next_hint(level, _entries(), Factory.reference_solution(_board_index()))
+    var action: String = HintLog.step(_hint_key(), str(_entries()), hint)
+    if action == "reveal":
+        var cell_index: int = int(hint["cells"][0])
+        selected = cell_index
+        _set_entry(cell_index, int(hint["value"]))
+        if not Rules.complete(level, _entries()):
+            status_label.text = str(hint["reveal_text"])
+        cells[cell_index].grab_focus()
+        return
+    if action == "mistake":
+        selected = int(hint["cells"][0])
+        _refresh()
+        motion.pulse(cells[selected], 0.08)
+        cells[selected].grab_focus()
+        Feedback.play("tap", self)
+    elif action == "nudge":
+        for i in hint["area"]:
+            motion.pulse(cells[int(i)], 0.08)
+        Feedback.play("tap", self)
+    status_label.text = str(hint["text"])
+
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    _store_entries(history.pop_back())
+    HintLog.reset_pending()
     _save()
     _refresh()
 
 func _restart() -> void:
     history.clear()
-    state["entries"] = Rules.blank(level)
+    HintLog.reset_pending()
+    _store_entries(Rules.blank(level))
     _save()
     _refresh()
     motion.stagger_in(cells)
 
+## Today's board. Opening it keeps the journey level; "Back to my boards" returns to it.
+## Today's entries are kept in memory for the day (not saved between launches).
+func _toggle_daily() -> void:
+    if daily_session:
+        DailyBoard.save(Daily.today(), false, _daily_snapshot())
+        daily_session = false
+    else:
+        var today: String = Daily.today()
+        if daily_entries_date != today:
+            daily_entries = []
+            daily_entries_date = today
+        daily_session = true
+        daily_date = today
+        daily_index = Daily.index_for(today, Factory.COUNT)
+        if daily_entries.is_empty():
+            daily_entries = _resumed_entries(today)
+        DailyBoard.save(today, true, _daily_snapshot())
+    _load_level()
+
+
+## Today's saved entries when they are for this same board and pass the game's own save
+## check (G7); otherwise a blank board. The journey's unlocked count is kept.
+func _resumed_entries(today: String) -> Array:
+    var saved: Dictionary = DailyBoard.state_for(today)
+    if int(saved.get("level", -1)) == daily_index:
+        var checked: Dictionary = Progress.validated({
+            "version": Progress.VERSION, "level": daily_index,
+            "unlocked": int(state["unlocked"]), "entries": saved.get("entries", null)})
+        if int(checked["level"]) == daily_index:
+            return checked["entries"]
+    return Rules.blank(Factory.make(daily_index))
+
+
+func _daily_snapshot() -> Dictionary:
+    return {"version": Progress.VERSION, "level": daily_index,
+        "unlocked": int(state["unlocked"]), "entries": daily_entries}
+
+func _board_index() -> int:
+    return daily_index if daily_session else int(state["level"])
+
+func _hint_key() -> String:
+    return Daily.level_key(daily_date) if daily_session else str(int(state["level"]))
+
+func _entries() -> Array:
+    return daily_entries if daily_session else state["entries"]
+
+func _store_entries(entries: Array) -> void:
+    if daily_session:
+        daily_entries = entries
+    else:
+        state["entries"] = entries
+
+func _place(index: int, value: int) -> bool:
+    if daily_session:
+        return Progress.place(daily_entries, level, index, value)
+    return Progress.update(state, index, value)
+
+## Solve bookkeeping for the board just completed. Returns a line for the solve message.
+func _on_solved() -> String:
+    if daily_session:
+        Daily.record_solve(daily_date)
+        return ""
+    var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    var board_number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(board_number, Factory.COUNT):
+        var chapter_note: String = tr("Chapter complete: %s.") % Chapters.name_of(board_number)
+        line = chapter_note if line == "" else line + " " + chapter_note
+    return line
+
+## "Badges: ...  •  N more boards to the ... badge." for the level heading.
+func _journey_text() -> String:
+    var parts: PackedStringArray = []
+    for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
+        if line != "":
+            parts.append(line)
+    return "  •  ".join(parts)
+
 func _next() -> void:
-    if not Progress.can_advance(state):
+    if daily_session or not Progress.can_advance(state):
         return
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
@@ -419,7 +546,7 @@ func _next() -> void:
     motion.slide_swap(grid, 1)
 
 func _previous() -> void:
-    if int(state["level"]) <= 0:
+    if daily_session or int(state["level"]) <= 0:
         return
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
@@ -430,137 +557,92 @@ func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
 func _cell_caption(index: int, value: int) -> String:
-    if MODE == "numberlink-paths":
-        return ("A" if value == 1 else ("B" if value == 2 else "·")) + ("\n● END" if _lookup_fixed(index) else "")
-    if MODE == "kropki-pairs":
-        return str(value) if value > 0 else "·"
-    if MODE == "ripple-rooms":
-        var region: int = 0
-        var size: int = 0
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(index):
-                region = i
-                size = level["rooms"][i].size()
-                break
-        return (str(value) if value > 0 else "·") + "\n" + char(65 + region) + str(size)
-    if MODE == "battleship-harbor":
-        return ("SHIP" if value == 1 else ("WATER" if value == 2 else "·"))
-    if MODE == "kuromasu-windows":
-        if _lookup_fixed(index):
-            for pair in level["clues"]:
-                if int(pair[0]) == index:
-                    return str(pair[1])
-        return "BLACK" if value == 1 else ("WHITE" if value == 2 else "·")
-    return "·"
+    if value > 0 and _lookup_fixed(index):
+        return str(value) + "\n" + tr("fixed")
+    return str(value) if value > 0 else "·"
 
-func _cell_colors(index: int, value: int) -> Array:
-    if MODE == "numberlink-paths":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [SECONDARY, WHITE]
-        return [WHITE, INK]
-    if MODE == "ripple-rooms":
-        var palette: Array = [Color("#E2F0D9"), Color("#F5E6D7"),
-            Color("#E1E6F2"), Color("#F1DDEB"), Color("#EBE9CE")]
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(index):
-                return [palette[i % palette.size()], INK]
-    if MODE == "kuromasu-windows":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [Color("#F7F1E3"), INK]
-    if MODE == "battleship-harbor":
-        if value == 1:
-            return [ACCENT, WHITE]
-        if value == 2:
-            return [SOFT, INK]
+func _cell_colors(index: int) -> Array:
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
 
 func _refresh() -> void:
     var n: int = int(level["size"])
-    heading.text = "PUZZLE %d OF %d  •  %s" % [
-        int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    if daily_session:
+        heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
+    else:
+        heading.text = tr("PUZZLE %d OF %d  •  %s") % [
+            int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
+    journey_label.text = _journey_text()
+    chapter_label.visible = not daily_session
+    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var filled: int = 0
-    var ships: int = 0
-    var current_rows: Array = [0,0,0,0,0]
-    var current_cols: Array = [0,0,0,0,0]
     for index in range(cells.size()):
-        var value: int = int(state["entries"][index])
+        var value: int = int(_entries()[index])
         if value != 0:
             filled += 1
-        if MODE == "battleship-harbor" and value == 1:
-            ships += 1
-            current_rows[int(index / 5)] += 1
-            current_cols[index % 5] += 1
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
         item.text = _cell_caption(index, value)
-        var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1], index == selected and MODE in ["kropki-pairs","ripple-rooms"])
-        item.accessibility_name = "Row %d, column %d, %s%s" % [
+        var colors: Array = _cell_colors(index)
+        _style(item, colors[0], colors[1], index == selected)
+        item.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(index / n) + 1, index % n + 1,
-            "fixed " if fixed else "editable ", item.text.replace("\n", " ")]
-        item.accessibility_description = (
-            "Tap to select, then use keypad" if MODE in ["kropki-pairs","ripple-rooms"]
-            else "Tap to cycle marks; fixed endpoints or numbered clues cannot change")
-        if MODE == "kropki-pairs":
-            var relation: String = _relation_text(index)
-            item.tooltip_text = relation
-            if relation != "":
-                item.accessibility_description += ". " + relation
-    if MODE == "battleship-harbor":
-        for i in range(5):
-            top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
-            right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
-        progress_label.text = "%d of 6 ship squares marked" % ships
-    else:
-        progress_label.text = "%d of 16 cells decided" % filled
-    if MODE == "kropki-pairs":
-        var details: PackedStringArray = []
-        for dot in level["dots"]:
-            if selected == int(dot[0]) or selected == int(dot[1]):
-                details.append("r%dc%d %s r%dc%d (%s)" % [
-                    int(int(dot[0]) / 4) + 1, int(dot[0]) % 4 + 1,
-                    "→" if int(dot[1]) == int(dot[0]) + 1 else "↓",
-                    int(int(dot[1]) / 4) + 1, int(dot[1]) % 4 + 1,
-                    "consecutive" if dot[2] == "W" else "double"])
-        info_label.text = "Selected r%dc%d: %s" % [
-            int(selected / 4) + 1, selected % 4 + 1,
-            "; ".join(details) if not details.is_empty() else "No dot on this square"]
-    elif MODE == "ripple-rooms":
-        var room_name: String = ""
-        for i in range(level["rooms"].size()):
-            if level["rooms"][i].has(selected):
-                room_name = "%s, %d squares" % [char(65 + i), level["rooms"][i].size()]
-        info_label.text = "Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column." % [
-            int(selected / 4) + 1, selected % 4 + 1, room_name]
-    else:
-        info_label.text = "Changes are reversible. No precision swipe is required."
+            tr("fixed") + " " if fixed else tr("editable") + " ", item.text.replace("\n", " ")]
+        item.accessibility_description = tr("Tap to select, then use keypad")
+        var relation: String = _relation_text(index)
+        item.tooltip_text = relation
+        if relation != "":
+            item.accessibility_description += ". " + relation
+    progress_label.text = tr("%d of 16 cells decided") % filled
+    var details: PackedStringArray = []
+    for dot in level["dots"]:
+        if selected == int(dot[0]) or selected == int(dot[1]):
+            details.append(tr("r%dc%d %s r%dc%d (%s)") % [
+                int(int(dot[0]) / 4) + 1, int(dot[0]) % 4 + 1,
+                "→" if int(dot[1]) == int(dot[0]) + 1 else "↓",
+                int(int(dot[1]) / 4) + 1, int(dot[1]) % 4 + 1,
+                tr("consecutive") if dot[2] == "W" else tr("double")])
+    info_label.text = tr("Selected r%dc%d: %s") % [
+        int(selected / 4) + 1, selected % 4 + 1,
+        "; ".join(details) if not details.is_empty() else tr("No dot on this square")]
     _update_overlay()
-    var status_text: String = Rules.status(level, state["entries"])
-    var sealed_count: int = _sealed_lines(state["entries"]).size()
-    if sealed_count > 0 and not Rules.complete(level, state["entries"]):
-        status_text += " %d row or column sealed." % sealed_count
+    var solved: bool = Rules.complete(level, _entries())
+    var status_text: String = Rules.status(level, _entries())
+    var sealed_count: int = _sealed_lines(_entries()).size()
+    if sealed_count > 0 and not solved:
+        status_text += " " + (tr("%d row or column sealed.") if sealed_count == 1 else tr("%d rows or columns sealed.")) % sealed_count
+    if solved:
+        if solve_message != "":
+            status_text += " " + solve_message
+        if HintLog.used(_hint_key()) > 0:
+            status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
+    daily_button.text = tr("Back to my boards") if daily_session else tr("Today's board")
+    daily_button.accessibility_name = daily_button.text
+    daily_label.text = Daily.status_text(Daily.today())
     undo_button.disabled = history.is_empty()
+    hint_button.disabled = solved
     undo_button.modulate.a = 0.5 if undo_button.disabled else 1.0
-    next_button.disabled = not Progress.can_advance(state)
+    next_button.disabled = daily_session or not Progress.can_advance(state)
     next_button.modulate.a = 0.5 if next_button.disabled else 1.0
-    prev_button.disabled = int(state["level"]) == 0
+    prev_button.disabled = daily_session or int(state["level"]) == 0
     prev_button.modulate.a = 0.5 if prev_button.disabled else 1.0
+
+## Board content on screen that is not UI text: the board name, exempt from the translation check.
+func localization_exempt() -> Array:
+    return [str(level["name"])]
 
 func _save() -> void:
     if not Progress.save(state):
         push_warning(TITLE + " could not save progress locally.")
+    if daily_session:
+        DailyBoard.save(Daily.today(), true, _daily_snapshot())
 
 func _share() -> void:
-    var message: String = TITLE + ": can you solve puzzle %d?" % (int(state["level"]) + 1)
+    var message: String = tr("%s: can you solve puzzle %d?") % [tr(TITLE), int(state["level"]) + 1]
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status_label.text = "Challenge text prepared. Clipboard access may vary."
+    status_label.text = tr("Challenge text prepared. Clipboard access may vary.")

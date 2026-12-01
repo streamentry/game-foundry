@@ -32,7 +32,7 @@ func _run() -> void:
     root.add_child(app)
     await process_frame
     expect(app.level["size"] == 5 and app.cells.size() == 25, "first grid loads")
-    expect(app.selected == 7, "first white cell selected")
+    expect(app.selected == 6, "first white cell selected")
     expect(app.cells[7].custom_minimum_size.x >= 48, "large numbered cells")
     expect(app.inspector_across.text.contains("Across"), "across inspector rendered")
     expect(app.inspector_down.text.contains("Down"), "down inspector rendered")
@@ -59,22 +59,22 @@ func _run() -> void:
     app._undo()
     expect(not _any_clue_flagged(app), "undo clears the clue flag")
     expect(not app.feedback.text.contains("!"), "undo clears the conflict feedback")
-    app._select(7)
+    app._select(6)
     app._enter(2)
-    expect(app.state["entries"][7] == 2, "keypad enters digit")
+    expect(app.state["entries"][6] == 2, "keypad enters digit")
     expect(FileAccess.file_exists(Progress.FILE_PATH), "entry saves")
     app._undo()
-    expect(app.state["entries"][7] == 0, "undo restores empty digit")
+    expect(app.state["entries"][6] == 0, "undo restores empty digit")
     app._enter(3)
     app._restart()
-    expect(app.state["entries"][7] == 0, "restart clears board")
+    expect(app.state["entries"][6] == 0, "restart clears board")
     for item in Factory.reference_answer(0):
         var id: int = int(item[0]) * 5 + int(item[1])
         app._select(id)
         app._enter(int(item[2]))
     expect(Rules.complete(app.level, app.state["entries"]), "actual UI solves complete puzzle")
     expect(not app.next_button.disabled, "win unlocks next board")
-    expect(app.heading.text.contains("Harbor Mornings"), "heading shows the chapter after solving board 1")
+    expect(app.chapter_label.text.contains("First Light"), "chapter line shows the chapter after solving board 1")
     app._next()
     expect(app.state["level"] == 1 and app.state["entries"][6] == 0,
         "next board loads with blank numbers")
@@ -89,12 +89,12 @@ func _run() -> void:
         for item in Factory.reference_answer(board):
             app._select(int(item[0]) * size + int(item[1]))
             app._enter(int(item[2]))
-    expect(app.feedback.text.contains("Chapter complete: Harbor Mornings"),
+    expect(app.feedback.text.contains("Chapter complete: First Light."),
         "solving board 10 shows the chapter milestone (got: %s)" % app.feedback.text)
     app._select(app.selected)
     expect(app.feedback.text.contains("Chapter complete"), "milestone stays after another tap")
     app._next()
-    expect(app.heading.text.contains("Lantern Streets"), "board 11 opens chapter 2")
+    expect(app.chapter_label.text.contains("Morning Shore"), "board 11 opens chapter 2")
     expect(not app.feedback.text.contains("Chapter complete"), "milestone clears on the next board")
     app.queue_free()
     await process_frame

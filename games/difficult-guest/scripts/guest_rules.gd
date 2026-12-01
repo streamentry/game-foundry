@@ -12,9 +12,13 @@ const MAX_BEATS: int = 10
 const CALM_MAX: int = 1
 const MAX_STEP: float = 0.25
 const HINT_AFTER: int = 3
+const TRACK_HINT_AFTER: int = 4
 const PLAIN_HINT_AFTER: int = 5
 const TYPE_RATE: Dictionary = {"slow": 16.0, "normal": 36.0}
 const OUTCOMES: Array = ["revealed", "stormed", "left"]
+const TALLY_ORDER: Array = ["revealed", "stormed", "left"]
+const TALLY_VERBS: Dictionary = {"revealed": "opened up", "stormed": "walked out", "left": "left"}
+const NUMBER_WORDS: Array = ["zero", "one", "two", "three", "four", "five", "six"]
 
 
 static func new_night(night: int, revealed: Dictionary = {}, memory: Dictionary = {}, streak: int = 0) -> Dictionary:
@@ -50,6 +54,8 @@ static func resume(saved: Dictionary, revealed: Dictionary, memory: Dictionary, 
 	state["outcome"] = String(saved.get("outcome", ""))
 	state["tea"] = int(saved.get("tea", 0))
 	state["note"] = String(saved.get("note", ""))
+	var reply: Variant = saved.get("last_reply", "")
+	state["last_reply"] = String(reply) if typeof(reply) == TYPE_STRING else ""
 	state["ledger"] = _clean_ledger(saved.get("ledger", []))
 	state["typed"] = float(says(state).length())
 	return {"ok": true, "state": state}
@@ -67,8 +73,65 @@ static func snapshot(state: Dictionary) -> Dictionary:
 		"outcome": String(state["outcome"]),
 		"tea": int(state["tea"]),
 		"note": String(state["note"]),
+		"last_reply": String(state.get("last_reply", "")),
 		"ledger": state["ledger"].duplicate(true),
 	}
+
+
+## Night-end tally: one entry per visit in ledger order. Entries with an unknown outcome are ignored.
+static func night_tally(state: Dictionary) -> Dictionary:
+	var outcomes: Array = []
+	var counts: Dictionary = {"revealed": 0, "stormed": 0, "left": 0}
+	for entry in state.get("ledger", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var outcome: String = String(entry.get("outcome", ""))
+		if not OUTCOMES.has(outcome):
+			continue
+		outcomes.append(outcome)
+		counts[outcome] = int(counts[outcome]) + 1
+	return {
+		"outcomes": outcomes,
+		"revealed": int(counts["revealed"]),
+		"stormed": int(counts["stormed"]),
+		"left": int(counts["left"]),
+	}
+
+
+## A calm one-sentence summary of the night. Only the first clause names "guest(s)"; zero counts are omitted.
+static func tally_sentence(tally: Dictionary) -> String:
+	var clauses: Array = []
+	for outcome in TALLY_ORDER:
+		var count: int = int(tally.get(outcome, 0))
+		if count <= 0:
+			continue
+		var verb: String = String(TALLY_VERBS[outcome])
+		if clauses.is_empty():
+			clauses.append("%s %s %s" % [_number_word(count), "guest" if count == 1 else "guests", verb])
+		else:
+			clauses.append("%s %s" % [_number_word(count), verb])
+	if clauses.is_empty():
+		return "Nobody came to the stall tonight."
+	return "Tonight " + _join_clauses(clauses) + "."
+
+
+static func _number_word(count: int) -> String:
+	if count >= 1 and count < NUMBER_WORDS.size():
+		return String(NUMBER_WORDS[count])
+	return str(count)
+
+
+static func _join_clauses(clauses: Array) -> String:
+	var text: String = ""
+	var last: int = clauses.size() - 1
+	for i in range(clauses.size()):
+		if i == 0:
+			text = String(clauses[i])
+		elif i == last:
+			text += " and " + String(clauses[i])
+		else:
+			text += ", " + String(clauses[i])
+	return text
 
 
 static func current_guest(state: Dictionary) -> String:
@@ -107,6 +170,14 @@ static func opener_for(guest_id: String, last_outcome: String) -> String:
 	return START_NODE
 
 
+## The player's last reply in this visit, shown above the guest's line. Empty for a new guest or a finished night.
+static func echo_text(state: Dictionary) -> String:
+	var reply: String = String(state.get("last_reply", ""))
+	if reply.is_empty() or is_night_over(state):
+		return ""
+	return "You said: “" + reply + "”"
+
+
 static func says(state: Dictionary) -> String:
 	return String(_node(state).get("says", ""))
 
@@ -120,6 +191,8 @@ static func hint(state: Dictionary) -> String:
 	var streak: int = int(state.get("streak", 0))
 	if streak >= PLAIN_HINT_AFTER:
 		return Copy.HINT_PLAIN
+	if streak >= TRACK_HINT_AFTER:
+		return Copy.HINT_TRACK
 	if streak >= HINT_AFTER:
 		return Copy.HINT_QUESTION
 	return ""
@@ -168,6 +241,7 @@ static func choose(state: Dictionary, option_id: String) -> Dictionary:
 		shift = 0
 	next["openness"] = int(next["openness"]) + shift
 	next["beats"] = int(next["beats"]) + 1
+	next["last_reply"] = String(option["text"])
 	var target: String = String(option["next"])
 	if int(next["openness"]) >= _threshold(next):
 		target = "reveal"
@@ -228,6 +302,7 @@ static func _fresh(order: Array, night: int, revealed: Dictionary, memory: Dicti
 		"typed": 0.0,
 		"tea": 0,
 		"note": "",
+		"last_reply": "",
 		"ledger": [],
 		"revealed": revealed.duplicate(),
 		"memory": memory.duplicate(),
@@ -244,6 +319,7 @@ static func _enter_guest(state: Dictionary) -> Dictionary:
 	state["outcome"] = ""
 	state["typed"] = 0.0
 	state["note"] = ""
+	state["last_reply"] = ""
 	if guest_id.is_empty():
 		state["node"] = ""
 		state["openness"] = 0

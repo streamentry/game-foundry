@@ -46,6 +46,7 @@ var board: Control
 var convo_scroll: ScrollContainer
 var convo_column: VBoxContainer
 var speaker_label: Label
+var echo_label: Label
 var line_label: Label
 var note_label: Label
 var hint_label: Label
@@ -73,6 +74,8 @@ func _ready() -> void:
 	data = Progress.load_saved()
 	_build_ui()
 	apply_text_scale(float(data["text_percent"]) / 100.0)
+	## The intro body's height cap depends on the real size, so re-lay out whenever the size settles.
+	resized.connect(_relayout)
 	_load_run()
 	intro.visible = not bool(data["seen_intro"])
 	menu.visible = false
@@ -220,6 +223,8 @@ func _build_board_and_conversation() -> void:
 	convo_scroll.add_child(convo_column)
 	speaker_label = _label("", "Small")
 	convo_column.add_child(speaker_label)
+	echo_label = _label("", "Small")
+	convo_column.add_child(echo_label)
 	line_label = _label("", "Body")
 	line_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	line_label.gui_input.connect(_on_line_input)
@@ -361,8 +366,11 @@ func _panel_box() -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.PANEL
 	box.border_color = Palette.INK
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(12)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(8)
+	box.shadow_color = Palette.SHADOW
+	box.shadow_size = 6
+	box.shadow_offset = Vector2(0.0, 3.0)
 	box.content_margin_left = 16.0
 	box.content_margin_right = 16.0
 	box.content_margin_top = 14.0
@@ -419,7 +427,14 @@ func _relayout() -> void:
 	board.custom_minimum_size.y = BOARD_HEIGHT * text_scale
 	intro_panel.custom_minimum_size.x = minf(size.x * 0.9, INTRO_MAX_WIDTH)
 	var room: float = size.y * 0.9 - 170.0 * text_scale
-	intro_body_scroll.custom_minimum_size.y = maxf(0.0, minf(intro_body.get_combined_minimum_size().y, room))
+	## A wrapped label reports one line before layout, so measure the wrapped text with the font.
+	var text_width: float = intro_panel.custom_minimum_size.x - 56.0
+	var font: Font = intro_body.get_theme_font("font")
+	var font_size: int = intro_body.get_theme_font_size("font_size")
+	var text_height: float = font.get_multiline_string_size(intro_body.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size).y
+	var line_count: float = roundf(text_height / font.get_height(font_size))
+	var spacing: float = float(intro_body.get_theme_constant("line_spacing"))
+	intro_body_scroll.custom_minimum_size.y = maxf(0.0, minf(text_height + line_count * spacing + 8.0, room))
 
 
 func _fit_reply(button: Button) -> void:
@@ -447,6 +462,8 @@ func _refresh() -> void:
 	options_now = Rules.options(state)
 	status_label.text = _status_text(over)
 	speaker_label.text = _speaker_text(over)
+	echo_label.text = Rules.echo_text(state)
+	echo_label.visible = not echo_label.text.is_empty()
 	board.call("set_view", _board_view())
 	board.accessibility_name = _board_name(over)
 	line_label.text = _line_text(over)
@@ -466,7 +483,7 @@ func _refresh() -> void:
 
 func _line_text(over: bool) -> String:
 	if over:
-		return "The night is over. The kettle is cold and the lantern is low."
+		return "The night is over. The kettle is cold and the lantern is low. " + Rules.tally_sentence(Rules.night_tally(state))
 	return Rules.visible_text(state)
 
 
@@ -496,12 +513,13 @@ func _board_view() -> Dictionary:
 		"calm": int(state["calm"]),
 		"over": Rules.is_night_over(state),
 		"outcome": String(state["outcome"]),
+		"tally": Rules.night_tally(state)["outcomes"] if Rules.is_night_over(state) else [],
 	}
 
 
 func _board_name(over: bool) -> String:
 	if over:
-		return "Tea stall board. The night is over."
+		return "Tea stall board. The night is over. " + Rules.tally_sentence(Rules.night_tally(state))
 	var view: Dictionary = _board_view()
 	return "Tea stall board. Guest openness %d. Cup of tea %s." % [
 		int(view["openness"]), "poured" if int(view["calm"]) > 0 else "not poured"]

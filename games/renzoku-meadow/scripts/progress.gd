@@ -51,16 +51,22 @@ static func set_level(state:Dictionary,index:int)->void:
     state["level"]=clampi(index,0,Factory.COUNT-1)
     state["entries"]=Rules.blank(Factory.make(int(state["level"])))
 
-static func update(state:Dictionary,index:int,value:int)->bool:
-    var board:Dictionary=Factory.make(int(state["level"]))
+## Writes one digit into `entries` for `board` (in place). Clues and out-of-range input are refused.
+## Used for the journey and for today's board, which keeps its own entries.
+static func place(entries:Array,board:Dictionary,index:int,value:int)->bool:
     var empty:Array=Rules.blank(board)
     if index<0 or index>=empty.size() or value<0 or value>MAX_VALUE:return false
     if int(empty[index])!=0:return false
-    var previous:int=int(state["entries"][index])
-    state["entries"][index]=value
-    if not Rules.valid_entries(board,state["entries"]):
-        state["entries"][index]=previous
+    var previous:int=int(entries[index])
+    entries[index]=value
+    if not Rules.valid_entries(board,entries):
+        entries[index]=previous
         return false
+    return true
+
+static func update(state:Dictionary,index:int,value:int)->bool:
+    var board:Dictionary=Factory.make(int(state["level"]))
+    if not place(state["entries"],board,index,value):return false
     if Rules.complete(board,state["entries"]):
         state["unlocked"]=maxi(int(state["unlocked"]),
             mini(Factory.COUNT,int(state["level"])+2))

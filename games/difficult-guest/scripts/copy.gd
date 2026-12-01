@@ -11,6 +11,7 @@ const HIDDEN_RULE_WORDS: Array = [
 ]
 
 const HINT_QUESTION: String = "What did the last guest say right before they left?"
+const HINT_TRACK: String = "Watch the marker above the guest after each reply. Which way did it move?"
 const HINT_PLAIN: String = "Listening replies move a guest toward what is bothering them. Witty replies move them away."
 
 const OUTCOME_CUES: Dictionary = {"revealed": "Opened up", "stormed": "Walked out", "left": "Left"}

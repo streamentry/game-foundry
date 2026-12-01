@@ -1,0 +1,92 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+QUIET CAMP  /  TENTS AND TREES,QUIET CAMP  /  TENTS AND TREES
+Find a place for every tent.,Find a place for every tent.
+"One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows.","One tent beside each tree, never touching another tent—even diagonally. Match the numbers above columns and beside rows."
+Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.,Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.
+Undo,Undo
+Restart,Restart
+Hint,Hint
+First press shows where to look. Press again to place one tent.,First press shows where to look. Press again to place one tent.
+Reduce motion,Reduce motion
+Previous,Previous
+Next clearing,Next clearing
+Copy this challenge,Copy this challenge
+"Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.","Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent."
+TODAY'S BOARD  •  %s  •  %d × %d,TODAY'S BOARD  •  %s  •  %d × %d
+CLEARING %d OF %d  •  %s  •  %d × %d,CLEARING %d OF %d  •  %s  •  %d × %d
+Tents %d / %d  •  rows %d/%d  •  columns %d/%d,Tents %d / %d  •  rows %d/%d  •  columns %d/%d
+fixed tree,fixed tree
+tent,tent
+grass mark,grass mark
+empty space,empty space
+"Row %d, column %d: %s","Row %d, column %d: %s"
+"Tap to cycle tent, grass, blank; fixed trees cannot be edited.","Tap to cycle tent, grass, blank; fixed trees cannot be edited."
+"Row %d: %s, %s","Row %d: %s, %s"
+"Column %d: %s, %s","Column %d: %s, %s"
+target met,target met
+not met yet,not met yet
+1 tent,1 tent
+%d tents,%d tents
+%d ok,%d ok
+Challenge text prepared. Clipboard access depends on browser permissions.,Challenge text prepared. Clipboard access depends on browser permissions.
+Quiet Camp: can you find the tents on clearing %d?,Quiet Camp: can you find the tents on clearing %d?
+This tent does not belong here. Tap it to change it.,This tent does not belong here. Tap it to change it.
+"A tent belongs on this square, not grass. Tap it to change it.","A tent belongs on this square, not grass. Tap it to change it."
+Every tent is in place.,Every tent is in place.
+"Look at the tree in row %d, column %d: only one square beside it can still hold its tent. Tap Hint again to see it.","Look at the tree in row %d, column %d: only one square beside it can still hold its tent. Tap Hint again to see it."
+Look at row %d: every open square in it must hold a tent. Tap Hint again to see it.,Look at row %d: every open square in it must hold a tent. Tap Hint again to see it.
+Look at column %d: every open square in it must hold a tent. Tap Hint again to see it.,Look at column %d: every open square in it must hold a tent. Tap Hint again to see it.
+"Look at the tree in row %d, column %d: one open square beside it is still open. Tap Hint again to see it.","Look at the tree in row %d, column %d: one open square beside it is still open. Tap Hint again to see it."
+"Look at the tree in row %d, column %d: %d open squares beside it are still open. Tap Hint again to see it.","Look at the tree in row %d, column %d: %d open squares beside it are still open. Tap Hint again to see it."
+No hint is available right now.,No hint is available right now.
+"Tent placed in row %d, column %d.","Tent placed in row %d, column %d."
+First Light,First Light
+Morning Mist,Morning Mist
+Sunlit Meadow,Sunlit Meadow
+Summer Shore,Summer Shore
+Golden Hour,Golden Hour
+Evening Lake,Evening Lake
+Starlit Pines,Starlit Pines
+Autumn Trail,Autumn Trail
+Harvest Moon,Harvest Moon
+Frost Hollow,Frost Hollow
+Snowfall Clearing,Snowfall Clearing
+Camp complete! Every tree has its own tent.,Camp complete! Every tree has its own tent.
+Too many tents. Each tree needs exactly one.,Too many tents. Each tree needs exactly one.
+Two tents touch. Remember to check diagonals.,Two tents touch. Remember to check diagonals.
+Too many tents in row %d.,Too many tents in row %d.
+Too many tents in column %d.,Too many tents in column %d.
+Those tents cannot pair one-to-one with the trees.,Those tents cannot pair one-to-one with the trees.
+"Match the top and right counts. Tents cannot touch, even diagonally.","Match the top and right counts. Tents cannot touch, even diagonally."

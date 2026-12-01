@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          timeout 90s godot --headless --path games/word-ladder-lane --editor --import --quit
+          bash tools/godot_import.sh games/word-ladder-lane 90s
           timeout 90s godot --headless --path games/word-ladder-lane --script res://tests/test_rules.gd
           timeout 45s godot --headless --path games/word-ladder-lane --script res://tests/test_progress.gd
           timeout 30s godot --headless --path games/word-ladder-lane --script res://tests/test_scene.gd

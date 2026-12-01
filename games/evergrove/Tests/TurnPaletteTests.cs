@@ -100,11 +100,11 @@ internal static class TurnPaletteTests
         Expect(minusOne[0] == three[0] && minusOne[1] == three[1] && minusOne[2] == three[2], "Rgb(-1) equals Rgb(3)");
 
         // Paint names: each seat is named by the colour its pip shows, and wraps like Rgb.
-        Expect(TurnPalette.Name(0) == "sage", "seat 0 is sage");
+        Expect(TurnPalette.Name(0) == "leaf", "seat 0 is leaf");
         Expect(TurnPalette.Name(1) == "honey", "seat 1 is honey");
         Expect(TurnPalette.Name(2) == "sky", "seat 2 is sky");
         Expect(TurnPalette.Name(3) == "rose", "seat 3 is rose");
-        Expect(TurnPalette.Name(4) == "sage", "Name(4) wraps to sage");
+        Expect(TurnPalette.Name(4) == "leaf", "Name(4) wraps to leaf");
         Expect(TurnPalette.Name(-1) == "rose", "Name(-1) wraps to rose");
         Expect(TurnPalette.Name(5) == "honey", "Name(5) wraps to honey");
         Expect(TurnPalette.Name(int.MinValue).Length > 0, "the smallest turn names a colour without throwing");
@@ -126,7 +126,7 @@ internal static class TurnPaletteTests
 
         // Idea 4: the fade. Blend endpoints are exact, t clamps, and each channel moves monotonically
         // toward its target across every ordered pair of turn colours.
-        string[] colourNames = { "sage", "honey", "sky", "rose" };
+        string[] colourNames = { "leaf", "honey", "sky", "rose" };
         for (int i = 0; i < TurnPalette.Count; i++)
         {
             for (int j = 0; j < TurnPalette.Count; j++)

@@ -29,7 +29,7 @@ internal static class NextStarterTests
             "one seat gives only the old solved sentence");
         Expect(TakeTurns.SpokenSolved(4, 2, 0) == TakeTurns.SpokenSolved(4), "zero seats gives only the old sentence");
 
-        string[] names = { "Sage", "Honey", "Sky", "Rose" };
+        string[] names = { "Leaf", "Honey", "Sky", "Rose" };
         for (int players = 2; players <= 4; players++)
         {
             for (int seats = 2; seats <= 4; seats++)

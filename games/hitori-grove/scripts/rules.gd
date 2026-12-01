@@ -111,12 +111,12 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "Every white row and column is unique; the white area connects."
+        return str(TranslationServer.translate("Every white row and column is unique; the white area connects."))
     if not no_adjacent_shades(entries):
-        return "Two shaded squares share a side. Remove one."
+        return str(TranslationServer.translate("Two shaded squares share a side. Remove one."))
     if not whites_connected(entries):
-        return "The remaining white squares must stay connected."
-    return "Shade duplicate numbers; keep white numbers unique and connected."
+        return str(TranslationServer.translate("The remaining white squares must stay connected."))
+    return str(TranslationServer.translate("Shade duplicate numbers; keep white numbers unique and connected."))
 
 # Exhaustive row-major search over shade sets (0 = white, 1 = shaded). A cell
 # is shaded only if its upper and left neighbours are unshaded; a white cell

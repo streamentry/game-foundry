@@ -1996,6 +1996,10 @@ internal static class Program
             assertions += FirstMinutesAuditTests.Run();
             assertions += FirstMoveChoiceTests.Run(); // vision 20261130-0801 idea 1
             assertions += HandOffWordsTests.Run(); // vision 20261130-0801 idea 2
+            assertions += ShippedBoardPinTests.Run(); // vision 20261130-1201 idea 1
+            assertions += HintReasonTests.Run(); // vision 20261130-1601 idea 2
+            assertions += HintCarryTests.Run(); // vision 20261130-1601 idea 3
+            assertions += StillBloomTests.Run(); // vision 20261130-1601 idea 4
             assertions += NotificationWeekTests.Run();
             assertions += YearShapeTests.Run();
             assertions += CompanionRulesTests.Run();
@@ -2078,6 +2082,21 @@ internal static class Program
             assertions += VisitorCameForTests.Run();
             assertions += PencilInkTests.Run();
             assertions += VisitorRowTests.Run();
+            assertions += StreamCensusTests.Run(); // vision 20261130-2001 idea 1
+            assertions += ChoiceChangesBoardTests.Run(); // vision 20261130-2001 idea 2
+            assertions += TableFairnessTests.Run(); // vision 20261130-2001 idea 3
+            assertions += StillShadeInkTests.Run(); // vision 20261130-2001 idea 4
+            assertions += FullGardenFileTests.Run(); // vision 20261130-2001 idea 5
+            assertions += StreamCensus5Tests.Run(); // vision 20261201-0001 idea 1
+            assertions += PostcardWordsTests.Run(); // vision 20261201-0001 idea 2
+            assertions += TableReadAloudTests.Run(); // vision 20261201-0001 idea 3
+            assertions += PostcardSeasonTests.Run(); // vision 20261201-0001 idea 4
+            assertions += PastedGardenFileTests.Run(); // vision 20261201-0001 idea 5
+            assertions += SizeStepTests.Run(); // vision 20261201-0401 idea 1
+            assertions += ChooserWordsTests.Run(); // vision 20261201-0401 idea 2
+            assertions += SeatNameTests.Run(); // vision 20261201-0401 idea 3
+            assertions += ChooserContrastTests.Run(); // vision 20261201-0401 idea 4
+            assertions += DeeperBoardTests.Run(); // vision 20261201-0401 idea 5
             PlacementSaveTests();
             IndicVisualOrderTests();
             Console.WriteLine("Evergrove C# tests passed: " + assertions + " assertions");

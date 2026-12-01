@@ -1,0 +1,88 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+NURIKABE BAY / ISLANDS & SEA,NURIKABE BAY / ISLANDS & SEA
+Let every island find its shore.,Let every island find its shore.
+A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
+Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.,Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.
+Undo,Undo
+Restart,Restart
+Hint,Hint
+First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
+Reduce motion,Reduce motion
+Previous,Previous
+Next bay,Next bay
+Copy this challenge,Copy this challenge
+Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.,Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.
+Returns to your place in the bays. Your progress is unchanged.,Returns to your place in the bays. Your progress is unchanged.
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+BAY %d OF %d  •  %s,BAY %d OF %d  •  %s
+%d of %d squares classified,%d of %d squares classified
+"Row %d, column %d, %s","Row %d, column %d, %s"
+fixed island %d,fixed island %d
+sea,sea
+island,island
+empty,empty
+Nurikabe Bay: solve island puzzle %d!,Nurikabe Bay: solve island puzzle %d!
+Challenge text prepared. Browser clipboard access may vary.,Challenge text prepared. Browser clipboard access may vary.
+"One connected sea, correctly sized islands. Solved!","One connected sea, correctly sized islands. Solved!"
+A 2×2 sea square is not allowed.,A 2×2 sea square is not allowed.
+Two numbered islands are touching. Keep them separate.,Two numbered islands are touching. Keep them separate.
+An island has more cells than its number.,An island has more cells than its number.
+Mark sea or island. Every island has one number; sea must connect.,Mark sea or island. Every island has one number; sea must connect.
+This sea square is part of an island. Tap it to change it.,This sea square is part of an island. Tap it to change it.
+This island square is sea. Tap it to change it.,This island square is sea. Tap it to change it.
+Every square is classified. This bay is solved.,Every square is classified. This bay is solved.
+No hint is available here.,No hint is available here.
+"Row %d, column %d is %s.","Row %d, column %d is %s."
+"Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea.","Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea."
+"Look at the %d in row %d, column %d: its island is complete, so the squares beside it are sea.","Look at the %d in row %d, column %d: its island is complete, so the squares beside it are sea."
+"Look at the %d in row %d, column %d: it needs %d more square and only one open square touches it, so that square is island.","Look at the %d in row %d, column %d: it needs %d more square and only one open square touches it, so that square is island."
+"Look at the %d in row %d, column %d: it needs %d more squares and only one open square touches it, so that square is island.","Look at the %d in row %d, column %d: it needs %d more squares and only one open square touches it, so that square is island."
+"Look at row %d, column %d: the other three squares of its 2×2 block are already sea. Sea here would break the rule, so it is island.","Look at row %d, column %d: the other three squares of its 2×2 block are already sea. Sea here would break the rule, so it is island."
+"Look at row %d, column %d: no numbered island can grow this far, so it is sea.","Look at row %d, column %d: no numbered island can grow this far, so it is sea."
+"Look at the %d in row %d, column %d: it needs %d more square and only %d square can reach it, so that square is island.","Look at the %d in row %d, column %d: it needs %d more square and only %d square can reach it, so that square is island."
+"Look at the %d in row %d, column %d: it needs %d more squares and only %d squares can reach it, so all of them are island.","Look at the %d in row %d, column %d: it needs %d more squares and only %d squares can reach it, so all of them are island."
+"Every numbered island is complete, so the squares left over are sea.","Every numbered island is complete, so the squares left over are sea."
+"Look at the %d in row %d, column %d: its island still needs %d more square. Tap Hint again to see it.","Look at the %d in row %d, column %d: its island still needs %d more square. Tap Hint again to see it."
+"Look at the %d in row %d, column %d: its island still needs %d more squares. Tap Hint again to see one of them.","Look at the %d in row %d, column %d: its island still needs %d more squares. Tap Hint again to see one of them."
+Morning Bay,Morning Bay
+Tidewater Reach,Tidewater Reach
+Gull Shore,Gull Shore
+Sunlit Shallows,Sunlit Shallows
+Foggy Strand,Foggy Strand
+Harbor Lanterns,Harbor Lanterns
+Evening Lagoon,Evening Lagoon
+Moonrise Cove,Moonrise Cove
+Winter Quay,Winter Quay
+Lighthouse Bend,Lighthouse Bend

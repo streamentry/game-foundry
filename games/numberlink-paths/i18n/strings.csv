@@ -1,0 +1,86 @@
+keys,en
+Larger text,Larger text
+Makes all text a quarter larger.,Makes all text a quarter larger.
+High contrast,High contrast
+Uses the strongest text colours for easier reading.,Uses the strongest text colours for easier reading.
+Sound,Sound
+"Plays soft sounds for taps, mistakes and solved boards.","Plays soft sounds for taps, mistakes and solved boards."
+Vibration,Vibration
+"Gives a light vibration for taps, mistakes and solved boards.","Gives a light vibration for taps, mistakes and solved boards."
+First Ten,First Ten
+Quarter Hundred,Quarter Hundred
+Half Hundred,Half Hundred
+Full Hundred,Full Hundred
+Hundred and Fifty,Hundred and Fifty
+Two Hundred,Two Hundred
+Every Board,Every Board
+Every board solved. You earned the Every Board badge.,Every board solved. You earned the Every Board badge.
+%d boards solved. You earned the %s badge.,%d boards solved. You earned the %s badge.
+Badges: %s,Badges: %s
+%d more board to the %s badge.,%d more board to the %s badge.
+%d more boards to the %s badge.,%d more boards to the %s badge.
+%d more board to the Every Board badge.,%d more board to the Every Board badge.
+%d more boards to the Every Board badge.,%d more boards to the Every Board badge.
+%d-day streak.,%d-day streak.
+Today's board is solved.,Today's board is solved.
+A new board is ready today.,A new board is ready today.
+Solved with 1 hint.,Solved with 1 hint.
+Solved with %d hints.,Solved with %d hints.
+Today's board,Today's board
+Back to my boards,Back to my boards
+Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
+Chapter %d of %d · %s,Chapter %d of %d · %s
+Chapter complete: %s.,Chapter complete: %s.
+Numberlink Paths,Numberlink Paths
+NUMBERLINK PATHS / CONNECTION,NUMBERLINK PATHS / CONNECTION
+Join every pair.,Join every pair.
+"Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares.","Connect each pair of matching numbered endpoints with one path of orthogonal steps. Cover every square. Paths never branch, touch themselves or share squares."
+"Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed.","Choose a pen, then tap squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed."
+Pen %d,Pen %d
+"Pen %d, selected","Pen %d, selected"
+Pen %d selected. Changes are reversible.,Pen %d selected. Changes are reversible.
+Undo,Undo
+Restart,Restart
+Hint,Hint
+Previous,Previous
+Next puzzle,Next puzzle
+Copy this challenge,Copy this challenge
+Reduce motion,Reduce motion
+First press shows where to look. Press again to paint one square.,First press shows where to look. Press again to paint one square.
+"No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
+TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
+PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+"Row %d, column %d, %s%s%s","Row %d, column %d, %s%s%s"
+fixed,fixed
+editable,editable
+branch conflict,branch conflict
+"Fixed endpoint, cannot change","Fixed endpoint, cannot change"
+Tap to paint with the selected pen; tap again with the same pen to clear,Tap to paint with the selected pen; tap again with the same pen to clear
+%d of %d cells decided,%d of %d cells decided
+%s: can you solve puzzle %d?,%s: can you solve puzzle %d?
+Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
+"All %d pairs joined, every square covered. Solved!","All %d pairs joined, every square covered. Solved!"
+A route branches or loops back into an endpoint. Clear a square.,A route branches or loops back into an endpoint. Clear a square.
+Join each pair with one route. Cover every square without branches.,Join each pair with one route. Cover every square without branches.
+Pen %d does not belong on this square. Select pen %d and tap it to clear it.,Pen %d does not belong on this square. Select pen %d and tap it to clear it.
+Every square is painted. The puzzle is solved.,Every square is painted. The puzzle is solved.
+Look at pen %d: from %s the path can only go %s. Tap Hint again to see it.,Look at pen %d: from %s the path can only go %s. Tap Hint again to see it.
+"Look at pen %d: from %s, %d squares are still open. Tap Hint again to see the next square.","Look at pen %d: from %s, %d squares are still open. Tap Hint again to see the next square."
+its endpoint,its endpoint
+the end of its trail,the end of its trail
+down,down
+up,up
+right,right
+left,left
+"Pen %d paints row %d, column %d.","Pen %d paints row %d, column %d."
+First Trail,First Trail
+Riverside Path,Riverside Path
+Hedge Lane,Hedge Lane
+Winter Bridge,Winter Bridge
+Orchard Road,Orchard Road
+Summer Ferry,Summer Ferry
+Lantern Way,Lantern Way
+Harbor Route,Harbor Route
+Stone Stile,Stone Stile
+Moonlit Track,Moonlit Track
+Long Way Home,Long Way Home

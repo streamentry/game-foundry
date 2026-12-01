@@ -38,7 +38,7 @@ Palette taken from the app icon: a sea-teal ground, a sand-gold highlight capsul
 | `error` on `bg` | 5.26:1 | ≥ 4.5 |
 | `focus` on `bg` | 6.15:1 | ≥ 3:1 (non-text) |
 
-**State is never colour-only:** found = sand capsule + strike-through + check mark + "part of a found word" in the accessible name; selected = aqua ring + tinted fill; invalid = text message explaining the rule; completed = text "All three original words discovered."
+**State is never colour-only:** found = sand capsule + strike-through + check mark + "part of a found word" in the accessible name; selected = aqua ring + tinted fill + the note "First letter at row …, column …" + the accessible name "first letter chosen"; invalid = text message explaining the rule; completed = text "All three original words discovered."
 
 ## 3. Typography scale
 
@@ -105,9 +105,9 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped. Taps and finds may gain haptics later, after a device check.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none.
-- **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 12 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
+- **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 16 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
 - **Icon:** the existing icon already matches this system (teal ground, sand capsule, cream letters, aqua wave). The in-game palette was chosen to match it.
 - **Screenshots:** 01 shows the initial board. 02 shows a selected cell. A found-word capture is still to be taken on a real phone.
 
@@ -121,3 +121,109 @@ Every motion becomes instant: cells rest at once, the capsule appears complete, 
 6. Undo removes the last capsule and its word state; Restart clears every capsule.
 7. Each rules, progress and scene test still passes headless with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines.
 8. On a real iPhone and Android device: confirm the capsule reads clearly outdoors and at 200% system text.
+
+## Sound and haptics
+
+- **Voice:** kalimba in D♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+## Promise
+
+Word Search Shores gives an adult who likes calm word puzzles three words to find on a shore of letters, with no timer and a clear rule that never changes, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board: a 6 x 6 grid and three listed words
+        |
+        v
+decide: which first letter starts a straight line (across, down or diagonal) that spells a word still to find?
+        |
+        v
+act: tap a first letter, then its last letter; or Hint, Undo, Restart
+        |
+        v
+feedback: a wrong pair shakes and the note names the problem; a first letter shows a ring
+          and its row and column; a found word becomes a sand capsule, a struck-through chip
+        |
+        v
+solve: all three words found  -->  sweep, celebration, "Solved with N hints" if hints were used
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+180 authored 6 × 6 boards, read from `scripts/level_factory.gd`, generated and verified by `tools/levelgen/word-search-shores.py`. The rule (a straight line, read either way) never changes, and each board has exactly one placement of each word (checked by `tests/test_levels.gd`). Lengths and directions are read from the level data.
+
+**Ideas.** An idea is one thing a board can add to the core rule. Board 1 uses only `across` (3-letter words in straight rows, no crossings). Every later idea first appears on its intro board, and no board introduces more than one. `scripts/level_plan.gd` reads each board's idea tags from its data, and `tests/test_level_plan.gd` checks the schedule (one new idea per board, gaps of at most 12, the last new idea at board 168 or later, every idea named). The generator uses the same rules. Seventeen ideas are in use.
+
+**Not used:** four target words (the rule and the UI fix three words per board) and a 7 × 7 grid (at 375 pt wide the cells would be 43 pt, under the 44 pt minimum).
+
+| Board | Idea introduced | Board | Idea introduced |
+| --- | --- | --- | --- |
+| 1 | across (core rule) | 90 | a word through the centre |
+| 2 | down | 101 | diagonal up-right |
+| 13 | four-letter words | 112 | a word in a corner |
+| 24 | words read right to left | 123 | six-letter words |
+| 35 | two words cross | 134 | diagonal down-left |
+| 46 | words read bottom to top | 145 | a crossing at a word's end |
+| 57 | diagonal down-right | 156 | diagonal up-left |
+| 68 | five-letter words | 168 | two crossings on one board |
+| 79 | a word on the outer edge | | |
+
+Intro boards are 1 apart at the start (boards 1 and 2), then 11 or 12 apart, so the gap never exceeds 12. Each idea then appears again on the next boards and is mixed with earlier ideas. Board 90 is both a breather and the centre intro (its breather rule still holds).
+
+**Difficulty score** (`board_score()` in the generator, `_score()` in `tests/test_breathers.gd`). For each of the three words: direction (across 1, down 2, diagonal 3), plus 2 if the word reads backwards (leftwards or upwards), plus 6 minus its length. Then one point for each cell that two words share. The score is read from the reference paths, so it needs no search. It is a counting score, not a measure taken in play.
+
+**Order and breathers.** Boards are drawn in order with a fixed seed. Non-breather boards 2 to 90 score at least 13 (each needs a direction word beyond across), and non-breather boards 91 to 180 score at least 6. Breathers sit at 9, 18, …, 180 (20 boards). They use the longest allowed words, or three-letter words when the longer ones would break an earlier idea rule. Each breather scores below the mean of the four boards before it and below the board after it (the last breather has no board after). Breather scores: 12 for boards 9 to 99, 6 for 108 and 117, and 3 for 126 to 180. `tests/test_breathers.gd` checks this and that board 1 is among the three easiest of boards 1–20 (score 12).
+
+- **Scores are not monotonic.** Short words add more to the score (the 6 minus length term), so the proxy rates short words as harder. Across-only boards score 12 at the start and the longer words lower the score later on. This is the score the breather rule was written against, so it is kept.
+- **Names:** 180 names (20 per theme, nine themes), all distinct (checked by `tests/test_levels.gd`), drawn from kitchen, garden, weather, travel, music, sea, home, animals and stars (Pantry Shelf, Tide Pool, Night Sky).
+- **Vocabulary:** every target word is everyday English, 3 to 6 letters, used on at most three boards, and no straight reading on any board is on the blocklist (`tests/test_word_content.gd`).
+
+## Content runway
+
+Estimates only; no solve time has been measured in play. Estimates are set by the longest word on a board: 3–4 letters about 2.5 minutes a board, 5 letters about 3.5 minutes, 6 letters about 4.5 minutes.
+
+| Boards by longest word | Boards | Subtotal |
+| --- | --- | --- |
+| 3–4 letters (2.5 min) | 84 | 210 min |
+| 5 letters (3.5 min) | 61 | 213.5 min |
+| 6 letters (4.5 min) | 35 | 157.5 min |
+| **Total** | **180** | **581 min = 9.7 hours** |
+
+The checklist target (L7) is about 600 minutes (10 hours) for a player who plays 15 minutes a day. **The runway is about 19 minutes short** on these estimates (3%). At 15 minutes a day, the 180 boards last about 39 days. Today's board draws from the same 180, so it adds no new content.
+
+**Content pipeline (L8).** `python3 tools/levelgen/word-search-shores.py --fresh SEED [--count 20] [--out PATH]` makes new boards with the same builder and checks as the shipped set: one straight match per word, the offensive-reading blocklist, the three-uses cap counted across shipped and fresh boards, and no board or word set repeated. Fresh boards are written only to `--out` (never to `games/`), and the shipped file is not changed. The run ends with a line such as `FRESH word-search-shores seed=424242 made=20 verified=20 shipped_duplicates=0 seconds=0.1`; the exit code is 0 only when made equals verified equals the count. Fresh boards use boards 181 to 189 of the difficulty rules (no breather, no idea schedule). Their names are recombined from existing title words, so a naming pass is needed before any are shipped. The default generator run is unchanged.
+
+## Hints, daily board and badges
+
+- **Hint:** two presses on the same board (`scripts/hints.gd`, `scripts/hint_log.gd`). The first press shows where to look: the straight line through the shortest word still to find, or a pointer at a first letter that starts no remaining word. The second press, with the board unchanged, marks that one word found through the normal undoable move. Hints are unlimited and not scored. Reveals are counted per board on the device and shown in the solve message ("Solved with N hints."). Known gap: Undo after the completing move leaves the next board unlocked.
+- **Today's board:** `Daily.index_for(Daily.today(), 180)` picks one of the 180 boards for the local date (`scripts/daily.gd`). Pressing the button copies the journey state, plays the daily board in that copy, and saves only the journey. The button then reads "Back to my boards". A daily solve calls `Daily.record_solve`, which counts a streak that forgives one missed day; `Daily.status_text` shows the solved state and any streak of two or more days. A daily board never unlocks journey boards, and its hints use the key `Daily.level_key(today)`.
+- **Badges:** a journey solve calls `Milestones.record(level index, 180)` (`scripts/milestones.gd`). Badges are First Ten (10 boards), Quarter Hundred (25), Half Hundred (50) and Every Board (all 180). A daily solve is never counted toward badges. The badge line and next-goal line sit under the shore heading (for example "9 more boards to the First Ten badge.").
+
+## Events
+
+The game collects no analytics. Nothing is sent from the device. Measurement uses App Store Connect and Play Console reports (installs, retention and crashes).
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `_ready()` loads progress; no saved file means `Progress.fresh()`. Not recorded. |
+| Level start | `_load_level()`, which also runs for Next, Previous, Today's board and Back to my boards. |
+| Level solve | `_mark_found()` detects the completing word and calls `_on_solved()`. Journey solve: `Milestones.record`. Daily solve: `Daily.record_solve`. |
+| Level quit | No hook. The game saves after every move in `_save()`, but has no quit handler, so quitting is not an event. |
+| Hint | `_hint()`: nudge and reveal are returned by `HintLog.step()`. |
+| Daily play | `_enter_daily()` starts today's board; `_on_solved()` in the daily branch records the solve. |

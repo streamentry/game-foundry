@@ -8,7 +8,7 @@ Join every numbered pair of endpoints with one route of orthogonal steps. Routes
 
 **Controls:** choose a numbered pen chip (Pen 1 to Pen 5), then tap squares to paint them with that pen. Tapping a square painted with the same pen clears it. Numbered endpoints are fixed and cannot be painted over. Every pen chip and painted square shows its number as well as its colour.
 
-**Boards:** 60 unique boards, all distinct under rotation, reflection and pair relabelling. The first 2 are the original 4×4 two-pair boards; then 5×5 boards with 2 to 3 pairs, 6×6 boards with 3 to 4 pairs and 7×7 boards with 4 to 5 pairs. Each board has exactly one solution. Offline-only versioned saved progress (version 2; earlier unreleased saves are reset), Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
+**Boards:** 110 unique boards, all distinct under rotation, reflection and pair relabelling. The first 2 are the original 4×4 two-pair boards; then 4×4 boards with 3 pairs, 5×5 boards with 3 to 4 pairs, 6×6 boards with 3 and 5 pairs and 7×7 boards with 4 to 5 pairs. Each board has exactly one solution. Offline-only versioned saved progress (version 2; earlier unreleased saves are reset), Undo/Restart, no timer, ads, account, analytics, purchases or backend. A solved board unlocks the next board.
 
 ## Run and verify
 

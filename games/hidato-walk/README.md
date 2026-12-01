@@ -6,7 +6,7 @@
 
 Place every number from 1 to the board's last number (16 on 4×4, 25 on 5×5, 36 on 6×6) exactly once so every consecutive pair touches horizontally, vertically or diagonally, while preserving given numbers.
 
-**Controls:** Tap an editable cell, choose a number on the keypad, or use Undo, Erase and Restart. There are sixty original uniquely solvable walking paths: levels 1–15 on 4×4 boards, 16–35 on 5×5 and 36–60 on 6×6, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Tap an editable cell, choose a number on the keypad, or use Undo, Erase and Restart. There are 130 original uniquely solvable walking paths, in an order that introduces one idea at a time: levels 1–35 are 4×4 boards, 5×5 and 6×6 boards follow and mix with them, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/hidato-walk/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 

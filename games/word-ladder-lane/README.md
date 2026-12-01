@@ -6,7 +6,7 @@
 
 Change exactly one letter at a time, using only available word cards, to reach a given goal in an exact shortest move budget.
 
-**Interaction:** Tap an eligible next-word card; each move shows the current ladder, goal and step count. **Content:** 60 original small curated word graphs with one accepted shortest path each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap an eligible next-word card; each move shows the current ladder, goal and step count. **Content:** 200 original small curated word graphs with one accepted shortest path each. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
 
 ## Build and test locally
 

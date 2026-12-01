@@ -58,6 +58,24 @@ func _initialize() -> void:
     broken = resume.duplicate(true)
     broken["version"] = 99
     expect(Progress.validated(broken)["unlocked"] == 1, "unknown saved version safely resets")
+    expect(Progress.fresh()["solved"] == [], "fresh state has no solved boards")
+    var done: Dictionary = Progress.fresh()
+    var solution: Array = Factory.reference_solution(0)
+    var blank_board: Dictionary = Factory.make(0)
+    for i in range(solution.size()):
+        if int(Rules.blank(blank_board)[i]) == 0:
+            expect(Progress.update(done,i,int(solution[i])),"solved board entry accepted")
+    expect(done["solved"] == [0], "solving board 0 records it")
+    expect(Progress.save(done), "solved list saved")
+    var back: Dictionary = Progress.load_saved()
+    expect(back["solved"] == [0], "solved list survives reload")
+    var old: Dictionary = done.duplicate(true)
+    old.erase("solved")
+    expect(Progress.validated(old)["solved"] == [], "old save loads with empty solved list")
+    expect(Progress.validated(old)["level"] == done["level"], "old save keeps its level")
+    var malformed: Dictionary = done.duplicate(true)
+    malformed["solved"] = [0, "x", Factory.COUNT, 0]
+    expect(Progress.validated(malformed)["solved"] == [0], "malformed solved entries are skipped")
     _cleanup()
     print("Progress: %d checks, %d failures" % [checks,failures])
     quit(0 if failures == 0 else 1)

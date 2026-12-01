@@ -8,13 +8,27 @@ const MAX_INPUT: int = 2
 
 static func fresh() -> Dictionary:
     return {"version": VERSION, "level": 0, "unlocked": 1,
-        "entries": Rules.blank(Factory.make(0))}
+        "entries": Rules.blank(Factory.make(0)), "solved": []}
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
     if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
         return false
     var num: float = float(value)
     return is_finite(num) and floorf(num) == num and num >= low and num <= high
+
+## Legacy saves have no "solved" list; every unlock came from a verified solve,
+## so the solved set is inferred from the unlock count.
+static func _solved_list(raw: Variant, unlocked: int) -> Array:
+    var out: Array = []
+    if typeof(raw) != TYPE_ARRAY:
+        for i in range(unlocked - 1):
+            out.append(i)
+        return out
+    for value in raw:
+        if _whole(value, 0, Factory.COUNT - 1) and not out.has(int(value)):
+            out.append(int(value))
+    out.sort()
+    return out
 
 static func validated(raw: Variant) -> Dictionary:
     if typeof(raw) != TYPE_DICTIONARY:
@@ -34,6 +48,7 @@ static func validated(raw: Variant) -> Dictionary:
     saved["level"] = index
     saved["unlocked"] = int(saved["unlocked"])
     saved["entries"] = normalized
+    saved["solved"] = _solved_list(saved.get("solved", null), int(saved["unlocked"]))
     return saved
 
 static func load_saved() -> Dictionary:
@@ -69,7 +84,25 @@ static func update(state: Dictionary, index: int, value: int) -> bool:
     state["entries"][index] = value
     if Rules.complete(board, state["entries"]):
         state["unlocked"] = maxi(int(state["unlocked"]), mini(Factory.COUNT, int(state["level"]) + 2))
+        state["solved"] = _with_solved(state)
     return true
+
+static func _with_solved(state: Dictionary) -> Array:
+    var current: Variant = state.get("solved", [])
+    var out: Array = []
+    if typeof(current) == TYPE_ARRAY:
+        out = (current as Array).duplicate()
+    var index: int = int(state["level"])
+    if not out.has(index):
+        out.append(index)
+    out.sort()
+    return out
+
+static func solved_count(state: Dictionary) -> int:
+    var current: Variant = state.get("solved", [])
+    if typeof(current) != TYPE_ARRAY:
+        return 0
+    return (current as Array).size()
 
 static func can_advance(state: Dictionary) -> bool:
     return int(state["level"]) + 1 < Factory.COUNT and \

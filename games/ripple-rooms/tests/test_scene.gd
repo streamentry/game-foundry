@@ -1,4 +1,5 @@
 extends SceneTree
+const DailyBoard = preload("res://scripts/daily_board.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
@@ -15,6 +16,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    DailyBoard.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var scene: PackedScene = load("res://scenes/main.tscn")

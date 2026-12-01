@@ -46,6 +46,28 @@ func _initialize() -> void:
     corrupted = replay.duplicate(true)
     corrupted["entries"][0] = 999
     expect(Progress.validated(corrupted)["unlocked"] == 1, "malformed saved entry rejected")
+    expect(Progress.VERSION == 1 and Progress.fresh()["version"] == 1, "save format version stays 1")
+    expect(Progress.fresh()["solved"] == [], "fresh save has no solved harbors")
+    var legacy: Dictionary = {"version": 1, "level": 0, "unlocked": 5,
+        "entries": Rules.blank(Factory.make(0))}
+    expect(Progress.validated(legacy)["solved"] == [0, 1, 2, 3], "legacy save infers solved harbors from unlocks")
+    var junk: Dictionary = {"version": 1, "level": 0, "unlocked": 5,
+        "entries": Rules.blank(Factory.make(0)), "solved": "junk"}
+    var junk_loaded: Dictionary = Progress.validated(junk)
+    expect(junk_loaded["level"] == 0 and junk_loaded["unlocked"] == 5 \
+        and junk_loaded["entries"] == Rules.blank(Factory.make(0)),
+        "bad solved list keeps the rest of the save")
+    expect(junk_loaded["solved"] == [0, 1, 2, 3], "bad solved list is inferred from unlocks")
+    var messy: Dictionary = {"version": 1, "level": 0, "unlocked": 1,
+        "entries": Rules.blank(Factory.make(0)), "solved": [3, 3, -1, 2.5, Factory.COUNT, 1]}
+    expect(Progress.validated(messy)["solved"] == [1, 3], "solved list keeps only unique valid whole indexes")
+    var solving: Dictionary = Progress.fresh()
+    var reference: Array = Factory.reference_bridges(0)
+    for i in range(reference.size()):
+        Progress.update(solving, i, int(reference[i]))
+    expect(solving["solved"] == [0] and Progress.solved_count(solving) == 1,
+        "completing a harbor records it as solved")
+    expect(Progress.solved_count(Progress.fresh()) == 0, "fresh save counts zero harbors")
     _cleanup()
     print("bridge-isles progress: %d checks, %d failures" % [count, errors])
     quit(0 if errors == 0 else 1)

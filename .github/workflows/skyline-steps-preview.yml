@@ -41,7 +41,7 @@ jobs:
       - name: Import project and run deterministic tests
         run: |
           set -euo pipefail
-          godot --headless --path games/skyline-steps --editor --import --quit
+          bash tools/godot_import.sh games/skyline-steps
           godot --headless --path games/skyline-steps --script res://tests/test_rules.gd
           godot --headless --path games/skyline-steps --script res://tests/test_progress.gd
           godot --headless --path games/skyline-steps --script res://tests/test_scene.gd

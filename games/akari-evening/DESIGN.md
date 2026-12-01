@@ -34,18 +34,18 @@ Palette is drawn from the app icon (night navy `#15034C`, amber `#AD7B3C`, lamp 
 - `success` on `surface`: 6.47:1; `ink_muted` on `bg`: 7.75:1
 - `focus` on `bg`: 16.19:1; `accent` on `bg`: 3.28:1 (non-text, used only as a border)
 
-**State is never color-only.** Lamp = ☀ glyph plus fill; cross note = × glyph; wall = fixed number on ink; lit = pale fill plus a Lit label in the progress text; solved = ✓ text; violation = ⚠ text; focus = thick ring.
+**State is never color-only.** Lamp = ☀ glyph plus fill; cross note = × glyph; wall = fixed number on ink; lit with no lamp = pale fill plus a • dot (dark = no mark), and the progress text counts lit squares; solved = ✓ text; violation = ⚠ text; focus = thick ring.
 
 ## 3. Typography scale
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker (eyebrow) | 12 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
+| Kicker (eyebrow) | 16 px | Bold | `accent` on `bg` is 3.28:1, so kicker uses `ink_muted` |
 | Title | 28 px | Bold | "Light every open square." |
-| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 60` line |
-| Body / instructions | 15 px | Regular | line wrap on |
+| Heading (puzzle name) | 16 px | Bold | `PUZZLE n OF 100` line |
+| Body / instructions | 16 px | Regular | line wrap on |
 | Button label | 17 px | Bold | min 54 px tall |
-| Caption / hint | 13–14 px | Regular | `ink_muted` |
+| Caption / hint | 16 px | Regular | `ink_muted` |
 | Cell digit (wall) | 19 px | Bold | fixed numbers |
 | Cell glyph (lamp / note) | 19 px | Regular | ☀ and × |
 
@@ -55,14 +55,14 @@ Fallback Godot font; no custom font shipped.
 
 - **Base unit:** 4 px. Vertical rhythm 8–12 px between blocks.
 - **Safe margins:** 16 px sides, 20 px top, 24 px bottom; the column scrolls on short screens.
-- **Grid:** square boards from 4×4 (levels 1–12) to 7×7 (levels 37–60), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
+- **Grid:** square boards from 4×4 (boards 1–18) to 7×7 (boards 85–100), 4 px gaps. Cell is 76 px at most and shrinks so the board fits 343 px, keeping cells at least 44 px on a 375-pt phone. Board is centred.
 - **Min touch target:** 48 px (controls at 54 px; the reduce-motion check row at 48 px).
 - **Target width:** 414×896 logical portrait; no horizontal scroll.
 
 ## 5. Components
 
 - **Board cell (open):** `surface` fill, 11 px corner, 1 px `#C0CBC4`-equivalent border (`ink` at 25 % alpha). Normal → hover: fill lightens 8 % toward white; pressed: fill darkens 8 % toward `ink` (no raised shadow) plus the press dip; focus: 3 px `focus` ring; disabled: the cell keeps its own fill (walls never change colour).
-- **Lit cell (no lamp):** `surface_alt` fill, same border; the state is also reported in the progress text.
+- **Lit cell (no lamp):** `surface_alt` fill, same border, with a • dot; the progress text counts lit squares.
 - **Lamp cell:** `lamp` fill, ☀ glyph in `ink`, 2 px `ink` border.
 - **Cross note cell:** `surface` fill, × glyph in `ink_muted`.
 - **Wall cell (fixed):** `ink` fill, white number, disabled (not tappable), no focus ring.
@@ -108,7 +108,7 @@ Timings come from the shared `motion.gd` module (unchanged).
 
 ## 9. Haptics, accessibility and icon
 
-- **Haptics:** none shipped; no vibration intent. **Sound:** none.
+- **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility checklist:** each cell has an `accessibility_name` ("Row r, column c, <state>"); all controls ≥ 48 px; no timers; Undo and Restart always visible; no colour-only state; status lines carry text; keyboard focus ring on every enabled control; 200 % text still requires a real phone audit.
 - **Icon and screenshots:** the existing icon (navy night, amber tiles, glowing lamp) is kept untouched. Screenshot target: initial board, a legal intermediate placement with its glow, a conflict with its text cue, and a solved board. Captures are reviewed by eye; no store copy is claimed here.
 
@@ -125,3 +125,121 @@ Timings come from the shared `motion.gd` module (unchanged).
 9. Restart is undoable: Restart followed by Undo returns the exact pre-restart entries (`test_scene.gd`). A 300-step seeded tap/undo fuzz returns to the exact prior state each time (about 1.5 s locally; the QA G4 target of 1,000 is not met in the headless scene test because each step rebuilds the board UI).
 10. Hint soundness: following hints from a blank board on every one of the 60 boards never contradicts the authored unique solution (`test_rules.gd`). Coverage (boards with at least one hinted deduction) is printed, not promised.
 11. After a solve on a board that can advance, Next reads "Next puzzle"; the status line says Tap Next. Unsolved boards keep "Next".
+
+## Sound and haptics
+
+- **Voice:** glass bell in G♯ major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
+
+| Event | Sound | Vibration |
+|---|---|---|
+| tap | soft tick | 8 ms, light |
+| place | one warm note | 14 ms |
+| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
+| row / region / word complete | two rising notes | two short pulses |
+| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
+| next / previous level | quiet airy sweep | none |
+
+- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+
+
+## Promise
+
+Akari Evening gives an adult who likes a quiet logic puzzle one honest board with one answer, placed by hand, with no timer, for adults 40+ (primary band to test: 50–64, unverified).
+
+## Core loop
+
+```
+read the board (walls with their numbers, lit squares, lamps already placed)
+        |
+        v
+decide: pick a white square that must hold a lamp, or one that must stay dark
+        |
+        v
+act: tap a white square  ->  lamp (☀)  ->  cross note (×)  ->  blank
+     (Undo, Restart, Hint available at any time)
+        |
+        v
+feedback: the lamp pops and a gold glow sweeps the squares it newly lights;
+          a lamp that sees another lamp shakes and the status line says why
+        |
+        v
+solve: every open square lit, no two lamps see each other, every wall
+       has its count  --->  ✓ status line, one wave, amber burst
+        |
+        v
+next: Next puzzle (journey), or Today's board (one shared board a day)
+```
+
+## Level plan
+
+One hundred authored boards, read from `scripts/level_factory.gd`. The generator `tools/levelgen/akari-evening.py --write` writes that file deterministically, so it is the source of truth; never edit the boards by hand. Each board has exactly one solution, proven by the exhaustive solver in `scripts/rules.gd` (`count_solutions`) and checked for all 100 boards in `tests/test_levels.gd`. The rules never change: lamps light their row and column until a wall, no two lamps may see each other, and each numbered wall counts its lamps among its open sides.
+
+**Sizes (size bands):** 4×4 for boards 1–18, 5×5 for 19–40, 6×6 for 41–84, 7×7 for 85–100. The size starts are fixed by the breather rule below.
+
+**Ideas (one at a time, L5):** `scripts/level_plan.gd` (`LevelPlan.ideas_in`) computes each board's ideas from the board data: its size, its numbered walls and its reference lamps. Board 1 has none (4×4, clues 1 and 2 only). Every later board adds at most one idea not seen before. Each new idea is used again on the next two boards, then mixed with earlier ideas.
+
+| Board | New idea | What it is | Used again on |
+| ---: | --- | --- | --- |
+| 2 | corner | a numbered wall in a corner square | 3, 4 |
+| 10 | zero | a numbered wall with 0 (no lamp may touch it) | 11, 12 |
+| 19 | big5 | the first 5×5 board | 20, 21 |
+| 25 | touch | two numbered walls side by side | 26, 27 |
+| 31 | three | a numbered wall with 3 lamps around it | 32, 33 |
+| 37 | isolated | a white square boxed in by walls or the edge; its lamp is forced | 38, 39 |
+| 41 | big6 | the first 6×6 board | 42, 43 |
+| 47 | four | a numbered wall with 4 lamps around it | 48, 49 |
+| 53 | corridor | a full row or column with no walls | 54, 55 |
+| 59 | crowded | ten or more numbered walls | 60, 61 |
+| 65 | many | eight or more lamps in the solution | 66, 67 |
+| 77 | centre | a numbered wall in the middle 2×2 of a 6×6 or 7×7 board | 78, 79 |
+| 85 | big7 | the first 7×7 board | 86, 87 |
+| 97 | very_crowded | sixteen or more numbered walls | 98, 99 |
+
+- **Gaps:** 8, 9, 6, 6, 6, 4, 6, 6, 6, 6, 12, 8, 12. No gap is above 12, and the last new idea (board 97) falls after board 88.
+- **Not an idea:** unnumbered walls. The rules need every wall to carry a number, so that would be a rule change and is not in this round. A border wall is not an idea either, since on a 4×4 board every non-corner wall is on the border, and making it an idea would leave the first boards with no legal layout.
+- **Supply:** the 4×4 band is small. The sampler finds 2 distinct tag-free boards, 12 with corners only, and about 65 with corners and zeros (counted up to the 8 symmetries). That is why the first idea arrives at board 2 and the second at board 10.
+- **Breathers (QA checklist L6):** boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99.
+  - Difficulty score (`LevelPlan`, `tests/test_breathers.gd`): open squares + lamps + 2 per idea. Lower is easier. Board 1 scores 16, among the three easiest.
+  - A breather scores below the mean of the four boards before it in the same size band, and below the board after it. Breathers and idea-introducing boards take the lowest-scoring candidate of their pool, while the other boards take the highest, so the easy boards form troughs.
+  - Scores: 9 (17), 18 (18), 27 (29), 36 (28), 45 (42), 54 (45), 63 (42), 72 (43), 81 (43), 90 (60), 99 (52).
+  - The score counts the data; it is not a playtested difficulty. In the 4×4 band it separates boards little (16 to 19), so the breathers at 9 and 18 are the weakest.
+- **Names:** 100 names, each distinct (checked in `tests/test_levels.gd`), drawn from evening, household and seasonal things.
+- **No duplicate boards (L3):** `tests/test_level_symmetry.gd` finds no pair equal under the 8 rotations and reflections, with the wall numbers compared as they are. All 100 keys are distinct.
+
+## Content runway
+
+Estimates only; no solve time has been measured in play.
+
+| Board size | Boards | Estimated minutes per board (unmeasured) | Subtotal |
+| --- | --- | --- | --- |
+| 4×4 | 18 | 3 | 54 min |
+| 5×5 | 22 | 5 | 110 min |
+| 6×6 | 44 | 8 | 352 min |
+| 7×7 | 16 | 10 | 160 min |
+| **Total** | **100** | | **676 min ≈ 11.3 hours** |
+
+The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway is about 76 minutes over the target** on these estimates. The 5×5 and 6×6 starts (19 and 41) are the earliest the breather rule allows, and moving the 7×7 start anywhere in its allowed range (82 to 86) changes the total by under 10 minutes, so the gap is not a scheduling choice. Closing it needs cheaper per-board estimates or fewer boards, which the data does not support. At 15 minutes a day the 100 boards last about 45 days. Today's board draws from the same 100, so it adds no new content.
+
+**Content pipeline (L8).** `python3 tools/levelgen/akari-evening.py --fresh SEED [--count N] [--out PATH]` makes N new boards (default 20) from another seed, with the same board builder and the same checks as the shipped boards (unique solution, rules, no duplicate under the 8 symmetries, no board equal to a shipped one). It writes nothing under `games/`; `--out` writes JSON only to a path the caller names. Its last line is `FRESH akari-evening seed=<SEED> made=<N> verified=<N> shipped_duplicates=0 seconds=<T>`, and it exits 0 only when made equals verified equals N. A run with seed 20261201 gave `FRESH akari-evening seed=20261201 made=20 verified=20 shipped_duplicates=0 seconds=2.0`. Fresh boards use the size bands and every idea, but not the idea schedule or breather rule. Their names are built from words in the shipped names, which is a placeholder until the team writes new names; the boards are not in the game.
+
+## Hints, daily board and badges
+
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint` in `scripts/rules.gd`): a two-press hint. Press one names a mistake (a lamp off the solution, or a cross on a lamp square) or the numbered wall that forces the next square; the board does not change, and the square is highlighted until the next move. `Rules.hint` is a calm deduction that never places a lamp by itself: a numbered wall still needing exactly as many lamps as it has open sides that can take one, or a wall already at its count whose open sides must stay dark. Press again on the same board and that one step is made through the normal tap path: a lamp, or a cross note for a square that must stay dark, so Undo removes it. When no forced deduction is visible, the second press falls back to `Hints`' next lamp. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints."; nudges are not counted. Journey hints use the board number as their key; daily hints use `Daily.level_key(today)` (`_level_key()` in `main.gd`).
+- **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. Only the copy changes; `_save()` writes the saved journey while the daily board is open, so its position and unlocked boards are never moved. Pressing **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`; a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges. Every Board is the 100-board milestone of the checklist: it is earned only by solving all 100 boards.
+
+## Events
+
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+
+| Event | Where it happens in code |
+| --- | --- |
+| First launch | `main.gd` `_ready()`: the save file is absent, so `Progress.load_saved()` returns a fresh state. |
+| Level start | `main.gd` `_load_level()`, called on launch, Previous, Next, Today's board and Back to my boards. |
+| Level solve | `main.gd` `_set_entry()` when `_on_solved()` runs (once per solve); the solved branch of `_refresh()`. |
+| Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
+| Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
+| Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
+
+- **Source of the order:** `tools/levelgen/akari-evening.py --write` writes `scripts/level_factory.gd` (boards and `COUNT`). Run it without `--write` to verify: unique solutions, no duplicate under the 8 symmetries, the idea schedule, the gaps and the breather rule. Its output is the schedule and runway shown above.

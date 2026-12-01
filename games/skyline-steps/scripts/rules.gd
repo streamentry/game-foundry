@@ -108,9 +108,22 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return "Every height and visible skyline matches. Complete!"
+        return _t("Every height and visible skyline matches. Complete!")
+    var kind: String = conflict(level, entries)
+    if kind == "duplicate":
+        return _t("Each row and column must contain 1, 2, 3, 4 exactly once.")
+    if kind == "clue":
+        return _t("A complete row or column does not match its skyline clue.")
+    return _t("Taller towers hide shorter ones. Blank edge clues are unused.")
+
+
+## "duplicate", "clue" or "" (no conflict yet). Language-free, so translated text never
+## decides a colour (QA Z4).
+static func conflict(level: Dictionary, entries: Array) -> String:
+    if complete(level, entries):
+        return ""
     if not _no_duplicates(entries):
-        return "Each row and column must contain 1, 2, 3, 4 exactly once."
+        return "duplicate"
     for i in range(4):
         for vertical in [false, true]:
             var line: Array = _line(entries, i, vertical)
@@ -122,8 +135,13 @@ static func status(level: Dictionary, entries: Array) -> String:
             var right_clue: int = int(level["side"][1 if vertical else 3][i])
             if (left_clue > 0 and visible_heights(line) != left_clue) or \
                     (right_clue > 0 and visible_heights(reversed) != right_clue):
-                return "A complete row or column does not match its skyline clue."
-    return "Taller towers hide shorter ones. Blank edge clues are unused."
+                return "clue"
+    return ""
+
+
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text: String) -> String:
+    return str(TranslationServer.translate(text))
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

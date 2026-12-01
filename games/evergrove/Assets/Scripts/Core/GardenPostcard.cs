@@ -18,6 +18,10 @@ namespace Evergrove.Core
         private const string Flowers = "\U0001F33C";  // blossom
         private const string Passed = "●";       // black circle
         private const string Ahead = "○";        // white circle
+        private const string SpringLine = "\U0001F338 Spring in the garden";      // cherry blossom
+        private const string SummerLine = "\u2600\uFE0F Summer in the garden";    // sun
+        private const string AutumnLine = "\U0001F342 Autumn in the garden";      // fallen leaf
+        private const string WinterLine = "\u2744\uFE0F Winter in the garden";    // snowflake
         private const int ShownTogether = 3;
 
         /// <param name="world">The garden to describe.</param>
@@ -35,13 +39,65 @@ namespace Evergrove.Core
                     : choices[i] == (int)VillageChoice.Bridge ? Bridge : Flowers);
             }
             if (choices.Length > 0) text.Append('\n');
+            text.Append(MadeLine(choices));
             int walked = world.Completed ? PuzzleCatalog.Count : world.Round;
             for (int i = 0; i < PuzzleCatalog.Count; i++) text.Append(i < walked ? Passed : Ahead);
             if (!string.IsNullOrEmpty(streamLine)) text.Append("  ").Append(streamLine);
             text.Append('\n');
+            text.Append(SeasonLine(world));
             string together = SolvedTogetherLine(world);
             if (together.Length > 0) text.Append(together).Append('\n');
             return text.ToString();
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0001, idea 2: "1 tree planted · 1 thing built · 2 flower patches sown",
+        /// so a relative reads what was made. Parts run trees, things, flowers; a part with no count is
+        /// left out. Empty when there are no choices, so a fresh postcard keeps its old bytes.
+        /// </summary>
+        private static string MadeLine(int[] choices)
+        {
+            int trees = 0;
+            int things = 0;
+            int flowers = 0;
+            for (int i = 0; i < choices.Length; i++)
+            {
+                if (choices[i] == (int)VillageChoice.ShadeTree) trees++;
+                else if (choices[i] == (int)VillageChoice.Bridge) things++;
+                else flowers++;
+            }
+
+            var parts = new List<string>();
+            if (trees > 0) parts.Add(trees == 1 ? "1 tree planted" : trees + " trees planted");
+            if (things > 0) parts.Add(things == 1 ? "1 thing built" : things + " things built");
+            if (flowers > 0) parts.Add(flowers == 1 ? "1 flower patch sown" : flowers + " flower patches sown");
+            if (parts.Count == 0) return "";
+
+            var line = new StringBuilder();
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (i > 0) line.Append(" · ");
+                line.Append(parts[i]);
+            }
+            return line.Append('\n').ToString();
+        }
+
+        /// <summary>
+        /// Vision run 20261201-0001, idea 4: "🌸 Spring in the garden" right after the stones line, so a
+        /// relative reads which season the garden wears. The season is by progress, never by the clock
+        /// (GardenSeason.For), so the same garden always gets the same line. Only a living garden has
+        /// seasons; a puzzle-only card gets no line and keeps its old bytes.
+        /// </summary>
+        private static string SeasonLine(WorldModel world)
+        {
+            if (world.Mode != PlayMode.Living) return "";
+            switch (GardenSeason.For(world))
+            {
+                case Season.Spring: return SpringLine + "\n";
+                case Season.Summer: return SummerLine + "\n";
+                case Season.Autumn: return AutumnLine + "\n";
+                default: return WinterLine + "\n";
+            }
         }
 
         /// <summary>

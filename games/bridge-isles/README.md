@@ -6,7 +6,7 @@
 
 Connect visible neighboring numbered islands with zero, one or two straight bridges, without crossings, and keep the network connected.
 
-**Controls:** Tap one island and another to cycle bridge strength; use large island-letter controls as a nonprecision alternative. There are **sixty reproducible small boards**, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
+**Controls:** Tap one island and another to cycle bridge strength; use large island-letter controls as a nonprecision alternative. There are **180 reproducible small boards**, with local-only saved progress and level unlocking on a rules-verified completion. A shared browser game can open a specific puzzle with `?level=2`; only genuine HTTPS hosting makes those links usable outside the developer's computer.
 
 ## Run and test
 

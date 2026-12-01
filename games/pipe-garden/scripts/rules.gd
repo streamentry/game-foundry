@@ -127,13 +127,17 @@ static func connected(level:Dictionary,entries:Array)->Array:
                 todo.append(next)
     return out
 
+## Translated through the game's string table (QA Z4); English when no table matches.
+static func _t(text:String)->String:
+    return str(TranslationServer.translate(text))
+
 static func status(level:Dictionary,entries:Array)->String:
     var total:int=side(level)*side(level)
-    if complete(level,entries):return "All %d pipes form one connected route. Flow complete!"%total
+    if complete(level,entries):return _t("All %d pipes form one connected route. Flow complete!")%total
     var matches:int=0
     for p in range(total):
         if _local_good(level,entries,p):matches+=1
-    return "%d of %d pipe tiles have matching connections. Tap to rotate."%[matches,total]
+    return _t("%d of %d pipe tiles have matching connections. Tap to rotate.")%[matches,total]
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

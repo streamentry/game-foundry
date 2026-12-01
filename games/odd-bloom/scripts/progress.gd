@@ -77,8 +77,16 @@ static func save(state: Dictionary) -> bool:
         ProjectSettings.globalize_path(FILE_PATH)) == OK
 
 
+## A journey choice: records the tap and, on the right flower, unlocks the next round.
 static func choose(state: Dictionary, choice: int) -> Dictionary:
-    var board: Dictionary = Factory.make(state["round"])
+    var result: Dictionary = pick(state, Factory.make(state["round"]), choice)
+    if result["correct"]:
+        state["unlocked"] = maxi(int(state["unlocked"]), mini(Factory.COUNT, int(state["round"]) + 2))
+    return result
+
+
+## Records a tap on any board (journey, today's board or practice). Never unlocks anything.
+static func pick(state: Dictionary, board: Dictionary, choice: int) -> Dictionary:
     if state["solved"] or choice < 0 or choice >= board["count"]:
         return {"accepted": false, "correct": false}
     if state["tried"].has(choice):
@@ -87,7 +95,6 @@ static func choose(state: Dictionary, choice: int) -> Dictionary:
     var correct: bool = choice == board["answer"]
     if correct:
         state["solved"] = true
-        state["unlocked"] = maxi(int(state["unlocked"]), mini(Factory.COUNT, int(state["round"]) + 2))
     return {"accepted": true, "correct": correct}
 
 
