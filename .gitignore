@@ -66,8 +66,8 @@ docs/research/raw/
 # Playwright CLI local snapshots/session state.
 .playwright-cli/
 
-# Claude Code agent worktrees
-/.claude/worktrees/
+# Claude Code local state (worktrees, launch configs, locks, local settings)
+/.claude/
 /games/evergrove/.utmp/
 
 # Design-iteration screenshots stay local (large binaries); logs in docs/improvements/*.md reference them.
