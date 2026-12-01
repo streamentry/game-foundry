@@ -1,4 +1,4 @@
-"""Every Godot game ships its own app icon, and bundled fonts are not shared.
+"""Every Godot game ships its own app icon; bundled fonts are licensed and no two games share pairing and palette.
 
 Standard library only (CI has no Pillow): PNG size and alpha come from the
 IHDR chunk, uniqueness from SHA-256 of the file bytes.
@@ -67,17 +67,28 @@ class GameIdentityTests(unittest.TestCase):
                 self.fail(f"{game.name} reuses the icon of {seen[digest]}")
             seen[digest] = game.name
 
-    def test_bundled_fonts_are_licensed_and_not_shared(self) -> None:
-        seen: dict[str, str] = {}
+    def test_bundled_fonts_are_licensed(self) -> None:
         for game in GAMES:
             fonts = sorted((game / "fonts").glob("*.ttf")) + sorted((game / "fonts").glob("*.otf"))
             if fonts:
-                self.assertTrue((game / "fonts" / "OFL.txt").is_file(), f"{game.name} fonts lack OFL.txt")
-            for font in fonts:
-                digest = _sha(font)
-                if digest in seen:
-                    self.fail(f"{game.name} reuses a font from {seen[digest]}")
-                seen[digest] = game.name
+                licences = sorted((game / "fonts").glob("OFL*.txt"))
+                self.assertTrue(licences, f"{game.name} fonts lack an OFL.txt or OFL-<Family>.txt licence")
+
+    def test_no_two_games_share_both_type_pairing_and_palette(self) -> None:
+        """AGENTS.md: a family may recur, but never the same pairing with the same palette."""
+        seen: dict[tuple[frozenset[str], frozenset[str]], str] = {}
+        for game in GAMES:
+            fonts = sorted((game / "fonts").glob("*.ttf")) + sorted((game / "fonts").glob("*.otf"))
+            if not fonts:
+                continue
+            pairing = frozenset(_sha(font) for font in fonts)
+            design = game / "DESIGN.md"
+            text = design.read_text(encoding="utf-8") if design.is_file() else ""
+            palette = frozenset(c.upper() for c in re.findall(r"#[0-9A-Fa-f]{6}\b", text))
+            key = (pairing, palette)
+            if key in seen:
+                self.fail(f"{game.name} shares both type pairing and palette with {seen[key]}")
+            seen[key] = game.name
 
     def test_mindful_mechanics_games_each_set_their_own_typeface(self) -> None:
         typefaces: dict[str, str] = {}
