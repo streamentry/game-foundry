@@ -1,0 +1,70 @@
+name: Niche evergreen playtests
+on:
+  pull_request:
+    paths:
+      - 'games/daily-fill-in/**'
+      - 'games/farkle-table/**'
+      - 'games/daily-logic-mystery/**'
+      - 'games/codeword-press/**'
+      - 'games/acrostic-notes/**'
+      - 'games/cribbage-table/**'
+      - 'games/hanafuda-garden/**'
+      - 'games/pinochle-parlor/**'
+      - 'tools/check_niche_playtest_content.py'
+      - '.github/workflows/niche-evergreen-playtests.yml'
+  push:
+    branches: [main, 'feat/evergreen-10k-playtests']
+    paths:
+      - 'games/daily-fill-in/**'
+      - 'games/farkle-table/**'
+      - 'games/daily-logic-mystery/**'
+      - 'games/codeword-press/**'
+      - 'games/acrostic-notes/**'
+      - 'games/cribbage-table/**'
+      - 'games/hanafuda-garden/**'
+      - 'games/pinochle-parlor/**'
+      - 'tools/check_niche_playtest_content.py'
+      - '.github/workflows/niche-evergreen-playtests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: niche-playtests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  content:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_niche_playtest_content.py
+  godot:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [daily-fill-in, farkle-table, daily-logic-mystery, codeword-press, acrostic-notes, cribbage-table, hanafuda-garden, pinochle-parlor]
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repository-pinned editor
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp
+          sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Import and run isolated rules and scene tests
+        env:
+          GAME: ${{ matrix.game }}
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          project="games/$GAME"
+          bash tools/godot_import.sh "$project" 120s 2>&1 | tee /tmp/import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/import.log; then exit 1; fi
+          timeout 120s godot --headless --path "$project" --script res://tests/test_rules.gd 2>&1 | tee /tmp/rules.log
+          grep -Fx 'Failures: 0' /tmp/rules.log
+          timeout 120s godot --headless --path "$project" --script res://tests/test_scene.gd 2>&1 | tee /tmp/scene.log
+          grep -Fx 'SCENE_FAILURES: 0' /tmp/scene.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/rules.log /tmp/scene.log; then exit 1; fi

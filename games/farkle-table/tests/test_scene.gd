@@ -1,0 +1,38 @@
+extends SceneTree
+const R=preload("res://scripts/rules.gd")
+var failures=0
+func check(ok: bool,what: String) -> void:
+    if not ok:
+        failures+=1
+        push_error(what)
+func _initialize() -> void:
+    call_deferred("run")
+func run() -> void:
+    # CI isolates XDG_DATA_HOME. This test writes a local playtest save.
+    var scene=load("res://scenes/main.tscn").instantiate()
+    root.add_child(scene)
+    await process_frame
+    check(scene.page!=null and scene.page.get_child_count()>2,"scene builds controls")
+    scene.restart(false)
+    scene.dice=[1,5,2,3,4,6]
+    scene.mask=1
+    scene.keep(true)
+    check(scene.scores[0]==100 and scene.turn==1,"bank and rotate")
+    scene.dice=[2,2,2]
+    scene.mask=7
+    scene.keep(false)
+    check(scene.points==200 and scene.left==6,"hot dice")
+    check(scene.read_data().get("scores",[]).size()==2,"save readback")
+    check(scene.read_data().get("points",0)==200,"kept points saved mid-turn")
+    scene.bank_kept()
+    check(scene.scores[1]==200 and scene.turn==0,"bank without forced reroll")
+    scene.dice=[1,5,2,3,4,6]
+    scene.left=6
+    scene.mask=3
+    scene.persist()
+    var saved=scene.read_data()
+    check(R.valid_round(saved) and saved["mask"]==3,"mid-turn roll and selection resume")
+    scene.queue_free()
+    await process_frame
+    print("SCENE_FAILURES: ",failures)
+    quit(0 if failures==0 else 1)
