@@ -33,7 +33,22 @@ def check_fill():
     for p in levels:
         solutions = [w for w in permutations(p["words"]) if crossings(w, slots, p["given"])]
         assert len(solutions) == 1 and list(solutions[0]) == p["answer"]
-    return len(levels)
+    expanded = constant("daily-fill-in", "EDITIONS")
+    assert len(expanded) == 46
+    for p in expanded:
+        def valid(words):
+            board = [""] * 25
+            for i, c in p["givens"]:
+                board[i] = c
+            for word, slot in zip(words, p["slots"]):
+                for c, i in zip(word, slot):
+                    if board[i] and board[i] != c:
+                        return False
+                    board[i] = c
+            return True
+        solutions = [w for w in permutations(p["words"]) if valid(w)]
+        assert len(solutions) == 1 and list(solutions[0]) == p["answer"]
+    return len(levels) + len(expanded)
 
 def check_logic():
     cases = constant("daily-logic-mystery", "CASES")
@@ -49,7 +64,15 @@ def check_logic():
         assert [list(g) for g in solutions[0]] == p["answer"]
         assert len(p["text"]) == len(p["clues"])
     assert len(cases) == 12
-    return len(cases)
+    expanded = constant("daily-logic-mystery", "FILES")
+    assert len(expanded) == 12
+    perms4 = list(permutations(range(4)))
+    for p in expanded:
+        solutions = [a for a in product(perms4, repeat=2) if all(satisfies(a,c) for c in p["clues"])]
+        assert len(solutions) == 1
+        assert [list(g) for g in solutions[0]] == p["answer"]
+        assert len(p["text"]) == len(p["clues"])
+    return len(cases) + len(expanded)
 
 def check_codeword():
     slots = constant("codeword-press", "SLOTS")

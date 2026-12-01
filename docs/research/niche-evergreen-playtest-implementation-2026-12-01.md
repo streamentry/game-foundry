@@ -32,3 +32,7 @@ Use the repository-pinned Godot 4.7.2 and separate GDScript projects. Each new t
 Prioritize Daily Fill-In, Farkle and Daily Logic Mystery for comparative tests in US/UK with 10–15 intended adults 40+. For each, collect actual keyword/storefront competition evidence and observe first-session completion and voluntary replay. Select one to deepen; do not launch ten standalone apps. The previously approved Kakuro/Shikaku proof-of-play and Mosselora work remain intact. Reconcile current Apple review reasons before submission decisions.
 
 The existing proposed 1K non-branded organic installs/60-day gate and genre-appropriate predeclared D7 threshold remain pilot goals, not proof of 10K MAU. No additional shipping or publishing authorization is implied.
+
+## Flagship refinement — 2026-12-01
+
+Original baseline [CI run](https://github.com/streamentry/game-foundry/actions/runs/46484759691) completed successfully: content checker and all eight Godot matrix jobs. The three priority titles now have deeper implementations: Daily Fill-In 70 puzzles (46 new six-word lattices), Daily Logic Mystery 24 cases (12 new four-person cases), Farkle Table illustrated dice, match lengths, opponent styles and mid-turn persistence. Independent enumeration of the expanded puzzle fixtures passed on repository readback. Updated CI and physical-device QA are separate gates. These remain playtests; visual quality, accessibility, player preference and distribution have not been established. Other seven candidates retain their prior scope.
