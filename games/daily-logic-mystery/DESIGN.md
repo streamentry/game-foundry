@@ -1,5 +1,7 @@
-# Daily Logic Mystery
+# Daily Logic Mystery — The Casebook
 
-Small cases, clear deductions. Calm, readable, tactile. Case-file paper, violet evidence highlights, readable clue list and two assignment tables.
+**Promise:** the satisfaction of restoring a small, human story through logic. Think a private detective's notebook, not a crime feed or quiz. Violet ink #352B43, warm paper #F0E6DA, evidence highlight #D9C7E8. A short premise makes the task meaningful, clues remain visible and individually markable, evidence tabs organize choices. No fabricated urgency.
 
-Palette: #F0E6DA paper, #352B43 ink, #D9C7E8 accent. 28 pt title, 17–24 pt labels, A+ text toggle; 48×52 logical minimum controls, 16 px outer inset, 12 px spacing. Scroll instead of compressing controls; state conveyed with text as well as color. No forced timer, sound, haptics or animations. Original icon and screenshots pending actual gameplay QA. Device contrast, touch and assistive technology need independent verification.
+Signature action: tap a confirmed association or switch to pencil mode to mark a deduction without changing the answer. Explicit check and cross marks, visible mode text, and local notes; no color-only state. Large touch targets, readable clue text, a two-column option layout for four-person cases, scrolling rather than tiny text. The solver checks consistency and offers optional logically valid guidance; it does not claim that a globally forced assignment is a single obvious reasoning step.
+
+Completion acknowledges a restored case and suggests another unsolved file. No streak anxiety. Persistent text scaling. Original icon, typography beyond system font, audio and real-device screenshots remain outstanding. Test clue wording, comprehension, screen reader and contrast on phones before release.

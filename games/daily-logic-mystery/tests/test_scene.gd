@@ -22,6 +22,19 @@ func run() -> void:
     scene.undo()
     check(not R.complete(p,scene.a),"undo")
     check(scene.read_data().get("a",[]).size()==2,"save readback")
+    scene.level(12)
+    scene.restart_case()
+    var full=R.FILES[0]
+    scene.toggle_exclusion(0,0,1)
+    check(scene.excluded.size()==1 and scene.a==R.blank(4),"pencil marks do not assign")
+    scene.toggle_mark(0)
+    scene.level(1)
+    scene.level(12)
+    check(scene.excluded.size()==1 and scene.marked==[0],"case notes resume")
+    for g in range(2):
+        for i in range(4):
+            scene.choose(g,i,full["answer"][g][i])
+    check(R.complete(full,scene.a) and 12 in scene.completed,"expanded case completed")
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

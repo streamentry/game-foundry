@@ -77,6 +77,8 @@ func header(title: String, sub: String, redraw: Callable) -> void:
     label(r,title,28)
     var b = btn(r,"A+",func():
         zoom = 4 if zoom == 0 else 0
+        if has_method("persist"):
+            call("persist")
         redraw.call()
     )
     b.size_flags_horizontal = Control.SIZE_SHRINK_END
