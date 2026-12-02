@@ -19,6 +19,7 @@ static func fresh() -> Dictionary:
 		"unlocked": 1,
 		"cleared": [],
 		"losses": {},
+		"best_peak": {},
 		"runs": 0,
 		"wins": 0,
 		"text_percent": 100,
@@ -40,6 +41,7 @@ static func validated(raw: Variant) -> Dictionary:
 		base["stretch"] = int(data["stretch"])
 	base["cleared"] = _cleared(data.get("cleared"))
 	base["losses"] = _losses(data.get("losses"))
+	base["best_peak"] = _best_peak(data.get("best_peak"))
 	var unlocked: int = 1
 	if _whole(data.get("unlocked"), 1, Stretches.COUNT):
 		unlocked = int(data["unlocked"])
@@ -111,6 +113,20 @@ static func _losses(value: Variant) -> Dictionary:
 		if typeof(key) != TYPE_STRING or not str(int(key)) == key:
 			continue
 		if _whole(key.to_int(), 0, Stretches.COUNT - 1) and _whole(data[key], 0, MAX_COUNT):
+			out[key] = int(data[key])
+	return out
+
+
+## Lowest peak Fluster (0..100) reached on each cleared stretch.
+static func _best_peak(value: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(value) != TYPE_DICTIONARY:
+		return out
+	var data: Dictionary = value
+	for key in data.keys():
+		if typeof(key) != TYPE_STRING or not str(int(key)) == key:
+			continue
+		if _whole(key.to_int(), 0, Stretches.COUNT - 1) and _whole(data[key], 0, 100):
 			out[key] = int(data[key])
 	return out
 

@@ -16,11 +16,50 @@ const EARLY_COUNT: int = 5
 const EARLY_BUMP_SCALE: float = 0.6
 const EARLY_LEAD: float = 300.0
 
+## Five reaches of twelve stretches. Names are labels only; they do not change any river.
+const REACH_SIZE: int = 12
+const REACHES: Array = ["Reed Shallows", "Mill Reach", "Willow Bends", "Stone Narrows", "Salt Estuary"]
+const NAMES: Array = [
+	"Reed Bank", "Sedge Run", "Duckweed Bay", "Frog Pool", "Egret Bend", "Shallow Ford",
+	"Cattail Cove", "Mud Flats", "Otter Spit", "Lily Pads", "Marsh Gate", "Rush Hollow",
+	"Weir Head", "Mill Race", "Wheel Pool", "Sluice Lane", "Hop Yard", "Chapel Steps",
+	"Barge Wharf", "Tannery Row", "Millstone Bend", "Bridge End", "Mill Pond", "Dye Works",
+	"Willow Bend", "Osier Bank", "Alder Turn", "Kingfisher Bend", "Swallow Curve", "Poplar Row",
+	"Dappled Run", "Hollow Oak", "Long Meander", "Cress Bank", "Thrush Turn", "Wren Curve",
+	"Gorge Mouth", "Slate Fall", "Granite Step", "Boulder Run", "Pinch Point", "Flint Gate",
+	"Crag Back", "Chute Rock", "Basalt Race", "Ridge Gate", "Narrow Gorge", "Sheer Wall",
+	"Salt Marsh", "Brine Flats", "Oyster Bar", "Gull Point", "Mudlark Bay", "Sand Bar",
+	"Samphire Bay", "Sea Wrack", "Dune Cut", "Kelp Bank", "Ebb Channel", "Open Sea",
+]
+
 static var _cache: Dictionary = {}
 
 
 static func clamp_index(index: int) -> int:
 	return clampi(index, 0, COUNT - 1)
+
+
+## Which reach (0 to 4) a stretch belongs to.
+static func reach_of(index: int) -> int:
+	return clamp_index(index) / REACH_SIZE
+
+
+static func reach_name(index: int) -> String:
+	return REACHES[reach_of(index)]
+
+
+static func name_of(index: int) -> String:
+	return NAMES[clamp_index(index)]
+
+
+## True on the last stretch of each reach (stretch 12, 24, 36, 48 and 60 in player numbering).
+static func is_reach_end(index: int) -> bool:
+	return (clamp_index(index) + 1) % REACH_SIZE == 0
+
+
+## Player-facing title, for example "Stretch 13 · Weir Head".
+static func title_of(index: int) -> String:
+	return "Stretch %d · %s" % [index + 1, name_of(index)]
 
 
 ## Multiplier on the Fluster a bump adds for this stretch (1.0 is full cost).

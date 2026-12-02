@@ -10,6 +10,7 @@ extends SceneTree
 const Policy = preload("res://tests/policy.gd")
 const Rules = preload("res://scripts/river_rules.gd")
 const Stretches = preload("res://scripts/stretches.gd")
+const Copy = preload("res://scripts/copy.gd")
 const BUCKET: int = 12
 const OPENING_COUNT: int = 5
 const OPENING_SURVIVE_COUNT: int = 3
@@ -43,6 +44,8 @@ func _run() -> void:
 	_check_ramp()
 	_check_opening()
 	_check_frame_size()
+	_check_names()
+	_check_design_plan()
 	var seen: Dictionary = {}
 	for i in range(Stretches.COUNT):
 		var cfg: Dictionary = Stretches.config(i)
@@ -120,6 +123,29 @@ func _check_frame_size() -> void:
 		expect(absf(fine_fraction - coarse_fraction) <= FRAME_TOLERANCE * fine_fraction, "stretch 1 %s: survival is within 10%% at 1/60 s (%.3f) and 1/10 s (%.3f)" % [pace, fine_fraction, coarse_fraction])
 
 
+## Names and reaches are labels: one distinct, short, plain name per stretch, grouped in reaches of twelve.
+func _check_names() -> void:
+	expect(Stretches.NAMES.size() == Stretches.COUNT, "there is one name per stretch (have %d)" % Stretches.NAMES.size())
+	expect(Stretches.REACHES.size() * Stretches.REACH_SIZE == Stretches.COUNT, "five reaches of twelve cover all stretches")
+	var seen: Dictionary = {}
+	for i in range(Stretches.NAMES.size()):
+		var label: String = str(Stretches.NAMES[i]).to_lower()
+		expect(not seen.has(label), "stretch %d has a distinct name" % (i + 1))
+		seen[label] = true
+		expect(label.length() >= 3 and label.length() <= 16, "stretch %d name is 3 to 16 characters" % (i + 1))
+		for word in Copy.HIDDEN_RULE_WORDS:
+			expect(label.find(word) < 0, "stretch %d name does not give away the rule (%s)" % [i + 1, word])
+	var last_reach: int = 0
+	for i in range(Stretches.COUNT):
+		var reach: int = Stretches.reach_of(i)
+		expect(reach >= last_reach, "reach numbers never go back (stretch %d)" % (i + 1))
+		last_reach = reach
+	expect(Stretches.reach_of(0) == 0 and Stretches.reach_of(59) == 4, "stretch 1 is in the first reach and stretch 60 in the last")
+	for i in range(Stretches.COUNT):
+		var ends: bool = [11, 23, 35, 47, 59].has(i)
+		expect(Stretches.is_reach_end(i) == ends, "stretch %d reach end is %s" % [i + 1, str(ends)])
+
+
 ## Average drifter bumps and margin per bucket of stretches. The last bucket must be harder than the first.
 func _check_ramp() -> void:
 	var buckets: Array = []
@@ -142,3 +168,14 @@ func _check_ramp() -> void:
 			b * BUCKET + 1, mini((b + 1) * BUCKET, Stretches.COUNT), float(bucket["hits"]) / float(bucket["n"]), float(bucket["margin"]) / float(bucket["n"])])
 	expect(last_hits > first_hits, "the ramp rises: last bucket drifter bumps (%.2f) beat the first (%.2f)" % [last_hits, first_hits])
 	expect(last_margin < first_margin, "the ramp rises: last bucket margin (%.1f) is below the first (%.1f)" % [last_margin, first_margin])
+
+
+## The DESIGN.md level plan names every reach with its stretch range, so the plan cannot drift from the code.
+func _check_design_plan() -> void:
+	var design: String = FileAccess.get_file_as_string("res://DESIGN.md")
+	expect(design != "", "DESIGN.md is readable")
+	for r in range(Stretches.REACHES.size()):
+		var first: int = r * Stretches.REACH_SIZE + 1
+		var last: int = first + Stretches.REACH_SIZE - 1
+		var row: String = "| %s | %d–%d |" % [Stretches.REACHES[r], first, last]
+		expect(design.contains(row), "DESIGN.md level plan has the row '%s'" % row)

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Player-facing sentences that are not live readouts. Onboarding names the controls only.
 
+const Stretches = preload("res://scripts/stretches.gd")
+
 const TITLE: String = "Empty Boat"
 const TAGLINE: String = "A short river run, one stretch at a time."
 const HOW_TO_PLAY: String = "Hold Left or Right, or drag the river, to steer. A piece button drops a piece when the message on the river says it is ready. Reach the mouth before Fluster reaches 100."
@@ -24,4 +26,30 @@ static func hint_for(losses: int) -> String:
 		return HINT_PLAIN
 	if losses >= HINT_AFTER_QUESTION:
 		return HINT_QUESTION
+	return ""
+
+
+## Cleared-count milestones that earn a line under the win.
+const MILESTONE_COUNTS: Array = [10, 25, 50, 60]
+const MILESTONE_LINES: Dictionary = {
+	10: "Ten stretches cleared. The river has stopped introducing itself.",
+	25: "Twenty-five stretches cleared. Nobody is counting, except this line.",
+	50: "Fifty stretches cleared. The sea is starting to smell close.",
+	60: "All sixty stretches cleared. The river has nothing more to add.",
+}
+
+
+## One dry line under a first-time win, or "". A count milestone wins over a reach end.
+## Re-clearing a stretch (no change in the cleared count) never gives a line.
+static func milestone_for(cleared_before: int, cleared_after: int, index: int) -> String:
+	if cleared_after <= cleared_before:
+		return ""
+	var reached: int = 0
+	for count in MILESTONE_COUNTS:
+		if cleared_before < count and count <= cleared_after:
+			reached = count
+	if reached > 0:
+		return MILESTONE_LINES[reached]
+	if Stretches.is_reach_end(index):
+		return "%s behind you. Twelve stretches of it." % Stretches.reach_name(index)
 	return ""

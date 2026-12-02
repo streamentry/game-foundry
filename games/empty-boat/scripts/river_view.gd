@@ -13,6 +13,8 @@ const EDGE_MARGIN: float = 8.0
 const BANK_WIDTH: float = 8.0
 const RIPPLE_GAP: float = 36.0
 const ROWS: int = 24
+const LANTERN_SIZE: float = 10.0
+const LANTERN_GAP: float = 22.0
 
 var state: Dictionary = {}
 var reduce_motion: bool = false
@@ -80,6 +82,42 @@ func _draw() -> void:
 	for boat in Rules.boats(state):
 		_draw_ai_boat(boat, unit, base_y, dist)
 	_draw_player(unit, base_y)
+	if Rules.is_won(state):
+		_draw_mouth_scene()
+
+
+## Lantern centres for a won run: one per piece let go, in a gentle arc above the boat.
+## Empty unless the run is won, so play never shows them.
+func win_marks() -> Array:
+	var marks: Array = []
+	if state.is_empty() or not Rules.is_won(state):
+		return marks
+	var shed: Array = state["shed"]
+	var unit: float = size.x / Rules.WORLD_WIDTH
+	var boat := Vector2(float(state["x"]) * unit, _water_y(unit))
+	var radius: float = Rules.hitbox_radius(state) * unit
+	var low: Vector2 = Vector2.ONE * LANTERN_SIZE
+	var high: Vector2 = size - Vector2.ONE * LANTERN_SIZE
+	var count: int = shed.size()
+	for i in range(count):
+		var t: float = 0.0 if count == 1 else -1.0 + 2.0 * float(i) / float(count - 1)
+		var x: float = boat.x + (float(i) - float(count - 1) * 0.5) * LANTERN_GAP
+		var y: float = boat.y - radius - 28.0 - 6.0 * (1.0 - absf(t))
+		marks.append(Vector2(clampf(x, low.x, maxf(low.x, high.x)), clampf(y, low.y, maxf(low.y, high.y))))
+	return marks
+
+
+## The mouth scene: static lanterns on the water, one for each piece let go, and a label.
+func _draw_mouth_scene() -> void:
+	var half: float = LANTERN_SIZE * 0.5
+	for mark in win_marks():
+		var centre: Vector2 = mark
+		var rect := Rect2(centre - Vector2(half, half), Vector2(LANTERN_SIZE, LANTERN_SIZE))
+		draw_rect(rect, Palette.LANTERN)
+		draw_rect(rect, Palette.OUTLINE, false, 2.0)
+		draw_line(Vector2(centre.x, rect.end.y), Vector2(centre.x, rect.end.y + 8.0), Palette.PAPER, 1.5)
+	draw_string(Palette.body_font(), Vector2(BANK_WIDTH + 12.0, 28.0),
+		"Mouth reached", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, Palette.PAPER)
 
 
 ## The row where the player's boat sits: the usual water level, lifted if needed so the
