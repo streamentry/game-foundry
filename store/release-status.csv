@@ -24,7 +24,7 @@ Kuromasu Windows,Android,package com.streamentry.kuromasuwindows,1.0.0,3,product
 Loop Lantern,iOS,Apple ID 6840299895,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Loop Lantern,Android,package com.streamentry.looplantern,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Monsoon Arcology,iOS,Apple ID 6840933359,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
-Monsoon Arcology,Android,package com.streamentry.monsoonarcology,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Monsoon Arcology,Android,package com.streamentry.monsoonarcology,1.0.1,5,production:draft,n/a,Owner: app content declarations then Send for review,2026-12-02
 Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
@@ -38,7 +38,7 @@ Odd Bloom,Android,package com.streamentry.oddbloom,1.0.0,none,APP_NOT_CREATED,n/
 One Path: Graph Puzzles,iOS,Apple ID 6840300553,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 One Path: Graph Puzzles,Android,package com.streamentry.onepath,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Orbit Decay: Merge Lab,iOS,Apple ID 6840933243,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
-Orbit Decay: Merge Lab,Android,package com.streamentry.orbitdecay,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Orbit Decay: Merge Lab,Android,package com.streamentry.orbitdecay,1.0.1,5,production:draft,n/a,Owner: app content declarations then Send for review,2026-12-02
 Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Pipe Garden: Flow Tiles,Android,package com.streamentry.pipegarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Quiet Camp,iOS,Apple ID 6840300702,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
@@ -58,7 +58,7 @@ Sliding Tiles: Quiet Slide,Android,package com.streamentry.slidingtiles,1.0.0,no
 Star Atlas: Star Placement,iOS,Apple ID 6840301027,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Star Atlas: Star Placement,Android,package com.streamentry.staratlas,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Stomplands,iOS,Apple ID 6840933609,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
-Stomplands,Android,package com.streamentry.stomplands,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-30
+Stomplands,Android,package com.streamentry.stomplands,1.0.1,5,production:draft,n/a,Owner: app content declarations then Send for review,2026-12-02
 Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29

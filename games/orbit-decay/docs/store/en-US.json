@@ -17,8 +17,8 @@
     "title": "Orbit Decay: Merge Lab",
     "short_description": "Turn orbital rings and merge pieces around a planet.",
     "full_description": "Orbit Decay is a calm merge puzzle played around a planet. Three rings of eight sectors turn at different speeds. Turn the rings, then thrust pieces outward or inward along their sector. Equal tiers that meet merge into the next tier.\n\nFast high-tier pieces can collide and shatter into debris that drifts around the planet. Debris destroys the smallest pieces, and a laser broom can clear the debris in one ring.\n\nEvery move adds a new launch. The orbit locks only when the board is full, no thrust can change it, and turning the rings cannot open a merge with the fuel left. A turn on a full board burns one fuel; each merge gives one back. Undo is unlimited, and Restart asks first. Nothing is timed. Every piece shows its shape and its number, and text size can be set to 100, 125 or 150 percent.\n\nPlays offline. Progress saves on this device. No ads, no account, no data collection.",
-    "support_url": null,
-    "privacy_policy_url": null,
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/orbit-decay/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
