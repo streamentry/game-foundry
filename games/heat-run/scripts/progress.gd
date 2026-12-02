@@ -6,15 +6,20 @@ const Catalog = preload("res://scripts/catalog.gd")
 
 const VERSION: int = 1
 const FILE_PATH: String = "user://heat-run_v1.json"
+## Copy of a save that could not be read, kept so nothing is lost silently.
+const UNREADABLE_PATH: String = "user://heat-run_v1.unreadable.json"
 const MAX_BEST: int = 1000000000
+## First-run coach steps 0..2 still teach; COACH_DONE means the coach is finished.
+const COACH_DONE: int = 3
 
 
 static func fresh(seed_value: int) -> Dictionary:
-	return {"version": VERSION, "best": 0, "reduce_motion": false, "text_scale": 1.0,
-		"game": Rules.new_game(seed_value, {})}
+	return {"version": VERSION, "best": 0, "best_tier": 0, "reduce_motion": false, "text_scale": 1.0,
+		"coach_step": 0, "game": Rules.new_game(seed_value, {})}
 
 
 ## Returns the parsed save, or {} when the raw value is not a valid save.
+## Keys it does not know, such as "recovered", are dropped.
 static func parse(raw: Variant) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return {}
@@ -28,8 +33,35 @@ static func parse(raw: Variant) -> Dictionary:
 	var game: Dictionary = Rules.normalize(data.get("game", null))
 	if game.is_empty() or int(game["score"]) > int(data["best"]):
 		return {}
-	return {"version": VERSION, "best": int(data["best"]),
-		"reduce_motion": bool(data["reduce_motion"]), "text_scale": _text_scale_of(data), "game": game}
+	var coach: int = _coach_step_of(data, game)
+	if coach < 0:
+		return {}
+	var tier: int = _best_tier_of(data, game)
+	if tier < 0:
+		return {}
+	return {"version": VERSION, "best": int(data["best"]), "best_tier": tier,
+		"reduce_motion": bool(data["reduce_motion"]), "text_scale": _text_scale_of(data),
+		"coach_step": coach, "game": game}
+
+
+## Highest crime tier ever reached in a run. Saves from before the key default to
+## the board's current highest tier. Returns -1 for an invalid value.
+static func _best_tier_of(data: Dictionary, game: Dictionary) -> int:
+	if not data.has("best_tier"):
+		return Rules.max_tier(game["cells"])
+	if not Rules.whole_in(data["best_tier"], 0, Rules.MAX_TIER):
+		return -1
+	return int(data["best_tier"])
+
+
+## Saves from before the first-run coach have no key: a run that already has
+## moves is past the coach, an empty run starts it. Returns -1 for an invalid value.
+static func _coach_step_of(data: Dictionary, game: Dictionary) -> int:
+	if not data.has("coach_step"):
+		return COACH_DONE if int(game["moves"]) > 0 else 0
+	if not Rules.whole_in(data["coach_step"], 0, COACH_DONE):
+		return -1
+	return int(data["coach_step"])
 
 
 ## Saves from before the text size setting have no key: they get 100%.
@@ -47,27 +79,51 @@ static func validated(raw: Variant, seed_value: int) -> Dictionary:
 	return parsed if not parsed.is_empty() else fresh(seed_value)
 
 
+## A missing file is a first run. A file that exists but cannot be read, parsed
+## or validated is copied aside and a fresh run is returned with "recovered" set.
 static func load_saved(seed_value: int) -> Dictionary:
 	if not FileAccess.file_exists(FILE_PATH):
 		return fresh(seed_value)
 	var file: FileAccess = FileAccess.open(FILE_PATH, FileAccess.READ)
 	if file == null:
-		return fresh(seed_value)
+		return _recovered(seed_value)
+	var text: String = file.get_as_text()
+	file.close()
 	var parser: JSON = JSON.new()
-	if parser.parse(file.get_as_text()) != OK:
-		return fresh(seed_value)
-	return validated(parser.data, seed_value)
+	var parsed: Dictionary = {}
+	if parser.parse(text) == OK:
+		parsed = parse(parser.data)
+	if parsed.is_empty():
+		_keep_unreadable_copy(text)
+		return _recovered(seed_value)
+	return parsed
+
+
+static func _recovered(seed_value: int) -> Dictionary:
+	var run: Dictionary = fresh(seed_value)
+	run["recovered"] = true
+	return run
+
+
+static func _keep_unreadable_copy(text: String) -> void:
+	var file: FileAccess = FileAccess.open(UNREADABLE_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(text)
+	file.close()
 
 
 ## Writes to a temp file, then renames over the save. Refuses invalid data.
 static func save(data: Dictionary) -> bool:
 	if parse(data).is_empty():
 		return false
+	var out: Dictionary = data.duplicate(true)
+	out.erase("recovered")
 	var temp: String = FILE_PATH + ".tmp"
 	var file: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(data))
+	file.store_string(JSON.stringify(out))
 	file.close()
 	var from_path: String = ProjectSettings.globalize_path(temp)
 	var to_path: String = ProjectSettings.globalize_path(FILE_PATH)
@@ -80,6 +136,6 @@ static func save(data: Dictionary) -> bool:
 
 
 static func delete_saved() -> void:
-	for suffix in ["", ".tmp"]:
-		if FileAccess.file_exists(FILE_PATH + suffix):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_PATH + suffix))
+	for path in [FILE_PATH, FILE_PATH + ".tmp", UNREADABLE_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

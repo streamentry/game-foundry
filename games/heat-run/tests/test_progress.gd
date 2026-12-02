@@ -100,6 +100,44 @@ func _initialize() -> void:
 	expect(absf(float(Progress.load_saved(42)["text_scale"]) - 1.0) < 0.001, "a text size that is not a number resets to 100%")
 	data.erase("text_scale")
 
+	# First-run coach: a new run starts at step 0, old saves infer it, the step round-trips.
+	expect(int(Progress.fresh(3)["coach_step"]) == 0, "a fresh run starts the coach at step 0")
+	Progress.delete_saved()
+	var old_empty: Dictionary = {"version": 1, "best": 0, "reduce_motion": false, "game": Rules.new_game(7, {})}
+	expect(Progress.save(old_empty), "an old save with no coach key and no moves writes")
+	expect(int(Progress.load_saved(7)["coach_step"]) == 0, "an old save with no moves loads at coach step 0")
+	var old_moved: Dictionary = {"version": 1, "best": int(game["score"]), "reduce_motion": false, "game": game}
+	expect(Progress.save(old_moved), "an old save of a run with moves writes")
+	expect(int(Progress.load_saved(42)["coach_step"]) == 3, "an old save with moves loads at coach step 3")
+	var coached: Dictionary = {"version": 1, "best": int(game["score"]), "reduce_motion": false, "coach_step": 2, "game": game}
+	expect(Progress.save(coached), "a save with coach step 2 writes")
+	expect(int(Progress.load_saved(42)["coach_step"]) == 2, "coach step 2 survives a reload")
+	for bad in [5, 1.5, "x", -1]:
+		var invalid: Dictionary = coached.duplicate(true)
+		invalid["coach_step"] = bad
+		expect(Progress.parse(invalid).is_empty(), "coach step %s is rejected" % str(bad))
+
+	# Unreadable saves: garbage or tampered files are kept aside and reported; a missing file is not.
+	Progress.delete_saved()
+	expect(not Progress.load_saved(42).has("recovered"), "a missing save is a first run, not a recovery")
+	write_raw("this is not json {{{")
+	var broken: Dictionary = Progress.load_saved(42)
+	expect(bool(broken.get("recovered", false)), "a save that cannot be parsed is reported as recovered")
+	expect(int(broken["game"]["moves"]) == 0 and int(broken["best"]) == 0, "a recovered run is fresh")
+	expect(FileAccess.file_exists(Progress.UNREADABLE_PATH), "the unreadable save is copied aside")
+	expect(FileAccess.get_file_as_string(Progress.UNREADABLE_PATH) == "this is not json {{{", "the copy keeps the raw text")
+	Progress.save(coached)
+	write_raw(tampered(func(d: Dictionary) -> void: d["best"] = "lots"))
+	expect(bool(Progress.load_saved(42).get("recovered", false)), "a save that fails validation is reported as recovered")
+	var flagged: Dictionary = coached.duplicate(true)
+	flagged["recovered"] = true
+	expect(Progress.save(flagged), "a dict with recovered set still saves")
+	expect(not FileAccess.get_file_as_string(Progress.FILE_PATH).contains("recovered"), "the recovered flag is not written to the file")
+	var reloaded: Dictionary = Progress.load_saved(42)
+	expect(int(reloaded["coach_step"]) == 2 and not reloaded.has("recovered"), "a save made with recovered set reloads cleanly")
+	Progress.delete_saved()
+	expect(not FileAccess.file_exists(Progress.UNREADABLE_PATH), "delete_saved removes the unreadable copy")
+
 	Progress.delete_saved()
 	expect(not FileAccess.file_exists(Progress.FILE_PATH), "cleanup removes the save")
 	print("Progress: %d checks, %d failures" % [checks, failures])

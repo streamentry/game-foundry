@@ -12,6 +12,17 @@ const QA_SEED: int = 20261129
 const AUTOPLAY_STEP_SECONDS: float = 0.3
 const AUTOPLAY_SWIPE_PX: float = 140.0
 const AUTOPLAY_DRAG_STEPS: int = 6
+## A new best job at this tier or above is celebrated ("New job").
+const CELEBRATE_TIER: int = 3
+
+## First-run coach lines, shown in brass while the coach step is below Progress.COACH_DONE.
+const COACH_LINES: Array = [
+	"Swipe the board or tap an arrow to slide every job.",
+	"Two equal jobs merge into the next one up. Make a merge.",
+	"Big jobs raise Heat. At 5 Heat a Patrol rolls in and moves against your swipe.",
+]
+## Shown once on the first screen after a save could not be read.
+const RECOVERED_LINE: String = "Your saved run could not be read, so a new run has started."
 
 var data: Dictionary = {}
 var game: Dictionary = {}
@@ -22,6 +33,10 @@ var heat_label: Label
 var heat_pips: Array = []
 var best_label: Label
 var status_label: Label
+var hint_button: Button
+## Arrow outlined by the last hint, and the stylebox it replaced.
+var hinted_dir: String = ""
+var _hint_original: StyleBox = null
 var undo_button: Button
 var reduce_check: CheckButton
 var text_buttons: Dictionary = {}
@@ -39,10 +54,14 @@ var _qa_session: bool = false
 
 func _ready() -> void:
 	data = Progress.load_saved(_new_seed())
+	var recovered: bool = bool(data.get("recovered", false))
+	data.erase("recovered")
 	game = data["game"]
 	text_scale = float(data["text_scale"])
 	_build_ui()
 	_refresh(false)
+	if recovered:
+		_show_status(RECOVERED_LINE, Catalog.INK)
 	_start_debug_autoplay()
 
 
@@ -53,24 +72,64 @@ func apply_direction(dir: String) -> bool:
 	var next: Dictionary = Rules.apply_move(game, {"dir": dir})
 	if not Rules.changed(game, next):
 		board.nudge()
-		status_label.text = "Nothing can slide %s. Try another way." % dir
+		_show_status("Nothing can slide %s. Try another way." % dir, Catalog.INK)
 		return false
+	var score_before: int = int(game["score"])
 	game = next
+	_clear_hint()
+	_advance_coach(score_before)
+	var job_line: String = _record_job()
 	_commit()
 	_refresh(true)
+	if job_line != "" and coach_step() >= Progress.COACH_DONE:
+		_show_status("%s %s" % [str(game["note"]), job_line], Catalog.INK)
 	return true
+
+
+## Raises the saved best job when the board now holds a higher tier. A new best
+## at CELEBRATE_TIER or above shows the ribbon and returns the status sentence.
+## Only moves call this: undo, restart and QA resets never celebrate.
+func _record_job() -> String:
+	var top: int = Rules.max_tier(game["cells"])
+	if top <= int(data["best_tier"]):
+		return ""
+	data["best_tier"] = top
+	if top < CELEBRATE_TIER:
+		return ""
+	var job_name: String = Catalog.name_of(top)
+	board.celebrate("New job: %s" % job_name)
+	return "New job: %s." % job_name
+
+
+## First-run coach step: 0 to 2 still teaching, Progress.COACH_DONE when finished.
+func coach_step() -> int:
+	return int(data["coach_step"])
+
+
+## Moves the coach on after a real move. One move advances it at most one step.
+## Nothing moves it back: undo leaves the step alone.
+func _advance_coach(score_before: int) -> void:
+	var step: int = coach_step()
+	if step == 0:
+		data["coach_step"] = 1
+	elif step == 1 and int(game["score"]) > score_before:
+		data["coach_step"] = 2
+	elif step == 2:
+		data["coach_step"] = Progress.COACH_DONE
 
 
 func undo_last() -> void:
 	if (game["history"] as Array).is_empty():
 		return
 	game = Rules.undo(game)
+	_clear_hint()
 	_commit()
 	_refresh(false)
 
 
 func restart_run() -> void:
 	game = Rules.new_game(_new_seed(), {})
+	_clear_hint()
 	_shown = []
 	_commit()
 	_refresh(false)
@@ -82,7 +141,12 @@ func qa_reset(seed_value: int) -> void:
 	_qa_session = true
 	how_root.visible = false
 	confirm.hide()
+	## QA captures look like normal play, so the coach is finished in memory only.
+	data["coach_step"] = Progress.COACH_DONE
+	## The top tier as the best means no QA move can set a new record, so no ribbon.
+	data["best_tier"] = Rules.MAX_TIER
 	game = Rules.new_game(seed_value, {})
+	_clear_hint()
 	_shown = []
 	_refresh(false)
 
@@ -153,6 +217,40 @@ func _changing_direction() -> String:
 	return ""
 
 
+## Hint button: names the safest slide and outlines its arrow. Returns that
+## direction, or "" when an overlay is open. Never changes the run or the save.
+func show_hint() -> String:
+	if _overlay_open():
+		return ""
+	var suggestion: Dictionary = Rules.suggest_move(game)
+	var dir: String = str(suggestion["dir"])
+	if dir == "":
+		_show_status("No slide can move a tile.", Catalog.INK)
+		return ""
+	_clear_hint()
+	_show_status(str(suggestion["reason"]), Catalog.INK)
+	_outline_arrow(dir)
+	hinted_dir = dir
+	return dir
+
+
+func _outline_arrow(dir: String) -> void:
+	var arrow: Button = pad[dir]
+	_hint_original = arrow.get_theme_stylebox("normal")
+	var outlined: StyleBoxFlat = (_hint_original as StyleBoxFlat).duplicate() as StyleBoxFlat
+	outlined.border_color = Catalog.BRASS
+	outlined.set_border_width_all(3)
+	arrow.add_theme_stylebox_override("normal", outlined)
+
+
+## Puts back the outlined arrow's own stylebox. Safe when nothing is outlined.
+func _clear_hint() -> void:
+	if hinted_dir != "" and _hint_original != null and pad.has(hinted_dir):
+		(pad[hinted_dir] as Button).add_theme_stylebox_override("normal", _hint_original)
+	hinted_dir = ""
+	_hint_original = null
+
+
 func _commit() -> void:
 	data["game"] = game
 	data["best"] = maxi(int(data["best"]), int(game["score"]))
@@ -163,6 +261,12 @@ func _commit() -> void:
 ## Writes the save unless this is a QA session.
 func _persist() -> bool:
 	return true if _qa_session else Progress.save(data)
+
+
+## Sets the status line text and colour together. Brass marks the coach lines.
+func _show_status(text_value: String, color: Color) -> void:
+	status_label.text = text_value
+	status_label.add_theme_color_override("font_color", color)
 
 
 func _px(base: int) -> int:
@@ -182,13 +286,28 @@ func _refresh(animate: bool) -> void:
 	board.reduce_motion = motion_on
 	board.render(cells, _shown, animate and not motion_on)
 	_shown = cells.duplicate()
-	status_label.text = str(game["note"])
+	var step: int = coach_step()
+	if step < Progress.COACH_DONE:
+		_show_status(COACH_LINES[step], Catalog.BRASS)
+	else:
+		_show_status(str(game["note"]), Catalog.INK)
 	undo_button.disabled = (game["history"] as Array).is_empty()
 	reduce_check.set_pressed_no_signal(motion_on)
 	for value in text_buttons:
 		(text_buttons[value] as Button).set_pressed_no_signal(absf(float(value) - text_scale) < 0.001)
-	over_label.text = "No slide can move a tile.\nScore %d. Best %d." % [int(game["score"]), int(data["best"])]
+	over_label.text = _over_text()
 	over_root.visible = bool(game["over"])
+
+
+## Run-over card text. The job lines appear only once a job exists.
+func _over_text() -> String:
+	var text_value: String = "No slide can move a tile.\nScore %d. Best %d." % [int(game["score"]), int(data["best"])]
+	var top: int = Rules.max_tier(game["cells"])
+	if top >= 1:
+		text_value += "\nBiggest job on the board: %s." % Catalog.name_of(top)
+	if int(data["best_tier"]) >= 1:
+		text_value += "\nBest job ever: %s." % Catalog.name_of(int(data["best_tier"]))
+	return text_value
 
 
 func _toggle_motion(on: bool) -> void:
@@ -203,6 +322,8 @@ func _rebuild_ui() -> void:
 		child.queue_free()
 	heat_pips = []
 	pad = {}
+	hinted_dir = ""
+	_hint_original = null
 	text_buttons = {}
 	_build_ui()
 	_refresh(false)
@@ -235,7 +356,17 @@ func _build_ui() -> void:
 	column.add_child(board)
 	status_label = _label("", _px(16), Catalog.INK)
 	status_label.custom_minimum_size = Vector2(0, 44.0 * text_scale)
-	column.add_child(status_label)
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var status_row: HBoxContainer = HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 8)
+	status_row.add_child(status_label)
+	hint_button = _button("Hint", show_hint)
+	hint_button.custom_minimum_size = Vector2(72, 48 * text_scale)
+	hint_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	hint_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hint_button.accessibility_name = "Suggest a move"
+	status_row.add_child(hint_button)
+	column.add_child(status_row)
 	column.add_child(_controls_row())
 	column.add_child(_text_size_row())
 	column.add_child(_footer_row())

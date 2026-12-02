@@ -12,11 +12,20 @@ const SWIPE_MIN: float = 40.0
 ## Width a tile name may use. A name shrinks only when one of its words would
 ## break mid-word, and never below the 16 px base size.
 const NAME_WIDTH: float = 82.0
+const RIBBON_FADE_IN: float = 0.18
+const RIBBON_HOLD: float = 0.9
+const RIBBON_FADE_OUT: float = 0.3
 
 var reduce_motion: bool = false
 var text_scale: float = 1.0
 ## Touch and drag events the board has consumed (tests read this).
 var touch_events_seen: int = 0
+## Times the job ribbon was shown (tests read this).
+var ribbon_shows: int = 0
+## Brass ribbon for celebrate(); built on first use, nulls until then.
+var ribbon: PanelContainer = null
+var ribbon_label: Label = null
+var _ribbon_tween: Tween = null
 var _tiles: Array = []
 var _labels: Array = []
 var _styles: Dictionary = {}
@@ -106,6 +115,63 @@ func nudge() -> void:
 	modulate = Color(1.0, 0.82, 0.7)
 	var tw: Tween = create_tween()
 	tw.tween_property(self, "modulate", Color.WHITE, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Shows a brass ribbon over the board: fade in, hold, fade out. Skipped under
+## reduce motion, where the status line carries the same words.
+func celebrate(text_value: String) -> void:
+	if reduce_motion:
+		return
+	_ensure_ribbon()
+	ribbon_label.text = text_value
+	if _ribbon_tween != null and _ribbon_tween.is_valid():
+		_ribbon_tween.kill()
+	ribbon.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	ribbon.visible = true
+	ribbon_shows += 1
+	_ribbon_tween = create_tween()
+	_ribbon_tween.tween_property(ribbon, "modulate:a", 1.0, RIBBON_FADE_IN)
+	_ribbon_tween.tween_interval(RIBBON_HOLD)
+	_ribbon_tween.tween_property(ribbon, "modulate:a", 0.0, RIBBON_FADE_OUT)
+	_ribbon_tween.tween_callback(_hide_ribbon)
+
+
+func ribbon_visible() -> bool:
+	return ribbon != null and ribbon.visible
+
+
+## The ribbon sits in a pass-through overlay added after the grid, so it never
+## takes part in the grid's layout and never blocks a swipe.
+func _ensure_ribbon() -> void:
+	if ribbon != null:
+		return
+	var shape: StyleBoxFlat = StyleBoxFlat.new()
+	shape.bg_color = Catalog.BRASS
+	shape.set_corner_radius_all(10)
+	shape.content_margin_left = 12.0
+	shape.content_margin_right = 12.0
+	shape.content_margin_top = 8.0
+	shape.content_margin_bottom = 8.0
+	ribbon_label = Label.new()
+	ribbon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ribbon_label.add_theme_font_size_override("font_size", Catalog.px(18, text_scale))
+	ribbon_label.add_theme_color_override("font_color", Catalog.TILE_INK)
+	ribbon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon = PanelContainer.new()
+	ribbon.add_theme_stylebox_override("panel", shape)
+	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.add_child(ribbon_label)
+	ribbon.visible = false
+	var overlay: CenterContainer = CenterContainer.new()
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(ribbon)
+	add_child(overlay)
+
+
+func _hide_ribbon() -> void:
+	ribbon.visible = false
+	ribbon.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	_ribbon_tween = null
 
 
 ## Maps a drag vector to a direction, or "" when it is too short.

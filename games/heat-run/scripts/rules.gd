@@ -81,11 +81,76 @@ static func changed(before: Dictionary, after: Dictionary) -> bool:
 	return int(before["moves"]) != int(after["moves"])
 
 
+## Highest crime tier (1..MAX_TIER) on the board, or 0 when none is on it.
+## Pure: the input array is never changed.
+static func max_tier(cells: Array) -> int:
+	var top: int = 0
+	for v in cells:
+		if Catalog.is_tier(int(v)):
+			top = maxi(top, int(v))
+	return top
+
+
 static func has_legal_move(cells: Array) -> bool:
 	for dir in DIRS:
 		if bool(slide_board(cells, str(dir))["changed"]):
 			return true
 	return false
+
+
+## The slide that busts the fewest jobs to a Patrol. Ties go to the higher
+## slide score, then to more empty cells; DIRS order breaks what is left.
+## Returns {"dir", "reason"}, or empty strings when no slide changes the board.
+## Pure and deterministic: no rng, no spawn, and the input is never changed.
+static func suggest_move(state: Dictionary) -> Dictionary:
+	var none: Dictionary = {"dir": "", "reason": ""}
+	if bool(state.get("over", true)):
+		return none
+	var best: Dictionary = {}
+	for dir in DIRS:
+		var slid: Dictionary = slide_board(state["cells"], str(dir))
+		if not bool(slid["changed"]):
+			continue
+		var patrol: Dictionary = patrol_step(slid["cells"], str(dir))
+		var candidate: Dictionary = {
+			"dir": str(dir),
+			"slid": slid,
+			"busts": int(patrol["busts"]),
+			"score": int(slid["score"]),
+			"empty": _empty_indices(patrol["cells"]).size(),
+			"patrols": (state["cells"] as Array).has(Catalog.PATROL),
+		}
+		if best.is_empty() or _suggests_before(candidate, best):
+			best = candidate
+	if best.is_empty():
+		return none
+	return {"dir": str(best["dir"]), "reason": _suggest_reason(best)}
+
+
+static func _suggests_before(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["busts"]) != int(b["busts"]):
+		return int(a["busts"]) < int(b["busts"])
+	if int(a["score"]) != int(b["score"]):
+		return int(a["score"]) > int(b["score"])
+	return int(a["empty"]) > int(b["empty"])
+
+
+static func _suggest_reason(c: Dictionary) -> String:
+	var slid: Dictionary = c["slid"]
+	var dir: String = str(c["dir"])
+	var merges: int = int(slid["merges"])
+	var busts: int = int(c["busts"])
+	if int(slid["patrol_clears"]) > 0 or int(slid["getaways"]) > 0:
+		return "Slide %s: it takes a Patrol off the board." % dir
+	if merges > 0 and busts == 0:
+		return "Slide %s: merges %d job(s) and no job is busted." % [dir, merges]
+	if merges > 0:
+		return "Slide %s: merges %d job(s)." % [dir, merges]
+	if busts == 0 and not (c["patrols"] as bool):
+		return "Slide %s: it leaves the most room." % dir
+	if busts == 0:
+		return "Slide %s: no Patrol reaches a job." % dir
+	return "Slide %s: it loses the fewest jobs." % dir
 
 
 ## Slide phase only: compaction, merges, Getaway Car and Crew resolution.
