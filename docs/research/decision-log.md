@@ -1591,3 +1591,17 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 ## 2026-12-02 — Phrasebridge, two-ended compound word chains
 
 **Decision:** bounded research playtest at founder request. See [opportunity evidence, original mechanics, and gate](phrasebridge-opportunity-2026-12-02.md). Tribom's current app-profile acquisition and reviews show category activity and friction, not low organic competition. 21 finite fixtures, copyable unsolved challenges, offline play, original design. Editorial-graph enumeration passed; Godot runtime, device, player and ASO validation remain unknown. No standalone release or reprioritization of existing games without evidence. Cheapest next test: 15 target players, actual shares and recipient replies, US storefront audit; stop if no wedge or fewer than two voluntary shares.
+
+## 2026-12-02 — Store backlog: mindful ten on both stores, Play backlog for the puzzle apps
+
+**Decision (founder, 2026-12-02):** list the ten mindful-mechanics games (Dust & Gold, The Second Arrow, Pneuma, Note & Dissolve, Empty Boat, The Gateless Gate, Ripples, Stillness Detective, Slowstep, The Difficult Guest) on the App Store and Google Play, and create the puzzle apps that are still missing on Google Play. The merge-grid set stays at its three live titles because of the Apple 4.3 risk. Unlike the eight evergreen titles above, these 29 apps **release on approval**: Apple AFTER_APPROVAL, and Play managed publishing off.
+
+- **Declarations:** the owner confirmed the same answers for these 29 apps only.
+  - Apple: 4+, no third-party content, "Data Not Collected", free, 176 territories.
+  - Play: content rating all No, 18+ audience, Data safety none collected or shared, no ads, no sign-in, no government, financial or health features, trader Yes with https://cjs.vn/terms/, category Puzzle, 178 countries.
+- **Google Play (2026-12-02):** Numberlink Paths and Nurikabe Bay were created, declared and sent for review (1.0.1 (8)). Play's weekly new-app limit stopped further creation after these two. 26 apps remain to create: 17 puzzle titles and the mindful ten.
+- **Mindful ten:** iOS bundle IDs and App Store profiles registered, and signed IPA and AAB 1.0.1 (8) built for all ten.
+  - `provision.py` now strips symbols such as `&` that Apple refuses in portal names.
+  - App Store Connect records are created in the web console, which needs the owner's sign-in.
+- **Not evidence of:** demand, age fit, installs or retention.
+- **Stop / next:** on rejection, fix the cited issue before resubmitting. Create the remaining Play apps as the weekly limit allows.
