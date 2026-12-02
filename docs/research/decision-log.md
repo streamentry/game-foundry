@@ -1587,3 +1587,7 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 - **Google Play (read back 2026-12-02):** all eight "Changes in review", managed publishing on. Content rating all No (ESRB Everyone), target audience 18+, Data safety none collected or shared, no ads, no sign-in, no government/financial/health features, all 178 countries, categories Word (Fill-In, Codeword, Acrostic), Board (Farkle), Card (Cribbage, Pinochle, Hanafuda), Puzzle (Logic Mystery).
 - **Not evidence of:** demand, age fit, installs or retention. Review outcome unknown; native device checks with adults 40+ still outstanding.
 - **Stop / next:** on any rejection, fix the cited issue before resubmitting; on approval, release only by owner decision, one title at a time against the 1K-installs / predeclared Day-7 gate.
+
+## 2026-12-02 — Phrasebridge, two-ended compound word chains
+
+**Decision:** bounded research playtest at founder request. See [opportunity evidence, original mechanics, and gate](phrasebridge-opportunity-2026-12-02.md). Tribom's current app-profile acquisition and reviews show category activity and friction, not low organic competition. 21 finite fixtures, copyable unsolved challenges, offline play, original design. Editorial-graph enumeration passed; Godot runtime, device, player and ASO validation remain unknown. No standalone release or reprioritization of existing games without evidence. Cheapest next test: 15 target players, actual shares and recipient replies, US storefront audit; stop if no wedge or fewer than two voluntary shares.

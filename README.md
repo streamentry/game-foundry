@@ -2,6 +2,10 @@
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
+## Research playtest — Phrasebridge (2026-12-02)
+
+[Phrasebridge: Word Chain](games/phrasebridge/) is a two-ended compound-word challenge: place three tiles to create four familiar expressions, then copy a spoiler-free playable challenge into any chat. 21 finite editorial-graph fixtures; demand, ASO, natural-language uniqueness, Godot runtime and age fit unverified. [Evidence and stop gates](docs/research/phrasebridge-opportunity-2026-12-02.md). No change to existing production priorities or release approval.
+
 ## Strategic reference library
 
 [PlaySimple](docs/research/playsimple-case-study.md) is our primary business-model case. [Bluetile / BestPlay](docs/research/bluetile-bestplay-case-study.md) and [Mattel163](docs/research/mattel163-case-study.md) are complementary 2026 benchmarks for AI-enabled operations, distribution, familiar evergreen play and IP. See the [study map](docs/research/evergreen-studio-benchmarks-2026-12-01.md) and [valuation framework](docs/research/game-studio-mau-valuation-2026-12-01.md) for evidence, assumptions, player-validation gates and acquisition-ready economics. These are study references, not production approvals or valuation promises.
