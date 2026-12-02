@@ -15,6 +15,7 @@ away, sitting, putting something down, shutting a lid, waiting, or stepping back
 - Open lid and Shut lid appear beside the status line only in rooms with a chest. Stand beside the chest first.
 - A press the room refuses says why, and the figure does not move.
 - Rooms unlock in order. Menu lists every room you have reached, lets you change pace, text size and motion, and restarts the room (it asks you to confirm).
+- UNDO LAST MOVE takes back your last accepted move (not after a pass, and not past a hint you were shown).
 - HINT appears after four refused presses, or after 40 moves with nothing changing. There are two nudges per room.
 - The ring at the top of the screen fills while you are still in a stillness room. A move starts it over.
 - Nothing is timed against you. Your progress and the room you are in are saved on the device.
@@ -81,6 +82,7 @@ timeout 300 $G --headless --path . --script res://tests/test_contrast.gd
 timeout 300 $G --headless --path . --script res://tests/test_layout.gd
 timeout 300 $G --headless --path . --script res://tests/test_layout_play.gd
 timeout 300 $G --headless --path . --script res://tests/test_fold.gd
+for t in undo gate_light reflection board_description journey scene_journey; do timeout 300 $G --headless --path . --script res://tests/test_$t.gd; done
 # screenshots (needs a GPU, not headless; about 2 minutes)
 timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/capture_screens.gd -- "$PWD/docs/screenshots"
 ```
@@ -110,7 +112,7 @@ two presses. These are review captures, not store screenshots.
 - **Demand and the 40+ fit:** no keyword data, no competitor table, no playtest with adults 40+ in 40–49, 50–64 or 65+ (`docs/playtest.md` has the script and a blank results table: "not run").
 - **Devices:** no physical iPhone or Android phone, and no iOS Simulator run (the Godot 4.7.2 simulator library is x86_64-only here). Cold-start time, notch placement, VoiceOver and TalkBack are untested.
 - **Benefit:** the game makes no claim about mood, health, memory or thinking ability.
-- **Not built:** sound and haptics, an undo, a solve animation, translations, a daily set, a level generator, store icon and screenshots, and a web export that has been run in a browser. `export_presets.cfg` holds only the Web Playtest preset.
+- **Not built:** sound and haptics, translations, a daily set, a level generator, store icon and screenshots, and a web export that has been run in a browser. `export_presets.cfg` holds only the Web Playtest preset.
 - **Store:** `docs/store/en-US.json` and `STORE.md` are drafts, not release approved. The English review is not done, and the account owner has not confirmed the privacy declaration or the rating.
 - **Content scale:** 24 hand-authored rooms are a prototype, not a launch catalogue.
 

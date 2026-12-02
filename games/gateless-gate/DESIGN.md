@@ -63,16 +63,39 @@ Rooms combine kinds (for example the Turning Key needs SIT and PUT DOWN). `tests
   Each room has two nudges; the second is plainer. No timer starts the hint.
 - Pace: standard waits 6 s of stillness; gentle waits 4 s. Gentle is never stricter than standard (tested).
 - The ring fills while the room is idle and empties on any accepted press. A refused press does not reset it, so a stray tap does not undo progress.
+- UNDO LAST MOVE (under HINT) takes back the most recent accepted press and the idle time after it by replaying the
+  room's log without them (`RunLog.undo_plan`). It is unavailable before any accepted press, after a pass, and when a
+  nudge was shown after that press (a shown nudge is never taken back). `tests/test_undo.gd` fuzzes 1,000 rooms.
+
+## After a pass
+
+- The status line names what the player did, one sentence per koan kind (`Copy.reflection`), for example
+  "You walked away, and the gate opened." These sentences appear only after a pass, never in How to play, riddles,
+  tips or nudges (`tests/test_reflection.gd`).
+- Milestones at 8, 16 and 24 rooms passed add one plain line (`Copy.MILESTONE_LINES`), computed from the change in
+  passed rooms, so a replayed room adds none and the save format is unchanged (`tests/test_journey.gd`).
+- The Menu heading reads "ROOMS — 7 OF 24 PASSED" and passed rooms end with "— passed".
 
 ## Motion
 
 - Reduce motion (Menu) turns off the figure's easing. The rules outcome is identical either way (tested).
 - Nothing animates decoratively: no pulses, shakes or bursts.
+- One feedback tier above the figure's slide: on a pass, gold light (`GATE_OPEN` at 25%) spreads once from the exit
+  square by square, by distance, over 1.5 s, and stays as a still wash while the room is passed. It only ever grows
+  (no flash, no repeat). Reduce motion shows the final wash at once; a resumed passed room shows it without the wave
+  (`tests/test_gate_light.gd`).
 
 ## Accessibility notes
 
 - Shape and text carry every state. Colour is a second cue.
-- The board, ring and every button have accessible names. The board's name gives the figure and exit positions and whether the way is open.
+- The board, ring and every button have accessible names. The board's name (`Copy.board_description`, at most 300
+  characters) gives the figure and exit positions, whether the way is open and why not, what the figure holds, and
+  the staff, key, pad, guardian, chest lid, glass wall, crowd and turning floor where present.
+
+## Events (none collected)
+
+No analytics by design. If store analytics ever need a mapping, the moments are: first launch, room start, room
+pass, hint shown, undo, restart. Nothing in the build records or sends them.
 - Settings are one tap from the game screen (Menu): pace, text size, reduce motion.
 - Still to verify: contrast of the rendered screens against the palette; VoiceOver and TalkBack; behaviour with adults 40+ (see `docs/playtest.md`).
 
