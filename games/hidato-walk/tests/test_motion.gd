@@ -17,7 +17,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _clean_files() -> void:
-    for path in [Progress.FILE_PATH, SETTINGS_PATH]:
+    for path in [Progress.FILE_PATH, Progress.BACKUP_PATH, SETTINGS_PATH]:
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
