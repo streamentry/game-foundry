@@ -15,6 +15,16 @@ const RELEASE_RECOVERY := 2.0
 const RULE_MANUAL := 0
 const RULE_ZONES := 1
 const RULE_AUTO := 2
+const RULE_ROUTES := 3
+# D: four finite, visibly marked community destinations. Min = people needed;
+# cap = maximum group that can be received in a single successful visit.
+const ROUTE_RADIUS := 75.0
+const ROUTE_POINTS: Array[Vector2] = [Vector2(170, 430), Vector2(550, 410), Vector2(170, 880), Vector2(550, 910)]
+const ROUTE_MIN: Array[int] = [4, 10, 16, 24]
+const ROUTE_CAP: Array[int] = [10, 20, 32, 48]
+const HAZARD_BASE: Array[Vector2] = [Vector2(430, 510), Vector2(465, 790), Vector2(300, 900)]
+const HAZARD_RADIUS: Array[float] = [92.0, 100.0, 80.0]
+const HAZARD_GAIN: Array[float] = [4.0, 6.0, 3.0]
 const ZONE_RADIUS := 170.0
 const AUTO_START_PRESSURE := 45.0
 const AUTO_INTERVAL := 0.45
@@ -51,6 +61,12 @@ var peels := 0
 var auto_episode := false
 # People still following when the walk ended; they are freed then (D004).
 var freed_at_end := 0
+var site_delivered := PackedInt32Array([0, 0, 0, 0])
+var route_hazards := PackedVector2Array()
+var delivered := 0
+var last_site := -1
+var peak_followers := 0
+var hazard_seconds := 0.0
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()
@@ -77,6 +93,17 @@ func reset(seed_value: int = 42) -> void:
 	elapsed = 0.0
 	spawn_clock = 0.0
 	rng.seed = seed_value
+	site_delivered = PackedInt32Array([0, 0, 0, 0])
+	delivered = 0
+	last_site = -1
+	peak_followers = 0
+	hazard_seconds = 0.0
+	# Separate RNG keeps old A/B/C street seeds and spawn streams unchanged.
+	var route_rng := RandomNumberGenerator.new()
+	route_rng.seed = seed_value + 901
+	route_hazards.clear()
+	for point in HAZARD_BASE:
+		route_hazards.append(point + Vector2(0, route_rng.randf_range(-18.0, 18.0)))
 
 func populate() -> void:
 	# A readable first conversion, then several groups on the street.
@@ -125,7 +152,36 @@ func speed() -> float:
 	# A large crowd is leverage but makes walking harder.
 	return (145.0 if gentle else 195.0) * lerpf(1.0, 0.48, pressure / 100.0)
 
+func sites_completed() -> int:
+	var count := 0
+	for n in site_delivered:
+		if n > 0:
+			count += 1
+	return count
+
+func route_site() -> int:
+	for i in ROUTE_POINTS.size():
+		if player.distance_to(ROUTE_POINTS[i]) <= ROUTE_RADIUS:
+			return i
+	return -1
+
+func route_release_count(site: int) -> int:
+	if site < 0 or site >= ROUTE_POINTS.size():
+		return 0
+	if site_delivered[site] > 0 or followers < ROUTE_MIN[site]:
+		return 0
+	return mini(followers, ROUTE_CAP[site])
+
+func hazard_gain_at(point: Vector2) -> float:
+	var gain := 0.0
+	for i in route_hazards.size():
+		if point.distance_to(route_hazards[i]) <= HAZARD_RADIUS[i]:
+			gain += HAZARD_GAIN[i]
+	return gain
+
 func in_zone() -> bool:
+	if release_rule == RULE_ROUTES:
+		return route_site() >= 0
 	for place in DESTINATIONS:
 		if player.distance_to(place) <= ZONE_RADIUS:
 			return true
@@ -134,29 +190,41 @@ func in_zone() -> bool:
 func can_release() -> bool:
 	if followers == 0 or finished() or recovery > 0.0 or release_rule == RULE_AUTO:
 		return false
+	if release_rule == RULE_ROUTES:
+		return route_release_count(route_site()) > 0
 	return release_rule != RULE_ZONES or in_zone()
 
-func _free(i: int) -> void:
+func _free(i: int, site: int = -1) -> void:
 	states[i] = FREE
 	freed += 1
 	# Each person walks to a nearby ordinary place, rather than orbiting us.
 	var side := 0 if positions[i].x < 360.0 else 1
 	var section := 0 if positions[i].y < 640.0 else 2
-	homes[i] = side + section
+	homes[i] = site if site >= 0 else side + section
 	var anchor := DESTINATIONS[homes[i]]
 	destinations[i] = anchor + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-55.0, 55.0))
 
 func release() -> int:
 	if not can_release():
 		return 0
-	var count := followers
+	var before := followers
+	var site := route_site() if release_rule == RULE_ROUTES else -1
+	var count := route_release_count(site) if release_rule == RULE_ROUTES else followers
+	var remaining := count
 	for i in states.size():
+		if remaining <= 0:
+			break
 		if states[i] == FOLLOW:
-			_free(i)
-	followers = 0
+			_free(i, site)
+			remaining -= 1
+	followers -= count
 	releases += 1
 	recovery = RELEASE_RECOVERY
-	pressure = 0.0
+	pressure *= float(followers) / float(before)
+	if site >= 0:
+		site_delivered[site] = count
+		delivered += count
+		last_site = site
 	return count
 
 func _auto_release(dt: float) -> void:
@@ -240,11 +308,17 @@ func step(dt: float, direction: Vector2) -> void:
 						positions[i] = destinations[i]
 						settled[i] = 1
 						arrived[homes[i]] += 1
+	peak_followers = maxi(peak_followers, followers)
 	if release_rule == RULE_AUTO:
 		_auto_release(dt)
 	# The warning is long enough for a deliberate release, even at high density.
 	if followers > 0:
 		var gain := minf(9.0, float(followers) * 0.30)
+		if release_rule == RULE_ROUTES:
+			var extra := hazard_gain_at(player)
+			if extra > 0.0:
+				hazard_seconds += dt
+			gain += extra
 		pressure = minf(100.0, pressure + gain * dt * (0.65 if gentle else 1.0))
 	else:
 		pressure = maxf(0.0, pressure - 6.0 * dt)
