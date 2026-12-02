@@ -14,6 +14,7 @@ Empty Boat is a river run about letting go. The boat starts loaded with five pie
 - **Calm water** is a band of river with no boats in it. Drifting there is safe.
 - Each bump with another boat raises **Fluster**; heavier cargo raises it more. Reach the **river mouth** before Fluster reaches 100.
 - Nothing moves until you press **Start** on the first-run How to play, and nothing moves while the Menu or a restart confirm is open.
+- Stretches have names and sit in five reaches of twelve (Reed Shallows to Salt Estuary). A cleared stretch shows its calmest peak Fluster in the list. Reaching the mouth shows one lantern for each piece let go.
 - Finish a stretch to open the next. After two losses on the same stretch a hint appears; the first hint is a question.
 - Header: **Pause** (after a win it becomes **Next stretch**; after a loss, **Try again**) and **Menu**. Restart is in the menu and asks you to confirm first.
 - Settings: pace (Normal or Slow), text size (100%, 125%, 150%) and reduce motion (stops the scrolling ripples and the bump pulse; the rules do not change).
@@ -71,13 +72,13 @@ timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/cap
 Last run for this build (all exit 0; the import step runs first):
 
 - `test_rules`: 73 checks, 0 failures
-- `test_progress`: 27 checks, 0 failures
-- `test_scene`: 54 checks, 0 failures
-- `test_copy`: 13 checks, 0 failures
-- `test_contrast`: 12 checks, 0 failures
+- `test_progress`: 33 checks, 0 failures
+- `test_scene`: 70 checks, 0 failures
+- `test_copy`: 23 checks, 0 failures
+- `test_contrast`: 14 checks, 0 failures
 - `test_fold`: 254 checks, 0 failures
 - `test_layout`: 310 checks, 0 failures
-- `test_levels`: 954 checks, 0 failures
+- `test_levels`: 2103 checks, 0 failures
 
 ## Files
 

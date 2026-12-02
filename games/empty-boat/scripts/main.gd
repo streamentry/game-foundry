@@ -26,6 +26,10 @@ var state: Dictionary = {}
 var in_game: bool = false
 var paused: bool = false
 var recorded: bool = false
+## Calmest peak on the stretch before the latest win was recorded; -1 when there was none.
+var last_best_before: int = -1
+## Milestone or reach line under the latest win; "" when there is none.
+var milestone_line: String = ""
 var button_steer: int = 0
 var drag_steer: int = 0
 var save_clock: float = 0.0
@@ -466,7 +470,7 @@ func _show(name: String) -> void:
 
 func _refresh_menu() -> void:
 	var index: int = int(profile["stretch"])
-	continue_button.text = "Continue: stretch %d" % (index + 1)
+	continue_button.text = "Continue: " + Stretches.title_of(index)
 	progress_label.text = "Cleared %d of %d stretches. Open: %d." % [
 		(profile["cleared"] as Array).size(), Stretches.COUNT, int(profile["unlocked"])]
 
@@ -485,15 +489,20 @@ func _refresh_settings() -> void:
 
 func _refresh_select() -> void:
 	var cleared: Array = profile["cleared"]
+	var best: Dictionary = profile["best_peak"]
 	var unlocked: int = int(profile["unlocked"])
 	for index in range(Stretches.COUNT):
 		var choice: Button = stretch_buttons[index]
+		## The first stretch of each reach starts with the reach name on its own line.
+		var heading: String = Stretches.reach_name(index) + "\n" if index % Stretches.REACH_SIZE == 0 else ""
 		if index >= unlocked:
-			choice.text = "Stretch %d: locked. Finish stretch %d first." % [index + 1, index]
+			choice.text = "%s%s: locked. Finish stretch %d first." % [heading, Stretches.title_of(index), index]
 			choice.disabled = true
 		else:
 			var word: String = "cleared" if cleared.has(index) else "open"
-			choice.text = "Stretch %d: %s" % [index + 1, word]
+			if cleared.has(index) and best.has(str(index)):
+				word += " · calmest peak %d" % int(best[str(index)])
+			choice.text = "%s%s: %s" % [heading, Stretches.title_of(index), word]
 			choice.disabled = false
 
 
@@ -542,6 +551,8 @@ func open_stretch(index: int) -> void:
 
 func _start_run(index: int) -> void:
 	state = Rules.new_run(index, String(profile["pace"]))
+	last_best_before = -1
+	milestone_line = ""
 	profile["runs"] = int(profile["runs"]) + 1
 	_reset_controls()
 	_save_run()
@@ -680,11 +691,20 @@ func _record_end() -> void:
 	var cleared: Array = profile["cleared"]
 	if Rules.is_won(state):
 		profile["wins"] = int(profile["wins"]) + 1
+		var cleared_before: int = cleared.size()
 		if not cleared.has(index):
 			cleared.append(index)
 			cleared.sort()
+		milestone_line = Copy.milestone_for(cleared_before, cleared.size(), index)
 		profile["unlocked"] = mini(maxi(int(profile["unlocked"]), index + 2), Stretches.COUNT)
+		var best: Dictionary = profile["best_peak"]
+		var key: String = str(index)
+		var peak: int = clampi(int(round(float(state["peak"]))), 0, 100)
+		last_best_before = int(best.get(key, -1))
+		best[key] = mini(last_best_before, peak) if last_best_before >= 0 else peak
 	else:
+		last_best_before = -1
+		milestone_line = ""
 		var losses: Dictionary = profile["losses"]
 		var key: String = str(index)
 		losses[key] = int(losses.get(key, 0)) + 1
@@ -702,7 +722,12 @@ func _refresh() -> void:
 	var fluster: int = int(round(float(state["fluster"])))
 	var line: String = "Stretch %d · %d%% · Fluster %d/100" % [int(state["index"]) + 1, percent, fluster]
 	if won:
-		line = "Reached the mouth. Stretch %d cleared." % (int(state["index"]) + 1)
+		var peak: int = clampi(int(round(float(state["peak"]))), 0, 100)
+		line = "Reached the mouth. %s cleared. Peak Fluster %d." % [Stretches.title_of(int(state["index"])), peak]
+		if last_best_before >= 0 and peak < last_best_before:
+			line += " Calmest yet (was %d)." % last_best_before
+		if milestone_line != "":
+			line += "\n" + milestone_line
 	elif over:
 		line = "Fluster full. Stretch %d lost." % (int(state["index"]) + 1)
 	elif paused:

@@ -102,5 +102,17 @@ func _run() -> void:
 	expect(Rules.restore(Progress.validated(broken)["run"]).is_empty(), "a partial saved run is rejected, not played")
 	_cleanup()
 
+	# Calmest peak per stretch: optional, whole numbers only, and it round-trips.
+	expect(Progress.fresh()["best_peak"] == {}, "a fresh save has no calmest peaks")
+	expect(Progress.validated({"stretch": 1})["best_peak"] == {}, "a save without best_peak loads with none")
+	var bad_peaks: Dictionary = Progress.validated({"best_peak": {"x": 10, "99": 10, "2": "x", "3": 3.5, "4": -1, "5": 101, "6": 0.0}})
+	expect(bad_peaks["best_peak"] == {"6": 0}, "bad best_peak keys and values are dropped, a zero peak is kept")
+	expect(Progress.validated({"best_peak": [1, 2]})["best_peak"] == {}, "a non-dictionary best_peak falls back to none")
+	var peaks: Dictionary = Progress.fresh()
+	peaks["best_peak"] = {"2": 18}
+	expect(Progress.save(peaks), "calmest peaks can be saved")
+	expect(Progress.load_saved()["best_peak"] == {"2": 18}, "calmest peaks survive the round trip")
+	_cleanup()
+
 	print("Empty Boat progression: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

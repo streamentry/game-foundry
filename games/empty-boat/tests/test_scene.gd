@@ -258,6 +258,40 @@ func _run() -> void:
 	expect(int(app.profile["unlocked"]) == 2, "a win opens the next stretch")
 	expect(app.pause_button.text == "Next stretch", "a won stretch offers Next stretch in the header")
 
+	# Mouth scene: a won run marks one lantern per piece let go, inside the view; other runs mark none.
+	var RiverView = preload("res://scripts/river_view.gd")
+	var view = RiverView.new()
+	view.size = Vector2(360, 480)
+	root.add_child(view)
+	var fresh: Dictionary = Rules.new_run(0, "normal")
+	view.show_state(fresh)
+	expect(view.win_marks().size() == 0, "a running run has no mouth lanterns")
+	var won: Dictionary = Rules.new_run(0, "normal")
+	won["cargo"] = (Rules.ITEMS as Array).slice(3)
+	won["shed"] = (Rules.ITEMS as Array).slice(0, 3)
+	won["status"] = "won"
+	view.show_state(won)
+	var marks: Array = view.win_marks()
+	expect(marks.size() == 3, "a won run with three pieces let go has three lanterns (have %d)" % marks.size())
+	var inside: bool = true
+	for mark in marks:
+		inside = inside and Rect2(Vector2.ZERO, view.size).has_point(mark)
+	expect(inside, "every mouth lantern lies inside the river view")
+	var won_none: Dictionary = Rules.new_run(0, "normal")
+	won_none["status"] = "won"
+	view.show_state(won_none)
+	expect(view.win_marks().size() == 0, "a won run with nothing let go has no lanterns")
+	var lost: Dictionary = won.duplicate(true)
+	lost["status"] = "lost"
+	view.show_state(lost)
+	expect(view.win_marks().size() == 0, "a lost run has no mouth lanterns")
+	view.show_state(won)
+	view.queue_redraw()
+	await process_frame
+	expect(true, "drawing the mouth scene does not crash")
+	view.queue_free()
+	await process_frame
+
 	# Losing the same stretch twice shows the first hint; none before that.
 	app.open_stretch(3)
 	app.state["status"] = "lost"
@@ -272,6 +306,53 @@ func _run() -> void:
 	app._refresh()
 	expect(Copy.hint_for(2) == Copy.HINT_QUESTION, "the first hint after two losses is a question")
 	expect(app.hint_label.visible and app.hint_label.text == Copy.HINT_QUESTION, "the hint shows after the second loss of the same stretch")
+
+	# Calmest peak: a win stores the rounded peak, a higher later win keeps the lower value.
+	app.profile["best_peak"] = {}
+	app.open_stretch(5)
+	app.state["status"] = "won"
+	app.state["peak"] = 17.6
+	app.recorded = false
+	app._record_end()
+	expect(app.profile["best_peak"] == {"5": 18}, "a first win stores the rounded peak Fluster")
+	app.open_stretch(5)
+	app.state["status"] = "won"
+	app.state["peak"] = 30.0
+	app.recorded = false
+	app._record_end()
+	expect(app.profile["best_peak"] == {"5": 18}, "a higher later win keeps the lower calmest peak")
+	expect(app.last_best_before == 18, "a higher later win remembers the calmest peak before it")
+	app._refresh_select()
+	expect(app.stretch_buttons[5].text.ends_with("cleared · calmest peak 18"), "the stretch list shows the calmest peak of a cleared stretch")
+	app.open_stretch(5)
+	app.state["status"] = "won"
+	app.state["peak"] = 12.0
+	app.recorded = false
+	app._record_end()
+	expect(app.profile["best_peak"] == {"5": 12}, "a calmer later win lowers the calmest peak")
+	app._refresh()
+	expect(app.status_label.text.ends_with("Peak Fluster 12. Calmest yet (was 18)."), "a calmer win says so on the status line")
+	app.open_stretch(5)
+	app.state["status"] = "won"
+	app.state["peak"] = 40.0
+	app.recorded = false
+	app._record_end()
+	app._refresh()
+	expect(app.status_label.text.ends_with("Peak Fluster 40."), "a win that is not calmer does not claim the calmest yet")
+	app.profile["best_peak"] = {}
+
+	# Reach end: the first win of stretch 12 names its reach under the status line.
+	app.open_stretch(11)
+	app.state["status"] = "won"
+	app.state["peak"] = 25.0
+	app.recorded = false
+	app._record_end()
+	expect(app.milestone_line.contains("Reed Shallows"), "the first win of a reach end sets the reach line")
+	app._refresh()
+	expect(app.status_label.text.contains(app.milestone_line), "the reach line shows under the win on the status line")
+	app.open_stretch(11)
+	expect(app.milestone_line == "", "starting a stretch clears the milestone line")
+	app.profile["best_peak"] = {}
 
 	app.queue_free()
 	await process_frame

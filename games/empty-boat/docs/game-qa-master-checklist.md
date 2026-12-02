@@ -277,7 +277,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | G3 | Pass | A drifter that lets go when calm wins every stretch on both paces (`test_levels`). This is a policy check, not human solvability. |
 | G4 | Pass | A lost run costs one Restart tap; no timed penalty. |
 | G5 | n/a | No answers are marked wrong. |
-| G6 | Pending | Depth over time is a playtest question. |
+| G6 | Partial | Level plan by reach in `DESIGN.md` (checked by `test_levels`); one rule under rising pressure, no new mechanics. Playtest pending. |
 | G7 | Pending | Session length is a playtest question. |
 | G8 | Pass | Hints appear after two losses of the same stretch; the first is a question (`test_copy`, `test_scene`). |
 | L1 | Pass | 60 stretches (`test_levels`). |
@@ -288,7 +288,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | L6 | Pending | |
 | L7 | Pending | 60 stretches authored; runway beyond launch not planned. |
 | L8 | Pending | |
-| L9 | Pending | |
+| L9 | Pass | 60 distinct stretch names in five themed reaches (`test_levels` `_check_names`). Taste not player-reviewed. |
 | L10 | n/a | No word content. |
 | D1 | Pass | The rules use no randomness during play; the stretch generator is seeded (`test_levels`). |
 | D2 | Pass | No timer ends a run. Drop cooldown and the drift window are real seconds the player reads. |
@@ -298,14 +298,14 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | F2 | Pass | No animation gates input. |
 | F3 | Pass | Reduce motion stops the river ripples and the bump pulse (`test_scene`: same seeded outcome on and off; flag reaches the board). |
 | F4 | Pass | The bump ring returns to rest when the bump timer ends. |
-| F5 | Pending | |
+| F5 | Pass (doc) | Feedback tier table in `DESIGN.md`; the win is the largest moment. No sound or haptics. |
 | F6 | n/a | No tweens. |
 | A1 | Pass | One palette in `scripts/palette.gd`. |
 | A2 | Pending: human review | Screenshots in `docs/screenshots/`; a human must confirm the board reads at a glance. |
 | A3 | Pass | Original shapes and text only. |
 | A4 | Pending | |
 | A5 | Pending: adults 40+ | |
-| A6 | Pending | |
+| A6 | Pass (code) | Won state draws "Mouth reached" and one lantern per piece let go (`test_scene` win_marks). Visual review on a device pending. |
 | U1 | Pass (code) | `SafeArea.attach(content)`; device check blocked: device. |
 | U2 | Pass | Smallest text 18 px at 100% (labels), 22 px body and buttons (`test_layout`, 310 checks). |
 | U3 | Pass | Buttons at least 48 px (`test_layout`). |
@@ -323,9 +323,9 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | S2 | n/a | No sound. |
 | S3 | n/a | No haptics. |
 | P1 | Pass | Saves validated; version 1 migrates; a run resumes (`test_progress`). |
-| P2 | Pending | Visible journey: stretch list shows cleared, open and locked. |
+| P2 | Pass | Stretch list shows reach headings, names, cleared/open/locked and calmest peak per cleared stretch (`test_scene`, `test_progress`). |
 | P3 | Pending | |
-| P4 | Pending | |
+| P4 | Pass (copy only) | Dry milestone line at 10, 25, 50, 60 cleared and at each reach end (`test_copy`, `test_scene`). No badge or theme reward. |
 | P5 | Pass | No purchases, ads, timers or nags. |
 | M1 | Pass | No ads or purchases. Store copy: owner to confirm. |
 | M2 | Pass | No paywall. |
@@ -354,7 +354,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | R5 | Pending: owner | |
 | R6 | Pending: owner | |
 | E1 | n/a | No measurement. |
-| E2 | n/a | No measurement. |
+| E2 | Pass (doc) | Event list in `DESIGN.md`, defined but not instrumented (no analytics by design). |
 | E3 | Pending | Retention targets not written; no launch. |
 | Q1 | Partial | Automated play-through via policies (`tests/policy.gd`). A human internal play-through is pending. |
 | Q2 | Pending: adults 40+ | See `docs/playtest.md`. Not run. |

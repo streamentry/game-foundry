@@ -77,6 +77,36 @@ Slow is never stricter than Normal. Slow scrolls more slowly, its drift window a
 
 Sixty stretches are generated from their index (`scripts/stretches.gd`). Each has calm water first, then traffic. Traffic density, the speed and width of the boats' cut-across swings, river width, bends and stretch length all rise gently with the index. Calm water shrinks as the index rises.
 
+## Level plan: five reaches
+
+The sixty stretches run as one river in five reaches of twelve (`Stretches.REACHES`, `REACH_SIZE`). Each stretch has a short name (`Stretches.NAMES`, `title_of`), shown in the stretch list, on Continue and in the win line; the first stretch of each reach carries the reach name. Names are original plain river words.
+
+| Reach | Stretches | What changes (from `stretches.gd`) |
+| --- | --- | --- |
+| Reed Shallows | 1–12 | Opening: stretches 1–5 have 300 units of empty river after the calm water and bumps at 60% cost (introduce). Full cost from 6 (test). |
+| Mill Reach | 13–24 | More boats and slightly narrower water; calm water starts to shorten. |
+| Willow Bends | 25–36 | Bends grow; boats swing wider and faster. |
+| Stone Narrows | 37–48 | Water narrows further on average; calm water is shorter. |
+| Salt Estuary | 49–60 | Densest traffic and shortest calm water: the combine stage (drifter bumps rise most here, see README ramp). |
+
+One rule (let go only when calm) is introduced in Reed Shallows and pressured by every later change; there is no second mechanic, so G6 "a new idea every 8–12 levels" is met only as rising pressure per reach, not as new rules. Not playtested.
+
+Journey markers: each cleared stretch keeps its calmest peak Fluster (`profile.best_peak`, shown as "calmest peak N"); a dry milestone line follows the win when the cleared count first reaches 10, 25, 50 or 60, or when a reach's last stretch is first cleared (`Copy.milestone_for`).
+
+## Feedback tiers
+
+| Moment | Feedback |
+| --- | --- |
+| Hold steer / drag | Boat moves the same frame; stillness bar empties. |
+| Drop refused | Message above the river says why; nothing else moves. |
+| Piece let go | Outline and cargo tags shrink at once; the slot becomes a "left behind" chip; cooldown bar restarts. |
+| Bump | Coral ring around the boat (pulses unless Reduce motion); Fluster rises in the status line. |
+| Reach the mouth (largest) | Static mouth scene: "Mouth reached" label and one amber lantern per piece let go (`RiverView.win_marks`); win line with peak Fluster, calmest-yet note and any milestone line. No sound, no flashing. |
+
+## Event list (defined, not instrumented)
+
+No analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`.
+
 ## Why
 
 The parable is about letting go as a settled act, not a reflex. Dropping everything at once is not allowed: each drop needs stillness first. Keeping everything means steering constantly with a heavy boat, so the boat is bumped more often and can never settle. Constant steering never gets calm enough to drop. A player who drifts in calm water and lets go one piece at a time reaches the mouth. Onboarding names the controls only; the rule is left for the player to find.
