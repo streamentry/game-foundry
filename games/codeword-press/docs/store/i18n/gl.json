@@ -1,0 +1,10 @@
+{
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Descifra o crucigrama cifrado",
+ "keywords": "cifrado,crucigrama,criptografía,xogo de palabras,descifrar,letras,sen conexión,letra grande",
+ "short_description": "Cada número oculta unha letra. Descifra a grade cun teclado grande.",
+ "description": "Un crucigrama cifrado nunha imprenta tranquila de noite. Cada número da grade representa unha letra, e o mesmo número é sempre a mesma letra. Ao principio dánse dous códigos para comezar.\n\nToca unha casilla numerada e iluminaranse todas as casillas con ese número. Escolle unha letra e énchelas todas de golpe. A clave do cifrado, arriba, amosa todos os códigos que descubriches, e unha lista breve de palabras axuda aos principiantes: cada palabra se tacha cando aparece na grade.\n\n• 16 crucigramas cifrados orixinais\n• Casillas grandes e lexibles e un teclado grande\n• Desfacer, borrar código e Comprobar, que indica cantos códigos son incorrectos sen dicir cales\n• Cada xogo se garda neste dispositivo\n• Texto máis grande, Alto contraste, Reducir movemento, e interruptores de Son e Vibración\n\nOs crucigramas están en inglés.\n\nFunciona sen conexión. Sen anuncios, sen conta e sen recollida de datos.",
+ "promotional_text": "Escolle un número, elixe unha letra e mira como se estende a todas as casillas que o comparten. Un xogo silencioso de imprenta nocturna para quen resolve con calma.",
+ "release_notes": "Primeira versión: 16 crucigramas cifrados, unha clave de códigos que segue cada código e un teclado grande."
+}

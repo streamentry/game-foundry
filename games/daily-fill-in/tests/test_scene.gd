@@ -33,6 +33,14 @@ func run() -> void:
         scene.put(full["words"].find(full["answer"][i]))
     check(R.complete(full,scene.placed),"expanded lattice solve")
     check(24 in scene.solved,"completion tracked")
+    var rel: Array = scene.released_daily()
+    check(rel.size()>=1 and rel[0]==scene.today_index(),"archive starts with today's paper")
+    for i in rel:
+        check(i>=scene.DAILY_START and i<R.catalog().size(),"released papers are daily editions")
+    check(rel.size()==mini(scene.days_released(),R.DAILY.size()-1)+1,"no future papers in the archive")
+    scene.level(0)
+    scene.next()
+    check(scene.index==scene.today_index() or scene.index in rel,"next prefers today's paper and back issues")
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

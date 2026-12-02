@@ -57,6 +57,7 @@ def apple(game: Game, app_id: str) -> str:
                     have_ver = {l["attributes"]["locale"]: l["id"] for l in
                                 asc.get(f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations?limit=200")["data"]}
                 va = {"description": t["description"], "keywords": t["keywords"],
+                      **({"promotionalText": t["promotional_text"]} if t.get("promotional_text") else {}),
                       "supportUrl": meta["apple"]["support_url"],
                       "marketingUrl": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/"}
                 if loc in have_ver:

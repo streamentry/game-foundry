@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Vụ án suy luận nhẹ nhàng",
+ "keywords": "suy luận,câu đố ngựa vằn,manh mối,thám tử,ngoại tuyến",
+ "short_description": "Giải các vụ án nhỏ bằng lưới lớn, từng manh mối một. Không hẹn giờ.",
+ "description": "Những bí ẩn nhỏ, nhẹ nhàng được giải bằng suy luận cẩn thận: một đặt chỗ bị thất lạc ở quán trà, một gói hàng bị quên, và chuyến phà buổi sáng. Không có tội ác và không có đồng hồ.\n\nMỗi vụ án là một lưới. Chạm vào một ô một lần để loại trừ bằng dấu gạch chéo bút chì đỏ, và chạm lần nữa để xác nhận khớp bằng dấu tích màu tím. Tự động gạch sẽ đánh dấu phần còn lại của hàng và cột cho bạn, và bạn có thể tắt nếu muốn tự làm. Chạm vào một manh mối để gạch bỏ khi đã dùng. Khi mọi hàng được xác nhận, vụ án khép lại với một con dấu và một dòng tóm tắt những gì đã xảy ra.\n\n• 24 hồ sơ vụ án gốc: 12 vụ dẫn nhập cho ba người và 12 vụ cho bốn người\n• Mỗi vụ án chỉ có đúng một lời giải\n• Kiểm tra cho bạn biết có bao nhiêu ô đã xác nhận không khớp với manh mối, nhưng không nói ô nào\n• Gợi ý chỉ đến một manh mối hoặc một ô và giải thích lý do; gợi ý không bao giờ điền đáp án\n• Mỗi vụ án được lưu riêng trong Sổ vụ án của bạn\n• Ô lớn và chữ manh mối dễ đọc, cùng cài đặt Chữ lớn hơn, Tương phản cao, Giảm chuyển động, và công tắc Âm thanh và Rung\n\nCác manh mối bằng tiếng Anh.\n\nChơi ngoại tuyến. Không quảng cáo, không cần tài khoản và không thu thập dữ liệu.",
+ "promotional_text": "Một dòng đã mất khỏi sổ đặt chỗ. Đọc manh mối, gạch ô bằng bút chì đỏ, xác nhận khớp và đóng vụ án.",
+ "release_notes": "Bản đầu tiên: 24 hồ sơ vụ án gốc, một lưới suy luận lớn, manh mối có thể gạch bỏ, và gợi ý giải thích thay vì giải hộ."
+}

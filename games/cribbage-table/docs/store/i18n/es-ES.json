@@ -1,0 +1,10 @@
+{
+ "lang": "es-ES",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cada punto contado en voz alta",
+ "keywords": "tablero de clavijas,121,juego de cartas,quince,clásico,dos jugadores,solitario,sin conexión,contar",
+ "short_description": "Cribbage de seis cartas contra un ordenador paciente, puntos explicados.",
+ "description": "Cribbage clásico de seis cartas, a un ritmo tranquilo, contra un ordenador paciente que nunca te apresura.\n\nElige dos cartas para el crib, descubre la carta inicial y luego avanza con tus clavijas hacia el 31. Quinces, parejas, escaleras, Go y 31 suman puntos. En el recuento, cada mano se cuenta en voz alta línea a línea (quinces, parejas, escaleras, color y nobs), y cada línea ilumina las cartas que la forman. Tu clavija avanza después por el tablero de arce hacia el 121.\n\n• Cada punto se explica, para que contar sea más fácil con cada reparto\n• Un gran recuento corrido durante el juego de cartas, para no hacer cuentas de cabeza bajo presión\n• Cartas claras que muestran el valor y el palo como texto y como símbolo, con palos de cuatro colores opcionales\n• Una ayuda opcional para descartar mientras aprendes\n• La partida se guarda después de cada reparto\n• Ajustes de texto más grande, alto contraste, reducir movimiento, y sonido y vibración\n\nNo hay dinero, ni apuestas, ni temporizador.\n\nFunciona sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos.",
+ "promotional_text": "Quince dos, quince cuatro y una pareja son seis. Mira cómo cada recuento ilumina sus cartas y tu clavija avanza por el tablero de arce.",
+ "release_notes": "Primera versión: cribbage de seis cartas hasta 121, con recuento en voz alta, tablero dibujado y palos de cuatro colores opcionales."
+}

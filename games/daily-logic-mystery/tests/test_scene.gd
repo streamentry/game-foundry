@@ -12,7 +12,7 @@ func run() -> void:
     var scene=load("res://scenes/main.tscn").instantiate()
     root.add_child(scene)
     await process_frame
-    check(scene.page!=null and scene.page.get_child_count()>2,"scene builds controls")
+    check(scene.page!=null and scene.page.get_child_count()>=2,"scene builds masthead and case folder")
     scene.level(0)
     var p=R.CASES[0]
     for g in range(2):
@@ -31,6 +31,11 @@ func run() -> void:
     scene.level(1)
     scene.level(12)
     check(scene.excluded.size()==1 and scene.marked==[0],"case notes resume")
+    scene.motion.reduced_motion=true
+    scene.toggle_mark(1)
+    var kids=scene.clue_list.get_children()
+    check(kids.size()==12 and kids[0]==scene.clue_panels[2] and kids[10]==scene.clue_panels[0] and kids[11]==scene.clue_panels[1],"struck clues sink to the end in number order")
+    scene.motion.reduced_motion=false
     for g in range(2):
         for i in range(4):
             scene.choose(g,i,full["answer"][g][i])

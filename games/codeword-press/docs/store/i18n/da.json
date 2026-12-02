@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Knæk krypto-krydsordet",
+ "keywords": "kode,krydsord,dekryptere,kryptogram,bogstaver,offline,stor skrift,gåde",
+ "short_description": "Hvert tal skjuler ét bogstav. Dekrypter gitteret, uden timer.",
+ "description": "Et krypteret krydsord i en rolig nattrykkeri. Hvert tal i gitteret står for ét bogstav, og det samme tal er altid det samme bogstav. To koder er givet fra start, så du kan komme i gang.\n\nTryk på et nummereret felt, og alle felter med samme nummer lyser op. Vælg et bogstav, så udfyldes de alle på én gang. Nøglen øverst viser hver kode, du har knækket, og en kort ordliste hjælper begyndere: hvert ord bliver streget over, når det dukker op i gitteret.\n\n• 16 originale krypterede krydsord\n• Store, letlæste felter og et stort tastatur\n• Fortryd, ryd kode og Kontroller, som viser, hvor mange koder der er forkerte uden at sige hvilke\n• Hver gåde gemmes på denne enhed\n• Indstillinger for større tekst, høj kontrast, reduceret bevægelse og kontakter til lyd og vibration\n\nGåderne er på engelsk.\n\nVirker offline. Ingen annoncer, ingen konto og ingen dataindsamling.",
+ "promotional_text": "Vælg et tal, vælg et bogstav, og se det sprede sig til hvert felt, der deler tallet. En rolig natgåde for omhyggelige løsere.",
+ "release_notes": "Første udgave: 16 krypterede krydsord, en kodenøgle der holder styr på hver kode, og et stort tastatur."
+}

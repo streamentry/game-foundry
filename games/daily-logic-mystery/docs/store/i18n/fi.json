@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rauhalliset logiikkaruudukot",
+ "keywords": "logiikkaruudukko,päättely,palapeli,vihjeet,etsivä,arvoitus,offline,aivot",
+ "short_description": "Ratkaise pieniä tarinoita suurella ruudukolla vihje kerrallaan. Ei ajastinta.",
+ "description": "Pieniä, lempeitä arvoituksia, jotka ratkeavat huolellisella päättelyllä: teehuoneen kadonnut varaus, unohtunut paketti, aamuinen lautta. Rikosta tai kelloa ei ole. Vihjeet ovat englanniksi.\n\nJokainen tapaus on logiikkaruudukko. Napauta ruutua kerran, niin suljet sen punaisella kynällä, ja uudelleen, niin vahvistat osuman violetilla merkillä. Automaattinen risti merkitsee loput rivistä ja sarakkeesta puolestasi, ja voit kytkeä sen pois, jos haluat tehdä sen itse. Napauta vihjettä yliviivataksesi sen, kun olet käyttänyt sen. Kun jokainen rivi on vahvistettu, tapaus sulkeutuu leimalla ja yhden rivin yhteenvedolla siitä, mitä tapahtui.\n\n• 24 alkuperäistä tapausta: 12 esittelevää kolmen henkilön tapausta ja 12 neljän henkilön tapausta\n• Jokaisella tapauksella on täsmälleen yksi ratkaisu\n• Tarkista kertoo, kuinka monta vahvistettua ruutua on ristiriidassa vihjeiden kanssa, mainitsematta mitä ruutuja\n• Vihje osoittaa yhden vihjeen tai ruudun ja selittää syyn, eikä se koskaan täytä vastausta\n• Jokainen tapaus tallentuu erikseen Tapauskirjaasi\n• Suuret ruudut ja selkeä vihjeteksti, Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nToimii offline-tilassa. Ei mainoksia, ei tiliä eikä tietojen keruuta.",
+ "promotional_text": "Varauskirjasta puuttuu rivi. Lue vihjeet, sulje ruudut punaisella kynällä, vahvista osuma ja sulje tapaus. Vihjeet ovat englanniksi.",
+ "release_notes": "Ensimmäinen julkaisu: 24 alkuperäistä tapausta, suuri päättelyruudukko, yliviivattavat vihjeet ja vihjeet, jotka selittävät eivätkä ratkaise."
+}

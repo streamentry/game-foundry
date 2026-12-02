@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Spokojne krzyżówki wpisywane",
+ "keywords": "krzyżówka,łamigłówka,gazeta,duży druk,offline",
+ "short_description": "Wpisz słowa w gazetową siatkę. Duży druk, łagodne podpowiedzi, bez zegara.",
+ "description": "Spokojna krzyżówka-wpisywanka w stylu gazetowym. Nie ma tu zagadek do rozszyfrowania: każde słowo jest podane, a Twoim zadaniem jest wpisać każde z nich w siatkę dokładnie raz tak, by wszystkie pola krzyżujące się zgadzały.\n\nDotknij pola, aby wybrać jego wiersz lub kolumnę, a potem dotknij słowa. Litery wpisują się w siatkę, następny pusty wiersz wybierany jest za Ciebie, a wpisane słowo zostaje wykreślone z listy jak ołówkowa kreska. Jeśli słowo się nie mieści, gra pokaże, która litera na skrzyżowaniu się nie zgadza.\n\n• Dzisiejsza gazeta: nowy zestaw sześciu słów każdego dnia, a dawne numery zostają w archiwum\n• 24 rozgrzewki z czterema słowami i 46 klasycznych wydań, zawsze dostępnych, każde zapisywane osobno\n• Podpowiedzi wyjaśniają, które słowa jeszcze pasują, i nigdy nie wpisują odpowiedzi za Ciebie\n• Cofnij, wyczyść i zacznij od nowa są zawsze pod ręką, bez zegara\n• Duże litery i przyciski, ustawienia Większy tekst i Wysoki kontrast, Ogranicz ruch oraz przełączniki dźwięku i wibracji\n\nHasła i podpowiedzi są po angielsku.\n\nDziała offline. Bez reklam, bez konta i bez zbierania danych. Postęp zostaje na tym urządzeniu.",
+ "promotional_text": "Dzisiejsza gazeta czeka: wpisz sześć słów tak, by wszystkie skrzyżowania się zgadzały. Duży druk, łagodne podpowiedzi, bez zegara.",
+ "release_notes": "Pierwsza wersja: nowa gazeta każdego dnia, 70 zawsze dostępnych łamigłówek, łagodne podpowiedzi i ustawienia dużego druku."
+}

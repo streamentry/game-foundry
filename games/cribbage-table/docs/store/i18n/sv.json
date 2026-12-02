@@ -1,0 +1,10 @@
+{
+ "lang": "sv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Varje poäng räknas högt",
+ "keywords": "pinnbräda,121,kortspel,femton,klassisk,två spelare,patiens,offline,räkning",
+ "short_description": "Klassisk cribbage med sex kort mot en tålmodig dator, med varje poäng förklarad.",
+ "description": "Klassisk cribbage med sex kort, i lugnt tempo, mot en tålmodig dator som aldrig stressar dig.\n\nVälj två kort till cribben, vänd startkortet och flytta sedan dina pinnar mot 31. Femtontal, par, stegar, Go och 31 ger poäng. Vid redovisningen räknas varje hand rad för rad högt (femton, par, stegar, färg och nobs), och varje rad markerar de kort som ingår i den. Din pinne går sedan vidare över lönnbrädan mot 121.\n\n• Varje poäng förklaras, så det blir lättare att räkna för varje omgång\n• En stor löpande summa under spelet, så att du inte behöver räkna i huvudet under press\n• Tydliga kort som visar valör och färg både som text och symbol, med valfria fyrfärgade färger\n• Ett valfritt kasttips medan du lär dig\n• Spelet sparas efter varje utdelning\n• Inställningar för större text, hög kontrast, minskad rörelse och ljud- och vibrationsreglage\n\nDet finns inga pengar, inga insatser och ingen timer.\n\nFungerar offline. Inga annonser, inget konto och ingen datainsamling.",
+ "promotional_text": "Femton två, femton fyra och ett par blir sex. Se varje räkning lysa upp sina kort och din pinne röra sig över lönnbrädan.",
+ "release_notes": "Första version: cribbage med sex kort till 121, redovisning som räknas högt, ritad spelbräda och valfria fyrfärgade färger."
+}

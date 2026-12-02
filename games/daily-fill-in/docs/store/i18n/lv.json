@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mierīgas krustvārdu mīklas",
+ "keywords": "krustvārdi,krustvārdu mīkla,vārdu minēšana,liels teksts,bezsaistē,avīze,zīmulis",
+ "short_description": "Ievieto katru vārdu režģī. Liels teksts, maigi padomi un bez taimera.",
+ "description": "Mierīgas, avīžu stilā veidotas krustvārdu mīklas. Nav jāiedziļinās norādēs: visi vārdi ir doti, un tavs uzdevums ir ievietot katru vārdu režģī tieši vienreiz tā, lai katrs krustojuma kvadrāts sakristu.\n\nPieskaries kvadrātam, lai izvēlētos rindu vai kolonnu, un pēc tam pieskaries vārdam. Burti tiek ierakstīti, nākamā tukšā rinda tiek izvēlēta tavā vietā, un ievietotais vārds sarakstā tiek nosvītrots kā zīmuļa atzīme. Ja vārds neiekļaujas, spēle parāda, kurš krustojuma burts nesakrīt.\n\n• Šodienas avīze: katru dienu jauns sešu vārdu izdevums, iepriekšējās avīzes saglabātas kā vecie numuri\n• 24 četrvārdu iesildīšanās uzdevumi un 46 klasiski izdevumi, vienmēr pieejami, katrs saglabāts atsevišķi\n• Padomi, kas izskaidro, kuri vārdi vēl var ietilpt, un nekad neaizpilda atbildes tavā vietā\n• Atcelt, dzēst un sākt no jauna ir vienmēr pieejams, un taimera nav\n• Lieli burti un pogas, iestatījumi Lielāks teksts un Augsts kontrasts, Mazāk kustības, kā arī skaņas un vibrācijas slēdži\n\nMīklas ir angļu valodā.\n\nDarbojas bezsaistē. Bez reklāmām, konta un datu vākšanas. Tavs progress paliek šajā ierīcē.",
+ "promotional_text": "Šodienas avīze ir uz galda: ievieto sešus vārdus tā, lai katrs krustojums sakristu. Liels teksts, maigi padomi, bez taimera.",
+ "release_notes": "Pirmā versija: jauna avīze katru dienu, 70 vienmēr pieejamas mīklas, maigi padomi un lielā teksta iestatījumi."
+}

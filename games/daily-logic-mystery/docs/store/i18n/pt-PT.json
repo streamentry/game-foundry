@@ -1,0 +1,10 @@
+{
+ "lang": "pt-PT",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casos suaves em grelha",
+ "keywords": "grelha de dedução,dedução,quebra-cabeças,enigma,jogo de pistas,pistas,detetive,offline,zebra",
+ "short_description": "Resolva pequenos casos numa grande grelha, pista a pista. Sem cronómetro.",
+ "description": "Pequenos mistérios suaves, resolvidos com raciocínio cuidadoso: a reserva desaparecida de uma salinha de chá, uma encomenda esquecida, o barco da manhã. Não há crime nem relógio.\n\nCada caso é uma grelha de dedução. Toque numa casa uma vez para a descartar com um X a lápis vermelho, e outra vez para confirmar uma correspondência com um visto roxo. O X automático assinala por si o resto da linha e da coluna; pode desligá-lo se preferir fazer tudo à mão. Toque numa pista para a riscar quando a tiver usado. Quando todas as linhas estiverem confirmadas, o caso fecha-se com um carimbo e uma frase que resume o que aconteceu.\n\n• 24 processos originais: 12 casos introdutórios com três pessoas e 12 casos com quatro pessoas\n• Cada caso tem exatamente uma solução\n• Verificar indica quantas casas confirmadas não coincidem com as pistas, sem dizer quais\n• Dica aponta uma pista ou casa e explica porquê; nunca preenche uma resposta\n• Cada caso fica guardado em separado no seu Caderno de Casos\n• Casas grandes e texto de pistas legível, com definições para texto maior, alto contraste, reduzir movimento e interruptores de som e vibração\n\nAs pistas estão em inglês. Funciona offline. Sem anúncios, sem conta e sem recolha de dados.",
+ "promotional_text": "Falta uma linha no livro de reservas. Leia as pistas, risque casas a lápis vermelho, confirme a correspondência e feche o caso.",
+ "release_notes": "Primeira versão: 24 casos originais, uma grande grelha de dedução, pistas riscáveis e dicas que explicam em vez de resolver."
+}

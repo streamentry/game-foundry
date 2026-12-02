@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Nyugodt szókirakó rejtvények",
+ "keywords": "keresztrejtvény,szókirakó,szavak,újság,offline,nagy betű",
+ "short_description": "Illessz minden szót a rácsba. Nagy betűk, szelíd tippek, nincs időzítő.",
+ "description": "Nyugodt, újságstílusú kitöltős keresztrejtvény. Nincsenek fejtendő körülírások: minden szó adott, a feladatod pedig az, hogy mindegyiket pontosan egyszer illeszd a rácsba úgy, hogy minden keresztező mező egyezzen. A rejtvények szavai angol nyelvűek.\n\nKoppints egy mezőre a sor vagy oszlop kiválasztásához, majd koppints egy szóra. A betűk beíródnak, a következő üres sor automatikusan kiválasztódik, az elhelyezett szó pedig ceruzajelként áthúzódik a listádon. Ha egy szó nem fér el, a játék megmutatja, melyik keresztező betű ütközik.\n\n• A mai lap: minden nap új, hat szavas szám, a régebbi lapok visszaszámként megmaradnak\n• 24 négyszavas bemelegítő és 46 klasszikus kiadás, mindig elérhetően, külön-külön mentve\n• Tippek, amelyek elmondják, mely szavak férnek még el, de soha nem töltik ki helyetted\n• A visszavonás, a törlés és az újrakezdés mindig elérhető, és nincs időzítő\n• Nagy betűk és gombok, Nagyobb szöveg és Magas kontraszt beállítások, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés. Az előrehaladásod ezen az eszközön marad.",
+ "promotional_text": "A mai lap az asztalon: illessz hat szót úgy, hogy minden keresztezés egyezzen. Nagy betűk, szelíd tippek, nincs időzítő.",
+ "release_notes": "Első kiadás: minden nap új lap, 70 mindig elérhető rejtvény, szelíd tippek és nagybetűs beállítások."
+}

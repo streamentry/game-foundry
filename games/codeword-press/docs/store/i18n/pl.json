@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rozszyfruj krzyżówkę szyfrową",
+ "keywords": "szyfr,krzyżówka szyfrowa,łamanie kodów,litery,offline,duży druk",
+ "short_description": "Każda cyfra kryje literę. Rozszyfruj siatkę dużą klawiaturą, bez zegara.",
+ "description": "Krzyżówka szyfrowa w spokojnej, nocnej drukarni. Każda cyfra w siatce oznacza jedną literę, a ta sama cyfra zawsze oznacza tę samą literę. Na start podano dwa kody.\n\nDotknij ponumerowanego pola, a wszystkie pola z tym numerem się podświetlą. Wybierz literę, a wypełni je wszystkie naraz. Klucz szyfru u góry pokazuje każdy odkryty kod, a krótka lista słów pomaga początkującym: każde słowo zostaje wykreślone, gdy pojawi się w siatce.\n\n• 16 oryginalnych krzyżówek szyfrowych\n• Duże, czytelne pola i wielka klawiatura\n• Cofnij, wyczyść kod oraz Sprawdź, który podaje, ile kodów jest błędnych, ale nie które\n• Każda łamigłówka zapisuje się na tym urządzeniu\n• Większy tekst, wysoki kontrast, ograniczony ruch oraz przełączniki dźwięku i wibracji\n\nŁamigłówki są po angielsku.\n\nDziała offline. Bez reklam, bez konta i bez zbierania danych.",
+ "promotional_text": "Wybierz numer, wybierz literę i patrz, jak rozchodzi się po wszystkich polach z tym numerem. Spokojna nocna łamigłówka dla uważnych.",
+ "release_notes": "Pierwsza wersja: 16 krzyżówek szyfrowych, klucz szyfru śledzący każdy kod i duża klawiatura."
+}

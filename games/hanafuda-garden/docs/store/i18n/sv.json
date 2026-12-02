@@ -1,0 +1,10 @@
+{
+ "lang": "sv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Blomkort, lugnt och tydligt",
+ "keywords": "koi-koi,koikoi,blomkort,kortspel,matcha,månader,årstider,offline,två spelare",
+ "short_description": "Matcha de tolv månaderna i ett lugnt kortspel i koi-koi-stil. Egen kortgrafik.",
+ "description": "Ett lugnt, japanskt inspirerat blomkortspel i koi-koi-stil. Dess tolv färger är årets tolv månader: tall, plommon, körsbär, blåregn och de övriga.\n\nSpela ett kort från din hand för att ta ett bordskort från samma månad, dra sedan från högen och ta igen. Samla kort i poänggrupper. När du slutför en grupp bestämmer du: Stopp för att räkna poängen för omgången, eller säg Koi-koi för att fortsätta spela för fler poäng, med risken att inte få något alls om Trädgårdsvakten slutför en grupp först.\n\n• Egen kortgrafik: varje kort visar sitt månadsnummer och namn, sin kategori i ord (Ljus, Djur, Band, Vanlig) och en form, så att färg aldrig är den enda ledtråden\n• Tryck en gång på ett kort för att se vilka bordskort det matchar, och tryck igen för att spela det\n• Stopp och Koi-koi förklaras på en rad vardera, direkt på knapparna\n• En match över sex omgångar mot en datormotståndare\n• Reglage för större text, hög kontrast, reducerad rörelse samt ljud och vibration\n\nDetta är övningsregler för att lära sig och spela avslappnat, och de finns under Så spelar du.\n\nFungerar offline. Inga annonser, inget konto och ingen datainsamling.",
+ "promotional_text": "Ta blommande körsbär med blommande körsbär, bilda en grupp och välj sedan: stopp och räkna poäng, eller säg koi-koi och spela vidare.",
+ "release_notes": "Första versionen: en match i koi-koi-stil över sex omgångar mot Trädgårdsvakten, med egna månadskort och grupper som förklaras enkelt."
+}

@@ -16,7 +16,7 @@ Secondary study / guardrail cases: MTG and Nazara as acquirers and shared-capabi
 
 ## 1a. Specialist and age-focused references
 
-For practical lessons closer to the studio's current scale, use the [ten niche evergreen games research](ten-niche-games-10k-mau-2026-12-01.md). Prioritize comparative audits of Razzle Puzzles (fill-ins), Egghead Games (logic grids), FunCraft (dice/word), and KARMAN Games (traditional cards); also investigate Vita Studio's age-focused positioning, MobilityWare's Cribbage, Conceptis, Pipi Chick Studio, LR Studios and Games By Post. These are product and distribution research candidates, not proven ASO-only models or changes to the three core strategic cases. Validate actual recent acquisition, player preference and economics before drawing business conclusions.
+For practical lessons closer to the studio's current scale, use the [ten niche evergreen games research](ten-niche-games-10k-mau-2026-12-01.md). Prioritize comparative audits of Razzle Puzzles (fill-ins), Egghead Games (logic grids), FunCraft (dice/word), and KARMAN Games (traditional cards); also investigate Vita Studio's age-focused positioning, MobilityWare's Cribbage, Conceptis, Pipi Chick Studio, LR Studios and Games By Post. These are product and distribution research candidates, not proven ASO-only models or changes to the three core strategic cases. Validate actual recent acquisition, player preference and economics before drawing business conclusions. **Catalog audit done 2026-12-01** for Razzle, Egghead, FunCraft, KARMAN, Vita Studio, Conceptis and Games By Post: [competitor catalogs and overlap with our games](competitors/README.md). Still open: MobilityWare, Pipi Chick Studio and LR Studios.
 
 ## 2. What all three core cases suggest
 

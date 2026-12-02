@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Şifre bulmacasını çözün",
+ "keywords": "şifre,bulmaca,şifre çözme,harf,çevrimdışı,büyük yazı",
+ "short_description": "Her numara bir harfi gizler. Büyük klavyeyle ızgarayı çözün, zamanlayıcı yok.",
+ "description": "Sakin bir gece matbaasında şifreli bulmaca. Izgaradaki her numara tek bir harfi temsil eder ve aynı numara her zaman aynı harftir. Başlamanız için iki şifre verilmiştir.\n\nNumaralı bir kareye dokunun; o numaraya sahip tüm kareler aydınlanır. Bir harf seçin, hepsini bir anda doldurur. Üstteki şifre anahtarı çözdüğünüz tüm kodları gösterir, kısa bir kelime listesi de yeni başlayanlara yardımcı olur: her kelime ızgarada göründüğünde üstü çizilir.\n\n• 16 özgün şifreli bulmaca\n• Büyük, okunabilir kareler ve geniş bir klavye\n• Geri al, kodu temizle ve Kontrol; kontrol kaç kodun yanlış olduğunu söyler ama hangilerinin olduğunu söylemez\n• Her bulmaca bu cihazda kaydedilir\n• Daha büyük metin, yüksek kontrast, hareketi azalt ve Ses ile Titreşim anahtarları\n\nBulmacalar İngilizcedir.\n\nÇevrimdışı çalışır. Reklam, hesap ve veri toplama yok.",
+ "promotional_text": "Bir numara seçin, bir harf seçin ve onun aynı numaraya sahip tüm karelere yayılışını izleyin. Dikkatli çözücüler için sakin bir gece bulmacası.",
+ "release_notes": "İlk sürüm: 16 şifreli bulmaca, her kodu takip eden bir şifre anahtarı ve büyük bir klavye."
+}

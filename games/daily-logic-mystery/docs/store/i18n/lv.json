@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Maigi dedukcijas gadījumi",
+ "keywords": "režģis,dedukcija,puzle,minējums,pēdas,detektīvs,bezsaistē,smadzeņu mīkla",
+ "short_description": "Atjauno mazus, cilvēciskus stāstus lielā režģī, pa vienai norādei. Bez taimera.",
+ "description": "Mazi, maigi noslēpumi, kas atrisināti ar rūpīgu spriešanu: tējnīcas pazudusi rezervācija, aizmirsts sūtījums, rīta prāmis. Nav noziegumu un nav laika.\n\nKatrs gadījums ir loģikas režģis. Pieskaries kvadrātam vienreiz, lai to izslēgtu ar sarkanā zīmuļa krustiņu, un vēlreiz, lai apstiprinātu atbilstību ar violetu atzīmi. Automātiskais krustiņš atzīmē pārējo rindu un kolonnu tavā vietā, un to var izslēgt, ja vēlies to darīt pats. Pieskaries norādei, lai to nosvītrotu, kad esi to izmantojis. Kad katra rinda ir apstiprināta, gadījums tiek aizvērts ar zīmogu un vienas rindiņas kopsavilkumu par notikušo.\n\n• 24 oriģināli gadījumi: 12 ievadgadījumi ar trim cilvēkiem un 12 gadījumi ar četriem\n• Katram gadījumam ir tieši viens risinājums\n• Pārbaude parāda, cik apstiprinātu kvadrātu nesakrīt ar norādēm, bet nesaka, kuri\n• Palīdzība norāda uz vienu norādi vai kvadrātu un izskaidro iemeslu; tā nekad neaizpilda atbildi\n• Katrs gadījums tiek saglabāts atsevišķi tavā Gadījumu burtnīcā\n• Lieli kvadrāti un lasāms norāžu teksts, Lielāks teksts, Augsts kontrasts, Mazāk kustības, kā arī skaņas un vibrācijas slēdži\n\nNorādes ir angļu valodā.\n\nDarbojas bezsaistē. Bez reklāmām, konta un datu vākšanas.",
+ "promotional_text": "Tējnīcas rezervāciju grāmatā trūkst rindas. Izlasi norādes, izsvītro kvadrātus ar sarkanu zīmuli, apstiprini sakritību un aizver gadījumu.",
+ "release_notes": "Pirmā versija: 24 oriģināli gadījumi, liels dedukcijas režģis, izsvītrojamas norādes un palīdzība, kas izskaidro, bet neatrisina."
+}

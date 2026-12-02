@@ -7,6 +7,12 @@ func check(ok: bool, description: String) -> void:
         failures += 1
 func _initialize() -> void:
     check(R.EDITIONS.size()==46,"expanded pack size")
+    check(R.DAILY.size()==320,"daily pack size")
+    var keys := {}
+    for p in R.catalog():
+        var k := ",".join(PackedStringArray(p["words"]))
+        check(not keys.has(k),"no duplicate word banks across the catalog")
+        keys[k]=true
     for p in R.catalog():
         check(R.count(p)==1,"unique crossing solution")
         var a: Array = []

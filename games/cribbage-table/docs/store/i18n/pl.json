@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Każde oczko na głos",
+ "keywords": "kołki,121,gra karciana,piętnaście,offline,liczenie",
+ "short_description": "Klasyczny kribbage na sześć kart z komputerem i wyjaśnieniem każdego punktu.",
+ "description": "Klasyczny kribbage na sześć kart w spokojnym tempie, przeciwko cierpliwemu komputerowi, który nigdy nie pogania.\n\nWybierz dwie karty do cribu, odkryj kartę startową i licz do 31. Punkty przyznawane są za piętnaście, pary, sekwencje, Go i 31. Przy liczeniu każda ręka jest liczona linia po linii (piętnaście, pary, sekwencje, kolor i kołek), a każda linia podświetla karty, które ją tworzą. Twój pionek przesuwa się potem po klonowej planszy w stronę 121.\n\n• Każdy punkt jest wyjaśniony, więc z każdym rozdaniem liczenie idzie łatwiej\n• Duży licznik podczas kołkowania, żebyś nie musiał liczyć w pamięci pod presją\n• Wyraźne karty pokazują figurę i kolor tekstem oraz symbolem, z opcjonalnymi czterema kolorami\n• Opcjonalna podpowiedź przy odrzucaniu kart, gdy się uczysz\n• Gra zapisuje się po każdym rozdaniu\n• Większy tekst, wysoki kontrast, ograniczony ruch oraz przełączniki dźwięku i wibracji\n\nNie ma tu pieniędzy, zakładów ani zegara.\n\nDziała offline. Bez reklam, bez konta i bez zbierania danych.",
+ "promotional_text": "Piętnaście dwa, piętnaście cztery i para to sześć. Patrz, jak każde liczenie podświetla swoje karty, a pionek przesuwa się po planszy.",
+ "release_notes": "Pierwsza wersja: kribbage na sześć kart do 121 z liczeniem na głos, narysowaną planszą kołkową i opcjonalnymi czterema kolorami."
+}

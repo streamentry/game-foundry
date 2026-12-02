@@ -1,5 +1,63 @@
-# Acrostic Notes
+# Acrostic Notes — design system
 
-Soft rose stationery, a revealed passage at the top, clearly numbered answer slots, and a large keyboard. Focus on the pleasure of discovering a sentence.
+> **Emotional promise:** the slow reveal of a hidden note — each answered clue lets a few more words of a lovely sentence surface, until you can read it whole.
 
-Palette: #F2E5E9 paper, #472E46 ink, #E9C4BC accent. 28 pt title, 17–24 pt text, A+ size toggle, 48×52 logical minimum controls, 16 px inset, 12 px spacing. State indicated with text, not only color. No forced timer, sound, haptics or animations; scroll for content. Original icon/screenshot capture and device contrast/assistive-technology testing pending.
+## Why this game exists
+Acrostic puzzles have devoted older solvers but almost no friendly mobile form. Ours: **mini acrostics with a beautiful revealed passage, linked letters that light up both ways, and a keyboard large enough to type comfortably**. Hypothesis only.
+
+## Fantasy & context
+A handwritten note card tucked into a book: blush stationery, plum ink, a sprig of sage. Each puzzle reveals an original short line (not quotations under copyright). Sessions 3–7 minutes.
+
+## First 30 seconds
+1. Opens with the passage shown as blank letter slots on a note card. Coach: *"Answer a clue to reveal letters in the note above."*
+2. Selecting a clue lights its answer slots and the linked slots in the note. Coach: *"Type with the keyboard — letters travel up into the note."*
+3. Coach: *"Guess words in the note to help solve the remaining clues."* (Tapping a note slot selects its clue + letter.)
+
+## Core loop & pacing
+Pick clue → type answer (auto-advance letter cursor) → linked letters fly up to the note → partial words in the note suggest other answers → note completes → reveal moment. Check per clue on demand (marks wrong letters with a plum underline + "check this letter" text).
+
+## Retention (ethical)
+Daily note + "Notebook" archive of collected passages (the reward is the passage itself — you can reread every note you've revealed). No streaks.
+
+## Visual system
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `LINEN` | `#F4ECE6` | background + grain | |
+| `CARD` | `#FFFAF6` | note card + clue panel | |
+| `PLUM` | `#3F2342` | primary text, typed letters | 13:1 on CARD |
+| `BLUSH` | `#EBC9C0` | selected clue wash, linked slots | PLUM on BLUSH 8.9:1 |
+| `SAGE` | `#5E7A5A` | completed clue check, accents | 4.9:1 on CARD |
+| `RULE` | `#D9C6C2` | ruled lines on the note card | |
+| `MUTED` | `#6E5A6C` | slot numbers, secondary | 6.1:1 |
+
+**Type:** Source Serif 4 (`games/difficult-guest/fonts/SourceSerif4-Variable.ttf`) for the passage letters (26–30 px) and clue text (18 px); Figtree (`games/slowstep/fonts/Figtree-Variable.ttf`) 600/700 for buttons, keyboard, labels.
+
+**Layout:** title row + Menu; **note card** (CARD, 14 px radius, soft shadow, ruled lines) showing the passage as letter slots on lines, words separated by gaps, punctuation shown, slot number 16 px below each slot is too heavy → show numbers only for the selected clue's linked slots; **clue list** — cards "A · A warm drink (3)" with answer slots under each clue (≥44 px); selected clue BLUSH; completed clue gets a sage check + "complete"; **keyboard** QWERTY 3 rows, keys ≥44×52, backspace + Check on row 3.
+
+**Iconography:** note card, sage sprig (drawn: a stem line with 3 leaf ellipses) on the card corner. App icon: blush note card with plum letters "A_R_" and a sage sprig.
+
+## Motion language
+| Event | Motion | Sound/haptic |
+|---|---|---|
+| Type letter | key `press`; slot `pop`; linked note slot `pop` 60 ms later | tap |
+| Clue complete | clue `sweep` sage; its note letters glow BLUSH then settle | chime |
+| Check finds errors | wrong slots `shake` | error |
+| Note complete | note card lifts, letters `sweep` in reading order, the passage re-sets in full serif text (fade), sprig `pop`, `celebrate` blush/sage/cream, **Keep this note** (to Notebook) + **Next note** | solve |
+
+## Audio
+Soft piano (generated).
+
+## Accessibility
+Slots named "Note letter 12, word 3: empty, from clue C"; clue state in words; keyboard 52 px; never color-only (complete = check + word).
+
+## Copy voice
+Warm letter-writer. "Clue C is complete." "The note is revealed."
+
+## QA modes
+`mid`, `win`, `menu`.
+
+## Not doing
+Copyrighted quotations, timers, ads.
+
+## Open validation
+Mini-format satisfaction vs full acrostic unknown; passage quality needs editorial review.

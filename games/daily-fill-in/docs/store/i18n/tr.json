@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Sakin kelime yerleştirmeleri",
+ "keywords": "bulmaca,kelime,gazete,büyük yazı,çevrimdışı,kare",
+ "short_description": "Kelimeleri ızgaraya yerleştirin. Büyük yazı, nazik ipuçları, zamanlayıcı yok.",
+ "description": "Gazete tarzında sakin bir kelime yerleştirme bulmacası. Çözülecek tanım yok: her kelime verilir ve göreviniz her birini ızgaraya tam bir kez yerleştirmek, böylece kesişen her kare uyuşsun.\n\nBir kareye dokunup satırını ya da sütununu seçin, sonra bir kelimeye dokunun. Harfler yerine oturur, bir sonraki boş satır sizin için seçilir ve yerleştirilen kelime, kurşun kalem işareti gibi listeden üstü çizilir. Bir kelime sığmazsa oyun, hangi kesişen harfin uyuşmadığını gösterir.\n\n• Bugünün gazetesi: her gün altı kelimelik yeni bir sayı, eski sayılar arşivde kalır\n• Her biri ayrı kaydedilen, her zaman erişilebilir 24 dört kelimelik ısınma ve 46 klasik bulmaca\n• İpuçları hangi kelimelerin hâlâ uyduğunu açıklar ve cevabı sizin yerinize hiçbir zaman doldurmaz\n• Geri al, temizle ve yeniden başlat her zaman yanınızda, zamanlayıcı yok\n• Büyük harfler ve düğmeler, Daha büyük metin ve Yüksek kontrast ayarları, Hareketi azalt ve Ses ile Titreşim anahtarları\n\nBulmacaların içeriği İngilizcedir.\n\nÇevrimdışı çalışır. Reklam, hesap ve veri toplama yok. İlerlemeniz yalnızca bu cihazda kalır.",
+ "promotional_text": "Bugünün gazetesi masada: tüm kesişmeler uyuşacak şekilde altı kelimeyi yerleştirin. Büyük yazı, nazik ipuçları, zamanlayıcı yok.",
+ "release_notes": "İlk sürüm: her gün yeni bir gazete, her zaman erişilebilir 70 bulmaca, nazik ipuçları ve büyük yazı ayarları."
+}

@@ -4,6 +4,8 @@
 
 **Objective:** sustained *non-branded organic App Store installs per founder-hour*, not revenue, total category installs, ad-driven rankings, or generic interest in games. No paid user acquisition, influencers, web SEO, or publisher cross-promotion in the acquisition experiment.
 
+**2026-12-01:** U.S. desk audit done (listings and dated reviews, not device ranks): [`no_wedge`](kakuro-storefront-desk-audit-2026-12-01.md).
+
 ## What is measured and what is not
 
 | Country | Measured Google web-search phrase | Historical GKP monthly band | Apple/Play organic demand and ranks |

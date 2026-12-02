@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "source English (en-US master)",
+ "subtitle": "Gentle logic-grid cases",
+ "keywords": "logic grid,deduction,puzzle,zebra puzzle,riddle,brain teaser,clues,detective,offline",
+ "short_description": "Restore small, human stories with a large logic grid, clue by clue. No timer.",
+ "description": "Small, gentle mysteries solved by careful reasoning: a tea room's missing reservation, a forgotten parcel, the morning ferry. There's no crime and no clock.\n\nEach case is a logic grid. Tap a square once to rule it out with a red-pencil cross, and again to confirm a match with a violet tick. Auto-cross marks the rest of the row and column for you, and you can switch it off if you prefer to do it by hand. Tap a clue to strike it off when you've used it. When every row is confirmed, the case closes with a stamp and a one-line summary of what happened.\n\n• 24 original case files: 12 introductory three-person cases and 12 four-person cases\n• Every case has exactly one solution\n• Check tells you how many confirmed squares disagree with the clues, without saying which\n• Hint points to one clue or square and explains why; it never fills in an answer\n• Every case saves on its own in your Casebook\n• Large squares and readable clue text, with Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe cases and clues are in English.\n\nPlays offline. No ads, no account and no data collection.",
+ "promotional_text": "A reservation book is missing a line. Read the clues, rule out squares in red pencil, confirm the match, and close the case.",
+ "release_notes": "First release: 24 original case files, a large deduction grid, strikeable clues and hints that explain rather than solve."
+}

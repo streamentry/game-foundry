@@ -1,0 +1,10 @@
+{
+ "lang": "fil",
+ "status": "machine translation — native review pending",
+ "subtitle": "I-crack ang cipher crossword",
+ "keywords": "cipher,crossword,codebreaker,palaisipan ng salita,letra,offline",
+ "short_description": "Bawat numero ay nagtatago ng isang letra. I-decode ang grid nang walang timer.",
+ "description": "Isang cipher crossword sa tahimik na kapaligiran ng print shop sa gabi. Bawat numero sa grid ay kumakatawan sa isang letra, at laging iisang letra ang parehong numero. Dalawang code ang ibinigay para makapagsimula ka.\n\nI-tap ang isang may-numerong kuwadro at lalabas ang lahat ng kuwadrong may parehong numero. Pumili ng letra at sabay-sabay itong mapupuno. Ipinapakita ng cipher key sa itaas ang bawat code na nabuksan mo, at nakakatulong sa mga baguhan ang maikling listahan ng salita: nao-off ang bawat salita kapag lumitaw ito sa grid.\n\n• 16 na orihinal na cipher crossword\n• Malalaki at madaling basahing kuwadro at malaking keyboard\n• Undo, Clear code, at Check na nagsasabi kung ilang code ang mali, nang hindi sinasabi kung alin\n• Nase-save ang bawat puzzle sa device na ito\n• Mas malaking text, High contrast, Reduce motion, at mga switch ng Sound at Vibration\n\nNasa Ingles ang mga puzzle.\n\nMaaaring laruin offline. Walang ad, walang account, at walang pangongolekta ng data.",
+ "promotional_text": "Pumili ng numero, pagkatapos ay letra, at panoorin itong kumalat sa bawat kuwadrong may parehong numero. Isang tahimik na puzzle sa gabi para sa maingat na solver.",
+ "release_notes": "Unang release: 16 na cipher crossword, cipher key na sumusubaybay sa bawat code, at malaking keyboard."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "source English (en-US master)",
+ "subtitle": "Calm word-fit crosswords",
+ "keywords": "crossword,fillit,word fit,crisscross,newspaper,word puzzle,large print,offline,pencil",
+ "short_description": "Fit every word into a newspaper-style grid. Large type, gentle hints, no timer.",
+ "description": "A calm newspaper-style fill-in crossword. There are no clues to decode: every word is given, and your task is to fit each one into the grid exactly once so that every crossing square agrees.\n\nTap a square to choose its row or column, then tap a word. Letters ink in, the next empty row is chosen for you, and a placed word is crossed off your list like a pencil mark. If a word won't fit, the game shows you which crossing letter disagrees.\n\n• Today's paper: a new six-word edition every day, with past papers kept as back issues\n• 24 four-word warm-ups and 46 classic editions, always available, each saved separately\n• Hints that explain which words still fit and never fill them in for you\n• Undo, clear and restart are always there, and there's no timer\n• Large letters and buttons, Larger text and High contrast settings, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection. Your progress stays on this device.",
+ "promotional_text": "Today's paper is on the table: fit six words so every crossing agrees. Large type, gentle hints, no timer.",
+ "release_notes": "First release: a new paper every day, 70 always-available puzzles, gentle hints and large-type settings."
+}

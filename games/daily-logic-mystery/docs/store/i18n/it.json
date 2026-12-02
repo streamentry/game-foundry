@@ -1,0 +1,10 @@
+{
+ "lang": "it",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casi gentili su griglia",
+ "keywords": "griglia di deduzione,deduzione,rompicapo,indovinello,enigmistica,indizi,detective,offline,zebra",
+ "short_description": "Risolvi piccoli casi con una grande griglia, indizio per indizio. Senza timer.",
+ "description": "Piccoli misteri gentili da risolvere con ragionamento attento: la prenotazione scomparsa di una sala da tè, un pacco dimenticato, il traghetto del mattino. Non ci sono crimini né orologi.\n\nOgni caso è una griglia di deduzione. Tocca una casella una volta per escluderla con una croce a matita rossa, e una seconda volta per confermare una corrispondenza con un segno viola. La croce automatica segna per te il resto della riga e della colonna; puoi disattivarla se preferisci farlo a mano. Tocca un indizio per barrarlo quando l'hai usato. Quando ogni riga è confermata, il caso si chiude con un timbro e una frase che riassume cosa è successo.\n\n• 24 fascicoli originali: 12 casi introduttivi con tre persone e 12 casi con quattro persone\n• Ogni caso ha una sola soluzione\n• Verifica indica quante caselle confermate non corrispondono agli indizi, senza dire quali\n• Suggerimento indica un indizio o una casella e spiega il perché; non compila mai una risposta\n• Ogni caso si salva a parte nel tuo quaderno dei casi\n• Caselle grandi e testo degli indizi leggibile, con impostazioni per testo più grande, contrasto elevato, riduzione del movimento e interruttori per suono e vibrazione\n\nGli indizi sono in inglese. Funziona offline. Nessuna pubblicità, nessun account e nessuna raccolta di dati.",
+ "promotional_text": "Nel registro delle prenotazioni manca una riga. Leggi gli indizi, escludi le caselle con la matita rossa, conferma la corrispondenza e chiudi il caso.",
+ "release_notes": "Prima versione: 24 fascicoli originali, una grande griglia di deduzione, indizi da barrare e suggerimenti che spiegano invece di risolvere."
+}

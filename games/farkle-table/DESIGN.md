@@ -1,7 +1,69 @@
-# Farkle Table — The Dice Room
+# Farkle Table — design system
 
-**Promise:** the feeling of playing honest dice at a familiar table. Deep felt #294B3A, ivory #FFFAF0, warm brass #DBB975, green ink #193A2F. Real pip arrangements with numeric labels, 80×92 logical minimum die targets, large scoreboards with explicit turn indicator and progress, two distinct decisions. No casino language, money, lights or artificial pressure.
+> **Emotional promise:** the warm, slightly reckless *one more roll?* of dice night at a friend's kitchen table — honest odds, generous explanations, no casino.
 
-Every state explains what happened: kept points, banked points, scoring combination, turn-ending roll, and recent turn history. Optional exact risk is educational, off by default. Opponent temperament is transparent and does not change the dice. Quick match respects time; full match supports longer play. No forced streak, timer or loss aversion prompts. New-match confirmation prevents accidental progress loss. A+ persists.
+## Why this game exists
+Farkle players 40+ already know the game from family tables; store versions skew toward slot-machine chrome, ads between turns, coins and loss-aversion pop-ups. Our concrete improvement: **readable dice, rules that explain every score, an opponent whose temperament is visible, and zero money language**. Hypothesis, not validated demand (see `docs/research/ten-niche-games-10k-mau-2026-12-01.md`).
 
-The first visual implementation uses original scalable SVG dice, text-first controls, no sound/haptics or animated roll. Real-phone contrast, text overflow, one-hand play and screen-reader testing remain essential.
+## Fantasy & context
+A bottle-green felt mat on a walnut table under a warm lamp. Ivory dice clatter, you slide the keepers into a wooden tray, and you decide: push or bank. Sessions: 4–12 minutes (quick match to 5,000; full to 10,000). One hand, portrait, thumb-reachable decisions.
+
+## First 30 seconds
+1. Launch lands on the table, dice already on the felt, one huge brass **Roll** key at thumb height. Coach: *"Roll the six dice."*
+2. After the roll, scoring dice glow softly and show their points. Coach: *"Tap scoring dice to set them aside — ones are 100, fives are 50."*
+3. Coach: *"Roll the rest to push your luck, or Bank to keep this turn's points."* First bank lands with a satisfying count-up.
+
+## Core loop & pacing
+Roll → choose keepers (live "this selection = 350" readout) → Roll again or **Bank** → opponent turn. The opponent's turn is a short visual sequence, ~0.5 s per step and at most 3 s in total: each roll tumbles, its kept dice lift into the tray, then "Steady Sam banked 500." A **Finish their turn** button skips to the end. Reduce motion makes the whole turn instant. Rules and state apply exactly as they would without the playback; input is never held by it. Hot dice (all six scoring) earns a celebratory "Hot dice — roll all six again". A Farkle is a soft, fair moment: dice dim, *"Farkle — no scoring dice. This turn's 400 is lost."*
+
+## Retention (ethical)
+Match history ("Last 5 matches"), personal bests (highest single turn, fewest turns to win), three opponent temperaments (Careful, Steady, Bold) described in plain words. No streak pressure, no daily bonus, no currency.
+
+## Visual system
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `FELT` | `#1F4A3A` | table surface (full-bleed) + `Look.grain(#000, .07)` | IVORY on FELT 9.6:1 |
+| `FELT_DEEP` | `#163829` | panels inset in the felt, opponent area | |
+| `WALNUT` | `#5B3B26` | tray/rim frames, 6 px border with 2 px darker inner line | |
+| `IVORY` | `#FFF8EA` | dice faces, primary text on felt | |
+| `PIP` | `#1E2B26` | pips, text on ivory/brass | 14:1 on ivory |
+| `BRASS` | `#D8B26A` | primary key (Roll/Bank), held ring, score accents | PIP on BRASS 8.4:1 |
+| `CHALK` | `#E9DFC8` | secondary text on felt | 7.8:1 on FELT |
+| `EMBER` | `#E0866A` | Farkle state text/outline on felt (with the word "Farkle", never color alone) | 4.6:1 on FELT |
+
+**Type:** Alegreya (`games/gateless-gate/fonts/Alegreya-Variable.ttf`) weight 700 for scores and the title, 500 for turn narration; Figtree (`games/slowstep/fonts/Figtree-Variable.ttf`) weight 600 for buttons/labels, 500 body. Scores use tabular feel via large Alegreya 44–56 pt.
+
+**Layout (portrait, top→bottom):** title row "Farkle Table" + Menu; **scoreboard** — two brass-edged plaques side by side (You / opponent name + temperament), score 44 pt, a thin progress bar to target, active player plaque raised with a brass edge and "Your turn" text; **keep tray** — walnut-framed strip showing dice set aside this turn + "Turn total 650"; **felt** — 6 `die_face.gd` dice in a 3×2 loose scatter (deterministic small rotations/offsets per slot so it feels thrown, not gridded), each ≥76 px; **selection readout** "Selected: three 4s + a 5 = 450"; **action keys** — Roll (brass, primary) and Bank (ivory), 60 px tall, full width split; narration line. Opponent turns show the same felt (one board, roles swap).
+
+**Iconography:** dice are the only icon system; drawn pips. App icon: two ivory dice (5 and 1) on green felt, one tilted, brass rim light.
+
+## Motion language
+| Event | Motion | Sound/haptic |
+|---|---|---|
+| Roll | each die `tumble()` with 40 ms stagger, small felt "settle" pop | place ×, tap |
+| Select keeper | die lifts (held) + slides into tray (tween position) | tap |
+| Scoring dice after roll | soft brass `scoring` tint, `pulse` | — |
+| Bank | turn total counts up into plaque over 0.6 s, plaque `pop` | chime |
+| Farkle | dice desaturate (modulate), `shake` 4 px once, ember text | error |
+| Hot dice | all six `sweep` brass | chime |
+| Computer turn | each roll `tumble()`s, kept dice fade up toward the tray, the tray total grows; banner line, then the turn passes | tap per roll |
+| Win | ceremony: plaque grows, brass + ivory `celebrate`, "Match won · 10,250 to 8,900 · 14 turns" card with **Play again** primary | solve |
+Reduced motion: values update instantly, no tumble.
+
+## Audio direction
+Marimba-on-wood set (generated, `tools/store_catalog/sfx.py`): soft, woody, never slot-machine bells. No looping music. Silent switch respected.
+
+## Accessibility
+Pips + text names on every die; held state = raised + brass ring + "set aside" in its accessibility name. Score combos explained in words. 60 px primary keys. Bank/Roll never adjacent to a destructive action; New match asks to confirm.
+
+## Copy voice
+Friendly table-mate, dry and brief. "Bank 650?" not "BANK NOW!!!". Fix "You's turn" → "Your turn". Opponent: "Steady Sam banked 500."
+
+## QA modes
+`mid` (after a roll with dice selected), `cpu` (the computer's turn mid-playback), `win` (a staged finished quick match: 3,050 to 2,000 over 13 turns), `menu`, `farkle` (a farkled roll shown).
+
+## Not doing
+No coins, chips, betting, wagers, jackpots, loot, timers, ads, or win-streak pressure. Rules are documented house rules (see README) — keep them.
+
+## Open validation
+Age fit not validated. Need 10–15 adults 40+ comparing against two leading Farkle apps on readability, pace and opponent fairness perception.

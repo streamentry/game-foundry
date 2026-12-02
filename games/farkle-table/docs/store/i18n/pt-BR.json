@@ -1,0 +1,10 @@
+{
+ "lang": "pt-BR",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dados honestos, sem cassino",
+ "keywords": "dados,10000,zilch,ganância,dados quentes,família,offline,jogo de tabuleiro,pontos",
+ "short_description": "Farkle clássico com seis dados, pontuação clara e um computador justo.",
+ "description": "Farkle como se joga na mesa da cozinha de um amigo: seis dados de marfim sobre feltro verde, pontuações claras e um adversário honesto.\n\nRole os dados e separe os que pontuam. Depois decida se rola os restantes e arrisca, ou se garante os pontos deste turno. Se nenhum dado pontuar, é um Farkle e você perde os pontos do turno. Se pontuar com os seis dados, são dados quentes: role os seis de novo.\n\n• Jogue contra o computador ou passe o celular para uma segunda pessoa\n• Três estilos do computador, Cauteloso, Equilibrado e Ousado, descritos em palavras simples. O computador usa apenas as próprias jogadas e a pontuação pública, e nunca recebe dados melhores.\n• Uma partida rápida até 3.000 ou uma partida clássica até 10.000\n• Cada seleção mostra seus pontos, e um guia de pontuação está sempre disponível\n• Probabilidade exata, opcional, de uma jogada sem pontos, desligada por padrão\n• Saia no meio de um turno e volte aos mesmos dados\n• Configurações de texto maior, alto contraste, reduzir movimento e chaves de som e vibração\n\nAs regras da casa estão listadas no guia de pontuação. Não há dinheiro, fichas, apostas nem compras.\n\nFunciona offline. Sem anúncios, sem conta e sem coleta de dados.",
+ "promotional_text": "Role seis dados de marfim, separe os que pontuam e decida: arriscar mais ou garantir. Cada pontuação é explicada, e o computador joga limpo.",
+ "release_notes": "Primeira versão: Farkle sozinho ou para dois, com três estilos do computador, partidas rápidas e clássicas e um guia claro de pontuação."
+}

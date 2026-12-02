@@ -1,0 +1,10 @@
+{
+ "lang": "nl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Elk punt hardop geteld",
+ "keywords": "pegbord,121,kaartspel,vijftien,klassiek,twee spelers,solitaire,offline,tellen",
+ "short_description": "Cribbage met zes kaarten tegen een geduldige computer, alle scores uitgelegd.",
+ "description": "Klassiek cribbage met zes kaarten, in een rustig tempo, tegen een geduldige computer die je nooit opjaagt.\n\nKies twee kaarten voor de crib, leg de startkaart open en tel dan met je pegs richting 31. Vijftienen, paren, reeksen, Go en 31 leveren punten op. Bij het tonen wordt elke hand regel voor regel hardop geteld (vijftienen, paren, reeksen, kleur en nobs), en elke regel licht de kaarten op die hem vormen. Je peg schuift daarna over het esdoorn bord richting 121.\n\n• Elk punt wordt uitgelegd, zodat tellen met elke deal makkelijker wordt\n• Een grote lopende telling tijdens het spelen, zodat je onder druk niet in je hoofd hoeft te rekenen\n• Duidelijke kaarten die rang en kleur als tekst en symbool tonen, met optionele vierkleurige symbolen\n• Een optionele weggooihint terwijl je leert\n• Het spel wordt na elke deal opgeslagen\n• Instellingen voor grotere tekst, hoog contrast, minder beweging, en geluid- en trilschakelaars\n\nEr is geen geld, geen weddenschappen en geen timer.\n\nWerkt offline. Geen advertenties, geen account en geen gegevensverzameling.",
+ "promotional_text": "Vijftien twee, vijftien vier en een paar is zes. Zie elke telling zijn kaarten oplichten en je peg over het esdoorn bord bewegen.",
+ "release_notes": "Eerste versie: cribbage met zes kaarten tot 121, met hardop geteld overzicht, een getekend pegbord en optionele vierkleurige symbolen."
+}

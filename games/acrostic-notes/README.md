@@ -3,7 +3,11 @@
 Independent Godot 4.7.2 GDScript offline engineering playtest, no account, network, ads, payments or store release.
 
 ## Play
-Read word clues and enter their answers to reveal letters of an original short passage. Each clue displays numbered passage positions; punctuation and unlinked letters are given. Tap a clue, use the large letter keyboard, backspace, undo, then check. The answer letters fill the corresponding passage slots automatically. Daily selection and local resume.
+Read word clues and enter their answers to reveal letters of an original short passage on a note card. Punctuation and unlinked letters are shown from the start. Tap a clue card, type with the letter keyboard (Back, Undo, Clear, Check), and each answered letter settles into its linked note slot. Tapping a note letter selects its clue. Finished passages go to the Notebook, where they can be reread. Daily note selection and local resume; the first launch opens straight into play with a three-step coach strip.
+
+Keyboard keys are 52 pt tall and laid out on a seven-column grid so they fit 375 pt wide. Presentation lives in `scripts/main.gd` (built once; `render()` updates it). Rules are unchanged in `scripts/rules.gd`. Fonts: Source Serif 4 and Figtree, both SIL OFL (see `fonts/`).
+
+Known gap: note slots are 22 pt wide by 56 pt tall tap targets, below the 48 pt target floor on the width axis, so clue cards (full width) are the primary path; note taps are a secondary shortcut.
 
 ## Run
 ```bash

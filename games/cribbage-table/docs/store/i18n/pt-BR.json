@@ -1,0 +1,10 @@
+{
+ "lang": "pt-BR",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cada ponto contado em voz alta",
+ "keywords": "pino,placar,121,jogo de cartas,quinze,clássico,dois jogadores,paciência,offline,contagem",
+ "short_description": "Cribbage de seis cartas contra um computador paciente, pontos explicados.",
+ "description": "Cribbage clássico de seis cartas, em ritmo tranquilo, contra um computador paciente que nunca apressa você.\n\nEscolha duas cartas para o crib, vire a carta inicial e depois avance com seus pinos rumo a 31. Quinze, pares, sequências, Go e 31 pontuam. Na contagem final, cada mão é contada linha por linha em voz alta (quinze, pares, sequências, cor, flush e nobs), e cada linha destaca as cartas que a formam. Seu pino então avança pelo tabuleiro de madeira rumo a 121.\n\n• Cada ponto é explicado, então contar fica mais fácil a cada rodada\n• Um grande contador corrido durante a fase de jogar cartas, para não precisar fazer contas de cabeça sob pressão\n• Cartas nítidas que mostram valor e naipe como texto e símbolo, com naipes em quatro cores opcionais\n• Uma dica opcional de descarte enquanto você aprende\n• O jogo é salvo após cada rodada\n• Configurações de texto maior, alto contraste, reduzir movimento e chaves de som e vibração\n\nSem dinheiro, sem apostas e sem cronômetro.\n\nFunciona offline. Sem anúncios, sem conta e sem coleta de dados.",
+ "promotional_text": "Quinze dois, quinze quatro e um par somam seis. Veja cada contagem destacar suas cartas e seu pino avançar pelo tabuleiro de madeira.",
+ "release_notes": "Primeira versão: cribbage de seis cartas até 121, com contagem em voz alta, tabuleiro desenhado e naipes em quatro cores opcionais."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Atšifrē krustvārdu mīklu",
+ "keywords": "šifrs,krustvārdi,kriptogrāfs,vārdu spēle,atšifrēt,burti,bezsaistē,liels teksts",
+ "short_description": "Katrs cipars slēpj vienu burtu. Atšifrē režģi ar lielu tastatūru.",
+ "description": "Šifrēta krustvārdu mīkla mierīgā nakts drukātavā. Katrs režģa cipars nozīmē vienu burtu, un tas pats cipars vienmēr ir tas pats burts. Sākumā tiek doti divi kodi.\n\nPieskaries numurētam kvadrātam, un visi kvadrāti ar šo numuru iedegas. Izvēlies burtu, un tie visi tiek aizpildīti uzreiz. Šifra atslēga augšā parāda katru atklāto kodu, un īss vārdu saraksts palīdz iesācējiem: katrs vārds tiek nosvītrots, kad parādās režģī.\n\n• 16 oriģinālas šifrētas krustvārdu mīklas\n• Lieli, lasāmi kvadrāti un liela tastatūra\n• Atcelt, notīrīt kodu un Pārbaudīt, kas parāda, cik kodi ir nepareizi, bet nesaka, kuri\n• Katra mīkla tiek saglabāta šajā ierīcē\n• Lielāks teksts, Augsts kontrasts, Mazāk kustības, kā arī skaņas un vibrācijas slēdži\n\nMīklas ir angļu valodā.\n\nDarbojas bezsaistē. Bez reklāmām, konta un datu vākšanas.",
+ "promotional_text": "Izvēlies ciparu, izvēlies burtu un skaties, kā tas izplatās visos kvadrātos, kuriem ir šis cipars. Kluss nakts drukas stila uzdevums rūpīgiem risinātājiem.",
+ "release_notes": "Pirmā versija: 16 šifrēti krustvārdi, šifra atslēga, kas seko katram kodam, un liela tastatūra."
+}

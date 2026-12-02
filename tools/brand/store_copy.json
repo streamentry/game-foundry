@@ -1,0 +1,77 @@
+{
+ "farkle-table": {
+  "name": "Farkle Table",
+  "subtitle": "Honest dice, no casino",
+  "short_description": "Classic six-dice Farkle with clear scoring, a fair computer and no casino noise.",
+  "promotional_text": "Roll six ivory dice, set aside the scorers, then push your luck or bank. Every score is explained, and the computer plays fair.",
+  "keywords": "dice,10000,zilch,greed,hot dice,family,offline,board game,score",
+  "category": "Games › Board (primary), Games › Casual (secondary); stores have no Dice category",
+  "release_notes": "First release: solo or two-player Farkle with three computer temperaments, quick and classic matches, and clear scoring help.",
+  "description": "Farkle the way it's played at a friend's kitchen table: six ivory dice on green felt, clear scores and an honest opponent.\n\nRoll the dice and set aside the ones that score. Then decide whether to push your luck and roll the rest, or bank this turn's points. Roll no scoring dice and you Farkle, losing the turn's points. Score with all six and you get hot dice: roll all six again.\n\n• Play the computer or pass the phone to a second player\n• Three computer temperaments, Careful, Steady and Bold, described in plain words. The computer uses its own rolls and the public score, and never gets better dice.\n• A quick match to 3,000 or a classic match to 10,000\n• Every selection shows its points, with a score guide always available\n• Optional exact odds of a no-score roll, off by default\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nHouse rules are listed in the score guide. There's no money, no chips, no wagers and no purchases.\n\nPlays offline. No ads, no account and no data collection."
+ },
+ "daily-logic-mystery": {
+  "name": "Daily Logic Mystery",
+  "subtitle": "Gentle logic-grid cases",
+  "short_description": "Restore small, human stories with a large logic grid, clue by clue. No timer.",
+  "promotional_text": "A reservation book is missing a line. Read the clues, rule out squares in red pencil, confirm the match, and close the case.",
+  "keywords": "logic grid,deduction,puzzle,zebra puzzle,riddle,brain teaser,clues,detective,offline",
+  "category": "Games › Puzzle (primary), Games › Word (secondary)",
+  "release_notes": "First release: 24 original case files, a large deduction grid, strikeable clues and hints that explain rather than solve.",
+  "description": "Small, gentle mysteries solved by careful reasoning: a tea room's missing reservation, a forgotten parcel, the morning ferry. There's no crime and no clock.\n\nEach case is a logic grid. Tap a square once to rule it out with a red-pencil cross, and again to confirm a match with a violet tick. Auto-cross marks the rest of the row and column for you, and you can switch it off if you prefer to do it by hand. Tap a clue to strike it off when you've used it. When every row is confirmed, the case closes with a stamp and a one-line summary of what happened.\n\n• 24 original case files: 12 introductory three-person cases and 12 four-person cases\n• Every case has exactly one solution\n• Check tells you how many confirmed squares disagree with the clues, without saying which\n• Hint points to one clue or square and explains why; it never fills in an answer\n• Every case saves on its own in your Casebook\n• Large squares and readable clue text, with Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe cases and clues are in English.\n\nPlays offline. No ads, no account and no data collection.",
+  "territories": "all available — English-language clues"
+ },
+ "cribbage-table": {
+  "name": "Cribbage Table",
+  "subtitle": "Every point counted aloud",
+  "short_description": "Classic six-card cribbage vs a patient computer, with every score explained.",
+  "promotional_text": "Fifteen two, fifteen four, and a pair is six. Watch every count light up its cards and your peg move round the maple board.",
+  "keywords": "crib,peg board,121,card game,fifteen,classic,two player,solitaire,offline,counting",
+  "category": "Games › Card (primary), Games › Board (secondary)",
+  "release_notes": "First release: six-card cribbage to 121 with a counted-aloud show, a drawn peg board and optional four-colour suits.",
+  "description": "Classic six-card cribbage at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+  "apple_name": "Cribbage Table: Card Game"
+ },
+ "codeword-press": {
+  "name": "Codeword Press",
+  "subtitle": "Crack the cipher crossword",
+  "short_description": "Every number hides one letter. Decode the grid with a big keyboard and no timer.",
+  "promotional_text": "Pick a number, choose a letter, and watch it ripple into every square that shares it. A quiet night-press puzzle for careful solvers.",
+  "keywords": "cipher,crossword,codebreaker,word puzzle,decode,letters,offline,large print",
+  "category": "Games › Word (primary), Games › Puzzle (secondary)",
+  "release_notes": "First release: 16 cipher crosswords, a cipher key that tracks every code, and a large keyboard.",
+  "description": "A cipher crossword in a calm, night-time print shop. Every number in the grid stands for one letter, and the same number is always the same letter. Two codes are given to start you off.\n\nTap a numbered square and every square with that number lights up. Choose a letter and it fills them all at once. The cipher key at the top shows every code you've cracked, and a short word list helps beginners: each word is crossed off when it appears in the grid.\n\n• 16 original cipher crosswords\n• Large, readable squares and a big keyboard\n• Undo, clear code, and Check, which tells you how many codes are wrong without saying which\n• Every puzzle saves on this device\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+  "territories": "all available — English-language puzzles"
+ },
+ "acrostic-notes": {
+  "name": "Acrostic Notes",
+  "subtitle": "Reveal a hidden note",
+  "short_description": "Answer word clues to reveal a short hidden note, letter by letter. No timer.",
+  "promotional_text": "Each answer sends its letters up into a hidden note. Guess the note's words to crack the remaining clues, then keep it in your Notebook.",
+  "keywords": "word puzzle,crossword,hidden quote,clues,anagram,letters,vocabulary,offline,large print",
+  "category": "Games › Word (primary), Games › Puzzle (secondary)",
+  "release_notes": "First release: 12 original mini acrostics, a clue bar with a large keyboard, and a Notebook of revealed notes.",
+  "description": "A gentle word puzzle with a secret to uncover. Each answer you type sends its letters up into a hidden note, and once a few words show, you can start guessing the note itself to help with the clues you haven't solved.\n\nPick a clue, type with the large keyboard, and watch the linked letters appear in the note. Move between clues with the clue bar above the keyboard, or tap any clue in the list. When the note is complete, it's revealed in full and kept in your Notebook to reread whenever you like.\n\n• 12 original mini acrostics with short, warm notes\n• Letters link both ways: tap a letter in the note to jump to its clue\n• Check marks the letters that need another look, without giving the answer\n• Undo and clear, with no timer and no penalties\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
+  "territories": "all available — English-language puzzles"
+ },
+ "hanafuda-garden": {
+  "name": "Hanafuda Garden",
+  "subtitle": "Flower cards, gently taught",
+  "short_description": "Match the twelve months in a calm koi-koi style card game. Original card art.",
+  "promotional_text": "Capture cherry blossom with cherry blossom, build a set, then choose: stop and score, or say koi-koi and play on.",
+  "keywords": "koi-koi,koikoi,flower cards,japanese cards,matching,card game,months,seasons,offline,two player",
+  "category": "Games › Card (primary), Games › Board (secondary)",
+  "release_notes": "First release: a six-round koi-koi style match against the Garden Keeper, with original month cards and plain-English sets.",
+  "description": "A calm Japanese-inspired flower-card game in a koi-koi style. Its twelve suits are the twelve months of the year: pine, plum, cherry, wisteria and the rest.\n\nPlay a card from your hand to capture a table card from the same month, then draw from the deck and capture again. Collect cards into scoring sets. When you complete one, decide: Stop to score the round, or say Koi-koi to keep playing for more, at the risk of scoring nothing if the Garden Keeper finishes a set first.\n\n• Original card art: every card shows its month number and name, its category as a word (Bright, Animal, Ribbon, Plain) and a shape, so colour is never the only clue\n• Tap a card once to see which table cards it matches, and tap again to play it\n• Stop and Koi-koi are explained in one line each, right on the buttons\n• A six-round match against a computer opponent\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThese are practice rules for learning and relaxed play, listed in How to play. There are no stakes, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection."
+ },
+ "pinochle-parlor": {
+  "name": "Pinochle Parlor",
+  "subtitle": "Melds and tricks, explained",
+  "short_description": "Two-hand pinochle practice with melds highlighted and legal cards marked.",
+  "promotional_text": "Lay down a pinochle, a marriage or the nine of trump, then win the tricks that count. A patient host and clear rules in a quiet card room.",
+  "keywords": "card game,meld,trick taking,two hand,double deck,classic cards,trump,offline,four color",
+  "category": "Games › Card (primary), Games › Board (secondary)",
+  "release_notes": "First release: a two-hand pinochle practice game with melds found for you, legal-card highlighting and optional four-colour suits.",
+  "description": "A quiet, art-deco card room for learning and enjoying pinochle, two hands at a time.\n\nYour melds are found and highlighted for you: pinochle, marriages, the nine of trump and more. Score them once, then play 24 tricks against the Parlor Host. While cards remain in the stock you can play anything; once it's empty you must follow suit, and the game marks which cards you can legally play. Aces and tens win the most points, and the last trick is worth ten.\n\n• A two-hand practice variant with 48 cards, opening melds and 24 tricks, with rules listed in the menu\n• Melds explained in plain words, and legal cards ringed in brass\n• Tap a card you can't play and the game explains why\n• Meld and trick points shown separately, plus a clear summary after every deal\n• Optional four-colour suits, Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThis is not partnership or auction pinochle, and there are no stakes, money or wagers.\n\nPlays offline. No ads, no account and no data collection.",
+  "apple_name": "Pinochle Parlor: Card Game"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "it",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cruciverba tranquilli",
+ "keywords": "cruciverba,giornale,caratteri grandi,offline,matita,incastrare parole,incrocio,enigmistica",
+ "short_description": "Incastra ogni parola nella griglia. Testo grande, aiuti gentili, senza timer.",
+ "description": "Un cruciverba tranquillo in stile giornale da completare. Non ci sono definizioni da decifrare: ogni parola è data, e il tuo compito è inserire ciascuna una sola volta nella griglia, in modo che tutte le caselle di incrocio coincidano.\n\nTocca una casella per scegliere la sua riga o colonna, poi tocca una parola. Le lettere compaiono, viene scelta per te la prossima riga vuota, e una parola inserita viene barrata nell'elenco come con una matita. Se una parola non entra, il gioco mostra quale lettera di incrocio non corrisponde.\n\n• Giornale di oggi: una nuova edizione di sei parole ogni giorno, con le edizioni passate conservate come arretrati\n• 24 riscaldamenti da quattro parole e 46 edizioni classiche, sempre disponibili, ciascuna salvata a parte\n• Suggerimenti che spiegano quali parole possono ancora entrare, senza mai riempire la griglia al posto tuo\n• Annulla, cancella e ricomincia sono sempre disponibili, e non c'è alcun timer\n• Lettere e pulsanti grandi, impostazioni per testo più grande, contrasto elevato, riduzione del movimento e interruttori per suono e vibrazione\n\nI puzzle sono in inglese. Funziona offline. Nessuna pubblicità, nessun account e nessuna raccolta di dati. I tuoi progressi restano su questo dispositivo.",
+ "promotional_text": "Il giornale di oggi è pronto: incastra sei parole perché ogni incrocio torni. Testo grande, aiuti gentili, nessun timer.",
+ "release_notes": "Prima versione: un nuovo giornale ogni giorno, 70 puzzle sempre disponibili, suggerimenti gentili e impostazioni per il testo grande."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "pt-BR",
+ "status": "machine translation — native review pending",
+ "subtitle": "Casos suaves em grade",
+ "keywords": "grade de dedução,dedução,quebra-cabeça,enigma,jogo de pistas,pistas,detetive,offline,zebra",
+ "short_description": "Resolva pequenos casos em uma grande grade, pista por pista. Sem cronômetro.",
+ "description": "Pequenos mistérios suaves, resolvidos com raciocínio cuidadoso: a reserva desaparecida de uma salinha de chá, uma encomenda esquecida, a balsa da manhã. Não há crime nem relógio.\n\nCada caso é uma grade de dedução. Toque em uma casa uma vez para descartá-la com um X de lápis vermelho, e de novo para confirmar uma correspondência com um visto roxo. O X automático marca para você o resto da linha e da coluna; você pode desligá-lo se preferir fazer tudo à mão. Toque em uma pista para riscá-la quando a tiver usado. Quando todas as linhas estiverem confirmadas, o caso é encerrado com um carimbo e uma frase que resume o que aconteceu.\n\n• 24 arquivos de casos originais: 12 casos introdutórios com três pessoas e 12 casos com quatro pessoas\n• Cada caso tem exatamente uma solução\n• Verificar informa quantas casas confirmadas não batem com as pistas, sem dizer quais\n• Dica aponta uma pista ou casa e explica o motivo; ela nunca preenche uma resposta\n• Cada caso é salvo separadamente no seu Caderno de Casos\n• Casas grandes e texto de pistas legível, além de configurações de texto maior, alto contraste, reduzir movimento e chaves de som e vibração\n\nAs pistas são em inglês. Funciona offline. Sem anúncios, sem conta e sem coleta de dados.",
+ "promotional_text": "Falta uma linha no livro de reservas. Leia as pistas, risque casas com lápis vermelho, confirme a correspondência e feche o caso.",
+ "release_notes": "Primeira versão: 24 casos originais, uma grande grade de dedução, pistas riscáveis e dicas que explicam em vez de resolver."
+}

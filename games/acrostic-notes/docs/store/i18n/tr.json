@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Gizli notu açığa çıkarın",
+ "keywords": "bulmaca,kelime,gizli alıntı,ipucu,harf,çevrimdışı,büyük yazı",
+ "short_description": "İpuçlarını yanıtlayın, notu harf harf açığa çıkarın. Zamanlayıcı yok.",
+ "description": "Açığa çıkarılacak bir sırrı olan nazik bir kelime bulmacası. Yazdığınız her cevabın harfleri gizli bir nota yükselir. Birkaç kelime göründüğünde, henüz çözmediğiniz ipuçlarına yardımcı olmak için notun kendisini tahmin etmeye başlayabilirsiniz.\n\nBir ipucu seçin, büyük klavyeyle yazın ve bağlantılı harflerin notta belirişini izleyin. Klavyenin üstündeki ipucu çubuğuyla ipuçları arasında geçiş yapın ya da listedeki herhangi bir ipucuna dokunun. Not tamamlandığında tamamı gösterilir ve Defterinizde saklanır; istediğiniz zaman yeniden okuyabilirsiniz.\n\n• Kısa ve sıcak notlara sahip 12 özgün mini akrostiş\n• Harfler iki yönde bağlanır: Nottaki bir harfe dokunarak ipucuna gidin\n• Onay işaretleri cevabı vermeden tekrar bakılması gereken harfleri gösterir\n• Geri al ve temizle; zamanlayıcı ve ceza yok\n• Daha büyük metin, yüksek kontrast, hareketi azalt ve Ses ile Titreşim anahtarları\n\nBulmacalar İngilizcedir.\n\nÇevrimdışı çalışır. Reklam, hesap ve veri toplama yok.",
+ "promotional_text": "Her cevap harflerini gizli bir nota gönderir. Kalan ipuçlarını çözmek için notun kelimelerini tahmin edin ve Defterinizde saklayın.",
+ "release_notes": "İlk sürüm: 12 özgün mini akrostiş, büyük klavyeli bir ipucu çubuğu ve açığa çıkan notların Defteri."
+}

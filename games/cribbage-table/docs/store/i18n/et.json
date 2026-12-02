@@ -1,0 +1,10 @@
+{
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Iga punkt öeldud valjult",
+ "keywords": "crib,pegide laud,121,kaardimäng,viisteist,klassikaline,kaks mängijat,võrguühenduseta",
+ "short_description": "Kuuekaardiline cribbage kannatliku arvuti vastu, iga punkt selgitatud.",
+ "description": "Klassikaline kuuekaardiline cribbage rahulikus tempos, kannatliku arvuti vastu, mis sind kunagi ei kiirusta.\n\nValige kribi jaoks kaks kaarti, lõigake algkaart ja liikuge seejärel 31 suunas. Viisteist, paarid, jooksud, Go ja 31 annavad kõik punkte. Näitamisel loetakse iga käsi korraga üks rida (viisteistkümned, paarid, jooksud, mast ja nobs) ning iga rida valgustab kaardid, mis seda moodustavad. Sinu peg liigub seejärel vaarikapuust laual 121 suunas.\n\n• Iga punkt selgitatakse, nii et loendamise õppimine muutub iga jagamisega lihtsamaks\n• Suur jooksev loendur pegide ajal, nii et survestatult ei pea peas arvutama\n• Selged kaardid, mis näitavad väärtust ja masti nii tekstina kui sümbolina, valikulised nelja värviga mastid\n• Valikuline mahapanemise vihje õppimise ajal\n• Mäng salvestatakse pärast iga jagamist\n• Suurem tekst, Kõrge kontrast, Vähenda liikumist ning Heli ja Vibratsiooni lülitid\n\nRahasid, panuseid ega taimerit ei ole.\n\nTöötab võrguühenduseta. Reklaame, kontot ega andmekogumist ei ole.",
+ "promotional_text": "Viisteist kaks, viisteist neli ja paar on kuus. Vaata, kuidas iga kaardiloendus oma kaarte valgustab ja kuidas sinu peg liigub vaarikalaual.",
+ "release_notes": "Esimene versioon: kuuekaardiline cribbage kuni 121 punktini, valjult loendatud näitamine, joonistatud pegilaud ja valikulised nelja värviga mastid."
+}

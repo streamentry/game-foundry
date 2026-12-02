@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "source English (en-US master)",
+ "subtitle": "Every point counted aloud",
+ "keywords": "crib,peg board,121,card game,fifteen,classic,two player,solitaire,offline,counting",
+ "short_description": "Classic six-card cribbage vs a patient computer, with every score explained.",
+ "description": "Classic six-card cribbage at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+ "promotional_text": "Fifteen two, fifteen four, and a pair is six. Watch every count light up its cards and your peg move round the maple board.",
+ "release_notes": "First release: six-card cribbage to 121 with a counted-aloud show, a drawn peg board and optional four-colour suits."
+}

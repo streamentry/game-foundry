@@ -1,0 +1,10 @@
+{
+ "lang": "sq",
+ "status": "machine translation — native review pending",
+ "subtitle": "Çdo pikë e numëruar me zë",
+ "keywords": "crib,tabelë kunjash,121,lojë me letra,pesëmbëdhjetë,klasik,dy lojtarë,pa internet",
+ "short_description": "Cribbage me gjashtë letra kundër kompjuterit, me çdo pikë të shpjeguar.",
+ "description": "Cribbage klasik me gjashtë letra, në një ritëm të qetë, kundër një kompjuteri të durueshëm që kurrë nuk të nxit.\n\nZgjidh dy letra për crib-in, prit letrën fillestare, pastaj numëro drejt 31. Pesëmbëdhjetë, çifte, vargje, Go dhe 31 japin të gjitha pikë. Në shfaqje, çdo dorë numërohet një rresht në një kohë (pesëmbëdhjetë, çifte, vargje, ngjyra dhe nobs), dhe çdo rresht ndriçon letrat që e formojnë. Kunja jote lëviz pastaj përgjatë tabelës prej panjeje drejt 121.\n\n• Çdo pikë shpjegohet, kështu që mësimi i numërimit bëhet më i lehtë me çdo dhënie\n• Një numërues i madh gjatë fazës së kunjave, kështu që nuk ka llogaritje me mendje nën presion\n• Letra të qarta që tregojnë vlerën dhe ngjyrën si tekst dhe simbol, me ngjyra me katër ngjyra opsionale\n• Një ndihmë opsionale për heqjen e letrave gjatë mësimit\n• Loja ruhet pas çdo dhënieje\n• Tekst më i madh, Kontrast i lartë, Zvogëlo lëvizjen, dhe çelësat e Zërit dhe Dridhjes\n\nNuk ka para, bast ose kohëmatës.\n\nFunksionon pa internet. Pa reklama, pa llogari dhe pa mbledhje të dhënash.",
+ "promotional_text": "Pesëmbëdhjetë dy, pesëmbëdhjetë katër dhe një çift bëjnë gjashtë. Shiko çdo numërim të ndriçojë letrat e veta dhe kunjën tënde të lëvizë përgjatë tabelës.",
+ "release_notes": "Versioni i parë: cribbage me gjashtë letra deri në 121, shfaqje e numëruar me zë, tabelë kunjash e vizatuar dhe ngjyra opsionale me katër ngjyra."
+}

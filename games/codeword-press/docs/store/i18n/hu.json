@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Fejtsd meg a kódrejtvényt",
+ "keywords": "rejtjel,keresztrejtvény,kódfejtő,szójáték,dekódolás,betűk,offline,nagy betű",
+ "short_description": "Minden szám egy betűt rejt. Fejtsd meg a rácsot nagy billentyűzettel.",
+ "description": "Rejtjeles keresztrejtvény egy nyugodt, éjszakai nyomdában. A rácsban minden szám egy betűt jelöl, és ugyanaz a szám mindig ugyanazt a betűt. Két kódot már megadtunk a kezdéshez.\n\nKoppints egy számozott mezőre, és minden ugyanazzal a számmal jelölt mező kigyullad. Válassz egy betűt, és mindet egyszerre kitölti. A tetején lévő kódkulcs mutatja az összes megfejtett kódot, egy rövid szólista pedig segít a kezdőknek: minden szót áthúzunk, amint megjelenik a rácsban.\n\n• 16 eredeti rejtjeles keresztrejtvény\n• Nagy, jól olvasható mezők és nagy billentyűzet\n• Visszavonás, kód törlése és Ellenőrzés, amely megmondja, hány kód hibás, de nem azt, hogy melyik\n• Minden rejtvény ezen az eszközön mentődik\n• Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint hang- és rezgéskapcsoló\n\nA rejtvények angol nyelvűek.\n\nOffline működik. Nincs hirdetés, fiók vagy adatgyűjtés.",
+ "promotional_text": "Válassz egy számot, válassz egy betűt, és nézd, ahogy minden azonos számú mezőre átterjed. Nyugodt éjszakai rejtvény figyelmes megfejtőknek.",
+ "release_notes": "Első kiadás: 16 rejtjeles keresztrejtvény, kódkulcs, amely minden kódot nyomon követ, és nagy billentyűzet."
+}
