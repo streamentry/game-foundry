@@ -17,9 +17,9 @@
     "title": "Stomplands",
     "short_description": "Merge buildings into a giant that crushes the city, one swipe at a time.",
     "full_description": "Stomplands is a calm, turn-based merge puzzle on a 5x5 city. Swipe the city, press an arrow button, or use the arrow keys (or W, A, S and D). Every move slides all buildings and rubble toward that side.\n\nMerge two Skyscrapers to hatch your Giant. After that, the Giant steps one cell on every move and crushes the buildings it walks onto into rubble. Each Skyscraper it crushes adds power. A Wild Giant arrives every 25 moves; when two Giants meet, the higher power wins and takes half the loser's power.\n\nNothing moves unless you move. There is no timer, no account, no ads and no network. Undo is unlimited, and Restart asks before it clears the city. Text size can be set to 125% or 150%, and Reduce motion turns off the board fade. Your game and best score save on this device, and the game plays offline.",
-    "support_url": null,
-    "privacy_policy_url": null,
-    "support_email": null
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/stomplands/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.stomplands",

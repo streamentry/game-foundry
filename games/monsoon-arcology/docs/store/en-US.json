@@ -17,9 +17,9 @@
     "title": "Monsoon Arcology",
     "short_description": "Grow plants by merging them while the seasons change the rules.",
     "full_description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
-    "support_url": null,
-    "privacy_policy_url": null,
-    "support_email": null
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/monsoon-arcology/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.monsoonarcology",
