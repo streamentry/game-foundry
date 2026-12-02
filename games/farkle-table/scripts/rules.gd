@@ -7,6 +7,13 @@ static func bust_probability(n: int) -> float:
     if n<1 or n>6:
         return 0.0
     return float(BUST_COUNTS[n])/pow(6,n)
+## Farkle message with the exact no-score odds. lost_text is the formatted lost amount.
+static func farkle_text(n: int, lost: int, lost_text: String) -> String:
+    var word := "die" if n == 1 else "dice"
+    var odds := 100.0 * bust_probability(n)
+    if lost > 0:
+        return "Farkle — %d %s had a %.1f%% chance of no score. This turn's %s is lost." % [n, word, odds, lost_text]
+    return "Farkle — %d %s had a %.1f%% chance of no score. Nothing was lost this time." % [n, word, odds]
 static func has_score(dice: Array) -> bool:
     var counts=[0,0,0,0,0,0,0]
     for d in dice:
@@ -109,6 +116,26 @@ static func best(dice: Array) -> Dictionary:
     return result
 static func remaining(total: int, kept: int) -> int:
     return 6 if total==kept else total-kept
+## Optional advice for "Ask the table". Never selects or plays; deterministic.
+static func advise(dice: Array, points: int, remaining_to_win: int) -> Dictionary:
+    var b := best(dice)
+    if b["score"] == 0:
+        return {"mask":0,"score":0,"action":"none","text":"No scoring dice in this roll."}
+    var kept := subset(dice, b["mask"])
+    var n := remaining(dice.size(), kept.size())
+    var total := points + int(b["score"])
+    var threshold := bank_threshold(1, n, remaining_to_win)
+    var action := "bank" if total >= remaining_to_win or total >= threshold else "roll"
+    var faces := PackedStringArray()
+    for d in kept:
+        faces.append(str(d))
+    var risk := 100.0 * bust_probability(n)
+    var text := "Most points: set aside %s for %d. " % [", ".join(faces), int(b["score"])]
+    if action == "bank":
+        text += "Banking %d is the steady choice; %d dice left have a %.1f%% no-score risk." % [total, n, risk]
+    else:
+        text += "A steady player would roll %d more (%.1f%% no-score risk)." % [n, risk]
+    return {"mask": b["mask"], "score": b["score"], "action": action, "text": text}
 static func valid_save(s: Dictionary) -> bool:
     var a = s.get("scores")
     if not a is Array or a.size()!=2 or not s.get("cpu") is bool:
@@ -117,3 +144,17 @@ static func valid_save(s: Dictionary) -> bool:
         if not (v is int or v is float) or v!=int(v) or v<0 or v>100000:
             return false
     return s.get("turn") in [0,1]
+## Gentle note for the total solo wins at the table. Only a few counts get one.
+static func milestone(total_wins: int) -> String:
+    match total_wins:
+        1:
+            return "First win at the table."
+        5:
+            return "Fifth win at the table."
+        10:
+            return "Tenth win at the table."
+        25:
+            return "Twenty-five wins at the table."
+        50:
+            return "Fifty wins at the table."
+    return ""

@@ -118,6 +118,8 @@ func open_menu(animate: bool = true) -> void:
 	for line in g.matches:
 		Look.label(inner, line, f_ui, 16, P.IVORY)
 	Look.label(inner, "Best single turn: %s" % P.fmt(g.best_turn), f_ui_bold, 16, P.IVORY)
+	Look.label(inner, "Wins: Cora %d · Sam %d · Ben %d" % [g.wins[0], g.wins[1], g.wins[2]], f_ui_bold, 16, P.IVORY)
+	Look.label(inner, ("Quickest win: %d turns" % g.fewest_turns) if g.fewest_turns > 0 else "Quickest win: none yet", f_ui, 16, P.CHALK)
 	_caps(inner, "Recent turns")
 	var journal: Array = g.journal
 	if journal.is_empty():
@@ -204,6 +206,9 @@ func show_win() -> void:
 	Look.label(v, "%s won the table" % g.player_name(w), g.f_display, 30, P.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	var turns: int = g.turns
 	Look.label(v, "%s to %s · %d turn%s" % [P.fmt(g.scores[w]), P.fmt(g.scores[1 - w]), turns, "" if turns == 1 else "s"], g.f_ui_bold, 18, P.CHALK, HORIZONTAL_ALIGNMENT_CENTER)
+	if g.last_milestone != "":
+		# Same ivory as the win title on this card, so its contrast is already set there.
+		Look.label(v, g.last_milestone, g.f_ui_bold, 18, P.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)

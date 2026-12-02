@@ -37,6 +37,10 @@ var journal: Array = []
 var kept_faces: Array = []
 var turns := 0
 var best_turn := 0
+## Solo wins against each computer opponent, indexed by personality.
+var wins: Array = [0, 0, 0]
+var fewest_turns := 0
+var last_milestone := ""
 var matches: Array = []
 var coach_step := 0
 var reduced_motion := false
@@ -128,6 +132,10 @@ func _load() -> void:
 	kept_faces = _valid_faces(s.get("kept_faces", []))
 	turns = _count(s.get("turns"), 0, 100000)
 	best_turn = _count(s.get("best_turn"), 0, 100000)
+	# Records are optional: saves from before they existed load with none.
+	if s.get("wins") is Array and s["wins"].size() == 3:
+		wins = [_count(s["wins"][0], 0, 100000), _count(s["wins"][1], 0, 100000), _count(s["wins"][2], 0, 100000)]
+	fewest_turns = _count(s.get("fewest_turns"), 0, 100000)
 	if s.get("journal") is Array:
 		for line in s["journal"].slice(-8):
 			if line is String and line.length() <= 120:
@@ -163,7 +171,8 @@ func persist() -> void:
 	save_data({"scores": scores, "turn": turn, "cpu": cpu, "left": left, "dice": dice, "mask": mask,
 		"points": points, "target": target, "personality": personality, "odds": show_odds,
 		"journal": journal, "note": note, "kept_faces": kept_faces, "turns": turns,
-		"best_turn": best_turn, "matches": matches, "coach": coach_step, "reduced_motion": reduced_motion})
+		"best_turn": best_turn, "matches": matches, "coach": coach_step, "reduced_motion": reduced_motion,
+		"wins": wins, "fewest_turns": fewest_turns})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -289,6 +298,8 @@ func restart(v: bool) -> void:
 	cpu_roll.clear()
 	win_shown = false
 	confirm_reset = false
+	# Records (wins, fewest_turns, best_turn, matches) are kept across tables.
+	last_milestone = ""
 	note = "New table. Roll six dice to begin."
 	persist()
 	render()
@@ -318,13 +329,14 @@ func _resolve_roll(new_dice: Array) -> void:
 	cpu_roll.clear()
 	dice = new_dice
 	mask = 0
+	if table != null:
+		table.advice_on = false
 	roll_anim = true
 	_teach(0)
 	if not R.has_score(dice):
 		var lost := points
 		farkle_dice = dice.duplicate()
-		var msg := "Farkle — no scoring dice. This turn's %s is lost." % P.fmt(lost) if lost > 0 \
-			else "Farkle — no scoring dice. Nothing was lost this time."
+		var msg := R.farkle_text(dice.size(), lost, P.fmt(lost))
 		end_turn(0, msg)
 		motion.shake(table.felt_area, 5.0)
 	else:
@@ -412,6 +424,13 @@ func end_turn(p: int, message: String) -> void:
 		matches.push_front("%s · %s to %s · %d turns" % [player_name(w), P.fmt(scores[w]), P.fmt(scores[1 - w]), turns])
 		while matches.size() > 5:
 			matches.pop_back()
+		if cpu and w == 0:
+			wins[personality] += 1
+			if fewest_turns == 0 or turns < fewest_turns:
+				fewest_turns = turns
+			last_milestone = R.milestone(wins[0] + wins[1] + wins[2])
+		else:
+			last_milestone = ""
 		call_deferred("_ceremony")
 	else:
 		turn = 1 - turn
