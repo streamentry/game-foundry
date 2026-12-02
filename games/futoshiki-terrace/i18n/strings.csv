@@ -94,3 +94,13 @@ Evening Veranda,Evening Veranda
 Lantern Dusk,Lantern Dusk
 Starlit Walk,Starlit Walk
 Midnight Hearth,Midnight Hearth
+"Row %d still needs a %d, and row %d, column %d is the only square in that row where it fits. Tap Hint again to see it.","Row %d still needs a %d, and row %d, column %d is the only square in that row where it fits. Tap Hint again to see it."
+"Column %d still needs a %d, and row %d, column %d is the only square in that column where it fits. Tap Hint again to see it.","Column %d still needs a %d, and row %d, column %d is the only square in that column where it fits. Tap Hint again to see it."
+"Look at row %d, column %d. Picture a number here or in a nearby square and follow what it forces: every choice but one leaves a square with no number. Tap Hint again to see it.","Look at row %d, column %d. Picture a number here or in a nearby square and follow what it forces: every choice but one leaves a square with no number. Tap Hint again to see it."
+"Look at row %d, column %d: only %d fits here. Tap Hint again to see it.","Look at row %d, column %d: only %d fits here. Tap Hint again to see it."
+"Look at row %d, column %d: %s, so %s. Tap Hint again to see it.","Look at row %d, column %d: %s, so %s. Tap Hint again to see it."
+only %d fits here,only %d fits here
+Chapter start,Chapter start
+Latest board,Latest board
+"Goes to the first board of this chapter, or of the chapter before when you are already there.","Goes to the first board of this chapter, or of the chapter before when you are already there."
+Goes to the newest board you have opened up.,Goes to the newest board you have opened up.

@@ -9,7 +9,8 @@ not like a reward machine. This game makes no claim to train or improve memory, 
 **Adjectives:** orderly · botanical · warm.
 **Signature interaction:** a completed row or column is brushed gold from its first cell to its last
 (the "terrace sweep"). It is the only bright moment during play; the solved board then settles into
-the palette with a short burst of soft tiles.
+the palette with a short burst of soft tiles, and a gold rail (the "terrace wall") closes around the board
+and stays while it is solved.
 
 ## 2. Color tokens
 
@@ -47,15 +48,15 @@ disabled state, not only by tint. Chevron states differ by shape as well as colo
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Kicker | 12 px | regular | Uppercase, `accent` |
+| Kicker | 16 px | regular | Uppercase, `accent` |
 | Title | 27 px | bold (system) | "Every number has its place." |
-| Heading (terrace name) | 16 px | bold | Board title |
-| Body / instructions | 15 px | regular | Line height default |
+| Heading (terrace name) | 16 px | regular | Board title |
+| Body / instructions | 16 px | regular | Line height default |
 | Button label | 17 px | semi-bold | Min height 54 px |
 | Cell digit | 19 px | bold | Editable and fixed |
 | Inequality chevrons | ~26 % of cell (≈18 px) | bold stroke 4.5 px, 1 px darker outline | Drawn in the 14 px gap between related cells, not inside cells |
-| Status / feedback | 14 px | regular | Minimum readable size on 414 px width |
-| Helper | 13 px | regular | `ink_muted` |
+| Status / feedback | 16 px | regular | The 16 px floor (checked by `tests/test_text_size.gd`) |
+| Helper (chapter line) | 16 px | regular | `ink_muted` |
 
 Font: system default. Text scales with the system setting; no fixed-height text containers.
 
@@ -83,8 +84,12 @@ Font: system default. Text scales with the system setting; no fixed-height text 
   `focus`; disabled `pale` fill with `ink_muted` text.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy):** `pale` fill, `ink` text, radius 12 px,
   same shadow. Hover `#D0DEB0`; pressed `#C4D49C`; disabled `surface_alt` with `ink_muted` text.
+- **Journey jumps (Chapter start, Latest board):** secondary buttons in a wrapping row under Previous/Next.
+  Chapter start goes to the first board of this chapter, or of the chapter before when already there; Latest
+  board goes to the newest unlocked board. Both are disabled on Today's board and when they would not move
+  (`tests/test_journey_jumps.gd`).
 - **Reduce motion switch:** a `CheckButton` labelled "Reduce motion", 48 px high, in the controls area.
-- **Status banner (feedback line):** 14 px text, no fill. Prefix text states the result: "contradicts"
+- **Status banner (feedback line):** 16 px text, no fill. Prefix text states the result: "contradicts"
   (error colour) or "satisfied" (success colour). Never colour alone.
 - **Panels:** the board sits directly on `bg` with no card; cells carry the surface treatment.
   No panel shadow is shipped.
@@ -112,6 +117,7 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 | intro | Level load or restart | 16 stagger / 220 | BACK out, CUBIC out | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
 | slide | Next / Previous level | 280 | CUBIC out | board x ±48 px → 0, alpha |
 | celebrate | Solved | ≤ 1100 | CUBIC out | 22 pieces, position and alpha; freed afterward |
+| wall | Solved | 900 | SINE in-out | the terrace wall: a gold rail with a dark edge traced clockwise around the board (`wall_progress` 0 → 1); stays while the board is solved |
 
 **Signature moment:** the terrace sweep, a gold brushstroke that runs along the completed line.
 
@@ -119,6 +125,7 @@ Timings are the shared module values in `scripts/motion.gd` (copied unchanged fr
 
 - Every motion becomes instant: the final state is applied at once, no tween is created.
 - The celebration (burst of tiles) is omitted entirely; the sweep and shake are not played.
+- The terrace wall appears closed at once (no trace). Undo, Restart and a new board remove it at once in both modes.
 - Nothing flashes at any setting. Gold is a tint on the cell, shown and removed without blinking.
 - The setting is saved in `user://settings.json` as `{"reduced_motion": true|false}` and applied on launch.
 - The game state, status text and keyboard focus behave identically with motion on or off.
@@ -252,10 +259,10 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names one step without changing the board: a number that differs from the solution is pointed out first; otherwise the empty square with the fewest numbers that still fit is named, with the reason in plain words (its row and column already use some numbers, and how many neighbours it must be smaller or larger than). The second press on the same board fills that one number through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names one step without changing the board: a number that differs from the solution is pointed out first; otherwise the next forced step from `scripts/deduce.gd` is named in plain words: a square where only one number fits (with its reasons: the numbers its row and column already use, and how many neighbours it must be smaller or larger than), a row or column that still needs a number with only one square left for it, or, on the few boards that need it, a "picture a number and follow it" trial. A hint never offers a choice of two numbers. If no deduction applies, the older fewest-options hint is the fallback. The second press on the same board fills that one number through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state and plays the daily board in that copy; Previous and Next are disabled. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. The label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 100 boards (Every Board). On the 100th board the solve message shows only Every Board; the badge line lists both. Daily solves do not count toward badges.
-- **Known gap (G4):** Undo after the move that completes a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` makes each random move on a board that keeps at least three squares open, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
+- **Undo (G4, closed):** Undo restores the board and the unlocked count, including after the move that solves a journey board, so the next board locks again. Badges already earned stay. `tests/test_undo_fuzz.gd` makes 1,000 random moves, some of which complete a board, and reports how many completed one (50 of 1,000 at the fixed seed; every completing move is checked to raise the unlocked count and be undone).
 
 ## Events
 
@@ -275,4 +282,7 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 - `tests/test_daily_flow.gd`: the daily button, the journey and unlocked counts during a daily board, the daily solve, Back to my boards, and the first badge goal.
 - `tests/test_level_symmetry.gd`: all 100 boards have distinct keys under the eight rotations and reflections. Digits are not renamed, because the inequalities order them. No duplicates were found.
 - `tests/test_level_plan.gd`: the idea schedule. Board 1 has the fewest ideas, each board adds at most one new idea, new ideas arrive at most 12 boards apart, and the last one is at or after board 88. It prints the schedule.
-- `tests/test_undo_fuzz.gd`: 1,000 random moves on the real scene, each undone, with the full state compared after every undo.
+- `tests/test_deduction.gd` (G3): `Deduce.trace` solves all 100 boards from their givens by forced steps only (only one number fits a square; only one square in a row or column for a number), with every step checked against the reference answer. Boards 64 and 98 also need a trial: one number is pictured in a square and only forced steps are followed until some square or line runs out of numbers, which rules it out. A trial never branches into a second guess. The test prints the technique counts.
+- `tests/test_hints.gd` (G8): for all 100 boards the first hint is a forced step with no "or" in its text, and pressing Hint alone solves every board within 16 reveals without a mistake hint.
+- `tests/test_terrace_wall.gd` (A6, F3, F4): the wall is 0 on unsolved boards, reaches exactly 1 on solve (at once with Reduce motion), and returns to 0 on Undo, Restart and a new board.
+- `tests/test_undo_fuzz.gd`: 1,000 random moves on the real scene, each undone, with the full state (entries and unlocked count) compared after every undo. Some moves complete a board, and the test reports how many did.

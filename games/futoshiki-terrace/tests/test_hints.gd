@@ -63,6 +63,42 @@ func _run() -> void:
         expect(ok and Rules.complete(level, entries), "level %d: hints alone solve it" % (index + 1))
         expect(steps == empty_start, "level %d: one reveal per empty square (%d of %d)" % [index + 1, steps, empty_start])
 
+    # Pure: the first hint on every board is a plain reveal of the right number, worded
+    # without an either/or guess; and hints alone finish each board within 16 presses.
+    for index in range(Factory.COUNT):
+        var level_i: Dictionary = Factory.make(index)
+        var solution_i: Array = Factory.reference_answer(index)
+        var first: Dictionary = Hints.next_hint(level_i, Rules.blank(level_i), solution_i)
+        expect(first["kind"] == "reveal", "level %d: the first hint reveals a number" % (index + 1))
+        if first["kind"] == "reveal":
+            var first_cell: int = int(first["cells"][0])
+            expect(int(first["value"]) == int(solution_i[first_cell]), "level %d: the first hint's number is right" % (index + 1))
+            expect(not str(first["text"]).is_empty() and not str(first["text"]).contains(" or "), "level %d: the first hint has no either/or wording" % (index + 1))
+        var play: Array = Rules.blank(level_i)
+        var presses: int = 0
+        var never_mistake: bool = true
+        while presses < 16 and not Rules.complete(level_i, play):
+            var press: Dictionary = Hints.next_hint(level_i, play, solution_i)
+            if press["kind"] != "reveal":
+                never_mistake = press["kind"] != "mistake"
+                break
+            play[int(press["cells"][0])] = int(press["value"])
+            presses += 1
+        expect(never_mistake and Rules.complete(level_i, play) and play == solution_i,
+            "level %d: hints alone finish it within 16 presses (%d)" % [index + 1, presses])
+
+    # Pure: a mistake comes before a deduction, even when a deduction is available.
+    var level1: Dictionary = Factory.make(0)
+    var solution1: Array = Factory.reference_answer(0)
+    var mixed: Array = Rules.blank(level1)
+    var first_reveal: Dictionary = Hints.next_hint(level1, mixed, solution1)
+    mixed[int(first_reveal["cells"][0])] = int(first_reveal["value"])
+    for i in range(16):
+        if int(mixed[i]) == 0 and i != int(first_reveal["cells"][0]):
+            mixed[i] = int(solution1[i]) % 4 + 1
+            break
+    expect(Hints.next_hint(level1, mixed, solution1)["kind"] == "mistake", "a mistake comes before a deduction")
+
     # Pure: a solved board has nothing left to hint.
     var level0: Dictionary = Factory.make(0)
     var solution0: Array = Factory.reference_answer(0)
