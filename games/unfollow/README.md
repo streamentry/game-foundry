@@ -53,3 +53,5 @@ The CI workflow also starts Godot with a real OpenGL display under Xvfb/Mesa, ch
 
 ## Tactical route experiment D
 Run `godot --path games/unfollow -- variant=D` or open the Web playtest with `?variant=D`. Default A and facilitator B/C are unchanged. Gather people, choose one of four marked sites, meet its minimum group size, then release up to its capacity. Each site can be used once per run. Red circles add attention while carrying a crowd; take the quieter detour or risk the shorter route. The recap separates guided deliveries from people freed at the end. Experimental map labels are English; full localization and device/player validation remain pending. No store submission is changed.
+
+Long-term country/world-scale journey: see [WORLD_DESIGN.md](WORLD_DESIGN.md). The current experiment does not implement chunk streaming, larger maps or save/resume. Variant D remains opt-in.
