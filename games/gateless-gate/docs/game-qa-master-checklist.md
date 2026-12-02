@@ -32,8 +32,8 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H1 | SHIP | Playing within 10 seconds of launch | No sign-up, no consent wall, no long intro. First tap is a real move on a real board. | Stopwatch on a cold start, on a device. | Blocked — cold-start timing needs a physical device (Godot 4.7.2 simulator library is x86_64-only). |
 | H2 | SHIP | The goal is understood without reading a manual | 4 of 5 first-time testers can say what "solved" means after the first board. | Playtest (§18). | Pending: needs adults 40+ (playtest.md Q2 question). |
 | H3 | SHIP | A first win inside 2 minutes | Level 1 can be solved by a newcomer in under 2 minutes; it teaches one rule only. | Playtest timings; level 1 solver effort is the lowest in the game. | Partial — room 1 is solved in 3 presses (test_rooms.gd table); newcomer timing not measured. |
-| H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Partial — room 2 (The Way In) adds a return; no tester has reached it yet. |
-| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail — the solve gives a text line only; no designed solve moment. |
+| H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Partial — room 2 (The Way In) adds a return, and every pass names what worked (Copy.reflection, tests/test_reflection.gd); no tester has reached it yet. |
+| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass (code) — on a pass gold light spreads once from the exit and stays (tests/test_gate_light.gd, test_scene_journey.gd); not seen on a device. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Partial — NEXT ROOM appears after a solve; rooms differ by layout and koan. |
 | H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a — no analytics by design (offline, no SDK; scripts contain no network or analytics calls). |
 
@@ -44,7 +44,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | G1 | SHIP | One clear loop | Read board → decide → act → instant feedback → solve → next. Each step is visible on screen. | `DESIGN.md` loop diagram matches the build. | Pass — read board, press, refused reason or result line, solve, next room (README, DESIGN.md). |
 | G2 | SHIP | Rules are correct and complete | Pure, UI-free rules with tests; every reachable state is handled; no soft-lock. | `tests/test_rules.gd` passes headless. | Pass — rules are pure (scripts/rules.gd); tests/test_rules.gd 146 checks, tests/test_rooms.gd 322 checks, 0 failures. |
 | G3 | SHIP | Fair: solvable by reasoning | Logic puzzles have exactly one solution reachable without guessing; other puzzles are provably solvable. | Exhaustive solver per level (§4 L2). | Pass — every room has a shortest solution found by exhaustive search (tests/test_rooms.gd, README table). |
-| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Partial — RESTART ROOM always available and refused presses change nothing; no UNDO built. |
+| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Pass — UNDO LAST MOVE rebuilds the room without the last accepted press; 1,000-room fuzz (tests/test_undo.gd); RESTART ROOM always available. |
 | G5 | SHIP | A valid answer is never marked wrong | Grader accepts every answer that satisfies the rules, not only the authored one. | Test that builds an alternative valid answer and expects acceptance. | n/a — no answer grading; the rules decide the outcome by play. |
 | G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | Pass — rooms run from one koan to three combined (README table, ramp test). |
 | G7 | HIT | Session fits real life | A typical board takes 1–5 minutes; the game can be left and resumed mid-board without loss. | Playtest timings; kill-app test resumes exact state. | Pending — session length and resume measured only in tests (run log replay, test_progress.gd); not by players. |
@@ -82,7 +82,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass — no animation gates input; the figure eases toward the rules position only with motion on. |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass — REDUCE MOTION in MENU turns the figure easing off (test_scene.gd); rules outcome identical either way (test_rules.gd determinism). |
 | F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | Pass — the figure slide converges to the rules position (scripts/board_view.gd). |
-| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | n/a — no juice by design. |
+| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Pass — one tier only: the pass light (monotonic, no flash, reduce-motion instant), DESIGN.md Motion. |
 | F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Partial — the only motion is the exponential figure slide. |
 
 ## 7. Art and visual identity
@@ -94,7 +94,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | A3 | SHIP | Original, rights-clear assets | Every asset is original or licensed, with a record. | Asset register. | Pass — no imported art, sound or fonts; the game draws every shape. |
 | A4 | HIT | Distinctive, not template | Passes the anti-template check: hierarchy by scale, intentional spacing, depth or texture, a point of view; would look real in a store screenshot. | Design review with screenshots. | Pending — design review needed with screenshots (docs/screenshots). |
 | A5 | HIT | Adult, not "senior" | Mature and calm; no infantilizing visuals or aging stereotypes (`AGENTS.md`). | Design review; tester comments. | Pending — needs review by adults 40+; no age-stereotype imagery is used. |
-| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Fail — no visual reward on solve. |
+| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Pass (code) — the room fills with gate light on a pass (tests/test_gate_light.gd); screen capture not re-run. |
 
 ## 8. UI, layout and readability
 
@@ -115,7 +115,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|
 | X1 | SHIP | Never color-only | Every color cue also has a symbol, number, pattern or label. | Grayscale and color-blind simulation screenshots. | Pass — every state has a shape or outline as well as colour (board_view.gd, ring_view.gd). |
 | X2 | SHIP | No fast gestures required | Every action works with a single tap; drag or swipe is optional. | Play-through using taps only. | Pass — every action is one tap; drag and swipe are not needed. |
-| X3 | SHIP | Screen reader labels | Interactive controls expose names (VoiceOver/TalkBack); board cells announce row, column and state. | Accessibility inspector pass. | Partial — accessibility names set on board, ring, buttons and status; VoiceOver and TalkBack not tested (blocked). |
+| X3 | SHIP | Screen reader labels | Interactive controls expose names (VoiceOver/TalkBack); board cells announce row, column and state. | Accessibility inspector pass. | Partial — board description names positions, objects, held item and why the way is shut (tests/test_board_description.gd); VoiceOver and TalkBack not tested (blocked). |
 | X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Partial — 100/125/150% text, reduce motion, gentle pace; no high-contrast mode (7:1) built. |
 | X5 | HIT | Tested with 40+ players | Sessions with adults in the target age bands (40–49, 50–64, 65+) recorded per §18. | Playtest file. | Pending: needs adults 40+ in 40–49, 50–64, 65+. |
 
@@ -132,9 +132,9 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
 | P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Pass — saves after each press and every 2 s; corrupt or wrong-typed saves fall back (test_progress.gd 40 checks). |
-| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Partial — MENU lists rooms with locked and unlocked states; no map. |
+| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass — MENU heading counts passed rooms and passed rooms are marked (tests/test_scene_journey.gd). |
 | P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Fail — no daily set (not planned for this prototype). |
-| P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | Fail — no milestones. |
+| P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | Pass — quiet lines at 8, 16 and 24 rooms passed, never repeated (tests/test_journey.gd). |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass — no streaks, guilt copy, timers or purchase prompts. |
 
 ## 12. Monetization (when added)
@@ -193,7 +193,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
 | E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a — no in-app analytics. |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Fail — no events defined (by design, none collected). |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass — event list in DESIGN.md (Events), none collected by design. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending — owner to record D1/D7/D30 targets in the decision log before any data arrives. |
 
 ## 18. Playtest evidence

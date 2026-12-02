@@ -9,6 +9,7 @@ const VERSION: int = 2
 const FILE_PATH: String = "user://gateless_gate_v2.json"
 const LEGACY_PATH: String = "user://gateless_gate_v1.json"
 const TEXT_SIZES: Array = [100, 125, 150]
+const MILESTONES: Array = [8, 16, 24]
 
 
 static func fresh() -> Dictionary:
@@ -150,3 +151,25 @@ static func set_room(data: Dictionary, index: int) -> void:
 
 static func text_scale(data: Dictionary) -> float:
 	return float(int(data["settings"]["text"])) / 100.0
+
+
+## Rooms are passed in order, so the count is the unlock index, plus the last
+## room when the gate is finished.
+static func passed_count(data: Dictionary) -> int:
+	var passed: int = int(data["unlocked"]) + (1 if bool(data["finished"]) else 0)
+	return clampi(passed, 0, RoomData.count())
+
+
+static func is_passed(data: Dictionary, index: int) -> bool:
+	return index < passed_count(data)
+
+
+## The largest milestone reached by a change from before to after rooms passed,
+## or 0 when no milestone was crossed.
+static func milestone(before: int, after: int) -> int:
+	var reached: int = 0
+	for value in MILESTONES:
+		var mark: int = int(value)
+		if before < mark and mark <= after:
+			reached = maxi(reached, mark)
+	return reached

@@ -10,10 +10,14 @@ const Rules = preload("res://scripts/rules.gd")
 const Palette = preload("res://scripts/palette.gd")
 
 const SLIDE_RATE: float = 14.0
+const LIGHT_STEP: float = 0.15
+const LIGHT_RISE: float = 0.3
+const LIGHT_ALPHA: float = 0.25
 
 var state: Dictionary = {}
 var motion: bool = true
 var shown: Vector2 = Vector2.ZERO
+var light_t: float = -1.0
 
 
 func _ready() -> void:
@@ -26,6 +30,11 @@ func set_state(value: Dictionary) -> void:
 	state = value
 	if first and not state.is_empty():
 		shown = Vector2(state["pos"])
+	var solved: bool = not state.is_empty() and Rules.is_solved(state)
+	if not solved:
+		light_t = -1.0
+	elif light_t < 0.0:
+		light_t = light_duration()
 	queue_redraw()
 
 
@@ -33,9 +42,50 @@ func set_motion(on: bool) -> void:
 	motion = on
 
 
+## Call on a pass: the gate lights the room outward from the exit. With motion off the
+## final wash appears at once.
+func start_light() -> void:
+	if motion:
+		light_t = 0.0
+	else:
+		light_t = light_duration()
+	queue_redraw()
+
+
+## Light for one cell at time t: each Manhattan ring starts LIGHT_STEP later and rises
+## over LIGHT_RISE. Monotonic in t, so it never flashes.
+static func light_amount(cell: Vector2i, exit_cell: Vector2i, t: float) -> float:
+	if t >= light_duration():
+		return 1.0
+	var d: int = absi(cell.x - exit_cell.x) + absi(cell.y - exit_cell.y)
+	var start: float = float(d) * LIGHT_STEP
+	return clampf((t - start) / LIGHT_RISE, 0.0, 1.0)
+
+
+static func light_duration() -> float:
+	return 8.0 * LIGHT_STEP + LIGHT_RISE
+
+
+func light_level(cell: Vector2i) -> float:
+	if light_t < 0.0:
+		return 0.0
+	return light_amount(cell, Vector2i(state["exit"]), light_t)
+
+
+func _advance_light(delta: float) -> void:
+	if light_t < 0.0 or light_t >= light_duration():
+		return
+	if motion:
+		light_t = minf(light_t + delta, light_duration())
+	else:
+		light_t = light_duration()
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if state.is_empty():
 		return
+	_advance_light(delta)
 	var target: Vector2 = Vector2(state["pos"])
 	if not motion:
 		shown = target
@@ -99,6 +149,8 @@ func _draw() -> void:
 	for y in range(RoomData.SIZE):
 		for x in range(RoomData.SIZE):
 			draw_rect(_cell_rect(Vector2i(x, y)).grow(-2.0), Palette.FLOOR)
+	if light_t >= 0.0:
+		_draw_light()
 	if state["pad"] != Rules.NONE:
 		_draw_pad()
 	for wall in state["walls"]:
@@ -115,6 +167,18 @@ func _draw() -> void:
 	_draw_figure()
 	if bool(state["rotating"]):
 		_draw_turning()
+
+
+func _draw_light() -> void:
+	## Square tints only, one per non-wall cell, drawn over the floor and under everything else.
+	var exit_cell: Vector2i = Vector2i(state["exit"])
+	for y in range(RoomData.SIZE):
+		for x in range(RoomData.SIZE):
+			var cell := Vector2i(x, y)
+			if cell in state["walls"]:
+				continue
+			var amount: float = light_amount(cell, exit_cell, light_t)
+			draw_rect(_cell_rect(cell).grow(-2.0), Color(Palette.GATE_OPEN, LIGHT_ALPHA * amount))
 
 
 func _draw_pad() -> void:

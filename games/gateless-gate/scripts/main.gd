@@ -74,6 +74,7 @@ var intro_scroll: ScrollContainer
 var intro_title: Label
 var menu: Control
 var menu_rooms: GridContainer
+var menu_rooms_heading: Label
 var menu_pace: Button
 var menu_text: Button
 var menu_motion: Button
@@ -247,6 +248,7 @@ func _build() -> void:
 	secondary.add_child(riddle_label)
 	secondary.add_child(hint_label)
 	secondary.add_child(_wide_button("hint", Copy.LABEL_HINT, _on_hint))
+	secondary.add_child(_wide_button("undo", Copy.LABEL_UNDO, _on_undo))
 	secondary.add_child(_wide_button("previous", Copy.LABEL_PREVIOUS, _on_previous))
 	secondary.add_child(_wide_button("next", Copy.LABEL_NEXT, _on_next))
 
@@ -318,7 +320,8 @@ func _build_menu() -> void:
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", 10)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inner.add_child(_label(Copy.LABEL_ROOMS, "Label"))
+	menu_rooms_heading = _label(Copy.LABEL_ROOMS, "Label")
+	inner.add_child(menu_rooms_heading)
 	menu_rooms = GridContainer.new()
 	menu_rooms.columns = 2
 	menu_rooms.add_theme_constant_override("h_separation", 8)
@@ -553,10 +556,38 @@ func _do(action: String, arg: Variant = null) -> void:
 	state = result["state"]
 	run_log.append(RunLog.act_entry(action, arg))
 	message = "" if bool(result["ok"]) else str(result["reason"])
-	if bool(result["ok"]) and not was_solved and Rules.is_solved(state):
+	var passed_now: bool = bool(result["ok"]) and not was_solved and Rules.is_solved(state)
+	if passed_now:
+		var before: int = Progress.passed_count(progress)
 		Progress.record_solved(progress, int(state["room"]))
-		message = "Passed. NEXT ROOM is ready when you are."
+		message = _pass_message(Progress.milestone(before, Progress.passed_count(progress)))
 	_persist()
+	_refresh()
+	if passed_now:
+		board.start_light()
+
+
+## What the player did in this room, and a milestone line when one is reached.
+func _pass_message(milestone: int) -> String:
+	var text: String = Copy.reflection(state["kinds"])
+	if milestone > 0:
+		text += " " + str(Copy.MILESTONE_LINES[milestone])
+	return text
+
+
+## Takes back the most recent accepted press by rebuilding the room from its log.
+func _on_undo() -> void:
+	if _overlay_open():
+		return
+	_flush_ticks()
+	var plan: Dictionary = RunLog.undo_plan(int(state["room"]), false, run_log)
+	if bool(plan["ok"]):
+		run_log = plan["log"]
+		state = plan["state"]
+		message = Copy.UNDONE
+		_persist()
+	else:
+		message = str(plan["reason"])
 	_refresh()
 
 
@@ -699,7 +730,7 @@ func _refresh() -> void:
 	room_label.text = str(def["name"])
 	riddle_label.text = str(def["riddle"])
 	board.set_state(state)
-	board.accessibility_name = _board_name(def)
+	board.accessibility_name = Copy.board_description(state, str(def["name"]), Rules.shut_reason(state))
 	hint_label.text = Rules.hint_text(state)
 	_refresh_clock()
 	_sync_buttons()
@@ -721,7 +752,7 @@ func _status_text(def: Dictionary) -> String:
 	if message != "":
 		lines.append(message)
 	if Rules.is_solved(state):
-		lines.append("The way is passed.")
+		lines.append("The way is passed. NEXT ROOM is ready when you are.")
 	elif Rules.has_kind(state, "stillness") and not bool(state["revealed"]):
 		lines.append("Still for %.0f of %.0f seconds. A move starts the count again." % [
 			minf(float(state["still"]), float(state["wait_needed"])), float(state["wait_needed"]),
@@ -729,15 +760,6 @@ func _status_text(def: Dictionary) -> String:
 	else:
 		lines.append(str(def["tip"]))
 	return "\n".join(lines)
-
-
-func _board_name(def: Dictionary) -> String:
-	var pos: Vector2i = state["pos"]
-	var exit_cell: Vector2i = state["exit"]
-	var way: String = "way open" if Rules.shut_reason(state) == "" else "way shut"
-	return "Board for %s. Figure at column %d, row %d. Exit at column %d, row %d. %s." % [
-		def["name"], pos.x + 1, pos.y + 1, exit_cell.x + 1, exit_cell.y + 1, way,
-	]
 
 
 func _sync_buttons() -> void:
@@ -750,6 +772,7 @@ func _sync_buttons() -> void:
 	buttons["lid"].text = Copy.LABEL_SHUT_LID if bool(state["chest_open"]) else Copy.LABEL_OPEN_LID
 	buttons["hint"].disabled = not Rules.hint_ready(state)
 	buttons["hint"].text = "%s (%d OF %d)" % [Copy.LABEL_HINT, int(state["hints"]), Rules.HINT_LIMIT]
+	buttons["undo"].disabled = solved or not bool(RunLog.undo_plan(index, false, run_log)["ok"])
 	buttons["previous"].disabled = index <= 0
 	buttons["next"].disabled = not (solved and index < Rules.room_count() - 1)
 	_refresh_menu()
@@ -764,10 +787,13 @@ func _refresh_menu() -> void:
 	menu_motion.text = Copy.LABEL_MOTION_ON if reduced else Copy.LABEL_MOTION_OFF
 	if menu_restart != null:
 		menu_restart.text = Copy.LABEL_RESTART_CONFIRM if restart_armed else Copy.LABEL_RESTART
+	menu_rooms_heading.text = Copy.rooms_heading(Progress.passed_count(progress), RoomData.count())
 	for index in range(RoomData.count()):
 		var room_button: Button = buttons["room_%d" % index]
 		var open: bool = index <= int(progress["unlocked"])
 		room_button.disabled = not open
 		room_button.text = ("%d  %s" % [index + 1, RoomData.definition(index)["name"]]) if open \
 			else "%d  %s" % [index + 1, Copy.LABEL_LOCKED]
+		if Progress.is_passed(progress, index):
+			room_button.text += " — " + Copy.LABEL_PASSED
 		room_button.accessibility_name = room_button.text

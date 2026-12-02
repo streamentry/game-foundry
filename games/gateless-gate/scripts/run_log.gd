@@ -36,6 +36,14 @@ static func time_entries(seconds: float) -> Array:
 ## Rebuilds a room from its log. Returns {ok, state}; ok is false for any entry
 ## that does not match the format, in which case the caller starts the room fresh.
 static func replay(room: int, gentle: bool, log: Array) -> Dictionary:
+	var accepted: Array = []
+	var result: Dictionary = replay_with_outcomes(room, gentle, log, accepted)
+	return {"ok": bool(result["ok"]), "state": result["state"]}
+
+
+## Like replay, and also fills `accepted` with one bool per entry: true only for
+## a press the rules accepted. Every other entry records false.
+static func replay_with_outcomes(room: int, gentle: bool, log: Array, accepted: Array) -> Dictionary:
 	if log.size() > MAX_ENTRIES:
 		return {"ok": false, "state": {}}
 	var state: Dictionary = Rules.new_room(room, gentle)
@@ -44,6 +52,7 @@ static func replay(room: int, gentle: bool, log: Array) -> Dictionary:
 			return {"ok": false, "state": {}}
 		var parts: Array = entry
 		var kind: String = str(parts[0]) if typeof(parts[0]) == TYPE_STRING else ""
+		var outcome: bool = false
 		match kind:
 			"act":
 				if parts.size() < 2 or typeof(parts[1]) != TYPE_STRING or not VERBS.has(parts[1]):
@@ -53,7 +62,9 @@ static func replay(room: int, gentle: bool, log: Array) -> Dictionary:
 					if parts.size() != 4 or not _cell_part(parts[2]) or not _cell_part(parts[3]):
 						return {"ok": false, "state": {}}
 					arg = Vector2i(int(parts[2]), int(parts[3]))
-				state = Rules.act(state, str(parts[1]), arg)["state"]
+				var result: Dictionary = Rules.act(state, str(parts[1]), arg)
+				state = result["state"]
+				outcome = bool(result["ok"])
 			"hint":
 				state = Rules.hint(state)["state"]
 			"pace":
@@ -69,7 +80,47 @@ static func replay(room: int, gentle: bool, log: Array) -> Dictionary:
 				state = Rules.step(state, seconds)
 			_:
 				return {"ok": false, "state": {}}
+		accepted.append(outcome)
 	return {"ok": true, "state": state}
+
+
+## Plans an undo of the most recent accepted press. Returns {ok, log, state, reason}.
+static func undo_plan(room: int, gentle: bool, log: Array) -> Dictionary:
+	var saved: Array = log.duplicate(true)
+	var accepted: Array = []
+	var run: Dictionary = replay_with_outcomes(room, gentle, saved, accepted)
+	if not bool(run["ok"]):
+		return _undo_refused(saved, "This room cannot be undone.")
+	var last: int = -1
+	for index in range(saved.size()):
+		if _kind(saved[index]) == "act" and bool(accepted[index]):
+			last = index
+	if last < 0:
+		return _undo_refused(saved, "There is nothing to undo yet.")
+	if Rules.is_solved(run["state"]):
+		return _undo_refused(saved, "This room is already passed.")
+	for index in range(last + 1, saved.size()):
+		if _kind(saved[index]) == "hint":
+			return _undo_refused(saved, "A nudge was shown after that press, so it stays.")
+	var kept: Array = saved.slice(0, last)
+	for index in range(last + 1, saved.size()):
+		if _kind(saved[index]) == "pace":
+			kept.append(saved[index])
+	var rebuilt: Dictionary = replay(room, gentle, kept)
+	if not bool(rebuilt["ok"]):
+		return _undo_refused(saved, "This room cannot be undone.")
+	return {"ok": true, "log": kept, "state": rebuilt["state"], "reason": ""}
+
+
+static func _undo_refused(saved: Array, reason: String) -> Dictionary:
+	return {"ok": false, "log": saved, "state": {}, "reason": reason}
+
+
+static func _kind(entry: Variant) -> String:
+	if typeof(entry) != TYPE_ARRAY or (entry as Array).is_empty():
+		return ""
+	var parts: Array = entry
+	return str(parts[0]) if typeof(parts[0]) == TYPE_STRING else ""
 
 
 static func valid_entry(entry: Variant) -> bool:
