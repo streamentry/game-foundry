@@ -25,6 +25,12 @@ static func reveal(p: Dictionary,a: Array) -> String:
         for j in range(positions.size()):
             result[positions[j]]=a[i][j] if j<a[i].length() else "·"
     return "".join(result)
+## The phrase with every letter A-Z shown as a middle dot; spaces and punctuation kept.
+static func shape(phrase: String) -> String:
+    var result: Array=[]
+    for c in phrase:
+        result.append("·" if c in LETTERS else c)
+    return "".join(result)
 static func complete(p: Dictionary,a: Array) -> bool:
     if not valid(p,a):
         return false
@@ -32,6 +38,29 @@ static func complete(p: Dictionary,a: Array) -> bool:
         if a[i]!=p["items"][i]["answer"]:
             return false
     return true
+## Gentle hint for item i: keep the longest correct prefix of a[i], drop any wrong
+## letters after it, and append the next correct letter. Returns the answer unchanged when done.
+static func hint(p: Dictionary, a: Array, i: int) -> String:
+    var answer: String = p["items"][i]["answer"]
+    var typed: String = a[i]
+    if typed == answer:
+        return answer
+    var n := 0
+    while n < typed.length() and n < answer.length() and typed.substr(n, 1) == answer.substr(n, 1):
+        n += 1
+    return answer.substr(0, n + 1)
+## Index of the linked slot whose centre x is nearest to x (ties go to the lower index), or -1.
+static func nearest_linked(centers: Array, linked: Array, x: float) -> int:
+    var best := -1
+    var best_d := INF
+    for i in centers.size():
+        if not linked[i]:
+            continue
+        var d := absf(float(centers[i]) - x)
+        if d < best_d:
+            best_d = d
+            best = i
+    return best
 static func valid_fixture(p: Dictionary) -> bool:
     var used: Array=[]
     for item in p["items"]:

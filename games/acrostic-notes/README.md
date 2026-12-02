@@ -3,11 +3,11 @@
 Independent Godot 4.7.2 GDScript offline engineering playtest, no account, network, ads, payments or store release.
 
 ## Play
-Read word clues and enter their answers to reveal letters of an original short passage on a note card. Punctuation and unlinked letters are shown from the start. Tap a clue card, type with the letter keyboard (Back, Undo, Clear, Check), and each answered letter settles into its linked note slot. Tapping a note letter selects its clue. Finished passages go to the Notebook, where they can be reread. Daily note selection and local resume; the first launch opens straight into play with a three-step coach strip.
+Read word clues and enter their answers to reveal letters of an original short passage on a note card. Punctuation and unlinked letters are shown from the start. Tap a clue card, type with the letter keyboard (Back, Undo, Clear, Check), and each answered letter settles into its linked note slot. Tapping a word in the note selects the clue of its nearest linked letter. A hardware keyboard works too: letters type, Backspace deletes, arrow keys move between clues, and Enter checks. Finished passages go to the Notebook, where they can be reread. Daily note selection and local resume; the first launch opens straight into play with a three-step coach strip.
 
 Keyboard keys are 52 pt tall and laid out on a seven-column grid so they fit 375 pt wide. Presentation lives in `scripts/main.gd` (built once; `render()` updates it). Rules are unchanged in `scripts/rules.gd`. Fonts: Source Serif 4 and Figtree, both SIL OFL (see `fonts/`).
 
-Known gap: note slots are 22 pt wide by 56 pt tall tap targets, below the 48 pt target floor on the width axis, so clue cards (full width) are the primary path; note taps are a secondary shortcut.
+Known gap: note letters are 22 pt wide, below the 48 pt target floor on the width axis, so each word is one tap target (whole word × 56 pt) that selects the clue of the nearest linked letter; clue cards (full width) remain the primary path.
 
 ## Run
 ```bash

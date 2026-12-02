@@ -81,6 +81,32 @@ func puzzle() -> Dictionary:
 	return R.PUZZLES[index]
 
 
+## Hardware keyboard: letters type, Backspace deletes, arrows move between clues, Enter checks.
+## Ignored while a sheet is open, when the note is solved, or with ctrl/meta/alt (shortcuts).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.ctrl_pressed or key.meta_pressed or key.alt_pressed:
+		return
+	if sheet_layer.get_child_count() > 0 or R.complete(puzzle(), a):
+		return
+	var code := key.keycode
+	if code >= KEY_A and code <= KEY_Z:
+		type_letter(char(code))
+	elif code == KEY_BACKSPACE:
+		type_letter("")
+	elif code == KEY_LEFT or code == KEY_UP:
+		step_clue(-1)
+	elif code == KEY_RIGHT or code == KEY_DOWN:
+		step_clue(1)
+	elif code == KEY_ENTER or code == KEY_KP_ENTER:
+		check_answers()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
 func _fonts() -> void:
 	f_serif = Look.font("res://fonts/SourceSerif4-Variable.ttf", 400, {"opsz": 24})
 	f_serif_bold = Look.font("res://fonts/SourceSerif4-Variable.ttf", 650, {"opsz": 36})
@@ -249,6 +275,7 @@ func _build_dock() -> void:
 	dock.typed.connect(type_letter)
 	dock.undo_pressed.connect(undo)
 	dock.clear_pressed.connect(clear_answer)
+	dock.hint_pressed.connect(hint_letter)
 	dock.check_pressed.connect(check_answers)
 	dock.coach_ok_pressed.connect(_advance_coach)
 	dock.step_pressed.connect(step_clue)
@@ -358,17 +385,23 @@ func _build_passage() -> void:
 			row = HBoxContainer.new()
 			row.add_theme_constant_override("separation", 3)
 			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.set_meta("positions", [])
+			row.gui_input.connect(_on_word_input.bind(row))
 			passage_flow.add_child(row)
 		var slot := _make_slot(pos, ch)
 		row.add_child(slot)
 		slot_nodes[pos] = slot
+		var positions: Array = row.get_meta("positions")
+		positions.append(pos)
+		row.set_meta("positions", positions)
+		if not (link[pos] as Array).is_empty():
+			row.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _make_slot(pos: int, ch: String) -> PanelContainer:
-	var linked: bool = not (link[pos] as Array).is_empty()
 	var slot := PanelContainer.new()
 	slot.custom_minimum_size = Vector2(22, 56)
-	slot.mouse_filter = Control.MOUSE_FILTER_STOP if linked else Control.MOUSE_FILTER_IGNORE
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -379,14 +412,29 @@ func _make_slot(pos: int, ch: String) -> PanelContainer:
 	letter.custom_minimum_size = Vector2(0, 38)
 	slot_num[pos] = num
 	slot_letter[pos] = letter
-	if linked:
-		slot.gui_input.connect(_on_slot_input.bind(pos))
 	return slot
 
 
-func _on_slot_input(event: InputEvent, pos: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_slot_tapped(pos)
+## The word row is the tap target: slots ignore mouse, so a tap anywhere on the word counts.
+func _on_word_input(event: InputEvent, row: HBoxContainer) -> void:
+	var mouse_press: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var touch_press: bool = event is InputEventScreenTouch and event.pressed
+	if mouse_press or touch_press:
+		_word_tap(row, event.position.x)
+
+
+## Selects the clue of the linked letter in this word nearest to x (row-local coordinates).
+func _word_tap(row: HBoxContainer, x: float) -> void:
+	var positions: Array = row.get_meta("positions", [])
+	var centers: Array = []
+	var linked: Array = []
+	for pos in positions:
+		var slot: Control = slot_nodes[pos]
+		centers.append(slot.position.x + slot.size.x / 2.0)
+		linked.append(not (link[pos] as Array).is_empty())
+	var k := R.nearest_linked(centers, linked, x)
+	if k >= 0:
+		_slot_tapped(int(positions[k]))
 
 
 func _slot_tapped(pos: int) -> void:
@@ -479,26 +527,46 @@ func type_letter(c: String) -> void:
 	history.append(a.duplicate())
 	_clear_wrong_for(selected)
 	a[selected] = before.substr(0, before.length() - 1) if c == "" else before + c
-	var now_done: bool = a[selected] == answer
-	var solved_now := R.complete(p, a)
-	if solved_now:
-		note = "The note is revealed."
-	elif now_done and not was_done:
-		note = "Clue %s is complete." % char(65 + selected)
-	elif c != "":
-		note = "Letter linked to the note."
-	else:
-		note = ""
 	if c != "":
 		_coach_to(1)
-	if now_done and not was_done:
+	_settle_letter(selected, was_done, "Letter linked to the note." if c != "" else "", before.length() if c != "" else -1)
+
+
+## Gentle hint: reveals the next correct letter of the selected clue. Not counted or penalised.
+func hint_letter() -> void:
+	var p := puzzle()
+	if R.complete(p, a) or a[selected] == p["items"][selected]["answer"]:
+		return
+	history.append(a.duplicate())
+	_clear_wrong_for(selected)
+	a[selected] = R.hint(p, a, selected)
+	var j: int = a[selected].length() - 1
+	var hint_note := "Hint: letter %d of clue %s is %s." % [j + 1, char(65 + selected), a[selected].substr(j, 1)]
+	_coach_to(1)
+	_settle_letter(selected, false, hint_note, j)
+
+
+## Shared tail of typing and hinting into clue i: note, save, redraw, animate, then move on.
+## pop_at is the index of the letter that just changed, or -1 for none.
+func _settle_letter(i: int, was_done: bool, fallback: String, pop_at: int) -> void:
+	var p := puzzle()
+	var solved_now := R.complete(p, a)
+	var newly_done: bool = not was_done and a[i] == p["items"][i]["answer"]
+	if solved_now:
+		note = "The note is revealed."
+	elif newly_done:
+		note = "Clue %s is complete." % char(65 + i)
+	else:
+		note = fallback
+	if newly_done:
 		_coach_to(2)
 	persist()
 	render()
-	if c != "":
-		_pop_letter(selected, before.length())
-	if now_done and not was_done and not solved_now:
-		_sweep_clue(selected)
+	if pop_at >= 0:
+		_pop_letter(i, pop_at)
+	if newly_done and not solved_now:
+		_sweep_clue(i)
+		step_clue(1)
 	if solved_now:
 		_ceremony()
 
@@ -558,11 +626,13 @@ func _pop_letter(i: int, j: int) -> void:
 	motion.pop(clues.cells[i][j])
 	var tw := create_tween()
 	tw.tween_interval(0.06)
-	tw.tween_callback(_late_pop.bind(slot_nodes[_pos_of(i, j)]))
+	tw.tween_callback(_late_pop.bind((slot_nodes[_pos_of(i, j)] as Object).get_instance_id()))
 
 
-func _late_pop(node: Control) -> void:
-	if is_instance_valid(node) and node.is_inside_tree():
+## Bound by instance id: the slot may be freed (new note) before the 60 ms delay ends.
+func _late_pop(id: int) -> void:
+	var node := instance_from_id(id) as Control
+	if node != null and node.is_inside_tree():
 		motion.pop(node)
 
 
@@ -630,7 +700,8 @@ func _render_dock(p: Dictionary, done: bool) -> void:
 		"coach": COACH[mini(coach_step, COACH.size() - 1)], "letter": char(65 + selected),
 		"clue": items[selected]["clue"], "answer_len": items[selected]["answer"].length(),
 		"typed": typed, "bad": bad, "can_step": items.size() > 1,
-		"can_undo": not history.is_empty(), "can_edit": not done})
+		"can_undo": not history.is_empty(), "can_edit": not done,
+		"clue_done": a[selected] == items[selected]["answer"]})
 
 
 func _advance_coach() -> void:
@@ -716,10 +787,11 @@ func _sheet(bottom: bool) -> VBoxContainer:
 	return v
 
 
+## Every note in order: kept notes can be reread; unsolved notes show only their shape.
 func _open_notebook() -> void:
 	var v := _sheet(true)
 	Look.label(v, "Notebook", f_serif_bold, 30, PLUM)
-	Look.label(v, "%d kept. Every note you reveal stays here to reread." % solved.size(), f_ui, 17, MUTED)
+	Look.label(v, "%d of %d notes kept. Every note you reveal stays here to reread." % [solved.size(), R.PUZZLES.size()], f_ui, 17, MUTED)
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(0, minf(get_viewport_rect().size.y * 0.55, 480))
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -728,21 +800,44 @@ func _open_notebook() -> void:
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_theme_constant_override("separation", 10)
 	sc.add_child(inner)
-	if solved.is_empty():
-		Look.label(inner, "Solve a note and it will be kept here.", f_ui, 18, PLUM)
-	var order := solved.duplicate()
-	order.sort()
-	for i in order:
-		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", Look.box(LINEN, 12, RULE, 1, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(14, 10, 14, 10)))
-		inner.add_child(pc)
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 6)
-		pc.add_child(cv)
-		Look.label(cv, "Note %d" % (i + 1), f_ui_bold, 16, MUTED)
-		Look.label(cv, R.PUZZLES[i]["phrase"], f_serif, 19, PLUM)
-		_pill(cv, "Reread this note", _reread.bind(i), false)
+	var today := today_index()
+	for i in R.PUZZLES.size():
+		_notebook_entry(inner, i, today)
 	_pill(v, "Close", _close_sheets, false)
+
+
+## One Notebook entry for note i. today is the index of today's note.
+func _notebook_entry(parent: Node, i: int, today: int) -> void:
+	var kept: bool = solved.has(i)
+	var is_open: bool = i == index and not kept
+	var n := i + 1
+	var pc := PanelContainer.new()
+	pc.name = "NoteEntry%d" % i
+	pc.add_theme_stylebox_override("panel", Look.box(LINEN, 12, RULE, 1, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(14, 10, 14, 10)))
+	parent.add_child(pc)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 6)
+	pc.add_child(cv)
+	var title := "Note %d" % n
+	if i == today:
+		title += " · today's note"
+	if kept:
+		title += " · kept"
+	Look.label(cv, title, f_ui_bold, 16, MUTED)
+	var phrase: String = R.PUZZLES[i]["phrase"]
+	if kept:
+		Look.label(cv, phrase, f_serif, 19, PLUM)
+		var reread := _pill(cv, "Reread this note", _reread.bind(i), false)
+		reread.accessibility_name = "Reread note %d" % n
+	else:
+		var shape_label := Look.label(cv, R.shape(phrase), f_serif, 19, MUTED)
+		shape_label.accessibility_name = "Note %d, not solved yet" % n
+		if is_open:
+			var back := _pill(cv, "Back to this note", _close_sheets, false)
+			back.accessibility_name = "Back to note %d" % n
+		else:
+			var open_btn := _pill(cv, "Open this note", _reread.bind(i), false)
+			open_btn.accessibility_name = "Open note %d" % n
 
 
 func _open_menu() -> void:

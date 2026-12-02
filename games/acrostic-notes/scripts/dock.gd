@@ -4,7 +4,7 @@ extends PanelContainer
 ## and draws whatever show_state() gives it. Stack, top to bottom:
 ##   clue bar   ‹ | selected clue + its answer slots (typing target) | ›
 ##   keyboard   four rows, Back on the last row
-##   actions    Undo · Clear · Check
+##   actions    Undo · Clear · Hint · Check
 ## While coaching, the clue bar's slot shows the coach line and a Got it button.
 
 const Look = preload("res://scripts/kit/skin.gd")
@@ -12,6 +12,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 signal typed(letter: String)   # "" means Back
 signal undo_pressed
 signal clear_pressed
+signal hint_pressed
 signal check_pressed
 signal coach_ok_pressed
 signal step_pressed(direction: int)
@@ -47,6 +48,7 @@ var key_buttons: Dictionary = {}
 var back_key: Button
 var undo_btn: Button
 var clear_btn: Button
+var hint_btn: Button
 var check_btn: Button
 
 
@@ -60,7 +62,7 @@ func setup(shared_motion, fonts: Dictionary) -> void:
 
 
 ## Draws one state. Keys: done, coaching, coach, letter, clue, answer_len, typed (String),
-## bad (Array of letter indexes), can_step, can_undo, can_edit.
+## bad (Array of letter indexes), can_step, can_undo, can_edit, clue_done (optional, default false).
 func show_state(s: Dictionary) -> void:
 	var coaching: bool = s["coaching"]
 	prev_btn.visible = not coaching
@@ -86,6 +88,7 @@ func show_state(s: Dictionary) -> void:
 	back_key.disabled = not (edit and has_text)
 	clear_btn.disabled = not (edit and has_text)
 	check_btn.disabled = not (edit and has_text)
+	hint_btn.disabled = not s["can_edit"] or s.get("clue_done", false)
 	undo_btn.disabled = not s["can_undo"]
 
 
@@ -112,10 +115,12 @@ func _build() -> void:
 	_build_clue_bar(v)
 	_build_keyboard(v)
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
+	actions.add_theme_constant_override("separation", 6)
 	v.add_child(actions)
 	undo_btn = _pill(actions, "Undo", undo_pressed.emit, false)
 	clear_btn = _pill(actions, "Clear", clear_pressed.emit, false)
+	hint_btn = _pill(actions, "Hint", hint_pressed.emit, false)
+	hint_btn.accessibility_name = "Hint: reveal one letter"
 	check_btn = _pill(actions, "Check", check_pressed.emit, true)
 
 

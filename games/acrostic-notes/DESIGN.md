@@ -16,8 +16,10 @@ A handwritten note card tucked into a book: blush stationery, plum ink, a sprig 
 ## Core loop & pacing
 Pick clue → type answer (auto-advance letter cursor) → linked letters fly up to the note → partial words in the note suggest other answers → note completes → reveal moment. Check per clue on demand (marks wrong letters with a plum underline + "check this letter" text).
 
+Finishing a clue selects the next open clue (wrapping), so typing can continue; solving the note keeps the selection. **Hint** (action row: Undo · Clear · Hint · Check) keeps the correct start of the selected answer, drops any wrong letters after it and adds the next correct letter (`rules.gd hint()`). It is undoable, never counted, scored or penalised, and disabled on a finished clue. A hardware keyboard works: A–Z type, Backspace removes, arrow keys move between clues, Enter checks; keys are ignored while a sheet is open.
+
 ## Retention (ethical)
-Daily note + "Notebook" archive of collected passages (the reward is the passage itself — you can reread every note you've revealed). No streaks.
+Daily note + "Notebook" archive of collected passages (the reward is the passage itself — you can reread every note you've revealed). No streaks. The Notebook lists all 12 notes with "N of 12 notes kept": kept notes show the passage and Reread; unrevealed notes show only their word shape (letters as `·`, punctuation kept) and Open; the note in progress offers "Back to this note" so progress is never wiped; today's note is labelled in words.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -44,11 +46,14 @@ Daily note + "Notebook" archive of collected passages (the reward is the passage
 | Check finds errors | wrong slots `shake` | error |
 | Note complete | note card lifts, letters `sweep` in reading order, the passage re-sets in full serif text (fade), sprig `pop`, `celebrate` blush/sage/cream, **Keep this note** (to Notebook) + **Next note** | solve |
 
+## Key events (E2)
+No analytics are sent; these are the moments a future, consented measurement plan would name: first launch (coach step 0), note start (`level()`), note solve (`_ceremony()`), note left unfinished (another note opened), hint (`hint_letter()`), daily note (`daily()`), notebook open.
+
 ## Audio
 Soft piano (generated).
 
 ## Accessibility
-Slots named "Note letter 12, word 3: empty, from clue C"; clue state in words; keyboard 52 px; never color-only (complete = check + word).
+Slots named "Note letter 12, word 3: empty, from clue C"; clue state in words; keyboard 52 px; never color-only (complete = check + word). Note letters are 22 pt wide, so each **word** is one tap target (word width × 56 pt) that selects the clue of the nearest linked letter (`rules.gd nearest_linked()`).
 
 ## Copy voice
 Warm letter-writer. "Clue C is complete." "The note is revealed."

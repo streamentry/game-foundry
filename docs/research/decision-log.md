@@ -1566,3 +1566,5 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 - **Strongest counterargument:** good ad-free Shikaku apps already exist and haven't grown; ours probably wouldn't either. LinkedIn-driven interest may fade, and its *Patches* name is off-limits.
 
 - 2026-12-01 — Dust & Gold game-improve run 20261201-0803: one-step Undo, garden names and stage notes, gold seam pass card, Strong contrast option, symmetry duplicate check (all headless tests pass; no device or 40+ player check). Log: docs/game-improve-runs/20261201-0803-dust-and-gold.md
+
+- 2026-12-02 — Acrostic Notes game-improve run 20261202-1007: gentle letter hint, move on to next open clue, hardware keyboard, all-notes Notebook journey, whole-word note tap targets (all headless tests pass; no device, capture or 40+ player check; no store release). Log: docs/game-improve-runs/20261202-1007-acrostic-notes.md
