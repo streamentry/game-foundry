@@ -490,7 +490,7 @@ func widest_line(font: Font, text: String, font_size: int) -> float:
 
 func update_route_ui(ended: bool) -> void:
 	if ended:
-		modal_body.text = "%d / 4  ◆    %d" % [model.sites_completed(), model.delivered]
+		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed + "\n%d / 4  ◆  %d" % [model.sites_completed(), model.delivered]
 		return
 	if paused:
 		return
@@ -501,7 +501,7 @@ func update_route_ui(ended: bool) -> void:
 	elif model.recovery > 0.0:
 		prompt.text = "People are finding their own way"
 	elif model.hazard_gain_at(model.player) > 0.0 and model.followers > 0:
-		prompt.text = "Attention is high · Let go"
+		prompt.text = "Walk to a glowing gathering place"
 	elif site >= 0 and model.site_delivered[site] > 0:
 		prompt.text = "Keep walking"
 	elif site >= 0 and count == 0:
@@ -536,7 +536,7 @@ func draw_route_overlay(font: Font) -> void:
 		var eligible: bool = model.route_release_count(i) > 0
 		var tint := SAGE if done else PAPER if eligible else Color("#e7bf82")
 		var box := Rect2(point + Vector2(-69, -30), Vector2(138, 48))
-		overlay.draw_style_box(route_badge(tint), box)
+		overlay.draw_rect(box, tint)
 		var title: String = ["CAFÉ", "PARK", "MARKET", "SQUARE"][i]
 		var caption: String = "%s  %d–%d" % [title, Crowd.ROUTE_MIN[i], Crowd.ROUTE_CAP[i]]
 		if done:
@@ -546,9 +546,3 @@ func draw_route_overlay(font: Font) -> void:
 		var center: Vector2 = model.route_hazards[i]
 		overlay.draw_arc(center, Crowd.HAZARD_RADIUS[i], 0.0, TAU, 48, Color(1, 0.35, 0.45, 0.7), 2.5, true)
 		overlay.draw_string(font, center + Vector2(-35, 5), ["LIVE", "DRONE", "ADS"][i], HORIZONTAL_ALIGNMENT_CENTER, 70, 18, CORAL)
-
-func route_badge(tint: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = tint
-	box.set_corner_radius_all(8)
-	return box
