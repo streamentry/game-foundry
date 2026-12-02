@@ -22,3 +22,6 @@ M0 first playable source and engineering checks; M1 proof of fun; M2 polished 2.
 
 ## Detailed specifications
 See VISION.md, MECHANICS.md and ART_DIRECTION.md. ROADMAP.md supersedes the abbreviated milestone ordering above; DISTRIBUTION.md and VALIDATION.md govern market experiments. DECISIONS.md records rationale and open questions.
+
+## Tactical route and journey direction
+Variant D is a reversible, founder-requested crowd-strategy test: choose where to carry a growing group, take a quiet detour or a riskier route, and release at a gathering place with limited capacity. The loop should be enjoyable without the philosophical theme. The current one-screen experiment is the smallest tactical unit, not the final size of the world. Long-term country/world journeys are specified in [WORLD_DESIGN.md](WORLD_DESIGN.md); do not implement additional areas merely to compensate for weak core gameplay. A remains the default/control, and release timing and destination caps are hypotheses until real-player evidence supports them.
