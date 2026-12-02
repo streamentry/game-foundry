@@ -1592,3 +1592,14 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 ## 2026-12-02 — Phrasebridge, two-ended compound word chains
 
 **Decision:** bounded research playtest at founder request. See [opportunity evidence, original mechanics, and gate](phrasebridge-opportunity-2026-12-02.md). Tribom's current app-profile acquisition and reviews show category activity and friction, not low organic competition. 21 finite fixtures, copyable unsolved challenges, offline play, original design. Editorial-graph enumeration passed; Godot runtime, device, player and ASO validation remain unknown. No standalone release or reprioritization of existing games without evidence. Cheapest next test: 15 target players, actual shares and recipient replies, US storefront audit; stop if no wedge or fewer than two voluntary shares.
+
+## 2026-12-02 — UNFOLLOW sent to Google Play review
+
+At the founder's direction ("pull latest and publish into play store"), after the weekly new-app limit reset.
+
+- **App:** UNFOLLOW (`com.streamentry.unfollow`), created in Play Console; the owner ticked the Developer Program Policies and US export-law declarations. Build: the same signed 1.0.1 (7) AAB that is in App Review. `main` has since added a facilitator-only route variant D; players' default game is unchanged.
+- **Through the API:** 87 store listings (English plus the machine translations mapped to Play locales, native review pending), icon, feature graphic and four real-scene screenshots (`play_listing.py`); the AAB as a draft production release (`play_bundle.py`).
+- **Declarations (founder-authorized 2026-11-30):** privacy policy URL, no ads, no sign-in, no advertising ID, not a government app, no financial or health features, target audience 18+ (optional minor-restriction left off), Data safety no data collected or shared, trader status yes with https://cjs.vn/terms/, content rating questionnaire all No (contact hi@mosselora.com; IARC terms accepted at the founder's instruction; e.g. Australia General, Brazil L). Category Games › Casual.
+- **Release:** 177 countries/regions; release saved with two advisory warnings (no deobfuscation file, no native debug symbols); 99 changes sent from Publishing overview with managed publishing off, so Google publishes on approval. API read-back: production `1.0.1` `completed`, version code 7.
+- **Not established:** Google approval, public availability, physical-device behaviour on Android, any player in any language.
+
