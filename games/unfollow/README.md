@@ -50,3 +50,6 @@ See [the asset record](art/README.md). The generated poster is a visual referenc
 
 ## 3D visual review
 The CI workflow also starts Godot with a real OpenGL display under Xvfb/Mesa, checks that the world viewport is not blank, and captures `01-bangkok-arrival.png`, `02-release-wave.png`, and `03-crowd-capacity.png` in the `unfollow-3d-screenshots` artifact when the run succeeds. These are actual game frames, not concept art. Review them and test on physical phones before making any production-quality or frame-rate claims. See [3D renderer contract](render/README.md).
+
+## Tactical route experiment D
+Run `godot --path games/unfollow -- variant=D` or open the Web playtest with `?variant=D`. Default A and facilitator B/C are unchanged. Gather people, choose one of four marked sites, meet its minimum group size, then release up to its capacity. Each site can be used once per run. Red circles add attention while carrying a crowd; take the quieter detour or risk the shorter route. The recap separates guided deliveries from people freed at the end. Experimental map labels are English; full localization and device/player validation remain pending. No store submission is changed.
