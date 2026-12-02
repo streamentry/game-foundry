@@ -12,10 +12,11 @@ Presentation: each card shows its month number and short month name, its categor
 godot --headless --path games/hanafuda-garden --editor --import --quit
 godot --headless --path games/hanafuda-garden --script res://tests/test_rules.gd
 godot --headless --path games/hanafuda-garden --script res://tests/test_scene.gd
+# also: test_guide, test_simulation, test_resume, test_records, test_contrast, test_text_size, test_safe_area, test_ui_sweep
 godot --path games/hanafuda-garden
 ```
 
 ## Variant and validation limits
-Explicit practice variant: bright, animal, ribbon and plain sets, boar/deer/butterfly, red poetry and blue ribbon combinations; no sake-view special sets, opening hand bonuses, double scoring or multipliers. Table deals containing all four cards of one month are redealt; full competitive regional rules and Japanese localization need review. Round-boundary save, not an in-progress match save. Cards use original month/plant/type text, not finished illustrated hanafuda artwork.
+Explicit practice variant: bright, animal, ribbon and plain sets, boar/deer/butterfly, red poetry and blue ribbon combinations; no sake-view special sets, opening hand bonuses, double scoring or multipliers. Table deals containing all four cards of one month are redealt; full competitive regional rules and Japanese localization need review. The save keeps scores between rounds and resumes an unfinished round at the last stable point (start of your move or the Stop / Koi-koi choice); a damaged save falls back to a fresh deal. Cards use original month/plant/type text, not finished illustrated hanafuda artwork.
 
 See [10K MAU research](../../docs/research/ten-niche-games-10k-mau-2026-12-01.md). Real-device QA, accessibility, age-40+ preference, distribution, retention and economics remain unverified.
