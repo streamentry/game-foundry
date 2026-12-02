@@ -13,7 +13,7 @@ func expect(ok: bool, message: String) -> void:
         push_error("FAIL: " + message)
 
 func _cleanup() -> void:
-    for suffix in ["", ".tmp"]:
+    for suffix in ["", ".tmp", ".bak"]:
         if FileAccess.file_exists(Progress.FILE_PATH + suffix):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH + suffix))
 

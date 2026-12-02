@@ -126,6 +126,44 @@ static func conflicting(level: Dictionary, entries: Array) -> bool:
             return true
     return false
 
+## Cell pairs [a, b] for each number n from 1 to N-1 whose number n and n+1 each appear
+## exactly once in entries and touch. Ordered by n. A number placed twice links to nothing.
+## Pure and deterministic: used for the trail stones drawn between touching numbers.
+static func links(level: Dictionary, entries: Array) -> Array:
+    var size: int = side(level)
+    var total: int = size * size
+    var position_of: Array = []
+    position_of.resize(total + 2)
+    position_of.fill(-1)
+    var repeated: Array = []
+    repeated.resize(total + 2)
+    repeated.fill(false)
+    for i in range(mini(entries.size(), total)):
+        var n: int = int(entries[i])
+        if n < 1 or n > total:
+            continue
+        if position_of[n] >= 0:
+            repeated[n] = true
+        else:
+            position_of[n] = i
+    var out: Array = []
+    for n in range(1, total):
+        if repeated[n] or repeated[n + 1] or position_of[n] < 0 or position_of[n + 1] < 0:
+            continue
+        if adjacent(int(position_of[n]), int(position_of[n + 1]), size):
+            out.append([int(position_of[n]), int(position_of[n + 1])])
+    return out
+
+## Numbers already on the board: {number: true} for every entry above zero, so the
+## keypad can show which numbers still need a cell. Pure; ignores the board layout.
+static func placed_numbers(entries: Array) -> Dictionary:
+    var out: Dictionary = {}
+    for value in entries:
+        var n: int = int(value)
+        if n > 0:
+            out[n] = true
+    return out
+
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):
         return 0

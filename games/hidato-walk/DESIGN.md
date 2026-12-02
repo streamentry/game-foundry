@@ -120,8 +120,9 @@ factory file as before, byte for byte.
   `_on_solved()`. Below the button, `Daily.status_text` reads "A new board is ready today." or
   "Today's board is solved.", with a streak line from two days. One missed day is forgiven
   (`GRACE_DAYS`). Hints on the daily board use `Daily.level_key(today)`.
-  **Limit:** a partly solved daily board is not saved across app restarts; a completed solve is
-  recorded.
+  A partly solved daily board is kept for the rest of that day (`scripts/daily_board.gd`), and a
+  player who closed the app on it comes back to it. Entering the daily board starts from a copy
+  with no journey work in it, so the daily board never opens pre-filled from a journey board.
 - **Badges (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 130)`. The
   returned line ("10 boards solved. You earned the First Ten badge.") is appended to the solve
   message. Badges come at 10 ("First Ten"), 25 ("Quarter Hundred") and 50 ("Half Hundred"),
@@ -129,6 +130,19 @@ factory file as before, byte for byte.
   run gives five badges.
   A label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined
   by "  •  ", refreshed on every solve and level change. Daily solves never count toward badges.
+
+## Saving and coming back (G7, U6, P1)
+
+- **Each journey board keeps its work.** `Progress.set_level` remembers the board being left in
+  `state["boards"]` (board index → entries) and restores the board entered. Previous and Next
+  never wipe a half-finished board; Restart is the way to clear one. Blank boards are not stored.
+  Old saves without `boards` load unchanged (save version stays 1); stored boards that fail
+  `Rules.valid_entries` are dropped one by one, never the whole save.
+- **Backup.** Before replacing `user://hidato_walk_v1.json`, `Progress.save` copies the current
+  valid save to `.bak`. `Progress.load_saved` uses the backup when the main file is missing,
+  unreadable or invalid, and the status line then says "Your last saved progress was restored."
+  until the next move. If a save fails, the status line adds "Progress could not be saved on this
+  device. Your board is still here." Tests: `test_board_memory.gd`, `test_save_recovery.gd`.
 
 ## 1. Positioning and emotional promise
 
@@ -184,13 +198,13 @@ numbers. Solved = "Complete!" text, not just the colour change.
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Eyebrow | 12 | regular | accent colour, uppercase label |
+| Eyebrow | 16 | regular | accent colour, uppercase label |
 | Headline | 27 | regular | "Every step touches the next." |
 | Heading (puzzle name) | 16 | regular | "PUZZLE n OF 130 • name" |
-| Body / status | 15 | regular | instructions, progress, status |
+| Body / status | 16 | regular | instructions, progress, status |
 | Button label | 17 | regular | keypad, actions |
 | Cell digit | 23 | regular | number inside a 71 px square |
-| Caption / help | 13 | regular | footer rule note |
+| Caption / help | 16 | regular | footer rule note |
 
 No bold face is shipped; hierarchy comes from scale and colour. Text reflows (autowrap) and the
 screen scrolls rather than shrinking type.
@@ -211,7 +225,16 @@ screen scrolls rather than shrinking type.
   `focus` ring, transparent fill. Empty shows a middle dot `·`.
 - **Given / clue cell:** `surface_alt` fill, 2 px `ink` border, radius 12, always disabled
   (not tappable), same disabled look in all states.
-- **Keypad (1 to the board's last number, 16/25/36) buttons:** primary style: `accent` fill, `accent_ink` text, radius 10.
+- **Keypad (1 to the board's last number, 16/25/36) buttons:** a number not yet on the board
+  uses the primary style (`accent` fill, `accent_ink` text). A number already on the board turns
+  into an outlined key (`surface` fill, 1 px `border`, `ink` text, 16.3:1) with the accessibility
+  description "Already on the board". Keys stay enabled, so a number can still be moved. Filled
+  versus outlined differs in fill and luminance, so it reads in greyscale (`test_pad_state.gd`).
+- **Trail stones:** between every two consecutive numbers that are each placed once and touch,
+  a stone sits on their shared edge or corner: a 5 px `trail` dot inside a 7 px `ink` ring, drawn by
+  an input-ignoring layer over the grid from the pure `Rules.links()`. A clashing or repeated
+  number gets no stone. The stones are static (nothing to reduce) and sit in the 3 px gutter, clear
+  of the digits (checked in a 414 × 896 capture of board 64). Tests: `test_trail_links.gd`.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill,
   1 px `border`, `ink` text, radius 10.
 - **Primary navigation (Next puzzle):** primary style when available; `disabled_bg`/
@@ -231,6 +254,7 @@ screen scrolls rather than shrinking type.
 | Selected | `trail` fill, 3 px ink border | border thickness |
 | Related / peer highlight | **not shipped**: the status sentence names the conflicting pair instead | text |
 | Conflict | status text in `error`; the entered cell shakes once | sentence naming the numbers |
+| Linked pair | a trail stone on the shared edge or corner of n and n+1 | stone shape |
 | Completed group | not used. Completion is judged on the whole path | — |
 | Solved | non-given cells `trail_soft`, status "Complete!" in `success`; solve sweep plays once | text (the sentence "Complete!") |
 | Given | `surface_alt`, 2 px border, disabled | border + disabled |
@@ -264,7 +288,7 @@ and "Complete!" text. Nothing flashes at any setting.
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Accessibility:** every cell has an accessibility name ("Row r, column c, n or empty");
-  every control is focusable; text is 13 px or larger; all touch targets ≥ 48 px; conflict and
+  every control is focusable; text is 16 px or larger; all touch targets ≥ 48 px; conflict and
   completion are announced as text. Real VoiceOver, Dynamic Type and 200 % scaling are **not
   verified** on device.
 - **Icon:** keep the existing violet tile icon; this palette was matched to it, so no icon
@@ -310,7 +334,7 @@ Play Console reports only. The events the checklist names, and where each one ha
 | Level start | `main.gd _load_level()`: journey boards, Next, Previous, Today's board | nothing |
 | Level solve | `main.gd _set_entry()`, when a move completes the path, via `_on_solved()` | nothing |
 | Level quit | not implemented: the game has no quit or background hook | nothing |
-| Hint | `main.gd _hint()`, actions `nudge`, `reveal`, `mistake`, `none` (`HintLog.step`) | nothing |
+| Hint | `main.gd _hint()`, actions `nudge`, `reveal`, `mistake`, `none` (`HintLog.step`). `test_hint_walk.gd` plays every one of the 130 boards from blank by hints alone: every reveal is correct and the nudge area always contains the revealed square | nothing |
 | Daily play | `main.gd _enter_daily()`; daily solve in `_on_solved()` | nothing |
 
 Level quit is the gap: without a hook, drop-off per board cannot be seen in the app. Add one
