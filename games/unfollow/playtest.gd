@@ -6,9 +6,9 @@ extends RefCounted
 ## (`?variant=B&log=1&age=50-64`). Players never see these switches.
 ## When log=1, events are appended to user://unfollow_events.jsonl and echoed to
 ## the console as `UNFOLLOW_EVENT {...}` so a facilitator can read them.
-const BUILD := "unfollow-m1-playtest-1"
+const BUILD := "unfollow-route-playtest-2"
 const LOG_PATH := "user://unfollow_events.jsonl"
-const VARIANTS := {"A": 0, "B": 1, "C": 2}
+const VARIANTS := {"A": 0, "B": 1, "C": 2, "D": 3}
 const AGE_BANDS: Array[String] = ["40-49", "50-64", "65+"]
 
 var variant := "A"
