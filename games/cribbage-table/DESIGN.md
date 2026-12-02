@@ -17,7 +17,10 @@ A honey-maple cribbage board on a cabin table, two pegs (cobalt and cranberry) r
 Discard 2 → starter cut (flip) → pegging (you/computer alternate, computer plays after 0.6 s, "Go" explained) → show (non-dealer hand, dealer hand, crib) with stepwise counting (tap "Next count" or auto-advance 1.2 s/line; instant with reduced motion) → pegs advance → next deal. Race to 121.
 
 ## Retention (ethical)
-Game history, skunk note (informational), best hand ever (e.g. "Your best hand: 24"). Practice toggle "Show me what the computer would discard" (teaching, off by default).
+- **Table record** (menu): "Your table: 5 matches · 3 won · best hand 16". Matches and wins only: no losses count, percentages or streaks. A match is recorded once, when it ends in play; QA states never record. The win sheet adds "Match N at this table."
+- **New best hand:** when your counted hand scores at least 8 and beats your best ever, the line closing your hand adds "New best hand: N." and your score box pulses gold (text only with Reduce motion). Skunk note stays informational.
+- **Practice hints** switch (off by default): during the deal the narration names the two cards the computer would discard; on your pegging turn it suggests one card with a plain reason ("Practice: 5 of hearts makes fifteen for 2." / "keeps the count off 5 and 21"). `scripts/advice.gd` is pure and tested: the card is always legal and, when anything scores, scores the most.
+- **Resume:** the hand in progress (discard or pegging) is saved after every action, including the fresh deal, and restored on relaunch after strict validation (52 distinct cards, kept/hand/played consistency, count = sum of played run). Any doubt deals fresh. Relaunching cannot redeal. A relaunch during the show starts the next deal (points were already awarded).
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -58,6 +61,9 @@ Rank + suit as text and shape; peg colors always paired with names; count disc 4
 
 ## Copy voice
 Patient club regular. "Fifteen for two." "Go — the computer can't play under 31, you get one." Never "Oops".
+
+## Events (E2)
+`deal` · `discard` (2 cards to crib, starter cut, his heels) · `peg_play` (you/computer, points, Go, 31, last card) · `count_line` (stage, owner, label, points) · `new_best_hand` · `match_end` (recorded once) · `resume` · `practice_hint_shown`. Names for the design record only: the build sends nothing anywhere.
 
 ## QA modes
 `mid` (pegging in progress), `show` (counting a hand), `win`, `menu`.
