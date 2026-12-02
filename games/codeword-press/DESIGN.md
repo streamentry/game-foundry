@@ -14,10 +14,10 @@ After hours at a letterpress print shop: charcoal slate, cream paper slips, copp
 3. Coach: *"The cipher key at the top tracks every code you've cracked."*
 
 ## Core loop & pacing
-Select number → assign letter (ripple fill) → words emerge → word bank chips tick off when a whole bank word appears in the grid → solved. Undo / Clear code / Check (counts wrong codes, doesn't name them). Letters already used elsewhere are marked on the keyboard (dot + "used" in name) but still allowed (reassigning moves it — with a note).
+Select number → assign letter (ripple fill) → words emerge → word bank chips tick off when a whole bank word appears in the grid → solved. Filling an empty code moves the selection to the next open code (by number, wrapping); replacing or moving a letter keeps the selection. Action row: Undo / Clear / Hint / Check. Undo reselects the code it changed. Check counts wrong codes, doesn't name them. **Hint** (free, unlimited, not counted or saved) fixes the first wrong code if there is one, otherwise fills the empty code in the word closest to complete (`rules.gd hint()`); note: "Hint: code 7 is R." Hardware keyboard: A–Z fills the selected code, Backspace/Delete clears, Ctrl/Cmd+Z undoes; arrows and Tab step through codes only when no button holds focus (Godot focus navigation takes them otherwise), so the menu only promises letters and Backspace. Letters already used elsewhere are marked on the keyboard (dot + "used" in name) but still allowed (reassigning moves it — with a note).
 
 ## Retention (ethical)
-Daily press + archive of 16 with "PRINTED" stamps. No timers/streaks.
+Menu shows **Today · Press NN · printed/open** (`rules.gd daily_index(day)` = `(day×7+3) mod 16`, so consecutive days differ; repeats every 16 days) above the archive of 16 with "printed" marks. No timers, streaks or reminders.
 
 ## Visual system (dark theme by design)
 | Token | Hex | Use | Contrast |
@@ -52,6 +52,17 @@ Soft piano set (generated).
 
 ## Accessibility
 Numbers in hyperlegible bold 16 px; letters 24+ px; cell names "Code 7, letter R, 3 of 5 in row 2". High contrast works on dark (Display handles). Keyboard keys 52 px tall.
+
+## Key events (E2, definitions only — nothing is recorded or sent)
+| Event | Where in code |
+|---|---|
+| First launch | `_load()` with an empty save → coach step 0 |
+| Press start | `level(i)` / `_open_press()` |
+| Code assigned | `put(c)` (also via keyboard and Hint) |
+| Hint | `hint()` |
+| Press printed (solve) | `put()` completion branch → `_celebrate()` |
+| Press quit / switch | `level(i)` from the menu while unsolved |
+| Daily press opened | menu `TodayButton` → `level(today_index())` |
 
 ## Copy voice
 Quiet craftsman. "Code 7 is now R." "That letter was on 12 — it's moved to 7."
