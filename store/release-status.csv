@@ -13,8 +13,8 @@ Good Eye: Split the Shape,iOS,Apple ID 6840299682,1.0.0,4,WAITING_FOR_REVIEW,AFT
 Good Eye: Split the Shape,Android,package com.streamentry.goodeye,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Hidato Walk,iOS,Apple ID 6840299321,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Hidato Walk,Android,package com.streamentry.hidatowalk,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Hitori Grove,Android,package com.streamentry.hitorigrove,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
+Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-02
+Hitori Grove,Android,package com.streamentry.hitorigrove,1.0.2,9,production:completed (sent to review),n/a,Wait for Google review; then live,2026-12-02
 Kakuro Compass,iOS,Apple ID 6840299757,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Kakuro Compass,Android,package com.streamentry.kakurocompass,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Kropki Pairs,iOS,Apple ID 6840299344,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
