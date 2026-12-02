@@ -50,7 +50,7 @@ jobs:
             echo "$log"
             echo "$log" | grep -Eq '(failures|failed): 0$' || { echo "::error::$1 printed no passing summary"; return 1; }
           }
-          for t in test_crowd test_scene test_render test_edges test_layout test_playtest test_i18n; do
+          for t in test_crowd test_scene test_render test_edges test_layout test_playtest test_i18n test_routes; do
             run_test "$t"
           done
           godot --headless --path games/unfollow --quit-after 120
