@@ -1,9 +1,12 @@
 extends RefCounted
 ## Pure hint logic for Futoshiki Terrace (contract in hint_log.gd).
-## Mistakes first: a number that differs from the solution. Otherwise the empty
-## square with the fewest digits that still fit (row, column and inequalities),
-## explained in plain words. A reveal fills that one square with its solution digit.
+## Mistakes first: a number that differs from the solution. Otherwise the next
+## human deduction from deduce.gd (only digit, only place in a row or column, or a
+## trial that rules out a digit), explained in plain words. A reveal fills that one
+## square with its solution digit. If no deduction applies, the empty square with the
+## fewest digits that still fit is explained instead.
 
+const Deduce = preload("res://scripts/deduce.gd")
 const WORDS: Array[String] = ["no", "one", "two", "three", "four"]
 
 
@@ -15,6 +18,9 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         if value != 0 and value != int(solution[i]):
             return {"kind": "mistake", "cells": [i], "area": [i],
                 "text": _t("This number does not match the solution. Tap it and choose another.")}
+    var step: Dictionary = Deduce.next_step(level, entries)
+    if not step.is_empty():
+        return _deduction_hint(level, entries, step)
     var best: int = -1
     var best_options: Array = []
     for i in range(entries.size()):
@@ -36,6 +42,47 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var value: int = int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": [best],
         "text": text, "reveal_text": _t("Row %d, column %d is %d.") % [row, column, value]}
+
+
+## A reveal for one deduction from deduce.gd, worded as the reasoning a player can follow.
+@warning_ignore("integer_division")
+static func _deduction_hint(level: Dictionary, entries: Array, step: Dictionary) -> Dictionary:
+    var n: int = int(level["size"])
+    var cell: int = int(step["cell"])
+    var digit: int = int(step["value"])
+    var row: int = cell / n + 1
+    var column: int = cell % n + 1
+    var technique: String = str(step["technique"])
+    var text: String = ""
+    var area: Array = [cell]
+    if technique == "only_digit":
+        var reasons: Array[String] = _reasons(level, entries, cell)
+        if reasons.is_empty():
+            text = _t("Look at row %d, column %d: only %d fits here. Tap Hint again to see it.") % [row, column, digit]
+        else:
+            var body: String = _t("only %d fits here") % digit
+            text = _t("Look at row %d, column %d: %s, so %s. Tap Hint again to see it.") % [row, column, _join_clauses(reasons), body]
+    elif technique == "only_place_row":
+        var line: int = int(step["line"]) + 1
+        text = _t("Row %d still needs a %d, and row %d, column %d is the only square in that row where it fits. Tap Hint again to see it.") % [line, digit, row, column]
+        area = _line_cells(n, cell, true)
+    elif technique == "only_place_column":
+        var line_column: int = int(step["line"]) + 1
+        text = _t("Column %d still needs a %d, and row %d, column %d is the only square in that column where it fits. Tap Hint again to see it.") % [line_column, digit, row, column]
+        area = _line_cells(n, cell, false)
+    else:
+        text = _t("Look at row %d, column %d. Picture a number here or in a nearby square and follow what it forces: every choice but one leaves a square with no number. Tap Hint again to see it.") % [row, column]
+    return {"kind": "reveal", "cells": [cell], "value": digit, "area": area,
+        "text": text, "reveal_text": _t("Row %d, column %d is %d.") % [row, column, digit]}
+
+
+## The cells of the row (or column) that holds `cell`.
+@warning_ignore("integer_division")
+static func _line_cells(n: int, cell: int, by_row: bool) -> Array:
+    var out: Array = []
+    for k in range(n):
+        out.append(cell / n * n + k if by_row else k * n + cell % n)
+    return out
 
 
 ## Plain-language facts about one square that narrow its digits.

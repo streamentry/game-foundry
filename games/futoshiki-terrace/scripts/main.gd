@@ -50,6 +50,8 @@ var feedback: Label
 var progress_label: Label
 var next_button: Button
 var prev_button: Button
+var chapter_button: Button
+var latest_button: Button
 var undo_button: Button
 var hint_button: Button
 var reduce_toggle: CheckButton
@@ -63,6 +65,13 @@ var solve_note: String = ""
 var badge_label: Label
 var daily_button: Button
 var daily_label: Label
+## Share of the terrace wall's perimeter drawn: 0 open, 1 closed around the board.
+var wall_progress: float = 0.0
+var wall_tween: Tween = null
+const WALL_SECONDS: float = 0.9
+const WALL_CORNER_STEPS: int = 6
+const WALL_INSET: float = 4.0
+const WALL_RADIUS: float = 12.0
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -222,6 +231,16 @@ func _build_ui() -> void:
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
+    var jumps := HFlowContainer.new()
+    jumps.add_theme_constant_override("h_separation", 8)
+    jumps.add_theme_constant_override("v_separation", 8)
+    chapter_button = _button("Chapter start", _chapter_start)
+    chapter_button.accessibility_description = tr("Goes to the first board of this chapter, or of the chapter before when you are already there.")
+    latest_button = _button("Latest board", _latest_board)
+    latest_button.accessibility_description = tr("Goes to the newest board you have opened up.")
+    jumps.add_child(chapter_button)
+    jumps.add_child(latest_button)
+    column.add_child(jumps)
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
@@ -237,6 +256,7 @@ func _load_level() -> void:
     selected = -1
     history.clear()
     solve_note = ""
+    _stop_wall()
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -252,6 +272,9 @@ func _load_level() -> void:
         if selected < 0 and not Rules.givens(level).has(i):
             selected = i
     _refresh()
+    # A board that is already solved when loaded shows its wall closed (no animation).
+    if Rules.complete(level, state["entries"]):
+        _set_wall(1.0)
     motion.stagger_in(cells)
 
 func _style_cell(item: Button, fixed: bool, active: bool) -> void:
@@ -284,7 +307,7 @@ func _set_entry(index: int, digit: int) -> void:
         return
     var was_solved: bool = Rules.complete(level, state["entries"])
     var before: Array = state["entries"].duplicate()
-    history.append(before)
+    history.append({"entries": before, "unlocked": int(state["unlocked"])})
     if history.size() > 64:
         history.pop_front()
     if not Progress.update(state, index, digit):
@@ -305,6 +328,7 @@ func _react_to_entry(before: Array, index: int) -> void:
     if Rules.complete(level, now):
         motion.sweep(cells)
         motion.celebrate(self, grid.get_global_rect().get_center(), [ACCENT, SUCCESS, CHALK])
+        _start_wall()
         return
     if Rules.conflicting(level, now) and not Rules.conflicting(level, before):
         motion.shake(cells[index])
@@ -346,15 +370,23 @@ func _cells_of(group: Array) -> Array:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var item: Dictionary = history.pop_back()
+    state["entries"] = item["entries"]
+    state["unlocked"] = int(item["unlocked"])
+    if solve_note != "" and not Rules.complete(level, state["entries"]):
+        solve_note = ""   # the board is open again; the milestone already recorded stays
     _save()
+    _stop_wall()
     _refresh()
+    if Rules.complete(level, state["entries"]):
+        _set_wall(1.0)
 
 func _restart() -> void:
     history.clear()
     HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
     _save()
+    _stop_wall()
     _refresh()
     motion.stagger_in(cells)
 
@@ -400,6 +432,34 @@ func _previous() -> void:
     _load_level()
     motion.slide_swap(board_holder, -1)
 
+## Zero-based first board of the chapter holding level_index. From a chapter's first
+## board (or from board 1) it goes back one chapter instead.
+static func chapter_target(level_index: int) -> int:
+    if level_index % Chapters.SIZE != 0:
+        return level_index - level_index % Chapters.SIZE
+    return maxi(level_index - Chapters.SIZE, 0)
+
+## Zero-based newest board the player has unlocked.
+static func latest_target(unlocked: int) -> int:
+    return clampi(unlocked - 1, 0, Factory.COUNT - 1)
+
+func _chapter_start() -> void:
+    _jump_to(chapter_target(int(state["level"])), -1)
+
+func _latest_board() -> void:
+    var target: int = latest_target(int(state["unlocked"]))
+    _jump_to(target, 1 if target > int(state["level"]) else -1)
+
+## Shared jump for the chapter and latest buttons. Does nothing in today's board or
+## when the target is the current board.
+func _jump_to(target: int, direction: int) -> void:
+    if _in_daily() or target == int(state["level"]):
+        return
+    Progress.set_level(state, target)
+    _save()
+    _load_level()
+    motion.slide_swap(board_holder, direction)
+
 func _refresh() -> void:
     if _in_daily():
         heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
@@ -440,6 +500,8 @@ func _refresh() -> void:
         int(selected / 4) + 1, selected % 4 + 1,
         str(Rules.candidates(level, state["entries"], selected))] + "\n" + relations_text
     var solved: bool = Rules.complete(level, state["entries"])
+    if not solved:
+        _stop_wall()
     feedback.text = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
         feedback.text += " " + HintLog.solved_note(_level_key())
@@ -451,6 +513,8 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    chapter_button.disabled = _in_daily() or chapter_target(int(state["level"])) == int(state["level"])
+    latest_button.disabled = _in_daily() or latest_target(int(state["unlocked"])) == int(state["level"])
     board_overlay.queue_redraw()
 
 ## Chevrons drawn in the gap between each related pair, from the cells' live rects.
@@ -498,6 +562,89 @@ func _on_overlay_draw(overlay: Control) -> void:
         overlay.draw_polyline(points, fill, 4.5, true)
         if chevron_state == "satisfied":
             overlay.draw_polyline(points, CHALK, 1.5, true)
+    if wall_progress > 0.0:
+        _draw_wall(overlay)
+
+## The terrace wall: a rounded rail just outside the 4 x 4 grid, traced clockwise from
+## its top-left corner. Only the first `wall_progress` share of its length is drawn.
+func _draw_wall(overlay: Control) -> void:
+    var origin: Vector2 = overlay.get_global_rect().position
+    var rail: Rect2 = Rect2()
+    var first: bool = true
+    for item in cells:
+        var cell: Control = item
+        var rect: Rect2 = cell.get_global_rect()
+        rail = rect if first else rail.merge(rect)
+        first = false
+    rail.position -= origin
+    var path: PackedVector2Array = _rounded_loop(rail.grow(WALL_INSET), WALL_RADIUS)
+    var part: PackedVector2Array = _partial_path(path, wall_progress)
+    if part.size() < 2:
+        return
+    overlay.draw_polyline(part, Color("#6E5414"), 6.5, true)
+    overlay.draw_polyline(part, GOLD, 4.0, true)
+
+## Closed rounded-rectangle outline, clockwise on screen, starting at the top edge
+## just right of the top-left corner. The last point equals the first.
+func _rounded_loop(rect: Rect2, radius: float) -> PackedVector2Array:
+    var points := PackedVector2Array([Vector2(rect.position.x + radius, rect.position.y)])
+    var arcs: Array = [
+        [Vector2(rect.end.x - radius, rect.position.y + radius), -PI / 2.0],
+        [Vector2(rect.end.x - radius, rect.end.y - radius), 0.0],
+        [Vector2(rect.position.x + radius, rect.end.y - radius), PI / 2.0],
+        [Vector2(rect.position.x + radius, rect.position.y + radius), PI],
+    ]
+    for arc in arcs:
+        var center: Vector2 = arc[0]
+        var start_angle: float = arc[1]
+        for s in range(WALL_CORNER_STEPS + 1):
+            var angle: float = start_angle + (PI / 2.0) * s / WALL_CORNER_STEPS
+            points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+    return points
+
+## The leading `share` (0 to 1) of an open polyline's length, ending on the exact cut point.
+func _partial_path(path: PackedVector2Array, share: float) -> PackedVector2Array:
+    var part := PackedVector2Array()
+    if path.size() < 2 or share <= 0.0:
+        return part
+    var total: float = 0.0
+    for k in range(path.size() - 1):
+        total += path[k].distance_to(path[k + 1])
+    var budget: float = total * clampf(share, 0.0, 1.0)
+    part.append(path[0])
+    for k in range(path.size() - 1):
+        var seg: float = path[k].distance_to(path[k + 1])
+        if budget >= seg:
+            part.append(path[k + 1])
+            budget -= seg
+        else:
+            if seg > 0.0 and budget > 0.0:
+                part.append(path[k].lerp(path[k + 1], budget / seg))
+            break
+    return part
+
+func _set_wall(value: float) -> void:
+    wall_progress = clampf(value, 0.0, 1.0)
+    board_overlay.queue_redraw()
+
+## Solved: the wall closes around the board over WALL_SECONDS. Reduced motion closes it at once.
+func _start_wall() -> void:
+    if wall_progress >= 1.0 or (wall_tween != null and wall_tween.is_valid()):
+        return
+    if motion.reduced_motion:
+        _set_wall(1.0)
+        return
+    wall_tween = create_tween()
+    wall_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    wall_tween.tween_method(_set_wall, 0.0, 1.0, WALL_SECONDS)
+    wall_tween.finished.connect(_set_wall.bind(1.0))
+
+## Removes the wall and any running wall tween (unsolved board, new board, undo, restart).
+func _stop_wall() -> void:
+    if wall_tween != null and wall_tween.is_valid():
+        wall_tween.kill()
+    wall_tween = null
+    _set_wall(0.0)
 
 func _relation_phrases(index: int) -> PackedStringArray:
     var phrases: PackedStringArray = []
