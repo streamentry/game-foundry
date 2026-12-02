@@ -25,3 +25,6 @@ One fictional Bangkok-inspired district first (founder decision, 2026-11-29). Sa
 ## Non-negotiable production principle (founder-approved, 2026-11-29)
 **The goal is not to build the biggest game AI can produce. It is to build the smallest game that creates an unmistakably original feeling — and then scale what players actually love.**
 Every proposed addition must name the feeling it improves, how we will observe it, and what smaller experiment could prove it. Do not use content volume as a proxy for quality.
+
+## Country and world-scale direction (2026-12-02)
+The founder raised much larger maps, extending to a country or the world. Design UNFOLLOW as a journey across a connected world, starting in Bangkok, not a single-screen arena forever. See [WORLD_DESIGN.md](WORLD_DESIGN.md) for the three-layer street/country/world approach. This is the long-term design direction, not authorization for a full planet implementation. Preserve the north star, fictional identity, cultural review, freedom to stop, and evidence-gated scope. The local crowd-strategy loop must earn expansion.
