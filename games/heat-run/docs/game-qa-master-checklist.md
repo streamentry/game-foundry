@@ -1,6 +1,6 @@
 # Game QA Master Checklist: Heat Run
 
-Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `Pass`, `Fail`, `N/A` or `Unknown`; every `Pass` has an evidence pointer. Items that need people or a store are `Unknown — pending: needs adults 40+` or `Unknown — pending: not measured`. Snapshot: 2026-11-29.
+Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `Pass`, `Fail`, `N/A` or `Unknown`; every `Pass` has an evidence pointer. Items that need people or a store are `Unknown — pending: needs adults 40+` or `Unknown — pending: not measured`. Snapshot: 2026-11-29, updated 2026-12-02 (game-improve run 20261202-2003).
 
 **Release gate: not met.** Heat Run is endless (L1), has no playtests with adults 40+, no audio or haptics, no device run, and no store listing. The store listing is a draft in `docs/store/STORE.md`, not submitted.
 
@@ -21,9 +21,9 @@ Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `P
 | H2 | SHIP | Unknown — pending: needs adults 40+ | No first-time tester has been recorded (Q2) |
 | H3 | SHIP | N/A | Endless run, no levels and no first-win state (see L1) |
 | H4 | HIT | N/A | No levels (see L1) |
-| H5 | HIT | Fail | A merge shows a tile pop and a status line only; no distinct solve or merge reward |
+| H5 | HIT | Pass | A new lifetime job (tier 3 and up) shows a brass "New job" ribbon and status sentence (scripts/board_view.gd celebrate; tests/test_reward.gd, 42 checks). Not yet seen by players |
 | H6 | HIT | N/A | Endless run: New run after game over is the next step; there is no level to move on from |
-| H7 | HIT | Fail | No teaching steps and no analytics events in the build |
+| H7 | HIT | Pass | Three-step first-run coach advancing on real actions (slide, merge, Patrol rule) in tests/test_coach.gd (29 checks); event list in DESIGN.md. No analytics in the build by design |
 ## 3. Core loop and gameplay
 
 | ID | Tier | Status | Evidence |
@@ -35,7 +35,7 @@ Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `P
 | G5 | SHIP | N/A | Nothing is graded; there is no answer to accept or reject |
 | G6 | HIT | Fail | One rule set in DESIGN.md; no later mechanics planned yet |
 | G7 | HIT | Unknown — pending: not measured | No playtest timings. Save round trip keeps the whole run (tests/test_progress.gd, 29 checks). Simulated median 108 moves is not human play |
-| G8 | HIT | Fail | No hint control in the game |
+| G8 | HIT | Pass | Hint button: Rules.suggest_move names the safest slide with a reason and outlines its arrow; tests/test_hint.gd (32028 checks over 200 seeded runs: never a no-op, never mutates, deterministic) |
 ## 4. Levels and content
 
 Note L1: endless mode (no level list). Section 4 items apply to levels, so most are N/A.
@@ -68,7 +68,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 | F2 | SHIP | Pass | apply_direction is synchronous and no tween gates input; tests/test_access.gd: two moves in one frame are both applied |
 | F3 | SHIP | Pass | tests/test_access.gd: with Reduce motion on, no tile pops; the game stays fully playable |
 | F4 | SHIP | Pass | tests/test_access.gd: after repeated moves every tile is at exactly Vector2.ONE; no-op tint returns to exactly white |
-| F5 | HIT | Fail | Only the tile pop and a no-op fade; no proportional reward for solving (see H5). No flashing elements |
+| F5 | HIT | Pass | Tile pop for each merge, and a larger ribbon only for a new lifetime job (rarer as play goes on). No flashing elements; reduce motion skips the ribbon |
 | F6 | HIT | Pass | Tile pop uses a back ease-out and the no-op fade a sine ease-out (scripts/board_view.gd _pop, nudge) |
 ## 7. Art and visual identity
 
@@ -79,7 +79,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 | A3 | SHIP | Pass | Original assets only: icon from tools/make_icon.py, no imported art, font, sound or image files (DESIGN.md Icon brief) |
 | A4 | HIT | Unknown — pending: needs adults 40+ | Builder review only; no independent design review yet |
 | A5 | HIT | Unknown — pending: needs adults 40+ | No tester comments yet |
-| A6 | HIT | Fail | No solve state and no visual reward beyond tile pops |
+| A6 | HIT | Pass | New-job ribbon in brass with dark ink, 9.41:1 (DESIGN.md Contrast; tests/test_reward.gd) |
 ## 8. UI, layout and readability
 
 | ID | Tier | Status | Evidence |
@@ -112,7 +112,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | Saves after every move and rejects tampered files (tests/test_progress.gd, 29 checks). A corrupt save resets silently with no message; no app-kill or low-storage test |
+| P1 | SHIP | Pass | Saves after every move and rejects tampered files; an unreadable save is copied aside and the player is told a new run started (tests/test_progress.gd 50 checks, tests/test_coach.gd). App-kill and low-storage device tests not run |
 | P2 | HIT | Fail | Only Score and Best are shown; no journey view |
 | P3 | HIT | Fail | No daily puzzle or streak |
 | P4 | HIT | N/A | No levels or milestones |
@@ -168,7 +168,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Unknown — pending: not measured | No store analytics live; the build has no in-app analytics |
-| E2 | HIT | Fail | No event list in DESIGN.md |
+| E2 | HIT | Pass | DESIGN.md Event list maps nine events to code paths; nothing is collected |
 | E3 | HIT | Fail | No Heat Run retention targets in docs/research/decision-log.md |
 ## 18. Playtest evidence
 

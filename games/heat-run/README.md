@@ -11,7 +11,7 @@ Godot 4.7.2 (the pinned version).
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/heat-run --editor --import --quit
-for t in test_rules test_progress test_scene test_safe_area test_sim test_glyphs test_touch test_access test_autoplay test_greedy_sim; do
+for t in test_rules test_progress test_scene test_coach test_safe_area test_sim test_glyphs test_touch test_access test_autoplay test_reward test_hint test_greedy_sim; do
   $G --headless --path games/heat-run --script res://tests/$t.gd
 done
 ```
@@ -36,8 +36,11 @@ Regenerate the icon set with `python3 games/heat-run/tools/make_icon.py` (needs 
 ## Tests
 
 - `test_rules.gd`: slide and merge-once semantics, heat and cooling, Patrol steps, busts and blocking, Getaway Car and Crew, spawn odds over thousands of seeds, no-change moves, game over, undo, immutability and determinism, and save-data validation. 99 checks.
-- `test_progress.gd`: round trip, atomic write, rejection of garbage and tampered files, and the text size field (old saves default to 100%). 29 checks.
+- `test_progress.gd`: round trip, atomic write, rejection of garbage and tampered files, and the text size field (old saves default to 100%), the first-run coach step, and unreadable-save recovery. 50 checks.
 - `test_scene.gd`: the screen builds and keyboard, on-screen arrows, pointer swipes and Undo each change the board and save. 17 checks.
+- `test_coach.gd`: the three first-run coach steps advance only on real moves (a merge for step 2), undo never moves them back, the finished step is saved, and an unreadable save starts a fresh run with a notice. 29 checks.
+- `test_reward.gd`: the highest tier on a board, the saved best job (old saves default to the board's tier, invalid values are rejected), the brass "New job" ribbon on a new best at tier 3 or above, no ribbon on undo or restart or under reduce motion (the best still updates), the ribbon never blocks input, and its 7:1 text contrast. 42 checks.
+- `test_hint.gd`: `Rules.suggest_move` over 200 seeded runs never suggests a slide that changes nothing, never changes its input and is deterministic; a hand board prefers the slide no Patrol can bust; the Hint button is named, 48 px tall, never moves the board and its brass outline clears after a move. 32028 checks.
 - `test_safe_area.gd`: the vendored safe-area helper (copied unchanged from `games/sliding-tiles`). 7 checks.
 - `test_sim.gd`: 200 seeded random-policy games; every state validates and every undo restores exactly. 3 checks.
 - `test_glyphs.gd`: every displayable character (labels, buttons, dialogs, tile names, status lines from 200 seeded runs) exists in the built-in font. Prints the character set checked.

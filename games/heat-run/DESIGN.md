@@ -82,6 +82,9 @@ Measured with the WCAG 2.x relative-luminance formula from the hex values above.
 | Cream ink on Driver | #F5ECDB | #3F6A33 | 5.39:1 | pass |
 | Cream ink on Planner | #F5ECDB | #6B4C8C | 5.89:1 | pass |
 | Cream ink on Crew | #F5ECDB | #8A5A2B | 5.00:1 | pass |
+| Brass coach line on harbour background | #E8B95A | #1D2A38 | 8.00:1 | pass |
+| Dark ink on brass New-job ribbon | #141C26 | #E8B95A | 9.41:1 | pass (`tests/test_reward.gd`) |
+| Brass hint outline on button (non-text, 3:1 needed) | #E8B95A | #34495F | 5.09:1 | pass |
 
 The tier 6 to 8 fills sit close to 4.8:1. They pass, but only just; any future palette edit must re-run this table.
 
@@ -99,6 +102,7 @@ The tier 6 to 8 fills sit close to 4.8:1. They pass, but only just; any future p
 - No-op swipe: board tints warm and fades back over 200 ms (sine ease-out).
 - Every tween ends at its exact rest value (`tests/test_access.gd`).
 - Reduce motion: switches off pop and tint. The Reduce-motion toggle sits on the footer row and persists.
+- New-job ribbon: fades in over 180 ms, holds 0.9 s, fades out over 300 ms and ends hidden at alpha 0. It ignores input, so a swipe during it still works. Reduce motion skips it; the status line says the same words.
 - No looping animation, no screen shake, no particles.
 
 ## Sound and haptics
@@ -110,7 +114,27 @@ None. The prototype has no audio and no haptic calls. Players rely on the status
 - Every move writes one plain-language line in the status area: merges, busts, Crew sweeps, Getaway collisions, Heat gained or cooled, and Patrols rolling in.
 - A swipe that cannot move anything says "Nothing can slide <direction>. Try another way." and does not spawn.
 - Heat shows as a number ("Heat 3 of 5") with five pips. The pips are decorative; the number carries the meaning.
-- Game over shows a card on a dimmed board, with Undo and New run.
+- Game over shows a card on a dimmed board, with Undo and New run. It names the biggest job on the board and the best job ever.
+- **Hint** (beside the status line, 72 by 48 px, named "Suggest a move"): `Rules.suggest_move` picks the slide that lets Patrols bust the fewest jobs, then the most merge points, then the most empty squares (ties in up, down, left, right order). The status line gives one plain reason and the arrow for that slide gets a 3 px brass outline until the board changes. A hint never moves the board, costs nothing and is not counted.
+- **First-run coach**: three brass status lines that advance on the real action: slide once; make a merge; then the Patrol rule, cleared by the next move. Saved as `coach_step` (0 to 3). Saves from before the coach count as finished if their run has moves. Undo never moves it back.
+- **New job**: the first time a player ever makes Joyride or higher, the brass ribbon reads "New job: <name>" and the status line adds the same sentence once the coach is done. The record is `best_tier` in the save; undo, restart and QA resets never celebrate.
+- **Unreadable save**: if the save exists but cannot be read, the file is copied to `user://heat-run_v1.unreadable.json`, a new run starts and the status line says "Your saved run could not be read, so a new run has started."
+
+## Event list (E2)
+
+No analytics is collected; this build has no network code. If measurement is ever approved, these are the events and the code paths that would fire them:
+
+| Event | Fires in | Meaning |
+| --- | --- | --- |
+| run_start | `main.gd` `restart_run`, first `_ready` with a fresh save | A new run began |
+| move | `main.gd` `apply_direction` (board changed) | One turn |
+| coach_step | `main.gd` `_advance_coach` | Coach step 1, 2 or 3 reached |
+| hint_used | `main.gd` `show_hint` | Player asked for a suggestion |
+| new_job | `main.gd` `_record_job` | Lifetime best tier rose (3 and up) |
+| patrol_arrived | `rules.gd` `_patrols_from_heat` (placed > 0) | Heat reached 5 |
+| undo | `main.gd` `undo_last` | One move taken back |
+| run_over | `main.gd` `_refresh` when `game.over` | No slide can move a tile |
+| save_recovered | `main.gd` `_ready` with `recovered` | Save was unreadable |
 
 ## Icon brief
 
