@@ -64,6 +64,19 @@ Month number + name on every card; category pill + shape; card names "Cherry, mo
 ## Copy voice
 Gracious host. "Koi-koi — the round continues." "You stop with 5 points." No gambling vocabulary; no money; the historical association with betting is not referenced in play.
 
+## Learning aids (2026-12-02)
+- **Nearest set** — under your score, one 16 px line names the set you are closest to ("Nearest set: Red poetry, 2 of 3"); hidden until you hold a card that counts. Pure logic in `scripts/guide.gd` (`progress`, `nearest_text`).
+- **Sets list** — the Menu lists all seven sets in plain English with points and your live count ("… You have 2 of 3."), "Done." when scored. Words, never colour alone.
+- **Suggest** — a quiet key on the hand row (always shown, enabled only on your move) lifts the card a careful player would choose and explains why ("Cherry captures the Cherry bright."). It never plays; a second tap on the card plays it. Uses the same heuristic as the computer (`R.choose_card`).
+
+## Save and records (2026-12-02)
+- Save version 1 gains optional keys: `live` (hands, table, deck, both captured piles, previous yaku points, phase `play` or `decision`) and `matches`, `wins`, `best_total`, `best_round`. Old saves load unchanged.
+- `live` is written at stable points (fresh deal, start of your move, Stop / Koi-koi choice) and cleared at round end. A mid-turn save (choosing between two matches) keeps the last stable snapshot. On load it must contain every card exactly once with consistent hand sizes, or the game deals fresh.
+- Records are counted once, when the sixth round ends. The match summary and Menu show "Gardens won N of M · Best total · Best round"; a single calm line marks the 1st, 5th, 10th, 25th and 50th garden won. No streaks; nothing is lost by a missed day or a loss.
+
+## Event list (E2 — definitions only; no analytics in the build)
+`first_launch`, `round_start` (round 1–6), `first_capture`, `decision_shown` (points), `stop` / `koikoi`, `suggest_used`, `round_end` (who scored, points), `match_end` (won/lost/tie, totals), `menu_sets_opened`, `round_resumed`. Any future measurement needs the studio privacy review first.
+
 ## QA modes
 `mid`, `koikoi` (decision visible), `win`, `menu`.
 

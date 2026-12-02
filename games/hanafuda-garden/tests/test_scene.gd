@@ -33,6 +33,30 @@ func run() -> void:
         scene.deal()
     check(scene.phase=="finished" and scene.round_index==6,"six rounds complete")
     check(scene.read_data().get("round",0)==6,"save readback")
+    # Suggest key: previews a card, never plays one.
+    scene.restart()
+    var hand_before: int=scene.hands[0].size()
+    scene.suggest_card()
+    check(scene.phase=="play","suggest keeps play phase")
+    check(scene.hands[0].size()==hand_before,"suggest does not play a card")
+    check(scene.selected in scene.hands[0],"suggest selects a hand card")
+    check(scene.note.contains(R.CARDS[scene.selected]["plant"]),"suggest note names the card")
+    # Nearest set line on the You panel.
+    scene.restart()
+    check(not scene.you_near.visible,"nearest set hidden with no captures")
+    scene.captured[0]=[1,5]
+    scene.render()
+    check(scene.you_near.text=="Nearest set: Red poetry, 2 of 3","nearest set text")
+    check(scene.you_near.visible,"nearest set visible")
+    scene.restart()
+    # Menu lists set progress.
+    scene._open_menu()
+    var found=false
+    for l in scene.sheet_layer.find_children("*","Label",true,false):
+        if str(l.text).begins_with("Red poetry"):
+            found=true
+    check(found,"menu lists set progress")
+    scene._close_sheets()
     scene.queue_free()
     await process_frame
     print("SCENE_FAILURES: ",failures)

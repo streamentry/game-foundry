@@ -9,6 +9,7 @@ const Display = preload("res://scripts/kit/display.gd")
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const FlowerCard = preload("res://scripts/flower_card.gd")
+const Guide = preload("res://scripts/guide.gd")
 
 # ── tokens (DESIGN.md) ──────────────────────────────────────────────────────
 const VERANDA := Color("#2B2622")
@@ -49,6 +50,12 @@ var note := ""
 var turn_log := ""
 var coach_step := 0
 var reduced_motion := false
+var _resume: Dictionary = {}
+var _live: Dictionary = {}
+var matches_played := 0
+var matches_won := 0
+var best_total := 0
+var best_round := 0
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -61,6 +68,7 @@ var round_line: Label
 var you_panel: PanelContainer
 var you_score: Label
 var you_pile: Label
+var you_near: Label
 var cpu_score: Label
 var cpu_pile: Label
 var cpu_count: Label
@@ -69,6 +77,7 @@ var table_panel: PanelContainer
 var table_caption: Label
 var table_cards: Array = []
 var hand_caption: Label
+var suggest_key: Button
 var hand_cards: Array = []
 var strip: PanelContainer
 var strip_label: Label
@@ -87,7 +96,10 @@ func _ready() -> void:
 	_load()
 	motion.reduced_motion = reduced_motion
 	_build()
-	deal()
+	if _resume.is_empty():
+		deal()
+	else:
+		resume_live(_resume)
 	Display.watch(self)
 
 
@@ -114,10 +126,99 @@ func _load() -> void:
 	round_index = _whole(s.get("round", 0), 0, ROUNDS, 0)
 	coach_step = _whole(s.get("coach", 0 if s.is_empty() else COACH.size()), 0, COACH.size(), COACH.size())
 	reduced_motion = s.get("reduced_motion", false) == true
+	matches_played = _whole(s.get("matches", 0), 0, 99999, 0)
+	matches_won = _whole(s.get("wins", 0), 0, 99999, 0)
+	best_total = _whole(s.get("best_total", 0), 0, 99999, 0)
+	best_round = _whole(s.get("best_round", 0), 0, 99999, 0)
+	var live: Variant = s.get("live")
+	if valid_live(live) and round_index < ROUNDS:
+		_resume = _normalize_live(live)
 
 
+## Writes the save. The live round is kept only while a turn is stable (play or decision).
 func persist() -> void:
-	save_data({"scores": scores, "round": round_index, "coach": coach_step, "reduced_motion": reduced_motion})
+	var state := {"scores": scores, "round": round_index, "coach": coach_step, "reduced_motion": reduced_motion, "matches": matches_played, "wins": matches_won, "best_total": best_total, "best_round": best_round}
+	if (phase == "play" or phase == "decision") and round_index < ROUNDS:
+		_live = _live_snapshot()
+	elif phase != "match" or round_index >= ROUNDS:
+		_live = {}
+	# Mid-turn (match choice) saves keep the last stable snapshot.
+	if not _live.is_empty():
+		state["live"] = _live
+	save_data(state)
+
+
+func _live_snapshot() -> Dictionary:
+	return {
+		"hands": [hands[0].duplicate(), hands[1].duplicate()],
+		"table": table.duplicate(),
+		"deck": deck.duplicate(),
+		"captured": [captured[0].duplicate(), captured[1].duplicate()],
+		"previous": previous,
+		"phase": phase,
+	}
+
+
+static func valid_live(v: Variant) -> bool:
+	return _normalize_live(v) != null
+
+
+## Returns the live round with int arrays, or null when anything is off.
+static func _normalize_live(v: Variant) -> Variant:
+	if not (v is Dictionary):
+		return null
+	var d: Dictionary = v
+	var hands_ok: Variant = _pair(d.get("hands"), SLOTS)
+	var captured_ok: Variant = _pair(d.get("captured"), 48)
+	var table_ok: Variant = _ids(d.get("table"), 24)
+	var deck_ok: Variant = _ids(d.get("deck"), 48)
+	var previous_ok := _whole(d.get("previous"), 0, 99, -1)
+	var phase_ok: Variant = d.get("phase")
+	if hands_ok == null or captured_ok == null or table_ok == null or deck_ok == null or previous_ok < 0:
+		return null
+	if not (phase_ok == "play" or phase_ok == "decision"):
+		return null
+	if not _ids_unique_all(hands_ok, table_ok, deck_ok, captured_ok):
+		return null
+	# The player always moves first, so a play state has equal hands and a decision state is one card behind.
+	if phase_ok == "play" and (hands_ok[0].is_empty() or hands_ok[0].size() != hands_ok[1].size()):
+		return null
+	if phase_ok == "decision" and (hands_ok[0].is_empty() or hands_ok[1].size() != hands_ok[0].size() + 1 or R.yaku(captured_ok[0])["points"] <= previous_ok):
+		return null
+	return {"hands": hands_ok, "table": table_ok, "deck": deck_ok, "captured": captured_ok, "previous": previous_ok, "phase": phase_ok}
+
+
+static func _pair(v: Variant, max_size: int) -> Variant:
+	if not (v is Array) or v.size() != 2:
+		return null
+	var a: Variant = _ids(v[0], max_size)
+	var b: Variant = _ids(v[1], max_size)
+	if a == null or b == null:
+		return null
+	return [a, b]
+
+
+static func _ids(v: Variant, max_size: int) -> Variant:
+	if not (v is Array) or v.size() > max_size:
+		return null
+	var out: Array = []
+	for x in v:
+		var n := _whole(x, 0, 47, -1)
+		if n < 0:
+			return null
+		out.append(n)
+	return out
+
+
+## True when every card id 0..47 appears exactly once across all piles.
+static func _ids_unique_all(hands_ok: Array, table_ok: Array, deck_ok: Array, captured_ok: Array) -> bool:
+	var seen := {}
+	for group in [hands_ok[0], hands_ok[1], table_ok, deck_ok, captured_ok[0], captured_ok[1]]:
+		for id in group:
+			if seen.has(id):
+				return false
+			seen[id] = true
+	return seen.size() == 48
 
 
 func save_data(v: Dictionary) -> bool:
@@ -217,16 +318,17 @@ func _build_scores() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
-	var you := _score_panel(row, "You")
+	var you := _score_panel(row, "You", true)
 	you_panel = you[0]
 	you_score = you[1]
 	you_pile = you[2]
+	you_near = you[3]
 	var cpu := _score_panel(row, "Garden Keeper")
 	cpu_score = cpu[1]
 	cpu_pile = cpu[2]
 
 
-func _score_panel(parent: Node, who: String) -> Array:
+func _score_panel(parent: Node, who: String, with_near: bool = false) -> Array:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Look.box(VERANDA_LIFT, 12, Color(1, 1, 1, 0.14), 1, Color(0, 0, 0, 0.2), 6, Vector2(0, 3), Vector4(8, 4, 8, 4)))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -239,7 +341,11 @@ func _score_panel(parent: Node, who: String) -> Array:
 	var score := Look.label(top, "0", f_display, 26, PAPER_TEXT, HORIZONTAL_ALIGNMENT_RIGHT, false)
 	score.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var pile := Look.label(v, "", f_ui, 16, MUTED_TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
-	return [panel, score, pile]
+	var near: Label = null
+	if with_near:
+		near = Look.label(v, "", f_ui, 16, MUTED_TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
+		near.visible = false
+	return [panel, score, pile, near]
 
 
 func _build_computer() -> void:
@@ -284,7 +390,14 @@ func _build_hand() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	panel.add_child(v)
-	hand_caption = Look.label(v, "", f_bold, 18, PAPER_TEXT)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	v.add_child(head)
+	hand_caption = Look.label(head, "", f_bold, 18, PAPER_TEXT)
+	hand_caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	suggest_key = _button(head, "Suggest", suggest_card, "quiet", 16)
+	suggest_key.custom_minimum_size = Vector2(112, 48)
+	suggest_key.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var grid := _grid()
 	v.add_child(grid)
 	for i in SLOTS:
@@ -425,6 +538,7 @@ func deal() -> void:
 	turn_log = ""
 	note = "Choose a card from your hand. Tap it once to preview, then again to play."
 	render()
+	persist()
 	motion.stagger_in(_visible(hand_cards))
 	motion.stagger_in(_visible(table_cards))
 
@@ -434,15 +548,63 @@ func next_round() -> void:
 		deal()
 
 
+## Restores a saved live round. Used instead of deal() when the save holds a valid one.
+func resume_live(v: Dictionary) -> void:
+	hands = v["hands"]
+	table = v["table"]
+	deck = v["deck"]
+	captured = v["captured"]
+	previous = v["previous"]
+	phase = v["phase"]
+	pending = -1
+	from_draw = false
+	selected = -1
+	turn_log = ""
+	_live = _live_snapshot()
+	note = "Round resumed. Your move." if phase == "play" else "Round resumed. Choose Stop or Koi-koi."
+	render()
+
+
 func finish_round(p: int, points: int, why: String) -> void:
 	if p >= 0:
 		scores[p] += points
+	if p == 0:
+		best_round = maxi(best_round, points)
 	round_index += 1
-	persist()
+	if round_index == ROUNDS:
+		# Runs once per match: the last round has just ended.
+		matches_played += 1
+		if scores[0] > scores[1]:
+			matches_won += 1
+		best_total = maxi(best_total, scores[0])
 	phase = "round_end"
+	persist()
 	note = why
 	render()
 	_show_round_end()
+
+
+## Gentle note for a win count that lands on a milestone; "" otherwise.
+static func milestone_text(wins: int) -> String:
+	match wins:
+		1:
+			return "Your first garden won."
+		5:
+			return "Your fifth garden won."
+		10:
+			return "Ten gardens won."
+		25:
+			return "Twenty-five gardens won."
+		50:
+			return "Fifty gardens won."
+	return ""
+
+
+## Lifetime record line for the summary and menu; "" before the first finished match.
+func records_text() -> String:
+	if matches_played == 0:
+		return ""
+	return "Gardens won %d of %d · Best total %d · Best round %d" % [matches_won, matches_played, best_total, best_round]
 
 
 func _on_hand_slot(i: int) -> void:
@@ -469,6 +631,17 @@ func tap_hand(c: int) -> void:
 	else:
 		note = "%s matches %d on the table. Tap again to play it." % [_short(c), m.size()]
 	motion.press(hand_cards[hands[0].find(c)])
+	render()
+
+
+## Previews the best card to play. Never plays it: the player taps again to commit.
+func suggest_card() -> void:
+	if phase != "play" or hands[0].is_empty():
+		return
+	var s := Guide.suggest(hands[0], table)
+	selected = s["card"]
+	note = s["reason"] + " Tap it to play, or choose another card."
+	motion.press(hand_cards[hands[0].find(selected)])
 	render()
 
 
@@ -529,6 +702,7 @@ func after_capture() -> void:
 
 func _enter_decision(y: Dictionary) -> void:
 	phase = "decision"
+	persist()
 	_set_coach(COACH.size())
 	note = "Yaku: %s." % ", ".join(y["sets"])
 	render()
@@ -572,6 +746,7 @@ func cpu_turn(prefix: String = "") -> void:
 		finish_round(-1, 0, "No further yaku. Round drawn.")
 		return
 	phase = "play"
+	persist()
 	note = (prefix + said + " Your move.").strip_edges()
 	render()
 
@@ -606,6 +781,8 @@ func render() -> void:
 		round_line.text = "Round %d of %d · %d cards in the deck" % [mini(round_index + 1, ROUNDS), ROUNDS, deck.size()]
 	you_score.text = str(scores[0])
 	you_pile.text = _pile(captured[0])
+	you_near.text = Guide.nearest_text(captured[0])
+	you_near.visible = you_near.text != ""
 	cpu_score.text = str(scores[1])
 	cpu_pile.text = _pile(captured[1])
 	cpu_count.text = "%d hidden" % hands[1].size()
@@ -637,6 +814,8 @@ func render() -> void:
 			h.dimmed = phase != "play"
 			h.disabled = phase != "play"
 	hand_caption.text = "Your hand · %d" % hands[0].size()
+	# Always shown so the hand row never changes height; usable only on your move.
+	suggest_key.disabled = phase != "play" or hands[0].is_empty()
 	var coaching := phase == "play" and coach_step < COACH.size() and selected < 0
 	strip_label.text = COACH[coach_step] if coaching else note
 	coach_ok.visible = coaching
@@ -710,6 +889,10 @@ func _show_summary() -> void:
 	Look.label(v, "You %d · Computer %d" % [scores[0], scores[1]], f_bold, 22, SUMI, HORIZONTAL_ALIGNMENT_CENTER)
 	var line := "You win the garden." if won else ("A tie. Play again to settle it." if scores[0] == scores[1] else "The computer wins this match. Play again for a rematch.")
 	Look.label(v, line, f_ui, 18, SHEET_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	if won and milestone_text(matches_won) != "":
+		Look.label(v, milestone_text(matches_won), f_display, 22, SUMI, HORIZONTAL_ALIGNMENT_CENTER)
+	if records_text() != "":
+		Look.label(v, records_text(), f_ui, 16, SUMI, HORIZONTAL_ALIGNMENT_CENTER)
 	var again := _button(v, "Play again", restart, "ink", 20)
 	again.custom_minimum_size.y = 56
 	again.grab_focus()
@@ -727,6 +910,12 @@ func _open_menu() -> void:
 	sc.add_child(inner)
 	Look.label(inner, "Hanafuda Garden", f_display, 28, SUMI)
 	Look.label(inner, HOW_TO, f_ui, 18, SUMI)
+	Look.label(inner, "Sets", f_display, 22, SUMI)
+	for entry in Guide.progress(captured[0]):
+		var line := "%s · %d point%s — %s. You have %d of %d." % [entry["name"], entry["points"], "" if entry["points"] == 1 else "s", entry["detail"], entry["have"], entry["need"]]
+		if entry["done"]:
+			line += " Done."
+		Look.label(inner, line, f_ui, 16, SUMI)
 	var rm := CheckButton.new()
 	rm.text = "Reduce motion"
 	rm.name = "ReduceMotionToggle"
@@ -747,6 +936,8 @@ func _open_menu() -> void:
 	inner.add_child(row)
 	_button(row, "Restart match", restart, "paper", 17)
 	_button(row, "Replay tips", _replay_tips, "paper", 17)
+	if records_text() != "":
+		Look.label(inner, records_text(), f_ui, 16, SHEET_MUTED)
 	Look.label(inner, "No ads, no account, no tracking. Plays offline.", f_ui, 16, SHEET_MUTED)
 	_button(v, "Close", _close_sheets, "ink")
 
