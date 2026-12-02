@@ -53,7 +53,8 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 ## 4. Spacing and layout
 
 - Base unit 4 px. Side margin 18 px, top/bottom 24 px. Column rhythm 12 px.
-- Cell grid: n columns (n = 4 to 7 by level), 4 px gap. Cells are 77 px on 4×4 and shrink to fit a 360 px content width on larger boards (68 px on 5×5, 56 px on 6×6, 48 px on 7×7), never below 44 px.
+- Cell grid: n columns (n = 4 to 7 by level), 4 px gap. Cells are 77 px on 4×4 and shrink on larger boards so the grid plus the settled-line ticks fits a 360 px content width: the grid gets 336 px, and the 20 px tick column with its 4 px gap takes the rest (64 px on 5×5, 52 px on 6×6, 44 px on 7×7), never below 44 px.
+- Settled-line ticks: a 20 px-wide column of ✓ marks right of the grid (one per row) and a row of them below (one per column), 4 px gaps, 16 px text in accent green, 24 px tall under the grid. A tick shows only when that line has no repeated unshaded number; it never claims the line is solved. Caption under the board area at 16 px, muted ink.
 - Minimum touch target 48 px (cells 77 px, buttons 54 px, check toggle 48 px high).
 - Layout scrolls vertically on short screens; nothing shrinks below 48 px.
 
@@ -79,12 +80,13 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 
 - **Idle:** plain squares, no highlight.
 - **Selected (tap in progress):** the square dips to 92 % (press), then holds its new state.
-- **Related / peer highlight:** not shipped (no peer highlight in this rule set).
+- **Related / repeats:** after a tap or keyboard focus, the other copies of that number in its row and column show a small ringed dot in the top-right corner (`scripts/peer_dot.gd`, `Rules.peers`). A shape, not colour; hidden on a solved board. The status line adds "Number N: K more unshaded in this row and column." when K > 0 and there is no conflict.
 - **Conflict:** the tapped square shakes once; status turns `error` and names the rule
   ("Two shaded squares share a side", "Shade duplicate numbers ...").
-- **Completed group:** not shipped per row; rows are not a rule event in Hitori.
+- **Settled line:** a ✓ beside each row and under each column whose unshaded squares hold no repeated number (`Rules.settled_lines`), with a caption saying exactly that. It does not claim the line is solved. A tap that newly settles a line plays the `chime` event, except on the solving tap.
 - **Solved:** every square sweeps in a lime wave, then a small celebration of tiles drifts
-  from the board; status turns `success` and the "Next puzzle" button enables.
+  from the board; status turns `success` and the "Next puzzle" button enables. Each
+  shaded square shows a drawn leaf in place of its "×" (the number stays).
 
 ## 7. Motion system
 
@@ -100,6 +102,9 @@ conflict = `error` text plus the status sentence; solved = status sentence plus 
 
 **Signature moment:** a solved grove. The board sweeps a lime wave through the squares,
 then a few small leaf-like tiles drift away from the grid over about a second.
+
+The solved-board leaves are static: they appear at once with no tween, so Reduced motion
+needs no change for them.
 
 ## 8. Reduced motion
 
@@ -233,7 +238,9 @@ file as before, byte for byte.
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board. A shaded square that the answer keeps white, or a keep note on a square the answer shades, is pointed out first. Otherwise a repeated number whose other copies are already white is named as the next shade; failing that, the row or column with the most repeats still undecided is named with how many squares remain. The second press on the same board shades that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board's index (0 to 83) as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 84)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board index, 84)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 84 boards (Every Board). Daily solves do not count toward badges.
-- **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most (answer shades − 2) correct shades, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
+- **Undo and solves (G4):** each undo history item holds the marks and the unlocked count from before the move, so Undo after the move that solves a journey board also re-locks the next board. The solve record is idempotent (`Milestones.record` per board, `Daily.record_solve` per date), so re-solving after an undo does not count twice. `tests/test_undo_fuzz.gd` covers both 1,000 random taps and 60 completing moves, comparing the full state after each undo.
+
+- **First-board coach** (`scripts/coach.gd`, `scripts/main.gd` `_build_coach`): a three-step line above the board on the first board only (journey board 1, not a daily board) until it is finished. Step 1 asks the player to shade a repeated number; a shade moves to step 2, which asks for a keep mark; a keep mark moves to step 3, which asks them to finish the board. Each step advances only on the matching move made through `_set_entry`, and solving the board finishes the coach. "Skip" (88 x 48 pt) hides it at any step. Finishing or skipping saves `coach_done` in `user://settings.json` next to `reduced_motion`, so it never returns. A missing or non-boolean `coach_done` counts as not done, and an older file with only `reduced_motion` still loads. The step is not saved: a player who quits mid-way sees step 1 again on the next launch.
 
 ## Events
 
