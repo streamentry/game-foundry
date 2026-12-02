@@ -69,6 +69,7 @@ var keys: Dictionary = {}
 var key_dots: Dictionary = {}
 var undo_btn: Button
 var clear_btn: Button
+var hint_btn: Button
 var sheet_layer: Control
 var fx_layer: Control
 var cell_px := 58.0
@@ -360,7 +361,8 @@ func _build_actions() -> void:
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
 	undo_btn = _action(row, "Undo", undo)
-	clear_btn = _action(row, "Clear code", erase)
+	clear_btn = _action(row, "Clear", erase)
+	hint_btn = _action(row, "Hint", hint)
 	_action(row, "Check", check)
 
 
@@ -454,7 +456,7 @@ func level(i: int) -> void:
 
 
 func today_index() -> int:
-	return posmod(int(Time.get_unix_time_from_system() / 86400), R.LEVELS.size())
+	return R.daily_index(int(Time.get_unix_time_from_system() / 86400))
 
 
 func next() -> void:
@@ -542,6 +544,8 @@ func put(c: String) -> void:
 		Feedback.play("error", self)
 		render()
 		return
+	var filled := selected
+	var was_empty: bool = a[selected] == ""
 	var before := _found(p, a)
 	history.append(a.duplicate())
 	a = next_a
@@ -571,8 +575,14 @@ func put(c: String) -> void:
 			Feedback.play("chime", self)
 	if coach_step == 1 or coach_step == 2:
 		coach_step += 1
+	# Filling an empty code moves the selection to the next open code.
+	var advance := was_empty and c != ""
 	persist()
-	_ripple(selected)
+	_ripple(filled)
+	if advance:
+		var nxt: int = R.next_open(p, a, filled)
+		if nxt > 0:
+			selected = nxt
 	render()
 
 
@@ -580,9 +590,68 @@ func erase() -> void:
 	put("")
 
 
+## Hardware keyboard: letters, Backspace/Delete, arrows and Tab move and fill like the on-screen controls.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var ev := event as InputEventKey
+	if ev == null or not ev.pressed or ev.echo:
+		return
+	if sheet_layer.get_child_count() > 0:
+		return
+	if (ev.ctrl_pressed or ev.meta_pressed) and not ev.alt_pressed and ev.keycode == KEY_Z:
+		undo()
+		get_viewport().set_input_as_handled()
+		return
+	if ev.ctrl_pressed or ev.meta_pressed or ev.alt_pressed:
+		return
+	var handled := true
+	if ev.keycode >= KEY_A and ev.keycode <= KEY_Z:
+		var letter := String.chr(ev.keycode)
+		if keys.has(letter):
+			_key_pressed(letter)
+		else:
+			handled = false
+	elif ev.keycode == KEY_BACKSPACE or ev.keycode == KEY_DELETE:
+		erase()
+	elif ev.keycode == KEY_RIGHT or ev.keycode == KEY_DOWN or (ev.keycode == KEY_TAB and not ev.shift_pressed):
+		_move_selection(1)
+	elif ev.keycode == KEY_LEFT or ev.keycode == KEY_UP or (ev.keycode == KEY_TAB and ev.shift_pressed):
+		_move_selection(-1)
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+
+func _move_selection(dir: int) -> void:
+	var nxt := R.step_code(puzzle(), selected, dir)
+	if nxt > 0:
+		choose(nxt)
+
+
+## Gentle, free, unlimited hint: fills the lowest-effort code with its answer letter.
+func hint() -> void:
+	var h := R.hint(puzzle(), a)
+	if h.is_empty():
+		note = "This press is printed."
+		render()
+		return
+	var code: int = h["code"]
+	var letter: String = h["letter"]
+	selected = code
+	put(letter)
+	if not R.complete(puzzle(), a):
+		note = "Hint: code %d is %s." % [code, letter]
+		render()
+
+
 func undo() -> void:
 	if not history.is_empty():
+		var cur: Array = a
 		a = history.pop_back()
+		for n in range(1, 27):
+			if cur[n] != a[n]:
+				selected = n
+				break
 		note = "Undone."
 		persist()
 		render()
@@ -795,6 +864,7 @@ func render() -> void:
 	coach_card.custom_minimum_size.y = 52
 
 	undo_btn.disabled = history.is_empty()
+	hint_btn.disabled = done
 	var given_sel: bool = selected > 0 and givens.has(selected)
 	clear_btn.disabled = selected <= 0 or a[selected] == "" or given_sel or done
 
@@ -903,7 +973,7 @@ func _open_menu() -> void:
 	inner.add_theme_constant_override("separation", 12)
 	sc.add_child(inner)
 	Look.label(inner, "Codeword Press", f_title, 26, CREAM_TEXT)
-	Look.label(inner, "Every number is one letter, and every square with that number uses it. Tap a numbered square, then a letter. Each word in the list ticks off once it appears in the grid. The cipher key tracks every code. Check counts wrong codes without naming them.", f_ui, 17, CREAM_TEXT)
+	Look.label(inner, "Every number is one letter, and every square with that number uses it. Tap a numbered square, then a letter. Each word in the list ticks off once it appears in the grid. The cipher key tracks every code. Check counts wrong codes without naming them. With a keyboard, type a letter to fill the selected code and Backspace to clear it.", f_ui, 17, CREAM_TEXT)
 	var rm := CheckButton.new()
 	rm.text = "Reduce motion"
 	rm.name = "ReduceMotionToggle"
@@ -930,6 +1000,11 @@ func _open_menu() -> void:
 		_close_sheets()
 		persist()
 		render())
+	var t := today_index()
+	var t_state := "printed" if solved.has(t) else "open"
+	var today := _action(inner, "Today · Press %02d · %s" % [t + 1, t_state], level.bind(t), true)
+	today.name = "TodayButton"
+	today.accessibility_name = "Today's press, press %d, %s" % [t + 1, t_state]
 	Look.label(inner, "PRESSES · PRINTED MARKED", f_ui_bold, 16, DIM_TEXT)
 	var g := GridContainer.new()
 	g.columns = 4

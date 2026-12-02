@@ -64,3 +64,69 @@ static func solve_count(p: Dictionary, partial: Array = []) -> int:
         if not i in partial:
             total+=solve_count(p,partial+[i])
     return total
+static func used_codes(p: Dictionary) -> Array:
+    var out: Array = []
+    for c in p["codes"]:
+        if c > 0 and not (c in out):
+            out.append(c)
+    out.sort()
+    return out
+static func hint(p: Dictionary, a: Array) -> Dictionary:
+    if complete(p, a):
+        return {}
+    var used: Array = used_codes(p)
+    for n in used:
+        if n in p["givens"]:
+            continue
+        if a[n] != "" and a[n] != p["answer"][n]:
+            return {"code": n, "letter": p["answer"][n], "kind": "fix"}
+    var best_k := -1
+    var best_empty := 999
+    for k in range(SLOTS.size()):
+        var empty := 0
+        for pos in SLOTS[k]:
+            if a[p["codes"][pos]] == "":
+                empty += 1
+        if empty > 0 and empty < best_empty:
+            best_empty = empty
+            best_k = k
+    if best_k >= 0:
+        var pick := -1
+        for pos in SLOTS[best_k]:
+            var code: int = p["codes"][pos]
+            if code > 0 and a[code] == "" and not (code in p["givens"]):
+                if pick < 0 or code < pick:
+                    pick = code
+        if pick > 0:
+            return {"code": pick, "letter": p["answer"][pick], "kind": "fill"}
+    for n in used:
+        if a[n] == "" and not (n in p["givens"]):
+            return {"code": n, "letter": p["answer"][n], "kind": "fill"}
+    return {}
+static func next_open(p: Dictionary, a: Array, from: int) -> int:
+    var used: Array = used_codes(p)
+    var order: Array = []
+    for n in used:
+        if n > from:
+            order.append(n)
+    for n in used:
+        if n <= from:
+            order.append(n)
+    for n in order:
+        if a[n] == "" and not (n in p["givens"]):
+            return n
+    return 0
+static func step_code(p: Dictionary, from: int, dir: int) -> int:
+    var free: Array = []
+    for n in used_codes(p):
+        if not (n in p["givens"]):
+            free.append(n)
+    if free.is_empty():
+        return 0
+    var idx: int = free.find(from)
+    if idx < 0:
+        return free[0] if dir > 0 else free[free.size() - 1]
+    var step := 1 if dir > 0 else -1
+    return free[posmod(idx + step, free.size())]
+static func daily_index(day: int) -> int:
+    return posmod(day * 7 + 3, LEVELS.size())
