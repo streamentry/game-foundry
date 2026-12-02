@@ -27,6 +27,9 @@ var farkle_tag: PanelContainer
 var readout: Label
 var readout_detail: Label
 var odds_label: Label
+var ask_key: Button
+var advice_label: Label
+var advice_on := false
 var narration: Label
 var coach_card: PanelContainer
 var coach_label: Label
@@ -151,6 +154,11 @@ func _build_readout(page: VBoxContainer) -> void:
 	readout = Look.label(box, "", f_display, 26, P.IVORY, HORIZONTAL_ALIGNMENT_LEFT, false)
 	readout_detail = Look.label(box, "", f_ui, 17, P.CHALK)
 	odds_label = Look.label(box, "", f_ui, 17, P.CHALK)
+	ask_key = btn(box, "Ask the table", _on_ask, "plain", false, 18)
+	ask_key.custom_minimum_size.y = maxf(ask_key.custom_minimum_size.y, 48.0)
+	ask_key.visible = false
+	advice_label = Look.label(box, "", f_ui, 17, P.CHALK)
+	advice_label.visible = false
 	narration = Look.label(box, "", f_serif, 21, P.IVORY)
 
 
@@ -387,6 +395,18 @@ func _render_readout() -> void:
 			odds_label.text = "Next roll: %.1f%% chance of no scoring dice." % (100 * R.bust_probability(g.left))
 		else:
 			odds_label.visible = false
+	if not live:
+		advice_on = false
+	ask_key.visible = live and not g.done() and not g.cpu_turn()
+	advice_label.visible = ask_key.visible and advice_on
+	if advice_label.visible:
+		advice_label.text = R.advise(g.dice, g.points, g.target - g.scores[g.turn])["text"]
+
+
+## Shows the optional advice line. The advice never selects dice or banks.
+func _on_ask() -> void:
+	advice_on = true
+	render()
 
 
 func _render_coach() -> void:

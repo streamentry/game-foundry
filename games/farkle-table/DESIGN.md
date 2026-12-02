@@ -6,7 +6,7 @@
 Farkle players 40+ already know the game from family tables; store versions skew toward slot-machine chrome, ads between turns, coins and loss-aversion pop-ups. Our concrete improvement: **readable dice, rules that explain every score, an opponent whose temperament is visible, and zero money language**. Hypothesis, not validated demand (see `docs/research/ten-niche-games-10k-mau-2026-12-01.md`).
 
 ## Fantasy & context
-A bottle-green felt mat on a walnut table under a warm lamp. Ivory dice clatter, you slide the keepers into a wooden tray, and you decide: push or bank. Sessions: 4–12 minutes (quick match to 5,000; full to 10,000). One hand, portrait, thumb-reachable decisions.
+A bottle-green felt mat on a walnut table under a warm lamp. Ivory dice clatter, you slide the keepers into a wooden tray, and you decide: push or bank. Sessions: 4–12 minutes (quick match to 3,000; full to 10,000). One hand, portrait, thumb-reachable decisions.
 
 ## First 30 seconds
 1. Launch lands on the table, dice already on the felt, one huge brass **Roll** key at thumb height. Coach: *"Roll the six dice."*
@@ -14,10 +14,12 @@ A bottle-green felt mat on a walnut table under a warm lamp. Ivory dice clatter,
 3. Coach: *"Roll the rest to push your luck, or Bank to keep this turn's points."* First bank lands with a satisfying count-up.
 
 ## Core loop & pacing
-Roll → choose keepers (live "this selection = 350" readout) → Roll again or **Bank** → opponent turn. The opponent's turn is a short visual sequence, ~0.5 s per step and at most 3 s in total: each roll tumbles, its kept dice lift into the tray, then "Steady Sam banked 500." A **Finish their turn** button skips to the end. Reduce motion makes the whole turn instant. Rules and state apply exactly as they would without the playback; input is never held by it. Hot dice (all six scoring) earns a celebratory "Hot dice — roll all six again". A Farkle is a soft, fair moment: dice dim, *"Farkle — no scoring dice. This turn's 400 is lost."*
+Roll → choose keepers (live "this selection = 350" readout) → Roll again or **Bank** → opponent turn. The opponent's turn is a short visual sequence, ~0.5 s per step and at most 3 s in total: each roll tumbles, its kept dice lift into the tray, then "Steady Sam banked 500." A **Finish their turn** button skips to the end. Reduce motion makes the whole turn instant. Rules and state apply exactly as they would without the playback; input is never held by it. Hot dice (all six scoring) earns a celebratory "Hot dice — roll all six again". A Farkle is a soft, fair moment: dice dim, and the line names the exact odds so it reads as luck, not a mistake: *"Farkle — 2 dice had a 44.4% chance of no score. This turn's 400 is lost."* (`rules.farkle_text`).
+
+**Ask the table (optional help):** during a live roll an "Ask the table" key shows one line: the highest-scoring dice and whether a steady player would bank or roll, with the exact no-score risk (`rules.advise`, the Steady threshold). It never selects or plays dice, and it resets on every roll.
 
 ## Retention (ethical)
-Match history ("Last 5 matches"), personal bests (highest single turn, fewest turns to win), three opponent temperaments (Careful, Steady, Bold) described in plain words. No streak pressure, no daily bonus, no currency.
+Match history ("Last 5 matches"), personal bests (highest single turn, quickest win in turns), solo wins against each opponent in the Menu, a quiet milestone line on the win card at 1, 5, 10, 25 and 50 wins (`rules.milestone`), three opponent temperaments (Careful, Steady, Bold) described in plain words. No streak pressure, no daily bonus, no currency.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -64,6 +66,9 @@ Friendly table-mate, dry and brief. "Bank 650?" not "BANK NOW!!!". Fix "You's tu
 
 ## Not doing
 No coins, chips, betting, wagers, jackpots, loot, timers, ads, or win-streak pressure. Rules are documented house rules (see README) — keep them.
+
+## Key events (E2, definitions only — no analytics in the build)
+First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names are for future store-provided or consented measurement; the build sends nothing.
 
 ## Open validation
 Age fit not validated. Need 10–15 adults 40+ comparing against two leading Farkle apps on readability, pace and opponent fairness perception.
