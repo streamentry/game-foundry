@@ -15,13 +15,31 @@ Kitchen table, morning light, newsprint and a highlighter. The game is *The Cros
 4. The 4-word warm-up is solvable in about 30–45 seconds and ends with the FILED stamp, the game's signature moment.
 
 ## Core loop & pacing
-Choose a slot (tap a square; tapping a crossing square again flips between across and down) → tap a word chip → letters ink in one by one → the next empty slot is selected automatically → solve. A wrong fit is never a penalty: the chip shakes, the clashing square flashes a vermilion ring, and the note explains it, e.g. *"Lemon won't fit 2 Down — a crossing square already reads A."* A word that's already placed is pencil-struck in the list; tapping it jumps to where it sits. **Show fits only** is an optional filter. **Hint** points to the most constrained slot and lists what still fits, and calls out a dead end in plain words. Undo and restart are always available.
+Choose a slot (tap a square; tapping a crossing square again flips between across and down) → tap a word chip → letters ink in one by one → the next empty slot is selected automatically → solve. A wrong fit is never a penalty: the chip shakes, the clashing square flashes a vermilion ring, and the note explains it, e.g. *"Lemon won't fit 2 Down — a crossing square already reads A."* A word that's already placed is pencil-struck in the list; tapping it jumps to where it sits. **Show fits only** is an optional filter. **Hint** is a two-step ladder: the first press points to the most constrained slot (*"Start with 2 Down: it has the fewest words that fit."*) without naming words; a second press on the unchanged board lists what still fits. Any move resets it to step 1. Either step marks the puzzle "Solved with a hint". A dead end is called out in plain words. Undo and restart are always available.
 
 ## Retention (ethical)
 - **Today's paper:** a new six-word edition every local day (320 generated daily editions, one released per day from 2026-12-01, then cycling). The dateline says "Today's paper"; after filing it: "Tomorrow's paper arrives at midnight." The archive never shows future papers.
 - **The Archive:** released daily papers (newest first, by date), 24 warm-ups and 46 classic editions; filed tiles turn solid ink; every board is saved separately.
+- **Today's paper is in:** at launch, if the coach is finished, the open board is not today's paper and today's paper is unsolved, the tip strip reads *"Today's paper is in. Your place here is saved."* with an **Open it** button (the coach button's slot, so nothing jumps). Any move or puzzle switch dismisses it.
+- **Archive journey:** each section header reads "N of M filed"; filed tiles carry a drawn highlighter tick, in-progress tiles a pencil underline (state never by fill colour alone).
+- **Quiet milestones:** the solve that brings the filed count to 10, 25, 50, 100, 200 or 300 adds one line to the FILED sheet under a thin vermilion rule, e.g. *"Your 25th puzzle in the archive."* Reopening a filed puzzle never repeats it.
 - "Solved on your own" vs "Solved with a hint" recorded honestly. **No streaks, timers, lives, energy or currency.**
 - Content: `tools/levelgen/daily-fill-in.py` enumerates every valid lattice from the curated common-word list (94k), keeps only unique-solution banks, caps word reuse, and is re-verified by `tests/test_rules.gd` in Godot (second implementation).
+
+## Level plan (G6, L5, L6)
+Measured from `scripts/rules.gd` on 2026-12-02; difficulty is not calibrated against players.
+
+| Band | Count | Lattice | Givens | What it teaches |
+|---|---|---|---|---|
+| Warm-ups 1–24 | 24 | one shape: middle row + three columns, 4 five-letter words | 1 letter | Rule alone, cheap to fail: crossing squares share a letter. |
+| Classic editions 25–70 | 46 | one shape: three rows + three columns, 6 words | 2 letters | Rule under pressure: every word crosses three others. |
+| Daily papers | 320 (one per day) | same 6-word shape | 2 letters | The return reason; same rule set as the classics. |
+
+**Known gap:** after warm-up 24 no new twist arrives (one lattice shape, no new constraint), so G6 depth over time is weak and L6 breathers are not planned. The generator (`tools/levelgen/daily-fill-in.py`) is the place to add new shapes; a solver-ranked difficulty order is not yet available.
+
+## Events (E2)
+No analytics ship in this build. These are the moments the game itself reacts to, for a future measurement plan only:
+`puzzle_open`, `slot_select`, `word_place`, `word_clash`, `word_clear`, `undo`, `restart`, `hint_point` (step 1), `hint_list` (step 2), `hint_dead_end`, `fit_filter_toggle`, `puzzle_filed`, `milestone_reached`, `today_offer_open`.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -49,6 +67,7 @@ Choose a slot (tap a square; tapping a crossing square again flips between acros
 | Place a word | letters ink in with a staggered `pop` (45 ms per letter) | place + chime |
 | Clash | chip `shake` 7 px, clashing square `shake` + vermilion ring fading over 0.9 s | error |
 | New puzzle | board `slide_swap`, chips `stagger_in` | page |
+| Hint step 1 / 2 | slot squares `pulse` 5% / 7% | — |
 | Solve | board `sweep` in highlighter yellow → newsprint confetti (`celebrate`, ≤22 pieces) → **FILED** stamp slams in (scale 1.9 → 1, −14° → −7°, back-ease) | solve, then place |
 **Reduce motion** applies every end state instantly; sound and haptics still play (they can be switched off separately).
 
