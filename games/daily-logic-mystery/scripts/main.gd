@@ -56,6 +56,8 @@ var excluded_by_case: Dictionary = {}
 var active_group := 0
 var sel_p := -1
 var sel_v := -1
+var last_piece: Array = []
+var just_closed := false
 var coach_step := 0
 var auto_cross := true
 var reduced_motion := false
@@ -98,6 +100,8 @@ var sink_tween: Tween
 var stamp_frame: PanelContainer
 var stamp: Label
 var closing_how: Label
+var last_piece_label: Label
+var milestone_label: Label
 var summary: Label
 var undo_btn: Button
 var check_btn: Button
@@ -105,6 +109,14 @@ var hint_btn: Button
 var sheet_layer: Control
 var fx_layer: Control
 var cell_px := 60.0
+
+## Quiet lines shown once, on the CASE CLOSED sheet that files a new milestone count.
+const MILESTONE_LINES := {
+	6: "Six files closed. A quarter of the Casebook.",
+	12: "Twelve files closed. Half the Casebook.",
+	18: "Eighteen files closed. Three quarters of the Casebook.",
+	24: "Every file in the Casebook is closed. Thank you for reading them all.",
+}
 
 
 func puzzle() -> Dictionary:
@@ -206,6 +218,7 @@ func persist() -> void:
 	excluded_by_case[str(index)] = excluded.duplicate()
 	if R.complete(puzzle(), a) and not index in completed:
 		completed.append(index)
+		just_closed = true
 	save_data({"level": index, "a": a, "files": files, "completed": completed, "guided": guided,
 		"marks": marks_by_case, "excluded": excluded_by_case, "coach": coach_step,
 		"auto_cross": auto_cross, "reduced_motion": reduced_motion})
@@ -588,6 +601,8 @@ func restore_case() -> void:
 	sel_p = -1
 	sel_v = -1
 	history.clear()
+	last_piece = []
+	just_closed = false
 
 
 func level(i: int) -> void:
@@ -600,8 +615,13 @@ func level(i: int) -> void:
 	persist()
 
 
+## The catalog index that Today's case opens (one per UTC day, cycling through the FILES).
+func today_index() -> int:
+	return R.CASES.size() + posmod(int(Time.get_unix_time_from_system() / 86400), R.FILES.size())
+
+
 func daily() -> void:
-	level(R.CASES.size() + posmod(int(Time.get_unix_time_from_system() / 86400), R.FILES.size()))
+	level(today_index())
 
 
 func next_case() -> void:
@@ -683,6 +703,7 @@ func choose(g: int, p: int, v: int) -> void:
 	var prior: int = a[g].find(v)
 	var before := _confirmed(g)
 	a = R.assign(a, g, p, v)
+	last_piece = [g, p, v] if R.complete(puzzle(), a) else []
 	excluded.erase(code(g, p, v))
 	sel_p = p
 	sel_v = v
@@ -708,6 +729,7 @@ func choose(g: int, p: int, v: int) -> void:
 
 func clear_choice(g: int, p: int) -> void:
 	snapshot()
+	last_piece = []
 	a = a.duplicate(true)
 	a[g][p] = -1
 	note = "Cleared that choice. Its square is open again."
@@ -739,6 +761,7 @@ func undo() -> void:
 	a = state["a"]
 	excluded = state["excluded"]
 	marked = state["marked"]
+	last_piece = []
 	note = "Undone."
 	persist()
 	render()
@@ -784,6 +807,7 @@ func _kill_sink() -> void:
 func restart_case() -> void:
 	snapshot()
 	a = R.blank(puzzle()["people"].size())
+	last_piece = []
 	marked.clear()
 	excluded.clear()
 	sel_p = -1
@@ -799,15 +823,24 @@ func check_case() -> void:
 		note = "Case closed. Every clue agrees."
 	else:
 		var wrong := 0
+		var crossed := 0
 		for g in 2:
 			for p in a[g].size():
 				if a[g][p] != -1 and a[g][p] != c["answer"][g][p]:
 					wrong += 1
+				# Each person has exactly one true value per group, so this counts stored crosses on true matches.
+				if code(g, p, c["answer"][g][p]) in excluded:
+					crossed += 1
+		var parts := PackedStringArray()
 		if wrong > 0:
-			note = "%d confirmed %s disagree with the clues. Reread the clues that touch them." % [wrong, "square" if wrong == 1 else "squares"]
-			motion.shake(board_frame, 3.0)
+			parts.append("1 confirmed square disagrees with the clues." if wrong == 1 else "%d confirmed squares disagree with the clues." % wrong)
+		if crossed > 0:
+			parts.append("1 pencil cross rules out a true match." if crossed == 1 else "%d pencil crosses rule out true matches." % crossed)
+		if parts.is_empty():
+			note = "Every mark fits so far."
 		else:
-			note = "Every confirmed square fits so far. Pencil notes are not counted."
+			note = " ".join(parts) + " Reread the clues that touch them."
+			motion.shake(board_frame, 3.0)
 	render()
 
 
@@ -828,7 +861,20 @@ func hint() -> void:
 			note = "Clue %d directly links %s to %s." % [h["clue"] + 1, c["people"][h["person"]], option]
 			motion.pulse(clue_panels[h["clue"]])
 		else:
-			note = "Together, the clues and your confirmed squares leave only %s for %s's %s." % [option, c["people"][h["person"]], category.to_lower()]
+			var why := R.supporting_clues(c, a, h["group"], h["person"], h["value"])
+			var who: String = c["people"][h["person"]]
+			var topic := category.to_lower()
+			if why.size() == 1:
+				note = "Clue %d leaves only %s for %s's %s." % [why[0] + 1, option, who, topic]
+			elif why.size() == 2:
+				note = "Clues %d and %d together leave only %s for %s's %s." % [why[0] + 1, why[1] + 1, option, who, topic]
+			elif why.size() == 3:
+				note = "Clues %d, %d and %d together leave only %s for %s's %s." % [why[0] + 1, why[1] + 1, why[2] + 1, option, who, topic]
+			else:
+				note = "Together, the clues and your confirmed squares leave only %s for %s's %s." % [option, who, topic]
+			if why.size() >= 1 and why.size() <= 3:
+				for k in why:
+					motion.pulse(clue_panels[k])
 		if not index in guided:
 			guided.append(index)
 		persist()
@@ -883,7 +929,8 @@ func _style_cell(p: int, v: int, n: int, opts: Array) -> void:
 	var m: Mark = cell_marks[k]
 	var kinds := [Mark.BLANK, Mark.RULED, Mark.CONFIRMED, Mark.DERIVED]
 	m.set_kind(kinds[st])
-	var lit := (p == sel_p or v == sel_v) and st != 2
+	m.set_ringed(last_piece.size() == 3 and last_piece[0] == active_group and last_piece[1] == p and last_piece[2] == v and st == 2)
+	var lit :=(p == sel_p or v == sel_v) and st != 2
 	var fill := CONFIRMED if st == 2 else (WASH if lit else PAGE)
 	if p == sel_p and v == sel_v:
 		fill = MANILA_LIT
@@ -957,6 +1004,7 @@ func _celebrate() -> void:
 
 ## CASE CLOSED as a dimmed overlay sheet: stamp, typed summary, and the next-case button.
 func _show_closed(instant: bool) -> void:
+	milestone_label = null
 	var card := _sheet(false)
 	stamp_frame = PanelContainer.new()
 	stamp_frame.add_theme_stylebox_override("panel", Look.box(Color(RED_PENCIL, 0.04), 8, RED_PENCIL, 3, CLEAR, 0, Vector2.ZERO, Vector4(16, 4, 16, 4)))
@@ -965,6 +1013,17 @@ func _show_closed(instant: bool) -> void:
 	stamp = Look.label(stamp_frame, "CASE CLOSED", f_serif_bold, 34, RED_PENCIL, HORIZONTAL_ALIGNMENT_CENTER, false)
 	stamp.accessibility_name = "Case closed"
 	closing_how = Look.label(card, "Solved with guidance" if index in guided else "Solved on your own", f_ui_bold, 16, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	last_piece_label = null
+	if last_piece.size() == 3:
+		var lp_option: String = puzzle()["x"][last_piece[2]] if last_piece[0] == 0 else puzzle()["y"][last_piece[2]]
+		var lp_text := "Last piece: %s — %s" % [puzzle()["people"][last_piece[1]], lp_option]
+		last_piece_label = Look.label(card, lp_text, f_ui_bold, 16, RED_PENCIL, HORIZONTAL_ALIGNMENT_CENTER)
+		last_piece_label.accessibility_name = lp_text
+	if index == today_index():
+		Look.label(card, "Today's case is closed. Tomorrow's file will be waiting in the Casebook.", f_ui, 16, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	if just_closed and MILESTONE_LINES.has(completed.size()):
+		milestone_label = Look.label(card, MILESTONE_LINES[completed.size()], f_serif, 18, VIOLET, HORIZONTAL_ALIGNMENT_CENTER)
+	just_closed = false
 	var text := _summary_text()
 	summary = Look.label(card, text, f_serif, 18, INK)
 	var row := HBoxContainer.new()
@@ -972,7 +1031,9 @@ func _show_closed(instant: bool) -> void:
 	card.add_child(row)
 	_action(row, "Review", _close_sheets)
 	var nx := _action(row, "Next case", next_case, true)
-	nx.grab_focus.call_deferred()
+	(func() -> void:
+		if is_instance_valid(nx) and nx.is_inside_tree():
+			nx.grab_focus()).call_deferred()
 	stamp_frame.rotation_degrees = -6.0
 	if instant or motion.reduced_motion or not is_inside_tree():
 		return
@@ -990,6 +1051,7 @@ func _close_sheets() -> void:
 	for c in sheet_layer.get_children():
 		sheet_layer.remove_child(c)
 		c.queue_free()
+	milestone_label = null
 	sheet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -1043,15 +1105,17 @@ func _open_casebook() -> void:
 	Look.label(v, "The Casebook", f_serif_bold, 28, VIOLET)
 	Look.label(v, "%d of %d files closed" % [completed.size(), R.catalog().size()], f_ui_bold, 16, INK)
 	var inner := _sheet_body(v)
-	_action(inner, "Today's case", daily, true)
+	var today := today_index()
+	_action(inner, "Today's case · %02d %s" % [today + 1, R.catalog()[today]["title"]], daily, true)
 	var g := VBoxContainer.new()
 	g.add_theme_constant_override("separation", 8)
 	inner.add_child(g)
 	for i in R.catalog().size():
 		var title: String = R.catalog()[i]["title"]
 		var done: bool = i in completed
+		var is_today: bool = i == today
 		var b := Button.new()
-		b.text = "%02d   %s%s" % [i + 1, title, "   ·   Closed" if done else ""]
+		b.text = "%02d   %s%s%s" % [i + 1, title, "   ·   Closed" if done else "", "   ·   Today" if is_today else ""]
 		b.custom_minimum_size = Vector2(0, 52)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var ink := PAGE if done else INK
@@ -1060,7 +1124,7 @@ func _open_casebook() -> void:
 			"hover": Look.key(VIOLET if done else WASH, 10, VIOLET, 2),
 			"pressed": Look.box(VIOLET if done else MANILA, 10, MANILA_EDGE, 1),
 			"focus": Look.focus_ring(VIOLET, 10), "ink": ink}, f_ui_bold, 16)
-		b.accessibility_name = "Case %d, %s%s" % [i + 1, title, ", closed" if done else ""]
+		b.accessibility_name = "Case %d, %s%s%s" % [i + 1, title, ", closed" if done else "", ", today's case" if is_today else ""]
 		b.pressed.connect(level.bind(i))
 		g.add_child(b)
 	_action(v, "Close", _close_sheets)

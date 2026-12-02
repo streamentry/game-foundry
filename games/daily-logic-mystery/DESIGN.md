@@ -14,9 +14,11 @@ A detective's manila case folder on a desk: typed case notes, a red pencil, a ru
 3. Coach: *"When every row has a ✓, the case closes itself."* First case solvable in under a minute.
 
 ## Core loop & pacing
+Hint ladder detail (run 20261202-1403): a forced-square hint names the clues that force it when one to three are each essential (`R.supporting_clues`; every four-person blank-board hint names exactly three). Check also counts stored pencil crosses that sit on a true match, without naming squares ("Every mark fits so far." when nothing is wrong). The CASE CLOSED sheet names the last piece, and on Review that square is circled in red pencil (drawn ring, not saved).
 Read clue → mark ✗/✓ in the grid → strike used clues → confirmations auto-fill the obvious ✗ in that row and column (setting, on by default, "Auto-cross") → case closes. A **Check** reports *how many* marks contradict the solution without naming them; **Hint** names one clue worth rereading and why (uses rules' guidance). The grid is the primary interaction; ✓ marks map to the existing assignment model (rules frozen) and ✗ marks are saved as pencil notes in state.
 
 ## Retention (ethical)
+The Casebook's Today button names the file ("Today's case · 18 The quiet concert") and that row is tagged "Today"; closing it adds "Tomorrow's file will be waiting in the Casebook." Newly closing the 6th, 12th, 18th or 24th file adds one calm line on the CASE CLOSED sheet (no streaks, no missed-day counts).
 "Today's case" (deterministic by date) + a Casebook of 24 files with CLOSED stamps and how they were solved (independent / with a hint). No timer, no streak.
 
 ## Visual system
@@ -58,6 +60,17 @@ Gentle archivist. "The tea room's reservation book is missing a line." Avoid cri
 
 ## QA modes
 `mid`, `win`, `menu`, `casebook`.
+
+## Level plan (run 20261202-1403, from `rules.gd`)
+| Files | Size | What it asks | Notes |
+|---|---|---|---|
+| 01–12 | 3 people × 2 tables | direct person–option facts and single negatives | introductory; every file is four clues, solvable in about a minute |
+| 13–24 | 4 people × 2 tables | cross-table pairings ("Pier North is paired with Blue") and chains of negatives | the step up; twelve clues each |
+
+Known gaps (honest): there is no new mechanic after file 13 (G6), no deliberate breather file inside 13–24 (L6), and the four-person files share one clue template, so L5 "teach before testing" is only the 3→4 step. Difficulty of the four-person files is unmeasured. Today's case rotates through files 13–24 by UTC date and repeats every 12 days.
+
+## Events (E2: names only, nothing is collected or sent)
+No analytics are built. If a measurement question ever needs one, the candidate events are: `case_open` (index, source: casebook/today/next), `first_mark`, `clue_struck`, `check` (wrong confirmed count, wrong crosses count), `hint` (kind, clues named), `undo`, `case_closed` (index, guided). Adding any of them needs the privacy and authorisation gates in `AGENTS.md`.
 
 ## Not doing
 No timers, crime/violence, lives, ads, energy, or paywalled hints.
