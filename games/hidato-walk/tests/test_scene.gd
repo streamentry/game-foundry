@@ -17,6 +17,8 @@ func _initialize() -> void:
 func _run() -> void:
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
+    if FileAccess.file_exists(Progress.BACKUP_PATH):
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.BACKUP_PATH))
     var source: PackedScene = load("res://scenes/main.tscn")
     expect(source != null, "Godot project main scene loads")
     if source == null:
@@ -55,5 +57,7 @@ func _run() -> void:
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
+    if FileAccess.file_exists(Progress.BACKUP_PATH):
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.BACKUP_PATH))
     print("Scene: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)

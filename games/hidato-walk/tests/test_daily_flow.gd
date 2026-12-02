@@ -35,6 +35,8 @@ func _clean() -> void:
     HintLog.clear_all()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
+    if FileAccess.file_exists(Progress.BACKUP_PATH):
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.BACKUP_PATH))
 
 
 ## Fills every empty square with the reference answer, one move at a time.
