@@ -54,3 +54,19 @@ const TEXT_PAIRS: Array = [
 	[INK, KOI_PLOT, "board captions on Koi plot"],
 	[INK, MOON_PLOT, "board captions on Moon plot"],
 ]
+
+## Strong contrast mode (7:1, WCAG AAA for normal text). Disabled button text becomes full ink
+## on the disabled fill, and the pass card's paper text sits on ink. Every pair is checked by
+## tests/test_strong_contrast.gd.
+const STRONG_TEXT_PAIRS: Array = [
+	[INK, PAPER, "labels, title and status on paper"],
+	[INK, BUTTON_FILL, "button text, normal and focus"],
+	[INK, BUTTON_HOVER, "button text, hover"],
+	[INK, BUTTON_PRESSED, "button text, pressed"],
+	[INK, BUTTON_DISABLED, "button text, disabled"],
+	[INK, SAND_PLOT, "board captions on Sand plot"],
+	[INK, MOSS_PLOT, "board captions on Moss plot"],
+	[INK, KOI_PLOT, "board captions on Koi plot"],
+	[INK, MOON_PLOT, "board captions on Moon plot"],
+	[PAPER, INK, "seam card text on ink"],
+]

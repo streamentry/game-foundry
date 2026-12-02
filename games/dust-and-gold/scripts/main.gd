@@ -105,6 +105,7 @@ func _build() -> void:
 	play_page = PlayScreen.new()
 	play_page.build(self)
 	stack.add_child(play_page)
+	play_page.board.card_closed.connect(_on_card_closed)
 	pages["play"] = play_page
 	gardens_page = GardensScreen.new()
 	gardens_page.build(self)
@@ -197,7 +198,7 @@ func show_how_to() -> void:
 ## Sets the text scale on the whole screen. Every font size comes from the theme.
 func apply_text_scale(scale: float) -> void:
 	text_scale = clampf(scale, 1.0, 1.5)
-	theme = UiTheme.make(text_scale)
+	theme = UiTheme.make(text_scale, bool(progress["settings"]["strong_contrast"]))
 	if overlay_scroll != null:
 		overlay_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if text_scale > 1.0 else ScrollContainer.SCROLL_MODE_DISABLED
 	_refresh()
@@ -245,6 +246,7 @@ func _on_menu_pressed() -> void:
 
 
 func select_kind(kind: int) -> void:
+	_hide_card()
 	kind_selected = kind
 	sweep_armed = false
 	restart_armed = false
@@ -265,6 +267,7 @@ func place_at(cell: int) -> void:
 
 
 func sweep_pressed() -> void:
+	_hide_card()
 	restart_armed = false
 	if not sweep_armed:
 		sweep_armed = true
@@ -286,6 +289,20 @@ func sweep_pressed() -> void:
 	if after.size() > before:
 		text += " New palette unlocked: %s." % String(after[after.size() - 1])
 	_apply(result["run"], banked, garden_before, text)
+
+
+## Takes back the last placement, one step only. Banks nothing, so Progress.after_run is not called.
+func undo_pressed() -> void:
+	_hide_card()
+	sweep_armed = false
+	restart_armed = false
+	var result: Dictionary = GardenRun.undo(progress["run"])
+	if not bool(result["ok"]):
+		message = String(result["reason"])
+		_refresh()
+		return
+	progress["run"] = result["run"]
+	_commit(Copy.UNDO_TEXT)
 
 
 ## Restart is in the Menu and takes two taps: the first arms it, the second restarts.
@@ -324,6 +341,7 @@ func _first_open_square() -> int:
 
 
 func restart_garden() -> void:
+	_hide_card()
 	sweep_armed = false
 	restart_armed = false
 	progress["run"] = GardenRun.start(int(progress["run"]["garden"]))
@@ -343,13 +361,14 @@ func cycle_palette() -> void:
 
 
 func open_garden(index: int) -> void:
+	_hide_card()
 	if index >= Progress.unlocked_count(progress):
 		message = "That garden is still locked. Pass the one before it."
 		_refresh()
 		return
 	sweep_armed = false
 	progress["run"] = GardenRun.start(index)
-	_commit("%s opened. Its attempt starts fresh." % Gardens.garden(index)["name"])
+	_commit("Garden %d, %s, opened. Its attempt starts fresh." % [index + 1, Gardens.garden(index)["title"]])
 	show_page("play")
 
 
@@ -373,14 +392,34 @@ func toggle_motion() -> void:
 	_commit("Motion setting changed.")
 
 
+func toggle_contrast() -> void:
+	var settings: Dictionary = progress["settings"]
+	settings["strong_contrast"] = not bool(settings["strong_contrast"])
+	apply_text_scale(text_scale)
+	_commit("Contrast setting changed.")
+
+
+## Closes the seam card when the player acts elsewhere. Safe before the page exists.
+func _hide_card() -> void:
+	if play_page != null and play_page.board != null:
+		play_page.board.hide_card()
+
+
+## A tap on the board closed the seam card; the message stays as it is.
+func _on_card_closed() -> void:
+	_refresh()
+
+
 func _apply(run: Dictionary, banked: int, garden_before: int, plain_text: String) -> void:
 	Progress.after_run(progress, run, banked)
 	var text: String = plain_text
 	var status: String = String(run["status"])
 	if status == GardenRun.PASSED:
-		text = "Garden %d passed with %d banked." % [garden_before + 1, int(run["run_banked"])]
+		var passed_title: String = String(Gardens.garden(garden_before)["title"])
+		play_page.board.show_card("Garden %d, %s" % [garden_before + 1, passed_title], "Passed. Banked %d of %d." % [int(run["run_banked"]), int(run["target"])], 9001 + garden_before)
+		text = "Garden %d, %s, passed with %d banked." % [garden_before + 1, Gardens.garden(garden_before)["title"], int(run["run_banked"])]
 		if garden_before + 1 < Gardens.count():
-			text += " Garden %d is open." % (garden_before + 2)
+			text += " Garden %d, %s, is open." % [garden_before + 2, Gardens.garden(garden_before + 1)["title"]]
 		else:
 			text += " " + Copy.ALL_PASSED_TEXT
 	elif status == GardenRun.FAILED:

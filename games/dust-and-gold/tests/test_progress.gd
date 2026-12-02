@@ -139,6 +139,45 @@ func _initialize() -> void:
 	second["budget"] = 1
 	Progress.after_run(book, GardenRun.place(second, _first_open(second["board"]), Rules.STONE)["run"], 0)
 	expect(int(book["failures"]) == 2 and Rules.hint_level(Progress.failures_here(book)) == 1, "two losses on the same garden raise the hint")
+	# Undo step: survives a save and load, and a damaged one is dropped without losing the attempt
+	var undo_data: Dictionary = Progress.fresh()
+	var undo_first: int = _first_open(undo_data["run"]["board"])
+	var undo_run: Dictionary = GardenRun.place(undo_data["run"], undo_first, Rules.REED)["run"]
+	undo_data["run"] = undo_run
+	var reloaded: Dictionary = Progress.validated(JSON.parse_string(JSON.stringify(undo_data)))
+	expect(GardenRun.can_undo(reloaded["run"]), "a saved undo step can still be taken back after a reload")
+	expect(int(reloaded["run"]["last"]["placed"]) == 0 and Rules.valid_board(reloaded["run"]["last"]["board"]), "the saved undo step keeps its placement count and a valid garden")
+	expect(int(reloaded["run"]["placed"]) == 1 and String(reloaded["run"]["status"]) == GardenRun.PLAYING, "the attempt itself is unchanged by the undo step")
+	var undone: Dictionary = GardenRun.undo(reloaded["run"])
+	expect(bool(undone["ok"]) and int(undone["run"]["placed"]) == 0 and not undone["run"].has("last"), "a reloaded undo step takes back the placement")
+	var corrupt_data: Dictionary = Progress.fresh()
+	var corrupt_run: Dictionary = undo_run.duplicate(true)
+	corrupt_run["last"] = {"board": 5, "placed": "x"}
+	corrupt_data["run"] = corrupt_run
+	var corrupt_loaded: Dictionary = Progress.validated(JSON.parse_string(JSON.stringify(corrupt_data)))
+	expect(GardenRun.valid_run(corrupt_loaded["run"]), "a save with a corrupt undo step still loads a valid attempt")
+	expect(int(corrupt_loaded["run"]["placed"]) == 1 and String(corrupt_loaded["run"]["status"]) == GardenRun.PLAYING, "a corrupt undo step keeps the attempt intact")
+	expect(not corrupt_loaded["run"].has("last") and not GardenRun.can_undo(corrupt_loaded["run"]), "a corrupt undo step is dropped and cannot be taken back")
+	var old_save: Dictionary = Progress.fresh()
+	old_save["run"] = GardenRun.start(0)
+	var old_loaded: Dictionary = Progress.validated(JSON.parse_string(JSON.stringify(old_save)))
+	expect(int(old_loaded["version"]) == Progress.VERSION and not old_loaded["run"].has("last") and not GardenRun.can_undo(old_loaded["run"]), "an old save without an undo step loads unchanged")
+
+	# Strong contrast: off by default, round trips, a non-bool falls back, an old settings dict loads off
+	expect(not bool(Progress.default_settings()["strong_contrast"]), "strong contrast is off by default")
+	_cleanup()
+	var strong_data: Dictionary = Progress.fresh()
+	strong_data["settings"]["strong_contrast"] = true
+	expect(Progress.save(strong_data), "a save with strong contrast on is written")
+	expect(bool(Progress.load_saved()["settings"]["strong_contrast"]), "strong contrast on round trips through JSON")
+	var yes_data: Dictionary = strong_data.duplicate(true)
+	yes_data["settings"]["strong_contrast"] = "yes"
+	expect(not bool(Progress.validated(yes_data)["settings"]["strong_contrast"]), "a non-bool strong contrast falls back to off")
+	var old_settings: Dictionary = strong_data.duplicate(true)
+	old_settings["settings"] = {"pace": 0, "text_percent": 125, "reduce_motion": true, "help_seen": true}
+	var old_fixed: Dictionary = Progress.validated(old_settings)["settings"]
+	expect(not bool(old_fixed["strong_contrast"]), "an old settings dict without the key loads with strong contrast off")
+	expect(int(old_fixed["text_percent"]) == 125 and bool(old_fixed["reduce_motion"]), "an old settings dict keeps its other settings")
 	_cleanup()
 	print("Dust & Gold progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

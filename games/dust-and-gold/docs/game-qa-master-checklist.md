@@ -31,7 +31,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H2 | SHIP | The goal is understood without reading a manual | 4 of 5 first-time testers can say what "solved" means after the first board. | Playtest (§18). | pending: needs adults 40+ |
 | H3 | SHIP | A first win inside 2 minutes | Level 1 can be solved by a newcomer in under 2 minutes; it teaches one rule only. | Playtest timings; level 1 solver effort is the lowest in the game. | Unknown: no measured first-win time; garden 1 (4x4) is a short first attempt; pending: needs adults 40+ |
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Unknown: no designer note per level |
-| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail: no solve feedback beyond a status line |
+| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Partial: passing shows a gold seam card over the board (0.9 s ease-out draw, tap to close); no sound or haptic; no 60 fps capture |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Partial: next garden starts at once (test_progress); size changes only at gardens 11, 21, 31, 41, 51 |
 | H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail: not built; no analytics by design |
 
@@ -42,9 +42,9 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | G1 | SHIP | One clear loop | Read board → decide → act → instant feedback → solve → next. Each step is visible on screen. | `DESIGN.md` loop diagram matches the build. | Pass: loop written in DESIGN.md "Loop" and matches the build (test_scene) |
 | G2 | SHIP | Rules are correct and complete | Pure, UI-free rules with tests; every reachable state is handled; no soft-lock. | `tests/test_rules.gd` passes headless. | Pass: test_rules.gd (86 checks) and test_levels.gd (495 checks) pass headless |
 | G3 | SHIP | Fair: solvable by reasoning | Logic puzzles have exactly one solution reachable without guessing; other puzzles are provably solvable. | Exhaustive solver per level (§4 L2). | n/a: not a logic puzzle; no unique solution. Each garden is checked by scripted players in test_levels.gd |
-| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Partial: placements have no undo; restart is two taps in the Menu with a confirm message (test_scene); Sweep needs two taps |
+| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Pass: one-step "Undo" takes back the last placement (not a Sweep, not the placement that ends the attempt); 1,000 seeded place/undo pairs restore the run exactly (test_rules); restart is two taps in the Menu; Sweep needs two taps |
 | G5 | SHIP | A valid answer is never marked wrong | Grader accepts every answer that satisfies the rules, not only the authored one. | Test that builds an alternative valid answer and expects acceptance. | n/a: any placement that follows the rules is accepted; no authored answer |
-| G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | Partial: stages add holes, faster ageing and tighter budgets; no new mechanic yet |
+| G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | Partial: stages add Pool tiles, larger gardens, holes, faster ageing and tighter budgets (DESIGN.md Garden plan); no new mechanic after stage 2 |
 | G7 | HIT | Session fits real life | A typical board takes 1–5 minutes; the game can be left and resumed mid-board without loss. | Playtest timings; kill-app test resumes exact state. | Partial: a garden resumes after a restart (test_progress resume); session length pending: needs adults 40+ |
 | G8 | HIT | Optional help that does not spoil | A hint reveals one next deduction, not the answer; using it is never punished harshly. | Hint test per level. | Partial: hint after two failures (question, then plainer); the plainer hint names the timing; test_scene |
 
@@ -54,13 +54,13 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|---|
 | L1 | SHIP | Enough levels at launch | **At least 60 levels** (never fewer than 50). **[HIT] 100+ levels**, or 60 plus a daily/endless mode. Mature puzzle hits carry 1,000–2,000+ levels; launch with a runway, then grow. | `COUNT` in the level factory; `test_levels.gd` asserts it. | Pass: 60 gardens (COUNT = 60; test_levels asserts at least 50). Gardens are levels here. |
 | L2 | SHIP | Every level verified | Generator proves each level valid; logic levels have exactly one solution (exhaustive solver, also re-checked by the game's own solver in tests). | `tools/levelgen/<slug>.py` output; `test_levels.gd`, `test_rules.gd`. | Partial: every garden builds a valid board and is checked by scripted players; no exhaustive solver (not applicable) |
-| L3 | SHIP | No duplicates | No two levels equal under rotation, reflection or relabeling. | Symmetry check in `test_levels.gd`. | Unknown: duplicate layouts not checked under rotation or reflection |
+| L3 | SHIP | No duplicates | No two levels equal under rotation, reflection or relabeling. | Symmetry check in `test_levels.gd`. | Pass: no two gardens open the same under the 8 rotations and reflections (test_symmetry: 60 distinct keys; 2 opening grids repeat with different ageing, lock or budget) |
 | L4 | SHIP | Smooth difficulty ramp | Levels ordered by measured solver effort; no level is much harder than the next 5; board size grows in steps. | Effort curve printed by the generator; spot-check plot. | Pass for scripted players: target share rises by stage; margin and late-policy pass rate fall (test_levels table). Not measured with people. |
-| L5 | SHIP | Teach before testing | Each new rule appears first where failure is cheap and alone, then under pressure, then combined. | Level plan; first appearance of each mechanic listed. | Partial: stage 1 is 4x4 with two tiles; holes and faster ageing come later; not labelled per level |
+| L5 | SHIP | Teach before testing | Each new rule appears first where failure is cheap and alone, then under pressure, then combined. | Level plan; first appearance of each mechanic listed. | Pass by design: each stage adds one thing, named on the Gardens page ("New here") and in DESIGN.md Garden plan; not checked with players |
 | L6 | HIT | Rest beats | Every 8–10 levels, one easier "breather" level with a reward feel (a picture, a new theme, a milestone). | Level plan. | Fail: no breather gardens |
 | L7 | HIT | Content runway | At least 10 hours of play for a player who plays 15 minutes a day, before content runs out. | Median solve time × level count. | Unknown: no median solve time measured |
 | L8 | HIT | Content pipeline | A tested generator can add 20+ new verified levels per month without code changes. | Generator run with a new seed range. | Partial: gardens come from an index, but TARGETS needs re-calibration with tests/sim_policies.gd when rules change |
-| L9 | HIT | Names and themes delight | Each level has a short, distinct, tasteful name; themed packs (garden, harbor, winter) give a sense of journey. | Level list review. | Fail: gardens are named by number only |
+| L9 | HIT | Names and themes delight | Each level has a short, distinct, tasteful name; themed packs (garden, harbor, winter) give a sense of journey. | Level list review. | Pass: sixty short original names in six named groups (gardens.gd, test_levels checks distinct, 3–18 characters); not reviewed by players |
 | L10 | HIT | Word content is common and clean | Word games use only everyday, inoffensive words; filler letters never spell offensive words in any direction; no word overused (cap reuse). | Curated word list in generator; blocklist scan; reuse count test. | n/a: no word content |
 
 ## 5. Difficulty and fairness
@@ -80,7 +80,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass by design: fades never gate input; not separately tested |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass: with Reduce motion on, fading jumps to rest; the board motion flag follows the setting; a seeded placement sequence gives the same garden on and off (test_scene) |
 | F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | Partial: fades approach their targets with clamped steps (test_rules); no per-frame drift test |
-| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Fail: no proportional feedback beyond fading |
+| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Partial: feedback tier table in DESIGN.md; the pass card is the largest moment; no sound or haptics |
 | F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Pass: fades are an exponential ease-out (fade_towards) |
 
 ## 7. Art and visual identity
@@ -92,8 +92,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | A3 | SHIP | Original, rights-clear assets | Every asset is original or licensed, with a record. | Asset register. | Pass: no image assets; all drawing in code |
 | A4 | HIT | Distinctive, not template | Passes the anti-template check: hierarchy by scale, intentional spacing, depth or texture, a point of view; would look real in a store screenshot. | Design review with screenshots. | Unknown: design review not done |
 | A5 | HIT | Adult, not "senior" | Mature and calm; no infantilizing visuals or aging stereotypes (`AGENTS.md`). | Design review; tester comments. | Unknown: design review not done |
-| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Fail: no solve reward |
-
+| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Partial: gold seam card with the garden name on a pass; screen recording and player reaction not captured |
 ## 8. UI, layout and readability
 
 | ID | Tier | Criterion | Pass when | Verify by | Dust & Gold (MM-001) status |
@@ -114,7 +113,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | X1 | SHIP | Never color-only | Every color cue also has a symbol, number, pattern or label. | Grayscale and color-blind simulation screenshots. | Pass: tiles use shape, word and border; dust uses dots and the word dust; selected tile has a thick border |
 | X2 | SHIP | No fast gestures required | Every action works with a single tap; drag or swipe is optional. | Play-through using taps only. | Pass: every action works with taps; drags never scroll the page (test_scene) |
 | X3 | SHIP | Screen reader labels | Interactive controls expose names (VoiceOver/TalkBack); board cells announce row, column and state. | Accessibility inspector pass. | Partial: board has an accessible name with counts; VoiceOver and TalkBack untested |
-| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Partial: text size 100/125/150 and reduce motion; no 7:1 high-contrast option |
+| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Pass: text size 100/125/150, reduce motion, and a Strong contrast option where every text pair is at least 9.7:1 and tiles get ink outlines (test_strong_contrast) |
 | X5 | HIT | Tested with 40+ players | Sessions with adults in the target age bands (40–49, 50–64, 65+) recorded per §18. | Playtest file. | pending: needs adults 40+ |
 
 ## 10. Audio and haptics
@@ -130,7 +129,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by | Dust & Gold (MM-001) status |
 |---|---|---|---|---|---|
 | P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Partial: saves after every action; a corrupt save resets silently without a message (test_progress) |
-| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Partial: Gardens page shows passed, open and locked gardens |
+| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: Gardens page groups gardens into six named stages with passed, open and locked states |
 | P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Fail: no daily garden |
 | P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | Fail: no milestones |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass: no streaks, timers, ads or purchases |
@@ -191,7 +190,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | ID | Tier | Criterion | Pass when | Verify by | Dust & Gold (MM-001) status |
 |---|---|---|---|---|---|
 | E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no in-app analytics by design |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Fail: no events defined (none by design) |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass (design only): event list in DESIGN.md Events; nothing is recorded in this build |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Fail: no retention targets written for this game |
 
 ## 18. Playtest evidence

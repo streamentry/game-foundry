@@ -4,6 +4,7 @@ extends VBoxContainer
 const Gardens = preload("res://scripts/gardens.gd")
 const UiKit = preload("res://scripts/ui_kit.gd")
 const Progress = preload("res://scripts/progress.gd")
+const GROUP_SIZE: int = 10
 
 var host: Node
 var buttons: Array = []
@@ -24,6 +25,12 @@ func build(owner: Node) -> void:
 	var list := UiKit.column(8)
 	add_child(list)
 	for index in range(Gardens.count()):
+		if index % GROUP_SIZE == 0:
+			var stage: int = index / GROUP_SIZE
+			var first: int = index + 1
+			var last: int = mini(index + GROUP_SIZE, Gardens.count())
+			list.add_child(UiKit.label("%s · gardens %d–%d" % [Gardens.stage_name(stage), first, last], true))
+			list.add_child(UiKit.label(Gardens.stage_note(stage), false, true))
 		var entry := UiKit.button("")
 		entry.pressed.connect(host.open_garden.bind(index))
 		list.add_child(entry)
@@ -40,12 +47,13 @@ func refresh() -> void:
 	for index in range(buttons.size()):
 		var garden: Dictionary = Gardens.garden(index)
 		var button: Button = buttons[index]
+		var title: String = String(garden["title"])
 		if index < passed:
-			button.text = "%s · %s · target %d · passed" % [garden["name"], garden["size"], int(garden["target"])]
+			button.text = "%d · %s · %s · target %d · passed" % [index + 1, title, garden["size"], int(garden["target"])]
 			button.disabled = false
 		elif index < unlocked:
-			button.text = "%s · %s · target %d · open" % [garden["name"], garden["size"], int(garden["target"])]
+			button.text = "%d · %s · %s · target %d · open" % [index + 1, title, garden["size"], int(garden["target"])]
 			button.disabled = false
 		else:
-			button.text = "%s · locked" % garden["name"]
+			button.text = "%d · %s · locked" % [index + 1, title]
 			button.disabled = true

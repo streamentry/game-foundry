@@ -16,10 +16,12 @@ Concept MM-001 from `docs/ideas/mindful-mechanics-2026-11-29.md`: a garden where
 - Choose Stone, Reed or Pool, then tap an empty square to place it. Each placement is one turn, and every tile ages one turn.
 - Tiles show their age in words: new, aging, then dust. Dust blocks its square.
 - The chips above the board show the garden, beauty now, the best beauty so far, banked points against the target, placements left, and dust against the lock count.
+- Undo takes back the last placement (one step; not a Sweep).
 - Tap Sweep once, then again to confirm. The Sweep clears every tile and all dust and banks points.
-- Each garden has a target and a limited number of placements. Reach the target to pass it. When placements run out the garden is taken as it stands.
+- Each garden has a target and a limited number of placements. Reach the target to pass it; a gold seam card marks the pass, and a tap closes it. When placements run out the garden is taken as it stands.
+- Gardens have names and sit in six groups; the Gardens page says what is new in each group.
 - A short how-to overlay opens on the first launch and can be reopened from the Menu.
-- Menu: gardens list, How to play, Restart this garden (two taps), Pace (Slow or Normal; only the fade speed), text size 100/125/150%, reduce motion, and palette.
+- Menu: gardens list, How to play, Restart this garden (two taps), Pace (Slow or Normal; only the fade speed), text size 100/125/150%, Strong contrast, reduce motion, and palette.
 
 ## Credits
 
@@ -50,6 +52,9 @@ Test files:
 - `test_scene.gd`: controls, text scale, touch (tap places one tile, drags never scroll), two-tap Sweep, reduce motion, hints, pass and fail flows.
 - `test_pages.gd`: all three pages fit at 320 to 1366 px, portrait and landscape, at 100% and 150%.
 - `test_fold.gd`: board and controls fully on the first screen at 100% on all ten viewports; 40% of the board visible at 150%.
+- `test_seam.gd`: pass-card seam is deterministic, eases to exactly 1, and is complete at once with Reduce motion.
+- `test_strong_contrast.gd`: every text pair in Strong contrast reaches 7:1; layout margins unchanged.
+- `test_symmetry.gd`: no two gardens open the same under rotation or reflection.
 - `test_layout.gd`, `test_contrast.gd`: shared audits, unchanged from the kit.
 
 
@@ -73,6 +78,6 @@ Clinging (never sweeping until locked or out of placements) never reaches a targ
 - Adult 40+ playtest (five-minute unguided session, age band recorded): not run.
 - Real phone check, notched-device screenshots, frame timing, airplane mode: not run; no device or iOS Simulator available for this build.
 - Sound, haptics, a 7:1 high-contrast option, screen-reader testing with VoiceOver or TalkBack.
-- Undo for placements; solve feedback beyond the status line; gardens named beyond their numbers; a daily garden.
+- Undo deeper than one placement; sound or haptics on a pass; a daily garden; breather gardens.
 - Store listing: draft only; no keyword-demand evidence; not reviewed by the account owner.
 - Targets are a calibrated table; if the rules change, rerun `tests/sim_policies.gd` and update `TARGETS` in `scripts/gardens.gd`.

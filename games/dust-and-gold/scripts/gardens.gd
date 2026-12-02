@@ -34,9 +34,37 @@ const TARGETS: Array = [
 	151, 146, 148, 155, 152, 141, 141, 103, 136, 100,
 ]
 
+## Short names for the sixty gardens, ten per stage. Original, plain nouns.
+const NAMES: Array = [
+	"Gate Stones", "Bare Corner", "First Light", "Low Wall", "Quiet Step", "Shade Line", "Swept Path", "Small Hours", "Clay Pot", "Door Sill",
+	"Still Water", "Well Rope", "Rain Barrel", "Lotus Bud", "Stone Basin", "Dew Morning", "Copper Ladle", "Moss Edge", "Pond Ring", "Reed Bank",
+	"Long Terrace", "Tea Steps", "Lantern Row", "Plum Shade", "Gravel Rake", "Willow Bend", "Kiln Yard", "Bamboo Rail", "Ash Lane", "Bell Hook",
+	"Broken Rim", "Three Rocks", "Split Stone", "Island Bed", "Crane Rock", "Gap Path", "Cracked Bowl", "Hidden Bend", "Rock Pool", "Mended Jar",
+	"Wide Lawn", "Pine Hall", "Cedar Walk", "Bridge Rail", "Long Shadow", "Open Court", "Evening Gate", "Lamp Garden", "Ferry Steps", "Autumn Square",
+	"Old Cloister", "Worn Steps", "Last Lantern", "Gold Seam", "Fallen Plum", "Bare Branch", "Winter Pond", "Late Bell", "Dust Road", "Kept Gold",
+]
+## One group name per stage, and what is new in it.
+const STAGE_NAMES: Array = ["Courtyard", "Well Court", "Terrace", "Rock Garden", "Hall Lawn", "Old Cloister"]
+const STAGE_NOTES: Array = [
+	"New here: Stone and Reed on a 4 x 4 garden. Tiles age, turn to dust, and a Sweep banks points.",
+	"New here: Pool tiles. Some gardens age a turn faster.",
+	"New here: a larger 5 x 5 garden.",
+	"New here: holes at the edge of the garden.",
+	"New here: a 6 x 6 garden and fewer placements.",
+	"New here: holes on the 6 x 6 garden, and the fastest ageing.",
+]
+
 
 static func count() -> int:
 	return COUNT
+
+
+static func stage_name(stage: int) -> String:
+	return String(STAGE_NAMES[clampi(stage, 0, STAGE_NAMES.size() - 1)])
+
+
+static func stage_note(stage: int) -> String:
+	return String(STAGE_NOTES[clampi(stage, 0, STAGE_NOTES.size() - 1)])
 
 
 static func garden(index: int) -> Dictionary:
@@ -59,6 +87,7 @@ static func garden(index: int) -> Dictionary:
 		"index": i,
 		"stage": stage_index,
 		"name": "Garden %d" % (i + 1),
+		"title": String(NAMES[i]),
 		"size": "%d x %d" % [width, height],
 		"seed": SEED_BASE + i * 31,
 		"playable": playable,

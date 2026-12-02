@@ -13,7 +13,7 @@ const TEXT_PERCENTS: Array = [100, 125, 150]
 
 
 static func default_settings() -> Dictionary:
-	return {"pace": 1, "text_percent": 100, "reduce_motion": false, "help_seen": false}
+	return {"pace": 1, "text_percent": 100, "reduce_motion": false, "help_seen": false, "strong_contrast": false}
 
 
 static func fresh() -> Dictionary:
@@ -89,7 +89,7 @@ static func _run_or_start(raw: Variant, passed: int) -> Dictionary:
 	var run: Dictionary = raw
 	if int(run["garden"]) > mini(passed, Gardens.count() - 1):
 		return GardenRun.start(mini(passed, Gardens.count() - 1))
-	return {
+	var rebuilt: Dictionary = {
 		"garden": int(run["garden"]),
 		"target": int(run["target"]),
 		"budget": int(run["budget"]),
@@ -98,6 +98,23 @@ static func _run_or_start(raw: Variant, passed: int) -> Dictionary:
 		"status": String(run["status"]),
 		"board": Rules.canonical(run["board"]),
 	}
+	var last: Variant = _last_or_null(run.get("last"), int(run["placed"]))
+	if last != null:
+		rebuilt["last"] = last
+	return rebuilt
+
+
+## An undo step is kept only when it is intact; a damaged one is dropped, not the attempt.
+static func _last_or_null(raw: Variant, placed: int) -> Variant:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return null
+	var data: Dictionary = raw
+	if not Rules.valid_board(data.get("board")) or not Rules.is_whole(data.get("placed")):
+		return null
+	var before: int = int(data["placed"])
+	if before < 0 or before >= placed:
+		return null
+	return {"board": Rules.canonical(data["board"]), "placed": before}
 
 
 static func _settings_or_default(raw: Variant) -> Dictionary:
@@ -109,6 +126,7 @@ static func _settings_or_default(raw: Variant) -> Dictionary:
 	var percent: Variant = data.get("text_percent")
 	var motion: Variant = data.get("reduce_motion")
 	var seen: Variant = data.get("help_seen")
+	var strong: Variant = data.get("strong_contrast")
 	if Rules.is_whole(pace) and int(pace) >= 0 and int(pace) <= 1:
 		base["pace"] = int(pace)
 	if Rules.is_whole(percent) and TEXT_PERCENTS.has(int(percent)):
@@ -117,6 +135,8 @@ static func _settings_or_default(raw: Variant) -> Dictionary:
 		base["reduce_motion"] = motion
 	if typeof(seen) == TYPE_BOOL:
 		base["help_seen"] = seen
+	if typeof(strong) == TYPE_BOOL:
+		base["strong_contrast"] = strong
 	return base
 
 

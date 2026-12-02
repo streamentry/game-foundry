@@ -76,8 +76,35 @@ func _initialize() -> void:
 
 	expect(sweep_fail.is_empty(), "every garden is passed by sweeping near the peak (failed: %s)" % str(sweep_fail))
 	expect(cling_pass.is_empty(), "no garden is passed by clinging (passed: %s)" % str(cling_pass))
+	_check_names()
 	print("Dust & Gold levels: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+## Garden names: one per garden, distinct, short, and free of digits. Stage names and notes
+## cover every stage. The title sits beside the unchanged "Garden %d" name.
+func _check_names() -> void:
+	var names: Array = Gardens.NAMES
+	expect(names.size() == Gardens.COUNT, "one name per garden (%d names)" % names.size())
+	var seen: Dictionary = {}
+	for index in range(names.size()):
+		var text: String = String(names[index])
+		expect(not seen.has(text), "garden name '%s' is distinct" % text)
+		seen[text] = true
+		expect(text.length() >= 3 and text.length() <= 18, "garden name '%s' is 3 to 18 characters" % text)
+		var has_digit: bool = false
+		for position in range(text.length()):
+			var code: int = text.unicode_at(position)
+			has_digit = has_digit or (code >= 48 and code <= 57)
+		expect(not has_digit, "garden name '%s' has no digits" % text)
+		var garden: Dictionary = Gardens.garden(index)
+		expect(String(garden["title"]) == text, "garden %d title is its name" % index)
+		expect(String(garden["name"]) == "Garden %d" % (index + 1), "garden %d keeps the name 'Garden %d'" % [index, index + 1])
+	expect(Gardens.STAGE_NAMES.size() == Gardens.STAGES.size(), "one stage name per stage")
+	expect(Gardens.STAGE_NOTES.size() == Gardens.STAGES.size(), "one stage note per stage")
+	for stage in range(Gardens.STAGES.size()):
+		expect(Gardens.stage_name(stage) == String(Gardens.STAGE_NAMES[stage]), "stage %d name is in place" % stage)
+		expect(Gardens.stage_note(stage).begins_with("New here: "), "stage %d note says what is new" % stage)
 
 
 func _min(values: Array) -> float:
