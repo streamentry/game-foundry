@@ -12,3 +12,6 @@ Bangkok is the first-city setting. Use ART_DIRECTION.md and art/README.md as the
 
 ## Rendering contract
 The founder explicitly authorized the one-street orthographic 3D migration. Keep the original logical model and ray-mapped controls invariant; consult render/README.md. Never regress to the legacy 2D draw path silently. Run the render regression and inspect actual game screenshots; report device performance and subjective visual quality as unknown until measured. No per-person scene nodes or physics. This exception does not approve further scope expansion.
+
+## Tactical routes and connected-world direction
+Read MECHANICS.md variant D and WORLD_DESIGN.md before map or gameplay changes. A is still the control/default; D is an opt-in experiment. The long-term journey may span countries, but the next map unit is a bounded connected three-chunk experiment, not a planet. Preserve deterministic rules, offline play, voluntary stopping, older-player readability, independent freed NPCs and existing store/localization work. New labels need localization and actual phone/player checks before shipping. Do not mistake bigger maps or more code for proven fun.
