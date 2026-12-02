@@ -13,6 +13,7 @@ const PegBoard = preload("res://scripts/board.gd")
 const CountLines = preload("res://scripts/count_lines.gd")
 const TableLayout = preload("res://scripts/table.gd")
 const Sheets = preload("res://scripts/sheets.gd")
+const Advice = preload("res://scripts/advice.gd")
 
 # ── tokens (DESIGN.md §Visual system) ───────────────────────────────────────
 const TABLE := Color("#3B2A20")
@@ -61,6 +62,9 @@ var reduced_motion := false
 var four_colour := false
 var teach := false
 var best_hand := 0
+# True when this count beats the saved best (and scores at least 8); announced once.
+var new_best := false
+var best_announced := false
 var teach_hint := ""
 var next_seed := -1
 var rng := RandomNumberGenerator.new()
@@ -72,6 +76,12 @@ var count_base: Array = [0, 0]
 var show_count := false
 # Computer cards played but shown face down until the reveal delay ends.
 var held: Array = []
+# Table record (saved). A match counts once, when it ends in play.
+var matches_played := 0
+var matches_won := 0
+var match_recorded := false
+# Hand saved last session; restored in _ready only if it checks out.
+var pending_round: Variant = null
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -117,8 +127,16 @@ func _ready() -> void:
 	_build()
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
-	deal()
+	var restored := _restore_round(pending_round)
+	pending_round = null
+	if not restored:
+		deal()
+	elif phase == "peg":
+		advance()
+		persist()
 	_layout()
+	if restored:
+		motion.stagger_in(_hand_faces())
 
 
 func _fonts() -> void:
@@ -138,10 +156,11 @@ func _fonts() -> void:
 func _load() -> void:
 	var s := read_data()
 	var v: Variant = s.get("scores")
-	if v is Array and v.size() == 2 and s.get("dealer") in [0, 1]:
+	var d: Variant = s.get("dealer")
+	if v is Array and v.size() == 2 and _is_num(d) and int(d) in [0, 1]:
 		if _is_num(v[0]) and _is_num(v[1]) and v[0] >= 0 and v[1] >= 0 and v[0] <= GOAL and v[1] <= GOAL:
 			scores = [int(v[0]), int(v[1])]
-			dealer = int(s["dealer"])
+			dealer = int(d)
 	var c: Variant = s.get("coach", 0 if s.is_empty() else COACH.size())
 	coach_step = clampi(int(c), 0, COACH.size()) if _is_num(c) else COACH.size()
 	reduced_motion = s.get("reduced_motion", false) == true
@@ -149,15 +168,176 @@ func _load() -> void:
 	teach = s.get("teach", false) == true
 	var b: Variant = s.get("best_hand", 0)
 	best_hand = clampi(int(b), 0, 29) if _is_num(b) else 0
+	var mp: Variant = s.get("matches_played", 0)
+	matches_played = clampi(int(mp), 0, 100000) if _is_num(mp) else 0
+	var mw: Variant = s.get("matches_won", 0)
+	matches_won = clampi(int(mw), 0, matches_played) if _is_num(mw) else 0
+	pending_round = s.get("round")
 
 
 func _is_num(v: Variant) -> bool:
 	return v is int or v is float
 
 
+## Snapshot of the hand in progress, or {} outside discard and peg.
+func round_snapshot() -> Dictionary:
+	if phase != "discard" and phase != "peg":
+		return {}
+	return {
+		"hands": hands.duplicate(true), "kept": kept.duplicate(true), "crib": crib.duplicate(true),
+		"starter": starter, "stock": stock.duplicate(true), "seq": seq.duplicate(true),
+		"total": total, "turn": turn, "last": last, "passed": passed.duplicate(true),
+		"phase": phase, "dealer": dealer,
+	}
+
+
+## Puts back a hand saved by round_snapshot(). Any doubt returns false and the caller deals fresh.
+func _restore_round(r: Variant) -> bool:
+	if not (r is Dictionary) or winner() >= 0:
+		return false
+	var ph: Variant = r.get("phase")
+	if ph != "discard" and ph != "peg":
+		return false
+	var dl: Variant = _int_in(r.get("dealer"), 0, 1)
+	var hv: Variant = r.get("hands")
+	var kv: Variant = r.get("kept")
+	var pv: Variant = r.get("passed")
+	if dl == null or int(dl) != dealer or not (hv is Array) or hv.size() != 2 or not (kv is Array) or kv.size() != 2:
+		return false
+	if not (pv is Array) or pv.size() != 2 or not (pv[0] is bool) or not (pv[1] is bool):
+		return false
+	var h0: Variant = _card_list(hv[0])
+	var h1: Variant = _card_list(hv[1])
+	var k0: Variant = _card_list(kv[0])
+	var k1: Variant = _card_list(kv[1])
+	var cr: Variant = _card_list(r.get("crib"))
+	var st: Variant = _card_list(r.get("stock"))
+	var sq: Variant = _card_list(r.get("seq"))
+	var sv: Variant = _int_in(r.get("starter"), -1, 51)
+	var tv: Variant = _int_in(r.get("total"), 0, 31)
+	var tn: Variant = _int_in(r.get("turn"), 0, 1)
+	var la: Variant = _int_in(r.get("last"), -1, 1)
+	if null in [h0, h1, k0, k1, cr, st, sq, sv, tv, tn, la]:
+		return false
+	var hand: Array = [h0, h1]
+	var kept_new: Array = [k0, k1]
+	var starter_new := int(sv)
+	var total_new := int(tv)
+	if ph == "discard":
+		if starter_new != -1 or h0.size() != 6 or h1.size() != 6 or not cr.is_empty() or not sq.is_empty():
+			return false
+		if total_new != 0 or not k0.is_empty() or not k1.is_empty() or not _all_distinct([h0, h1, st], 52):
+			return false
+	else:
+		if starter_new < 0 or cr.size() != 4 or k0.size() != 4 or k1.size() != 4:
+			return false
+		for p in 2:
+			for c in hand[p]:
+				if not c in kept_new[p]:
+					return false
+		var run := 0
+		for c in sq:
+			if not (c in k0 or c in k1) or c in h0 or c in h1:
+				return false
+			run += R.value(c)
+		if run != total_new or not _all_distinct([sq], sq.size()):
+			return false
+		if not _all_distinct([k0, k1, cr, st, [starter_new]], 52):
+			return false
+	hands = hand
+	kept = kept_new
+	crib = cr
+	stock = st
+	seq = sq
+	starter = starter_new
+	total = total_new
+	turn = int(tn)
+	last = int(la)
+	passed = [bool(pv[0]), bool(pv[1])]
+	phase = str(ph)
+	selected = []
+	held = []
+	show_count = false
+	count_steps = []
+	count_index = 0
+	teach_hint = _practice_hint() if phase == "discard" else ""
+	note = "Welcome back. Your hand is as you left it."
+	_sync_board(true)
+	return true
+
+
+## Cards as an Array of ints in 0..51, or null if the list holds anything else.
+func _card_list(v: Variant) -> Variant:
+	if not (v is Array):
+		return null
+	var out: Array = []
+	for x in v:
+		var n: Variant = _int_in(x, 0, 51)
+		if n == null:
+			return null
+		out.append(n)
+	return out
+
+
+## An int within lo..hi (whole floats accepted), or null.
+func _int_in(v: Variant, lo: int, hi: int) -> Variant:
+	if not _is_num(v):
+		return null
+	var f := float(v)
+	if f != floorf(f) or f < lo or f > hi:
+		return null
+	return int(f)
+
+
+## True when the groups hold exactly `want` cards and no card repeats.
+func _all_distinct(groups: Array, want: int) -> bool:
+	var seen := {}
+	var n := 0
+	for g in groups:
+		for c in g:
+			seen[c] = true
+			n += 1
+	return n == want and seen.size() == want
+
+
+func _practice_hint() -> String:
+	if not teach:
+		return ""
+	var pick_two: Array = R.cpu_discards(hands[0])
+	return " Practice: on this hand the computer would discard %s and %s." % [R.name_card(pick_two[0]), R.name_card(pick_two[1])]
+
+
+## Practice hint while pegging: the advised card and why. Empty unless the switch is on.
+func peg_hint() -> String:
+	if not teach or phase != "peg" or turn != 0 or coach_step < COACH.size():
+		return ""
+	var advice: Dictionary = Advice.peg_advice(hands[0], seq, total)
+	var card: int = advice["card"]
+	if card < 0:
+		return ""
+	return " Practice: %s %s." % [Advice.card_words(card), advice["reason"]]
+
+
+## Counts the match once, however often the end is reached.
+func _record_match() -> void:
+	if match_recorded:
+		return
+	match_recorded = true
+	matches_played = mini(matches_played + 1, 100000)
+	if winner() == 0:
+		matches_won = mini(matches_won + 1, matches_played)
+
+
+func record_line() -> String:
+	if matches_played == 0:
+		return ""
+	return "Your table: %d match%s · %d won · best hand %d" % [matches_played, "" if matches_played == 1 else "es", matches_won, best_hand]
+
+
 func persist() -> void:
 	save_data({"scores": scores, "dealer": dealer, "coach": coach_step, "reduced_motion": reduced_motion,
-		"four_colour": four_colour, "teach": teach, "best_hand": best_hand})
+		"four_colour": four_colour, "teach": teach, "best_hand": best_hand,
+		"round": round_snapshot(), "matches_played": matches_played, "matches_won": matches_won})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -372,6 +552,8 @@ func deal() -> void:
 	show_count = false
 	count_steps = []
 	count_index = 0
+	new_best = false
+	best_announced = false
 	if winner() >= 0:
 		phase = "finished"
 		note = "Match over. %s won %d–%d." % [who(winner()), scores[0], scores[1]]
@@ -404,12 +586,11 @@ func deal() -> void:
 		hands[0].append(stock.pop_back())
 		hands[1].append(stock.pop_back())
 	turn = 1 - dealer
-	teach_hint = ""
-	if teach:
-		var pick_two: Array = R.cpu_discards(hands[0])
-		teach_hint = " Practice: on this hand the computer would discard %s and %s." % [R.name_card(pick_two[0]), R.name_card(pick_two[1])]
+	teach_hint = _practice_hint()
 	note = "Choose two cards for %s crib." % ("your" if dealer == 0 else "the computer's")
 	_sync_board(true)
+	# Save the fresh hand at once, so relaunching resumes it instead of redealing.
+	persist()
 	render()
 	motion.stagger_in(_hand_faces())
 
@@ -424,8 +605,9 @@ func _hand_faces() -> Array:
 func restart() -> void:
 	scores = [0, 0]
 	dealer = 0
-	persist()
+	match_recorded = false
 	deal()
+	persist()
 
 
 func pick(c: int) -> void:
@@ -496,6 +678,7 @@ func _check_finish() -> bool:
 	if winner() >= 0 and phase == "peg":
 		phase = "finished"
 		note += " %s reached %d." % [who(winner()), GOAL]
+		_record_match()
 		return true
 	return false
 
@@ -597,12 +780,18 @@ func count_round() -> void:
 	count_steps = _build_steps(first)
 	count_index = 0
 	show_count = true
-	best_hand = maxi(best_hand, int(R.hand_points(kept[0], starter)["total"]))
+	var mine := int(R.hand_points(kept[0], starter)["total"])
+	new_best = mine >= 8 and mine > best_hand
+	best_announced = false
+	best_hand = maxi(best_hand, mine)
 	phase = "counted"
 	award(first, a["total"])
 	award(dealer, b["total"])
 	award(dealer, d["total"])
 	dealer = 1 - dealer
+	if winner() >= 0:
+		# Recorded now so a relaunch mid-show cannot lose the finished match.
+		_record_match()
 	note = "Counting. Non-dealer hand first."
 	persist()
 	if reduced_motion:
@@ -657,6 +846,12 @@ func _reveal_next() -> void:
 	count_index += 1
 	var pts := int(st["pts"])
 	note = "%s: %s." % [st["title"], st["label"]] if pts == 0 else "%s · +%d." % [st["label"], pts]
+	# Your hand's last line gets the new-best note; a final line defers to _finish_count.
+	if count_index < count_steps.size() and _is_last_line_of_my_hand(count_index - 1):
+		var said := _announce_best()
+		note += said
+		if said != "" and not reduced_motion:
+			motion.pulse(score_you_box, 0.06)
 	if pts > 0:
 		board.flash_chip(int(st["owner"]), "+%d" % pts)
 		Feedback.play("chime", self)
@@ -675,13 +870,32 @@ func _finish_count() -> void:
 	if winner() >= 0:
 		phase = "finished"
 		note = "%s won %d–%d." % [who(winner()), scores[0], scores[1]]
+		note += _announce_best()
+		_record_match()
 		persist()
 		render()
 		var t := get_tree().create_timer(0.0 if motion.reduced_motion else 0.75)
 		t.timeout.connect(sheets.show_win)
 	else:
 		note = "Count complete. %s deals next." % ("You" if dealer == 0 else "Computer")
+		note += _announce_best()
 		render()
+
+
+## " New best hand: N." once per count, or "" if there is nothing new to say.
+func _announce_best() -> String:
+	if not new_best or best_announced:
+		return ""
+	best_announced = true
+	return " New best hand: %d." % best_hand
+
+
+## True when step k is the last line of the player's hand (stage 0 or 1).
+func _is_last_line_of_my_hand(k: int) -> bool:
+	var st: Dictionary = count_steps[k]
+	if int(st["owner"]) != 0 or int(st["stage"]) >= 2:
+		return false
+	return k == count_steps.size() - 1 or int(count_steps[k + 1]["stage"]) != int(st["stage"])
 
 
 func _advance_coach() -> void:
@@ -721,7 +935,8 @@ func render() -> void:
 	_sync_board()
 	_update_disc()
 	var coaching := coach_step < COACH.size() and not done
-	narr.text = COACH[coach_step] if coaching else note + (teach_hint if phase == "discard" else "")
+	var hint := teach_hint if phase == "discard" else (peg_hint() if phase == "peg" else "")
+	narr.text = COACH[coach_step] if coaching else note + hint
 	coach_ok.visible = coaching
 	_update_key()
 	layout.place_all()

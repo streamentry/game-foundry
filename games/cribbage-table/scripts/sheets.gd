@@ -91,6 +91,8 @@ func open_menu() -> void:
 	var v := _sheet()
 	Look.label(v, "Cribbage Table", host.f_title, 28, INK)
 	Look.label(v, "Race to 121 against a patient computer. Choose two cards for the crib, then play cards without going past 31. Every point is counted on screen, one line at a time. Tap a card to choose it, then press Play card.", host.f_ui, 18, INK)
+	if host.record_line() != "":
+		Look.label(v, host.record_line(), host.f_ui_bold, 18, INK)
 	var rm := CheckButton.new()
 	rm.text = "Reduce motion"
 	rm.name = "ReduceMotionToggle"
@@ -111,12 +113,12 @@ func open_menu() -> void:
 		for f in host.faces.values():
 			(f as CardFace).queue_redraw()
 		host.persist()))
-	v.add_child(_switch("TeachToggle", "Show discard hint", host.teach, func(on: bool) -> void:
+	v.add_child(_switch("TeachToggle", "Practice hints", host.teach, func(on: bool) -> void:
 		host.teach = on
 		host.persist()
 		host.render()))
 	Feedback.attach_toggles(host)
-	Look.label(v, "Practice hint: when on, the discard line shows what the computer would throw away from your hand.", host.f_ui, 16, INK)
+	Look.label(v, "Practice hints: during the deal, see what the computer would throw to the crib; while pegging, get a suggested card and the reason. Off by default.", host.f_ui, 16, INK)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
@@ -159,6 +161,8 @@ func show_win() -> void:
 	if scores[loser] < SKUNK_LINE:
 		summary += ". Skunk: the loser finished under 91."
 	Look.label(v, summary, host.f_ui_bold, 18, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	if host.matches_played > 0:
+		Look.label(v, "Match %d at this table." % host.matches_played, host.f_ui, 16, INK, HORIZONTAL_ALIGNMENT_CENTER)
 	var nx := _sheet_button(v, "New game", _new_game_from_sheet, true)
 	nx.grab_focus.call_deferred()
 	_sheet_button(v, "View the board", close_sheets)
