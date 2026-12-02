@@ -158,3 +158,53 @@ static func _search(level: Dictionary, marks: Array, index: int, limit: int, fou
             clash = true
     if not clash:
         _search(level, marks, index + 1, limit, found)
+
+## Sorted indices of the squares in the same row or column as `index` that hold the
+## same number, excluding `index` itself. An out-of-range index gives [].
+static func peers(level: Dictionary, index: int) -> Array:
+    var n: int = int(level.get("size", -1))
+    if n < MIN_SIDE or n > MAX_SIDE or typeof(level.get("numbers")) != TYPE_ARRAY:
+        return []
+    var total: int = n * n
+    if index < 0 or index >= total or level["numbers"].size() != total:
+        return []
+    var value: int = int(level["numbers"][index])
+    var row: int = int(index / n)
+    var col: int = index % n
+    var out: Array = []
+    # Row-major scan yields ascending indices, so the result is already sorted.
+    for other in range(total):
+        if other == index or int(level["numbers"][other]) != value:
+            continue
+        if int(other / n) == row or other % n == col:
+            out.append(other)
+    return out
+
+## A row or column is settled when no number appears more than once among its squares
+## that are not shaded (entry 1). Keep marks and plain squares both count as unshaded.
+## This says only "no repeats left"; it does not say the line is correct. Invalid level
+## or entries give empty arrays, so no tick shows.
+static func settled_lines(level: Dictionary, entries: Array) -> Dictionary:
+    if not valid_level(level) or not valid_entries(level, entries):
+        return {"rows": [], "cols": []}
+    var n: int = int(level["size"])
+    var rows: Array = []
+    var cols: Array = []
+    for line in range(n):
+        rows.append(_unshaded_unique(level, entries, line * n, 1, n))
+        cols.append(_unshaded_unique(level, entries, line, n, n))
+    return {"rows": rows, "cols": cols}
+
+## Walks n squares from `start` in `step` increments and reports whether the unshaded
+## numbers among them are all different.
+static func _unshaded_unique(level: Dictionary, entries: Array, start: int, step: int, n: int) -> bool:
+    var seen: Dictionary = {}
+    for k in range(n):
+        var at: int = start + k * step
+        if int(entries[at]) == 1:
+            continue
+        var value: int = int(level["numbers"][at])
+        if seen.has(value):
+            return false
+        seen[value] = true
+    return true
