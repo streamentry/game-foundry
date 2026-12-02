@@ -2,6 +2,10 @@
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
+## Research playtest — Phraseframe (2026-12-02)
+
+[Phraseframe: Rebus Puzzles](games/phraseframe/) turns everyday phrases into word pictures with optional choices, free hints and a copyable, unsolved chat challenge. 18 editorial fixtures; market demand, runtime, age fit and referral conversion unverified. [Evidence and stop gates](docs/research/phraseframe-opportunity-2026-12-02.md). No change to production priorities.
+
 ## Research playtest — Phrasebridge (2026-12-02)
 
 [Phrasebridge: Word Chain](games/phrasebridge/) is a two-ended compound-word challenge: place three tiles to create four familiar expressions, then copy a spoiler-free playable challenge into any chat. 21 finite editorial-graph fixtures; demand, ASO, natural-language uniqueness, Godot runtime and age fit unverified. [Evidence and stop gates](docs/research/phrasebridge-opportunity-2026-12-02.md). No change to existing production priorities or release approval.

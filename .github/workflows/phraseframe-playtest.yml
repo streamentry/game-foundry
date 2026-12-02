@@ -1,0 +1,38 @@
+name: Phraseframe playtest
+on:
+  pull_request:
+    paths:
+      - 'games/phraseframe/**'
+      - '.github/workflows/phraseframe-playtest.yml'
+  push:
+    branches: [main, 'feat/phraseframe-rebus-playtest']
+    paths:
+      - 'games/phraseframe/**'
+      - '.github/workflows/phraseframe-playtest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phraseframe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 games/phraseframe/tests/check_content.py
+      - name: Install pinned Godot
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp
+          sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Import and run tests
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
+          godot --headless --path games/phraseframe --editor --import --quit
+          godot --headless --path games/phraseframe --script res://tests/test_rules.gd
+          godot --headless --path games/phraseframe --script res://tests/test_scene.gd
