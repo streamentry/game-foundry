@@ -104,3 +104,12 @@ static func deduction(p: Dictionary,a: Array) -> Dictionary:
             if forced:
                 return {"kind":"deduced","group":g,"person":i,"value":v}
     return {"kind":"review"}
+# Clue indices (ascending) whose removal would let person i take a value other than v in group g.
+static func supporting_clues(p: Dictionary,a: Array,g: int,i: int,v: int) -> Array:
+    var out: Array=[]
+    for k in range(p["clues"].size()):
+        for s in matching(p,a,k):
+            if s[g][i]!=v:
+                out.append(k)
+                break
+    return out

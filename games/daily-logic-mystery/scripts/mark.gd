@@ -17,6 +17,7 @@ const MUTED := Color("#5E5A66")
 
 var kind: int = BLANK
 var progress: float = 1.0
+var ringed: bool = false
 
 
 func _init() -> void:
@@ -32,6 +33,12 @@ func set_kind(k: int) -> void:
 func set_progress(p: float) -> void:
 	progress = clampf(p, 0.0, 1.0)
 	queue_redraw()
+
+
+func set_ringed(on: bool) -> void:
+	if on != ringed:
+		ringed = on
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -62,3 +69,5 @@ func _draw() -> void:
 			var x1 := x0 + maxf(0.0, size.x - x0 - 14.0) * progress
 			var y := size.y * 0.5
 			draw_line(Vector2(x0, y), Vector2(x1, y), MUTED, 2.5, true)
+	if ringed:
+		draw_arc(c, m * 0.46, 0.0, TAU, 48, RED_PENCIL, maxf(2.0, m * 0.06), true)
