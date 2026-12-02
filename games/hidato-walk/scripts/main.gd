@@ -34,7 +34,10 @@ var selected: int = -1
 var history: Array = []
 var cells: Array = []
 var grid: GridContainer
+var trail_layer: Control
 var pad: GridContainer
+## Keypad buttons; index k is the button for number k+1.
+var pad_buttons: Array = []
 var intro: Label
 var footnote: Label
 var cell_px: int = 71
@@ -42,6 +45,10 @@ var heading: Label
 var chapter_label: Label
 var progress_label: Label
 var feedback: Label
+## True after a journey save fails; the player is told their board is still here.
+var save_failed: bool = false
+## True until the player's first move after loading a save restored from the backup copy.
+var show_recovered: bool = false
 var undo_button: Button
 var prev_button: Button
 var next_button: Button
@@ -60,6 +67,7 @@ var daily_label: Label
 
 func _ready() -> void:
     state = Progress.load_saved()
+    show_recovered = Progress.recovered_from_backup
     reduced_motion = _load_settings()
     motion.reduced_motion = reduced_motion
     var link: int = _linked_level()
@@ -212,6 +220,14 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
     centered.add_child(grid)
+    trail_layer = Control.new()
+    trail_layer.name = "TrailLayer"
+    trail_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    trail_layer.focus_mode = Control.FOCUS_NONE
+    trail_layer.draw.connect(_draw_trail)
+    centered.add_child(trail_layer)
+    # Cells move when the grid lays out (new board, resize); redraw the stones then too.
+    grid.sort_children.connect(trail_layer.queue_redraw)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
@@ -293,8 +309,11 @@ func _load_level() -> void:
     for child in pad.get_children():
         pad.remove_child(child)
         child.queue_free()
+    pad_buttons.clear()
     for digit in range(1, total + 1):
-        pad.add_child(_button(str(digit), _enter.bind(digit), true))
+        var key: Button = _button(str(digit), _enter.bind(digit), true)
+        pad.add_child(key)
+        pad_buttons.append(key)
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
     footnote.text = tr("A diagonal corner counts as touching. Every number from 1 through %d belongs exactly once. No timer or forced assistance.") % total
     for index in range(total):
@@ -324,6 +343,7 @@ func _set_entry(index: int, digit: int) -> void:
     if not Progress.update(state, index, digit):
         history.pop_back()
         return
+    show_recovered = false
     if _in_daily():
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
     if not was_solved and Rules.complete(level, state["entries"]):
@@ -442,6 +462,10 @@ func _refresh() -> void:
         message += " " + HintLog.solved_note(_level_key())
     if solved and solve_note != "":
         message += " " + solve_note
+    if save_failed:
+        message += "\n" + tr("Progress could not be saved on this device. Your board is still here.")
+    if show_recovered:
+        message += "\n" + tr("Your last saved progress was restored.")
     feedback.text = message
     var message_color: Color = INK
     if solved:
@@ -453,6 +477,55 @@ func _refresh() -> void:
     hint_button.disabled = solved
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
+    trail_layer.custom_minimum_size = grid.get_combined_minimum_size()
+    trail_layer.queue_redraw()
+    _refresh_pad()
+
+## Keypad keys for numbers already on the board look placed (outlined) but stay enabled,
+## so a player can still move a number. Restyled only when a key's state changes.
+func _refresh_pad() -> void:
+    var placed: Dictionary = Rules.placed_numbers(state["entries"])
+    for k in range(pad_buttons.size()):
+        var button: Button = pad_buttons[k]
+        var is_placed: bool = placed.has(k + 1)
+        if button.has_meta("placed") and bool(button.get_meta("placed")) == is_placed:
+            continue
+        button.set_meta("placed", is_placed)
+        if is_placed:
+            _style_button(button, SURFACE, INK, 1, DISABLED_BG, INK_MUTED)
+            button.accessibility_description = tr("Already on the board")
+        else:
+            _style_button(button, ACCENT, ACCENT_INK, 1, DISABLED_BG, INK_MUTED)
+            button.accessibility_description = ""
+
+## Keypad keys currently marked as already on the board (for tests).
+func pad_placed_count() -> int:
+    var count: int = 0
+    for button in pad_buttons:
+        if button.has_meta("placed") and bool(button.get_meta("placed")):
+            count += 1
+    return count
+
+## Draws a gold stone with an ink ring on the midpoint between each touching pair of numbers.
+func _draw_trail() -> void:
+    if cells.is_empty():
+        return
+    for pair in Rules.links(level, state["entries"]):
+        var a: int = int(pair[0])
+        var b: int = int(pair[1])
+        if a >= cells.size() or b >= cells.size():
+            continue
+        var mid: Vector2 = (_trail_centre(a) + _trail_centre(b)) / 2.0
+        trail_layer.draw_circle(mid, 7.0, INK)
+        trail_layer.draw_circle(mid, 5.0, TRAIL)
+
+## Centre of a cell in the trail layer's own coordinates.
+func _trail_centre(index: int) -> Vector2:
+    var cell: Control = cells[index]
+    return cell.get_global_rect().get_center() - trail_layer.get_global_position()
+
+func trail_stone_count() -> int:
+    return Rules.links(level, state["entries"]).size()
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
@@ -490,6 +563,10 @@ func _toggle_daily() -> void:
 func _enter_daily() -> void:
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
+    # The daily copy must not see journey work: with no boards and a blank current board,
+    # set_level neither stores nor reloads a journey board, even on the same index.
+    state["boards"] = {}
+    state["entries"] = Rules.blank(Factory.make(int(state["level"])))
     Progress.set_level(state, Daily.index_for(Daily.today(), Factory.COUNT))
     _restore_daily()
     _load_level()
@@ -539,7 +616,10 @@ func _save() -> void:
         DailyBoard.save(Daily.today(), true, state)
     var saved: Dictionary = journey_state if _in_daily() else state
     if not Progress.save(saved):
+        save_failed = true
         push_warning("Hidato Walk could not save locally.")
+    else:
+        save_failed = false
 
 func _share() -> void:
     var message: String = tr("Hidato Walk: can you solve puzzle %d?") % (int(state["level"]) + 1)
