@@ -305,6 +305,7 @@ func log_progress() -> void:
 			"freed": model.freed, "freed_at_end": model.freed_at_end, "releases": model.releases, "overloads": model.overloads,
 			"conversions": model.conversions, "peels": model.peels, "ended_early": model.ended_early,
 			"npcs": model.positions.size(), "gentle": model.gentle, "reduced_effects": reduced_motion,
+			"delivered": model.delivered, "sites_completed": model.sites_completed(), "peak_followers": model.peak_followers, "hazard_seconds": model.hazard_seconds,
 		})
 
 func release_group() -> void:
@@ -320,6 +321,8 @@ func release_group() -> void:
 	wave_time = 0.85
 	audio.release_sound()
 	notice = "The street opens up."
+	if model.release_rule == Crowd.RULE_ROUTES:
+		playtest.record("site_release", run_seed, model.elapsed, {"site": model.last_site, "count": count, "remaining": model.followers, "pressure": model.pressure})
 	notice_time = 2.4
 	update_ui()
 
@@ -455,6 +458,8 @@ func update_ui() -> void:
 	pace_button.text = "Pace: gentle" if model.gentle else "Pace: normal"
 	motion_button.text = "Effects: reduced" if reduced_motion else "Effects: full"
 	sound_button.text = "Sound: on" if audio.enabled else "Sound: off"
+	if model.release_rule == Crowd.RULE_ROUTES:
+		update_route_ui(ended)
 	fit_all()
 
 ## Translations can be longer than English: shrink a control's font until its
@@ -483,6 +488,33 @@ func widest_line(font: Font, text: String, font_size: int) -> float:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 	return widest
 
+func update_route_ui(ended: bool) -> void:
+	if ended:
+		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed + "\n%d / 4  ◆  %d" % [model.sites_completed(), model.delivered]
+		return
+	if paused:
+		return
+	var site: int = model.route_site()
+	var count: int = model.route_release_count(site)
+	if not started:
+		prompt.text = "Hold the street to walk"
+	elif model.recovery > 0.0:
+		prompt.text = "People are finding their own way"
+	elif model.hazard_gain_at(model.player) > 0.0 and model.followers > 0:
+		prompt.text = "Walk to a glowing gathering place"
+	elif site >= 0 and model.site_delivered[site] > 0:
+		prompt.text = "Keep walking"
+	elif site >= 0 and count == 0:
+		prompt.text = "%d / %d" % [model.followers, Crowd.ROUTE_MIN[site]]
+	elif count > 0:
+		prompt.text = "Grow the circle, or let go"
+	else:
+		prompt.text = "Walk to a glowing gathering place"
+	if count > 0:
+		release_button.text = tr("Let go  ·  %d") % count
+	elif model.recovery <= 0.0:
+		release_button.text = "Let go at a gathering place"
+
 func draw_overlay() -> void:
 	# UI drawn after the dedicated 3D viewport and before interactive Controls.
 	overlay.draw_rect(Rect2(0, 0, 720, 168), INK)
@@ -490,7 +522,27 @@ func draw_overlay() -> void:
 	overlay.draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
 	var font := overlay.get_theme_font("font", "Label")  # project system font: covers every script
 	overlay.draw_string(font, Vector2(26, 138), tr("Attention"), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
+	if model.release_rule == Crowd.RULE_ROUTES and not paused and not model.finished():
+		draw_route_overlay(font)
 	overlay.draw_rect(Rect2(0, 1106, 720, 174), INK)
 	if paused or model.finished():
 		overlay.draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
 		overlay.draw_rect(Rect2(42, 386, 636, 716), Color("#293e40"))
+
+func draw_route_overlay(font: Font) -> void:
+	for i in Crowd.ROUTE_POINTS.size():
+		var point: Vector2 = Crowd.ROUTE_POINTS[i]
+		var done: bool = model.site_delivered[i] > 0
+		var eligible: bool = model.route_release_count(i) > 0
+		var tint := SAGE if done else PAPER if eligible else Color("#e7bf82")
+		var box := Rect2(point + Vector2(-69, -30), Vector2(138, 48))
+		overlay.draw_rect(box, tint)
+		var title: String = ["CAFÉ", "PARK", "MARKET", "SQUARE"][i]
+		var caption: String = "%s  %d–%d" % [title, Crowd.ROUTE_MIN[i], Crowd.ROUTE_CAP[i]]
+		if done:
+			caption = "%s  ✓%d" % [title, model.site_delivered[i]]
+		overlay.draw_string(font, box.position + Vector2(5, 28), caption, HORIZONTAL_ALIGNMENT_CENTER, 128, 16, INK)
+	for i in model.route_hazards.size():
+		var center: Vector2 = model.route_hazards[i]
+		overlay.draw_arc(center, Crowd.HAZARD_RADIUS[i], 0.0, TAU, 48, Color(1, 0.35, 0.45, 0.7), 2.5, true)
+		overlay.draw_string(font, center + Vector2(-35, 5), ["LIVE", "DRONE", "ADS"][i], HORIZONTAL_ALIGNMENT_CENTER, 70, 18, CORAL)

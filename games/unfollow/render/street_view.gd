@@ -14,6 +14,7 @@ var quiet_field: MeshInstance3D
 var release_wave: MeshInstance3D
 var conversion_wave: MeshInstance3D
 var zone_fields: Array[MeshInstance3D] = []
+var hazard_fields: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	name = "OrthographicBangkok"
@@ -47,6 +48,8 @@ func _ready() -> void:
 	# Variant B only: the four gathering places where letting go is possible.
 	for i in Crowd.DESTINATIONS.size():
 		zone_fields.append(make_field(scene, "GatheringZone%d" % i, Color("#ffd98a"), 0.16))
+	for i in Crowd.HAZARD_BASE.size():
+		hazard_fields.append(make_field(scene, "AttentionZone%d" % i, Color("#ff527d"), 0.10))
 
 func make_field(parent: Node3D, label: String, tint: Color, fill_strength: float) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -85,6 +88,12 @@ func sync(model: Crowd, previous: PackedVector2Array, player_delta: Vector2, tim
 	var zones := model.release_rule == Crowd.RULE_ZONES
 	for i in zone_fields.size():
 		field(zone_fields[i], Crowd.DESTINATIONS[i], Crowd.ZONE_RADIUS, 0.55 if zones else 0.0, 0.022)
+	if model.release_rule == Crowd.RULE_ROUTES:
+		for i in zone_fields.size():
+			var opacity := 0.25 if model.site_delivered[i] > 0 else 0.90 if model.route_release_count(i) > 0 else 0.55
+			field(zone_fields[i], Crowd.ROUTE_POINTS[i], Crowd.ROUTE_RADIUS, opacity, 0.026)
+	for i in hazard_fields.size():
+		field(hazard_fields[i], model.route_hazards[i], Crowd.HAZARD_RADIUS[i], 0.65 if model.release_rule == Crowd.RULE_ROUTES else 0.0, 0.029)
 	var progress := clampf(1.0 - wave_time / 0.85, 0.0, 1.0)
 	field(release_wave, wave_origin, lerpf(20.0, wave_extent, progress), 0.0 if reduced or wave_time <= 0.0 else 1.0 - progress, 0.034)
 	field(conversion_wave, model.player, radius + (0.32 - conversion) * 70.0, 0.0 if reduced or conversion <= 0.0 else conversion / 0.32 * 0.62, 0.038)
