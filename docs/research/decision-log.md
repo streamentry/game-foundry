@@ -1604,3 +1604,4 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Release:** 177 countries/regions; release saved with two advisory warnings (no deobfuscation file, no native debug symbols); 99 changes sent from Publishing overview with managed publishing off, so Google publishes on approval. API read-back: production `1.0.1` `completed`, version code 7.
 - **Not established:** Google approval, public availability, physical-device behaviour on Android, any player in any language.
 
+- **2026-12-02 · Hitori Grove 1.0.2 (Android version code 9) sent to Google Play review** with the run-20261202-2238 improvements, through `tools/store_catalog/play_publish.py --status completed`. iOS 1.0.0 (build 4) has been `WAITING_FOR_REVIEW` since 2026-11-29 and was left alone so its place in the queue is kept; the iOS upgrade follows its review. Not evidence of demand, age fit or retention.
