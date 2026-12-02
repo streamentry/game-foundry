@@ -23,6 +23,7 @@ const SHADOW := Color(0.11, 0.15, 0.16, 0.14)
 const SAVE := "user://playtest_v1.json"
 const PACK_START := 24
 const DAILY_START := 70  # 24 warm-ups + 46 classic editions, then one daily edition per day
+const MILESTONES := [10, 25, 50, 100, 200, 300]  # filed-puzzle counts that earn one quiet line on the FILED sheet
 const EPOCH := {"year": 2026, "month": 12, "day": 1}  # first daily edition
 const WEEKDAYS := ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -44,6 +45,10 @@ var fit_only := false
 var coach_step := 0
 var reduced_motion := false
 var note := ""
+var hint_stage := 0  # 0 = next hint points at a slot; 1 = next hint lists its words
+var hint_board: Array = []  # [placed snapshot, slot] captured when step 1 was given
+var just_filed := false  # true only from the solve that newly filed this puzzle, until its FILED sheet is shown
+var today_offer := false  # launch-only: a back issue is open and today's paper is unsolved; cleared by any move or puzzle switch
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -87,6 +92,8 @@ func _ready() -> void:
 	motion.reduced_motion = reduced_motion
 	_build()
 	_open_puzzle(false)
+	today_offer = should_offer_today()
+	render()
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -114,9 +121,9 @@ func _load() -> void:
 				var n := int(k)
 				var a: Variant = s["boards"][k]
 				if n >= 0 and n < n_levels and a is Array and not R.board(R.catalog()[n], a).is_empty():
-					boards[str(n)] = a
+					boards[str(n)] = _ints(a)
 	if s.get("placed") is Array and not R.board(puzzle(), s["placed"]).is_empty() and not boards.has(str(index)):
-		boards[str(index)] = s["placed"]
+		boards[str(index)] = _ints(s["placed"])
 	for key in ["solved", "assisted"]:
 		if s.get(key) is Array:
 			for n in s[key]:
@@ -130,10 +137,20 @@ func _load() -> void:
 	coach_step = clampi(int(c), 0, COACH.size()) if (c is int or c is float) else COACH.size()
 
 
+## JSON numbers load as floats; board cells must be ints so `-1 in placed` and
+## `i in placed` work (otherwise a half-filled board reads as complete).
+static func _ints(a: Array) -> Array:
+	var out: Array = []
+	for x in a:
+		out.append(int(x))
+	return out
+
+
 func persist() -> void:
 	boards[str(index)] = placed.duplicate()
 	if R.complete(puzzle(), placed) and not index in solved:
 		solved.append(index)
+		just_filed = true
 	save_data({"level": index, "placed": placed, "boards": boards, "solved": solved,
 		"assisted": assisted, "fit_only": fit_only, "coach": coach_step, "reduced_motion": reduced_motion})
 
@@ -258,7 +275,7 @@ func _build_board() -> void:
 	coach_card.add_child(crow)
 	coach_label = Look.label(crow, "", f_ui, 18, INK)
 	coach_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	coach_ok = _text_button(crow, "Got it", _advance_coach)
+	coach_ok = _text_button(crow, "Got it", _tip_button)
 	coach_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
@@ -333,6 +350,8 @@ func _layout() -> void:
 # ── puzzle flow ─────────────────────────────────────────────────────────────
 func _open_puzzle(animate: bool) -> void:
 	placed = boards.get(str(index), R.blank(puzzle())).duplicate()
+	hint_stage = 0
+	just_filed = false
 	undo_stack.clear()
 	_pick_next_slot(-1)
 	_build_chips()
@@ -350,6 +369,7 @@ func _open_puzzle(animate: bool) -> void:
 func level(i: int) -> void:
 	persist()
 	_close_sheets()
+	today_offer = false
 	index = posmod(i, R.catalog().size())
 	note = ""
 	_open_puzzle(true)
@@ -393,6 +413,11 @@ func daily() -> void:
 	level(today_index())
 
 
+## True at launch when the coach is done, the board is a back issue, and today's paper is unsolved.
+func should_offer_today() -> bool:
+	return coach_step >= COACH.size() and index != today_index() and not today_index() in solved
+
+
 ## Next unsolved puzzle that is available today: today's paper, then back issues,
 ## then warm-ups and classics in order. Never opens a future daily paper.
 func next() -> void:
@@ -406,8 +431,10 @@ func next() -> void:
 
 
 func restart_puzzle() -> void:
+	today_offer = false
 	undo_stack.append(placed.duplicate())
 	placed = R.blank(puzzle())
+	hint_stage = 0
 	_pick_next_slot(-1)
 	note = "Fresh page. Undo brings your words back."
 	persist()
@@ -458,6 +485,8 @@ func put(i: int) -> void:
 		return
 	undo_stack.append(placed.duplicate())
 	placed = a
+	today_offer = false
+	hint_stage = 0
 	var filled := selected
 	if R.complete(puzzle(), placed):
 		note = "Every crossing agrees."
@@ -479,6 +508,8 @@ func erase() -> void:
 	if placed[selected] != -1:
 		undo_stack.append(placed.duplicate())
 		placed[selected] = -1
+		today_offer = false
+		hint_stage = 0
 		note = "Cleared %s." % slot_name(selected)
 		persist()
 		render()
@@ -487,6 +518,8 @@ func erase() -> void:
 func undo() -> void:
 	if not undo_stack.is_empty():
 		placed = undo_stack.pop_back()
+		today_offer = false
+		hint_stage = 0
 		if placed[selected] != -1:
 			_pick_next_slot(-1)
 		note = "Undone."
@@ -495,31 +528,45 @@ func undo() -> void:
 
 
 func hint() -> void:
+	today_offer = false
 	var h := R.hint(puzzle(), placed)
 	if coach_step == 2:
 		_advance_coach()
+	var pulse := 0.07
 	if h["kind"] == "solved":
+		hint_stage = 0
 		note = "This edition is complete."
 	elif h["kind"] == "dead_end":
+		hint_stage = 0
 		note = "These words can't all stay. Undo or clear one, and the rest will open up."
 		for c in cells:
 			motion.pulse(c, 0.03)
 	else:
-		selected = h["slot"]
-		var options: Array[String] = []
-		for k in h["options"]:
-			options.append(puzzle()["words"][k])
-		if h["kind"] == "forced":
-			note = "Look at %s: only one word fits its letters." % slot_name(selected)
+		var slot: int = h["slot"]
+		selected = slot
+		if hint_stage == 1 and hint_board.size() == 2 and hint_board[0] == placed and hint_board[1] == slot:
+			# Step 2: list the words that still fit the slot.
+			hint_stage = 0
+			var options: Array[String] = []
+			for k in h["options"]:
+				options.append(puzzle()["words"][k])
+			if h["kind"] == "forced":
+				note = "Look at %s: only one word fits its letters." % slot_name(slot)
+			else:
+				note = "%s: %d words still fit — %s. Compare the crossings." % [slot_name(slot), options.size(), ", ".join(options)]
 		else:
-			note = "%s: %d words still fit — %s. Compare the crossings." % [slot_name(selected), options.size(), ", ".join(options)]
+			# Step 1: point at the most constrained slot without listing words.
+			hint_stage = 1
+			hint_board = [placed.duplicate(), slot]
+			pulse = 0.05
+			note = "Start with %s: it has the fewest words that fit. Press Hint again to see them." % slot_name(slot)
 		if not index in assisted:
 			assisted.append(index)
 		persist()
 	render()
 	if h["kind"] in ["forced", "inspect"]:
 		for q in R.slots(puzzle())[selected]:
-			motion.pulse(cells[q], 0.07)
+			motion.pulse(cells[q], pulse)
 
 
 func toggle_fit() -> void:
@@ -721,11 +768,14 @@ func _flash(c: Button) -> void:
 # ── coach / tip strip ───────────────────────────────────────────────────────
 func _render_tip(done: bool) -> void:
 	var coaching := coach_step < COACH.size() and not done
-	coach_ok.visible = coaching
-	coach_label.text = COACH[coach_step] if coaching else note
-	coach_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if coaching else HORIZONTAL_ALIGNMENT_CENTER
-	coach_label.add_theme_color_override("font_color", INK if coaching else GRAPHITE)
-	var sb := Look.box(PAPER, 10, HIGHLIGHT_EDGE, 2, SHADOW, 8, Vector2(0, 3), Vector4(14, 8, 8, 8)) if coaching \
+	var offering := not coaching and not done and today_offer
+	var card_on := coaching or offering
+	coach_ok.visible = card_on
+	coach_ok.text = "Got it" if coaching else "Open it"
+	coach_label.text = COACH[coach_step] if coaching else ("Today's paper is in. Your place here is saved." if offering else note)
+	coach_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if card_on else HORIZONTAL_ALIGNMENT_CENTER
+	coach_label.add_theme_color_override("font_color", INK if card_on else GRAPHITE)
+	var sb := Look.box(PAPER, 10, HIGHLIGHT_EDGE, 2, SHADOW, 8, Vector2(0, 3), Vector4(14, 8, 8, 8)) if card_on \
 		else Look.box(Color(0, 0, 0, 0), 10, Color(0, 0, 0, 0), 0, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(8, 4, 8, 4))
 	coach_card.add_theme_stylebox_override("panel", sb)
 	coach_card.custom_minimum_size.y = 52
@@ -740,6 +790,15 @@ func _advance_coach() -> void:
 	render()
 	if coach_card.visible:
 		motion.pulse(coach_card, 0.03)
+
+
+## The tip-strip button: "Got it" while coaching, "Open it" for the launch offer of today's paper.
+func _tip_button() -> void:
+	if coach_step < COACH.size():
+		_advance_coach()
+	elif today_offer:
+		today_offer = false
+		daily()
 
 
 # ── completion ceremony ─────────────────────────────────────────────────────
@@ -758,9 +817,32 @@ func _celebrate() -> void:
 		_show_filed()
 
 
+## Quiet milestone line for the FILED sheet; empty unless n is a milestone count.
+static func milestone_text(n: int) -> String:
+	if not n in MILESTONES:
+		return ""
+	return "Your %s puzzle in the archive." % ordinal(n)
+
+
+static func ordinal(n: int) -> String:
+	var tens := n % 100
+	if tens >= 11 and tens <= 13:
+		return "%dth" % n
+	match n % 10:
+		1:
+			return "%dst" % n
+		2:
+			return "%dnd" % n
+		3:
+			return "%drd" % n
+	return "%dth" % n
+
+
 func _show_filed() -> void:
 	if not R.complete(puzzle(), placed):
 		return
+	var ms := milestone_text(solved.size()) if just_filed else ""
+	just_filed = false
 	var card := _sheet(false)
 	var stamp := PanelContainer.new()
 	var sb := Look.box(Color(0, 0, 0, 0), 8, VERMILION, 4, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(18, 6, 18, 6))
@@ -773,6 +855,16 @@ func _show_filed() -> void:
 	var how := "Solved with a hint" if index in assisted else "Solved on your own"
 	var title := "Today's paper" if index == today_index() else ("Warm-up No. %d" % (index + 1) if index < PACK_START else ("Classic No. %d" % (index + 1) if index < DAILY_START else "Paper of " + edition_date(index)))
 	Look.label(card, "%s · %s" % [title, how], f_ui_bold, 19, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	if ms != "":
+		var rule := ColorRect.new()
+		rule.name = "MilestoneRule"
+		rule.color = VERMILION
+		rule.custom_minimum_size = Vector2(120, 2)
+		rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(rule)
+		var line := Look.label(card, ms, f_ui_bold, 18, VERMILION, HORIZONTAL_ALIGNMENT_CENTER)
+		line.name = "MilestoneLine"
 	var count := solved.size()
 	var tail := "Tomorrow's paper arrives at midnight." if index == today_index() else "%d puzzles filed in your archive." % count
 	Look.label(card, tail, f_ui, 18, GRAPHITE, HORIZONTAL_ALIGNMENT_CENTER)
@@ -855,7 +947,11 @@ func _open_archive() -> void:
 	Look.dress(t, {"normal": Look.key(INK, 12, Color("#0B1112"), 3), "ink": PAPER})
 	var daily_ids := released_daily()
 	for section in [["DAILY PAPERS · newest first", daily_ids], ["WARM-UPS · four words", range(0, PACK_START)], ["CLASSIC EDITIONS · six words", range(PACK_START, DAILY_START)]]:
-		Look.label(inner, section[0], f_ui_bold, 16, GRAPHITE)
+		var filed_count := 0
+		for n in section[1]:
+			if n in solved:
+				filed_count += 1
+		Look.label(inner, "%s · %d of %d filed" % [section[0], filed_count, section[1].size()], f_ui_bold, 16, GRAPHITE)
 		var g := GridContainer.new()
 		g.columns = 4 if section[1] == daily_ids else 5
 		g.add_theme_constant_override("h_separation", 6)
@@ -870,10 +966,50 @@ func _open_archive() -> void:
 			var fill := INK if filed else (HIGHLIGHT if i == index else PAPER)
 			Look.dress(b, {"normal": Look.key(fill, 10, RULE if not filed else INK, 2), "hover": Look.key(HIGHLIGHT, 10, HIGHLIGHT_EDGE, 2),
 				"focus": Look.focus_ring(VERMILION, 10), "ink": PAPER if filed else INK}, f_ui_bold, 18)
-			b.accessibility_name = "Puzzle %d%s" % [i + 1, ", filed" if filed else (", in progress" if boards.has(str(i)) and boards[str(i)] != R.blank(R.catalog()[i]) else "")]
+			var progress := not filed and in_progress(i)
+			b.accessibility_name = "Puzzle %d%s" % [i + 1, ", filed" if filed else (", in progress" if progress else "")]
+			if filed:
+				b.add_child(_filed_mark())
+			if progress:
+				b.add_child(_progress_mark())
 			b.pressed.connect(func() -> void: level(i))
 			g.add_child(b)
 	_action(v, "Close", _close_sheets)
+
+
+## Saved work that differs from a blank page (not necessarily filed yet).
+func in_progress(i: int) -> bool:
+	return boards.has(str(i)) and boards[str(i)] != R.blank(R.catalog()[i])
+
+
+## Tick in the top-right corner of a filed archive tile, drawn so it does not depend on a font glyph.
+func _filed_mark() -> Control:
+	var mark := Control.new()
+	mark.name = "FiledMark"
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	mark.offset_left = -19
+	mark.offset_right = -5
+	mark.offset_top = 5
+	mark.offset_bottom = 17
+	mark.draw.connect(func() -> void:
+		mark.draw_polyline(PackedVector2Array([Vector2(1, 6), Vector2(5, 10), Vector2(13, 1)]), HIGHLIGHT, 2.5, true))
+	return mark
+
+
+## Short pencil underline near the bottom of an in-progress archive tile.
+func _progress_mark() -> ColorRect:
+	var mark := ColorRect.new()
+	mark.name = "ProgressMark"
+	mark.color = GRAPHITE
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.anchor_left = 0.3
+	mark.anchor_right = 0.7
+	mark.anchor_top = 1.0
+	mark.anchor_bottom = 1.0
+	mark.offset_top = -9
+	mark.offset_bottom = -7
+	return mark
 
 
 func _open_menu() -> void:
@@ -916,6 +1052,7 @@ func qa_reset(_seed: int) -> void:
 	solved.clear()
 	assisted.clear()
 	coach_step = COACH.size()
+	today_offer = false
 	index = PACK_START
 	note = ""
 	_open_puzzle(false)
