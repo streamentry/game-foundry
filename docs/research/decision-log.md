@@ -1592,6 +1592,7 @@ At the founder's go-ahead ("Yes, push listings"), the listings of the eight new 
 ## 2026-12-02 — Phrasebridge, two-ended compound word chains
 
 **Decision:** bounded research playtest at founder request. See [opportunity evidence, original mechanics, and gate](phrasebridge-opportunity-2026-12-02.md). Tribom's current app-profile acquisition and reviews show category activity and friction, not low organic competition. 21 finite fixtures, copyable unsolved challenges, offline play, original design. Editorial-graph enumeration passed; Godot runtime, device, player and ASO validation remain unknown. No standalone release or reprioritization of existing games without evidence. Cheapest next test: 15 target players, actual shares and recipient replies, US storefront audit; stop if no wedge or fewer than two voluntary shares.
+- **2026-12-02 · Hitori Grove improve run 20261202-2238:** repeat dots, settled-line ticks, undo across a solve (G4 gap closed), first-board coach, leaf grove on solved boards; 28 headless test files rc=0; device, player and store checks not run. See `docs/game-improve-runs/20261202-2238-hitori-grove.md`.
 
 ## 2026-12-02 — UNFOLLOW sent to Google Play review
 
@@ -1602,6 +1603,7 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Declarations (founder-authorized 2026-11-30):** privacy policy URL, no ads, no sign-in, no advertising ID, not a government app, no financial or health features, target audience 18+ (optional minor-restriction left off), Data safety no data collected or shared, trader status yes with https://cjs.vn/terms/, content rating questionnaire all No (contact hi@mosselora.com; IARC terms accepted at the founder's instruction; e.g. Australia General, Brazil L). Category Games › Casual.
 - **Release:** 177 countries/regions; release saved with two advisory warnings (no deobfuscation file, no native debug symbols); 99 changes sent from Publishing overview with managed publishing off, so Google publishes on approval. API read-back: production `1.0.1` `completed`, version code 7.
 - **Not established:** Google approval, public availability, physical-device behaviour on Android, any player in any language.
+- **2026-12-02 · Hitori Grove 1.0.2 (Android version code 9) sent to Google Play review** with the run-20261202-2238 improvements, through `tools/store_catalog/play_publish.py --status completed`. iOS 1.0.0 (build 4) has been `WAITING_FOR_REVIEW` since 2026-11-29 and was left alone so its place in the queue is kept; the iOS upgrade follows its review. Not evidence of demand, age fit or retention.
 
 ## 2026-12-02 — Store backlog: mindful ten on both stores, Play backlog for the puzzle apps
 
