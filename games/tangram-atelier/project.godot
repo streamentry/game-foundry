@@ -3,7 +3,7 @@ config_version=5
 [application]
 boot_splash/bg_color=Color(0.1373, 0.1490, 0.2902, 1)
 boot_splash/show_image=false
-config/version="1.0.0"
+config/version="1.0.1"
 config/icon="res://icon.png"
 config/name="Tangram Atelier"
 run/main_scene="res://scenes/main.tscn"

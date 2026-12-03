@@ -12,30 +12,40 @@
     "description": "A calm sowing game on a driftwood board. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Undo takes back your move and the reply. Hint shows Odile's best move.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
     "keywords": "mancala,sowing,stones,strategy,offline,classic,pits,tabletop",
     "release_notes": "First build: classic sowing against three computer neighbours, landing preview, undo, hint and per-neighbour records.",
-    "support_url": "",
-    "privacy_policy_url": ""
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mancala-shore/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Mancala Shore is an original, offline, single-player mancala (Kalah rules) for adults who want a calm, readable board against three computer opponents (Ines, Tomas, Odile). No ads, purchases or timers.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a game against Ines starts; a short guide teaches the controls. Tap one of your pits to sow its stones; a preview shows where the last stone lands. Undo, Hint and New game are on screen. Progress is saved on the device only.",
+      "material": "not applicable. The rules are traditional public-domain games; all art, figures and puzzles are original to this app."
+    }
   },
   "google_play": {
     "title": "Mancala Shore",
     "short_description": "A calm sowing game with a fair computer, a landing preview and undo. Offline.",
     "full_description": "A calm sowing game on a driftwood board. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Undo takes back your move and the reply. Hint shows Odile's best move.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
-    "support_url": "",
-    "privacy_policy_url": "",
-    "support_email": ""
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mancala-shore/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.mancalashore",
     "package_id": "com.streamentry.mancalashore",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 8,
     "price": "free",
     "territories": "owner to confirm",
-    "age_rating": "owner to confirm (no objectionable content; no gambling)",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "age_rating": "4+ (all content descriptors None) / Everyone",
+    "privacy_and_data_safety": "Apple App Privacy published 2026-12-03: Data Not Collected (offline, no SDKs). Play Data safety not yet set (app not created).",
     "category": "Games › Board (primary); Games › Casual (secondary) — owner to confirm",
-    "automatic_release": "not requested",
+    "automatic_release": "Apple: AFTER_APPROVAL (founder request 2026-12-03)",
     "audience_fit_40_plus": "unknown",
-    "store_records": "none created; not submitted to any store"
+    "store_records": "none created; not submitted to any store",
+    "apple_id": "6842456921",
+    "play_app_id": "not created — Play weekly new-app limit reached 2026-12-03",
+    "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Mancala Shore\" (iOS, en-US, SKU = slug) with the founder's authorization.",
+    "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"
