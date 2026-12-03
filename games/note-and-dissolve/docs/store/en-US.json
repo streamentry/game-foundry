@@ -10,7 +10,12 @@
     "description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.",
     "keywords": "recognition,labels,attention,courtyard,offline,puzzle,sessions",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/note-and-dissolve/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Note & Dissolve is a recognition and sorting game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first session starts with a short coach. Tap the matching label button while a drifting item is inside the ring; hold gold items, swipe or Push away red ones. Clearing a session opens the next. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Note & Dissolve",

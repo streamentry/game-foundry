@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import plistlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -18,12 +19,18 @@ DIST_CERT_ID = "YXVADJ4628"  # iOS Distribution: CLOUDJET (serial 1B059AAF...), 
 PROFILE_DIR = Path.home() / "Library/MobileDevice/Provisioning Profiles"
 
 
+def portal_name(name: str) -> str:
+    """Apple refuses bundle ID and profile names with symbols such as '&' (hyphens are accepted)."""
+    return " ".join(re.sub(r"[^A-Za-z0-9 -]", " ", name.replace("&", "and")).split())
+
+
 def ensure_bundle_id(identifier: str, name: str) -> str:
     found = asc.get(f"/v1/bundleIds?filter[identifier]={identifier}&filter[platform]=IOS")["data"]
     exact = [b for b in found if b["attributes"]["identifier"] == identifier]
     if exact:
         return exact[0]["id"]
-    made = asc.post("bundleIds", "/v1/bundleIds", {"identifier": identifier, "name": name, "platform": "IOS"})
+    made = asc.post("bundleIds", "/v1/bundleIds",
+                    {"identifier": identifier, "name": portal_name(name), "platform": "IOS"})
     return made["data"]["id"]
 
 
@@ -50,7 +57,7 @@ def install(content: bytes) -> str:
 def main(argv: list[str]) -> int:
     for game in select(argv):
         pk = ensure_bundle_id(game.app_id, game.name)
-        uuid = install(ensure_profile(game.profile_name, pk))
+        uuid = install(ensure_profile(portal_name(game.profile_name), pk))
         print(f"{game.slug}\t{game.app_id}\t{pk}\t{uuid}")
     return 0
 

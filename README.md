@@ -2,6 +2,10 @@
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
+## Research playtest — Tile Relay (2026-12-03)
+
+[Tile Relay: Mahjong Connect](games/tile-relay/) is a compact numbered Four Rivers challenge with two-turn routes, 24 solvable boards, solver hints and copyable challenges. [Evidence and gates](docs/research/tile-relay-opportunity-2026-12-03.md). No production or store approval.
+
 ## Research playtest — Stickwright (2026-12-03)
 
 [Stickwright: Matchstick Puzzle](games/stickwright/) is a one-move geometric square-count challenge: 24 uniquely solvable boards, daily/practice and copyable ASCII puzzles. [Market research and stop gates](docs/research/stickwright-opportunity-2026-12-03.md). No market validation or release approval.

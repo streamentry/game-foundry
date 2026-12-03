@@ -10,7 +10,12 @@
     "description": "Five quiet clues in a series of small rooms: a dawn teahouse, a night-train compartment, a temple attic, a bookbinder's bench and a lakeside boathouse. Each case is one room. Touch and hold objects to rest your finger on them, close your eyes to listen near one, and keep what you find in the notebook. When all five clues are in, answer the question. Two settings change how holds are timed, and the text size and motion can be adjusted. Play is offline, with no account and no ads.",
     "keywords": "mystery,detective,logic,clues,deduction,quiet puzzle,offline",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/stillness-detective/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Stillness Detective is a hidden-clue investigation game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first room is ready. Touch and hold objects to examine them, use Close eyes to listen near one, and review clues in the notebook; when five clues are found, answer the case question to open the next room. Hold timing, text size and motion are in Settings. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Stillness Detective",
