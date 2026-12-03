@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "game_slug": "ledger-math",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Ledger: Math Crossword",
+    "subtitle": "Balance the page, no ads",
+    "promotional_text": "A calm, ad-free math crossword. Fill the tray numbers so every row and column balances, then stamp the page.",
+    "description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (adds × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
+    "keywords": "math,puzzle,numbers,arithmetic,logic,offline,calm,ledger,equations,fill-in",
+    "release_notes": "First release: today's page, practice pages at three levels, hints, undo, and the ledger book.",
+    "support_url": "pending — owner to provide",
+    "privacy_policy_url": "pending — owner to provide"
+  },
+  "google_play": {
+    "title": "Ledger: Math Crossword",
+    "short_description": "A calm, ad-free math crossword. Fill the tray so every row and column balances.",
+    "full_description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (adds × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
+    "support_url": "pending — owner to provide",
+    "privacy_policy_url": "pending — owner to provide",
+    "support_email": "pending — owner to provide"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.ledgermath",
+    "package_id": "com.streamentry.ledgermath",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free (proposed) — owner to confirm",
+    "territories": "all available (proposed) — owner to confirm",
+    "age_rating": "owner to confirm",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "category": "Games › Board or Games › Puzzle — owner to choose",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown",
+    "apple_id": "not created",
+    "play_app_id": "not created",
+    "play_record_note": "No Play Console record yet.",
+    "apple_record_note": "No App Store Connect record yet.",
+    "apple_listing_note": "Not started.",
+    "play_listing_note": "Not started."
+  },
+  "keyword_status": "draft terms; no keyword-demand evidence",
+  "english_review": "not yet reviewed by the account owner"
+}

@@ -1,0 +1,776 @@
+extends Control
+## Mancala Shore: Kalah against three neighbours. Game flow, persistence and QA hooks.
+## Rules: rules.gd. Computer: ai.gd. Board: board.gd. Sheets: sheets.gd. Tokens: palette.gd.
+## Identity: tide teal, driftwood board, sea-glass stones. See ../DESIGN.md.
+##
+## The rules resolve at once. Playback only changes `shown`, the counts the board draws,
+## and input stays closed (`busy`) until playback settles. Headless tests and reduced
+## motion skip playback and the computer's pause, so they run synchronously.
+
+const R = preload("res://scripts/rules.gd")
+const AI = preload("res://scripts/ai.gd")
+const P = preload("res://scripts/palette.gd")
+const BoardView = preload("res://scripts/board.gd")
+const SheetsView = preload("res://scripts/sheets.gd")
+const Motion = preload("res://scripts/kit/motion.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
+const SafeArea = preload("res://scripts/kit/safe_area.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const SaveFile = preload("res://scripts/save_file.gd")
+const QA = preload("res://scripts/qa.gd")
+
+const CPU_DELAY_S := 0.7
+const STEP_S := 0.09
+const SWEEP_CAPTURE := 6
+const MAX_HISTORY := 40
+const HINT_LEVEL := 2
+const COACH_DONE := 3
+const TEMPERAMENT := ["Gentle", "Steady", "Sharp"]
+
+# ── state (persisted unless noted) ──────────────────────────────────────────
+var board: Array = []
+var turn := 0
+var opponent := 0
+var next_opponent := 0
+var stones := 4
+var next_stones := 4
+var finished := false
+var moves := 0
+var preview_pref := -1
+var coach_step := 0
+var reduced_motion := false
+var wins: Array = [0, 0, 0]
+var losses: Array = [0, 0, 0]
+var draws: Array = [0, 0, 0]
+var margin: Array = [0, 0, 0]
+# not persisted
+var shown: Array = []
+var narration := ""
+var history: Array = []
+var busy := false
+var confirm_new := false
+var hint_pit := -1
+var _hint_board: Array = []
+var _hint_pit := -1
+var preview_pit := -1
+var preview_path: Array = []
+var hold_cpu := false
+var force_fast := false
+var ticket := 0
+var rng := RandomNumberGenerator.new()
+var play_tween: Tween
+var last_result: Dictionary = {}
+var last_side := 0
+
+# ── nodes ───────────────────────────────────────────────────────────────────
+var motion := Motion.new()
+var board_view: BoardView
+var sheets: SheetsView
+var page: VBoxContainer
+var margin_box: MarginContainer
+var scroll: ScrollContainer
+var f_display: Font
+var f_ui: Font
+var f_ui_bold: Font
+var f_count: Font
+var opp_title: Label
+var opp_sub: Label
+var narration_label: Label
+var undo_btn: Button
+var hint_btn: Button
+var new_btn: Button
+var coach_panel: PanelContainer
+var you_caption: Label
+var coach_label: Label
+var fx_layer: Control
+var sheet_layer: Control
+
+
+func _ready() -> void:
+	motion.owner = self
+	rng.randomize()
+	_fonts()
+	_load()
+	motion.reduced_motion = reduced_motion
+	_build()
+	Display.watch(self)
+	render()
+	if not finished and turn == 1:
+		_schedule_cpu()
+	else:
+		busy = false
+		render()
+
+
+func _fonts() -> void:
+	f_display = Look.font(P.FONT_DISPLAY, 700)
+	f_ui = Look.font(P.FONT_UI, 500)
+	f_ui_bold = Look.font(P.FONT_UI, 600)
+	f_count = Look.font(P.FONT_UI, 700, {}, {"tnum": 1})
+
+
+# ── persistence ─────────────────────────────────────────────────────────────
+func _load() -> void:
+	var s := read_data()
+	if s.is_empty():
+		_fresh_board()
+		return
+	stones = _pick(s.get("stones"), [3, 4], 4)
+	next_stones = _pick(s.get("next_stones"), [3, 4], 4)
+	opponent = _pick(s.get("opponent"), [0, 1, 2], 0)
+	next_opponent = _pick(s.get("next_opponent"), [0, 1, 2], 0)
+	preview_pref = _pick(s.get("preview"), [-1, 0, 1], -1)
+	coach_step = _pick(s.get("coach"), [0, 1, 2, 3], 0)
+	reduced_motion = s.get("reduced_motion", false) == true
+	var rec: Variant = s.get("records")
+	if rec is Dictionary:
+		wins = _triple(rec.get("wins"))
+		losses = _triple(rec.get("losses"))
+		draws = _triple(rec.get("draws"))
+		margin = _triple(rec.get("margin"))
+	if not R.valid_board(s.get("board"), stones):
+		_fresh_board()
+		return
+	board = _ints(s["board"])
+	turn = _pick(s.get("turn"), [0, 1], 0)
+	moves = _count(s.get("moves"), 0, 100000)
+	finished = s.get("finished") == true and R.game_over(board)
+	if not finished and R.game_over(board):
+		finished = true
+	if finished:
+		board = R.finish(board)
+		turn = 0
+	shown = board.duplicate()
+
+
+func _fresh_board() -> void:
+	board = R.start(stones)
+	turn = 0
+	moves = 0
+	finished = false
+	shown = board.duplicate()
+
+
+func _pick(v: Variant, allowed: Array, fallback: int) -> int:
+	if (v is int or v is float) and v == int(v) and allowed.has(int(v)):
+		return int(v)
+	return fallback
+
+
+func _count(v: Variant, lo: int, hi: int) -> int:
+	if (v is int or v is float) and v == int(v):
+		return clampi(int(v), lo, hi)
+	return lo
+
+
+func _triple(v: Variant) -> Array:
+	var out: Array = [0, 0, 0]
+	if v is Array and v.size() == 3:
+		for i in 3:
+			out[i] = _count(v[i], 0, 100000)
+	return out
+
+
+func _ints(v: Array) -> Array:
+	var out: Array = []
+	for x in v:
+		out.append(int(x))
+	return out
+
+
+func persist() -> void:
+	save_data({"board": board, "turn": turn, "opponent": opponent, "next_opponent": next_opponent,
+		"stones": stones, "next_stones": next_stones, "finished": finished, "moves": moves,
+		"preview": preview_pref, "coach": coach_step, "reduced_motion": reduced_motion,
+		"records": {"wins": wins, "losses": losses, "draws": draws, "margin": margin}})
+
+
+func save_data(v: Dictionary) -> bool:
+	return SaveFile.write(v)
+
+
+func read_data() -> Dictionary:
+	return SaveFile.read()
+
+
+# ── layout ──────────────────────────────────────────────────────────────────
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = P.TIDE
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	Look.texture_layer(self, Look.grain(Color.BLACK, 0.06, 128, 5))
+	scroll = ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	margin_box = MarginContainer.new()
+	margin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		margin_box.add_theme_constant_override("margin_" + side, 18)
+	margin_box.add_theme_constant_override("margin_top", 10)
+	margin_box.add_theme_constant_override("margin_bottom", 16)
+	scroll.add_child(margin_box)
+	page = VBoxContainer.new()
+	page.add_theme_constant_override("separation", 10)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin_box.add_child(page)
+	SafeArea.attach(scroll)
+	_build_header()
+	_build_opponent()
+	board_view = BoardView.new()
+	board_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_view.setup(f_count, f_display, Look.grain(Color(0.25, 0.13, 0.05), 0.12, 128, 3))
+	board_view.pit_pressed.connect(_on_pit)
+	board_view.resized.connect(_update_caption)
+	page.add_child(board_view)
+	_build_you()
+	_build_actions()
+	narration_label = Look.label(page, "", f_ui_bold, 20, P.SHELL)
+	narration_label.custom_minimum_size.y = 64
+	_build_coach()
+	fx_layer = _layer()
+	sheet_layer = _layer()
+	sheets = SheetsView.new(self)
+	sheets.sheet_layer = sheet_layer
+
+
+func _layer() -> Control:
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	return c
+
+
+func _build_header() -> void:
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	page.add_child(head)
+	var title := Look.label(head, "Mancala Shore", f_display, 30, P.SHELL)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title.accessibility_name = "Mancala Shore"
+	var menu_btn := btn(head, "Menu", _open_menu, "plain", false, 18)
+	menu_btn.custom_minimum_size = Vector2(96, 52)
+	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+
+func _build_opponent() -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Look.box(P.TIDE_DEEP, 16, P.TIDE_DEEP, 0, P.SHADOW, 6, Vector2(0, 3), Vector4(14, 10, 14, 10)))
+	page.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	panel.add_child(v)
+	opp_title = Look.label(v, "", f_display, 24, P.SHELL)
+	opp_sub = Look.label(v, "", f_ui, 16, P.FOAM)
+
+
+func _build_you() -> void:
+	you_caption = Look.label(page, "Your pits are on the bottom", f_ui, 16, P.FOAM)
+	you_caption.accessibility_name = "Your pits"
+
+
+## Says where your pits are: the right column when the board stands in two columns.
+func _update_caption() -> void:
+	if board_view == null or you_caption == null:
+		return
+	you_caption.text = "Your pits are on the right" if board_view.vertical else "Your pits are on the bottom"
+
+
+func _build_actions() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	page.add_child(row)
+	undo_btn = btn(row, "Undo", _undo, "plain", false, 18)
+	hint_btn = btn(row, "Hint", _hint, "plain", false, 18)
+	new_btn = btn(row, "New game", _new_game_pressed, "plain", false, 18)
+
+
+func _build_coach() -> void:
+	coach_panel = PanelContainer.new()
+	coach_panel.add_theme_stylebox_override("panel", Look.box(P.TIDE_DEEP, 16, P.FOAM, 1, P.SHADOW, 6, Vector2(0, 3), Vector4(14, 12, 14, 12)))
+	page.add_child(coach_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	coach_panel.add_child(v)
+	coach_label = Look.label(v, "", f_ui, 18, P.SHELL)
+	var got := btn(v, "Got it", _got_it, "primary", true, 18)
+	got.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+
+## A dressed button: "primary" is the sun key, "selected" marks a current choice.
+func btn(parent: Node, text: String, cb: Callable, kind: String = "plain", selected: bool = false, px: int = 18) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fill := P.TIDE_DEEP
+	var ink := P.SHELL
+	var edge := P.FOAM
+	if kind == "primary":
+		fill = P.SUN
+		ink = P.BARK
+		edge = P.DRIFTWOOD_EDGE
+	elif selected:
+		fill = P.FOAM
+		ink = P.BARK
+		edge = P.SHELL
+	Look.dress(b, {
+		"normal": Look.key(fill, 14, edge, 3),
+		"hover": Look.key(fill.lightened(0.08), 14, edge, 3),
+		"pressed": Look.key(fill.darkened(0.12), 14, edge, 1),
+		"disabled": Look.box(Color("#2A5A5F"), 14, Color("#3E6E73"), 1),
+		"focus": Look.focus_ring(P.SUN, 14),
+		"ink": ink,
+		"ink_disabled": Color("#B9D3CF"),
+	}, f_ui_bold, px)
+	b.pressed.connect(_on_btn.bind(b, cb))
+	parent.add_child(b)
+	return b
+
+
+func _on_btn(b: Button, cb: Callable) -> void:
+	motion.press(b)
+	cb.call()
+
+
+func render() -> void:
+	if board_view == null:
+		return
+	var open := _open()
+	board_view.set_preview(preview_pit, preview_path)
+	board_view.set_hint(hint_pit)
+	board_view.set_state(shown, 0, open, AI.NAMES[opponent])
+	_update_caption()
+	opp_title.text = AI.NAMES[opponent]
+	opp_sub.text = "%s · You %d–%d · %d draws" % [TEMPERAMENT[opponent], int(wins[opponent]), int(losses[opponent]), int(draws[opponent])]
+	narration_label.text = narration
+	undo_btn.disabled = not (open and not history.is_empty())
+	hint_btn.disabled = not open
+	new_btn.text = "Confirm" if confirm_new else "New game"
+	coach_panel.visible = coach_step < COACH_DONE
+	coach_label.text = P.COACH[coach_step] if coach_step < COACH_DONE else ""
+
+
+func _open() -> bool:
+	return not busy and not finished and turn == 0
+
+
+# ── input ───────────────────────────────────────────────────────────────────
+func _on_pit(p: int) -> void:
+	if not _open() or not R.legal(board, 0).has(p):
+		return
+	motion.press(board_view.pit_button(p))
+	Feedback.play("tap", self)
+	hint_pit = -1
+	confirm_new = false
+	if _landing_preview_on():
+		if preview_pit == p:
+			_commit(p)
+			return
+		preview_pit = p
+		var r: Dictionary = R.sow(board, 0, p)
+		preview_path = r["path"]
+		narration = _landing_text(r)
+		render()
+		return
+	_commit(p)
+
+
+func _landing_text(r: Dictionary) -> String:
+	var last := int(r["last"])
+	if bool(r["extra_turn"]):
+		return "Lands in your store. You go again. Tap again to sow."
+	if int(r["captured"]) > 0:
+		return "Lands in an empty pit and captures %d. Tap again to sow." % int(r["captured"])
+	if last >= 7:
+		return "Lands on %s's side. Tap again to sow." % AI.NAMES[opponent]
+	return "Lands in pit %d. Tap again to sow." % (last + 1)
+
+
+func _commit(p: int) -> void:
+	preview_pit = -1
+	preview_path = []
+	hint_pit = -1
+	history.append({"board": board.duplicate(), "moves": moves})
+	if history.size() > MAX_HISTORY:
+		history.pop_front()
+	var before: Array = board.duplicate()
+	var r: Dictionary = R.sow(board, 0, p)
+	board = r["board"]
+	moves += 1
+	turn = 0 if bool(r["extra_turn"]) else 1
+	_teach(r)
+	narration = _narrate_you(r, p)
+	Feedback.play("chime" if int(r["captured"]) > 0 else "place", self)
+	_play(r, before, 0, p)
+
+
+func _got_it() -> void:
+	coach_step = COACH_DONE
+	persist()
+	render()
+
+
+func _undo() -> void:
+	if not _open() or history.is_empty():
+		return
+	var h: Dictionary = history.pop_back()
+	board = _ints(h["board"])
+	moves = int(h["moves"])
+	turn = 0
+	shown = board.duplicate()
+	preview_pit = -1
+	preview_path = []
+	hint_pit = -1
+	confirm_new = false
+	narration = "Took back your move and %s's reply." % AI.NAMES[opponent]
+	persist()
+	render()
+
+
+func _hint() -> void:
+	if not _open():
+		return
+	confirm_new = false
+	# Hint does not change the board, so repeat presses on one position reuse the search.
+	if board != _hint_board:
+		_hint_board = board.duplicate()
+		_hint_pit = int(AI.choose(board, 0, HINT_LEVEL, null, not _fast())["pit"])
+	hint_pit = _hint_pit
+	preview_pit = -1
+	preview_path = []
+	narration = "%s would sow from pit %d." % [AI.NAMES[HINT_LEVEL], hint_pit + 1]
+	render()
+
+
+func _new_game_pressed() -> void:
+	if busy:
+		return
+	if _in_progress() and not confirm_new:
+		confirm_new = true
+		narration = "Start over? Tap Confirm to end this game without a result."
+		render()
+		return
+	_start_game()
+
+
+func request_new_game() -> void:
+	sheets.close_all()
+	_new_game_pressed()
+
+
+func play_again() -> void:
+	sheets.close_all()
+	_start_game()
+
+
+func _in_progress() -> bool:
+	return moves > 0 and not finished
+
+
+func _start_game() -> void:
+	opponent = next_opponent
+	stones = next_stones
+	ticket += 1
+	if play_tween != null and play_tween.is_valid():
+		play_tween.kill()
+	_fresh_board()
+	busy = false
+	confirm_new = false
+	history.clear()
+	preview_pit = -1
+	preview_path = []
+	hint_pit = -1
+	narration = "Your turn. Tap one of your pits."
+	persist()
+	render()
+
+
+# ── teaching and narration ──────────────────────────────────────────────────
+func _teach(r: Dictionary) -> void:
+	if coach_step == 0:
+		coach_step = 1
+	if bool(r["extra_turn"]) and coach_step < 2:
+		coach_step = 2
+	if int(r["captured"]) > 0:
+		coach_step = COACH_DONE
+
+
+func _narrate_you(r: Dictionary, p: int) -> String:
+	var parts := PackedStringArray()
+	var c := int(r["captured"])
+	if c > 0:
+		parts.append("You captured %d." % c)
+		if c >= SWEEP_CAPTURE:
+			parts.append("The tide turns.")
+	else:
+		parts.append("You sowed from pit %d." % (p + 1))
+	if bool(r["extra_turn"]):
+		parts.append("Again — your last stone reached your store.")
+	else:
+		parts.append("%s's turn." % AI.NAMES[opponent])
+	return " ".join(parts)
+
+
+func _narrate_them(r: Dictionary, p: int) -> String:
+	var parts := PackedStringArray()
+	var name: String = AI.NAMES[opponent]
+	var c := int(r["captured"])
+	if c > 0:
+		parts.append("%s captured %d." % [name, c])
+		if c >= SWEEP_CAPTURE:
+			parts.append("The tide turns.")
+	else:
+		parts.append("%s sowed from pit %d." % [name, p - 6])
+	if bool(r["extra_turn"]):
+		parts.append("%s goes again." % name)
+	else:
+		parts.append("Your turn.")
+	return " ".join(parts)
+
+
+# ── playback and the computer's turn ────────────────────────────────────────
+func _fast() -> bool:
+	return force_fast or DisplayServer.get_name() == "headless" or motion.reduced_motion
+
+
+## Plays one sow stone by stone (or applies it at once when fast), then settles.
+func _play(r: Dictionary, before: Array, side: int, pit: int) -> void:
+	busy = true
+	last_result = r
+	last_side = side
+	if _fast():
+		shown = board.duplicate()
+		_settle()
+		return
+	shown = before.duplicate()
+	var tw := create_tween()
+	play_tween = tw
+	tw.tween_callback(_lift.bind(pit))
+	for p in r["path"]:
+		tw.tween_interval(STEP_S)
+		tw.tween_callback(_drop.bind(int(p)))
+	tw.tween_interval(STEP_S)
+	tw.tween_callback(_settle)
+
+
+func _lift(pit: int) -> void:
+	shown[pit] = 0
+	board_view.set_shown(shown)
+
+
+func _drop(p: int) -> void:
+	shown[p] = int(shown[p]) + 1
+	var btn_p := board_view.pit_button(p)
+	if btn_p != null:
+		motion.pop(btn_p)
+	board_view.set_shown(shown)
+
+
+func _settle() -> void:
+	shown = board.duplicate()
+	busy = false
+	_signal_result()
+	_advance()
+
+
+## Store moments: a six-stone capture sweeps the captured pits into the store, and an
+## extra turn makes that store glow briefly.
+func _signal_result() -> void:
+	if _fast() or last_result.is_empty():
+		return
+	var store: Control = board_view.store_node(6 if last_side == 0 else 13)
+	if int(last_result["captured"]) >= SWEEP_CAPTURE:
+		motion.sweep([store], P.SUN)
+	elif bool(last_result["extra_turn"]):
+		motion.pulse(store)
+
+
+func _advance() -> void:
+	if R.game_over(board):
+		_finish_game()
+		return
+	persist()
+	render()
+	if turn == 1:
+		_schedule_cpu()
+
+
+func _schedule_cpu() -> void:
+	busy = true
+	ticket += 1
+	if hold_cpu:
+		busy = false
+		return
+	if _fast():
+		_cpu_move(ticket)
+		return
+	get_tree().create_timer(CPU_DELAY_S).timeout.connect(_cpu_move.bind(ticket), CONNECT_ONE_SHOT)
+
+
+func _cpu_move(t: int) -> void:
+	if t != ticket or finished or turn != 1:
+		return
+	var c: Dictionary = AI.choose(board, 1, opponent, rng, not _fast())
+	var pit := int(c["pit"])
+	if pit < 0:
+		return
+	var before: Array = board.duplicate()
+	var r: Dictionary = R.sow(board, 1, pit)
+	board = r["board"]
+	moves += 1
+	turn = 1 if bool(r["extra_turn"]) else 0
+	narration = _narrate_them(r, pit)
+	_play(r, before, 1, pit)
+
+
+func _finish_game() -> void:
+	if finished:
+		return
+	board = R.finish(board)
+	shown = board.duplicate()
+	finished = true
+	turn = 0
+	busy = false
+	hint_pit = -1
+	history.clear()
+	var w := R.winner(board)
+	_record(w)
+	var mine := R.score_of(board, 0)
+	var theirs := R.score_of(board, 1)
+	var name: String = AI.NAMES[opponent]
+	var title := ""
+	var body := ""
+	if w == 0:
+		title = "You won"
+		body = "%d to %d against %s." % [mine, theirs, name]
+		narration = "The board is clear. You won %d to %d." % [mine, theirs]
+		Feedback.play("solve", self)
+		_celebrate()
+	elif w == 1:
+		title = "%s took the shore" % name
+		body = "%s won %d to %d. Play again for a rematch." % [name, theirs, mine]
+		narration = "The board is clear. %s won %d to %d." % [name, theirs, mine]
+	else:
+		title = "A draw"
+		body = "%d each against %s." % [mine, name]
+		narration = "The board is clear. A draw, %d each." % mine
+	persist()
+	render()
+	sheets.open_result(title, body)
+
+
+func _record(w: int) -> void:
+	var o := opponent
+	if w == 0:
+		wins[o] = int(wins[o]) + 1
+		margin[o] = maxi(int(margin[o]), R.score_of(board, 0) - R.score_of(board, 1))
+	elif w == 1:
+		losses[o] = int(losses[o]) + 1
+	else:
+		draws[o] = int(draws[o]) + 1
+
+
+func _celebrate() -> void:
+	if _fast():
+		return
+	var cells: Array = []
+	for p in [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]:
+		cells.append(board_view.pit_button(p))
+	motion.sweep(cells, P.SUN)
+	var center := board_view.get_global_rect().get_center() - get_global_rect().position
+	motion.celebrate(fx_layer, center, [P.SUN, P.FOAM, P.SHELL])
+
+
+# ── sheets and settings ─────────────────────────────────────────────────────
+func _open_menu(animate: bool = true) -> void:
+	sheets.open_menu(animate)
+
+
+func _close_sheets() -> void:
+	sheets.close_all()
+
+
+func set_reduced_motion(on: bool) -> void:
+	reduced_motion = on
+	motion.reduced_motion = on
+	persist()
+
+
+func set_landing_preview(on: bool) -> void:
+	preview_pref = 1 if on else 0
+	preview_pit = -1
+	preview_path = []
+	persist()
+	render()
+
+
+func landing_preview_on() -> bool:
+	return _landing_preview_on()
+
+
+func _landing_preview_on() -> bool:
+	if preview_pref >= 0:
+		return preview_pref == 1
+	return _games_done() == 0
+
+
+func _games_done() -> int:
+	var total := 0
+	for i in 3:
+		total += int(wins[i]) + int(losses[i]) + int(draws[i])
+	return total
+
+
+func choose_opponent(i: int) -> void:
+	next_opponent = i
+	persist()
+	sheets.open_menu(false)
+
+
+func choose_stones(n: int) -> void:
+	next_stones = n
+	persist()
+	sheets.open_menu(false)
+
+
+func replay_tips() -> void:
+	coach_step = 0
+	sheets.close_all()
+	persist()
+	render()
+
+
+func record_line(i: int) -> String:
+	var best := ""
+	if int(margin[i]) > 0:
+		best = ", biggest win by %d" % int(margin[i])
+	return "Your record vs %s: %s%s." % [AI.NAMES[i], _record_summary(i), best]
+
+
+func _record_summary(i: int) -> String:
+	var w := int(wins[i])
+	var l := int(losses[i])
+	var d := int(draws[i])
+	return "%d %s, %d %s, %d %s" % [w, "win" if w == 1 else "wins", l, "loss" if l == 1 else "losses", d, "draw" if d == 1 else "draws"]
+
+
+# ── QA hooks (tools/qa_shot.gd, store capture) ──────────────────────────────
+func qa_reset(seed_value: int) -> void:
+	QA.new(self).reset(seed_value)
+
+
+func qa_play_moves(n: int) -> void:
+	QA.new(self).play_moves(n)
+
+
+## Screenshot states for capture tools (no effect on play).
+func qa_mode(mode: String) -> void:
+	QA.new(self).mode(mode)

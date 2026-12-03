@@ -65,7 +65,7 @@ GF-063,spatial,laser mirror puzzle,Beam reflection,Original hand-authored beam c
 GF-064,spatial,pipe connect puzzle,Connection routing,Fast and accessible rotate/tap mechanics,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-065,spatial,polyomino packing,Tile fitting,Verifiable level generator and rotation preview,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-066,spatial,pentomino puzzle,Pentomino tiling,Small number of elegant difficulty tiers,medium,explore,hypothesis_only,,,,,,,,unvalidated
-GF-067,spatial,tangram puzzle,Silhouette geometry,"Distinctive original shape art, no cloned levels",medium,explore,hypothesis_only,,,,,,,,unvalidated
+GF-067,spatial,tangram puzzle,Silhouette geometry,"Distinctive original shape art, no cloned levels",medium,explore,store_listing_observed,ZEN Block (last update 2023-12),https://apps.apple.com/us/app/id1393910125,2026-12-03,,,,,prototype
 GF-068,spatial,sliding block puzzle,Block sliding,Reachability-checked levels and undo,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-069,spatial,rush hour traffic puzzle,Vehicle sliding,Original visual language and verified minimal moves,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-070,spatial,sokoban puzzle,Push boxes,No-deadlock restart and shortest-path hints,medium,explore,hypothesis_only,,,,,,,,unvalidated
@@ -74,7 +74,7 @@ GF-072,spatial,large piece jigsaw,Image assembly,Large irregular pieces and one-
 GF-073,spatial,spot the difference no timer,Visual comparison,"Original pairs, no pressure, adaptive zoom",medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-074,spatial,hidden objects no timer,Object finding,Original illustrated scenes with strong accessibility,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-075,spatial,rotate rings puzzle,Ring rotation,Short sessions with robust gesture handling,medium,explore,hypothesis_only,,,,,,,,unvalidated
-GF-076,education,math crossword,Crossnumber deduction,Number puzzles with worked rationale,medium,explore,hypothesis_only,,,,,,,,unvalidated
+GF-076,education,math crossword,Crossnumber deduction,Number puzzles with worked rationale,medium,explore,store_listing_observed,Math Puzzle Games - Crossmath (Guru Smart),,2026-12-03,,,,,prototype
 GF-077,education,multiplication crossword,Arithmetic crossing,Age-appropriate multiplication mastery,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-078,education,fraction puzzle game,Fraction reasoning,Visual equivalence learning without speed pressure,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-079,education,number pyramid puzzle,Number sum pyramids,Transparent scaffolded arithmetic hints,medium,explore,hypothesis_only,,,,,,,,unvalidated
@@ -109,3 +109,6 @@ GF-107,spatial,circular merge puzzle,Polar wrap-around merge,Ring orbits with no
 GF-108,logic,one way traffic merge puzzle,Axis-locked sliding merge,Each tile moves on one axis; a roundabout cell flips axis,medium,explore,hypothesis_only,,,,,,,,prototype
 GF-109,spatial,merge puzzle with decay,Countdown-decay sliding merge,Turn-based decay with focus auras; gentle pace option,medium,explore,hypothesis_only,,,,,,,,prototype
 GF-110,spatial,garden merge puzzle weather,Season-modified sliding merge,Forecast seasons change merge rules every 15 moves,medium,explore,hypothesis_only,,,,,,,,prototype
+GF-111,board,checkers,American checkers vs. three AI neighbours,"Ad-free, readable board; explains forced jumps; leader stale since 2023-10",medium,screen_first,store_listing_observed,Checkers (Vintolo),,2026-12-03,,,,,prototype
+GF-112,dice,yatzy dice game,"Five-dice score card, Classic and Nordic scoring",Ad-free calm score card with live previews; leaders draw 23-29% ad complaints,low_to_medium,screen_first,store_listing_observed,Yazy yatzy dice game (FIOGONIA),,2026-12-03,,,,,prototype
+GF-113,board,mancala,Kalah sowing vs. three AI neighbours,Landing preview before committing; thin field (leader 37K ratings),low_to_medium,screen_first,store_listing_observed,Mancala. (Sergey Skosyrev),,2026-12-03,,,,,prototype

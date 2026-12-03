@@ -1,0 +1,30 @@
+name: Twin Target playtest
+on:
+  pull_request:
+    paths: ['games/twin-target/**', '.github/workflows/twin-target-playtest.yml']
+  push:
+    branches: [main, 'feat/twin-target-playtest']
+    paths: ['games/twin-target/**', '.github/workflows/twin-target-playtest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 games/twin-target/tests/check_content.py
+      - name: Install pinned Godot
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp
+          sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+      - name: Import and test
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
+          godot --headless --path games/twin-target --editor --import --quit
+          godot --headless --path games/twin-target --script res://tests/test_rules.gd
+          godot --headless --path games/twin-target --script res://tests/test_scene.gd

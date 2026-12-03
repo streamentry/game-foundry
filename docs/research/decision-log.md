@@ -1628,3 +1628,13 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Risk:** the eight evergreen titles were rejected on 2026-12-02 under guideline 2.1 Information Needed, asking for the physical-device recording these notes also omit. The mindful ten may get the same request.
 - **Not evidence of:** demand, age fit, installs or retention.
 - **Stop / next:** on rejection, fix the cited issue before resubmitting. Create the remaining Play apps as the weekly limit allows.
+
+## 2026-12-03 — Five new titles built from a U.S. desk screen
+
+**Decision:** At the founder's request ("choose top 5 ideas/keywords and create new 5 games which have most potential and easiest to win and publish"), five titles were picked from a 30-query U.S. App Store desk screen ([method and evidence](five-new-titles-desk-screen-2026-12-03.md)) and built as Godot 4.7.2 engineering builds: **Checkers Porch** (checkers), **Ledger: Math Crossword** (math crossword), **Yatzy Veranda** (yatzy dice game), **Tangram Atelier** (tangram) and **Mancala Shore** (mancala). The ranking means *least defended by stale or ad-heavy leaders*, not *most demand*.
+
+- **Built:** pure rules plus AI or generators with tests, original palette and type pairing per game ([DESIGN.md files](../../games/)), vendored Parlor kit, English store masters, generated icons and five framed screenshots each from the real build. Tangram figures are hand-drawn silhouettes solved by exact cover (`games/tangram-atelier/art/figure_tool.py`); 36 figures, reviewed in a gallery capture for recognizability and duplicates.
+- **Verified (2026-12-03):** `tools/run_game_tests.sh` 6/6 for each title (rules, scene, contrast, 16 px text, safe area, 3,000-tap UI sweep); Parlor kit `--check` clean; captures reviewed at 414×896.
+- **Not done:** store translations, Codex `image_gen` icon concepts and feature graphics, App Store Connect and Play records, physical-device play, observed sessions with adults 40+, Apple 4.3 distinctness review (all 33 build-3 submissions were rejected under 4.3 on 2026-11-29), owner approval of listings.
+- **Gate:** no title is submitted without the founder's explicit authorization for that build. Stop rule per title: if the device top-10 capture of its keyword shows apps the build cannot visibly beat, or 5 target players do not prefer it to the leader they already use, do not submit it.
+- **Not evidence of:** demand, age fit, installs, retention or store approval.
