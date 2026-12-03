@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "dice",
+  "clips": {
+    "tap": "interface/select_002",
+    "place": "casino/die-throw-2",
+    "error": "interface/error_006",
+    "chime": "casino/chip-lay-3",
+    "solve": [
+      "interface/confirmation_004",
+      "casino/dice-throw-3"
+    ],
+    "page": "casino/dice-shake-2"
+  }
+}

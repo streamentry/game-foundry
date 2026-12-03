@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "wood",
+  "clips": {
+    "tap": "interface/back_004",
+    "place": "interface/drop_002",
+    "error": "interface/error_008",
+    "chime": "interface/maximize_009",
+    "solve": [
+      "interface/confirmation_004",
+      "interface/drop_004"
+    ],
+    "page": "interface/switch_007"
+  }
+}

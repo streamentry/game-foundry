@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "studio",
+  "clips": {
+    "tap": "interface/select_002",
+    "place": "interface/select_005",
+    "error": "interface/error_006",
+    "chime": "interface/maximize_002",
+    "solve": [
+      "interface/confirmation_002",
+      "interface/glass_005"
+    ],
+    "page": "interface/switch_005"
+  }
+}

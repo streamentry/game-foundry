@@ -53,7 +53,7 @@ Match history ("Last 5 matches"), personal bests (highest single turn, quickest 
 Reduced motion: values update instantly, no tumble.
 
 ## Audio direction
-Marimba-on-wood set (generated, `tools/store_catalog/sfx.py`): soft, woody, never slot-machine bells. No looping music. Silent switch respected.
+Dice-table set (CC0 clips from Kenney's sound library (kenney.nl), filtered and levelled by `tools/store_catalog/sfx.py`; exact clips in `assets/sfx/sources.json`): soft, woody, never slot-machine bells. No looping music. Silent switch respected.
 
 ## Accessibility
 Pips + text names on every die; held state = raised + brass ring + "set aside" in its accessibility name. Score combos explained in words. 60 px primary keys. Bank/Roll never adjacent to a destructive action; New match asks to confirm.

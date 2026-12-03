@@ -6,8 +6,8 @@ extends RefCounted
 ##   tap    press of a cell or button      place  a mark or piece is set
 ##   error  a rule is broken               chime  a row, region or word completes
 ##   solve  the board is solved            page   moving to another level
-## Sounds are the game's own original files in res://assets/sfx/ (made by
-## tools/store_catalog/sfx.py). Haptics use Input.vibrate_handheld, which is a
+## Sounds are CC0 Kenney clips levelled into res://assets/sfx/ (built by
+## tools/store_catalog/sfx.py; credits in assets/sfx/CREDITS.txt). Haptics use Input.vibrate_handheld, which is a
 ## no-op on desktop. Players can turn Sound and Vibration off separately; the
 ## choice is saved in user://feedback.json. On iOS the default audio session
 ## respects the ring/silent switch.
