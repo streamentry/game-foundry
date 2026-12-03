@@ -1605,9 +1605,17 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Not established:** Google approval, public availability, physical-device behaviour on Android, any player in any language.
 - **2026-12-02 · Hitori Grove 1.0.2 (Android version code 9) sent to Google Play review** with the run-20261202-2238 improvements, through `tools/store_catalog/play_publish.py --status completed`. iOS 1.0.0 (build 4) has been `WAITING_FOR_REVIEW` since 2026-11-29 and was left alone so its place in the queue is kept; the iOS upgrade follows its review. Not evidence of demand, age fit or retention.
 
+## 2026-12-02 — Founder authorized public release of the eight new evergreen titles
+
+**Decision:** The founder asked to publish all eight (Daily Fill-In, Farkle Table, Daily Logic Mystery, Cribbage Table, Codeword Press, Hanafuda Garden, Acrostic Notes, Pinochle Parlor) on both stores. This replaces the earlier "release only by owner decision, one title at a time" rule for these eight.
+
+- **Apple (read back 2026-12-02):** all eight 1.0.1 still `WAITING_FOR_REVIEW`; release type changed from MANUAL to `AFTER_APPROVAL`, so each goes live automatically when approved. A rejection still needs a fix and resubmission.
+- **Google Play (read back 2026-12-02):** all eight show submission status "Published" in Production and each public listing returns HTTP 200.
+- **Not evidence of:** demand, age fit, installs or retention. Measure the 1K non-branded installs / predeclared Day-7 gate per title from here.
+
 ## 2026-12-02 — Store backlog: mindful ten on both stores, Play backlog for the puzzle apps
 
-**Decision (founder, 2026-12-02):** list the ten mindful-mechanics games (Dust & Gold, The Second Arrow, Pneuma, Note & Dissolve, Empty Boat, The Gateless Gate, Ripples, Stillness Detective, Slowstep, The Difficult Guest) on the App Store and Google Play, and create the puzzle apps that are still missing on Google Play. The merge-grid set stays at its three live titles because of the Apple 4.3 risk. Unlike the eight evergreen titles above, these 29 apps **release on approval**: Apple AFTER_APPROVAL, and Play managed publishing off.
+**Decision (founder, 2026-12-02):** list the ten mindful-mechanics games (Dust & Gold, The Second Arrow, Pneuma, Note & Dissolve, Empty Boat, The Gateless Gate, Ripples, Stillness Detective, Slowstep, The Difficult Guest) on the App Store and Google Play, and create the puzzle apps that are still missing on Google Play. The merge-grid set stays at its three live titles because of the Apple 4.3 risk. Like the eight evergreen titles above, these 29 apps **release on approval**: Apple AFTER_APPROVAL, and Play managed publishing off.
 
 - **Declarations:** the owner confirmed the same answers for these 29 apps only.
   - Apple: 4+, no third-party content, "Data Not Collected", free, 176 territories.
