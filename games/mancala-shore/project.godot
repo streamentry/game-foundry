@@ -3,7 +3,7 @@ config_version=5
 [application]
 boot_splash/bg_color=Color(0.1137, 0.3608, 0.3882, 1)
 boot_splash/show_image=false
-config/version="1.0.0"
+config/version="1.0.1"
 config/icon="res://icon.png"
 config/name="Mancala Shore"
 run/main_scene="res://scenes/main.tscn"

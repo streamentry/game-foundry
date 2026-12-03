@@ -1641,6 +1641,21 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Gate:** no title is submitted without the founder's explicit authorization for that build. Stop rule per title: if the device top-10 capture of its keyword shows apps the build cannot visibly beat, or 5 target players do not prefer it to the leader they already use, do not submit it.
 - **Not evidence of:** demand, age fit, installs, retention or store approval.
 
+## 2026-12-03 — Five new titles submitted to App Review; Play blocked
+
+**Decision:** The founder authorized submitting Checkers Porch, Ledger: Math Crossword, Yatzy Veranda, Tangram Atelier and Mancala Shore to both stores, with automatic release after approval. They also authorized reusing the evergreen-eight declarations and ticking Play's policy and U.S. export boxes for these five apps only.
+
+- **Apple (read back 2026-12-03):** all five are at 1.0.1 (8), WAITING_FOR_REVIEW, release type AFTER_APPROVAL.
+  - Apple IDs: Checkers Porch 6842455421, Ledger 6842456006, Yatzy 6842456089, Tangram 6842456618, Mancala 6842456921.
+  - "Tangram Atelier" was taken, so the record is named **Tangram Atelier: Shape Puzzle**.
+  - Set by API: listing text, screenshots, rights (no third-party content), categories, 4+ age rating, free in 176 territories, review contact and per-game review notes.
+  - App Privacy ("Data Not Collected") was published in the browser, because there is no API for it.
+- **Support site:** support pages and the privacy page are deployed at `streamentry-puzzles…workers.dev/<slug>/` and `/privacy/`. They replace the placeholder URLs in the store masters.
+- **Play:** blocked. The console's weekly new-app limit was already reached, so no app was created. Once it resets: create the apps, run `play_listing.py`, `play_bundle.py` and the content declarations, then send for review.
+- **Risk:** the evergreen eight were rejected under 2.1 Information Needed, which asks for a physical-device recording. These notes answer the other items and offer a recording on request, so the same request is likely. Recording one needs the owner's iPhone.
+- **Not done:** store translations (English only), feature graphics, physical-device play, sessions with adults 40+.
+- **Not evidence of:** demand, age fit, installs, retention or approval.
+
 - **2026-12-03 · Tile Relay** — bounded Shisen-Sho numbered tile proof of play; [evidence and stop gates](tile-relay-opportunity-2026-12-03.md). Public listing evidence only, no verified ASO or age fit; no change to production priorities.
 
 ## 2026-12-03 — Stickwright square matchstick experiment
