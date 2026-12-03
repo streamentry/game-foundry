@@ -5,7 +5,16 @@ static func load_puzzles() -> Array:
 	if not data is Dictionary or data.get("schema") != 1:
 		return []
 	var items = data.get("puzzles", [])
-	return items if items is Array else []
+	if not items is Array:
+		return []
+	# JSON numbers may decode as floats; normalize before membership checks.
+	for p in items:
+		for i in range(p.values.size()):
+			p.values[i] = int(p.values[i])
+		for pair in p.solution:
+			pair[0] = int(pair[0])
+			pair[1] = int(pair[1])
+	return items
 
 static func adjacent(a: int, b: int, p: Dictionary) -> bool:
 	var w := int(p.w)
