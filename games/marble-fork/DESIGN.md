@@ -1,0 +1,3 @@
+# Design — two paths, one quiet board
+
+A dark teal ink (#263b3d) on parchment (#eae3d4), brass selection (#d8b16a), sage legal landing (#b5d0be), light holes (#fcf7eb). A/B are literal letters, occupied/empty use distinct solid and hollow symbols; no color-only instructions. Large 57px board rows, 48px controls, vertical scrolling, no timed input. The signature moment is finding both endings from the same board. Use system type in this slice; production type pairing, reduced-motion transitions, haptics, safe-area and large text QA are pending. No reward currency or streak pressure. Screen story: one board, finish A, reset, finish B, send the challenge.
