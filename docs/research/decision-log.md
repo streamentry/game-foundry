@@ -1642,3 +1642,5 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Not evidence of:** demand, age fit, installs, retention or store approval.
 
 - **2026-12-03 · Tile Relay** — bounded Shisen-Sho numbered tile proof of play; [evidence and stop gates](tile-relay-opportunity-2026-12-03.md). Public listing evidence only, no verified ASO or age fit; no change to production priorities.
+
+- **2026-12-03 · Box Forecast improve run:** two-step hint, round ledger, practice-board resume, BOX CLOSED plaque with Reduce motion, puzzle names and design evidence; all headless tests pass. Research playtest only: no store record created (demand stop gate unmet, 24 of 60 boards). [Run log](../game-improve-runs/20261203-1956-box-forecast.md).
