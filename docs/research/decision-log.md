@@ -1643,4 +1643,7 @@ At the founder's direction ("pull latest and publish into play store"), after th
 
 - **2026-12-03 · Tile Relay** — bounded Shisen-Sho numbered tile proof of play; [evidence and stop gates](tile-relay-opportunity-2026-12-03.md). Public listing evidence only, no verified ASO or age fit; no change to production priorities.
 
+## 2026-12-03 — Stickwright square matchstick experiment
+
+Added a bounded geometry playtest at founder request, not a new production selection. See [opportunity evidence, assumptions and stop gates](stickwright-opportunity-2026-12-03.md). Public listings show category existence; keyword popularity, age fit, player preference and referral conversion remain unknown. 24 distinct boards with one valid move per target in the specified geometry. No store submission; preserve Apple 4.3 and existing priorities. CI and device validation are separate gates.
 - **2026-12-03 · Box Forecast improve run:** two-step hint, round ledger, practice-board resume, BOX CLOSED plaque with Reduce motion, puzzle names and design evidence; all headless tests pass. Research playtest only: no store record created (demand stop gate unmet, 24 of 60 boards). [Run log](../game-improve-runs/20261203-1956-box-forecast.md).
