@@ -39,6 +39,17 @@ static func hint(mask: int, rolls: Array, step: int) -> int:
 			return subset
 	return 0
 
+static func safe_count(mask: int, rolls: Array, step: int) -> Array[int]:
+	var result: Array[int] = [0, 0]
+	if step >= rolls.size():
+		return result
+	var memo := {}
+	for subset in legal(mask, int(rolls[step])):
+		result[1] += 1
+		if count(mask ^ subset, rolls, step + 1, memo) > 0:
+			result[0] += 1
+	return result
+
 static func load_puzzles() -> Array:
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://content/puzzles.json"))
 	if not data is Dictionary or int(data.get("schema", 0)) != 1:
