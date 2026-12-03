@@ -17,7 +17,7 @@ FIELDS = [
     "popularity_country", "popularity_month", "popularity_source_url",
     "research_status",
 ]
-FAMILIES = {"logic", "word", "spatial", "education", "audience"}
+FAMILIES = {"logic", "word", "spatial", "education", "audience", "board", "dice"}
 STATUSES = {"unvalidated", "measured", "interviewing", "prototype", "reject", "park", "ship"}
 EVIDENCE = {"store_listing_observed", "hypothesis_only"}
 QUEUES = {"screen_first", "explore"}
