@@ -13,9 +13,9 @@ static func edge_at(row: int, col: int) -> int:
 	if row < 0 or row > 6 or col < 0 or col > 6:
 		return -1
 	if row % 2 == 0 and col % 2 == 1:
-		return (row / 2) * 3 + (col / 2)
+		return (row >> 1) * 3 + (col >> 1)
 	if row % 2 == 1 and col % 2 == 0:
-		return 12 + (row / 2) * 4 + (col / 2)
+		return 12 + (row >> 1) * 4 + (col >> 1)
 	return -1
 
 static func count_squares(mask: int) -> int:

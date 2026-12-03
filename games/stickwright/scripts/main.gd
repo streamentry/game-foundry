@@ -18,7 +18,7 @@ var solved := false
 var large := false
 var completed: Dictionary = {}
 var save_error := false
-var board: Control
+var board: Board
 var heading: Label
 var caption: Label
 var status: Label
