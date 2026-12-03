@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "puzzles": [
+    {
+      "id": 1,
+      "clue": "MIND\nMATTER",
+      "answer": "Mind over matter",
+      "options": [
+        "Mind over matter",
+        "A matter of time",
+        "Peace of mind"
+      ],
+      "hint": "Look at which word sits above the other.",
+      "explanation": "MIND is literally over MATTER."
+    },
+    {
+      "id": 2,
+      "clue": "HEAD\nHEELS",
+      "answer": "Head over heels",
+      "options": [
+        "Head over heels",
+        "Keep your head",
+        "On your toes"
+      ],
+      "hint": "The top word is above the bottom word.",
+      "explanation": "HEAD is over HEELS."
+    },
+    {
+      "id": 3,
+      "clue": "ME\nWORLD",
+      "answer": "On top of the world",
+      "options": [
+        "On top of the world",
+        "Around the world",
+        "Down to earth"
+      ],
+      "hint": "Where is ME in relation to WORLD?",
+      "explanation": "ME sits on top of WORLD."
+    },
+    {
+      "id": 4,
+      "clue": "──────────\nREAD\n──────────",
+      "answer": "Read between the lines",
+      "options": [
+        "Read between the lines",
+        "Read the fine print",
+        "Cross the line"
+      ],
+      "hint": "Notice the two horizontal marks.",
+      "explanation": "READ is between two lines."
+    },
+    {
+      "id": 5,
+      "clue": "1 2 SAFETY 3 4",
+      "answer": "Safety in numbers",
+      "options": [
+        "Safety in numbers",
+        "Strength in unity",
+        "Count on me"
+      ],
+      "hint": "The word is surrounded by digits.",
+      "explanation": "SAFETY is inside a group of numbers."
+    },
+    {
+      "id": 6,
+      "clue": "DECI    SION",
+      "answer": "Split decision",
+      "options": [
+        "Split decision",
+        "Final decision",
+        "Make up your mind"
+      ],
+      "hint": "Notice the gap inside a single word.",
+      "explanation": "The word DECISION has been split in two."
+    },
+    {
+      "id": 7,
+      "clue": "MAN\nBOARD",
+      "answer": "Man overboard",
+      "options": [
+        "Man overboard",
+        "Board meeting",
+        "All aboard"
+      ],
+      "hint": "The two words are vertically arranged.",
+      "explanation": "MAN is above BOARD."
+    },
+    {
+      "id": 8,
+      "clue": "FISH    [WATER]",
+      "answer": "Fish out of water",
+      "options": [
+        "Fish out of water",
+        "Big fish",
+        "Plenty of fish"
+      ],
+      "hint": "What is outside the brackets?",
+      "explanation": "FISH is outside the container marked WATER."
+    },
+    {
+      "id": 9,
+      "clue": "THINK    [      ]",
+      "answer": "Think outside the box",
+      "options": [
+        "Think outside the box",
+        "Box of tricks",
+        "Think twice"
+      ],
+      "hint": "The brackets represent a box.",
+      "explanation": "THINK is outside the box."
+    },
+    {
+      "id": 10,
+      "clue": "ONCE\nTIME",
+      "answer": "Once upon a time",
+      "options": [
+        "Once upon a time",
+        "Time after time",
+        "In the nick of time"
+      ],
+      "hint": "ONCE rests above TIME.",
+      "explanation": "ONCE is upon TIME."
+    },
+    {
+      "id": 11,
+      "clue": "TI  JUST  ME",
+      "answer": "Just in time",
+      "options": [
+        "Just in time",
+        "Time flies",
+        "Just a minute"
+      ],
+      "hint": "Join the outer fragments into one word.",
+      "explanation": "JUST is inside the letters of TIME."
+    },
+    {
+      "id": 12,
+      "clue": "FEET\nGROUND",
+      "answer": "Feet on the ground",
+      "options": [
+        "Feet on the ground",
+        "Get cold feet",
+        "Break new ground"
+      ],
+      "hint": "Read the top word's position.",
+      "explanation": "FEET rest on GROUND."
+    },
+    {
+      "id": 13,
+      "clue": "CAT    [BAG]",
+      "answer": "Let the cat out of the bag",
+      "options": [
+        "Let the cat out of the bag",
+        "A cat nap",
+        "Cat got your tongue"
+      ],
+      "hint": "Look at what has left its container.",
+      "explanation": "CAT is outside the bag."
+    },
+    {
+      "id": 14,
+      "clue": "STEP  STEP  STEP",
+      "answer": "Step by step",
+      "options": [
+        "Step by step",
+        "One step ahead",
+        "A step backwards"
+      ],
+      "hint": "The same word appears side by side.",
+      "explanation": "Each STEP is placed by the next STEP."
+    },
+    {
+      "id": 15,
+      "clue": "OVER  OVER",
+      "answer": "Over and over",
+      "options": [
+        "Over and over",
+        "Over the moon",
+        "Start over"
+      ],
+      "hint": "Notice the repeated word.",
+      "explanation": "OVER appears again: over and over."
+    },
+    {
+      "id": 16,
+      "clue": "CALM  →  STORM",
+      "answer": "Calm before the storm",
+      "options": [
+        "Calm before the storm",
+        "Weather the storm",
+        "After the storm"
+      ],
+      "hint": "Follow the arrow from left to right.",
+      "explanation": "CALM comes before STORM."
+    },
+    {
+      "id": 17,
+      "clue": "TUNNEL  →  LIGHT",
+      "answer": "Light at the end of the tunnel",
+      "options": [
+        "Light at the end of the tunnel",
+        "Travel light",
+        "See the light"
+      ],
+      "hint": "The arrow leads to the last word.",
+      "explanation": "LIGHT is at the end of TUNNEL."
+    },
+    {
+      "id": 18,
+      "clue": "I     CE",
+      "answer": "Break the ice",
+      "options": [
+        "Break the ice",
+        "Thin ice",
+        "Cold shoulder"
+      ],
+      "hint": "The gap breaks a word apart.",
+      "explanation": "ICE is broken into two pieces."
+    }
+  ]
+}
