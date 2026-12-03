@@ -1,0 +1,64 @@
+# Ledger: Math Crossword — design system
+
+Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Ledger: Math Crossword**; Godot project name "Ledger Math Crossword"; bundle `com.streamentry.ledgermath`.
+
+## Why this game exists
+Desk screen 2026-12-03: "math crossword" has a large, active field (leader 262,744 ratings; four entrants since 2025), and roughly a third of recent reviews of the leaders complain about ads. Hypothesis: an ad-free, calm, generous-size math crossword with fair difficulty. A crowded field, so the gap is execution, not absence.
+
+## Fantasy & context
+Balancing an old ledger at a desk lamp: cream ruled paper, green ledger lines, navy ink, a rubber "BALANCED" stamp when a page adds up.
+
+## Rules (implement exactly)
+- Grid of size `n` (5 or 7). Number cells sit where row and column are both even. On every even row an equation runs left→right; on every even column one runs top→bottom. In each, the numbers at positions 0, 2, … , n-3 are operands, odd positions before `n-2` are operators, position `n-2` is `=`, position `n-1` is the result. Cells where row and column are both odd are blank (shaded, not interactive).
+- n=5: `a ○ b = c` (3 across, 3 down, 9 numbers). n=7: `a ○ b ○ c = d` (4 across, 4 down, 16 numbers).
+- Operators `+ − × ÷`, evaluated with **standard order of operations** (× and ÷ before + and −, then left to right). Every intermediate and final value is a positive integer ≤ the difficulty's max; every ÷ is exact.
+- The bottom-right number is the result of both the last row and the last column; the generator must make them agree.
+- **Difficulties:** Gentle — n=5, `+ −`, values ≤ 20, 4 blanks. Standard — n=5, `+ − ×`, values ≤ 50, 6 blanks. Tough — n=7, all four, values ≤ 99, 10 blanks.
+- Some number cells are blank; the removed numbers form the **tray** (a multiset). The player places tray tiles into blanks. A puzzle is valid only if exactly one assignment of tray tiles to blanks satisfies every equation (solver counts to 2). If not unique, the generator reveals one more given and retries.
+- `rules.gd` API (minimum): `generate(difficulty:int, seed:int) -> Dictionary` (`n, cells, ops, solution, blanks, tray`), `evaluate(operands:Array, ops:Array) -> int` (−1 when invalid), `equations(puzzle) -> Array`, `check(puzzle, placed) -> Dictionary` (`complete`, `solved`, `wrong_equations`), `count_solutions(puzzle, limit)`. Generation for any seed must finish in < 300 ms (Tough) in Godot; give up and reseed deterministically rather than loop forever.
+
+## Puzzle supply
+**Today's page** — one Standard puzzle per local calendar day (seed from the date), plus **Practice** in each difficulty (seed = running counter). Saved progress per puzzle; a finished page goes into the **Ledger book** (count of balanced pages per difficulty). No streaks.
+
+## First 30 seconds
+Opens on today's page at Gentle size for the very first puzzle (first launch only, then Standard). Coach: (1) "Tap an empty square." (2) "Now tap a number from the tray to write it in." (3) "Each row and column must add up. Tap a number you wrote to take it back."
+
+## Core loop & pacing
+Tap blank → it highlights (and its two equations underline) → tap tray tile → written in ink; that tile greys out in the tray (with a strike, not colour only). Tap a written number to return it. When every blank is filled the page checks itself: correct → BALANCED; otherwise each wrong equation shows `≠` in place of `=` plus a dashed underline and the line "2 lines don't balance yet". **Check** shows `≠` on any complete wrong equation early. **Hint** writes one correct number (marked with a small pencil tick; page records "with help"). Undo.
+
+## Visual system
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `PAPER` | `#F4F1E4` | page background, faint ruled lines | NAVY 12.6:1 |
+| `SHEET` | `#FFFDF6` | grid cells | NAVY 14.0:1 |
+| `NAVY` | `#1F2A44` | ink: numbers, primary text | |
+| `LEDGER` | `#2F6B4F` | rules, operators, primary key fill (SHEET text on it 6.2:1) | 5.6:1 on PAPER |
+| `GREY_INK` | `#5A6272` | secondary text, given-number weight contrast | 5.4:1 |
+| `RED_INK` | `#9E2B25` | `≠` marks and "doesn't balance" text (always with symbol) | 6.6:1 |
+| `LAMP` | `#E3D9A8` | selected cell / active equation wash | NAVY 10.0:1 |
+Givens are printed in GREY_INK regular; your numbers in NAVY bold (weight difference, not colour only). Blank odd/odd cells: PAPER with diagonal hatching.
+
+**Type:** IBM Plex Serif (numbers, title, results; Regular/Bold static files) + Figtree (UI, `Look.font` 500/600). Numbers use Plex Serif Bold at ≥26 px in cells.
+
+**Layout (portrait):** header "Ledger" + date + Menu; difficulty chip; the grid centred, cells as large as fit (Tough 7×7 cells ≥44 px at 390 wide, 8 px side margins for the grid); tray as a wrapping grid of tiles ≥52 px; action row Undo · Check · Hint; status line.
+
+## Motion language
+Tile flies from tray into cell (`pop`), returns on removal; equation balanced → its line `sweep`s green-ink underline; wrong → `shake` once; page balanced → **signature moment**: a "BALANCED" rubber stamp thumps on at a slight angle (`celebrate` + solve sound), then summary card "Page balanced · Standard · no help" with **Next page** primary. Reduced motion: instant stamp.
+
+## Accessibility
+Every cell a Button with names like "Row 1 across, first number, empty". Operators read as words. No timer. Tray tiles ≥52 px. Numbers never smaller than 22 px.
+
+## Copy voice
+Quietly bookish: "This page balances." "Two lines don't balance yet." No "Genius!".
+
+## QA modes
+`mid` (Standard page, 3 numbers placed), `win` (balanced stamp + summary), `menu`, `wrong` (page full with one wrong line), `tough` (a 7×7 page).
+
+## Icon
+Cream ledger page corner with green rules, a navy `+` and `=` and a small angled red-ink stamp ring (no letters).
+
+## Not doing
+Never use "Crossmath" (a registered mark) or other app names. No ads, coins, timers, streaks, brain-training claims.
+
+## Open validation
+Demand present but contested; age fit not validated.

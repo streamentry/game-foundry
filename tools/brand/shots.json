@@ -186,5 +186,115 @@
    "win",
    "A quiet art-deco card room"
   ]
+ ],
+ "checkers-porch": [
+  [
+   "launch",
+   "Classic checkers, calm and clear"
+  ],
+  [
+   "mid",
+   "Play June, Walt or Rosa"
+  ],
+  [
+   "jump",
+   "When a jump is open, you are told"
+  ],
+  [
+   "crown",
+   "Reach the far row, earn a crown"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No ads."
+  ]
+ ],
+ "ledger-math": [
+  [
+   "launch",
+   "A crossword made of sums"
+  ],
+  [
+   "mid",
+   "Place each number so every line balances"
+  ],
+  [
+   "win",
+   "Balanced"
+  ],
+  [
+   "tough",
+   "Gentle, Standard or Tough"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No ads."
+  ]
+ ],
+ "yatzy-veranda": [
+  [
+   "launch",
+   "Five dice on a quiet veranda"
+  ],
+  [
+   "mid",
+   "Hold the dice you want to keep"
+  ],
+  [
+   "yatzy",
+   "Five of a kind: 50 points"
+  ],
+  [
+   "nordic",
+   "Classic or Nordic scoring"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No ads."
+  ]
+ ],
+ "tangram-atelier": [
+  [
+   "launch",
+   "Seven pieces, 36 figures"
+  ],
+  [
+   "mid",
+   "Drag a piece. It settles when it fits."
+  ],
+  [
+   "win",
+   "Made without help"
+  ],
+  [
+   "gallery",
+   "Shapes, Things and Creatures"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No ads."
+  ]
+ ],
+ "mancala-shore": [
+  [
+   "launch",
+   "Mancala by the shore"
+  ],
+  [
+   "mid",
+   "Play Ines, Tomas or Odile"
+  ],
+  [
+   "preview",
+   "See where your stones will land"
+  ],
+  [
+   "capture",
+   "Capture across the board"
+  ],
+  [
+   "menu",
+   "Larger text. High contrast. No ads."
+  ]
  ]
 }
