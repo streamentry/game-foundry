@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "cards",
+  "clips": {
+    "tap": "ui/click2",
+    "place": "casino/card-place-1",
+    "error": "interface/error_006",
+    "chime": "interface/confirmation_001",
+    "solve": [
+      "interface/confirmation_004",
+      "casino/chip-lay-3"
+    ],
+    "page": "casino/card-slide-8"
+  }
+}

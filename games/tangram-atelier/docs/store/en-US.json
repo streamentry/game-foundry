@@ -12,35 +12,41 @@
     "description": "Seven washi pieces, one quiet desk. Tangram Atelier gives you 36 figures in three chapters, Shapes, Things and Creatures, each made from the same seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.\n\n• Drag a piece onto the cream card. A piece that fits settles into place with a soft click; a piece that does not fit stays where you left it.\n• Tap a piece to turn it in 45-degree steps. The parallelogram also flips.\n• Hint outlines one empty place. It never fills a piece, and the figure is then marked as made with help.\n• Reset pieces returns every piece to the tray. Previous, Next and the chapter list move between figures.\n• Your place is saved on the device, so you can leave and come back to the same figure.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Figures are original arrangements, and the seven pieces are the same for every figure.",
     "keywords": "tangram,puzzle,shapes,logic,offline,pieces,calm,figures,classic,quiet,brain",
     "release_notes": "First engineering build: 36 figures in three chapters, drag-and-snap pieces, turning and flipping, hints, saved progress and accessibility switches.",
-    "support_url": "pending owner setup",
-    "privacy_policy_url": "pending owner setup"
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tangram-atelier/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Tangram Atelier is an original, offline, single-player tangram puzzle for adults: fit the seven classic pieces into 36 original silhouettes in three chapters. No ads, purchases, score or timers.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first figure is ready; a short guide teaches the controls. Drag a piece onto the card; tap it to turn; it settles when it fits. Hint outlines one place. Progress is saved on the device only.",
+      "material": "not applicable. The rules are traditional public-domain games; all art, figures and puzzles are original to this app."
+    }
   },
   "google_play": {
     "title": "Tangram Atelier",
     "short_description": "Fit seven paper pieces into 36 calm figures. No timer, no score, offline.",
     "full_description": "Seven washi pieces, one quiet desk. Tangram Atelier gives you 36 figures in three chapters, Shapes, Things and Creatures, each made from the same seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.\n\n- Drag a piece onto the cream card. A piece that fits settles into place with a soft click; a piece that does not fit stays where you left it.\n- Tap a piece to turn it in 45-degree steps. The parallelogram also flips.\n- Hint outlines one empty place. It never fills a piece, and the figure is then marked as made with help.\n- Reset pieces returns every piece to the tray. Previous, Next and the chapter list move between figures.\n- Your place is saved on the device, so you can leave and come back to the same figure.\n- Larger text, High contrast, Reduce motion, and Sound and Vibration switches in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Figures are original arrangements, and the seven pieces are the same for every figure.",
-    "support_url": "pending owner setup",
-    "privacy_policy_url": "pending owner setup",
-    "support_email": "pending owner setup"
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tangram-atelier/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.tangramatelier",
     "package_id": "com.streamentry.tangramatelier",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 8,
     "price": "free (proposed; owner to confirm)",
     "territories": "all available (owner to confirm)",
-    "age_rating": "owner to confirm",
-    "privacy_and_data_safety": "Proposed: no data collected (offline, no SDKs) — owner to confirm in console",
+    "age_rating": "4+ (all content descriptors None) / Everyone",
+    "privacy_and_data_safety": "Apple App Privacy published 2026-12-03: Data Not Collected (offline, no SDKs). Play Data safety not yet set (app not created).",
     "category": "Games › Puzzle (proposed; owner to confirm)",
-    "automatic_release": "not requested",
+    "automatic_release": "Apple: AFTER_APPROVAL (founder request 2026-12-03)",
     "audience_fit_40_plus": "unknown",
-    "apple_id": "not created",
-    "play_app_id": "not created",
+    "apple_id": "6842456618",
+    "play_app_id": "not created — Play weekly new-app limit reached 2026-12-03",
     "play_record_note": "No Play Console record created.",
-    "apple_record_note": "No App Store Connect record created.",
-    "apple_listing_note": "Not uploaded. Localizations, screenshots and age rating not started.",
-    "play_listing_note": "Not uploaded. Listing, content rating and Data safety not started."
+    "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Tangram Atelier: Shape Puzzle\" (iOS, en-US, SKU = slug) with the founder's authorization — \"Tangram Atelier\" was taken.",
+    "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
+    "play_listing_note": "Not uploaded. Listing, content rating and Data safety not started.",
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

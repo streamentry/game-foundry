@@ -25,3 +25,7 @@ No backend, ads, money, mass content, submission or new production commitment. A
 ## Engineering scope
 
 28 distinct false starting equations; every legal final equation enumerated independently by 21-bit board difference (one removed and one added segment). There are 48 distinct fixture-specific fixes, 16 multi-answer fixtures. Single digits, fixed operators, no negative results, seven-segment shapes only. Direct taps and named controls, hint, daily and practice, local progress, clipboard. Content repeats every 28 UTC days. No production exports, runtime or device claim until observed checks. Original placeholder SVG. Existing release authorization unchanged.
+
+## Portfolio overlap recheck — 2026-12-03
+
+Main now also contains [Stickwright](../../games/stickwright/README.md), a geometric square-count matchstick game with a unique solution per board. Matchstick Post tests arithmetic and multiple-repair discovery rather than counting shapes. Both compete for substantially the same matchstick search terms. Treat them as one keyword cluster and compare their observed preference and acquisition; consider one combined app rather than two listings unless independent player and storefront evidence justifies separation. No second listing or change to production priorities authorized. The historical demand evidence is shared, not two independent opportunities.

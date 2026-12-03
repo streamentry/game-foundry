@@ -5,12 +5,17 @@
   "status": "draft — not release approved",
   "source_locale": "en-US",
   "apple": {
-    "name": "Dust & Gold",
+    "name": "Dust & Gold: Quiet Garden",
     "subtitle": "Tend a garden that ages",
     "description": "Tend a small garden of tiles. Place Stone, Reed or Pool on an open square, one tile per turn. Every tile ages each turn: it is new, then aging, then turns to grey dust that blocks its square. Each garden has a target and a limited number of placements. Reach the target to open the next garden. Sixty gardens grow from 4 by 4 to 6 by 6, some with holes. Points banked from sweeping unlock palettes. Works offline. No account, no ads, no timers.",
     "keywords": "garden,tile,puzzle,placement,palette,offline,logic,quiet",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/dust-and-gold/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Dust & Gold is a tile-placement puzzle game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first garden is ready with a short coach. Tap a tile type, then an open square, to place it; reach the garden's target within its placements to open the next garden. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Dust & Gold",

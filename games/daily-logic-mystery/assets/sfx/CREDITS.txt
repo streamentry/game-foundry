@@ -1,0 +1,5 @@
+Sounds in this folder are built by tools/store_catalog/sfx.py from Kenney's
+sound packs (Interface Sounds, Casino Audio, UI Audio) by Kenney Vleugels,
+https://kenney.nl, licensed Creative Commons Zero (CC0 1.0, public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+Attribution is not required; it is given as thanks. Clips used: see sources.json.

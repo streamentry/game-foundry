@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "glass",
+  "clips": {
+    "tap": "interface/select_001",
+    "place": "interface/glass_006",
+    "error": "interface/error_008",
+    "chime": "interface/glass_001",
+    "solve": [
+      "interface/confirmation_002",
+      "interface/glass_001"
+    ],
+    "page": "interface/scroll_005"
+  }
+}

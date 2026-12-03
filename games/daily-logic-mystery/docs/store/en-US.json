@@ -13,7 +13,12 @@
     "keywords": "logic grid,deduction,puzzle,zebra puzzle,riddle,brain teaser,clues,detective,offline",
     "release_notes": "First release: 24 original case files, a large deduction grid, strikeable clues and hints that explain rather than solve.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/daily-logic-mystery/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Daily Logic Mystery is a logic-grid puzzle game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first case opens with a short guide. Tap a grid square once to cross it out and again to confirm a match, and tap a clue to strike it off. When every row is confirmed the case closes; the Casebook lists all 24 cases. Progress is saved on the device only.",
+      "material": "not applicable. All cases, clues, text and art are original to this app; the mysteries contain no crime or violence."
+    }
   },
   "google_play": {
     "title": "Daily Logic Mystery",

@@ -2,13 +2,17 @@
 
 ## Research playtest — Matchstick Post (2026-12-03)
 
-[Matchstick Post: Math Puzzle](games/matchstick-post/) — Move one match to correct an equation; find every distinct repair. 28 exhaustively enumerated fixtures, untimed play and unsolved text challenges. [Evidence and stop gates](docs/research/matchstick-post-opportunity-2026-12-03.md). No verified keyword demand or age fit; no production priority change.
+[Matchstick Post: Math Puzzle](games/matchstick-post/) is an arithmetic matchstick proof of play: move one stick and discover every distinct repair across 28 fixtures. [Evidence and stop gates](docs/research/matchstick-post-opportunity-2026-12-03.md). Compare with Stickwright within one ASO cluster; no verified demand, native usability or launch approval.
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
 ## Research playtest — Tile Relay (2026-12-03)
 
 [Tile Relay: Mahjong Connect](games/tile-relay/) is a compact numbered Four Rivers challenge with two-turn routes, 24 solvable boards, solver hints and copyable challenges. [Evidence and gates](docs/research/tile-relay-opportunity-2026-12-03.md). No production or store approval.
+
+## Research playtest — Stickwright (2026-12-03)
+
+[Stickwright: Matchstick Puzzle](games/stickwright/) is a one-move geometric square-count challenge: 24 uniquely solvable boards, daily/practice and copyable ASCII puzzles. [Market research and stop gates](docs/research/stickwright-opportunity-2026-12-03.md). No market validation or release approval.
 
 ## Research playtest — Phraseframe (2026-12-02)
 

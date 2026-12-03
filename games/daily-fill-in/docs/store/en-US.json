@@ -13,7 +13,12 @@
     "keywords": "crossword,fillit,word fit,crisscross,newspaper,word puzzle,large print,offline,pencil",
     "release_notes": "First release: a new paper every day, 70 always-available puzzles, gentle hints and large-type settings.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/daily-fill-in/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Daily Fill-In is a fill-in (word-fit) crossword puzzle game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first warm-up opens with a short guide. Tap a square to choose its row or column, then tap a word from the list to place it. Undo, clear and restart are always on screen; the menu lists today's paper, the warm-ups, classic editions and back issues. Progress is saved on the device only.",
+      "material": "not applicable. All puzzles, word lists, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Daily Fill-In",

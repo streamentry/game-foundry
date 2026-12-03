@@ -122,17 +122,17 @@ Turning **Reduce motion** on makes every call instant: the tile lands on its slo
 
 ## Sound and haptics
 
-- **Voice:** soft piano in G major, original sounds synthesized by `tools/store_catalog/sfx.py` (no samples). Mid-range only (about 250 Hz to 4.5 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
+- **Voice:** studio family, CC0 clips from Kenney's sound library (kenney.nl), filtered and levelled by `tools/store_catalog/sfx.py`; exact clips in `assets/sfx/sources.json`. Mid-range only (high-pass 150 Hz, low-pass 6 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
 - **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
 
 | Event | Sound | Vibration |
 |---|---|---|
-| tap | soft tick | 8 ms, light |
-| place | one warm note | 14 ms |
-| error | two gentle falling notes, never a buzzer | two 22 ms pulses |
-| row / region / word complete | two rising notes | two short pulses |
-| solved | rising major arpeggio with a soft tail | three pulses, the last strongest |
-| next / previous level | quiet airy sweep | none |
+| tap | soft click | 8 ms, light |
+| place | light select tone | 14 ms |
+| error | soft low cue, never a buzzer | two 22 ms pulses |
+| row / region / word complete | rising two-tone | two short pulses |
+| solved | confirmation with a glass ting | three pulses, the last strongest |
+| next / previous level | quiet switch | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 

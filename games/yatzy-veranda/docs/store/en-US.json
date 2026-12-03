@@ -12,35 +12,41 @@
     "description": "Five dice, one score card and a quiet afternoon on the veranda.\n\nRoll the dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear.\n\n• Classic card with 13 boxes, or a Nordic card with 15\n• Play alone, pass the phone to a second player, or play against Maren, a neighbour who takes her turns at a readable pace\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nRules are listed in the in-game How to play section. There's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "dice,five dice,score card,family,offline,board game,classic,casual,puzzle,strategy",
     "release_notes": "Engineering build: solo, two-player and Maren play with Classic and Nordic cards, undo, and saved turns.",
-    "support_url": "owner to set",
-    "privacy_policy_url": "owner to set"
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Yatzy Veranda is an original, offline dice game in the public-domain Yatzy family (Classic 13 boxes or Nordic 15 boxes) for adults who want a calm score sheet that explains every box, solo or against one computer opponent. No ads, purchases, wagering or timers.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a solo game starts; a short guide teaches the controls. Tap Roll, tap dice to hold them, then tap a box on the score sheet. The Menu switches scoring and opponent. Progress is saved on the device only.",
+      "material": "not applicable. The rules are traditional public-domain games; all art, figures and puzzles are original to this app."
+    }
   },
   "google_play": {
     "title": "Yatzy Veranda",
     "short_description": "Roll five dice, fill your card and play at a calm, readable pace.",
     "full_description": "Five dice, one score card and a quiet afternoon on the veranda.\n\nRoll the dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear.\n\n• Classic card with 13 boxes, or a Nordic card with 15\n• Play alone, pass the phone to a second player, or play against Maren, a neighbour who takes her turns at a readable pace\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nRules are listed in the in-game How to play section. There's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "owner to set",
-    "privacy_policy_url": "owner to set",
-    "support_email": "owner to set"
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.yatzyveranda",
     "package_id": "com.streamentry.yatzyveranda",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 8,
     "price": "free",
     "territories": "all available",
-    "age_rating": "owner to confirm",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "age_rating": "4+ (all content descriptors None) / Everyone",
+    "privacy_and_data_safety": "Apple App Privacy published 2026-12-03: Data Not Collected (offline, no SDKs). Play Data safety not yet set (app not created).",
     "category": "Games › Board (primary), Games › Casual (secondary)",
-    "automatic_release": "not requested",
+    "automatic_release": "Apple: AFTER_APPROVAL (founder request 2026-12-03)",
     "audience_fit_40_plus": "unknown",
-    "apple_id": "not created",
-    "play_app_id": "not created",
+    "apple_id": "6842456089",
+    "play_app_id": "not created — Play weekly new-app limit reached 2026-12-03",
     "play_record_note": "No Play Console record. Requires explicit owner authorization.",
-    "apple_record_note": "No App Store Connect record. Requires explicit owner authorization.",
-    "apple_listing_note": "Not submitted. Metadata, age rating, App Privacy, pricing and screenshots not set.",
-    "play_listing_note": "Not submitted. Listing, content rating, Data safety and target audience not set."
+    "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Yatzy Veranda\" (iOS, en-US, SKU = slug) with the founder's authorization.",
+    "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
+    "play_listing_note": "Not submitted. Listing, content rating, Data safety and target audience not set.",
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"
