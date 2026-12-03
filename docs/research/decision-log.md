@@ -1623,3 +1623,5 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Not done:** store translations, Codex `image_gen` icon concepts and feature graphics, App Store Connect and Play records, physical-device play, observed sessions with adults 40+, Apple 4.3 distinctness review (all 33 build-3 submissions were rejected under 4.3 on 2026-11-29), owner approval of listings.
 - **Gate:** no title is submitted without the founder's explicit authorization for that build. Stop rule per title: if the device top-10 capture of its keyword shows apps the build cannot visibly beat, or 5 target players do not prefer it to the leader they already use, do not submit it.
 - **Not evidence of:** demand, age fit, installs, retention or store approval.
+
+- **2026-12-03 · Tile Relay** — bounded Shisen-Sho numbered tile proof of play; [evidence and stop gates](tile-relay-opportunity-2026-12-03.md). Public listing evidence only, no verified ASO or age fit; no change to production priorities.
