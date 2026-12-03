@@ -1,0 +1,5 @@
+# Twin Target design
+
+Feel: a grown-up tabletop arithmetic ritual, not a school exam. Two round target motifs are the distinctive identity. Warm paper #F4F0E6, ink #193B3E, terracotta #A64B26, pale card #FFFAF0. Ink/paper contrast approximately 10:1 (verify captures). Use default Godot font in this slice; production candidate pairing OFL Source Serif 4 / Atkinson Hyperlegible, not bundled yet. 2-column large cards, minimum 54px control height, 17px helper text, adjustable card and feedback text. No color-only selection: arrow, dot, check. Scroll rather than hide controls. No forced timing, streak loss, audio or motion requirement.
+
+First session: two visible targets, a short instruction, three card combinations per target. Signature moment is both checkmarks; future restrained paired-circle animation and optional haptic (not implemented). No claim of brain benefits. Native visual review, large text and accessibility tests required before release. Screenshots must be actual captures. Original geometric placeholder icon.

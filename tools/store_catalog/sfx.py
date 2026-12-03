@@ -131,6 +131,9 @@ THEME: dict[str, str] = {
     "kakuro-compass": "studio", "takuzu-lab": "studio", "word-square-studio": "studio",
     "word-ladder-lane": "studio", "nonogram-canvas": "studio", "number-pyramid": "studio",
     "kropki-pairs": "studio", "skyline-steps": "studio", "sliding-tiles": "studio",
+    # five U.S. desk-screen titles (2026-12-03)
+    "checkers-porch": "wood", "tangram-atelier": "wood", "mancala-shore": "water",
+    "yatzy-veranda": "dice", "ledger-math": "studio",
 }
 
 CREDITS = """Sounds in this folder are built by tools/store_catalog/sfx.py from Kenney's

@@ -10,6 +10,11 @@ on:
       - 'games/cribbage-table/**'
       - 'games/hanafuda-garden/**'
       - 'games/pinochle-parlor/**'
+      - 'games/checkers-porch/**'
+      - 'games/ledger-math/**'
+      - 'games/yatzy-veranda/**'
+      - 'games/tangram-atelier/**'
+      - 'games/mancala-shore/**'
       - 'tools/check_niche_playtest_content.py'
       - 'shared/parlor-kit/**'
       - 'tools/sync_parlor_kit.py'
@@ -26,6 +31,11 @@ on:
       - 'games/cribbage-table/**'
       - 'games/hanafuda-garden/**'
       - 'games/pinochle-parlor/**'
+      - 'games/checkers-porch/**'
+      - 'games/ledger-math/**'
+      - 'games/yatzy-veranda/**'
+      - 'games/tangram-atelier/**'
+      - 'games/mancala-shore/**'
       - 'tools/check_niche_playtest_content.py'
       - 'shared/parlor-kit/**'
       - 'tools/sync_parlor_kit.py'
@@ -44,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/check_niche_playtest_content.py
       - name: Vendored parlor kit matches shared/parlor-kit
-        run: python3 tools/sync_parlor_kit.py --check daily-fill-in farkle-table daily-logic-mystery codeword-press acrostic-notes cribbage-table hanafuda-garden pinochle-parlor
+        run: python3 tools/sync_parlor_kit.py --check daily-fill-in farkle-table daily-logic-mystery codeword-press acrostic-notes cribbage-table hanafuda-garden pinochle-parlor checkers-porch ledger-math yatzy-veranda tangram-atelier mancala-shore
       - name: Store listing translations within store limits
         run: python3 tools/store_catalog/check_i18n.py
   godot:
@@ -52,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [daily-fill-in, farkle-table, daily-logic-mystery, codeword-press, acrostic-notes, cribbage-table, hanafuda-garden, pinochle-parlor]
+        game: [daily-fill-in, farkle-table, daily-logic-mystery, codeword-press, acrostic-notes, cribbage-table, hanafuda-garden, pinochle-parlor, checkers-porch, ledger-math, yatzy-veranda, tangram-atelier, mancala-shore]
     env:
       GODOT_VERSION: "4.7.2"
     steps:

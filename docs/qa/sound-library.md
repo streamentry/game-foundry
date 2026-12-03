@@ -1,6 +1,6 @@
 # Sound library (2026-12-03)
 
-All Godot games with a feedback layer (41 titles) now play sounds built from **Kenney's CC0 sound packs** instead of the earlier sine-partial synthesis. The six event files per game (`tap`, `place`, `error`, `chime`, `solve`, `page` in `games/<slug>/assets/sfx/*.wav`) keep their names, format (mono 44.1 kHz 16-bit WAV) and loudness targets, so no game code changed.
+All Godot games with a feedback layer (46 titles) now play sounds built from **Kenney's CC0 sound packs** instead of the earlier sine-partial synthesis. The six event files per game (`tap`, `place`, `error`, `chime`, `solve`, `page` in `games/<slug>/assets/sfx/*.wav`) keep their names, format (mono 44.1 kHz 16-bit WAV) and loudness targets, so no game code changed.
 
 ## Source and rights
 
@@ -26,12 +26,12 @@ Needs `ffmpeg`/`ffprobe`. Each clip is high-passed at 150 Hz and low-passed at 6
 
 | Family | Games | Character |
 |---|---|---|
-| wood | gardens, groves, camps, walks | soft wooden taps and drops |
+| wood | gardens, groves, camps, walks, Checkers Porch, Tangram Atelier | soft wooden taps and drops |
 | glass | night, stars, lanterns, Logic Mystery | glass ticks and tings |
-| water | harbors, bays, shores, paths | plucks and rollovers |
-| studio | word, number and lab titles | clicks, select tones, glass-topped solve |
+| water | harbors, bays, shores, paths, Mancala Shore | plucks and rollovers |
+| studio | word, number and lab titles, Ledger: Math Crossword | clicks, select tones, glass-topped solve |
 | cards | Cribbage, Pinochle, Hanafuda | real card place/slide/fan and chips |
-| dice | Farkle | dice landing and shaken in the cup |
+| dice | Farkle, Yatzy Veranda | dice landing and shaken in the cup |
 
 Within a family, each game's clip is chosen by a stable hash of its slug, so sibling games do not all sound the same.
 

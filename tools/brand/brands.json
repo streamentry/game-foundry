@@ -180,5 +180,89 @@
    "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
    "weight": 500
   }
+ },
+ "checkers-porch": {
+  "name": "Checkers Porch",
+  "tagline": "Classic checkers, calm and clear",
+  "icon": "",
+  "bg": "#FBF6EC",
+  "bg2": "#F2E6CF",
+  "ink": "#1E1B18",
+  "muted": "#5A4E42",
+  "accent": "#7A2E26",
+  "display": {
+   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/checkers-porch/fonts/Nunito-Variable.ttf"
+  }
+ },
+ "ledger-math": {
+  "name": "Ledger: Math Crossword",
+  "tagline": "A crossword made of sums",
+  "icon": "",
+  "bg": "#FFFDF6",
+  "bg2": "#F4F1E4",
+  "ink": "#1F2A44",
+  "muted": "#5A6272",
+  "accent": "#2F6B4F",
+  "display": {
+   "path": "games/ledger-math/fonts/IBMPlexSerif-Bold.ttf"
+  },
+  "text": {
+   "path": "games/ledger-math/fonts/Figtree-Variable.ttf"
+  }
+ },
+ "yatzy-veranda": {
+  "name": "Yatzy Veranda",
+  "tagline": "Five dice on a quiet veranda",
+  "icon": "",
+  "bg": "#FAF4E8",
+  "bg2": "#F3E1C4",
+  "ink": "#2A2522",
+  "muted": "#6B625B",
+  "accent": "#B4532A",
+  "display": {
+   "path": "games/yatzy-veranda/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/yatzy-veranda/fonts/Nunito-Variable.ttf"
+  }
+ },
+ "tangram-atelier": {
+  "name": "Tangram Atelier",
+  "tagline": "Seven pieces, 36 figures",
+  "icon": "",
+  "bg": "#F3EEE2",
+  "bg2": "#E4DCC8",
+  "ink": "#11132B",
+  "muted": "#3A3E6E",
+  "accent": "#E9B949",
+  "display": {
+   "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
+   "weight": 650
+  },
+  "text": {
+   "path": "games/tangram-atelier/fonts/Manrope-Variable.ttf"
+  }
+ },
+ "mancala-shore": {
+  "name": "Mancala Shore",
+  "tagline": "Mancala by the shore",
+  "icon": "",
+  "bg": "#F6EEDC",
+  "bg2": "#E7D3AE",
+  "ink": "#2B1E14",
+  "muted": "#7D5C3A",
+  "accent": "#1D5C63",
+  "display": {
+   "path": "games/mancala-shore/fonts/Lora-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/mancala-shore/fonts/Manrope-Variable.ttf"
+  }
  }
 }
