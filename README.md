@@ -1,5 +1,9 @@
 # Game Foundry
 
+## Research playtest — Matchstick Post (2026-12-03)
+
+[Matchstick Post: Math Puzzle](games/matchstick-post/) — Move one match to correct an equation; find every distinct repair. 28 exhaustively enumerated fixtures, untimed play and unsolved text challenges. [Evidence and stop gates](docs/research/matchstick-post-opportunity-2026-12-03.md). No verified keyword demand or age fit; no production priority change.
+
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
 ## Research playtest — Tile Relay (2026-12-03)
