@@ -1603,7 +1603,6 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Declarations (founder-authorized 2026-11-30):** privacy policy URL, no ads, no sign-in, no advertising ID, not a government app, no financial or health features, target audience 18+ (optional minor-restriction left off), Data safety no data collected or shared, trader status yes with https://cjs.vn/terms/, content rating questionnaire all No (contact hi@mosselora.com; IARC terms accepted at the founder's instruction; e.g. Australia General, Brazil L). Category Games › Casual.
 - **Release:** 177 countries/regions; release saved with two advisory warnings (no deobfuscation file, no native debug symbols); 99 changes sent from Publishing overview with managed publishing off, so Google publishes on approval. API read-back: production `1.0.1` `completed`, version code 7.
 - **Not established:** Google approval, public availability, physical-device behaviour on Android, any player in any language.
-
 - **2026-12-02 · Hitori Grove 1.0.2 (Android version code 9) sent to Google Play review** with the run-20261202-2238 improvements, through `tools/store_catalog/play_publish.py --status completed`. iOS 1.0.0 (build 4) has been `WAITING_FOR_REVIEW` since 2026-11-29 and was left alone so its place in the queue is kept; the iOS upgrade follows its review. Not evidence of demand, age fit or retention.
 
 ## 2026-12-02 — Founder authorized public release of the eight new evergreen titles
@@ -1613,6 +1612,22 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Apple (read back 2026-12-02):** all eight 1.0.1 still `WAITING_FOR_REVIEW`; release type changed from MANUAL to `AFTER_APPROVAL`, so each goes live automatically when approved. A rejection still needs a fix and resubmission.
 - **Google Play (read back 2026-12-02):** all eight show submission status "Published" in Production and each public listing returns HTTP 200.
 - **Not evidence of:** demand, age fit, installs or retention. Measure the 1K non-branded installs / predeclared Day-7 gate per title from here.
+
+## 2026-12-02 — Store backlog: mindful ten on both stores, Play backlog for the puzzle apps
+
+**Decision (founder, 2026-12-02):** list the ten mindful-mechanics games (Dust & Gold, The Second Arrow, Pneuma, Note & Dissolve, Empty Boat, The Gateless Gate, Ripples, Stillness Detective, Slowstep, The Difficult Guest) on the App Store and Google Play, and create the puzzle apps that are still missing on Google Play. The merge-grid set stays at its three live titles because of the Apple 4.3 risk. Like the eight evergreen titles above, these 29 apps **release on approval**: Apple AFTER_APPROVAL, and Play managed publishing off.
+
+- **Declarations:** the owner confirmed the same answers for these 29 apps only.
+  - Apple: 4+, no third-party content, "Data Not Collected", free, 176 territories.
+  - Play: content rating all No, 18+ audience, Data safety none collected or shared, no ads, no sign-in, no government, financial or health features, trader Yes with https://cjs.vn/terms/, category Puzzle, 178 countries.
+- **Google Play (2026-12-02):** Numberlink Paths and Nurikabe Bay were created, declared and sent for review (1.0.1 (8)). Play's weekly new-app limit stopped further creation after these two. 26 apps remain to create: 17 puzzle titles and the mindful ten.
+- **Mindful ten:** iOS bundle IDs and App Store profiles registered, and signed IPA and AAB 1.0.1 (8) built for all ten.
+  - `provision.py` now strips symbols such as `&` that Apple refuses in portal names.
+  - App Store Connect records are created in the web console, which needs the owner's sign-in.
+- **App Store (2026-12-03):** all ten records created in the console after the owner signed in. "Dust & Gold" and "The Gateless Gate" were already taken, so the records are **Dust & Gold: Quiet Garden** and **Gateless Gate: Koan Rooms** (Play titles unchanged). Through the API: build 1.0.1 (8) uploaded and attached; listing, Games category, age rating all None (4+; public listing text makes no wellness claims), free, 176 territories, review contact; review notes answering guideline 2.1 items 2–6 with per-game `review_items` (no device recording, which is offered on request, as for the 2026-11-29 batch). App Privacy "Data Not Collected" published in the console. One play-state screenshot per game, rendered from the real scene through each game's `capture_play_state()`; the store's generic capture showed only "How to play" cards for most of these games. English listing only; no translations yet. Read back: all ten `WAITING_FOR_REVIEW`, `AFTER_APPROVAL`, build 8.
+- **Risk:** the eight evergreen titles were rejected on 2026-12-02 under guideline 2.1 Information Needed, asking for the physical-device recording these notes also omit. The mindful ten may get the same request.
+- **Not evidence of:** demand, age fit, installs or retention.
+- **Stop / next:** on rejection, fix the cited issue before resubmitting. Create the remaining Play apps as the weekly limit allows.
 
 ## 2026-12-03 — Five new titles built from a U.S. desk screen
 

@@ -11,7 +11,12 @@
     "description": "A late-night tea stall. Guests come one at a time, and each visit is a short conversation. Choose one of two replies at each beat, pour tea when you want a quiet moment, and see who opens up. Three nights, fifteen original guests, and regulars who remember how the last visit ended. Offline, no account, no ads, no tracking. Free to play.",
     "keywords": "tea,conversation,dialogue,stall,night,guests,choices,story,offline,short story",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/difficult-guest/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "The Difficult Guest is a short conversation (narrative choice) game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first guest arrives. Choose one of two replies at each beat, or Pour tea to pause; each visit ends with a short outcome, and finishing a night opens the next. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "The Difficult Guest",

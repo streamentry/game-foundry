@@ -74,7 +74,7 @@ GF-072,spatial,large piece jigsaw,Image assembly,Large irregular pieces and one-
 GF-073,spatial,spot the difference no timer,Visual comparison,"Original pairs, no pressure, adaptive zoom",medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-074,spatial,hidden objects no timer,Object finding,Original illustrated scenes with strong accessibility,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-075,spatial,rotate rings puzzle,Ring rotation,Short sessions with robust gesture handling,medium,explore,hypothesis_only,,,,,,,,unvalidated
-GF-076,education,math crossword,Crossnumber deduction,Number puzzles with worked rationale,medium,explore,store_listing_observed,Math Puzzle Games - Crossmath (Guru Smart),,2026-12-03,,,,,prototype
+GF-076,education,math crossword,Crossnumber deduction,Number puzzles with worked rationale,medium,explore,store_listing_observed,Math Puzzle Games - Crossmath (Guru Smart),https://apps.apple.com/us/app/math-puzzle-games-crossmath/id1671991909,2026-12-03,,,,,prototype
 GF-077,education,multiplication crossword,Arithmetic crossing,Age-appropriate multiplication mastery,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-078,education,fraction puzzle game,Fraction reasoning,Visual equivalence learning without speed pressure,medium,explore,hypothesis_only,,,,,,,,unvalidated
 GF-079,education,number pyramid puzzle,Number sum pyramids,Transparent scaffolded arithmetic hints,medium,explore,hypothesis_only,,,,,,,,unvalidated
@@ -109,6 +109,6 @@ GF-107,spatial,circular merge puzzle,Polar wrap-around merge,Ring orbits with no
 GF-108,logic,one way traffic merge puzzle,Axis-locked sliding merge,Each tile moves on one axis; a roundabout cell flips axis,medium,explore,hypothesis_only,,,,,,,,prototype
 GF-109,spatial,merge puzzle with decay,Countdown-decay sliding merge,Turn-based decay with focus auras; gentle pace option,medium,explore,hypothesis_only,,,,,,,,prototype
 GF-110,spatial,garden merge puzzle weather,Season-modified sliding merge,Forecast seasons change merge rules every 15 moves,medium,explore,hypothesis_only,,,,,,,,prototype
-GF-111,board,checkers,American checkers vs. three AI neighbours,"Ad-free, readable board; explains forced jumps; leader stale since 2023-10",medium,screen_first,store_listing_observed,Checkers (Vintolo),,2026-12-03,,,,,prototype
-GF-112,dice,yatzy dice game,"Five-dice score card, Classic and Nordic scoring",Ad-free calm score card with live previews; leaders draw 23-29% ad complaints,low_to_medium,screen_first,store_listing_observed,Yazy yatzy dice game (FIOGONIA),,2026-12-03,,,,,prototype
-GF-113,board,mancala,Kalah sowing vs. three AI neighbours,Landing preview before committing; thin field (leader 37K ratings),low_to_medium,screen_first,store_listing_observed,Mancala. (Sergey Skosyrev),,2026-12-03,,,,,prototype
+GF-111,board,checkers,American checkers vs. three AI neighbours,"Ad-free, readable board; explains forced jumps; leader stale since 2023-10",medium,screen_first,store_listing_observed,Checkers (Vintolo),https://apps.apple.com/us/app/checkers/id321026028,2026-12-03,,,,,prototype
+GF-112,dice,yatzy dice game,"Five-dice score card, Classic and Nordic scoring",Ad-free calm score card with live previews; leaders draw 23-29% ad complaints,low_to_medium,screen_first,store_listing_observed,Yazy yatzy dice game (FIOGONIA),https://apps.apple.com/us/app/yazy-yatzy-dice-game/id1182341536,2026-12-03,,,,,prototype
+GF-113,board,mancala,Kalah sowing vs. three AI neighbours,Landing preview before committing; thin field (leader 37K ratings),low_to_medium,screen_first,store_listing_observed,Mancala. (Sergey Skosyrev),https://apps.apple.com/us/app/mancala/id615261740,2026-12-03,,,,,prototype
