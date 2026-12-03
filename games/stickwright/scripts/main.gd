@@ -118,7 +118,7 @@ func build_ui() -> void:
 	apply_text_size()
 
 func key() -> String:
-	return ("daily:%d:" % day if daily else "practice:") + str(puzzles[index]["id"])
+	return ("daily:%d:" % day if daily else "practice:") + str(int(puzzles[index]["id"]))
 
 func load_round(i: int) -> void:
 	if puzzles.is_empty():

@@ -54,7 +54,7 @@ static func daily_index(unix_seconds: int, size: int) -> int:
 
 static func challenge(p: Dictionary) -> String:
 	var mask := int(p["mask"])
-	var lines := PackedStringArray(["Stickwright #"+str(p["id"]), "Move ONE stick to make exactly %d squares." % int(p["target"]), "Count every size. Dots are empty. + are fixed corners.", ""])
+	var lines := PackedStringArray(["Stickwright #"+str(int(p["id"])), "Move ONE stick to make exactly %d squares." % int(p["target"]), "Count every size. Dots are empty. + are fixed corners.", ""])
 	for r in range(7):
 		var line := ""
 		for c in range(7):
