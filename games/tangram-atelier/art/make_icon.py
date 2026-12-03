@@ -105,7 +105,7 @@ def render(side, card, scale=2):
 
 
 def main():
-    render(1024, card=True).save(os.path.join(ROOT, "icon.png"))
+    render(1024, card=True).convert("RGB").save(os.path.join(ROOT, "icon.png"))  # stores reject alpha
     background = Image.new("RGBA", (432, 432), INDIGO)
     background.save(os.path.join(ROOT, "icon_bg.png"))
     render(432, card=False).save(os.path.join(ROOT, "icon_fg.png"))

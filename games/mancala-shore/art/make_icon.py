@@ -115,7 +115,7 @@ def main():
     big = 1024 * SUPERSAMPLE
     full = background(big)
     full.alpha_composite(draw_art(big, 1.0))
-    write("icon.png", finish(full, 1024))
+    write("icon.png", finish(full, 1024).convert("RGB"))  # stores reject alpha
 
     small = 432 * SUPERSAMPLE
     write("icon_bg.png", finish(background(small), 432))
