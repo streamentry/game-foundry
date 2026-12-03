@@ -1613,6 +1613,8 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Google Play (read back 2026-12-02):** all eight show submission status "Published" in Production and each public listing returns HTTP 200.
 - **Not evidence of:** demand, age fit, installs or retention. Measure the 1K non-branded installs / predeclared Day-7 gate per title from here.
 
+- **2026-12-03 · Sounds switched to Kenney's CC0 library:** at the founder's request ("use good sound lib, can be download from free source"), the synthesized six-event sound sets in all 46 Godot titles with a feedback layer (including the five desk-screen titles merged the same day) were replaced by processed clips from Kenney's Interface Sounds, Casino Audio and UI Audio packs (CC0, zips pinned by SHA-256). Card tables get real card and chip sounds; Farkle and Yatzy Veranda get dice. File names, format and loudness targets are unchanged, so no game code changed. Record: `docs/qa/sound-library.md`. Not verified: listening on devices or with adults 40+. Store builds already in review keep their old sounds until the next upload.
+
 ## 2026-12-02 — Store backlog: mindful ten on both stores, Play backlog for the puzzle apps
 
 **Decision (founder, 2026-12-02):** list the ten mindful-mechanics games (Dust & Gold, The Second Arrow, Pneuma, Note & Dissolve, Empty Boat, The Gateless Gate, Ripples, Stillness Detective, Slowstep, The Difficult Guest) on the App Store and Google Play, and create the puzzle apps that are still missing on Google Play. The merge-grid set stays at its three live titles because of the Apple 4.3 risk. Like the eight evergreen titles above, these 29 apps **release on approval**: Apple AFTER_APPROVAL, and Play managed publishing off.
