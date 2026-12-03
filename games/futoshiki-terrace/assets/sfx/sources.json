@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney (kenney.nl)",
+  "family": "water",
+  "clips": {
+    "tap": "ui/rollover4",
+    "place": "interface/pluck_002",
+    "error": "interface/error_006",
+    "chime": "interface/question_001",
+    "solve": [
+      "interface/confirmation_004",
+      "interface/pluck_002"
+    ],
+    "page": "interface/switch_006"
+  }
+}

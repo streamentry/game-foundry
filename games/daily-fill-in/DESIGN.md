@@ -72,7 +72,7 @@ No analytics ship in this build. These are the moments the game itself reacts to
 **Reduce motion** applies every end state instantly; sound and haptics still play (they can be switched off separately).
 
 ## Audio direction
-A generated soft-piano set (`tools/store_catalog/sfx.py`, key F) in the 250 Hz–4.5 kHz range where older ears hear best. No music bed: this is a quiet room. It respects the iOS silent switch.
+A studio set (CC0 clips from Kenney's sound library (kenney.nl), filtered and levelled by `tools/store_catalog/sfx.py`; exact clips in `assets/sfx/sources.json`), filtered to 150 Hz–6 kHz so nothing is shrill. No music bed: this is a quiet room. It respects the iOS silent switch.
 
 ## Accessibility
 - 16 px floor and 48–58 px targets, enforced by the vendored `test_text_size` and `test_ui_sweep` (3,000 random taps at 6 sizes, Larger text on and off).
