@@ -2,6 +2,10 @@
 
 **Research-first, Godot-powered mobile games.** We don't mass-clone winners. We identify search intent that existing games serve poorly, ship distinctive experiences, and let organic market feedback decide what deserves investment.
 
+## Research playtest — Stickwright (2026-12-03)
+
+[Stickwright: Matchstick Puzzle](games/stickwright/) is a one-move geometric square-count challenge: 24 uniquely solvable boards, daily/practice and copyable ASCII puzzles. [Market research and stop gates](docs/research/stickwright-opportunity-2026-12-03.md). No market validation or release approval.
+
 ## Research playtest — Phraseframe (2026-12-02)
 
 [Phraseframe: Rebus Puzzles](games/phraseframe/) turns everyday phrases into word pictures with optional choices, free hints and a copyable, unsolved chat challenge. 18 editorial fixtures; market demand, runtime, age fit and referral conversion unverified. [Evidence and stop gates](docs/research/phraseframe-opportunity-2026-12-02.md). No change to production priorities.
