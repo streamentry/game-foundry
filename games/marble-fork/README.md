@@ -1,0 +1,5 @@
+# Marble Fork: Peg Solitaire
+
+A 5×5 two-finish peg solitaire playtest. Jump horizontally or vertically over exactly one marble into an empty cell; remove the jumped marble. Finish with one marble on A, then reset and finish on B. The starting boards are identical for both goals. 24 deterministic boards, independently verified to have a solution for each goal (not unique routes). Board 1 teaches the simplest jump. Daily rotates UTC modulo 24; practice is unrestricted. Undo, restart, solver-backed hints, local completed-goal history, copyable text challenge. Switching target resets the current attempt; unfinished attempts are not persisted. No ads, backend, analytics or payments.
+
+Run Godot 4.7.2, F5. Run `GODOT=godot bash tools/run_game_tests.sh games/marble-fork` from repo root. Engine tests and device QA must be verified separately. Placeholder SVG, no native export presets or store approval. See [design](DESIGN.md), [store draft](STORE.md), [research](../../docs/research/marble-fork-opportunity-2026-12-03.md).

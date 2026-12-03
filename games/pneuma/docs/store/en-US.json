@@ -10,7 +10,12 @@
     "description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.",
     "keywords": "kite,glide,gap,one button,offline,skill game,wind,hold,arcade",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pneuma/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Pneuma: Paper Kite is a one-touch flying game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first course is ready. Press and hold anywhere to lift the kite, release to glide; pass through the gaps to finish the course and unlock the next. Slow pace, text size and reduced motion are in Settings. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Pneuma",

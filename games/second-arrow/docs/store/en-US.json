@@ -10,7 +10,12 @@
     "description": "Tap the Second Arrows before they reach the centre of the ridge. First Arrows always arrive on their own schedule, so press ABSORB or DODGE during the countdown if you like, or let them land. Sixty original offline stages open one after another and get longer and faster. Choose Slow or Normal pace, text size up to 150 percent and reduce motion in Settings. No account, no ads, no network, no data collected.",
     "keywords": "arrows,tap game,stages,offline,puzzle,slow pace,ridge,one button",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/second-arrow/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "The Second Arrow is a tap-reaction puzzle game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first stage starts after a short countdown. Tap Second Arrows before they reach the centre; ABSORB and DODGE buttons are optional. Finishing a stage opens the next. Pace, text size and reduced motion are in Settings. Progress is saved on the device only.",
+      "material": "not applicable. All content, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "The Second Arrow",
