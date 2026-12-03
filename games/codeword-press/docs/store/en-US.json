@@ -13,7 +13,12 @@
     "keywords": "cipher,crossword,codebreaker,word puzzle,decode,letters,offline,large print",
     "release_notes": "First release: 16 cipher crosswords, a cipher key that tracks every code, and a large keyboard.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/codeword-press/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Codeword Press is a codeword (cipher crossword) puzzle game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and the first puzzle opens with a short guide. Tap a numbered square, then a letter on the on-screen keyboard, to fill every square with that number. Undo, clear code and Check are on screen; the menu lists all 16 puzzles. Progress is saved on the device only.",
+      "material": "not applicable. All puzzles, word lists, text and art are original to this app."
+    }
   },
   "google_play": {
     "title": "Codeword Press",

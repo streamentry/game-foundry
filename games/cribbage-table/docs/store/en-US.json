@@ -13,7 +13,12 @@
     "keywords": "crib,peg board,121,card game,fifteen,classic,two player,solitaire,offline,counting",
     "release_notes": "First release: six-card cribbage to 121 with a counted-aloud show, a drawn peg board and optional four-colour suits.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/cribbage-table/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Cribbage Table: Card Game is a cribbage card game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a game against the computer starts with a short guide. Tap two cards to discard to the crib, then tap cards to play during pegging; the running count is shown on screen. Hands are counted for you, line by line, at the show. The game saves after every deal on the device only.",
+      "material": "not applicable. Cribbage is a traditional public-domain card game. There is no real money, wagering, betting, prizes or purchases. All art and text are original to this app."
+    }
   },
   "google_play": {
     "title": "Cribbage Table",

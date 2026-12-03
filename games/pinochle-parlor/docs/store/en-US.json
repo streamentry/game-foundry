@@ -13,7 +13,12 @@
     "keywords": "card game,meld,trick taking,two hand,double deck,classic cards,trump,offline,four color",
     "release_notes": "First release: a two-hand pinochle practice game with melds found for you, legal-card highlighting and optional four-colour suits.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pinochle-parlor/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Pinochle Parlor: Card Game is a two-hand pinochle card game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a deal against the computer starts with a short guide. Your melds are found and scored for you; then tap a card to play each of the 24 tricks, with legal cards marked. The rules of this two-hand variant are listed in the menu. Progress is saved on the device only.",
+      "material": "not applicable. Pinochle is a traditional public-domain card game. There is no real money, wagering, betting, prizes or purchases. All art and text are original to this app."
+    }
   },
   "google_play": {
     "title": "Pinochle Parlor",
