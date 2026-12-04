@@ -1,6 +1,7 @@
 extends Control
 
 const Rules = preload("res://scripts/rules.gd")
+const SafeArea = preload("res://scripts/safe_area.gd")
 const SAVE = "user://phrasebridge-progress-v1.json"
 const INK = Color("#202E36")
 const PAPER = Color("#F6F0E4")
@@ -21,6 +22,11 @@ var history: Array = []
 var attempts := 0
 var hints := 0
 var complete := false
+var marks_shown := false
+var reduced_motion := false
+var larger_text := false
+var light_tween: Tween
+var links_ui: Array[Label] = []
 var title: Label
 var intro: Label
 var status: Label
@@ -35,6 +41,8 @@ var undo_button: Button
 var reset_button: Button
 var next_button: Button
 var result_button: Button
+var motion_button: Button
+var text_button: Button
 var slots_ui: Array[Button] = []
 var bank_ui: Array[Button] = []
 
@@ -55,9 +63,15 @@ func _load() -> void:
 	if file == null:
 		return
 	var parsed = JSON.parse_string(file.get_as_text())
-	if parsed is Dictionary and parsed.get("records") is Dictionary:
+	if not (parsed is Dictionary):
+		return
+	if parsed.get("records") is Dictionary:
 		records = parsed.records
 		practice = clampi(int(parsed.get("practice", 0)), 0, puzzles.size() - 1)
+	var settings = parsed.get("settings")
+	if settings is Dictionary:
+		reduced_motion = settings.get("reduced_motion") == true
+		larger_text = settings.get("larger_text") == true
 
 func _key() -> String:
 	return "daily:%d" % day if mode == "daily" else "practice:%d" % index
@@ -66,7 +80,8 @@ func _save() -> void:
 	records[_key()] = {"slots": slots.duplicate(), "attempts": attempts, "hints": hints}
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"records": records, "practice": practice}))
+		var settings := {"reduced_motion": reduced_motion, "larger_text": larger_text}
+		file.store_string(JSON.stringify({"records": records, "practice": practice, "settings": settings}))
 
 func _p() -> Dictionary:
 	return puzzles[index]
@@ -79,6 +94,11 @@ func _open(which: String) -> void:
 	slots = ["", "", ""]
 	attempts = 0
 	hints = 0
+	marks_shown = false
+	if light_tween != null and light_tween.is_valid():
+		light_tween.kill()
+	for l in links_ui:
+		l.modulate = Color(1, 1, 1, 1)
 	var rec = records.get(_key(), {})
 	if rec is Dictionary and rec.get("slots") is Array and Rules.valid_slots(_p(), rec.slots):
 		slots = rec.slots.duplicate()
@@ -122,6 +142,7 @@ func _button(parent: Container, copy: String, action: Callable, height: int = 48
 	b.custom_minimum_size.y = height
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size", 18)
+	b.set_meta("base_font", 18)
 	b.pressed.connect(action)
 	_paint(b, PAPER, INK, EDGE)
 	parent.add_child(b)
@@ -131,6 +152,7 @@ func _label(parent: Container, copy: String, size_px: int, color: Color = INK) -
 	var l := Label.new()
 	l.text = copy
 	l.add_theme_font_size_override("font_size", size_px)
+	l.set_meta("base_font", size_px)
 	l.add_theme_color_override("font_color", color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -153,6 +175,7 @@ func _build() -> void:
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+	SafeArea.attach(scroll)
 	var margins := MarginContainer.new()
 	margins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right"]:
@@ -172,9 +195,11 @@ func _build() -> void:
 	practice_button = _button(tabs, "Practice", func(): _open("practice"))
 	start_label = _label(body, "", 25, NAVY)
 	start_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	links_ui.append(_link_label(body))
 	for i in range(3):
 		var b := _button(body, "", func(): _tap_slot(i), 48)
 		slots_ui.append(b)
+		links_ui.append(_link_label(body))
 	end_label = _label(body, "", 25, NAVY)
 	end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label(body, "CHOOSE THREE WORDS", 16, TEAL)
@@ -199,11 +224,53 @@ func _build() -> void:
 	result_button = _button(shares, "Copy result", _share_result)
 	next_button = _button(body, "Next practice", _next)
 	_label(body, "No timer • no lives • take your time", 16, TEAL)
+	var settings := _row(body)
+	motion_button = _button(settings, "", _toggle_motion)
+	text_button = _button(settings, "", _toggle_text)
+	_apply_text_size()
+
+func _link_label(parent: Container) -> Label:
+	var l := _label(parent, "│", 16, TEAL)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+func _light_bridge() -> void:
+	if light_tween != null and light_tween.is_valid():
+		light_tween.kill()
+	if reduced_motion:
+		for l in links_ui:
+			l.modulate = Color(1, 1, 1, 1)
+		return
+	for l in links_ui:
+		l.modulate = Color(1, 1, 1, 0)
+	light_tween = create_tween()
+	for i in range(links_ui.size()):
+		light_tween.parallel().tween_property(links_ui[i], "modulate", Color(1, 1, 1, 1), 0.16).set_delay(i * 0.11)
+
+func _refresh_links() -> void:
+	var names := Rules.link_names(_p(), slots)
+	var holds := Rules.link_status(_p(), slots)
+	for i in range(links_ui.size()):
+		if complete and names.size() == 4:
+			links_ui[i].text = "✓  " + str(names[i])
+		elif marks_shown:
+			links_ui[i].text = "✓  holds" if holds[i] else "○  open"
+		else:
+			links_ui[i].text = "│"
 
 func _refresh(message: String) -> void:
 	var p := _p()
-	title.text = "Today's bridge" if mode == "daily" else "Practice bridge %d/%d" % [index + 1, puzzles.size()]
-	intro.text = "%s · %s" % [p.id, Time.get_date_string_from_unix_time(day * 86400)] if mode == "daily" else "%s · Four links, three choices" % p.id
+	if mode == "daily":
+		title.text = "Today's bridge"
+		intro.text = "%s · %s" % [p.id, Time.get_date_string_from_unix_time(day * 86400)]
+	else:
+		var done: bool = Rules.built(puzzles, records)[index]
+		title.text = "Practice bridge %d/%d%s" % [index + 1, puzzles.size(), " ✓" if done else ""]
+		intro.text = "%s · Bridges built: %d of %d" % [p.id, Rules.built_count(puzzles, records), puzzles.size()]
+	_paint(motion_button, TEAL if reduced_motion else PAPER, Color.WHITE if reduced_motion else INK, TEAL)
+	motion_button.text = "Calm motion: On" if reduced_motion else "Calm motion: Off"
+	_paint(text_button, TEAL if larger_text else PAPER, Color.WHITE if larger_text else INK, TEAL)
+	text_button.text = "Larger text: On" if larger_text else "Larger text: Off"
 	start_label.text = "START   " + p.start
 	end_label.text = p.end + "   FINISH"
 	_paint(daily_button, TEAL if mode == "daily" else PAPER, Color.WHITE if mode == "daily" else INK, TEAL)
@@ -230,6 +297,7 @@ func _refresh(message: String) -> void:
 	if complete:
 		var links := PackedStringArray(Rules.link_names(p, slots))
 		explanation.text = "BRIDGE COMPLETE\n" + "  ·  ".join(links)
+	_refresh_links()
 
 func _remember() -> void:
 	history.append(slots.duplicate())
@@ -240,6 +308,7 @@ func _tap_slot(i: int) -> void:
 	if slots[i] != "":
 		_remember()
 		slots[i] = ""
+		marks_shown = false
 		_save()
 	active = i
 	_refresh("Choose a word for space %d." % (i + 1))
@@ -253,6 +322,7 @@ func _tap_bank(i: int) -> void:
 	_remember()
 	slots[active] = word
 	active = _first_empty()
+	marks_shown = false
 	_save()
 	_refresh("Check your four links." if Rules.full(slots) else "One link at a time.")
 
@@ -262,7 +332,12 @@ func _check() -> void:
 	attempts += 1
 	complete = Rules.solved(_p(), slots)
 	_save()
-	_refresh("Four links. Beautifully connected." if complete else "%d of 4 links match. Rearrange your words and try again." % Rules.score(_p(), slots))
+	if complete:
+		_refresh("Four links. Beautifully connected.")
+		_light_bridge()
+		return
+	marks_shown = true
+	_refresh("%d of 4 links hold. Look for the open ones." % Rules.score(_p(), slots))
 
 func _hint() -> void:
 	if complete:
@@ -277,6 +352,7 @@ func _hint() -> void:
 			slots[i] = answer[i]
 			hints += 1
 			active = _first_empty()
+			marks_shown = false
 			_save()
 			_refresh("One word placed. Look at its neighboring links.")
 			return
@@ -287,6 +363,7 @@ func _undo() -> void:
 		return
 	slots = history.pop_back()
 	active = _first_empty()
+	marks_shown = false
 	_save()
 	_refresh("Last placement undone.")
 
@@ -296,13 +373,35 @@ func _reset() -> void:
 	_remember()
 	slots = ["", "", ""]
 	active = 0
+	marks_shown = false
 	_save()
 	_refresh("Bridge cleared. Your checks and hints are kept.")
 
 func _next() -> void:
-	practice = (practice + 1) % puzzles.size()
+	practice = Rules.next_unbuilt(puzzles, records, practice)
 	_open("practice")
 	_save()
+
+func _toggle_motion() -> void:
+	reduced_motion = not reduced_motion
+	_save()
+	_refresh(status.text)
+
+func _toggle_text() -> void:
+	larger_text = not larger_text
+	_save()
+	_apply_text_size()
+	_refresh(status.text)
+
+func _apply_text_size() -> void:
+	_scale_fonts(self)
+
+func _scale_fonts(node: Node) -> void:
+	for child in node.get_children():
+		if child.has_meta("base_font"):
+			var base := float(child.get_meta("base_font"))
+			child.add_theme_font_size_override("font_size", int(round(base * (1.2 if larger_text else 1.0))))
+		_scale_fonts(child)
 
 func _share() -> void:
 	DisplayServer.clipboard_set(Rules.challenge_text(_p()))
