@@ -38,6 +38,7 @@ var hand_cards: Array = []
 var meld_faces: Array = []
 var plaques: Array = []
 var status_label: Label
+var count_line: Label
 var count_label: Label
 var meld_head: Label
 var meld_tray: HFlowContainer
@@ -105,6 +106,8 @@ func build_table(parent: Node) -> void:
 	v.add_theme_constant_override("separation", 10)
 	baize.add_child(v)
 	status_label = Look.label(v, "", F.bold, 17, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	count_line = Look.label(v, "", F.ui, 16, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	count_line.visible = false
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
@@ -182,6 +185,12 @@ func set_trick(you: int, cpu: int, status: String) -> void:
 	_show(cpu_face, cpu, true)
 
 
+## The "Still out" counter line on the baize; hidden when text is empty.
+func set_count(text: String) -> void:
+	count_line.text = text
+	count_line.visible = text != ""
+
+
 func set_hand(cards: Array, legal: Array, playable: bool, meld_set: Array) -> void:
 	hand_cards = cards
 	count_label.text = "%d cards" % cards.size()
@@ -248,6 +257,33 @@ func table_center() -> Vector2:
 	return baize.get_global_rect().get_center()
 
 
+## Floats a "+N" points chip from the baize centre to the winner's plaque, then frees it.
+## Returns null (and creates nothing) under reduced motion or for zero points.
+func float_points(pts: int, winner: int, layer: Control, reduced: bool) -> Control:
+	if reduced or pts <= 0 or layer == null:
+		return null
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override("panel", Look.box(BRASS, 10, BRASS_EDGE, 1,
+		Color(0, 0, 0, 0.35), 6, Vector2(0, 2), Vector4(10, 4, 10, 4)))
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var text := Look.label(chip, "+%d" % pts, F.score, 20, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(chip)
+	chip.reset_size()
+	var to_layer := layer.get_global_transform().affine_inverse()
+	var half := chip.size / 2.0
+	var start: Vector2 = to_layer * baize.get_global_rect().get_center() - half
+	var plaque: PanelContainer = plaques[winner]["panel"]
+	var finish: Vector2 = to_layer * plaque.get_global_rect().get_center() - half
+	chip.position = start
+	var tw := chip.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(chip, "position", finish, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(chip, "modulate:a", 0.0, 0.2).set_delay(0.35)
+	tw.chain().tween_callback(chip.queue_free)
+	return chip
+
+
 func set_four_color(on: bool) -> void:
 	look = _make_look(on)
 	trump_card.look = look
@@ -296,6 +332,7 @@ func _plaque(parent: Node) -> Dictionary:
 		"score": Look.label(v, "0", F.score, 34, IVORY),
 		"meld": Look.label(v, "Meld 0", F.ui, 16, MUTED),
 		"tricks": Look.label(v, "Tricks 0", F.ui, 16, MUTED),
+		"panel": p,
 	}
 
 

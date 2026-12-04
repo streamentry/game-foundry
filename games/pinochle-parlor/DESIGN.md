@@ -17,7 +17,20 @@ An art-deco card room: midnight navy walls, brass lamps, a green baize table, cr
 Meld review (one tap "Score melds") → trick play (you lead/follow; computer plays after 0.6 s) → winner draws first from stock → stock exhausted: strict follow rules with legal-card highlighting → last trick +10 → deal summary (meld + trick points) → next deal.
 
 ## Retention (ethical)
-Deal history, best meld, games won vs the computer's two styles. No streaks.
+Completed deals and wins vs the Host, plus parlor records (best opening meld, best deal total) shown on the deal summary with a calm "New best meld." line. No streaks, no goals; records never gate anything.
+
+## Key events (E2, local only)
+Defined for design review; the game sends nothing anywhere (no analytics, no network):
+
+| Event | When |
+|---|---|
+| first_launch | no save file on start |
+| deal_start | a new deal is dealt |
+| melds_scored | player scores opening melds |
+| suggest_used | player taps Suggest |
+| trick_played | player's card resolves a trick |
+| deal_finished | 24th trick; records updated |
+| setting_changed | any Menu toggle |
 
 ## Visual system (dark theme)
 | Token | Hex | Use | Contrast |
@@ -34,6 +47,8 @@ Deal history, best meld, games won vs the computer's two styles. No streaks.
 
 **Layout:** title + Menu; scoreboard plaques (You / Parlor Host) with meld + trick split; **trump marker** — the turned card in a brass frame labeled "Trump: ♥ Hearts"; stock count "Stock 14"; **baize table** — trick area with led card and reply; **your hand** of 12 `card_face` cards in two overlapping rows if needed (≥ 56×80 each, tap targets still ≥48 wide via overlap 40%); legal cards bright + brass ring, illegal dimmed with "can't play: must follow hearts" on tap; action key; narration.
 
+**Meld chips** name their cards ("Pinochle (J♦ Q♠) · 40", "Royal marriage (K Q ♥) · 40", "Aces around · 100"). Pinochle is J♦ + Q♠, the pair the hand highlights (fixed 2026-12-05; the scorer previously paid J♥ + Q♠). **Suggest** (secondary key under the action key, hidden before melds are scored and after the deal) offers one legal card and a reason, sweeps that card brass, and changes nothing else. **Still out** line on the baize, shown only once the stock is empty: unseen aces, tens and trumps, counted from the player's hand, played cards, the card led and the turned trump.
+
 **Cards:** `card_face.gd`, `four_color` setting available.
 
 **Iconography:** art-deco fan (three brass lines), cards. App icon: J♦ + Q♠ fanned on navy with a brass deco sunburst.
@@ -43,7 +58,8 @@ Deal history, best meld, games won vs the computer's two styles. No streaks.
 |---|---|---|
 | Meld detected | meld cards `sweep` brass in sequence, meld chips `pop` | chime |
 | Play card | card glides to table | place |
-| Trick won | both cards slide to winner's side, points chip "+21" floats up | tap |
+| Trick won | both cards slide to winner's side, points chip "+21" floats up (skipped with Reduce motion) | tap |
+| Suggest | suggested card `sweep` brass (skipped with Reduce motion) | none |
 | Illegal tap | card `shake`, reason line | error |
 | Deal won | `celebrate` brass/cream/baize, summary **Next deal** | solve |
 

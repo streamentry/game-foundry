@@ -17,7 +17,9 @@ func _initialize() -> void:
     check(R.legal([24,12],8,1,false)==[24,12],"stock open")
     check(R.meld([4,6],0)["points"]==40,"royal marriage")
     check(R.meld([2,4,6,8,10],0)["points"]==150,"run")
-    check(R.meld([26,40],0)["points"]==40,"pinochle")
+    check(R.meld([14,40],0)["points"]==40,"pinochle jack of diamonds and queen of spades")
+    check(R.meld([26,40],0)["points"]==0,"jack of hearts is not pinochle")
+    check(R.meld([14,15,40,41],0)["points"]==80,"double pinochle")
     var points=0
     for c in R.deck():
         points+=R.VALUES[R.rank(c)]
