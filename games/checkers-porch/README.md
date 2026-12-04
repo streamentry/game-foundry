@@ -16,7 +16,7 @@ Engineering build. Not submitted to any store; age fit not validated.
 
 ## Play
 
-Tap a dark piece (the ones that can move are ringed), then tap a dotted square. Multi-jumps continue on the next tap, or by themselves when only one way on remains. Undo takes back your move and the reply. Hint shows Rosa's best move as a soft arrow. A computer reply comes after a short pause and is chosen within a budget of 25,000 nodes or 250 ms.
+Tap a dark piece (the ones that can move are ringed), then tap a dotted square. Multi-jumps continue on the next tap, or by themselves when only one way on remains. Undo takes back your move and the reply. Hint shows Rosa's best move as a soft arrow and says why in one sentence. A computer reply comes after a short pause and is chosen within a budget of 25,000 nodes or 250 ms.
 
 The Menu has Reduce motion, Sound, Vibration, Larger text, High contrast, the jumps setting, the next neighbour (applies to the next game), records per neighbour, How to play, and Replay tips.
 
@@ -38,7 +38,7 @@ $G --headless --path games/checkers-porch --script res://tests/test_scene.gd
 
 `test_rules.gd` covers every rule in the list above, the computer's budget, and a 200-game seeded June-versus-Walt simulation (each game must end in a win or draw within 400 plies, with every move legal). The simulation takes a few minutes.
 
-Screenshots for review: `tools/qa_shot.gd` with the modes `launch`, `mid`, `win`, `menu`, `crown`, `jump`.
+Screenshots for review: `tools/qa_shot.gd` with the modes `launch`, `mid`, `win`, `menu`, `crown`, `jump`, `risk`.
 
 Icon art: `python3 art/make_icon.py` (Pillow) writes `icon.png`, `icon_bg.png` and `icon_fg.png`.
 

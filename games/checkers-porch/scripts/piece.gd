@@ -8,6 +8,7 @@ var value: int = 0
 var selected: bool = false
 var ringed: bool = false
 var dest: bool = false
+var at_risk: bool = false
 
 
 func _init() -> void:
@@ -21,6 +22,14 @@ func set_state(v: int, sel: bool, ring: bool, target: bool) -> void:
 	selected = sel
 	ringed = ring
 	dest = target
+	queue_redraw()
+
+
+## Marks a piece the other side could jump next turn (drawn as a notch on the rim).
+func set_risk(on: bool) -> void:
+	if on == at_risk:
+		return
+	at_risk = on
 	queue_redraw()
 
 
@@ -48,6 +57,20 @@ func _draw() -> void:
 	if absi(value) == 2:
 		draw_arc(c, rad - 8.0, 0.0, TAU, 40, ring, 2.0, true)
 		_crown(c, rad, P.BRASS if dark else P.BRASS_EDGE)
+	if at_risk:
+		_notch(c, rad)
+
+
+## A small triangle on the top rim, apex pointing inward: a shape cue, not colour alone.
+func _notch(c: Vector2, rad: float) -> void:
+	var h := rad * 0.7
+	var w := rad * 0.6
+	var top := c.y - rad - rad * 0.3
+	var a := Vector2(c.x - w, top)
+	var b := Vector2(c.x + w, top)
+	var tip := Vector2(c.x, top + h)
+	draw_colored_polygon(PackedVector2Array([a, b, tip]), P.LANTERN)
+	draw_polyline(PackedVector2Array([a, b, tip, a]), P.INK, 2.0, true)
 
 
 func _dashed_ring(c: Vector2, r: float) -> void:

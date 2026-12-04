@@ -15,6 +15,8 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Save = preload("res://scripts/save.gd")
 const PlaqueView = preload("res://scripts/plaque.gd")
+const HintReason = preload("res://scripts/hint_reason.gd")
+const Ledger = preload("res://scripts/ledger.gd")
 
 const AI_DELAY := 0.5
 const COMPACT_HEIGHT := 740.0
@@ -29,6 +31,7 @@ var history: Array = []
 var opponent := 0
 var next_opponent := 0
 var jumps_required := true
+var show_risk := false
 var over := false
 var result := ""
 var moves_made := 0
@@ -39,6 +42,7 @@ var wins: Array = [0, 0, 0]
 var losses: Array = [0, 0, 0]
 var draws: Array = [0, 0, 0]
 var fewest: Array = [0, 0, 0]
+var best_kings := 0
 var coach_step := 0
 var reduced_motion := false
 var last_path: Array = []
@@ -50,6 +54,7 @@ var legal: Array = []
 var ai_wait := false
 var ai_token := 0
 var hint_path: Array = []
+var taken_marks: Array = []
 var note := ""
 var qa_hold := false
 var motion := Motion.new()
@@ -108,12 +113,15 @@ func _load() -> void:
 	next_opponent = Save.int_in(s.get("next_opponent"), 0, 2, 0)
 	if s.get("jumps") is bool:
 		jumps_required = s["jumps"]
+	if s.get("show_risk") is bool:
+		show_risk = s["show_risk"]
 	coach_step = Save.int_in(s.get("coach"), 0, P.COACH.size(), 0)
 	reduced_motion = s.get("reduced_motion") == true
 	wins = Save.triple(s.get("wins"))
 	losses = Save.triple(s.get("losses"))
 	draws = Save.triple(s.get("draws"))
 	fewest = Save.triple(s.get("fewest"))
+	best_kings = Save.int_in(s.get("best_kings"), 0, 12, 0)
 	last_path = Save.valid_path(s.get("last_path"))
 	history = Save.valid_history(s.get("history"))
 	if history.is_empty():
@@ -145,9 +153,9 @@ func _refresh_over() -> void:
 func persist() -> void:
 	var trimmed: Array = history.slice(maxi(0, history.size() - Save.SAVE_HISTORY))
 	Save.write({"history": trimmed, "opponent": opponent, "next_opponent": next_opponent,
-		"jumps": jumps_required, "last_path": last_path, "coach": coach_step,
+		"jumps": jumps_required, "show_risk": show_risk, "last_path": last_path, "coach": coach_step,
 		"reduced_motion": reduced_motion, "wins": wins, "losses": losses, "draws": draws,
-		"fewest": fewest})
+		"fewest": fewest, "best_kings": best_kings})
 
 
 ## The saved state (validated by _load when a game starts).
@@ -339,6 +347,7 @@ func _jumps_available() -> bool:
 # ── taps ────────────────────────────────────────────────────────────────────
 ## One dark square tapped: select a piece, move the selected piece, or refuse with a reason.
 func tap_square(i: int) -> void:
+	taken_marks = []
 	note = ""
 	hint_path = []
 	if over:
@@ -425,6 +434,10 @@ func _play(mv: Dictionary, by_player: bool) -> void:
 	board = R.apply(board, mv)
 	to_move = -mover
 	last_path = path
+	if by_player:
+		taken_marks = []
+	else:
+		taken_marks = caps.duplicate()
 	_clear_selection()
 	if by_player:
 		moves_made += 1
@@ -481,19 +494,22 @@ func _finish(res: String) -> void:
 	ai_token += 1
 	_clear_selection()
 	var i := opponent
+	var before: Array = Ledger.earned(wins, best_kings)
 	if res == "win":
 		wins[i] += 1
 		if fewest[i] == 0 or moves_made < fewest[i]:
 			fewest[i] = moves_made
+		best_kings = maxi(best_kings, kings_made)
 	elif res == "loss":
 		losses[i] += 1
 	else:
 		draws[i] += 1
+	var fresh: Array = Ledger.newly(before, Ledger.earned(wins, best_kings))
 	persist()
 	render()
 	if res == "win":
 		_ceremony()
-	sheets.show_result(res, moves_made, kings_made, P.name_of(opponent))
+	sheets.show_result(res, moves_made, kings_made, P.name_of(opponent), fresh, Ledger.next_neighbour(res, i))
 
 
 func _schedule_ai() -> void:
@@ -541,6 +557,7 @@ func _ceremony() -> void:
 
 # ── buttons ─────────────────────────────────────────────────────────────────
 func undo() -> void:
+	taken_marks = []
 	note = ""
 	if not _can_undo():
 		render()
@@ -575,6 +592,7 @@ func hint() -> void:
 		hint_path = mv["path"]
 		var from: int = mv["path"][0]
 		note = "%s suggests the piece on row %d, column %d." % [P.name_of(2), R.row_of(from) + 1, R.col_of(from) + 1]
+		note += " " + HintReason.reason(board, mv, R.DARK, jumps_required)
 	_clear_selection()
 	render()
 
@@ -598,6 +616,7 @@ func new_game_confirmed() -> void:
 
 
 func new_game() -> void:
+	taken_marks = []
 	opponent = next_opponent
 	board = R.start()
 	to_move = R.DARK
@@ -636,10 +655,23 @@ func set_jumps_required(on: bool) -> void:
 	render()
 
 
+func set_show_risk(on: bool) -> void:
+	show_risk = on
+	persist()
+	render()
+
+
 func pick_neighbour(i: int) -> void:
 	next_opponent = i
 	persist()
 	sheets.open_menu(false)
+
+
+## Starts the next game against neighbour i, as suggested on the result card.
+func play_next(i: int) -> void:
+	next_opponent = i
+	persist()
+	new_game_confirmed()
 
 
 func replay_tips() -> void:
@@ -655,8 +687,9 @@ func render() -> void:
 	var opp := P.name_of(opponent)
 	var ringed := R.from_squares(legal)
 	var dests := _dests()
+	var risk: Array = R.at_risk(board, R.DARK) if (show_risk and not over) else []
 	board_view.show_view({"board": board, "selected": selected, "ringed": ringed, "dests": dests,
-		"last": last_path, "hint": hint_path, "opponent": opp})
+		"last": last_path, "hint": hint_path, "opponent": opp, "risk": risk, "taken": taken_marks})
 	opp_plaque.show_text(opp, P.TEMPERAMENTS[opponent], R.count(board, R.LIGHT), taken_by_them, compact)
 	you_plaque.show_text("You", "Dark", R.count(board, R.DARK), taken_by_you, compact)
 	status_label.text = _status()
@@ -725,6 +758,7 @@ func _select_move(mv: Dictionary) -> void:
 
 
 func _stage(pieces: Dictionary, side: int) -> void:
+	taken_marks = []
 	var vals: Array = []
 	vals.resize(32)
 	vals.fill(0)
@@ -744,7 +778,7 @@ func _stage(pieces: Dictionary, side: int) -> void:
 	render()
 
 
-## Screenshot and test states. Modes: mid, menu, win, crown, jump.
+## Screenshot and test states. Modes: mid, menu, win, crown, jump, risk.
 func qa_mode(mode: String) -> void:
 	match mode:
 		"mid":
@@ -769,6 +803,14 @@ func qa_mode(mode: String) -> void:
 			_stage({4: 1, 22: -1, 27: 1}, R.DARK)
 			tap_square(4)
 			tap_square(0)
+		"risk":
+			qa_reset(13)
+			qa_hold = true
+			show_risk = true
+			_stage({17: -1, 21: -1, 22: 1, 29: 1, 31: 1, 5: -1, 1: -1, 25: 1, 20: 1, 14: -1}, R.LIGHT)
+			for m in R.legal_moves(board, R.LIGHT, jumps_required):
+				if m["path"] == [17, 26]:
+					_play(m, false)
 		"jump":
 			qa_reset(11)
 			qa_hold = true

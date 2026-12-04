@@ -6,6 +6,7 @@ extends RefCounted
 const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
+const Ledger = preload("res://scripts/ledger.gd")
 
 var g: Control
 var sheet_layer: Control
@@ -124,6 +125,18 @@ func open_menu(animate: bool = true) -> void:
 	jumps.toggled.connect(g.set_jumps_required)
 	inner.add_child(jumps)
 	Look.label(inner, "Off plays casual checkers: a jump is optional.", g.f_ui, 16, P.MIST)
+	var risk := CheckButton.new()
+	risk.text = "Show pieces at risk"
+	risk.name = "ShowRiskToggle"
+	risk.button_pressed = g.show_risk
+	risk.add_theme_font_override("font", g.f_ui_bold)
+	risk.add_theme_font_size_override("font_size", 18)
+	risk.add_theme_color_override("font_color", P.IVORY)
+	risk.custom_minimum_size.y = 48
+	Look.dress_switch(risk, P.BRASS, Color("#4D6B5E"), P.IVORY)
+	risk.toggled.connect(g.set_show_risk)
+	inner.add_child(risk)
+	Look.label(inner, "Marks your pieces that could be jumped next turn.", g.f_ui, 16, P.MIST)
 	_caps(inner, "Next game against")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -136,6 +149,12 @@ func open_menu(animate: bool = true) -> void:
 	for i in 3:
 		Look.label(inner, "%s: %d wins, %d losses, %d draws. %s" % [P.NEIGHBOURS[i], g.wins[i], g.losses[i], g.draws[i],
 			("Quickest win %d moves." % g.fewest[i]) if g.fewest[i] > 0 else "No quick win yet."], g.f_ui, 16, P.IVORY)
+	_caps(inner, "Porch ledger")
+	var got: Array = Ledger.earned(g.wins, g.best_kings)
+	for id in Ledger.IDS:
+		var done: bool = got.has(id)
+		var text := ("Done: " if done else "Not yet: ") + String(Ledger.TITLES[id])
+		Look.label(inner, text, g.f_ui, 16, P.IVORY if done else P.MIST)
 	_caps(inner, "How to play")
 	Look.label(inner, P.HOW_TO, g.f_ui, 17, P.MIST)
 	make_button(inner, "Replay tips", g.replay_tips, false, Vector2(0, 48), g.f_ui_bold)
@@ -151,7 +170,7 @@ func confirm_new_game() -> void:
 	make_button(v, "Keep playing", close_all, false, Vector2(0, 52), g.f_ui_bold)
 
 
-func show_result(res: String, moves: int, kings: int, opp: String) -> void:
+func show_result(res: String, moves: int, kings: int, opp: String, fresh: Array = [], next_i: int = -1) -> void:
 	var v := _sheet(false, true)
 	var head := "You won."
 	var line := "You won in %s · %s crowned." % [_plural(moves, "move"), _plural(kings, "king")]
@@ -163,7 +182,16 @@ func show_result(res: String, moves: int, kings: int, opp: String) -> void:
 		line = "Neither side could break through. You can play on or start again."
 	Look.label(v, head, g.f_display, 30, P.IVORY)
 	Look.label(v, line, g.f_ui, 18, P.MIST)
-	make_button(v, "Play again", g.new_game_confirmed, true, Vector2(0, 52), g.f_ui_bold)
+	if not fresh.is_empty():
+		var names: Array = []
+		for id in fresh:
+			names.append(String(Ledger.TITLES[id]))
+		Look.label(v, "New on the ledger: %s." % ", ".join(PackedStringArray(names)), g.f_ui, 18, P.LANTERN)
+	if next_i >= 0:
+		make_button(v, "Play %s next" % P.NEIGHBOURS[next_i], g.play_next.bind(next_i), true, Vector2(0, 52), g.f_ui_bold)
+		make_button(v, "Play again", g.new_game_confirmed, false, Vector2(0, 52), g.f_ui_bold)
+	else:
+		make_button(v, "Play again", g.new_game_confirmed, true, Vector2(0, 52), g.f_ui_bold)
 	make_button(v, "Choose a neighbour", open_menu.bind(false), false, Vector2(0, 52), g.f_ui_bold)
 
 

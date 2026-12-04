@@ -68,40 +68,50 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(s, s)), P.BRASS_EDGE, false, 3.0)
 
 
-## view keys: board (Array), selected (int), ringed, dests, last, hint (Arrays of indices),
-## opponent (String, for accessibility names).
+## view keys: board (Array), selected (int), ringed, dests, last, hint, taken (Arrays of indices),
+## opponent (String, for accessibility names). taken = squares where your piece was just taken.
 func show_view(view: Dictionary) -> void:
 	var vals: Array = view["board"]
 	var sel: int = view["selected"]
 	var ringed: Array = view["ringed"]
 	var dests: Array = view["dests"]
 	var opp: String = view["opponent"]
+	var risk: Array = view.get("risk", [])
+	var taken: Array = view.get("taken", [])
 	for i in 32:
 		var v: int = vals[i]
 		var is_sel := i == sel
 		var ring := ringed.has(i)
 		var target := dests.has(i)
+		var threatened := risk.has(i)
 		var p: PieceView = pieces[i]
 		p.set_state(v, is_sel, ring, target)
+		p.set_risk(threatened)
 		var b: Button = buttons[i]
-		b.accessibility_name = _describe(i, v, is_sel, ring, target, opp)
+		b.accessibility_name = _describe(i, v, is_sel, ring, target, opp, threatened, taken.has(i))
 	var last_pts := PackedVector2Array()
 	for i in view["last"]:
 		last_pts.append(_centre(i))
 	var hint_pts := PackedVector2Array()
 	for i in view["hint"]:
 		hint_pts.append(_centre(i))
-	marks.set_marks(last_pts, hint_pts)
+	var taken_pts := PackedVector2Array()
+	for i in taken:
+		taken_pts.append(_centre(i))
+	marks.radius = cell * 0.32
+	marks.set_marks(last_pts, hint_pts, taken_pts)
 
 
-func _describe(i: int, v: int, sel: bool, ring: bool, target: bool, opp: String) -> String:
+func _describe(i: int, v: int, sel: bool, ring: bool, target: bool, opp: String, risk: bool = false, taken: bool = false) -> String:
 	var where := "Row %d, column %d" % [R.row_of(i) + 1, R.col_of(i) + 1]
 	if v == 0:
-		return where + ", empty" + (", you can move here" if target else "")
+		return where + ", empty" + (", you can move here" if target else "") + (", your piece was taken here" if taken else "")
 	var owner := "your" if v > 0 else opp + "'s"
 	var what := "%s %s" % [owner, "king" if absi(v) == 2 else "man"]
 	if ring:
 		what += ", can move"
+	if risk:
+		what += ", at risk"
 	if sel:
 		what += ", selected"
 	return where + ", " + what
