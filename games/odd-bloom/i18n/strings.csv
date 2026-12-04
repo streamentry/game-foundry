@@ -69,6 +69,20 @@ top half,top half
 bottom half,bottom half
 petal count,petal count
 rings in the center,rings in the center
+Flower %d matches the others. Look again.,Flower %d matches the others. Look again.
+Flower %d has %s; the others have %s.,Flower %d has %s; the others have %s.
+%d petals,%d petals
+one ring,one ring
+two rings,two rings
+no leaves,no leaves
+1 leaf,1 leaf
+%d leaves,%d leaves
+round petals,round petals
+pointed petals,pointed petals
+a dot centre,a dot centre
+a cross centre,a cross centre
+%d round petals,%d round petals
+%d pointed petals,%d pointed petals
 number of leaves,number of leaves
 petal shape,petal shape
 center mark,center mark
@@ -93,3 +107,11 @@ Seed Heads,Seed Heads
 Frost Garden,Frost Garden
 Winter Hellebore,Winter Hellebore
 Snowdrop Morning,Snowdrop Morning
+Got it,Got it
+"Tip 1 of 3: Look over the flowers. One differs in petals, rings, leaves, petal shape or centre. Tap it.","Tip 1 of 3: Look over the flowers. One differs in petals, rings, leaves, petal shape or centre. Tap it."
+"Tip 2 of 3: A wrong pick only gets a cross. Keep looking, or press Hint to narrow it down.","Tip 2 of 3: A wrong pick only gets a cross. Keep looking, or press Hint to narrow it down."
+Tip 3 of 3: Found it. Next blooms opens the next pattern.,Tip 3 of 3: Found it. Next blooms opens the next pattern.
+Herbarium: %d of %d pages pressed.,Herbarium: %d of %d pages pressed.
+A page is pressed in your herbarium.,A page is pressed in your herbarium.
+The odd one,The odd one
+The others,The others

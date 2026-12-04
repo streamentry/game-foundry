@@ -8,12 +8,17 @@ const Progress = preload("res://scripts/progress.gd")
 const Card = preload("res://scripts/bloom_card.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Hints = preload("res://scripts/hints.gd")
+const Describe = preload("res://scripts/describe.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const Practice = preload("res://scripts/practice.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
+const Herbarium = preload("res://scripts/herbarium.gd")
+const HerbariumStrip = preload("res://scripts/herbarium_strip.gd")
+const ComparePanel = preload("res://scripts/compare_panel.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Tokens from games/odd-bloom/DESIGN.md section 2.
@@ -38,11 +43,14 @@ var heading: Label
 var chapter_label: Label
 var status: Label
 var progress_label: Label
+var compare_panel: ComparePanel
 var next_button: Button
 var prev_button: Button
 var retry_button: Button
 var hint_button: Button
 var journey_label: Label
+var herbarium_label: Label
+var herbarium_strip: HerbariumStrip
 var daily_button: Button
 var daily_status: Label
 var practice_button: Button
@@ -54,6 +62,10 @@ var in_practice: bool = false
 var practice_state: Dictionary = {}
 ## Board fingerprint at the time a wrong choice was pointed out; "" when none.
 var _mistake_pointed: String = ""
+## First-board coach: the current tip step, its row and its label.
+var coach_step: int = Coach.STEP_LOOK
+var coach_row: HBoxContainer
+var coach_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
 var reduced_motion: bool = false
@@ -63,6 +75,7 @@ func _ready() -> void:
     state = Progress.load_saved()
     reduced_motion = _load_settings()
     motion.reduced_motion = reduced_motion
+    coach_step = Coach.load_step()
     var linked: int = _linked_round()
     if linked >= 0:
         Progress.set_round(state, linked)
@@ -214,6 +227,22 @@ func _build_view() -> void:
     column.add_child(chapter_label)
     journey_label = _label("", 16, MUTED)
     column.add_child(journey_label)
+    herbarium_label = _label("", 16, MUTED)
+    column.add_child(herbarium_label)
+    herbarium_strip = HerbariumStrip.new()
+    herbarium_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    column.add_child(herbarium_strip)
+
+    coach_row = _row()
+    coach_label = _label("", 16, INK)
+    coach_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    coach_row.add_child(coach_label)
+    var got_it: Button = _button("Got it", _dismiss_coach)
+    got_it.custom_minimum_size = Vector2(96, 44)
+    got_it.size_flags_horizontal = Control.SIZE_SHRINK_END
+    coach_row.add_child(got_it)
+    coach_row.visible = false
+    column.add_child(coach_row)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -223,6 +252,10 @@ func _build_view() -> void:
     card_grid.add_theme_constant_override("h_separation", 7)
     card_grid.add_theme_constant_override("v_separation", 7)
     center.add_child(card_grid)
+
+    compare_panel = ComparePanel.new()
+    compare_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    column.add_child(compare_panel)
 
     progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
@@ -319,12 +352,16 @@ func _load_round(direction: int = 0) -> void:
         tile.custom_minimum_size = Vector2(side, side)
         tile.focus_mode = Control.FOCUS_ALL
         tile.accessibility_name = tr("Flower card %d of %d") % [i + 1, board["count"]]
-        tile.accessibility_description = tr("Compare structural features such as petals, leaves and center details.")
+        tile.accessibility_description = Describe.card_words(board["cards"][i])
         _card_style(tile)
         tile.pressed.connect(_choose.bind(i))
         card_grid.add_child(tile)
         cards.append(tile)
     _refresh()
+    if _play()["solved"]:
+        compare_panel.show_for(board)
+    else:
+        compare_panel.clear()
     if direction == 0:
         motion.stagger_in(cards)
     else:
@@ -343,6 +380,7 @@ func _choose(index: int) -> void:
     if choice["correct"]:
         var found: int = play["tried"].size()
         var message: String = (tr("You found it in %d tap!") if found == 1 else tr("You found it in %d taps!")) % found + _solve_note()
+        message += _difference_note()
         var milestone: String = _record_solve()
         if not milestone.is_empty():
             message += " " + milestone
@@ -350,11 +388,13 @@ func _choose(index: int) -> void:
         if not chapter_end.is_empty():
             message += " " + chapter_end
         _refresh(message)
+        compare_panel.show_for(board)
+        compare_panel.appear(motion.reduced_motion)
         motion.pop(cards[index])
         motion.sweep(cards, PETAL_PALE)
         motion.celebrate(self, card_grid.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
     else:
-        _refresh(tr("That one matches the others. Look again."))
+        _refresh(tr("Flower %d matches the others. Look again.") % (index + 1))
         motion.shake(cards[index])
 
 
@@ -375,7 +415,12 @@ func _chapter_complete() -> String:
     var number: int = int(state["round"]) + 1
     if not Chapters.is_last_in_chapter(number, Factory.COUNT):
         return ""
-    return tr("Chapter complete: %s.") % Chapters.name_of(number)
+    var text_value: String = tr("Chapter complete: %s.") % Chapters.name_of(number)
+    var pages: Array = Herbarium.pages(Herbarium.load_solved(), Factory.COUNT)
+    var chapter_index: int = Chapters.index_of(number)
+    if chapter_index < pages.size() and pages[chapter_index]:
+        text_value += " " + tr("A page is pressed in your herbarium.")
+    return text_value
 
 
 ## Today's board is a side trip: entering it leaves the journey position and unlocks alone.
@@ -448,6 +493,9 @@ func _next() -> void:
         return
     if in_daily or not Progress.can_next(state):
         return
+    if coach_step < Coach.DONE and int(state["round"]) == 0 and state["solved"]:
+        coach_step = Coach.advance(coach_step, 1, true, true)
+        Coach.save_step(coach_step)
     Progress.set_round(state, int(state["round"]) + 1)
     _save()
     _load_round(1)
@@ -508,9 +556,41 @@ func _refresh(message: String = "") -> void:
     if not message.is_empty():
         status.text = message
     elif play["solved"]:
-        status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note()
+        status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note() + _difference_note()
     else:
         status.text = tr("Take your time. Look for one small difference.")
+    _update_coach()
+    _refresh_herbarium()
+
+
+## The herbarium is part of the journey: it is hidden on today's board and practice.
+func _refresh_herbarium() -> void:
+    var pages: Array = Herbarium.pages(Herbarium.load_solved(), Factory.COUNT)
+    var summary: String = Herbarium.text(pages)
+    herbarium_label.text = summary
+    herbarium_strip.set_pages(pages)
+    herbarium_strip.accessibility_name = summary
+    var on_journey: bool = not in_daily and not in_practice
+    herbarium_label.visible = on_journey
+    herbarium_strip.visible = on_journey
+
+
+## The coach advances only on the journey; a side trip never moves it and never shows it.
+func _update_coach() -> void:
+    var side_trip: bool = in_daily or in_practice
+    if not side_trip:
+        var advanced: int = Coach.advance(coach_step, state["tried"].size(), state["solved"], false)
+        if advanced != coach_step:
+            coach_step = advanced
+            Coach.save_step(coach_step)
+    coach_row.visible = Coach.should_show(coach_step, int(state["unlocked"]), int(state["round"]), side_trip)
+    coach_label.text = Coach.text_for(coach_step)
+
+
+func _dismiss_coach() -> void:
+    coach_step = Coach.DONE
+    Coach.save_step(coach_step)
+    _update_coach()
 
 
 ## Board content that is not UI text: the current board's name, which is drawn in the heading.
@@ -523,6 +603,12 @@ func localization_exempt() -> Array:
 func _solve_note() -> String:
     var note := HintLog.solved_note(_play_key())
     return "" if note.is_empty() else " " + note
+
+
+## Once a flower is found, the sentence that names the feature that differs.
+func _difference_note() -> String:
+    var text: String = str(Describe.difference(board)["text"])
+    return "" if text.is_empty() else " " + text
 
 
 ## First press: point at a wrong choice, or narrow to the half that holds the odd flower.
