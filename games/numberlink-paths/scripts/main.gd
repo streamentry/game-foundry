@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
 
 const MODE: String = "numberlink-paths"
 const TITLE: String = "Numberlink Paths"
@@ -42,12 +43,20 @@ var solve_note: String = ""
 var motion := Motion.new()
 var reduced_motion: bool = false
 var reduce_check: CheckButton
+## First-board coach; coach_done is saved in settings.json once it is finished or skipped.
+var coach = Coach.new()
+var coach_done: bool = false
+var coach_box: HBoxContainer
+var coach_label: Label
+var coach_skip: Button
 var level: Dictionary = {}
 var history: Array = []
 var pen: int = 1
 var palette_row: HBoxContainer
 var cells: Array = []
 var grid: GridContainer
+## Number of joining bars drawn by the last _draw_links call (read by tests).
+var links_drawn: int = 0
 var heading: Label
 var badge_label: Label
 var daily_button: Button
@@ -63,8 +72,12 @@ var hint_button: Button
 
 func _ready() -> void:
     state = Progress.load_saved()
-    reduced_motion = _load_reduced_motion()
-    motion.reduced_motion = reduced_motion
+    _load_settings()
+    # Players updating from a version without the coach already know the board.
+    if int(state.get("unlocked", 1)) > 1:
+        coach_done = true
+    if coach_done:
+        coach.skip()
     var linked: int = _linked_level()
     if linked >= 0:
         Progress.set_level(state, linked)
@@ -170,6 +183,16 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _label("", 16, MUTED)
     column.add_child(badge_label)
+    coach_box = _row()
+    coach_label = _label("", 16)
+    coach_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    coach_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    coach_box.add_child(coach_label)
+    coach_skip = _button("Skip tips", _skip_coach)
+    coach_skip.size_flags_horizontal = Control.SIZE_SHRINK_END
+    coach_skip.custom_minimum_size = Vector2(112, 54)
+    coach_box.add_child(coach_skip)
+    column.add_child(coach_box)
     palette_row = _row()
     column.add_child(palette_row)
     var centered := CenterContainer.new()
@@ -179,6 +202,8 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("h_separation", 4)
     grid.add_theme_constant_override("v_separation", 4)
     centered.add_child(grid)
+    grid.draw.connect(_draw_links)
+    grid.sort_children.connect(grid.queue_redraw)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     status_label = _label("", 16)
@@ -224,7 +249,6 @@ func _build_palette() -> void:
         old.queue_free()
     for colour in range(1, Rules.pair_count(level) + 1):
         var chip := Button.new()
-        chip.text = tr("Pen %d") % colour
         chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         chip.custom_minimum_size = Vector2(0, 54)
         chip.add_theme_font_size_override("font_size", 16)
@@ -240,6 +264,7 @@ func _chip_style(item: Button, colour: Color, selected: bool) -> void:
 
 func _select_pen(colour: int) -> void:
     pen = colour
+    _coach_event("pen")
     _refresh()
 
 ## Cell side for an n x n board: 76 px up to 4 columns, shrinking so that the
@@ -277,14 +302,46 @@ func _load_level() -> void:
     motion.stagger_in(cells)
 
 func _tap(index: int) -> void:
+    if _endpoint_pen(index) > 0:
+        _pick_endpoint(index)
+        return
     if int(Rules.blank(level)[index]) != 0:
         return
     motion.press(cells[index])
     _paint(index)
 
-## Which routes (colour 1 and 2) currently form a complete single path.
+## Pen number (1-based) of the numbered endpoint at `index`, or 0 when it is not an endpoint.
+func _endpoint_pen(index: int) -> int:
+    return int(Rules.blank(level)[index])
+
+## Tapping an endpoint selects its pen without changing the board, history or saved progress.
+func _pick_endpoint(index: int) -> void:
+    var pen_number: int = _endpoint_pen(index)
+    _select_pen(pen_number)
+    motion.pulse(cells[index], 0.08)
+    motion.pulse(palette_row.get_child(pen_number - 1), 0.08)
+    Feedback.play("tap", self)
+    status_label.text = tr("Pen %d selected.") % pen_number
+    status_label.add_theme_color_override("font_color", ACCENT)
+
+## Which routes currently form a complete single path: one bool per pair, index i = pen i + 1.
 func _route_states(entries: Array) -> Array:
-    return [Rules.route_complete(level, entries, 1), Rules.route_complete(level, entries, 2)]
+    var states: Array = []
+    for i in range(Rules.pair_count(level)):
+        states.append(Rules.route_complete(level, entries, i + 1))
+    return states
+
+## Pen numbers (1-based) whose route is complete in `after` but was not in `before`.
+static func newly_closed(before: Array, after: Array) -> Array:
+    var closed: Array = []
+    for i in range(mini(before.size(), after.size())):
+        if bool(after[i]) and not bool(before[i]):
+            closed.append(i + 1)
+    return closed
+
+## Glow colour for a route seal: the pen colour washed toward white.
+func _seal_glow(color: int) -> Color:
+    return PEN_COLOURS[color - 1].lerp(Color.WHITE, 0.75)
 
 ## Paint with the selected pen; the same pen on a painted square clears it.
 func _paint(index: int) -> void:
@@ -302,6 +359,7 @@ func _set_entry(index: int, next_value: int) -> void:
         return
     if _in_daily():
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    _coach_event("paint")
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
     _save()
@@ -311,6 +369,7 @@ func _set_entry(index: int, next_value: int) -> void:
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
 func _on_solved() -> void:
+    _coach_event("solve")
     solve_note = ""
     if _in_daily():
         Daily.record_solve(Daily.today())
@@ -361,10 +420,8 @@ func _animate_change(index: int, before: Array) -> void:
         motion.shake(cell)
         return
     var after: Array = _route_states(state["entries"])
-    for color in [1, 2]:
-        if after[color - 1] and not before[color - 1]:
-            var glow := Color(0.80, 0.92, 0.90) if color == 1 else Color(1.0, 0.86, 0.70)
-            motion.sweep(_route_cells(color), glow)
+    for color in newly_closed(before, after):
+        motion.sweep(_route_cells(color), _seal_glow(color))
 
 ## Cells of one route in path order, starting at its first endpoint.
 func _route_cells(color: int) -> Array:
@@ -493,6 +550,33 @@ func _cell_colors(index: int, value: int) -> Array:
         return [PEN_COLOURS[value - 1], WHITE]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
 
+## Draws a bar in the pen colour across the gap between each pair of orthogonally
+## adjacent squares painted with the same pen, so a route reads as one ribbon.
+## Parent draws before children, so the bars sit under the rounded cells.
+func _draw_links() -> void:
+    links_drawn = 0
+    if cells.is_empty() or not state.has("entries") or cells.size() != state["entries"].size():
+        return
+    var n: int = int(level["size"])
+    for link in Rules.links(level, state["entries"]):
+        var a: int = int(link[0])
+        var b: int = int(link[1])
+        var rect_a: Rect2 = cells[a].get_rect()
+        var rect_b: Rect2 = cells[b].get_rect()
+        var t: float = rect_a.size.x * 0.36
+        var colour: Color = PEN_COLOURS[int(link[2]) - 1]
+        if b - a == 1:
+            var x: float = rect_a.end.x - 8.0
+            var width: float = (rect_b.position.x + 8.0) - x
+            var y: float = rect_a.position.y + (rect_a.size.y - t) * 0.5
+            grid.draw_rect(Rect2(x, y, width, t), colour, true)
+        else:
+            var y0: float = rect_a.end.y - 8.0
+            var height: float = (rect_b.position.y + 8.0) - y0
+            var x0: float = rect_a.position.x + (rect_a.size.x - t) * 0.5
+            grid.draw_rect(Rect2(x0, y0, t, height), colour, true)
+        links_drawn += 1
+
 func _refresh() -> void:
     var n: int = int(level["size"])
     if _in_daily():
@@ -512,7 +596,7 @@ func _refresh() -> void:
             filled += 1
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
-        item.disabled = fixed
+        item.disabled = false   # endpoints stay tappable: a tap selects their pen
         # A branching route is marked by a "!" as well as the red outline, so it is not colour alone.
         var conflict: bool = Rules.branches_at(level, state["entries"], index)
         if conflict:
@@ -525,13 +609,22 @@ func _refresh() -> void:
             (tr("fixed") if fixed else tr("editable")) + " ", item.text.replace("\n", " "),
             (", " + tr("branch conflict")) if conflict else ""]
         item.accessibility_description = (
-            tr("Fixed endpoint, cannot change") if fixed else
+            tr("Endpoint of pen %d. Tap to choose pen %d.") % [_endpoint_pen(index), _endpoint_pen(index)] if fixed else
             tr("Tap to paint with the selected pen; tap again with the same pen to clear"))
     for i in range(palette_row.get_child_count()):
         var chip: Button = palette_row.get_child(i)
-        _chip_style(chip, PEN_COLOURS[i], i + 1 == pen)
-        chip.accessibility_name = (tr("Pen %d, selected") if i + 1 == pen else tr("Pen %d")) % (i + 1)
-    progress_label.text = tr("%d of %d cells decided") % [filled, n * n]
+        var selected: bool = i + 1 == pen
+        # A joined pen is marked with a tick and named as joined, so the mark is not colour alone.
+        var joined: bool = Rules.route_complete(level, state["entries"], i + 1)
+        var chip_text: String = tr("Pen %d ✓") if joined else tr("Pen %d")
+        var chip_name: String = tr("Pen %d, joined, selected") if joined and selected else \
+            tr("Pen %d, joined") if joined else \
+            tr("Pen %d, selected") if selected else tr("Pen %d")
+        chip.text = chip_text % (i + 1)
+        chip.accessibility_name = chip_name % (i + 1)
+        _chip_style(chip, PEN_COLOURS[i], selected)
+    progress_label.text = tr("%d of %d cells decided  •  %d of %d pairs joined") % [
+        filled, n * n, Rules.joined_count(level, state["entries"]), Rules.pair_count(level)]
     info_label.text = tr("Pen %d selected. Changes are reversible.") % pen
     var solved: bool = Rules.complete(level, state["entries"])
     status_label.text = Rules.status(level, state["entries"])
@@ -544,6 +637,27 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    _refresh_coach()
+    grid.queue_redraw()
+
+## Advances the first-board coach on a real player action. Daily boards never move it,
+## and the coach never changes the board itself.
+func _coach_event(event: String) -> void:
+    if _in_daily() or coach.done:
+        return
+    if coach.advance(event) and coach.done:
+        coach_done = true
+        _save_settings()
+
+func _skip_coach() -> void:
+    coach.skip()
+    coach_done = true
+    _save_settings()
+    _refresh_coach()
+
+func _refresh_coach() -> void:
+    coach_box.visible = not coach.done and not _in_daily()
+    coach_label.text = coach.text()
 
 func _save() -> void:
     # While today's board is open, the journey copy is the one that is written.
@@ -553,30 +667,36 @@ func _save() -> void:
     if _in_daily():
         DailyBoard.save(Daily.today(), true, state)
 
-## Reduce-motion preference lives in its own settings file; progress format is untouched.
-func _load_reduced_motion() -> bool:
-    if not FileAccess.file_exists(SETTINGS_PATH):
-        return false
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+## Display and coach preferences live in their own settings file; progress format is untouched.
+## A file without coach_done (older versions) keeps reduced_motion and shows the coach.
+func _load_settings() -> void:
+    reduced_motion = false
+    coach_done = false
+    if FileAccess.file_exists(SETTINGS_PATH):
+        var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+        var parser := JSON.new()
+        if file != null and parser.parse(file.get_as_text()) == OK and typeof(parser.data) == TYPE_DICTIONARY:
+            var data: Dictionary = parser.data
+            var motion_value: Variant = data.get("reduced_motion", false)
+            reduced_motion = typeof(motion_value) == TYPE_BOOL and bool(motion_value)
+            var done_value: Variant = data.get("coach_done", false)
+            coach_done = typeof(done_value) == TYPE_BOOL and bool(done_value)
+    motion.reduced_motion = reduced_motion
+
+func _save_settings() -> void:
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
     if file == null:
-        return false
-    var parser := JSON.new()
-    if parser.parse(file.get_as_text()) != OK or typeof(parser.data) != TYPE_DICTIONARY:
-        return false
-    var value: Variant = (parser.data as Dictionary).get("reduced_motion", false)
-    return typeof(value) == TYPE_BOOL and bool(value)
+        push_warning(TITLE + " could not save its settings.")
+        return
+    file.store_string(JSON.stringify({"reduced_motion": reduced_motion, "coach_done": coach_done}))
+    file.close()
 
 func set_reduced_motion(on: bool) -> void:
     reduced_motion = on
     motion.reduced_motion = on
     if reduce_check != null:
         reduce_check.set_pressed_no_signal(on)
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-    if file == null:
-        push_warning(TITLE + " could not save the motion setting.")
-        return
-    file.store_string(JSON.stringify({"reduced_motion": on}))
-    file.close()
+    _save_settings()
 
 func _share() -> void:
     var message: String = tr("%s: can you solve puzzle %d?") % [TITLE, int(state["level"]) + 1]
