@@ -8,6 +8,8 @@ const COPPER_HI:Color=Color("#E3A574")
 const WATER:Color=Color("#2F6B3A")
 const WATER_HI:Color=Color("#9ED2A6")
 const RING:Color=Color("#FBF8EE")
+const CAP:Color=Color("#FBF8EE")
+const CAP_RING:Color=Color("#1E3A2B")
 const DIRS:Array=[Vector2(0,-1),Vector2(1,0),Vector2(0,1),Vector2(-1,0)]
 const EDGE_OVERLAP:float=2.0
 const TURN_SECONDS:float=0.16
@@ -15,6 +17,7 @@ const TURN_SECONDS:float=0.16
 var kind:String="I"
 var orientation:int=1
 var connected:bool=false
+var leaks:Array=[]
 var visual_rotation:float=0.0:
 	set(value):
 		visual_rotation=value
@@ -27,6 +30,14 @@ func set_piece(new_kind:String,new_orientation:int,is_connected:bool)->void:
 	kind=new_kind
 	orientation=new_orientation
 	connected=is_connected
+	queue_redraw()
+
+## Directions where water would spill out of this tile; drawn as capped stubs.
+func set_leaks(dirs:Array)->void:
+	var next:Array=dirs.duplicate()
+	if next==leaks:
+		return
+	leaks=next
 	queue_redraw()
 
 ## Plays the 90-degree settle after a rotation; reduced motion snaps to rest.
@@ -63,3 +74,10 @@ func _draw()->void:
 	# Shape, not only colour: a connected tile carries a cream ring round its hub.
 	if connected:
 		draw_arc(Vector2.ZERO,width*0.42,0.0,TAU,24,RING,2.0,true)
+	# Capped stub: an open port that leads nowhere, shown where water would spill.
+	for d in leaks:
+		if not ports.has(int(d)):
+			continue
+		var cap_at:Vector2=DIRS[int(d)]*(half-width*0.55)
+		draw_circle(cap_at,width*0.42,CAP)
+		draw_arc(cap_at,width*0.42,0.0,TAU,32,CAP_RING,2.0,true)

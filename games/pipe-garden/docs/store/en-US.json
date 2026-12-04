@@ -10,6 +10,7 @@
     "subtitle": "Rotate pipes to connect",
     "description": "Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.\n\nTap a tile to rotate it. Curves and end pieces have four positions and straight pieces have two.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "plumbing,pipes,rotate,connect,flow,water,spatial,tiles,logic,puzzle",
+    "release_notes": "Version 1.0.2: pipe ends that lead nowhere now show a small cap, so you can see where water would spill. A short three-step guide helps on the first board. Solving shows how many turns you took and how few the neatest route needs, and each board keeps your best. The finishing glow follows the water along your route, and Undo after the last turn now undoes the finish too.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pipe-garden/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
   },

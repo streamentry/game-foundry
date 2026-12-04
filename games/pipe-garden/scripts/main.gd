@@ -13,6 +13,8 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const Coach=preload("res://scripts/coach.gd")
+const Records=preload("res://scripts/records.gd")
 const MODE:String="pipe"
 const TITLE:String="Pipe Garden"  # z4: not ui
 const SETTINGS_PATH:String="user://settings.json"
@@ -26,6 +28,11 @@ const EDGE:Color=Color("#C9BE9F")
 const GLOW:Color=Color("#F2C9A0")
 
 var motion:=Motion.new()
+var coach:=Coach.new()
+var coach_panel:PanelContainer
+var coach_label:Label
+## Turns (presses) on the current board since it was loaded or restarted; hint turns count.
+var turns:int=0
 var reduce_toggle:CheckButton
 var state:Dictionary={}
 ## The saved journey while a daily board is open (empty otherwise). The journey is
@@ -52,6 +59,7 @@ var hint_button:Button
 func _ready()->void:
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
+    coach.load_from_disk()
     _build_ui()
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -161,6 +169,20 @@ func _build_ui()->void:
     column.add_child(chapter_label)
     badge_label=_label("",16)
     column.add_child(badge_label)
+    coach_panel=PanelContainer.new()
+    var strip:=StyleBoxFlat.new()
+    strip.bg_color=SOFT
+    strip.border_color=ACCENT
+    strip.border_width_left=3
+    strip.set_corner_radius_all(8)
+    strip.content_margin_left=12
+    strip.content_margin_right=12
+    strip.content_margin_top=8
+    strip.content_margin_bottom=8
+    coach_panel.add_theme_stylebox_override("panel",strip)
+    coach_label=_label("",16)
+    coach_panel.add_child(coach_label)
+    column.add_child(coach_panel)
     var center:=CenterContainer.new()
     column.add_child(center)
     grid=GridContainer.new()
@@ -208,6 +230,7 @@ func _build_ui()->void:
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    turns=0
     solve_note=""
     for old in grid.get_children():
         grid.remove_child(old)
@@ -234,10 +257,11 @@ func _tap(index:int)->void:
 
 ## Turns one tile `presses` times as a single undo step (a hint may need several).
 func _turn(index:int,presses:int)->void:
-    history.append(state["entries"].duplicate())
+    history.append(_snapshot())
     if history.size()>60:history.pop_front()
     var success:bool=false
     var was_solved:bool=Rules.complete(level,state["entries"])
+    var water_before:int=Rules.connected(level,state["entries"]).count(true)
     for _press in range(presses):
         success=Progress.rotate(state,index)
     if not success:
@@ -246,7 +270,9 @@ func _turn(index:int,presses:int)->void:
     # A daily board never unlocks journey boards; restore the journey's count.
     if _in_daily():
         state["unlocked"]=journey_state["unlocked"]
+    turns+=presses
     var newly_solved:bool=not was_solved and Rules.complete(level,state["entries"])
+    coach.advance_on("turn",Rules.connected(level,state["entries"]).count(true)-water_before)
     if newly_solved:
         _on_solved()
     HintLog.reset_pending()
@@ -256,13 +282,19 @@ func _turn(index:int,presses:int)->void:
     motion.press(cells[index])
     motion.pop(cells[index])
     if newly_solved:
-        motion.sweep(cells,GLOW)
+        # The glow follows the water from the source end to the far end.
+        var flow:Array=[]
+        for i in Rules.route_order(level,state["entries"]):
+            flow.append(cells[int(i)])
+        motion.sweep(flow if flow.size()==cells.size() else cells,GLOW)
         motion.celebrate(self,grid.get_global_rect().get_center(),[ACCENT,SUCCESS,SOFT])
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
 func _on_solved()->void:
     solve_note=""
+    coach.advance_on("solve")
+    Records.record(_level_key(),turns)
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
@@ -275,6 +307,9 @@ func _hint()->void:
     var index:int=int(state["level"])
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
     var action:String=HintLog.step(_level_key(),str(state["entries"]),hint)
+    if action=="nudge" or action=="reveal":
+        coach.advance_on("hint")
+        _refresh_coach()
     if action=="reveal":
         var cell:int=int(hint["cells"][0])
         var presses:int=Hints.turns_needed(str(level["types"][cell]),int(state["entries"][cell]),int(hint["value"]))
@@ -289,9 +324,18 @@ func _hint()->void:
         Feedback.play("tap",self)
     status_label.text=str(hint["text"])
 
+## One undo step: the pipes, the journey's unlocked count and the turn count.
+func _snapshot()->Dictionary:
+    return {"entries":state["entries"].duplicate(),"unlocked":int(state["unlocked"]),"turns":turns}
+
 func _undo()->void:
     if history.is_empty():return
-    state["entries"]=history.pop_back()
+    var snap:Dictionary=history.pop_back()
+    state["entries"]=snap["entries"]
+    turns=int(snap["turns"])
+    # Undoing the finishing turn re-locks the next board. A daily board never changes
+    # the journey's count, so its snapshot already holds the journey's value.
+    state["unlocked"]=int(snap["unlocked"])
     HintLog.reset_pending()
     _save()
     _refresh()
@@ -344,6 +388,7 @@ func _leave_daily()->void:
 
 func _restart()->void:
     history.clear()
+    turns=0
     HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
@@ -373,14 +418,19 @@ func _refresh()->void:
     chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT) if chapter_label.visible else ""
     _refresh_badges()
     _refresh_daily()
+    _refresh_coach()
     var water:Array=Rules.connected(level,state["entries"])
+    var spills:Array=Rules.leak_dirs(level,state["entries"])
     for i in range(cells.size()):
         var item:Button=cells[i]
         var value:int=int(state["entries"][i])
         var kind:String=str(level["types"][i])
         (item as PipeTile).set_piece(kind,value,bool(water[i]))
+        (item as PipeTile).set_leaks(spills[i])
         var piece_name:String={"E":"end pipe","I":"straight pipe","L":"corner pipe"}.get(kind,"pipe")
         var tile:String=(tr("%s, carries water") if water[i] else tr("%s, not connected yet"))%tr(piece_name)
+        if not (spills[i] as Array).is_empty():
+            tile+=tr(", open end")
         item.text=""
         item.disabled=false
         item.accessibility_name=tr("Row %d, column %d, %s")%[
@@ -388,8 +438,13 @@ func _refresh()->void:
         item.tooltip_text=item.accessibility_name
         _style(item,SOFT if kind=="E" else WHITE,INK)
     progress_label.text=tr("Orient all %d tiles into one route.")%(int(level["size"])*int(level["size"]))
+    var best_line:String=Records.best_line(Records.best(_level_key()))
+    if best_line!="":
+        progress_label.text+=" "+best_line
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
+    if solved and turns>0:
+        status_label.text+=" "+Records.solved_line(turns,Records.par(int(state["level"])))
     if solved and HintLog.used(_level_key())>0:
         status_label.text+=" "+HintLog.solved_note(_level_key())
     if solved and solve_note!="":
@@ -398,6 +453,11 @@ func _refresh()->void:
     undo_button.disabled=history.is_empty()
     prev_button.disabled=_in_daily() or int(state["level"])==0
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+
+## The first-board coach strip: one calm line until the coach is finished.
+func _refresh_coach()->void:
+    coach_panel.visible=not coach.done
+    coach_label.text="" if coach.done else coach.counter()+"  •  "+coach.text()
 
 ## Badges earned and the next goal, joined on one line under the heading.
 func _refresh_badges()->void:
