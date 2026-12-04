@@ -39,3 +39,9 @@ Physical iPhone/Android, VoiceOver/TalkBack, players aged 40+, experienced pinoc
 
 ## Next suggested idea
 Store screenshots from this build (meld chips, Suggest, Still out), then a Menu toggle for the Still-out line if players say it removes the counting challenge.
+
+## Store update 1.0.2 (9), after merge of PR #319
+Built from commit a1213903 (`build_all.sh` android=0 ios=0; IPA Info.plist 1.0.2 / 9). Live state before: iOS 1.0.1 build 8 WAITING_FOR_REVIEW; Play build 8 production:completed.
+- **iOS:** build 9 uploaded (altool: UPLOAD SUCCEEDED). **Not submitted:** 1.0.1 (build 8) is still waiting for Apple review, and the runbook says not to withdraw a pending review without the owner. Next: `asc_new_version.py` + `asc_submit.py` with STORE_VERSION=1.0.2 once 1.0.1 is approved.
+- **Google Play:** AAB 1.0.2 (9) uploaded with the release notes and committed to production with status `completed` (`play_publish.py`: versionCodes=[9]). Sent to Google review; not yet confirmed live. Listing graphics re-sent from the committed `store/assets/pinochle-parlor/v1` files (unchanged from 1.0.1; the staging folder on SSD was missing).
+- Neither store is approved or live for 1.0.2.
