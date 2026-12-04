@@ -66,6 +66,12 @@ func _run() -> void:
     app._previous()
     await process_frame
     expect(app.state["level"] == 0,"Previous returns to first board")
+    var no_endpoints := true
+    for cell in app.cells:
+        if str(cell.accessibility_description).contains("endpoints"):
+            no_endpoints = false
+    expect(no_endpoints, "no cell description mentions endpoints")
+    expect(not str(app.info_label.text).contains("precision swipe"), "info label has no precision swipe note")
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):
