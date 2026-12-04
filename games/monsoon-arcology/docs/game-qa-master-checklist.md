@@ -50,7 +50,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | G5 | SHIP | N/A | No answer grading in this game |
 | G6 | HIT | Fail | The four seasons repeat the same rules forever and no new mechanic arrives after the first cycle (scripts/climate.gd SEASONS; README Strongest criticism) |
 | G7 | HIT | Unknown | Unknown — pending: play length not measured; endless run. Progress saves after every move (scripts/progress.gd, tests/test_progress.gd), so resume is checked at file level only |
-| G8 | HIT | Fail | No hint feature (scripts/main.gd has no hint control) |
+| G8 | HIT | Pass | Tip button (scripts/hint.gd): unlimited, one suggested direction with a reason, never reads the RNG. tests/test_hint.gd 1765 checks: every tip changes the board; tip-following median 73 changing moves vs 64 random over 200 seeds (2026-12-04) |
 
 ## 4. Levels and content
 
@@ -71,7 +71,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| D1 | SHIP | Fail | Spawns are random (scripts/rules.gd _spawn), so a board can end without any recovery. The rule targets logic games; this merge is partly random. Owner decision needed: keep and say so, or add a deterministic mode |
+| D1 | SHIP | Fail | Spawns are random (scripts/rules.gd _spawn), so a board can end without any recovery. The rule targets logic games; this merge is partly random. Owner decision needed: keep and say so, or add a deterministic mode. Eased, not closed (2026-12-04): wilt and crush risks are now drawn on tiles 3 moves ahead, and the Tip avoids moves that could leave no move after the next spawn |
 | D2 | SHIP | Pass | No timers: no Timer node or timed rule in scripts/. The only timers are the debug autoplay and tests (DESIGN.md Motion) |
 | D3 | HIT | Unknown | Unknown — pending: needs player data. No analytics exist |
 | D4 | HIT | Pass | Calm messages, e.g. "Nothing moves left. Try another direction." (scripts/main.gd). Owner copy review still pending |
@@ -96,7 +96,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | A3 | SHIP | Pass | Original icon and drawn shapes (tools/make_icon.py, DESIGN.md Icon brief); no third-party assets |
 | A4 | HIT | Unknown | Unknown — pending: design review with store screenshots not done; only QA captures exist |
 | A5 | HIT | Unknown | Unknown — pending: adult tester comments (Q2) |
-| A6 | HIT | Fail | Solving shows an overlay with text only; no picture, bloom or motion reward |
+| A6 | HIT | Pass | First growth of a stage blooms on the tile (scripts/bloom.gd, off under Reduce motion); the win overlay shows the drawn Arcology tile (tests/test_journal.gd, 2026-12-04). Not yet judged on a device |
 
 ## 8. UI, layout and readability
 
@@ -108,17 +108,17 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | U4 | SHIP | Pass | WCAG contrast computed for every text pair: lowest 5.42 (ink on disabled), 5.71 (ink on primary), 5.94 (tier 5). Badge white on ink 12.4. DESIGN.md Contrast |
 | U5 | SHIP | Pass | docs/screenshots: 20 shots at 320×568, 375×812, 414×896, 768×1024, 1024×1366, portrait and landscape, 100 and 150 percent. issues=0. 375×667 is not in the list; 320×568 is shorter |
 | U6 | SHIP | Pass | Every overlay has a way back (Got it, Keep growing, Cancel, Undo). Progress saves after each move (scripts/progress.gd) |
-| U7 | HIT | Fail | Text size and Reduce motion are on the main screen with one tap. No contrast option exists |
+| U7 | HIT | Pass | Settings sheet one tap from the main screen: Reduce motion, High contrast and Text size (tests/test_access.gd, tests/test_contrast.gd, 2026-12-04) |
 | U8 | HIT | Unknown | Unknown — pending: lower-secondary readability check not run |
 
 ## 9. Accessibility (adults 40+)
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| X1 | SHIP | Pass | Tile number badge, name and shape; season has an emblem and name; water is a wave. Grayscale check in A2 |
+| X1 | SHIP | Pass | Tile number badge, name and shape; season has an emblem and name; water is a wave. Grayscale check in A2. Weather risk is a "!" or drop mark plus a border and a banner sentence, not colour alone (tests/test_risk.gd) |
 | X2 | SHIP | Pass | Arrow buttons, arrow keys, WASD and swipe all move the board; no gesture is required (tests/test_scene.gd) |
 | X3 | SHIP | Unknown | Unknown — pending: VoiceOver and TalkBack not run. Names are set on every button and cell and tested (tests/test_access.gd, 83 checks) |
-| X4 | HIT | Fail | Text size (125 and 150 percent) and Reduce motion exist. No high-contrast option |
+| X4 | HIT | Pass | Text size (125, 150 percent), Reduce motion and High contrast (ink on white name plates 12.3:1; tile fills against the dark well at least 8.2:1; tests/test_contrast.gd 50 checks, 2026-12-04) |
 | X5 | HIT | Unknown | Unknown — pending: needs adults 40+ sessions (Q2) |
 
 ## 10. Audio and haptics
@@ -133,10 +133,10 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | Saves after every move with atomic temp-and-rename (scripts/progress.gd; tests/test_progress.gd 21 checks). A corrupt save resets silently with no message (load_saved returns a fresh save) |
-| P2 | HIT | Fail | Shows move count and best score only; no map, milestones or journey |
+| P1 | SHIP | Pass | Saves after every move with atomic temp-and-rename. An unreadable save is kept as `.bad` and the player sees a calm notice (Progress.load_status; tests/test_progress.gd 34 checks, tests/test_scene.gd). Optional keys added 2026-12-04 never discard an older save |
+| P2 | HIT | Pass | Growth journal: 11 stages with their glyphs, first-grown move and "N of 11 stages grown" (scripts/journal.gd; tests/test_journal.gd 35 checks, 2026-12-04) |
 | P3 | HIT | Fail | No daily set; endless only |
-| P4 | HIT | Fail | No milestones at 10, 25, 50 or 100 |
+| P4 | HIT | Fail | Stage milestones exist (first growth of each of 11 stages, announced and saved in the journal), but no 10/25/50/100 count milestones |
 | P5 | SHIP | Pass | No timers, no guilt copy, no streak loss. New run asks for confirmation (scripts/main.gd confirm overlay). No ads or purchases |
 
 ## 12. Monetization (when added)

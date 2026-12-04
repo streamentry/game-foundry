@@ -11,7 +11,7 @@ A turn-based sliding merge on a 4 by 4 board. Plants grow from Seed to Living Ci
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/monsoon-arcology --editor --import --quit
-for t in test_rules test_progress test_scene test_safe_area test_sim test_touch test_glyphs test_access test_autoplay test_greedy_sim; do
+for t in test_rules test_progress test_scene test_safe_area test_sim test_touch test_glyphs test_access test_autoplay test_greedy_sim test_hint test_risk test_contrast test_journal; do
   $G --headless --path games/monsoon-arcology --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
@@ -34,7 +34,7 @@ Not yet run for this build: a simulator and a real-device run are still pending.
 
 Open `project.godot` in Godot 4.7.2 and press F5 to play. Regenerate the icon with `python3 tools/make_icon.py`. Regenerate the store view with `python3 tools/store_catalog/store_docs.py monsoon-arcology`.
 
-Last run (headless, Godot 4.7.2, 2026-11-29): rules 76 checks, progress 21, scene 23, safe area 7, touch 8, glyphs 65, access 83, autoplay 12, sim 3, greedy sim 102960 checks. All 0 failures. Layout capture: `QA_LAYOUT_DONE shots=20 issues=0`.
+Last run (headless, Godot 4.7.2, 2026-12-04): rules 76 checks, progress 34, scene 28, safe area 7, touch 10, glyphs 85, access 116, autoplay 12, sim 3, greedy sim 102960, hint 1765, risk 21, contrast 50, journal 35. All 0 failures. Layout capture: `QA_LAYOUT_DONE shots=20 issues=0`.
 
 ## Simulation (200 seeded games, same seeds in both policies)
 
@@ -68,6 +68,7 @@ Each season punishes one habit, but the rules are still a fixed cycle that a pla
 - `scripts/rules.gd`: pure rules (slide, merge, wilt, crush, spawn, validation). No Node access.
 - `scripts/climate.gd`: pure season schedule, forecast, spawn odds.
 - `scripts/progress.gd`: `user://monsoon-arcology_v1.json`, atomic write, strict validation.
+- `scripts/hint.gd`: pure Tip (one move, no spawn, no RNG). `scripts/journal.gd`: pure growth journal. `scripts/bloom.gd`: drawn first-growth bloom.
 - `scripts/main.gd`, `scenes/main.tscn`: UI. `scripts/tile_view.gd`, `scripts/season_icon.gd`: drawn tiles and season emblems.
 - `scripts/safe_area.gd`: vendored unchanged from `games/sliding-tiles`.
 - `scripts/main.gd` also holds the QA hooks `qa_reset`, `qa_set_text_scale`, `qa_play_moves` and the debug autoplay.

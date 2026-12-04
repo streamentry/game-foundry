@@ -15,7 +15,7 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _cleanup() -> void:
-	for suffix in ["", ".tmp"]:
+	for suffix in ["", ".tmp", Progress.BAD_SUFFIX]:
 		var path: String = Progress.FILE_PATH + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -25,6 +25,10 @@ func _write_raw(text: String) -> void:
 	var file: FileAccess = FileAccess.open(Progress.FILE_PATH, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+func _bad_path() -> String:
+	return Progress.FILE_PATH + Progress.BAD_SUFFIX
 
 
 func _tampered(mutate: Callable) -> Dictionary:
@@ -77,6 +81,32 @@ func _initialize() -> void:
 	_write_raw(JSON.stringify(Progress.record(floats, played)))
 	var from_floats: Dictionary = Progress.load_saved(3)
 	expect(int(from_floats["game"]["moves"]) == int(played["moves"]), "whole-number floats from JSON are accepted")
+
+	_cleanup()
+	expect(str(Progress.load_status(3)["status"]) == "fresh", "missing file reports fresh")
+	expect(not FileAccess.file_exists(_bad_path()), "a missing file keeps no .bad copy")
+	_write_raw("{not json")
+	var garbage: Dictionary = Progress.load_status(3)
+	expect(str(garbage["status"]) == "unreadable", "garbage JSON reports unreadable")
+	expect(int(garbage["data"]["game"]["moves"]) == 0, "unreadable save still gives a fresh run")
+	expect(FileAccess.file_exists(_bad_path()), "unreadable save is copied to .bad")
+	expect(FileAccess.get_file_as_bytes(_bad_path()) == "{not json".to_utf8_buffer(), ".bad copy has the original bytes")
+	_write_raw(JSON.stringify({"version": 99}))
+	expect(str(Progress.load_status(3)["status"]) == "unreadable", "wrong version reports unreadable")
+	Progress.save(Progress.fresh(3))
+	var whole: String = FileAccess.get_file_as_string(Progress.FILE_PATH)
+	_write_raw(whole.substr(0, whole.length() / 2))
+	var cut: Dictionary = Progress.load_status(3)
+	expect(str(cut["status"]) == "unreadable", "truncated save reports unreadable")
+	expect(FileAccess.get_file_as_string(_bad_path()) == whole.substr(0, whole.length() / 2), ".bad copy of a truncated save keeps its bytes")
+	_cleanup()
+	var good: Dictionary = Progress.fresh(3)
+	good["best_score"] = 42
+	expect(Progress.save(good), "good save written for status check")
+	var kept: Dictionary = Progress.load_status(3)
+	expect(str(kept["status"]) == "ok", "a good save reports ok")
+	expect(int(kept["data"]["best_score"]) == 42, "a good save keeps its best score")
+	expect(not FileAccess.file_exists(_bad_path()), "a good save leaves no .bad copy")
 	_cleanup()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

@@ -187,6 +187,29 @@ static func crush_seeds(grid: Array) -> Dictionary:
 	return {"grid": out, "count": count}
 
 
+## Cells that the next move in `season` would change, sorted ascending. Heatwave:
+## the top-row plants wilt_top_row would affect. Monsoon: the Seeds crush_seeds
+## would crush. Every other season has no at-risk cells. Never mutates `grid`.
+static func at_risk_cells(grid: Array, season: String) -> Array:
+	var out: Array = []
+	if season == Climate.HEATWAVE:
+		for col in range(SIZE):
+			if not is_plant(grid[col]):
+				continue
+			var tier: int = int((grid[col] as Dictionary)["tier"])
+			if tier >= HEAT_SAFE_TIER or touches_water(grid, col):
+				continue
+			out.append(col)
+	elif season == Climate.MONSOON:
+		for index in range(SIZE, CELLS):
+			if not is_plant(grid[index]) or int((grid[index] as Dictionary)["tier"]) != 1:
+				continue
+			var above: Variant = grid[index - SIZE]
+			if is_plant(above) and int((above as Dictionary)["tier"]) >= CRUSH_TIER:
+				out.append(index)
+	return out
+
+
 ## True when at least one swipe would change the board.
 static func has_legal_move(state: Dictionary) -> bool:
 	var grid: Array = state["grid"]

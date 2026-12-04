@@ -6,6 +6,9 @@ const Climate = preload("res://scripts/climate.gd")
 const Progress = preload("res://scripts/progress.gd")
 const TileView = preload("res://scripts/tile_view.gd")
 const SeasonIcon = preload("res://scripts/season_icon.gd")
+const Hint = preload("res://scripts/hint.gd")
+const Journal = preload("res://scripts/journal.gd")
+const Bloom = preload("res://scripts/bloom.gd")
 
 const TITLE: String = "Monsoon Arcology"
 const SWIPE_MIN: float = 40.0
@@ -28,15 +31,23 @@ const INK: Color = Color("#1D3A2F")
 const BUTTON: Color = Color("#2F5D4A")
 const BUTTON_INK: Color = Color("#F4F8EE")
 const PRIMARY: Color = Color("#E9A23B")
+const WELL: Color = Color("#2E4A3D")
+const WELL_HIGH_CONTRAST: Color = Color("#0F1F18")
 const DISABLED: Color = Color("#9FB0A3")
 const FOCUS: Color = Color("#B5561B")
 const HOW_TO: String = "Swipe the board, press an arrow button, or use the arrow keys or W A S D. Two equal plants merge into the next growth stage. Water merges only with Water.\n\nThe climate changes every 15 moves that change the board:\n- Temperate: standard rules.\n- Heatwave: plants in the top row wilt one stage unless they touch Water. Seeds in the top row die.\n- Monsoon: a Down swipe is a mudslide. Seeds directly below a plant of tier 3 or more are crushed, and the board slides twice. Water appears more often.\n- Solar Bloom: merges jump two stages.\n\nA swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited. There is no timer. Reach an Arcology (tier 10) to win, then keep growing if you like."
+const UNREADABLE_NOTICE: String = "Your saved run could not be read, so a fresh board is ready. Your text and motion choices are back to default."
+const WARNING_MOVES: int = 3
+const BLOOM_SEC: float = 0.45
+const MUD_NOTE: String = "may be crushed by a Down swipe"
 
 var progress: Dictionary = {}
 var text_scale: float = 1.0
 var message_text: String = ""
+var load_status: String = ""
 var scroll_root: ScrollContainer
 var text_button: Button
+var settings_box: VBoxContainer
 var game: Dictionary = {}
 var history: Array = []
 var tiles: Array = []
@@ -50,21 +61,35 @@ var season_icon: SeasonIcon
 var season_name_label: Label
 var rule_label: Label
 var forecast_label: Label
+var risk_label: Label
 var undo_button: Button
+var arrow_buttons: Dictionary = {}
+var tip_direction: String = ""
 var reduce_check: CheckButton
+var contrast_check: CheckButton
 var over_body: Label
 var column: VBoxContainer
 var overlays: Dictionary = {}
+var journal_rows: Array = []
+var journal_list: VBoxContainer
+var journal_count: Label
 var _swiping: bool = false
 var _swipe_start: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	progress = Progress.load_saved(_new_seed())
+	var loaded: Dictionary = Progress.load_status(_new_seed())
+	progress = loaded["data"]
+	load_status = str(loaded["status"])
 	game = progress["game"]
+	# Stages already on the board at launch count as grown before the journal, so the
+	# first move never announces a stage the player already had.
+	progress["journal"] = Journal.record(progress["journal"], int(game["max_tier"]), 0)
 	text_scale = float(progress["text_scale"])
 	_build_ui()
 	_refresh([])
+	if load_status == "unreadable":
+		_message(UNREADABLE_NOTICE)
 	if bool(game["over"]):
 		_refresh_over_text()
 		_show("over")
@@ -122,9 +147,20 @@ func qa_reset(seed_value: int) -> void:
 	_start_run(seed_value)
 
 
+## Debug QA hook: the same path as the Journal button.
+func qa_open_journal() -> void:
+	_open_journal()
+
+
 ## Debug QA hook: the same path as the Text size control.
 func qa_set_text_scale(value: float) -> void:
 	_set_text_scale(Progress.nearest_text_scale(value))
+
+
+## Debug QA hook: the same path as the High contrast switch.
+func qa_set_high_contrast(on: bool) -> void:
+	contrast_check.set_pressed_no_signal(on)
+	_on_contrast_toggled(on)
 
 
 ## Debug QA hook: makes n changing moves through the normal move path.
@@ -207,9 +243,12 @@ func _try_move(direction: String) -> void:
 		return
 	history.append(game)
 	game = result["state"]
+	_clear_tip()
+	var journal_before: Dictionary = progress.get("journal", {})
 	_commit()
 	_refresh(previous)
 	_announce(result["events"])
+	_announce_first_growth(journal_before)
 	if bool(result["events"]["won_now"]):
 		_show("win")
 	if bool(game["over"]):
@@ -222,6 +261,7 @@ func _undo() -> void:
 		_message("Nothing to undo yet.")
 		return
 	game = history.pop_back()
+	_clear_tip()
 	_commit()
 	_refresh([])
 	_hide_overlays()
@@ -236,6 +276,7 @@ func _restart() -> void:
 func _start_run(seed_value: int) -> void:
 	game = Rules.new_game(seed_value)
 	history.clear()
+	_clear_tip()
 	_commit()
 	_refresh([])
 	_hide_overlays()
@@ -245,6 +286,17 @@ func _start_run(seed_value: int) -> void:
 func _cycle_text_size() -> void:
 	_set_text_scale(Progress.next_text_scale(text_scale))
 	_message("Text size %d percent." % roundi(text_scale * 100.0))
+	# The screen is rebuilt at the new size; keep the Settings sheet open so the
+	# player can compare sizes without hunting for the button again.
+	_show("settings")
+
+
+## Closes Settings. A finished run shows its summary again.
+func _close_settings() -> void:
+	_hide_overlays()
+	if bool(game["over"]):
+		_refresh_over_text()
+		_show("over")
 
 
 ## Saves the choice and rebuilds the UI so every font size changes together.
@@ -263,6 +315,21 @@ func _commit() -> void:
 func _on_reduce_toggled(on: bool) -> void:
 	progress["reduce_motion"] = on
 	Progress.save(progress)
+
+
+## Saves the High contrast choice and applies it to the board at once.
+func _on_contrast_toggled(on: bool) -> void:
+	progress["high_contrast"] = on
+	Progress.save(progress)
+	_apply_contrast(on)
+
+
+## Board well and every tile follow the High contrast choice.
+func _apply_contrast(on: bool) -> void:
+	for tile in tiles:
+		(tile as TileView).high_contrast = on
+		(tile as TileView).queue_redraw()
+	board_frame.add_theme_stylebox_override("panel", _panel(WELL_HIGH_CONTRAST if on else WELL, 8))
 
 
 func _input(event: InputEvent) -> void:
@@ -328,6 +395,7 @@ func _new_seed() -> int:
 
 ## Removes every control and builds the screen again at the current text size.
 func _rebuild_ui() -> void:
+	_clear_tip()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -404,8 +472,13 @@ func _build_banner() -> Control:
 	season_name_label = _label("", 22, INK, true)
 	rule_label = _label("", 16, INK, true)
 	forecast_label = _label("", 16, INK, true)
+	risk_label = _label("", 16, INK, true)
+	risk_label.visible = false
 	column.add_child(season_name_label)
 	column.add_child(rule_label)
+	# The warning takes the rule line's place while it applies, so the banner keeps
+	# its height and the board still fits a phone screen. How to play keeps every rule.
+	column.add_child(risk_label)
 	column.add_child(forecast_label)
 	row.add_child(column)
 	return banner
@@ -414,7 +487,8 @@ func _build_banner() -> Control:
 func _build_board() -> Control:
 	var center: CenterContainer = CenterContainer.new()
 	board_frame = PanelContainer.new()
-	board_frame.add_theme_stylebox_override("panel", _panel(Color("#2E4A3D"), 8))
+	var high: bool = bool(progress["high_contrast"])
+	board_frame.add_theme_stylebox_override("panel", _panel(WELL_HIGH_CONTRAST if high else WELL, 8))
 	board_frame.accessibility_name = "Board. Swipe or use the arrow buttons."
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = Rules.SIZE
@@ -424,6 +498,7 @@ func _build_board() -> Control:
 		var tile: TileView = TileView.new()
 		tile.custom_minimum_size = Vector2(TILE_PX, TILE_PX)
 		tile.text_scale = text_scale
+		tile.high_contrast = high
 		tiles.append(tile)
 		grid.add_child(tile)
 	board_frame.add_child(grid)
@@ -437,47 +512,95 @@ func _build_actions() -> Control:
 	var first: GridContainer = _grid(_columns(3))
 	undo_button = _button("Undo", _undo)
 	first.add_child(undo_button)
+	var tip_button: Button = _button("Tip", _tip)
+	tip_button.accessibility_name = "Tip: suggest a move"
+	first.add_child(tip_button)
 	first.add_child(_button("New run", _ask_restart))
 	first.add_child(_button("How to play", _show.bind("howto")))
+	var journal_button: Button = _button("Journal", _open_journal)
+	journal_button.accessibility_name = "Growth journal"
+	first.add_child(journal_button)
+	var settings_button: Button = _button("Settings", _show.bind("settings"))
+	settings_button.accessibility_name = "Settings: motion, text size and contrast"
+	first.add_child(settings_button)
 	column.add_child(first)
-	var second: GridContainer = _grid(_columns(2))
-	reduce_check = CheckButton.new()
-	reduce_check.text = "Reduce motion"
-	reduce_check.accessibility_name = "Reduce motion"
-	reduce_check.custom_minimum_size = Vector2(0, 48)
-	reduce_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reduce_check.add_theme_font_size_override("font_size", _fs(16))
-	for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		reduce_check.add_theme_color_override(mode, INK)
-	reduce_check.button_pressed = bool(progress["reduce_motion"])
-	reduce_check.toggled.connect(_on_reduce_toggled)
-	second.add_child(reduce_check)
+	# Display choices live one tap away in the Settings sheet, so the board, the
+	# actions and the arrows fit a phone screen without scrolling.
+	settings_box = VBoxContainer.new()
+	settings_box.add_theme_constant_override("separation", 8)
+	reduce_check = _check("Reduce motion", bool(progress["reduce_motion"]), _on_reduce_toggled)
+	settings_box.add_child(reduce_check)
+	contrast_check = _check("High contrast", bool(progress["high_contrast"]), _on_contrast_toggled)
+	settings_box.add_child(contrast_check)
 	var percent: int = roundi(text_scale * 100.0)
 	text_button = _button("Text %d%%" % percent, _cycle_text_size)
 	text_button.accessibility_name = "Text size %d percent. Tap to change." % percent
-	second.add_child(text_button)
-	column.add_child(second)
+	settings_box.add_child(text_button)
 	return column
+
+
+## A labelled switch for the Settings sheet: 48 px tall, ink text at the player's size.
+func _check(title: String, on: bool, callback: Callable) -> CheckButton:
+	var check: CheckButton = CheckButton.new()
+	check.text = title
+	check.accessibility_name = title
+	check.custom_minimum_size = Vector2(0, 48)
+	check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	check.add_theme_font_size_override("font_size", _fs(16))
+	for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		check.add_theme_color_override(mode, INK)
+	check.button_pressed = on
+	check.toggled.connect(callback)
+	return check
 
 
 func _build_arrows() -> Control:
 	var row: GridContainer = _grid(_columns(4))
+	arrow_buttons = {}
 	for pair in [["Left", "left"], ["Up", "up"], ["Down", "down"], ["Right", "right"]]:
 		var button: Button = _button(pair[0], _try_move.bind(pair[1]))
 		button.custom_minimum_size = Vector2(0, 52)
+		arrow_buttons[pair[1]] = button
 		row.add_child(button)
 	return row
 
 
 func _build_overlays() -> void:
 	_make_overlay("howto", "How to play", HOW_TO, [["Got it", _hide_overlays]], true)
-	_make_overlay("win", "Arcology grown", "Your first tier 10 Arcology is standing. Keep growing toward Living City, or start a new run.", [["Keep growing", _hide_overlays], ["New run", _ask_restart]], false)
+	_make_overlay("win", "Arcology grown", "Your first tier 10 Arcology is standing. Keep growing toward Living City, or start a new run.", [["Keep growing", _hide_overlays], ["New run", _ask_restart]], false, _arcology_art())
 	over_body = _make_overlay("over", "No moves left", "", [["Undo", _undo], ["New run", _ask_restart]], false)
 	_make_overlay("confirm", "Start a new run?", "This board and its score are cleared. Your best scores stay on this device.", [["Cancel", _hide_overlays], ["New run", _restart]], false)
+	journal_rows = []
+	var journal_body: VBoxContainer = VBoxContainer.new()
+	journal_body.add_theme_constant_override("separation", 8)
+	var holder: ScrollContainer = ScrollContainer.new()
+	holder.custom_minimum_size = Vector2(0, 420)
+	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	journal_list = VBoxContainer.new()
+	journal_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	journal_list.add_theme_constant_override("separation", 12)
+	holder.add_child(journal_list)
+	journal_body.add_child(holder)
+	journal_count = _label("", 16, INK, true)
+	journal_body.add_child(journal_count)
+	_make_overlay("journal", "Growth journal", "", [["Close", _hide_overlays]], false, null, journal_body)
+	_make_overlay("settings", "Settings", "", [["Done", _close_settings]], false, null, settings_box)
+
+
+## The large drawn Arcology shown in the win overlay.
+func _arcology_art() -> Control:
+	var art: TileView = TileView.new()
+	art.custom_minimum_size = Vector2(120, 120)
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	art.text_scale = text_scale
+	art.high_contrast = bool(progress["high_contrast"])
+	art.set_cell("plant", 10, -1)
+	return art
 
 
 ## Builds one modal. Returns its body label so the text can be updated later.
-func _make_overlay(key: String, heading: String, body: String, actions: Array, scroll: bool) -> Label:
+## `art` sits under the heading; `content`, when given, replaces the body label.
+func _make_overlay(key: String, heading: String, body: String, actions: Array, scroll: bool, art: Control = null, content: Control = null) -> Label:
 	var root: Control = Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.visible = false
@@ -496,8 +619,12 @@ func _make_overlay(key: String, heading: String, body: String, actions: Array, s
 	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)
 	column.add_child(_label(heading, 22, INK, true))
+	if art != null:
+		column.add_child(art)
 	var body_label: Label = _label(body, 16, INK, true)
-	if scroll:
+	if content != null:
+		column.add_child(content)
+	elif scroll:
 		var holder: ScrollContainer = ScrollContainer.new()
 		holder.custom_minimum_size = Vector2(0, 420)
 		holder.add_child(body_label)
@@ -533,6 +660,108 @@ func _ask_restart() -> void:
 	_show("confirm")
 
 
+## Rebuilds the journal rows from the saved journal, then shows the overlay.
+func _open_journal() -> void:
+	for row in journal_rows:
+		journal_list.remove_child(row)
+		row.queue_free()
+	journal_rows = []
+	var journal: Dictionary = progress["journal"]
+	for tier in range(1, Journal.TOP_TIER + 1):
+		var row: Control = _journal_row(tier, journal)
+		journal_list.add_child(row)
+		journal_rows.append(row)
+	journal_count.text = "%d of %d stages grown" % [journal.size(), Journal.TOP_TIER]
+	_show("journal")
+
+
+## One stage: its tile (empty until grown), its name and its journal line.
+func _journal_row(tier: int, journal: Dictionary) -> Control:
+	var line_text: String = Journal.line(tier, journal)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.accessibility_name = "%s, tier %d: %s" % [TileView.NAMES[tier], tier, line_text]
+	var tile: TileView = TileView.new()
+	tile.show_name = false
+	tile.custom_minimum_size = Vector2(56, 56)
+	tile.text_scale = text_scale
+	tile.high_contrast = bool(progress["high_contrast"])
+	row.add_child(tile)
+	if journal.has(str(tier)):
+		tile.set_cell("plant", tier, -1)
+	else:
+		tile.set_cell("", 0, -1)
+	var text_column: VBoxContainer = VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_child(_label("%d. %s" % [tier, TileView.NAMES[tier]], 17, INK, true))
+	text_column.add_child(_label(line_text, 16, INK, true))
+	row.add_child(text_column)
+	return row
+
+
+## Announces a stage grown for the first time ever. The highest new stage is named and,
+## unless Reduce motion is on, each matching plant on the board blooms.
+func _announce_first_growth(journal_before: Dictionary) -> void:
+	var fresh_tiers: Array = Journal.newly_reached(journal_before, progress["journal"])
+	if fresh_tiers.is_empty():
+		return
+	var top: int = int(fresh_tiers.back())
+	_message("%s First %s grown. It is in your journal." % [message_text, TileView.NAMES[top]])
+	if bool(progress["reduce_motion"]):
+		return
+	for tile in tiles:
+		var view: TileView = tile
+		if view.kind == "plant" and view.tier == top:
+			_bloom(view)
+
+
+## A short drawn bloom on a tile. The bloom is a child, so the tile's own scale is untouched.
+func _bloom(tile: Control) -> void:
+	var bloom: Control = Bloom.new()
+	bloom.name = "Bloom"
+	tile.add_child(bloom)
+	bloom.play(BLOOM_SEC)
+
+
+## Suggests one direction and says why. Tips are free and unlimited and change nothing else.
+func _tip() -> void:
+	if _overlay_open() or bool(game["over"]):
+		return
+	var suggestion: Dictionary = Hint.best_direction(game)
+	if suggestion.is_empty():
+		_clear_tip()
+		_message("No move changes the board.")
+		return
+	_highlight_tip(str(suggestion["direction"]))
+	_message(str(suggestion["reason"]))
+
+
+## Debug QA hook: the same path as the Tip button.
+func qa_tip() -> void:
+	_tip()
+
+
+func _highlight_tip(direction: String) -> void:
+	_clear_tip()
+	if not arrow_buttons.has(direction):
+		return
+	var button: Button = arrow_buttons[direction]
+	# The suggested arrow takes the warm primary fill (ink on amber, 5.7:1), so it
+	# stands out by brightness as well as hue against the green arrows.
+	_style_button(button, PRIMARY, INK)
+	button.accessibility_name = "%s, suggested" % button.text
+	tip_direction = direction
+
+
+## Restores the suggested arrow's normal look. Safe to call when nothing is highlighted.
+func _clear_tip() -> void:
+	if tip_direction != "" and arrow_buttons.has(tip_direction):
+		var button: Button = arrow_buttons[tip_direction]
+		_style_button(button, BUTTON, BUTTON_INK)
+		button.accessibility_name = button.text
+	tip_direction = ""
+
+
 func _refresh_over_text() -> void:
 	over_body.text = "Run score %d, highest tier %d. Undo a move, or start a new run." % [int(game["score"]), int(game["max_tier"])]
 
@@ -553,6 +782,9 @@ func _refresh(previous: Array) -> void:
 	best_label.text = "Best %d, top tier %d" % [int(progress["best_score"]), int(progress["best_tier"])]
 	moves_label.text = "Move %d" % moves
 	var grid: Array = game["grid"]
+	var warn: String = warning_season(moves)
+	var risky: Array = Rules.at_risk_cells(grid, warn)
+	var risk_kind: String = "heat" if warn == Climate.HEATWAVE else ("mud" if warn == Climate.MONSOON else "")
 	var animate: bool = not previous.is_empty() and not bool(progress["reduce_motion"])
 	for i in range(Rules.CELLS):
 		var cell: Variant = grid[i]
@@ -560,10 +792,47 @@ func _refresh(previous: Array) -> void:
 		if cell == null:
 			tile.set_cell("", 0, i)
 		else:
-			tile.set_cell(str(cell["kind"]), int(cell["tier"]), i, _cell_note(grid, i, season))
+			var cell_risk: String = risk_kind if risky.has(i) else ""
+			var cell_note: String = MUD_NOTE if cell_risk == "mud" else _cell_note(grid, i, season)
+			tile.set_cell(str(cell["kind"]), int(cell["tier"]), i, cell_note, cell_risk)
 			if animate and previous[i] != cell:
 				_pop(tile)
+	var risk_text: String = _risk_text(warn, risky.size(), season)
+	risk_label.text = risk_text
+	risk_label.visible = risk_text != ""
+	rule_label.visible = risk_text == ""
 	undo_button.disabled = history.is_empty()
+
+
+## The season whose risks show for this move count: the current season when it is
+## a Heatwave or Monsoon, otherwise the next one when it begins within 3 moves.
+static func warning_season(moves: int) -> String:
+	var current: String = Climate.season_at(moves)
+	if current == Climate.HEATWAVE or current == Climate.MONSOON:
+		return current
+	var next: Dictionary = Climate.forecast(moves)
+	var upcoming: String = str(next["next"])
+	var warned: bool = upcoming == Climate.HEATWAVE or upcoming == Climate.MONSOON
+	if warned and int(next["moves_until"]) <= WARNING_MOVES:
+		return upcoming
+	return ""
+
+
+## Banner line for the flagged cells. Empty when there is nothing to warn about.
+static func _risk_text(warn: String, count: int, season: String) -> String:
+	if count == 0 or warn == "":
+		return ""
+	var plural: bool = count != 1
+	var coming: bool = warn != season
+	if warn == Climate.HEATWAVE:
+		if coming:
+			return "Heatwave soon: %d top-row %s would wilt." % [count, "plants" if plural else "plant"]
+		return "%d %s at risk of wilting: touch Water or move %s down." % [
+			count, "plants" if plural else "plant", "them" if plural else "it"]
+	if coming:
+		return "Monsoon soon: %d %s %s under tall plants." % [count, "Seeds" if plural else "Seed", "sit" if plural else "sits"]
+	return "%d %s under tall plants: a Down swipe crushes %s." % [
+		count, "Seeds" if plural else "Seed", "them" if plural else "it"]
 
 
 ## State words for screen readers: a plant in the Heatwave top row is at risk.
