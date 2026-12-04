@@ -12,6 +12,7 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const Coach=preload("res://scripts/coach.gd")
 const SETTINGS_PATH:String="user://settings.json"
 const TITLE:String="Number Pyramid"
 const PAPER:Color=Color("#F7EDDA")
@@ -27,6 +28,11 @@ const FOCUS:Color=Color("#6E3210")
 const GLOW:Color=Color("#F6D9A8")
 
 var motion:=Motion.new()
+var coach=Coach.new()
+var coach_done:bool=false   # saved in settings.json; true once the coach is finished or skipped
+var coach_box:HBoxContainer
+var coach_label:Label
+var coach_skip:Button
 var reduce_toggle:CheckButton
 var board_items:Array=[]
 var state:Dictionary={}
@@ -41,7 +47,10 @@ var heading:Label
 var feedback:Label
 var progress_label:Label
 var preview:Label
+var key_label:Label
 var next_button:Button
+var plaque:PanelContainer
+var plaque_label:Label
 var prev_button:Button
 var undo_button:Button
 var hint_button:Button
@@ -58,6 +67,9 @@ var solve_note:String=""
 func _ready()->void:
     state=Progress.load_saved()
     _load_settings()
+    # Players updating from a version without the coach already know the board.
+    if int(state.get("unlocked",1))>1:coach_done=true
+    if coach_done:coach.skip()
     _build_ui()
     _load_level()
     # A player who closed the app mid-daily comes back to today's board (QA G7).
@@ -66,19 +78,23 @@ func _ready()->void:
 
 func _load_settings()->void:
     motion.reduced_motion=false
+    coach_done=false
     if not FileAccess.file_exists(SETTINGS_PATH):return
     var file:=FileAccess.open(SETTINGS_PATH,FileAccess.READ)
     if file==null:return
     var parser:=JSON.new()
     if parser.parse(file.get_as_text())!=OK or typeof(parser.data)!=TYPE_DICTIONARY:return
     motion.reduced_motion=bool(parser.data.get("reduced_motion",false))
+    # Older settings files have no coach_done key; they keep reduced_motion and show the coach.
+    var saved_done:Variant=parser.data.get("coach_done",false)
+    coach_done=typeof(saved_done)==TYPE_BOOL and bool(saved_done)
 
 func _save_settings()->void:
     var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
     if file==null:
         push_warning(TITLE+" could not save its display settings.")
         return
-    file.store_string(JSON.stringify({"reduced_motion":motion.reduced_motion}))
+    file.store_string(JSON.stringify({"reduced_motion":motion.reduced_motion,"coach_done":coach_done}))
     file.close()
 
 func set_reduced_motion(on:bool)->void:
@@ -104,17 +120,27 @@ func _tint(background:Color,mode:String)->Color:
         "pressed":return background.darkened(0.07)
         _:return background
 
-func _style(item:Button,background:Color,color:Color,focused:bool=false,outlined:bool=false)->void:
+## Three stone kinds are told apart by shape, not colour alone (grayscale-safe):
+## "input" = foundation ledge (4 px bottom edge, shadowed), "sum" = flat paper stone
+## with no shadow, "clue" = 2 px ink outline. Empty kind keeps the plain style.
+func _style(item:Button,background:Color,color:Color,focused:bool=false,outlined:bool=false,error:bool=false,kind:String="")->void:
     for mode in ["normal","hover","pressed","disabled"]:
         var shape:=StyleBoxFlat.new()
         shape.bg_color=_tint(background,mode)
-        shape.border_color=ACCENT if focused else (INK if outlined else Color("#CDB18F"))
-        shape.set_border_width_all(3 if focused else (2 if outlined else 1))
+        shape.border_color=ACCENT if focused else (ERROR if error else (INK if outlined else Color("#CDB18F")))
+        shape.set_border_width_all(3 if focused or error else (2 if outlined else 1))
+        if kind=="input":
+            # Foundation ledge: a heavy darker bottom edge, so your stones read as yours in grayscale.
+            if not focused:shape.border_color=INK_MUTED
+            shape.border_width_bottom=4
         shape.set_corner_radius_all(12)
         var pressed:bool=mode=="pressed"
         shape.shadow_color=Color(0.27,0.1,0.0,0.06 if pressed else 0.16)
         shape.shadow_size=1 if pressed else 4
         shape.shadow_offset=Vector2(0,1 if pressed else 2)
+        if kind=="sum":
+            shape.shadow_size=0
+            shape.shadow_offset=Vector2.ZERO
         item.add_theme_stylebox_override(mode,shape)
     item.add_theme_stylebox_override("focus",_focus_ring())
     for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
@@ -173,6 +199,23 @@ func _build_ui()->void:
     column.add_child(chapter_label)
     badge_label=_label("",16,INK_MUTED)
     column.add_child(badge_label)
+    # Set-in-stone plaque: shown above the pyramid once a board is solved (outside holder).
+    plaque=PanelContainer.new()
+    var plaque_style:=StyleBoxFlat.new()
+    plaque_style.bg_color=SURFACE
+    plaque_style.border_color=INK
+    plaque_style.set_border_width_all(2)
+    plaque_style.set_corner_radius_all(12)
+    plaque_style.content_margin_left=12
+    plaque_style.content_margin_right=12
+    plaque_style.content_margin_top=8
+    plaque_style.content_margin_bottom=8
+    plaque.add_theme_stylebox_override("panel",plaque_style)
+    plaque_label=_label("",18)
+    plaque_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    plaque.add_child(plaque_label)
+    plaque.visible=false
+    column.add_child(plaque)
     var centered:=CenterContainer.new()
     column.add_child(centered)
     holder=VBoxContainer.new()
@@ -183,6 +226,19 @@ func _build_ui()->void:
     grid.add_theme_constant_override("h_separation",3)
     grid.add_theme_constant_override("v_separation",4)
     holder.add_child(grid)
+    key_label=_label("Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.",16,INK_MUTED)
+    column.add_child(key_label)
+    coach_box=HBoxContainer.new()
+    coach_box.add_theme_constant_override("separation",8)
+    coach_label=_label("",16)
+    coach_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    coach_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    coach_box.add_child(coach_label)
+    coach_skip=_button("Skip tips",_skip_coach)
+    coach_skip.size_flags_horizontal=Control.SIZE_SHRINK_END
+    coach_skip.custom_minimum_size=Vector2(112,48)
+    coach_box.add_child(coach_skip)
+    column.add_child(coach_box)
     preview=_label("",16,INK_MUTED)
     column.add_child(preview)
     progress_label=_label("",16)
@@ -198,7 +254,7 @@ func _build_ui()->void:
     for i in range(labels.size()):
         keypad.add_child(_button(str(labels[i]),_enter.bind(i+1),true))
     column.add_child(keypad)
-    column.add_child(_label("The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.",16))
+    column.add_child(_label("There is no timer or penalty.",16))
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.accessibility_name=tr("Reduce motion")
@@ -226,6 +282,9 @@ func _build_ui()->void:
     var navigation:=_row()
     prev_button=_button("Previous",_previous)
     next_button=_button("Next",_next,true)
+    # A long board name is trimmed on screen; accessibility_name carries the full text.
+    next_button.clip_text=true
+    next_button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
@@ -284,6 +343,7 @@ func _select(index:int)->void:
     if index>=4 or Rules.clues(level).has(index):return
     if index>=0 and index<cells.size():motion.press(cells[index])
     selected=index
+    if index>=0:_coach_event("select")
     _refresh()
 
 func _enter(value:int)->void:
@@ -303,10 +363,17 @@ func _set_entry(index:int,value:int)->bool:
         return false
     if _in_daily():
         state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
-    if not was_solved and Rules.complete(level,state["entries"]):
+    _coach_event("enter")
+    var just_solved:bool=not was_solved and Rules.complete(level,state["entries"])
+    if just_solved:
         _on_solved()
     _save()
     _refresh()
+    if just_solved:
+        motion.pulse(plaque,0.05)   # silent: the cell pop already plays "place"
+        # Keyboard and screen-reader players land on Next right after the solve.
+        if not _in_daily() and not next_button.disabled:
+            next_button.grab_focus.call_deferred()
     if cell!=null:motion.pop(cell)
     if Rules.complete(level,state["entries"]):
         _celebrate()
@@ -367,6 +434,12 @@ func _previous()->void:
     _load_level()
     motion.slide_swap(holder,-1)
 
+## "clue" for printed clues (any position), "input" for the editable bottom row,
+## "sum" for calculated upper stones that are not printed.
+func stone_kind(i:int)->String:
+    if Rules.clues(level).has(i):return "clue"
+    return "input" if i<4 else "sum"
+
 func _refresh()->void:
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
@@ -379,9 +452,13 @@ func _refresh()->void:
         if int(value)>0:filled+=1
     var all:Array=Rules.values(state["entries"])
     var known:Dictionary=Rules.clues(level)
+    var checks:Dictionary={}
+    for report in Rules.clue_report(level,state["entries"]):
+        checks[int(report["pos"])]=report
     for i in range(10):
         var item:Button=upper_cells[i]
         var number:int=int(all[i])
+        var verdict:String=str(checks[i]["state"]) if checks.has(i) else ""
         var visible:bool=true
         if i<4:
             visible=int(state["entries"][i])>0
@@ -393,17 +470,38 @@ func _refresh()->void:
                 visible=int(state["entries"][a])>0 and int(state["entries"][a+1])>0 and int(state["entries"][a+2])>0
             else:
                 visible=not state["entries"].has(0)
-        item.text=str(known[i]) if known.has(i) else (str(number) if visible else ("·" if i<4 else "?"))
+        # The theme font (theme/system_sans.tres) has no U+2713 or U+2717, but has U+2260,
+        # so a match shows "=" and a mismatch shows "≠" (checked with has_char in headless Godot).
+        if verdict=="match":
+            item.text="= %d"%int(known[i])
+        elif verdict=="mismatch":
+            item.text="≠ %d"%int(known[i])
+        elif known.has(i):
+            item.text=str(known[i])
+        else:
+            item.text=str(number) if visible else ("·" if i<4 else "?")
         item.disabled=i>=4 or known.has(i)
-        item.accessibility_name=(tr("Stone %d, %s clue") if known.has(i) else tr("Stone %d, %s"))%[i,item.text]
-        _style(item,SURFACE_ALT if known.has(i) else SURFACE,INK,i==selected,known.has(i))
+        if verdict=="match":
+            item.accessibility_name=tr("Stone %d, %d clue, matches")%[i,int(known[i])]
+        elif verdict=="mismatch":
+            item.accessibility_name=tr("Stone %d, %d clue, does not match, your stones make %d")%[i,int(known[i]),int(checks[i]["computed"])]
+        else:
+            item.accessibility_name=(tr("Stone %d, %s clue") if known.has(i) else tr("Stone %d, %s"))%[i,item.text]
+        var kind:String=stone_kind(i)
+        var fill:Color=SURFACE_ALT if kind=="clue" else (PAPER if kind=="sum" else SURFACE)
+        var ink:Color=INK_MUTED if kind=="sum" else INK
+        _style(item,fill,ink,i==selected,known.has(i),verdict=="mismatch",kind)
     progress_label.text=tr("%d/4 bottom stones filled")%filled
+    _refresh_coach()
     if selected>=0 and selected<4:
         preview.text=tr("Selected: bottom stone %d. Tap a number to fill it in.")%(selected+1)
     else:
         preview.text=tr("The pyramid uses adjacent sums; numbers above update as you build.")
-    feedback.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
+    feedback.text=Rules.status(level,state["entries"])
+    if not solved:
+        var mismatch:String=Rules.first_mismatch_text(level,state["entries"])
+        if mismatch!="":feedback.text+=" "+mismatch
     if solved and HintLog.used(_level_key())>0:
         feedback.text+=" "+HintLog.solved_note(_level_key())
     if solved and solve_note!="":
@@ -412,14 +510,33 @@ func _refresh()->void:
     hint_button.disabled=solved
     undo_button.disabled=history.is_empty()
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    _refresh_next_label(solved)
     prev_button.disabled=_in_daily() or int(state["level"])==0
+    _refresh_plaque(solved)
     _refresh_badges()
     _refresh_daily()
+
+## Once solved, Next names the board it opens (when it is allowed); otherwise plain "Next".
+func _refresh_next_label(solved:bool)->void:
+    var text:String=tr("Next")
+    if solved and not _in_daily() and Progress.can_advance(state):
+        text=tr("Next: %s")%str(Factory.make(int(state["level"])+1)["name"])
+    next_button.text=text
+    next_button.accessibility_name=text
+
+func _refresh_plaque(solved:bool)->void:
+    plaque.visible=solved
+    if not solved:return
+    if _in_daily():
+        plaque_label.text=tr("SET IN STONE  •  Today's board")
+    else:
+        plaque_label.text=tr("SET IN STONE  •  Board %d  •  %s")%[int(state["level"])+1,str(level["name"])]
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
 func _on_solved()->void:
     solve_note=""
+    _coach_event("solve")
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
@@ -475,6 +592,26 @@ func _leave_daily()->void:
     state=journey_state
     journey_state={}
     _load_level()
+
+## Advances the first-board coach on a real player action. Daily boards never move it,
+## and the coach never changes the board itself.
+func _coach_event(event:String)->void:
+    if _in_daily() or coach.done:return
+    if coach.advance(event) and coach.done:
+        _finish_coach()
+
+func _skip_coach()->void:
+    coach.skip()
+    _finish_coach()
+    _refresh_coach()
+
+func _finish_coach()->void:
+    coach_done=true
+    _save_settings()
+
+func _refresh_coach()->void:
+    coach_box.visible=not coach.done and not _in_daily()
+    coach_label.text=coach.text()
 
 ## Badges earned and the next goal, joined on one line under the heading.
 func _refresh_badges()->void:
