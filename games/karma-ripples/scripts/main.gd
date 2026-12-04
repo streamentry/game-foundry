@@ -45,6 +45,7 @@ var moment_label: Label
 var place_button: Button
 var play_button: Button
 var step_button: Button
+var next_button: Button
 var title_label: Label
 var status_label: Label
 var intent_note: Label
@@ -200,12 +201,20 @@ func _controls() -> VBoxContainer:
 	place_button = UiDialogs.button("Place", _on_place, true)
 	play_button = UiDialogs.button("Play", _on_play, true)
 	step_button = UiDialogs.button("Step", _on_step, true)
-	for b in [place_button, play_button, step_button]:
+	next_button = UiDialogs.button(Copy.NEXT_SCENE_BUTTON, _on_next_scene, true)
+	next_button.visible = false
+	for b in [place_button, play_button, step_button, next_button]:
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(b)
 	column.add_child(actions)
 	return column
+
+
+## One tap from a solved scene to the next one, which the solve has just unlocked.
+func _on_next_scene() -> void:
+	if Progress.is_unlocked(progress, scene_index + 1):
+		_choose_scene(scene_index + 1)
 
 
 func _chain_panel() -> PanelContainer:
@@ -599,6 +608,8 @@ func _refresh_intent_note() -> void:
 
 
 func _refresh_result(finished: bool) -> void:
+	var solved_now: bool = finished and Rules.upset_count(state) == 0
+	next_button.visible = solved_now and Progress.is_unlocked(progress, scene_index + 1)
 	if not finished:
 		result_label.text = "The loop runs for 60 seconds. Watch who is upset at the end."
 		hint_label.text = ""
