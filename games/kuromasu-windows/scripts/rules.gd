@@ -110,6 +110,40 @@ static func visible(entries:Array,p:int)->int:
             q+=direction
     return count
 
+## True when the sight line in one direction is settled: every square passed is
+## white and the walk ends at a black square or the board edge (no unknown on the way).
+static func _closed_run(entries:Array,p:int,side:int,direction:int)->bool:
+    var total:int=entries.size()
+    var q:int=p+direction
+    while q>=0 and q<total:
+        if (direction==1 or direction==-1) and int(q/side)!=int(p/side):
+            break
+        var value:int=int(entries[q])
+        if value==0:return false
+        if value==1:return true
+        q+=direction
+    return true
+
+## A numbered square is done when all four sight lines are closed and the visible
+## count already equals its clue. Unknown squares keep it open.
+static func clue_done(level:Dictionary,entries:Array,p:int)->bool:
+    var clues:Dictionary=clue_map(level)
+    if p<0 or p>=entries.size() or not clues.has(p) or int(entries[p])!=2:
+        return false
+    var side:int=side_of(entries.size())
+    for direction in [-side,side,-1,1]:
+        if not _closed_run(entries,p,side,direction):
+            return false
+    return visible(entries,p)==int(clues[p])
+
+static func done_clues(level:Dictionary,entries:Array)->Array:
+    var out:Array=[]
+    for p in clue_map(level):
+        if clue_done(level,entries,int(p)):
+            out.append(int(p))
+    out.sort()
+    return out
+
 static func complete(level:Dictionary,entries:Array)->bool:
     if not valid_entries(level,entries):
         return false

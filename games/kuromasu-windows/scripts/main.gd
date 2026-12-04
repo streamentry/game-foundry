@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Skyline = preload("res://scripts/skyline.gd")
 
 const TITLE: String = "Kuromasu Windows"
 const SETTINGS_PATH: String = "user://settings.json"
@@ -50,6 +51,7 @@ var prev_button: Button
 var reduce_toggle: CheckButton
 var board_holder: CenterContainer
 var badge_label: Label
+var skyline: Control
 var daily_button: Button
 var daily_label: Label
 var motion := Motion.new()
@@ -58,6 +60,8 @@ var motion := Motion.new()
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
+## Numbered squares whose sight lines are settled and counted (see Rules.clue_done).
+var done_clues: Array = []
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -137,15 +141,26 @@ func _box(background: Color, border: Color, width: int, raised: bool) -> StyleBo
     return box
 
 ## Cells use the default (no dimming, no shadow); buttons pass raised and dim_disabled.
+## ring draws a heavy ACCENT_INK border, the shape cue for a finished clue.
 func _style(item: Button, background: Color, foreground: Color,
-        raised: bool = false, dim_disabled: bool = false) -> void:
-    var border: Color = Color(INK_MUTED, 0.35)
-    var width: int = 1
-    item.add_theme_stylebox_override("normal", _box(background, border, width, raised))
-    item.add_theme_stylebox_override("hover", _box(background.lightened(0.08), border, width, raised))
-    item.add_theme_stylebox_override("pressed", _box(background.darkened(0.10), border, width, false))
+        raised: bool = false, dim_disabled: bool = false, ring: bool = false) -> void:
+    var border: Color = ACCENT_INK if ring else Color(INK_MUTED, 0.35)
+    var width: int = 3 if ring else 1
     var disabled_fill: Color = Color(background, 0.5) if dim_disabled else background
-    item.add_theme_stylebox_override("disabled", _box(disabled_fill, border, width, false))
+    var boxes: Dictionary = {
+        "normal": _box(background, border, width, raised),
+        "hover": _box(background.lightened(0.08), border, width, raised),
+        "pressed": _box(background.darkened(0.10), border, width, false),
+        "disabled": _box(disabled_fill, border, width, false),
+    }
+    for key in boxes:
+        var box: StyleBoxFlat = boxes[key]
+        if ring:
+            # A light halo outside the dark ring, so the frame reads against the dark ground.
+            box.shadow_color = background
+            box.shadow_size = 3
+            box.shadow_offset = Vector2.ZERO
+        item.add_theme_stylebox_override(key, box)
     item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, SECONDARY, 3, false))
     item.add_theme_color_override("font_color", foreground)
     item.add_theme_color_override("font_hover_color", foreground)
@@ -202,6 +217,9 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
+    skyline = Skyline.new()
+    skyline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_child(skyline)
     board_holder = CenterContainer.new()
     board_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_holder)
@@ -276,6 +294,7 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     solve_note = ""
     history.clear()
+    done_clues = Rules.done_clues(level, state["entries"])
     for old in grid.get_children():
         grid.remove_child(old)
         old.queue_free()
@@ -296,10 +315,11 @@ func _tap(index: int) -> void:
 func _set_entry(index: int, value: int) -> void:
     if int(Rules.blank(level)[index]) != 0:
         return
-    history.append(state["entries"].duplicate())
+    history.append({"entries": state["entries"].duplicate(), "unlocked": int(state["unlocked"])})
     if history.size() > 60:
         history.pop_front()
     var was_done: bool = Rules.complete(level, state["entries"])
+    var previous_clues: Array = done_clues
     if not Progress.update(state, index, value):
         history.pop_back()
         return
@@ -307,9 +327,22 @@ func _set_entry(index: int, value: int) -> void:
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
     if not was_done and Rules.complete(level, state["entries"]):
         _on_solved()
+    done_clues = Rules.done_clues(level, state["entries"])
     _save()
     _refresh()
     _animate_tap(index, value, was_done)
+    _animate_new_clues(previous_clues)
+
+## Pulses each numbered square that just became done; one soft "place" cue per move.
+## The solving move is left to the solve sweep instead of the place cue.
+func _animate_new_clues(previous: Array) -> void:
+    var fresh: bool = false
+    for i in done_clues:
+        if not previous.has(i):
+            motion.pulse(cells[int(i)], 0.08)
+            fresh = true
+    if fresh and not Rules.complete(level, state["entries"]):
+        Feedback.play("place", self)
 
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
@@ -369,7 +402,15 @@ func _touches_black(index: int) -> bool:
 func _undo() -> void:
     if history.is_empty():
         return
-    state["entries"] = history.pop_back()
+    var snap: Dictionary = history.pop_back()
+    var was_done: bool = Rules.complete(level, state["entries"])
+    state["entries"] = snap["entries"]
+    state["unlocked"] = int(snap["unlocked"])
+    if _in_daily():
+        state["unlocked"] = journey_state["unlocked"]   # the daily board never changes journey unlocks
+    if was_done and not Rules.complete(level, state["entries"]):
+        solve_note = ""
+    done_clues = Rules.done_clues(level, state["entries"])
     _save()
     _refresh()
 
@@ -377,6 +418,7 @@ func _restart() -> void:
     history.clear()
     HintLog.reset_pending()
     state["entries"] = Rules.blank(level)
+    done_clues = Rules.done_clues(level, state["entries"])
     _save()
     _refresh()
     motion.stagger_in(cells)
@@ -468,6 +510,7 @@ func _refresh() -> void:
     chapter_label.visible = not _in_daily()
     chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]), Factory.COUNT)
     _refresh_badges()
+    _refresh_skyline()
     _refresh_daily()
     var filled: int = 0
     for index in range(cells.size()):
@@ -479,13 +522,22 @@ func _refresh() -> void:
         item.disabled = fixed
         item.text = _cell_caption(index, value)
         var colors: Array = _cell_colors(index, value)
-        _style(item, colors[0], colors[1])
-        item.accessibility_name = tr("Row %d, column %d, %s%s") % [
+        var finished: bool = fixed and Rules.clue_done(level, state["entries"], index)
+        _style(item, colors[0], colors[1], false, false, finished)
+        var label_text: String = tr("Row %d, column %d, %s%s") % [
             int(index / n) + 1, index % n + 1,
             tr("fixed") + " " if fixed else tr("editable") + " ", item.text.replace("\n", " ")]
-        item.accessibility_description = tr("Tap to cycle marks; fixed endpoints or numbered clues cannot change")
+        if fixed:
+            label_text += tr(", sees %d so far") % Rules.visible(state["entries"], index)
+        if finished:
+            label_text += ", " + tr("done")
+        item.accessibility_name = label_text
+        if fixed:
+            item.accessibility_description = tr("Numbered square. Counts the white squares it can see, itself included.")
+        else:
+            item.accessibility_description = tr("Tap to cycle: black, white, blank.")
     progress_label.text = tr("%d of %d cells decided") % [filled, cells.size()]
-    info_label.text = tr("Changes are reversible. No precision swipe is required.")
+    info_label.text = tr("Undo takes back one square at a time, even the last one.")
     var solved: bool = Rules.complete(level, state["entries"])
     var message: String = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -505,6 +557,13 @@ func _refresh_badges() -> void:
         if line != "":
             parts.append(line)
     badge_label.text = "  •  ".join(parts)
+
+## The night skyline shows the journey only; it is hidden on Today's board.
+func _refresh_skyline() -> void:
+    skyline.visible = not _in_daily()
+    if skyline.visible:
+        var lit: Array = Skyline.lit_windows(int(state["unlocked"]), Skyline.read_solved_keys(), Factory.COUNT)
+        skyline.set_state(lit, int(state["level"]))
 
 func _refresh_daily() -> void:
     var caption := tr("Back to my boards") if _in_daily() else tr("Today's board")

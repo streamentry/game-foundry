@@ -52,10 +52,12 @@ PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 "Row %d, column %d, %s%s","Row %d, column %d, %s%s"
 fixed,fixed
 editable,editable
-Tap to cycle marks; fixed endpoints or numbered clues cannot change,Tap to cycle marks; fixed endpoints or numbered clues cannot change
+"Tap to cycle: black, white, blank.","Tap to cycle: black, white, blank."
+"Numbered square. Counts the white squares it can see, itself included.","Numbered square. Counts the white squares it can see, itself included."
+", sees %d so far",", sees %d so far"
 %d of %d cells decided,%d of %d cells decided
 consecutive,consecutive
-Changes are reversible. No precision swipe is required.,Changes are reversible. No precision swipe is required.
+"Undo takes back one square at a time, even the last one.","Undo takes back one square at a time, even the last one."
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 This square does not belong here. Tap it to change it.,This square does not belong here. Tap it to change it.
@@ -89,3 +91,5 @@ Blue Hour,Blue Hour
 Late Lamplight,Late Lamplight
 Midnight Pane,Midnight Pane
 "Look at the %d in row %d, column %d: 1 square in its row and column is still open. Tap Hint again to see it.","Look at the %d in row %d, column %d: 1 square in its row and column is still open. Tap Hint again to see it."
+done,done
+%d of %d windows lit,%d of %d windows lit
