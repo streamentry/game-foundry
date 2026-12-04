@@ -357,3 +357,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - Mira's thank-you says "some of them with family beside you" (trees solved at the take-turns table) or "some of them with a hand from family" (trees a relative helped with); alone play keeps the original letter. Tests: `WishFamilyTests`. Device: not run.
 - Sowing distance numbers and the basket count on the bed, and plot clue markers, use inks with ≥ 4.5:1 contrast under four colour-vision checks (distance numbers were 2.90:1). Tests: `BedLabelInkTests`. On-screen look: not run.
 - Holding a sowing bed or the basket shows its true seed count and whether it is ready; the hardest tier's beds hold up to 8 seeds, which is what is shown. Tests: `SowWordsTests`. Device: not run.
+
+## Vision run 20261205-0101 (outside the v1 checklist)
+
+- **Finding:** the pending pin rule (`CandidateBoard`) would not end the one choice pair that changes only the shuffle (chapter index 3); its pin differs in 31 of 33 pairs against production's 30. Measure only, not wired. Tests: `CandidateChoiceTests`.
+- The almanac keeper line says who helped ("Nana helped with its puzzle.") when a relative really helped with that choice's puzzle; otherwise unchanged. Tests: `AlmanacHelpedTests`. Not seen on screen.
+- The almanac counts only real finds: a key needs exactly two ASCII digits, so damaged keys like `tree-+5` no longer inflate the total. Tests: `AlmanacKeyTests`.
+- Every garden note fits a 110-character lock-screen budget (longest 90) with no pressure words. Tests: `NoteWordsTests`. Real lock screen: not run.
+- The cutting note reads in good English ("An almond tree cutting…", "A cutting of poppies…"). Tests: `NoteWordsTests`, `GardenNoteTests`. Device: not run.

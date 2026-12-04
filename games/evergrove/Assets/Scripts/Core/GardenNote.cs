@@ -52,9 +52,22 @@ namespace Evergrove.Core
             {
                 int kind = gifts[gifts.Length - 1];
                 return new GardenNote { From = Names[(int)Nursery.Family(kind)], Target = NoteTarget.Basket,
-                    Body = "A " + Nursery.Item(kind).Name + " cutting is in your basket, ready for a good spot." };
+                    Body = CuttingBody(Nursery.Item(kind).Name) };
             }
             return null;
+        }
+
+        /// <summary>
+        /// Vision run 20261205-0101 idea 5: the cutting line reads in good English. A mass or plural
+        /// name takes "A cutting of ..."; a count name takes its own article ("An apple tree cutting ...").
+        /// </summary>
+        internal static string CuttingBody(string name)
+        {
+            if (ItemWords.Mass(name) || ItemWords.Plural(name))
+                return "A cutting of " + name + " is in your basket, ready for a good spot.";
+            string phrase = ItemWords.WithArticle(name);
+            if (phrase.Length == 0) return "A cutting is in your basket, ready for a good spot.";
+            return char.ToUpperInvariant(phrase[0]) + phrase.Substring(1) + " cutting is in your basket, ready for a good spot.";
         }
 
         /// <summary>

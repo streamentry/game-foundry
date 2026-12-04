@@ -26,13 +26,20 @@ namespace Evergrove.Core
             return almanac;
         }
 
-        /// <summary>True only for keys the catalogue actually has (tree-00..49, flower-00..49, build-00..99).</summary>
+        /// <summary>
+        /// True only for keys the catalogue actually has (tree-00..49, flower-00..49, build-00..99).
+        /// Vision run 20261205-0101 idea 3: the suffix must be exactly two ASCII digits, so "tree-+5",
+        /// "tree- 5" and Arabic-Indic digits are rejected and the almanac counts only real finds.
+        /// </summary>
         public static bool IsItemKey(string key)
         {
             if (string.IsNullOrEmpty(key)) return false;
             int dash = key.LastIndexOf('-');
             if (dash <= 0 || dash != key.Length - 3) return false;
-            if (!int.TryParse(key.Substring(dash + 1), out int index) || index < 0) return false;
+            char tens = key[dash + 1];
+            char ones = key[dash + 2];
+            if (!IsAsciiDigit(tens) || !IsAsciiDigit(ones)) return false;
+            int index = (tens - '0') * 10 + (ones - '0');
             string family = key.Substring(0, dash);
             VillageChoice kind;
             if (family == "tree") kind = VillageChoice.ShadeTree;
@@ -41,6 +48,8 @@ namespace Evergrove.Core
             else return false;
             return index < GardenCatalog.CountOf(kind);
         }
+
+        private static bool IsAsciiDigit(char c) { return c >= '0' && c <= '9'; }
 
         /// <summary>Adds an item; returns true when it is new to the almanac.</summary>
         public bool Add(GardenItem item)
@@ -75,6 +84,9 @@ namespace Evergrove.Core
         /// 20261128-2001, idea 5: when that choice's puzzle was also solved together, one more true
         /// sentence follows ("You solved its puzzle together."). It only ever adds true sentences,
         /// never a negative one: a nursery copy in the garden stays silent.
+        /// Vision run 20261205-0101 idea 2: when a relative helped with this choice's puzzle, one more
+        /// sentence follows, after the together sentence ("Nana helped with its puzzle."). No helped
+        /// mark leaves the line byte for byte unchanged. Never mutates the world.
         /// </summary>
         public static string KeeperLine(GardenItem item, WorldModel world)
         {
@@ -86,8 +98,12 @@ namespace Evergrove.Core
             {
                 GardenItem made = GardenCatalog.For(garden, Math.Min(i, GardenCatalog.ChaptersPerGarden - 1), (VillageChoice)choices[i]);
                 if (made.Art == item.Art)
+                {
+                    string helper = world.HelpedBy(i);
                     return line + " You chose it for this garden." + ChosenWhen(world, i) +
-                        (world.SolvedTogether(i) ? " You solved its puzzle together." : "");
+                        (world.SolvedTogether(i) ? " You solved its puzzle together." : "") +
+                        (string.IsNullOrEmpty(helper) ? "" : " " + helper + " helped with its puzzle.");
+                }
             }
             return line;
         }
