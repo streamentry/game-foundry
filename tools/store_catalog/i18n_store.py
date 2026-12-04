@@ -39,8 +39,13 @@ def apple(game: Game, app_id: str) -> str:
     ver = [v for v in asc.get(f"/v1/apps/{app_id}/appStoreVersions")["data"]
            if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED",
                                                     "REJECTED", "METADATA_REJECTED")][0]["id"]
-    have_info = {l["attributes"]["locale"]: l["id"] for l in
-                 asc.get(f"/v1/appInfos/{info}/appInfoLocalizations?limit=200")["data"]}
+    # "What's New" is required on every locale of an update, and refused on a first version.
+    is_update = any(v["attributes"]["appStoreState"] == "READY_FOR_SALE"
+                    for v in asc.get(f"/v1/apps/{app_id}/appStoreVersions")["data"])
+    info_locs = asc.get(f"/v1/appInfos/{info}/appInfoLocalizations?limit=200")["data"]
+    have_info = {l["attributes"]["locale"]: l["id"] for l in info_locs}
+    # Use the record's own English name: the master's name may have been taken on the store.
+    name = next((l["attributes"]["name"] for l in info_locs if l["attributes"]["locale"] == "en-US"), name)
     have_ver = {l["attributes"]["locale"]: l["id"] for l in
                 asc.get(f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations?limit=200")["data"]}
     done, failed = 0, []
@@ -58,6 +63,7 @@ def apple(game: Game, app_id: str) -> str:
                                 asc.get(f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations?limit=200")["data"]}
                 va = {"description": t["description"], "keywords": t["keywords"],
                       **({"promotionalText": t["promotional_text"]} if t.get("promotional_text") else {}),
+                      **({"whatsNew": t["release_notes"]} if is_update and t.get("release_notes") else {}),
                       "supportUrl": meta["apple"]["support_url"],
                       "marketingUrl": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/"}
                 if loc in have_ver:

@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Egyensúlyba hozás",
+ "keywords": "matek,rejtvény,számok,számolás,logika,offline,nyugodt,egyenletek,keresztrejtvény",
+ "short_description": "Nyugodt matematikai keresztrejtvény. Töltse ki a számokat, hogy kijöjjön.",
+ "description": "A Ledger egy matematikai keresztrejtvény nyugodt asztalhoz: krémszínű vonalas lap, sötétkék tinta és irodai tintás bélyegző, amikor a lap kijön.\n\nTöltse ki az üres mezőket a tálcáról vett számokkal úgy, hogy minden sor és oszlop nyomtatott módon kijöjjön. A szorzás és az osztás, szokás szerint, az összeadás és kivonás előtt van.\n\n• A mai lap: minden helyi napon új lap. A játék első megnyitásának napján a Gentle szinten indul, utána a Standard szinten\n• Gyakorlólapok Gentle szinten (kis számok, + és −), Standard szinten (+, − és × 50-ig) és Tough szinten (7 × 7, mind a négy művelet 99-ig)\n• Koppintson egy üres mezőre, majd a tálca egyik számára. Az beírt számra koppintva visszaveheti\n• A pipa minden kész sort megjelöl, amely nem jön ki. A teljes lap magát ellenőrzi\n• A tipp egy helyes számot ír be ceruzajellel. A lap rögzíti, hogy segítséget kapott\n• Visszavonás, és a haladás laponként mentésre kerül\n• A főkönyv szintenként számolja a kijött lapokat\n• Nagyobb szöveg, Nagy kontraszt, Kevesebb mozgás, valamint a Hang és a Rezgés kapcsolók\n\nNincs hirdetés, időzítő, sorozat vagy fiók. Internet nélkül is játszható.\n\nA játék szövege angol nyelvű.",
+ "promotional_text": "Nyugodt matematikai keresztrejtvény hirdetések nélkül. Tegye be a tálcáról a számokat, hogy minden sor és oszlop kijöjjön, majd pecsételje le a lapot.",
+ "release_notes": "Ez a frissítés több nyelven ad hozzá áruházi leírásokat. Maga a játék nem változott."
+}

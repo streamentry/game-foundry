@@ -3,7 +3,7 @@ config_version=5
 [application]
 boot_splash/bg_color=Color(0.9569, 0.9451, 0.8941, 1)
 boot_splash/show_image=false
-config/version="1.0.1"
+config/version="1.0.2"
 config/icon="res://icon.png"
 config/name="Ledger Math Crossword"
 run/main_scene="res://scenes/main.tscn"

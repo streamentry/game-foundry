@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dame clasice, fără reclame",
+ "keywords": "dame,dame americane,strategie,joc de societate,offline,regi,familie,clasic",
+ "short_description": "Dame americane clasice, cu trei vecini și fără reclame.",
+ "description": "Dame americane pe o verandă pictată: o tablă folosită, un vecin corect și fără întreruperi.\n\nJucați cu Dark de la baza tablei și mutați primul. Piesele obișnuite merg un pătrat în diagonală înainte; regii pot merge pe orice diagonală. Săriturile sunt obligatorii implicit, iar fiecare captură posibilă este afișată pe tablă.\n\n• Trei vecini cu care să jucați: June (blândă), Walt (constant) și Rosa (ascuțită)\n• Anulează readuce mutarea dvs. și răspunsul\n• Indiciul arată cea mai bună mutare a vecinului printr-o săgeată discretă\n• Dezactivați săriturile obligatorii pentru un joc relaxat, în care săritura este opțională\n• Rezultate pentru fiecare vecin: victorii, înfrângeri, remize și cea mai rapidă victorie\n• Comutatoare pentru mai puțină mișcare, sunet, vibrații, text mai mare și contrast ridicat\n• Un ghid scurt care învață primele mutări, apoi se retrage\n\nJocul se termină când una dintre părți nu mai are piese sau mutări legale. Este remiză după 80 de semi-mutări fără captură sau mutare a unei piese obișnuite, sau când aceeași poziție apare de trei ori cu aceeași parte la mutare.\n\nFuncționează offline. Fără reclame, fără cont și fără colectare de date.\n\nTextul jocului este în engleză.",
+ "promotional_text": "Un joc liniștit de dame americane, cu trei vecini de înfruntat. Săriturile obligatorii sunt explicate, iar tabla rămâne ușor de citit.",
+ "release_notes": "Această actualizare adaugă descrieri în magazin în mai multe limbi. Jocul în sine nu s-a schimbat."
+}

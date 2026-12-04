@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dames clàssiques sense anuncis",
+ "keywords": "dames,joc de dames,clàssic,estratègia,reis,salts,joc de taula",
+ "short_description": "Dames americanes clàssiques amb tres rivals i sense anuncis.",
+ "description": "Dames americanes en un porxo pintat: un tauler molt usat, un veí just i sense interrupcions.\n\nJuga amb Dark des de la part inferior del tauler i mou primer. Les fitxes avancen una casella diagonal cap endavant; els reis es mouen per qualsevol diagonal. Els salts són obligatoris per defecte i cada captura possible es mostra al tauler.\n\n• Tres veïns per jugar: June (tranquil·la), Walt (constant) i Rosa (aguda)\n• Desfer retira el teu moviment i la resposta\n• La pista mostra el millor moviment del veí amb una fletxa suau\n• Desactiva «Els salts són obligatoris» per a una partida informal, on el salt és opcional\n• Registres per veí: victòries, derrotes, empats i la teva victòria més ràpida\n• Interruptors de Reduir el moviment, So, Vibració, Text gran i Alt contrast\n• Una guia breu que ensenya les primeres jugades i després s'aparta\n\nLa partida acaba quan un bàndol no té cap fitxa o cap jugada legal. És empat després de 80 mig-moviments sense captures ni moviments de fitxes normals, o quan la mateixa posició es repeteix tres vegades amb el mateix bàndol al torn.\n\nFunciona sense connexió. Sense anuncis, sense compte i sense recollida de dades.\n\nEl text del joc és en anglès.",
+ "promotional_text": "Una partida tranquil·la de dames americanes amb tres veïns per jugar. Els salts obligatoris s'expliquen i el tauler es manté llegible.",
+ "release_notes": "Aquesta actualització afegeix descripcions a la botiga en més idiomes. El joc en si no ha canviat."
+}

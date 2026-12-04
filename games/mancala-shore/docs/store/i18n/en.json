@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "source English (en-US master)",
+ "subtitle": "Calm sowing on the shore",
+ "keywords": "mancala,sowing,stones,strategy,offline,classic,pits,tabletop",
+ "short_description": "A calm sowing game with a fair computer, a landing preview and undo. Offline.",
+ "description": "A calm sowing game on a driftwood board. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Undo takes back your move and the reply. Hint shows Odile's best move.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
+ "promotional_text": "Sow sea-glass stones against Ines, Tomas or Odile. See where the last stone lands before you commit, undo freely, and play offline.",
+ "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged."
+}

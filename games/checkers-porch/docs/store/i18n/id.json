@@ -1,0 +1,10 @@
+{
+ "lang": "id",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dam klasik, tanpa iklan",
+ "keywords": "dam,permainan dam,klasik,strategi,offline,raja,lompat,permainan papan",
+ "short_description": "Dam Amerika klasik dengan tiga lawan dan tanpa iklan.",
+ "description": "Dam Amerika di beranda yang dicat: papan yang sudah sering dipakai, tetangga yang adil, dan tanpa gangguan.\n\nMainkan Dark dari sisi bawah papan dan mulai lebih dulu. Bidak bergerak satu kotak diagonal ke depan; raja dapat bergerak di sepanjang diagonal mana pun. Lompatan wajib secara default, dan setiap tangkapan yang mungkin ditampilkan di papan.\n\n• Tiga tetangga untuk dilawan: June (lembut), Walt (tenang), dan Rosa (tajam)\n• Batalkan mengembalikan langkah Anda dan balasannya\n• Petunjuk menampilkan langkah terbaik tetangga sebagai panah lembut\n• Matikan «Lompatan wajib» untuk permainan santai, saat lompatan bersifat opsional\n• Catatan per tetangga: menang, kalah, seri, dan kemenangan tercepat Anda\n• Sakelar Kurangi gerakan, Suara, Getaran, Teks besar, dan Kontras tinggi\n• Panduan singkat yang mengajarkan langkah pertama, lalu menghilang\n\nPermainan berakhir saat salah satu pihak tidak memiliki bidak atau langkah sah. Hasilnya seri setelah 80 ply tanpa tangkapan atau langkah bidak biasa, atau saat posisi yang sama terjadi tiga kali dengan pihak yang sama sedang jalan.\n\nBerjalan offline. Tanpa iklan, akun, atau pengumpulan data.\n\nTeks permainan ini dalam bahasa Inggris.",
+ "promotional_text": "Permainan dam Amerika yang tenang dengan tiga tetangga untuk dilawan. Lompatan wajib dijelaskan dan papan tetap mudah dibaca.",
+ "release_notes": "Pembaruan ini menambahkan deskripsi toko dalam lebih banyak bahasa. Permainan itu sendiri tidak berubah."
+}

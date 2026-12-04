@@ -11,7 +11,7 @@
     "promotional_text": "Roll five dice up to three times, pick a box, and fill your card. A calm veranda game with clear scores and a neighbour who plays fair.",
     "description": "Five dice, one score card and a quiet afternoon on the veranda.\n\nRoll the dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear.\n\n• Classic card with 13 boxes, or a Nordic card with 15\n• Play alone, pass the phone to a second player, or play against Maren, a neighbour who takes her turns at a readable pace\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nRules are listed in the in-game How to play section. There's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "dice,five dice,score card,family,offline,board game,classic,casual,puzzle,strategy",
-    "release_notes": "Engineering build: solo, two-player and Maren play with Classic and Nordic cards, undo, and saved turns.",
+    "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "review_items": {
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.yatzyveranda",
     "package_id": "com.streamentry.yatzyveranda",
-    "version_name": "1.0.1",
-    "version_code": 8,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -46,7 +46,8 @@
     "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Yatzy Veranda\" (iOS, en-US, SKU = slug) with the founder's authorization.",
     "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
     "play_listing_note": "Not submitted. Listing, content rating, Data safety and target audience not set.",
-    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
+    "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; not yet submitted. Play listings go up when the Play app is created."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Nyugodt vetés a parton",
+ "keywords": "mancala,kövek,stratégia,offline,klasszikus,társasjáték",
+ "short_description": "Nyugodt vetőjáték igazságos géppel, előnézettel és visszavonással. Offline.",
+ "description": "Nyugodt vetőjáték egy sodort fadeszkából készült táblán. Mindkét oldalon hat gödör és egy tároló található. Vegye fel egy gödör köveit, és vesse el őket egyenként. Ha az utolsó kő a saját tárolójába esik, újra játszik; ha egyedül esik egy üres gödörbe a saját oldalán, elveszi a szemközti oldal köveit.\n\n• Három számítógépes szomszéd: Ines kedves, Tomas higgadt, Odile éles eszű. Mindegyikük tisztességesen játszik, és megmutatja az eredményeit.\n• Leszállás-előnézet: az első érintés megmutatja, hol esik az utolsó kő, a második elvet. Kapcsolja ki az egyérintéses játékhoz.\n• A visszavonás visszaveszi a lépését és a választ. A tipp Odile legjobb lépését mutatja.\n• Klasszikus 4 köves vagy gyors 3 köves játszmák.\n• Eredményei minden szomszéd ellen: győzelmek, vereségek, döntetlenek és a legnagyobb győzelme.\n• Nagyobb szöveg, Magas kontraszt, Kevesebb mozgás, valamint a Hang és Rezgés kapcsolók.\n\nSzabályok: klasszikus vetőjáték. A játék akkor ér véget, amikor az egyik oldal gödrei kiürülnek, a másik oldal maradék köveit pedig tulajdonosuk kapja. Az nyer, akinek a tárolójában a legtöbb kő van.\n\nOffline játszható. Nincs hirdetés, fiók és követés.\n\nA játék szövege angol nyelvű.",
+ "promotional_text": "Vesse a tengeri üvegköveket Ines, Tomas vagy Odile ellen. A döntés előtt lássa, hol esik az utolsó kő, vonjon vissza szabadon, és játsszon offline.",
+ "release_notes": "Ez a frissítés több nyelven ad hozzá áruházi leírásokat. Maga a játék nem változott."
+}

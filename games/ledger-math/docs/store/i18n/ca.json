@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Equilibra la pàgina",
+ "keywords": "matemàtiques,trencaclosques,nombres,lògica,sense connexió,relaxant,mots encreuats",
+ "short_description": "Mots encreuats matemàtics i tranquils. Omple els nombres perquè quadrin.",
+ "description": "Ledger és un mots encreuats matemàtic per a un escriptori tranquil: una pàgina ratllada color crema, tinta blau marí i un segell d'oficina amb tinta quan una pàgina quadra.\n\nOmple els quadres buits amb els nombres de la safata perquè cada fila i columna surti tal com s'imprimeix. La multiplicació i la divisió van abans de la suma i la resta, com és habitual.\n\n• Pàgina d'avui: una pàgina nova cada dia local. Comença a Gentle el dia que obriu el joc per primer cop, i després a Standard\n• Pàgines de pràctica a Gentle (nombres petits, + i −), Standard (+, − i × fins a 50) i Tough (7 per 7, les quatre operacions fins a 99)\n• Toqueu un quadre buit i després un nombre de la safata. Toqueu un nombre escrit per treure'l\n• La marca de verificació indica qualsevol línia acabada que no quadri. Una pàgina completa es verifica sola\n• La pista escriu un nombre correcte amb una marca de llapis. La pàgina registra que hi ha hagut ajuda\n• Desfer, i el progrés es desa per a cada pàgina\n• El llibre de comptes compta les pàgines quadrades per a cada nivell\n• Text més gran, Alt contrast, Reduir moviment, i els interruptors de So i Vibració\n\nSense anuncis, sense temporitzadors, sense ratxes ni compte. Es juga sense connexió.\n\nEl text del joc és en anglès.",
+ "promotional_text": "Mots encreuats matemàtics sense anuncis. Omple els nombres de la safata perquè cada fila i columna quadrin, i després segella la pàgina.",
+ "release_notes": "Aquesta actualització afegeix descripcions a la botiga en més idiomes. El joc en si no ha canviat."
+}

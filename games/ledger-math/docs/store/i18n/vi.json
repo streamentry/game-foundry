@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Cân bằng, không quảng cáo",
+ "keywords": "toán,câu đố,số,logic,ô chữ,ngoại tuyến,thư giãn",
+ "short_description": "Ô chữ toán thư giãn, không quảng cáo. Điền số để mỗi hàng và cột cân bằng.",
+ "description": "Ledger là ô chữ toán học cho một bàn làm việc yên tĩnh: trang giấy kem có kẻ dòng, mực xanh đậm và con dấu mực khi trang được cân bằng.\n\nĐiền các ô trống bằng số trong khay sao cho mỗi hàng và cột đều đúng như đã in. Phép nhân và phép chia được thực hiện trước phép cộng và phép trừ, như thông thường.\n\n• Trang hôm nay: một trang mới mỗi ngày theo giờ địa phương. Trang bắt đầu ở Gentle vào ngày bạn mở game lần đầu, sau đó là Standard\n• Trang luyện tập: Gentle (số nhỏ, + và −), Standard (+, − và × đến 50) và Tough (7 nhân 7, bốn phép tính đến 99)\n• Chạm vào ô trống, rồi chạm vào số trong khay. Chạm vào số đã ghi để lấy lại\n• Kiểm tra đánh dấu mọi dòng đã hoàn thành nhưng không cân bằng. Một trang đầy đủ sẽ tự kiểm tra\n• Gợi ý ghi một số đúng kèm dấu bút chì. Trang ghi nhận rằng đã có trợ giúp\n• Hoàn tác, và tiến độ được lưu cho mỗi trang\n• Sổ cái đếm số trang cân bằng ở mỗi cấp độ\n• Chữ lớn hơn, Độ tương phản cao, Giảm chuyển động và công tắc Âm thanh và Rung\n\nKhông quảng cáo, không đồng hồ đếm giờ, không chuỗi ngày liên tiếp và không cần tài khoản. Chơi được khi ngoại tuyến.\n\nVăn bản trong game là tiếng Anh.",
+ "promotional_text": "Ô chữ toán học thư giãn, không quảng cáo. Điền số từ khay để mỗi hàng và cột đều cân bằng, rồi đóng dấu mực lên trang.",
+ "release_notes": "Bản cập nhật này thêm mô tả cửa hàng bằng nhiều ngôn ngữ hơn. Bản thân trò chơi không thay đổi."
+}

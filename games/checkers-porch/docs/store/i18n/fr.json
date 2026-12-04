@@ -1,0 +1,10 @@
+{
+ "lang": "fr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dames classiques, sans pub",
+ "keywords": "dames,jeu de dames,classique,stratégie,hors ligne,dame,sauts,jeu de société",
+ "short_description": "Dames américaines classiques avec trois adversaires, sans pub.",
+ "description": "Dames américaines sur une véranda peinte : un plateau bien usé, un voisin équitable et aucune interruption.\n\nJouez Dark depuis le bas du plateau et commencez. Les pions avancent d'une case en diagonale vers l'avant ; les dames se déplacent dans toutes les diagonales. Les prises sont obligatoires par défaut, et chaque prise possible est affichée sur le plateau.\n\n• Trois voisins à affronter : June (douce), Walt (régulier) et Rosa (incisive)\n• Annuler reprend votre coup et la réponse\n• L'indice montre le meilleur coup du voisin sous forme de flèche discrète\n• Désactivez « Prises obligatoires » pour une partie détendue où la prise est facultative\n• Statistiques par voisin : victoires, défaites, nuls et votre victoire la plus rapide\n• Interrupteurs : Réduire les animations, Son, Vibrations, Texte agrandi et Contraste élevé\n• Un court guide enseigne les premiers coups, puis s'efface\n\nLa partie se termine lorsqu'un camp n'a plus de pion ou de coup légal. Elle est nulle après 80 demi-coups sans prise ni mouvement de pion, ou lorsqu'une même position apparaît trois fois avec le même camp au trait.\n\nFonctionne hors ligne. Sans publicité, sans compte et sans collecte de données.\n\nLe texte du jeu est en anglais.",
+ "promotional_text": "Une partie tranquille de dames américaines avec trois voisins à affronter. Les prises obligatoires sont expliquées et le plateau reste lisible.",
+ "release_notes": "Cette mise à jour ajoute des descriptions de la boutique dans davantage de langues. Le jeu lui-même n'a pas changé."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Sekapeli ilman mainoksia",
+ "keywords": "sekapeli,tammi,strategia,offline,kuninkaat,hyppy,lautapeli",
+ "short_description": "Klassinen amerikkalainen sekapeli kolmella vastustajalla, ilman mainoksia.",
+ "description": "Amerikkalainen sekapeli maalatulla kuistilla: hyvin käytetty lauta, reilu naapuri eikä keskeytyksiä.\n\nPelaa Darkina laudan alareunasta ja aloita ensimmäisenä. Nappulat liikkuvat yhden vinon ruudun eteenpäin; damat liikkuvat mihin tahansa vinoon suuntaan. Hyppääminen on oletuksena pakollista, ja kaikki mahdolliset syönnit näkyvät laudalla.\n\n• Kolme naapuria pelattavaksi: June (lempeä), Walt (tasainen) ja Rosa (terävä)\n• Kumoa palauttaa siirtosi ja vastauksen\n• Vihje näyttää naapurin parhaan siirron pehmeänä nuolena\n• Kevyessä pelissä, jossa hyppääminen on vapaaehtoista, kytke pois Hyppääminen on pakollista\n• Ennätykset naapureittain: voitot, tappiot, tasapelit ja nopein voittosi\n• Kytkimet: Vähennä liikettä, Ääni, Värinä, Suuri teksti ja Korkea kontrasti\n• Lyhyt opas opettaa ensimmäiset siirrot ja väistyy sitten\n\nPeli päättyy, kun toisella puolella ei ole nappulaa tai laillista siirtoa. Tasapeli tulee 80 puolisiirron jälkeen ilman syöntiä tai tavallisen nappulan siirtoa, tai kun sama asema toistuu kolme kertaa samalla puolella vuorossa.\n\nToimii offline-tilassa. Ei mainoksia, tiliä eikä tietojen keräämistä.\n\nPelin teksti on englanniksi.",
+ "promotional_text": "Rauhallinen amerikkalainen sekapeli kolmella vastustajalla. Pakolliset hypyt selitetään, ja lauta pysyy helposti luettavana.",
+ "release_notes": "Tämä päivitys lisää kauppakuvaukset useammalle kielelle. Itse peli ei ole muuttunut."
+}

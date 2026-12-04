@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Balancer siden",
+ "keywords": "matematik,gåde,tal,regning,logik,offline,rolig,ligninger,krydsord,talgåde",
+ "short_description": "Et roligt matematisk krydsord. Udfyld tallene, så hver række og kolonne går op.",
+ "description": "Ledger er et matematisk krydsord til et roligt skrivebord: en cremefarvet linjeret side, marineblæk og et kontorstempel med stempelfarve, når en side går op.\n\nUdfyld de tomme felter med tal fra bakken, så hver række og kolonne går op som trykt. Multiplikation og division kommer før addition og subtraktion, som sædvanligt.\n\n• Dagens side: en ny side hver lokale dag. Den starter på Gentle den dag, du åbner spillet første gang, og derefter på Standard\n• Øvesider på Gentle (små tal, + og −), Standard (+, − og × til 50) og Tough (7 gange 7, alle fire regnearter til 99)\n• Tryk på et tomt felt og derefter på et tal i bakken. Tryk på et skrevet tal for at fjerne det\n• Flueben markerer enhver færdig linje, der ikke går op. En hel side kontrollerer sig selv\n• Hjælp skriver ét korrekt tal med et blyantsmærke. Siden noterer, at du har fået hjælp\n• Fortryd, og fremskridt gemmes for hver side\n• Regnskabsbogen tæller de opgåede sider for hvert niveau\n• Større tekst, Høj kontrast, Reducer bevægelse og kontakter for Lyd og Vibration\n\nIngen annoncer, ingen timere, ingen series og ingen konto. Spilles offline.\n\nSpillets tekst er på engelsk.",
+ "promotional_text": "Et roligt matematisk krydsord uden reklamer. Udfyld tallene fra bakken, så hver række og kolonne går op, og stempl siden.",
+ "release_notes": "Denne opdatering tilføjer butiksbeskrivelser på flere sprog. Selve spillet er uændret."
+}

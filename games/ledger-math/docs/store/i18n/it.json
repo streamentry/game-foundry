@@ -1,0 +1,10 @@
+{
+ "lang": "it",
+ "status": "machine translation — native review pending",
+ "subtitle": "Bilancia la pagina",
+ "keywords": "matematica,enigmistica,numeri,aritmetica,logica,offline,rilassante,equazioni,cruciverba",
+ "short_description": "Cruciverba matematico e rilassante. Riempi i numeri perché tutto torni.",
+ "description": "Ledger è un cruciverba matematico per una scrivania tranquilla: una pagina a righe color crema, inchiostro blu scuro e un timbro da ufficio a inchiostro quando una pagina quadra.\n\nRiempi le caselle vuote con i numeri del vassoio, in modo che ogni riga e colonna tornino come stampato. Moltiplicazione e divisione vengono prima di addizione e sottrazione, come di consueto.\n\n• Pagina di oggi: una pagina nuova ogni giorno locale. Parte da Gentle il giorno in cui apri il gioco per la prima volta, poi passa a Standard\n• Pagine di esercizio su Gentle (numeri piccoli, + e −), Standard (+, − e × fino a 50) e Tough (7 per 7, tutte e quattro le operazioni fino a 99)\n• Tocca una casella vuota, poi un numero del vassoio. Tocca un numero scritto per toglierlo\n• Il segno di spunta indica ogni riga completata che non torna. Una pagina completa si controlla da sola\n• Il suggerimento scrive un numero corretto con un segno a matita. La pagina registra che hai ricevuto aiuto\n• Annulla, e i progressi vengono salvati per ogni pagina\n• Il libro mastro conta le pagine quadrate per ogni livello\n• Testo più grande, Alto contrasto, Riduci movimento e interruttori per Suono e Vibrazione\n\nNiente pubblicità, timer, serie di giorni o account. Si gioca offline.\n\nIl testo del gioco è in inglese.",
+ "promotional_text": "Cruciverba matematico senza pubblicità. Inserisci i numeri dal vassoio perché ogni riga e colonna tornino, poi timbra la pagina.",
+ "release_notes": "Questo aggiornamento aggiunge descrizioni per lo store in più lingue. Il gioco in sé non è cambiato."
+}

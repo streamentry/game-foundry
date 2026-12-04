@@ -5,6 +5,7 @@ ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH (the .p8 file).
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -31,17 +32,25 @@ def _token() -> str:
 def request(method: str, path: str, body: dict | None = None, ok=(200, 201, 204)) -> dict:
     url = path if path.startswith("http") else BASE + path
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, method=method, data=data,
-                                 headers={"Authorization": "Bearer " + _token(), "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            raw = resp.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as err:
-        detail = err.read().decode(errors="replace")
-        if err.code in ok:
-            return json.loads(detail) if detail else {}
-        raise AscError(f"{method} {path} -> {err.code}: {detail[:800]}") from None
+    for attempt in range(8):
+        req = urllib.request.Request(url, method=method, data=data,
+                                     headers={"Authorization": "Bearer " + _token(),
+                                              "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                raw = resp.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode(errors="replace")
+            if err.code in ok:
+                return json.loads(detail) if detail else {}
+            raise AscError(f"{method} {path} -> {err.code}: {detail[:800]}") from None
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as err:
+            # Apple's edge sometimes drops a connection mid-run; retry with backoff.
+            if attempt == 7:
+                raise AscError(f"{method} {path} -> connection failed: {err}") from None
+            time.sleep(min(2 * (attempt + 1), 10))
+    raise AssertionError("unreachable")
 
 
 def get(path: str) -> dict:

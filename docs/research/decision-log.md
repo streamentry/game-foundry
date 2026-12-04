@@ -1659,6 +1659,27 @@ At the founder's direction ("pull latest and publish into play store"), after th
 
 - **2026-12-03 · Tile Relay** — bounded Shisen-Sho numbered tile proof of play; [evidence and stop gates](tile-relay-opportunity-2026-12-03.md). Public listing evidence only, no verified ASO or age fit; no change to production priorities.
 
+
+## 2026-12-04 — Five new titles: store listings translated
+
+**Decision:** At the founder's request ("translate the store listings for the five"), the listings of Checkers Porch, Ledger, Yatzy Veranda, Tangram Atelier and Mancala Shore were machine-translated into 75 languages.
+
+- **Done:** Haiku agents translated from a brief (`games/<slug>/docs/store/i18n/`). Every file is marked `native review pending`, keeps product and character names in English, and states that the game's text is in English. Per-game checks for limits, bullets and untranslated text, plus `check_i18n.py`, report 0 problems.
+- **Lead review fixed:**
+  - "Kniffel", a trademark, was removed from the German Yatzy keywords, and the brief now bans brand names.
+  - The ambiguous "Standard (adds × to 50)" in Ledger was rewritten as "(+, − and × to 50)" in English and in all translations.
+  - Japanese "eraser" was corrected to "stamp".
+- **Apple:** the five 1.0.1 versions were approved and went live on 2026-12-04 before the translations were ready. Live versions cannot take new locales, so a 1.0.2 update was prepared:
+  - Build 9 is identical apart from the version number.
+  - Each version has 50 locales, What's New and AFTER_APPROVAL.
+  - **Not submitted**; this needs the founder's authorization for the update.
+- **Tooling:**
+  - `asc_new_version.py` opens an update version.
+  - `i18n_store.py` sets What's New on updates and uses the store record's name.
+  - `asc_client.py` retries dropped connections.
+  - `STORE_VERSION` overrides the catalog version.
+- **Play:** still blocked by the weekly app limit. The same files feed `i18n_store.py play` once the apps exist.
+- **Not evidence of:** translation quality (no native review), demand in any market, or age fit.
 ## 2026-12-03 — Stickwright square matchstick experiment
 
 Added a bounded geometry playtest at founder request, not a new production selection. See [opportunity evidence, assumptions and stop gates](stickwright-opportunity-2026-12-03.md). Public listings show category existence; keyword popularity, age fit, player preference and referral conversion remain unknown. 24 distinct boards with one valid move per target in the specified geometry. No store submission; preserve Apple 4.3 and existing priorities. CI and device validation are separate gates.

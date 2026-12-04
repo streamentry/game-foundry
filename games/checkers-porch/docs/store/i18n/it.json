@@ -1,0 +1,10 @@
+{
+ "lang": "it",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dama classica senza pubblicità",
+ "keywords": "dama,gioco della dama,classico,strategia,offline,re,salti,gioco da tavolo",
+ "short_description": "Dama americana classica con tre avversari e senza pubblicità.",
+ "description": "Dama americana su un portico dipinto: una scacchiera molto usata, un vicino leale e nessuna interruzione.\n\nGioca con Dark dal lato inferiore della scacchiera e muovi per primo. Le pedine avanzano di una casella in diagonale; le dame si muovono in qualsiasi diagonale. Le catture sono obbligatorie di default e ogni cattura possibile viene mostrata sulla scacchiera.\n\n• Tre avversari da sfidare: June (gentile), Walt (costante) e Rosa (pungente)\n• Annulla riporta indietro la tua mossa e la risposta\n• Il suggerimento mostra la mossa migliore dell'avversario con una freccia leggera\n• Disattiva «Catture obbligatorie» per una partita informale, in cui la cattura è facoltativa\n• Record per avversario: vittorie, sconfitte, pareggi e la tua vittoria più rapida\n• Interruttori per Riduci movimento, Suono, Vibrazione, Testo grande e Alto contrasto\n• Una breve guida insegna le prime mosse, poi si mette da parte\n\nLa partita finisce quando una parte non ha più pedine o mosse legali. È patta dopo 80 semimosse senza catture o mosse di pedine normali, o quando la stessa posizione si ripete tre volte con lo stesso lato di turno.\n\nFunziona offline. Nessuna pubblicità, nessun account e nessuna raccolta di dati.\n\nIl testo del gioco è in inglese.",
+ "promotional_text": "Una partita tranquilla di dama americana con tre avversari da sfidare. Le catture obbligatorie sono spiegate e la scacchiera resta leggibile.",
+ "release_notes": "Questo aggiornamento aggiunge descrizioni nello store in più lingue. Il gioco in sé non è cambiato."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Līdzsvaro, bez reklāmām",
+ "keywords": "matemātika,mīkla,skaitļi,loģika,krustvārdi,bezsaistes spēle",
+ "short_description": "Mierīgi matemātikas krustvārdi bez reklāmām. Ieliec skaitļus, lai viss sakrīt.",
+ "description": "Ledger ir matemātikas krustvārdi mierīgam galdam: krēmkrāsas līniju lapa, tumši zila tinte un gumijas zīmogs, kad lapa ir līdzsvarota.\n\nAizpildi tukšos kvadrātus no paplātes tā, lai katra rinda un kolonna izdotos, kā norādīts. Reizināšana un dalīšana notiek pirms saskaitīšanas un atņemšanas, kā parasti.\n\n• Šodienas lapa: viena jauna lapa katru vietējo dienu. Pirmo reizi atverot spēli, tā sākas ar Gentle, pēc tam ar Standard\n• Treniņu lapas: Gentle (mazi skaitļi, + un −), Standard (+, − un × līdz 50) un Tough (7 ar 7, visas četras darbības līdz 99)\n• Pieskaries tukšam kvadrātam, pēc tam paplātes skaitlim. Pieskaries ierakstītam skaitlim, lai to atgrieztu\n• Atzīme atzīmē katru pabeigtu rindu, kas nav līdzsvarota. Pilna lapa pārbauda sevi pati\n• Palīdzība ieraksta vienu pareizu skaitli ar zīmuļa atzīmi. Lapa atzīmē, ka tika izmantota palīdzība\n• Atsaukšana un katras lapas progress tiek saglabāts\n• Virsgrāmata skaita līdzsvarotās lapas katram līmenim\n• Lielāks teksts, Augsts kontrasts, Mazāk kustības un Skaņas un vibrācijas slēdži\n\nBez reklāmām, bez taimeriem, bez sēriju skaitīšanas un bez konta. Spēlējas bezsaistē.\n\nSpēles teksts ir angļu valodā.",
+ "promotional_text": "Mierīgi matemātikas krustvārdi bez reklāmām. Ieliec skaitļus no paplātes, lai katra rinda un kolonna sakrīt, tad nospied zīmogu.",
+ "release_notes": "Šis atjauninājums pievieno veikala aprakstus vairākās valodās. Pati spēle nav mainīta."
+}

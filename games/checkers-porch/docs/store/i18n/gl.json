@@ -1,0 +1,10 @@
+{
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Damas clásicas sen anuncios",
+ "keywords": "damas,xogo de damas,clásico,estratexia,sen conexión,reis,saltos,xogo de mesa",
+ "short_description": "Damas americanas clásicas con tres rivais e sen anuncios.",
+ "description": "Damas americanas nun pórtico pintado: un taboleiro moi usado, un veciño xusto e sen interrupcións.\n\nXoga con Dark desde a parte inferior do taboleiro e move primeiro. As pezas avanzan unha casa en diagonal cara adiante; as damas moven en calquera diagonal. Os saltos son obrigatorios por defecto e cada captura posible móstrase no taboleiro.\n\n• Tres veciños para xogar: June (agradable), Walt (constante) e Rosa (afiada)\n• Desfacer retira o teu movemento e a resposta\n• A pista amosa o mellor movemento do veciño cunha frecha suave\n• Desactiva «Os saltos son obrigatorios» para unha partida informal, onde saltar é opcional\n• Rexistros por veciño: vitorias, derrotas, empates e a túa vitoria máis rápida\n• Interruptores de Reducir movemento, Son, Vibración, Texto grande e Alto contraste\n• Unha guía breve ensina os primeiros movementos e logo desaparece\n\nA partida remata cando un bando non ten pezas ou movementos legais. É empate tras 80 medios movementos sen captura nin movemento de peza normal, ou cando a mesma posición se repite tres veces co mesmo bando en quendas.\n\nFunciona sen conexión. Sen anuncios, sen conta e sen recollida de datos.\n\nO texto do xogo está en inglés.",
+ "promotional_text": "Unha partida tranquila de damas americanas con tres veciños para xogar. Os saltos obrigatorios explícanse e o taboleiro mantense lexible.",
+ "release_notes": "Esta actualización engade descricións na tenda en máis idiomas. O xogo en si non cambiou."
+}

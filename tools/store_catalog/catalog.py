@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED = {"evergrove"}  # Mosselora ships through its own Unity pipeline.
 TEAM_ID = "7MBXZKYSY4"
-VERSION_NAME = "1.0.1"
+VERSION_NAME = os.environ.get("STORE_VERSION", "1.0.1")  # override for an update, e.g. 1.0.2
 
 
 @dataclass(frozen=True)

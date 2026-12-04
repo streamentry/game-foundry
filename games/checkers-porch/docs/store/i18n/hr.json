@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Klasične dame bez oglasa",
+ "keywords": "dame,igra dama,klasične,strategija,izvan mreže,kraljevi,skokovi,društvena igra",
+ "short_description": "Klasične američke dame s tri protivnika i bez oglasa.",
+ "description": "Američke dame na oslikanoj verandi: dobro korištena ploča, pošten susjed i bez prekida.\n\nIgrajte Dark s donje strane ploče i započnite prvi. Figure se pomiču za jedno dijagonalno polje naprijed; kraljevi se kreću po bilo kojoj dijagonali. Skakanje je prema zadanim postavkama obavezno, a svako moguće hvatanje prikazuje se na ploči.\n\n• Tri susjeda za igru: June (nježna), Walt (postojan) i Rosa (oštra)\n• Poništi vraća vaš potez i odgovor\n• Savjet prikazuje najbolji potez susjeda kao meka strelica\n• Isključite „Skakanje je obavezno“ za opuštenu igru u kojoj je skakanje izborno\n• Rezultati po susjedu: pobjede, porazi, neriješeno i vaša najbrža pobjeda\n• Prekidači za Smanji pokrete, Zvuk, Vibracija, Veliki tekst i Visoki kontrast\n• Kratak vodič uči prve poteze, a zatim se povlači\n\nIgra završava kada jedna strana nema figura ili legalnih poteza. Neriješeno je nakon 80 poluzaokreta bez hvatanja ili poteza obične figure, ili kada se isti položaj pojavi tri puta s istom stranom na potezu.\n\nRadi izvan mreže. Bez oglasa, računa i prikupljanja podataka.\n\nTekst igre je na engleskom jeziku.",
+ "promotional_text": "Mirna igra američkih dama s tri susjeda za igru. Obavezna skakanja su objašnjena, a ploča ostaje čitljiva.",
+ "release_notes": "Ovo ažuriranje dodaje opise u trgovini na više jezika. Sama igra nije promijenjena."
+}

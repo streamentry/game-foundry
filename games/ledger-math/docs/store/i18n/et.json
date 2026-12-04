@@ -1,0 +1,10 @@
+{
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Tasakaalusta leht",
+ "keywords": "matemaatika,mõistatus,numbrid,aritmeetika,loogika,võrguta,rahulik,võrrandid",
+ "short_description": "Rahulik matemaatiline ristsõna. Täida numbrid, et read ja veerud klapiks.",
+ "description": "Ledger on matemaatiline ristsõna rahulikule laua taha: kreemjas joonitud leht, tumesinine tint ja kontoritempel tindiga, kui leht klapib.\n\nTäida tühjad ruudud salvest võetud numbritega nii, et iga rida ja veerg töötaks nagu trükitud. Korrutamine ja jagamine tulevad, nagu tavaliselt, enne liitmist ja lahutamist.\n\n• Tänane leht: iga kohaliku päeva kohta uus leht. See algab Gentle tasemel päeval, mil mängu esimest korda avate, ja pärast seda Standard tasemel\n• Harjutuslehed tasemel Gentle (väikesed arvud, + ja −), Standard (+, − ja × kuni 50-ni) ja Tough (7 korda 7, kõik neli tehet kuni 99-ni)\n• Puudutage tühja ruutu ja seejärel salve numbrit. Kirjutatud numbri puudutamine võtab selle tagasi\n• Märkeruut tähistab iga lõpetatud rida, mis ei klapi. Täielik leht kontrollib end ise\n• Vihje kirjutab ühe õige numbri pliiatsimärgiga. Leht salvestab, et abi kasutati\n• Tagasivõtt ning iga lehe edenemine salvestatakse\n• Pearaamat loeb iga taseme klappivad lehed\n• Suurem tekst, Kõrge kontrast, Vähenda liikumist ning Heli ja Vibratsiooni lülitid\n\nReklaame, taimereid, järjestusi ega kontot pole. Mängib võrguühenduseta.\n\nMängu tekst on inglise keeles.",
+ "promotional_text": "Rahulik matemaatiline ristsõna ilma reklaamideta. Pane salve numbrid nii, et iga rida ja veerg klapiks, ning templi leht.",
+ "release_notes": "See uuendus lisab poe kirjeldused rohkemates keeltes. Mäng ise ei ole muutunud."
+}

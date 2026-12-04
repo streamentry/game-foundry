@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Rauhallista kylvöä rannalla",
+ "keywords": "mancala,kivet,strategia,offline,klassinen,lautapeli,kylvö",
+ "short_description": "Rauhallinen kylvöpeli, reilu tietokone, esikatselu ja kumoaminen. Offline.",
+ "description": "Rauhallinen kylvöpeli rantaan ajautuneella lautalaudalla. Kummallakin puolella on kuusi kuoppaa ja varasto. Nosta kuopan kivet ja kylvä ne yksi kerrallaan. Jos viimeinen kivi laskeutuu omaan varastoosi, pelaat uudelleen; jos se jää yksin tyhjään kuoppaan omalla puolellasi, otat vastapuolen kivet.\n\n• Kolme tietokonenaapuria: Ines on lempeä, Tomas tyyni ja Odile terävä. Jokainen pelaa reilusti ja näyttää tuloksensa.\n• Laskeutumisen esikatselu: ensimmäinen napautus näyttää, mihin viimeinen kivi laskeutuu, ja toinen kylvää. Kytke pois, jos haluat pelata yhdellä napautuksella.\n• Kumoa perumalla siirtosi ja vastauksen. Vihje näyttää Odilen parhaan siirron.\n• Klassiset pelit 4 kivellä tai nopeat pelit 3 kivellä.\n• Omat tuloksesi jokaista naapuria vastaan: voitot, tappiot, tasapelit ja suurin voittosi.\n• Suurempi teksti, Korkea kontrasti, Vähemmän liikettä sekä Ääni- ja Värinä-kytkimet.\n\nSäännöt: klassinen kylvöpeli. Peli päättyy, kun toisen puolen kuopat ovat tyhjiä, ja toisen puolen jäljellä olevat kivet menevät omistajalleen. Voittaa, jolla on varastossaan eniten kiviä.\n\nPelataan offline-tilassa. Ei mainoksia, tiliä eikä seurantaa.\n\nPelin teksti on englanniksi.",
+ "promotional_text": "Kylvä merilasikivet Ines, Tomas tai Odile vastaan. Näe, mihin viimeinen kivi laskeutuu ennen päätöstä, kumoa vapaasti ja pelaa offline-tilassa.",
+ "release_notes": "Tämä päivitys lisää kaupan kuvaukset useammalle kielelle. Itse peli ei ole muuttunut."
+}

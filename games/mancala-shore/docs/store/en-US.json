@@ -11,7 +11,7 @@
     "promotional_text": "Sow sea-glass stones against Ines, Tomas or Odile. See where the last stone lands before you commit, undo freely, and play offline.",
     "description": "A calm sowing game on a driftwood board. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Undo takes back your move and the reply. Hint shows Odile's best move.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
     "keywords": "mancala,sowing,stones,strategy,offline,classic,pits,tabletop",
-    "release_notes": "First build: classic sowing against three computer neighbours, landing preview, undo, hint and per-neighbour records.",
+    "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mancala-shore/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "review_items": {
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.mancalashore",
     "package_id": "com.streamentry.mancalashore",
-    "version_name": "1.0.1",
-    "version_code": 8,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "owner to confirm",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -45,7 +45,8 @@
     "play_app_id": "not created — Play weekly new-app limit reached 2026-12-03",
     "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Mancala Shore\" (iOS, en-US, SKU = slug) with the founder's authorization.",
     "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
-    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
+    "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; not yet submitted. Play listings go up when the Play app is created."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

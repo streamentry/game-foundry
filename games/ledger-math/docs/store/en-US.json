@@ -9,9 +9,9 @@
     "name": "Ledger: Math Crossword",
     "subtitle": "Balance the page, no ads",
     "promotional_text": "A calm, ad-free math crossword. Fill the tray numbers so every row and column balances, then stamp the page.",
-    "description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (adds × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
+    "description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (+, − and × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
     "keywords": "math,puzzle,numbers,arithmetic,logic,offline,calm,ledger,equations,fill-in",
-    "release_notes": "First release: today's page, practice pages at three levels, hints, undo, and the ledger book.",
+    "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/ledger-math/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "review_items": {
@@ -23,7 +23,7 @@
   "google_play": {
     "title": "Ledger: Math Crossword",
     "short_description": "A calm, ad-free math crossword. Fill the tray so every row and column balances.",
-    "full_description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (adds × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
+    "full_description": "Ledger is a math crossword for a calm desk: a cream ruled page, navy ink and a rubber stamp when a page balances.\n\nFill the empty squares from the tray so every row and column works out as printed. Multiplication and division come before addition and subtraction, as usual.\n\n• Today's page: one new page each local day. It starts at Gentle on the day you first open the game, and at Standard after that\n• Practice pages at Gentle (small numbers, + and −), Standard (+, − and × to 50) and Tough (7 by 7, all four operations to 99)\n• Tap an empty square, then a tray number. Tap a written number to take it back\n• Check marks any finished line that does not balance. A full page checks itself\n• Hint writes one correct number with a pencil tick. The page records that it had help\n• Undo, and progress saved for each page\n• The ledger book counts balanced pages for each level\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nNo ads, no timers, no streaks, no account. Plays offline.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/ledger-math/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.ledgermath",
     "package_id": "com.streamentry.ledgermath",
-    "version_name": "1.0.1",
-    "version_code": 8,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free (proposed) — owner to confirm",
     "territories": "all available (proposed) — owner to confirm",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -46,7 +46,8 @@
     "apple_record_note": "Created 2026-12-03 in App Store Connect as \"Ledger: Math Crossword\" (iOS, en-US, SKU = slug) with the founder's authorization.",
     "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
     "play_listing_note": "Not started.",
-    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets."
+    "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
+    "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; not yet submitted. Play listings go up when the Play app is created."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

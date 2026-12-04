@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Wyrównaj, bez reklam",
+ "keywords": "matematyka,łamigłówka,liczby,logika,krzyżówka,offline,spokojna",
+ "short_description": "Spokojna matematyczna krzyżówka bez reklam. Wpisz liczby, by się zgadzało.",
+ "description": "Ledger to matematyczna krzyżówka na spokojne biurko: kremowa kartka w linie, granatowy atrament i pieczątka z tuszem, gdy strona się zgadza.\n\nWypełnij puste pola liczbami z tacki tak, aby każdy wiersz i kolumna wyszły zgodnie z zapisem. Mnożenie i dzielenie wykonuje się przed dodawaniem i odejmowaniem, jak zwykle.\n\n• Strona dnia: jedna nowa strona każdego lokalnego dnia. W dniu pierwszego otwarcia gry zaczyna się od Gentle, a potem od Standard\n• Strony ćwiczeń: Gentle (małe liczby, + i −), Standard (+, − i × do 50) oraz Tough (7 na 7, wszystkie cztery działania do 99)\n• Dotknij pustego pola, a potem liczby z tacki. Dotknij wpisanej liczby, aby ją cofnąć\n• Znacznik sprawdzenia oznacza każdy ukończony wiersz, który się nie zgadza. Pełna strona sprawdza się sama\n• Podpowiedź wpisuje jedną poprawną liczbę z ołówkowym znaczkiem. Strona zapisuje, że była pomoc\n• Cofnij oraz zapis postępów dla każdej strony\n• Księga liczy zgodne strony na każdym poziomie\n• Większy tekst, Wysoki kontrast, Ograniczone animacje oraz przełączniki Dźwięku i Wibracji\n\nBez reklam, bez zegarów, bez serii i bez konta. Działa offline.\n\nTekst w grze jest po angielsku.",
+ "promotional_text": "Spokojna matematyczna krzyżówka bez reklam. Wpisuj liczby z tacki, aż każdy wiersz i kolumna się zgodzą, a potem przybij pieczątkę.",
+ "release_notes": "Ta aktualizacja dodaje opisy w sklepie w większej liczbie języków. Sama gra się nie zmieniła."
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "pt-PT",
+ "status": "machine translation — native review pending",
+ "subtitle": "Semeadura calma na praia",
+ "keywords": "mancala,jogo de semear,pedras,estratégia,offline,clássico,covas",
+ "short_description": "Jogo de semear calmo, com computador justo, pré-visualização da queda e anular.",
+ "description": "Um jogo de semear calmo num tabuleiro de madeira à deriva. Cada lado tem seis covas e um depósito. Retire as pedras de uma cova e semeie-as uma a uma; se a última pedra cair no seu depósito, joga outra vez, ou se cair sozinha numa cova vazia do seu lado, captura as pedras do lado oposto.\n\n• Três vizinhos do computador: Ines é gentil, Tomas é constante e Odile é arguta. Cada um joga com justiça e mostra os seus registos.\n• Pré-visualização da queda: o primeiro toque mostra onde cai a última pedra e o segundo semeia. Desative para jogar com um toque.\n• Anular desfaz a sua jogada e a resposta. A sugestão mostra a melhor jogada da Odile.\n• Partidas clássicas com 4 pedras ou rápidas com 3 pedras.\n• Os seus registos por vizinho: vitórias, derrotas, empates e a sua maior vitória.\n• Texto maior, Alto contraste, Reduzir movimento e opções de Som e Vibração.\n\nRegras: um jogo clássico de semear. O jogo termina quando as covas de um dos lados estão vazias, e as pedras restantes do outro lado vão para o seu dono. Ganha quem tiver mais pedras no depósito.\n\nJoga-se offline. Sem anúncios, sem conta e sem rastreio.\n\nO texto do jogo está em inglês.",
+ "promotional_text": "Semeie pedras de vidro do mar contra Ines, Tomas ou Odile. Veja onde cai a última pedra antes de decidir, anule à vontade e jogue offline.",
+ "release_notes": "Esta atualização acrescenta descrições da loja em mais línguas. O jogo em si não foi alterado."
+}

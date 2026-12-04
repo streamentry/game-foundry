@@ -1,0 +1,10 @@
+{
+ "lang": "sq",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mbjellje e qetë në breg",
+ "keywords": "mankala,lojë mbjellëse,gurë,strategji,offline,klasike,gropa",
+ "short_description": "Lojë e qetë mbjelljeje, kompjuter i drejtë, pamje paraprake dhe zhbërje.",
+ "description": "Një lojë e qetë mbjelljeje mbi një tabelë druri të lënë nga deti. Secila anë ka gjashtë gropa dhe një depo. Merrni gurët nga një grope dhe mbillni ata një nga një; nëse guri i fundit bie në depon tuaj, luani sërish, ose nëse bie vetëm në një grope bosh të anës suaj, merrni gurët e anës tjetër.\n\n• Tre fqinjë kompjuterikë: Ines është e butë, Tomas e qëndrueshme dhe Odile e mprehtë. Secili luan drejt dhe shfaq rezultatet e veta.\n• Pamja paraprake e uljes: prekja e parë tregon ku bie guri i fundit, e dyta mbjell. Fikeni për lojë me një prekje.\n• Zhbërja kthen lëvizjen tuaj dhe përgjigjen. Sugjerimi tregon lëvizjen më të mirë të Odile.\n• Lojëra klasike me 4 gurë ose të shpejta me 3 gurë.\n• Rezultatet tuaja për secilin fqinj: fitore, humbje, barazime dhe fitorja më e madhe.\n• Tekst më i madh, Kontrast i lartë, Lëvizje e reduktuar dhe çelësa për Zërin dhe Dridhjen.\n\nRregullat: një lojë klasike mbjelljeje. Loja mbaron kur gropat e njërës anë janë bosh, dhe gurët e mbetur të anës tjetër i shkojnë pronarit të saj. Fiton ai që ka më shumë gurë në depo.\n\nLuhet offline. Pa reklama, pa llogari dhe pa gjurmim.\n\nTeksti i lojës është në anglisht.",
+ "promotional_text": "Mbillni gurë qelqi deti kundër Ines, Tomas ose Odile. Shihni ku bie guri i fundit përpara se të vendosni, zhbëni lirshëm dhe luani offline.",
+ "release_notes": "Ky përditësim shton përshkrime të dyqanit në më shumë gjuhë. Vetë loja nuk ka ndryshuar."
+}

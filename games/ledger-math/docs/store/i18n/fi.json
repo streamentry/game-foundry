@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Tasapainota sivu",
+ "keywords": "matematiikka,pulma,numerot,laskutoimitus,logiikka,offline,rauhallinen,yhtälöt",
+ "short_description": "Rauhallinen matemaattinen ristikko. Täytä numerot, jotta kaikki täsmää.",
+ "description": "Ledger on matemaattinen ristikko rauhalliselle pöydälle: kermanvärinen viivastettu sivu, tummansininen muste ja musteleima, kun sivu täsmää.\n\nTäytä tyhjät ruudut alustalta otetuilla numeroilla niin, että jokainen rivi ja sarake menee tasan kuten painettuna. Kertolasku ja jakolasku menevät, kuten tavallista, yhteen- ja vähennyslaskun edelle.\n\n• Päivän sivu: uusi sivu joka paikallinen päivä. Se alkaa Gentle-tasolta sinä päivänä, kun avaat pelin ensimmäisen kerran, ja sen jälkeen Standard-tasolta\n• Harjoitussivut tasoilla Gentle (pienet luvut, + ja −), Standard (+, − ja × 50 asti) ja Tough (7 kertaa 7, kaikki neljä laskutoimitusta 99 asti)\n• Napauta tyhjää ruutua ja sitten alustan lukua. Napauta kirjoitettua lukua poistaaksesi sen\n• Tarkistusmerkki näyttää jokaisen valmiin rivin, joka ei täsmää. Täysi sivu tarkistaa itsensä\n• Vihje kirjoittaa yhden oikean luvun lyijykynämerkillä. Sivu kirjaa, että apua on käytetty\n• Kumoa, ja edistyminen tallentuu jokaiselle sivulle\n• Pääkirja laskee täsmäävät sivut kullekin tasolle\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nEi mainoksia, ajastimia, putkia eikä tiliä. Pelataan offline-tilassa.\n\nPelin teksti on englanniksi.",
+ "promotional_text": "Rauhallinen matemaattinen ristikko ilman mainoksia. Täytä alustan numerot niin, että jokainen rivi ja sarake täsmää, ja leimaa sivu.",
+ "release_notes": "Tämä päivitys lisää kauppakuvaukset useammilla kielillä. Peli itsessään ei ole muuttunut."
+}

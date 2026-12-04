@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Sembra serena a la platja",
+ "keywords": "mancala,sembrar,pedres,estratègia,fora de línia,clàssic,tauler",
+ "short_description": "Joc de sembrat tranquil: ordinador just, vista prèvia i desfer. Sense connexió.",
+ "description": "Un joc tranquil de sembrat sobre un tauler de fusta arrossegada. Cada costat té sis sots i un magatzem. Agafa les pedres d'un sot i sembra-les una a una. Si l'última pedra cau al teu magatzem, tornes a jugar; si cau sola en un sot buit, captures les pedres del costat contrari.\n\n• Tres veïns controlats per l'ordinador: Ines és amable, Tomas és constant i Odile és astuta. Cadascun juga amb justícia i mostra els seus registres.\n• Vista prèvia de l'aterratge: el primer toc mostra on cau l'última pedra i el segon sembra. Desactiva-la per jugar amb un sol toc.\n• Desfer retira la teva jugada i la resposta. La pista mostra la millor jugada d'Odile.\n• Partides clàssiques de 4 pedres o ràpides de 3 pedres.\n• Els teus registres per veí: victòries, derrotes, empats i la teva victòria més gran.\n• Text més gran, Alt contrast, Reduir moviment, i interruptors de So i Vibració.\n\nRegles: un joc de sembrat clàssic. La partida acaba quan els sots d'un costat són buits, i les pedres restants de l'altre costat van al seu propietari. Guanya qui tingui més pedres al magatzem.\n\nJugable sense connexió. Sense anuncis, sense compte i sense seguiment.\n\nEl text del joc és en anglès.",
+ "promotional_text": "Sembra pedres de vidre de mar contra Ines, Tomas o Odile. Mira on cau l'última pedra abans de decidir, desfés lliurement i juga sense connexió.",
+ "release_notes": "Aquesta actualització afegeix descripcions a la botiga en més idiomes. El joc en si no ha canviat."
+}
