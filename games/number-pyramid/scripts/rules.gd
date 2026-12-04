@@ -56,6 +56,56 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if int(all[int(p)])!=int(clues(level)[p]):return false
     return true
 
+## Where each upper stone sits, for the feedback text (same wording as hints.gd).
+const PLACES:Dictionary={
+    4:"left stone of the middle row",
+    5:"middle stone of the middle row",
+    6:"right stone of the middle row",
+    7:"left stone of the upper row",
+    8:"right stone of the upper row",
+    9:"top stone",
+}
+## Bottom stones each upper stone is computed from (see values()).
+const DEPENDS:Dictionary={
+    4:[0,1],
+    5:[1,2],
+    6:[2,3],
+    7:[0,1,2],
+    8:[1,2,3],
+    9:[0,1,2,3],
+}
+
+## One entry per printed clue on an upper stone (pos>=4), sorted by pos.
+## computed is the sum from the player's stones, or -1 while a stone it needs is empty.
+## state: "open" (-1), "match" (computed == printed) or "mismatch".
+static func clue_report(level:Dictionary,entries:Array)->Array:
+    var printed:Dictionary=clues(level)
+    var all:Array=values(entries)
+    var out:Array=[]
+    for pos in range(4,10):
+        if not printed.has(pos):continue
+        var computed:int=-1
+        if not all.is_empty() and _filled(entries,DEPENDS[pos]):
+            computed=int(all[pos])
+        var state:String="open"
+        if computed>=0:
+            state="match" if computed==int(printed[pos]) else "mismatch"
+        out.append({"pos":pos,"printed":int(printed[pos]),"computed":computed,"state":state})
+    return out
+
+static func _filled(entries:Array,stones:Array)->bool:
+    for i in stones:
+        if int(entries[int(i)])==0:return false
+    return true
+
+## Names the lowest-position clue that disagrees with the player's stones, or "".
+static func first_mismatch_text(level:Dictionary,entries:Array)->String:
+    for item in clue_report(level,entries):
+        if str(item["state"])=="mismatch":
+            return _t("The printed %d on the %s: your stones make %d.") % [
+                int(item["printed"]), _t(PLACES[int(item["pos"])]), int(item["computed"])]
+    return ""
+
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text:String)->String:
     return str(TranslationServer.translate(text))

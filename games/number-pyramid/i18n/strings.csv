@@ -44,7 +44,8 @@ Next,Next
 Copy challenge,Copy challenge
 Reduce motion,Reduce motion
 First press shows where to look. Press again to fill in one bottom stone.,First press shows where to look. Press again to fill in one bottom stone.
-The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.,The top pyramid numbers are calculated from your entries; printed clues stay fixed. There is no timer or penalty.
+There is no timer or penalty.,There is no timer or penalty.
+Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.,Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d/4 bottom stones filled,%d/4 bottom stones filled
@@ -88,3 +89,14 @@ Long Shadows,Long Shadows
 High Course,High Course
 Capstone Eve,Capstone Eve
 Summit Stone,Summit Stone
+The printed %d on the %s: your stones make %d.,The printed %d on the %s: your stones make %d.
+"Stone %d, %d clue, matches","Stone %d, %d clue, matches"
+"Stone %d, %d clue, does not match, your stones make %d","Stone %d, %d clue, does not match, your stones make %d"
+Skip tips,Skip tips
+Tap an empty bottom stone.,Tap an empty bottom stone.
+"Tap a number 1–9 to carve it.","Tap a number 1–9 to carve it."
+"Make every outlined clue match its sum.","Make every outlined clue match its sum."
+Step %d of 3: %s,Step %d of 3: %s
+SET IN STONE  •  Board %d  •  %s,SET IN STONE  •  Board %d  •  %s
+SET IN STONE  •  Today's board,SET IN STONE  •  Today's board
+Next: %s,Next: %s

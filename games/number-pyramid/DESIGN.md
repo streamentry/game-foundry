@@ -59,9 +59,13 @@ Godot fallback sans-serif, bold for headings.
 
 ## 5. Components
 
-- **Board stone (editable):** 69×65 px, `surface` fill, 1 px `#CDB18F` border, 12 px radius, 4 px soft shadow. Selected: 3 px `accent` border.
+- **Board stone (editable, "input"):** 69×65 px, `surface` fill, 1 px `ink_muted` border with a 4 px bottom ledge (the foundation you build), 12 px radius, 4 px soft shadow. Selected: 3 px `accent` border, ledge kept.
 - **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
-- **Derived stone (upper, computed):** `surface` fill, disabled, shows `?` until its inputs are known.
+- **Derived stone (upper, computed, "sum"):** `bg` fill, no shadow, 1 px `#CDB18F` border, `ink_muted` digits (6.82:1 on `bg`), disabled, shows `?` until its inputs are known.
+- **Clue check mark:** once every bottom stone a printed upper clue depends on is filled, the clue reads `= 14` when the player's stones make 14 and `≠ 14` when they do not; a mismatched clue gets a 3 px `error` border, and the status line names it in words ("The printed 14 on the left stone of the middle row: your stones make 12."). The theme font has no ✓/✗ glyphs, so = and ≠ are used. `Rules.clue_report()` is the pure source.
+- **Board key:** one `ink_muted` line under the pyramid: "Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below."
+- **First-board coach:** three steps under the key ("Step n of 3: …"), advanced by selecting a stone, entering a digit and solving (`scripts/coach.gd`); "Skip tips" (112×48) ends it. Saved as `coach_done` in `user://settings.json`; never shown on the daily board or to players who already unlocked board 2.
+- **Set in stone plaque:** after a solve a `surface` panel with a 2 px `ink` border above the pyramid reads "SET IN STONE • Board n • name" (daily: "Today's board"), 18 px. Next reads "Next: <next board name>" and takes focus.
 - **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
 - **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text, same state rules.
 - **Panels:** `surface` with 12 px radius and a 4 px shadow at 16% opacity.
@@ -75,9 +79,9 @@ Godot fallback sans-serif, bold for headings.
 | Idle | Stones at rest, no outline |
 | Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Selected: bottom stone N" |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
-| Conflict | The rejected stone shakes horizontally (the keypad currently cannot reach a rejected entry, so this is wired but rarely visible) |
+| Conflict | A printed clue that disagrees with the player's stones shows `≠ n`, a 3 px `error` border and a named status line. The rejected-entry shake is wired but rarely visible |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
-| Solved | Sweep wave from foundation to apex, then confetti burst; status text becomes `success` |
+| Solved | Every clue reads `= n`; sweep wave from foundation to apex, confetti burst, plaque appears with a soft pulse; status text becomes `success` |
 
 ## 7. Motion system
 
@@ -118,7 +122,8 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 5. Every text/background pair in section 2 meets 4.5:1 (checked by the numbers above).
 6. Solve the first puzzle with keypad input only; the status changes to the success line and the wave plays.
 7. Restart and Undo still update state immediately; animations never gate state.
-8. Real phone check (iPhone compact and large, Android) is still required before any release.
+8. `test_clue_report`, `test_stone_kinds`, `test_coach`, `test_solve_plaque` and `test_deduction_trace` (hints solve all 200 boards one true stone at a time) exit 0.
+9. Real phone check (iPhone compact and large, Android) is still required before any release.
 
 ## Sound and haptics
 
