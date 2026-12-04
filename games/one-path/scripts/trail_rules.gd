@@ -93,7 +93,7 @@ static func attempt(level: Dictionary, path: Array, node: int) -> Dictionary:
     if complete(level, path):
         return {"ok": true, "message": _t("Every line connected exactly once!")}
     if available(level, path).is_empty():
-        return {"ok": true, "message": _t("Dead end: Undo a step and try another route.")}
+        return {"ok": true, "message": dead_end_text(level, path)}
     return {"ok": true, "message": _t("Nice. Choose your next connected dot.")}
 
 
@@ -111,6 +111,21 @@ static func available(level: Dictionary, path: Array) -> Array:
         if other >= 0 and not _used(path, from, other):
             result.append(other)
     return result
+
+
+## Plain-language explanation of a dead end: how many lines remain unused and
+## which dot the trail stopped at. Empty when the path is not a dead end.
+static func dead_end_text(level: Dictionary, path: Array) -> String:
+    if path.is_empty() or complete(level, path) or not available(level, path).is_empty():
+        return ""
+    var unused: int = 0
+    for edge in level["edges"]:
+        if not _used(path, int(edge[0]), int(edge[1])):
+            unused += 1
+    var letter: String = char(65 + int(path[path.size() - 1]))
+    if unused == 1:
+        return _t("Dead end at dot %s. 1 line is still unused, and it does not leave %s. Undo a step.") % [letter, letter]
+    return _t("Dead end at dot %s. %d lines are still unused, and none leave %s. Undo a step.") % [letter, unused, letter]
 
 
 static func complete(level: Dictionary, path: Array) -> bool:

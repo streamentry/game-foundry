@@ -11,7 +11,8 @@
     "description": "Use each visible connection exactly once. You may revisit dots; crossings without a dot are not junctions. Solve 190 original graph boards by tracing or tapping large dot buttons. Undo, restart, revisit earlier boards, and resume your local route and unlocked progress.",
     "keywords": "graph,route,edge puzzle,connect dots,euler trail,logic",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/one-path/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "Each traced line now shows its step number, so you can read your route and see what Undo will remove. Dead ends now say where you stopped and how many lines are left. A strip under the chapter name shows which of its ten boards you have solved. Three short tips guide your first board."
   },
   "google_play": {
     "title": "One Path",
