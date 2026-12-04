@@ -16,8 +16,13 @@ const NAME_LINES: int = 2
 ## Display-only break points for long names. The accessible name is never changed.
 const HYPHEN_NAMES: Dictionary = {"Masterpiece": "Master-piece"}
 
+const FRAME_INSET: float = 5.0
+const FRAME_PX: int = 3
+const FRAME_RADIUS: int = 8
+
 var look: Dictionary = {}
 var text_scale: float = 1.0
+var framed: bool = false
 
 
 func _init() -> void:
@@ -27,12 +32,15 @@ func _init() -> void:
 
 ## Shows a tile at board index 0..15 and sets its accessible name. A Slop gets
 ## the same name as a real tile unless the tell is Labeled (see TileStyle).
-func show_tile(tile: Variant, tell: String, index: int, scale: float) -> void:
-	look = Style.describe(tile, tell)
+## framed marks the tile that holds a new tier on this board.
+func show_tile(tile: Variant, tell: String, index: int, scale: float, high_contrast: bool = false, framed_tile: bool = false) -> void:
+	look = Style.describe(tile, tell, high_contrast)
 	text_scale = scale
+	self.framed = framed_tile
 	var row: int = index / Rules.SIZE + 1
 	var column: int = index % Rules.SIZE + 1
-	accessibility_name = "Row %d, column %d: %s" % [row, column, str(look["label"])]
+	var new_note: String = ", new on this board" if framed else ""
+	accessibility_name = "Row %d, column %d: %s%s" % [row, column, str(look["label"]), new_note]
 	queue_redraw()
 
 
@@ -41,7 +49,7 @@ func _draw() -> void:
 	var shape: StyleBoxFlat = StyleBoxFlat.new()
 	shape.bg_color = look.get("fill", Color(Style.SLOT_FILL))
 	shape.border_color = look.get("outline", Color(Style.OUTLINE))
-	shape.set_border_width_all(1 if look.get("kind", "") == "empty" else 2)
+	shape.set_border_width_all(int(look.get("outline_width", 2)))
 	shape.set_corner_radius_all(12)
 	draw_style_box(shape, rect)
 	if look.get("kind", "empty") == "empty":
@@ -63,6 +71,19 @@ func _draw() -> void:
 			line, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, look["ink"])
 	if str(look["badge"]) != "":
 		_draw_badge(font, rect, text_px)
+	if framed:
+		_draw_frame(rect)
+
+
+## A second, thicker ink outline inset from the tile edge. Static, so it stays
+## visible under reduce motion.
+func _draw_frame(rect: Rect2) -> void:
+	var ring: StyleBoxFlat = StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = look["ink"]
+	ring.set_border_width_all(FRAME_PX)
+	ring.set_corner_radius_all(FRAME_RADIUS)
+	draw_style_box(ring, rect.grow(-FRAME_INSET))
 
 
 ## Word-wraps a name into at most NAME_LINES lines. A word too long for the
@@ -121,7 +142,7 @@ func _draw_glyph(font: Font, rect: Rect2, top: float, bottom: float) -> void:
 	draw_string(font, Vector2(-width * 0.5, px * 0.35), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 	for i in range(int(look["strokes"])):
 		var y: float = -px * 0.5 + 4.0 + float(i) * 6.0
-		draw_line(Vector2(width * 0.5 + 3.0, y), Vector2(width * 0.5 + 9.0, y + 5.0), ink, 2.0)
+		draw_line(Vector2(width * 0.5 + 3.0, y), Vector2(width * 0.5 + 9.0, y + 5.0), ink, float(look.get("stroke_width", 2.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

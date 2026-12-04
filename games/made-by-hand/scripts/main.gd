@@ -5,11 +5,19 @@ extends Control
 ## drive the same move path the player uses.
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Rules = preload("res://scripts/rules.gd")
+const Hints = preload("res://scripts/hints.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Style = preload("res://scripts/tile_style.gd")
 const Ui = preload("res://scripts/ui_kit.gd")
 const TileView = preload("res://scripts/tile_view.gd")
+const Moments = preload("res://scripts/moments.gd")
+const Gallery = preload("res://scripts/gallery.gd")
+const Lesson = preload("res://scripts/lesson.gd")
 
+const PULSE_FROM: float = 0.92
+const PULSE_SEC: float = 0.16
+const MERGE_PULSE_FROM: float = 0.86
+const MERGE_PULSE_SEC: float = 0.24
 const SWIPE_MIN: float = 40.0
 const SWIPE_TRAVEL: float = 140.0
 const SWIPE_STEPS: int = 7
@@ -25,20 +33,23 @@ const DIR_VECTORS: Dictionary = {
 	"left": Vector2(-1, 0), "right": Vector2(1, 0), "up": Vector2(0, -1), "down": Vector2(0, 1),
 }
 const ARROW_LABELS: Dictionary = {"up": "Up", "left": "Left", "right": "Right", "down": "Down"}
-const TELL_CHOICES: Array = ["Subtle", "Clear", "Labeled + AI?"]
+const TELL_CHOICES: Array = ["Tells: Subtle", "Tells: Clear", "Tells: Labeled + AI?"]
 const TEXT_CHOICES: Array = ["Text 100%", "Text 125%", "Text 150%"]
 const HOW_TO: String = "Made by Hand is a merge puzzle. Swipe the board, or tap an arrow, to slide every tile.\n" \
 	+ "- Two real tiles of the same tier merge into the next tier. Sketch and Sketch make a Zine.\n" \
 	+ "- Every third changing move, a Slop tile arrives. It copies a real tier 1 to 3. Its name and tier look like a real tile, but it has tells: a tilted glyph and extra stroke marks.\n" \
 	+ "- A Slop that meets a real tile of the same shown tier becomes Engagement Bait. Bait never moves or merges, and costs 20 points.\n" \
 	+ "- Two Slop tiles become a Bloat. Bloats slide but never merge. A Bloat already on the edge you swipe toward slides off for 30 points.\n" \
-	+ "- Tell strength sets how obvious the tells are. Labeled adds an AI? badge.\n" \
+	+ "- Tells sets how obvious the tells are. Labeled adds an AI? badge.\n" \
 	+ "- Text size makes all text and tiles larger.\n" \
+	+ "- High contrast makes every outline solid and darker.\n" \
+	+ "- Hint names one direction and the reason. It never moves for you.\n" \
 	+ "- Undo is unlimited. Restart asks first. There is no timer."
 const COPY: Dictionary = {
 	"start": "Spot the fake before you merge it. Swipe the board or tap an arrow to begin.",
 	"over_blocked": "No tile can move. Start a new board to keep playing.",
 	"no_change": "Nothing moved that way. Try another direction.",
+	"no_hint": "No direction can move. Start a new board to keep playing.",
 	"unsaved": " Progress could not be saved on this device.",
 	"undo": "Undid one move. The spawn is undone too.",
 	"new_board": "New board. Every third changing move brings a Slop tile.",
@@ -65,17 +76,21 @@ var score_label: Label
 var best_label: Label
 var moves_label: Label
 var forecast_label: Label
+var gallery_label: Label
 var status_label: Label
 var over_label: Label
 var board_tray: PanelContainer
 var undo_button: Button
+var hint_button: Button
 var tell_select: OptionButton
 var text_select: OptionButton
 var reduce_toggle: CheckButton
+var high_contrast_toggle: CheckButton
 var over_panel: PanelContainer
 var help_panel: PanelContainer
 var confirm: ConfirmationDialog
 var autoplay_started: bool = false
+var framed_cell: int = -1
 var _status: String = COPY["start"]
 var _qa_session: bool = false
 var _cursor: int = 0
@@ -87,6 +102,7 @@ func _ready() -> void:
 	data = Progress.load_saved(Progress.new_seed())
 	state = data["game"]
 	Ui.text_scale = float(int(data["text_percent"])) / 100.0
+	Ui.high_contrast = bool(data["high_contrast"])
 	_build_ui()
 	refresh()
 	var n: int = autoplay_moves(OS.get_environment("QA_AUTOPLAY"), OS.is_debug_build())
@@ -153,13 +169,33 @@ func move(dir: String) -> bool:
 	state = result["state"]
 	data["game"] = state
 	data["best"] = maxi(int(data["best"]), int(state["score"]))
+	var tier: int = Moments.new_top_tier(before, state["board"])
+	framed_cell = Moments.frame_cell(state["board"], result["events"], tier) if tier > 0 else -1
+	if framed_cell < 0:
+		tier = 0
+	var old_gallery: int = int(data["gallery_tier"])
+	data["gallery_tier"] = Gallery.raised(old_gallery, state["board"])
+	var gallery_rose: bool = int(data["gallery_tier"]) > old_gallery
+	# The First Slop lesson is shown once per device, on the first Slop that arrives.
+	var lesson_text: String = ""
+	if not bool(data["slop_taught"]):
+		var slop_cell: int = Lesson.spawned_slop_cell(before, dir, state["board"])
+		if slop_cell >= 0:
+			data["slop_taught"] = true
+			lesson_text = Lesson.message(slop_cell)
 	var saved: bool = _save()
 	refresh()
 	var message: String = describe_events(result["events"], int(result["gained"]))
+	if lesson_text != "":
+		message = lesson_text
+	elif gallery_rose:
+		message = Gallery.new_entry_line(int(data["gallery_tier"])) + " " + message
+	elif tier > 0:
+		message = Moments.first_line(tier) + " " + message
 	if not saved:
 		message += COPY["unsaved"]
 	_say(message)
-	_pulse_changed(before, state["board"])
+	_pulse_changed(before, state["board"], Moments.merge_cells(result["events"]))
 	return true
 
 
@@ -168,6 +204,7 @@ func undo_move() -> void:
 		return
 	state = Rules.undo(state)
 	data["game"] = state
+	framed_cell = -1
 	_save()
 	refresh()
 	_say(COPY["undo"])
@@ -176,6 +213,7 @@ func undo_move() -> void:
 func start_new_game() -> void:
 	state = Rules.new_game(Progress.new_seed())
 	data["game"] = state
+	framed_cell = -1
 	_save()
 	refresh()
 	_say(COPY["new_board"])
@@ -192,6 +230,16 @@ func set_reduce(on: bool) -> void:
 	_save()
 
 
+## Same path as the Text size control: stores the choice, then rebuilds the layout
+## so outlines and muted text switch at once.
+func set_high_contrast(on: bool) -> void:
+	data["high_contrast"] = on
+	_save()
+	Ui.high_contrast = on
+	_fill_column()
+	refresh()
+
+
 ## Same path as the Text size control: stores the choice and rebuilds the layout.
 func set_text_size(index: int) -> void:
 	var percent: int = Progress.TEXT_PERCENTS[clampi(index, 0, Progress.TEXT_PERCENTS.size() - 1)]
@@ -202,6 +250,16 @@ func set_text_size(index: int) -> void:
 	refresh()
 
 
+## Names one direction and why. Reads the board only: state, score, history and
+## the save are never changed.
+func show_hint() -> void:
+	var hint: Dictionary = Hints.suggest(state)
+	if hint.is_empty():
+		_say(COPY["no_hint"])
+	else:
+		_say(str(hint["reason"]))
+
+
 func toggle_help() -> void:
 	help_panel.visible = not help_panel.visible
 
@@ -210,16 +268,18 @@ func refresh() -> void:
 	var board: Array = state["board"]
 	var tell: String = data["tell"]
 	for i in range(cells.size()):
-		cells[i].show_tile(board[i], tell, i, Ui.text_scale)
+		cells[i].show_tile(board[i], tell, i, Ui.text_scale, bool(data["high_contrast"]), i == framed_cell)
 	score_label.text = COPY["score"] % int(state["score"])
 	best_label.text = COPY["best"] % int(data["best"])
 	moves_label.text = COPY["moves"] % int(state["moves"])
 	var wait: int = Rules.moves_until_slop(int(state["moves"]))
 	forecast_label.text = COPY["forecast"] % [wait, "" if wait == 1 else "s"]
+	gallery_label.text = Gallery.line(int(data["gallery_tier"]))
 	undo_button.disabled = (state["history"] as Array).is_empty()
 	over_panel.visible = bool(state["over"])
 	over_label.text = COPY["over"] % [int(state["score"]), int(data["best"])]
 	reduce_toggle.set_pressed_no_signal(bool(data["reduce_motion"]))
+	high_contrast_toggle.set_pressed_no_signal(bool(data["high_contrast"]))
 	tell_select.select(Style.tell_index(tell))
 	text_select.select(maxi(Progress.TEXT_PERCENTS.find(int(data["text_percent"])), 0))
 	if status_label != null:
@@ -246,6 +306,7 @@ func qa_reset(seed: int) -> void:
 	_qa_session = true
 	state = Rules.new_game(seed)
 	data["game"] = state
+	framed_cell = -1
 	_swiping = false
 	_say(COPY["new_board"])
 	refresh()
@@ -347,11 +408,11 @@ func _build_ui() -> void:
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	scroll.add_child(margin)
 	column = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
 	_fill_column()
 	confirm = ConfirmationDialog.new()
@@ -377,7 +438,7 @@ func _fill_column() -> void:
 	column.add_child(_arrow_row())
 	column.add_child(_action_row())
 	column.add_child(_tell_row())
-	column.add_child(_text_row())
+	column.add_child(_motion_row())
 	status_label = Ui.label(_status, 17)
 	status_label.custom_minimum_size = Vector2(0, roundi(2.0 * 17.0 * Ui.text_scale * 1.3))
 	column.add_child(status_label)
@@ -427,7 +488,7 @@ func _score_row() -> Control:
 
 func _board_block() -> Control:
 	var block: VBoxContainer = VBoxContainer.new()
-	block.add_theme_constant_override("separation", 6)
+	block.add_theme_constant_override("separation", 2)
 	board_tray = PanelContainer.new()
 	board_tray.add_theme_stylebox_override("panel", _tray_style())
 	board_tray.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -446,6 +507,8 @@ func _board_block() -> Control:
 	block.add_child(center)
 	forecast_label = Ui.label("", 16, Ui.INK_MUTED)
 	block.add_child(forecast_label)
+	gallery_label = Ui.label("", 16, Ui.INK_MUTED)
+	block.add_child(gallery_label)
 	return block
 
 
@@ -470,20 +533,21 @@ func _action_row() -> Control:
 	undo_button = Ui.button("Undo", undo_move)
 	undo_button.accessibility_name = "Undo last move"
 	row.add_child(undo_button)
+	hint_button = Ui.button("Hint", show_hint)
+	hint_button.accessibility_name = "Hint: suggest a direction"
+	row.add_child(hint_button)
 	var restart: Button = Ui.button("Restart", _ask_restart)
 	restart.accessibility_name = "Restart board"
 	row.add_child(restart)
-	var help: Button = Ui.button("How to play", toggle_help)
+	var help: Button = Ui.button("Help", toggle_help)
 	help.accessibility_name = "How to play"
 	row.add_child(help)
 	return row
 
 
+## Row A: the tell and text size dropdowns. Both expand to share the row.
 func _tell_row() -> Control:
 	var row: Container = _row()
-	var caption: Label = Ui.label("Tell strength", 17)
-	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(caption)
 	tell_select = OptionButton.new()
 	for i in range(TELL_CHOICES.size()):
 		tell_select.add_item(TELL_CHOICES[i], i)
@@ -492,27 +556,37 @@ func _tell_row() -> Control:
 	Ui.dropdown(tell_select)
 	tell_select.item_selected.connect(set_tell)
 	row.add_child(tell_select)
-	return row
-
-
-func _text_row() -> Control:
-	var row: Container = _row()
 	text_select = OptionButton.new()
 	for i in range(TEXT_CHOICES.size()):
 		text_select.add_item(TEXT_CHOICES[i], i)
+	text_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_select.accessibility_name = "Text size"
 	Ui.dropdown(text_select)
 	text_select.item_selected.connect(set_text_size)
 	row.add_child(text_select)
-	reduce_toggle = CheckButton.new()
-	reduce_toggle.text = "Reduce motion"
-	reduce_toggle.accessibility_name = "Reduce motion"
-	reduce_toggle.custom_minimum_size = Vector2(0, 52)
-	reduce_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Ui.control_font(reduce_toggle, 17)
-	reduce_toggle.toggled.connect(set_reduce)
-	row.add_child(reduce_toggle)
 	return row
+
+
+## Row B: the reduce motion and high contrast switches.
+func _motion_row() -> Control:
+	var row: Container = _row()
+	reduce_toggle = _switch("Reduce motion", set_reduce)
+	row.add_child(reduce_toggle)
+	high_contrast_toggle = _switch("High contrast", set_high_contrast)
+	row.add_child(high_contrast_toggle)
+	return row
+
+
+func _switch(title: String, cb: Callable) -> CheckButton:
+	var item: CheckButton = CheckButton.new()
+	item.text = title
+	item.accessibility_name = title
+	item.custom_minimum_size = Vector2(0, 52)
+	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Ui.control_font(item, 17)
+	Ui.frame_toggle(item)
+	item.toggled.connect(cb)
+	return item
 
 
 func _game_over_panel() -> PanelContainer:
@@ -574,18 +648,22 @@ func _swipe_event(pressed: bool, at: Vector2) -> void:
 			move(dir)
 
 
-## Short pop on every tile whose content changed. Skipped under reduce motion.
-func _pulse_changed(before: Array, after: Array) -> void:
+## Short pop on every tile whose content changed. Merged cells pop a little
+## harder and longer. Skipped under reduce motion.
+func _pulse_changed(before: Array, after: Array, merged: Array = []) -> void:
 	if bool(data["reduce_motion"]):
 		return
 	for i in range(cells.size()):
 		if after[i] == null or Rules.same_tile(before[i], after[i]):
 			continue
 		var view: Control = cells[i]
+		var is_merge: bool = merged.has(i)
+		var start: float = MERGE_PULSE_FROM if is_merge else PULSE_FROM
+		var span: float = MERGE_PULSE_SEC if is_merge else PULSE_SEC
 		view.pivot_offset = view.size * 0.5
-		view.scale = Vector2(0.92, 0.92)
+		view.scale = Vector2(start, start)
 		var tw: Tween = view.create_tween()
-		tw.tween_property(view, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(view, "scale", Vector2.ONE, span).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Dims the tray briefly when a press changes nothing. Skipped under reduce motion.

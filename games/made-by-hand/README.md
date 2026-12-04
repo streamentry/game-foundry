@@ -24,6 +24,7 @@ $G --headless --path games/made-by-hand --script res://tests/test_glyphs.gd
 $G --headless --path games/made-by-hand --script res://tests/test_touch.gd
 $G --headless --path games/made-by-hand --script res://tests/test_access.gd
 $G --headless --path games/made-by-hand --script res://tests/test_qa.gd
+# added 2026-12-04: test_hints, test_high_contrast, test_moments, test_gallery, test_lesson
 ```
 
 Each suite must exit 0 and print no `SCRIPT ERROR`, `Parse Error` or `FAIL` line. A parse error can still exit 0 in some Godot builds, so check the output as well.
@@ -49,6 +50,10 @@ Open `games/made-by-hand/project.godot` in the Godot 4.7.2 editor and press F5 t
 - `qa_set_text_scale(scale)`: the same path as the Text size control (1.0, 1.25 or 1.5).
 - `qa_play_moves(n)`: n changing moves through the normal move path, stopping at game over.
 - Debug-only autoplay: with `QA_AUTOPLAY=<N>` set in a debug build, the game makes N changing moves through real touch events and prints `QA_AUTOPLAY_DONE moves=N`. It is inert in release builds and when the variable is absent.
+
+## Update 2026-12-04 (improve run)
+
+Hint, High contrast, merge moment with new-tier frame, Gallery line and First Slop lesson were added. All 15 headless suites exit 0 with no error lines (Hints 35472, HighContrast 47, Moments 28, Gallery 33, Lesson 3713 checks; existing suites unchanged in count apart from Glyphs 5908). Layout audit rerun: `QA_LAYOUT_DONE shots=20 issues=0`. See `docs/game-improve-runs/20261204-1403-made-by-hand.md`.
 
 ## Last verified results (2026-11-29, Godot 4.7.2, headless unless noted)
 

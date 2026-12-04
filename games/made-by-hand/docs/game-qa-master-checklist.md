@@ -31,7 +31,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | H2 | SHIP | Unknown — pending: needs adults 40+ | No first-time testers yet. Rule is in the How to play text (`scripts/main.gd` `HOW_TO`). |
 | H3 | SHIP | N/A | Endless mode: there is no level 1 and no first win (see L1). |
 | H4 | HIT | N/A | Endless mode (L1). |
-| H5 | HIT | Fail | A merge shows a status line and a 160 ms tile pulse. There is no distinct solve moment (`scripts/main.gd` `_pulse_changed`). |
+| H5 | HIT | Unknown — pending: needs adults 40+ | A merge that makes a new tier on this board frames the tile and says "First Mixtape on this board."; a lifetime first says "New in your gallery" (`tests/test_moments.gd`, `tests/test_gallery.gd`). Whether it feels like a win is untested. |
 | H6 | HIT | N/A | Endless mode: the run ends at game over, not at a win. New board is one tap on the game-over panel. |
 | H7 | HIT | N/A | No tutorial steps to log. The How to play panel is opened by one button; no analytics exist. |
 
@@ -46,7 +46,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | G5 | SHIP | N/A | No authored answers to grade. |
 | G6 | HIT | Fail | Same rules for the whole run. No planned twist schedule; `DESIGN.md` has no level plan. |
 | G7 | HIT | Unknown — pending: not measured | Resume after reload is tested (`tests/test_progress.gd`, "the run resumes exactly after a reload"). The 1–5 minute board length is not measured with people (random-policy median 37 moves, greedy median 64; not human play). |
-| G8 | HIT | Fail | No hint. The How to play text explains the rule but offers no next-move help. |
+| G8 | HIT | Pass (code) | Hint button names one direction and the reason; it never reads the RNG and never suggests a Bait-making direction when a Bait-free one exists (`tests/test_hints.gd`, 35472 checks, 200 seeds; hint-policy median 61 moves vs random 37). Helpfulness to people not tested. |
 
 ## 4. Levels and content
 
@@ -56,7 +56,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | L2 | SHIP | N/A | No levels. Rules are verified by `rules`, `sim` and `greedy`. |
 | L3 | SHIP | N/A | No levels. |
 | L4 | SHIP | N/A | No levels. Difficulty is spawn cadence (every third changing move brings a Slop). |
-| L5 | SHIP | Unknown — pending: needs adults 40+ | Introduction order exists in code: Slop on move 3, Bait on the first fuse, Bloat on the second Slop merge. Not tested with new players. |
+| L5 | SHIP | Unknown — pending: needs adults 40+ | The first Slop on a device gets a one-time lesson naming its row, column and tells (`tests/test_lesson.gd`). Introduction order exists in code: Slop on move 3, Bait on the first fuse, Bloat on the second Slop merge. Not tested with new players. |
 | L6 | HIT | N/A | Endless mode. |
 | L7 | HIT | Unknown — pending: not measured | Endless, so there is no level runway to count. The 10-hour claim needs play-time data. |
 | L8 | HIT | N/A | No level generator; endless rules. |
@@ -80,7 +80,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | F2 | SHIP | Pass | A move made while a pulse runs is applied at once (`tests/test_access.gd`, "a move made while the pulse runs is applied at once"). Nothing gates input. |
 | F3 | SHIP | Pass | Reduce motion on: no tile pulses (`tests/test_access.gd`); off: a changed tile starts its pulse. |
 | F4 | SHIP | Pass | After 0.4 s every tile is at scale 1 and the tray at white (`tests/test_access.gd`, "every pulse ends at rest"). |
-| F5 | HIT | Fail | Feedback is the same pulse for a plain move and a merge. No sound or haptic. Nothing marks a big moment. |
+| F5 | HIT | Fail | Merges now pop larger (0.86 → 1, 240 ms) than plain moves, and a first tier on the board gets an ink frame (`tests/test_moments.gd`). Still no sound or haptic, so this row stays Fail. |
 | F6 | HIT | Pass | Pulse uses TRANS_BACK / EASE_OUT; the no-op tray dim uses TRANS_SINE / EASE_OUT (`scripts/main.gd`). No linear tweens. |
 
 ## 7. Art and visual identity
@@ -92,7 +92,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | A3 | SHIP | Pass | Original icon from `tools/make_icon.py`; no stock art. Asset list is this table plus `DESIGN.md` icon brief. |
 | A4 | HIT | Unknown — pending: needs design review with store screenshots | Layout reviewed in `docs/screenshots/`; no external design review. |
 | A5 | HIT | Unknown — pending: needs adults 40+ comments | No tester comments yet. |
-| A6 | HIT | Fail | Nothing is revealed on a solve; there is no solve. |
+| A6 | HIT | Unknown — pending: needs adults 40+ | No solve exists; the closest reward is the drawn new-tier frame and gallery entry. Not reviewed by players. |
 
 ## 8. UI, layout and readability
 
@@ -102,7 +102,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | U2 | SHIP | Pass | At 100% every label is 16 px or more (`tests/test_access.gd`, "every label is at least 16 px"). Tile names stay 16 px at 100%. At 150% a few names shrink to fit (down to 12 px) and labels are at least 24 px. |
 | U3 | SHIP | Pass | Visible buttons and dropdowns are at least 48 px after layout (`tests/test_access.gd`). Buttons and dropdowns are 52 px tall. Tiles are not targets; swipes start on the tray. |
 | U4 | SHIP | Pass | Palette contrast in `DESIGN.md` Contrast table (ink on card 15.80:1, ink on paper 14.15:1, muted ink on tray 7.02:1). No colours changed since the table was computed. Dropdowns and toggle now use the same ink. |
-| U5 | SHIP | Pass | `QA_LAYOUT_DONE shots=20 issues=0`: 320×568, 375×812, 414×896, 768×1024, 1024×1366, portrait and landscape, 100% and 150%. Portrait 100% fits without scrolling. 150% scrolls (QA_INFO only). |
+| U5 | SHIP | Pass | Rerun 2026-12-04 after the gallery line and new settings rows: `QA_LAYOUT_DONE shots=20 issues=0`: 320×568, 375×812, 414×896, 768×1024, 1024×1366, portrait and landscape, 100% and 150%. Portrait 100% fits without scrolling. 150% scrolls (QA_INFO only). |
 | U6 | SHIP | Pass | One screen. How to play opens and closes with the same button; game-over panel has New board; Restart asks first. |
 | U7 | HIT | Pass | Tell strength, Text size, Reduce motion and How to play are on the game screen (`docs/screenshots/w414_port_t100.png`). Sound and haptics do not exist. |
 | U8 | HIT | Unknown — pending: needs copy review by adults 40+ | Terms such as Slop, Bait and Bloat are explained in How to play, but no plain-language review has been done. |
@@ -114,7 +114,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | X1 | SHIP | Pass | Tiles show a tier number, a name and a glyph, with tilt and stroke marks for tells (`scripts/tile_style.gd`). Grayscale view of the board checked (A2). The Labeled badge is text. |
 | X2 | SHIP | Pass | Every action works with taps: four labelled arrow buttons, Undo, Restart, How to play. Keyboard arrows and WASD also work (`tests/test_access.gd`, "the right arrow key moves the board"). Swipe is optional. |
 | X3 | SHIP | Unknown — pending: not tested with VoiceOver or TalkBack | Names are set and tested: every visible button and every cell (`tests/test_access.gd`). Cell names read "Row r, column c: name, tier t". Screen reader pass on a device not run. |
-| X4 | HIT | Fail | Larger text (100/125/150%) and reduce motion exist. No high-contrast option (target 7:1). |
+| X4 | HIT | Pass (code) | Larger text, reduce motion and a High contrast switch (3 px ink outlines, muted text to ink, thicker tell strokes). Every text pair ≥ 7.12:1 (`tests/test_high_contrast.gd`). Not reviewed on a device. |
 | X5 | HIT | Unknown — pending: needs adults 40+ | Not tested with adults 40+. |
 
 ## 10. Audio and haptics
@@ -130,7 +130,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | P1 | SHIP | Fail | Save after every move, atomic temp-and-rename, strict per-field validation (`scripts/progress.gd`, `tests/test_progress.gd`). A corrupt file resets to a fresh game with no message shown (silent reset). Low-storage and app-update cases not tested. |
-| P2 | HIT | Fail | Shows Best, Moves and the next-Slop forecast. No map, chapter or collection. |
+| P2 | HIT | Unknown — pending: needs adults 40+ | Gallery line: "Gallery: 3 of 7 made. Next to make: Short Film." remembers the highest tier ever made on this device (`tests/test_gallery.gd`). Whether it gives a reason to return is untested. |
 | P3 | HIT | Fail | No daily puzzle or streak. |
 | P4 | HIT | N/A | Milestones are for levels; endless mode (L1). |
 | P5 | SHIP | Pass | No ads, guilt copy, loot boxes, streaks or fake urgency in `scripts/main.gd` COPY. |
