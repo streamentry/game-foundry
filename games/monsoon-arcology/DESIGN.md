@@ -48,7 +48,7 @@ Lowest text pair: ink on primary `#E9A23B` at 5.7:1; ink on disabled at 5.4:1; i
 
 ## Spacing
 
-4 px grid. Screen margin 12 px sides, 10 px top, 12 px bottom. Column gap 10 px. Board tile 82 px with 4 px gaps and 8 px well padding. Targets at least 48 px (buttons 52 px, reduce-motion switch 48 px). Column gap 8 px. Layout: header, season banner, board, one message line, Undo / New run / How to play, Reduce motion / Text size, one arrow row. tools/qa_capture.gd: 20 shots at 320 to 1024 wide, portrait and landscape, 100 and 150 percent, with no clipping or overlap (issues=0). At 150 percent, buttons stack one per row and the page scrolls.
+4 px grid. Screen margin 12 px sides, 10 px top, 12 px bottom. Column gap 10 px. Board tile 82 px with 4 px gaps and 8 px well padding. Targets at least 48 px (buttons 52 px, reduce-motion switch 48 px). Column gap 8 px. Layout: header, season banner, board, one message line, a 3-by-2 action grid (Undo, Tip, New run / How to play, Journal, Settings), one arrow row. Reduce motion, High contrast and Text size sit in the Settings sheet, one tap away, so the whole screen fits a 375 by 812 phone at 100 percent text. tools/qa_capture.gd: 20 shots at 320 to 1024 wide, portrait and landscape, 100 and 150 percent, with no clipping or overlap (issues=0). At 150 percent, buttons stack one per row and the page scrolls.
 
 ## Motion
 
@@ -56,6 +56,8 @@ Lowest text pair: ink on primary `#E9A23B` at 5.7:1; ink on disabled at 5.4:1; i
 - Season change is a background tint change (instant), not a slide.
 - Reduce motion turns off the pop. It is a switch on the main screen and is saved on this device.
 - No timers, no looping animation, no shake on failed moves (a text message says why).
+
+- First growth of a stage (ever, on this device): a ring of six ink leaves blooms from the tile, 0.6 to 1.25 scale while fading, 450 ms, TRANS_BACK / EASE_OUT. It is a child of the tile, so the tile's own scale is untouched. Off under Reduce motion.
 
 ## Sound and haptics
 
@@ -66,6 +68,10 @@ None. The game is silent and has no haptic calls. Feedback is visual text.
 - Every changing move shows a one-line message: season arrival, wilted plants, mudslide crushes, Arcology grown, points gained.
 - A swipe that moves nothing says "Nothing moves <direction>", spawns nothing and does not advance the season.
 - The banner always shows: season name with an emblem, the season rule in words, and the forecast ("Next: Heatwave in 3 moves").
+- Weather warnings (2026-12-04): during a Heatwave, and in the last 3 moves before one, every top-row plant that would wilt carries an orange `#B5561B` inner border and a "!" mark; during a Monsoon every Seed a Down swipe would crush carries the border and a drop mark. While a warning applies, the banner's rule line is replaced by the count in words ("1 plant at risk of wilting: touch Water or move it down."), so the banner keeps its height. `Rules.at_risk_cells` mirrors `wilt_top_row` and `crush_seeds` exactly (tests/test_risk.gd, 500 boards).
+- Tip (2026-12-04): unlimited and free. It suggests one direction with a reason ("Try Left: it merges plants for +16 and nothing wilts.") and fills that arrow button amber. `scripts/hint.gd` simulates each direction like `apply_move` without spawning and never reads the random state; when four or fewer cells are empty it counts, for every empty cell, whether a Seed or Water landing there would leave no move. Following the tip lasts a median 73 changing moves over 200 seeds, against 64 for random swipes and 106 for the spawn-peeking greedy policy. It is a nudge, not a solver.
+- Growth journal (2026-12-04): all 11 stages, each with its glyph and "First grown on move N", "Already grown" or "Not grown yet", plus "N of 11 stages grown". The first time a stage is ever grown the message adds "First Greenhouse grown. It is in your journal." The win overlay shows the drawn Arcology tile.
+- A save that cannot be read is kept as `monsoon-arcology_v1.json.bad`, and the player sees: "Your saved run could not be read, so a fresh board is ready. Your text and motion choices are back to default."
 - Game over and win are full overlays with text, not colour alone.
 
 ## Icon brief
@@ -76,6 +82,10 @@ None. The game is silent and has no haptic calls. Feedback is visual text.
 
 `docs/screenshots/`: 20 shots from tools/qa_capture.gd (windowed Godot), issues=0. Contact-sheet review found and fixed overlapping tile labels at 150 percent. A grayscale check of the 375 by 812 shot still shows every tile state. Real-phone screenshots (notch, Dynamic Island) are still required before any release.
 
+## Saved data
+
+`user://monsoon-arcology_v1.json`, version 1. Keys added on 2026-12-04 are optional, and a missing or malformed value falls back without discarding the save: `high_contrast` (bool, default false) and `journal` (tier string to first-grown move; seeded from `best_tier` for older saves).
+
 ## Accessibility
 
 - Tiles show a tier number in a small ink badge, a shape glyph and a name. Colour is never the only cue. Water is a wave shape. Each cell has a screen-reader name such as "Row 2, column 3: Sprout, tier 2", with words for a Heatwave plant at risk of wilting.
@@ -83,5 +93,6 @@ None. The game is silent and has no haptic calls. Feedback is visual text.
 - Text size control (100, 125, 150 percent). Every button and board cell has a name (tests/test_access.gd).
 - Undo is unlimited. Restart asks for confirmation. How to play explains each season.
 - Reduce motion switch. No timers. No sound-only cues.
+- High contrast switch (Settings): board well `#0F1F18`, 4 px ink tile borders, white hollow empty cells, tile names on a white plate (ink on white 12.3:1; every tile fill against the well at least 8.2:1). Saved on the device. tests/test_contrast.gd computes every pair.
 - Focus ring on buttons. Text at least 16 px.
 - Not yet tested with VoiceOver, Dynamic Type or adults 40+ (open).

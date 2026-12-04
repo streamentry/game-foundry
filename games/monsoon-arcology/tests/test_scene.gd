@@ -28,7 +28,7 @@ func _watchdog() -> void:
 
 
 func _cleanup() -> void:
-	for suffix in ["", ".tmp"]:
+	for suffix in ["", ".tmp", Progress.BAD_SUFFIX]:
 		var path: String = Progress.FILE_PATH + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -87,6 +87,13 @@ func _run() -> void:
 	app.get_viewport().push_input(key)
 	await process_frame
 	expect(int(app.game["moves"]) == 1, "a real left-arrow key event moves the board")
+	app.qa_tip()
+	expect(app.message_text.begins_with("Try ") and Rules.SWIPE_DIRECTIONS.has(app.tip_direction), "Tip names a direction and gives a reason")
+	for direction in ["left", "up", "right", "down"]:
+		if bool(Rules.apply_move(app.game, direction)["changed"]):
+			app._try_move(direction)
+			break
+	expect(int(app.game["moves"]) == 2 and app.tip_direction == "", "a successful move clears the tip highlight")
 	var probe_before: int = 0
 	for tile in app.tiles:
 		probe_before += int(tile.draw_count)
@@ -107,6 +114,18 @@ func _run() -> void:
 	app._try_move("left")
 	app._hide_overlays()
 	app.queue_free()
+	await process_frame
+	_cleanup()
+	var broken: FileAccess = FileAccess.open(Progress.FILE_PATH, FileAccess.WRITE)
+	broken.store_string("{not json")
+	broken.close()
+	var recovered: Node = packed.instantiate()
+	root.add_child(recovered)
+	await process_frame
+	expect(recovered.load_status == "unreadable", "a damaged save reports unreadable on start")
+	expect(recovered.message_text.contains("could not be read"), "the start screen says the saved run could not be read")
+	expect(FileAccess.file_exists(Progress.FILE_PATH + Progress.BAD_SUFFIX), "the damaged save is kept as a .bad copy")
+	recovered.queue_free()
 	await process_frame
 	_cleanup()
 	print("Scene: %d checks, %d failures" % [checks, failures])

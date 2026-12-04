@@ -13,14 +13,22 @@ const INK: Color = Color("#1D3A2F")
 const FONT_SIZE: int = 16
 const NAME_SCALE_CAP: float = 1.25
 const COLUMNS: int = 4
+const RISK_COLOR: Color = Color("#B5561B")
+const WHITE: Color = Color("#FFFFFF")
 
 var kind: String = ""
 var tier: int = 0
 var index: int = -1
 var note: String = ""
+var risk: String = ""
 var text_scale: float = 1.0
+var high_contrast: bool = false
+## Off for small picture tiles (the growth journal) whose name is printed beside them.
+var show_name: bool = true
 var draw_count: int = 0
 var _style: StyleBoxFlat
+var _risk_style: StyleBoxFlat
+var _plate_style: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -28,15 +36,25 @@ func _ready() -> void:
 	_style = StyleBoxFlat.new()
 	_style.set_corner_radius_all(12)
 	_style.set_border_width_all(2)
+	_risk_style = StyleBoxFlat.new()
+	_risk_style.draw_center = false
+	_risk_style.set_corner_radius_all(10)
+	_risk_style.set_border_width_all(3)
+	_risk_style.border_color = RISK_COLOR
+	_plate_style = StyleBoxFlat.new()
+	_plate_style.bg_color = WHITE
+	_plate_style.set_corner_radius_all(4)
 
 
 ## kind is "" for an empty cell, otherwise "plant" or "water". `cell_index` is the
 ## board position (0 to 15) used for the accessible name; `cell_note` adds a state word.
-func set_cell(new_kind: String, new_tier: int, cell_index: int = -1, cell_note: String = "") -> void:
+## `cell_risk` is "heat" (Heatwave wilt), "mud" (Monsoon crush) or "" for no warning.
+func set_cell(new_kind: String, new_tier: int, cell_index: int = -1, cell_note: String = "", cell_risk: String = "") -> void:
 	kind = new_kind
 	tier = new_tier
 	index = cell_index
 	note = cell_note
+	risk = cell_risk if new_kind != "" else ""
 	accessibility_name = describe()
 	queue_redraw()
 
@@ -59,30 +77,68 @@ func _draw() -> void:
 		return
 	var box: Rect2 = Rect2(Vector2.ZERO, size)
 	if kind == "":
-		_style.bg_color = EMPTY_FILL
-		_style.border_color = EMPTY_EDGE
+		_style.bg_color = WHITE if high_contrast else EMPTY_FILL
+		_style.border_color = INK if high_contrast else EMPTY_EDGE
+		_style.set_border_width_all(3 if high_contrast else 2)
 		draw_style_box(_style, box)
 		return
 	_style.bg_color = WATER_FILL if kind == "water" else FILLS[clampi(tier, 1, 11)]
 	_style.border_color = INK
+	_style.set_border_width_all(4 if high_contrast else 2)
 	draw_style_box(_style, box)
 	var font: Font = get_theme_default_font()
 	_draw_badge(font)
 	# Names stop growing at 125 percent: an 82 px tile cannot hold 150 percent
 	# names without breaking words. The accessible name always has the full name.
-	var name_size: int = roundi(FONT_SIZE * minf(text_scale, NAME_SCALE_CAP))
-	var label: String = "Water" if kind == "water" else NAMES[tier]
-	var wrap_width: float = size.x - 6.0
-	var block: Vector2 = font.get_multiline_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, wrap_width, name_size)
-	var top: float = size.y - 6.0 - block.y
-	draw_multiline_string(font, Vector2(3, top + font.get_ascent(name_size)), label, HORIZONTAL_ALIGNMENT_CENTER,
-		wrap_width, name_size, 2, INK)
-	var center: Vector2 = Vector2(size.x * 0.62, size.y * 0.42)
+	if show_name:
+		var name_size: int = roundi(FONT_SIZE * minf(text_scale, NAME_SCALE_CAP))
+		var label: String = "Water" if kind == "water" else NAMES[tier]
+		var wrap_width: float = size.x - 6.0
+		var block: Vector2 = font.get_multiline_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, wrap_width, name_size)
+		var top: float = size.y - 6.0 - block.y
+		if high_contrast and _plate_style != null:
+			_draw_name_plate(block, top)
+		draw_multiline_string(font, Vector2(3, top + font.get_ascent(name_size)), label, HORIZONTAL_ALIGNMENT_CENTER,
+			wrap_width, name_size, 2, INK)
+	var center: Vector2 = Vector2(size.x * 0.62, size.y * (0.42 if show_name else 0.58))
 	var radius: float = size.x * 0.12
 	if kind == "water":
 		_draw_wave(center, radius)
 	else:
 		_draw_glyph(center, radius)
+	if risk != "" and _risk_style != null:
+		_draw_risk(font)
+
+
+## White plate behind the name block (2 px padding), kept inside the 4 px border.
+func _draw_name_plate(block: Vector2, top: float) -> void:
+	var center_x: float = size.x * 0.5
+	var left: float = maxf(center_x - block.x * 0.5 - 2.0, 4.0)
+	var right: float = minf(center_x + block.x * 0.5 + 2.0, size.x - 4.0)
+	draw_style_box(_plate_style, Rect2(left, top - 2.0, right - left, block.y + 4.0))
+
+
+## Warning border inset 2 px, plus a mark in the top-right corner. That corner is
+## clear of the tier badge (top-left) and the name (bottom).
+func _draw_risk(font: Font) -> void:
+	draw_style_box(_risk_style, Rect2(Vector2(2, 2), size - Vector2(4, 4)))
+	var r: float = size.x * 0.13
+	var c: Vector2 = Vector2(size.x - 4.0 - r, 4.0 + r)
+	if risk == "mud":
+		_draw_drop(c, r)
+		return
+	draw_circle(c, r, RISK_COLOR)
+	var width: float = font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	draw_string(font, Vector2(c.x - width * 0.5, c.y + FONT_SIZE * 0.35), "!",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+
+
+## Filled drop shape (circle plus an upward point) for the Monsoon mud warning.
+func _draw_drop(c: Vector2, r: float) -> void:
+	var points: PackedVector2Array = PackedVector2Array([
+		Vector2(c.x, c.y - r), Vector2(c.x - r * 0.7, c.y + r * 0.2), Vector2(c.x + r * 0.7, c.y + r * 0.2)])
+	draw_colored_polygon(points, RISK_COLOR)
+	draw_circle(Vector2(c.x, c.y + r * 0.2), r * 0.7, RISK_COLOR)
 
 
 ## Tier number in a small ink badge at the top-left corner.
