@@ -28,6 +28,7 @@ const MENU_WIDTH: float = 96.0
 const FIRST_RUN_PAD: float = 12.0
 const SESSION_BUTTON_SIZE: Vector2 = Vector2(88, 64)
 const PUSH_TEXT: String = "Push away"
+const HOLD_TEXT: String = "Hold on"
 const NEXT_TEXT: String = "Next session"
 const RESTART_TEXT: String = "Start again"
 
@@ -56,9 +57,11 @@ var action_button: Button = null
 var label_buttons: Dictionary = {}
 var select_progress: Label = null
 var select_buttons: Array = []
+var chapter_labels: Array = []
 var pace_buttons: Dictionary = {}
 var text_buttons: Dictionary = {}
 var motion_button: Button = null
+var contrast_button: Button = null
 var settings_note: Label = null
 var pages: Dictionary = {}
 var page_name: String = ""
@@ -71,8 +74,8 @@ var _suspended: bool = false
 
 func _ready() -> void:
     set_anchors_preset(Control.PRESET_FULL_RECT)
-    theme = Palette.make_theme()
     progress = Progress.load_saved()
+    theme = Palette.make_theme(bool(progress["settings"]["high_contrast"]))
     _build()
     get_viewport().size_changed.connect(_relayout)
     _frame.resized.connect(_relayout)
@@ -131,7 +134,8 @@ func _start_session(index: int) -> void:
     state = Rules.new_session(Sessions.session(index), pace)
     _scored = false
     board.select_none()
-    _set_message(Copy.MSG_STARTED % (index + 1))
+    board.reset_clear()
+    _set_message(Copy.MSG_STARTED % [index + 1, Sessions.name_of(index)])
     _persist_run()
     refresh()
 
@@ -141,6 +145,7 @@ func _resume(run: Dictionary) -> void:
     state = Rules.resume(Sessions.session(session_index), int(run["pace"]), run)
     _scored = false
     _set_message(Copy.MSG_RESUMED)
+    board.reset_clear()
     _check_end()
     refresh()
 
@@ -151,8 +156,15 @@ func _check_end() -> void:
     _scored = true
     progress["run"] = {}
     if Rules.is_clear(state):
+        var before: int = Sessions.chapters_complete(int(progress["cleared"]))
         Progress.mark_cleared(progress, session_index)
-        _set_message(Copy.MSG_CLEARED)
+        board.reduce_motion = bool(progress["settings"]["reduce_motion"])
+        board.play_clear()
+        var after: int = Sessions.chapters_complete(int(progress["cleared"]))
+        if after > before:
+            _set_message(Copy.MSG_CLEARED + " " + Copy.MSG_CHAPTER_DONE % Sessions.chapter_name(before))
+        else:
+            _set_message(Copy.MSG_CLEARED)
     else:
         Progress.add_fail(progress, session_index)
         var filled: bool = int(state["clutter"]) >= Rules.CLUTTER_LIMIT
@@ -218,12 +230,34 @@ func _burst_then(id: int, result: Dictionary, success: String) -> void:
 
 
 ## Single-tap strike: the selected red thought is struck exactly as a swipe would.
+## A selected gold thought is grabbed instead, so this can never strike a gold thought.
 func _on_push_pressed() -> void:
     var id: int = board.selected_id
     if id < 0:
         return
+    if _selected_group() == Catalog.GROUP_CRAVING:
+        _on_hold_pressed()
+        return
     board.select_none()
     _burst_then(id, Rules.strike(state, id), Copy.MSG_STRUCK)
+
+
+## Single-tap grab: the selected gold thought is grabbed exactly as a 0.6 s hold would.
+func _on_hold_pressed() -> void:
+    var id: int = board.selected_id
+    if id < 0:
+        return
+    board.select_none()
+    _burst_then(id, Rules.grab(state, id), Copy.MSG_GRABBED)
+
+
+## Group of the thought the board has selected, or "" when none is selected.
+func _selected_group() -> String:
+    var id: int = board.selected_id
+    for thought in state.get("thoughts", []):
+        if int(thought["id"]) == id:
+            return Catalog.group_of(String(thought["label"]))
+    return ""
 
 
 func _report(result: Dictionary, success: String) -> void:
@@ -240,6 +274,8 @@ func _on_action_pressed() -> void:
         _on_next_pressed()
     elif _action == "restart":
         _on_restart_pressed()
+    elif _action == "grab":
+        _on_hold_pressed()
     else:
         _on_push_pressed()
 
@@ -315,6 +351,17 @@ func _on_motion_pressed() -> void:
     refresh()
 
 
+## Swaps the whole theme for the high-contrast or standard set, then keeps the text size.
+func _on_contrast_pressed() -> void:
+    var hc: bool = not bool(progress["settings"]["high_contrast"])
+    progress["settings"]["high_contrast"] = hc
+    Progress.save(progress)
+    theme = Palette.make_theme(hc)
+    apply_text_scale(text_scale)
+    _refresh_settings()
+    refresh()
+
+
 func _refresh_settings() -> void:
     var settings: Dictionary = progress["settings"]
     for pace in pace_buttons:
@@ -330,6 +377,9 @@ func _refresh_settings() -> void:
     var reduced: bool = bool(settings["reduce_motion"])
     motion_button.button_pressed = reduced
     motion_button.text = _marked("Reduce motion", reduced)
+    var stronger: bool = bool(settings["high_contrast"])
+    contrast_button.button_pressed = stronger
+    contrast_button.text = _marked("Stronger contrast", stronger)
 
 
 func _refresh_select() -> void:
@@ -345,7 +395,10 @@ func _refresh_select() -> void:
             status = "open"
         b.disabled = not open
         b.text = str(i + 1) if status == "open" else "%d\n%s" % [i + 1, status]
-        b.accessibility_name = "Session %d, %s" % [i + 1, status]
+        b.accessibility_name = "Session %d, %s, %s" % [i + 1, Sessions.name_of(i), status]
+    for c in range(chapter_labels.size()):
+        (chapter_labels[c] as Label).text = "%s · %d of %d cleared" % [
+            Sessions.chapter_name(c), Sessions.cleared_in_chapter(c, cleared), Sessions.CHAPTER_SIZE]
 
 
 func _marked(text: String, on: bool) -> String:
@@ -363,7 +416,9 @@ func refresh() -> void:
     if board == null or state.is_empty():
         return
     board.reduce_motion = bool(progress["settings"]["reduce_motion"])
+    board.high_contrast = bool(progress["settings"]["high_contrast"])
     board.set_state(state)
+    board.set_stones(Sessions.chapters_complete(int(progress["cleared"])))
     session_label.text = "Session %d of %d" % [session_index + 1, Sessions.COUNT]
     var hint: String = _hint_text()
     hint_label.text = hint
@@ -380,6 +435,10 @@ func _update_action() -> void:
     elif _scored:
         _action = "restart"
         action_button.text = RESTART_TEXT
+        action_button.disabled = false
+    elif _selected_group() == Catalog.GROUP_CRAVING:
+        _action = "grab"
+        action_button.text = HOLD_TEXT
         action_button.disabled = false
     else:
         _action = "push"
@@ -449,7 +508,7 @@ func _relayout() -> void:
         side_w = vp.x - 2.0 * MARGIN - side_px - SEP
     # Each name cell is as wide as its own text; the action cell is as wide as its widest text.
     var action_w: float = 0.0
-    for text in [PUSH_TEXT, NEXT_TEXT, RESTART_TEXT]:
+    for text in [PUSH_TEXT, HOLD_TEXT, NEXT_TEXT, RESTART_TEXT]:
         action_w = maxf(action_w, _line_width(font, px, String(text)))
     action_button.custom_minimum_size = Vector2(ceilf(action_w) + CELL_PAD, cell_h)
     var rows: int = 1
@@ -656,14 +715,18 @@ func _build_sessions(column: VBoxContainer) -> void:
     column.add_child(Builder.text("Sessions", "TitleLabel"))
     select_progress = Builder.text("")
     column.add_child(select_progress)
-    var grid_sessions := Builder.flow(8)
-    for i in range(Sessions.COUNT):
-        var b: Button = Builder.button(str(i + 1))
-        b.custom_minimum_size = SESSION_BUTTON_SIZE
-        b.pressed.connect(_on_session_pressed.bind(i))
-        select_buttons.append(b)
-        grid_sessions.add_child(b)
-    column.add_child(grid_sessions)
+    for c in range(Sessions.CHAPTERS.size()):
+        var heading: Label = Builder.text("")
+        chapter_labels.append(heading)
+        column.add_child(heading)
+        var grid_sessions := Builder.flow(8)
+        for i in range(c * Sessions.CHAPTER_SIZE, (c + 1) * Sessions.CHAPTER_SIZE):
+            var b: Button = Builder.button(str(i + 1))
+            b.custom_minimum_size = SESSION_BUTTON_SIZE
+            b.pressed.connect(_on_session_pressed.bind(i))
+            select_buttons.append(b)
+            grid_sessions.add_child(b)
+        column.add_child(grid_sessions)
     var back := Builder.button("Back to play", "", "Back to play")
     back.pressed.connect(_show_page.bind("play"))
     column.add_child(back)
@@ -695,7 +758,12 @@ func _build_settings(column: VBoxContainer) -> void:
     motion_button.toggle_mode = true
     motion_button.pressed.connect(_on_motion_pressed)
     column.add_child(motion_button)
-    column.add_child(Builder.text("Reduce motion keeps the held number fully visible instead of fading it."))
+    column.add_child(Builder.text("Reduce motion stops the drift wobble, the bursts and the clear ripples. Play is the same."))
+    contrast_button = Builder.button("Stronger contrast", "", "Stronger contrast")
+    contrast_button.toggle_mode = true
+    contrast_button.pressed.connect(_on_contrast_pressed)
+    column.add_child(contrast_button)
+    column.add_child(Builder.text("Darker outlines and button colours. Every label reaches at least 7:1 contrast."))
     settings_note = Builder.text("")
     column.add_child(settings_note)
     column.add_child(Builder.text("Progress and settings are saved on this device only. Nothing is sent anywhere."))

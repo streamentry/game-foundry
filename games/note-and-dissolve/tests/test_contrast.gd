@@ -37,5 +37,9 @@ func _initialize() -> void:
 	for pair in Palette.TEXT_PAIRS:
 		var r: float = ratio(pair[0], pair[1])
 		expect(r >= 4.5, "%s contrast %.2f:1 >= 4.5:1" % [pair[2], r])
+	expect(Palette.HC_TEXT_PAIRS.size() >= 4, "palette lists at least four high-contrast text pairs")
+	for pair in Palette.HC_TEXT_PAIRS:
+		var hc_ratio: float = ratio(pair[0], pair[1])
+		expect(hc_ratio >= 7.0, "%s contrast %.2f:1 >= 7:1" % [pair[2], hc_ratio])
 	print("Contrast: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

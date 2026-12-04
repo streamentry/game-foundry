@@ -59,7 +59,9 @@ func _run() -> void:
 	expect(not app.howto_layer.visible, "Got it closes the first-run panel")
 	await _check_clear_then_next()
 	await _check_failure_and_hint()
+	_check_chapter_milestone()
 	await _check_gestures()
+	await _check_single_tap_route()
 	await _check_resume()
 	_check_toast_hides()
 	await _unmount()
@@ -117,6 +119,7 @@ func _check_clear_then_next() -> void:
 	app.refresh()
 	app.label_buttons[Catalog.REMEMBERING].pressed.emit()
 	expect(Rules.is_clear(app.state), "naming the last thought clears the session")
+	expect(app.board.cleared_mark, "a clear settles the courtyard")
 	expect(int(app.progress["cleared"]) == 1, "clearing session 1 is saved")
 	expect(app._action == "next" and app.action_button.text == "Next session", "the action becomes Next session after a clear")
 	expect(Progress.load_saved()["cleared"] == 1, "the cleared count is on disk")
@@ -138,6 +141,7 @@ func _check_failure_and_hint() -> void:
 		app.advance(0.25)
 		expect(Rules.is_over(app.state) and not Rules.is_clear(app.state), "a full centre ends the session as a failure")
 		expect(app.message_label.text == Copy.MSG_FAILED, "a failed session says so")
+		expect(not app.board.cleared_mark, "a failed session does not settle the courtyard")
 	expect(Progress.fails_for(app.progress, 1) == 2, "two failures of one session are counted")
 	expect(app._action == "restart", "after a failure the action is Start again")
 	app._on_restart_pressed()
@@ -148,6 +152,39 @@ func _check_failure_and_hint() -> void:
 	expect(not app.hint_label.visible, "no hint once the failure count is cleared")
 	app._on_session_pressed(0)
 	expect(String(app.session_label.text) == "Session 1 of 60", "an earlier cleared session can be replayed")
+
+
+## Clears the named session by naming its one remaining thought (same route as a player).
+func _clear_by_naming(id: int) -> void:
+	var state: Dictionary = app.state
+	state["thoughts"] = [{"id": id, "label": Catalog.REMEMBERING, "gen": 0, "angle": 0.4, "radius": 60.0}]
+	state["next"] = (state["schedule"] as Array).size()
+	state["clutter"] = 0
+	state["next_id"] = id + 1
+	app.refresh()
+	app.label_buttons[Catalog.REMEMBERING].pressed.emit()
+
+
+## Chapter stones: the tenth clear completes chapter one and sets a stone; replaying does not.
+func _check_chapter_milestone() -> void:
+	app.progress["cleared"] = 9
+	app._start_session(9)
+	_clear_by_naming(970)
+	expect(int(app.progress["cleared"]) == 10, "clearing session 10 makes ten sessions cleared")
+	expect(app.message_label.text.find("Chapter complete: Morning Porch") >= 0,
+		"the tenth clear announces the Morning Porch chapter")
+	expect(app.board.stones == 1, "the completed chapter sets one stone on the rim")
+	app._start_session(0)
+	_clear_by_naming(980)
+	expect(int(app.progress["cleared"]) == 10, "replaying a cleared session does not change progress")
+	expect(app.message_label.text.find("Chapter complete") < 0, "replaying a cleared session shows no chapter milestone")
+	app._show_page("sessions")
+	var heading: Label = app.chapter_labels[0]
+	expect(heading.text.begins_with("Morning Porch") and heading.text.find("10 of 10 cleared") >= 0,
+		"the first chapter heading reads Morning Porch, 10 of 10 cleared")
+	app._show_page("play")
+	app.progress["cleared"] = 1
+	app._start_session(0)
 
 
 # --- Gestures ----------------------------------------------------------------
@@ -287,6 +324,60 @@ func _check_gestures() -> void:
 	expect(sessions_scroll.scroll_vertical != 0, "control: a page scroll position is observable")
 	sessions_scroll.scroll_vertical = 0
 	app._show_page("play")
+
+
+func _has_thought(id: int) -> bool:
+	for thought in app.state["thoughts"]:
+		if int(thought["id"]) == id:
+			return true
+	return false
+
+
+## Accessibility gate X2: a tap selects a gold thought and "Hold on" grabs it, as the hold does;
+## a tap on a red thought still selects it and "Push away" strikes it.
+func _check_single_tap_route() -> void:
+	app._show_page("play")
+	_hand_board()
+	await process_frame
+	await process_frame
+
+	var gold: Dictionary = _place(true)
+	expect(not gold.is_empty(), "a gold thought is on screen for the single-tap grab")
+	var created: int = int(app.state["created"])
+	var received: int = app.board.events_received
+	_touch(gold["at"], true)
+	_touch(gold["at"], false)
+	expect(app.board.events_received - received >= 2, "the courtyard received the single tap on a gold thought")
+	expect(app.board.selected_id == int(gold["id"]), "a tap on a gold thought selects it")
+	expect(int(app.state["created"]) == created, "selecting a gold thought does not grab it")
+	expect(app.message_label.text == Copy.MSG_SELECTED_GOLD, "a selected gold thought explains Hold on")
+	expect(app.action_button.text == "Hold on", "the action button reads Hold on for a selected gold thought")
+	expect(not app.action_button.disabled, "Hold on is enabled once a gold thought is selected")
+	app.action_button.pressed.emit()
+	expect(int(app.state["created"]) == created + 2, "Hold on grabs the selected gold thought")
+	expect(not _has_thought(int(gold["id"])), "the grabbed gold thought is gone from the courtyard")
+	expect(app.board.selected_id == -1, "Hold on clears the selection")
+
+	# Red thought: session 9 (index 8) is where Anger first joins.
+	app._start_session(8)
+	app.state["thoughts"] = [{"id": 1, "label": Catalog.ANGER, "gen": 0, "angle": 0.0, "radius": 150.0}]
+	app.state["next"] = (app.state["schedule"] as Array).size()
+	app.state["next_id"] = 10
+	app.board.select_none()
+	app.refresh()
+	await process_frame
+	await process_frame
+	var red: Dictionary = _place(false)
+	expect(not red.is_empty(), "a red thought is on screen for the single-tap strike")
+	created = int(app.state["created"])
+	_touch(red["at"], true)
+	_touch(red["at"], false)
+	expect(app.board.selected_id == int(red["id"]), "a tap on a red thought selects it")
+	expect(app.action_button.text == "Push away", "the action button reads Push away for a selected red thought")
+	expect(int(app.state["created"]) == created, "selecting a red thought does not strike it")
+	app.action_button.pressed.emit()
+	expect(int(app.state["created"]) == created + 2, "Push away strikes the selected red thought")
+	app._start_session(0)
 
 
 func _check_resume() -> void:

@@ -6,6 +6,7 @@ extends SceneTree
 const Catalog = preload("res://scripts/note_catalog.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Rules = preload("res://scripts/note_rules.gd")
+const Palette = preload("res://scripts/palette.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -97,6 +98,37 @@ func _run() -> void:
 	on["app"].board.add_burst(Vector2(100, 100))
 	expect(off["app"].board.burst_count() == 1, "a split or name shows a burst with motion off")
 	expect(on["app"].board.burst_count() == 0, "a split or name shows no burst with motion on")
+
+	# Clear ripples: shown with motion off, settled but never rippling with motion on.
+	var clear_off: Control = off["app"]
+	clear_off.board.play_clear()
+	expect(clear_off.board.cleared_mark, "a clear settles the courtyard with motion off")
+	expect(clear_off.board.bloom_count() == 3, "a clear starts three ripples with motion off")
+	for i in range(30):
+		clear_off.board._animate(0.1)
+	expect(clear_off.board.bloom_count() == 0, "the clear ripples finish and are removed")
+	expect(clear_off.board.cleared_mark, "the settled mark stays after the ripples finish")
+	clear_off._start_session(0)
+	expect(not clear_off.board.cleared_mark, "a new session starts unsettled")
+
+	var clear_on: Control = on["app"]
+	clear_on.board.play_clear()
+	expect(clear_on.board.cleared_mark, "a clear settles the courtyard with motion on")
+	expect(clear_on.board.bloom_count() == 0, "a clear shows no ripples with motion on")
+	clear_on.board.reset_clear()
+
+	# Stronger contrast: the setting, the courtyard and the red button colour all follow the toggle.
+	var contrast_app: Control = on["app"]
+	contrast_app._on_contrast_pressed()
+	expect(bool(contrast_app.progress["settings"]["high_contrast"]), "the Stronger contrast button turns the setting on")
+	expect(contrast_app.board.high_contrast, "the courtyard draws the high-contrast set with the setting on")
+	var red_on := contrast_app.theme.get_stylebox("normal", "RedButton") as StyleBoxFlat
+	expect(red_on.bg_color == Palette.RED_HC, "red buttons use the high-contrast red with the setting on")
+	contrast_app._on_contrast_pressed()
+	expect(not bool(contrast_app.progress["settings"]["high_contrast"]), "the Stronger contrast button turns the setting back off")
+	expect(not contrast_app.board.high_contrast, "the courtyard returns to the standard set with the setting off")
+	var red_off := contrast_app.theme.get_stylebox("normal", "RedButton") as StyleBoxFlat
+	expect(red_off.bg_color == Palette.RED, "red buttons return to the standard red with the setting off")
 
 	for run in [on, off]:
 		run["app"].queue_free()

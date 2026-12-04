@@ -23,6 +23,7 @@ static func fresh() -> Dictionary:
             "pace": Rules.PACE_SLOW,
             "text_step": 0,
             "reduce_motion": false,
+            "high_contrast": false,
             "intro_seen": false,
         },
         "cleared": 0,
@@ -75,6 +76,8 @@ static func _clean_settings(raw: Dictionary) -> Dictionary:
         s["text_step"] = int(raw["text_step"])
     if typeof(raw.get("reduce_motion")) == TYPE_BOOL:
         s["reduce_motion"] = raw["reduce_motion"]
+    if typeof(raw.get("high_contrast")) == TYPE_BOOL:
+        s["high_contrast"] = raw["high_contrast"]
     if typeof(raw.get("intro_seen")) == TYPE_BOOL:
         s["intro_seen"] = raw["intro_seen"]
     return s

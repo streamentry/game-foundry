@@ -55,9 +55,29 @@ Neutral thoughts (Remembering) are in every session: they can only be named, so 
 Each label has its own shape as well as colour: circle (Wanting), diamond (Planning), spiky star (Anger), jagged arrow (Worry), square (Remembering). Each name button shows the label and its shape.
 
 - Name: press a name button while a matching thought is inside the ring. The oldest matching one is named.
-- Grab: press and hold a gold thought for 0.6 s. The ring around it fills, and the status line shows the percentage. Moving more than 24 px cancels the hold.
+- Grab: press and hold a gold thought for 0.6 s. The ring around it fills, and the status line shows the percentage. Moving more than 24 px cancels the hold. Single-tap route: tap a gold thought to select it, then press **Hold on** (the courtyard's action button), with the same result as a hold.
 - Strike: swipe at least 28 px across a red thought, or tap it to select it and press Push away (the same split, one tap).
 - Every touch or mouse event on the courtyard is consumed there, so a gesture never scrolls the page.
+
+## Chapters and names
+
+The sixty sessions are six chapters of ten named places (`Sessions.CHAPTERS`, `Sessions.NAMES`): Morning Porch, Garden Wall, Rain on Stone, Lantern Hour, Far Shore and Still Water. The start message names the session ("Session 7, Low Sun. Watch the ring."). The Sessions page is grouped by chapter, each heading showing "n of 10 cleared". Names are original, at most 18 characters, and never use a hidden-rule word (`tests/test_levels.gd`). Names do not change any session parameter.
+
+## Feedback tiers
+
+| Event | Feedback | Reduce motion |
+| --- | --- | --- |
+| Tap a thought | Selection ring (3 px INK), message, action button changes | Same |
+| Name, grab, strike | One ring burst at the thought (0.45 s) and a message | Message only |
+| Session cleared | Ring band turns PAPER, a gold bead settles on the ring, three slate ripples widen from the centre (1.2 s, staggered 0.25 s, ease-out, no flashing) | Band and bead, no ripples |
+| Chapter complete (10, 20 … 60 cleared in order) | Clear feedback plus "Chapter complete: …" and one pale stone added to the left side of the courtyard rim, kept for good | Same |
+| Session failed | Calm message only, nothing celebratory | Same |
+
+Stones derive from `progress["cleared"]` alone; the save format did not change for them.
+
+## Event list (E2)
+
+Defined for future store-side measurement only; the build records none of these and sends nothing. First launch (first-run panel shown), session start, session clear, session fail, chapter complete, hint shown (question, then plain), tap-select used (Hold on or Push away pressed), setting changed (pace, text size, reduce motion, stronger contrast).
 
 ## Hidden rule and hints
 
@@ -85,8 +105,9 @@ This is a model of play, not evidence about people.
 - Touch targets: name and action buttons at least 56 px tall and wider than their text; menu and pace buttons 48 px or taller; courtyard hit radius 34 px.
 - Every label has a shape and text in addition to colour.
 - No timer: thoughts drift continuously, Slow is the default pace, and clutter at five is the only failure. A session ends after the last thought leaves.
-- Grab needs a hold (no single-tap route yet; see the QA checklist, X2). Strike has a swipe and a single-tap route: tap a red thought, then press Push away.
+- Every action has a single-tap route: tap a gold thought and press Hold on, or tap a red thought and press Push away. The hold and swipe gestures stay as alternatives.
+- Stronger contrast (Settings): INK ring, rim and thought outlines at 3 px, darker red and slate fills, 2 px button borders. Every pair in `Palette.HC_TEXT_PAIRS` is at least 7:1 (`tests/test_contrast.gd`). Off by default.
 - Layout: the courtyard and the name grid are the first screen at 100% text on every viewport (`tests/test_fold.gd`). Portrait stacks the header, courtyard and grid; landscape puts the courtyard on the left and the grid on the right. The clutter count, thoughts to come and held number sit in the courtyard's bottom-left corner, Push away in its bottom-right corner, and messages at its top. The how-to panel opens over the courtyard on first run and from Menu.
 - Scrollbars use the palette: a thin INK track and a visible grabber.
-- Reduce motion keeps the held number fully visible instead of fading it (the held number is not faded in this build, so the setting changes nothing yet).
+- Reduce motion stops the thought wobble, the name and split bursts, the toast fade and the clear ripples. The settled clear look (paper band and gold bead) still shows (`tests/test_motion.gd`).
 - Not tested with adults 40+ and not tested with a screen reader.
