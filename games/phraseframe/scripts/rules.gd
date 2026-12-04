@@ -14,6 +14,31 @@ static func daily_index(unix_seconds: int, count: int) -> int:
 		return -1
 	return posmod(floori(float(unix_seconds) / 86400.0), count)
 
+static func solved_ids(completed: Dictionary) -> Dictionary:
+	var result := {}
+	for key in completed.keys():
+		if not completed[key]:
+			continue
+		var parts := str(key).split(":")
+		var tail := str(parts[parts.size() - 1])
+		if tail.is_valid_int():
+			result[tail.to_int()] = true
+	return result
+
+static func solved_count(completed: Dictionary) -> int:
+	return solved_ids(completed).size()
+
+static func next_unsolved(puzzles: Array, from_index: int, completed: Dictionary) -> int:
+	if puzzles.is_empty():
+		return -1
+	var solved := solved_ids(completed)
+	var size := puzzles.size()
+	for step in range(1, size + 1):
+		var candidate := posmod(from_index + step, size)
+		if not solved.has(int(puzzles[candidate]["id"])):
+			return candidate
+	return posmod(from_index + 1, size)
+
 static func ordered_options(puzzle: Dictionary) -> Array:
 	var result: Array = []
 	var source: Array = puzzle["options"]
