@@ -31,6 +31,15 @@ static func link_names(p: Dictionary, slots: Array) -> Array:
 		links.append(p.edges.get(chain[i] + "|" + chain[i + 1], ""))
 	return links
 
+static func link_status(p: Dictionary, slots: Array) -> Array:
+	var names := link_names(p, slots)
+	if names.size() != 4:
+		return [false, false, false, false]
+	var result: Array = []
+	for link in names:
+		result.append(link != "")
+	return result
+
 static func score(p: Dictionary, slots: Array) -> int:
 	var count := 0
 	for link in link_names(p, slots):
@@ -50,6 +59,39 @@ static func solutions(p: Dictionary) -> Array:
 				if solved(p, trial):
 					found.append(trial)
 	return found
+
+static func _practice_built(puzzles: Array, records: Dictionary, i: int) -> bool:
+	var rec = records.get("practice:%d" % i, {})
+	if not (rec is Dictionary):
+		return false
+	var slots = rec.get("slots")
+	if not (slots is Array):
+		return false
+	return valid_slots(puzzles[i], slots) and solved(puzzles[i], slots)
+
+static func built(puzzles: Array, records: Dictionary) -> Array:
+	var out: Array = []
+	for i in range(puzzles.size()):
+		out.append(_practice_built(puzzles, records, i))
+	return out
+
+static func built_count(puzzles: Array, records: Dictionary) -> int:
+	var count := 0
+	for done in built(puzzles, records):
+		if done:
+			count += 1
+	return count
+
+static func next_unbuilt(puzzles: Array, records: Dictionary, current: int) -> int:
+	var n := puzzles.size()
+	if n <= 0:
+		return 0
+	var start := posmod(current, n)
+	for step in range(1, n):
+		var i := (start + step) % n
+		if not _practice_built(puzzles, records, i):
+			return i
+	return (start + 1) % n
 
 static func daily_index(day: int, count: int) -> int:
 	return posmod(day, count) if count > 0 else 0
