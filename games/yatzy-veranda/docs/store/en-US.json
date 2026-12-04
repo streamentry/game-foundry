@@ -47,7 +47,7 @@
     "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
     "play_listing_note": "Not submitted. Listing, content rating, Data safety and target audience not set.",
     "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
-    "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; not yet submitted. Play listings go up when the Play app is created."
+    "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; submitted 2026-12-04 with the founder's approval (WAITING_FOR_REVIEW, AFTER_APPROVAL). Play listings go up when the Play app is created."
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

@@ -1672,7 +1672,7 @@ At the founder's direction ("pull latest and publish into play store"), after th
 - **Apple:** the five 1.0.1 versions were approved and went live on 2026-12-04 before the translations were ready. Live versions cannot take new locales, so a 1.0.2 update was prepared:
   - Build 9 is identical apart from the version number.
   - Each version has 50 locales, What's New and AFTER_APPROVAL.
-  - **Not submitted**; this needs the founder's authorization for the update.
+  - **Submitted 2026-12-04** with the founder's approval ("Submit all five"). Read back: all five 1.0.2 (9) WAITING_FOR_REVIEW, AFTER_APPROVAL.
 - **Tooling:**
   - `asc_new_version.py` opens an update version.
   - `i18n_store.py` sets What's New on updates and uses the store record's name.
