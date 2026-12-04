@@ -42,6 +42,7 @@ var chapter_label: Label
 var status_label: Label
 var progress_label: Label
 var info_label: Label
+var line_label: Label
 var undo_button: Button
 var next_button: Button
 var prev_button: Button
@@ -217,6 +218,8 @@ func _build_ui() -> void:
     column.add_child(status_label)
     info_label = _label("", 16, INK)
     column.add_child(info_label)
+    line_label = _label("", 16, INK_MUTED)
+    column.add_child(line_label)
     var keypad := GridContainer.new()
     keypad.columns = 4
     keypad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -337,16 +340,18 @@ func _tap(index: int) -> void:
     selected = index
     motion.press(cells[index])
     _refresh()
-    return
-    history.append(_entries().duplicate())
-    if history.size() > 60:
-        history.pop_front()
-    var next_value: int = (int(_entries()[index]) + 1) % 3
-    if not _place(index, next_value):
-        history.pop_back()
-        return
-    _save()
-    _refresh()
+
+## Caption under the info line: which digits this row and column already hold (words, not colour).
+func _line_text() -> String:
+    if selected < 0:
+        return ""
+    var taken: Array = Rules.digits_in_line(int(level["size"]), _entries(), selected)
+    if taken.is_empty():
+        return tr("No other number in this row or column.")
+    var listed: PackedStringArray = []
+    for digit in taken:
+        listed.append(str(digit))
+    return tr("Already in this row or column: %s.") % ", ".join(listed)
 
 func _enter(value: int) -> void:
     if selected < 0:
@@ -452,12 +457,20 @@ func _undo() -> void:
     _save()
     _refresh()
 
+## Restart clears the board but is one undoable step, so a wrong tap-through is never permanent.
 func _restart() -> void:
-    history.clear()
+    var blank: Array = Rules.blank(level)
+    var had_numbers: bool = _entries() != blank
+    if had_numbers:
+        history.append(_entries().duplicate())
+        if history.size() > 60:
+            history.pop_front()
     HintLog.reset_pending()
-    _store_entries(Rules.blank(level))
+    _store_entries(blank)
     _save()
     _refresh()
+    if had_numbers:
+        status_label.text = tr("Numbers cleared. Undo brings them back.")
     motion.stagger_in(cells)
 
 ## Today's board. Opening it keeps the journey level; "Back to my boards" returns to it.
@@ -606,6 +619,7 @@ func _refresh() -> void:
         int(selected / 4) + 1, selected % 4 + 1,
         "; ".join(details) if not details.is_empty() else tr("No dot on this square")]
     _update_overlay()
+    line_label.text = _line_text()
     var solved: bool = Rules.complete(level, _entries())
     var status_text: String = Rules.status(level, _entries())
     var sealed_count: int = _sealed_lines(_entries()).size()
