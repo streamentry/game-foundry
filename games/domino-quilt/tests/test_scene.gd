@@ -18,7 +18,9 @@ func run() -> void:
 	ok = check(game.R.solved(game.p,game.pairs), "solved or restored: %s" % str(game.pairs)) and ok
 	game.open_board(0)
 	ok = check(game.R.solved(game.p,game.pairs), "solved or restored: %s" % str(game.pairs)) and ok
-	game.toggle_size()
+	game.set_reduced_motion(not game.reduced_motion)
+	ok = check(game.motion.reduced_motion == game.reduced_motion, "reduce motion setting reaches motion") and ok
+	game.set_reduced_motion(false)
 	game.toggle_daily()
 	ok = check(game.daily, "daily mode") and ok
 	game.toggle_daily()
