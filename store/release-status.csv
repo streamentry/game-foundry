@@ -25,9 +25,9 @@ Loop Lantern,iOS,Apple ID 6840299895,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,W
 Loop Lantern,Android,package com.streamentry.looplantern,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Monsoon Arcology,iOS,Apple ID 6840933359,1.0.1,5,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-30
 Monsoon Arcology,Android,package com.streamentry.monsoonarcology,1.0.1,5,production:in_review,managed publishing off,Wait for Google review (check Publishing overview),2026-12-02
-Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
-Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"1.0.2 (9) uploaded 2026-12-04; submit it after 1.0.0 is approved",2026-12-04
+Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"1.0.0 (4) in review; 1.0.2 (9) uploaded 2026-12-04, submit as next version after approval",2026-12-04
+Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.2,9,production:completed (in review),n/a,1.0.2 (9) committed to production 2026-12-04; wait for Google review,2026-12-04
+Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-04; submit it after 1.0.0 is approved,2026-12-04
 Number Pyramid: Sum Stack,Android,package com.streamentry.numberpyramid,1.0.2,9,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-04
 Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2) uploaded 2026-12-04, not submitted; submit as next version after 1.0.0 approval",2026-12-04
 Numberlink Paths,Android,package com.streamentry.numberlinkpaths,1.0.2,9,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-04
