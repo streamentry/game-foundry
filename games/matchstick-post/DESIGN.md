@@ -1,0 +1,3 @@
+# Matchstick Post — Sunday puzzle postcard
+
+**Feeling:** a paper riddle worth passing to a friend. Paper #F8F0E1, ink #443529, wood #55352A, terracotta #A14F2B, success #24644B. Original vector matchboard. Big high-contrast prompts, 52px named controls, explicit occupied/empty markers, direct tap plus named controls, scroll for smaller heights, larger text setting. No timer or guilt. Signature moment: the repaired equation turns green and the discovery count advances, with an explicit textual confirmation. No answer spoilers in share. Current icon is an original placeholder; fallback system font and actual-device layout, contrast and touch tests remain unverified. No animation by default; later motion should be optional and short. Screenshots must be real game captures.
