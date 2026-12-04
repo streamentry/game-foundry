@@ -72,9 +72,17 @@ func _run() -> void:
 	expect(again.assign[0] == -1, "tapping a written number takes it back")
 	expect(again.coach_step == 3, "taking a number back completes the coach")
 	again.hint_page()
-	expect(again.assign[0] >= 0 and again.hinted[0] and again.helped, "hint writes the right number and records help")
-	expect(again.assign[0] >= 0 and int(again.puzzle["tray"][again.assign[0]]) == again._solution_at(cell),
+	# The reasoned hint may choose any empty square, so check the square it wrote.
+	var hinted_at := -1
+	for b in again.hinted.size():
+		if again.hinted[b]:
+			hinted_at = b
+	expect(hinted_at >= 0 and again.assign[hinted_at] >= 0 and again.helped, "hint writes a number and records help")
+	expect(hinted_at >= 0 and again.assign[hinted_at] >= 0
+		and int(again.puzzle["tray"][again.assign[hinted_at]]) == again._solution_at(again._blank_cell(hinted_at)),
 		"hint writes the solution value")
+	expect(again.note.contains("Row") or again.note.contains("Column") or again.note.contains("back in the tray"),
+		"hint names its reason in the status line")
 	again.undo()
 	expect(again.assign[0] == -1 and again.helped, "undo removes the hint and keeps the help record")
 	again.queue_free()

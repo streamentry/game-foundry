@@ -20,11 +20,15 @@ Balancing an old ledger at a desk lamp: cream ruled paper, green ledger lines, n
 ## Puzzle supply
 **Today's page** — one Standard puzzle per local calendar day (seed from the date), plus **Practice** in each difficulty (seed = running counter). Saved progress per puzzle; a finished page goes into the **Ledger book** (count of balanced pages per difficulty). No streaks.
 
+**Ledger book** (Menu): balanced-page counts; **ribbons** at 10, 25, 50, 100 and 250 balanced pages in total (earned list plus "Next ribbon at 25 pages · 13 to go"; the summary card of the page that crosses a milestone shows a drawn ribbon tab and "Your ledger book reaches 10 balanced pages. A new ribbon."); and **today's pages this month**, one square per day with a tick on days whose today's page balanced, today outlined, plus "Today's pages balanced this month: N". An empty day costs nothing and no copy mentions streaks. Saved as `daily_done` (dates, deduplicated, last 400); saves without it load as empty. Pure logic in `scripts/book.gd`, drawing in `scripts/month_strip.gd`, tests in `tests/test_book.gd`.
+
 ## First 30 seconds
 Opens on today's page at Gentle size for the very first puzzle (first launch only, then Standard). Coach: (1) "Tap an empty square." (2) "Now tap a number from the tray to write it in." (3) "Each row and column must add up. Tap a number you wrote to take it back."
 
 ## Core loop & pacing
-Tap blank → it highlights (and its two equations underline) → tap tray tile → written in ink; that tile greys out in the tray (with a strike, not colour only). Tap a written number to return it. When every blank is filled the page checks itself: correct → BALANCED; otherwise each wrong equation shows `≠` in place of `=` plus a dashed underline and the line "2 lines don't balance yet". **Check** shows `≠` on any complete wrong equation early. **Hint** writes one correct number (marked with a small pencil tick; page records "with help"). Undo.
+Tap blank → it highlights (and its two equations underline) → tap tray tile → written in ink; that tile greys out in the tray (with a strike, not colour only). Tap a written number to return it. When every blank is filled the page checks itself: correct → BALANCED; otherwise each wrong equation shows `≠` in place of `=` plus a dashed underline and the line "2 lines don't balance yet". **Check** shows `≠` on any complete wrong equation early. **Hint** gives one step and says why, in this order: (1) a written number that is wrong goes back to the tray ("The 7 in row 2 across doesn't belong there. It's back in the tray."); (2) a line with one gap whose value only one tray number satisfies is filled ("Row 1 across has one gap. Only 5 from the tray makes it balance."); (3) otherwise one correct number is written and the line is named. Written hints carry a small pencil tick; any hint marks the page "with help" (`scripts/hints.gd`, `tests/test_hints.gd`). Undo reverses every move, including Hint and Clear this page; a cleared page that had help stays "with help".
+
+A balanced line shows a thick green-ink underline **and** a small check beside its `=`; its `=` is read as "equals, this line balances". Open lines read "equals"; wrong lines show `≠` with a dashed red underline. Three states, three shapes.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -53,6 +57,26 @@ Quietly bookish: "This page balances." "Two lines don't balance yet." No "Genius
 
 ## QA modes
 `mid` (Standard page, 3 numbers placed), `win` (balanced stamp + summary), `menu`, `wrong` (page full with one wrong line), `tough` (a 7×7 page).
+
+## Difficulty ladder (G6, L5, L6)
+Generated pages, not a fixed level list, so the ladder is by difficulty:
+| Step | Page | New idea it introduces | Where failure is cheap |
+|---|---|---|---|
+| 1 | Gentle (first day's today's page) | Fill the tray into gaps; `+ −` only; 4 gaps | 5×5, small numbers, coach on |
+| 2 | Standard (today's page from day 2) | `×` and order of operations; 6 gaps | Same size, one new operator |
+| 3 | Tough (practice) | `÷`, three operands per line, 10 gaps | Chosen by the player, never forced |
+Breathers: the player can pick Gentle practice at any time; the ledger book ribbons (10, 25, 50, 100, 250 balanced pages) mark rest points. No timers at any step.
+
+## Events (E2) — definitions only, not instrumented
+The build sends nothing. These names define what store-provided analytics or a future, disclosed and consented measurement would mean; none is collected today.
+| Event | Meaning |
+|---|---|
+| `first_launch` | First open with no save file |
+| `page_start` | A page opened (kind daily/practice, difficulty) |
+| `page_balanced` | A page solved (difficulty, with help yes/no) |
+| `page_left` | Another page opened while this one was unfinished |
+| `hint_used` | Hint pressed (step kind fix/line/answer) |
+| `daily_played` | Today's page balanced |
 
 ## Icon
 Cream ledger page corner with green rules, a navy `+` and `=` and a small angled red-ink stamp ring (no letters).

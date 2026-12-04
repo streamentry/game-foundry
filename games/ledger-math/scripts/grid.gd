@@ -165,14 +165,15 @@ func render(v: Dictionary) -> void:
 		var lab: Label = eq_labels[e]
 		if lab == null:
 			continue
-		if marks and v["states"][e] == "wrong":
+		var st: String = v["states"][e]
+		if marks and st == "wrong":
 			lab.text = "≠"
 			lab.add_theme_color_override("font_color", P.RED_INK)
 			lab.accessibility_name = "does not equal, this line does not balance"
 		else:
 			lab.text = "="
 			lab.add_theme_color_override("font_color", P.LEDGER)
-			lab.accessibility_name = "equals"
+			lab.accessibility_name = "equals, this line balances" if st == "ok" else "equals"
 	if overlay != null:
 		overlay.queue_redraw()
 
@@ -222,6 +223,7 @@ func _draw_overlay() -> void:
 		return
 	_draw_equations(px, total)
 	_draw_ticks(px)
+	_draw_balanced_ticks(px)
 
 
 func _draw_hatching(n: int, px: float) -> void:
@@ -289,6 +291,28 @@ func _draw_ticks(px: float) -> void:
 				Vector2(ox + px * 0.90, oy + px * 0.16),
 			])
 			overlay.draw_polyline(pts, P.LEDGER, 3.0)
+
+
+## A balanced line gets a check mark in its "=" cell, so the state is not carried by
+## the thick underline colour alone (checklist X1). The mark sits clear of the glyph.
+func _draw_balanced_ticks(px: float) -> void:
+	var states: Array = view["states"]
+	var n: int = puzzle["n"]
+	for e in eq_list.size():
+		if states[e] != "ok":
+			continue
+		var eq: Dictionary = eq_list[e]
+		var line: int = eq["line"]
+		var r: int = line if eq["axis"] == "row" else n - 2
+		var c: int = n - 2 if eq["axis"] == "row" else line
+		var ox := c * px
+		var oy := r * px
+		var pts := PackedVector2Array([
+			Vector2(ox + px * 0.62, oy + px * 0.78),
+			Vector2(ox + px * 0.71, oy + px * 0.88),
+			Vector2(ox + px * 0.88, oy + px * 0.64),
+		])
+		overlay.draw_polyline(pts, P.LEDGER, 2.5)
 
 
 ## A rubber-stamp "BALANCED" over the sheet. Animated unless reduced motion is on.

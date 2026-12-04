@@ -17,6 +17,8 @@ const Store = preload("res://scripts/store.gd")
 const Layout = preload("res://scripts/layout.gd")
 const Chrome = preload("res://scripts/chrome.gd")
 const QaHooks = preload("res://scripts/qa_hooks.gd")
+const Hints = preload("res://scripts/hints.gd")
+const Book = preload("res://scripts/book.gd")
 
 const KEEP_BOARDS := 12
 const UNDO_MAX := 200
@@ -31,6 +33,10 @@ var practice_seed := 1
 var last_practice: Dictionary = {}
 var coach_step := 0
 var reduced_motion := false
+var daily_done: Array = []
+
+# ── not saved: the ribbon earned by the page that just balanced (-1 for none) ─
+var ribbon_earned := -1
 
 # ── current page (its progress is saved inside boards) ──────────────────────
 var puzzle: Dictionary = {}
@@ -120,6 +126,7 @@ func _load() -> void:
 		current = cur
 	coach_step = _int(s.get("coach", 0), 0, P.COACH.size(), 0)
 	reduced_motion = s.get("reduced_motion", false) == true
+	daily_done = Book.clean_days(s.get("daily_done", []))
 
 
 ## Integer field from JSON (numbers load as floats). Anything else gives fallback.
@@ -142,7 +149,7 @@ func _persist() -> void:
 	_prune_boards()
 	save_data({"first_day": first_day, "ledger": ledger, "boards": boards, "current": current,
 		"practice_seed": practice_seed, "last_practice": last_practice, "coach": coach_step,
-		"reduced_motion": reduced_motion})
+		"reduced_motion": reduced_motion, "daily_done": daily_done})
 
 
 func _prune_boards() -> void:
@@ -268,6 +275,7 @@ func _open(kind: String, d: int, seed_value: int, key: String) -> void:
 	if not current.is_empty() and not puzzle.is_empty():
 		boards[current["key"]] = _board_dict()
 	current = {"key": key, "kind": kind, "difficulty": d, "seed": seed_value}
+	ribbon_earned = -1
 	puzzle = R.generate(d, seed_value)
 	eqs = R.equations(puzzle)
 	blank_at = {}
@@ -399,37 +407,28 @@ func check_page() -> void:
 func hint_page() -> void:
 	if done:
 		return
-	var sol: Array = puzzle["solution"]
-	var target := -1
-	for b in assign.size():
-		var cell: Array = puzzle["blanks"][b]
-		var want: int = sol[cell[0]][cell[1]]
-		if assign[b] < 0 or int(puzzle["tray"][assign[b]]) != want:
-			target = b
-			break
-	if target < 0:
+	var step: Dictionary = Hints.next_step(puzzle, assign)
+	if step.is_empty():
 		note = "Every square is already right."
 		_render()
 		return
-	var cell_t: Array = puzzle["blanks"][target]
-	var want_v: int = sol[cell_t[0]][cell_t[1]]
-	var tile := -1
-	for t in puzzle["tray"].size():
-		if int(puzzle["tray"][t]) == want_v and not assign.has(t):
-			tile = t
-			break
-	if tile < 0:
-		return
+	var target: int = step["blank"]
 	var before := _states()
 	_push_undo()
-	assign[target] = tile
-	hinted[target] = true
 	helped = true
 	selected = -1
-	show_marks = false
-	note = "Hint written in, with a pencil tick."
-	motion.pop(_cell_control(target))
-	Feedback.play("place", self)
+	note = step["reason"]
+	if step["kind"] == "fix":
+		assign[target] = -1
+		hinted[target] = false
+		motion.press(_cell_control(target))
+		Feedback.play("tap", self)
+	else:
+		assign[target] = int(step["tile"])
+		hinted[target] = true
+		show_marks = false
+		motion.pop(_cell_control(target))
+		Feedback.play("place", self)
 	_after_edit(before)
 
 
@@ -450,14 +449,17 @@ func undo() -> void:
 func clear_page() -> void:
 	if done:
 		return
+	if _filled() == 0:
+		note = "The page is already clear."
+		_render()
+		return
+	_push_undo()
 	for b in assign.size():
 		assign[b] = -1
 		hinted[b] = false
-	helped = false
 	selected = -1
 	show_marks = false
-	undo_stack.clear()
-	note = "Page cleared."
+	note = "Page cleared. Undo brings it back."
 	_persist()
 	_render()
 
@@ -486,7 +488,11 @@ func _balanced() -> void:
 	show_marks = false
 	note = ""
 	var d := puzzle_difficulty()
+	var before := Book.total(ledger)
 	ledger[d] = int(ledger[d]) + 1
+	ribbon_earned = Book.crossed(before, Book.total(ledger))
+	if is_daily_page():
+		daily_done = Book.add_day(daily_done, today_str())
 	if last_practice.get("key", "") == current.get("key", ""):
 		last_practice = {}
 	Feedback.play("solve", self)
@@ -511,6 +517,15 @@ func _arm_summary() -> void:
 func _show_summary() -> void:
 	if is_inside_tree() and done:
 		sheets.open_summary(not reduced_motion)
+
+
+func book_month_days() -> Array:
+	var today := Time.get_date_dict_from_system()
+	return Book.month_days(daily_done, int(today["year"]), int(today["month"]))
+
+
+func book_total() -> int:
+	return Book.total(ledger)
 
 
 func _open_menu() -> void:

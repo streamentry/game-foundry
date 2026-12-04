@@ -5,6 +5,8 @@ extends RefCounted
 const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
+const Book = preload("res://scripts/book.gd")
+const MonthStrip = preload("res://scripts/month_strip.gd")
 
 var g: Control
 var sheet_layer: Control
@@ -96,6 +98,9 @@ func open_menu(animate: bool = true) -> void:
 	var book: Array = g.ledger
 	Look.label(inner, "Balanced pages: Gentle %d · Standard %d · Tough %d" % [book[0], book[1], book[2]],
 		g.f_ui_bold, 17, P.NAVY)
+	for line in _ribbon_lines():
+		Look.label(inner, line, g.f_ui, 17, P.NAVY)
+	_month_section(inner)
 	_caps(inner, "How to play")
 	Look.label(inner, P.HOW_TO, g.f_ui, 17, P.NAVY)
 	g.btn(inner, "Replay tips", _run.bind("replay_tips"), "plain", false, 17)
@@ -125,10 +130,78 @@ func open_summary(animate: bool = true) -> void:
 	Look.label(v, "Page balanced", g.f_serif_bold, 30, P.NAVY)
 	var help := "with help" if g.helped else "no help"
 	Look.label(v, "%s · %s" % [P.DIFFICULTY_NAMES[g.puzzle_difficulty()], help], g.f_ui_bold, 18, P.NAVY)
+	if g.ribbon_earned > 0:
+		_ribbon_row(v, g.ribbon_earned)
 	var book: Array = g.ledger
 	Look.label(v, "Ledger book: Gentle %d · Standard %d · Tough %d" % [book[0], book[1], book[2]], g.f_ui, 16, P.GREY_INK)
 	g.btn(v, "Next page", _run.bind("next_page"), "primary", true, 20)
 	g.btn(v, "Keep this page", close_all, "plain", false, 18)
+
+
+## The ribbon tab and its line, shown on the page that crossed a milestone.
+func _ribbon_row(v: Node, milestone: int) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	var tab := Control.new()
+	tab.custom_minimum_size = Vector2(22, 30)
+	tab.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.draw.connect(_draw_ribbon.bind(tab))
+	row.add_child(tab)
+	var line := Look.label(row, "Your ledger book reaches %d balanced pages. A new ribbon." % milestone,
+		g.f_ui_bold, 17, P.NAVY)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## A LEDGER tab with a V-cut bottom.
+func _draw_ribbon(tab: Control) -> void:
+	var w := tab.size.x
+	var h := tab.size.y
+	tab.draw_colored_polygon(PackedVector2Array([
+		Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(w * 0.5, h * 0.72), Vector2(0, h),
+	]), P.LEDGER)
+
+
+## Ribbon status for the menu's ledger book, as lines of text.
+func _ribbon_lines() -> Array:
+	var total: int = Book.total(g.ledger)
+	if total == 0:
+		return ["Your first ribbon comes at 10 balanced pages."]
+	var out: Array = []
+	var earned: Array = Book.earned(total)
+	if not earned.is_empty():
+		var names := PackedStringArray()
+		for m in earned:
+			names.append(str(m))
+		out.append("Ribbons: " + " · ".join(names))
+	var next := Book.next_milestone(total)
+	if next < 0:
+		out.append("Every ribbon is in the book.")
+	else:
+		out.append("Next ribbon at %d pages · %d to go" % [next, next - total])
+	return out
+
+
+## Today's pages this month: a caps heading, one square per day, and the count.
+func _month_section(inner: VBoxContainer) -> void:
+	var today := Time.get_date_dict_from_system()
+	var year := int(today["year"])
+	var month := int(today["month"])
+	var days_in := Book.days_in_month(year, month)
+	var ticks: Array = g.book_month_days()
+	_caps(inner, "Today's pages this month")
+	var strip := MonthStrip.new()
+	strip.days_in = days_in
+	strip.ticked = ticks
+	strip.today = int(today["day"])
+	strip.font = g.f_ui
+	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.accessibility_name = "Today's pages balanced this month: %d of %d days" % [ticks.size(), days_in]
+	inner.add_child(strip)
+	strip.refresh()
+	Look.label(inner, "Today's pages balanced this month: %d" % ticks.size(), g.f_ui, 17, P.NAVY)
 
 
 func _run(method: String) -> void:
