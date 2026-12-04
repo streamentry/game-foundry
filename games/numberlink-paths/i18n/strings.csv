@@ -54,9 +54,13 @@ PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 fixed,fixed
 editable,editable
 branch conflict,branch conflict
-"Fixed endpoint, cannot change","Fixed endpoint, cannot change"
+Pen %d selected.,Pen %d selected.
+"Endpoint of pen %d. Tap to choose pen %d.","Endpoint of pen %d. Tap to choose pen %d."
 Tap to paint with the selected pen; tap again with the same pen to clear,Tap to paint with the selected pen; tap again with the same pen to clear
-%d of %d cells decided,%d of %d cells decided
+%d of %d cells decided  •  %d of %d pairs joined,%d of %d cells decided  •  %d of %d pairs joined
+Pen %d ✓,Pen %d ✓
+"Pen %d, joined","Pen %d, joined"
+"Pen %d, joined, selected","Pen %d, joined, selected"
 %s: can you solve puzzle %d?,%s: can you solve puzzle %d?
 Challenge text prepared. Clipboard access may vary.,Challenge text prepared. Clipboard access may vary.
 "All %d pairs joined, every square covered. Solved!","All %d pairs joined, every square covered. Solved!"
@@ -84,3 +88,8 @@ Harbor Route,Harbor Route
 Stone Stile,Stone Stile
 Moonlit Track,Moonlit Track
 Long Way Home,Long Way Home
+Step %d of 3: %s,Step %d of 3: %s
+Tap a pen or a numbered endpoint.,Tap a pen or a numbered endpoint.
+Tap squares beside it to paint a path.,Tap squares beside it to paint a path.
+Join every pair and cover every square.,Join every pair and cover every square.
+Skip tips,Skip tips

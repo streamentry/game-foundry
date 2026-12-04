@@ -155,6 +155,14 @@ static func route_complete(level: Dictionary, entries: Array, color: int) -> boo
         return false
     return _is_single_route(entries, endpoint_map(level), color)
 
+## How many pairs are currently joined by a complete single route (0 to pair_count).
+static func joined_count(level: Dictionary, entries: Array) -> int:
+    var count: int = 0
+    for colour in range(1, pair_count(level) + 1):
+        if route_complete(level, entries, colour):
+            count += 1
+    return count
+
 ## Exhaustive count of full-coverage solutions, stopping at `limit`.
 ## Routes are placed pair by pair. Every endpoint is occupied from the start, so no
 ## route passes another pair's endpoint. A placement continues only when every free
@@ -261,6 +269,23 @@ static func _touches_other(q: int, head: int, inpath: Dictionary, n: int) -> boo
         if x != head and inpath.has(x):
             return true
     return false
+
+## Orthogonally adjacent squares painted with the same non-zero pen, as [a, b, colour]
+## with a < b. Each pair appears once, in row-major order (right neighbour, then below).
+static func links(level: Dictionary, entries: Array) -> Array:
+    var n: int = side(level)
+    var out: Array = []
+    if n <= 0 or entries.size() != n * n:
+        return out
+    for a in range(entries.size()):
+        var value: int = int(entries[a])
+        if value == 0:
+            continue
+        if a % n < n - 1 and int(entries[a + 1]) == value:
+            out.append([a, a + 1, value])
+        if a + n < entries.size() and int(entries[a + n]) == value:
+            out.append([a, a + n, value])
+    return out
 
 static func _all_used(used: Array) -> bool:
     for value in used:

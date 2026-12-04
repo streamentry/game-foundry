@@ -72,6 +72,18 @@ sentence (and "branch conflict" in the accessibility name), and the solved state
   no label. Hover darkens fill 5 %; pressed darkens 12 % with no shadow.
 - **Pen chip:** 54 px tall, filled with its pen colour, white `Pen N` label. The selected pen has a 4 px
   `ink` ring. Chips are reachable by keyboard and carry accessibility names with their selected state.
+  A chip whose pair is joined by one complete route reads `Pen N ✓` and its accessibility name adds
+  "joined" (joined, not "correct": a joined route can still be in the wrong place).
+- **Endpoint tap:** tapping a numbered endpoint selects its pen (chip and endpoint pulse, status reads
+  "Pen N selected."). It never changes the board, Undo history or the save.
+- **Route bridges:** two side-by-side squares painted with the same pen are joined by a bar of the pen
+  colour across the 4 px gap (36 % of the cell side, drawn under the cells by `_draw_links`, data from
+  `Rules.links`), so a route reads as one ribbon. Shape plus number, so still not colour alone.
+- **First-board coach:** one 16 px `ink` line above the pen chips with a secondary **Skip tips** button:
+  "Step 1 of 3: Tap a pen or a numbered endpoint." → "Step 2 of 3: Tap squares beside it to paint a path."
+  → "Step 3 of 3: Join every pair and cover every square." Steps advance only on the real action
+  (`scripts/coach.gd`, pure); solving or skipping ends it. Hidden on today's board and for players who
+  already unlocked a second board.
 - **Board cell (painted):** the fill of its pen with a white number; endpoints add a `●` line.
 - **Conflict cell:** the same fill, 3 px `error` outline, and a `!` after the number.
 - **Focus:** 3 px `focus` outline on any control, radius 12.
@@ -102,7 +114,7 @@ Shared timings from the motion module. The signature moment is the route seal.
 | pop | a mark is placed | 180 | back, ease-out | scale overshoot to 1.16 × 0.90, settles at 1 |
 | shake | placed cell branches | 260 | sine, ease-in-out | position x, ±7 px damped |
 | stagger_in | level load, restart | 16 ms per cell (max 420) + 220 | back / cubic | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
-| sweep (route seal) | route closes | 35 ms per cell + 260 | sine / back | scale 1.08 → 1, self-modulate glow → white, cells in path order |
+| sweep (route seal) | any pen's route closes (pens 1–5) | 35 ms per cell + 260 | sine / back | scale 1.08 → 1, glow = pen colour 75 % toward white → white, cells in path order |
 | sweep (solved) | board solved | 35 ms per cell + 260 | sine / back | same, all cells in reading order |
 | slide_swap | next / previous | 280 | cubic, ease-out | board x ±48 px, alpha 0 → 1 |
 | celebrate | board solved | ≤ 1100 | cubic, ease-out | 22 pieces, position, rotation, alpha |
@@ -113,7 +125,8 @@ Game state updates first; every animation only follows it.
 
 With "Reduce motion" on, every call above applies its final state at once: no tweens, no shake, no
 sweep glow, and no celebration pieces. Nothing flashes at any setting. The setting is saved to
-`user://settings.json` as `{"reduced_motion": bool}`, separate from progress.
+`user://settings.json` as `{"reduced_motion": bool, "coach_done": bool}`, separate from progress. A file
+without `coach_done` (1.0.1 and earlier) still loads its motion setting.
 
 ## 9. Haptics, accessibility, icon & screenshots
 
@@ -168,11 +181,12 @@ read the board: 4 to 7 squares a side, numbered endpoints mark each pair
 decide: which route joins this pair without branching, touching itself or another route?
         |
         v
-act: choose a pen chip, tap a square to paint it (same pen again clears it), or Hint, Undo, Restart
+act: choose a pen chip or tap an endpoint, tap a square to paint it (same pen again clears it), or Hint, Undo, Restart
         |
         v
 feedback: a branching square shows "!" and a red outline and the status line names the branch;
-          a route that closes sweeps its cells in path order; a placed mark pops
+          a route that closes sweeps its cells in path order and its chip shows ✓;
+          same-pen neighbours are bridged; a placed mark pops
         |
         v
 solve: every pair joined, every square covered  -->  sweep, celebration, badge or streak line
