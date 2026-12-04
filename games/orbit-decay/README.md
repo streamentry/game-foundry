@@ -8,7 +8,7 @@ A polar board around a planet: three rings (low, middle, high) of eight sectors.
 
 The orbit locks only when the board is full, no thrust can change it, and no turn within the remaining fuel opens a merge. A rotation on a full board costs 1 fuel and is refused at 0; the tank holds 2, and each move with a merge gives 1 back. A rotation on a board with space costs no fuel (a new launch still arrives, as after every move).
 
-Rules live in `scripts/rules.gd` (pure, immutable, deterministic xorshift32 RNG stored in the state). The save is `user://orbit-decay_v1.json` (board, best, reduce motion, text size).
+Rules live in `scripts/rules.gd` (pure, immutable, deterministic xorshift32 RNG stored in the state). The save is `user://orbit-decay_v1.json` (board, best, reduce motion, high contrast, text size).
 
 ## How to play
 
@@ -19,7 +19,7 @@ If every slot is taken, turning the rings burns 1 fuel. Each merge gives 1 back.
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/orbit-decay --editor --import --quit
-for t in test_rules test_progress test_scene test_touch test_access test_glyphs test_qa_hooks test_safe_area test_sim test_greedy_sim; do
+for t in test_rules test_progress test_scene test_touch test_access test_glyphs test_qa_hooks test_safe_area test_sim test_greedy_sim test_suggest test_peak test_recovered test_contrast_mode test_undo_stress; do
   $G --headless --path games/orbit-decay --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
@@ -38,6 +38,11 @@ Each file prints its check and failure counts and exits 1 on failure. `test_sim`
 | `test_safe_area.gd` | the vendored safe-area helper and its use in the scene |
 | `test_sim.gd` | 200 seeded random-policy games stay valid; prints the median |
 | `test_greedy_sim.gd` | 200 seeded games, cap 2000: random and one-ply greedy policies stay valid; prints medians and capped counts |
+| `test_suggest.gd` | Suggest is pure, deterministic, fuel-aware and picks the largest preview gain; the button changes no state, undo or save |
+| `test_peak.gd` | first-of-tier detection, the status line, the fading outline, undo clearing it, reduce motion |
+| `test_recovered.gd` | an unreadable save starts a new orbit and says so once |
+| `test_contrast_mode.gd` | the High contrast switch: name, size, board and label colours, saved |
+| `test_undo_stress.gd` | 1,000 seeded move/undo steps with exact state after each undo; a move during the spin applies at once; the spin ends at rest |
 
 Regenerate the icon set with `python3 games/orbit-decay/tools/make_icon.py` (Pillow).
 

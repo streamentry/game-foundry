@@ -13,6 +13,12 @@ func expect(ok: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 
+func _write_text(text: String) -> void:
+	var file := FileAccess.open(Progress.FILE_PATH, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
 func _initialize() -> void:
 	Progress.remove_files()
 	var data: Dictionary = Progress.fresh(4242)
@@ -76,6 +82,43 @@ func _initialize() -> void:
 	var nf: Dictionary = Progress.validated(no_fuel)["game"]
 	expect(Rules.is_valid(nf) and nf["cells"] == game["cells"] and int(nf["fuel"]) == Rules.FUEL_MAX,
 		"old save without fuel keeps its board and gets a full tank")
+	# Recovery flag: true only when a save exists but cannot be used.
+	Progress.remove_files()
+	expect(not bool(Progress.load_saved()["recovered"]), "missing file is not recovered")
+	var garbage := FileAccess.open(Progress.FILE_PATH, FileAccess.WRITE)
+	garbage.store_string("{not json")
+	garbage.close()
+	var unparsed: Dictionary = Progress.load_saved()
+	expect(bool(unparsed["recovered"]) and Rules.is_valid(unparsed["game"]), "unparseable file is recovered with a valid game")
+	_write_text(JSON.stringify({"version": 99}))
+	expect(bool(Progress.load_saved()["recovered"]), "unknown version is recovered")
+	Progress.save(Progress.fresh(5))
+	expect(not bool(Progress.load_saved()["recovered"]), "good save is not recovered")
+	var bad_game: Dictionary = Progress.fresh(5)
+	bad_game["game"] = {"junk": true}
+	_write_text(JSON.stringify(bad_game))
+	var broken_game: Dictionary = Progress.load_saved()
+	expect(bool(broken_game["recovered"]) and Rules.is_valid(broken_game["game"]), "save with a bad game is recovered")
+	var bad_best: Dictionary = Progress.fresh(5)
+	bad_best["best"] = -5
+	_write_text(JSON.stringify(bad_best))
+	expect(not bool(Progress.load_saved()["recovered"]), "bad best alone is not recovered")
+	# High contrast: saved as a bool, missing from old saves, and wrong types load as off.
+	var contrast_save: Dictionary = Progress.fresh(7)
+	contrast_save["high_contrast"] = true
+	expect(Progress.save(contrast_save), "high contrast save writes the file")
+	var contrast_loaded: Dictionary = Progress.load_saved()
+	expect(bool(contrast_loaded["high_contrast"]), "high contrast true survives a round trip")
+	expect(not bool(contrast_loaded["recovered"]), "a high contrast save is not recovered")
+	var old_contrast: Dictionary = Progress.fresh(7)
+	old_contrast.erase("high_contrast")
+	_write_text(JSON.stringify(old_contrast))
+	var old_loaded: Dictionary = Progress.load_saved()
+	expect(not bool(old_loaded["high_contrast"]) and not bool(old_loaded["recovered"]),
+		"a save without high contrast loads off and is not recovered")
+	var typed_contrast: Dictionary = Progress.fresh(7)
+	typed_contrast["high_contrast"] = "yes"
+	expect(not bool(Progress.validated(typed_contrast)["high_contrast"]), "a non-bool high contrast loads off")
 	Progress.remove_files()
 	print("Progress: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

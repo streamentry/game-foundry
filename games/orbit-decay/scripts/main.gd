@@ -6,6 +6,7 @@ const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 
 const SPIN_SECONDS: float = 0.16
+const MARK_SECONDS: float = 0.6
 const AUTOPLAY_DELAY: float = 0.3
 const AUTOPLAY_CAP: int = 500
 const AUTOPLAY_FILE: String = "user://qa_autoplay_done.txt"
@@ -32,7 +33,8 @@ const HOW_LINES: Array = [
 	"Tier shapes: 1 circle, 2 triangle, 3 square, 4 diamond, 5 pentagon, 6 hexagon, 7 ring, 8 star. Debris is an X. A broom is a bar with a dot.",
 	"Tier names: 1 CubeSat, 2 MicroSat, 3 Relay, 4 Telescope, 5 Station, 6 Depot, 7 Lunar Gate, 8 Deep Gate.",
 	"Controls: swipe across the board (40 px or more), the four buttons, or arrow keys and W A S D. Left and Right orbit; Up thrusts out; Down thrusts in.",
-	"Tap any ring cell to read what it holds. Text size (100%, 125% or 150%) and Reduce motion sit under the buttons. Nothing here is timed, and nothing is sent anywhere.",
+	"Suggest names the move that merges most right now. It never moves for you.",
+	"Tap any ring cell to read what it holds. Text size (100%, 125% or 150%), Reduce motion and High contrast sit under the buttons. Nothing here is timed, and nothing is sent anywhere.",
 ]
 const MSG_NEW: String = "New orbit. Two launches are in place."
 const MSG_REFUSED: String = "That direction changes nothing. Try an orbit or a thrust."
@@ -40,10 +42,15 @@ const MSG_UNDO: String = "Undid one move. The rings and launches are restored ex
 const MSG_NO_SAVE: String = "Progress could not be saved on this device."
 const MSG_OVER: String = "The board is full and no thrust can change it at any ring alignment. Undo can take you back one step at a time."
 const MSG_RESTART: String = "Start a new orbit? The current board and its undo history will be lost."
+const MSG_SUGGEST_MERGE: String = "Suggestion: %s merges for +%d."
+const MSG_SUGGEST_NONE: String = "Suggestion: no move merges now. %s still changes the board."
+const MSG_SUGGEST_NOTHING: String = "No move changes the board."
+const MSG_RECOVERED: String = "Your saved orbit could not be read, so a new one has begun."
 
 var state: Dictionary = {}
 var best: int = 0
 var reduce_motion: bool = false
+var high_contrast: bool = false
 var text_scale: float = 1.0
 var undo_stack: Array = []
 var board: BoardView
@@ -58,11 +65,13 @@ var status_label: Label
 var undo_button: Button
 var size_button: Button
 var reduce_check: CheckButton
+var contrast_check: CheckButton
 var how_overlay: Control
 var over_overlay: Control
 var over_score: Label
 var confirm: ConfirmationDialog
 var spin_tween: Tween
+var mark_tween: Tween
 ## Every sized control with its base size in px at 100% text: [control, base_px].
 var _sized: Array = []
 ## Button rows: [GridContainer, columns at 100%, columns at larger text].
@@ -74,9 +83,13 @@ func _ready() -> void:
 	state = saved["game"]
 	best = int(saved["best"])
 	reduce_motion = bool(saved["reduce_motion"])
+	high_contrast = bool(saved["high_contrast"])
 	text_scale = float(saved["text_scale"])
 	_build_ui()
 	_refresh()
+	if bool(saved.get("recovered", false)):
+		status_label.text = MSG_RECOVERED
+		_persist()
 	if bool(state["over"]):
 		_show_over()
 	var moves: int = autoplay_moves(OS.get_environment("QA_AUTOPLAY"), OS.is_debug_build())
@@ -129,10 +142,10 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	page_scroll.add_child(margin)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for kv in [["margin_left", 16], ["margin_right", 16], ["margin_top", 16], ["margin_bottom", 24]]:
+	for kv in [["margin_left", 16], ["margin_right", 16], ["margin_top", 16], ["margin_bottom", 16]]:
 		margin.add_theme_constant_override(kv[0], kv[1])
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
 	_build_header(column)
 	_build_controls(column)
@@ -148,6 +161,7 @@ func _build_ui() -> void:
 	_size_node(confirm.get_cancel_button(), 16)
 	confirm.confirmed.connect(_new_game)
 	add_child(confirm)
+	_apply_contrast()
 
 
 func _build_header(column: VBoxContainer) -> void:
@@ -186,9 +200,10 @@ func _build_controls(column: VBoxContainer) -> void:
 	undo_button = _button("Undo", _undo, false, "Undo last move")
 	column.add_child(_row([
 		undo_button,
+		_button("Suggest", _suggest, false, "Suggest a move"),
 		_button("Restart", _ask_restart, false, "Restart orbit"),
-		_button("How to play", _show_how, false, "Open how to play"),
 	], 2))
+	var how_button: Button = _button("How to play", _show_how, false, "Open how to play")
 	reduce_check = CheckButton.new()
 	reduce_check.text = "Reduce motion"
 	reduce_check.accessibility_name = "Reduce motion"
@@ -198,9 +213,19 @@ func _build_controls(column: VBoxContainer) -> void:
 	reduce_check.button_pressed = reduce_motion
 	reduce_check.toggled.connect(_on_reduce_toggled)
 	_size_node(reduce_check, 16)
+	contrast_check = CheckButton.new()
+	contrast_check.text = "High contrast"
+	contrast_check.accessibility_name = "High contrast"
+	contrast_check.custom_minimum_size = Vector2(0.0, 48.0)
+	contrast_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	contrast_check.add_theme_color_override("font_color", INK)
+	contrast_check.button_pressed = high_contrast
+	contrast_check.toggled.connect(_on_contrast_toggled)
+	_size_node(contrast_check, 16)
 	size_button = _button("", _cycle_text_size)
 	_update_size_button()
-	column.add_child(_row([reduce_check, size_button], 1))
+	column.add_child(_row([how_button, size_button], 1))
+	column.add_child(_row([reduce_check, contrast_check], 1))
 
 
 func _label(value: String, base_px: int, color: Color) -> Label:
@@ -330,15 +355,64 @@ func _move(dir: String) -> void:
 	if not bool(next["last_changed"]):
 		status_label.text = MSG_REFUSED
 		return
+	_clear_mark()
 	undo_stack.append(state)
+	var before_cells: Array = state["cells"]
 	state = next
 	_animate(dir)
 	_refresh()
 	status_label.text = MSG_OUT_OF_FUEL if Rules.rotation_blocked(state) else _describe(dir)
+	var peak: Dictionary = Rules.new_peak(before_cells, state["cells"])
+	if not peak.is_empty():
+		status_label.text += " First %s this orbit." % Rules.tier_name(int(peak["tier"]))
+		_mark(int(peak["index"]))
 	if not _persist():
 		status_label.text += " " + MSG_NO_SAVE
 	if bool(state["over"]):
 		_show_over()
+
+
+## Outlines the cell holding a new first-of-tier. Reduce motion holds the outline at full strength
+## until the next changing move; otherwise it fades once over MARK_SECONDS.
+func _mark(index: int) -> void:
+	if mark_tween != null and mark_tween.is_valid():
+		mark_tween.kill()
+	board.set_mark(index, 1.0)
+	if reduce_motion:
+		return
+	mark_tween = create_tween()
+	mark_tween.tween_method(func(v: float) -> void: board.set_mark(index, v), 1.0, 0.0, MARK_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _clear_mark() -> void:
+	if mark_tween != null and mark_tween.is_valid():
+		mark_tween.kill()
+	board.set_mark(-1, 0.0)
+
+
+## Names the best move in words only. Never changes the state, the undo history or the save.
+func _suggest() -> void:
+	if bool(state["over"]) or how_overlay.visible:
+		return
+	var hint: Dictionary = Rules.suggest(state)
+	if hint.is_empty():
+		status_label.text = MSG_SUGGEST_NOTHING
+	elif int(hint["gain"]) > 0:
+		status_label.text = MSG_SUGGEST_MERGE % [_move_name(String(hint["dir"])), int(hint["gain"])]
+	else:
+		status_label.text = MSG_SUGGEST_NONE % _move_name(String(hint["dir"]))
+
+
+static func _move_name(dir: String) -> String:
+	match dir:
+		"left":
+			return "Orbit left"
+		"right":
+			return "Orbit right"
+		"up":
+			return "Thrust out"
+		_:
+			return "Thrust in"
 
 
 func _describe(dir: String) -> String:
@@ -398,12 +472,14 @@ func _refresh() -> void:
 func _persist() -> bool:
 	best = maxi(best, int(state["score"]))
 	return Progress.save({"version": Progress.VERSION, "best": best,
-		"reduce_motion": reduce_motion, "text_scale": text_scale, "game": state})
+		"reduce_motion": reduce_motion, "high_contrast": high_contrast,
+		"text_scale": text_scale, "game": state})
 
 
 func _undo() -> void:
 	if undo_stack.is_empty():
 		return
+	_clear_mark()
 	state = undo_stack.pop_back()
 	board.set_turn([0.0, 0.0, 0.0], 0.0)
 	_refresh()
@@ -421,6 +497,7 @@ func _new_game() -> void:
 
 ## Replaces the board with a fresh game. Best score and settings are kept, as in a normal new orbit.
 func _start_game(next: Dictionary) -> void:
+	_clear_mark()
 	state = next
 	undo_stack.clear()
 	board.set_turn([0.0, 0.0, 0.0], 0.0)
@@ -445,6 +522,22 @@ func _hide_how() -> void:
 func _on_reduce_toggled(on: bool) -> void:
 	reduce_motion = on
 	_persist()
+
+
+func _on_contrast_toggled(on: bool) -> void:
+	high_contrast = on
+	_apply_contrast()
+	_persist()
+
+
+## Applies High contrast to the board and to the two stat labels that would otherwise be muted.
+func _apply_contrast() -> void:
+	if board == null:
+		return
+	board.set_high_contrast(high_contrast)
+	var stat_ink: Color = INK if high_contrast else INK_MUTED
+	debris_label.add_theme_color_override("font_color", stat_ink)
+	fuel_label.add_theme_color_override("font_color", stat_ink)
 
 
 func _cycle_text_size() -> void:
