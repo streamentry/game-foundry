@@ -21,6 +21,12 @@ namespace Evergrove.Core
 
         private static readonly string[] Names = { "Mira", "Orin", "Fen" };
 
+        // Mira's letter. The alone text is the original letter, word for word. The family variants
+        // state a past fact only: a tree solved by taking turns (together) or one a relative helped with.
+        private const string MiraAloneThanks = "Five trees tended, and every one of them yours. I walked among them this morning and thought of my grandmother's orchard. Thank you.";
+        private const string MiraTogetherThanks = "Five trees tended, some of them with family beside you. I walked among them this morning and thought of my grandmother's orchard. Thank you.";
+        private const string MiraHelpedThanks = "Five trees tended, some of them with a hand from family. I walked among them this morning and thought of my grandmother's orchard. Thank you.";
+
         public static NeighbourWish For(WorldModel world, int villager)
         {
             if (world == null || villager < 0 || villager > 2) return null;
@@ -31,7 +37,8 @@ namespace Evergrove.Core
                 need = 5;
                 have = TreesTended(world);
                 hope = "Mira hopes to see five trees tended";
-                thanks = "Five trees tended, and every one of them yours. I walked among them this morning and thought of my grandmother's orchard. Thank you.";
+                TreeFamilyMarks(world, out bool together, out bool helped);
+                thanks = together ? MiraTogetherThanks : helped ? MiraHelpedThanks : MiraAloneThanks;
             }
             else if (villager == (int)VillageChoice.Bridge)
             {
@@ -48,6 +55,29 @@ namespace Evergrove.Core
                 thanks = "Six kinds of flower in one garden. I counted them twice, just for the pleasure of it. Thank you.";
             }
             return new NeighbourWish { From = Names[villager], Hope = hope, Thanks = thanks, Have = Math.Min(have, need), Need = need };
+        }
+
+        /// <summary>
+        /// Family marks on the trees counted by <see cref="TreesTended"/>: together when one was solved
+        /// at the take-turns table (grown index, or BoughtBase + k for a nursery tree); helped when a
+        /// relative's help parcel arrived for a grown tree. Flowers and buildings never count here.
+        /// </summary>
+        private static void TreeFamilyMarks(WorldModel world, out bool together, out bool helped)
+        {
+            together = false;
+            helped = false;
+            int[] made = world.Choices;
+            for (int i = 0; i < made.Length; i++)
+            {
+                if (made[i] != (int)VillageChoice.ShadeTree || !world.TreeSolved(i)) continue;
+                if (world.SolvedTogether(i)) together = true;
+                if (world.IsHelped(i)) helped = true;
+            }
+            int[] bought = world.Bought;
+            for (int k = 0; k * 2 < bought.Length; k++)
+                if (bought[k * 2] >= 0 && bought[k * 2] < Nursery.Kinds &&
+                    Nursery.Family(bought[k * 2]) == VillageChoice.ShadeTree && world.BoughtSolved(k) &&
+                    world.SolvedTogether(WorldModel.BoughtBase + k)) together = true;
         }
 
         private static int TreesTended(WorldModel world)

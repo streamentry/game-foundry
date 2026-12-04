@@ -17,9 +17,10 @@ namespace Evergrove.Core
 
         /// <summary>
         /// What Orin says on the day before the rain reaches home. Orin notices what is built,
-        /// and the bridge and gutters are what the river's rain touches first.
+        /// and the bridge and gutters are what the river's rain touches first. The season can
+        /// turn before tomorrow, so the line promises only "if the season holds".
         /// </summary>
-        public const string ComingLine = "Rain on the hills upstream today. It'll reach the garden by tomorrow.";
+        public const string ComingLine = "Rain on the hills upstream today. If the season holds, it'll reach us by tomorrow.";
 
         /// <summary>Tomorrow's weather at home: the day the river's weather arrives.</summary>
         public static Weather Tomorrow(DateTime day, int garden, Season season)
@@ -42,6 +43,18 @@ namespace Evergrove.Core
         public static bool RainComing(DateTime day, int garden, Season season)
         {
             return Tomorrow(day, garden, season) == Weather.Rainy;
+        }
+
+        /// <summary>
+        /// True when the coming rain would still be true after one season turn: tomorrow is rainy
+        /// under <paramref name="season"/> and under the season that follows it. Used by tests to
+        /// measure how often a single turn would break the old, unhedged promise.
+        /// </summary>
+        public static bool HoldsAcrossTurn(DateTime day, int garden, Season season)
+        {
+            Season next = (Season)(((int)season + 1) % 4);
+            return RainComing(day, garden, season)
+                && DayWeather.For(day.Date.AddDays(1), next, garden) == Weather.Rainy;
         }
     }
 }
