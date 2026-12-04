@@ -47,3 +47,10 @@ Physical iPhone/Android devices, VoiceOver/TalkBack, players aged 40+, store rev
 ## Next suggested idea
 
 Drag to paint: let a finger slide from an endpoint across squares to paint a route in one stroke, keeping single taps as the full alternative (X2 stays satisfied).
+
+## Store update 1.0.2 (9), after merge of PR #305
+
+Built from the merged tree (`games/numberlink-paths` identical to main at 31276793): `build_all.sh` android=0 ios=0.
+- **Google Play:** AAB uploaded and production release committed with status completed (`play_publish.py`: versionCodes=[9]). Sent to Google review; not yet live.
+- **iOS:** build 9 uploaded (altool: UPLOAD SUCCEEDED). Not submitted: 1.0.0 (build 4) is still WAITING_FOR_REVIEW, and withdrawing it would reset the queue (runbook step 2). Submit 1.0.2 with `asc_new_version.py` + `asc_submit.py` after 1.0.0 is approved.
+- Play listing screenshots are from the earlier real build and do not show the ✓ chips, bridges or coach yet.
