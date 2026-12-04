@@ -42,6 +42,35 @@ namespace Evergrove.Core
             return new SowingGame(total);
         }
 
+        /// <summary>
+        /// The most seeds any one bed holds at any point along the hint path, over every start the tier can
+        /// deal (one start per total, MinSeeds(tier)..MaxSeeds(tier)). Deterministic, so the value is pinned.
+        /// </summary>
+        public static int MostInOneBed(int tier)
+        {
+            CheckTier(tier);
+            int most = 0;
+            for (int total = MinSeeds(tier); total <= MaxSeeds(tier); total++)
+            {
+                SowingGame game = ForTotal(total);
+                most = Math.Max(most, MostInAnyBed(game));
+                int next;
+                while ((next = game.Hint()) >= 0)
+                {
+                    game.Sow(next);
+                    most = Math.Max(most, MostInAnyBed(game));
+                }
+            }
+            return most;
+        }
+
+        private static int MostInAnyBed(SowingGame game)
+        {
+            int most = 0;
+            for (int b = 1; b <= game.Beds; b++) most = Math.Max(most, game.Seeds(b));
+            return most;
+        }
+
         private static void CheckTier(int tier)
         {
             if (tier < 0 || tier >= TreePuzzles.Tiers) throw new ArgumentOutOfRangeException(nameof(tier));

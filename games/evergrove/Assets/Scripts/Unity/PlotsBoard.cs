@@ -60,7 +60,7 @@ namespace Evergrove.UnityClient
                     () => Tap(index), 5);
                 if (game.Clue(c) > 0)
                     BoardKit.Number(cells[c].transform, "Marker", game.Clue(c).ToString(), font, numberSize,
-                        MosseloraTheme.EarthInk);
+                        new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f));
             }
             undo = BoardKit.UndoRow.Build(card, font, history, () => { corner = -1; shown = null; Paint(); });
             Paint();

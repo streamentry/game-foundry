@@ -60,6 +60,9 @@ namespace Evergrove.UnityClient
                 float x = (n - b) * cell; // bed 1 sits next to the basket, on the right
                 beds[b] = BoardKit.Cell(board, "Bed " + b + " from the basket", new Vector2(x + gap / 2f, gap / 2f),
                     new Vector2(cell - gap, tall - gap), () => Tap(bed), 12);
+                // Holding a bed says its count, so no seed is seen only as a dot (vision 20261204-0922 idea 5).
+                LongPressCaption.AttachLive(beds[b].gameObject, "Bed " + b + " from the basket",
+                    () => SowWords.Bed(bed, game.Seeds(bed), !locked && game.IsRipe(bed)), LongPressCaption.DefaultFont);
                 seedDots[b] = new Image[MaxShown];
                 for (int s = 0; s < MaxShown; s++)
                 {
@@ -77,14 +80,17 @@ namespace Evergrove.UnityClient
                 }
                 // Its distance from the basket, under it: how many seeds make it ripe.
                 BoardKit.Label(board, "Distance " + b, b.ToString(), new Vector2(x, tall + 2f), new Vector2(cell, 26f), font, 18,
-                    MosseloraTheme.EarthInk, TextAnchor.MiddleCenter);
+                    new Color(BoardInks.Clue[0], BoardInks.Clue[1], BoardInks.Clue[2], 1f), TextAnchor.MiddleCenter);
             }
             basket = BoardKit.Cell(board, "The basket", new Vector2(n * cell + gap / 2f, gap / 2f),
                 new Vector2(cell - gap, tall - gap), null, 12);
             basket.color = BoardKit.Given;
+            basket.raycastTarget = true; // the long-press caption needs a target to hold on
+            LongPressCaption.AttachLive(basket.gameObject, "The basket", () => SowWords.Basket(game.InBasket, game.Total),
+                LongPressCaption.DefaultFont);
             BoardKit.Glyph(basket.transform, "Basket", basketArt, cell * 0.08f);
             basketCount = BoardKit.Label(board, "Seeds in the basket", "0", new Vector2(n * cell, tall + 2f),
-                new Vector2(cell, 26f), font, 18, MosseloraTheme.ForestAction, TextAnchor.MiddleCenter);
+                new Vector2(cell, 26f), font, 18, new Color(BoardInks.BasketCount[0], BoardInks.BasketCount[1], BoardInks.BasketCount[2], 1f), TextAnchor.MiddleCenter);
             undo = BoardKit.UndoRow.Build(card, font, history, () => { shown = -1; Paint(); });
             Paint();
         }

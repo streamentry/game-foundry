@@ -79,7 +79,7 @@ internal static class RiverWeatherTests
         }
 
         // The fact: said by Orin only, on the day before rain reaches home, in the words of the line.
-        Expect(RiverWeather.ComingLine == "Rain on the hills upstream today. It'll reach the garden by tomorrow.", "the line's words");
+        Expect(RiverWeather.ComingLine == "Rain on the hills upstream today. If the season holds, it'll reach us by tomorrow.", "the line's words");
         Expect(RiverWeather.ComingLine.Length <= 90 && !RiverWeather.ComingLine.Contains("!"), "a calm line, under 90 characters");
         int facts = 0;
         foreach (int garden in Gardens)

@@ -10,6 +10,8 @@ namespace Evergrove.Core
     /// steps back without becoming unreadable.
     /// The bed is the BoardKit.BedFill Image (alpha 0.55) drawn over the card (MosseloraTheme.CardFill), and the
     /// project uses gamma colour space, so the composite is 0.55*BedFill + 0.45*CardFill per sRGB channel.
+    /// Also used on sowing beds (SowBoard: distance numerals, basket count) and on garden plot clues
+    /// (PlotsBoard: <see cref="Clue"/> on the plot tones). Tests/BedLabelInkTests.cs checks them.
     /// Pure: no UnityEngine. Values are sRGB 0..1.
     /// </summary>
     public static class BoardInks
@@ -19,6 +21,12 @@ namespace Evergrove.Core
 
         /// <summary>Finished row or column clue numerals: #6E5A44, a lighter warm brown that steps back.</summary>
         public static readonly float[] RestingClue = { 110f / 255f, 90f / 255f, 68f / 255f };
+
+        /// <summary>
+        /// Seeds-in-basket count on a sowing bed: #183F2F, a deep forest green. It is green where
+        /// the distance numerals are bark brown, so "seeds home" never reads as another distance.
+        /// </summary>
+        public static readonly float[] BasketCount = { 24f / 255f, 63f / 255f, 47f / 255f };
 
         /// <summary>BoardKit.BedFill colour, opaque part (its alpha is <see cref="BedAlpha"/>).</summary>
         public static readonly float[] BedFill = { 0.55f, 0.5f, 0.36f };
