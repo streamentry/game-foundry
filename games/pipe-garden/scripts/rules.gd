@@ -127,6 +127,56 @@ static func connected(level:Dictionary,entries:Array)->Array:
                 todo.append(next)
     return out
 
+## Open pipe ends that lead nowhere: a port facing off the board, or facing a neighbour
+## whose own ports do not face back. Returns [[index, direction], ...] in index then direction order.
+static func leaks(level:Dictionary,entries:Array)->Array:
+    var out:Array=[]
+    if not valid_entries(level,entries):return out
+    var n:int=side(level)
+    for p in range(n*n):
+        var mine:Array=ports(str(level["types"][p]),int(entries[p]))
+        for d in range(4):
+            if not mine.has(d):continue
+            var q:int=neighbor(p,d,n)
+            if q<0 or not ports(str(level["types"][q]),int(entries[q])).has((d+2)%4):
+                out.append([p,d])
+    return out
+
+## Leaking directions for each tile, indexed row-major (one Array per tile, possibly empty).
+static func leak_dirs(level:Dictionary,entries:Array)->Array:
+    var n:int=side(level)
+    var out:Array=[]
+    for i in range(n*n):
+        out.append([])
+    for leak in leaks(level,entries):
+        out[int(leak[0])].append(int(leak[1]))
+    return out
+
+## Tiles in water order from the first end piece (lowest index "E") to the other end,
+## following matching ports. Empty when the board is not complete.
+static func route_order(level:Dictionary,entries:Array)->Array:
+    var out:Array=[]
+    if not complete(level,entries):return out
+    var n:int=side(level)
+    var source:int=-1
+    for i in range(n*n):
+        if str(level["types"][i])=="E":
+            source=i
+            break
+    var seen:Dictionary={}
+    var here:int=source
+    while here>=0 and not seen.has(here):
+        seen[here]=true
+        out.append(here)
+        var next:int=-1
+        for d in ports(str(level["types"][here]),int(entries[here])):
+            var q:int=neighbor(here,int(d),n)
+            if q>=0 and not seen.has(q) and ports(str(level["types"][q]),int(entries[q])).has((int(d)+2)%4):
+                next=q
+                break
+        here=next
+    return out
+
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text:String)->String:
     return str(TranslationServer.translate(text))

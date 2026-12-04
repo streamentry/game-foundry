@@ -85,6 +85,7 @@ for this research build, not a brand face.
 - **Idle:** surface fill, neutral border.
 - **Selected (last tapped):** 3 px `accent` border; the same tile carries the pop motion.
 - **Carries water (connected):** a cream ring round the hub, in addition to the green body, so the route is not shown by colour alone. Idle pipes have no ring.
+- **Open end (leak):** a pipe end that faces the board edge, or a neighbour that does not face back, carries a cream cap with a 2 px ink ring (`Rules.leaks()`, drawn by `pipe_tile.gd`). It is a shape, not a colour, and the tile's accessible name adds "open end". A solved board has none.
 - **Related / peer:** none in pipe mode (no peer highlighting is shipped).
 - **Conflict:** none in pipe mode. Rotation always succeeds, so there is no rejected input to shake.
 - **Completed group:** the route is one group; it sweeps as one wave on completion.
@@ -101,7 +102,7 @@ Shared timings from `scripts/motion.gd` (copied unchanged from the shared templa
 | pop | rotate a tile | 180 | back out | `offset_transform_scale` 1.16 / 0.90 → 1 |
 | intro | load, restart: board cells in reading order | 220, stagger 16 | back / cubic out | scale, position, `modulate:a` |
 | slide | next / previous level | 280 | cubic out | `offset_transform_position`, `modulate:a` |
-| sweep | route complete | 260 per tile, stagger 35 | sine / back out | scale 1.08, `self_modulate` glow |
+| sweep | route complete, in water order from the source end (`Rules.route_order()`) | 260 per tile, stagger 35 | sine / back out | scale 1.08, `self_modulate` glow |
 | celebrate | route complete | ≤ 1100 (22 pieces) | cubic out | position, rotation, alpha |
 
 Signature moment: the tile squash on each tap (copper, `pop`), and on completion one wave across
@@ -239,7 +240,9 @@ The checklist target (L7) is about 600 minutes, so the runway overshoots it by a
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/main.gd` `_hint()`): a two-press hint. The first press names the next pipe on the reference route from the source that does not yet match its solution, and pulses that tile; the status line says which way it must face. The second press on the same board turns that pipe into place through `_turn()`, so Undo removes it. Pipes are never marks, so there is no "mistake" hint. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open, and `_turn()` restores the journey's unlocked count after every daily move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every refresh. A solve calls `Daily.record_solve`; the streak forgives one missed day. Daily progress is kept in memory only: a daily board that is quit before it is solved starts again next time.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)` from `_on_solved()`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
-- **Known gap (G4):** Undo after the move that solves a journey board restores the pipes, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` never picks a tap that would finish the board, so its 1,000 taps do not reach this case. Not changed here.
+- **Undo (G4):** each undo step stores the pipes, the journey's unlocked count and the turn count. Undoing the finishing turn re-locks the next board and disables Next; badges and the best already recorded stay. `tests/test_undo_fuzz.gd` lets random taps finish the board and has a dedicated solve-then-undo case.
+- **First-board coach** (`scripts/coach.gd`, saved in `user://coach.json`): one strip above the board, "Step N of 3": (1) "Tap a pipe to turn it." until the first turn; (2) "Green pipes carry water from the end piece. Join them all into one route." until a turn adds connected tiles, or three turns; (3) "Stuck? Hint shows where to look." until Hint or a solve. Solving at step 1 ends it. Once done it never shows again.
+- **Turns and best** (`scripts/records.gd`, `user://pipe_records.json`): every press counts as a turn, hint turns included; Restart and loading a board reset the count, Undo puts it back. On solve the status adds "Solved in N turns. The neatest route takes P." (or "…, the neatest route." when N equals P). P is the exact minimum presses from the start orientations. The best per board is kept under the same key as hints (journey index, or the daily key) and shown as "Your best here: N turns." No score, stars or timer.
 
 ## Events
 
