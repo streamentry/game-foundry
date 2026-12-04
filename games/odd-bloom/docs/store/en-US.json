@@ -11,7 +11,8 @@
     "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 25 flowers across 200 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
     "keywords": "flower,pattern,visual,logic,spot difference,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/odd-bloom/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "When you find the flower, the game now says what was different and shows it beside one of the others. Three short tips guide your first board. A herbarium presses one flower for each chapter you finish. Screen readers now describe each flower's petals, rings, leaves and centre."
   },
   "google_play": {
     "title": "Odd Bloom",

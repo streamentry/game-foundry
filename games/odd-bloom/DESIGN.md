@@ -94,10 +94,14 @@ System font (no bundled fonts; two-family limit respected).
 - **Selected (pressed):** tile dips to 92 % scale and returns (press).
 - **Related / peer:** not used (no peer highlighting; it would reveal the answer).
 - **Conflict (wrong pick):** tile gets a cross in `error`, index digit turns `error`, the
-  tile stays disabled, and the status says "That one matches the others. Look again."
+  tile stays disabled, and the status says "Flower n matches the others. Look again."
 - **Completed group:** not applicable (no row or region rule).
 - **Solved:** the odd tile gets a `success` ring and check mark; the other tiles sweep once
-  with `petal_pale`; status says "Found. Choose Next blooms, or replay this pattern."
+  with `petal_pale`; status says "Found. Choose Next blooms, or replay this pattern." followed by
+  the difference in words (`scripts/describe.gd`), e.g. "Flower 4 has two rings; the others have
+  one ring." A compare panel (`scripts/compare_panel.gd`) under the grid shows the odd flower at
+  96 px beside one of the others, captioned "The odd one" / "The others". It fades in over 0.22 s
+  (`modulate` only, instant under Reduce motion) and hides on Next, Previous and Retry.
 
 ## 7. Motion system
 
@@ -134,7 +138,10 @@ starts, and input is never blocked by a tween.
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:**
-  - every tile is a `Button` ≥ 76 px with a `accessibility_name` ("Flower card n of N");
+  - every tile is a `Button` ≥ 60 px with an `accessibility_name` ("Flower card n of N") and an
+    `accessibility_description` that reads its structure in words, e.g. "6 round petals, two
+    rings, 1 leaf, a dot centre" (`Describe.card_words`), so a screen-reader player can compare
+    flowers by listening (untested on a physical device);
   - focus ring visible on every control; keyboard and gamepad can reach all controls;
   - no timer, no fast gestures, no color-only signals;
   - text remains readable at 414 × 896 with the system text size; the column scrolls;
@@ -231,6 +238,24 @@ Largest gap between introductions: 12 (boards 43 to 55). Last introduction: boar
 - **Likely hardest reads** (by the proxy): a one-step petal count on 20 or 25 flowers. Difficulty per board is a proxy (flower count and gap), not a measurement.
 - **Names:** 200 titles built from 20 adjectives and 10 nouns, all distinct and 16 characters at most (`test_levels.gd`).
 - **Duplicates:** none. A round's key is its multiset of flower patterns plus the odd flower's pattern (`test_level_symmetry.gd`, 200 of 200 distinct). The generator also rejects duplicates before writing.
+
+## First board coach
+
+Journey board 1 only, for players who have not unlocked board 3. A row above the grid shows
+three tips that advance on real actions (`scripts/coach.gd`): "Tip 1 of 3" on open, "Tip 2 of 3"
+after any tap, "Tip 3 of 3" after the find, gone after Next blooms. "Got it" (44 pt) hides it for
+good. The step is saved in `user://odd_bloom_coach.json`; a missing or invalid file starts at tip 1.
+Today's board and Practice never show or advance it.
+
+## Herbarium
+
+Under the badge line: "Herbarium: k of 20 pages pressed." and a drawn strip of 20 pages, two rows
+of ten (`scripts/herbarium_strip.gd`, 292 × 52 px, not interactive). A page is pressed when all
+ten journey boards of its chapter are solved (read-only from the badges file,
+`scripts/herbarium.gd`). A pressed page is a small bloom in the chapter's own motif (petal count
+and shape from its first board); an empty page is a dotted ring, so the two differ by shape, not
+colour. Finishing a chapter adds "A page is pressed in your herbarium." to the solve message.
+Hidden on Today's board and in Practice.
 
 ## Practice (endless)
 
