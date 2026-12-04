@@ -11,6 +11,8 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Table = preload("res://scripts/table.gd")
 const Sheets = preload("res://scripts/sheets.gd")
+const Rec = preload("res://scripts/records.gd")
+const Count = preload("res://scripts/count.gd")
 
 const NAVY := Color("#18203A")
 const BAIZE := Color("#1F5A47")
@@ -51,6 +53,8 @@ var finished := false
 var melds_pending := false
 var wins := 0
 var deals := 0
+var best: Dictionary = {"best_meld": 0, "best_deal": 0}
+var best_news := ""
 
 # ── progress, settings and presentation ─────────────────────────────────────
 var coach_step := 0
@@ -70,6 +74,7 @@ var coach_card: PanelContainer
 var coach_label: Label
 var coach_ok: Button
 var action_btn: Button
+var suggest_btn: Button
 var fx_layer: Control
 var sheet_layer: Control
 
@@ -105,6 +110,7 @@ func _load() -> bool:
 	var s := read_data()
 	wins = _int(s.get("wins"), 0, 0, 1000000)
 	deals = _int(s.get("deals"), 0, 0, 1000000)
+	best = Rec.from_save(s)
 	wins = mini(wins, deals)
 	dealer = _int(s.get("dealer"), deals % 2, 0, 1)
 	reduced_motion = s.get("reduced_motion", false) == true
@@ -169,7 +175,8 @@ func persist() -> void:
 		"turned": turned, "lead": lead, "leader": leader, "melds": melds, "meld_lines": meld_lines,
 		"tricks": tricks, "totals": totals, "tricks_played": tricks_played, "finished": finished,
 		"melds_pending": melds_pending, "note": note, "coach": coach_step,
-		"reduced_motion": reduced_motion, "four_color": four_color})
+		"reduced_motion": reduced_motion, "four_color": four_color,
+		"best_meld": best["best_meld"], "best_deal": best["best_deal"]})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -340,6 +347,8 @@ func _build_coach() -> void:
 func _build_actions() -> void:
 	action_btn = Sheets.key_button(page, "Melds this deal", _on_action, true, F["bold"], motion)
 	action_btn.custom_minimum_size = Vector2(0, 56)
+	suggest_btn = Sheets.key_button(page, "Suggest", suggest_card, false, F["bold"], motion)
+	suggest_btn.custom_minimum_size = Vector2(0, 48)
 
 
 func _layout() -> void:
@@ -349,6 +358,7 @@ func _layout() -> void:
 # ── flow ────────────────────────────────────────────────────────────────────
 func deal() -> void:
 	deal_token += 1
+	best_news = ""
 	stock = R.deck()
 	stock.shuffle()
 	hands = [[], []]
@@ -430,6 +440,7 @@ func human(c: int) -> void:
 		start_trick()
 	persist()
 	render()
+	table.float_points(pts, winner, fx_layer, reduced_motion)
 
 
 func score_melds() -> void:
@@ -483,6 +494,27 @@ func _advance_coach() -> void:
 	render()
 
 
+## Shows a calm hint for the next card. It changes only the note; the deal is untouched.
+func suggest_card() -> void:
+	if finished:
+		return
+	if melds_pending:
+		note = "Score your melds first, then ask for a suggestion."
+		render()
+		return
+	var s: Dictionary = R.suggest(hands[0], lead, trump, stock.is_empty())
+	if int(s["card"]) < 0:
+		return
+	note = R.suggest_text(s["why"], card_words(int(s["card"])))
+	render()
+	persist()
+	if not reduced_motion:
+		for i in table.hand_cards.size():
+			if table.hand_cards[i] == s["card"]:
+				motion.sweep([table.hand_faces[i]], Color(1.0, 0.9, 0.55))
+				break
+
+
 func _on_action() -> void:
 	if melds_pending:
 		score_melds()
@@ -501,6 +533,9 @@ func _finish_deal() -> void:
 	var won: bool = totals[0] > totals[1]
 	if won:
 		wins += 1
+	var rec: Dictionary = Rec.update(best, melds[0], totals[0])
+	best = {"best_meld": rec["best_meld"], "best_deal": rec["best_deal"]}
+	best_news = Rec.news(rec)
 	lead = -1
 	note = "Deal over. You %d, the Host %d." % [totals[0], totals[1]]
 	if won:
@@ -523,6 +558,10 @@ func _show_summary() -> void:
 		"Parlor Host: meld %d + tricks %d = %d" % [melds[1], tricks[1], totals[1]],
 		"Deals won %d of %d" % [wins, deals],
 	]
+	if Rec.line(best) != "":
+		lines.append(Rec.line(best))
+	if best_news != "":
+		lines.append(best_news)
 	sheets.summary(stamp, color, "Deal %d" % deals, lines)
 
 
@@ -578,8 +617,19 @@ func render() -> void:
 	var meld_set: Array = Table.meld_members(hands[0], trump) if melds_pending else []
 	table.set_hand(shown, legal, playable, meld_set)
 	table.set_melds(meld_lines[0], melds[0], melds_pending)
+	table.set_count(still_out())
 	_render_narration()
 	_render_action()
+
+
+## "Still out" counts once the stock is empty, from cards the player has seen.
+func still_out() -> String:
+	if finished or melds_pending or not stock.is_empty():
+		return ""
+	var seen: Array = [turned]
+	if lead >= 0:
+		seen.append(lead)
+	return Count.line(Count.unseen(hands[0], Count.played(stock, hands, lead), trump, seen))
 
 
 func _trick_status() -> String:
@@ -608,6 +658,7 @@ func _render_narration() -> void:
 
 
 func _render_action() -> void:
+	suggest_btn.visible = not finished and not melds_pending
 	if melds_pending:
 		action_btn.text = ("Score melds · %d" % melds[0]) if melds[0] > 0 else "Start play"
 	elif finished:
@@ -657,6 +708,10 @@ func qa_mode(mode: String) -> void:
 				qa_play_moves(TRICKS)
 				if totals[0] > totals[1]:
 					break
+		"late":
+			qa_reset(7)
+			qa_play_moves(13)
+			suggest_card()
 		"menu":
 			qa_reset(7)
 			qa_play_moves(2)
