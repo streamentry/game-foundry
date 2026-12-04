@@ -29,8 +29,8 @@ Nonogram Canvas,iOS,Apple ID 6840299854,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVA
 Nonogram Canvas,Android,package com.streamentry.nonogramcanvas,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Number Pyramid: Sum Stack,iOS,Apple ID 6840300200,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"1.0.2 (9) uploaded 2026-12-04; submit it after 1.0.0 is approved",2026-12-04
 Number Pyramid: Sum Stack,Android,package com.streamentry.numberpyramid,1.0.2,9,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-04
-Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Numberlink Paths,Android,package com.streamentry.numberlinkpaths,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2) uploaded 2026-12-04, not submitted; submit as next version after 1.0.0 approval",2026-12-04
+Numberlink Paths,Android,package com.streamentry.numberlinkpaths,1.0.2,9,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-04
 Nurikabe Bay,iOS,Apple ID 6840300266,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Nurikabe Bay,Android,package com.streamentry.nurikabebay,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Odd Bloom,iOS,Apple ID 6840300322,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
