@@ -71,6 +71,9 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 ## 5. Components
 
 - **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
+- **Clue marks:** a clue with exactly its count of drawn sides drops to `ink_muted` and gets a 2 px `ink_muted` ring (radius 0.36 of the square); a clue with too many sides keeps `ink` and gets a 3 px `error` bar under the digit. Open, finished and over-full clues therefore differ by shape, not colour only (`scripts/clue_marks.gd`).
+- **Lantern glow:** when the loop is complete, the squares inside it (ray parity, `scripts/lantern_fill.gd`) get a `#FDD241` wash at 16 % alpha under the digits.
+- **First-loop coach:** on journey board 1 of a fresh install, a gold kicker ("FIRST LOOP · n OF 3") and a cream line sit above the board. Steps advance on real actions: select a square, draw a side, close the loop. Finishing saves `user://coach.json` and the coach never returns. Players who already unlocked board 2 never see it. It is hidden on today's board.
 - **Drawn edge:** unused = 2 px `guide`; used = 7 px `accent` with round caps. Vertices are 3.5 px `dots` (`#C9B3DE`).
 - **Primary buttons (Top, Right, Bottom, Left, Next loop):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
 - **Secondary buttons (Undo, Restart, Previous, Copy):** normal = `surface_alt`; hover = `#5C3078`; pressed = `surface`; focus and disabled as primary.
@@ -85,8 +88,8 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 | Selected | Cursor on cell; press dip on tap | Heading shows `selected square r·c` |
 | Related / peer | None (no peer highlighting in this game) | — |
 | Conflict | Board shakes once; edge stays as drawn | "A square has more sides than its clue allows." / "The line branches…" |
-| Completed group | Not used (no per-clue sweep) | — |
-| Solved | Sparks from centre, loop stays gold | "One closed loop, every visible clue satisfied." |
+| Completed group | Finished clue: muted digit with a ring; over-full clue: error bar under the digit | Status line names the conflict |
+| Solved | Sparks from centre, loop stays gold, squares inside the loop glow | "One closed loop, every visible clue satisfied." |
 
 ## 7. Motion system
 
@@ -100,6 +103,7 @@ Shared timings from `scripts/motion.gd` (unchanged). Motion targets the cursor (
 | stagger_in | Launch: board then Top/Right/Bottom/Left | 16 ms step, 220 | Back/Cubic, out | scale 0.86 → 1, position y 10 → 0, alpha |
 | stagger_in | Restart | 220 | Back, out | board scale and alpha |
 | slide_swap | Next (+1) or Previous (−1) | 280 | Cubic, out | board x ±48 → 0, alpha |
+| glow | Solved on the same board | 400 after a 150 delay | linear | board `glow_alpha` 0 → 1 (fade only, never a flash); instant on a board change or with reduced motion |
 | celebrate | Solved (once per solve) | ≤ 1100 | Cubic, out | 22 soft pieces from the board centre, alpha fade at mid-life, freed after |
 
 Signature moment: the solve sparks, which are the only large motion in the game.
@@ -213,6 +217,7 @@ Ideas are tags computed from the board's size and visible clues (`ideas_in` in `
 - **Ideas are clue features, not required solving techniques.** A full technique solver was not built for this round, so the ideas do not prove that a board needs them. Tests check the schedule, not solving technique.
 - **Breathers (L6):** boards **9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99** (one window each: 8–10, 17–19, …, 98–100). Scores (search nodes): 39, 51, 76, 96, 75, 174, 179, 109, 160, 416, 4051. Each is below the mean of up to four earlier boards in its own band and below the next board. Board 1 (score 28) is the easiest board overall; no later board is lower.
 - **Difficulty** is solver effort: the number of nodes of the uniqueness search (`difficulty()` in `tools/levelgen/loop-lantern.py`, the same DFS as `tests/test_breathers.gd`).
+- **Deduction trace (G3):** `scripts/deduce.gd` applies six local rules (finished clue, needed clue, full corner, extend a corner, dead corner, no early loop) and, when they stall, a single-step contradiction probe (try a side on and off; keep the side whose other value breaks a rule after propagation). `tests/test_deduction.gd` checks that every decision agrees with the reference on all 100 boards. Fully solved by these rules: **77 of 100** (3 × 3 38/40, 4 × 4 22/30, 5 × 5 10/12, 6 × 6 5/12, 7 × 7 2/6). Board 1 is solved in 24 steps. The other 23 boards still have a unique solution but need deeper reasoning than this trace; the probe is a trial step, not a named human technique.
 - **Breathers are a proxy.** Solver effort is not measured play time; confirm with median solve times from real play before relying on the sawtooth.
 - **Milestones (P4):** badges at 10, 25, 50 and all 100 boards (see the badges section).
 - **Names:** 100 names, all distinct, the longest 14 characters and at most two words (for example "Copper Window", "Great Circuit").
@@ -233,6 +238,7 @@ New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [-
 
 ## Hints, daily board and badges
 
+- **Undo and Restart (G4):** Restart puts the cleared drawing on the undo history, so Undo brings it back. Restart on a blank board adds no step. Undoing back to a solved drawing does not record a second solve.
 - **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.
 - **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 100)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
 - **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 100)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(100)` and `Milestones.next_text(100)` with "  •  ".
