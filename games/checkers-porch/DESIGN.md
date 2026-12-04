@@ -25,7 +25,7 @@ Alpha-beta negamax with iterative deepening. Evaluation: man 100, king 160, +3 p
 Opens on the board, Dark to move, coach: (1) "Tap one of your dark pieces — the ones that can move are ringed." (2) "Tap a dotted square to move there." (3) "If you can jump, you must. The board shows which pieces can." Advances on those real actions. First game vs June.
 
 ## Core loop & pacing
-Tap piece → legal pieces ringed, destinations dotted → tap destination (multi-jumps continue on the next tap; a single legal move auto-continues). Opponent replies after a short pause (0.5 s; 0 in headless). **Undo** takes back your move and the reply. **Hint** shows Rosa's best move as a soft arrow. Tapping a non-capturing piece while a jump is required shows: "A jump is available — you must take it." and pulses the pieces that can jump.
+Tap piece → legal pieces ringed, destinations dotted → tap destination (multi-jumps continue on the next tap; a single legal move auto-continues). Opponent replies after a short pause (0.5 s; 0 in headless). **Undo** takes back your move and the reply. **Hint** shows Rosa's best move as a soft arrow and says why in one plain sentence (`scripts/hint_reason.gd`: it takes pieces, crowns a king, moves out of danger, cannot be jumped there, or is simply the strongest move Rosa sees). Tapping a non-capturing piece while a jump is required shows: "A jump is available — you must take it." and pulses the pieces that can jump.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -39,7 +39,7 @@ Tap piece → legal pieces ringed, destinations dotted → tap destination (mult
 | `INK` | `#1E1B18` | dark pieces, text on light surfaces | 13.9:1 on BOARD_LIGHT |
 | `BRASS` | `#E8B84A` | primary keys, selection ring, crowns | INK on BRASS 9.3:1 |
 | `LANTERN` | `#F2C36B` | highlight text on HAINT | 5.7:1 |
-Pieces: drawn discs with a 2 px inner ring and soft drop shadow; kings carry a drawn brass crown glyph **and** a double ring (never colour alone). Selected piece: lifted + brass ring. Movable pieces: thin dashed ring. Destinations: a dot. Last move: faint path line.
+Pieces: drawn discs with a 2 px inner ring and soft drop shadow; kings carry a drawn brass crown glyph **and** a double ring (never colour alone). Selected piece: lifted + brass ring. Movable pieces: thin dashed ring. Destinations: a dot. Last move: faint path line. Taken here: after the neighbour captures, a faint dashed ring with a small × stays on each square where your piece was taken until your next tap.
 
 **Type:** Alegreya (display: title, results, 700) + Nunito (UI: buttons, labels, 600/500). Pin weights with `Look.font`.
 
@@ -53,18 +53,34 @@ Wooden clicks (place/tap), soft chime on crown/win, low error tone. No music loo
 
 ## Accessibility
 Each square is a Button with `accessibility_name` like "Row 3, column 4, your king" / "empty, you can move here". Text equivalents for every state. Undo always available on your turn. No timer.
+- **Show pieces at risk** (Menu switch, off by default): your pieces the neighbour could jump next turn get a drawn notch on the rim (a shape, so not colour alone) and ", at risk" in the accessibility name.
 
 ## Copy voice
 Neighbourly and brief: "Walt took two." "Your king is free." Never "YOU LOSE".
+
+## Porch ledger
+Seven quiet milestones, worked out from the saved records (`scripts/ledger.gd`, nothing extra saved except the most kings crowned in one won game, `best_kings`): First win, Beat June, Beat Walt, Beat Rosa, Three kings in one game, Ten wins, Twenty-five wins. A milestone earned during a game is named once on the result card ("New on the ledger: …"). The Menu lists all seven as "Done:" or "Not yet:" (the bundled fonts lack ✓ and ○, so words carry the state, not symbols or colour alone). Nothing expires and no streaks are kept. Next-neighbour key: after a win against June or Walt, the result card's primary button is "Play Walt next" or "Play Rosa next" and starts that neighbour's game at once; "Play again" becomes secondary. Any other result keeps the original card.
 
 ## Records
 Per neighbour: wins, losses, draws; fewest moves to win. Saved.
 
 ## QA modes
-`mid` (after 6 plies of a seeded game), `win` (staged won position with summary card), `menu`, `crown` (a man just crowned), `jump` (a position where a jump is required, after a refused tap).
+`mid` (after 6 plies of a seeded game), `win` (staged won position with summary card), `menu`, `crown` (a man just crowned), `jump` (a position where a jump is required, after a refused tap), `risk` (the neighbour has just taken a piece, with Show pieces at risk on).
 
 ## Icon
 Haint-blue field, a quarter of the board at an angle (barn red / cream squares), one ivory king with a brass crown resting on it.
+
+## Key events (E2)
+- `first_launch`: the game opens with no saved game.
+- `game_start`: a game begins; carries the neighbour (June, Walt or Rosa).
+- `player_move`: you complete a move (captures and crowns counted).
+- `hint_shown`: Hint shows a suggested move.
+- `undo`: Undo takes back your move and the reply.
+- `game_end`: a game ends as `win`, `loss` or `draw`, with the move count.
+- `neighbour_changed`: you pick a different neighbour for the next game.
+- `setting_changed`: Reduce motion or Jumps are required is changed.
+
+These names define what a future privacy-respecting measurement would count. The app collects and sends nothing; store-provided analytics are the only source.
 
 ## Not doing
 No online play, ads, coins, timers, streaks, leaderboards. Never use the names of other checkers apps.

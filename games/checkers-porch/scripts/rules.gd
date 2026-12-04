@@ -222,6 +222,18 @@ static func jumper_squares(moves: Array) -> Array:
 	return out
 
 
+## Sorted unique indices of `side`'s pieces that the other side could jump next turn.
+## Never mutates `board`.
+static func at_risk(board: Array, side: int) -> Array:
+	var out: Array = []
+	for m in captures(board, -side):
+		for j in m["captures"]:
+			if not out.has(j):
+				out.append(j)
+	out.sort()
+	return out
+
+
 static func count(board: Array, side: int) -> int:
 	var n := 0
 	for v in board:
