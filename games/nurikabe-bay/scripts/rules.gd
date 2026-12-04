@@ -176,6 +176,40 @@ static func status_code(level: Dictionary, entries: Array) -> String:
             return "too_big"
     return "open"
 
+## Cells of the conflict that status_code reports, sorted. Checks run in the same
+## order: the first all-sea 2x2 block (row-major), else the first land group, in
+## cell-id order, that holds more than one clue or is bigger than its clue number.
+## Returns [] when the status is "solved" or "open".
+static func conflict_cells(level: Dictionary, entries: Array) -> Array:
+    var code: String = status_code(level, entries)
+    if code == "solved" or code == "open":
+        return []
+    var side: int = side_of(entries.size())
+    if code == "block":
+        for row in range(side - 1):
+            for col in range(side - 1):
+                var i: int = row * side + col
+                if int(entries[i]) == 1 and int(entries[i + 1]) == 1 and \
+                        int(entries[i + side]) == 1 and int(entries[i + side + 1]) == 1:
+                    return [i, i + 1, i + side, i + side + 1]
+        return []
+    var known: Dictionary = clues_by_cell(level)
+    var seen: Dictionary = {}
+    for id in range(entries.size()):
+        if int(entries[id]) != 2 or seen.has(id):
+            continue
+        var land: Array = _component(entries, id, 2, seen)
+        var clues_here: int = 0
+        var size_limit: int = entries.size()
+        for cell in land:
+            if known.has(cell):
+                clues_here += 1
+                size_limit = int(known[cell])
+        if clues_here > 1 or land.size() > size_limit:
+            land.sort()
+            return land
+    return []
+
 ## Exact solution counter: row-major backtracking with pruning. Each pruning
 ## rule only discards partial boards that can never be completed, so the count
 ## is exact up to `limit`. Every complete candidate is checked by complete().

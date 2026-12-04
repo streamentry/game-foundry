@@ -86,3 +86,13 @@ Evening Lagoon,Evening Lagoon
 Moonrise Cove,Moonrise Cove
 Winter Quay,Winter Quay
 Lighthouse Bend,Lighthouse Bend
+Squares cleared. Undo brings them back.,Squares cleared. Undo brings them back.
+", breaks a rule",", breaks a rule"
+"Look at row %d, column %d: marking it island would cut the sea in two, so it is sea.","Look at row %d, column %d: marking it island would cut the sea in two, so it is sea."
+%d of %d islands finished,%d of %d islands finished
+"fixed island %d, finished","fixed island %d, finished"
+Tip 1 of 3: Tap a blank square once. It turns to sea (≈).,Tip 1 of 3: Tap a blank square once. It turns to sea (≈).
+Tip 2 of 3: Tap a sea square again to make it land (◆). Each number grows an island that many squares big.,Tip 2 of 3: Tap a sea square again to make it land (◆). Each number grows an island that many squares big.
+Tip 3 of 3: Give every number its island and keep the sea joined up. Hint shows where to look.,Tip 3 of 3: Give every number its island and keep the sea joined up. Hint shows where to look.
+Got it,Got it
+Hides these tips for good.,Hides these tips for good.
