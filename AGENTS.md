@@ -150,7 +150,13 @@ If answers are weak, run the falsification test before expanding the implementat
 - Never add copied iconography, level packs, sounds, screenshots or trade dress.
 - No arbitrary third-party SDK copied from a gist; audit version, maintenance, licenses, privacy and mobile platform support.
 - Keep independent Godot projects per game. Share tested code via explicitly versioned add-ons or vendoring; never fragile `../` resource paths.
-- Keep app IDs, certificates, Apple/Google credentials and API tokens out of git. Do not submit or release a game without explicit user authorization for that release. When the user explicitly requests automatic release after store approval, configure that store option while preserving all build, review, privacy and legal gates. Never automate spending or an account owner's legal attestation.
+- Keep app IDs, certificates, Apple/Google credentials and API tokens out of git. Never automate spending or an account owner's legal attestation.
+- **Standing release authorization (founder, 2026-12-04).** Agents may autonomously build, upload, submit and release **free** updates and first versions of Godot catalog games to the App Store and Google Play, without asking per release, when every gate below passes. `games/evergrove/` (Mosselora) is excluded and still needs explicit approval per release.
+  - **Updates use the store APIs:** App Store Connect API (`altool`/Transporter upload, then attach the processed build and submit) and the Google Play Developer API (`edits.bundles.upload`, set the track, commit). Bump version name and build number/version code first; never reuse one.
+  - **Missing store record:** create the app record in App Store Connect and Play Console with the browser, using the game's existing `docs/store/` copy, bundle/package ID from `export_presets.cfg`, free pricing and automatic or standard publishing.
+  - **Gates that still block:** all headless tests and the CI checks green on the commit being shipped; a signed build from that exact commit; screenshots from the real build; truthful privacy/data-safety answers matching the binary (no ads, tracking, accounts or data collection unless the build really has them); Apple 4.3 distinctness; and the weekly new-app limit on Play. If a gate fails, stop that game and report why.
+  - **Still the owner's:** passwords, 2FA codes, CAPTCHAs, paid features, spending, accepting new agreements, and legal attestations (trader status, content-rights and export-compliance certifications that require the owner). Reuse answers the owner already recorded (for example in memory or `gates.json`); if a new attestation is needed, stop and ask.
+  - Record each store state separately (uploaded, submitted, approved, live) in `store/release-status.csv` and the run log. Never call an upload or submission a release.
 - Never fabricate API metrics, keyword volumes, reviews, retention, LTV or competitor weaknesses.
 - Never present broad market metrics as proof of demand or usability among adults aged 40+.
 - The proposed first-launch target of 1,000 non-branded organic installs within 60 days is an experiment goal, not an industry benchmark or forecast. Define a numeric Day-7 retention threshold before launch; do not call retention “meaningful” without a predeclared measure.
@@ -162,7 +168,7 @@ If answers are weak, run the falsification test before expanding the implementat
 - **Producer:** Write a one-page game hypothesis for adults 40+ with differentiation, monetization and stop criteria.
 - **Builder:** Deliver a complete game loop, original visuals and accessible input, with pure rules.
 - **Reviewer:** Try to falsify uniqueness, correctness, mobile usability for the intended 40+ audience, security and policy compliance.
-- **Publisher:** Validate exports, metadata, receipts/consent where used and rollback plan. Requires explicit user authorization to submit; account-owner declarations remain for the account owner to confirm.
+- **Publisher:** Validate exports, metadata, receipts/consent where used and rollback plan. Submits and releases autonomously under the standing release authorization in Engineering invariants (Mosselora excluded); account-owner declarations remain for the account owner to confirm.
 
 ## Done means
 
