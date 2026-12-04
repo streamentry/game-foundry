@@ -50,7 +50,7 @@ func _gui_input(event: InputEvent) -> void:
 		for s in range(21):
 			var line := line_for(s)
 			var point := Geometry2D.get_closest_point_to_segment(event.position,line[0],line[1])
-			var d := event.position.distance_to(point)
+			var d: float = event.position.distance_to(point)
 			if d<distance:
 				distance=d
 				best=s
