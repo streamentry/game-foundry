@@ -48,6 +48,7 @@ func _run() -> void:
 	_check_round_trip()
 	_check_corruption()
 	_check_wrong_types()
+	_check_high_contrast()
 	_check_run_validation()
 	_check_v1_migration()
 	_check_unlock_on_clear()
@@ -116,6 +117,23 @@ func _check_wrong_types() -> void:
 	var odd: Dictionary = Progress.fresh()
 	odd["unexpected"] = "kept out"
 	expect(not Progress.validated(odd).has("unexpected"), "unknown keys are dropped")
+
+
+## Stronger contrast: off by default, saved as true, wrong types fall back, and a save from before the setting existed loads as off.
+func _check_high_contrast() -> void:
+	expect(bool(Progress.fresh()["settings"]["high_contrast"]) == false, "fresh data starts with stronger contrast off")
+	var on: Dictionary = Progress.fresh()
+	on["settings"]["high_contrast"] = true
+	expect(Progress.save(on), "stronger contrast saves")
+	expect(bool(Progress.load_saved()["settings"]["high_contrast"]) == true, "stronger contrast on survives a reload")
+	expect(Progress.validated(_with_setting("high_contrast", "yes"))["settings"]["high_contrast"] == false,
+		"non-boolean stronger contrast falls back to off")
+	var old: Dictionary = Progress.fresh()
+	old["settings"].erase("high_contrast")
+	_write_raw(Progress.FILE_PATH, JSON.stringify(old))
+	expect(bool(Progress.load_saved()["settings"]["high_contrast"]) == false,
+		"a version 2 save without the setting loads with stronger contrast off")
+	_cleanup()
 
 
 func _check_run_validation() -> void:

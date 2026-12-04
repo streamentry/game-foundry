@@ -7,10 +7,10 @@ A recognition game inspired by mental noting in vipassana practice: a passing th
 ## How to play
 
 - Thoughts drift inward. Press the name button at the bottom (Wanting, Planning, Anger, Worry, Remembering) while the matching thought is inside the ring.
-- Hold a gold thought until the ring around it fills to grab it. Strike a red thought by swiping across it, or tap it to select it and press Push away (the same result).
+- Hold a gold thought until the ring around it fills to grab it, or tap it and press Hold on. Strike a red thought by swiping across it, or tap it to select it and press Push away (the same result).
 - Remembering thoughts can only be named.
 - Thoughts that reach the centre add to the clutter count. Five ends the session. A session clears only when every thought has left and none reached the centre.
-- Sixty sessions open in order as each is cleared. Start again replays the same session. Settings: Pace (Slow is the default and gentler), text size 100/125/150%, reduce motion.
+- Sixty sessions in six named chapters open in order as each is cleared; a finished chapter sets a stone on the courtyard rim. Start again replays the same session. Settings: Pace (Slow is the default and gentler), text size 100/125/150%, reduce motion, stronger contrast.
 - Progress and the session in play are saved on this device only.
 
 ## Content and difficulty
@@ -50,6 +50,7 @@ Test scripts: `test_rules.gd` (pure rules, twist on 10 seeds), `test_levels.gd` 
 - Real devices: no iPhone, Android or notched-device check. Godot 4.7.2 iOS simulator library is x86_64-only in this environment.
 - Screen readers (VoiceOver, TalkBack): names are set in code; no pass run.
 - Sound and haptics: none in this build.
+- The clear ripples, rim stones and Stronger contrast look were reviewed in desktop captures only (414x896, 375x667), not on a device.
 - Pace values, burst sizes and the clutter limit are first guesses tuned by scripted players only.
 
 ## Files

@@ -7,6 +7,7 @@ const Rules = preload("res://scripts/note_rules.gd")
 const Sessions = preload("res://scripts/sessions.gd")
 const Catalog = preload("res://scripts/note_catalog.gd")
 const Policies = preload("res://tests/policies.gd")
+const Copy = preload("res://scripts/copy.gd")
 
 const BUCKET: int = 10
 
@@ -27,6 +28,7 @@ func _initialize() -> void:
     _check_twist_every_session_on_slow()
     _report_normal()
     _check_ramp()
+    _check_names_and_chapters()
     print("Note & Dissolve levels: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)
 
@@ -121,3 +123,28 @@ func _check_ramp() -> void:
     var last: Dictionary = rows[rows.size() - 1]
     expect(float(last["clear"]) < float(first["clear"]), "the ramp lowers the clear rate from first to last bucket")
     expect(float(last["clutter"]) > float(first["clutter"]), "the ramp raises average clutter from first to last bucket")
+
+
+## Session names and chapters: display text and grouping only.
+func _check_names_and_chapters() -> void:
+    expect(Sessions.NAMES.size() == 60, "there are 60 session names")
+    var seen: Dictionary = {}
+    for name in Sessions.NAMES:
+        var text: String = String(name)
+        expect(not seen.has(text), "session name '%s' is unique" % text)
+        seen[text] = true
+        expect(text.length() > 0 and text.length() <= 18, "session name '%s' is 1 to 18 characters" % text)
+        for word in Copy.HIDDEN_RULE_WORDS:
+            expect(text.to_lower().find(String(word).to_lower()) < 0,
+                "session name '%s' does not hint at a hidden rule ('%s')" % [text, word])
+    expect(Sessions.CHAPTERS.size() * Sessions.CHAPTER_SIZE == Sessions.COUNT, "chapters cover every session")
+    expect(Sessions.chapter_of(0) == 0, "session 1 is in chapter 0")
+    expect(Sessions.chapter_of(9) == 0, "session 10 is in chapter 0")
+    expect(Sessions.chapter_of(10) == 1, "session 11 is in chapter 1")
+    expect(Sessions.chapter_of(59) == 5, "session 60 is in chapter 5")
+    expect(Sessions.chapters_complete(9) == 0, "nine clears complete no chapter")
+    expect(Sessions.chapters_complete(10) == 1, "ten clears complete one chapter")
+    expect(Sessions.chapters_complete(60) == 6, "all sixty clears complete six chapters")
+    expect(Sessions.cleared_in_chapter(1, 15) == 5, "fifteen clears leave five cleared in chapter 1")
+    expect(Sessions.cleared_in_chapter(0, 60) == 10, "a chapter never counts past its ten sessions")
+    expect(Sessions.cleared_in_chapter(2, 5) == 0, "no clears in a chapter not yet reached")
