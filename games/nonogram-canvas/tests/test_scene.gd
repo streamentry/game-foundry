@@ -23,6 +23,8 @@ func _watchdog()->void:
 func _run()->void:
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
+    if FileAccess.file_exists("user://settings.json"):  # tap mode starts as Cycle
+        DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings.json"))
     var packed:PackedScene=load("res://scenes/main.tscn")
     expect(packed!=null,"project scene loads")
     if packed==null:
