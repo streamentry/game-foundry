@@ -82,3 +82,7 @@ Bell Hill,Bell Hill
 Starlit Meadow,Starlit Meadow
 First Light,First Light
 %d line segment  •  selected square r%dc%d,%d line segment  •  selected square r%dc%d
+Tap any square on the board.,Tap any square on the board.
+"Now tap Top, Right, Bottom or Left to draw that side.","Now tap Top, Right, Bottom or Left to draw that side."
+Close one loop. Each number counts its drawn sides.,Close one loop. Each number counts its drawn sides.
+FIRST LOOP  ·  %d OF 3,FIRST LOOP  ·  %d OF 3

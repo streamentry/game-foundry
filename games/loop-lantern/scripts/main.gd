@@ -13,6 +13,7 @@ const Daily = preload("res://scripts/daily.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const Milestones = preload("res://scripts/milestones.gd")
+const Coach = preload("res://scripts/coach.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Tokens (see DESIGN.md). Plum ground, gold accent, matching icon.png.
@@ -49,6 +50,10 @@ var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
 var badge_label: Label
+## First-loop coach above the board (hidden once done, on other boards, and daily).
+var coach_step: int = 3
+var coach_kicker: Label
+var coach_label: Label
 var daily_button: Button
 var daily_label: Label
 var motion := Motion.new()
@@ -59,6 +64,8 @@ func _ready() -> void:
     if linked >= 0:
         Progress.set_level(state, linked)
     _set_reduced_motion(_load_reduced_motion(), false)
+    # Players who already solved a board (an upgrade) never see the beginner coach.
+    coach_step = Coach.DONE if Coach.load_done() or int(state["unlocked"]) > 1 else 0
     _build_ui()
     _load_level()
     if DailyBoard.was_open(Daily.today()):
@@ -163,7 +170,13 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
+    coach_kicker = _label("", 16, ACCENT)
+    column.add_child(coach_kicker)
+    coach_label = _label("", 16, INK)
+    column.add_child(coach_label)
     board = LoopBoard.new()
+    if "reduced_motion" in board:
+        board.reduced_motion = motion.reduced_motion
     board.custom_minimum_size = Vector2(0, 345)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -228,6 +241,7 @@ func _load_level() -> void:
 func _select_cell(index: int) -> void:
     selected = clampi(index, 0, Rules.cell_count(level) - 1)
     _refresh()
+    _coach_event("select")
     motion.press(board.cursor)
 
 func _toggle(side: int) -> void:
@@ -255,6 +269,9 @@ func _set_entry(index: int, next: int) -> void:
         _on_solved()
     _save()
     _refresh()
+    _coach_event("draw")
+    if not was_solved and Rules.complete(level, state["entries"]):
+        _coach_event("solved")
     var now_solved: bool = Rules.complete(level, state["entries"])
     if now_solved and not was_solved:
         motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
@@ -286,8 +303,31 @@ func _hint() -> void:
 func _is_conflict() -> bool:
     return Rules.conflict(level, state["entries"])
 
+## Advances the first-loop coach on a real move; saves the done flag once finished.
+func _coach_event(event: String) -> void:
+    if coach_step >= Coach.DONE or _in_daily() or int(state["level"]) != 0:
+        return
+    var next_step: int = Coach.advance(coach_step, event)
+    if next_step != coach_step:
+        coach_step = next_step
+        if coach_step >= Coach.DONE:
+            Coach.save_done()
+        _refresh_coach()
+
+## Shows the current coach step only on the first journey board, outside daily play.
+func _refresh_coach() -> void:
+    if coach_label == null:
+        return
+    var show_coach: bool = coach_step < Coach.DONE and not _in_daily() and int(state["level"]) == 0
+    coach_kicker.visible = show_coach
+    coach_label.visible = show_coach
+    coach_kicker.text = Coach.kicker(coach_step) if show_coach else ""
+    coach_label.text = Coach.text(coach_step) if show_coach else ""
+
 func _set_reduced_motion(on: bool, save: bool = true) -> void:
     motion.reduced_motion = on
+    if board != null and "reduced_motion" in board:
+        board.reduced_motion = on
     if reduce_motion_toggle != null and reduce_motion_toggle.button_pressed != on:
         reduce_motion_toggle.set_pressed_no_signal(on)
     if save:
@@ -378,10 +418,16 @@ func _undo() -> void:
     _save()
     _refresh()
 
+## Restart clears the drawing, but it is one undoable step: the cleared drawing goes
+## onto history. A board that is already blank adds no step.
 func _restart() -> void:
-    history.clear()
     HintLog.reset_pending()
-    state["entries"] = Rules.blank(level)
+    var blank: Array = Rules.blank(level)
+    if state["entries"] != blank:
+        history.append(state["entries"].duplicate())
+        if history.size() > 64:
+            history.pop_front()
+        state["entries"] = blank
     _save()
     _refresh()
     motion.stagger_in([board])
@@ -430,6 +476,7 @@ func _refresh() -> void:
     undo_button.disabled = history.is_empty()
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    _refresh_coach()
 
 ## Badges earned and the next goal, joined on one line under the heading.
 func _refresh_badges() -> void:
