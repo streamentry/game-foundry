@@ -37,6 +37,9 @@ Numbers in conversation.,Numbers in conversation.
 Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.,Each row and column uses 1–4 once. A white dot between squares means consecutive numbers; a black dot means one number exactly doubles the other.
 Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.,Each dot sits between the two squares it links. Edges without a dot have no constraint in this beginner variant.
 Undo,Undo
+No other number in this row or column.,No other number in this row or column.
+"Already in this row or column: %s.","Already in this row or column: %s."
+Numbers cleared. Undo brings them back.,Numbers cleared. Undo brings them back.
 Erase,Erase
 Restart,Restart
 Hint,Hint

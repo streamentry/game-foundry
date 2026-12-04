@@ -85,6 +85,7 @@ No custom font is shipped, so weight is carried by size and colour, not by bold 
   controls area under the action row.
 - **Panels:** `surface` cards with radius 14 are not used; the layout stays on `bg`.
 - **Status banner:** single 15 px line under the board; text carries the meaning.
+- **Line caption (v0.3):** 16 px muted line above the keypad naming the digits already in the selected square's row or column ("Already in this row or column: 2, 4." or "No other number in this row or column."). Words only; it does not change keypad buttons and never blocks a tap.
 
 ## 6. States
 
@@ -94,6 +95,7 @@ No custom font is shipped, so weight is carried by size and colour, not by bold 
 - **Conflict:** the placed cell shakes; status line "Repeated number or broken W/B dot rule."
 - **Completed group:** a full valid row or column is "sealed" (gold wave, status says "sealed").
 - **Solved:** all groups sealed, grid celebration, status "Solved!".
+- **Restart (v0.3):** clears every editable number as one undoable step. When numbers were present, the status line reads "Numbers cleared. Undo brings them back." A Restart on an already-blank board adds no undo step and shows no message.
 
 ## 7. Motion system
 

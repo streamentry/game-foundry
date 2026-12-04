@@ -17,6 +17,21 @@ static func blank(level: Dictionary) -> Array:
         out[int(pair[0])] = int(pair[1])
     return out
 
+## Digits already placed in the same row or column as `index`, not counting `index` itself,
+## sorted ascending. Only a caption for the keypad; it never decides whether a move is legal.
+static func digits_in_line(size: int, entries: Array, index: int) -> Array:
+    var found: Dictionary = {}
+    var row: int = int(index / size)
+    var column: int = index % size
+    for other in range(size * size):
+        if other == index or int(entries[other]) == 0:
+            continue
+        if int(other / size) == row or other % size == column:
+            found[int(entries[other])] = true
+    var digits: Array = found.keys()
+    digits.sort()
+    return digits
+
 static func _neighbor(a: int, b: int) -> bool:
     return a >= 0 and b < 16 and a < b and (b == a + 4 or (b == a + 1 and int(a / 4) == int(b / 4)))
 
