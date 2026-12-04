@@ -2,7 +2,7 @@ extends SceneTree
 const R = preload("res://scripts/rules.gd")
 func _initialize() -> void:
 	var errors := 0
-	if R.BOARDS.size() != 24 or R.legal(3,0,6) or R.legal(24,3,5):
+	if R.BOARDS.size() != 60 or R.legal(3,0,6) or R.legal(24,3,5):
 		errors += 1
 	for mask: int in R.BOARDS:
 		for t: int in R.TARGETS:
