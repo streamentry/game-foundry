@@ -14,6 +14,9 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
+const ChapterProgress = preload("res://scripts/chapter_progress.gd")
+const ChapterStrip = preload("res://scripts/chapter_strip.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 ## Design tokens (games/one-path/DESIGN.md section 2).
@@ -37,6 +40,9 @@ var graph: Dictionary = {}
 var board
 var name_label: Label
 var chapter_label: Label
+var chapter_strip: Control
+## Solved journey keys (see chapter_progress.gd), re-read only on load and solve.
+var chapter_solved: Dictionary = {}
 var progress_label: Label
 var status_label: Label
 var next_button: Button
@@ -55,6 +61,10 @@ var motion := Motion.new()
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_line: String = ""
+## First-board coach tips (see coach.gd) and the widgets that show them.
+var coach_state: Dictionary = {}
+var coach_panel: PanelContainer
+var coach_label: Label
 
 
 func _ready() -> void:
@@ -63,6 +73,7 @@ func _ready() -> void:
     if share_level >= 0:
         Progress.set_level(state, share_level)
     motion.reduced_motion = _load_settings()
+    coach_state = Coach.load_state()
     _build_ui()
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -179,8 +190,28 @@ func _build_ui() -> void:
     column.add_child(name_label)
     chapter_label = _label("", 16, MUTED)
     column.add_child(chapter_label)
+    chapter_strip = ChapterStrip.new()
+    column.add_child(chapter_strip)
     badge_label = _label("", 16, MUTED)
     column.add_child(badge_label)
+
+    coach_panel = PanelContainer.new()
+    var coach_style := StyleBoxFlat.new()
+    coach_style.bg_color = PALE
+    coach_style.set_corner_radius_all(12)
+    coach_style.set_content_margin_all(12)
+    coach_panel.add_theme_stylebox_override("panel", coach_style)
+    var coach_row := _row()
+    coach_label = _label("", 16, INK)
+    coach_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    coach_row.add_child(coach_label)
+    var got_it := _button("Got it", _dismiss_coach)
+    got_it.custom_minimum_size = Vector2(96, 54)
+    got_it.size_flags_horizontal = Control.SIZE_SHRINK_END
+    coach_row.add_child(got_it)
+    coach_panel.add_child(coach_row)
+    coach_panel.visible = false
+    column.add_child(coach_panel)
 
     board = GraphBoard.new()
     board.custom_minimum_size = Vector2(0, 338)
@@ -255,6 +286,7 @@ func _load_level() -> void:
     board.show_graph(graph, state["path"])
     HintLog.reset_pending()
     solve_line = ""
+    chapter_solved = ChapterProgress.solved_keys()
     for i in range(node_buttons.size()):
         node_buttons[i].visible = i < graph["nodes"].size()
     motion.stagger_in(_visible_dots())
@@ -274,10 +306,38 @@ func _select_node(index: int) -> void:
         if Rules.complete(graph, state["path"]):
             _on_solved()
             _celebrate()
+        _advance_coach()
         _save()
     else:
         motion.shake(board)
     _refresh(str(result["message"]), not result["ok"])
+
+
+## Moves the first-board coach on the real moves it teaches. Saves only on change.
+func _advance_coach() -> void:
+    if not _coach_shown():
+        return
+    var next: Dictionary = coach_state
+    if state["path"].size() == 1:
+        next = Coach.advance(next, "first_dot")
+    if state["path"].size() >= 2:
+        next = Coach.advance(next, "first_line")
+    if Rules.complete(graph, state["path"]):
+        next = Coach.advance(next, "solved")
+    if next == coach_state:
+        return
+    coach_state = next
+    Coach.save_state(coach_state)
+
+
+func _coach_shown() -> bool:
+    return Coach.should_show(coach_state, int(state["level"]), int(state["unlocked"]), _in_daily())
+
+
+func _dismiss_coach() -> void:
+    coach_state = Coach.dismiss(coach_state)
+    Coach.save_state(coach_state)
+    _refresh()
 
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
@@ -289,6 +349,7 @@ func _on_solved() -> void:
     else:
         Progress.record_win(state)
         solve_line = Milestones.record(str(int(state["level"])), Factory.COUNT)
+        chapter_solved = ChapterProgress.solved_keys()
         var number: int = int(state["level"]) + 1
         if Chapters.is_last_in_chapter(number, Factory.COUNT):
             solve_line = (solve_line + " " if not solve_line.is_empty() else "") \
@@ -297,10 +358,25 @@ func _on_solved() -> void:
 
 func _undo() -> void:
     board.clear_hint()
+    var was_complete: bool = Rules.complete(graph, state["path"])
+    var message: String = _undo_message(was_complete)
     if Rules.undo(state["path"]):
         board.update_path(state["path"])
         _save()
-    _refresh(tr("Last connection undone."))
+    if was_complete:
+        solve_line = ""
+    _refresh(message)
+
+
+## Undo after a solve keeps the unlock (or the daily streak credit); say so plainly.
+func _undo_message(was_complete: bool) -> String:
+    if not was_complete:
+        return tr("Last connection undone.")
+    if _in_daily():
+        return tr("Last connection undone. Today's solve still counts.")
+    if int(state["level"]) + 1 < Factory.COUNT:
+        return tr("Last connection undone. Puzzle %d stays unlocked.") % (int(state["level"]) + 2)
+    return tr("Last connection undone. Your solve still counts.")
 
 
 func _restart() -> void:
@@ -459,9 +535,19 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     else:
         name_label.text = tr("PUZZLE %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, graph["name"]]
     chapter_label.visible = not _in_daily()
-    chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT) if chapter_label.visible else ""
+    chapter_strip.visible = chapter_label.visible
+    if chapter_label.visible:
+        var level1: int = int(state["level"]) + 1
+        chapter_label.text = Chapters.line(level1, Factory.COUNT) + "  •  " \
+            + ChapterProgress.count_text(level1, Factory.COUNT, chapter_solved)
+        chapter_strip.show_marks(ChapterProgress.chapter_marks(level1, Factory.COUNT, chapter_solved))
+        chapter_strip.accessibility_name = ChapterProgress.summary(level1, Factory.COUNT, chapter_solved)
+    else:
+        chapter_label.text = ""
     _refresh_badges()
     _refresh_daily()
+    coach_panel.visible = _coach_shown()
+    coach_label.text = Coach.text_for(int(coach_state["step"]))
     var done: int = maxi(0, state["path"].size() - 1)
     if state["path"].is_empty():
         progress_label.text = tr("%d of %d lines connected") % [done, graph["edges"].size()]
@@ -490,7 +576,7 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     else:
         var options: Array = Rules.available(graph, state["path"])
         if options.is_empty():
-            status_label.text = tr("Dead end. Undo a step.")
+            status_label.text = Rules.dead_end_text(graph, state["path"])
             color = ERROR
         else:
             status_label.text = tr("Choose another connected dot.")

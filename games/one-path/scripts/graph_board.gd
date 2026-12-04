@@ -5,6 +5,7 @@ extends Control
 signal node_selected(index: int)
 
 const Rules = preload("res://scripts/trail_rules.gd")
+const StepLabels = preload("res://scripts/step_labels.gd")
 const PAPER = Color("#F1E9DE")
 const OUTLINE = Color("#B9B6AD")
 const INK = Color("#22393E")
@@ -106,6 +107,25 @@ func _draw() -> void:
         var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19)
         draw_string(font, center + Vector2(-text_size.x / 2.0, text_size.y / 3.0), label,
             HORIZONTAL_ALIGNMENT_LEFT, -1, 19, WHITE if is_current else INK)
+    # Step numbers ride on the traced lines, drawn above the dots so a crowded
+    # board never hides a number (the dot letter stays clear: discs keep off centres).
+    var step_segments: Array = []
+    for k in range(1, path.size()):
+        step_segments.append([_point(graph["nodes"][int(path[k - 1])]), _point(graph["nodes"][int(path[k])])])
+    var dot_centres: Array = []
+    for dot_node in graph["nodes"]:
+        dot_centres.append(_point(dot_node))
+    var step_centres: Array = StepLabels.place(step_segments, dot_centres, 12.0)
+    var step_font: Font = ThemeDB.fallback_font
+    for k in range(step_centres.size()):
+        var step_centre: Vector2 = step_centres[k]
+        draw_circle(step_centre, 12.0, PAPER)
+        draw_arc(step_centre, 12.0, 0.0, TAU, 32, TRAIL, 1.5, true)
+        var step_text: String = str(k + 1)
+        var step_size: Vector2 = step_font.get_string_size(step_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+        draw_string(step_font, step_centre + Vector2(-step_size.x / 2.0, step_font.get_ascent(16) - step_size.y / 2.0),
+            step_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
+
     for hint_index in hint_nodes:
         draw_arc(_point(graph["nodes"][int(hint_index)]), 30.0, 0.0, TAU, 48, HINT, 4.0, true)
 
