@@ -37,6 +37,8 @@ func _clean() -> void:
 	HintLog.clear_all()
 	if FileAccess.file_exists(Progress.FILE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
+	if FileAccess.file_exists("user://settings.json"):  # tap mode starts as Cycle
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings.json"))
 
 
 ## JSON reads numbers back as floats; compare the cell values as ints.

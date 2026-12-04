@@ -104,10 +104,10 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 
 - **Idle:** unknown squares `surface`, clue numbers `ink`.
 - **Selected (touch down):** the square dips (press motion) and shows pressed fill; no persistent selection exists.
-- **Related / peer:** the clue lines the square belongs to are not highlighted; the count text is the peer signal.
+- **Related / peer:** the row and column clue cells of the square last tapped get a 2 px `focus` ring (run 20261204-1903), so the eye finds the clues that apply.
 - **Conflict:** none in normal play. The game accepts any mark and checks constraints only when counts change, so there is nothing to flag. A rejected input (out-of-range value) would shake the square and use `error` text.
-- **Completed line:** line-lock sweep once; the line's clue numbers are unchanged; the count text increments.
-- **Solved:** all clue lines match and no square is unknown. Status turns `success` with "Picture revealed!"; celebrate burst, then the sweep wave over all squares in reading order.
+- **Completed line:** line-lock sweep once; the count text increments; the line's clue cell then stays quiet: `bg` fill, `ink_muted` numbers (4.51:1+), a 3 px `success` edge on the side facing the board, and ", done" in its accessibility name. Undo returns it to normal.
+- **Solved:** all clue lines match and no square is unknown. Status turns `success` with "Every row and column matches. Picture revealed! You drew: <name>."; crossed squares drop their × so only the coral picture shows on paper (accessibility names still say "crossed empty"; Undo brings the marks back); celebrate burst, then the sweep wave over all squares in reading order.
 
 ## 7. Motion system
 
@@ -241,3 +241,9 @@ The game collects no analytics and sends no events off the device. Measurement u
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+
+## Added in run 20261204-1903 (proposal, not player-validated)
+
+- **Tap mode** (`scripts/tap_mode.gd`). A secondary button under the tap caption cycles "Tap: ■ × · cycle" (default, unchanged behaviour) → "Tap: ■ fill" (unknown/crossed → filled, filled → unknown) → "Tap: × cross" (unknown/filled → crossed, crossed → unknown). Saved in `user://settings.json` as `"tap_mode"` (0–2); files without the key load as cycle.
+- **My pictures** (`scripts/gallery.gd`). A button under Today's board opens a read-only full-screen sheet: count "n of 130 pictures", chapter line, 10 thumbnails per chapter (solved: the picture in `accent` on `surface_alt` squares with its name; not solved: "?" and "Board n"), chapter arrows and Close (focus returns to the button). Solved = boards below `unlocked` plus journey keys in `user://milestones.json`, so older saves show past solves. Never saves or changes the journey.
+- **First-board coach** (`scripts/coach.gd`). A one-line card above the board on journey board 1 only: "Step 1 of 3: Tap a square to fill it." → (first fill) "Step 2 of 3: Tap a filled square again to cross it out as empty." → (first cross) "Step 3 of 3: Make every row and column match its numbers." → gone on solve, Next, Today's board or "Got it" (48 px). Done is saved in `user://coach.json`; a save that already unlocked board 2 never shows it. Never blocks input.

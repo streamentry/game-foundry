@@ -83,3 +83,19 @@ Night Rivers,Night Rivers
 Silver Moon,Silver Moon
 Quiet Canvas,Quiet Canvas
 Full Picture,Full Picture
+Tap: ■ × · cycle,Tap: ■ × · cycle
+Tap: ■ fill,Tap: ■ fill
+Tap: × cross,Tap: × cross
+Every row and column matches. Picture revealed! You drew: %s.,Every row and column matches. Picture revealed! You drew: %s.
+My pictures,My pictures
+%d of %d pictures,%d of %d pictures
+‹ Previous chapter,‹ Previous chapter
+Next chapter ›,Next chapter ›
+Close,Close
+Board %d,Board %d
+"Board %d, not solved yet","Board %d, not solved yet"
+"%s, solved","%s, solved"
+Got it,Got it
+Step 1 of 3: Tap a square to fill it.,Step 1 of 3: Tap a square to fill it.
+Step 2 of 3: Tap a filled square again to cross it out as empty.,Step 2 of 3: Tap a filled square again to cross it out as empty.
+Step 3 of 3: Make every row and column match its numbers.,Step 3 of 3: Make every row and column match its numbers.
