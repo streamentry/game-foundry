@@ -105,7 +105,7 @@ func open_menu(animate: bool = true) -> void:
 	var opp := _row(inner)
 	for i in 3:
 		g.btn(opp, AI.NAMES[i], g.choose_opponent.bind(i), "plain", g.next_opponent == i, 18)
-	_caps(inner, "Next game: pits per side")
+	_caps(inner, "Next game: stones per pit")
 	var pits := _row(inner)
 	g.btn(pits, "Classic · 4", g.choose_stones.bind(4), "plain", g.next_stones == 4, 18)
 	g.btn(pits, "Quick · 3", g.choose_stones.bind(3), "plain", g.next_stones == 3, 18)
@@ -122,9 +122,13 @@ func open_menu(animate: bool = true) -> void:
 
 
 ## The card after a finished game: a headline, the score, and one primary action.
-func open_result(title: String, body: String) -> void:
+func open_result(title: String, body: String, recap: String = "", next_opp: int = -1) -> void:
 	var v := _sheet(true, not g.motion.reduced_motion)
 	Look.label(v, title, g.f_display, 30, P.SHELL)
 	Look.label(v, body, g.f_ui, 18, P.FOAM)
+	if recap != "":
+		Look.label(v, recap, g.f_ui, 18, P.SHELL)
 	g.btn(v, "Play again", g.play_again, "primary", true, 20)
+	if next_opp >= 0:
+		g.btn(v, "Play %s next" % AI.NAMES[next_opp], g.play_next.bind(next_opp), "plain", false, 18)
 	g.btn(v, "Look at the board", close_all, "plain", false, 18)

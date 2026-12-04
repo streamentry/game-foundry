@@ -19,6 +19,9 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const SaveFile = preload("res://scripts/save_file.gd")
 const QA = preload("res://scripts/qa.gd")
+const Narration = preload("res://scripts/narration.gd")
+const HistoryStore = preload("res://scripts/history_store.gd")
+const Recap = preload("res://scripts/recap.gd")
 
 const CPU_DELAY_S := 0.7
 const STEP_S := 0.09
@@ -44,6 +47,8 @@ var wins: Array = [0, 0, 0]
 var losses: Array = [0, 0, 0]
 var draws: Array = [0, 0, 0]
 var margin: Array = [0, 0, 0]
+var best_capture := 0
+var extra_turns := 0
 # not persisted
 var shown: Array = []
 var narration := ""
@@ -51,6 +56,7 @@ var history: Array = []
 var busy := false
 var confirm_new := false
 var hint_pit := -1
+var hint_path: Array = []
 var _hint_board: Array = []
 var _hint_pit := -1
 var preview_pit := -1
@@ -62,6 +68,9 @@ var rng := RandomNumberGenerator.new()
 var play_tween: Tween
 var last_result: Dictionary = {}
 var last_side := 0
+var last_cpu_from := -1
+var last_cpu_to := -1
+var capture_pits: Array = []
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -135,12 +144,15 @@ func _load() -> void:
 	board = _ints(s["board"])
 	turn = _pick(s.get("turn"), [0, 1], 0)
 	moves = _count(s.get("moves"), 0, 100000)
+	best_capture = _count(s.get("best_capture"), 0, 100000)
+	extra_turns = _count(s.get("extra_turns"), 0, 100000)
 	finished = s.get("finished") == true and R.game_over(board)
 	if not finished and R.game_over(board):
 		finished = true
 	if finished:
 		board = R.finish(board)
 		turn = 0
+	history = [] if finished else HistoryStore.load_entries(s.get("history"), stones, moves, MAX_HISTORY)
 	shown = board.duplicate()
 
 
@@ -148,6 +160,8 @@ func _fresh_board() -> void:
 	board = R.start(stones)
 	turn = 0
 	moves = 0
+	best_capture = 0
+	extra_turns = 0
 	finished = false
 	shown = board.duplicate()
 
@@ -181,9 +195,10 @@ func _ints(v: Array) -> Array:
 
 func persist() -> void:
 	save_data({"board": board, "turn": turn, "opponent": opponent, "next_opponent": next_opponent,
-		"stones": stones, "next_stones": next_stones, "finished": finished, "moves": moves,
+		"stones": stones, "next_stones": next_stones, "finished": finished, "moves": moves, "history": history,
 		"preview": preview_pref, "coach": coach_step, "reduced_motion": reduced_motion,
-		"records": {"wins": wins, "losses": losses, "draws": draws, "margin": margin}})
+		"records": {"wins": wins, "losses": losses, "draws": draws, "margin": margin},
+		"best_capture": best_capture, "extra_turns": extra_turns})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -345,8 +360,10 @@ func render() -> void:
 		return
 	var open := _open()
 	board_view.set_preview(preview_pit, preview_path)
-	board_view.set_hint(hint_pit)
+	board_view.set_hint(hint_pit, hint_path)
 	board_view.set_state(shown, 0, open, AI.NAMES[opponent])
+	board_view.set_last_move(last_cpu_from, last_cpu_to)
+	board_view.set_capture(capture_pits)
 	_update_caption()
 	opp_title.text = AI.NAMES[opponent]
 	opp_sub.text = "%s · You %d–%d · %d draws" % [TEMPERAMENT[opponent], int(wins[opponent]), int(losses[opponent]), int(draws[opponent])]
@@ -369,7 +386,9 @@ func _on_pit(p: int) -> void:
 	motion.press(board_view.pit_button(p))
 	Feedback.play("tap", self)
 	hint_pit = -1
+	hint_path = []
 	confirm_new = false
+	_clear_marks()
 	if _landing_preview_on():
 		if preview_pit == p:
 			_commit(p)
@@ -383,28 +402,40 @@ func _on_pit(p: int) -> void:
 	_commit(p)
 
 
-func _landing_text(r: Dictionary) -> String:
+## Forgets where the computer last lifted and sowed, and any capture rings.
+func _clear_marks() -> void:
+	last_cpu_from = -1
+	last_cpu_to = -1
+	capture_pits = []
+
+
+## The two pits of a capture: the landing pit and the one opposite. Empty if none.
+func _capture_pits_of(r: Dictionary) -> Array:
+	if int(r["captured"]) <= 0:
+		return []
 	var last := int(r["last"])
-	if bool(r["extra_turn"]):
-		return "Lands in your store. You go again. Tap again to sow."
-	if int(r["captured"]) > 0:
-		return "Lands in an empty pit and captures %d. Tap again to sow." % int(r["captured"])
-	if last >= 7:
-		return "Lands on %s's side. Tap again to sow." % AI.NAMES[opponent]
-	return "Lands in pit %d. Tap again to sow." % (last + 1)
+	return [last, 12 - last]
+
+
+func _landing_text(r: Dictionary) -> String:
+	return Narration.landing_text(r, AI.NAMES[opponent])
 
 
 func _commit(p: int) -> void:
 	preview_pit = -1
 	preview_path = []
 	hint_pit = -1
-	history.append({"board": board.duplicate(), "moves": moves})
+	hint_path = []
+	history.append({"board": board.duplicate(), "moves": moves, "best_capture": best_capture, "extra_turns": extra_turns})
 	if history.size() > MAX_HISTORY:
 		history.pop_front()
 	var before: Array = board.duplicate()
 	var r: Dictionary = R.sow(board, 0, p)
 	board = r["board"]
+	capture_pits = _capture_pits_of(r)
 	moves += 1
+	best_capture = maxi(best_capture, int(r["captured"]))
+	extra_turns += 1 if bool(r["extra_turn"]) else 0
 	turn = 0 if bool(r["extra_turn"]) else 1
 	_teach(r)
 	narration = _narrate_you(r, p)
@@ -424,11 +455,15 @@ func _undo() -> void:
 	var h: Dictionary = history.pop_back()
 	board = _ints(h["board"])
 	moves = int(h["moves"])
+	best_capture = int(h.get("best_capture", best_capture))
+	extra_turns = int(h.get("extra_turns", extra_turns))
 	turn = 0
 	shown = board.duplicate()
+	_clear_marks()
 	preview_pit = -1
 	preview_path = []
 	hint_pit = -1
+	hint_path = []
 	confirm_new = false
 	narration = "Took back your move and %s's reply." % AI.NAMES[opponent]
 	persist()
@@ -444,10 +479,16 @@ func _hint() -> void:
 		_hint_board = board.duplicate()
 		_hint_pit = int(AI.choose(board, 0, HINT_LEVEL, null, not _fast())["pit"])
 	hint_pit = _hint_pit
+	hint_path = R.sow(board, 0, hint_pit)["path"]
 	preview_pit = -1
 	preview_path = []
-	narration = "%s would sow from pit %d." % [AI.NAMES[HINT_LEVEL], hint_pit + 1]
+	narration = hint_reason(board, hint_pit)
 	render()
+
+
+## One calm sentence on why the hinted pit is good. Pure: reads board and pit only.
+func hint_reason(b: Array, pit: int) -> String:
+	return Narration.hint_reason(b, pit, AI.NAMES[opponent])
 
 
 func _new_game_pressed() -> void:
@@ -471,6 +512,12 @@ func play_again() -> void:
 	_start_game()
 
 
+func play_next(i: int) -> void:
+	next_opponent = i
+	sheets.close_all()
+	_start_game()
+
+
 func _in_progress() -> bool:
 	return moves > 0 and not finished
 
@@ -485,9 +532,11 @@ func _start_game() -> void:
 	busy = false
 	confirm_new = false
 	history.clear()
+	_clear_marks()
 	preview_pit = -1
 	preview_path = []
 	hint_pit = -1
+	hint_path = []
 	narration = "Your turn. Tap one of your pits."
 	persist()
 	render()
@@ -504,36 +553,11 @@ func _teach(r: Dictionary) -> void:
 
 
 func _narrate_you(r: Dictionary, p: int) -> String:
-	var parts := PackedStringArray()
-	var c := int(r["captured"])
-	if c > 0:
-		parts.append("You captured %d." % c)
-		if c >= SWEEP_CAPTURE:
-			parts.append("The tide turns.")
-	else:
-		parts.append("You sowed from pit %d." % (p + 1))
-	if bool(r["extra_turn"]):
-		parts.append("Again — your last stone reached your store.")
-	else:
-		parts.append("%s's turn." % AI.NAMES[opponent])
-	return " ".join(parts)
+	return Narration.narrate_you(r, p, AI.NAMES[opponent])
 
 
 func _narrate_them(r: Dictionary, p: int) -> String:
-	var parts := PackedStringArray()
-	var name: String = AI.NAMES[opponent]
-	var c := int(r["captured"])
-	if c > 0:
-		parts.append("%s captured %d." % [name, c])
-		if c >= SWEEP_CAPTURE:
-			parts.append("The tide turns.")
-	else:
-		parts.append("%s sowed from pit %d." % [name, p - 6])
-	if bool(r["extra_turn"]):
-		parts.append("%s goes again." % name)
-	else:
-		parts.append("Your turn.")
-	return " ".join(parts)
+	return Narration.narrate_them(r, p, AI.NAMES[opponent])
 
 
 # ── playback and the computer's turn ────────────────────────────────────────
@@ -589,7 +613,7 @@ func _signal_result() -> void:
 	var store: Control = board_view.store_node(6 if last_side == 0 else 13)
 	if int(last_result["captured"]) >= SWEEP_CAPTURE:
 		motion.sweep([store], P.SUN)
-	elif bool(last_result["extra_turn"]):
+	elif bool(last_result["extra_turn"]) or int(last_result["captured"]) > 0:
 		motion.pulse(store)
 
 
@@ -625,6 +649,11 @@ func _cpu_move(t: int) -> void:
 	var before: Array = board.duplicate()
 	var r: Dictionary = R.sow(board, 1, pit)
 	board = r["board"]
+	# Keep your capture rings through the reply unless the computer captures too.
+	if int(r["captured"]) > 0:
+		capture_pits = _capture_pits_of(r)
+	last_cpu_from = pit
+	last_cpu_to = int(r["last"])
 	moves += 1
 	turn = 1 if bool(r["extra_turn"]) else 0
 	narration = _narrate_them(r, pit)
@@ -640,6 +669,7 @@ func _finish_game() -> void:
 	turn = 0
 	busy = false
 	hint_pit = -1
+	hint_path = []
 	history.clear()
 	var w := R.winner(board)
 	_record(w)
@@ -664,7 +694,7 @@ func _finish_game() -> void:
 		narration = "The board is clear. A draw, %d each." % mine
 	persist()
 	render()
-	sheets.open_result(title, body)
+	sheets.open_result(title, body, Recap.recap_line(best_capture, extra_turns), Recap.next_neighbour(opponent, w))
 
 
 func _record(w: int) -> void:
@@ -749,17 +779,7 @@ func replay_tips() -> void:
 
 
 func record_line(i: int) -> String:
-	var best := ""
-	if int(margin[i]) > 0:
-		best = ", biggest win by %d" % int(margin[i])
-	return "Your record vs %s: %s%s." % [AI.NAMES[i], _record_summary(i), best]
-
-
-func _record_summary(i: int) -> String:
-	var w := int(wins[i])
-	var l := int(losses[i])
-	var d := int(draws[i])
-	return "%d %s, %d %s, %d %s" % [w, "win" if w == 1 else "wins", l, "loss" if l == 1 else "losses", d, "draw" if d == 1 else "draws"]
+	return Recap.record_line(AI.NAMES[i], int(wins[i]), int(losses[i]), int(draws[i]), int(margin[i]))
 
 
 # ── QA hooks (tools/qa_shot.gd, store capture) ──────────────────────────────
