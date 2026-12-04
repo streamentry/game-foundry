@@ -2,6 +2,7 @@ extends Control
 
 const Rules = preload("res://scripts/rules.gd")
 const Board = preload("res://scripts/board.gd")
+const PuzzleNames = preload("res://scripts/puzzle_names.gd")
 const SAVE = "user://matchstick_post_v1.cfg"
 const INK = Color("#443529")
 var puzzles: Array = []
@@ -14,10 +15,13 @@ var source := -1
 var digit := 0
 var showing_result := false
 var large := false
+var reduce_motion := false
 var save_failed := false
 var board: Board
 var body: VBoxContainer
 var caption: Label
+var ledger: Label
+var route: Label
 var instruction: Label
 var feedback: Label
 var digit_buttons: Array[Button] = []
@@ -26,7 +30,9 @@ var again: Button
 var mode: Button
 var next_button: Button
 var hint_button: Button
+var hint_step := 0
 var text_button: Button
+var motion_button: Button
 var share: Button
 
 func _ready() -> void:
@@ -85,8 +91,12 @@ func build() -> void:
 	scroll.add_child(body)
 	body.add_child(label("MATCHSTICK POST  /  DAILY EDITION",16))
 	body.add_child(label("One stick. Every fix.",30))
+	route=label("",16)
+	body.add_child(route)
 	caption=label("",20)
 	body.add_child(caption)
+	ledger=label("",18)
+	body.add_child(ledger)
 	board=Board.new()
 	board.slot_tapped.connect(tap_board)
 	body.add_child(board)
@@ -123,13 +133,31 @@ func build() -> void:
 		var b := button(Rules.NAMES[i],select_slot.bind(i))
 		grid.add_child(b)
 		slots.append(b)
+	var row4 := HBoxContainer.new()
+	body.add_child(row4)
 	text_button=button("Larger text",toggle_text)
-	body.add_child(text_button)
+	row4.add_child(text_button)
+	motion_button=button("",toggle_motion)
+	row4.add_child(motion_button)
+	apply_motion_label()
 	body.add_child(label("Only digit sticks move. Operators stay fixed. No timer.",16))
 	apply_text()
 
 func puzzle() -> Dictionary:
 	return puzzles[index]
+
+static func ledger_lines(found_keys: Array, op: String, total: int) -> Array:
+	var lines: Array = []
+	var keys: Array = found_keys.duplicate()
+	keys.sort()
+	for k in keys:
+		var key := str(k)
+		if key.length() != 3:
+			continue
+		lines.append("Found: %s %s %s = %s" % [key.substr(0,1), op, key.substr(1,1), key.substr(2,1)])
+	for i in range(maxi(0, total-keys.size())):
+		lines.append("Missing: ? %s ? = ?" % op)
+	return lines
 
 func progress_key() -> String:
 	return ("daily:%d:" % day if daily else "practice:")+str(puzzle()["id"])
@@ -144,11 +172,14 @@ func open_puzzle(value: int) -> void:
 		practice_index=index
 		persist()
 	digit=0
+	hint_step=0
 	reset_move()
 
 func reset_move() -> void:
 	if puzzles.is_empty():
 		return
+	board.finish_motion()
+	board.slide_from=-1
 	source=-1
 	showing_result=false
 	board.digits=puzzle()["digits"].duplicate()
@@ -162,13 +193,17 @@ func refresh() -> void:
 	var p := puzzle()
 	var count := discovered().size()
 	var total: int = p["answers"].size()
-	caption.text="%s · %d of %d fixes" % ["Daily %d" % day if daily else "Puzzle %02d" % (index+1),count,total]
+	var heading := "Daily %d" % day if daily else "Puzzle %02d" % (index+1)
+	var puzzle_name := PuzzleNames.name_for(int(p["id"]))
+	caption.text="%s · %s · %d of %d fixes" % [heading,puzzle_name,count,total]
+	ledger.text="\n".join(PackedStringArray(ledger_lines(discovered(),p["op"],total)))
+	route.text="Route: %d of %d postcards complete" % [Rules.completed_count(found,puzzles),puzzles.size()]
 	board.selected=digit if not showing_result else -1
 	board.source=source if not showing_result else -1
 	board.queue_redraw()
 	instruction.text="Tap a solid stick to lift it." if source<0 else "Lifted: %s / %s. Tap an empty slot." % [Rules.ROLES[Rules.digit_index(source)],Rules.NAMES[source%7]]
 	if showing_result:
-		instruction.text="Correct! Reset to find another fix, or continue."
+		instruction.text="Correct. Reset to find another fix, or continue."
 	for i in range(3):
 		digit_buttons[i].text=("> " if i==digit else "")+["Left","Middle","Right"][i]
 		digit_buttons[i].disabled=showing_result
@@ -177,6 +212,7 @@ func refresh() -> void:
 		var on := Rules.occupied(p["digits"],target)
 		slots[i].text=Rules.NAMES[i]+(" •" if on else " ○")
 		slots[i].disabled=showing_result or (not on if source<0 else (on and target!=source))
+	hint_button.text="Hint %d/3" % mini(hint_step+1,3)
 	hint_button.disabled=showing_result or count==total
 	mode.text="Practice" if daily else "Daily"
 	next_button.text="Practice" if daily else "Next"
@@ -184,19 +220,19 @@ func refresh() -> void:
 		feedback.text += "\nProgress could not be saved."
 
 func select_digit(value: int) -> void:
-	if puzzles.is_empty() or showing_result or value<0 or value>2:
+	if puzzles.is_empty() or showing_result or board.is_animating() or value<0 or value>2:
 		return
 	digit=value
 	refresh()
 
 func tap_board(slot: int) -> void:
-	if puzzles.is_empty() or showing_result or slot<0 or slot>=21:
+	if puzzles.is_empty() or showing_result or board.is_animating() or slot<0 or slot>=21:
 		return
 	digit=Rules.digit_index(slot)
 	select_slot(slot%7)
 
 func select_slot(value: int) -> void:
-	if puzzles.is_empty() or showing_result or value<0 or value>6:
+	if puzzles.is_empty() or showing_result or board.is_animating() or value<0 or value>6:
 		return
 	var p := puzzle()
 	var target := digit*7+value
@@ -212,6 +248,7 @@ func select_slot(value: int) -> void:
 	if Rules.occupied(p["digits"],target):
 		refresh()
 		return
+	var lifted_from := source
 	var moved := Rules.move(p["digits"],source,target)
 	if not Rules.correct(moved,p["op"]):
 		reset_move()
@@ -220,28 +257,35 @@ func select_slot(value: int) -> void:
 	var k := Rules.key(moved)
 	var seen := discovered()
 	var fresh := not seen.has(k)
+	var milestone := 0
 	if fresh:
+		hint_step=0
+		var before := Rules.completed_count(found,puzzles)
 		seen.append(k)
 		found[progress_key()]=seen
 		persist()
+		milestone=Rules.milestone_for(before,Rules.completed_count(found,puzzles))
 	showing_result=true
 	board.digits=moved
 	board.success=true
-	feedback.text="%s — %s" % [Rules.equation(moved,p["op"]),"New fix!" if fresh else "Already found."]
+	board.play_solve(lifted_from,target,reduce_motion)
+	feedback.text="%s — %s" % [Rules.equation(moved,p["op"]),"New fix." if fresh else "Already found."]
 	if seen.size()==p["answers"].size():
-		feedback.text+=" All fixes found!"
+		feedback.text+=" All fixes found."
+	if milestone>0:
+		feedback.text+="\n"+Rules.milestone_text(milestone)
 	refresh()
 
 func hint() -> void:
 	if puzzles.is_empty() or showing_result:
 		return
 	var p := puzzle()
-	var all := Rules.solutions(p["digits"],p["op"])
-	for k in all:
-		if not discovered().has(k):
-			var s: int = all[k][0]
-			feedback.text="Try lifting the %s stick of the %s." % [Rules.NAMES[s%7].to_lower(),Rules.ROLES[Rules.digit_index(s)].to_lower()]
-			return
+	var text := Rules.hint_text(p["digits"],p["op"],discovered(),hint_step)
+	if text.is_empty():
+		return
+	feedback.text=text
+	hint_step=mini(hint_step+1,2)
+	refresh()
 
 func advance() -> void:
 	if puzzles.is_empty():
@@ -271,6 +315,8 @@ func copy_challenge() -> void:
 func apply_text() -> void:
 	for item in [caption,instruction,feedback]:
 		item.add_theme_font_size_override("font_size",24 if large else 20)
+	ledger.add_theme_font_size_override("font_size",22 if large else 18)
+	route.add_theme_font_size_override("font_size",20 if large else 16)
 	for b in slots:
 		b.add_theme_font_size_override("font_size",20 if large else 18)
 	text_button.text="Standard text" if large else "Larger text"
@@ -279,6 +325,16 @@ func toggle_text() -> void:
 	large=not large
 	apply_text()
 	persist()
+
+func toggle_motion() -> void:
+	reduce_motion=not reduce_motion
+	apply_motion_label()
+	persist()
+
+func apply_motion_label() -> void:
+	if motion_button == null:
+		return
+	motion_button.text="Reduce motion: On" if reduce_motion else "Reduce motion: Off"
 
 func restore() -> void:
 	var cfg := ConfigFile.new()
@@ -289,6 +345,7 @@ func restore() -> void:
 		found=saved
 	practice_index=int(cfg.get_value("state","index",0))
 	large=bool(cfg.get_value("state","large",false))
+	reduce_motion=bool(cfg.get_value("state","reduce_motion",false))
 
 func persist() -> void:
 	var cfg := ConfigFile.new()
@@ -296,6 +353,7 @@ func persist() -> void:
 	cfg.set_value("state","found",found)
 	cfg.set_value("state","index",practice_index)
 	cfg.set_value("state","large",large)
+	cfg.set_value("state","reduce_motion",reduce_motion)
 	save_failed=cfg.save(SAVE+".tmp")!=OK
 	if not save_failed:
 		save_failed=DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))!=OK

@@ -65,8 +65,60 @@ static func solutions(d: Array, op: String) -> Dictionary:
 				result[key(moved)] = [s,t]
 	return result
 
+static func hint_text(digits: Array, op: String, discovered: Array, step: int) -> String:
+	var all := solutions(digits, op)
+	var keys := all.keys()
+	keys.sort()
+	for k in keys:
+		if discovered.has(k):
+			continue
+		var s: int = all[k][0]
+		var t: int = all[k][1]
+		var role: String = ROLES[digit_index(s)].to_lower()
+		if step <= 0:
+			return "A fix starts in the %s." % role
+		var stick: String = NAMES[s%7].to_lower()
+		if step == 1:
+			return "Lift the %s stick of the %s." % [stick, role]
+		return "Lift the %s stick of the %s and place it as the %s stick of the %s." % [stick, role, NAMES[t%7].to_lower(), ROLES[digit_index(t)].to_lower()]
+	return ""
+
 static func daily_index(seconds: int, count: int) -> int:
 	return posmod(floori(float(seconds)/86400.0),count) if count>0 else -1
+
+const MILESTONES = [5, 10, 20, 28]
+
+static func completed_count(found: Dictionary, puzzles: Array) -> int:
+	var count := 0
+	for p in puzzles:
+		var answers: Array = p["answers"]
+		if answers.is_empty():
+			continue
+		var saved = found.get("practice:%s" % str(p["id"]), [])
+		if not saved is Array:
+			continue
+		var complete := true
+		for answer in answers:
+			if not saved.has(str(answer)):
+				complete = false
+				break
+		if complete:
+			count += 1
+	return count
+
+static func milestone_for(before: int, after: int) -> int:
+	var best := 0
+	for m in MILESTONES:
+		if before < m and m <= after:
+			best = maxi(best, m)
+	return best
+
+static func milestone_text(m: int) -> String:
+	if m <= 0:
+		return ""
+	if m < 28:
+		return "Postmark collection: %d stamps." % m
+	return "Every postcard on the route is complete."
 
 static func challenge(p: Dictionary) -> String:
 	return "Matchstick Post | Find all %d fixes!\n%s\nMove exactly one stick to an empty digit slot (rotation allowed). Use seven-segment calculator digits 0–9. Keep the operator and equals sign fixed. Reply with your corrected equations." % [p["answers"].size(),equation(p["digits"],p["op"])]
