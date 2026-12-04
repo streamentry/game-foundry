@@ -12,7 +12,7 @@ const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 
 static func fresh(seed_value: int = -1) -> Dictionary:
 	var seed_used: int = seed_value if seed_value >= 0 else randi() & Rules.SEED_MASK
-	return {"version": VERSION, "best": 0, "reduce_motion": false, "text_scale": 1.0,
+	return {"version": VERSION, "best": 0, "reduce_motion": false, "high_contrast": false, "text_scale": 1.0,
 		"game": Rules.new_game(seed_used)}
 
 
@@ -27,32 +27,50 @@ static func valid_text_scale(value: Variant) -> float:
 
 
 static func validated(raw: Variant) -> Dictionary:
+	var result: Dictionary = _validated_with_flag(raw)
+	result.erase("recovered")
+	return result
+
+
+## Same as validated(), plus "recovered": true when the save was unusable and a new game had to be made.
+## A bad best or setting alone is repaired quietly and does not count as recovered.
+static func _validated_with_flag(raw: Variant) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
-		return fresh()
+		return _flagged(fresh(), true)
 	var d: Dictionary = raw
 	if not Rules._whole(d.get("version"), VERSION, VERSION):
-		return fresh()
+		return _flagged(fresh(), true)
 	var best: int = 0
 	if Rules._whole(d.get("best"), 0, MAX_BEST):
 		best = int(d["best"])
 	var motion: bool = typeof(d.get("reduce_motion")) == TYPE_BOOL and bool(d["reduce_motion"])
+	## Old saves have no high_contrast key: they load with it off and are not counted as recovered.
+	var contrast: bool = typeof(d.get("high_contrast")) == TYPE_BOOL and bool(d["high_contrast"])
 	var game: Dictionary = Rules.from_json(d.get("game"))
-	if game.is_empty():
+	var recovered: bool = game.is_empty()
+	if recovered:
 		game = Rules.new_game(randi() & Rules.SEED_MASK)
 	var scale: float = valid_text_scale(d.get("text_scale"))
-	return {"version": VERSION, "best": best, "reduce_motion": motion, "text_scale": scale, "game": game}
+	return {"version": VERSION, "best": best, "reduce_motion": motion, "high_contrast": contrast,
+		"text_scale": scale, "game": game, "recovered": recovered}
 
 
 static func load_saved() -> Dictionary:
 	if not FileAccess.file_exists(FILE_PATH):
-		return fresh()
+		return _flagged(fresh(), false)
 	var file := FileAccess.open(FILE_PATH, FileAccess.READ)
 	if file == null:
-		return fresh()
+		return _flagged(fresh(), true)
 	var parser := JSON.new()
 	if parser.parse(file.get_as_text()) != OK:
-		return fresh()
-	return validated(parser.data)
+		return _flagged(fresh(), true)
+	return _validated_with_flag(parser.data)
+
+
+static func _flagged(data: Dictionary, recovered: bool) -> Dictionary:
+	var out: Dictionary = data.duplicate()
+	out["recovered"] = recovered
+	return out
 
 
 static func save(data: Dictionary) -> bool:

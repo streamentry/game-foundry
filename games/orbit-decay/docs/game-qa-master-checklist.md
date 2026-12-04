@@ -10,7 +10,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| C1 | SHIP | Fail | games/orbit-decay/DESIGN.md §1 says 'an adult', not the 40+ band; header needs the band named |
+| C1 | SHIP | Pass | games/orbit-decay/DESIGN.md §1 names adults aged 40 and older (audience hypothesis; age fit not validated) |
 | C2 | SHIP | Pass | games/orbit-decay/icon drawn by tools/make_icon.py (original geometry); no third-party art, sound or levels |
 | C3 | HIT | Unknown — pending: not measured | no keyword sheet; storefront search not run (docs/store/en-US.json keyword_status: unmeasured) |
 | C4 | HIT | Unknown — pending: not measured | no competitor table with dated review quotes |
@@ -35,11 +35,11 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | G1 | SHIP | Pass | games/orbit-decay/DESIGN.md §1 loop matches scripts/main.gd: move, spin, merge, launch, status line; tests/test_scene.gd |
 | G2 | SHIP | Pass | games/orbit-decay/tests/test_rules.gd: 80 checks, 0 failures (fuel spend and refuel, game over within fuel, saved fields) |
 | G3 | SHIP | N/A | endless game; no authored answer to solve |
-| G4 | SHIP | Fail | undo is unlimited and tested once in games/orbit-decay/tests/test_scene.gd; the 1,000-run random move/undo state-hash test is not written |
+| G4 | SHIP | Pass | games/orbit-decay/tests/test_undo_stress.gd: 1,000 seeded move/undo steps through the real scene; the state after every undo equals the recorded state exactly; 1535 checks, 0 failures |
 | G5 | SHIP | N/A | no answer grader |
 | G6 | HIT | N/A | no level plan; endless mode |
 | G7 | HIT | Unknown — pending: session length not measured | resume of an exact board is covered by games/orbit-decay/tests/test_progress.gd (round trip) |
-| G8 | HIT | N/A | no hint feature; undo is unlimited (G4) |
+| G8 | HIT | Pass | Suggest names the allowed move with the largest merge gain in words and never moves (scripts/rules.gd suggest; games/orbit-decay/tests/test_suggest.gd, 200 seeded games, 86794 checks, 0 failures); helpfulness with players not measured |
 
 ## 4. Levels and content
 
@@ -70,9 +70,9 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | F1 | SHIP | Unknown — pending: not measured | no 60 fps screen recording |
-| F2 | SHIP | Unknown — pending: not measured | a tap during the 0.16 s spin is applied at once; no scene test for it yet |
+| F2 | SHIP | Pass | games/orbit-decay/tests/test_undo_stress.gd part 2: a move made during the spin is applied at once |
 | F3 | SHIP | Pass | games/orbit-decay/tests/test_access.gd: reduce motion skips the orbit sweep and the setting is saved |
-| F4 | SHIP | Unknown — pending: not measured | the spin tween ends at progress 0; not asserted by a test |
+| F4 | SHIP | Pass | games/orbit-decay/tests/test_undo_stress.gd part 2: board progress is 0 after the spin |
 | F5 | HIT | Unknown — pending: not measured | no feedback tier table or flash-rate check |
 | F6 | HIT | Pass | games/orbit-decay/scripts/main.gd _animate: cubic ease-out tween |
 
@@ -85,7 +85,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | A3 | SHIP | Pass | games/orbit-decay/icon.png from tools/make_icon.py; no other art assets in the project |
 | A4 | HIT | Unknown — pending: not measured | builder review of the contact sheets only; no external design review |
 | A5 | HIT | Unknown — pending: needs adults 40+ | no tester comments |
-| A6 | HIT | N/A | no solve moment in endless mode |
+| A6 | HIT | Unknown — pending: needs adults 40+ | first-of-tier moment: status line names the tier and the cell outline fades over 0.6 s (games/orbit-decay/tests/test_peak.gd); not seen on a device or by players |
 
 ## 8. UI, layout and readability
 
@@ -97,7 +97,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | U4 | SHIP | Unknown — pending: not measured | DESIGN.md §2 lists computed ratios; no contrast script run on this build |
 | U5 | SHIP | Pass | qa_capture.gd windowed run: QA_LAYOUT_DONE shots=20 issues=0 (320 to 1024 wide, portrait and landscape, 100% and 150%) |
 | U6 | SHIP | Pass | How to play has Back to orbit; the locked panel offers Start new orbit and Undo; Restart asks first (games/orbit-decay/scripts/main.gd) |
-| U7 | HIT | Fail | text size and reduce motion are on the main screen; no high-contrast option; no sound or haptic toggles |
+| U7 | HIT | Fail | text size, reduce motion and high contrast are on the main screen (games/orbit-decay/tests/test_contrast_mode.gd); no sound or haptic toggles (the game has neither) |
 | U8 | HIT | Unknown — pending: not measured | copy review not done |
 
 ## 9. Accessibility (adults 40+)
@@ -107,7 +107,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | X1 | SHIP | Unknown — pending: not measured | tier shapes, numbers, debris X and broom bar (DESIGN.md §5); no grayscale or colour-blind screenshot |
 | X2 | SHIP | Pass | every action has a button (orbit, thrust, undo, restart); swipe is optional (games/orbit-decay/tests/test_scene.gd) |
 | X3 | SHIP | Unknown — pending: not measured | accessibility names on all buttons and 24 cells (games/orbit-decay/tests/test_access.gd); not tested with VoiceOver or TalkBack |
-| X4 | HIT | Fail | text size 100/125/150% and reduce motion exist; no high-contrast option |
+| X4 | HIT | Pass | text size 100/125/150%, reduce motion and a saved high-contrast switch (games/orbit-decay/tests/test_contrast_mode.gd, test_progress.gd) |
 | X5 | HIT | Unknown — pending: needs adults 40+ | no 40+ sessions |
 
 ## 10. Audio and haptics
@@ -122,7 +122,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | progress saves after every move and corrupt saves reset (games/orbit-decay/tests/test_progress.gd), but a reset shows no message |
+| P1 | SHIP | Pass | progress saves after every move; an unusable save starts a new orbit and says so (games/orbit-decay/tests/test_progress.gd, test_recovered.gd) |
 | P2 | HIT | N/A | endless mode; score and best are shown |
 | P3 | HIT | Fail | no daily set |
 | P4 | HIT | N/A — endless mode, no level list (L1) | no levels or milestones |
@@ -184,7 +184,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Unknown — pending: not measured | no store analytics yet; no in-app analytics |
-| E2 | HIT | Fail | no event list in DESIGN.md |
+| E2 | HIT | Pass | games/orbit-decay/DESIGN.md §10 lists the events; nothing is recorded or sent |
 | E3 | HIT | Fail | no retention targets in docs/research/decision-log.md |
 
 ## 18. Playtest evidence

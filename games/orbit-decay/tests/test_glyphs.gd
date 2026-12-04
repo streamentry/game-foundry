@@ -35,10 +35,18 @@ func _run() -> void:
 	var texts: PackedStringArray = PackedStringArray()
 	for line in Main.HOW_LINES:
 		texts.append(line)
-	for msg in [Main.MSG_NEW, Main.MSG_REFUSED, Main.MSG_UNDO, Main.MSG_NO_SAVE, Main.MSG_OVER, Main.MSG_RESTART]:
+	for msg in [Main.MSG_NEW, Main.MSG_REFUSED, Main.MSG_UNDO, Main.MSG_NO_SAVE, Main.MSG_OVER, Main.MSG_RESTART,
+			Main.MSG_SUGGEST_NOTHING, Main.MSG_RECOVERED]:
 		texts.append(msg)
+	# Suggest lines for every move name, with a sample gain.
+	for move in ["Orbit left", "Orbit right", "Thrust out", "Thrust in"]:
+		texts.append(Main.MSG_SUGGEST_MERGE % [move, 12])
+		texts.append(Main.MSG_SUGGEST_NONE % move)
 	for name in Rules.TIER_NAMES:
 		texts.append(name)
+	# First-of-tier status line for every tier that can be announced (3 to 8).
+	for tier in range(3, Rules.MAX_TIER + 1):
+		texts.append(" First %s this orbit." % Rules.tier_name(tier))
 	texts.append_array(PackedStringArray(["Debris", "Laser Broom", "Empty"]))
 	# Status line for every cell content, at every row and sector.
 	for code in [0, 1, 2, 3, 4, 5, 6, 7, 8, Rules.DEBRIS, Rules.BROOM]:

@@ -41,6 +41,11 @@ var progress: float = 0.0
 var _pressing: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _cell_nodes: Array = []
+## The cell outlined by the first-of-tier mark, and its strength (1 = full, 0 = none).
+var mark_index: int = -1
+var mark_strength: float = 0.0
+## High contrast: empty cells go near-black, every cell gets a light outline and the planet rim is thicker.
+var high_contrast: bool = false
 
 
 func _init() -> void:
@@ -78,6 +83,18 @@ func set_progress(p: float) -> void:
 	progress = p
 	queue_redraw()
 	_sync_cell_nodes()
+
+
+## Outlines one cell with the accent colour at the given strength. Index -1 or strength 0 clears it.
+func set_mark(index: int, strength: float) -> void:
+	mark_index = index
+	mark_strength = strength
+	queue_redraw()
+
+
+func set_high_contrast(on: bool) -> void:
+	high_contrast = on
+	queue_redraw()
 
 
 func cell_at(point: Vector2) -> int:
@@ -167,10 +184,19 @@ func _sync_cell_nodes() -> void:
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(SHOW, SHOW))
 	draw_circle(CENTER, PLANET_R, PLANET)
-	draw_arc(CENTER, PLANET_R, 0.0, TAU, 64, PLANET_EDGE, 2.0)
+	if high_contrast:
+		draw_arc(CENTER, PLANET_R, 0.0, TAU, 64, LIGHT, 3.0)
+	else:
+		draw_arc(CENTER, PLANET_R, 0.0, TAU, 64, PLANET_EDGE, 2.0)
 	for ring in 3:
 		for sector in SECTORS:
 			_draw_cell(ring, sector)
+	if mark_index >= 0 and mark_strength > 0.0:
+		var outline: PackedVector2Array = cell_points(mark_index)
+		outline.append(outline[0])
+		var mark_color: Color = Color("#7FD8E8")
+		mark_color.a = mark_strength
+		draw_polyline(outline, mark_color, 3.0)
 
 
 func _center_angle(sector: int, ring: int) -> float:
@@ -183,13 +209,19 @@ func _draw_cell(ring: int, sector: int) -> void:
 	var angle: float = _center_angle(sector, ring)
 	var poly: PackedVector2Array = _sector_points(RING_INNER[ring], RING_OUTER[ring], angle)
 	var fill: Color = RING_FILL[ring]
-	if code >= 1:
+	if code == 0 and high_contrast:
+		fill = Color("#0B1020")
+	elif code >= 1:
 		fill = TIER_FILL[code - 1]
 	elif code == Rules.DEBRIS:
 		fill = DEBRIS_FILL
 	elif code == Rules.BROOM:
 		fill = BROOM_FILL
 	draw_colored_polygon(poly, fill)
+	if high_contrast:
+		var outline: PackedVector2Array = poly.duplicate()
+		outline.append(poly[0])
+		draw_polyline(outline, LIGHT, 2.0)
 	var mid: float = (float(RING_INNER[ring]) + float(RING_OUTER[ring])) / 2.0
 	var pos: Vector2 = CENTER + Vector2(cos(angle), sin(angle)) * mid
 	if code >= 1:

@@ -154,6 +154,26 @@ static func legal_moves(cells: Array, fuel: int = FUEL_MAX) -> Array:
 	return out
 
 
+## One-ply hint: the allowed direction with the highest gain from preview(). Pure: it never
+## mutates state and never touches the RNG. Ties keep the earlier DIRS order. Returns {} when the
+## game is over or no allowed direction changes the board; otherwise {"dir": String, "gain": int}.
+static func suggest(state: Dictionary) -> Dictionary:
+	if bool(state["over"]):
+		return {}
+	var cells: Array = state["cells"]
+	var blocked: bool = rotation_blocked(state)
+	var best: Dictionary = {}
+	for dir in DIRS:
+		if blocked and (dir == "left" or dir == "right"):
+			continue
+		var result: Dictionary = preview(cells, String(dir))
+		if not bool(result["changed"]):
+			continue
+		if best.is_empty() or int(result["gain"]) > int(best["gain"]):
+			best = {"dir": String(dir), "gain": int(result["gain"])}
+	return best
+
+
 ## Game over: the board is full, no thrust changes it at the current alignment, and no
 ## alignment reachable with the remaining fuel (1..fuel turns in either direction, each turn
 ## applying the ring speeds cumulatively) lets a thrust change it. A non-full board is never game over.
@@ -212,6 +232,27 @@ static func drift_debris(cells: Array) -> Array:
 			out[i] = EMPTY
 			out[target] = DEBRIS
 	return out
+
+
+## First-of-tier moment: the highest tier rose in this move to a new tier >= 3. Compares the board
+## before the move with the board after it (no run history). Pure: never mutates its inputs.
+## Returns {"tier": int, "index": int} with the lowest index holding the new peak, else {}.
+static func new_peak(before_cells: Array, after_cells: Array) -> Dictionary:
+	var pb: int = _peak_tier(before_cells)
+	var pa: int = _peak_tier(after_cells)
+	if pa <= pb or pa < 3:
+		return {}
+	return {"tier": pa, "index": after_cells.find(pa)}
+
+
+## Highest tile tier on a cell list. Debris, brooms and empty cells are ignored.
+static func _peak_tier(cells: Array) -> int:
+	var best: int = 0
+	for v in cells:
+		var code: int = int(v)
+		if code >= 1 and code <= MAX_TIER and code > best:
+			best = code
+	return best
 
 
 ## Validates and normalises a saved or parsed state. Returns {} when anything is wrong.
