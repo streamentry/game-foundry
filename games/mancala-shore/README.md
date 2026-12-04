@@ -25,8 +25,8 @@ Status: Engineering build. Not submitted to any store; age fit not validated.
 - Landing preview (on for your first game, then off unless you change it): the first tap
   rings where the last stone lands and dots its path; the second tap sows. Turn it off in
   the Menu for one-tap sowing.
-- Undo takes back your move and the reply (kept for this session only).
-- Hint rings Odile's best move for the current position.
+- Undo takes back your move and the reply. Up to 40 moves of undo are saved with the game.
+- Hint rings Odile's best move for the current position, dots its path and says why in one line.
 - Records per neighbour: wins, losses, draws, and the biggest win.
 - Menu: Reduce motion, Sound, Vibration, Larger text, High contrast, pit count and
   opponent (applied from the next game), how to play, and replay tips.

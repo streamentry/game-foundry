@@ -23,7 +23,7 @@ Alpha-beta minimax where an extra turn keeps the same side to move; evaluation =
 Opens on the board vs Ines, your move. Coach: (1) "Tap one of your pits along the bottom." (2) "Stones drop one by one to the right. Land in your store to go again." (3) "Land in an empty pit on your side to capture the stones across." "Show where the last stone lands" is on by default for the first game: first tap previews (landing pit ringed, path dotted), second tap sows; a setting turns this into one-tap sowing.
 
 ## Core loop & pacing
-Tap pit → (preview) → sow animation stone-by-stone (90 ms per stone, 0 in headless/reduced motion) → captures/extra turn announced in words → opponent plays back the same way. Undo takes back your move and the reply. Hint rings Odile's best move.
+Tap pit → (preview) → sow animation stone-by-stone (90 ms per stone, 0 in headless/reduced motion) → captures/extra turn announced in words → opponent plays back the same way. Undo takes back your move and the reply; the undo history (up to 40 moves) is saved, so it survives closing the app. Hint rings Odile's best move, dots its path with FOAM dashes and hollow circles (the landing preview uses SUN and filled dots), and says why in one line: an extra turn, a capture of N, or where the last stone lands.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
@@ -45,6 +45,16 @@ Stones: sea-glass discs in 5 soft tints with a highlight, drawn up to 12 per pit
 ## Motion language
 Stones hop pit to pit with a tiny drop (`pop` per landing); capture: the stones across slide to the store along a wave arc — **signature moment** "The tide turns" text + `sweep` on captures of 6 or more; extra turn: store glows SUN briefly + "Again"; win: tide sweep across the board, summary card "You won 29 to 19 against Tomas" with **Play again** primary. Reduced motion: instant counts.
 
+## Board marks (2026-12-04)
+| Mark | Shape | Colour | Shown | Cleared |
+|---|---|---|---|---|
+| Landing preview | thick single ring + filled dots | SUN | first tap with preview on | sow, other tap |
+| Hint | single ring + dashed path, hollow dots | FOAM | Hint | any tap, undo, new game |
+| Computer lifted here | notched ring (four arcs) | FOAM | after the computer's move | your next tap, undo, new game |
+| Computer's last stone | hollow diamond in the upper well | BARK | after the computer's move (pits only) | same |
+| Capture | sun ring edged in bark | SUN + BARK | after any capture (yours stays through a reply without a capture) | your next tap, undo, new game |
+Every mark differs by shape, not only colour. Marks are static drawings, so reduced motion shows them unchanged. Any capture pulses the capturing store; six or more keeps the sweep.
+
 ## Accessibility
 Pits are Buttons named "Your pit 3, 5 stones" / "Your store, 12 stones". Counts always as numbers. Preview mode makes outcomes visible before committing. No timer.
 
@@ -52,7 +62,10 @@ Pits are Buttons named "Your pit 3, 5 stones" / "Your store, 12 stones". Counts 
 Seaside calm: "Odile captured 4." "Your turn." Never "GAME OVER".
 
 ## Records
-Per neighbour: wins, losses, draws; biggest winning margin.
+Per neighbour: wins, losses, draws; biggest winning margin. The result card adds a recap line for your game ("Your best capture: 7 · Extra turns: 4", or "No captures or extra turns this time."), saved with the game and rolled back by undo. After a win against Ines or Tomas it offers a secondary "Play Tomas next" / "Play Odile next" key under Play again. The Menu calls the 4/3 setting "stones per pit".
+
+## Events (definitions only; the build collects nothing)
+`game_start(opponent, stones)`, `move(side, pit, captured, extra_turn)`, `hint_used`, `undo`, `game_end(winner, my_store, their_store, best_capture, extra_turns)`, `play_next(opponent)`. No analytics SDK is present; these names exist so any future, consented measurement uses one vocabulary.
 
 ## QA modes
 `mid` (after 4 moves of a seeded game), `win`, `menu`, `capture` (a capture just made, narration visible), `preview` (a previewed pit with its path).

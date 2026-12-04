@@ -43,6 +43,10 @@ var playable_side := 0
 var preview_pit := -1
 var preview_path: Array = []
 var hint_pit := -1
+var hint_path: Array = []
+var last_from := -1
+var last_to := -1
+var capture_pits: Array = []
 var names := {"you": "Your", "them": "Opponent"}
 var f_count: Font
 var f_store: Font
@@ -204,8 +208,24 @@ func set_preview(pit: int, path: Array) -> void:
 	overlay.queue_redraw()
 
 
-func set_hint(pit: int) -> void:
+func set_hint(pit: int, path: Array = []) -> void:
 	hint_pit = pit
+	hint_path = path.duplicate()
+	overlay.queue_redraw()
+
+
+## Where the computer last lifted (from) and ended (to), for the "where did they play" marks.
+func set_last_move(from: int, to: int) -> void:
+	last_from = from
+	last_to = to
+	for p in pits:
+		(pits[p] as Button).accessibility_name = _pit_name(p)
+	overlay.queue_redraw()
+
+
+## Pits that a capture just touched, drawn with a double ring.
+func set_capture(pit_list: Array) -> void:
+	capture_pits = pit_list.duplicate()
 	overlay.queue_redraw()
 
 
@@ -221,7 +241,10 @@ func _pit_name(p: int) -> String:
 	var word := "stone" if n == 1 else "stones"
 	if p <= 5:
 		return "Your pit %d, %d %s" % [p + 1, n, word]
-	return "%s pit %d, %d %s" % [_their(), p - 6, n, word]
+	var text := "%s pit %d, %d %s" % [_their(), p - 6, n, word]
+	if p == last_from:
+		text += ", last lifted by %s" % names["them"]
+	return text
 
 
 func _store_name(s: int) -> String:
@@ -373,3 +396,54 @@ func _draw_overlay() -> void:
 		var hc := center_of(hint_pit)
 		var hr: float = (rects[hint_pit] as Rect2).size.x * 0.5
 		overlay.draw_arc(hc, hr + 9.0, 0.0, TAU, 48, P.FOAM, 3.0)
+		# Hollow rings and dashes in FOAM, unlike the preview's filled SUN dots.
+		var hprev := hc
+		for p in hint_path:
+			var hto := center_of(int(p))
+			overlay.draw_dashed_line(hprev, hto, P.FOAM, 2.0, 8.0)
+			overlay.draw_arc(hto, 4.5, 0.0, TAU, 24, P.FOAM, 2.0)
+			hprev = hto
+	if last_from >= 0 and rects.has(last_from):
+		_draw_lifted_ring(last_from)
+	if last_to >= 0 and last_to != 6 and last_to != 13 and rects.has(last_to):
+		_draw_landed_diamond(last_to)
+	for cp in capture_pits:
+		if rects.has(int(cp)):
+			var cc := center_of(int(cp))
+			var cr: float = (rects[int(cp)] as Rect2).size.x * 0.5
+			# A sun ring edged in bark on both sides, so it reads on sand and driftwood.
+			overlay.draw_arc(cc, cr + 2.5, 0.0, TAU, 48, P.BARK, 1.5)
+			overlay.draw_arc(cc, cr + 5.0, 0.0, TAU, 48, P.SUN, 3.0)
+			overlay.draw_arc(cc, cr + 7.5, 0.0, TAU, 48, P.BARK, 1.5)
+
+
+## Notched FOAM ring: four short arcs with gaps, around the pit the computer lifted from.
+func _draw_lifted_ring(p: int) -> void:
+	var c := center_of(p)
+	var rad: float = (rects[p] as Rect2).size.x * 0.5 + 5.0
+	for i in range(4):
+		var a0 := TAU * 0.25 * float(i) + PI / 12.0
+		overlay.draw_arc(c, rad, a0, a0 + PI / 3.0, 16, P.FOAM, 2.5)
+
+
+## Hollow bark diamond in the empty upper half of the well the computer's last stone
+## reached (stones sit in the lower half; counts sit outside the well).
+func _draw_landed_diamond(p: int) -> void:
+	var r: float = (rects[p] as Rect2).size.x * 0.5
+	var c := center_of(p) + Vector2(0, -r * 0.5)
+	var h := 6.0
+	var top := c + Vector2(0, -h)
+	var right := c + Vector2(h, 0)
+	var bottom := c + Vector2(0, h)
+	var left := c + Vector2(-h, 0)
+	overlay.draw_line(top, right, P.BARK, 2.5)
+	overlay.draw_line(right, bottom, P.BARK, 2.5)
+	overlay.draw_line(bottom, left, P.BARK, 2.5)
+	overlay.draw_line(left, top, P.BARK, 2.5)
+
+
+## The unit direction from a pit toward the board edge: up or down when wide, left or right when narrow.
+func _outward(p: int) -> Vector2:
+	if vertical:
+		return Vector2.LEFT if p >= 7 else Vector2.RIGHT
+	return Vector2.UP if p >= 7 else Vector2.DOWN
