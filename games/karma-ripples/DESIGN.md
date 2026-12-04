@@ -54,7 +54,7 @@ Colour only reinforces mood; the shape (circle, square, triangle) and the word i
 - **Main**: tap a villager on the square, or tap the Villager button to step through them; tap the Intention button to step through the four intentions; move the timeline to a moment; Place; Play or Step.
 - **How to play**: four short pages on first run, then from Menu. Controls only; never states the hidden rule (`scripts/copy.gd`, `HIDDEN_RULE_WORDS`).
 - **Menu**: Scenes, Settings, How to play, Restart this scene.
-- **Scenes**: 63 scenes. Scene 1 is open; each later scene opens once the one before it is solved (solved = 0 upset at the end).
+- **Scenes**: 63 scenes. Scene 1 is open; each later scene opens once the one before it is solved (solved = 0 upset at the end). After a solve, a **Next scene** button sits beside Place, Play and Step and opens the unlocked scene in one tap (`scripts/main.gd` `_on_next_scene`; tested in `tests/test_scene.gd`).
 - **Settings**: Pace (Slow: one tick a second; Normal: two ticks a second), Text size (100, 125, 150%), Reduce motion. Sound is not built.
 
 ## Signature interaction
@@ -89,6 +89,10 @@ One intention, placed before Play, at a chosen moment of the loop. The intention
 
 - A hint appears after three unsolved runs of the same scene. The first is a question. After six, it is plainer (`scripts/hints.gd`).
 - Progress, settings and the in-progress run save to `user://` after each change. A run resumes by replaying its intention and tick. Version 1 saves migrate; corrupt or wrong-typed data falls back to defaults (`scripts/progress.gd`).
+
+## Key events (planned, not collected)
+
+No analytics SDK is in the game; nothing is sent off the device. These are the events a future, consented measurement would need (checklist E2), written here so the names are fixed before any code exists: `first_launch`, `scene_open` (scene index), `scene_solved` (scene index, ticks to first untangle), `scene_quit` (scene index, ticks played), `hint_shown` (scene index, fail count), `intention_placed` (kind, tick). Adding any of them requires a privacy review and a store disclosure first (`AGENTS.md`).
 
 ## Accessibility notes
 

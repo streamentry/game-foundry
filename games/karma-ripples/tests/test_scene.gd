@@ -264,6 +264,12 @@ func _check_full_run_and_hint(app: Control) -> void:
 	expect(bool(app.progress["solved"][0]), "a solved scene is remembered")
 	expect(app.hint_label.text == "", "a solved scene shows no hint")
 	expect(Progress.is_unlocked(app.progress, 1), "solving a scene unlocks the next one")
+	expect(app.next_button.visible, "a solved scene shows a one-tap Next scene button")
+	app._on_next_scene()
+	expect(app.scene_index == 1, "Next scene opens the scene the solve unlocked")
+	expect(not app.next_button.visible, "Next scene is hidden on an unfinished run")
+	app._choose_scene(0)
+	expect(app.next_button.visible == false, "Next scene stays hidden when the scene is solved but a fresh run starts")
 
 
 func _check_capture_state(app: Control) -> void:
