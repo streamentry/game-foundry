@@ -20,7 +20,18 @@ const BLOAT_FILL: String = "#E2DDEF"
 const EMPTY_LABEL: String = "empty"
 
 
-static func describe(tile: Variant, tell: String) -> Dictionary:
+## The look for one tile. High contrast swaps every outline for solid ink, 3 px
+## wide, and widens the Slop tell strokes to 3 px. Off, the look is unchanged.
+static func describe(tile: Variant, tell: String, high_contrast: bool = false) -> Dictionary:
+	var look: Dictionary = _describe_plain(tile, tell)
+	if high_contrast:
+		look["outline"] = Color(INK)
+		look["outline_width"] = 3
+		look["stroke_width"] = 3.0
+	return look
+
+
+static func _describe_plain(tile: Variant, tell: String) -> Dictionary:
 	if typeof(tile) != TYPE_DICTIONARY:
 		return _look("empty", "", "", 0, SLOT_FILL, EMPTY_LABEL)
 	var t: Dictionary = tile
@@ -59,10 +70,12 @@ static func _look(kind: String, name: String, glyph: String, tier: int, fill: St
 		"tier": tier,
 		"fill": Color(fill),
 		"outline": Color(OUTLINE),
+		"outline_width": 1 if kind == "empty" else 2,
 		"ink": Color(INK),
 		"tilt": 0.0,
 		"offset": Vector2.ZERO,
 		"strokes": 0,
+		"stroke_width": 2.0,
 		"badge": "",
 		"label": label,
 	}

@@ -3,6 +3,7 @@ extends RefCounted
 ## is renamed over the save, so a crash never leaves a half-written file. Loads
 ## are validated strictly: a tampered game becomes a fresh game, never a crash.
 const Rules = preload("res://scripts/rules.gd")
+const Gallery = preload("res://scripts/gallery.gd")
 const VERSION: int = 1
 const FILE_PATH: String = "user://made-by-hand_v1.json"
 const TELLS: Array = ["subtle", "clear", "labeled"]
@@ -23,6 +24,9 @@ static func fresh_data(seed: int) -> Dictionary:
 		"tell": "subtle",
 		"reduce_motion": false,
 		"text_percent": 100,
+		"high_contrast": false,
+		"gallery_tier": 1,
+		"slop_taught": false,
 	}
 
 
@@ -51,6 +55,21 @@ static func validated(raw: Variant, seed: int) -> Dictionary:
 	var percent: Variant = data.get("text_percent", null)
 	if typeof(percent) == TYPE_INT and TEXT_PERCENTS.has(int(percent)):
 		result["text_percent"] = int(percent)
+	# Saves from before the High contrast setting have no key and keep false.
+	var contrast: Variant = data.get("high_contrast", null)
+	if typeof(contrast) == TYPE_BOOL:
+		result["high_contrast"] = contrast
+	# The gallery tier is the highest real tier ever made. A missing or bad value is
+	# rebuilt from the loaded board, so an old save starts with what it already made.
+	var gallery: Variant = data.get("gallery_tier", null)
+	if typeof(gallery) == TYPE_INT and int(gallery) >= 1 and int(gallery) <= Rules.MAX_REAL_TIER:
+		result["gallery_tier"] = gallery
+	else:
+		result["gallery_tier"] = Gallery.raised(1, result["game"]["board"])
+	# The First Slop lesson is shown once per device. A missing or bad flag is false.
+	var taught: Variant = data.get("slop_taught", null)
+	if typeof(taught) == TYPE_BOOL:
+		result["slop_taught"] = taught
 	return result
 
 
