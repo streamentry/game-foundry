@@ -10,7 +10,8 @@ extends RefCounted
 ##   5. a blank square no numbered island can reach within its size is sea;
 ##   6. an island short by exactly the number of open squares that can reach it:
 ##      all of those squares are island;
-##   7. every numbered island is finished: the squares left over are sea.
+##   7. a blank square whose island would cut the existing sea in two is sea;
+##   8. every numbered island is finished: the squares left over are sea.
 ## When none of those settles a square, the nudge points at the unfinished island
 ## with the fewest open squares, and the reveal fills one of its solution squares.
 ## Every reveal takes the solution class of that square.
@@ -134,7 +135,24 @@ static func _forced(level: Dictionary, entries: Array, n: int, islands: Array) -
                     template = "Look at the %d in row %d, column %d: it needs %d more square and only %d square can reach it, so that square is island."
                 return _found(int(c), LAND, area,
                     str(TranslationServer.translate(template)) % [int(island["number"]), clue / n + 1, clue % n + 1, need, reached.size()])
-    # 7. Every island is finished, so anything left over must be sea.
+    # 7. Sea stays connected: a blank square that would cut existing sea in two is sea.
+    var sea_cells: Array = []
+    for i in range(entries.size()):
+        if int(entries[i]) == SEA:
+            sea_cells.append(i)
+    if not sea_cells.is_empty():
+        for c in blank:
+            var seen := _sea_reach(int(sea_cells[0]), int(c), entries, n)
+            var cut: Array = []
+            for p in sea_cells:
+                if not seen.has(p):
+                    cut.append(p)
+            if not cut.is_empty():
+                var area: Array = [c]
+                area.append_array(cut)
+                return _found(c, SEA, area,
+                    str(TranslationServer.translate("Look at row %d, column %d: marking it island would cut the sea in two, so it is sea.")) % [c / n + 1, c % n + 1])
+    # 8. Every island is finished, so anything left over must be sea.
     for island in islands:
         if int(island["clues"]) != 1 or int(island["cells"].size()) != int(island["number"]):
             return {}
@@ -247,6 +265,21 @@ static func _reachable(k: int, islands: Array, owner: Dictionary, entries: Array
             out.append(nearby)
     out.sort()
     return out
+
+
+## Squares reachable from origin through squares that are not land and not skip, as a
+## set. Mirrors _rule_connect in level_plan.gd: with skip made land, any sea square
+## missing from this set would be cut off.
+static func _sea_reach(origin: int, skip: int, entries: Array, n: int) -> Dictionary:
+    var seen: Dictionary = {origin: true}
+    var pending: Array = [origin]
+    while not pending.is_empty():
+        var here: int = pending.pop_back()
+        for nearby in _neighbors(here, n):
+            if nearby != skip and int(entries[nearby]) != LAND and not seen.has(nearby):
+                seen[nearby] = true
+                pending.append(nearby)
+    return seen
 
 
 ## Blank squares that could still join a group: every blank square reachable from

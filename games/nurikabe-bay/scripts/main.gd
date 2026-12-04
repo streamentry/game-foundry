@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const DAILY_HELP: String = "Plays the same board as everyone today. Does not change your progress."
 const BACK_HELP: String = "Returns to your place in the bays. Your progress is unchanged."
@@ -57,6 +58,10 @@ var motion := Motion.new()
 ## `journey_state` keeps the journey position and unlocks while it is active.
 var daily_active: bool = false
 var journey_state: Dictionary = {}
+## First-bay coach step (1-3 while teaching, 4 when finished or dismissed).
+var coach_step: int = 4
+var coach_panel: PanelContainer
+var coach_label: Label
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -64,6 +69,10 @@ func _ready() -> void:
     if linked >= 0:
         Progress.set_level(state, linked)
     motion.reduced_motion = _load_reduced_motion()
+    coach_step = Coach.load_step()
+    # A player who already solved bay 1 never sees the coach; this is not saved.
+    if int(state["unlocked"]) > 1:
+        coach_step = Coach.DONE
     _build_ui()
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
@@ -156,6 +165,41 @@ func _row() -> HBoxContainer:
     result.add_theme_constant_override("separation", 8)
     return result
 
+func _build_coach_panel() -> PanelContainer:
+    var style := StyleBoxFlat.new()
+    style.bg_color = SAND
+    style.set_corner_radius_all(12)
+    style.set_content_margin_all(10)
+    style.set_border_width_all(2)
+    style.border_color = ACCENT
+    coach_panel = PanelContainer.new()
+    coach_panel.add_theme_stylebox_override("panel", style)
+    # One compact row (tip, then "Got it") so the board stays in view on a 667-pt phone.
+    var line := _row()
+    coach_panel.add_child(line)
+    coach_label = _label("", 16, INK)
+    coach_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    coach_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    line.add_child(coach_label)
+    var dismiss := _button("Got it", _dismiss_coach, true)
+    dismiss.accessibility_description = tr("Hides these tips for good.")
+    dismiss.size_flags_horizontal = Control.SIZE_SHRINK_END
+    dismiss.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    dismiss.custom_minimum_size = Vector2(88, 48)
+    line.add_child(dismiss)
+    return coach_panel
+
+func _dismiss_coach() -> void:
+    coach_step = Coach.DONE
+    Coach.save_step(Coach.DONE)
+    _update_coach()
+
+func _update_coach() -> void:
+    if coach_panel == null or coach_label == null:
+        return
+    coach_panel.visible = coach_step < Coach.DONE and not daily_active and int(state["level"]) == 0
+    coach_label.text = Coach.text_for(coach_step)
+
 func _build_ui() -> void:
     var background := ColorRect.new()
     background.color = PAPER
@@ -185,6 +229,7 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED)
     column.add_child(badge_label)
+    column.add_child(_build_coach_panel())
     var centered := CenterContainer.new()
     column.add_child(centered)
     board_grid = GridContainer.new()
@@ -250,10 +295,10 @@ func _load_level() -> void:
     _refresh()
     motion.stagger_in(cells)
 
-func _tile_style(item: Button, color: Color, foreground: Color) -> void:
+func _tile_style(item: Button, color: Color, foreground: Color, alert: bool = false) -> void:
     var surface := _raised(color, 2)
-    surface.border_color = BORDER
-    surface.set_border_width_all(2)
+    surface.border_color = ERROR if alert else BORDER
+    surface.set_border_width_all(3 if alert else 2)
     surface.set_corner_radius_all(12)
     for mode in ["normal", "hover", "pressed", "disabled"]:
         item.add_theme_stylebox_override(mode, surface)
@@ -284,6 +329,11 @@ func _set_entry(id: int, value: int) -> void:
         history.pop_back()
         return
     var milestone: String = _record_solve(Rules.complete(level, state["entries"]) and not was_complete)
+    if not daily_active and int(state["level"]) == 0 and coach_step < Coach.DONE:
+        var nxt: int = Coach.advance(coach_step, state["entries"], Rules.clues_by_cell(level), Rules.complete(level, state["entries"]))
+        if nxt != coach_step:
+            coach_step = nxt
+            Coach.save_step(nxt)
     _save()
     _refresh()
     if milestone != "":
@@ -406,12 +456,20 @@ func _undo() -> void:
     _save()
     _refresh()
 
+## Restart clears every classified square as one undoable step, so a mistaken reset can be taken back.
 func _restart() -> void:
-    history.clear()
-    state["entries"] = Rules.blank(level)
+    var blank: Array = Rules.blank(level)
+    if state["entries"] == blank:
+        _refresh()
+        return
+    history.append({"entries": state["entries"].duplicate(), "unlocked": int(state["unlocked"])})
+    if history.size() > 50:
+        history.pop_front()
+    state["entries"] = blank
     _save()
     _refresh()
     motion.stagger_in(cells)
+    feedback.text = tr("Squares cleared. Undo brings them back.")
 
 func _next() -> void:
     if daily_active or not Progress.can_advance(state):
@@ -438,6 +496,8 @@ func _refresh() -> void:
     chapter_label.visible = not daily_active
     chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
     var known: Dictionary = Rules.clues_by_cell(level)
+    var bad: Array = Rules.conflict_cells(level, state["entries"])
+    var finished: Dictionary = Rules.sized_islands(level, state["entries"])
     var decided: int = 0
     for id in range(side * side):
         var item: Button = cells[id]
@@ -452,13 +512,17 @@ func _refresh() -> void:
             fill = SAND
         if v != 0:
             decided += 1
+        var alert: bool = bad.has(id)
         item.disabled = fixed
         item.text = str(known[id]) if fixed else ("≈" if v == 1 else ("◆" if v == 2 else "·"))
         item.accessibility_name = tr("Row %d, column %d, %s") % [
             int(id / side) + 1, id % side + 1,
-            (tr("fixed island %d") % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
-        _tile_style(item, fill, ink)
-    progress_label.text = tr("%d of %d squares classified") % [decided, side * side]
+            ((tr("fixed island %d, finished") if finished.has(id) else tr("fixed island %d")) % known[id]) if fixed else (tr("sea") if v == 1 else (tr("island") if v == 2 else tr("empty")))]
+        if alert:
+            item.text += "!"
+            item.accessibility_name += tr(", breaks a rule")
+        _tile_style(item, fill, ink, alert)
+    progress_label.text = tr("%d of %d squares classified") % [decided, side * side] + "  •  " + tr("%d of %d islands finished") % [finished.size(), known.size()]
     var code: String = Rules.status_code(level, state["entries"])
     var message: String = Rules.status_text(code)
     var solved: bool = Rules.complete(level, state["entries"])
@@ -472,6 +536,7 @@ func _refresh() -> void:
     prev_button.disabled = daily_active or int(state["level"]) == 0
     next_button.disabled = daily_active or not Progress.can_advance(state)
     _refresh_daily_and_badges()
+    _update_coach()
 
 ## Today's board button, its streak line, and the badge and next-goal line.
 func _refresh_daily_and_badges() -> void:
