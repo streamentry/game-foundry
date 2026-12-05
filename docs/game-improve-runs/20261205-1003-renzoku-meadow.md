@@ -74,3 +74,16 @@ locale's machine draft; next run should reword the English master and regenerate
 
 Reword the store description to match the bars (above), then consider optional pencil notes for
 players who want to track candidates on harder boards (only if playtests show guessing).
+
+## Store (checked 2026-12-05 after merge of PR #329)
+
+- **iOS:** 1.0.0 (4) still `WAITING_FOR_REVIEW`. Signed 1.0.2 (9) IPA built from the PR head
+  (Info.plist 1.0.2 / 9) and **uploaded** to App Store Connect (altool `UPLOAD SUCCEEDED`;
+  processing). **Not submitted:** the runbook says not to withdraw a pending first review. Next
+  run: when 1.0.0 is `READY_FOR_SALE`, run `asc_new_version.py` and `asc_submit.py` with
+  `STORE_VERSION=1.0.2`.
+- **Android:** no Play record (`APP_NOT_CREATED`). AAB 1.0.2 (9) built in
+  `$STORE_OUT/renzoku-meadow/`. Not created this run: the Play weekly new-app limit was hit on
+  2026-12-03 (retry no earlier than about 2026-12-09), 17 puzzle titles are queued ahead of it,
+  and the create-app declarations are the owner's to tick.
+- Nothing is released or live from this run.
