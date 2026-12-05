@@ -73,6 +73,8 @@ Use the user's requested **built-in Browser** for signed-in store-console work. 
 
 Creating a record is separate from creating a binary. Upload the iOS build with Xcode or Transporter (the browser console does not replace binary signing/upload). Upload a signed Android App Bundle through Play Console. Use an internal TestFlight group and Google Play internal track first; install both builds on real devices and capture the install/build identifiers.
 
+For the Godot catalog API path (credentials, build, upload, submit, Play) see [store-api-publishing.md](store-api-publishing.md).
+
 ### API uploads for Mosselora
 
 - Keep optional local credential backups in the ignored root `keys-backup/` directory with mode `0700` and files with mode `0600`. Keep using a credential from its existing protected location when possible. Git ignore only prevents routine staging. Keep passwords in Keychain and keep key contents out of logs and chat.
