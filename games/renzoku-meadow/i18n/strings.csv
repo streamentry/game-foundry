@@ -48,7 +48,15 @@ Copy challenge,Copy challenge
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d/16 numbers entered,%d/16 numbers entered
-"Selected row %d, column %d. Dots indicate difference 1.","Selected row %d, column %d. Dots indicate difference 1."
+"Row %d, column %d.","Row %d, column %d."
+"Bar %s: differ by one.","Bar %s: differ by one."
+"No bar %s: not by one.","No bar %s: not by one."
+"to the left","to the left"
+"to the right","to the right"
+above,above
+"%s and %s","%s and %s"
+"%s or %s","%s or %s"
+"%s, %s","%s, %s"
 "Row %d column %d, %s%s%s","Row %d column %d, %s%s%s"
 empty,empty
 ", clue, locked",", clue, locked"
@@ -61,8 +69,8 @@ clue,clue
 %s: try puzzle %d,%s: try puzzle %d
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
 Every marked AND unmarked edge agrees. Solved!,Every marked AND unmarked edge agrees. Solved!
-Check a row/column repeat or a consecutive-edge contradiction.,Check a row/column repeat or a consecutive-edge contradiction.
-Dot: difference one. No dot: NOT consecutive.,Dot: difference one. No dot: NOT consecutive.
+"Check a row or column repeat, or a bar that does not fit.","Check a row or column repeat, or a bar that does not fit."
+Bar: the two numbers differ by one. No bar: they never do.,Bar: the two numbers differ by one. No bar: they never do.
 This number does not fit the solution here. Tap it to change it.,This number does not fit the solution here. Tap it to change it.
 Every number is in place.,Every number is in place.
 only one digit,only one digit
@@ -81,3 +89,9 @@ Late Summer,Late Summer
 Golden Stubble,Golden Stubble
 Autumn Orchard,Autumn Orchard
 First Frost,First Frost
+Row %d has two %ds.,Row %d has two %ds.
+Column %d has two %ds.,Column %d has two %ds.
+"Row %d, columns %d and %d have a bar, so they must differ by one. %d and %d do not.","Row %d, columns %d and %d have a bar, so they must differ by one. %d and %d do not."
+"Column %d, rows %d and %d have a bar, so they must differ by one. %d and %d do not.","Column %d, rows %d and %d have a bar, so they must differ by one. %d and %d do not."
+"Row %d, columns %d and %d have no bar, so they must not differ by one. %d and %d do.","Row %d, columns %d and %d have no bar, so they must not differ by one. %d and %d do."
+"Column %d, rows %d and %d have no bar, so they must not differ by one. %d and %d do.","Column %d, rows %d and %d have no bar, so they must not differ by one. %d and %d do."
