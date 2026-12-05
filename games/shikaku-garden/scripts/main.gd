@@ -13,6 +13,8 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const GardenMap = preload("res://scripts/garden_map.gd")
+const GardenThumb = preload("res://scripts/garden_thumb.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
@@ -54,6 +56,14 @@ var badge_label: Label
 var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
+var map_button: Button
+var map_overlay: ColorRect
+var map_chapter_title: Label
+var map_grid: GridContainer
+var map_prev_chapter: Button
+var map_next_chapter: Button
+## Chapter shown by the garden map. Browsing it never changes the saved journey.
+var map_chapter: int = 0
 var motion := Motion.new()
 ## The saved journey while today's board is open (empty otherwise). The journey is never
 ## written while a daily board is open, so the daily board cannot move it.
@@ -224,6 +234,10 @@ func _build_view() -> void:
     navigate.add_child(next_button)
     column.add_child(navigate)
 
+    map_button = _button("Garden map", _open_map)
+    map_button.accessibility_description = tr("Choose any unlocked garden in this chapter.")
+    column.add_child(map_button)
+
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
@@ -243,6 +257,128 @@ func _build_view() -> void:
     column.add_child(reduce_toggle)
 
     column.add_child(_label("No clock, no guessing: make rectangles that do not overlap. Undo is always available.", 16, MUTED))
+
+    _build_map()
+
+
+## The garden map sits above the board, so its own controls get the taps while it is open.
+func _build_map() -> void:
+    map_overlay = ColorRect.new()
+    map_overlay.color = PAPER
+    map_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    map_overlay.visible = false
+    add_child(map_overlay)
+    map_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    map_overlay.add_child(scroll)
+    scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
+
+    var margin := MarginContainer.new()
+    margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    for setting in [["margin_left", 18], ["margin_right", 18],
+            ["margin_top", 22], ["margin_bottom", 22]]:
+        margin.add_theme_constant_override(setting[0], setting[1])
+    scroll.add_child(margin)
+
+    var column := VBoxContainer.new()
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation", 12)
+    margin.add_child(column)
+
+    column.add_child(_label("Garden map", 27))
+    map_chapter_title = _label("", 16, GREEN)
+    column.add_child(map_chapter_title)
+    column.add_child(_label("Finish a garden to open the next one. Browsing does not change your place.", 16, MUTED))
+
+    var chapters := _row()
+    map_prev_chapter = _button("Previous chapter", _map_previous_chapter)
+    map_next_chapter = _button("Next chapter", _map_next_chapter)
+    chapters.add_child(map_prev_chapter)
+    chapters.add_child(map_next_chapter)
+    column.add_child(chapters)
+
+    map_grid = GridContainer.new()
+    map_grid.columns = 4
+    map_grid.add_theme_constant_override("h_separation", 8)
+    map_grid.add_theme_constant_override("v_separation", 8)
+    column.add_child(map_grid)
+
+    column.add_child(_button("Close", _close_map, true))
+
+
+func _open_map() -> void:
+    if _in_daily():
+        return
+    map_chapter = Chapters.index_of(int(state["level"]) + 1)
+    _refresh_map()
+    map_overlay.visible = true
+    for tile in map_grid.get_children():
+        if tile.get_meta("current", false):
+            (tile as Button).grab_focus()
+            return
+    if not map_prev_chapter.disabled:
+        map_prev_chapter.grab_focus()
+    else:
+        map_next_chapter.grab_focus()
+
+
+## Closing changes nothing. Focus returns to the control that opened it, unless a garden was chosen.
+func _close_map(focus_target: Control = null) -> void:
+    map_overlay.visible = false
+    var target: Control = focus_target if focus_target != null else map_button
+    target.grab_focus()
+
+
+func _map_previous_chapter() -> void:
+    map_chapter = GardenMap.clamp_chapter(map_chapter - 1, Factory.COUNT)
+    _refresh_map()
+
+
+func _map_next_chapter() -> void:
+    map_chapter = GardenMap.clamp_chapter(map_chapter + 1, Factory.COUNT)
+    _refresh_map()
+
+
+func _refresh_map() -> void:
+    map_chapter = GardenMap.clamp_chapter(map_chapter, Factory.COUNT)
+    map_chapter_title.text = Chapters.line(map_chapter * Chapters.SIZE + 1, Factory.COUNT)
+    map_prev_chapter.disabled = map_chapter == 0
+    map_next_chapter.disabled = map_chapter >= GardenMap.chapter_count(Factory.COUNT) - 1
+    for child in map_grid.get_children():
+        map_grid.remove_child(child)
+        child.queue_free()
+    var level: int = int(state["level"])
+    var unlocked: int = int(state["unlocked"])
+    var complete: bool = Rules.complete(puzzle, state["rectangles"])
+    for tile in GardenMap.chapter_tiles(map_chapter, Factory.COUNT, unlocked, level, complete):
+        var index: int = int(tile["index"])
+        var current: bool = tile["state"] == "current"
+        var button := _button("%d\n%s" % [int(tile["number"]), str(tile["word"])],
+            _choose_garden.bind(index), current)
+        button.custom_minimum_size = GardenThumb.TILE_SIZE
+        button.accessibility_name = tr("Garden %d, %s") % [int(tile["number"]), str(tile["word"])]
+        button.disabled = not GardenMap.can_enter(index, unlocked)
+        button.set_meta("current", current)
+        if tile["state"] == "solved":
+            GardenThumb.attach(button, index, int(tile["number"]), str(tile["word"]), COLORS)
+        map_grid.add_child(button)
+
+
+## Jumps to an unlocked garden. Tapping the garden already on the board only closes the map,
+## so a board in progress is not cleared.
+func _choose_garden(index: int) -> void:
+    if _in_daily() or not GardenMap.can_enter(index, int(state["unlocked"])):
+        return
+    var old: int = int(state["level"])
+    if index != old:
+        Progress.change_level(state, index)
+        _save()
+        _load_puzzle()
+        motion.slide_swap(board_box, 1 if index > old else -1)
+    _close_map(cell_buttons[0])
 
 
 func _load_puzzle() -> void:
@@ -475,6 +611,7 @@ func _toggle_daily() -> void:
 
 
 func _enter_daily() -> void:
+    map_overlay.visible = false
     journey_state = state.duplicate(true)
     state = state.duplicate(true)
     var today: String = Daily.today()
@@ -595,6 +732,7 @@ func _refresh(message: String = "") -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    map_button.disabled = _in_daily()
     status.add_theme_color_override("font_color", MUTED)
     if solved:
         status.text = tr("Beautifully done. Every square is covered.")
