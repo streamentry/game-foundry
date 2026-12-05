@@ -7,6 +7,12 @@ extends Control
 const Rules = preload("res://scripts/breath_rules.gd")
 const Palette = preload("res://scripts/palette.gd")
 const ThemeBuilder = preload("res://scripts/theme_builder.gd")
+const Bloom = preload("res://scripts/bloom.gd")
+
+const CLEAR_TEXT: String = "CLEARED"
+const CLEAR_FONT_SIZE: int = 22
+const CLEAR_PAD: float = 16.0
+const CLEAR_TILT: float = -4.0
 
 signal hold_started
 signal hold_ended
@@ -24,6 +30,8 @@ const HALO_SWING: float = 8.0
 var flight: Dictionary = {}
 var guide_level: float = 0.0
 var holding: bool = false
+## Seconds since the course was cleared; negative means no bloom is playing.
+var bloom_elapsed: float = -1.0
 ## Decorative motion (the halo around the kite). Off under Reduce motion; the
 ## kite itself still moves only as the rules require.
 var motion: bool = true
@@ -44,6 +52,12 @@ func show_flight(state: Dictionary, guide: float, is_holding: bool) -> void:
 	queue_redraw()
 
 
+## Elapsed seconds since the clear; a negative value hides the bloom.
+func set_bloom(elapsed: float) -> void:
+	bloom_elapsed = elapsed
+	queue_redraw()
+
+
 func set_motion(on: bool) -> void:
 	if motion != on:
 		motion = on
@@ -60,8 +74,13 @@ func _describe() -> String:
 	var height: int = roundi(lift_fraction() * 100.0)
 	var air: int = roundi(Rules.turbulence(flight) * 100.0)
 	var state: String = "holding, lifting" if holding else "letting go, gliding"
-	return "Kite board, %s. Height %d percent. Air %d percent. Gates passed %d of %d." % [
+	var text: String = "Kite board, %s. Height %d percent. Air %d percent. Gates passed %d of %d." % [
 		state, height, air, Rules.passed_gates(flight), flight["course"]["gates"].size()]
+	if Rules.finished(flight):
+		text += " Course cleared."
+	elif Rules.crashed(flight):
+		text += " Run lost."
+	return text
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -90,6 +109,7 @@ func _draw() -> void:
 		return
 	_draw_gates()
 	_draw_kite()
+	_draw_clear()
 	_draw_guide()
 	_draw_halo()
 	_draw_lift()
@@ -147,6 +167,63 @@ func _draw_kite() -> void:
 	elif Rules.finished(flight):
 		draw_polyline(PackedVector2Array([Vector2(kx - 10, ky), Vector2(kx - 3, ky + 7),
 			Vector2(kx + 10, ky - 8)]), Palette.INK, 3.0)
+
+
+## Clear reward: pennants on the passed gates, the bloom rings from the kite and a
+## CLEARED stamp. Drawn only for a finished course.
+func _draw_clear() -> void:
+	if not Rules.finished(flight):
+		return
+	_draw_pennants()
+	_draw_rings()
+	_draw_stamp()
+
+
+func _draw_pennants() -> void:
+	var gates: Array = flight["course"]["gates"]
+	for gate_value in gates:
+		var gate: Dictionary = gate_value
+		var sx: float = _screen_x(float(gate["x"]))
+		if sx < -24.0 or sx > size.x + 24.0:
+			continue
+		var top: float = _screen_y(float(gate["cy"]) + float(gate["h"]) * 0.5)
+		var flag := PackedVector2Array([Vector2(sx + 8.0, top - 22.0), Vector2(sx + 22.0, top - 17.0),
+			Vector2(sx + 8.0, top - 12.0)])
+		draw_colored_polygon(flag, Palette.TEAL)
+		var outline := flag.duplicate()
+		outline.append(flag[0])
+		draw_polyline(outline, Palette.INK, 2.0)
+
+
+func _draw_rings() -> void:
+	if bloom_elapsed < 0.0:
+		return
+	var center := Vector2(size.x * KITE_X_SHARE, _screen_y(float(flight["y"])))
+	var rings: Array = Bloom.rings(maxf(bloom_elapsed, 0.0), not motion)
+	for i in range(rings.size()):
+		var ring: Dictionary = rings[i]
+		var alpha: float = float(ring["alpha"])
+		if alpha <= 0.0:
+			continue
+		var base: Color = Palette.KRAFT if i % 2 == 0 else Palette.TEAL
+		var colour := Color(base.r, base.g, base.b, alpha)
+		draw_arc(center, float(ring["radius"]), 0.0, TAU, 48, colour, 2.0)
+
+
+func _draw_stamp() -> void:
+	var font: Font = get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	var text_size: Vector2 = font.get_string_size(CLEAR_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, CLEAR_FONT_SIZE)
+	var plate := Vector2(text_size.x + CLEAR_PAD * 2.0, text_size.y + CLEAR_PAD * 2.0)
+	var centre := Vector2(size.x * 0.62, size.y * 0.30)
+	draw_set_transform(centre, deg_to_rad(CLEAR_TILT), Vector2.ONE)
+	var rect := Rect2(-plate * 0.5, plate)
+	draw_rect(rect, Palette.PANEL)
+	draw_rect(rect, Palette.INK, false, 3.0)
+	var baseline := Vector2(-text_size.x * 0.5, -plate.y * 0.5 + CLEAR_PAD + font.get_ascent(CLEAR_FONT_SIZE))
+	draw_string(font, baseline, CLEAR_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, CLEAR_FONT_SIZE, Palette.INK)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Decorative halo that breathes around the kite. Drawn only with motion on.

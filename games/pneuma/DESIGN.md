@@ -16,7 +16,7 @@ The mechanic is the lesson. Quick switching stirs the air and pushes the kite of
 
 ## Loop
 
-Read the next gap (outlined thicker) -> press and hold to lift, or let go -> watch the Lift bar, the Air bar and the kite -> pass the gap or lose the run -> hint after repeated losses -> finish the course to open the next.
+Read the next gap (outlined thicker) -> press and hold to lift, or let go -> watch the Lift bar, the Air bar and the kite -> pass the gap or lose the run -> hint after repeated losses -> finish the course: the clear bloom, the course's lowest Air peak, and a Next course button that opens the next course (holding the board replays this one).
 
 ## Design system
 
@@ -58,6 +58,28 @@ Portrait: board above controls. Landscape (wider than 1.1 times tall): board and
 ## Signature interaction
 
 Hold to lift, let go to glide. Inertia means the kite eases into a rise and into a sink. Each switch between holding and letting go adds air, which decays over time and gusts the kite. A steady rhythm meets each gate at the same height; a quick rhythm arrives everywhere at once.
+
+## Clear moment and feel (added 2026-12-05)
+
+| Event | Visual | Vibration (phones, Settings > Vibration) |
+| --- | --- | --- |
+| Gate passed | tick on the gate (unchanged) | one 12 ms pulse at 35 percent |
+| Course cleared | three rings spread from the kite over 0.9 s with ease-out and fade to nothing (`scripts/bloom.gd`); pennants on the passed gates; a CLEARED stamp (INK on PANEL, tilted 4 degrees); Next course button | three soft pulses within 270 ms |
+| Run lost | cross on the kite and the reason in words (unchanged) | two 24 ms pulses |
+
+Reduce motion: the rings are drawn once at their end size, with no movement. No flashes: ring alpha only fades. Vibration is on by default and sends nothing when off, on desktop or headless (`scripts/haptics.gd`). The game still has no sound.
+
+## Records and milestones (added 2026-12-05)
+
+Each clear records the flight's Air peak as a whole percent; the lowest is kept per course (`calm_best` in the save, `-1` for none; old saves load with no records). The clear line reads "Air peak 22%. First clear.", "A new low." or "Your lowest: 18%.". The course list shows "Cleared, lowest Air 18%" and a summary line. Milestones at 10, 25, 50 and 60 cleared courses: First Ten Skies, Quarter Course, Half the Coast, Whole Coast, shown once on the clear that earns them and always in the course list. None of these strings use the hidden-rule or benefit words (`test_records.gd`).
+
+## Event list (E2)
+
+No analytics are built or sent. If store-provided measurement ever needs in-game events, these are the names: `first_launch`, `intro_done`, `course_start` (level, pace), `course_clear` (level, air_peak), `course_lost` (level, reason), `hint_shown` (level, stage), `next_course`, `setting_changed` (name, value). Adding any of them needs a privacy review and updated store answers first.
+
+## Level plan
+
+Courses 1-2 are wide and teach the hold alone; 3-5 narrow the gap; 6-15 rotate three hold lengths (1, 1.5 and 2 s); crosswinds start at course 16 on every second course; the gap narrows from 10 to 8 units across 6-60 (README ramp table, asserted in `test_levels.gd`). No breather courses yet (L6 still fails).
 
 ## Accessibility notes
 

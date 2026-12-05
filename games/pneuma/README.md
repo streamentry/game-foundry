@@ -42,10 +42,14 @@ Run on 2026-11-29 on macOS, Godot 4.7.2, with the commands above. Each line is t
 | test_layout.gd | `Layout audit: 360 checks, 0 failures` | 0 |
 | test_levels.gd | `Pneuma levels: 715 checks, 0 failures` | 0 |
 | test_onboarding.gd | `Pneuma onboarding: 31 checks, 0 failures` | 0 |
-| test_progress.gd | `Pneuma progress: 56 checks, 0 failures` | 0 |
+| test_progress.gd | `Pneuma progress: 65 checks, 0 failures` (2026-12-05) | 0 |
 | test_rules.gd | `Pneuma rules: 97 checks, 0 failures` (twist: `letting go beats chattering on 23 of 30 level and seed pairs`) | 0 |
 | test_scene.gd | `Pneuma scene: 47 checks, 0 failures` | 0 |
-| test_views.gd | `Pneuma views: 1722 checks, 0 failures` | 0 |
+| test_views.gd | `Pneuma views: 1746 checks, 0 failures` | 0 |
+| test_bloom.gd (2026-12-05) | `Pneuma bloom: 453 checks, 0 failures` | 0 |
+| test_haptics.gd (2026-12-05) | `Pneuma haptics: 53 checks, 0 failures` | 0 |
+| test_records.gd (2026-12-05) | `Pneuma records: 281 checks, 0 failures` | 0 |
+| test_wiring.gd (2026-12-05) | `Pneuma wiring: 27 checks, 0 failures` | 0 |
 
 No `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines in any run, and no leak warnings at exit.
 
@@ -82,4 +86,4 @@ What rises: the gap narrows, the best margin shrinks, and crosswinds appear (ass
 - Validated by headless tests: every course can be finished by a steady rhythm at Normal and at Slow; switching every 0.1, 0.2 or 0.3 s fails every course tested; letting go is never worse than chattering on the first ten courses and beats it on 23 of 30 level and seed pairs; hints, progress, resume, text scale and layout at 10 phone and tablet sizes.
 - Not validated: whether adults aged 40 and over find the hidden rule without help, what they call it, whether they like it, and whether the layout works for them. See `docs/playtest.md`.
 - Not run: any physical iPhone or Android device; the iOS Simulator (the Godot 4.7.2 simulator library is x86_64-only); VoiceOver and TalkBack; any profiler; a notch or Dynamic Island.
-- Not built: sound and haptics, a daily mode, analytics, any store presence (`docs/store/`).
+- Not built: sound, a daily mode, analytics. Haptics exist from 1.0.2 but have not been felt on a device.

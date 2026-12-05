@@ -4,12 +4,14 @@ extends VBoxContainer
 
 const Courses = preload("res://scripts/courses.gd")
 const Copy = preload("res://scripts/copy.gd")
+const Records = preload("res://scripts/records.gd")
 
 signal course_chosen(level: int)
 
 const MIN_COLUMN_WIDTH: float = 200.0
 
 var grid: GridContainer
+var summary_label: Label
 
 
 func _init() -> void:
@@ -23,6 +25,9 @@ func _init() -> void:
 	help.text = Copy.COURSE_HELP
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(help)
+	summary_label = Label.new()
+	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(summary_label)
 	grid = GridContainer.new()
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
@@ -39,14 +44,10 @@ func refresh(progress: Dictionary) -> void:
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
-	var unlocked: int = int(progress["unlocked"])
+	summary_label.text = Records.summary(progress)
 	for level in range(Courses.COUNT):
 		var course: Dictionary = Courses.make(level)
-		var state: String = "Locked"
-		if level < unlocked - 1:
-			state = "Cleared"
-		elif level < unlocked:
-			state = "Open"
+		var state: String = Records.course_state(progress, level)
 		var button := Button.new()
 		button.text = "%d. %s\n%s" % [level + 1, String(course["name"]), state]
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

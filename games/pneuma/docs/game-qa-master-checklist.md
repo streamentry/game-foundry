@@ -35,8 +35,8 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | H2 | SHIP | The goal is understood without reading a manual | 4 of 5 first-time testers can say what "solved" means after the first board. | Playtest (§18). | Pending: needs adults 40+ (playtest question on the rule). |
 | H3 | SHIP | A first win inside 2 minutes | Level 1 can be solved by a newcomer in under 2 minutes; it teaches one rule only. | Playtest timings; level 1 solver effort is the lowest in the game. | Pending: level 1 is flown by a steady rhythm in `test_levels.gd`; newcomer time needs adults 40+. |
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Pending: no designer note yet on the first three courses. |
-| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail: solving shows only status text and a finished kite mark; no motion, sound or haptic. |
-| H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass: clearing opens the next course (`test_progress.gd`); Next course button on the play screen. |
+| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass (2026-12-05): a clear blooms three rings from the kite, stamps CLEARED and sends a three-pulse vibration (`test_bloom.gd`, `test_wiring.gd`); felt on a device: not run. |
+| H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass (2026-12-05): a Next course button appears after a clear; before this run the checklist claimed one that did not exist (`test_wiring.gd`). |
 | H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no analytics by design (offline, no SDK). |
 
 ## 3. Core loop and gameplay
@@ -83,7 +83,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | F1 | SHIP | Every tap answers | Visible response within 100 ms on every input (press state, scale pop or highlight). | Screen recording at 60 fps. | Pass: a press shows the Lift arrow, a thicker outline and new button text on the next frame (`test_scene.gd`). |
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass: no animation gates input. |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass: Reduce motion stills the guide ring; the game has no shake or tween. |
-| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | n/a: no tweens. |
+| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | Pass (2026-12-05): bloom rings end at their exact rest values (radius max, alpha 0) by 0.9 s (`test_bloom.gd`). |
 | F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | n/a: no juice layer; the kite's motion is the feedback. |
 | F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Pass: kite speed eases toward its target (`kinematics.gd`, ACCEL). |
 
@@ -96,7 +96,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | A3 | SHIP | Original, rights-clear assets | Every asset is original or licensed, with a record. | Asset register. | Pass: original; no imported art, sound or fonts. |
 | A4 | HIT | Distinctive, not template | Passes the anti-template check: hierarchy by scale, intentional spacing, depth or texture, a point of view; would look real in a store screenshot. | Design review with screenshots. | Pending: design review with `docs/screenshots/`. |
 | A5 | HIT | Adult, not "senior" | Mature and calm; no infantilizing visuals or aging stereotypes (`AGENTS.md`). | Design review; tester comments. | Pending: tester comments needed. |
-| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Fail: solving shows no reward picture. |
+| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Partial (2026-12-05): rings, pennants and a CLEARED stamp; not a picture or scene reveal. |
 
 ## 8. UI, layout and readability
 
@@ -127,7 +127,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 |---|---|---|---|---|---|
 | S1 | SHIP | Silent by choice | Separate sound and haptics toggles; game is fully playable muted. | Settings test. | Pass: no sound at all; fully playable. |
 | S2 | HIT | Sound that rewards | Soft, original sounds for place, clear, error and solve; the solve sound is the most satisfying. No sound plays on launch without a tap. | Audio review. | Fail: no sound. |
-| S3 | HIT | Haptics | Light haptic on placement and a distinct one on solve (iOS/Android), toggleable. | Device test. | Fail: no haptics. |
+| S3 | HIT | Haptics | Light haptic on placement and a distinct one on solve (iOS/Android), toggleable. | Device test. | Partial (2026-12-05): gate, clear and crash pulses with a Vibration toggle (`test_haptics.gd`); not run on a device. |
 
 ## 11. Progression and retention design
 
@@ -135,8 +135,8 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 |---|---|---|---|---|---|
 | P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Partial: saves after each ended run, every 2 s during a run and on leaving; corrupt saves reset silently (no message yet). |
 | P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: course select shows Cleared, Open and Locked (`test_scene.gd`). |
-| P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Fail: no daily mode. |
-| P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | Fail: no milestones. |
+| P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Partial (2026-12-05): no daily mode; each course keeps the lowest Air peak as something to try again (`test_records.gd`). |
+| P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | Pass (2026-12-05): milestones at 10, 25, 50 and 60 courses cleared (`test_records.gd`, `test_wiring.gd`). |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass: no streaks, timers, urgency or rewards. |
 
 ## 12. Monetization (when added)
@@ -195,7 +195,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | ID | Tier | Criterion | Pass when | Verify by Pneuma status and evidence |
 |---|---|---|---|---|---|
 | E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no analytics; nothing is sent. |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Fail: no events defined. |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass (2026-12-05): event names listed in DESIGN.md; nothing is sent. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending: retention targets not yet written in the decision log. |
 
 ## 18. Playtest evidence

@@ -4,7 +4,7 @@ config_version=5
 
 [application]
 
-config/version="0.1.0"
+config/version="1.0.2"
 config/name="Pneuma"
 config/icon="res://icon.png"
 run/main_scene="res://scenes/main.tscn"

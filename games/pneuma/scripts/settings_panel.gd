@@ -7,10 +7,12 @@ const Progress = preload("res://scripts/progress.gd")
 signal text_scale_chosen(percent: int)
 signal pace_chosen(pace: String)
 signal motion_chosen(on: bool)
+signal haptics_chosen(on: bool)
 
 var scale_row: HFlowContainer
 var pace_row: HFlowContainer
 var motion_button: Button
+var haptics_button: Button
 var scale_buttons: Dictionary = {}
 var pace_buttons: Dictionary = {}
 var scale_caption: Label
@@ -46,7 +48,11 @@ func _init() -> void:
 	motion_button = _choice_button("", _on_motion)
 	motion_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(motion_button)
+	haptics_button = _choice_button("", _on_haptics)
+	haptics_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(haptics_button)
 	add_child(_caption(Copy.SETTINGS_NOTE))
+	add_child(_caption(Copy.VIBRATION_NOTE))
 	add_child(_caption(Copy.NO_SOUND_NOTE))
 
 
@@ -60,6 +66,9 @@ func refresh(progress: Dictionary) -> void:
 	pace_caption.text = "%s: now %s" % [Copy.SETTINGS_PACE, pace_name]
 	var on: bool = bool(progress["reduce_motion"])
 	motion_button.text = "%s: %s" % [Copy.SETTINGS_MOTION, Copy.ON if on else Copy.OFF]
+	var buzz: bool = bool(progress.get("haptics", true))
+	haptics_button.text = "%s: %s" % [Copy.SETTINGS_VIBRATION, Copy.ON if buzz else Copy.OFF]
+	haptics_button.accessibility_name = haptics_button.text
 
 
 func _on_scale(percent: int) -> void:
@@ -72,6 +81,10 @@ func _on_pace(pace: String) -> void:
 
 func _on_motion() -> void:
 	motion_chosen.emit(motion_button.text.ends_with(Copy.OFF))
+
+
+func _on_haptics() -> void:
+	haptics_chosen.emit(haptics_button.text.ends_with(Copy.OFF))
 
 
 func _row() -> HFlowContainer:
