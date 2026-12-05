@@ -532,6 +532,11 @@ namespace Evergrove.UnityClient
             }
         }
 
+        // Unfound shelf slots: PencilInk at 0.80 alpha over Paper (the page the shelf sits on, see
+        // EvergroveApp.Sheets.cs). 0.80 is the smallest 0.05 step with >= 3:1 under all four vision types
+        // (deuteranopia 3.22:1 is the tightest); 0.75 gave 2.95:1 under deuteranopia.
+        private const float UnfoundShelfAlpha = 0.80f;
+
         // I314: the memory shelf, your firsts, above the almanac's collections. Kept ones in
         // colour; the rest are pencil silhouettes, like unfound almanac items.
         private void MemoryShelfRow(Transform page)
@@ -552,16 +557,16 @@ namespace Evergrove.UnityClient
             Height(grid, rows * cell + (rows - 1) * 8f + 12f);
             foreach (Keepsake keepsake in shelf)
             {
-                var slot = Node(keepsake.Kept ? keepsake.Label : "Not yet", grid.transform);
+                var slot = Node(MemoryShelf.Spoken(keepsake), grid.transform);
                 var image = slot.AddComponent<Image>();
                 image.sprite = MosseloraArt.Load(keepsake.Art);
                 image.preserveAspect = true;
                 bool icon = keepsake.Art.StartsWith("ui-");
                 image.color = keepsake.Kept ? (icon ? MosseloraTheme.ForestAction : Color.white)
-                    : new Color(0.33f, 0.30f, 0.25f, 0.16f);
+                    : new Color(MosseloraTheme.PencilInk.r, MosseloraTheme.PencilInk.g, MosseloraTheme.PencilInk.b, UnfoundShelfAlpha);
                 var tap = slot.AddComponent<Button>();
                 tap.transition = Selectable.Transition.None;
-                string said = keepsake.Kept ? keepsake.Label : "Not yet";
+                string said = MemoryShelf.Spoken(keepsake);
                 tap.onClick.AddListener(() => RuleToast.Show(slot.GetComponent<RectTransform>(), said, font, Ink, MosseloraTheme.CardFill));
                 LongPressCaption.Attach(slot, said, font);
             }

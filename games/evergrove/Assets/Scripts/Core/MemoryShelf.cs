@@ -48,6 +48,20 @@ namespace Evergrove.Core
             return shelf.ToArray();
         }
 
+        /// <summary>
+        /// Vision run 20261206-0100, idea 5: what a screen reader or long-press says for a slot. A kept
+        /// first reads as its label; a first still to come reads "Not yet: your first letter." so a
+        /// listener can tell the slots apart. Never throws.
+        /// </summary>
+        public static string Spoken(Keepsake keepsake)
+        {
+            string label = keepsake == null || keepsake.Label == null ? "" : keepsake.Label.Trim();
+            if (keepsake != null && keepsake.Kept) return label;
+            if (label.Length == 0) return "Not yet.";
+            string lowered = char.ToLowerInvariant(label[0]) + label.Substring(1);
+            return "Not yet: " + lowered.TrimEnd('.') + ".";
+        }
+
         private static Keepsake Make(string art, string label, bool kept)
         {
             return new Keepsake { Art = art, Label = label, Kept = kept };
