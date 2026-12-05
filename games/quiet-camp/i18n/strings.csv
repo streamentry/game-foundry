@@ -90,3 +90,11 @@ Too many tents in row %d.,Too many tents in row %d.
 Too many tents in column %d.,Too many tents in column %d.
 Those tents cannot pair one-to-one with the trees.,Those tents cannot pair one-to-one with the trees.
 "Match the top and right counts. Tents cannot touch, even diagonally.","Match the top and right counts. Tents cannot touch, even diagonally."
+"Two tents touch: row %d, column %d and row %d, column %d. Check diagonals too.","Two tents touch: row %d, column %d and row %d, column %d. Check diagonals too."
+", breaks a rule",", breaks a rule"
+Grass the finished lines,Grass the finished lines
+Marks grass on every empty square in rows and columns that already have all their tents. Undo removes it.,Marks grass on every empty square in rows and columns that already have all their tents. Undo removes it.
+Skip the tips,Skip the tips
+Step 1 of 3: tap the square beside a pine to pitch a tent.,Step 1 of 3: tap the square beside a pine to pitch a tent.
+Step 2 of 3: tap a square twice to mark grass. Grass means no tent fits there.,Step 2 of 3: tap a square twice to mark grass. Grass means no tent fits there.
+Step 3 of 3: match every number. Hint helps any time.,Step 3 of 3: match every number. Hint helps any time.
