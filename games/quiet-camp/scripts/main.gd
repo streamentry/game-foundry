@@ -17,6 +17,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
 
 const PAPER = Color("#F4F8EF")
 const INK = Color("#273F37")
@@ -44,6 +45,10 @@ var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 var chapter_label: Label
+## Step 3 means the coach is finished or hidden; see coach.gd.
+var coach_step: int = 3
+var coach_label: Label
+var coach_skip: Button
 ## While today's board is open, `state` is a working copy of it and `journey_state`
 ## holds the saved journey exactly as it was; saves always write the journey copy.
 var in_daily: bool = false
@@ -53,6 +58,7 @@ var status_label: Label
 var progress_label: Label
 var undo_button: Button
 var hint_button: Button
+var grass_button: Button
 var next_button: Button
 var prev_button: Button
 var reduce_toggle: CheckButton
@@ -67,6 +73,9 @@ func _ready() -> void:
         Progress.change_level(state, linked)
     _build_ui()
     _load_level()
+    if Coach.should_show(Coach.load_done(), state, in_daily):
+        coach_step = 0
+    _refresh_coach()
     # A player who closed the app mid-daily comes back to today's board (G7).
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -200,6 +209,10 @@ func _build_ui() -> void:
     grid.add_theme_constant_override("v_separation", 3)
     center.add_child(grid)
 
+    coach_label = _text("", 16, ACCENT)
+    column.add_child(coach_label)
+    coach_skip = _button("Skip the tips", _skip_coach)
+    column.add_child(coach_skip)
     progress_label = _text("", 16, INK, true)
     column.add_child(progress_label)
     status_label = _text("", 16, MUTED, true)
@@ -214,6 +227,9 @@ func _build_ui() -> void:
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one tent.")
     actions.add_child(hint_button)
     column.add_child(actions)
+    grass_button = _button("Grass the finished lines", _grass_lines)
+    grass_button.accessibility_description = tr("Marks grass on every empty square in rows and columns that already have all their tents. Undo removes it.")
+    column.add_child(grass_button)
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
@@ -333,6 +349,7 @@ func _set_mark(index: int, next: int) -> void:
     motion.press(cell)
     var was_solved: bool = Rules.complete(level, state["marks"])
     var was_lines: Dictionary = _line_matches(state["marks"])
+    var prev_marks: Array = state["marks"].duplicate()
     history.append(state["marks"].duplicate())
     if history.size() > 50:
         history.pop_front()
@@ -344,6 +361,7 @@ func _set_mark(index: int, next: int) -> void:
         state["unlocked"] = journey_state["unlocked"]
     _save()
     _refresh()
+    _advance_coach(prev_marks)
     motion.pop(cell)
     if int(state["marks"][index]) == 1 and _has_conflict():
         motion.shake(cell)
@@ -353,6 +371,28 @@ func _set_mark(index: int, next: int) -> void:
             _celebrate()
     else:
         _sweep_new_lines(was_lines)
+
+
+func _advance_coach(prev_marks: Array) -> void:
+    if coach_step >= 3 or in_daily:
+        return
+    coach_step = Coach.advance(coach_step, prev_marks, state["marks"], Rules.complete(level, state["marks"]))
+    if coach_step == 3:
+        Coach.save_done()
+    _refresh_coach()
+
+
+func _refresh_coach() -> void:
+    var shown: bool = coach_step < 3 and not in_daily
+    coach_label.visible = shown
+    coach_skip.visible = shown
+    coach_label.text = tr(Coach.text_for(coach_step))
+
+
+func _skip_coach() -> void:
+    coach_step = 3
+    Coach.save_done()
+    _refresh_coach()
 
 
 ## Runs once when a board is first solved in this move: a daily solve is recorded for
@@ -447,6 +487,34 @@ func _hint() -> void:
         (cells[int(hint["cells"][0])] as Button).grab_focus()
 
 
+## Marks grass on empty squares in finished rows and columns in one undoable step.
+func _grass_lines() -> void:
+    var next: Array = Rules.grass_for_met_lines(level, state["marks"])
+    if next == state["marks"]:
+        return
+    var was_solved: bool = Rules.complete(level, state["marks"])
+    var changed: Array = []
+    for i in range(next.size()):
+        if int(next[i]) != int(state["marks"][i]):
+            changed.append(i)
+    var prev_marks: Array = state["marks"].duplicate()
+    history.append(prev_marks.duplicate())
+    if history.size() > 50:
+        history.pop_front()
+    state["marks"] = next
+    if in_daily:
+        state["unlocked"] = journey_state["unlocked"]
+    _save()
+    _refresh()
+    Feedback.play("place", self)
+    for i in changed:
+        motion.pulse(cells[int(i)], 0.06)
+    _advance_coach(prev_marks)
+    if Rules.complete(level, state["marks"]) and not was_solved:
+        _on_solved()
+        _celebrate()
+
+
 func _undo() -> void:
     if history.is_empty():
         return
@@ -476,6 +544,10 @@ func _previous() -> void:
 func _next() -> void:
     if in_daily or not Progress.can_advance(state):
         return
+    if coach_step < 3:
+        coach_step = 3
+        Coach.save_done()
+        _refresh_coach()
     Progress.change_level(state, int(state["level"]) + 1)
     _save()
     _load_level()
@@ -511,6 +583,7 @@ func _enter_daily() -> void:
         state["marks"] = saved
     DailyBoard.save(daily_date, true, state)
     _load_level()
+    _refresh_coach()
 
 
 ## Today's entries saved when the app last closed (G7). Used only for the same board and
@@ -532,6 +605,7 @@ func _leave_daily() -> void:
     journey_state = {}
     _load_level()
     _save()
+    _refresh_coach()
 
 
 func _refresh() -> void:
@@ -546,16 +620,22 @@ func _refresh() -> void:
     daily_button.accessibility_name = tr(daily_button.text)
     chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_label.text = Daily.status_text(Daily.today())
+    var bad: Array = Rules.conflict_cells(level, state["marks"])
+    var solved_now: bool = Rules.complete(level, state["marks"])
     for index in range(cells.size()):
         var mark: int = int(state["marks"][index])
         var item = cells[index]
         item.set_mark(mark)
+        item.set_conflict(bad.has(index))
+        item.set_lit(solved_now and mark == 1)
         item.disabled = mark == -1
         _cell_style(item, mark)
         var label: String = tr("fixed tree") if mark == -1 else (
             tr("tent") if mark == 1 else (tr("grass mark") if mark == 2 else tr("empty space")))
         item.accessibility_name = tr("Row %d, column %d: %s") % [
             int(index / n) + 1, index % n + 1, label]
+        if bad.has(index):
+            item.accessibility_name += tr(", breaks a rule")
         item.accessibility_description = tr("Tap to cycle tent, grass, blank; fixed trees cannot be edited.")
 
     var tents: Array = Rules.tents_from_marks(state["marks"])
@@ -590,6 +670,7 @@ func _refresh() -> void:
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = completed
+    grass_button.disabled = completed or Rules.grass_for_met_lines(level, state["marks"]) == state["marks"]
     next_button.disabled = in_daily or not Progress.can_advance(state)
     prev_button.disabled = in_daily or int(state["level"]) == 0
 

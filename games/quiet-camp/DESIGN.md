@@ -96,12 +96,18 @@ System face (no bundled fonts).
 - **Hover** (desktop/pointer): one step darker tint; no movement.
 - **Pressed / selected**: a 90 ms dip to 0.92 scale on the tapped cell.
 - **Related / peer highlight**: none in v0.2 (the line sweep is the only group feedback).
-- **Conflict**: the tapped tent cell shakes once, and the existing text cue ("Two tents touch",
-  "Too many tents in row n") stays on screen.
+- **Conflict**: the tapped tent cell shakes once. Every tent that breaks a local rule (touches
+  another tent, or sits in a row or column over its count) carries a dashed ring in `error`
+  ink (`Rules.conflict_cells`), and its accessible name ends ", breaks a rule". The text cue
+  names the first touching pair by square ("Two tents touch: row 2, column 3 and row 3,
+  column 4. Check diagonals too.") or the line ("Too many tents in row n").
 - **Completed group**: a row or column whose count has just reached its target gets a 35 ms
   stagger light sweep across its cells.
 - **Solved**: every cell gets the sweep, then a soft burst of 22 small tiles in accent, forest
   pale and paper colors. The burst is skipped when reduced motion is on.
+- **Lit camp**: while the board is complete, every tent is drawn lit: a warm halo, a
+  `#F2C46B` doorway and a small lantern dot. It is static drawing, so it shows with Reduce
+  motion on and sound off, and it goes out on Undo.
 
 ## 7. Motion system
 
@@ -267,9 +273,24 @@ Tests pinned boards by index. `test_rules.gd` now uses the tree at cell 12 (boar
 
 **Today's board (P3).** The "Today's board" button plays `Daily.index_for(Daily.today(), Factory.COUNT)`. It is a session copy: the journey position and unlocked clearings are saved aside and are written back unchanged when the player taps "Back to my boards". While the daily board is open, Previous and Next are disabled, and the saves write the journey copy. Solving it calls `Daily.record_solve(today)`, and the label under the button reads `Daily.status_text(today)` ("Today's board is solved." after a solve). Hints in this session use the key `daily-<date>`. The streak forgives one missed day (`scripts/daily.gd`).
 
-**Known gap:** the marks on today's board are kept only while the session is open. Leaving the board or closing the app clears them. Today's solve is still recorded.
+**Resume:** today's marks are saved in `user://` by `scripts/daily_board.gd`; closing the app mid-board reopens today's board with its marks (`tests/test_daily_resume.gd`). A saved board for another date is ignored.
 
 **Badges (P2, P4).** Solving a journey clearing calls `Milestones.record(index, Factory.COUNT)` once. A new badge (First Ten, Quarter Hundred, Half Hundred, or Every Board) appends a line to the solve message. A label under the heading shows `Milestones.badges_text(Factory.COUNT)` and `Milestones.next_text(Factory.COUNT)`, joined by "  •  ". Daily solves never count toward badges.
+
+## First-board coach and grass helper
+
+**Coach (H1–H3).** A new player on clearing 1 (no `user://coach.json` done flag, journey
+`unlocked` ≤ 1, not on today's board) sees one accent line under the board with three steps
+that advance on the real action: place a tent → mark grass → solve. "Skip the tips" (54 px)
+ends it. Finishing, skipping or tapping Next saves `{"done": true}` in `user://coach.json`;
+the progress save is not touched, so old saves load unchanged and returning players never
+see it. Pure rules in `scripts/coach.gd`; tests in `tests/test_coach.gd`.
+
+**Grass the finished lines (U3, G4).** A secondary button under Undo/Restart/Hint fills every
+blank square in a row or column whose tent count already equals its target with grass
+(`Rules.grass_for_met_lines`, the core rule). Tents, trees and over-full lines are never
+changed. It is one Undo step, it is disabled when it would change nothing, and it plays no
+line sweep. Tests in `tests/test_grass_lines.gd`.
 
 ## Events
 

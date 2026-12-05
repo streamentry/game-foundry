@@ -154,7 +154,7 @@ static func status(level: Dictionary, marks: Array) -> String:
     if tents.size() > level["trees"].size():
         return _t("Too many tents. Each tree needs exactly one.")
     if not no_touching(level, tents):
-        return _t("Two tents touch. Remember to check diagonals.")
+        return _touching_message(level, tents)
     var counts: Dictionary = line_counts(level, tents)
     for row in range(int(level["size"])):
         if counts["rows"][row] > level["rows"][row]:
@@ -165,6 +165,62 @@ static func status(level: Dictionary, marks: Array) -> String:
     if tents.size() == level["trees"].size() and not has_pairing(level, tents):
         return _t("Those tents cannot pair one-to-one with the trees.")
     return _t("Match the top and right counts. Tents cannot touch, even diagonally.")
+
+
+## Names the first touching pair (lowest index a, then lowest b) by row and column.
+static func _touching_message(level: Dictionary, tents: Array) -> String:
+    var n: int = int(level["size"])
+    for i in range(tents.size()):
+        for j in range(i + 1, tents.size()):
+            var a: int = int(tents[i])
+            var b: int = int(tents[j])
+            if touching(level, a, b):
+                return _t("Two tents touch: row %d, column %d and row %d, column %d. Check diagonals too.") % [
+                    int(a / n) + 1, a % n + 1, int(b / n) + 1, b % n + 1]
+    return _t("Two tents touch. Remember to check diagonals.")
+
+
+## Indices of tents that break a local rule: touching another tent, or in a row or
+## column over its count. Empty when the board is complete or the marks are invalid.
+static func conflict_cells(level: Dictionary, marks: Array) -> Array:
+    if not valid_marks(level, marks) or complete(level, marks):
+        return []
+    var n: int = int(level["size"])
+    var tents: Array = tents_from_marks(marks)
+    var bad: Dictionary = {}
+    for i in range(tents.size()):
+        for j in range(i + 1, tents.size()):
+            if touching(level, int(tents[i]), int(tents[j])):
+                bad[int(tents[i])] = true
+                bad[int(tents[j])] = true
+    var counts: Dictionary = line_counts(level, tents)
+    for tent in tents:
+        var index: int = int(tent)
+        var r: int = int(index / n)
+        var c: int = index % n
+        if counts["rows"][r] > level["rows"][r] or counts["cols"][c] > level["cols"][c]:
+            bad[index] = true
+    var result: Array = bad.keys()
+    result.sort()
+    return result
+
+
+## A new array: every blank square in a row or column that already has its full tent
+## count becomes grass (2). Tents, grass and trees never change. Over-full lines are not met.
+static func grass_for_met_lines(level: Dictionary, marks: Array) -> Array:
+    if not valid_marks(level, marks):
+        return marks.duplicate()
+    var n: int = int(level["size"])
+    var counts: Dictionary = line_counts(level, tents_from_marks(marks))
+    var result: Array = marks.duplicate()
+    for i in range(marks.size()):
+        if int(marks[i]) != 0:
+            continue
+        var r: int = int(i / n)
+        var c: int = i % n
+        if counts["rows"][r] == level["rows"][r] or counts["cols"][c] == level["cols"][c]:
+            result[i] = 2
+    return result
 
 
 ## True when status() names a rule violation the player can fix (not the complete or plain-progress cues).
