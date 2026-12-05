@@ -365,3 +365,8 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - The almanac counts only real finds: a key needs exactly two ASCII digits, so damaged keys like `tree-+5` no longer inflate the total. Tests: `AlmanacKeyTests`.
 - Every garden note fits a 110-character lock-screen budget (longest 90) with no pressure words. Tests: `NoteWordsTests`. Real lock screen: not run.
 - The cutting note reads in good English ("An almond tree cutting…", "A cutting of poppies…"). Tests: `NoteWordsTests`, `GardenNoteTests`. Device: not run.
+- **Finding:** 26 of the 45 authored board presentations have no single clockwise tap from the start that raises the connected-tile count (stream-05, 08, 09, 11 all four; others listed in `FirstTapHelpTests`). Connected count is a proxy; no board was changed. Measure only. Tests: `FirstTapHelpTests`.
+- The memory shelf is gated: a first is kept only when it truly happened, a fresh garden's shelf is empty, and the shelf is identical after save and restore. No mismatch found. Tests: `MemoryShelfTruthTests`.
+- The garden file is gated against holding seat, player, turn or child data (51 snapshot members checked, empty allowlist). Tests: `NoSeatDataTests`.
+- Unfound shelf slots are drawn in PencilInk at 0.80 alpha (>= 3.2:1 for every eye; was about 1.2:1). Tests: `ShelfSilhouetteTests`. **Look not seen on a screen**; may read heavy.
+- An unfound shelf slot says which first it is ("Not yet: your first letter.") in the toast, long-press and node name. Tests: `ShelfSpokenTests`. Screen reader: not run.
