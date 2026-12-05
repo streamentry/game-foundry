@@ -11,7 +11,8 @@
     "description": "Fill each irregular room with the numbers 1 up to its size. If the same number k appears twice in a row or column, at least k squares must lie between the two.\n\nTap a square and enter a digit from 1 to 4 on the large buttons. Each square shows its room letter and room size beside the number.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "regions,spacing,distance,number,logic,grid,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/ripple-rooms/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "Squares that break a rule now carry a ! mark until fixed. Select a number to see the squares it keeps clear, marked ~. A house plan shows your progress through the ten chapters, and a short guide walks through the first board."
   },
   "google_play": {
     "title": "Ripple Rooms",
@@ -24,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.ripplerooms",
     "package_id": "com.streamentry.ripplerooms",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

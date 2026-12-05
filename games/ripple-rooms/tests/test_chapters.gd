@@ -93,6 +93,21 @@ func _run() -> void:
 	expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(board, count),
 		"chapter line returns with the journey")
 
+	expect(Chapters.house_line(0, count) == "House plan: 0 of 10 rooms finished. Front Hall: 0 of 10 boards.",
+		"house plan at the start: %s" % Chapters.house_line(0, count))
+	expect(Chapters.house_line(13, count) == "House plan: 1 of 10 rooms finished. Morning Kitchen: 3 of 10 boards.",
+		"house plan mid-chapter: %s" % Chapters.house_line(13, count))
+	var at_ten: String = Chapters.house_line(10, count)
+	expect(at_ten.contains("1 of 10 rooms") and at_ten.contains("Morning Kitchen: 0 of 10"),
+		"house plan after the first room: %s" % at_ten)
+	var at_ninety_nine: String = Chapters.house_line(99, count)
+	expect(at_ninety_nine.contains("9 of 10 rooms") and at_ninety_nine.contains("Quiet Bedroom: 9 of 10"),
+		"house plan before the last board: %s" % at_ninety_nine)
+	expect(Chapters.house_line(100, count) == "Every room is finished.", "house plan when every board is solved")
+	expect(Chapters.house_line(-5, count) == "House plan: 0 of 10 rooms finished. Front Hall: 0 of 10 boards.",
+		"house plan with a negative count does not crash")
+	expect(Chapters.house_line(150, count) == "Every room is finished.", "house plan above the count does not crash")
+
 	# Solving the tenth board names the finished chapter in the solve message.
 	Progress.set_level(scene.state, 9)
 	scene._load_level()
