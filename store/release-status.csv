@@ -47,8 +47,8 @@ Quiet Shot,iOS,Apple ID 6840300705,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wai
 Quiet Shot,Android,package com.streamentry.quietshot,1.0.2,9 (AAB built; not uploaded),APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit; owner ticks declarations),2026-12-05
 Renzoku Meadow,iOS,Apple ID 6840300821,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.0 in review; 1.0.2 (9) uploaded 2026-12-05 - submit after approval,2026-12-05
 Renzoku Meadow,Android,package com.streamentry.renzokumeadow,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit; AAB 1.0.2 (9) built),2026-12-05
-Ripple Rooms,iOS,Apple ID 6840300629,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Ripple Rooms,Android,package com.streamentry.ripplerooms,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Ripple Rooms,iOS,Apple ID 6840300629,1.0.0 (4) in review; 1.0.2 (9) uploaded,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Submit 1.0.2 (9) after 1.0.0 is approved,2026-12-05
+Ripple Rooms,Android,package com.streamentry.ripplerooms,1.0.2,9 (AAB built; not uploaded),APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit; owner declarations),2026-12-05
 Shikaku Garden: Box Logic,iOS,Apple ID 6840299526,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Shikaku Garden: Box Logic,Android,package com.streamentry.shikakugarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Skyline Steps,iOS,Apple ID 6840300869,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
