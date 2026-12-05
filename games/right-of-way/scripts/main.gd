@@ -33,12 +33,25 @@ const GESTURE_TOUCH: int = 1
 const GESTURE_MOUSE: int = 2
 
 ## Every sentence and template a player can read. tests/test_glyphs.gd checks each one.
-const HOW_TO: String = "Swipe, press an arrow button, or use the arrow keys or WASD. Every vehicle has an axis: H moves left and right, V moves up and down, and Free moves both ways. A vehicle off its axis is a wall for that swipe.\n\nEqual tiers merge whatever their axis. The merged tile keeps the axis of the tile that was already in place. Each tile merges at most once per swipe.\n\nOverrides never move. The first vehicle that reaches one uses it up, becomes Free, and stops in its cell.\n\nThe ring marks the roundabout. A tile that ends a swipe on it turns from H to V or from V to H. Free stays Free.\n\nTier 8 is the top. The game ends when no swipe can change the board. Undo is unlimited. No timer, no account, no ads: progress stays on this device."
+const HOW_TO: String = "Swipe, press an arrow button, or use the arrow keys or WASD. Every vehicle has an axis: H moves left and right, V moves up and down, and Free moves both ways. A vehicle off its axis is a wall for that swipe.\n\nEqual tiers merge whatever their axis. The merged tile keeps the axis of the tile that was already in place. Each tile merges at most once per swipe.\n\nOverrides never move. The first vehicle that reaches one uses it up, becomes Free, and stops in its cell.\n\nThe ring marks the roundabout. A tile that ends a swipe on it turns from H to V or from V to H. Free stays Free.\n\nNew tiles are usually a Scooter, sometimes an E-Bike, and now and then an Override.\n\nHint names one good swipe and outlines its arrow; it never plays for you. Tier 8 is the top. The game ends when no swipe can change the board. Undo is unlimited. No timer, no account, no ads: progress stays on this device."
 const MSG_START: String = "Swipe on the board, press an arrow, or use the arrow keys."
 const MSG_NEW_GAME: String = "New game. Swipe or press an arrow key."
 const MSG_UNDO: String = "Undid the last move."
 const MSG_OVER: String = "No swipe is left. Undo, or start a new game."
 const MSG_GAME_OVER: String = "Game over."
+const MSG_HINT_TEMPLATE_MERGE: String = "Hint: %s merges %d %s for %d points."
+const MSG_HINT_TEMPLATE_SLIDE: String = "Hint: %s keeps the most room free."
+const MSG_HINT_NONE: String = MSG_OVER
+const MSG_SAVE_RESET_KEPT: String = "Your saved game could not be read, so a new one started. Your best score is kept."
+const MSG_SAVE_RESET_LOST: String = "Your saved game could not be read, so a new one started."
+const MSG_NEW_VEHICLE_TEMPLATE: String = "New on your street: %s, tier %d."
+## Tiers 1 and 2 spawn directly, so the first arrival of a higher tier is the only one noted.
+const SPAWN_TOP_TIER: int = 2
+const GARAGE_TITLE: String = "Your garage"
+const GARAGE_REACHED_TEMPLATE: String = "Tier %d: %s"
+const GARAGE_LOCKED_TEMPLATE: String = "Tier %d: not reached yet"
+const MSG_PAIR: String = "pair"
+const MSG_PAIRS: String = "pairs"
 const MSG_REFUSED_TEMPLATE: String = "Nothing can move %s. Try another way."
 const MSG_MOVED_TEMPLATE: String = "Swiped %s. %d tiles stayed put."
 const SCORE_TEMPLATE: String = "Score %d"
@@ -64,7 +77,11 @@ var action_grid: GridContainer
 var score_label: Label
 var stats_label: Label
 var undo_button: Button
+var hint_button: Button
+var arrow_buttons: Array = []
+var hint_dir: String = ""
 var over_text: Label
+var garage_label: Label
 var over_holder: Control
 var help_holder: Control
 var confirm_dialog: ConfirmationDialog
@@ -76,7 +93,8 @@ var press_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	data = Progress.load_saved()
+	var loaded: Dictionary = Progress.load_report()
+	data = loaded["data"]
 	game = data["game"]
 	var prefs: Dictionary = Settings.load_saved()
 	reduce_motion = bool(prefs["reduce_motion"])
@@ -85,7 +103,30 @@ func _ready() -> void:
 	_apply_text_scale()
 	_sync_text_size_buttons()
 	_refresh()
+	var notice: String = _reset_notice(str(loaded["reset"]))
+	if notice != "":
+		_say(notice)
 	_maybe_start_autoplay()
+
+
+## The status line for a save that could not be read at launch; "" when nothing was lost.
+static func _reset_notice(reset: String) -> String:
+	if reset == Progress.RESET_GAME:
+		return MSG_SAVE_RESET_KEPT
+	if reset == Progress.RESET_ALL:
+		return MSG_SAVE_RESET_LOST
+	return ""
+
+
+## The garage list for the How to play overlay: every tier, reached or locked.
+static func garage_text(top_tier: int) -> String:
+	var lines := PackedStringArray()
+	for t in range(1, Rules.TIER_MAX + 1):
+		if t <= top_tier:
+			lines.append(GARAGE_REACHED_TEMPLATE % [t, Rules.name_of(t)])
+		else:
+			lines.append(GARAGE_LOCKED_TEMPLATE % t)
+	return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ building
@@ -136,6 +177,9 @@ func _build_overlays() -> void:
 	var help_column: VBoxContainer = help_parts["column"]
 	help_column.add_child(_label("How to play", 22, Palette.ACCENT))
 	help_column.add_child(_label(HOW_TO, 16))
+	help_column.add_child(_label(GARAGE_TITLE, 22, Palette.ACCENT))
+	garage_label = _label("", 16)
+	help_column.add_child(garage_label)
 	help_column.add_child(_button("Close", _toggle_help, true, "Close how to play"))
 	var over_parts: Dictionary = _overlay()
 	over_holder = over_parts["layer"]
@@ -194,19 +238,24 @@ func _arrow_row() -> Control:
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 6)
 	for pair in [["Left", "left"], ["Up", "up"], ["Down", "down"], ["Right", "right"]]:
-		grid.add_child(_button(pair[0], _move.bind(pair[1]), false, "Swipe %s" % pair[1]))
+		var arrow: Button = _button(pair[0], _move.bind(pair[1]), false, "Swipe %s" % pair[1])
+		arrow.set_meta("dir", pair[1])
+		arrow_buttons.append(arrow)
+		grid.add_child(arrow)
 	return grid
 
 
 func _action_row() -> Control:
 	action_grid = GridContainer.new()
 	var grid: GridContainer = action_grid
-	grid.columns = 3
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	undo_button = _button("Undo", _undo, false, "Undo last move")
 	grid.add_child(undo_button)
+	hint_button = _button("Hint", _hint, false, "Hint: suggest one swipe")
+	grid.add_child(hint_button)
 	grid.add_child(_button("Restart", _ask_restart, false, "Restart game"))
-	grid.add_child(_button("How to play", _toggle_help, false, "How to play"))
+	grid.add_child(_button("Rules", _toggle_help, false, "How to play"))
 	return grid
 
 
@@ -362,8 +411,8 @@ func _apply_text_scale() -> void:
 			node.call("add_theme_font_size_override", "font_size", _font(int(node.get_meta("base_font"))))
 	for cell in cells:
 		(cell as CellView).set_names_shown(text_scale <= 1.0)
-	# Three action labels fit one row at 100% and 125%; at 150% they take two rows.
-	action_grid.columns = 3 if text_scale <= 1.25 else 2
+	# Four action labels fit one row at 100%; above 100% they take two rows.
+	action_grid.columns = 4 if text_scale <= 1.0 else 2
 
 
 func _set_text_scale(value: float) -> void:
@@ -396,6 +445,7 @@ func _refresh() -> void:
 	stats_label.text = STATS_TEMPLATE % [int(data["best"]), int(game["moves"])]
 	undo_button.disabled = history.is_empty()
 	over_text.text = OVER_TEMPLATE % int(game["score"])
+	garage_label.text = garage_text(int(data.get("top_tier", 0)))
 	over_holder.visible = bool(game["over"])
 	reduce_check.set_pressed_no_signal(reduce_motion)
 
@@ -432,10 +482,12 @@ func _say(text: String) -> void:
 	status_label.text = text
 
 
+## The record is always updated in memory, so the garage and best stay right in QA runs;
+## the file is written only while persist is on.
 func _save() -> void:
+	data = Progress.record(data, game)
 	if not persist:
 		return
-	data = Progress.record(data, game)
 	if not Progress.save(data):
 		push_warning(TITLE + " could not save progress.")
 
@@ -459,19 +511,37 @@ func _move(dir: String) -> void:
 	history.append(game)
 	var before: Dictionary = game
 	game = next
+	# Read before _save raises top_tier, so only the first arrival of a tier is noted.
+	var top_before: int = int(data.get("top_tier", 0))
+	var newest: int = Progress.max_tier(next["cells"])
+	var milestone: bool = newest > top_before and newest > SPAWN_TOP_TIER
+	_mark_hint("")
 	_save()
 	_refresh()
 	_animate(before, next)
+	if milestone:
+		_flash_tier(newest)
 	if bool(game["over"]):
 		_say(MSG_GAME_OVER)
+	elif milestone:
+		_say(MSG_NEW_VEHICLE_TEMPLATE % [Rules.name_of(newest), newest])
 	else:
 		_say(MSG_MOVED_TEMPLATE % [dir, next["blocked"].size()])
+
+
+## Gold ring on every vehicle holding this tier.
+func _flash_tier(tier: int) -> void:
+	for i in Rules.CELLS:
+		var t: Variant = game["cells"][i]
+		if t != null and t["kind"] == "vehicle" and int(t["tier"]) == tier:
+			cells[i].flash_milestone(CUE_SECONDS, reduce_motion)
 
 
 func _undo() -> void:
 	if history.is_empty():
 		return
 	game = history.pop_back()
+	_mark_hint("")
 	_save()
 	_refresh()
 	_say(MSG_UNDO)
@@ -480,9 +550,54 @@ func _undo() -> void:
 func _restart() -> void:
 	history.clear()
 	game = Rules.new_game(Progress.new_seed())
+	_mark_hint("")
 	_save()
 	_refresh()
 	_say(MSG_NEW_GAME)
+
+
+## Names one good swipe and marks its arrow. Reads only: the game, history, RNG
+## and save are untouched.
+func _hint() -> void:
+	if bool(game["over"]):
+		_say(MSG_OVER)
+		return
+	var h: Dictionary = Rules.hint(game)
+	var dir: String = str(h["dir"])
+	if dir == "":
+		_mark_hint("")
+		_say(MSG_HINT_NONE)
+		return
+	var word: String = dir.capitalize()
+	var merges: int = int(h["merges"])
+	if merges > 0:
+		var noun: String = MSG_PAIR if merges == 1 else MSG_PAIRS
+		_say(MSG_HINT_TEMPLATE_MERGE % [word, merges, noun, int(h["score"])])
+	else:
+		_say(MSG_HINT_TEMPLATE_SLIDE % word)
+	_mark_hint(dir)
+
+
+## Outlines the arrow for dir in the accent colour; "" clears every outline.
+func _mark_hint(dir: String) -> void:
+	hint_dir = dir
+	for item in arrow_buttons:
+		var button: Button = item
+		var swipe: String = str(button.get_meta("dir"))
+		_style_button(button, Palette.BUTTON, Palette.INK)
+		if dir != "" and swipe == dir:
+			for state in ["normal", "hover"]:
+				var shape := button.get_theme_stylebox(state) as StyleBoxFlat
+				shape.border_color = Palette.ACCENT
+				shape.set_border_width_all(3)
+			button.accessibility_name = "Swipe %s, suggested" % swipe
+		else:
+			button.accessibility_name = "Swipe %s" % swipe
+
+
+## The direction the last Hint named, or "" when no suggestion is shown.
+func hint_direction() -> String:
+	return hint_dir
 
 
 func _ask_restart() -> void:
@@ -594,6 +709,7 @@ func qa_reset(seed_value: int) -> void:
 	confirm_dialog.hide()
 	history.clear()
 	game = Rules.new_game(seed_value)
+	_mark_hint("")
 	_say(MSG_NEW_GAME)
 	_refresh()
 

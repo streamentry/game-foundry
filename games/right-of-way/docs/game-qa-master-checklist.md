@@ -35,11 +35,11 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | G1 | SHIP | Pass | Loop: read board, swipe, pop or cue, score. docs/screenshots/w414_port_t100.png; tests/test_scene.gd |
 | G2 | SHIP | Pass | tests/test_rules.gd 233 checks, 0 failures; tests/test_sim.gd 200 games, every step valid; tests/test_greedy_sim.gd 153,240 checks, 0 failures |
 | G3 | SHIP | Unknown | Unknown — pending: not measured (endless; no solver; no solved state to prove) |
-| G4 | SHIP | Pass | tests/test_scene.gd: undo restores board and RNG exactly; Restart opens a confirmation first. Not run: the 1,000-times state-hash test |
+| G4 | SHIP | Pass | tests/test_scene.gd: undo restores board and RNG exactly; Restart opens a confirmation first. tests/test_undo_stress.gd: 1,000 seeded actions through the real scene, 301 undos each restore the exact state JSON (1,310 checks, 0 failures, 2026-12-05) |
 | G5 | SHIP | N/A | Endless mode: no answer grading |
 | G6 | HIT | Fail | No level plan; the rules are the same for the whole run (HIT) |
 | G7 | HIT | Unknown | Unknown — pending: not measured (no device timings). Save round trip after every move: tests/test_progress.gd |
-| G8 | HIT | Fail | No hint in this build (HIT) |
+| G8 | HIT | Pass | Hint button names one good swipe in words and outlines its arrow; never moves, costs nothing (tests/test_hint.gd 44,181 checks: legal on 200 seeds, input unchanged; hint-only play median 70 moves vs seeded random 53). Player usefulness not measured |
 ## 4. Levels and content
 
 | ID | Tier | Status | Evidence |
@@ -70,7 +70,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | F2 | SHIP | Pass | Moves apply synchronously; pops and cues are visual only (scripts/cell_view.gd). tests/test_touch.gd swipes do not wait for tweens |
 | F3 | SHIP | Pass | tests/test_access.gd: no tile pop with reduce motion, cues static; setting saved (tests/test_scene.gd) |
 | F4 | SHIP | Pass | tests/test_access.gd: every cell returns to offset scale 1.0 after the pop; the cue clears after 0.9 s |
-| F5 | HIT | Unknown | Unknown — pending: not measured (no solve moment; merges pop only) |
+| F5 | HIT | Unknown | Unknown — pending: player reaction not measured. A first-ever tier above 2 now gets a gold ring and "New on your street" line (tests/test_garage.gd) |
 | F6 | HIT | Pass | Pops use back ease-out and cues use elastic ease-out (scripts/cell_view.gd); no linear snaps |
 ## 7. Art and visual identity
 
@@ -81,7 +81,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | A3 | SHIP | Pass | DESIGN.md Icon brief: original art from tools/make_icon.py; no third-party assets |
 | A4 | HIT | Unknown | Unknown — pending: needs design review with store-style screenshots (HIT) |
 | A5 | HIT | Unknown | Unknown — pending: needs adults 40+ and a design review (HIT) |
-| A6 | HIT | Fail | No solve state exists to reward (HIT) |
+| A6 | HIT | Pass | No solve state; the reward is the first arrival of each vehicle: gold ring plus status line, static with Reduce motion (tests/test_garage.gd). Player reaction not measured |
 ## 8. UI, layout and readability
 
 | ID | Tier | Status | Evidence |
@@ -101,7 +101,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | X1 | SHIP | Pass | No color-only cue: tile name, tier number, axis glyph; blocked cue is outline, band and word. Grayscale check run during QA |
 | X2 | SHIP | Pass | Arrow buttons and arrow keys call the same move path as swipes (tests/test_scene.gd); swipe is optional |
 | X3 | SHIP | Unknown | Unknown — pending: accessibility inspector and VoiceOver not run. Names exist: tests/test_access.gd (72 checks) |
-| X4 | HIT | Fail | Text size (100, 125, 150%) and reduce motion exist. No high-contrast option (target 7:1) |
+| X4 | HIT | Pass | Text size (100, 125, 150%) and reduce motion persist. No separate toggle: every text pair is already at least 7:1 by default (tests/test_contrast_7.gd, lowest MUTED/PANEL 8.45) |
 | X5 | HIT | Unknown — pending: needs adults 40+ | Sessions with adults 40–49, 50–64 and 65+ not run |
 ## 10. Audio and haptics
 
@@ -114,10 +114,10 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | Progress saves after every move; tests/test_progress.gd (31 checks) covers atomic write and corrupt-file reset. A corrupt save resets silently with no message, and app kill, update and low storage are not tested |
-| P2 | HIT | Fail | No journey view (HIT) |
+| P1 | SHIP | Unknown | Progress saves after every move; tests/test_progress.gd (54 checks) covers atomic write, corrupt-file reset and old saves without top_tier. A corrupt save now shows a calm note saying whether the best score was kept (tests/test_garage.gd). App kill, update and low storage on a device are not tested |
+| P2 | HIT | Pass | How to play shows "Your garage": reached vehicles by name, the rest "not reached yet" (Main.garage_text, tests/test_garage.gd). Overlay screenshot not captured |
 | P3 | HIT | Fail | No daily puzzle (HIT) |
-| P4 | HIT | N/A | No levels; best score is the only milestone |
+| P4 | HIT | Pass | No levels; milestones are the first arrival of tiers 3 to 8, saved as top_tier and noted once each (tests/test_garage.gd, tests/test_progress.gd) |
 | P5 | SHIP | Pass | No timers, no streak resets, no urgency copy; no ads or purchases |
 ## 12. Monetization (when added)
 
@@ -134,7 +134,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | T2 | SHIP | Unknown | Unknown — pending: profiler capture not run |
 | T3 | SHIP | Unknown | Unknown — pending: 30-minute monkey test and store vitals not run. Full headless test run is clean (T5) |
 | T4 | SHIP | Unknown | Unknown — pending: airplane-mode device test not run. No network code in the source (no HTTPRequest or sockets) |
-| T5 | SHIP | Pass | All 10 tests/test_*.gd exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (this run) |
+| T5 | SHIP | Pass | All 14 tests/test_*.gd exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (2026-12-05 improvement run) |
 | T6 | SHIP | Unknown | Unknown — pending: no iPhone or Android device check. tools/godot_ios_sim_check.sh right-of-way not run |
 | T7 | HIT | Unknown | Unknown — pending: build size not measured (no export run) |
 ## 14. Localization
@@ -170,7 +170,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Pass | No in-app analytics code (grep); nothing to disclose |
-| E2 | HIT | Fail | No key events defined (HIT) |
+| E2 | HIT | Pass | Event list in DESIGN.md "Key events (E2)". Nothing is logged or sent |
 | E3 | HIT | Fail | No retention targets written; the decision log is outside this game folder |
 ## 18. Playtest evidence
 

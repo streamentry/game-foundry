@@ -92,3 +92,5 @@ Pinochle Parlor: Card Game,iOS,see apple_apps.json,1.0.1,8,WAITING_FOR_REVIEW,AF
 Pinochle Parlor: Card Game,Android,com.streamentry.pinochleparlor,1.0.2,9,production:completed,completed,Wait for Google review,2026-12-05
 Pneuma: Paper Kite,iOS,Apple ID 6842235142,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-05
 Pneuma: Paper Kite,Android,package com.streamentry.pneuma,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-12-05
+Right of Way,iOS,none,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title and store intent before creating the App Store record,2026-12-05
+Right of Way,Android,package com.streamentry.rightofway,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title; Play weekly new-app limit and owner declarations,2026-12-05

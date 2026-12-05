@@ -26,6 +26,9 @@ const NAME_TOP: float = 21.0
 ## (above 100%) the band grows so a 24 px line is not cut off.
 const BAND_NAMED: float = 26.0
 const BAND_PLAIN: float = 34.0
+## The new-vehicle ring sits just outside the tile body, RING_WIDTH px thick.
+const RING_OUTSET: float = 3.0
+const RING_WIDTH: int = 3
 
 var tile: Variant = null
 var roundabout: bool = false
@@ -37,6 +40,10 @@ var _tier: Label
 var _corner: Label
 var _body: StyleBoxFlat
 var _cue: Tween
+## Gold ring for the first arrival of a tier (see flash_milestone).
+var _ring: StyleBoxFlat
+var _ring_cue: Tween
+var milestone: bool = false
 ## The spoken name without the blocked word; main.gd sets it on each render.
 var _spoken: String = ""
 ## Names are drawn at 100% text only. A seven-letter name cannot fit the 84 px
@@ -51,6 +58,11 @@ func _init() -> void:
 	offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	_body = StyleBoxFlat.new()
 	_body.set_corner_radius_all(RADIUS)
+	_ring = StyleBoxFlat.new()
+	_ring.draw_center = false
+	_ring.border_color = Palette.ACCENT
+	_ring.set_border_width_all(RING_WIDTH)
+	_ring.set_corner_radius_all(RADIUS + int(RING_OUTSET))
 	_name = _make_label()
 	_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_name.offset_left = INSET + 2.0
@@ -99,7 +111,11 @@ func set_spoken(text: String) -> void:
 
 
 func _sync_spoken() -> void:
-	accessibility_name = _spoken + (", blocked" if blocked else "")
+	accessibility_name = _spoken + (", blocked" if blocked else "") + (", new vehicle" if milestone else "")
+
+
+func is_milestone_on() -> bool:
+	return milestone
 
 
 func set_names_shown(on: bool) -> void:
@@ -131,6 +147,32 @@ func flash_blocked(seconds: float, still: bool) -> void:
 	_cue = create_tween()
 	_cue.tween_interval(seconds)
 	_cue.tween_callback(_clear_cue)
+
+
+## Gold ring for the first arrival of a tier. Same timing as flash_blocked: it clears
+## after `seconds`. still=true (reduced motion) skips the small nudge; the ring stays static.
+func flash_milestone(seconds: float, still: bool) -> void:
+	if tile == null or not is_inside_tree():
+		return
+	if _ring_cue != null and _ring_cue.is_valid():
+		_ring_cue.kill()
+	milestone = true
+	_sync_spoken()
+	queue_redraw()
+	if not still:
+		offset_transform_position = Vector2(0.0, -4.0)
+		var nudge := create_tween()
+		nudge.tween_property(self, "offset_transform_position", Vector2.ZERO, 0.25) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_ring_cue = create_tween()
+	_ring_cue.tween_interval(seconds)
+	_ring_cue.tween_callback(_clear_milestone)
+
+
+func _clear_milestone() -> void:
+	milestone = false
+	_sync_spoken()
+	queue_redraw()
 
 
 ## Arrival pop after a spawn or merge. still=true applies the final scale at once.
@@ -214,6 +256,8 @@ func _draw() -> void:
 		draw_rect(body, Palette.ALERT, false, 3.0)
 		var band: float = _band()
 		draw_rect(Rect2(Vector2(INSET, size.y - band), Vector2(body.size.x, band - INSET)), Palette.ALERT)
+	if milestone:
+		draw_style_box(_ring, body.grow(RING_OUTSET))
 
 
 ## Axis glyph: H is a double-headed horizontal arrow, V vertical, F both crossed.
