@@ -1,6 +1,7 @@
 extends "res://scripts/page.gd"
-## Settings: pace, text size and reduce motion. Changes are saved at once.
+## Settings: pace, text size, reduce motion and high contrast. Changes are saved at once.
 ## Reduce motion draws and taps arrows on straight approach lines (ridge_board.gd).
+## High contrast draws the board in brighter colours with an ink outline.
 ## It never changes the rules.
 
 const Progress = preload("res://scripts/progress.gd")
@@ -8,6 +9,7 @@ const Progress = preload("res://scripts/progress.gd")
 var _pace_button: Button
 var _size_buttons: Dictionary = {}
 var _motion_button: Button
+var _contrast_button: Button
 
 
 func build() -> void:
@@ -22,6 +24,7 @@ func build() -> void:
 		row.append(button)
 	add_row(row)
 	_motion_button = add_button("", _toggle_motion, "")
+	_contrast_button = add_button("", _toggle_contrast, "")
 	add_text("A saved run keeps the pace it started with. Changes apply right away.", "small")
 	add_button("Back", func() -> void: app.open("play"), "Back to the stage you were playing")
 
@@ -42,6 +45,9 @@ func show_page() -> void:
 	var reduced: bool = bool(data.get("reduce_motion", false))
 	_motion_button.text = "Reduce motion: %s" % ("on" if reduced else "off")
 	_motion_button.accessibility_name = "Reduce motion is %s. Press to switch." % ("on" if reduced else "off")
+	var contrast: bool = bool(data.get("high_contrast", false))
+	_contrast_button.text = "High contrast: %s" % ("on" if contrast else "off")
+	_contrast_button.accessibility_name = "High contrast is %s. Press to switch." % ("on" if contrast else "off")
 
 
 func _toggle_pace() -> void:
@@ -61,4 +67,10 @@ func _toggle_motion() -> void:
 	var data: Dictionary = app.progress
 	app.set_progress(Progress.with_settings(data, int(data.get("text_percent", 100)),
 		not bool(data.get("reduce_motion", false))))
+	show_page()
+
+
+func _toggle_contrast() -> void:
+	var data: Dictionary = app.progress
+	app.set_progress(Progress.with_high_contrast(data, not bool(data.get("high_contrast", false))))
 	show_page()

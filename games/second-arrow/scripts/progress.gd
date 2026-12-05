@@ -21,6 +21,7 @@ static func fresh() -> Dictionary:
 		"pace": PACE_NORMAL,
 		"text_percent": 100,
 		"reduce_motion": false,
+		"high_contrast": false,
 		"seen_intro": false,
 		"runs": 0,
 		"wins": 0,
@@ -52,6 +53,9 @@ static func validated(raw: Variant) -> Dictionary:
 		out["text_percent"] = int(percent)
 	if typeof(data.get("reduce_motion")) == TYPE_BOOL:
 		out["reduce_motion"] = data["reduce_motion"]
+	## A save from before this key existed has no high_contrast: it loads as off.
+	if typeof(data.get("high_contrast")) == TYPE_BOOL:
+		out["high_contrast"] = data["high_contrast"]
 	if typeof(data.get("seen_intro")) == TYPE_BOOL:
 		out["seen_intro"] = data["seen_intro"]
 	var runs: Variant = data.get("runs")
@@ -103,6 +107,12 @@ static func with_settings(data: Dictionary, percent: int, reduce_motion: bool) -
 	var updated: Dictionary = validated(data)
 	updated["text_percent"] = percent if percent in TEXT_PERCENTS else 100
 	updated["reduce_motion"] = reduce_motion
+	return updated
+
+
+static func with_high_contrast(data: Dictionary, on: bool) -> Dictionary:
+	var updated: Dictionary = validated(data)
+	updated["high_contrast"] = on
 	return updated
 
 

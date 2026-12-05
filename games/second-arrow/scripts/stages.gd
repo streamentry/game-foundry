@@ -11,9 +11,30 @@ const STAGE_COUNT: int = 60
 const BASE_SEED: int = 4099
 const BUCKET_SIZE: int = 10
 
+## Original calm landscape and weather names, one per stage, in stage order.
+const NAMES: PackedStringArray = [
+	"Low Cloud", "Quiet Ledge", "Slate Morning", "Pale Ridge", "Still Water",
+	"Soft Rain", "Long Shadow", "Clear Sky", "Grey Harbor", "Amber Field",
+	"Open Moor", "Windy Bend", "Misty Glade", "Silver Creek", "Hollow Pass",
+	"Early Frost", "Late Orchard", "Calm Cove", "Fair Weather", "Dusk Meadow",
+	"Mossy Stone", "Cold Front", "Bright Shore", "Thin Light", "Wide Lane",
+	"Tall Grass", "Fern Hollow", "Pond Edge", "Dune Path", "Heath Crest",
+	"Reed Bank", "Gorge View", "Marsh Light", "Bluff Top", "Spire Hill",
+	"Mild Dawn", "Sleet Valley", "Harvest Lane", "Copper Dusk", "Peat Bog",
+	"Lark Field", "Kestrel Ridge", "Juniper Slope", "Willow Bend", "Heron Bay",
+	"Cedar Ridge", "Storm Break", "Morning Mist", "Granite Step", "Ember Glen",
+	"Salt Marsh", "River Mouth", "Autumn Rise", "Cloud Bank", "North Glen",
+	"Oak Terrace", "Ash Crossing", "Frost Ledge", "Quarry Pool", "Evening Tide",
+]
+
 
 static func clamp_index(index: int) -> int:
 	return clampi(index, 1, STAGE_COUNT)
+
+
+## The stage's display name, for example "Low Cloud".
+static func stage_name(index: int) -> String:
+	return NAMES[clamp_index(index) - 1]
 
 
 static func stage(index: int) -> Dictionary:

@@ -8,6 +8,7 @@ const Rules = preload("res://scripts/second_arrow_rules.gd")
 const Stages = preload("res://scripts/stages.gd")
 const Copy = preload("res://scripts/copy.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const OVERLAY_SIZES: Array = [
 	Vector2i(320, 568), Vector2i(375, 812), Vector2i(414, 896), Vector2i(768, 1024), Vector2i(1024, 1366),
@@ -64,17 +65,58 @@ func _run() -> void:
 	_check_buttons_are_neutral()
 	_check_start_and_settings()
 	_check_reduce_motion()
+	await _check_high_contrast()
 	await _check_overlay_geometry()
 	await _check_card_fit()
 	_check_buttons_and_names()
 	_check_hints()
 	await _check_touch()
 	_check_stage_flow()
+	_check_win_reward()
 	app.queue_free()
 	await process_frame
 	_cleanup()
 	print("The Second Arrow scene: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+## A won stage shows a win tier: the ridge board draws that many stones (the
+## tier, not a colour), a lost or unfinished run draws none, and the win message
+## names the tier. The tier lines describe the run and make no score claim.
+func _check_win_reward() -> void:
+	app.open_stage(1)
+	var play: Control = app.page("play")
+	var board: Control = play.get("_board")
+	var won: Dictionary = (play.state as Dictionary).duplicate(true)
+	won["status"] = Rules.STATUS_WON
+	won["steadiness"] = Rules.STEADINESS_MAX
+	board.call("set_state", won)
+	expect(int(board.call("reward_stone_count")) == 3, "a win at full steadiness draws three ridge stones")
+	won["steadiness"] = 12.0
+	board.call("set_state", won)
+	expect(int(board.call("reward_stone_count")) == 2, "a win at 60% steadiness draws two ridge stones")
+	won["steadiness"] = 2.0
+	board.call("set_state", won)
+	expect(int(board.call("reward_stone_count")) == 1, "a win at 10% steadiness draws one ridge stone")
+	var lost: Dictionary = won.duplicate(true)
+	lost["status"] = Rules.STATUS_LOST
+	board.call("set_state", lost)
+	expect(int(board.call("reward_stone_count")) == 0, "a lost run draws no ridge stones")
+	for tier in [1, 2, 3]:
+		var line: String = Copy.tier_line(tier)
+		expect(line != "" and line.find(":") > 0, "tier %d has a calm line" % tier)
+		for word in ["score", "streak", "rank", "best", "points", "health", "cognitive"]:
+			expect(line.to_lower().find(word) < 0, "tier %d line avoids '%s'" % [tier, word])
+	expect(Copy.tier_line(0) == "", "tier 0 has no line")
+	play.set("state", won)
+	play.set("recorded", false)
+	Milestones.clear_all()
+	play.call("_record")
+	var message: Label = play.get("_message")
+	expect(message.text.begins_with("Stage 1 cleared. %s" % Copy.tier_line(Rules.win_tier(won))),
+		"the win message names the stage and its tier line")
+	expect(message.text.find("badge") < 0, "the first solved stage adds no badge line")
+	Milestones.clear_all()
 
 
 func _check_copy() -> void:
@@ -341,6 +383,38 @@ func _check_reduce_motion() -> void:
 	_set_reduce_motion(false)
 	app.open_stage(1)
 	expect(not bool(board.get("reduce_motion")), "reduce motion off clears the board's motion flag")
+	app.open("settings")
+	app.open("play")
+
+
+## High contrast is a board setting too: it changes colours and outlines, never
+## the rules. The settings button toggles it, the board draws with it on (real
+## frames), and a seeded run gives identical rules events with it on or off.
+func _check_high_contrast() -> void:
+	app.open("settings")
+	var settings: Control = app.page("settings")
+	var button: Button = settings.get("_contrast_button")
+	settings.call("_toggle_contrast")
+	expect(bool(app.progress["high_contrast"]), "high contrast is on after the settings toggle")
+	expect(button.text == "High contrast: on" and button.accessibility_name != "",
+		"the high contrast button says on and has an accessible name")
+	app.open_stage(1)
+	var play: Control = app.page("play")
+	var board: Control = play.get("_board")
+	expect(bool(board.get("high_contrast")), "high contrast on sets the board's contrast flag")
+	board.queue_redraw()
+	await process_frame
+	await process_frame
+	var with_contrast: Dictionary = _seeded_run(false)
+	settings.call("_toggle_contrast")
+	expect(not bool(app.progress["high_contrast"]), "high contrast is off after a second toggle")
+	expect(button.text == "High contrast: off", "the high contrast button says off again")
+	app.open_stage(1)
+	expect(not bool(board.get("high_contrast")), "high contrast off clears the board's contrast flag")
+	var without_contrast: Dictionary = _seeded_run(false)
+	expect(with_contrast["events"] == without_contrast["events"] and with_contrast["stats"] == without_contrast["stats"]
+		and with_contrast["status"] == without_contrast["status"],
+		"a seeded run gives identical rules events with high contrast on and off")
 	app.open("settings")
 	app.open("play")
 

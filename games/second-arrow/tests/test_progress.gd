@@ -32,6 +32,7 @@ func _check_defaults() -> void:
 	var fresh: Dictionary = Progress.fresh()
 	expect(fresh["pace"] == Progress.PACE_NORMAL and int(fresh["text_percent"]) == 100, "fresh defaults: normal pace, 100 percent text")
 	expect(not bool(fresh["reduce_motion"]) and not bool(fresh["seen_intro"]), "fresh defaults: motion on, intro not seen")
+	expect(fresh.has("high_contrast") and fresh["high_contrast"] == false, "fresh defaults: high contrast off")
 	expect(Progress.is_unlocked(fresh, Progress.PACE_NORMAL, 1), "stage 1 is open at the start")
 	expect(not Progress.is_unlocked(fresh, Progress.PACE_NORMAL, 2), "stage 2 is locked at the start")
 	expect(is_equal_approx(Progress.text_scale(fresh), 1.0), "text scale 1.0 at 100 percent")
@@ -46,6 +47,11 @@ func _check_round_trip() -> void:
 	expect(int(data["text_percent"]) == 150 and bool(data["reduce_motion"]), "settings are stored")
 	expect(is_equal_approx(Progress.text_scale(data), 1.5), "150 percent is a 1.5 scale")
 	expect(Progress.with_settings(data, 200, false)["text_percent"] == 100, "unknown text size becomes 100 percent")
+	expect(not bool(data["high_contrast"]), "high contrast stays off through other settings")
+	data = Progress.with_high_contrast(data, true)
+	expect(bool(data["high_contrast"]), "high contrast is stored as on")
+	expect(bool(Progress.with_settings(data, 125, false)["high_contrast"]),
+		"changing text size keeps high contrast")
 	data = Progress.with_intro_seen(data)
 	data = Progress.with_result(data, Progress.PACE_SLOW, 1, true)
 	data = Progress.with_result(data, Progress.PACE_SLOW, 2, false)
@@ -59,6 +65,7 @@ func _check_round_trip() -> void:
 	var loaded: Dictionary = Progress.load_saved()
 	expect(loaded == Progress.validated(data), "round trip restores the saved progress")
 	expect(bool(loaded["seen_intro"]) and loaded["won"][Progress.PACE_SLOW] == [1], "won stages and intro survive a reload")
+	expect(bool(loaded["high_contrast"]), "high contrast on survives a reload")
 
 
 func _check_corruption() -> void:
@@ -87,6 +94,17 @@ func _check_corruption() -> void:
 		"losses": {"slow:3": 2, "turbo:3": 1, "normal:99": 1, "normal:4": "many", "bad": 1}})
 	expect(messy["won"][Progress.PACE_SLOW] == [1, 2], "won list keeps only unique valid stage numbers")
 	expect(messy["losses"] == {"slow:3": 2}, "losses keep only valid keys and whole counts")
+	var old_save: Dictionary = Progress.validated({"version": 2, "pace": "slow", "reduce_motion": true,
+		"text_percent": 125, "runs": 0, "wins": 0})
+	expect(not bool(old_save["high_contrast"]), "a save without the high_contrast key loads with it off")
+	expect(bool(old_save["reduce_motion"]) and int(old_save["text_percent"]) == 125,
+		"a save without the high_contrast key keeps its other settings")
+	expect(not bool(Progress.validated({"version": 2, "high_contrast": "yes"})["high_contrast"]),
+		"a non-bool high_contrast is coerced to off")
+	expect(not bool(Progress.validated({"version": 2, "high_contrast": 1})["high_contrast"]),
+		"a numeric high_contrast is coerced to off")
+	expect(bool(Progress.validated({"version": 2, "high_contrast": true})["high_contrast"]),
+		"a true high_contrast is kept")
 
 
 func _check_migration() -> void:
@@ -98,6 +116,7 @@ func _check_migration() -> void:
 	expect(int(migrated["runs"]) == 3 and int(migrated["wins"]) == 1, "a version 1 save keeps its counts")
 	expect(Progress.won_count(migrated, Progress.PACE_SLOW) == 0, "a version 1 save has no stage wins yet")
 	expect(not bool(migrated["seen_intro"]), "a version 1 save shows the first-run guide once")
+	expect(not bool(migrated["high_contrast"]), "a version 1 save loads with high contrast off")
 	_cleanup()
 	_write_raw(Progress.LEGACY_PATH, JSON.stringify({"version": 1, "pace": "normal", "runs": 0, "wins": 0}))
 	expect(Progress.load_saved()["pace"] == Progress.PACE_NORMAL, "the legacy file is read when no new save exists")

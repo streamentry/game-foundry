@@ -87,6 +87,10 @@ const MAX_WAVES: int = 30
 const HINT_LOSSES: int = 2
 const PLAIN_HINT_LOSSES: int = 4
 
+## Win tiers: the share of STEADINESS_MAX left at the win.
+const TIER_STEADY_SHARE: float = 0.85
+const TIER_SETTLED_SHARE: float = 0.5
+
 const LCG_MULTIPLIER: int = 1103515245
 const LCG_INCREMENT: int = 12345
 const LCG_MASK: int = 0x7fffffff
@@ -315,6 +319,20 @@ static func is_won(state: Dictionary) -> bool:
 
 static func is_lost(state: Dictionary) -> bool:
 	return _is_state(state) and state["status"] == STATUS_LOST
+
+
+## Win tier from the steadiness left at the win: 0 when the run is not won,
+## otherwise 1, 2 or 3 (see TIER_STEADY_SHARE and TIER_SETTLED_SHARE). Pure and
+## deterministic; it only describes the finished run.
+static func win_tier(state: Dictionary) -> int:
+	if not is_won(state):
+		return 0
+	var share: float = clampf(float(state["steadiness"]) / STEADINESS_MAX, 0.0, 1.0)
+	if share >= TIER_STEADY_SHARE:
+		return 3
+	if share >= TIER_SETTLED_SHARE:
+		return 2
+	return 1
 
 
 ## Id of the Second Arrow closest to the centre, or -1 when none are active.

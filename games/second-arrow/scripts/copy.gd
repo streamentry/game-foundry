@@ -19,7 +19,27 @@ const HIDDEN_RULE_WORDS: PackedStringArray = [
 	"makes things worse", "makes it worse", "better than dodg", "instead of dodg",
 ]
 
-const HINT_QUESTION: String = "Hint: What happened right after you dodged?"
+## Win tier lines (Rules.win_tier 1 to 3). They describe the run only: no score,
+## no streak, no rank, no health or cognitive claim.
+const TIER_STILL: String = "Still: the ridge is quiet again."
+const TIER_SETTLED: String = "Settled: the ridge came to rest, and you kept a fair share of your steadiness."
+const TIER_STEADY: String = "Steady: you kept most of your steadiness."
+
+
+## The line for a win tier from Rules.win_tier: "" for tier 0 (not won).
+static func tier_line(tier: int) -> String:
+	match tier:
+		3:
+			return TIER_STEADY
+		2:
+			return TIER_SETTLED
+		1:
+			return TIER_STILL
+		_:
+			return ""
+
+
+const HINT_QUESTION: String ="Hint: What happened right after you dodged?"
 const HINT_PLAIN: String = "Hint: Count the Second Arrows after an absorb, then after a dodge. Compare the two."
 
 
