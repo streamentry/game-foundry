@@ -15,16 +15,22 @@ const MIRROR = Color("#F6EEDC")       # cream (mirror bars)
 const TRAIL = Color("#F2B45B")        # trail (amber)
 const CORAL = Color("#E8674F")        # coral (launch ball)
 const WHITE = Color("#F6EEDC")        # cream, used for the launch-dot highlight
+const GHOST = Color(0.9647, 0.9333, 0.8627, 0.45)  # cream at 45%: last shot while re-aiming
+const HALO = Color(0.949, 0.706, 0.357, 0.9)       # accent #F2B45B at 90%: lit target ring
+const LIT_MIRROR = Color(0.949, 0.706, 0.357, 0.85) # accent #F2B45B at 85%: lit mirror underlay
+const MIRROR_TOUCH_DISTANCE := 0.002
 
 var level: Dictionary = {}
 var angle: float = -45.0
 var shot: Dictionary = {}
+var ghost_path: PackedVector2Array = PackedVector2Array()
 
 
 func set_board(new_level: Dictionary, new_angle: float) -> void:
     level = new_level
     angle = new_angle
     shot = {}
+    ghost_path = PackedVector2Array()
     queue_redraw()
 
 
@@ -34,6 +40,8 @@ func show_result(result: Dictionary) -> void:
 
 
 func reset_result() -> void:
+    if shot.has("path"):
+        ghost_path = PackedVector2Array(shot["path"])
     shot = {}
     queue_redraw()
 
@@ -44,6 +52,34 @@ func set_aim(degrees: float) -> void:
     angle = clampf(degrees, -85.0, -10.0)
     queue_redraw()
     angle_changed.emit(angle)
+
+
+func is_lit() -> bool:
+    return bool(shot.get("won", false))
+
+
+## Sorted unique indices of mirrors that a bounce point (any path point except the
+## first and last) lies on.
+static func touched_mirrors(level: Dictionary, path: PackedVector2Array) -> Array[int]:
+    var touched: Array[int] = []
+    var mirrors: Array = level.get("mirrors", [])
+    if mirrors.is_empty() or path.size() < 3:
+        return touched
+    for p_index in range(1, path.size() - 1):
+        var point: Vector2 = path[p_index]
+        for m_index in range(mirrors.size()):
+            var mirror: Dictionary = mirrors[m_index]
+            var closest: Vector2 = Geometry2D.get_closest_point_to_segment(point, mirror["a"], mirror["b"])
+            if point.distance_to(closest) < MIRROR_TOUCH_DISTANCE and not touched.has(m_index):
+                touched.append(m_index)
+    touched.sort()
+    return touched
+
+
+func lit_mirrors() -> Array[int]:
+    if not is_lit():
+        return []
+    return touched_mirrors(level, shot["path"])
 
 
 func _square() -> float:
@@ -73,6 +109,12 @@ func _draw() -> void:
     if level.is_empty():
         return
 
+    var lit: bool = is_lit()
+    var lit_set: Array[int] = lit_mirrors()
+    for i in range(level["mirrors"].size()):
+        if lit and lit_set.has(i):
+            var lit_mirror: Dictionary = level["mirrors"][i]
+            draw_line(_point(lit_mirror["a"]), _point(lit_mirror["b"]), LIT_MIRROR, 15.0, true)
     for mirror in level["mirrors"]:
         draw_line(_point(mirror["a"]), _point(mirror["b"]), MIRROR, 9.0, true)
 
@@ -81,29 +123,46 @@ func _draw() -> void:
     for i in range(level["targets"].size()):
         var center: Vector2 = _point(level["targets"][i])
         var succeeded: bool = i < hit.size() and bool(hit[i])
+        if lit and succeeded:
+            draw_arc(center, radius + 8.0, 0.0, TAU, 48, HALO, 3.0, true)
         draw_circle(center, radius + 3.0, INK)
         draw_circle(center, radius, CLEARED if succeeded else TARGET)
         if succeeded:
-            draw_line(center + Vector2(-8, 0), center + Vector2(-2, 7), INK, 3.0, true)
-            draw_line(center + Vector2(-2, 7), center + Vector2(10, -9), INK, 3.0, true)
+            _draw_check(center)
         else:
             draw_arc(center, radius * 0.55, 0.0, TAU, 32, INK, 2.0, true)
 
     var launch: Vector2 = _point(Rules.START)
     if shot.is_empty():
+        if ghost_path.size() > 1:
+            for i in range(ghost_path.size() - 1):
+                draw_dashed_line(_point(ghost_path[i]), _point(ghost_path[i + 1]), GHOST, 2.0, 7.0, true, true)
+            draw_arc(_point(ghost_path[ghost_path.size() - 1]), 5.0, 0.0, TAU, 24, GHOST, 2.0, true)
         var direction: Vector2 = Rules.direction(angle)
         draw_line(launch, launch + direction * (_square() * 0.29), GUIDE, 4.0, true)
         draw_circle(launch + direction * (_square() * 0.29), 5.0, GUIDE)
     else:
         var path: PackedVector2Array = shot["path"]
+        var trail_width: float = 6.0 if lit else 4.5
         for i in range(path.size() - 1):
-            draw_line(_point(path[i]), _point(path[i + 1]), TRAIL, 4.5, true)
+            draw_line(_point(path[i]), _point(path[i + 1]), TRAIL, trail_width, true)
         if path.size() > 1:
             draw_circle(_point(path[path.size() - 1]), 6.0, TRAIL)
+        if lit:
+            # The wider lit trail must never hide a check mark (A2: shape, not colour).
+            for i in range(level["targets"].size()):
+                var c: Vector2 = _point(level["targets"][i])
+                draw_circle(c, minf(radius - 1.0, 13.0), CLEARED)
+                _draw_check(c)
 
     draw_circle(launch, 11.0, INK)
     draw_circle(launch, 9.0, CORAL)
     draw_circle(launch + Vector2(-3, -3), 2.5, WHITE)
+
+
+func _draw_check(center: Vector2) -> void:
+    draw_line(center + Vector2(-8, 0), center + Vector2(-2, 7), INK, 3.0, true)
+    draw_line(center + Vector2(-2, 7), center + Vector2(10, -9), INK, 3.0, true)
 
 
 func _from_pointer(pos: Vector2) -> void:

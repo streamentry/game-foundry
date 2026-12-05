@@ -15,6 +15,8 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const ShotLog = preload("res://scripts/shot_log.gd")
+const BoardText = preload("res://scripts/board_text.gd")
 
 # DESIGN.md section 2 tokens.
 const PAPER = Color("#F7F2E8")        # bg
@@ -54,6 +56,9 @@ var chapter_label: Label
 ## Copy of the journey state while Today's board is open; empty otherwise.
 var journey_state: Dictionary = {}
 var milestone_line: String = ""
+## Last shots on this board, newest last (not saved); see shot_log.gd.
+var shot_log: Array = []
+var shot_log_label: Label
 
 
 func _ready() -> void:
@@ -206,7 +211,7 @@ func _build_ui() -> void:
 
     column.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 16, ACCENT_TEXT))
     column.add_child(_text("One shot. Clear them all.", 29, INK))
-    column.add_child(_text("Aim the ball through the round targets. Blue bars reflect it. No timer.", 16, MUTED))
+    column.add_child(_text("Aim the ball through the round targets. Cream bars reflect it. No timer.", 16, MUTED))
 
     heading = _text("", 16, INK)
     column.add_child(heading)
@@ -219,7 +224,7 @@ func _build_ui() -> void:
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = tr("Ricochet puzzle with launch point, targets, and blue mirrors")
+    board.accessibility_name = tr("Ricochet puzzle with launch point, targets, and mirrors")
     board.accessibility_description = tr("Tap or drag to aim; use angle buttons for precise aim, then activate Fire.")
     board.angle_changed.connect(_aim_changed)
     column.add_child(board)
@@ -251,6 +256,8 @@ func _build_ui() -> void:
     column.add_child(status)
     detail = _text("", 16, MUTED, true)
     column.add_child(detail)
+    shot_log_label = _text("", 16, MUTED, true)
+    column.add_child(shot_log_label)
 
     var actions := _row()
     fire_button = _button("Fire once", _fire, true)
@@ -280,6 +287,7 @@ func _load_level() -> void:
     current = Factory.make(state["level"])
     result = {}
     milestone_line = ""
+    shot_log = []
     HintLog.reset_pending()
     board.set_board(current, state["angle"])
     _refresh()
@@ -288,6 +296,13 @@ func _load_level() -> void:
 func _aim_changed(degrees: float) -> void:
     Progress.set_angle(state, degrees)
     aim_label.text = tr("Direction: %.0f°") % float(state["angle"])
+    board.accessibility_description = _board_description()
+
+
+## Screen-reader summary of the board, the aim and the last shot, then the aim hint.
+func _board_description() -> String:
+    return BoardText.describe(current, float(state["angle"]), result) + " " \
+        + tr("Tap or drag to aim; use angle buttons for precise aim, then activate Fire.")
 
 
 func _turn(delta: float) -> void:
@@ -384,6 +399,7 @@ func _fire() -> void:
     if not result.is_empty():
         return
     result = Rules.simulate(current, float(state["angle"]))
+    shot_log = ShotLog.add(shot_log, float(state["angle"]), int(result["cleared"]), int(result["total"]))
     Progress.register_shot(state, bool(result["won"]))
     milestone_line = ""
     if bool(result["won"]):
@@ -433,6 +449,9 @@ func _count_phrase(count: int, singular: String, plural: String) -> String:
 
 func _refresh() -> void:
     var daily: bool = _in_daily()
+    board.accessibility_description = _board_description()
+    shot_log_label.text = ShotLog.line(shot_log)
+    shot_log_label.visible = not shot_log_label.text.is_empty()
     heading.text = tr("BOARD %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, current["name"]]
     if daily:
         heading.text = tr("TODAY'S BOARD  •  %s") % current["name"]
@@ -473,7 +492,7 @@ func _refresh() -> void:
             + " " + _count_phrase(int(result["reflections"]), "1 reflection.", "%d reflections.") + " " + tr("Nice judgment.")
     else:
         status.text = tr("%d of 1 target cleared") % cleared if total == 1 else tr("%d of %d targets cleared") % [cleared, total]
-        detail.text = "The visible blue trail shows what happened. Adjust the angle and try again."
+        detail.text = "The amber line shows where the ball went. Adjust the angle and try again."
 
 
 func _save() -> void:
