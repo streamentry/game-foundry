@@ -15,7 +15,8 @@
       "purpose": "Pneuma: Paper Kite is a one-touch flying game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and the first course is ready. Press and hold anywhere to lift the kite, release to glide; pass through the gaps to finish the course and unlock the next. Slow pace, text size and reduced motion are in Settings. Progress is saved on the device only.",
       "material": "not applicable. All content, text and art are original to this app."
-    }
+    },
+    "release_notes": "Version 1.0.2: finishing a course now blooms rings around the kite and stamps the board, and a Next course button takes you straight on. Each course keeps the lowest Air peak of your clears, and the course list shows it. Milestones mark 10, 25, 50 and all 60 courses cleared. On phones that vibrate, a light tick marks each gap passed; Vibration can be turned off in Settings."
   },
   "google_play": {
     "title": "Pneuma",
@@ -28,8 +29,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.pneuma",
     "package_id": "com.streamentry.pneuma",
-    "version_name": "0.1.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

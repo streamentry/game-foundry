@@ -25,6 +25,8 @@ static func fresh() -> Dictionary:
 		"intro_seen": false,
 		"fails": _zero_fails(),
 		"run": null,
+		"calm_best": _empty_records(),
+		"haptics": true,
 	}
 
 
@@ -32,6 +34,14 @@ static func _zero_fails() -> Array:
 	var out: Array = []
 	for i in range(Courses.COUNT):
 		out.append(0)
+	return out
+
+
+## One calmest-flight record per course; -1 means no record yet.
+static func _empty_records() -> Array:
+	var out: Array = []
+	for i in range(Courses.COUNT):
+		out.append(-1)
 	return out
 
 
@@ -68,6 +78,8 @@ static func validated(raw: Variant) -> Dictionary:
 	out["reduce_motion"] = data.get("reduce_motion") if typeof(data.get("reduce_motion")) == TYPE_BOOL else false
 	out["intro_seen"] = data.get("intro_seen") if typeof(data.get("intro_seen")) == TYPE_BOOL else false
 	out["fails"] = _fails(data.get("fails"))
+	out["calm_best"] = _calm_best(data.get("calm_best"))
+	out["haptics"] = data.get("haptics") if typeof(data.get("haptics")) == TYPE_BOOL else true
 	out["run"] = _run(data.get("run"), core["level"], core["pace"])
 	return out
 
@@ -109,6 +121,17 @@ static func _fails(value: Variant) -> Array:
 		return out
 	for i in range(Courses.COUNT):
 		if _whole(value[i], 0, MAX_FAILS):
+			out[i] = int(value[i])
+	return out
+
+
+## Each record is kept only when it is a whole percent from 0 to 100; anything else is -1.
+static func _calm_best(value: Variant) -> Array:
+	var out: Array = _empty_records()
+	if typeof(value) != TYPE_ARRAY or (value as Array).size() != Courses.COUNT:
+		return out
+	for i in range(Courses.COUNT):
+		if _whole(value[i], -1, 100):
 			out[i] = int(value[i])
 	return out
 
@@ -225,6 +248,12 @@ static func set_reduce_motion(data: Dictionary, on: bool) -> Dictionary:
 	return out
 
 
+static func set_haptics(data: Dictionary, on: bool) -> Dictionary:
+	var out: Dictionary = data.duplicate(true)
+	out["haptics"] = on
+	return out
+
+
 static func mark_intro_seen(data: Dictionary) -> Dictionary:
 	var out: Dictionary = data.duplicate(true)
 	out["intro_seen"] = true
@@ -247,11 +276,20 @@ static func record_crash(data: Dictionary, level: int) -> Dictionary:
 
 
 ## Clearing a course opens the one after it, never beyond the last course.
-static func record_clear(data: Dictionary, level: int) -> Dictionary:
+## A calmest-flight peak (0..100) is kept only when it beats the saved record.
+static func record_clear(data: Dictionary, level: int, peak_percent: int = -1) -> Dictionary:
 	var out: Dictionary = data.duplicate(true)
 	out["unlocked"] = maxi(int(out["unlocked"]), mini(Courses.COUNT, level + 2))
-	out["fails"][level] = 0
+	if level >= 0 and level < Courses.COUNT:
+		out["fails"][level] = 0
 	out["run"] = null
+	if peak_percent >= 0 and peak_percent <= 100 and level >= 0 and level < Courses.COUNT:
+		var records: Array = out.get("calm_best", _empty_records()).duplicate()
+		if records.size() == Courses.COUNT:
+			var old: int = int(records[level])
+			if old < 0 or peak_percent < old:
+				records[level] = peak_percent
+				out["calm_best"] = records
 	return out
 
 

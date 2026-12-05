@@ -46,6 +46,7 @@ func _initialize() -> void:
 	_check_v1_migration()
 	_check_resume()
 	_check_bad_runs()
+	_check_calm_and_haptics()
 	_cleanup()
 	expect(not FileAccess.file_exists(Progress.FILE_PATH), "test save file is removed")
 	print("Pneuma progress: %d checks, %d failures" % [checks, failures])
@@ -212,3 +213,35 @@ func _check_bad_runs() -> void:
 	expect(Progress.validated(state)["run"] == null, "a run with an unknown pace is dropped")
 	expect(Progress.restore_flight(null).is_empty() and Progress.restore_flight("run").is_empty(), "no run restores to nothing")
 	expect(Progress.validated(state)["unlocked"] == 1, "a bad run never costs course progress")
+
+
+func _check_calm_and_haptics() -> void:
+	_write_data({"version": 2, "unlocked": 2, "level": 1, "pace": "normal"})
+	var old: Dictionary = Progress.load_saved()
+	var all_unset: bool = true
+	for value in old["calm_best"]:
+		if value != -1:
+			all_unset = false
+	expect((old["calm_best"] as Array).size() == Courses.COUNT and all_unset, "an old save without calm records loads with none")
+	expect(old["haptics"] == true, "an old save without haptics loads with haptics on")
+	_write_data({"version": 2, "unlocked": 2, "level": 1, "pace": "normal", "calm_best": [5, 6]})
+	expect(Progress.load_saved()["calm_best"] == Progress.fresh()["calm_best"], "a calm record list of the wrong size is replaced")
+	var records: Array = []
+	for i in range(Courses.COUNT):
+		records.append(-1)
+	records[0] = 101
+	records[1] = "x"
+	records[2] = 3.5
+	records[3] = 40
+	records[4] = 0
+	_write_data({"version": 2, "unlocked": 2, "level": 1, "pace": "normal", "calm_best": records})
+	var kept: Array = Progress.load_saved()["calm_best"]
+	expect(kept[0] == -1 and kept[1] == -1 and kept[2] == -1, "calm records of 101, text and 3.5 are dropped one by one")
+	expect(kept[3] == 40 and kept[4] == 0, "valid calm records beside bad ones are kept")
+	_write_data({"version": 2, "unlocked": 2, "level": 1, "pace": "normal", "haptics": "no"})
+	expect(Progress.load_saved()["haptics"] == true, "a haptics value that is not a bool is on")
+	var state: Dictionary = Progress.set_haptics(Progress.record_clear(Progress.fresh(), 0, 33), false)
+	expect(Progress.save(state), "calm records and haptics save")
+	var loaded: Dictionary = Progress.load_saved()
+	expect(loaded["haptics"] == false, "haptics off survives a restart")
+	expect(loaded["calm_best"][0] == 33 and loaded["calm_best"] == Progress.validated(state)["calm_best"], "calm records survive a restart")

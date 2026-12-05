@@ -15,6 +15,8 @@ const SafeArea = preload("res://scripts/safe_area.gd")
 const Hints = preload("res://scripts/hints.gd")
 const Copy = preload("res://scripts/copy.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Records = preload("res://scripts/records.gd")
+const Haptics = preload("res://scripts/haptics.gd")
 
 const MAX_FRAME: float = 0.1
 const DT_FRAME: float = 1.0 / 60.0
@@ -45,6 +47,12 @@ var save_timer: float = 0.0
 var last_size: Vector2 = Vector2.ZERO
 var view: String = "play"
 var menu_open: bool = false
+## Highest Air value of the flight so far, kept as the course's lowest Air peak on a clear.
+var flight_peak: float = 0.0
+var last_gates: int = 0
+## Seconds since the last clear; negative when there is no bloom to draw.
+var bloom_elapsed: float = -1.0
+var clear_note: String = ""
 
 var page: ScrollContainer
 var play_box: BoxContainer
@@ -52,6 +60,7 @@ var board: Control
 var info_label: Label
 var status_label: Label
 var hold_button: Button
+var next_button: Button
 var menu_restart: Button
 var restart_confirm: VBoxContainer
 var header_title: Label
@@ -111,8 +120,11 @@ func _process(delta: float) -> void:
 		var result: Dictionary = Rules.step(flight, minf(delta, MAX_FRAME), _is_holding())
 		if result["ok"]:
 			flight = result["state"]
+		_track_flight()
 		if Rules.finished(flight) or Rules.crashed(flight):
 			_on_flight_ended()
+	if bloom_elapsed >= 0.0:
+		bloom_elapsed += delta
 	save_timer += delta
 	if running and save_timer >= SAVE_INTERVAL:
 		save_timer = 0.0
@@ -188,14 +200,37 @@ func _confirm_restart() -> void:
 	_show_view("play")
 
 
+## Air peak for the lowest-Air-peak record, and a light tick for each gate passed.
+func _track_flight() -> void:
+	flight_peak = maxf(flight_peak, Rules.turbulence(flight))
+	var gates: int = Rules.passed_gates(flight)
+	if gates > last_gates and not Rules.finished(flight):
+		Haptics.play("gate", bool(progress["haptics"]), self)
+	last_gates = gates
+
+
 func _on_flight_ended() -> void:
 	running = false
 	if Rules.finished(flight):
-		progress = Progress.record_clear(progress, course_level)
+		var peak: int = Records.percent(flight_peak)
+		var previous: int = Records.best(progress, course_level)
+		var before: int = Records.cleared_count(progress)
+		progress = Progress.record_clear(progress, course_level, peak)
+		clear_note = Records.clear_line(peak, previous)
+		var milestone: int = Records.crossed(before, Records.cleared_count(progress))
+		if milestone > 0:
+			clear_note += "\n" + Records.milestone_line(milestone)
+		bloom_elapsed = 0.0
+		Haptics.play("clear", bool(progress["haptics"]), self)
 	else:
 		progress = Progress.record_crash(progress, course_level)
+		Haptics.play("crash", bool(progress["haptics"]), self)
 	Progress.save(progress)
 	course_select.call("refresh", progress)
+
+
+func _on_next_pressed() -> void:
+	_change_course(course_level + 1)
 
 
 func _change_course(level: int) -> void:
@@ -223,6 +258,12 @@ func _on_pace_chosen(pace: String) -> void:
 	progress = Progress.set_pace(progress, pace)
 	Progress.save(progress)
 	_new_flight(false)
+	settings.call("refresh", progress)
+
+
+func _on_haptics_chosen(on: bool) -> void:
+	progress = Progress.set_haptics(progress, on)
+	Progress.save(progress)
 	settings.call("refresh", progress)
 
 
@@ -268,6 +309,7 @@ func _new_flight(start_now: bool) -> void:
 	wind_seed = randi() % Progress.MAX_SEED + 1
 	flight = Rules.new_flight(Rules.new_course(course_level), String(progress["pace"]), wind_seed)
 	running = start_now
+	_reset_flight_marks()
 	save_timer = 0.0
 	progress = Progress.set_run(progress, null)
 	Progress.save(progress)
@@ -280,6 +322,16 @@ func _restore_flight() -> void:
 	else:
 		flight = restored
 		running = false
+		_reset_flight_marks()
+		flight_peak = Rules.turbulence(flight)
+		last_gates = Rules.passed_gates(flight)
+
+
+func _reset_flight_marks() -> void:
+	flight_peak = 0.0
+	last_gates = 0
+	bloom_elapsed = -1.0
+	clear_note = ""
 
 
 func _pause() -> void:
@@ -339,12 +391,25 @@ func _refresh() -> void:
 	var guide: float = 0.5 if still else Rules.breath_level(flight)
 	board.call("set_motion", not still)
 	board.call("show_flight", flight, guide, holding)
+	board.call("set_bloom", bloom_elapsed)
 	info_label.text = "%d. %s" % [course_level + 1, String(flight["course"]["name"])]
 	status_label.text = "Air %d%%  Gates %d/%d\n%s" % [
 		roundi(Rules.turbulence(flight) * 100.0), Rules.passed_gates(flight),
 		flight["course"]["gates"].size(), _message(holding)]
 	hold_button.text = Copy.BUTTON_HOLDING if holding else Copy.BUTTON_HOLD
+	_refresh_next()
 	_refresh_hint()
+
+
+## Next course appears only after a clear, when the course after it is open.
+func _refresh_next() -> void:
+	var next_level: int = course_level + 1
+	var show: bool = Rules.finished(flight) and next_level < int(progress["unlocked"]) \
+		and not intro_overlay.visible
+	next_button.visible = show
+	if show:
+		next_button.accessibility_name = "%s: %d, %s" % [Copy.BUTTON_NEXT, next_level + 1,
+			String(Courses.make(next_level)["name"])]
 
 
 func _refresh_hint() -> void:
@@ -358,7 +423,9 @@ func _message(holding: bool) -> String:
 	if Rules.crashed(flight):
 		return "%s %s" % [String(flight["reason"]), Copy.STATUS_RESTART]
 	if Rules.finished(flight):
-		return Copy.STATUS_CLEARED
+		if course_level + 1 >= Courses.COUNT:
+			return Copy.STATUS_LAST_CLEARED if clear_note.is_empty() else Copy.STATUS_LAST_CLEARED + " " + clear_note
+		return Copy.STATUS_CLEARED if clear_note.is_empty() else Copy.STATUS_CLEARED_SHORT + " " + clear_note
 	if not running:
 		return Copy.STATUS_IDLE
 	return Copy.STATUS_RISE if holding else Copy.STATUS_GLIDE
@@ -463,6 +530,9 @@ func _control_column() -> VBoxContainer:
 	hold_button.accessibility_name = "Hold to lift the kite"
 	hold_button.add_to_group("primary")
 	column.add_child(hold_button)
+	next_button = _button(Copy.BUTTON_NEXT, _on_next_pressed)
+	next_button.visible = false
+	column.add_child(next_button)
 	status_label = _label("")
 	status_label.custom_minimum_size.y = STATUS_MIN_HEIGHT
 	column.add_child(status_label)
@@ -584,6 +654,7 @@ func _build_menu_layer() -> void:
 	settings.text_scale_chosen.connect(_on_text_scale_chosen)
 	settings.pace_chosen.connect(_on_pace_chosen)
 	settings.motion_chosen.connect(_on_motion_chosen)
+	settings.haptics_chosen.connect(_on_haptics_chosen)
 	help_view = _help_view()
 	for entry in [["courses", course_select], ["settings", settings], ["help", help_view]]:
 		body.add_child(entry[1])
