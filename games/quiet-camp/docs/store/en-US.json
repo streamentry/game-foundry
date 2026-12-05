@@ -11,7 +11,8 @@
     "description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 110 original, uniquely solvable 5×5, 6×6 and 7×7 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
     "keywords": "tents trees,logic puzzle,grid,forest,number puzzle,offline",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-camp/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "Version 1.0.2: tents that break a rule now show a dashed ring, and the message names the exact squares. A solved camp lights every tent. New players get three short tips on the first clearing, which you can skip. A new button marks grass on every empty square in rows and columns that already have all their tents; Undo removes it."
   },
   "google_play": {
     "title": "Quiet Camp",
@@ -24,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.quietcamp",
     "package_id": "com.streamentry.quietcamp",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
