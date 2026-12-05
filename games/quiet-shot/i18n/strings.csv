@@ -33,7 +33,7 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 QUIET SHOT  /  MAKE ONE GOOD DECISION,QUIET SHOT  /  MAKE ONE GOOD DECISION
 One shot. Clear them all.,One shot. Clear them all.
-Aim the ball through the round targets. Blue bars reflect it. No timer.,Aim the ball through the round targets. Blue bars reflect it. No timer.
+Aim the ball through the round targets. Cream bars reflect it. No timer.,Aim the ball through the round targets. Cream bars reflect it. No timer.
 Reduce motion,Reduce motion
 Turn −5°,Turn −5°
 Turn +5°,Turn +5°
@@ -48,7 +48,7 @@ Adjust & retry,Adjust & retry
 Next board,Next board
 Copy challenge,Copy challenge
 Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.,Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.
-"Ricochet puzzle with launch point, targets, and blue mirrors","Ricochet puzzle with launch point, targets, and blue mirrors"
+"Ricochet puzzle with launch point, targets, and mirrors","Ricochet puzzle with launch point, targets, and mirrors"
 "Tap or drag to aim; use angle buttons for precise aim, then activate Fire.","Tap or drag to aim; use angle buttons for precise aim, then activate Fire."
 Turn off board animations and the celebration burst. Game state is unchanged.,Turn off board animations and the celebration burst. Game state is unchanged.
 BOARD %d OF %d  •  %s,BOARD %d OF %d  •  %s
@@ -66,7 +66,7 @@ Solved in %d attempts.,Solved in %d attempts.
 1 reflection.,1 reflection.
 %d reflections.,%d reflections.
 Nice judgment.,Nice judgment.
-The visible blue trail shows what happened. Adjust the angle and try again.,The visible blue trail shows what happened. Adjust the angle and try again.
+The amber line shows where the ball went. Adjust the angle and try again.,The amber line shows where the ball went. Adjust the angle and try again.
 Quiet Shot — can you clear every target on board %d?,Quiet Shot — can you clear every target on board %d?
 Challenge text copied where clipboard access is allowed.,Challenge text copied where clipboard access is allowed.
 This aim clears every target. Fire once to finish.,This aim clears every target. Fire once to finish.
@@ -99,3 +99,16 @@ Winter Quay,Winter Quay
 Snow Lantern,Snow Lantern
 Last Light,Last Light
 Previous,Previous
+%d° (%d of %d),%d° (%d of %d)
+Earlier shots: %s,Earlier shots: %s
+Aim %d degrees.,Aim %d degrees.
+1 target,1 target
+%d targets,%d targets
+no mirrors,no mirrors
+1 mirror,1 mirror
+%d mirrors,%d mirrors
+"%s, %s.","%s, %s."
+Not fired yet.,Not fired yet.
+Solved: every target cleared.,Solved: every target cleared.
+Last shot cleared %d of %d.,Last shot cleared %d of %d.
+No reflections.,No reflections.
