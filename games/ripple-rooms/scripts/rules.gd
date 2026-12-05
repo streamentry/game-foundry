@@ -112,6 +112,47 @@ static func _partial(level:Dictionary,entries:Array)->bool:
 static func conflicts(level:Dictionary,entries:Array)->bool:
     return not _partial(level,entries)
 
+## Sorted, unique cell indices that take part in a violation: a digit above its room's size,
+## two equal digits in one room, or two equal digits k in one row or column with |distance| <= k.
+static func conflict_cells(level:Dictionary,entries:Array)->Array:
+    var rooms:Array=level["rooms"]
+    var map:Array=room_map(level)
+    var marked:Dictionary={}
+    for p in range(16):
+        var value:int=int(entries[p])
+        if value==0:continue
+        var region:int=int(map[p])
+        if value>rooms[region].size():
+            marked[p]=true
+        for q in range(p):
+            if int(entries[q])!=value:continue
+            var same_room:bool=int(map[q])==region
+            var too_close:bool=(int(p/4)==int(q/4) and absi(p%4-q%4)<=value) or \
+                    (p%4==q%4 and absi(int(p/4)-int(q/4))<=value)
+            if same_room or too_close:
+                marked[p]=true
+                marked[q]=true
+    var out:Array=marked.keys()
+    out.sort()
+    return out
+
+## Sorted cells in the same row or column as index at distance 1..k: where another k may not go.
+static func reach_cells(index:int,k:int)->Array:
+    var out:Array=[]
+    if k<=0:
+        return out
+    var row:int=int(index/4)
+    var col:int=index%4
+    for p in range(16):
+        if p==index:continue
+        var same_row:bool=int(p/4)==row
+        var same_col:bool=p%4==col
+        if not (same_row or same_col):continue
+        var dist:int=absi(p%4-col) if same_row else absi(int(p/4)-row)
+        if dist>=1 and dist<=k:
+            out.append(p)
+    return out
+
 static func complete(level:Dictionary,entries:Array)->bool:
     if not valid_entries(level,entries):
         return false

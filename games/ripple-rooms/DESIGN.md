@@ -85,7 +85,8 @@ The default theme font is used with no custom font files (regular weight).
 | Idle | Room tint, rule border |
 | Selected | 3 px accent border, info line names room and size |
 | Related / peer | Same room letter in the caption; no extra highlight (kept minimal) |
-| Conflict | `error` status text; the entered square shakes once (not persistent) |
+| Conflict | `error` status text; the entered square shakes once; every square in the clash (`Rules.conflict_cells`) shows `! ` before its digit and a 3 px `error` border until fixed, and its spoken name ends in "clash" |
+| Ripple reach | When the selected square holds k, every other square in its row and column within k steps (`Rules.reach_cells`) shows ` ~` after its room label and is spoken as "in reach"; the info line adds "A k here keeps other ks out of the squares marked ~." |
 | Completed room | Sweep of that room's squares with `glow` |
 | Solved | Status "Complete!" in `success`, sweep of all squares, celebration burst, Next unlocked |
 
@@ -221,6 +222,15 @@ breathers the pick rises from the 20th to the 80th percentile of a 12-board pool
   10 hours at 15 minutes a day.
 - Today's board repeats boards from the same 100 (`Daily.index_for(today, Factory.COUNT)`), so it
   adds no new content. Hints and Undo do not add runway.
+
+## First-board coach and house plan
+
+- **Coach** (`scripts/coach.gd`, pure). On the journey's first board only, the info line starts with one of three steps: "Tap an empty square." → "Now tap a number below." → "Fill every square of one room to see it ripple." It moves on only when the player selects a square, places a number, then completes a room (or solves). Steps never go back, nothing blocks input, and the selected-square text stays after the step. Finishing saves `"coach_done": true` in `user://settings.json` next to `reduced_motion`; a settings file without the key starts the coach again on board 1 only.
+- **House plan** (`Chapters.house_line`). Under the chapter line: "House plan: 1 of 10 rooms finished. Morning Kitchen: 3 of 10 boards." Boards solved = `unlocked − 1`, plus board 100 when it is solved; "Every room is finished." at the end. Hidden on Today's board.
+
+## Solver evidence (G3)
+
+`scripts/solver.gd` is an independent GDScript solver in the shipped project. `tests/test_solver.gd` checks that every board has exactly one solution (count capped at 2) equal to the reference answer, and replays a deduction trace that uses only "one digit fits this square" and "this digit has one place left in its room": 82 of 100 boards solve fully that way; on the other 18 every deduced step agrees with the answer, and the rest needs the distance rule applied across squares (as the hint text explains).
 
 ## Hints, daily board and badges
 

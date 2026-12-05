@@ -12,6 +12,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
 
 const TITLE: String = "Ripple Rooms"
 const SETTINGS_PATH: String = "user://settings.json"
@@ -48,6 +49,7 @@ var next_button: Button
 var prev_button: Button
 var journey_label: Label
 var chapter_label: Label
+var house_label: Label
 var daily_button: Button
 var daily_label: Label
 ## Today's board session. While open, the journey (state["level"], state["entries"],
@@ -59,6 +61,8 @@ var daily_entries: Array = []
 var daily_entries_date: String = ""
 ## Extra line for the solve message (a newly earned badge), shown while solved.
 var solve_message: String = ""
+## First-board coach step: 0 to 2 while it runs, 3 when finished (saved in settings.json).
+var coach_step: int = 3
 
 func _ready() -> void:
     state = Progress.load_saved()
@@ -95,7 +99,7 @@ func _label(value: String, px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_color", color)
     return item
 
-func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = []) -> void:
+func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = [], clash: bool = false) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = background
     normal.border_color = ACCENT if active else (INK if given else RULE)
@@ -106,6 +110,10 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
         normal.border_width_top = maxi(int(edges[1]), 2 if given else 1)
         normal.border_width_right = maxi(int(edges[2]), 2 if given else 1)
         normal.border_width_bottom = maxi(int(edges[3]), 2 if given else 1)
+    # Clash marks: a 3 px error border that does not depend on colour alone (the caption also gets "! ").
+    if clash and not active:
+        normal.border_color = ERROR
+        normal.set_border_width_all(3)
     normal.set_corner_radius_all(12)
     if raised:
         normal.shadow_color = Color(INK, 0.22)
@@ -180,6 +188,8 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, SECONDARY)
     column.add_child(chapter_label)
+    house_label = _label("", 16, SECONDARY)
+    column.add_child(house_label)
     journey_label = _label("", 16, INK)
     column.add_child(journey_label)
     var centered := CenterContainer.new()
@@ -270,6 +280,7 @@ func _tap(index: int) -> void:
     if int(Rules.blank(level)[index]) != 0:
         return
     selected = index
+    _coach("select")
     _refresh()
     motion.press(cells[index])
 
@@ -289,11 +300,16 @@ func _set_entry(index: int, value: int) -> void:
     if not _place(index, value):
         history.pop_back()
         return
-    if Rules.complete(level, _entries()) and not Rules.complete(level, before):
+    var solved_now: bool = Rules.complete(level, _entries()) and not Rules.complete(level, before)
+    if solved_now:
         var line: String = _on_solved()
         if line != "":
             solve_message = line
     _save()
+    if value > 0:
+        _coach("place")
+    if solved_now or _new_room_done(rooms_before):
+        _coach("room")
     _refresh()
     _react_to_entry(index, rooms_before, conflict_before)
 
@@ -323,6 +339,25 @@ func _completed_rooms(entries: Array) -> Array:
         if full:
             done.append(i)
     return done
+
+## The first-board coach runs only on the journey's first board, until it is finished once.
+func _coach_active() -> bool:
+    return coach_step < Coach.DONE and not daily_session and int(state["level"]) == 0
+
+## Moves the coach on a real action ("select", "place" or "room"); saves once it finishes.
+func _coach(event: String) -> void:
+    if not _coach_active():
+        return
+    coach_step = Coach.advance(coach_step, event)
+    if coach_step >= Coach.DONE:
+        _save_settings()
+
+## True when this move completed a room that was not complete before.
+func _new_room_done(rooms_before: Array) -> bool:
+    for room in _completed_rooms(_entries()):
+        if not rooms_before.has(room):
+            return true
+    return false
 
 func _room_cells(room: int) -> Array:
     var out: Array = []
@@ -449,6 +484,14 @@ func _on_solved() -> String:
     return line
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading.
+## Boards solved in the journey: each solve unlocks the next, so unlocked - 1, plus the final
+## board when it is open and complete (it unlocks nothing).
+func _journey_solved() -> int:
+    var solved: int = int(state["unlocked"]) - 1
+    if int(state["level"]) == Factory.COUNT - 1 and Rules.complete(Factory.make(Factory.COUNT - 1), state["entries"]):
+        solved += 1
+    return solved
+
 func _journey_text() -> String:
     var parts: PackedStringArray = []
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
@@ -524,21 +567,40 @@ func _refresh() -> void:
     journey_label.text = _journey_text()
     chapter_label.visible = not daily_session
     chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    house_label.visible = not daily_session
+    house_label.text = "" if daily_session else Chapters.house_line(_journey_solved(), Factory.COUNT)
     var filled: int = 0
+    var clash_cells: Array = Rules.conflict_cells(level, _entries())
+    var reach: Array = []
+    var selected_value: int = 0
+    if selected >= 0:
+        selected_value = int(_entries()[selected])
+    if selected >= 0 and selected_value > 0:
+        reach = Rules.reach_cells(selected, selected_value)
     for index in range(cells.size()):
         var value: int = int(_entries()[index])
         if value != 0:
             filled += 1
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
+        var clashing: bool = clash_cells.has(index)
         item.disabled = fixed
         item.text = _cell_caption(index, value)
+        if clashing:
+            item.text = "! " + item.text
+        var in_reach: bool = reach.has(index)
+        if in_reach:
+            item.text += " ~"
         var colors: Array = _cell_colors(index)
         var edges: Array = _room_edges(index)
-        _style(item, colors[0], colors[1], index == selected, false, fixed, edges)
+        _style(item, colors[0], colors[1], index == selected, false, fixed, edges, clashing)
         item.accessibility_name = tr("Row %d, column %d, %s %s") % [
             int(index / n) + 1, index % n + 1,
             tr("fixed") if fixed else tr("editable"), item.text.replace("\n", " ")]
+        if clashing:
+            item.accessibility_name += ", " + tr("clash")
+        if in_reach:
+            item.accessibility_name += ", " + tr("in reach")
         item.accessibility_description = tr("Tap to select, then use keypad")
     progress_label.text = tr("%d of 16 cells decided") % filled
     var room_name: String = ""
@@ -547,6 +609,10 @@ func _refresh() -> void:
             room_name = tr("%s, %d squares") % [char(65 + i), level["rooms"][i].size()]
     info_label.text = tr("Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.") % [
         int(selected / 4) + 1, selected % 4 + 1, room_name]
+    if not reach.is_empty():
+        info_label.text += " " + tr("A %d here keeps other %ds out of the squares marked ~.") % [selected_value, selected_value]
+    if _coach_active():
+        info_label.text = Coach.text(coach_step) + " " + info_label.text
     var status_text: String = Rules.status(level, _entries())
     var solved: bool = Rules.complete(level, _entries())
     var clash: bool = Rules.conflicts(level, _entries())
@@ -567,6 +633,7 @@ func _refresh() -> void:
 
 func _load_settings() -> void:
     reduced_motion = false
+    coach_step = 0
     if not FileAccess.file_exists(SETTINGS_PATH):
         return
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
@@ -578,13 +645,16 @@ func _load_settings() -> void:
     var saved: Variant = parser.data.get("reduced_motion", false)
     if typeof(saved) == TYPE_BOOL:
         reduced_motion = saved
+    var coach_done: Variant = parser.data.get("coach_done", false)
+    if typeof(coach_done) == TYPE_BOOL and coach_done:
+        coach_step = Coach.DONE
 
 func _save_settings() -> void:
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
     if file == null:
         push_warning(TITLE + " could not save settings locally.")
         return
-    file.store_string(JSON.stringify({"reduced_motion": reduced_motion}))
+    file.store_string(JSON.stringify({"reduced_motion": reduced_motion, "coach_done": coach_step >= Coach.DONE}))
     file.close()
 
 func _set_reduced_motion(on: bool) -> void:
