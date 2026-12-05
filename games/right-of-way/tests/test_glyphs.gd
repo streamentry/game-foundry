@@ -32,13 +32,22 @@ func _run() -> void:
 			Main.MSG_GAME_OVER, Main.CONFIRM_TEXT, Main.CONFIRM_OK, Main.SIZE_LABEL, Main.REDUCE_LABEL,
 			"NIGHT STREET MAP", "How to play", "Game over", "Close", "Undo", "Undo last move", "Restart",
 			"New game", "Left", "Up", "Down", "Right", "Override", "Wall", "BLOCKED", "Stuck", "Tier 1", "Start new game",
-			"Text size 100 percent, selected", "100%", "125%", "150%"]:
+			"Hint", "Rules", Main.MSG_HINT_NONE, Main.MSG_HINT_TEMPLATE_SLIDE % "Left", Main.MSG_PAIR, Main.MSG_PAIRS,
+			"Text size 100 percent, selected", "100%", "125%", "150%",
+			Main.MSG_SAVE_RESET_KEPT, Main.MSG_SAVE_RESET_LOST, Main.GARAGE_TITLE, ", new vehicle"]:
 		_add("ui text", text)
+	_add("new vehicle template", Main.MSG_NEW_VEHICLE_TEMPLATE % ["Delivery Van", 5])
+	_add("garage reached template", Main.GARAGE_REACHED_TEMPLATE % [1, "Scooter"])
+	_add("garage locked template", Main.GARAGE_LOCKED_TEMPLATE % 6)
+	for top in range(0, Rules.TIER_MAX + 1):
+		_add("garage list", Main.garage_text(top))
 	_add("refused template", Main.MSG_REFUSED_TEMPLATE % "left")
 	_add("moved template", Main.MSG_MOVED_TEMPLATE % ["left", 12])
 	_add("score template", Main.SCORE_TEMPLATE % 1234)
 	_add("stats template", Main.STATS_TEMPLATE % [5678, 42])
 	_add("game over template", Main.OVER_TEMPLATE % 42)
+	_add("hint merge template", Main.MSG_HINT_TEMPLATE_MERGE % ["Left", 12, Main.MSG_PAIRS, 1234])
+	_add("hint slide template", Main.MSG_HINT_TEMPLATE_SLIDE % "Right")
 
 	# Every Label and Button text in a built scene: a board with every tier, an
 	# override, a refused tile and the roundabout, with both overlays shown.

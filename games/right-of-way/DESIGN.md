@@ -50,7 +50,7 @@ Tier colors are decoration only. Every tile also carries its name, its tier numb
 
 ## Contrast
 
-Computed with the WCAG relative-luminance formula. Tests in `tests/test_scene.gd` enforce at least 4.5:1 for every text pair.
+Computed with the WCAG relative-luminance formula. Tests in `tests/test_scene.gd` enforce at least 4.5:1 for every text pair, and `tests/test_contrast_7.gd` shows every text pair already meets 7:1 (lowest MUTED on PANEL, 8.45), so the default screen is the high-contrast screen.
 
 | Text on surface | Ratio |
 | --- | --- |
@@ -96,6 +96,9 @@ None. The prototype is silent and has no vibration. Sound would be a later decis
 - The roundabout is a teal ring under the tile. It is drawn before the tile, so the tile covers the center and the ring shows at the edges.
 - Override is a dark wall with an amber octagon glyph and the word "Override" on it.
 - Score, best and moves update on the same frame as the board.
+- **Hint** (action row: Undo, Hint, Restart, Rules). `Rules.hint` previews the four swipes and picks the highest merge score, then the most empty cells, then the fewest blocked tiles; ties keep left, right, up, down. The status line says it in words ("Hint: Left merges 2 pairs for 12 points." or "Hint: Up keeps the most room free.") and the arrow gets a 3 px amber outline and the spoken suffix "suggested". It reads only; the next move, undo or restart clears it. Unlimited and unscored.
+- **Garage.** The save keeps `top_tier`, the highest vehicle ever reached on this device. The first time a tier above 2 appears, the status line says "New on your street: Tram, tier 6." and that tile gets a 3 px gold ring outside its body for the cue time (no nudge with Reduce motion; the spoken name adds "new vehicle"). How to play lists all eight tiers under "Your garage", locked ones as "Tier N: not reached yet".
+- **Unreadable save.** If the save exists but cannot be read, the first status line says so and whether the best score was kept. A missing file (first launch) says nothing.
 
 ## Icon brief
 
@@ -126,7 +129,25 @@ Glyphs are drawn with `draw_line` and `draw_colored_polygon`, not font character
 - Safe-area insets come from the vendored `safe_area.gd`. The root scroll takes the inset, so a notch or home indicator shrinks the view rather than covering it.
 - Not yet checked: VoiceOver reading order, and touch on a real iPhone. The Text size control replaces Dynamic Type.
 
+## Key events (E2)
+
+The build logs nothing and sends nothing. These are the moments a future, opt-in, privacy-reviewed measurement would name; today each one is only visible on screen.
+
+| Event | Where in code | What the player sees |
+| --- | --- | --- |
+| First launch | `main.gd` `_ready`, no save file | Fresh board, start sentence |
+| Save could not be read | `Progress.load_report` reason | Calm note in the status line, best kept when readable |
+| Move | `_move` | Pops, blocked cue, "Swiped left. N tiles stayed put." |
+| Refused move | `_move`, unchanged board | "Nothing can move right. Try another way." plus cue |
+| Hint | `_hint` | "Hint: Left merges 2 pairs for 12 points." and amber outline on that arrow |
+| New vehicle reached | `_move`, tier above `top_tier` | "New on your street: Tram, tier 6." and a gold ring |
+| Undo | `_undo` | "Undid the last move." |
+| Restart | `_restart` after the confirmation | "New game." |
+| Game over | `_move`, no legal swipe | Game over card with Undo and New game |
+
 ## Known limits
+
+- Saves from before the garage have no `top_tier`; it is derived from the saved board, so a vehicle reached in an earlier, finished game may be noted again once.
 
 - Undo history lives in memory. It survives while the app runs, but not a relaunch; the saved state is the current board only.
 - At 150% text the content is taller than the usable height on phones, so the root scroll is needed to reach the last row. Board swipes are consumed before the scroll sees them (tests/test_touch.gd); the scroll itself is unverified on a device.

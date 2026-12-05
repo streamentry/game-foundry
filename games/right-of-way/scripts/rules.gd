@@ -80,6 +80,57 @@ static func has_legal_move(state: Dictionary) -> bool:
 	return not legal_moves(state).is_empty()
 
 
+## Suggests one good swipe. Each changing swipe is ranked by its preview score
+## (higher first), then by empty cells after the slide (more first), then by
+## blocked tiles (fewer first). Ties keep DIRECTIONS order. merges is the vehicle
+## count before the swipe minus the count after: a merge removes one vehicle, while
+## a move or an override consumption keeps every vehicle, so only merges count.
+## Returns {dir, score, merges}; dir is "" when the game is over or no swipe changes
+## the board. Pure: the input state is never changed.
+static func hint(state: Dictionary) -> Dictionary:
+	var best: Dictionary = {"dir": "", "score": 0, "merges": 0}
+	if bool(state["over"]):
+		return best
+	var best_key: Array = []
+	for d in DIRECTIONS:
+		var result: Dictionary = preview(state, d)
+		if not bool(result["changed"]):
+			continue
+		var key: Array = [int(result["score"]), _count_empty(result["cells"]), -(result["blocked"] as Array).size()]
+		if best_key.is_empty() or _ranks_above(key, best_key):
+			best_key = key
+			best = {
+				"dir": d,
+				"score": int(result["score"]),
+				"merges": _count_vehicles(state["cells"]) - _count_vehicles(result["cells"]),
+			}
+	return best
+
+
+## True when key a is strictly better than key b, compared element by element.
+static func _ranks_above(a: Array, b: Array) -> bool:
+	for i in range(a.size()):
+		if a[i] != b[i]:
+			return a[i] > b[i]
+	return false
+
+
+static func _count_vehicles(cells: Array) -> int:
+	var n: int = 0
+	for c in cells:
+		if c != null and c["kind"] == "vehicle":
+			n += 1
+	return n
+
+
+static func _count_empty(cells: Array) -> int:
+	var n: int = 0
+	for c in cells:
+		if c == null:
+			n += 1
+	return n
+
+
 ## Adds one random tile to a random empty cell. Draws: cell, roll, axis.
 static func spawn(s: Dictionary) -> void:
 	var cells: Array = s["cells"]

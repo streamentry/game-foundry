@@ -20,7 +20,7 @@ Input: swipe on the board (40 px minimum), the four arrow buttons, arrow keys or
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/right-of-way --editor --import --quit
-for t in test_rules test_progress test_scene test_safe_area test_glyphs test_touch test_access test_qa_hooks test_sim test_greedy_sim; do
+for t in test_rules test_progress test_scene test_safe_area test_glyphs test_touch test_access test_qa_hooks test_sim test_greedy_sim test_hint test_garage test_undo_stress test_contrast_7; do
   $G --headless --path games/right-of-way --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
@@ -39,6 +39,10 @@ Each script prints `<Name>: N checks, M failures` and exits 0 or 1.
 | `test_qa_hooks.gd` | Autoplay is inert without `QA_AUTOPLAY`; with `QA_AUTOPLAY=3` it makes three swipes and writes the marker; a stuck run restarts from the next seed; `qa_reset` is deterministic and never writes the save; text scale floor and scaling |
 | `test_sim.gd` | 200 seeded random games; invariants on every step |
 | `test_greedy_sim.gd` | The same seeds under a one-ply optimistic greedy policy and a seeded random policy |
+| `test_hint.gd` | `Rules.hint` is pure, deterministic and legal on 200 seeds; hint-only play outlasts seeded random; the Hint button changes nothing but the status line and arrow outline |
+| `test_garage.gd` | Garage text, first-arrival note and gold ring (once per tier, also with Reduce motion), and the unreadable-save notes at launch |
+| `test_undo_stress.gd` | 1,000 seeded actions through the scene; every undo restores the exact state JSON |
+| `test_contrast_7.gd` | Every text pair at 7:1 or better, cues at 3:1; How to play states the spawn odds that rules.gd uses |
 
 Headless runs cannot exercise touch scrolling: there is no touchscreen, so the ScrollContainer does not touch-scroll. `test_touch.gd` checks that board drags are consumed in `_input` before the page could see them, and that drags from outside do reach the page. A device run is still needed to confirm the page does not scroll.
 
@@ -80,7 +84,7 @@ These medians are simulated play, not human play. No adult 40+ has played this b
 
 ## Status
 
-- Headless tests: all ten files exit 0 with no `SCRIPT ERROR`, `Parse Error` or `FAIL` lines.
+- Headless tests: all fourteen files exit 0 with no `SCRIPT ERROR`, `Parse Error` or `FAIL` lines.
 - Layout: `QA_LAYOUT_DONE shots=20 issues=0`. Portrait content at 100% fits 375x812 and 414x896 without scrolling.
 - Glyphs: 63 distinct characters, all ASCII and in the engine fallback font. The axis and override glyphs are drawn with lines and polygons.
 - Accessibility: every visible button and board cell is named; a blocked tile keeps its tier in the corner; glyphs sit at least 4 px inside each tile (`test_access.gd`, 83 checks). Not yet checked with VoiceOver.
