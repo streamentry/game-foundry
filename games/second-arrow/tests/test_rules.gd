@@ -400,6 +400,32 @@ func _check_schedule_bounds_and_variety() -> void:
 ## ridge clears before any regeneration), and the lowest steadiness is 19 on Slow
 ## for the same reason, so neither tells seeds apart. Time to win and the number
 ## of Second Arrows dissolved do.
+func _won_run(steadiness: float) -> Dictionary:
+	var run: Dictionary = Rules.new_run(FIRST_SEED, Rules.PACE_NORMAL)
+	run["status"] = Rules.STATUS_WON
+	run["steadiness"] = steadiness
+	return run
+
+
+## Win tiers: 0 unless won; 3 at 85% of steadiness or more, 2 at 50% or more, else 1.
+func _check_win_tier() -> void:
+	expect(Rules.win_tier(Rules.new_run(FIRST_SEED, Rules.PACE_NORMAL)) == 0, "a run in progress has win tier 0")
+	var lost: Dictionary = Rules.new_run(FIRST_SEED, Rules.PACE_NORMAL)
+	lost["status"] = Rules.STATUS_LOST
+	lost["steadiness"] = 0.0
+	expect(Rules.win_tier(lost) == 0, "a lost run has win tier 0")
+	expect(Rules.win_tier({}) == 0, "an empty dictionary has win tier 0")
+	var cases: Array = [
+		[Rules.STEADINESS_MAX, 3], [17.0, 3], [16.99, 2], [10.0, 2], [9.99, 1], [0.5, 1], [0.0, 1],
+	]
+	for case in cases:
+		var steadiness: float = case[0]
+		var expected: int = case[1]
+		expect(Rules.win_tier(_won_run(steadiness)) == expected,
+			"a win at steadiness %.2f gives tier %d (got %d)" % [steadiness, expected, Rules.win_tier(_won_run(steadiness))])
+	expect(Rules.win_tier(_won_run(50.0)) == 3, "steadiness above the maximum still reads as tier 3")
+
+
 func _check_outcomes_vary_by_seed() -> void:
 	var times: Dictionary = {}
 	var dissolved: Dictionary = {}
@@ -448,5 +474,6 @@ func _initialize() -> void:
 	_check_bounds_throughout()
 	_check_schedule_bounds_and_variety()
 	_check_outcomes_vary_by_seed()
+	_check_win_tier()
 	print("The Second Arrow rules: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

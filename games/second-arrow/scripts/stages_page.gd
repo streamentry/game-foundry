@@ -4,6 +4,7 @@ extends "res://scripts/page.gd"
 
 const Stages = preload("res://scripts/stages.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 const TILE_WIDTH: float = 112.0
 const TILE_HEIGHT: float = 72.0
 const GRID_SEPARATION: int = 10
@@ -42,10 +43,20 @@ func show_page() -> void:
 		var status: String = "Won" if won else ("Open" if open else "Locked")
 		tile.text = "%d\n%s" % [index, status]
 		tile.disabled = not open
-		tile.accessibility_name = "Stage %d, %s, %s pace" % [index, status.to_lower(), pace]
-	_summary.text = "%s pace. %d of %d stages won." % [
+		tile.accessibility_name = "Stage %d, %s, %s, %s pace" % [
+			index, Stages.stage_name(index), status.to_lower(), pace,
+		]
+	var lines: PackedStringArray = PackedStringArray(["%s pace. %d of %d stages won." % [
 		app.pace_name(), Progress.won_count(data, pace), Stages.STAGE_COUNT,
-	]
+	]])
+	for line in [Milestones.badges_text(Stages.STAGE_COUNT), Milestones.next_text(Stages.STAGE_COUNT)]:
+		if line != "":
+			lines.append(line)
+	for index in range(1, Stages.STAGE_COUNT + 1):
+		if Progress.is_unlocked(data, pace, index) and not Progress.is_won(data, pace, index):
+			lines.append("Up next: stage %d, %s." % [index, Stages.stage_name(index)])
+			break
+	_summary.text = "\n".join(lines)
 	_fit_columns()
 
 

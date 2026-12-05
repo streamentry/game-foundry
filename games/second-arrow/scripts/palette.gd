@@ -27,6 +27,18 @@ const FIRST: Color = Color("e8c872")
 const SECOND: Color = Color("d98c6a")
 const HOT: Color = Color("e0533d")
 
+## High-contrast board colours (Settings, saved as high_contrast). Every ring,
+## rim, steadiness arc and arrow colour is at least 7:1 against BACKGROUND, and
+## the outline is the ink colour. Shapes are the same as the default board.
+const HC_RING: Color = Color("a7bbc0")
+const HC_RIM: Color = Color("c0cfd3")
+const HC_STEADY: Color = Color("a4d4c2")
+const HC_FIRST: Color = Color("f7dc8a")
+const HC_SECOND: Color = Color("f2b89e")
+const HC_HOT: Color = Color("ff9c86")
+const HC_OUTLINE: Color = INK
+const HC_OUTLINE_WIDTH: float = 3.0
+
 const BUTTON_HEIGHT: float = 50.0
 const BODY_PX: int = 22
 const SMALL_PX: int = 18
@@ -49,6 +61,17 @@ const TEXT_PAIRS: Array = [
 	[INK_DARK, ACCENT, "primary button text, normal"],
 	[INK_DARK, ACCENT_HOVER, "primary button text, hover and pressed"],
 	[INK, BACKGROUND, "board labels drawn over the ridge"],
+]
+
+## Board colours in high-contrast mode, checked at 7:1 by test_contrast.gd.
+const HC_PAIRS: Array = [
+	[HC_RING, BACKGROUND, "high contrast ring on the ridge background"],
+	[HC_RIM, BACKGROUND, "high contrast rim on the ridge background"],
+	[HC_STEADY, BACKGROUND, "high contrast steadiness arc on the ridge background"],
+	[HC_FIRST, BACKGROUND, "high contrast First Arrow on the ridge background"],
+	[HC_SECOND, BACKGROUND, "high contrast Second Arrow on the ridge background"],
+	[HC_HOT, BACKGROUND, "high contrast hot Second Arrow on the ridge background"],
+	[HC_OUTLINE, BACKGROUND, "high contrast outline on the ridge background"],
 ]
 
 static var _body_font: Font

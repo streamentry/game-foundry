@@ -10,6 +10,7 @@ const Stages = preload("res://scripts/stages.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Copy = preload("res://scripts/copy.gd")
 const RidgeBoard = preload("res://scripts/ridge_board.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const TAP_REACH: float = 0.3
 const BOARD_MIN: float = 150.0
@@ -272,7 +273,11 @@ func _record() -> void:
 	var won: bool = Rules.is_won(state)
 	app.finish_run(pace, stage_index, won)
 	if won:
-		_show("Stage %d cleared." % stage_index)
+		var line: String = "Stage %d cleared. %s" % [stage_index, Copy.tier_line(Rules.win_tier(state))]
+		var badge: String = Milestones.record(str(stage_index), Stages.STAGE_COUNT)
+		if badge != "":
+			line += "\n" + badge
+		_show(line)
 	else:
 		_show(LOST_TEXT)
 
@@ -291,6 +296,7 @@ func _refresh() -> void:
 	_hint.text = Copy.hint_for_tier(tier)
 	_hint.visible = _hint.text != ""
 	_board.reduce_motion = bool(app.progress.get("reduce_motion", false))
+	_board.high_contrast = bool(app.progress.get("high_contrast", false))
 	_board.set_state(state)
 	_board.accessibility_name = "Ridge board. %s. %d Second Arrows on the ridge. Steadiness %d of %d." % [
 		_incoming_text(), (state["arrows"] as Array).size(),

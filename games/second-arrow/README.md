@@ -86,10 +86,10 @@ These are simulated policies with fixed tap cadence, not human play. The imperfe
 
 ## Not built yet
 
-- Sound, haptics and any visual reward on a win (the win is a text line).
+- Sound and haptics (a win draws a static ring and stones, plus a text line).
 - An undo for taps (taps are final; restart resets the stage).
-- Analytics, daily play, milestones, themes or stage names.
-- A high-contrast option (7:1) and a grayscale or colour-blind check.
+- Analytics, daily play and themes (badges and stage names exist).
+- A grayscale or colour-blind check (a high-contrast board option exists).
 - Device runs: no iPhone, Android phone or iOS Simulator run; the Godot 4.7.2 simulator library is x86_64-only.
 - Store icon, screenshots from a device, review notes, translations, and the owner's privacy and age declarations.
 - Playtests with adults 40+ (`docs/playtest.md` is written; no sessions have run).
