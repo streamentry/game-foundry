@@ -1731,3 +1731,4 @@ Added a bounded geometry playtest at founder request, not a new production selec
 - 2026-12-05 — Ripple Rooms 1.0.2 (9): IPA uploaded to App Store Connect, held from submission while 1.0.0 is still in first review; Play app not created (weekly limit, owner declarations); AAB built, not uploaded.
 - 2026-12-06: second-arrow improve run (names, win tiers, badges, high contrast, stage-plan test); headless tests pass, no device/player/store evidence. See docs/game-improve-runs/20261206-0003-second-arrow.md
 - 2026-12-06: shikaku-garden improve run (garden map, solved-garden thumbnails, hint reasons, specific rule messages, design-token test); 27 headless test files rc=0, no device/player/store evidence. See docs/game-improve-runs/20261206-0603-shikaku-garden.md
+- 2026-12-06 — Shikaku Garden 1.0.2 (9): IPA uploaded, held from submission while 1.0.0 is in first review; Play app not created; AAB built, not uploaded.

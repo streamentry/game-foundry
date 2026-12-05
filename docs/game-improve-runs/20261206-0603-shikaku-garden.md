@@ -26,3 +26,6 @@ iOS 1.0.0 (4) still WAITING_FOR_REVIEW (checked 2026-12-06); Play app not create
 
 ## Next idea
 Look at real captures of the map; mark the last garden solved reliably (use the milestones set); a first-board coach.
+
+## Store (updated 2026-12-06)
+Built 1.0.2 (9) from commit 4b2b3be8. iOS: IPA uploaded to App Store Connect (altool UPLOAD SUCCEEDED); NOT submitted, because 1.0.0 (4) is still WAITING_FOR_REVIEW. Not live. Android: AAB built, not uploaded; the Play app does not exist (weekly new-app limit, owner declarations).
