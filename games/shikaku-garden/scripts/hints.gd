@@ -38,9 +38,9 @@ static func next_hint(puzzle: Dictionary, placed: Array, solution: Array) -> Dic
     if best_clue.is_empty():
         return {"kind": "none", "cells": [], "area": [], "text": _t("Every rectangle is in place.")}
     var area: int = int(best_clue[2])
-    var where: String = _t("only one %d-square rectangle fits around it.") % area \
-        if best_count == 1 else _t("%d %d-square rectangles can still fit around it.") % [best_count, area]
-    return {"kind": "reveal", "cells": [best_cell], "area": [best_cell], "rect": best_rect,
+    var reason: String = _reason(puzzle, best_clue, best_count)
+    var where: String = _reason_text(reason, area, best_count)
+    return {"kind": "reveal", "cells": [best_cell], "area": [best_cell], "rect": best_rect, "reason": reason,
         "text": "%s %s" % [_t("Look at the %d in row %d: %s") % [area, int(best_clue[0]) + 1, where], _t("Tap Hint again to see it.")],
         "reveal_text": _t("Make the rectangle from row %d, column %d to row %d, column %d.") % [
             best_rect[0] + 1, best_rect[1] + 1, best_rect[0] + best_rect[2], best_rect[1] + best_rect[3]]}
@@ -49,6 +49,30 @@ static func next_hint(puzzle: Dictionary, placed: Array, solution: Array) -> Dic
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text: String) -> String:
     return str(TranslationServer.translate(text))
+
+
+## Why this number is the next step, from the board alone. "forced": the beds
+## placed so far leave one place for it, though it had several on an empty board.
+## "only_one": one rectangle ever fits it. "strip": a prime area can only be a
+## straight strip. "fewest": several rectangles still fit.
+static func _reason(puzzle: Dictionary, clue: Array, best_count: int) -> String:
+    if best_count == 1:
+        return "forced" if _candidates(puzzle, [], clue).size() > 1 else "only_one"
+    var area: int = int(clue[2])
+    if area == 3 or area == 5 or area == 7:
+        return "strip"
+    return "fewest"
+
+
+static func _reason_text(reason: String, area: int, count: int) -> String:
+    match reason:
+        "forced":
+            return _t("the beds already placed leave only one place for it.")
+        "only_one":
+            return _t("only one %d-square rectangle can ever hold it.") % area
+        "strip":
+            return _t("%d squares can only make a straight strip, one square wide.") % area
+    return _t("%d %d-square rectangles can still fit around it.") % [count, area]
 
 
 ## Every rectangle of the clue's area that holds only that clue and does not

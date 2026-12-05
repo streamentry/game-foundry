@@ -47,10 +47,12 @@ static func valid_rectangle(puzzle: Dictionary, placed: Array, rect: Array) -> S
         if _collides(previous, rect):
             return _t("That area overlaps a rectangle. Undo or choose another.")
     var clues: Array = _clues_in(puzzle, rect)
-    if clues.size() != 1:
-        return _t("Every rectangle needs exactly one number.")
+    if clues.is_empty():
+        return _t("That rectangle has no number in it. Each one needs exactly one.")
+    if clues.size() > 1:
+        return _t("That rectangle holds %d numbers. Each one needs exactly one.") % clues.size()
     if height * width != int(clues[0][2]):
-        return _t("The number must equal the rectangle's cell count.")
+        return _t("That rectangle covers %d squares, but its number is %d.") % [height * width, int(clues[0][2])]
     return ""
 
 

@@ -53,6 +53,9 @@ That rectangle does not fit the board.,That rectangle does not fit the board.
 That area overlaps a rectangle. Undo or choose another.,That area overlaps a rectangle. Undo or choose another.
 Every rectangle needs exactly one number.,Every rectangle needs exactly one number.
 The number must equal the rectangle's cell count.,The number must equal the rectangle's cell count.
+That rectangle has no number in it. Each one needs exactly one.,That rectangle has no number in it. Each one needs exactly one.
+That rectangle holds %d numbers. Each one needs exactly one.,That rectangle holds %d numbers. Each one needs exactly one.
+"That rectangle covers %d squares, but its number is %d.","That rectangle covers %d squares, but its number is %d."
 Garden complete! Every number has its rectangle.,Garden complete! Every number has its rectangle.
 A good rectangle. Find the next number.,A good rectangle. Find the next number.
 SHIKAKU GARDEN   /   A QUIET LOGIC PUZZLE,SHIKAKU GARDEN   /   A QUIET LOGIC PUZZLE
@@ -89,3 +92,17 @@ Beautifully done. Every square is covered.,Beautifully done. Every square is cov
 Choose the first corner of a rectangle.,Choose the first corner of a rectangle.
 Shikaku Garden: can you divide garden %d into numbered rectangles?,Shikaku Garden: can you divide garden %d into numbered rectangles?
 Challenge text prepared; clipboard access depends on browser permissions.,Challenge text prepared; clipboard access depends on browser permissions.
+the beds already placed leave only one place for it.,the beds already placed leave only one place for it.
+only one %d-square rectangle can ever hold it.,only one %d-square rectangle can ever hold it.
+"%d squares can only make a straight strip, one square wide.","%d squares can only make a straight strip, one square wide."
+Garden map,Garden map
+Choose any unlocked garden in this chapter.,Choose any unlocked garden in this chapter.
+"Finish a garden to open the next one. Browsing does not change your place.","Finish a garden to open the next one. Browsing does not change your place."
+Previous chapter,Previous chapter
+Next chapter,Next chapter
+Close,Close
+Solved,Solved
+Here,Here
+Open,Open
+Locked,Locked
+"Garden %d, %s","Garden %d, %s"

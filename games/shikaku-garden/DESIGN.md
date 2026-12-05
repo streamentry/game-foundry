@@ -1,4 +1,4 @@
-# Shikaku Garden — design system (v0.2, motion and accessibility pass)
+# Shikaku Garden — design system (v0.3, motion and accessibility pass)
 
 ## 1. Positioning and emotional promise
 
@@ -51,15 +51,20 @@ completed garden is a sentence plus the progress line.
 
 ## 3. Typography scale (px, system face)
 
+Sizes are the values set in `scripts/main.gd`. The font is the system sans-serif from
+`theme/system_sans.tres`; no bold or medium weight is applied anywhere, so every role is regular.
+No player text is below 16 px (`tests/test_text_size.gd`, `tests/test_design_tokens.gd`).
+Larger text (§ Display options) scales these sizes up by a quarter.
+
 | Role | Size | Weight | Use |
 | --- | --- | --- | --- |
-| Kicker | 12 | regular, `accent` | "SHIKAKU GARDEN / A QUIET LOGIC PUZZLE" |
-| Title | 27 | bold (system) | "Make room for every number." |
-| Heading | 16 | regular | Garden name, size |
-| Body | 15 | regular | Instructions, status message |
-| Button | 16 | medium | All buttons, min height 54 |
-| Caption | 13 | regular, `ink_muted` | Footer note |
-| Cell digit | 21 (4×4, 5×5) / 19 (6×6, 7×7) | bold | Clue numbers |
+| Kicker | 16 | regular, `accent` | "SHIKAKU GARDEN / A QUIET LOGIC PUZZLE" |
+| Title | 27 | regular | "Make room for every number." |
+| Heading | 16 | regular | Garden name, size, chapter and badge lines |
+| Body | 16 | regular | Instructions, status message, progress line, daily line |
+| Button | 16 | regular | All buttons, min height 54; Reduce motion switch; Sound, Vibration and display switches copy it, so also 16 px |
+| Caption | 16 | regular, `ink_muted` | Footer note |
+| Cell digit | 21 (4×4, 5×5) / 19 (6×6, 7×7) | regular | Clue numbers |
 
 ## 4. Spacing and layout
 
@@ -95,7 +100,7 @@ completed garden is a sentence plus the progress line.
 | Idle | white cell, grid stroke | none |
 | Selected (first corner) | `accent` fill, white digit, 3 px border, and a dot after the number (or alone on an empty cell) | "First corner selected…"; accessibility name "selected first corner" |
 | Related / peer | no peer highlight in v0.2 (intentionally not added) | — |
-| Conflict (invalid bed) | cell shakes; status text names the rule | "That area overlaps…", "Every rectangle needs exactly one number.", etc. |
+| Conflict (invalid bed) | cell shakes; status text names the rule | "That area overlaps…", "That rectangle covers 6 squares, but its number is 4.", etc. |
 | Covered bed | bed colour fill, 3 px ink outline on the bed's outer edges (inner edges open), so two neighbouring beds with the same colour still read as two shapes | progress line "N of M squares filled"; accessibility name "covered" |
 | Completed bed | sweep glow across the bed's cells | "A good rectangle…" |
 | Solved garden | sweep across all cells, celebration burst, status line | "Beautifully done. Every square is covered." |
@@ -126,10 +131,15 @@ every call in `motion.gd` applies its final state synchronously; intro, slide an
 instant; the celebration is omitted entirely; no flashing or tint pulses are used. The setting
 is read on launch and applied the moment the toggle changes.
 
+**Display options.** "Larger text" (every text size × 1.25) and "High contrast" (white or
+near-black text, whichever is stronger) come from `scripts/display.gd` and are saved in
+`user://display.json`. They sit beside Reduce motion, Sound and Vibration, and both default off.
+Neither changes the motion rules above.
+
 ## 9. Haptics and accessibility
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
-- **Sound:** none shipped.
+- **Sound:** shipped as soft wooden clips with a Sound switch; see § Sound and haptics.
 - **Accessibility checklist:**
   - touch targets ≥ 48 px; two-tap corners instead of drag precision;
   - every cell has an accessibility name: row, column, clue, covered/uncovered;
@@ -230,6 +240,12 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
 - 9 x 3 + 9 x 3 + 27 x 5 + 55 x 8 = 629 min, about **10.5 hours** for 100 gardens. This meets
   the target of about 600 min.
   Solving and playtesting will show whether the estimates hold.
+
+## Garden map, hint reasons and rule messages (2026-12-06)
+
+- **Garden map** (`scripts/garden_map.gd`, overlay in `main.gd`). A "Garden map" button under the navigation row opens a chapter page of ten tiles: Solved, Here, Open or Locked (a word on every tile, never colour alone). Tapping an unlocked tile jumps there; tapping the garden already on the board only closes the map; Close and chapter browsing never change the save. Disabled on today's board. Solved tiles carry a miniature of that garden's finished beds (`scripts/garden_thumb.gd`); open, current and locked tiles show no solution. Known gap: the last garden reads "Open" rather than "Solved" once you leave it, because solved state is inferred from the unlock count.
+- **Hint reasons** (`scripts/hints.gd`). Each reveal hint carries `reason`: `forced` (placed beds leave one place), `only_one` (one rectangle ever fits), `strip` (area 3, 5 or 7 is a straight strip) or `fewest`. The nudge names the number and the reason, never the corners. `tests/test_hint_reasons.gd` plays all 100 gardens by hints alone: 795 steps = 586 forced, 66 only_one, 30 strip, 113 fewest.
+- **Rule messages** (`scripts/rectangle_rules.gd`). Rejections say the exact mismatch: no number, N numbers, or "covers N squares, but its number is M".
 
 ## Hints, daily board and badges
 
