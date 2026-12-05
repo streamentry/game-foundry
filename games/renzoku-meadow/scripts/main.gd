@@ -4,6 +4,7 @@ const SafeArea = preload("res://scripts/safe_area.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
+const Conflict=preload("res://scripts/conflict.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Motion=preload("res://scripts/motion.gd")
 const Hints=preload("res://scripts/hints.gd")
@@ -12,6 +13,8 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const NeighboursText=preload("res://scripts/neighbours_text.gd")
+const Bloom=preload("res://scripts/bloom.gd")
 const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
@@ -116,8 +119,10 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false)->void:
     focus.shadow_color=GOLD
     focus.shadow_size=2
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color","font_hover_pressed_color"]:
         item.add_theme_color_override(mode,color)
+    # The focus box is drawn with a gold halo fill, so focused text is always ink (U4).
+    item.add_theme_color_override("font_focus_color",INK)
 
 func _tile(background:Color,border:Color,width:int,raised:bool)->StyleBoxFlat:
     var shape:=StyleBoxFlat.new()
@@ -382,6 +387,10 @@ func _set_entry(index:int,value:int)->void:
     _save()
     _animate_entry(before,value)
     _refresh()
+    var conflict:Dictionary=Conflict.first(level,_entries())
+    if not conflict.is_empty():
+        for c in conflict["cells"]:
+            if int(c)<cells.size():motion.pulse(cells[int(c)],0.06)
 
 ## Visual only: the state has already changed. Pop the placed cell, then sweep any
 ## row/column that just completed, or the whole board when it is solved.
@@ -495,12 +504,15 @@ func _refresh()->void:
         item.tooltip_text=item.accessibility_name
         _style(item,SOFT if item.disabled else SURFACE,INK,i==selected)
     progress_label.text=tr("%d/16 numbers entered")%filled
-    preview.text=tr("Selected row %d, column %d. Dots indicate difference 1.")%[int(selected/4)+1,selected%4+1]
+    preview.text=NeighboursText.sentence(level,selected) if selected>=0 else ""
     var solved:bool=Rules.complete(level,_entries())
     var status_text:String=Rules.status(level,_entries())
     if solved:
         if solve_message!="":status_text+=" "+solve_message
         if HintLog.used(_hint_key())>0:status_text+=" "+HintLog.solved_note(_hint_key())
+    elif Rules.conflicting(level,_entries()):
+        var conflict:Dictionary=Conflict.first(level,_entries())
+        if not conflict.is_empty():status_text=str(conflict["text"])
     feedback.text=status_text
     # Colour supports the text cue; the words alone already carry the meaning.
     var tone:Color=INK
@@ -525,6 +537,7 @@ func _refresh()->void:
 func _draw_markers()->void:
     if overlay==null or cells.size()!=16:return
     var origin:Vector2=overlay.get_global_rect().position
+    var solved:bool=Rules.complete(level,_entries())
     for edge in Rules.edges():
         var a:int=int(edge[0])
         var b:int=int(edge[1])
@@ -535,17 +548,7 @@ func _draw_markers()->void:
         var fill:Color=GOLD
         if status=="ok":fill=SUCCESS
         elif status=="bad":fill=ERROR
-        var ra:Rect2=Rect2(cells[a].get_global_rect().position-origin,cells[a].size)
-        var rb:Rect2=Rect2(cells[b].get_global_rect().position-origin,cells[b].size)
-        var rect:Rect2
-        if b==a+1:
-            # Horizontal neighbours: a vertical bar centred in the vertical gap.
-            var gap_x:float=(ra.end.x+rb.position.x)*0.5
-            rect=Rect2(gap_x-BAR_THICK*0.5,ra.get_center().y-BAR_LEN*0.5,BAR_THICK,BAR_LEN)
-        else:
-            # Vertical neighbours: a horizontal bar centred in the horizontal gap.
-            var gap_y:float=(ra.end.y+rb.position.y)*0.5
-            rect=Rect2(ra.get_center().x-BAR_LEN*0.5,gap_y-BAR_THICK*0.5,BAR_LEN,BAR_THICK)
+        var rect:Rect2=_bar_rect(a,b,origin)
         # The shape carries the state as well as the colour: open = one solid bar, satisfied = solid
         # with a white centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
         var pieces:Array=[rect]
@@ -557,7 +560,45 @@ func _draw_markers()->void:
             shape.border_color=fill.darkened(0.45)
             shape.set_border_width_all(1)
             overlay.draw_style_box(shape,piece)
-        if status=="ok":overlay.draw_circle(rect.get_center(),2.0,WHITE)
+        if status=="ok":
+            # A solved board blooms: the flower replaces the white centre dot (DESIGN.md section 6).
+            if solved:_draw_bloom(rect.get_center())
+            else:overlay.draw_circle(rect.get_center(),2.0,WHITE)
+
+## Overlay-local bar rectangle for the edge between cells a and b (a < b).
+func _bar_rect(a:int,b:int,origin:Vector2)->Rect2:
+    var ra:Rect2=Rect2(cells[a].get_global_rect().position-origin,cells[a].size)
+    var rb:Rect2=Rect2(cells[b].get_global_rect().position-origin,cells[b].size)
+    if b==a+1:
+        # Horizontal neighbours: a vertical bar centred in the vertical gap.
+        var gap_x:float=(ra.end.x+rb.position.x)*0.5
+        return Rect2(gap_x-BAR_THICK*0.5,ra.get_center().y-BAR_LEN*0.5,BAR_THICK,BAR_LEN)
+    # Vertical neighbours: a horizontal bar centred in the horizontal gap.
+    var gap_y:float=(ra.end.y+rb.position.y)*0.5
+    return Rect2(ra.get_center().x-BAR_LEN*0.5,gap_y-BAR_THICK*0.5,BAR_LEN,BAR_THICK)
+
+## Flower centres (overlay-local) that _draw_markers draws for the current board; empty unless solved.
+func bloom_centers()->Array:
+    var out:Array=[]
+    if overlay==null or cells.size()!=16 or not Rules.complete(level,_entries()):return out
+    var origin:Vector2=overlay.get_global_rect().position
+    for edge in Rules.edges():
+        var a:int=int(edge[0])
+        var b:int=int(edge[1])
+        if not Rules.marked(level,a,b):continue
+        out.append(_bar_rect(a,b,origin).get_center())
+    return out
+
+## Static five-petal flower: cream petals with a green outline and a gold heart. No tween, no timer,
+## so it looks the same with Reduce motion on.
+func _draw_bloom(center:Vector2)->void:
+    var petal_centres:Array=Bloom.petals(center)
+    for petal in petal_centres:
+        overlay.draw_circle(petal,Bloom.PETAL_R,SURFACE)
+    for petal in petal_centres:
+        overlay.draw_arc(petal,Bloom.PETAL_R,0.0,TAU,16,SUCCESS,1.0)
+    overlay.draw_circle(center,Bloom.HEART_R,GOLD)
+    overlay.draw_arc(center,Bloom.HEART_R,0.0,TAU,16,SUCCESS,1.0)
 
 ## A broken bar: the bar split into two pieces with a small gap in the middle.
 static func _broken_pieces(rect:Rect2,vertical:bool)->Array:

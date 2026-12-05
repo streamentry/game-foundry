@@ -10,8 +10,9 @@ nothing claims to train the mind. No age stereotypes, no health or cognitive cla
 **Three adjectives:** botanical · grounded · numeric.
 
 **Signature interaction:** tap a square, then press a digit. Edge marks (`→•` / `↓•`) say
-"these two differ by exactly one"; unmarked edges say "these do not". A rejected digit shakes its
-tile and the status line names the contradiction.
+"these two differ by exactly one"; unmarked edges say "these do not". A clue square or an
+out-of-range input is refused with a shake. A digit that breaks a rule is written, and the status
+line explains it by name (for example "Row 2 has two 3s.").
 
 ## 2. Colour tokens
 
@@ -41,8 +42,8 @@ Derived from the icon: olive field, cream number tiles, gold bridges, dark charc
 - `focus` (`ink`) on `accent` 2.44:1 only: the gold halo carries the non-text focus indicator on
   primary buttons. Re-measure on device before claiming 3:1.
 
-**State is never colour-only:** selection uses a 3 px `accent` border plus the "Selected row …,
-column …" sentence; conflict uses the word "Check …"; solved uses "Solved!"; a given clue shows the
+**State is never colour-only:** selection uses a 3 px `accent` border plus the neighbour sentence
+("Row …, column … Bar … No bar …"); conflict names the rule in words ("Row 2 has two 3s."); solved uses "Solved!"; a given clue shows the
 word "clue" on its tile, is disabled and is announced as "clue, locked"; a player's digit is plain
 digit text on a `surface` tile. Edge bars differ by shape as well as colour: open is one solid bar,
 satisfied is solid with a white centre dot, broken is split into two pieces (see § 5).
@@ -89,7 +90,7 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
   - normal: fill as above, 1 px edge, shadow;
   - hover: fill lerped 35 % toward white, 2 px `accent` edge;
   - pressed: fill darkened 8 %, 3 px `accent` edge, no shadow (reads as pressed-in);
-  - focus: transparent fill, 3 px `ink` ring plus 2 px `gold` halo;
+  - focus: transparent fill, 3 px `ink` ring plus 2 px `gold` halo; focused text is always `ink`, because the halo fills the tile gold;
   - disabled: same fill, 1 px edge, no shadow, dimmed text colour.
 - **Reduce motion toggle:** `CheckButton`, 48 px high, labelled "Reduce motion", placed above
   the action row.
@@ -99,12 +100,15 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 ## 6. States
 
 - **Idle:** board tiles `surface`; empty tiles show `·`.
-- **Selected:** 3 px `accent` border; the preview sentence names row and column.
+- **Selected:** 3 px `accent` border; the preview line names the square's row and column, then in
+  words which neighbours have a bar (differ by one) and which have no bar (must not), e.g. "Row 2,
+  column 3. Bar to the left and below: differ by one. No bar to the right or above: not by one."
 - **Related / peer highlight:** none. Edge marks already show the consecutive relation.
-- **Conflict:** the tile shakes; the status line turns `error` and names the repeat or
-  contradiction. The rejected digit is not written.
+- **Conflict:** the digit is written. The status line turns `error` and names the exact conflict
+  in one of four sentences (row or column repeat, or a bar or no-bar edge contradiction). The two
+  squares involved pulse once, and the bar between them is drawn broken (split into two pieces).
 - **Completed group:** a row, column or the board sweeps with a gold tint (see motion table).
-- **Solved:** the whole board sweeps once; status reads "Solved!" in `success`; Next unlocks.
+- **Solved:** the whole board sweeps once; status reads "Solved!" in `success`; Next unlocks. Every bar becomes a small five-petal flower (cream petals with a green outline, gold heart) that stays while the board is shown; it is a static drawing, so it is the same with Reduce motion on.
 
 ## 7. Motion system
 
@@ -114,7 +118,7 @@ Timings come from the shared `scripts/motion.gd` module (copied unchanged).
 | --- | --- | --- | --- | --- |
 | press | select a tile | 90 | back-out | `offset_transform_scale` 0.92 → 1 |
 | pop | digit placed (value > 0) | 180 | back-out | `offset_transform_scale` (1.16, 0.90) → 1 |
-| shake | rejected digit (conflict) | 260 | sine in-out | `offset_transform_position` x ±7 px, damped |
+| shake | refused input (clue square or out of range) | 260 | sine in-out | `offset_transform_position` x ±7 px, damped |
 | sweep | row / column completes | 35 stagger, 260 | sine out / back-out | scale 1.08 → 1 and `self_modulate` gold → white |
 | sweep (solved) | board completes | 35 stagger, 260 | as above | all 16 tiles, same tint |
 | intro | first load and restart | 16 stagger (≤ 420), 220 | back-out | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
@@ -123,7 +127,7 @@ Timings come from the shared `scripts/motion.gd` module (copied unchanged).
 **Signature moment:** the completed row or column lights up in gold, one tile at a time, as the
 number is placed. A solved board is one gold wave across all 16 tiles and then the words
 "Solved!" appear. There is no confetti and no particle burst: the root shared celebrate burst
-is intentionally not used, because the puzzle's own spec forbids confetti.
+is intentionally not used, because the puzzle's own spec forbids confetti. On a solve the meadow blooms: each bar grows into a flower that stays on the board.
 
 ## 8. Reduced motion
 
@@ -153,7 +157,7 @@ is intentionally not used, because the puzzle's own spec forbids confetti.
   1. `test_rules`, `test_progress`, `test_scene` and `test_motion` exit 0 with no `SCRIPT ERROR`
      or `ERROR:` lines.
   2. With reduced motion on, a placed tile is at rest (scale 1) immediately.
-  3. A rejected digit leaves the board unchanged and triggers exactly one shake.
+  3. A refused input (clue square or out-of-range digit) leaves the board unchanged and triggers exactly one shake.
   4. Completing a row sweeps only that row; solving sweeps all 16 tiles.
   5. Toggle off and on again persists across a relaunch.
   6. Focus ring visible on every button, including on `accent` fills.
@@ -221,6 +225,12 @@ Boards 1–3 use no idea. Each introduced idea appears on the next two boards (`
 Introductions are 9 to 10 boards apart, and the last is at board 110 (within the last 12). Boards
 1 to 3 are the only ones with no idea; the plan has a 12-board gap limit, which the 9–10 spacing
 meets.
+
+**Deduction trace (G3).** `scripts/deduce.gd` solves every board without guessing, using only
+row/column elimination, bar / no-bar arc consistency, hidden and naked singles, naked pairs and,
+only when those stall, a line-pattern step (which of the 24 orders of 1–4 can this row or column
+still take?). `tests/test_deduce.gd` asserts all 120 boards reach their stored solution (38–59
+steps). Boards 34, 88, 95 and 111 are the only ones that need the line-pattern step.
 
 **Breathers.** Boards 9, 18, …, 117 (13 of them) score 22, the easiest in the catalogue, and each is
 below the mean of the four boards before it and below the board after it (`test_breathers.gd`,

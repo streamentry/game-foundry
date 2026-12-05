@@ -11,7 +11,8 @@
     "description": "Fill a 4×4 grid with 1 to 4 so each digit appears once in every row and column. A marked edge between two squares means their digits are consecutive, and an unmarked edge means they are not.\n\nSelect a square and enter a digit from 1 to 4. Arrows inside the squares point out the marked edges to the right and below.\n\n120 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "consecutive,latin square,edge marks,sequence,number,logic,grid,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/renzoku-meadow/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "Version 1.0.2: when a number breaks a rule, the game now says exactly what is wrong, for example \"Row 2 has two 3s.\", and the two squares involved pulse once. The line under the board now describes the square you selected: which neighbours have a bar and which do not. A solved board blooms: every bar turns into a small flower. Text now says \"bar\" for the marks drawn between squares, and a selected square's number stays dark and readable."
   },
   "google_play": {
     "title": "Renzoku Meadow",
