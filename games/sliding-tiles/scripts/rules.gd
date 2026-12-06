@@ -38,6 +38,16 @@ static func moved(entries:Array,index:int)->Array:
 static func complete(level:Dictionary,entries:Array)->bool:
     return valid_entries(level,entries) and entries==GOAL
 
+## Slots (ascending) that hold their own numbered tile. The blank never counts.
+static func home_slots(entries:Array)->Array:
+    var slots:Array=[]
+    for i in range(mini(entries.size(),GOAL.size())):
+        if int(entries[i])!=0 and int(entries[i])==int(GOAL[i]):slots.append(i)
+    return slots
+
+static func tiles_home(entries:Array)->int:
+    return home_slots(entries).size()
+
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):return str(TranslationServer.translate("All eight tiles are back in order. Solved!"))
     return str(TranslationServer.translate("Tap a numbered tile next to the empty space. No timer."))

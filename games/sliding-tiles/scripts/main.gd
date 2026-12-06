@@ -12,6 +12,7 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const BestMoves=preload("res://scripts/best_moves.gd")
 const TITLE:String="Sliding Tiles"
 const SETTINGS_PATH:String="user://settings.json"
 const SLIDE_SECONDS:float=0.14
@@ -33,6 +34,8 @@ const PAPER:Color=BG
 var state:Dictionary={}
 var level:Dictionary={}
 var history:Array=[]
+## Slides made on this board. history is capped, so it cannot count them.
+var moves:int=0
 var cells:Array=[]
 var grid:GridContainer
 var heading:Label
@@ -47,6 +50,14 @@ var hint_button:Button
 var journey_state:Dictionary={}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note:String=""
+## Route line for the latest solve: shortest route, or the personal best.
+var route_note:String=""
+## False when the board was resumed mid-solve, so `moves` cannot show the true route.
+var started_fresh:bool=true
+## "IN ORDER" stamp under the board: its row is shown only on a solved board.
+var stamp:Label
+var stamp_row:CenterContainer
+var stamp_tween:Tween
 var badge_label:Label
 var chapter_label:Label
 var daily_button:Button
@@ -102,6 +113,17 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
     for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,ink)
 
+## Shape cue for a tile in its home slot: a 4 px engraved underline on every state.
+## Call after _style, which builds fresh boxes each refresh.
+func _mark_home(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=item.get_theme_stylebox(mode) as StyleBoxFlat
+        if shape==null:continue
+        var marked:=shape.duplicate() as StyleBoxFlat
+        marked.border_width_bottom=4
+        if marked.border_width_top==1:marked.border_color=TILE_INK
+        item.add_theme_stylebox_override(mode,marked)
+
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
     button.text=title
@@ -112,6 +134,47 @@ func _button(title:String,cb:Callable,primary:bool=false)->Button:
     _style(button,ACCENT if primary else SURFACE_ALT,DARK if primary else INK)
     button.pressed.connect(cb)
     return button
+
+## Built once with the board. Its row stays hidden until the board is solved.
+func _stamp_label()->Label:
+    stamp=_label(tr("IN ORDER"),22,DARK)
+    stamp.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    stamp.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    var shape:=StyleBoxFlat.new()
+    shape.bg_color=ACCENT
+    shape.border_color=EDGE
+    shape.set_border_width_all(3)
+    shape.set_corner_radius_all(6)
+    shape.content_margin_left=10
+    shape.content_margin_right=10
+    shape.content_margin_top=4
+    shape.content_margin_bottom=4
+    stamp.add_theme_stylebox_override("normal",shape)
+    stamp.rotation_degrees=-6
+    return stamp
+
+## Shows the stamp row on a solved board and resets the stamp otherwise. Scale is left
+## alone while solved so the entrance tween from _play_stamp is not cut short.
+func _refresh_stamp(solved:bool)->void:
+    stamp_row.visible=solved
+    if not solved:
+        if stamp_tween!=null and stamp_tween.is_valid():stamp_tween.kill()
+        stamp.scale=Vector2.ONE
+        stamp.rotation_degrees=-6
+        return
+    stamp.rotation_degrees=-6
+
+## Entrance on the tap that solves the board. Reduced motion lands at rest at once.
+func _play_stamp()->void:
+    if stamp_tween!=null and stamp_tween.is_valid():stamp_tween.kill()
+    stamp.pivot_offset=stamp.get_combined_minimum_size()/2.0
+    if motion.reduced_motion or not stamp.is_inside_tree():
+        stamp.scale=Vector2.ONE
+        return
+    stamp.scale=Vector2(1.25,1.25)
+    stamp_tween=stamp.create_tween()
+    stamp_tween.tween_property(stamp,"scale",Vector2.ONE,0.22) \
+        .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
@@ -156,6 +219,16 @@ func _build_ui()->void:
     tray.add_theme_stylebox_override("panel",_tray_style())
     center.add_child(tray)
     tray.add_child(grid)
+    stamp_row=CenterContainer.new()
+    column.add_child(stamp_row)
+    # A plain Control host keeps the stamp's tilt: containers reset rotation on their direct children.
+    var stamp_host:=Control.new()
+    stamp_row.add_child(stamp_host)
+    stamp_host.add_child(_stamp_label())
+    stamp.minimum_size_changed.connect(func() -> void:
+        stamp_host.custom_minimum_size=stamp.get_combined_minimum_size())
+    stamp_host.custom_minimum_size=stamp.get_combined_minimum_size()
+    stamp_row.visible=false
     progress_label=_label("",16)
     column.add_child(progress_label)
     status_label=_label("",16)
@@ -196,7 +269,10 @@ func _build_ui()->void:
 func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
+    moves=0
     solve_note=""
+    route_note=""
+    started_fresh=state["entries"]==level["initial"]
     HintLog.reset_pending()
     for old in grid.get_children():
         grid.remove_child(old)
@@ -226,6 +302,7 @@ func _tap(index:int)->void:
         history.pop_back()
         motion.shake(cells[index])
         return
+    moves+=1
     if _in_daily():
         state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
     if not was_solved and Rules.complete(level,state["entries"]):
@@ -238,6 +315,8 @@ func _undo()->void:
     if history.is_empty():return
     var current:Array=state["entries"]
     state["entries"]=history.pop_back()
+    moves=maxi(0,moves-1)
+    route_note=""
     _save()
     _refresh()
     _slide_between(state["entries"].find(0),current.find(0))
@@ -263,6 +342,9 @@ func _hint()->void:
 
 func _restart()->void:
     history.clear()
+    moves=0
+    route_note=""
+    started_fresh=true
     HintLog.reset_pending()
     state["entries"]=Rules.blank(level)
     _save()
@@ -309,14 +391,20 @@ func _refresh()->void:
             fixed=not highlighted
         item.text=tile
         item.disabled=fixed
+        var home:bool=value>0 and value==int(Rules.GOAL[i])
         var spoken:String=tr("empty") if value==0 else "%s, %s"%[tile,tr("can slide") if highlighted else tr("locked")]
+        if home:spoken+=", "+tr("home")
         item.accessibility_name=tr("Row %d, column %d, %s")%[
             int(i/int(level["size"]))+1,i%int(level["size"])+1,spoken]
         _style(item,background,foreground,highlighted)
-    var moves_key:String="%d move recorded. Verified minimum: %d" if history.size()==1 else "%d moves recorded. Verified minimum: %d"
-    progress_label.text=tr(moves_key)%[history.size(),int(level["minimum"])]
+        if home:_mark_home(item)
+    var moves_key:String="%d move recorded. Verified minimum: %d" if moves==1 else "%d moves recorded. Verified minimum: %d"
+    progress_label.text=tr(moves_key)%[moves,int(level["minimum"])]+"\n"+tr("Tiles home: %d of 8")%Rules.tiles_home(state["entries"])
     status_label.text=Rules.status(level,state["entries"])
     var solved:bool=Rules.complete(level,state["entries"])
+    _refresh_stamp(solved)
+    if solved and route_note!="":
+        status_label.text+=" "+route_note
     var hint_key:String=_level_key()
     if solved and HintLog.used(hint_key)>0:
         status_label.text+=" "+HintLog.solved_note(hint_key)
@@ -337,6 +425,14 @@ func _save()->void:
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
 func _on_solved()->void:
     solve_note=""
+    route_note=""
+    if started_fresh:
+        var best_result:Dictionary=BestMoves.record(_level_key(),moves)
+        var shortest:int=int(level["minimum"])
+        if moves==shortest:
+            route_note=tr("Solved in %d moves. You found the shortest route.")%moves
+        else:
+            route_note=tr("Solved in %d moves. Your best: %d. Shortest route: %d.")%[moves,int(best_result["best"]),shortest]
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
@@ -488,6 +584,7 @@ func _animate_move(index:int,prior:Array)->void:
     motion.pop(cells[dest])
     _slide_between(index,dest)
     if Rules.complete(level,entries):
+        _play_stamp()
         motion.sweep(cells,FOCUS)
         motion.celebrate(self,tray.get_global_rect().get_center(),[ACCENT,SUCCESS,TILE])
         return

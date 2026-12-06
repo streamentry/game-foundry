@@ -6,7 +6,11 @@
 
 Slide numbered tiles orthogonally into the empty square to reconstruct the ordered 1–8 board.
 
-**Interaction:** Tap only a tile adjacent to the blank; Undo and Restart are always available. **Content:** 60 original scrambled starts with verified shortest solution depths from 4 up to 28 moves. Each original puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+**Interaction:** Tap only a tile adjacent to the blank; Undo and Restart are always available. **Content:** 180 original boards, verified shortest solutions from 6 to 26 moves, each unlocking the next once solved. Boards are grouped into themed chapters of ten. Each puzzle is playable on a standalone Godot project with offline saved progress, Undo, Restart, Next, no timer, account, ads, payments or analytics SDK.
+
+**Hint:** a two-press hint. The first press names the next tile to slide without changing the board; a second press on the same board slides it, so Undo still works. **Today's board:** one shared board per local date, kept separate from your journey progress. **Badges:** earned at 10, 25, 50 and all 180 boards.
+
+**Settings:** Sound, Vibration, Reduce motion, Larger text and High contrast.
 
 ## Build and test locally
 
@@ -14,9 +18,7 @@ Open `games/sliding-tiles/project.godot` in Godot 4.7.2 standard editor and pres
 
 ```bash
 godot --headless --path games/sliding-tiles --editor --import --quit
-godot --headless --path games/sliding-tiles --script res://tests/test_rules.gd
-godot --headless --path games/sliding-tiles --script res://tests/test_progress.gd
-godot --headless --path games/sliding-tiles --script res://tests/test_scene.gd
+for t in games/sliding-tiles/tests/test_*.gd; do godot --headless --path games/sliding-tiles --script res://tests/$(basename $t); done
 ```
 
 The [Sliding Tiles Web preview workflow](../../.github/workflows/sliding-tiles-preview.yml) exports an independent single-threaded **downloadable** WebGL2 ZIP, bundled with an HTTP `serve.py` helper, not a public website. Download and extract the entire Actions artifact; from inside the extracted folder, run `python3 serve.py` and visit `http://127.0.0.1:8000/`. `python3 serve.py --smoke` verifies the assets. Opening `index.html` through `file://` can cause NetworkError.
