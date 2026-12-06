@@ -109,12 +109,45 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
         return _t("Every height and visible skyline matches. Complete!")
-    var kind: String = conflict(level, entries)
-    if kind == "duplicate":
-        return _t("Each row and column must contain 1, 2, 3, 4 exactly once.")
-    if kind == "clue":
-        return _t("A complete row or column does not match its skyline clue.")
+    var detail: Dictionary = conflict_detail(level, entries)
+    if detail.get("kind", "") == "duplicate":
+        return _duplicate_sentence(entries, detail)
+    if detail.get("kind", "") == "clue":
+        return _clue_sentence(detail)
     return _t("Taller towers hide shorter ones. Blank edge clues are unused.")
+
+
+static func _duplicate_sentence(entries: Array, detail: Dictionary) -> String:
+    var vertical: bool = str(detail["axis"]) == "column"
+    var line_number: int = int(detail["line"])
+    var height: int = int(detail["height"])
+    var count: int = 0
+    for value in _line(entries, line_number - 1, vertical):
+        if int(value) == height:
+            count += 1
+    var axis_cap: String = _t("Column") if vertical else _t("Row")
+    var axis_word: String = _t("column") if vertical else _t("row")
+    return _t("%s %d has %s %ds. Each height appears once in a %s.") % [
+        axis_cap, line_number, _count_word(count), height, axis_word]
+
+
+static func _clue_sentence(detail: Dictionary) -> String:
+    var vertical: bool = str(detail["axis"]) == "column"
+    var axis_cap: String = _t("Column") if vertical else _t("Row")
+    var shown: int = int(detail["shown"])
+    var phrase: String = _t("1 building") if shown == 1 else (_t("%d buildings") % shown)
+    return _t("%s %d shows %s from the %s, but its clue says %d.") % [
+        axis_cap, int(detail["line"]), phrase, _t(str(detail["edge"])), int(detail["clue"])]
+
+
+static func _count_word(n: int) -> String:
+    match n:
+        2:
+            return _t("two")
+        3:
+            return _t("three")
+        _:
+            return _t("four")
 
 
 ## "duplicate", "clue" or "" (no conflict yet). Language-free, so translated text never
@@ -137,6 +170,49 @@ static func conflict(level: Dictionary, entries: Array) -> String:
                     (right_clue > 0 and visible_heights(reversed) != right_clue):
                 return "clue"
     return ""
+
+
+## Same verdict as conflict(), with the first offending line. {} when there is no
+## conflict or the board is complete. Duplicates (rows, then columns) come before
+## clue mismatches, as in conflict().
+static func conflict_detail(level: Dictionary, entries: Array) -> Dictionary:
+    if complete(level, entries):
+        return {}
+    if not _no_duplicates(entries):
+        for vertical in [false, true]:
+            for i in range(4):
+                var seen: Dictionary = {}
+                for value in _line(entries, i, vertical):
+                    var v: int = int(value)
+                    if v == 0:
+                        continue
+                    if seen.has(v):
+                        return {"kind": "duplicate", "axis": "column" if vertical else "row",
+                            "line": i + 1, "height": v}
+                    seen[v] = true
+        return {}
+    for i in range(4):
+        for vertical in [false, true]:
+            var line: Array = _line(entries, i, vertical)
+            if line.has(0):
+                continue
+            var reversed: Array = line.duplicate()
+            reversed.reverse()
+            var near_side: int = 0 if vertical else 2
+            var near_shown: int = visible_heights(line)
+            var near_clue: int = int(level["side"][near_side][i])
+            if near_clue > 0 and near_shown != near_clue:
+                return _clue_detail(vertical, i, "top" if vertical else "left", near_shown, near_clue)
+            var far_shown: int = visible_heights(reversed)
+            var far_clue: int = int(level["side"][near_side + 1][i])
+            if far_clue > 0 and far_shown != far_clue:
+                return _clue_detail(vertical, i, "bottom" if vertical else "right", far_shown, far_clue)
+    return {}
+
+
+static func _clue_detail(vertical: bool, index: int, edge: String, shown: int, clue: int) -> Dictionary:
+    return {"kind": "clue", "axis": "column" if vertical else "row", "line": index + 1,
+        "edge": edge, "shown": shown, "clue": clue}
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
