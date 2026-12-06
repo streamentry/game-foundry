@@ -1734,3 +1734,4 @@ Added a bounded geometry playtest at founder request, not a new production selec
 - 2026-12-06 — Shikaku Garden 1.0.2 (9): IPA uploaded, held from submission while 1.0.0 is in first review; Play app not created; AAB built, not uploaded.
 - 2026-12-06 skyline-steps improve run: city map, skyline thumbnails, matched-clue marks, specific rule messages, hint trace and token tests; 28 headless tests pass; no device or player evidence. See docs/game-improve-runs/20261206-1203-skyline-steps.md
 - 2026-12-06 sliding-tiles improve run 20261206-1803: tiles-home marks, honest move count, personal best per board, IN ORDER stamp, README truth test; 27 headless tests pass; no device, player or store evidence. See `docs/game-improve-runs/20261206-1803-sliding-tiles.md`.
+- 2026-12-06 — Sliding Tiles 1.0.2 (9): IPA uploaded, held from submission while 1.0.0 is in first review; Play app not created (weekly limit, owner declarations); AAB built, not uploaded.
