@@ -1732,3 +1732,4 @@ Added a bounded geometry playtest at founder request, not a new production selec
 - 2026-12-06: second-arrow improve run (names, win tiers, badges, high contrast, stage-plan test); headless tests pass, no device/player/store evidence. See docs/game-improve-runs/20261206-0003-second-arrow.md
 - 2026-12-06: shikaku-garden improve run (garden map, solved-garden thumbnails, hint reasons, specific rule messages, design-token test); 27 headless test files rc=0, no device/player/store evidence. See docs/game-improve-runs/20261206-0603-shikaku-garden.md
 - 2026-12-06 — Shikaku Garden 1.0.2 (9): IPA uploaded, held from submission while 1.0.0 is in first review; Play app not created; AAB built, not uploaded.
+- 2026-12-06 skyline-steps improve run: city map, skyline thumbnails, matched-clue marks, specific rule messages, hint trace and token tests; 28 headless tests pass; no device or player evidence. See docs/game-improve-runs/20261206-1203-skyline-steps.md

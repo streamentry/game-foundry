@@ -12,6 +12,9 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const CityMap = preload("res://scripts/city_map.gd")
+const SkylineThumb = preload("res://scripts/skyline_thumb.gd")
+const ClueMarks = preload("res://scripts/clue_marks.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 # Colour tokens, mirrored in games/skyline-steps/DESIGN.md. Drawn from the icon:
 # night navy ink, amber and orange accents, cream paper.
@@ -33,6 +36,8 @@ var level: Dictionary = {}
 var selected: int = -1
 var history: Array = []
 var cells: Array = []
+## Edge clue labels keyed "top0".."right3" (see ClueMarks).
+var clue_labels: Dictionary = {}
 var grid: GridContainer
 var board_box: Control
 var heading: Label
@@ -40,6 +45,14 @@ var chapter_label: Label
 var journey_label: Label
 var daily_button: Button
 var daily_label: Label
+var city_button: Button
+var city_overlay: ColorRect
+var city_chapter_title: Label
+var city_grid: GridContainer
+var city_prev: Button
+var city_next: Button
+## Zero-based chapter shown on the city map; browsing it never changes the journey.
+var city_chapter: int = 0
 ## Today's board session. While open, the journey (state.level, state.entries,
 ## state.unlocked) is untouched; today's board keeps its own entries in memory.
 var daily_session: bool = false
@@ -241,6 +254,9 @@ func _build_ui() -> void:
     column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
+    city_button = _button("City map", _open_city_map)
+    city_button.accessibility_description = tr("Choose any unlocked board in this chapter.")
+    column.add_child(city_button)
     column.add_child(_button("Copy this challenge", _share))
     reduced_motion_toggle = CheckButton.new()
     reduced_motion_toggle.text = "Reduce motion"
@@ -252,11 +268,172 @@ func _build_ui() -> void:
     reduced_motion_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduced_motion_toggle)
     column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED))
+    _build_city_map()
+
+## The city map sits above the board, so its own controls get the taps while it is open.
+func _build_city_map() -> void:
+    city_overlay = ColorRect.new()
+    city_overlay.color = PAPER
+    city_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    city_overlay.visible = false
+    add_child(city_overlay)
+    city_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    city_overlay.add_child(scroll)
+    scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(scroll)
+
+    var margin := MarginContainer.new()
+    margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    for token in [["margin_left", 17], ["margin_right", 17], ["margin_top", 21], ["margin_bottom", 22]]:
+        margin.add_theme_constant_override(token[0], token[1])
+    scroll.add_child(margin)
+
+    var column := VBoxContainer.new()
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation", 12)
+    margin.add_child(column)
+
+    column.add_child(_label("City map", 27))
+    city_chapter_title = _label("", 16, INK_MUTED)
+    column.add_child(city_chapter_title)
+    column.add_child(_label("Finish a board to open the next one. Browsing does not change your place.", 16, INK_MUTED))
+
+    var chapters := _row()
+    city_prev = _button("Previous chapter", _city_previous_chapter)
+    city_next = _button("Next chapter", _city_next_chapter)
+    chapters.add_child(city_prev)
+    chapters.add_child(city_next)
+    column.add_child(chapters)
+
+    city_grid = GridContainer.new()
+    city_grid.columns = 5
+    city_grid.add_theme_constant_override("h_separation", 4)
+    city_grid.add_theme_constant_override("v_separation", 8)
+    column.add_child(city_grid)
+
+    column.add_child(_button("Close", _close_city_map, true))
+
+
+func _open_city_map() -> void:
+    if daily_session:
+        return
+    city_chapter = Chapters.index_of(int(state["level"]) + 1)
+    _refresh_city_map()
+    city_overlay.visible = true
+    for tile in city_grid.get_children():
+        if tile.get_meta("current", false):
+            (tile as Button).grab_focus()
+            return
+    if not city_prev.disabled:
+        city_prev.grab_focus()
+    else:
+        city_next.grab_focus()
+
+
+## Closing changes nothing. Focus returns to the control that opened it, unless a board was chosen.
+func _close_city_map(focus_target: Control = null) -> void:
+    city_overlay.visible = false
+    var target: Control = focus_target if focus_target != null else city_button
+    target.grab_focus()
+
+
+func _city_previous_chapter() -> void:
+    city_chapter = CityMap.clamp_chapter(city_chapter - 1, Factory.COUNT)
+    _refresh_city_map()
+
+
+func _city_next_chapter() -> void:
+    city_chapter = CityMap.clamp_chapter(city_chapter + 1, Factory.COUNT)
+    _refresh_city_map()
+
+
+func _refresh_city_map() -> void:
+    city_chapter = CityMap.clamp_chapter(city_chapter, Factory.COUNT)
+    city_chapter_title.text = Chapters.line(city_chapter * Chapters.SIZE + 1, Factory.COUNT)
+    city_prev.disabled = city_chapter == 0
+    city_next.disabled = city_chapter >= CityMap.chapter_count(Factory.COUNT) - 1
+    for child in city_grid.get_children():
+        city_grid.remove_child(child)
+        child.queue_free()
+    # Milestones loads its saved set on first use; the map reads that set without writing it.
+    Milestones.solved_count()
+    var solved: Dictionary = Milestones._solved
+    var unlocked: int = int(state["unlocked"])
+    for index in CityMap.tiles_for_chapter(city_chapter, Factory.COUNT):
+        var tile_state: String = CityMap.tile_state(unlocked, solved, index)
+        city_grid.add_child(_city_tile(index, tile_state))
+
+
+## One board tile. Only solved boards show a skyline; locked and open boards show words only.
+func _city_tile(index: int, tile_state: String) -> Button:
+    var word: String = CityMap.state_word(tile_state)
+    var solved: bool = tile_state == "solved"
+    var button := Button.new()
+    button.custom_minimum_size = CityMap.TILE_MIN
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 16)
+    var background: Color = SURFACE
+    if tile_state == "open":
+        background = SELECTED
+    elif tile_state == "locked":
+        background = SURFACE_ALT
+    _style_button(button, background, INK)
+    button.disabled = tile_state == "locked"
+    button.accessibility_name = tr("Board %d, %s, %s") % [index + 1, str(Factory.make(index)["name"]), word]
+    button.set_meta("current", index == int(state["level"]))
+    if solved:
+        SkylineThumb.attach(button, Factory.reference_solution(index))
+    var label := _label(CityMap.tile_label(index, word), 16, INK, true)
+    label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    if solved:
+        label.offset_top = -SkylineThumb.STRIP_HEIGHT
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    button.add_child(label)
+    button.pressed.connect(_choose_city_board.bind(index))
+    return button
+
+
+## Jumps the journey to an unlocked board. Tapping the board already on screen only closes the map,
+## so a board in progress is not cleared.
+func _choose_city_board(index: int) -> void:
+    if daily_session or not CityMap.can_open(index, int(state["unlocked"])):
+        return
+    var old: int = int(state["level"])
+    if index != old:
+        Progress.set_level(state, index)
+        _save()
+        _load_level()
+        motion.slide_swap(board_box, 1 if index > old else -1)
+    _close_city_map(cells[0])
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)
     item.custom_minimum_size = Vector2(50, 50)
     return item
+
+## An edge clue label; its text and name are set by _refresh_clues().
+func _edge_clue(edge: String, index: int) -> Label:
+    var item := _clue("")
+    clue_labels["%s%d" % [edge, index]] = item
+    return item
+
+## Matched clues show brackets and turn green; the words are in the spoken name.
+func _refresh_clues(entries: Array) -> void:
+    var marks: Dictionary = ClueMarks.matched(level, entries)
+    for edge in ClueMarks.EDGES:
+        for index in range(4):
+            var key: String = "%s%d" % [edge, index]
+            if not clue_labels.has(key):
+                continue
+            var item: Label = clue_labels[key]
+            var clue: int = ClueMarks.edge_clue(level, edge, index)
+            var is_matched: bool = bool(marks[key])
+            item.text = ClueMarks.clue_text(clue, is_matched)
+            item.accessibility_name = ClueMarks.clue_name(edge, index, clue, is_matched)
+            item.add_theme_color_override("font_color", SUCCESS if is_matched else INK)
 
 func _add_cell(index: int) -> void:
     var cell := Button.new()
@@ -295,22 +472,19 @@ func _load_level() -> void:
         grid.remove_child(child)
         child.queue_free()
     cells.clear()
+    clue_labels.clear()
     grid.add_child(_clue(""))
     for col in range(4):
-        var number: int = int(level["side"][0][col])
-        grid.add_child(_clue(str(number) if number > 0 else "–"))
+        grid.add_child(_edge_clue("top", col))
     grid.add_child(_clue(""))
     for row in range(4):
-        var left: int = int(level["side"][2][row])
-        grid.add_child(_clue(str(left) if left > 0 else "–"))
+        grid.add_child(_edge_clue("left", row))
         for col in range(4):
             _add_cell(row * 4 + col)
-        var right: int = int(level["side"][3][row])
-        grid.add_child(_clue(str(right) if right > 0 else "–"))
+        grid.add_child(_edge_clue("right", row))
     grid.add_child(_clue(""))
     for col in range(4):
-        var bottom: int = int(level["side"][1][col])
-        grid.add_child(_clue(str(bottom) if bottom > 0 else "–"))
+        grid.add_child(_edge_clue("bottom", col))
     grid.add_child(_clue(""))
 
     _refresh()
@@ -572,6 +746,7 @@ func _refresh() -> void:
         var outline: Color = INK if (id == selected or fixed) else BORDER
         var outline_width: int = 3 if id == selected else (2 if fixed else 1)
         _style_button(cell, background, INK, false, outline, outline_width)
+    _refresh_clues(entries)
     progress_label.text = tr("%d of 16 squares filled") % filled
     var message: String = Rules.status(level, entries)
     var solved: bool = Rules.complete(level, entries)
@@ -592,6 +767,7 @@ func _refresh() -> void:
     undo_button.disabled = history.is_empty()
     daily_button.text = "Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name = daily_button.text
+    city_button.disabled = daily_session
     daily_label.text = Daily.status_text(Daily.today())
     prev_button.disabled = daily_session or int(state["level"]) == 0
     next_button.disabled = daily_session or not Progress.can_advance(state)

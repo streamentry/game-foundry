@@ -93,3 +93,26 @@ Every height and visible skyline matches. Complete!,Every height and visible sky
 "Each row and column must contain 1, 2, 3, 4 exactly once.","Each row and column must contain 1, 2, 3, 4 exactly once."
 A complete row or column does not match its skyline clue.,A complete row or column does not match its skyline clue.
 Taller towers hide shorter ones. Blank edge clues are unused.,Taller towers hide shorter ones. Blank edge clues are unused.
+City map,City map
+Choose any unlocked board in this chapter.,Choose any unlocked board in this chapter.
+Previous chapter,Previous chapter
+Next chapter,Next chapter
+Close,Close
+Finish a board to open the next one. Browsing does not change your place.,Finish a board to open the next one. Browsing does not change your place.
+Solved,Solved
+Open,Open
+Locked,Locked
+"Board %d, %s, %s","Board %d, %s, %s"
+Row,Row
+Column,Column
+two,two
+three,three
+four,four
+1 building,1 building
+%d buildings,%d buildings
+matched,matched
+not matched yet,not matched yet
+"Clue: %s visible from the %s of %s %d, %s","Clue: %s visible from the %s of %s %d, %s"
+No clue from the %s of %s %d,No clue from the %s of %s %d
+"%s %d has %s %ds. Each height appears once in a %s.","%s %d has %s %ds. Each height appears once in a %s."
+"%s %d shows %s from the %s, but its clue says %d.","%s %d shows %s from the %s, but its clue says %d."

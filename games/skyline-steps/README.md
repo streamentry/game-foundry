@@ -6,7 +6,7 @@
 
 Fill tower heights 1–4 without repeating any height in a row or column. Perimeter numbers count how many buildings are visible from that direction.
 
-**Controls:** Select a square and enter 1–4; outside edge clues are displayed around the grid. Undo, Erase and Restart are always available. There are sixty original uniquely solvable 4×4 visibility puzzles, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Select a square and enter 1–4; outside edge clues are displayed around the grid. Undo, Erase and Restart are always available. There are one hundred original uniquely solvable 4×4 visibility puzzles in ten themed chapters, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/skyline-steps/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 
@@ -18,6 +18,7 @@ godot --headless --path games/skyline-steps --script res://tests/test_rules.gd
 godot --headless --path games/skyline-steps --script res://tests/test_progress.gd
 godot --headless --path games/skyline-steps --script res://tests/test_scene.gd
 godot --headless --path games/skyline-steps --script res://tests/test_levels.gd
+# every res://tests/test_*.gd is run by CI; new in 2026-12-06: test_city_map, test_skyline_thumb, test_clue_marks, test_rule_messages, test_hint_trace, test_design_tokens
 ```
 
 The solver is required to show **exactly one valid solution** on every board; scene tests solve the first board using real tap/keypad actions. This establishes rule correctness only, not optimal difficulty or real-device usability.

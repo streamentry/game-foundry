@@ -153,6 +153,15 @@ Game state never waits on motion: the entry is applied before any tween starts.
 8. Real iOS/Android phone check of contrast, touch and text size is still pending and
    unverified for the 40+ audience.
 
+## City map, clue marks and messages (2026-12-06 improve run; not player-validated)
+
+- **City map.** The "City map" button (journey only; disabled in today's board) opens a full-screen overlay with one chapter of ten boards (5 columns, tiles 64 x 96 px, text 16 px). Each tile says its state in words: "Solved", "Open" or "Locked". Locked tiles are disabled. Tapping an unlocked tile jumps the journey to that board; Close and browsing chapters never change the saved place. State comes from the save's `unlocked` count plus the milestones solved set (`scripts/city_map.gd`).
+- **Skyline thumbnails.** A solved tile shows a 4 x 4 bar picture of its finished board (`scripts/skyline_thumb.gd`; bars `ink`, height-4 towers `accent`, on `surface_alt`). Open and locked tiles show none, so nothing is spoiled. No motion.
+- **Matched clue marks.** When a full, repeat-free row or column satisfies a clue, the clue number is wrapped in brackets, for example `[3]`, and tinted `success`. The bracket is the cue, colour is secondary. A full line that is wrong gets no mark. Every clue has a spoken name ("Clue: 3 buildings visible from the top of column 2, matched").
+- **Specific messages.** The conflict text names the line and the reason: "Row 2 has two 3s. Each height appears once in a row." or "Row 2 shows 2 buildings from the left, but its clue says 3." (`Rules.conflict_detail`).
+- **Evidence.** `tests/test_hint_trace.gd` replays hints over all 100 boards and prints the forced/narrowed trace; `tests/test_design_tokens.gd` keeps the colour table in this file equal to the code and checks the contrast pairs.
+- **Unverified:** the map and marks have not been seen on a device or at Larger text; tile text may be tight below 375 px wide.
+
 ## Sound and haptics
 
 - **Voice:** studio family, CC0 clips from Kenney's sound library (kenney.nl), filtered and levelled by `tools/store_catalog/sfx.py`; exact clips in `assets/sfx/sources.json`. Mid-range only (high-pass 150 Hz, low-pass 6 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
