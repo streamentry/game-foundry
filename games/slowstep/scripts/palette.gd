@@ -27,3 +27,22 @@ const TEXT_PAIRS: Array = [
     [INK, BUTTON_PRESSED, "button text, pressed"],
     [DISABLED_TEXT, BUTTON_DISABLED, "button text, disabled"],
 ]
+
+## High-contrast mode (Menu toggle). Lighter paper and panels, ink-black type and
+## borders, and a darker wash so loose and smudged marks read in bright light.
+## Every HC_TEXT_PAIRS entry must reach 7:1 (test_contrast.gd).
+const HC_PAPER: Color = Color("f7f7ec")
+const HC_PANEL: Color = Color("ffffff")
+const HC_INK: Color = Color("111315")
+const HC_WASH: Color = Color("4a5a63")
+const HC_BORDER: Color = HC_INK
+const HC_DISABLED_TEXT: Color = Color("3a3f44")
+
+const HC_TEXT_PAIRS: Array = [
+    [HC_INK, HC_PAPER, "high contrast title and labels on paper"],
+    [HC_INK, HC_PANEL, "high contrast message, hint and overlay text on panel"],
+    [HC_INK, BUTTON, "high contrast button text, normal"],
+    [HC_INK, BUTTON_HOVER, "high contrast button text, hover"],
+    [HC_INK, BUTTON_PRESSED, "high contrast button text, pressed"],
+    [HC_DISABLED_TEXT, BUTTON_DISABLED, "high contrast button text, disabled"],
+]

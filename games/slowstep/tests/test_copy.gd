@@ -54,6 +54,10 @@ func _check_how_to_play() -> void:
         "How to play names the three walk lengths")
     expect(Copy.HOW_TO_PLAY.contains("Gallery"), "How to play says where finished walks go")
     expect(Copy.HIDDEN_RULE_WORDS.size() >= 10, "the hidden-rule word list is populated")
+    var first_found: String = _contains_any(Copy.FIRST_STEP, Copy.HIDDEN_RULE_WORDS)
+    expect(first_found == "", "the first-run step prompt does not contain the hidden rule word '%s'" % first_found)
+    var recovered_found: String = _contains_any(Copy.SAVE_RECOVERED, Copy.HIDDEN_RULE_WORDS)
+    expect(recovered_found == "", "the save recovery notice does not contain the hidden rule word '%s'" % recovered_found)
 
 
 func _check_prompts() -> void:

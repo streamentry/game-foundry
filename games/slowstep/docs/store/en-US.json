@@ -16,7 +16,8 @@
       "purpose": "Slowstep: Ink Walks is a rhythm-and-drawing game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app, choose a Short, Medium or Long walk, and tap Step in time; each step adds brush marks to an ink landscape. Finished walks are saved to an on-device gallery. The app uses no sensors. Progress is saved on the device only.",
       "material": "not applicable. All content, text and art are original to this app."
-    }
+    },
+    "release_notes": "The app now opens straight onto your walk, so your first tap is your first step. Each finished painting gets a small seal with its walk number. Walks are named by their landscape, and the Gallery shows which of the six landscapes you have painted. A new High contrast option in the Menu makes the ink, washes and buttons easier to see. If a saved file can't be read, the app now says so calmly and opens a fresh page."
   },
   "google_play": {
     "title": "Slowstep: Ink Walks",

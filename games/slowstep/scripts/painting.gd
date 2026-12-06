@@ -14,6 +14,15 @@ const CONTOUR_POINTS: int = 11
 const RIVER_POINTS: int = 12
 const FAMILIES: Array = ["hills", "river", "forest_edge", "coast", "village", "mountain_pass"]
 const BLOT_RING: Array = [1.0, 0.8, 1.15, 0.9, 1.1, 0.85, 1.2, 0.95]
+## Player-facing names for the landscape families. Names only: no generation uses them.
+const FAMILY_NAMES: Dictionary = {
+    "hills": "Hills",
+    "river": "River",
+    "forest_edge": "Forest edge",
+    "coast": "Coast",
+    "village": "Village",
+    "mountain_pass": "Mountain pass",
+}
 
 
 ## Stable hash of (seed, index, salt) mapped to 0.0 .. 1.0. Integer-only, so
@@ -28,6 +37,11 @@ static func unit(seed_value: int, index: int, salt: int) -> float:
 
 static func family_name(seed_value: int) -> String:
     return str(FAMILIES[posmod(seed_value, FAMILIES.size())])
+
+
+## The readable landscape name for a seed, for example "River".
+static func display_name(seed_value: int) -> String:
+    return str(FAMILY_NAMES[family_name(seed_value)])
 
 
 static func path_point(seed_value: int, u: float) -> Vector2:

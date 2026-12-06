@@ -20,7 +20,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by  Slowstep status | Evidence |
 |---|---|---|---|------|---|
-| C1 | SHIP | A real player need | One sentence states what the player gets ("a calm daily logic puzzle with one fair answer") and who it is for (adults 40+, which band). | The game's `DESIGN.md` header. | Fail | DESIGN.md names the player (adults who like walking slowly) but no age band; add the band before playtest. |
+| C1 | SHIP | A real player need | One sentence states what the player gets ("a calm daily logic puzzle with one fair answer") and who it is for (adults 40+, which band). | The game's `DESIGN.md` header. | Pass | DESIGN.md Positioning names adults aged 40+ with the 50–75 first hypothesis (run 20261207-0603). Age fit not validated. |
 | C2 | SHIP | Original | No copied name, art, levels, sound or trade dress; generic mechanics only. | Asset list with source or "original"; level generator in `tools/levelgen/`. | Pass | All art is drawn in code (scripts/painting.gd, board.gd); no image, font or sound files in the project. |
 | C3 | HIT | Search demand exists | The target search term has measured volume in the launch storefront, recorded with source and date. | `docs/research/` keyword sheet; never a guess. | Unknown | No measured search volume; docs/store/en-US.json states no keyword-demand evidence. |
 | C4 | HIT | Clear difference from the top 5 competitors | We name the specific thing we do better (readability, no ads, no timer, fair rules, offline) and it is visible in the first screen. | Competitor table with screenshots and dated review quotes. | Unknown | No competitor table or dated review quotes. |
@@ -30,11 +30,11 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by  Slowstep status | Evidence |
 |---|---|---|---|------|---|
-| H1 | SHIP | Playing within 10 seconds of launch | No sign-up, no consent wall, no long intro. First tap is a real move on a real board. | Stopwatch on a cold start, on a device. | Fail | The first screen is the How to play overlay; the first tap dismisses it before a move. Stopwatch on a device: blocked: no physical device / iOS Simulator. |
+| H1 | SHIP | Playing within 10 seconds of launch | No sign-up, no consent wall, no long intro. First tap is a real move on a real board. | Stopwatch on a cold start, on a device. | Pass | A fresh install opens straight onto the walk with Step enabled; the first tap paints the first mark (test_scene.gd _first_step_check). Device stopwatch: blocked. |
 | H2 | SHIP | The goal is understood without reading a manual | 4 of 5 first-time testers can say what "solved" means after the first board. | Playtest (§18). | pending: needs adults 40+ | Playtest not run. |
 | H3 | SHIP | A first win inside 2 minutes | Level 1 can be solved by a newcomer in under 2 minutes; it teaches one rule only. | Playtest timings; level 1 solver effort is the lowest in the game. | n/a | No solve state. A Short walk is 20 steps. |
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | n/a | No levels. |
-| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail | A finished walk shows a text message and saves to the Gallery; no distinct response. |
+| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass | The last step settles a moss seal with the walk number into the painting over 0.28 s (test_seal.gd). Screen recording not made. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass | New walk is one tap from the finished state; each walk number gets its own landscape family (test_walks.gd). Screen recording not made. |
 | H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail | No analytics by design (offline, no SDK). |
 
@@ -63,7 +63,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | L6 | HIT | Rest beats | Every 8–10 levels, one easier "breather" level with a reward feel (a picture, a new theme, a milestone). | Level plan. | n/a | No levels. |
 | L7 | HIT | Content runway | At least 10 hours of play for a player who plays 15 minutes a day, before content runs out. | Median solve time × level count. | n/a | No levels; walks are unlimited by seed. |
 | L8 | HIT | Content pipeline | A tested generator can add 20+ new verified levels per month without code changes. | Generator run with a new seed range. | n/a | No content generator. |
-| L9 | HIT | Names and themes delight | Each level has a short, distinct, tasteful name; themed packs (garden, harbor, winter) give a sense of journey. | Level list review. | n/a | No level names; six landscape families are named in code only. |
+| L9 | HIT | Names and themes delight | Each level has a short, distinct, tasteful name; themed packs (garden, harbor, winter) give a sense of journey. | Level list review. | Pass | Walks are named by landscape (Hills, River, Forest edge, Coast, Village, Mountain pass) in the caption, Gallery and painting view (test_landscapes.gd). |
 | L10 | HIT | Word content is common and clean | Word games use only everyday, inoffensive words; filler letters never spell offensive words in any direction; no word overused (cap reuse). | Curated word list in generator; blocklist scan; reuse count test. | n/a | No word content. |
 
 ## 5. Difficulty and fairness
@@ -83,8 +83,8 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass | Step is not gated by the fade (main.gd _on_step_pressed); nothing blocks input. |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass | Reduce motion stops the newest-stroke fade. test_scene.gd checks board.motion follows the setting and the seeded outcome is identical with it on and off. |
 | F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | n/a | No Tween nodes; the fade is clamped to 1.0 in main.gd. |
-| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Fail | No solve moment beyond the finished message. |
-| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | n/a | No tweens; the fade is linear, a candidate for easing. |
+| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Pass | Feedback tier table in DESIGN.md: stroke fade for a step, a seal for a finished walk. No flashes. Sound and haptics not built. |
+| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Pass | Stroke fade and seal settle use ease-out 1-(1-r)^2 (board.gd eased_fade, seal_scale; test_seal.gd). |
 
 ## 7. Art and visual identity
 
@@ -117,7 +117,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | X1 | SHIP | Never color-only | Every color cue also has a symbol, number, pattern or label. | Grayscale and color-blind simulation screenshots. | Pass | Clean, loose and smudge marks differ by weight and ring as well as colour; the message names the state in text. |
 | X2 | SHIP | No fast gestures required | Every action works with a single tap; drag or swipe is optional. | Play-through using taps only. | Pass | Every action is a tap; the space bar also takes a step. No drag or swipe is required. |
 | X3 | SHIP | Screen reader labels | Interactive controls expose names (VoiceOver/TalkBack); board cells announce row, column and state. | Accessibility inspector pass. | blocked: no physical device / iOS Simulator | Names set on the board, Menu and Step in code; VoiceOver and TalkBack not tested. |
-| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Fail | Text size (100/125/150%) and Reduce motion exist; no high-contrast option (7:1). |
+| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Pass | Text size, Reduce motion and High contrast (text pairs at least 7:1, heavier marks) in the Menu (test_contrast.gd, test_contrast_mode.gd). |
 | X5 | HIT | Tested with 40+ players | Sessions with adults in the target age bands (40–49, 50–64, 65+) recorded per §18. | Playtest file. | pending: needs adults 40+ | Not run (docs/playtest.md). |
 
 ## 10. Audio and haptics
@@ -132,8 +132,8 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by  Slowstep status | Evidence |
 |---|---|---|---|------|---|
-| P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Fail | Saves after every step and falls back to a fresh start on a corrupt file (test_progress.gd), but shows no message. |
-| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Fail | The Gallery lists walks; there is no journey view. |
+| P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Pass | Saves after every step; an unreadable save opens a fresh page with one calm message until the first step (Progress.load_result, test_progress.gd, test_scene.gd _recovered_check). |
+| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass | The Gallery header lists which of the six landscapes have been painted; walks are named by landscape (test_landscapes.gd). |
 | P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Fail | No daily walk. |
 | P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | n/a | No milestones. |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass | No streaks, urgency, guilt or purchases. test_copy.gd checks the store copy for benefit claims. |

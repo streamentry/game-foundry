@@ -2,7 +2,7 @@
 
 ## Positioning
 
-A quiet cadence game for adults who like walking slowly. The player paints a landscape by taking even steps. It rewards steadiness, not speed or step counts. It makes no health, stress or wellbeing claims.
+A quiet cadence game for adults aged 40+ who like walking slowly (Game Foundry's primary audience; the first market hypothesis is U.S. adults 50–75 who already play familiar mobile games). Age fit is not validated. The player paints a landscape by taking even steps. It rewards steadiness, not speed or step counts. It makes no health, stress or wellbeing claims.
 
 ## Three adjectives
 
@@ -34,13 +34,35 @@ Contrast intent: ink on panel is roughly 10:1 by sRGB luminance estimate, above 
 
 One large Step button, or the space bar, for each step. The walk starts from blank paper. Step k paints piece k of a fixed picture for that walk: a clean step inks it, a loose step washes it in grey, and a rushed or erratic step leaves a grey blot with a caution ring where the piece would have gone. Leaving the app during a walk also blots the next piece. Prompts appear one at a time in the message panel, not on top of the painting.
 
+## First session
+
+A fresh install opens straight onto the walk: no overlay, Step enabled. The message panel says "Tap Step as each foot lands. Your first step paints the first mark." until the first step. How to play stays in the Menu. If a save file exists but cannot be read, a fresh page opens and the panel says so once, calmly, until the first step (`Progress.load_result()`).
+
+## Feedback tiers
+
+| Event | Feedback | Reduce motion |
+| --- | --- | --- |
+| Step (any) | The next piece appears on the same frame; the newest clean or loose piece fades in with ease-out (1 − (1 − r)²) over about 0.5 s | Drawn at full strength at once |
+| Prompt (every five clean steps) | One sentence replaces the message text | Same |
+| Walk finished (the signature moment) | A round moss seal with the walk number, tilted −6°, settles from 1.25× to 1.0× over 0.28 s in the painting's lower-right corner. Every finished walk gets the same seal, smudged or not | Seal drawn at full size at once |
+
+No sound, haptics or flashes. The seal also appears on paintings reopened from the Gallery.
+
+## Event list
+
+`step` (Step button or space bar → `Rules.add_step`), `app_left` (focus out or pause during a walk → `Rules.app_switched`, blots the next piece), `walk_finished` (last step → Gallery record, seal), `new_walk`, `restart_confirmed`, `length_changed` (before the first step only), `pace_changed`, `text_scale_changed`, `reduce_motion_toggled`, `high_contrast_toggled`, `gallery_open`, `painting_open`, `painting_deleted` (after confirm), `how_to_play_open`. None is logged or sent anywhere; the list documents behaviour only.
+
+## Landscape names
+
+Each walk's landscape family has a display name (`Painting.FAMILY_NAMES`): Hills, River, Forest edge, Coast, Village, Mountain pass. The locked walk caption, Gallery entries ("Walk 7 · River, …") and the painting view name it. The Gallery header has one line, "Landscapes painted: N of 6: …", from finished walks only. No reward or reminder is attached to it.
+
 ## Accessibility notes
 
 - Shape and text carry meaning: clean, loose and smudge marks differ in weight and outline, not only in colour.
 - No timers, no game-over state and no ranking. The result screen shows counts of clean strokes and smudges only.
-- The newest stroke fades in over about half a second. This is the only motion. Reduce motion (Menu) turns the fade off; the painting and the rules are the same either way.
+- The newest stroke fades in over about half a second, and the finishing seal settles in 0.28 s. These are the only motions. Reduce motion (Menu) turns both off; the painting and the rules are the same either way.
 - Prompts are short and do not require reading the painting to understand them.
-- Text size (100, 125, 150%) and Reduce motion are in the Menu. Board and controls have accessible names. Not yet tested with screen readers, one-handed use or adults 40+.
+- Text size (100, 125, 150%), Reduce motion and High contrast are in the Menu. High contrast darkens the washes and blots, thickens the ink line and smudge ring, and puts text and borders in a near-black ink at 7:1 or more (`Palette.HC_TEXT_PAIRS`, `tests/test_contrast.gd`). Board and controls have accessible names. Not yet tested with screen readers, one-handed use or adults 40+.
 
 ## Design system
 

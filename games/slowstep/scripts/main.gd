@@ -25,6 +25,7 @@ const BUTTON_H: float = 52.0
 const STEP_MIN_H: float = 100.0
 const STEP_LANDSCAPE_H: float = 88.0
 const OVERLAY_MAX_W: float = 560.0
+const SEAL_SECONDS: float = 0.28
 const MIN_LAID_OUT_W: float = 100.0
 const BOARD_MIN_H: float = 150.0
 const BOARD_MAX_H: float = 520.0
@@ -64,6 +65,8 @@ var length_buttons: Dictionary = {}
 var pace_buttons: Dictionary = {}
 var scale_buttons: Dictionary = {}
 var motion_button: Button
+var contrast_button: Button
+var backdrop: ColorRect
 var overlay: PanelContainer
 var overlay_button: Button
 var overlay_scroll: ScrollContainer
@@ -72,27 +75,34 @@ var pages: Dictionary = {}
 var stack: Control
 var gallery_list: VBoxContainer
 var empty_gallery_label: Label
+var collection_label: Label
 var view_summary: Label
 var confirm_panel: PanelContainer
 var _clock_base_ms: int = 0
 var _ramp: float = 1.0
+var _seal_ramp: float = 1.0
 var _landscape_key: String = ""
 var _landscape: Dictionary = {}
 var _viewing_n: int = -1
+var _save_recovered: bool = false
 
 
 func _ready() -> void:
     set_anchors_preset(Control.PRESET_FULL_RECT)
-    theme = ThemeBuilder.build()
-    data = Progress.load_saved()
+    var loaded: Dictionary = Progress.load_result()
+    data = loaded["data"]
+    theme = ThemeBuilder.build(_high_contrast())
+    _save_recovered = bool(loaded["recovered"])
     _build_ui()
+    _apply_contrast()
     resized.connect(_relayout)
     get_window().focus_exited.connect(_on_app_left)
     _restore_walk()
     apply_text_scale(float(data["settings"]["text_scale"]))
     _show_page("walk")
     _refresh_all()
-    overlay.visible = not bool(data["settings"]["intro_seen"])
+    # A first run opens straight onto the walk; How to play stays reachable from Menu.
+    overlay.visible = false
     _sync_overlay()
 
 
@@ -101,6 +111,9 @@ func _process(delta: float) -> void:
         return
     if _ramp < 1.0:
         _ramp = minf(1.0, _ramp + delta * 2.0)
+        _refresh()
+    if _seal_ramp < 1.0:
+        _seal_ramp = minf(1.0, _seal_ramp + delta / SEAL_SECONDS)
         _refresh()
     var before: String = Rules.current_prompt(state)
     if not before.is_empty():
@@ -142,7 +155,7 @@ func capture_play_state() -> void:
 
 
 func _build_ui() -> void:
-    var backdrop := ColorRect.new()
+    backdrop = ColorRect.new()
     backdrop.color = Palette.PAPER
     backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
     add_child(backdrop)
@@ -296,6 +309,9 @@ func _build_menu_page() -> void:
     motion_button = Ui.button("", BODY, BUTTON_H)
     motion_button.pressed.connect(_on_motion_pressed)
     inner.add_child(motion_button)
+    contrast_button = Ui.button("", BODY, BUTTON_H)
+    contrast_button.pressed.connect(_on_contrast_pressed)
+    inner.add_child(contrast_button)
     restart_button = Ui.button("Restart this walk", BODY, BUTTON_H)
     restart_button.pressed.connect(_on_restart_requested)
     inner.add_child(restart_button)
@@ -331,6 +347,9 @@ func _build_gallery_page() -> void:
     back.pressed.connect(_show_page.bind("menu"))
     inner.add_child(back)
     inner.add_child(Ui.label("Finished walks, newest first. The last %d are kept." % Gallery.LIMIT, BODY))
+    collection_label = Ui.label("", BODY)
+    collection_label.visible = false
+    inner.add_child(collection_label)
     empty_gallery_label = Ui.label("No finished walks yet. A walk appears here when it ends.", BODY)
     inner.add_child(empty_gallery_label)
     gallery_list = VBoxContainer.new()
@@ -535,6 +554,7 @@ func _started() -> bool:
 
 func _restore_walk() -> void:
     state = Progress.current_state(data)
+    _seal_ramp = 1.0
     if state.is_empty():
         _begin_new_walk()
     _ensure_clock_after(float(state["last_event_t"]))
@@ -543,6 +563,7 @@ func _restore_walk() -> void:
 ## Starts a walk with the next walk number, the saved pace and the chosen length.
 func _begin_new_walk() -> void:
     data["walk_number"] = int(data["walk_number"]) + 1
+    _seal_ramp = 1.0
     _rebuild_unstarted()
 
 
@@ -571,8 +592,12 @@ func _on_step_pressed() -> void:
         return
     state = result["state"]
     _ramp = 1.0 if _reduce_motion() else 0.0
+    _save_recovered = false
+    if not bool(data["settings"]["intro_seen"]):
+        data["settings"]["intro_seen"] = true
     if Rules.is_done(state):
         data = Gallery.finish(data, state)
+        _seal_ramp = 1.0 if _reduce_motion() else 0.0
     _save()
     _refresh()
 
@@ -621,9 +646,31 @@ func _on_scale_pressed(scale: float) -> void:
     _refresh_menu()
 
 
+func _high_contrast() -> bool:
+    return bool(data["settings"]["high_contrast"])
+
+
+## Applies the saved high-contrast setting to the theme, page paper and both paintings.
+func _apply_contrast() -> void:
+    var hc: bool = _high_contrast()
+    backdrop.color = Palette.HC_PAPER if hc else Palette.PAPER
+    board.high_contrast = hc
+    view_board.high_contrast = hc
+
+
+func _on_contrast_pressed() -> void:
+    data["settings"]["high_contrast"] = not _high_contrast()
+    theme = ThemeBuilder.build(_high_contrast())
+    _apply_contrast()
+    apply_text_scale(text_scale)
+    _save()
+    _refresh_all()
+
+
 func _on_motion_pressed() -> void:
     data["settings"]["reduce_motion"] = not _reduce_motion()
     _ramp = 1.0
+    _seal_ramp = 1.0
     _save()
     _refresh_all()
 
@@ -680,7 +727,7 @@ func _refresh() -> void:
     var length_name: String = LENGTH_NAMES[str(data["length"])]
     var target: int = Rules.target_for(str(data["length"]))
     if locked:
-        walk_caption.text = "%s walk, %d steps." % [length_name, target]
+        walk_caption.text = "%s walk, %d steps. Landscape: %s." % [length_name, target, Painting.display_name(int(state["seed"]))]
     else:
         walk_caption.text = "Walk length: %s, %d steps. Choose before you begin." % [length_name, target]
     new_walk_button.visible = done
@@ -710,7 +757,13 @@ func _message_text(done: bool, started: bool) -> String:
     var prompt: String = Rules.current_prompt(state)
     if not prompt.is_empty():
         return prompt
-    return Copy.WALKING if started else Copy.START_HINT
+    if started:
+        return Copy.WALKING
+    if _save_recovered:
+        return Copy.SAVE_RECOVERED
+    if not bool(data["settings"]["intro_seen"]):
+        return Copy.FIRST_STEP
+    return Copy.START_HINT
 
 
 func _sync_board() -> void:
@@ -725,7 +778,14 @@ func _sync_board() -> void:
     board.smudges = Rules.smudges(state)
     board.ramp = _ramp
     board.motion = not _reduce_motion()
-    board.accessibility_name = "Painting for walk %d: %d of %d pieces painted, %d smudges." % [
+    var finished: bool = Rules.is_done(state)
+    board.sealed = finished
+    board.seal_number = int(data["walk_number"])
+    board.seal_ramp = _seal_ramp
+    var name_format: String = "Painting for walk %d: %d of %d pieces painted, %d smudges."
+    if finished:
+        name_format = "Finished painting for walk %d, sealed: %d of %d pieces painted, %d smudges."
+    board.accessibility_name = name_format % [
         int(data["walk_number"]), int(state["steps"]), target, Rules.smudge_count(state)]
     board.queue_redraw()
 
@@ -738,6 +798,7 @@ func _refresh_menu() -> void:
     for option in scale_buttons.keys():
         (scale_buttons[option] as Button).button_pressed = is_equal_approx(float(option), text_scale)
     motion_button.text = "Reduce motion: On" if _reduce_motion() else "Reduce motion: Off"
+    contrast_button.text = "High contrast: On" if _high_contrast() else "High contrast: Off"
     restart_button_disabled_sync()
 
 
@@ -747,12 +808,16 @@ func _refresh_gallery() -> void:
         child.queue_free()
     var walks: Array = data["walks"]
     empty_gallery_label.visible = walks.is_empty()
+    var collection: String = Gallery.collection_line(data)
+    collection_label.text = collection
+    collection_label.visible = not collection.is_empty()
     for index in range(walks.size() - 1, -1, -1):
         var record: Dictionary = walks[index]
         var summary: Dictionary = Gallery.summary(record)
         var length: String = LENGTH_NAMES[Rules.length_for_target(int(record["target"]))]
-        var entry: Button = Ui.button("Walk %d, %s, %d clean, %d smudges" % [
-            int(record["n"]), length, int(summary["clean"]), int(summary["smudges"])], BODY, BUTTON_H)
+        var entry: Button = Ui.button("Walk %d · %s, %s, %d clean, %d smudges" % [
+            int(record["n"]), Painting.display_name(int(record["seed"])), length,
+            int(summary["clean"]), int(summary["smudges"])], BODY, BUTTON_H)
         entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         entry.pressed.connect(_open_painting.bind(int(record["n"])))
         gallery_list.add_child(entry)
@@ -766,16 +831,21 @@ func _open_painting(n: int) -> void:
     if replayed.is_empty():
         return
     _viewing_n = n
+    view_board.high_contrast = _high_contrast()
     view_board.landscape = Painting.landscape(int(record["seed"]), int(record["target"]))
     view_board.strokes = Rules.strokes(replayed)
     view_board.smudges = Rules.smudges(replayed)
     view_board.ramp = 1.0
     view_board.motion = false
-    view_board.accessibility_name = "Saved painting for walk %d, redrawn from its record." % n
+    view_board.sealed = true
+    view_board.seal_number = n
+    view_board.seal_ramp = 1.0
+    view_board.accessibility_name = "Saved painting for walk %d, sealed, redrawn from its record." % n
     view_board.queue_redraw()
     var summary: Dictionary = Gallery.summary(record)
-    view_summary.text = "Walk %d, %d of %d steps. Clean strokes: %d. Smudges: %d." % [
-        n, int(summary["steps"]), int(summary["target"]), int(summary["clean"]), int(summary["smudges"])]
+    view_summary.text = "Walk %d · %s, %d of %d steps. Clean strokes: %d. Smudges: %d." % [
+        n, Painting.display_name(int(record["seed"])), int(summary["steps"]), int(summary["target"]),
+        int(summary["clean"]), int(summary["smudges"])]
     confirm_panel.visible = false
     _show_page("view")
 

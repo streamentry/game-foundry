@@ -55,6 +55,8 @@ func _initialize() -> void:
     _check_delete_and_heavy_count()
     _check_corrupt_and_wrong_types()
     _check_legacy_and_future_versions()
+    _check_load_result()
+    _check_high_contrast_setting()
     _cleanup()
     expect(not FileAccess.file_exists(Progress.FILE_PATH), "test cleans up its save file")
     print("Slowstep progress: %d checks, %d failures" % [checks, failures])
@@ -192,3 +194,47 @@ func _check_legacy_and_future_versions() -> void:
     legacy.store_string(JSON.stringify(v1))
     legacy.close()
     expect(int(Progress.load_saved()["walk_number"]) == 1, "a legacy file is read when no current save exists")
+
+
+## High contrast is a boolean setting: it round-trips, and old or mistyped values load as off.
+func _check_high_contrast_setting() -> void:
+    var data: Dictionary = Progress.fresh()
+    data["settings"]["high_contrast"] = true
+    expect(Progress.save(data), "a high-contrast save writes the file")
+    expect(bool(Progress.load_saved()["settings"]["high_contrast"]), "high contrast round-trips as true")
+    _write_raw(JSON.stringify({"version": 2, "settings": {"pace": "slow", "intro_seen": true}}))
+    var old: Dictionary = Progress.load_saved()
+    expect(not bool(old["settings"]["high_contrast"]) and str(old["settings"]["pace"]) == "slow",
+        "an old version 2 save without high contrast loads it as off")
+    _write_raw(JSON.stringify({"version": 2, "settings": {"high_contrast": "yes"}}))
+    expect(not bool(Progress.load_saved()["settings"]["high_contrast"]), "a string high contrast value loads as off")
+    _write_raw(JSON.stringify({"version": 2, "settings": {"high_contrast": 1}}))
+    expect(not bool(Progress.load_saved()["settings"]["high_contrast"]), "a numeric high contrast value loads as off")
+
+
+## The recovery notice is shown only when an existing save was replaced by a fresh start.
+func _check_load_result() -> void:
+    _cleanup()
+    var missing: Dictionary = Progress.load_result()
+    expect(not bool(missing["recovered"]) and _is_fresh(missing["data"]), "a missing save is a first run, not a recovery")
+    var good: Dictionary = Progress.fresh()
+    good["walk_number"] = 4
+    expect(Progress.save(good), "the recovery check writes a good save")
+    var loaded: Dictionary = Progress.load_result()
+    expect(not bool(loaded["recovered"]) and int(loaded["data"]["walk_number"]) == 4, "a good save is not reported as recovered")
+    _write_raw("{not json")
+    var garbage: Dictionary = Progress.load_result()
+    expect(bool(garbage["recovered"]) and _is_fresh(garbage["data"]), "unparsable JSON is reported as recovered with a fresh start")
+    _write_raw("[1, 2]")
+    expect(bool(Progress.load_result()["recovered"]), "a top-level array is reported as recovered")
+    _write_raw(JSON.stringify({"version": 99}))
+    expect(bool(Progress.load_result()["recovered"]), "an unknown version is reported as recovered")
+    _write_raw(JSON.stringify({"version": 2, "walks": [{"n": "bad"}]}))
+    expect(not bool(Progress.load_result()["recovered"]), "a version 2 save with one bad walk is kept, not recovered")
+    _write_raw(JSON.stringify({"version": 1, "pace": "normal", "seed": 12345, "target": 40,
+        "events": [{"k": "s", "t": 0.0}, {"k": "s", "t": 2.0}]}))
+    expect(not bool(Progress.load_result()["recovered"]), "a valid version 1 save is migrated, not recovered")
+    _write_raw(JSON.stringify({"version": 1, "pace": "normal", "seed": 1, "target": 40,
+        "events": [{"k": "s", "t": 2.0}, {"k": "s", "t": 1.0}]}))
+    expect(bool(Progress.load_result()["recovered"]), "an unusable version 1 save is reported as recovered")
+    _cleanup()

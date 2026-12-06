@@ -11,9 +11,10 @@ Slowstep is a walking-meditation cadence game. Each step paints a brush mark on 
 - A clean, even step inks its piece. A loose step washes it in grey. A rushed or uneven step leaves a grey blot where its piece would have gone.
 - Leaving the app (switching away or pausing it) during a walk also leaves a blot.
 - **New walk** starts the next walk after a finished one. Once a walk has started, its length is shown as a label.
-- **Menu** holds the pace for new walks (Normal or Slow), text size (100%, 125%, 150%), Reduce motion, **Restart this walk** (asks first: the painting so far is lost), the Gallery and How to play.
+- A fresh install opens straight onto the walk; the first tap on Step is the first step. When a walk is finished, a small round seal with the walk number settles into the corner of the painting.
+- **Menu** holds the pace for new walks (Normal or Slow), text size (100%, 125%, 150%), Reduce motion, High contrast, **Restart this walk** (asks first: the painting so far is lost), the Gallery and How to play.
 - In the **Gallery**, open a painting to see it redrawn from its saved steps. **Delete painting** asks for confirmation and cannot be undone. The Gallery keeps the last 60 walks.
-- Each walk paints a different picture: hills, a river, a forest edge, a coast, a village or a mountain pass. The same walk always repaints identically from its saved steps.
+- Each walk paints a different picture: hills, a river, a forest edge, a coast, a village or a mountain pass. The walk caption and the Gallery name the landscape, and the Gallery says which of the six you have painted. The same walk always repaints identically from its saved steps.
 
 ## Safety note for any future real version
 
@@ -54,7 +55,10 @@ Each test prints a summary line such as `Slowstep rules: 57 checks, 0 failures` 
 - `test_copy.gd`: How to play names controls only and contains no hidden-rule word; prompts stay clear of those words; hints appear only after repeated heavy walks; the store draft is within limits.
 - `test_progress.gd`: save round trip, resume after restart, gallery limit of 60, redraw from saved records, delete, corrupt and wrong-typed files, version 1 migration and future versions.
 - `test_scene.gd`: controls and their names, Step and the space bar, leaving the app (focus-out and pause notifications) smudging only during a walk, restart behind a confirm, length as a label during a walk, settings, Reduce motion, finishing a walk into the gallery, redraw, delete with confirmation, relaunch, and a touch drag over the painting that must not scroll the page.
-- `test_contrast.gd`: every text colour pair in `scripts/palette.gd` is at least 4.5:1.
+- `test_contrast.gd`: every text colour pair in `scripts/palette.gd` is at least 4.5:1, and every High contrast pair at least 7:1.
+- `test_contrast_mode.gd`: the High contrast toggle saves, survives relaunch, strengthens the marks and leaves the rules unchanged.
+- `test_seal.gd`: the eased stroke fade and the finishing seal (rest value exactly 1.0, instant with Reduce motion, shown in the Gallery view).
+- `test_landscapes.gd`: landscape display names, the Gallery collection line and the named captions.
 - `test_layout.gd`: ten viewports at 100% and 150% text, buttons at least 48 px and not overlapping, fonts at least 16 px, text not cut off.
 - `test_step_stable.gd`: Step keeps the same rectangle (to 1 px) from before the first step through the walk, the chooser hiding, prompts, pause and resume, at five viewports and 100% and 150% text; every tap is a click at the Step position seen before the walk.
 - `test_fold.gd`: the board and primary controls fit on the first screen at 100%, and the board stays at least 40% visible at 150%.
