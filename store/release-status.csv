@@ -94,3 +94,5 @@ Pneuma: Paper Kite,iOS,Apple ID 6842235142,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPR
 Pneuma: Paper Kite,Android,package com.streamentry.pneuma,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-12-05
 Right of Way,iOS,none,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title and store intent before creating the App Store record,2026-12-05
 Right of Way,Android,package com.streamentry.rightofway,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title; Play weekly new-app limit and owner declarations,2026-12-05
+Slowstep: Ink Walks,iOS,Apple ID 6842236429,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (1.0.1 build 8 stays live),2026-12-07
+Slowstep: Ink Walks,Android,package com.streamentry.slowstep,1.0.2,9,APP_NOT_CREATED,n/a,Create Play app after weekly limit resets (~2026-12-09); owner ticks declarations; AAB built,2026-12-07
