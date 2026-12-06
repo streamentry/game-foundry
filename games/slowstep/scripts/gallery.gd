@@ -4,6 +4,7 @@ extends RefCounted
 ## image is ever stored. Pure data helpers; the save file is handled by progress.gd.
 
 const Rules = preload("res://scripts/slowstep_rules.gd")
+const Painting = preload("res://scripts/painting.gd")
 
 const LIMIT: int = 60
 
@@ -62,6 +63,27 @@ static func finish(data: Dictionary, state: Dictionary) -> Dictionary:
     if Rules.is_heavy(state):
         out["heavy_walks"] = int(out["heavy_walks"]) + 1
     return out
+
+
+## Unique landscape families of the finished walks, in the order each was first painted.
+static func families_painted(data: Dictionary) -> Array:
+    var seen: Array = []
+    for record in data["walks"]:
+        var family: String = Painting.family_name(int(record["seed"]))
+        if not seen.has(family):
+            seen.append(family)
+    return seen
+
+
+## One sentence for the Gallery header, for example "Landscapes painted: 2 of 6: Hills, River."
+## Empty when no walk has been finished yet.
+static func collection_line(data: Dictionary) -> String:
+    if (data["walks"] as Array).is_empty():
+        return ""
+    var names: PackedStringArray = PackedStringArray()
+    for family in families_painted(data):
+        names.append(str(Painting.FAMILY_NAMES[family]))
+    return "Landscapes painted: %d of %d: %s." % [names.size(), Painting.FAMILIES.size(), ", ".join(names)]
 
 
 static func find(data: Dictionary, n: int) -> Dictionary:

@@ -15,7 +15,7 @@ const TEXT_SCALES: Array = [1.0, 1.25, 1.5]
 
 
 static func default_settings() -> Dictionary:
-    return {"pace": "normal", "text_scale": 1.0, "reduce_motion": false, "intro_seen": false}
+    return {"pace": "normal", "text_scale": 1.0, "reduce_motion": false, "intro_seen": false, "high_contrast": false}
 
 
 static func fresh() -> Dictionary:
@@ -31,13 +31,22 @@ static func fresh() -> Dictionary:
 
 
 static func validated(raw: Variant) -> Dictionary:
+    return _validate(raw)["data"]
+
+
+## Returns {"data": Dictionary, "ok": bool}. ok is false only when the whole file was
+## unusable and a fresh start was substituted; dropped walks or settings still count as ok.
+static func _validate(raw: Variant) -> Dictionary:
     if typeof(raw) != TYPE_DICTIONARY:
-        return fresh()
+        return {"data": fresh(), "ok": false}
     var data: Dictionary = raw
     if _whole(data.get("version"), 1, 1):
-        return _from_v1(data)
+        var migrated: Variant = _from_v1(data)
+        if migrated == null:
+            return {"data": fresh(), "ok": false}
+        return {"data": migrated, "ok": true}
     if not _whole(data.get("version"), VERSION, VERSION):
-        return fresh()
+        return {"data": fresh(), "ok": false}
     var settings: Dictionary = _clean_settings(data.get("settings"))
     var length: String = _clean_length(data.get("length"))
     var walks: Array = _clean_walks(data.get("walks"))
@@ -54,7 +63,7 @@ static func validated(raw: Variant) -> Dictionary:
     var heavy: int = 0
     if _whole(data.get("heavy_walks"), 0, 1000000):
         heavy = int(data["heavy_walks"])
-    return {
+    return {"ok": true, "data": {
         "version": VERSION,
         "settings": settings,
         "length": length,
@@ -62,7 +71,7 @@ static func validated(raw: Variant) -> Dictionary:
         "heavy_walks": heavy,
         "current": current,
         "walks": walks,
-    }
+    }}
 
 
 static func current_state(data: Dictionary) -> Dictionary:
@@ -70,18 +79,25 @@ static func current_state(data: Dictionary) -> Dictionary:
 
 
 static func load_saved() -> Dictionary:
+    return load_result()["data"]
+
+
+## Loads the saved walk and says whether an existing save had to be replaced. A missing
+## file is a first run, not a recovery; an unreadable, unparsable or unusable file is.
+static func load_result() -> Dictionary:
     var path: String = FILE_PATH
     if not FileAccess.file_exists(path) and FileAccess.file_exists(LEGACY_PATH):
         path = LEGACY_PATH
     if not FileAccess.file_exists(path):
-        return fresh()
+        return {"data": fresh(), "recovered": false}
     var file := FileAccess.open(path, FileAccess.READ)
     if file == null:
-        return fresh()
+        return {"data": fresh(), "recovered": true}
     var parser := JSON.new()
     if parser.parse(file.get_as_text()) != OK:
-        return fresh()
-    return validated(parser.data)
+        return {"data": fresh(), "recovered": true}
+    var checked: Dictionary = _validate(parser.data)
+    return {"data": checked["data"], "recovered": not bool(checked["ok"])}
 
 
 static func save(data: Dictionary) -> bool:
@@ -170,6 +186,8 @@ static func _clean_settings(raw: Variant) -> Dictionary:
         out["reduce_motion"] = d["reduce_motion"]
     if typeof(d.get("intro_seen")) == TYPE_BOOL:
         out["intro_seen"] = d["intro_seen"]
+    if typeof(d.get("high_contrast")) == TYPE_BOOL:
+        out["high_contrast"] = d["high_contrast"]
     return out
 
 
@@ -195,7 +213,8 @@ static func _clean_walks(raw: Variant) -> Array:
     return out
 
 
-static func _from_v1(data: Dictionary) -> Dictionary:
+## Returns the migrated save, or null when the version 1 record is unusable.
+static func _from_v1(data: Dictionary) -> Variant:
     var record: Variant = _clean_record({
         "n": 1,
         "seed": data.get("seed"),
@@ -204,7 +223,7 @@ static func _from_v1(data: Dictionary) -> Dictionary:
         "events": data.get("events"),
     })
     if record == null:
-        return fresh()
+        return null
     var out: Dictionary = fresh()
     out["settings"]["pace"] = record["pace"]
     out["length"] = Rules.length_for_target(int(record["target"]))

@@ -6,6 +6,8 @@ extends SceneTree
 const Rules = preload("res://scripts/slowstep_rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Gallery = preload("res://scripts/gallery.gd")
+const Copy = preload("res://scripts/copy.gd")
+const Painting = preload("res://scripts/painting.gd")
 var checks: int = 0
 var failures: int = 0
 
@@ -47,15 +49,20 @@ func _make_app(size: Vector2i, text_scale: float) -> Array:
 
 func _run() -> void:
     _wipe()
+    await _first_step_check()
     var made: Array = await _make_app(Vector2i(414, 896), 1.0)
     var vp: SubViewport = made[0]
     var app = made[1]
     expect(app.step_button.custom_minimum_size.y >= 96.0, "step button is large")
     expect(app.board.is_in_group("board") and app.board.accessibility_name != "", "board is named for assistive tech")
     expect(app.step_button.is_in_group("primary") and app.menu_button.is_in_group("primary"), "Step and Menu are primary controls")
-    expect(app.overlay.visible, "first run shows How to play")
+    expect(not app.overlay.visible, "first run opens straight onto the walk")
+    expect(app.step_button.visible and not app.step_button.disabled, "first run has Step enabled")
+    expect(app.message_label.text == Copy.FIRST_STEP, "first run shows the first-step prompt")
     expect(Rules.strokes(app.state).is_empty(), "a new install starts with no strokes")
 
+    app._show_overlay()
+    expect(app.overlay.visible, "How to play opens from Menu")
     app.overlay_button.pressed.emit()
     expect(not app.overlay.visible, "Start walking dismisses How to play")
     expect(bool(Progress.load_saved()["settings"]["intro_seen"]), "dismissing How to play is remembered")
@@ -70,7 +77,7 @@ func _run() -> void:
     expect(FileAccess.file_exists(Progress.FILE_PATH), "pressing Step saves the walk")
     app.length_buttons["long"].pressed.emit()
     expect(str(app.data["length"]) == "short", "walk length cannot change in the middle of a walk")
-    expect(not app.length_row.visible and app.walk_caption.text == "Short walk, 20 steps.",
+    expect(not app.length_row.visible and app.walk_caption.text == "Short walk, 20 steps. Landscape: %s." % Painting.display_name(int(app.state["seed"])),
         "during a walk the length is a label, not buttons")
     expect(not app.new_walk_button.visible, "New walk is hidden during a walk")
 
@@ -172,9 +179,46 @@ func _run() -> void:
 
     await _overlay_check()
     await _touch_check()
+    await _recovered_check()
     _wipe()
     print("Slowstep scene: %d checks, %d failures" % [checks, failures])
     quit(0 if failures == 0 else 1)
+
+
+## A fresh install opens onto the walk; the first Step paints one stroke and is remembered.
+func _first_step_check() -> void:
+    _wipe()
+    var made: Array = await _make_app(Vector2i(414, 896), 1.0)
+    var vp: SubViewport = made[0]
+    var app = made[1]
+    expect(not app.overlay.visible and app.message_label.text == Copy.FIRST_STEP,
+        "a fresh install opens onto the walk with the first-step prompt")
+    app.step_button.pressed.emit()
+    expect(Rules.strokes(app.state).size() == 1, "the first Step paints exactly one stroke")
+    expect(bool(Progress.load_saved()["settings"]["intro_seen"]), "the first step is remembered")
+    expect(app.message_label.text != Copy.FIRST_STEP, "after the first step the first-step prompt is gone")
+    app.queue_free()
+    vp.queue_free()
+    await _frames(3)
+    _wipe()
+
+
+## An unreadable save starts a fresh page and says so until the first step.
+func _recovered_check() -> void:
+    _wipe()
+    var garbage := FileAccess.open(Progress.FILE_PATH, FileAccess.WRITE)
+    garbage.store_string("{not json")
+    garbage.close()
+    var made: Array = await _make_app(Vector2i(414, 896), 1.0)
+    var vp: SubViewport = made[0]
+    var app = made[1]
+    expect(app.message_label.text == Copy.SAVE_RECOVERED, "an unreadable save shows the recovery notice")
+    app.step_button.pressed.emit()
+    expect(app.message_label.text != Copy.SAVE_RECOVERED, "the recovery notice goes after the first step")
+    app.queue_free()
+    vp.queue_free()
+    await _frames(3)
+    _wipe()
 
 
 ## The first-run How to play card is sized to its text. At 100% text the card is well
