@@ -79,3 +79,8 @@ Lamplit Bench,Lamplit Bench
 Teak Inlay,Teak Inlay
 Evening Polish,Evening Polish
 Finished Chest,Finished Chest
+home,home
+Tiles home: %d of 8,Tiles home: %d of 8
+IN ORDER,IN ORDER
+Solved in %d moves. You found the shortest route.,Solved in %d moves. You found the shortest route.
+Solved in %d moves. Your best: %d. Shortest route: %d.,Solved in %d moves. Your best: %d. Shortest route: %d.

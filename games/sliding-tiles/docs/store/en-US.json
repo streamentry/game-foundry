@@ -10,6 +10,7 @@
     "subtitle": "Classic 3×3 tile puzzle",
     "description": "Slide the numbered tiles on a 3×3 board into the empty space until they read 1 to 8 in order. The scrambled starts range from six to twenty-six moves from the solution.\n\nTap a tile next to the empty square to slide it. Undo and Restart are always available.\n\n180 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "slide,numbered,eight puzzle,15 puzzle,order,spatial,logic,game",
+    "release_notes": "Tiles already in their home square now carry a small carved line, and the board shows how many tiles are home. A finished board gets an IN ORDER stamp, tells you your move count and your best for that board, and notes when you found the shortest route. The move count now stays accurate on long boards.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/sliding-tiles/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
   },

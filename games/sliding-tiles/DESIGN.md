@@ -97,6 +97,7 @@ Godot's default face, with the weights the engine gives it.
 | intro | level load or restart | 16 ms stagger, 220 total | BACK out | scale 0.86 → 1, fade in, rise 10 px |
 | level swap | Next or Previous | 280 | CUBIC out | board slides 48 px and fades in |
 | celebrate | solved | ≤ 1100, 22 pieces | CUBIC out | soft `tile`, `accent`, `success` pieces that fade out |
+| stamp | solved | 220 | BACK out | IN ORDER stamp `scale` 1.25 → 1 (instant with Reduce motion) |
 
 **Signature moment:** the tile slide. Its duration is intentionally shorter than the shared 280 ms slide, so repeated play keeps up. Level swaps keep the shared 280 ms.
 
@@ -118,7 +119,7 @@ Turning **Reduce motion** on makes every call instant: the tile lands on its slo
 4. Every tile numeral is `tile_ink` on `tile` and passes 4.5:1; every label passes 4.5:1 on its surface.
 5. Layout holds at 414 × 896 with no clipped labels, and the tray fits without horizontal scroll.
 6. Undo and Restart reverse the slide visually and in state.
-7. Headless tests pass: `test_rules`, `test_progress`, `test_scene`, `test_motion`.
+7. Headless tests pass: every `tests/test_*.gd` (27 files as of run 20261206-1803).
 
 ## Sound and haptics
 
@@ -206,6 +207,10 @@ The checklist target (L7) is about 600 minutes. **The runway falls short by abou
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next tile to slide and pulses its area; the board does not change. A second press on the same board slides that tile through the normal move path, so Undo removes it. The tile is the first slide on a shortest route (IDA* with Manhattan distance and linear conflict). The puzzle has no wrong marks, so there is no mistake step. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 180)`. Pressing it copies the journey state aside and plays the daily board in that copy. Previous and Next are disabled. The journey is not written while the daily board is open, so its position and unlocked boards never move. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed on every change. A daily solve calls `Daily.record_solve`; the streak forgives one missed day.
+- **Tiles home** (`Rules.home_slots`, `Rules.tiles_home`): a numbered tile in its goal slot carries a 4 px engraved underline (a shape cue, `tile_ink` on non-movable tiles, `accent` on movable ones), its spoken name ends in "home", and the line under the board reads "Tiles home: N of 8". The count can fall on a shortest route, since a home tile sometimes has to leave and come back; it is orientation, not a score. `tests/test_tiles_home.gd`.
+- **Move count** (`main.gd` `moves`): counts slides on the board, independent of the 60-entry Undo history, so it stays right on long boards. Undo lowers it, Restart and a board change reset it. `tests/test_move_count.gd`.
+- **Personal best** (`scripts/best_moves.gd`, `user://best_moves.json`, on this device only): a solve adds "Solved in N moves. You found the shortest route." when N equals the verified minimum, otherwise "Solved in N moves. Your best: B. Shortest route: M." Nothing is recorded for a board resumed mid-solve after relaunch (the slide count of the earlier session is not kept). Journey keys are board indices; daily keys are `Daily.level_key`. A corrupt file reads as empty. `tests/test_best_moves.gd`.
+- **IN ORDER stamp:** on a solved board a stamp (`accent` plate, `accent_ink` 22 px text, 3 px `edge` border, tilted −6°) appears in a row under the tray. It enters at scale 1.25 → 1 over 220 ms BACK out; with Reduce motion it appears at rest. It ignores taps and hides on Undo, Restart and board change. Showing the row moves the status text and buttons down by about 40 px. `tests/test_solve_stamp.gd`.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 180)`, and a new milestone line is added to the solve message. A label under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board). Daily solves do not count toward badges. A solve is recorded when it happens; undoing the move afterwards does not take the badge, the unlocked board or the streak back.
 
 ## Content pipeline (L8)
