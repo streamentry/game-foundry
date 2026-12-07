@@ -74,8 +74,8 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 - **Star placed:** gold five-point star, gentle twinkle (off with reduce motion).
 - **Dot (marked no-star):** small `ink_muted` dot.
 - **Related / completed group:** when a region receives its single star, its cells glow briefly (sweep).
-- **Conflict:** placed star violates the rules: the cell shakes and the status text names the clash ("Check: no touching stars, or two in one row, column or region.").
-- **Solved:** status reads "N stars, one per row, column and region. Beautiful." in `success`; all cells sweep once; a short burst of soft tiles.
+- **Conflict:** placed star violates the rules: the cell shakes, the first clashing pair (row, then column, region, touch) each get a dashed `error` ring (10 dashes, 2 px, radius 0.42 of the cell; a shape, so it reads in grayscale), their accessibility names end in "clashing", and the status names the clash exactly ("Two stars share row 2.", "Two stars share region C.", "Two stars touch (row 3, column 2 and row 4, column 3)."). `Rules.first_clash()` is pure and tested.
+- **Solved:** status reads "N stars, one per row, column and region. Beautiful." in `success`; all cells sweep once; a short burst of soft tiles; and the board's **constellation** appears: gold lines join the stars in a fixed nearest-neighbour chain (`scripts/constellation.gd`, start at the lowest square), 2 px `accent` at 70 % over a 6 px 15 % glow, drawn one segment per 120 ms (instant with Reduce motion, and on reopening a solved board). Undo or Restart removes it.
 
 ## 7. Motion system
 
@@ -88,6 +88,8 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 | sweep | a region becomes complete, and on solve | 35 ms step, 260 ms each | sine out | scale 1.08 → 1, `self_modulate` to gold-white and back |
 | slide_swap | next / previous level, after state applied | 280 ms | cubic out | board x ±48 → 0, alpha |
 | celebrate | solved | ≤ 1100 ms, 22 pieces | cubic out | position, rotation, alpha, then freed |
+| constellation | the solving move | 120 ms per segment | ease out | line length, segment by segment (instant under reduce motion) |
+| coach fade | coach line text changes | 200 ms | linear | label alpha 0 → 1 (instant under reduce motion) |
 | twinkle (signature) | a star is placed | 1400 ms half-cycle, looping | sine in-out | star mark `scale` 1 → 1.07 → 1 |
 
 Game state updates first; every animation only follows. Twinkle is the one loop, kept small (7 %) and slow.
@@ -213,9 +215,18 @@ Estimates only; no solve time has been measured in play.
 
 The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, which is 600 minutes. **The runway meets it:** 604 minutes at these estimates. At 15 minutes a day, the 100 boards last about 40 days. Today's board draws from the same 100, so it adds no new content.
 
+## First board coach
+
+On journey board 1 a first-time player sees one gold line above the board (`scripts/coach.gd`, saved in `user://coach.json`): "Tap any square to place a star." → after a tapped star, "Tap a star again to make it a dot: a note that no star goes there." → after that star becomes a dot, "One star in every row, column and region. Stars never touch." Only real taps advance it (Hint reveals do not). Solving board 1 by any route ends it for good. It never shows on today's board, on other boards, or for a player whose save has already unlocked board 2.
+
+## Atlas
+
+The **Atlas** button (beside Copy challenge) opens a full-screen panel (`scripts/atlas_panel.gd`): ten chapters, each with "n of 10 mapped" and its ten rounds as 56 px buttons. Rounds reached are enabled; a solved round carries a small drawn gold star; the current round has a gold border; locked rounds are shown but disabled. Choosing a round loads it and saves, like Previous and Next. Disabled on today's board. Close returns focus to the Atlas button.
+
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first, otherwise the region with the fewest squares that can still hold its star is highlighted and named. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
+- **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/deduce.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first; otherwise, when the rules force a star from the player's correct stars and dots ("Row 4 has only one square left that can hold a star."), that reason is named and its row, column or region highlighted; otherwise the region with the fewest squares that can still hold its star is highlighted and named.
+- **Deduction trace (G3):** `scripts/deduce.gd` applies three sound rules (a row, column or region with one candidate left; a region confined to one row or column; a square that every remaining candidate of a unit touches). `tests/test_deduce.gd` checks every step on all 100 boards against the unique solution (no unsound step) and that these rules alone finish **28 of 100** boards (5×5 10, 6×6 10, 7×7 7, 8×8 1), asserted as a floor. The other 72 need deeper reasoning than these three rules; uniqueness is still checked by the exhaustive solver. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
 - **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.

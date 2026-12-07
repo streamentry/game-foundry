@@ -73,3 +73,29 @@ Polar Watch,Polar Watch
 Comet Lane,Comet Lane
 Midnight Shore,Midnight Shore
 Dawn Harbor,Dawn Harbor
+Tap any square to place a star.,Tap any square to place a star.
+Tap a star again to make it a dot: a note that no star goes there.,Tap a star again to make it a dot: a note that no star goes there.
+"One star in every row, column and region. Stars never touch.","One star in every row, column and region. Stars never touch."
+Two stars share row %d.,Two stars share row %d.
+Two stars share column %d.,Two stars share column %d.
+Two stars share region %s.,Two stars share region %s.
+"Two stars touch (row %d, column %d and row %d, column %d).","Two stars touch (row %d, column %d and row %d, column %d)."
+clashing,clashing
+THE ATLAS,THE ATLAS
+Close,Close
+Atlas,Atlas
+"Chapter %d · %s","Chapter %d · %s"
+%d of %d mapped,%d of %d mapped
+"Round %d, mapped","Round %d, mapped"
+"Round %d, locked","Round %d, locked"
+Round %d,Round %d
+Every round by chapter. Opens any round you have reached.,Every round by chapter. Opens any round you have reached.
+"A star goes in row %d, column %d.","A star goes in row %d, column %d."
+Column %d has only one square left that can hold a star.,Column %d has only one square left that can hold a star.
+Row %d has only one square left that can hold a star.,Row %d has only one square left that can hold a star.
+Region %s has only one square left that can hold a star.,Region %s has only one square left that can hold a star.
+"Every square left in column %d touches this one, so it cannot hold a star.","Every square left in column %d touches this one, so it cannot hold a star."
+"Every square left in region %s touches this one, so it cannot hold a star.","Every square left in region %s touches this one, so it cannot hold a star."
+"Every square left in row %d touches this one, so it cannot hold a star.","Every square left in row %d touches this one, so it cannot hold a star."
+"Region %s can only take its star in column %d, so no other square of column %d can.","Region %s can only take its star in column %d, so no other square of column %d can."
+"Region %s can only take its star in row %d, so no other square of row %d can.","Region %s can only take its star in row %d, so no other square of row %d can."

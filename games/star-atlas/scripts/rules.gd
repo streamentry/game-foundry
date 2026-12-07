@@ -102,6 +102,53 @@ static func complete(level: Dictionary, entries: Array) -> bool:
     var chosen: Array = stars(entries)
     return chosen.size() == side(level) and _valid_set(level, chosen)
 
+## First clashing pair of stars in ascending order (a before b, then by b). The kind
+## is "row", "column", "region" or "touch", checked in that priority. {} when none clash.
+static func first_clash(level: Dictionary, entries: Array) -> Dictionary:
+    var n: int = side(level)
+    var chosen: Array = stars(entries)
+    for i in range(chosen.size()):
+        for j in range(i + 1, chosen.size()):
+            var a: int = int(chosen[i])
+            var b: int = int(chosen[j])
+            var kind: String = _clash_kind(level, a, b, n)
+            if kind != "":
+                return {"kind": kind, "cells": [a, b]}
+    return {}
+
+
+static func _clash_kind(level: Dictionary, a: int, b: int, n: int) -> String:
+    if int(a / n) == int(b / n):
+        return "row"
+    if a % n == b % n:
+        return "column"
+    if int(level["regions"][a]) == int(level["regions"][b]):
+        return "region"
+    if touching(a, b, n):
+        return "touch"
+    return ""
+
+
+static func _clash_text(level: Dictionary, clash: Dictionary) -> String:
+    var n: int = side(level)
+    var cells: Array = clash.get("cells", [])
+    if cells.size() != 2:
+        return str(TranslationServer.translate("Check: no touching stars, or two in one row, column or region."))
+    var a: int = int(cells[0])
+    var b: int = int(cells[1])
+    match str(clash.get("kind", "")):
+        "row":
+            return str(TranslationServer.translate("Two stars share row %d.")) % (int(a / n) + 1)
+        "column":
+            return str(TranslationServer.translate("Two stars share column %d.")) % (a % n + 1)
+        "region":
+            return str(TranslationServer.translate("Two stars share region %s.")) % str(char(65 + int(level["regions"][a])))
+        "touch":
+            return str(TranslationServer.translate("Two stars touch (row %d, column %d and row %d, column %d).")) \
+                % [int(a / n) + 1, a % n + 1, int(b / n) + 1, b % n + 1]
+    return str(TranslationServer.translate("Check: no touching stars, or two in one row, column or region."))
+
+
 static func status(level: Dictionary, entries: Array) -> String:
     var n: int = side(level)
     var chosen: Array = stars(entries)
@@ -110,7 +157,7 @@ static func status(level: Dictionary, entries: Array) -> String:
     if chosen.size() > n:
         return str(TranslationServer.translate("There are too many stars. Only %d are needed.")) % n
     if not _valid_set(level, chosen):
-        return str(TranslationServer.translate("Check: no touching stars, or two in one row, column or region."))
+        return _clash_text(level, first_clash(level, entries))
     return str(TranslationServer.translate("%d of %d stars. Every lettered region needs exactly one.")) % [chosen.size(), n]
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:

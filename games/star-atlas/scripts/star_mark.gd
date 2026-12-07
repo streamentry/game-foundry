@@ -7,8 +7,12 @@ const GOLD := Color("#F5D27A")
 const DOT := Color("#B9C2E0")
 const TWINKLE_HALF_SECONDS: float = 1.4
 const TWINKLE_SCALE: Vector2 = Vector2(1.07, 1.07)
+const CLASH := Color("#FF9B8A")
+const CLASH_SEGMENTS: int = 10
+const CLASH_GAP: float = 0.4
 
 var kind: int = 0
+var clash: bool = false
 var _reduced: bool = false
 var _tween: Tween
 
@@ -39,6 +43,14 @@ func show_state(value: int, reduced: bool) -> void:
             .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
+## Marks this star as one half of a clashing pair; drawn as a dashed ring.
+func set_clash(on: bool) -> void:
+    if on == clash:
+        return
+    clash = on
+    queue_redraw()
+
+
 func _stop_twinkle() -> void:
     if _tween != null and _tween.is_valid():
         _tween.kill()
@@ -57,5 +69,15 @@ func _draw() -> void:
             var angle: float = -PI / 2.0 + i * PI / 5.0
             points.append(center + Vector2(cos(angle), sin(angle)) * radius)
         draw_colored_polygon(points, GOLD)
+        if clash:
+            _draw_dashed_ring(center, side * 0.42)
     elif kind == 2:
         draw_circle(center, side * 0.09, DOT)
+
+
+## Static dashed ring: ten arcs with a gap after each. No animation, so reduced motion needs no path.
+func _draw_dashed_ring(center: Vector2, radius: float) -> void:
+    var step: float = TAU / CLASH_SEGMENTS
+    for i in range(CLASH_SEGMENTS):
+        var start: float = i * step
+        draw_arc(center, radius, start, start + step * (1.0 - CLASH_GAP), 8, CLASH, 2.0, true)

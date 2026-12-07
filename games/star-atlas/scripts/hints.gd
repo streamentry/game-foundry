@@ -3,6 +3,8 @@ extends RefCounted
 ## Mistakes first (a star off the solution, or a dot on a solution star); else the
 ## region with the fewest squares that can still hold its star, then its star.
 
+const Deduce = preload("res://scripts/deduce.gd")
+
 const STAR := 1
 const DOT := 2
 
@@ -28,6 +30,17 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 			placed.append(int(index))
 	if placed.size() == solution.size():
 		return {"kind": "none", "cells": [], "area": [], "text": _t("Every star is in place.")}
+	# Every star on the board is correct here, so the rules can give a reasoned step.
+	var dotted_off := {}
+	for i in range(entries.size()):
+		if int(entries[i]) == DOT and not answer.has(i):
+			dotted_off[i] = true
+	var step: Dictionary = Deduce.next_step(level, placed, dotted_off)
+	if str(step.get("kind", "")) == Deduce.PLACE and answer.has(int(step["cells"][0])):
+		var cell := int(step["cells"][0])
+		return {"kind": "reveal", "cells": [cell], "value": STAR, "area": step["area"],
+			"text": str(step["text"]) + " " + _t("Tap Hint again to see it."),
+			"reveal_text": _t("A star goes in row %d, column %d.") % [cell / n + 1, cell % n + 1]}
 	var best_region := -1
 	var best_open := 1 << 30
 	var best_star := -1

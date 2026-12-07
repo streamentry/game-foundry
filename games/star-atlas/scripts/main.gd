@@ -13,6 +13,9 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Coach = preload("res://scripts/coach.gd")
+const Constellation = preload("res://scripts/constellation.gd")
+const AtlasPanel = preload("res://scripts/atlas_panel.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 # Night-sky tokens (see DESIGN.md section 2).
@@ -53,14 +56,24 @@ var motion := Motion.new()
 var board: Control
 var grid: GridContainer
 var outline: Control
+var constellation: Constellation
+## Key of the solved board whose constellation is shown ("" when none is shown).
+var constellation_key: String = ""
+## True from the move that solved the board until its constellation is drawn.
+var solve_just_now: bool = false
 var heading: Label
 var chapter_label: Label
 var badge_label: Label
+var coach_label: Label
+## First-board coach step (see coach.gd); Coach.DONE once finished.
+var coach_step: int = 0
 var daily_button: Button
 var daily_label: Label
 var status_label: Label
 var progress_label: Label
 var prev_button: Button
+var atlas_button: Button
+var atlas: AtlasPanel
 var next_button: Button
 var undo_button: Button
 var hint_button: Button
@@ -68,6 +81,9 @@ var reduce_toggle: CheckButton
 
 func _ready() -> void:
     state = Progress.load_saved()
+    coach_step = Coach.load_step()
+    if int(state["unlocked"]) > 1:
+        coach_step = Coach.DONE   # a returning player who already solved board 1 never sees the coach
     var linked: int = _query_level()
     if linked >= 0:
         Progress.set_level(state, linked)
@@ -217,6 +233,8 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _text("", 16, INK_MUTED)
     column.add_child(badge_label)
+    coach_label = _text("", 16, ACCENT)
+    column.add_child(coach_label)
     var centered := CenterContainer.new()
     column.add_child(centered)
     board = Control.new()
@@ -229,6 +247,9 @@ func _build_ui() -> void:
     outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     outline.draw.connect(_draw_regions.bind(outline))
     board.add_child(outline)
+    constellation = Constellation.new()
+    constellation.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    board.add_child(constellation)
     grid.resized.connect(outline.queue_redraw)
     progress_label = _text("", 16)
     column.add_child(progress_label)
@@ -244,6 +265,8 @@ func _build_ui() -> void:
     column.add_child(buttons)
     var nav := _row()
     prev_button = _button("Previous", _previous)
+    atlas_button = _button("Atlas", _open_atlas)
+    atlas_button.accessibility_description = tr("Every round by chapter. Opens any round you have reached.")
     next_button = _button("Next puzzle", _next, true)
     nav.add_child(prev_button)
     nav.add_child(next_button)
@@ -253,7 +276,10 @@ func _build_ui() -> void:
     column.add_child(daily_button)
     daily_label = _text("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge", _share))
+    var extras := _row()
+    extras.add_child(atlas_button)
+    extras.add_child(_button("Copy challenge", _share))
+    column.add_child(extras)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -265,6 +291,10 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
     column.add_child(_text("One star per row, column and region, without touching. No countdown, ads, or score penalty.", 16, INK_MUTED))
+    atlas = AtlasPanel.new()
+    add_child(atlas)
+    atlas.board_chosen.connect(_on_atlas_board_chosen)
+    atlas.closed.connect(_on_atlas_closed)
 
 
 func _style_cell(cell: Button, tint: Color) -> void:
@@ -278,6 +308,9 @@ func _load_level() -> void:
     level = Factory.make(int(state["level"]))
     history.clear()
     solve_note = ""
+    solve_just_now = false
+    constellation_key = ""
+    constellation.clear()
     var n: int = int(level["size"])
     gap = 6 if n <= 6 else 4
     cell_px = mini(CELL_SIZE, int((BOARD_MAX - (n - 1) * gap) / float(n)))
@@ -322,7 +355,17 @@ func _load_level() -> void:
 
 
 func _tap(index: int) -> void:
-    _set_entry(index, (int(state["entries"][index]) + 1) % 3)
+    var old: int = int(state["entries"][index])
+    var next: int = (old + 1) % 3
+    _set_entry(index, next)
+    # Only a real tap advances the coach; Hint reveals also go through _set_entry.
+    if Coach.visible_on(coach_step, _in_daily(), int(state["level"])) and int(state["entries"][index]) == next:
+        var solved: bool = Rules.complete(level, state["entries"])
+        var before: int = coach_step
+        coach_step = Coach.advance(coach_step, old, next, solved)
+        if coach_step != before:
+            Coach.save_step(coach_step)
+        _refresh_coach()
 
 
 func _set_entry(index: int, next: int) -> void:
@@ -337,6 +380,10 @@ func _set_entry(index: int, next: int) -> void:
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
+        solve_just_now = true
+        if not _in_daily() and int(state["level"]) == 0 and coach_step < Coach.DONE:
+            coach_step = Coach.DONE   # board 1 solved by any route (taps or hints) ends the coach
+            Coach.save_step(coach_step)
     var cell: Button = cells[index]
     motion.press(cell)
     motion.pop(cell)
@@ -476,6 +523,29 @@ func _previous() -> void:
     motion.slide_swap(board, -1)
 
 
+func _open_atlas() -> void:
+    if not _in_daily():
+        atlas.open(int(state["unlocked"]), int(state["level"]))
+
+
+## Locked boards are ignored and the panel stays open.
+func _on_atlas_board_chosen(index: int) -> void:
+    if _in_daily() or index < 0 or index >= int(state["unlocked"]):
+        return
+    atlas.visible = false
+    var old: int = int(state["level"])
+    if index != old:
+        Progress.set_level(state, index)
+        _save()
+        _load_level()
+        motion.slide_swap(board, 1 if index > old else -1)
+    atlas_button.grab_focus()
+
+
+func _on_atlas_closed() -> void:
+    atlas_button.grab_focus()
+
+
 func _in_daily() -> bool:
     return not journey_state.is_empty()
 
@@ -547,7 +617,9 @@ func _refresh() -> void:
         chapter_label.visible = true
     _refresh_badges()
     _refresh_daily()
+    _refresh_coach()
     var n: int = int(level["size"])
+    var clash_cells: Array = Rules.first_clash(level, state["entries"]).get("cells", [])
     for index in range(cells.size()):
         var cell: Button = cells[index]
         var region: int = int(level["regions"][index])
@@ -556,7 +628,10 @@ func _refresh() -> void:
         cell.accessibility_name = tr("Row %d, column %d, region %s, %s") % [
             int(index / n) + 1, index % n + 1, char(65 + region),
             tr("star") if value == 1 else (tr("dot") if value == 2 else tr("empty"))]
+        if clash_cells.has(index):
+            cell.accessibility_name += ", " + tr("clashing")
         (marks[index] as StarMark).show_state(value, motion.reduced_motion)
+        (marks[index] as StarMark).set_clash(clash_cells.has(index))
     outline.queue_redraw()
     var selected: int = Rules.stars(state["entries"]).size()
     progress_label.text = tr("%d of %d stars placed") % [selected, n]
@@ -572,6 +647,33 @@ func _refresh() -> void:
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    atlas_button.disabled = _in_daily()
+    _refresh_constellation()
+
+
+## Solved board: the constellation is drawn once per solve (animated only on the solving
+## move). Any other state clears it. A board whose cells are not laid out yet waits a frame.
+func _refresh_constellation() -> void:
+    if not Rules.complete(level, state["entries"]):
+        constellation.clear()
+        constellation_key = ""
+        solve_just_now = false
+        return
+    var key: String = _level_key() + str(state["entries"])
+    if key == constellation_key:
+        return
+    var n: int = int(level["size"])
+    var stars: Array = Constellation.chain(Rules.stars(state["entries"]), n)
+    var centres := PackedVector2Array()
+    for index in stars:
+        var cell: Control = cells[int(index)]
+        if cell.size.x <= 0.0 or cell.size.y <= 0.0:
+            call_deferred("_refresh_constellation")
+            return
+        centres.append(cell.get_rect().get_center())
+    constellation_key = key
+    constellation.show_chain(centres, motion.reduced_motion or not solve_just_now)
+    solve_just_now = false
 
 
 ## Badges earned and the next goal, joined on one line under the heading.
@@ -581,6 +683,20 @@ func _refresh_badges() -> void:
         if line != "":
             parts.append(line)
     badge_label.text = "  •  ".join(parts)
+
+
+## Coach line over the board: fades in (alpha only) when its text changes, instant under reduced motion.
+func _refresh_coach() -> void:
+    var shown: bool = Coach.visible_on(coach_step, _in_daily(), int(state["level"]))
+    var text: String = Coach.step_text(coach_step) if shown else ""
+    coach_label.visible = shown
+    if text == coach_label.text:
+        return
+    coach_label.text = text
+    coach_label.modulate.a = 1.0
+    if shown and not motion.reduced_motion:
+        coach_label.modulate.a = 0.0
+        coach_label.create_tween().tween_property(coach_label, "modulate:a", 1.0, 0.2)
 
 
 func _refresh_daily() -> void:
@@ -611,3 +727,27 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     status_label.text = tr("Challenge text copied where clipboard access is allowed.")
+
+
+## Screenshot states for tools/qa_shot.gd (store and QA captures); never called in play.
+func qa_mode(mode: String) -> void:
+    var stars: Array = Factory.reference_stars(int(state["level"]))
+    match mode:
+        "mid":
+            _set_entry(int(stars[0]), 1)
+            _set_entry(int(stars[1]), 1)
+        "clash":
+            _set_entry(int(stars[0]), 1)
+            var n: int = int(level["size"])
+            var first: int = int(stars[0])
+            var other: int = int(first / n) * n + (first % n + 2) % n
+            _set_entry(other, 1)
+        "solved":
+            for cell in stars:
+                _set_entry(int(cell), 1)
+        "hint":
+            _set_entry(int(stars[0]), 1)
+            _hint()
+        "atlas":
+            state["unlocked"] = maxi(int(state["unlocked"]), 14)
+            _open_atlas()
