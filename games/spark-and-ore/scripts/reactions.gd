@@ -45,7 +45,7 @@ const HOW:Array=[
 	"Wood + Water -> Sapling (2). It grows into Wood after 3 moves.",
 	"Steel + Charcoal -> Tool (16). Tools merge up: Machine (32), Engine (64), Airship (128), Wonder (256).",
 	"Identical base elements and every other pair bump instead of merging. A move that changes nothing costs nothing.",
-	"Text size (100, 125 or 150%) and Reduce motion are under the board controls.",
+	"Text size (100, 125 or 150%), Reduce motion and High contrast are under Display.",
 ]
 
 

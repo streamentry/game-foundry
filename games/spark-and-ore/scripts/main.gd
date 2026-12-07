@@ -6,38 +6,24 @@ const Reactions=preload("res://scripts/reactions.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Settings=preload("res://scripts/settings.gd")
 const ElementGlyph=preload("res://scripts/element_glyph.gd")
+const Palette=preload("res://scripts/palette.gd")
+const Hint=preload("res://scripts/hint.gd")
+const ForgeBook=preload("res://scripts/forge_book.gd")
+const ForgePanel=preload("res://scripts/forge_book_panel.gd")
+const EmberRing=preload("res://scripts/ember_ring.gd")
 
 const TITLE:String="Spark & Ore"
 const SETTINGS_PATH:String="user://spark-and-ore_settings.json"
 const CELL_PX:int=84
 const GLYPH_PX:int=26
 const POP_SECONDS:float=0.14
+const RING_VALUE:int=32
 const QA_AUTOPLAY_SEED:int=20261129
 const AUTOPLAY_GAP_SECONDS:float=0.3
 const AUTOPLAY_SWIPE_PX:float=140.0
 const AUTOPLAY_DONE_PATH:String="user://qa_autoplay_done.txt"
 const ARROW_TEXT:Array=["Up","Down","Left","Right"]
 const ARROW_NAME:Array=["Swipe up","Swipe down","Swipe left","Swipe right"]
-# Forge palette (DESIGN.md). Text pairs are checked at 4.5:1 or better.
-const BG:Color=Color("#2B2622")
-const TRAY:Color=Color("#2F2823")
-const CELL_EMPTY:Color=Color("#4E443B")
-const CELL_EDGE:Color=Color("#6A5C50")
-const BUTTON:Color=Color("#4B4039")
-const INK:Color=Color("#F4EBDD")
-const INK_DARK:Color=Color("#1E1712")
-const MUTED:Color=Color("#D9CBB8")
-const ACCENT:Color=Color("#F0A03C")
-const FOCUS:Color=Color("#FFE27A")
-const FILLS:Dictionary={
-	"wood":Color("#C8A26B"),"iron":Color("#AEB9C2"),"fire":Color("#E9703F"),
-	"water":Color("#6DB3DB"),"lightning":Color("#F4E07A"),"charcoal":Color("#14100E"),
-	"steam":Color("#E4EEF2"),"shock":Color("#B9A2E8"),"steel":Color("#7F8B97"),
-	"lodestone":Color("#6B4C8A"),"sapling":Color("#A8D27E"),"tool":Color("#E0B84C"),
-	"machine":Color("#C98A4A"),"engine":Color("#8A4E2E"),"airship":Color("#8FB0D6"),
-	"wonder":Color("#F2C4E6"),
-}
-const LIGHT_INK:Array=["charcoal","lodestone","engine"]
 # Fixed player-facing text. test_glyphs.gd checks every entry against the font.
 const TAGLINE:String="Reactions beat simple adding."
 const PENDING_TEXT:String="Lodestone pending: your next swipe pulls Iron and Steel."
@@ -49,24 +35,39 @@ const MSG_OVER:String="No move is left. Undo or start a new board."
 const MSG_UNDO:String="Undid the last move."
 const MSG_NEW:String="New board. Good luck."
 const MSG_SAVE_FAILED:String="Could not save on this device. Play continues, but progress may be lost."
+const MSG_RECOVERED:String="The saved board could not be read, so a fresh board is ready."
 const MSG_OVER_PANEL:String="No tile can move. Final score %d."
 const MSG_CONFIRM_TITLE:String="Start a new board?"
 const MSG_CONFIRM_TEXT:String="Your current board and score will be lost. Your best score is kept."
 const MSG_CONFIRM_OK:String="Start new board"
 const MSG_HOW:String="How to play"
 const MSG_NEW_BOARD:String="New board"
+const BTN_HINT:String="Hint"
+const BTN_FORGE:String="Forge book"
+const HINT_NAME:String="Hint: suggest a swipe"
+const FORGE_NAME:String="Forge book, show or hide"
+const HC_TEXT:String="High contrast"
+const BTN_DISPLAY:String="Display"
+const DISPLAY_NAME:String="Display settings, show or hide"
 const TEXTS:Array=[TITLE,TAGLINE,PENDING_TEXT,FOOTER_TEXT,MSG_START,MSG_SHORT,MSG_NO_MOVE,MSG_OVER,
-	MSG_UNDO,MSG_NEW,MSG_SAVE_FAILED,MSG_OVER_PANEL,MSG_CONFIRM_TITLE,MSG_CONFIRM_TEXT,MSG_CONFIRM_OK,
-	MSG_HOW,MSG_NEW_BOARD,"Score %d","Best %d","Moves %d","Undo","Restart","Reduce motion",
+	MSG_UNDO,MSG_NEW,MSG_SAVE_FAILED,MSG_RECOVERED,ForgePanel.FIRST,MSG_OVER_PANEL,MSG_CONFIRM_TITLE,MSG_CONFIRM_TEXT,
+	MSG_CONFIRM_OK,MSG_HOW,MSG_NEW_BOARD,BTN_HINT,BTN_FORGE,HINT_NAME,FORGE_NAME,HC_TEXT,BTN_DISPLAY,DISPLAY_NAME,
+	ForgePanel.HEADING,ForgePanel.NOT_YET,"Score %d","Best %d","Moves %d","Undo","Restart","Reduce motion",
 	"Pulling","Tier 1","Left: 1"]
 
 var game:Dictionary={}
 var best:int=0
+var found:Array=[]
 var history:Array=[]
 var last_log:String=MSG_START
 var message:String=""
 var prev_ids:Array=[]
 var reduce_motion:bool=false
+var high_contrast:bool=false
+var pal:Dictionary=Palette.colors(false)
+var hint_dir:int=-1
+var forge_visible:bool=false
+var display_visible:bool=false
 var text_scale:float=1.0
 var qa_mode:bool=false
 var autoplay_moves:int=0
@@ -84,27 +85,44 @@ var moves_label:Label
 var log_label:Label
 var pending_label:Label
 var undo_button:Button
+var hint_button:Button
+var forge_button:Button
 var scale_button:Button
 var settings_row:BoxContainer
 var how_panel:PanelContainer
+var forge_box:VBoxContainer
+var forge_panel:PanelContainer
+var display_panel:PanelContainer
 var over_panel:PanelContainer
 var over_label:Label
 var confirm:ConfirmationDialog
 var reduce_check:CheckButton
+var hc_check:CheckButton
 
 
 func _ready()->void:
 	var saved:Dictionary=Progress.load_saved()
-	game=saved["game"]
-	best=int(saved["best"])
 	var prefs:Dictionary=Settings.load_settings(SETTINGS_PATH)
 	reduce_motion=bool(prefs["reduced_motion"])
 	text_scale=float(prefs["text_scale"])
+	high_contrast=bool(prefs["high_contrast"])
+	pal=Palette.colors(high_contrast)
+	apply_loaded(saved)
 	_build_ui()
 	_refresh()
 	autoplay_moves=Settings.autoplay_request(OS.is_debug_build(),OS.get_environment("QA_AUTOPLAY"))
 	if autoplay_moves>0:
 		_start_autoplay.call_deferred(autoplay_moves)
+
+
+## Takes the loaded save. A save that could not be read keeps the fresh board and
+## shows a calm note on the first render.
+func apply_loaded(saved:Dictionary)->void:
+	game=saved["game"]
+	best=int(saved["best"])
+	found=ForgeBook.merged(saved.get("found",[]),game)
+	if bool(saved.get("recovered",false)):
+		message=MSG_RECOVERED
 
 
 ## Keyboard: arrows and WASD. Returns -1 for any other key.
@@ -194,19 +212,33 @@ func _try_move(dir:int)->void:
 		_say(MSG_OVER if bool(game["over"]) else MSG_NO_MOVE)
 		return
 	history.append(game)
+	var before:Array=game["cells"]
 	game=result["state"]
-	last_log=Reactions.summarize(result["log"])
+	var fresh:Array=ForgeBook.newly_found(found,game)
+	found=ForgeBook.merged(found,game)
+	last_log=ForgePanel.first_text(fresh)+Reactions.summarize(result["log"])
 	message=""
+	hint_dir=-1
 	_save()
 	_refresh()
+	_celebrate(before,fresh)
+
+
+## A ring over each tile that became a high tier or was forged for the first time.
+## Rings are decoration only and are skipped with Reduce motion.
+func _celebrate(before:Array,fresh:Array)->void:
+	if reduce_motion: return
+	for i in EmberRing.ring_indices(before,game["cells"],fresh,RING_VALUE):
+		EmberRing.new().play_on(cell_parts[i]["panel"],pal["accent"])
 
 
 func _undo()->void:
-	if history.is_empty():
-		return
+	if history.is_empty(): return
 	game=history.pop_back()
+	found=ForgeBook.merged(found,game)
 	last_log=MSG_UNDO
 	message=""
+	hint_dir=-1
 	prev_ids=[]
 	_save()
 	_refresh()
@@ -218,16 +250,36 @@ func _ask_restart()->void:
 
 func _new_game()->void:
 	game=Progress.fresh_game()
+	found=ForgeBook.merged(found,game)
 	history.clear()
 	last_log=MSG_NEW
 	message=""
+	hint_dir=-1
 	prev_ids=[]
 	_save()
 	_refresh()
 
 
+## Suggests the swipe to try next. Hints are free and unlimited, and are not saved.
+func _hint()->void:
+	var result:Dictionary=Hint.suggest(game)
+	hint_dir=int(result["dir"])
+	message=String(result["reason"])
+	_refresh()
+
+
 func _toggle_help()->void:
 	how_panel.visible=not how_panel.visible
+
+
+func _toggle_display()->void:
+	display_visible=not display_visible
+	display_panel.visible=display_visible
+
+
+func _toggle_forge()->void:
+	forge_visible=not forge_visible
+	_refresh()
 
 
 func _on_reduce_toggled(on:bool)->void:
@@ -247,18 +299,28 @@ func _apply_text_scale(value:float)->void:
 	_refresh()
 
 
+## Switches palette, saves, and rebuilds the screen with the new colours.
+func _apply_high_contrast(on:bool)->void:
+	high_contrast=on
+	pal=Palette.colors(on)
+	_save_settings()
+	_rebuild_ui()
+	_refresh()
+
+
 func _save()->void:
 	if qa_mode:
 		return
 	best=maxi(best,int(game["score"]))
-	if not Progress.save(game,best):
+	if not Progress.save(game,best,found):
 		message=MSG_SAVE_FAILED
 
 
 func _save_settings()->void:
 	if qa_mode:
 		return
-	if not Settings.save_settings({"reduced_motion":reduce_motion,"text_scale":text_scale},SETTINGS_PATH):
+	var saved:Dictionary={"reduced_motion":reduce_motion,"text_scale":text_scale,"high_contrast":high_contrast}
+	if not Settings.save_settings(saved,SETTINGS_PATH):
 		push_warning(TITLE+" could not save display settings.")
 
 
@@ -273,6 +335,7 @@ func qa_reset(seed_value:int)->void:
 	history.clear()
 	last_log=MSG_NEW
 	message=""
+	hint_dir=-1
 	prev_ids=[]
 	_refresh()
 
@@ -280,6 +343,11 @@ func qa_reset(seed_value:int)->void:
 ## Same path as the Text size control.
 func qa_set_text_scale(scale:float)->void:
 	_apply_text_scale(scale)
+
+
+## Same path as the High contrast control.
+func qa_set_high_contrast(on:bool)->void:
+	_apply_high_contrast(on)
 
 
 ## Makes n changing moves through the normal move path, cycling directions.
@@ -370,7 +438,7 @@ func _build_ui()->void:
 	ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(ui_root)
 	var backdrop:=ColorRect.new()
-	backdrop.color=BG
+	backdrop.color=pal["bg"]
 	backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -398,7 +466,7 @@ func _build_ui()->void:
 
 func _build_header(column:VBoxContainer)->void:
 	column.add_child(_label(TITLE,26))
-	column.add_child(_label(TAGLINE,16,ACCENT,true))
+	column.add_child(_label(TAGLINE,16,pal["accent"],true))
 	var stats:=HBoxContainer.new()
 	stats.add_theme_constant_override("separation",10)
 	score_label=_label("",16)
@@ -408,9 +476,9 @@ func _build_header(column:VBoxContainer)->void:
 	stats.add_child(best_label)
 	stats.add_child(moves_label)
 	column.add_child(stats)
-	log_label=_label("",16,MUTED,true)
+	log_label=_label("",16,pal["muted"],true)
 	column.add_child(log_label)
-	pending_label=_label(PENDING_TEXT,16,ACCENT,true)
+	pending_label=_label(PENDING_TEXT,16,pal["accent"],true)
 	column.add_child(pending_label)
 
 
@@ -418,7 +486,7 @@ func _build_board(column:VBoxContainer)->void:
 	var center:=CenterContainer.new()
 	column.add_child(center)
 	board_panel=PanelContainer.new()
-	board_panel.add_theme_stylebox_override("panel",_tray_style())
+	board_panel.add_theme_stylebox_override("panel",ForgePanel.tray(pal))
 	center.add_child(board_panel)
 	board=GridContainer.new()
 	var dim:int=int(game["size"])
@@ -470,47 +538,61 @@ func _build_arrows(column:VBoxContainer)->void:
 func _build_actions(column:VBoxContainer)->void:
 	var row:=_row()
 	undo_button=_button("Undo",_undo,false,"Undo last move")
+	hint_button=_button(BTN_HINT,_hint,false,HINT_NAME)
 	row.add_child(undo_button)
+	row.add_child(hint_button)
 	row.add_child(_button("Restart",_ask_restart,false,"Restart board, asks first"))
-	row.add_child(_button(MSG_HOW,_toggle_help,false,"How to play, show or hide"))
 	column.add_child(row)
+	row=_row()
+	forge_button=_button(BTN_FORGE,_toggle_forge,false,FORGE_NAME)
+	row.add_child(_button(MSG_HOW,_toggle_help,false,"How to play, show or hide"))
+	row.add_child(forge_button)
+	column.add_child(row)
+	if text_scale>1.0:  # three wide labels do not fit one row above 100% text
+		row=_row()
+		column.add_child(row)
+	row.add_child(_button(BTN_DISPLAY,_toggle_display,false,DISPLAY_NAME))
+	# Display settings sit one tap away, so the board and controls fit a phone screen.
+	display_panel=PanelContainer.new()
+	display_panel.add_theme_stylebox_override("panel",ForgePanel.tray(pal))
+	display_panel.visible=display_visible
+	var box:=VBoxContainer.new()
+	box.add_theme_constant_override("separation",8)
 	# Text size and Reduce motion sit side by side at 100%, stacked when text is larger.
 	settings_row=HBoxContainer.new() if text_scale<=1.0 else VBoxContainer.new()
 	settings_row.add_theme_constant_override("separation",8)
 	scale_button=_button(Settings.label_for(text_scale),_cycle_text_scale,false,
 		"Text size %d percent, activate to change" % roundi(text_scale*100.0))
-	reduce_check=CheckButton.new()
-	reduce_check.text="Reduce motion"
-	reduce_check.accessibility_name="Reduce motion"
-	reduce_check.custom_minimum_size=Vector2(0,48)
-	reduce_check.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	reduce_check.add_theme_font_size_override("font_size",fs(16))
-	reduce_check.add_theme_color_override("font_color",INK)
-	reduce_check.button_pressed=reduce_motion
-	reduce_check.toggled.connect(_on_reduce_toggled)
+	reduce_check=_check("Reduce motion",reduce_motion,_on_reduce_toggled)
 	settings_row.add_child(scale_button)
 	settings_row.add_child(reduce_check)
-	column.add_child(settings_row)
-	column.add_child(_label(FOOTER_TEXT,16,MUTED,true))
+	box.add_child(settings_row)
+	hc_check=_check(HC_TEXT,high_contrast,_apply_high_contrast)
+	box.add_child(hc_check)
+	display_panel.add_child(box)
+	column.add_child(display_panel)
 
 
 func _build_panels(column:VBoxContainer)->void:
 	how_panel=PanelContainer.new()
-	how_panel.add_theme_stylebox_override("panel",_tray_style())
+	how_panel.add_theme_stylebox_override("panel",ForgePanel.tray(pal))
 	how_panel.visible=false
 	var how:=VBoxContainer.new()
 	how.add_theme_constant_override("separation",8)
-	how.add_child(_label(MSG_HOW,22,ACCENT))
+	how.add_child(_label(MSG_HOW,22,pal["accent"]))
 	for line in Reactions.HOW:
-		how.add_child(_label(String(line),16,INK,true))
+		how.add_child(_label(String(line),16,pal["ink"],true))
+	how.add_child(_label(FOOTER_TEXT,16,pal["muted"],true))
 	how_panel.add_child(how)
 	column.add_child(how_panel)
+	forge_box=VBoxContainer.new()
+	column.add_child(forge_box)
 	over_panel=PanelContainer.new()
-	over_panel.add_theme_stylebox_override("panel",_tray_style())
+	over_panel.add_theme_stylebox_override("panel",ForgePanel.tray(pal))
 	over_panel.visible=false
 	var over:=VBoxContainer.new()
 	over.add_theme_constant_override("separation",8)
-	over_label=_label("",18,INK,true)
+	over_label=_label("",18,pal["ink"],true)
 	over.add_child(over_label)
 	over.add_child(_button(MSG_NEW_BOARD,_new_game,true,"Start a new board"))
 	over_panel.add_child(over)
@@ -535,6 +617,8 @@ func _rebuild_ui()->void:
 	cell_parts=[]
 	arrow_buttons=[]
 	prev_ids=[]
+	hint_dir=-1
+	forge_panel=null
 	_build_ui()
 
 
@@ -562,6 +646,20 @@ func _refresh()->void:
 	undo_button.disabled=history.is_empty()
 	over_panel.visible=bool(game["over"])
 	over_label.text=MSG_OVER_PANEL % int(game["score"])
+	for d in range(4):
+		ForgePanel.button_style(arrow_buttons[d],pal,pal["button"],pal["ink"],d==hint_dir)
+	_refresh_forge()
+
+
+## The Forge book is rebuilt on every refresh while it is open, so its count stays current.
+func _refresh_forge()->void:
+	if forge_panel!=null:
+		forge_box.remove_child(forge_panel)
+		forge_panel.queue_free()
+		forge_panel=null
+	if forge_visible:
+		forge_panel=ForgePanel.build(found,pal,Callable(self,"fs"))
+		forge_box.add_child(forge_panel)
 
 
 func _paint(i:int,cell:Dictionary,dim:int)->void:
@@ -572,15 +670,16 @@ func _paint(i:int,cell:Dictionary,dim:int)->void:
 	var info:VBoxContainer=parts["info"]
 	panel.accessibility_name=cell_label(i/dim+1,i%dim+1,cell)
 	if cell.is_empty():
-		panel.add_theme_stylebox_override("panel",_cell_style(CELL_EMPTY,CELL_EMPTY,0))
+		panel.add_theme_stylebox_override("panel",ForgePanel.shape(pal["cell_empty"],pal["cell_empty"],0,4,10))
 		glyph.visible=false
-		_set_lines(element_name,PackedStringArray(),INK)
-		_set_lines(info,PackedStringArray(),INK)
+		_set_lines(element_name,PackedStringArray(),pal["ink"])
+		_set_lines(info,PackedStringArray(),pal["ink"])
 		return
 	var id:String=cell["id"]
 	var pulling:bool=is_pending(cell)
-	var ink:Color=INK if LIGHT_INK.has(id) else INK_DARK
-	panel.add_theme_stylebox_override("panel",_cell_style(FILLS[id],ACCENT if pulling else CELL_EDGE,3 if pulling else 1))
+	var ink:Color=pal["ink"] if pal["light_ink"].has(id) else pal["ink_dark"]
+	panel.add_theme_stylebox_override("panel",ForgePanel.shape(pal["fills"][id],
+		pal["accent"] if pulling else pal["cell_edge"],3 if pulling else int(pal["edge_width"]),4,10))
 	glyph.visible=true
 	glyph.setup(id,ink,float(roundi(GLYPH_PX*text_scale)))
 	_set_lines(element_name,Reactions.name_lines(id,text_scale),ink)
@@ -658,11 +757,7 @@ static func is_pending(cell:Dictionary)->bool:
 
 
 func _pop(panel:Control)->void:
-	panel.pivot_offset=panel.custom_minimum_size/2.0
-	panel.scale=Vector2(0.9,0.9)
-	var tween:=panel.create_tween()
-	tween.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(panel,"scale",Vector2.ONE,POP_SECONDS)
+	EmberRing.pop(panel,POP_SECONDS)
 
 
 # ---------------------------------------------------------------- helpers
@@ -672,12 +767,12 @@ func fs(px:int)->int:
 	return roundi(float(px)*text_scale)
 
 
-func _label(text:String,px:int,color:Color=INK,wrap:bool=false)->Label:
+func _label(text:String,px:int,color:Variant=null,wrap:bool=false)->Label:
 	var item:=Label.new()
 	item.text=text
 	item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	item.add_theme_font_size_override("font_size",fs(px))
-	item.add_theme_color_override("font_color",color)
+	item.add_theme_color_override("font_color",pal["ink"] if color==null else color)
 	return item
 
 
@@ -688,35 +783,13 @@ func _button(title:String,cb:Callable,primary:bool=false,access:String="")->Butt
 	button.custom_minimum_size=Vector2(0,54)
 	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size",fs(16))
-	_style_button(button,ACCENT if primary else BUTTON,INK_DARK if primary else INK)
+	ForgePanel.button_style(button,pal,pal["accent"] if primary else pal["button"],pal["ink_dark"] if primary else pal["ink"],false)
 	button.pressed.connect(cb)
 	return button
 
 
-func _style_button(button:Button,bg:Color,ink:Color)->void:
-	var shape:=StyleBoxFlat.new()
-	shape.bg_color=bg
-	shape.border_color=CELL_EDGE
-	shape.set_border_width_all(1)
-	shape.set_corner_radius_all(12)
-	shape.set_content_margin_all(6)
-	var hover:=shape.duplicate() as StyleBoxFlat
-	hover.bg_color=bg.lightened(0.08)
-	var pressed:=shape.duplicate() as StyleBoxFlat
-	pressed.bg_color=bg.darkened(0.12)
-	button.add_theme_stylebox_override("normal",shape)
-	button.add_theme_stylebox_override("hover",hover)
-	button.add_theme_stylebox_override("pressed",pressed)
-	button.add_theme_stylebox_override("disabled",shape)
-	var focus:=StyleBoxFlat.new()
-	focus.bg_color=Color.TRANSPARENT
-	focus.border_color=FOCUS
-	focus.set_border_width_all(3)
-	focus.set_corner_radius_all(12)
-	button.add_theme_stylebox_override("focus",focus)
-	for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
-		button.add_theme_color_override(mode,ink)
-	button.add_theme_color_override("font_disabled_color",MUTED)
+func _check(text:String,on:bool,cb:Callable)->CheckButton:
+	return ForgePanel.check(text,on,cb,pal,fs(16))
 
 
 func _row()->HBoxContainer:
@@ -725,22 +798,3 @@ func _row()->HBoxContainer:
 	return row
 
 
-func _cell_style(fill:Color,edge:Color,width:int)->StyleBoxFlat:
-	var shape:=StyleBoxFlat.new()
-	shape.bg_color=fill
-	shape.border_color=edge
-	shape.set_border_width_all(width)
-	shape.set_corner_radius_all(10)
-	shape.set_content_margin_all(4)
-	return shape
-
-
-func _tray_style()->StyleBoxFlat:
-	var shape:=StyleBoxFlat.new()
-	shape.bg_color=TRAY
-	shape.set_corner_radius_all(16)
-	shape.set_content_margin_all(8)
-	shape.shadow_color=Color(0,0,0,0.3)
-	shape.shadow_size=8
-	shape.shadow_offset=Vector2(0,4)
-	return shape

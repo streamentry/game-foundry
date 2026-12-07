@@ -1,6 +1,6 @@
 # Game QA Master Checklist: Spark & Ore
 
-Copied from `docs/game-qa-master-checklist.md` (every section and ID) with the status of `games/spark-and-ore`, dated 2026-11-29. Criteria and tiers are in the master file; this table keeps only ID, tier, status and evidence.
+Copied from `docs/game-qa-master-checklist.md` (every section and ID) with the status of `games/spark-and-ore`, dated 2026-11-29, updated 2026-12-07 (run 20261207-1203). Criteria and tiers are in the master file; this table keeps only ID, tier, status and evidence.
 
 Status key: **Pass** = evidence listed. **Fail** = the criterion is not met. **Unknown** = needs people, a device, a store or a measurement; the pending item is named. **N/A** = the criterion does not apply, with the reason. Nothing here is a Pass without a pointer.
 
@@ -39,7 +39,7 @@ Status key: **Pass** = evidence listed. **Fail** = the criterion is not met. **U
 | G5 | SHIP | N/A — endless; no answer is graded | no answer check exists |
 | G6 | HIT | Fail | one rule set and no content schedule yet (DESIGN.md) |
 | G7 | HIT | Unknown — pending: not measured | session length needs playtest; progress saves after every move (tests/test_scene.gd) |
-| G8 | HIT | Fail | no hint feature in this build |
+| G8 | HIT | Pass | Hint button (scripts/hint.gd): fair, uses Rules.resolve only; tests/test_hint.gd 406 checks; hint policy median 50 vs random 39 moves (seeds 1000-1199); run 20261207-1203 |
 
 ## 4. Levels and content
 
@@ -75,7 +75,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 | F2 | SHIP | Pass | no input gate: a 0.14 s pop never blocks a move (scripts/main.gd _try_move); tests/test_scene.gd moves and undoes while a pop is running |
 | F3 | SHIP | Pass | tests/test_scene.gd "reduce motion: no cell pops"; setting saved to user://spark-and-ore_settings.json |
 | F4 | SHIP | Pass | tests/test_scene.gd "every pop tween ends at exactly scale 1" |
-| F5 | HIT | Fail | one feedback size (cell pop, log line); no tiered reward or sound |
+| F5 | HIT | Pass | three tiers: pop on change; ember frame for value 32+ or first forge; "First forged" text (scripts/ember_ring.gd, tests/test_scene.gd). No sound yet |
 | F6 | HIT | Pass | pop uses EASE_OUT with TRANS_BACK (scripts/main.gd _pop) |
 
 ## 7. Art and visual identity
@@ -97,9 +97,9 @@ Endless mode: no level list (L1). Level rows are N/A.
 | U2 | SHIP | Pass | tests/test_scene.gd "all labels and buttons are at least 16 px" and the 125% check; tests/test_cell_fit.gd 507 checks (every tile line >= 16 px at 100/125/150%); qa_capture MIN_FONT 16 with issues=0 |
 | U3 | SHIP | Pass | buttons 54 px, toggles 48 px, arrows checked >= 48 px in tests/test_scene.gd; qa_capture MIN_TARGET 48 with issues=0. Tile text: no line breaks inside a word (hand-chosen splits, tests/test_cell_fit.gd) |
 | U4 | SHIP | Pass | contrast table in DESIGN.md (WCAG formula, lowest light-element pair 5.09:1); no separate script in the repo |
-| U5 | SHIP | Pass | docs/screenshots: 20 shots, QA_LAYOUT_DONE shots=20 issues=0; 150% scrolls (QA_INFO only) |
+| U5 | SHIP | Pass | qa_capture 20 shots, QA_LAYOUT_DONE shots=20 issues=0 (run 20261207-1203, after the Display panel change); 150% scrolls (QA_INFO only) |
 | U6 | SHIP | Pass | How to play and Restart confirm; tests/test_scene.gd help toggle |
-| U7 | HIT | Pass | text size and reduce motion are on the main screen (scale_button, reduce_check in scripts/main.gd) |
+| U7 | HIT | Pass | Display button on the game screen opens Text size, Reduce motion and High contrast in one tap; no sound or haptics exist yet |
 | U8 | HIT | Unknown — pending: copy review by a person | copy is short and plain; not reviewed by a person |
 
 ## 9. Accessibility (adults 40+)
@@ -109,7 +109,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 | X1 | SHIP | Pass | every element has its own shape and name; pending Lodestone says "Pulling" and has a gold edge; grayscale check of w414_port_t100.png |
 | X2 | SHIP | Pass | arrow buttons and keys make every move; swipe is optional (tests/test_scene.gd) |
 | X3 | SHIP | Unknown — pending: VoiceOver and TalkBack pass | names are set on every button and cell and tested (tests/test_scene.gd); not run with a screen reader |
-| X4 | HIT | Fail | text size 100/125/150% and reduce motion exist; no high-contrast option (7:1) |
+| X4 | HIT | Pass | text size, reduce motion and High contrast (7:1, tests/test_palette.gd lowest 7.60:1) persist in user://spark-and-ore_settings.json (tests/test_settings.gd) |
 | X5 | HIT | Unknown — pending: needs adults 40+ | no sessions recorded |
 
 ## 10. Audio and haptics
@@ -124,10 +124,10 @@ Endless mode: no level list (L1). Level rows are N/A.
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| P1 | SHIP | Fail | saves after every move and validated load resets bad data (tests/test_progress.gd), but a corrupt save resets silently with no message (scripts/progress.gd) |
-| P2 | HIT | Fail | score, best and moves only; no journey view |
+| P1 | SHIP | Pass | saves after every move; an unreadable save starts fresh with a calm note (scripts/progress.gd recovered flag, tests/test_progress.gd, tests/test_scene.gd) |
+| P2 | HIT | Pass | Forge book: lifetime list of 16 elements with recipes and "n of 16 forged" (scripts/forge_book.gd, forge_book_panel.gd, tests/test_forge_book.gd) |
 | P3 | HIT | Fail | no daily set |
-| P4 | HIT | Fail | no milestones |
+| P4 | HIT | Pass | Forge book count and "First forged" moments; no streaks or pressure |
 | P5 | SHIP | Pass | no timers, streaks, ads, purchases or guilt copy (scripts/main.gd texts) |
 
 ## 12. Monetization (when added)

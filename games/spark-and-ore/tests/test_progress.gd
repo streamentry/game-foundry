@@ -2,6 +2,7 @@ extends SceneTree
 ## Save round trip, atomic write, and rejection of tampered or corrupt data.
 const Rules=preload("res://scripts/rules.gd")
 const Progress=preload("res://scripts/progress.gd")
+const ForgeBook=preload("res://scripts/forge_book.gd")
 
 var checks:int=0
 var failures:int=0
@@ -81,6 +82,32 @@ func _initialize()->void:
 
 	_write_text(JSON.stringify({"version":1,"best":5,"game":{"size":4}}))
 	expect(int(Progress.load_saved()["best"])==0,"file with partial game falls back to fresh")
+
+	var found_in:Array=["steel","wood"]
+	Progress.save(game,42,found_in)
+	var with_found:Dictionary=Progress.load_saved()
+	expect(var_to_str(with_found["found"])==var_to_str(ForgeBook.merged(found_in,game)),"found round trips through save and load")
+
+	_write_text(JSON.stringify({"version":1,"best":7,"game":game}))
+	var old_save:Dictionary=Progress.load_saved()
+	expect(var_to_str(old_save["found"])==var_to_str(ForgeBook.on_board(game)),"old save without found derives it from the board")
+	expect(int(old_save["best"])==7,"old save without found keeps its best")
+
+	_write_text(JSON.stringify({"version":1,"best":7,"game":game,"found":["wood","dragon",5,"wood","iron",null,"iron",true]}))
+	var junk:Dictionary=Progress.load_saved()
+	expect(var_to_str(junk["found"])==var_to_str(ForgeBook.merged(["wood","iron"],game)),"junk found entries are dropped and duplicates removed")
+
+	_wipe()
+	expect(not bool(Progress.load_saved()["recovered"]),"missing file gives recovered false")
+
+	_write_text("{not json")
+	expect(bool(Progress.load_saved()["recovered"]),"corrupt JSON gives recovered true")
+
+	Progress.save(game,42)
+	expect(not bool(Progress.load_saved()["recovered"]),"valid save gives recovered false")
+
+	_write_text(JSON.stringify({"version":1,"best":5,"game":{"size":4}}))
+	expect(bool(Progress.load_saved()["recovered"]),"valid JSON with an invalid payload gives recovered true")
 
 	_wipe()
 	print("Progress: %d checks, %d failures" % [checks, failures])

@@ -22,11 +22,16 @@ func _initialize()->void:
 func _run()->void:
 	if FileAccess.file_exists(TEST_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
-	var defaults:Dictionary={"reduced_motion":false,"text_scale":1.0}
+	var defaults:Dictionary={"reduced_motion":false,"text_scale":1.0,"high_contrast":false}
 	expect(Settings.parse(null)==defaults,"missing data gives the defaults")
 	expect(Settings.parse([1,2])==defaults,"a non-dictionary gives the defaults")
-	expect(Settings.parse({"reduced_motion":true})=={"reduced_motion":true,"text_scale":1.0},
+	expect(Settings.parse({"reduced_motion":true})=={"reduced_motion":true,"text_scale":1.0,"high_contrast":false},
 		"an old settings file without text size loads at 100%")
+	expect(Settings.parse({"reduced_motion":true,"text_scale":1.5})["high_contrast"]==false,
+		"an old settings file without high contrast loads with it off")
+	expect(Settings.parse({"high_contrast":"yes"})["high_contrast"]==false,"high contrast must be a true boolean")
+	expect(Settings.parse({"high_contrast":1})["high_contrast"]==false,"a number is not a high contrast flag")
+	expect(Settings.parse({"high_contrast":true})["high_contrast"]==true,"high contrast true is kept")
 	expect(float(Settings.parse({"text_scale":2.0})["text_scale"])==1.0,"a text size outside 100/125/150 falls back to 100%")
 	expect(float(Settings.parse({"text_scale":"big"})["text_scale"])==1.0,"a text size that is not a number falls back to 100%")
 	expect(float(Settings.parse({"text_scale":1.25})["text_scale"])==1.25,"125% is kept")
@@ -37,7 +42,11 @@ func _run()->void:
 	expect(Settings.label_for(1.25)=="Text size 125%","button label shows the percentage")
 
 	expect(Settings.save_settings({"reduced_motion":true,"text_scale":1.5},TEST_PATH),"settings save")
-	expect(Settings.load_settings(TEST_PATH)=={"reduced_motion":true,"text_scale":1.5},"settings round trip")
+	expect(Settings.load_settings(TEST_PATH)=={"reduced_motion":true,"text_scale":1.5,"high_contrast":false},"settings round trip")
+	expect(Settings.save_settings({"reduced_motion":false,"text_scale":1.0,"high_contrast":true},TEST_PATH),"settings save with high contrast")
+	expect(Settings.load_settings(TEST_PATH)["high_contrast"]==true,"high contrast round trip")
+	expect(Settings.save_settings({"reduced_motion":false,"text_scale":1.0,"high_contrast":"yes"},TEST_PATH),"settings save with a non-bool flag")
+	expect(Settings.load_settings(TEST_PATH)["high_contrast"]==false,"a non-bool high contrast saves as off")
 	var file:=FileAccess.open(TEST_PATH,FileAccess.WRITE)
 	file.store_string("{not json")
 	file.close()
