@@ -5,7 +5,7 @@ extends SceneTree
 const Main=preload("res://scripts/main.gd")
 const Reactions=preload("res://scripts/reactions.gd")
 
-const TEXT_MARGIN:float=8.0   # PanelContainer content margin 4 px on each side (main.gd _cell_style)
+const TEXT_MARGIN:float=8.0   # PanelContainer content margin 4 px on each side (ForgePanel.shape margin 4 in main.gd _paint)
 
 var checks:int=0
 var failures:int=0

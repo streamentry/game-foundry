@@ -6,6 +6,9 @@ const Reactions=preload("res://scripts/reactions.gd")
 const Progress=preload("res://scripts/progress.gd")
 const Main=preload("res://scripts/main.gd")
 const Settings=preload("res://scripts/settings.gd")
+const Palette=preload("res://scripts/palette.gd")
+const ForgeBook=preload("res://scripts/forge_book.gd")
+const EmberRing=preload("res://scripts/ember_ring.gd")
 
 var checks:int=0
 var failures:int=0
@@ -51,6 +54,25 @@ func _all_nodes(node:Node)->Array:
 	for child in node.get_children(true):
 		out.append_array(_all_nodes(child))
 	return out
+
+
+## Number of ember rings currently on the board.
+func _ring_count(app)->int:
+	var n:int=0
+	for parts in app.cell_parts:
+		for child in (parts["panel"] as Control).get_children():
+			if child.get_script()==EmberRing:
+				n+=1
+	return n
+
+
+## Labels and buttons drawn below 16 px.
+func _small_count(app)->int:
+	var n:int=0
+	for node in _all_nodes(app):
+		if (node is Label or node is Button) and (node as Control).get_theme_font_size("font_size")<16:
+			n+=1
+	return n
 
 
 func _run()->void:
@@ -190,6 +212,83 @@ func _run()->void:
 	app._cycle_text_scale()
 	app._cycle_text_scale()
 	expect(is_equal_approx(app.text_scale,1.0),"text size cycles back to 100%")
+
+	# Hint: a free suggestion outlines its arrow until the next move, and the outline survives a refresh.
+	app.qa_reset(20261130)
+	app.hint_button.pressed.emit()
+	var hint_ok:bool=app.hint_dir>=0 and app.message.begins_with("Hint: ")
+	expect(hint_ok,"hint button names a changing swipe with a message that starts Hint: ")
+	if hint_ok:
+		var hinted:StyleBoxFlat=app.arrow_buttons[app.hint_dir].get_theme_stylebox("normal")
+		expect(hinted.border_color==app.pal["focus"],"the hinted arrow's normal border is the focus colour")
+		app._refresh()
+		hinted=app.arrow_buttons[app.hint_dir].get_theme_stylebox("normal")
+		expect(hinted.border_color==app.pal["focus"],"the hint outline survives a refresh")
+		app.arrow_buttons[app.hint_dir].pressed.emit()
+		expect(app.hint_dir==-1,"a changing move clears the hint outline")
+
+	# High contrast: same path as the control; backdrop, tile fill and labels follow the palette.
+	app.qa_set_high_contrast(true)
+	var hc:Dictionary=Palette.colors(true)
+	var backdrop:ColorRect=app.ui_root.get_child(0)
+	expect(backdrop.color==hc["bg"],"high contrast: the backdrop uses the high-contrast background")
+	expect(app.hc_check.button_pressed,"high contrast check shows on")
+	var tile_checked:bool=false
+	for i in range(16):
+		var cell:Dictionary=app.game["cells"][i]
+		if not cell.is_empty() and not tile_checked:
+			var box:StyleBoxFlat=app.cell_parts[i]["panel"].get_theme_stylebox("panel")
+			expect(box.bg_color==hc["fills"][cell["id"]],"high contrast: an occupied cell uses its high-contrast fill")
+			tile_checked=true
+	expect(tile_checked,"the seeded board has an occupied cell to check")
+	expect(_small_count(app)==0,"high contrast: all labels and buttons are at least 16 px")
+	app.qa_set_high_contrast(false)
+	backdrop=app.ui_root.get_child(0)
+	expect(backdrop.color==Palette.colors(false)["bg"] and not app.hc_check.button_pressed,
+		"turning high contrast off restores the standard background")
+
+	# Forge book: toggles on and off, shows the current count and one row per element.
+	app.forge_button.pressed.emit()
+	expect(app.forge_panel!=null,"forge book opens from its button")
+	if app.forge_panel!=null:
+		var count:Label=app.forge_panel.get_meta("count")
+		expect(count.text==ForgeBook.count_text(app.found),"forge book count line matches the found ids")
+		var rows:VBoxContainer=app.forge_panel.get_meta("rows")
+		expect(rows.get_child_count()==16,"forge book has one row per element (16)")
+	expect(_small_count(app)==0,"forge book text is at least 16 px")
+	app.forge_button.pressed.emit()
+	expect(app.forge_panel==null,"forge book hides on a second press")
+
+	# First forge: banner text, a ring that fades out, and no ring with Reduce motion.
+	var first:Dictionary=Rules.blank_state(7)
+	first["cells"][0]={"id":"fire","age":0}
+	first["cells"][1]={"id":"wood","age":0}
+	app.game=first
+	app.found=ForgeBook.clean(["fire","wood"])
+	app.reduce_motion=false
+	app._try_move(Rules.LEFT)
+	expect(app.last_log.begins_with("First forged: Charcoal."),"a first forge names the element in the log")
+	expect(app.found.has("charcoal"),"charcoal joins the forge book")
+	expect(_ring_count(app)>=1,"a first forge shows an ember ring")
+	await create_timer(0.6).timeout
+	expect(_ring_count(app)==0,"ember rings fade out and free themselves")
+	app.reduce_motion=true
+	var again:Dictionary=Rules.blank_state(7)
+	again["cells"][0]={"id":"fire","age":0}
+	again["cells"][1]={"id":"wood","age":0}
+	app.game=again
+	app.found=ForgeBook.clean(["fire","wood"])
+	app._try_move(Rules.LEFT)
+	expect(_ring_count(app)==0,"reduce motion: no ember ring")
+	expect(app.last_log.begins_with("First forged: Charcoal."),"reduce motion still shows the first forge text")
+	app.reduce_motion=false
+	await create_timer(0.6).timeout
+
+	# Recovery: a save that could not be read shows the calm note on the next render.
+	app.apply_loaded({"game":Rules.new_game(3),"best":0,"found":[],"recovered":true})
+	app._refresh()
+	expect(app.log_label.text==Main.MSG_RECOVERED,"a save that could not be read shows a calm recovery note")
+	expect(_small_count(app)==0,"all labels and buttons are at least 16 px at the end of the run")
 
 	app.queue_free()
 	await process_frame

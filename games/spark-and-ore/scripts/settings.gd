@@ -1,7 +1,8 @@
 extends RefCounted
 ## Display settings in user://spark-and-ore_settings.json. Loading validates
 ## every field; a missing or odd value falls back to its default (reduce motion
-## off, text 100%). Old files without "text_scale" therefore load as 100%.
+## off, text 100%, high contrast off). Old files without "text_scale" or
+## "high_contrast" therefore load with those defaults.
 
 const PATH:String="user://spark-and-ore_settings.json"
 const SCALES:Array=[1.0,1.25,1.5]
@@ -9,7 +10,7 @@ const AUTOPLAY_MAX:int=200
 
 
 static func defaults()->Dictionary:
-	return {"reduced_motion":false,"text_scale":1.0}
+	return {"reduced_motion":false,"text_scale":1.0,"high_contrast":false}
 
 
 ## One of SCALES, or 1.0 for anything else.
@@ -46,6 +47,8 @@ static func parse(data:Variant)->Dictionary:
 	var reduced:Variant=d.get("reduced_motion",false)
 	out["reduced_motion"]=typeof(reduced)==TYPE_BOOL and bool(reduced)
 	out["text_scale"]=valid_scale(d.get("text_scale",1.0))
+	var contrast:Variant=d.get("high_contrast",false)
+	out["high_contrast"]=typeof(contrast)==TYPE_BOOL and bool(contrast)
 	return out
 
 
@@ -66,7 +69,8 @@ static func save_settings(settings:Dictionary,path:String=PATH)->bool:
 	if file==null:
 		return false
 	file.store_string(JSON.stringify({"reduced_motion":typeof(settings["reduced_motion"])==TYPE_BOOL and bool(settings["reduced_motion"]),
-		"text_scale":valid_scale(settings["text_scale"])}))
+		"text_scale":valid_scale(settings["text_scale"]),
+		"high_contrast":typeof(settings.get("high_contrast",false))==TYPE_BOOL and bool(settings.get("high_contrast",false))}))
 	file.close()
 	return true
 
