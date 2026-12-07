@@ -11,7 +11,8 @@
     "description": "Place stars on the grid so that every row, every column and every labelled region holds exactly one star, and no two stars touch, even diagonally.\n\nTap a square to cycle star, dot and blank; dots are notes for squares you have ruled out.\n\n100 original boards, from 5×5 up to 8×8, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "stars,regions,rows,columns,logic,grid,constellation,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/star-atlas/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "New players are shown how to begin with three short tips on the first board. When two stars clash, both are ringed and the message says exactly why: the same row, column or region, or touching. A Hint now names a real reason when the rules force a star. Each solved board draws its own constellation, joining its stars in gold. The new Atlas lists every round by chapter, so you can open any round you have reached in one tap."
   },
   "google_play": {
     "title": "Star Atlas",
@@ -24,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.staratlas",
     "package_id": "com.streamentry.staratlas",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

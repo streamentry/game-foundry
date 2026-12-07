@@ -3,6 +3,7 @@ const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
+const Coach = preload("res://scripts/coach.gd")
 var count: int = 0
 var errors: int = 0
 
@@ -17,6 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     DailyBoard.clear_all()
+    Coach.clear()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     var packed: PackedScene = load("res://scenes/main.tscn")
@@ -53,6 +55,7 @@ func _run() -> void:
     expect(app.state["level"] == 0, "previous navigation works")
     app.queue_free()
     await process_frame
+    Coach.clear()
     if FileAccess.file_exists(Progress.FILE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
     print("SCENE: %d checks, %d failures" % [count, errors])
