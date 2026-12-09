@@ -9,6 +9,9 @@ const Progress = preload("res://scripts/progress.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Gesture = preload("res://scripts/gesture.gd")
 const BoardView = preload("res://scripts/board_view.gd")
+const Events = preload("res://scripts/events.gd")
+const Hint = preload("res://scripts/hint.gd")
+const Records = preload("res://scripts/records.gd")
 
 const TITLE: String = "Stomplands"
 const GUTTER: float = 16.0
@@ -19,12 +22,12 @@ const KEY_MOVES: Dictionary = {
 }
 const ARROW_LABELS: Dictionary = {"up": "Up", "down": "Down", "left": "Left", "right": "Right"}
 const ARROW_NAMES: Dictionary = {"up": "Move up", "down": "Move down", "left": "Move left", "right": "Move right"}
-const HOW_TO: String = "Swipe the city, press an arrow button, or use the arrow keys (or W, A, S, D). Every move slides all buildings and rubble toward that side.\n\nTwo Skyscrapers that meet hatch your Giant. It starts at power 3 and stands still on the move it appears. After that it steps one cell on every move, crushing buildings it walks onto.\n\nEach Skyscraper your Giant crushes adds 1 power. Buildings it crushes turn into Rubble behind it. A Giant cannot walk onto Rubble.\n\nIf your Giant walks into a Wild Giant, the higher power wins. The winner loses half the loser's power. A tie costs each Giant 1 power.\n\nRubble that meets Rubble vanishes for 10 points. A Wild Giant arrives every 25 moves after your first hatch.\n\nNo timer, no account, no ads. Undo is unlimited. Restart asks first."
+const HOW_TO: String = "Swipe the city, press an arrow button, or use the arrow keys (or W, A, S, D). Every move slides all buildings and rubble toward that side.\n\nTwo Skyscrapers that meet hatch your Giant. It starts at power 3 and stands still on the move it appears. After that it steps one cell on every move, crushing buildings it walks onto.\n\nEach Skyscraper your Giant crushes adds 1 power. Buildings it crushes turn into Rubble behind it. A Giant cannot walk onto Rubble.\n\nIf your Giant walks into a Wild Giant, the higher power wins. The winner loses half the loser's power. A tie costs each Giant 1 power.\n\nRubble that meets Rubble vanishes for 10 points. A Wild Giant arrives every 25 moves after your first hatch.\n\nNo timer, no account, no ads. Undo is unlimited. Restart asks first.\n\nSuggest looks one move ahead and names a good side to swipe. It is free and unlimited."
 const AUTOPLAY_ENV: String = "QA_AUTOPLAY"
 const AUTOPLAY_SEED: int = 20261129
 const AUTOPLAY_GAP_SECONDS: float = 0.3
 const SWIPE_STEPS: int = 5
-const BOARD_GAP: float = 12.0
+const BOARD_GAP: float = 8.0
 
 var state: Dictionary = {}
 var best: int = 0
@@ -50,6 +53,12 @@ var over_panel: PanelContainer
 var over_label: Label
 var confirm: ConfirmationDialog
 var arrows: Array = []
+var arrow_by_dir: Dictionary = {}
+var records: Dictionary = {}
+var moment_label: Label
+var records_label: Label
+var help_records_label: Label
+var suggest_button: Button
 
 
 func _ready() -> void:
@@ -59,6 +68,7 @@ func _ready() -> void:
 	var prefs: Dictionary = Settings.load_settings()
 	reduce_motion = bool(prefs["reduced_motion"])
 	text_scale = float(prefs["text_scale"])
+	records = Records.load_records()
 	_build_shell()
 	_build_content()
 	get_viewport().size_changed.connect(_fit_board)
@@ -93,12 +103,25 @@ func _move(dir: String) -> void:
 		return
 	var next: Dictionary = Rules.apply_move(state, dir)
 	if not bool(next["changed"]):
+		hint_label.text = "Nothing can slide that way. Try another side."
+		if not reduce_motion:
+			board.nudge(dir)
 		return
+	var events: Array = Events.describe(state, next)
+	var old_records: Dictionary = records
+	records = Records.update(records, state, next)
 	history.append(state)
 	state = next
 	best = maxi(best, int(state["score"]))
 	_save()
+	_save_records()
 	_refresh()
+	var moment: String = Events.headline(events)
+	var note: String = Records.broken(old_records, records)
+	if note != "":
+		moment = (moment + " " + note).strip_edges()
+	moment_label.text = moment
+	board.set_highlight(_has_moment_kind(events))
 	if not reduce_motion:
 		board.pulse()
 
@@ -107,6 +130,7 @@ func _undo() -> void:
 	if history.is_empty():
 		return
 	state = history.pop_back()
+	_clear_moment()
 	_save()
 	_refresh()
 
@@ -118,8 +142,36 @@ func _request_restart() -> void:
 func _restart_now() -> void:
 	history.clear()
 	state = Progress.fresh_game()
+	_clear_moment()
 	_save()
 	_refresh()
+
+
+## Clears the moment line and its board highlight.
+func _clear_moment() -> void:
+	moment_label.text = ""
+	board.set_highlight(false)
+
+
+## True when an event is one the board should point at (hatch, fight, power up).
+func _has_moment_kind(events: Array) -> bool:
+	for ev: Dictionary in events:
+		if String(ev["kind"]) in ["hatch", "fight_won", "power_up"]:
+			return true
+	return false
+
+
+## Shows the best one-move suggestion. Never changes state, history or rng.
+func _suggest() -> void:
+	if bool(state["over"]) or help_panel.visible:
+		return
+	var s: Dictionary = Hint.suggest(state)
+	if s.is_empty():
+		return
+	hint_label.text = String(s["reason"])
+	var button: Button = arrow_by_dir.get(String(s["dir"]))
+	if button != null:
+		button.grab_focus()
 
 
 func _show_help() -> void:
@@ -143,9 +195,20 @@ func _refresh() -> void:
 	var over: bool = bool(state["over"])
 	for button: Button in arrows:
 		button.disabled = over
+	suggest_button.disabled = over
 	over_panel.visible = over
 	over_label.text = "No move can change your city any more.\nScore %d. Best %d." % [
 		int(state["score"]), best]
+	var records_text: String = "City records\n" + Records.summary(records)
+	records_label.text = records_text
+	help_records_label.text = records_text
+
+
+func _save_records() -> void:
+	if qa_session:
+		return
+	if not Records.save_records(records):
+		push_warning(TITLE + " could not save city records.")
 
 
 func _giant_text() -> String:
@@ -222,6 +285,7 @@ func _build_shell() -> void:
 ## Everything that depends on the text size. Rebuilt when the size changes.
 func _build_content() -> void:
 	arrows.clear()
+	arrow_by_dir.clear()
 	overlay = MarginContainer.new()
 	overlay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -271,6 +335,10 @@ func _build_hud() -> void:
 	content.add_child(wild_label)
 	hint_label = _label("", 16, Palette.INK, true)
 	content.add_child(hint_label)
+	# Always present (empty most of the time) so the layout does not jump.
+	moment_label = _label("", 16, Palette.INK, true)
+	moment_label.custom_minimum_size.y = roundi(float(_fs(16)) * 1.4)
+	content.add_child(moment_label)
 
 
 func _build_board() -> void:
@@ -299,14 +367,16 @@ func _build_pad() -> void:
 
 func _build_actions() -> void:
 	var grid := GridContainer.new()
-	grid.columns = 3 if text_scale <= 1.0 else 1
+	grid.columns = 4 if text_scale <= 1.0 else 2
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	content.add_child(grid)
 	undo_button = _button("Undo", _undo, false)
 	grid.add_child(undo_button)
 	grid.add_child(_button("Restart", _request_restart, false))
-	grid.add_child(_button("How to play", _show_help, true))
+	grid.add_child(_button("Rules", _show_help, true, "How to play"))
+	suggest_button = _button("Suggest", _suggest, false, "Suggest a move")
+	grid.add_child(suggest_button)
 
 
 func _build_settings() -> void:
@@ -350,11 +420,18 @@ func _build_panels() -> void:
 	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	help_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	help_col.add_child(help_scroll)
+	var help_body := VBoxContainer.new()
+	help_body.add_theme_constant_override("separation", 12)
+	help_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_scroll.add_child(help_body)
 	var help_text := _label(HOW_TO, 16, Palette.INK, true)
 	# A wrapping label inside a ScrollContainer needs to fill the width, or it
 	# collapses to zero width and wraps after every letter.
 	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_scroll.add_child(help_text)
+	help_body.add_child(help_text)
+	help_records_label = _label("", 16, Palette.INK, true)
+	help_records_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_body.add_child(help_records_label)
 	help_col.add_child(_button("Close", _hide_help, true))
 	over_panel = _panel()
 	over_panel.visible = false
@@ -365,6 +442,8 @@ func _build_panels() -> void:
 	over_col.add_child(_label("Game over", 24))
 	over_label = _label("", 16, Palette.INK, true)
 	over_col.add_child(over_label)
+	records_label = _label("", 16, Palette.INK, true)
+	over_col.add_child(records_label)
 	over_col.add_child(_button("New game", _restart_now, true))
 
 
@@ -385,6 +464,7 @@ func _arrow(dir: String) -> Button:
 	var button := _button(ARROW_LABELS[dir], _move.bind(dir), false, ARROW_NAMES[dir])
 	button.custom_minimum_size = Vector2(0, 52)
 	arrows.append(button)
+	arrow_by_dir[dir] = button
 	return button
 
 
@@ -451,6 +531,7 @@ func qa_reset(seed_value: int) -> void:
 	help_panel.visible = false
 	history.clear()
 	state = Rules.new_game(seed_value)
+	_clear_moment()
 	_refresh()
 
 

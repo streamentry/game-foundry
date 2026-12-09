@@ -27,7 +27,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | H2 | SHIP | Unknown | pending: needs adults 40+ first-time testers. |
 | H3 | SHIP | N/A | Endless mode, no level 1 (see L1). |
 | H4 | HIT | N/A | Endless mode, no levels (see L1). |
-| H5 | HIT | Fail | Only a 0.12 s fade on each changing move (`board_view.gd` `pulse()`); no distinct response for a hatch or a Wild Giant fight. |
+| H5 | HIT | Pass | A hatch, won fight or power up names itself on the moment line and outlines your Giant in gold (`scripts/events.gd`, `tests/test_wiring.gd` hatch check). Device feel not reviewed. |
 | H6 | HIT | N/A | Endless mode: the next board is the same run, not a new level. |
 | H7 | HIT | N/A | No tutorial steps and no analytics events in the prototype. |
 
@@ -35,14 +35,14 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| G1 | SHIP | Fail | Loop is built: read board, swipe or arrow, refresh (`tests/test_scene.gd` `_check_moves`). `DESIGN.md` has no loop diagram. |
+| G1 | SHIP | Pass | Loop is built and drawn in `DESIGN.md` Core loop; `tests/test_scene.gd` `_check_moves`, `tests/test_wiring.gd`. |
 | G2 | SHIP | Pass | `tests/test_rules.gd` 57 checks, 0 failures; `tests/test_sim.gd` 200 seeded games, 0 invalid states, all end in game over; `tests/test_greedy_sim.gd` 0 invalid states. |
 | G3 | SHIP | Unknown | pending: no solver. Random spawns mean `provably solvable` is not established. |
-| G4 | SHIP | Fail | Unlimited Undo and confirmed Restart are tested (`tests/test_scene.gd`, 3 undo steps). The 1,000-cycle move/undo hash test is not written. |
+| G4 | SHIP | Pass | `tests/test_undo_stress.gd`: 1,000 move/undo cycles on 5 seeds unwind to the starting state, determinism checked every 100 cycles (65 checks, 0 failures). Restart confirmed (`tests/test_scene.gd`). |
 | G5 | SHIP | N/A | No authored answers; there is no grader. |
 | G6 | HIT | Unknown | pending: no mechanic schedule in `DESIGN.md`. |
 | G7 | HIT | Unknown | pending: session timings not measured. The save is written after every move (`main.gd` `_move`); a kill-app resume test is not written. |
-| G8 | HIT | Fail | No hint control. How to play explains the rule only. |
+| G8 | HIT | Pass | Suggest button: one-move look-ahead with a plain reason and the arrow focused (`scripts/hint.gd`; `tests/test_hint.gd` 1206 checks: always a changing side over 200 positions, pure, deterministic; hint-following median score 1137 vs random 1017). Not player-validated. |
 
 ## 4. Levels and content
 
@@ -72,12 +72,12 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| F1 | SHIP | Fail | A swipe or arrow that changes nothing gives no response (`main.gd` `_move` returns early). No 60 fps recording. |
+| F1 | SHIP | Fail | A blocked swipe now nudges the board 6 px and says "Nothing can slide that way" (`tests/test_wiring.gd`, `tests/test_motion.gd`). No 60 fps device recording yet. |
 | F2 | SHIP | Pass | Moves apply synchronously in `main.gd` `_move`; the 0.12 s fade never gates input. Taps during the fade are not tested. |
-| F3 | SHIP | Fail | Reduce motion is saved (`tests/test_scene.gd`) and skips the fade, but there is no motion test with the setting on. |
-| F4 | SHIP | Unknown | pending: no `test_motion.gd`. The fade ends at `Color.WHITE` by construction. |
+| F3 | SHIP | Pass | `tests/test_motion.gd`: with Reduce motion on, 12 real moves leave the board at white and start no tween; a blocked move under Reduce motion starts no nudge (`tests/test_wiring.gd`). |
+| F4 | SHIP | Pass | `tests/test_motion.gd`: pulse ends at `Color.WHITE`, nudge ends at offset zero with the board position unchanged. |
 | F5 | HIT | Fail | No solve moment, sound or haptics. Only the fade. |
-| F6 | HIT | Fail | The fade uses the Tween default transition (`board_view.gd` `pulse()`), not an ease-out. |
+| F6 | HIT | Pass | Pulse and nudge use cubic ease-out (`board_view.gd`); motion table in `DESIGN.md`. |
 
 ## 7. Art and visual identity
 
@@ -88,7 +88,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | A3 | SHIP | Pass | Original `icon.png` from `tools/make_icon.py`; Godot default font; no third-party art or sound. |
 | A4 | HIT | Unknown | pending: design review by a second person with the screenshots. |
 | A5 | HIT | Unknown | Unknown — pending: needs adults 40+ (tester comments on tone). |
-| A6 | HIT | Fail | Nothing special appears when a Giant hatches or wins (see H5). |
+| A6 | HIT | Pass | Gold outline around your Giant after a hatch, won fight or power up, plus the named moment (`board_view.gd` `set_highlight`). Second-person design review not done. |
 
 ## 8. UI, layout and readability
 
@@ -126,9 +126,9 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | P1 | SHIP | Pass | `tests/test_progress.gd` 22 checks (round trip, tampered file reset); `tests/test_settings.gd` 12 checks (corrupt settings reset). Save after every move. App-kill and low-storage tests not run. |
-| P2 | HIT | Fail | Score and Best only. No journey map or collection. |
+| P2 | HIT | Fail | Score, Best and City records (tallest building, Giants hatched, Wild Giants defeated, games finished; `scripts/records.gd`, `tests/test_records.gd`). No journey map. |
 | P3 | HIT | Fail | No daily puzzle or daily set. |
-| P4 | HIT | Fail | No milestones. |
+| P4 | HIT | Pass | First Downtown, Tower and Skyscraper are lifetime records announced once on the moment line (`Records.broken`, `tests/test_records.gd`). |
 | P5 | SHIP | Pass | No streaks, timers, purchases or guilt copy (`main.gd`, `DESIGN.md`). |
 
 ## 12. Monetization (when added)
@@ -147,7 +147,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | T2 | SHIP | Unknown | Unknown — pending: not measured (profiler capture). |
 | T3 | SHIP | Unknown | pending: 30-minute monkey test not run. All headless tests exit 0 with no script errors. |
 | T4 | SHIP | Pass | No networking code (no `HTTPRequest` or sockets). Local JSON only. Airplane-mode device test not run. |
-| T5 | SHIP | Pass | All 11 test files exit 0 with no `SCRIPT ERROR` or `Parse Error` lines (see report). |
+| T5 | SHIP | Pass | All 17 test files exit 0 with no `SCRIPT ERROR` or `Parse Error` lines (see report). |
 | T6 | SHIP | Unknown | pending: real iPhone and Android not run. |
 | T7 | HIT | Unknown | Unknown — pending: not measured (build size). |
 
@@ -187,7 +187,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Unknown | pending: not launched. No in-app analytics exists in the code. |
-| E2 | HIT | Fail | No event list in `DESIGN.md`. |
+| E2 | HIT | Pass | Event list in `DESIGN.md` Event list (E2); in-game events produced by `Events.describe`. No analytics in the build. |
 | E3 | HIT | Unknown | pending: retention targets not yet written to `docs/research/decision-log.md`. |
 
 ## 18. Playtest evidence
