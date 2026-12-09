@@ -37,6 +37,7 @@ func play_moves(n: int) -> void:
 
 ## Screenshot states for capture tools (no effect on play).
 func mode(which: String) -> void:
+	g.qa_instant = true
 	match which:
 		"mid":
 			reset(3)

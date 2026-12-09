@@ -1,10 +1,10 @@
 {
  "lang": "sq",
  "status": "machine translation — native review pending",
- "subtitle": "Balancoje, pa reklama",
- "keywords": "matematikë,enigmë,numra,logjikë,fjalëkryq,offline,qetë",
- "short_description": "Fjalëkryq matematikor i qetë, pa reklama. Plotëso numrat deri sa të balancohet.",
+ "subtitle": "Enigma numrash të qeta",
+ "keywords": "matematikë,fjalëkryq,aritmetikë,ekuacione,logjikë,llogaritje mendore,ditore,pa internet",
+ "short_description": "Fjalëkryq i qetë me numra, pa reklama: çdo rresht balancohet.",
  "description": "Ledger është një fjalëkryq matematikor për një tavolinë të qetë: një faqe krem me rreshta, bojë blu e errët dhe një vulë me bojë kur faqja balancohet.\n\nPlotëso katrorët bosh me numra nga tabaka, në mënyrë që çdo rresht dhe kolonë të dalë si është printuar. Shumëzimi dhe pjesëtimi bëhen para mbledhjes dhe zbritjes, siç është zakon.\n\n• Faqja e sotme: një faqe e re çdo ditë lokale. Fillon me Gentle në ditën kur hap lojën për herë të parë, pastaj me Standard\n• Faqe praktike: Gentle (numra të vegjël, + dhe −), Standard (+, − dhe × deri në 50) dhe Tough (7 për 7, të katër veprimet deri në 99)\n• Prek një katror bosh, pastaj një numër nga tabaka. Prek një numër të shkruar për ta hequr\n• Kontrolli shënon çdo rresht të përfunduar që nuk balancohet. Një faqe e plotë kontrollohet vetë\n• Ndihma shkruan një numër të saktë me një shenjë lapsi. Faqja regjistron që është përdorur ndihmë\n• Zhbëj, dhe progresi ruhet për çdo faqe\n• Libri i llogarive numëron faqet e balancuara për çdo nivel\n• Tekst më i madh, Kontrast i lartë, Lëvizje e reduktuar dhe çelësa për Zërin dhe Dridhjen\n\nPa reklama, pa kohëmatës, pa seri dhe pa llogari. Luhet pa internet.\n\nTeksti i lojës është në anglisht.",
- "promotional_text": "Fjalëkryq matematikor i qetë, pa reklama. Vendos numrat nga tabaka që çdo rresht dhe kolonë të balancohet, pastaj vulos faqen.",
- "release_notes": "Ky përditësim shton përshkrimet e dyqanit në më shumë gjuhë. Vetë loja nuk ka ndryshuar."
+ "promotional_text": "I ri: numrat fluturojnë në faqe, çdo rresht i balancuar këndon një notë më lart, dhe një faqe e plotë kontrollohet rresht për rresht para vulës BALANCED.",
+ "release_notes": "Ky përditësim e bën çdo faqe më të shpejtë për t'u luajtur dhe më të këndshme për t'u përfunduar:\n• Pasi shkruan një numër, zgjidhet automatikisht katrori bosh pasues në të njëjtin rresht\n• Numrat fluturojnë nga tabaka në faqe\n• Çdo rresht i balancuar këndon një notë më lart se paraardhësi\n• Një faqe e plotë kontrollohet rresht për rresht para vulës BALANCED\n• Emër i ri: Math Crossword Puzzle: Ledger\nReduktimi i lëvizjes ende i fik lëvizjet.\nTeksti i lojës është në anglisht."
 }

@@ -1,10 +1,10 @@
 {
  "lang": "pt-PT",
  "status": "machine translation — native review pending",
- "subtitle": "Equilibre, sem anúncios",
- "keywords": "matemática,puzzle,números,lógica,palavras cruzadas,offline,calma",
- "short_description": "Palavras cruzadas de matemática, calmas e sem anúncios. Preencha os números.",
+ "subtitle": "Números serenos para adultos",
+ "keywords": "matemática,quebra-cabeças,palavras cruzadas,lógica,equações,diário,offline,aritmética",
+ "short_description": "Palavras cruzadas de matemática, serenas e sem anúncios. Preencha os números.",
  "description": "O Ledger é um jogo de palavras cruzadas com matemática para uma secretária tranquila: página creme pautada, tinta azul-escura e carimbo de tinta quando a página bate certo.\n\nPreencha os quadrados vazios com números do tabuleiro para que cada linha e coluna resultem como impresso. A multiplicação e a divisão são feitas antes da adição e da subtração, como habitualmente.\n\n• Página de hoje: uma página nova em cada dia local. Começa em Gentle no dia em que abre o jogo pela primeira vez e, depois, em Standard\n• Páginas de prática: Gentle (números pequenos, + e −), Standard (+, − e × até 50) e Tough (7 por 7, as quatro operações até 99)\n• Toque num quadrado vazio e depois num número do tabuleiro. Toque num número escrito para o retirar\n• A verificação assinala qualquer linha concluída que não bata certo. Uma página completa verifica-se a si própria\n• A dica escreve um número correto com um visto a lápis. A página regista que houve ajuda\n• Anular, e o progresso guardado para cada página\n• O livro de contas conta as páginas equilibradas de cada nível\n• Texto maior, Alto contraste, Reduzir movimento e interruptores de Som e Vibração\n\nSem anúncios, sem temporizadores, sem sequências e sem conta. Funciona offline.\n\nO texto do jogo está em inglês.",
- "promotional_text": "Palavras cruzadas de matemática, calmas e sem anúncios. Preencha os números do tabuleiro até cada linha e coluna baterem, e carimbe a página.",
- "release_notes": "Esta atualização acrescenta descrições da loja em mais idiomas. O próprio jogo não foi alterado."
+ "promotional_text": "Novo: os números surgem na página, cada linha certa soa uma nota mais alta, e a página concluída é verificada linha a linha antes do carimbo BALANCED.",
+ "release_notes": "Esta atualização torna cada página mais rápida de jogar e mais agradável de concluir:\n• Depois de escrever um número, o quadrado vazio seguinte na mesma linha fica selecionado para si\n• Os números saem do tabuleiro e sobem até à página\n• Cada linha equilibrada soa uma nota mais alta do que a anterior\n• Uma página completa é verificada linha a linha antes de o carimbo BALANCED aparecer\n• Novo nome: Math Crossword Puzzle: Ledger\nReduzir movimento continua a desligar o movimento.\nO texto do jogo está em inglês."
 }

@@ -212,15 +212,15 @@
  "ledger-math": [
   [
    "launch",
-   "A crossword made of sums"
+   "A math crossword made of sums"
   ],
   [
    "mid",
-   "Place each number so every line balances"
+   "The next square is ready for your pen"
   ],
   [
    "win",
-   "Balanced"
+   "Every line balances. Stamp it."
   ],
   [
    "tough",

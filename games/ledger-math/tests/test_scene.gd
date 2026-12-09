@@ -44,7 +44,9 @@ func _run() -> void:
 	expect(scene.selected == 0 and scene.coach_step == 1, "tapping an empty square selects it and advances the coach")
 	var tile: int = scene._tile_for_value(scene._solution_at(cell))
 	scene.tap_tile(tile)
-	expect(scene.assign[0] == tile and scene.selected == -1, "tapping a tray tile writes it in")
+	expect(scene.assign[0] == tile, "tapping a tray tile writes it in")
+	expect(scene.selected != 0 and (scene.selected == -1 or scene.assign[scene.selected] == -1),
+		"after writing, the next empty square is selected")
 	expect(scene.coach_step == 2, "placing a number advances the coach")
 	expect(scene.grid.cell_control(cell.x, cell.y).accessibility_name.contains("you wrote"), "written square is named")
 

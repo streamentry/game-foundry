@@ -1,10 +1,10 @@
 {
  "lang": "sv",
  "status": "machine translation — native review pending",
- "subtitle": "Balansera, utan annonser",
- "keywords": "matematik,pussel,siffror,logik,korsord,offline,lugn",
- "short_description": "Ett lugnt mattekorsord utan annonser. Fyll i siffrorna så att raderna stämmer.",
+ "subtitle": "Lugna sifferspel för vuxna",
+ "keywords": "mattekorsord,mattepussel,huvudräkning,aritmetik,ekvationer,logik,dagens pussel,offline",
+ "short_description": "Lugnt mattekorsord utan annonser: sifferpussel för vuxna. Varje rad stämmer.",
  "description": "Ledger är ett mattekorsord för ett lugnt skrivbord: en krämfärgad linjerad sida, marinblått bläck och en bläckstämpel när sidan stämmer.\n\nFyll de tomma rutorna med siffror från brickan så att varje rad och kolumn stämmer som tryckt. Multiplikation och division görs före addition och subtraktion, som vanligt.\n\n• Dagens sida: en ny sida varje lokal dag. Den börjar på Gentle den dag du öppnar spelet första gången, och sedan på Standard\n• Övningssidor: Gentle (små tal, + och −), Standard (+, − och × upp till 50) och Tough (7 gånger 7, alla fyra räknesätten till 99)\n• Tryck på en tom ruta och sedan på en siffra i brickan. Tryck på en skriven siffra för att ta tillbaka den\n• Kontroll markerar varje klar rad som inte stämmer. En hel sida kontrollerar sig själv\n• Hjälp skriver en rätt siffra med en pennbock. Sidan noterar att hjälp användes\n• Ångra, och framsteg sparas för varje sida\n• Huvudboken räknar balanserade sidor för varje nivå\n• Större text, Hög kontrast, Minskad rörelse och reglage för Ljud och Vibration\n\nInga annonser, inga timers, inga svit-räknare och inget konto. Spelas offline.\n\nTexten i spelet är på engelska.",
- "promotional_text": "Ett lugnt mattekorsord utan annonser. Fyll i siffrorna från brickan så att varje rad och kolumn stämmer, stämpla sedan sidan.",
- "release_notes": "Den här uppdateringen lägger till butiksbeskrivningar på fler språk. Spelet i sig är oförändrat."
+ "promotional_text": "Nytt: siffrorna flyger in på sidan, varje balanserad rad klingar en ton högre och en färdig sida kontrolleras rad för rad innan BALANCED-stämpeln landar.",
+ "release_notes": "Den här uppdateringen gör varje sida snabbare att spela och roligare att slutföra:\n• När du skrivit en siffra väljs nästa tomma ruta på samma rad åt dig\n• Siffrorna flyger från brickan in på sidan\n• Varje balanserad rad klingar en ton högre än den förra\n• En färdig sida kontrolleras rad för rad innan BALANCED-stämpeln landar\n• Nytt namn: Math Crossword Puzzle: Ledger\nMinskad rörelse stänger fortfarande av rörelserna.\nTexten i spelet är på engelska."
 }

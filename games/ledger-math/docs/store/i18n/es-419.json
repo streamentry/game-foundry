@@ -1,10 +1,10 @@
 {
  "lang": "es-419",
  "status": "machine translation — native review pending",
- "subtitle": "Equilibra la página",
- "keywords": "matemáticas,acertijo,números,cuentas,lógica,sin conexión,relajante,ecuaciones,crucigrama",
- "short_description": "Crucigrama de mates tranquilo. Llena los números para que todo cuadre.",
+ "subtitle": "Juegos numéricos relajantes",
+ "keywords": "matemáticas,crucigrama,acertijo,lógica,aritmética,cálculo,mental,ecuaciones,offline,diario",
+ "short_description": "Crucigrama de mates relajante: llena los números para que todo cuadre.",
  "description": "Ledger es un crucigrama de matemáticas para un escritorio tranquilo: una hoja rayada color crema, tinta azul marino y un sello de oficina con tinta cuando una hoja cuadra.\n\nLlena las casillas vacías con números de la bandeja para que cada fila y columna salgan tal como están impresas. La multiplicación y la división van antes que la suma y la resta, como siempre.\n\n• Página de hoy: una página nueva cada día local. Empieza en Gentle el día que abres el juego por primera vez, y después pasa a Standard\n• Páginas de práctica en Gentle (números pequeños, + y −), Standard (+, − y × hasta 50) y Tough (7 por 7, las cuatro operaciones hasta 99)\n• Toca una casilla vacía y luego un número de la bandeja. Toca un número escrito para quitarlo\n• La marca de revisión señala cualquier línea terminada que no cuadre. Una página completa se revisa sola\n• La pista escribe un número correcto con una marca de lápiz. La página registra que tuviste ayuda\n• Deshacer, y el avance se guarda para cada página\n• El libro de cuentas cuenta las páginas cuadradas de cada nivel\n• Texto más grande, Alto contraste, Reducir movimiento e interruptores de Sonido y Vibración\n\nSin anuncios, sin temporizadores, sin rachas y sin cuenta. Funciona sin conexión.\n\nEl texto del juego está en inglés.",
- "promotional_text": "Crucigrama matemático sin anuncios. Coloca los números de la bandeja para que cada fila y columna cuadren, y sella la página.",
- "release_notes": "Esta actualización agrega descripciones de la tienda en más idiomas. El juego en sí no ha cambiado."
+ "promotional_text": "Crucigrama matemático sin anuncios. Llena los números de la bandeja para que cada fila y columna cuadren, y luego sella la página con BALANCED.",
+ "release_notes": "Esta actualización hace que cada página sea más rápida de jugar y más divertida de terminar:\n• Después de escribir un número, se selecciona por ti el siguiente cuadro vacío de la misma línea\n• Los números vuelan de la bandeja a la página\n• Cada línea que cuadra suena una nota más aguda que la anterior\n• Una página completa se revisa línea por línea antes de que caiga el sello BALANCED\n• Nuevo nombre: Math Crossword Puzzle: Ledger\nReducir movimiento sigue apagando el movimiento.\nEl texto del juego está en inglés."
 }

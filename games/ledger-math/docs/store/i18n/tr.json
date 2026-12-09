@@ -1,10 +1,10 @@
 {
  "lang": "tr",
  "status": "machine translation — native review pending",
- "subtitle": "Dengeleyin, reklamsız",
- "keywords": "matematik,bulmaca,sayılar,mantık,çapraz bulmaca,çevrimdışı,sakin",
- "short_description": "Sakin, reklamsız matematik çapraz bulmacası. Her satır ve sütunu dengeleyin.",
+ "subtitle": "Yetişkinlere sakin sayı oyunu",
+ "keywords": "matematik,çapraz bulmaca,mantık,denklem,zihinden hesap,aritmetik,günlük bulmaca,çevrimdışı",
+ "short_description": "Sakin, reklamsız matematik çapraz bulmacası: her satır ve sütun dengelenir.",
  "description": "Ledger, sakin bir masa için bir matematik çapraz bulmacasıdır: krem rengi çizgili bir sayfa, lacivert mürekkep ve sayfa dengelendiğinde mürekkepli bir mühür.\n\nBoş kareleri tepsideki sayılarla doldurun, böylece her satır ve sütun basılı olduğu gibi doğru olsun. Çarpma ve bölme, her zamanki gibi toplama ve çıkarmadan önce yapılır.\n\n• Bugünün sayfası: her yerel günde yeni bir sayfa. Oyunu ilk açtığınız gün Gentle ile başlar, sonrasında Standard ile devam eder\n• Alıştırma sayfaları: Gentle (küçük sayılar, + ve −), Standard (+, − ve × ile 50'ye kadar) ve Tough (7'ye 7, 99'a kadar dört işlem)\n• Boş bir kareye, sonra tepsideki bir sayıya dokunun. Geri almak için yazılmış bir sayıya dokunun\n• Denetleme, dengelenmemiş tamamlanmış her satırı işaretler. Tam bir sayfa kendini denetler\n• İpucu, kurşun kalem işaretiyle doğru bir sayı yazar. Sayfa yardım alındığını kaydeder\n• Geri al ve her sayfa için kaydedilen ilerleme\n• Defter, her seviyede dengelenmiş sayfaları sayar\n• Büyük metin, Yüksek kontrast, Azaltılmış hareket ve Ses ile Titreşim anahtarları\n\nReklam, zamanlayıcı, seri veya hesap yok. Çevrimdışı oynanır.\n\nOyunun metni İngilizcedir.",
- "promotional_text": "Sakin, reklamsız bir matematik çapraz bulmacası. Tepsideki sayıları her satır ve sütun dengelenecek şekilde yerleştirin, sonra sayfayı mühürleyin.",
- "release_notes": "Bu güncelleme mağaza açıklamalarını daha fazla dilde ekler. Oyunun kendisi değişmedi."
+ "promotional_text": "Yeni: sayılar sayfaya uçuşur, dengelenen her satır yükselen bir nota çalar ve tamamlanan sayfa BALANCED mührü basılmadan önce satır satır denetlenir.",
+ "release_notes": "Bu güncelleme her sayfanın oynanmasını daha hızlı, tamamlanmasını daha keyifli hale getirir:\n• Bir sayı yazdıktan sonra aynı satırdaki bir sonraki boş kare sizin için seçilir\n• Sayılar tepsiden sayfaya uçar\n• Dengelenen her satır bir öncekinden bir nota daha yüksek çalar\n• Tamamlanan sayfa, BALANCED mührü basılmadan önce satır satır denetlenir\n• Yeni ad: Math Crossword Puzzle: Ledger\nAzaltılmış hareket seçeneği hareketleri yine kapatır.\nOyunun metni İngilizcedir."
 }
