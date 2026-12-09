@@ -1,10 +1,10 @@
 {
  "lang": "no",
  "status": "machine translation — native review pending",
- "subtitle": "Få radene til å stemme",
- "keywords": "mattespill,tallpuzzle,regning,logikk,krysord,frakoblet",
+ "subtitle": "Stille tallspill for voksne",
+ "keywords": "mattespill,mattekrysord,regning,logikk,mental regning,ligninger,dagens puzzel,frakoblet",
  "short_description": "Et rolig mattekrysord uten reklame. Fyll inn tallene så radene stemmer.",
  "description": "Ledger er et mattekrysord for et rolig skrivebord: en kremfarget linjert side, marineblekk og et blekkstempel når en side stemmer.\n\nFyll de tomme rutene med tall fra brettet slik at hver rad og kolonne stemmer som trykt. Multiplikasjon og divisjon kommer før addisjon og subtraksjon, som vanlig.\n\n• Dagens side: én ny side hver lokale dag. Den starter på Gentle den dagen du åpner spillet første gang, og på Standard etter det\n• Øvingssider: Gentle (små tall, + og −), Standard (+, − og × til 50) og Tough (7 på 7, alle fire regneartene til 99)\n• Trykk på en tom rute, og så på et tall i brettet. Trykk på et skrevet tall for å ta det tilbake\n• Kontroll markerer alle ferdige linjer som ikke stemmer. En full side kontrollerer seg selv\n• Hjelp skriver ett riktig tall med en blyanthake. Siden registrerer at hjelp er brukt\n• Angre, og fremdrift lagres for hver side\n• Regnskapsboken teller balanserte sider for hvert nivå\n• Større tekst, Høy kontrast, Redusert bevegelse og brytere for Lyd og Vibrasjon\n\nIngen reklame, ingen tidtakere, ingen rekker og ingen konto. Spilles frakoblet.\n\nTeksten i spillet er på engelsk.",
- "promotional_text": "Et rolig mattekrysord uten reklame. Fyll inn tallene fra brettet til hver rad og kolonne stemmer, og sett så stempelet på siden.",
- "release_notes": "Denne oppdateringen legger til butikkbeskrivelser på flere språk. Selve spillet er uendret."
+ "promotional_text": "Nytt: tall flyr over på siden, hver riktige linje klinger én tone høyere, og en ferdig side kontrolleres linje for linje før BALANCED-stempelet settes.",
+ "release_notes": "Denne oppdateringen gjør hver side raskere å spille og morsommere å fullføre:\n• Etter at du skriver et tall, velges neste tomme rute på samme linje for deg\n• Tall flyr fra brettet og opp på siden\n• Hver riktige linje klinger én tone høyere enn den forrige\n• En full side kontrolleres linje for linje før BALANCED-stempelet settes\n• Nytt navn: Math Crossword Puzzle: Ledger\nRedusert bevegelse slår fortsatt av bevegelsen.\nTeksten i spillet er på engelsk."
 }

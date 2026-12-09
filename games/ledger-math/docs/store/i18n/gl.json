@@ -1,10 +1,10 @@
 {
  "lang": "gl",
  "status": "machine translation — native review pending",
- "subtitle": "Equilibra a páxina",
- "keywords": "matemáticas,crebacabezas,números,aritmética,lóxica,sen conexión,tranquilo,ecuacións,crucigrama",
- "short_description": "Crucigrama matemático e tranquilo. Enche os números para que todo cadre.",
+ "subtitle": "Xogos numéricos tranquilos",
+ "keywords": "crucigrama matemático,crebacabezas diario,cálculo mental,aritmética,ecuacións,lóxica,offline",
+ "short_description": "Crucigrama matemático sen anuncios. Enche os números para que todo cadre.",
  "description": "Ledger é un crucigrama matemático para unha mesa tranquila: unha páxina rayada cor crema, tinta azul mariño e un selo de oficina con tinta cando unha páxina cadra.\n\nEnche as casillas baleiras con números da bandexa para que cada fila e cada columna saian tal como se imprimen. A multiplicación e a división van antes da suma e da resta, como é habitual.\n\n• Páxina de hoxe: unha páxina nova cada día local. Comeza en Gentle o día en que abres o xogo por primeira vez, e despois pasa a Standard\n• Páxinas de práctica en Gentle (números pequenos, + e −), Standard (+, − e × ata 50) e Tough (7 por 7, as catro operacións ata 99)\n• Toca unha casilla baleira e logo un número da bandexa. Toca un número escrito para quitalo\n• A marca de verificación indica calquera liña rematada que non cadre. Unha páxina completa comprobase sola\n• A pista escribe un número correcto cunha marca de lapis. A páxina rexistra que recibiches axuda\n• Desfacer, e o progreso gárdase para cada páxina\n• O libro de contas conta as páxinas cadradas de cada nivel\n• Texto máis grande, Alto contraste, Reducir o movemento e interruptores de Son e Vibración\n\nSen anuncios, sen temporizadores, sen rachas e sen conta. Funciona sen conexión.\n\nO texto do xogo está en inglés.",
- "promotional_text": "Crucigrama matemático sen anuncios. Coloca os números da bandexa para que cada fila e columna cadren, e sela a páxina.",
- "release_notes": "Esta actualización engade descricións da tenda en máis idiomas. O xogo en si non cambiou."
+ "promotional_text": "Novidade: os números aparecen na páxina, cada liña cadrada soa unha nota máis alta e a páxina revísase liña a liña antes do selo BALANCED.",
+ "release_notes": "Esta actualización fai que cada páxina sexa máis rápida de xogar e máis agradable de rematar:\n• Despois de escribir un número, selecciónase para ti a seguinte casilla baleira da mesma liña\n• Os números voan da bandexa á páxina\n• Cada liña cadrada soa unha nota máis alta que a anterior\n• Antes de poñer o selo BALANCED, a páxina completa revísase liña a liña\n• Novo nome: Math Crossword Puzzle: Ledger\nA opción Reducir o movemento segue desactivando as animacións.\nO texto do xogo está en inglés."
 }

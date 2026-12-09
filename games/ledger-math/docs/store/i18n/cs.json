@@ -1,10 +1,10 @@
 {
  "lang": "cs",
  "status": "machine translation — native review pending",
- "subtitle": "Vyvažte stránku",
- "keywords": "matematika,hlavolam,čísla,aritmetika,logika,offline,klidná,rovnice,křížovka,počty",
- "short_description": "Klidná matematická křížovka. Doplňte čísla tak, aby každý řádek a sloupec vyšel.",
+ "subtitle": "Klidné číselné hádanky",
+ "keywords": "matematika,křížovka,hlavolam,logika,aritmetika,rovnice,offline,denní,mentální,počty",
+ "short_description": "Klidná matematická křížovka. Doplňte čísla, aby každý řádek a sloupec vyšel.",
  "description": "Ledger je matematická křížovka pro klidný stůl: linkovaná stránka krémové barvy, tmavomodrý inkoust a kancelářské razítko s barvou, když stránka vyjde.\n\nVyplňte prázdná políčka čísly z podnosu tak, aby každý řádek a sloupec vyšel podle zadání. Násobení a dělení jdou, jak je obvyklé, před sčítáním a odčítáním.\n\n• Dnešní stránka: každý místní den nová stránka. Začíná na úrovni Gentle v den, kdy hru poprvé otevřete, a potom na Standard\n• Cvičné stránky na úrovni Gentle (malá čísla, + a −), Standard (+, − a × do 50) a Tough (7 krát 7, všechny čtyři operace do 99)\n• Klepněte na prázdné políčko a potom na číslo v podnosu. Klepnutím na zapsané číslo ho vrátíte zpět\n• Zaškrtnutí označí každý dokončený řádek, který nevyjde. Celá stránka se kontroluje sama\n• Nápověda zapíše jedno správné číslo tužkovou značkou. Stránka eviduje, že jste nápovědu použili\n• Zpět a uložený postup pro každou stránku\n• Účetní kniha počítá vyřešené stránky pro každou úroveň\n• Větší text, Vysoký kontrast, Omezit pohyb a přepínače Zvuk a Vibrace\n\nBez reklam, bez časomíry, bez sérií a bez účtu. Hraje se offline.\n\nText hry je v angličtině.",
- "promotional_text": "Klidná matematická křížovka bez reklam. Doplňte čísla z podnosu tak, aby každý řádek a sloupec vyšel, a pak stránku orazítkujte.",
- "release_notes": "Tato aktualizace přidává popisy v obchodě v dalších jazycích. Samotná hra se nezměnila."
+ "promotional_text": "Klidná matematická křížovka bez reklam. Doplňte čísla z podnosu tak, aby každý řádek a sloupec vyšel, a pak stránku orazítkujte BALANCED.",
+ "release_notes": "Tato aktualizace zpříjemňuje a zrychluje hru na každé stránce:\n• Po zapsání čísla se v tomto řádku automaticky vybere další prázdné políčko\n• Čísla dopadají z podnosu na stránku\n• Každý vyrovnaný řádek zazní o jeden tón výš než předchozí\n• Celá stránka se před razítkem BALANCED kontroluje řádek po řádku\n• Nový název: Math Crossword Puzzle: Ledger\nOmezení pohybu stále vypíná pohyb.\nText hry je v angličtině."
 }

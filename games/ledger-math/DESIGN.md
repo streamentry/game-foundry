@@ -1,6 +1,6 @@
 # Ledger: Math Crossword — design system
 
-Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Ledger: Math Crossword**; Godot project name "Ledger Math Crossword"; bundle `com.streamentry.ledgermath`.
+Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Math Crossword Puzzle: Ledger** (renamed from "Ledger: Math Crossword" in 1.1.0; keyword rationale in `docs/store/aso-2026-12-09.md`); Godot project name "Ledger Math Crossword"; bundle `com.streamentry.ledgermath`.
 
 ## Why this game exists
 Desk screen 2026-12-03: "math crossword" has a large, active field (leader 262,744 ratings; four entrants since 2025), and roughly a third of recent reviews of the leaders complain about ads. Hypothesis: an ad-free, calm, generous-size math crossword with fair difficulty. A crowded field, so the gap is execution, not absence.
@@ -26,7 +26,7 @@ Balancing an old ledger at a desk lamp: cream ruled paper, green ledger lines, n
 Opens on today's page at Gentle size for the very first puzzle (first launch only, then Standard). Coach: (1) "Tap an empty square." (2) "Now tap a number from the tray to write it in." (3) "Each row and column must add up. Tap a number you wrote to take it back."
 
 ## Core loop & pacing
-Tap blank → it highlights (and its two equations underline) → tap tray tile → written in ink; that tile greys out in the tray (with a strike, not colour only). Tap a written number to return it. When every blank is filled the page checks itself: correct → BALANCED; otherwise each wrong equation shows `≠` in place of `=` plus a dashed underline and the line "2 lines don't balance yet". **Check** shows `≠` on any complete wrong equation early. **Hint** gives one step and says why, in this order: (1) a written number that is wrong goes back to the tray ("The 7 in row 2 across doesn't belong there. It's back in the tray."); (2) a line with one gap whose value only one tray number satisfies is filled ("Row 1 across has one gap. Only 5 from the tray makes it balance."); (3) otherwise one correct number is written and the line is named. Written hints carry a small pencil tick; any hint marks the page "with help" (`scripts/hints.gd`, `tests/test_hints.gd`). Undo reverses every move, including Hint and Clear this page; a cleared page that had help stays "with help".
+Tap blank → it highlights (and its two equations underline) → tap tray tile → written in ink, and the next empty square is selected for you (one that shares a line with the last, with the fewest gaps; `scripts/flow.gd`), so a player taps only tray tiles while they know the answers; that tile greys out in the tray (with a strike, not colour only). Tap a written number to return it. When every blank is filled the page checks itself: correct → BALANCED; otherwise each wrong equation shows `≠` in place of `=` plus a dashed underline and the line "2 lines don't balance yet". **Check** shows `≠` on any complete wrong equation early. **Hint** gives one step and says why, in this order: (1) a written number that is wrong goes back to the tray ("The 7 in row 2 across doesn't belong there. It's back in the tray."); (2) a line with one gap whose value only one tray number satisfies is filled ("Row 1 across has one gap. Only 5 from the tray makes it balance."); (3) otherwise one correct number is written and the line is named. Written hints carry a small pencil tick; any hint marks the page "with help" (`scripts/hints.gd`, `tests/test_hints.gd`). Undo reverses every move, including Hint and Clear this page; a cleared page that had help stays "with help".
 
 A balanced line shows a thick green-ink underline **and** a small check beside its `=`; its `=` is read as "equals, this line balances". Open lines read "equals"; wrong lines show `≠` with a dashed red underline. Three states, three shapes.
 
@@ -47,7 +47,14 @@ Givens are printed in GREY_INK regular; your numbers in NAVY bold (weight differ
 **Layout (portrait):** header "Ledger" + date + Menu; difficulty chip; the grid centred, cells as large as fit (Tough 7×7 cells ≥44 px at 390 wide, 8 px side margins for the grid); tray as a wrapping grid of tiles ≥52 px; action row Undo · Check · Hint; status line.
 
 ## Motion language
-Tile flies from tray into cell (`pop`), returns on removal; equation balanced → its line `sweep`s green-ink underline; wrong → `shake` once; page balanced → **signature moment**: a "BALANCED" rubber stamp thumps on at a slight angle (`celebrate` + solve sound), then summary card "Page balanced · Standard · no help" with **Next page** primary. Reduced motion: instant stamp.
+| Event | Tier | Feedback |
+|---|---|---|
+| Number written | small | the number arcs from its tray tile into the square (0.26 s, sine in-out, slight lift), then the square `pop`s; place sound |
+| Line balances | medium | the line `sweep`s and gets its tick; a chime pitched one step up a major-pentatonic ladder per balanced line on the page (`Flow.LADDER`), so finishing a page plays a rising phrase |
+| Wrong full page | medium | grid `shake` once, error sound, `≠` marks |
+| Page balanced | large, **signature** | the audit: every line sweeps in turn (0.09 s apart) with its ladder note, then the solve sound, ink confetti and the BALANCED stamp, which lands with a 3 px thump; then the summary card "Page balanced · Standard · no help" with **Next page** primary |
+
+Nothing blocks input; opening another page cancels pending effects (`fx_token`). No hit-stop, no flashes. Reduced motion (and headless runs): no flight, no audit, instant stamp. Effects live in `scripts/juice.gd`.
 
 ## Accessibility
 Every cell a Button with names like "Row 1 across, first number, empty". Operators read as words. No timer. Tray tiles ≥52 px. Numbers never smaller than 22 px.

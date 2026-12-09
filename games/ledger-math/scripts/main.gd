@@ -19,10 +19,14 @@ const Chrome = preload("res://scripts/chrome.gd")
 const QaHooks = preload("res://scripts/qa_hooks.gd")
 const Hints = preload("res://scripts/hints.gd")
 const Book = preload("res://scripts/book.gd")
+const Flow = preload("res://scripts/flow.gd")
+const Juice = preload("res://scripts/juice.gd")
 
 const KEEP_BOARDS := 12
 const UNDO_MAX := 200
 const SUMMARY_DELAY_S := 0.9
+const AUDIT_LEAD_S := 0.24
+const AUDIT_STEP_S := 0.09
 
 # ── persisted state ─────────────────────────────────────────────────────────
 var first_day := ""
@@ -37,6 +41,10 @@ var daily_done: Array = []
 
 # ── not saved: the ribbon earned by the page that just balanced (-1 for none) ─
 var ribbon_earned := -1
+## Bumped when a page opens, so effects scheduled for an older page do nothing.
+var fx_token := 0
+## Set by QA screenshot modes: effects resolve at once so captures show the end state.
+var qa_instant := false
 
 # ── current page (its progress is saved inside boards) ──────────────────────
 var puzzle: Dictionary = {}
@@ -73,6 +81,7 @@ var sheet_layer: Control
 var sheets: SheetsView
 var qa
 var ui
+var juice
 var f_serif: Font
 var f_serif_bold: Font
 var f_ui: Font
@@ -84,6 +93,7 @@ func _ready() -> void:
 	qa = QaHooks.new(self)
 	ui = Layout.new(self)
 	_fonts()
+	juice = Juice.new(self)
 	_load()
 	motion.reduced_motion = reduced_motion
 	ui.build()
@@ -276,6 +286,7 @@ func _open(kind: String, d: int, seed_value: int, key: String) -> void:
 		boards[current["key"]] = _board_dict()
 	current = {"key": key, "kind": kind, "difficulty": d, "seed": seed_value}
 	ribbon_earned = -1
+	fx_token += 1
 	puzzle = R.generate(d, seed_value)
 	eqs = R.equations(puzzle)
 	blank_at = {}
@@ -343,14 +354,16 @@ func _place(b: int, i: int) -> void:
 	_push_undo()
 	assign[b] = i
 	hinted[b] = false
-	selected = -1
+	# Keep the pen moving: select the next empty square that shares a line with this
+	# one and has the fewest gaps, so the player goes straight to the tray.
+	selected = Flow.next_blank(puzzle, eqs, assign, b)
 	show_marks = false
 	note = ""
 	if coach_step == 1:
 		coach_step = 2
-	motion.pop(_cell_control(b))
 	Feedback.play("place", self)
 	_after_edit(before)
+	juice.fly_tile(i, b)
 
 
 func _remove(b: int) -> void:
@@ -372,10 +385,13 @@ func _remove(b: int) -> void:
 
 func _after_edit(before: Array) -> void:
 	var after := _states()
+	var newly := 0
 	for e in after.size():
 		if before[e] != "ok" and after[e] == "ok":
-			motion.sweep(grid.equation_controls(e))
-			Feedback.play("chime", self)
+			juice.sweep_line(e)
+			newly += 1
+	if newly > 0:
+		juice.chime(after.count("ok"))
 	if _filled() == assign.size():
 		var res := R.check(puzzle, _placed())
 		if res["solved"]:
@@ -427,6 +443,7 @@ func hint_page() -> void:
 		assign[target] = int(step["tile"])
 		hinted[target] = true
 		show_marks = false
+		selected = -1
 		motion.pop(_cell_control(target))
 		Feedback.play("place", self)
 	_after_edit(before)
@@ -495,18 +512,52 @@ func _balanced() -> void:
 		daily_done = Book.add_day(daily_done, today_str())
 	if last_practice.get("key", "") == current.get("key", ""):
 		last_practice = {}
+	_persist()
+	_render()
+	fx_token += 1
+	var token := fx_token
+	if not _animated():
+		_stamp_moment(token)
+		return
+	# The audit: every line ticks in turn, each chime one step higher, then the stamp.
+	for e in eqs.size():
+		get_tree().create_timer(AUDIT_LEAD_S + e * AUDIT_STEP_S).timeout.connect(_audit_line.bind(token, e))
+	var t_stamp := AUDIT_LEAD_S + eqs.size() * AUDIT_STEP_S + 0.06
+	get_tree().create_timer(t_stamp).timeout.connect(_stamp_moment.bind(token))
+
+
+func _animated() -> bool:
+	return not reduced_motion and not qa_instant and DisplayServer.get_name() != "headless"
+
+
+func _audit_line(token: int, e: int) -> void:
+	if token != fx_token or not done or not is_inside_tree():
+		return
+	juice.sweep_line(e)
+	juice.chime(e + 1)
+
+
+## The signature moment: solve sound, ink confetti and the BALANCED stamp thumping down.
+func _stamp_moment(token: int) -> void:
+	if token != fx_token or not done or not is_inside_tree():
+		return
 	Feedback.play("solve", self)
 	var layer_pos := global_position
 	motion.celebrate(fx_layer, grid.get_global_rect().get_center() - layer_pos, [P.LEDGER, P.LAMP, P.RED_INK, P.NAVY])
 	grid.show_stamp(not reduced_motion)
-	_persist()
-	_render()
+	if _animated():
+		get_tree().create_timer(0.2).timeout.connect(_stamp_thump.bind(token))
 	_arm_summary()
+
+
+func _stamp_thump(token: int) -> void:
+	if token == fx_token and done and is_inside_tree():
+		motion.shake(grid, 3.0)
 
 
 func _arm_summary() -> void:
 	var delay := SUMMARY_DELAY_S
-	if DisplayServer.get_name() == "headless" or reduced_motion:
+	if not _animated():
 		delay = 0.0
 	if delay <= 0.0:
 		_show_summary()

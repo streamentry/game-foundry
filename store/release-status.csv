@@ -76,9 +76,9 @@ UNFOLLOW,Android,package com.streamentry.unfollow,1.0.1,7,production:completed,n
 Checkers Porch,iOS,Apple ID 6842455421,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Checkers Porch,iOS,Apple ID 6842455421,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Checkers Porch,Android,package com.streamentry.checkersporch,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
-Ledger: Math Crossword,iOS,Apple ID 6842456006,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
-Ledger: Math Crossword,iOS,Apple ID 6842456006,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
-Ledger: Math Crossword,Android,package com.streamentry.ledgermath,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
+Math Crossword Puzzle: Ledger,iOS,Apple ID 6842456006,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.1.0 submitted,2026-12-09
+Math Crossword Puzzle: Ledger,iOS,Apple ID 6842456006,1.1.0,10,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Wait for Apple review (rename, ASO listing in 49 locales, joyful play update)",2026-12-09
+Math Crossword Puzzle: Ledger,Android,package com.streamentry.ledgermath,1.1.0,10,not created,n/a,"Owner creates the Play app (two declarations), then play_publish 1.1.0 (10) AAB, listing, Data safety, review",2026-12-09
 Yatzy Veranda,iOS,Apple ID 6842456089,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Yatzy Veranda,iOS,Apple ID 6842456089,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Yatzy Veranda,Android,package com.streamentry.yatzyveranda,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03

@@ -1,10 +1,10 @@
 {
  "lang": "ro",
  "status": "machine translation — native review pending",
- "subtitle": "Echilibrează, fără reclame",
- "keywords": "matematică,puzzle,cifre,logică,careu,offline,calm",
- "short_description": "Careu matematic liniștit, fără reclame. Completează cifrele până la echilibru",
+ "subtitle": "Numere calme pentru adulți",
+ "keywords": "matematică,puzzle,ecuații,logică,aritmetică,zilnic,offline,careu",
+ "short_description": "Careu matematic liniștit, fără reclame. Umple cifrele până la echilibru.",
  "description": "Ledger este un careu matematic pentru o masă liniștită: o pagină crem cu linii, cerneală albastru-închis și o ștampilă cu cerneală când pagina se echilibrează.\n\nCompletează pătrățelele goale cu numere din tavă, astfel încât fiecare rând și coloană să fie corecte, așa cum sunt tipărite. Înmulțirea și împărțirea se fac înaintea adunării și scăderii, ca de obicei.\n\n• Pagina de azi: o pagină nouă în fiecare zi locală. Începe la Gentle în ziua în care deschizi jocul prima dată, apoi la Standard\n• Pagini de exersare: Gentle (numere mici, + și −), Standard (+, − și × până la 50) și Tough (7 pe 7, toate cele patru operații până la 99)\n• Atinge un pătrățel gol, apoi un număr din tavă. Atinge un număr scris ca să-l scoți\n• Verificarea marchează orice linie terminată care nu se echilibrează. Pagina completă se verifică singură\n• Indiciul scrie un număr corect cu o bifă de creion. Pagina înregistrează că a fost folosit ajutorul\n• Anulare și progres salvat pentru fiecare pagină\n• Registrul contabil numără paginile echilibrate pentru fiecare nivel\n• Text mai mare, Contrast ridicat, Mișcare redusă și comutatoare pentru Sunet și Vibrații\n\nFără reclame, fără cronometre, fără serii și fără cont. Funcționează offline.\n\nTextul jocului este în engleză.",
- "promotional_text": "Careu de matematică calm, fără reclame. Completează cifrele din tavă până se echilibrează fiecare rând și coloană, apoi aplică ștampila.",
- "release_notes": "Această actualizare adaugă descrieri în magazin în mai multe limbi. Jocul în sine nu s-a schimbat."
+ "promotional_text": "Nou: cifrele zboară pe pagină, fiecare rând corect sună o notă mai înaltă, iar o pagină completă este verificată rând cu rând înainte de ștampila BALANCED.",
+ "release_notes": "Această actualizare face fiecare pagină mai rapidă de jucat și mai plăcută de terminat:\n• După ce scrii un număr, următorul pătrat gol de pe aceeași linie este selectat pentru tine\n• Numerele zboară din tavă pe pagină\n• Fiecare linie echilibrată sună o notă mai înaltă decât cea precedentă\n• O pagină completă este verificată rând cu rând înainte ca ștampila BALANCED să apară\n• Nume nou: Math Crossword Puzzle: Ledger\nMișcarea redusă oprește în continuare mișcarea.\nTextul jocului este în engleză."
 }

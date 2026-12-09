@@ -1,10 +1,10 @@
 {
  "lang": "is",
  "status": "machine translation — native review pending",
- "subtitle": "Jafnaðu síðuna",
- "keywords": "stærðfræði,þraut,tölur,reikningur,rökfræði,án nettengingar,rólegur,jöfnur",
- "short_description": "Rólegur stærðfræðikrossgáta. Fylltu inn tölurnar svo allt gangi upp.",
+ "subtitle": "Rólegir talnaleikir",
+ "keywords": "stærðfræðiþraut,talnaþraut,reikningur,jöfnur,rökfræði,daglega þraut,offline,krossgáta",
+ "short_description": "Róleg stærðfræðikrossgáta. Fylltu inn tölurnar svo allt gangi upp.",
  "description": "Ledger er stærðfræðikrossgáta fyrir rólegt skrifborð: krem línustrikuð síða, dökkblátt blek og skrifstofustimpill með bleki þegar síða gengur upp.\n\nFylltu auðu reitina með tölum úr bakkanum svo hver röð og dálkur gangi upp eins og prentað er. Margföldun og deiling koma á undan samlagningu og frádrætti, eins og venjulega.\n\n• Síða dagsins: ný síða á hverjum staðbundnum degi. Hún byrjar á Gentle þegar þú opnar leikinn fyrst, og síðan á Standard\n• Æfingasíður á Gentle (lítil tölur, + og −), Standard (+, − og × upp í 50) og Tough (7 sinnum 7, allar fjórar aðgerðir upp í 99)\n• Pikkaðu á autt reit og síðan á tölu í bakkanum. Pikkaðu á skrifaða tölu til að taka hana til baka\n• Hakið sýnir allar fullkláraðar raðir sem ganga ekki upp. Heil síða yfirfarar sig sjálf\n• Vísbending skrifar eina rétta tölu með blýantsmerki. Síðan skráir að hjálp hafi verið notuð\n• Afturkalla, og framvinda er vistuð fyrir hverja síðu\n• Reikningsbókin telur síður sem ganga upp á hverju stigi\n• Stærri texti, Mikil birtuskil, Draga úr hreyfingu og rofar fyrir hljóð og titring\n\nEngar auglýsingar, engir tímamælar, engar raðir og enginn aðgangur. Spilast án nettengingar.\n\nTexti leiksins er á ensku.",
- "promotional_text": "Rólegur stærðfræðikrossgáta án auglýsinga. Settu tölurnar úr bakkanum þannig að hver röð og dálkur gangi upp, og stimplaðu síðuna.",
- "release_notes": "Þessi uppfærsla bætir lýsingum í verslun við á fleiri tungumálum. Leikurinn sjálfur hefur ekki breyst."
+ "promotional_text": "Nýtt: tölurnar svífa á síðuna, hver jafnvæg röð hljómar hærra og full síða er yfirfarin röð fyrir röð áður en BALANCED stimpillinn kemur.",
+ "release_notes": "Þessi uppfærsla gerir hverja síðu fljótlegri í spilun og ánægjulegri að klára:\n• Eftir að þú skrifar tölu er næsti auði reitur í sömu röð valinn fyrir þig\n• Tölur svífa úr bakkanum á síðuna\n• Hver jafnvæg röð hljómar einum tóni hærra en sú næsta á undan\n• Full síða er yfirfarin röð fyrir röð áður en BALANCED stimpillinn kemur\n• Nýtt nafn: Math Crossword Puzzle: Ledger\nDraga úr hreyfingu slekkur áfram á hreyfingunni.\nTexti leiksins er á ensku."
 }

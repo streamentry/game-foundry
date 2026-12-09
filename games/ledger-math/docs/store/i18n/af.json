@@ -1,10 +1,10 @@
 {
  "lang": "af",
  "status": "machine translation — native review pending",
- "subtitle": "Balanseer die bladsy",
- "keywords": "wiskunde,raaisel,getalle,rekenkunde,logika,aflyn,rustig,grootboek,vergelyking,kruiswoord",
- "short_description": "Rustige wiskunde-kruiswoord. Vul die getalle in sodat elke ry en kolom klop.",
+ "subtitle": "Rustige getalraaisels",
+ "keywords": "wiskunde,kruiswoord,raaisel,getalle,rekenkunde,getalspel,vergelyking,logika,aflyn,dagraaisel",
+ "short_description": "Rustige wiskunde-kruiswoord vir volwassenes: getalraaisels waar elke ry klop.",
  "description": "Ledger is 'n wiskunde-kruiswoord vir 'n rustige lessenaar: 'n room, gelynde bladsy, donkerblou ink en 'n kantoorstempel met inkt wanneer 'n bladsy balanseer.\n\nVul die leë vakkies uit die bak in sodat elke ry en kolom uitwerk soos gedruk. Vermenigvuldiging en deling kom voor optelling en aftrekking, soos gewoonlik.\n\n• Vandag se bladsy: een nuwe bladsy elke plaaslike dag. Dit begin op Gentle op die dag wat jy die spel die eerste keer oopmaak, en daarna op Standard\n• Oefenbladsye op Gentle (klein getalle, + en −), Standard (+, − en × tot 50) en Tough (7 by 7, alle vier bewerkings tot 99)\n• Tik op 'n leë vakkie en dan op 'n bakgetal. Tik op 'n geskrewe getal om dit terug te neem\n• Kontrolemerkies merk enige voltooide lyn wat nie balanseer nie. 'n Volle bladsy kontroleer homself\n• Wenk skryf een korrekte getal met 'n potloodmerkie. Die bladsy teken aan dat dit hulp gehad het\n• Ontdoen, en vordering word vir elke bladsy gestoor\n• Die grootboek tel gebalanseerde bladsye vir elke vlak\n• Groter teks, Hoë kontras, Verminder beweging, en Klank- en Vibrasie-skakelaars\n\nGeen advertensies, geen tydmeters, geen reekse, geen rekening nie. Speel aflyn.\n\nDie spel se teks is in Engels.",
- "promotional_text": "Rustige wiskunde-kruiswoord sonder advertensies. Vul die getalle in sodat elke ry en kolom balanseer, en merk dan die bladsy.",
- "release_notes": "Hierdie opdatering voeg winkelbeskrywings in meer tale by. Die spel self is onveranderd."
+ "promotional_text": "Getalle beweeg na die bladsy, elke gebalanseerde reël lui met 'n stygende noot, en 'n voltooide bladsy word reël vir reël nagegaan voor die BALANCED-stempel.",
+ "release_notes": "Hierdie opdatering maak elke bladsy vinniger om te speel en lekkerder om klaar te maak:\n• Nadat jy 'n getal skryf, word die volgende leë vakkie in dieselfde reël vir jou gekies\n• Getalle beweeg van die bak na die bladsy\n• Elke gebalanseerde reël lui een noot hoër as die vorige\n• 'n Volle bladsy word reël vir reël nagegaan voor die BALANCED-stempel val\n• Nuwe naam: Math Crossword Puzzle: Ledger\nVerminder beweging skakel steeds die beweging af.\nDie spel se teks is in Engels."
 }

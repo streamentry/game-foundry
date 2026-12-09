@@ -1,10 +1,10 @@
 {
  "lang": "zu",
  "status": "machine translation — native review pending",
- "subtitle": "Linganisa, akukho zikhangiso",
- "keywords": "izibalo,amaphazili,izinombolo,ucabango,ngaphandle kwe-inthanethi",
- "short_description": "Iphazili yezibalo engenazikhangiso. Gcwalisa izinombolo ukuze kulingane.",
+ "subtitle": "Amagemu ezibalo athule",
+ "keywords": "iphazili,ikhrosiwedi,ukubala,ngengqondo,ilojikhi,nsuku zonke,ngaphandle kwe-inthanethi",
+ "short_description": "Iphazili yezibalo ethule engenazikhangiso. Yonke imigqa kufanele ilingane.",
  "description": "I-Ledger yiphazili yezibalo yedeski ekhululekile: ikhasi lekhilimu elinemigqa, u-inki oluhlaza okwesibhakabhaka oludayiwe, nesitembu senki uma ikhasi selilingene.\n\nGcwalisa izikwele ezingenalutho ngezinombolo esitsheni ukuze yonke imigqa nezikhala ibe njengoba kuphrintiwe. Ukuphindaphinda nokwehlukanisa kwenziwa ngaphambi kokuhlanganisa nokukhipha, njengokujwayelekile.\n\n• Ikhasi lanamuhla: ikhasi elisha ngalo lonke ilanga lendawo. Liqala ku-Gentle ngelanga lokuqala ulivula ngalo umdlalo, bese liqhubeka ku-Standard\n• Amakhasi okuzivocavoca: Gentle (izinombolo ezincane, + no −), Standard (+, − no × kuze kufike ku-50) no-Tough (7 ku-7, zonke izinqubo ezine kuze kufike ku-99)\n• Thepha isikwele esingenalutho, bese unombolo osesitsheni. Thepha unombolo obhaliwe ukuze uwuthathe emuva\n• Ukuhlola kumaka umugqa ophelile ongalingene. Ikhasi eliphelele liyazihlola\n• Isiphakamiso sibhala inombolo eyodwa elungile ngophawu lwepensela. Ikhasi liyarekhoda ukuthi kusetshenziswe usizo\n• Hlehlisa, nenqubekela phambili igcinwa ngekhasi ngalinye\n• Incwadi yeledger ibala amakhasi alinganiswe ngakunye kwezinga ngalinye\n• Umbhalo omkhulu, Ukuqaqamba okuphezulu, Ukunciphisa ukunyakaza, nezinswishi zeSound ne-Vibration\n\nAkukho zikhangiso, izibali-sikhathi, izinkathi zokuqhubeka, noma i-akhawunti. Idlala ngaphandle kwe-inthanethi.\n\nUmbhalo womdlalo ulotshiwe ngesiNgisi.",
- "promotional_text": "Iphazili yezibalo ekhululekile, engenazikhangiso. Gcwalisa izinombolo esitsheni ukuze yonke imigqa nezikhala zilingane, bese uphawula ikhasi.",
- "release_notes": "Lesi sibuyekezo sengeza izincazelo zesitolo ngezilimi eziningi. Umdlalo ngokwawo awushintshanga."
+ "promotional_text": "Okusha: izinombolo zigibela ekhasini, umugqa olinganisiwe udlala inothi ephakeme, nekhasi eliphelele lihlolwa umugqa ngomugqa ngaphambi kwesitembu BALANCED.",
+ "release_notes": "Lesi sibuyekezo senza ikhasi ngalinye lidlale ngokushesha futhi liphele ngokujabulisa kakhulu:\n• Ngemva kokubhala inombolo, isikwele esingenalutho esilandelayo kulowo mugqa siyakhethwa ngawe\n• Izinombolo zigibela esitsheni ziye ekhasini\n• Umugqa ngamunye olinganisiwe udlala inothi ephakeme kunowedlule\n• Ikhasi eliphelele lihlolwa umugqa ngomugqa ngaphambi kwesitembu BALANCED\n• Igama elisha: Math Crossword Puzzle: Ledger\nUkunciphisa ukunyakaza kusavala izinto ezinyakazayo.\nUmbhalo womdlalo ulotshwe ngesiNgisi."
 }
