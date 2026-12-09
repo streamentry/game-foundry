@@ -21,6 +21,18 @@ var text_scale: float = 1.0
 var _press_at: Vector2 = Vector2.ZERO
 var _pressed: bool = false
 var _cell_nodes: Array = []
+var _tween: Tween
+var _nudge_tween: Tween
+## Whole-board offset for the nudge. Applied in _draw, so the Control never moves.
+var nudge_offset: Vector2 = Vector2.ZERO:
+	set(value):
+		nudge_offset = value
+		queue_redraw()
+## Draws a focus outline around the player Giant (used to point at the moment line).
+var highlight_giant: bool = false
+
+const NUDGE_PX: float = 6.0
+const NUDGE_STEP_SECONDS: float = 0.08
 
 
 func _init() -> void:
@@ -45,8 +57,50 @@ func cell_rect(r: int, c: int) -> Rect2:
 
 ## Short fade-in after a changing move. The UI skips it under Reduce motion.
 func pulse() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
 	modulate = Color(0.9, 0.9, 0.9, 1.0)
-	create_tween().tween_property(self, "modulate", Color.WHITE, 0.12)
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "modulate", Color.WHITE, 0.12)
+
+
+## A gentle 6 px push toward dir and back, 0.16 s in total. Unknown dir does nothing.
+func nudge(dir: String) -> void:
+	var vec: Vector2 = _nudge_vector(dir)
+	if vec == Vector2.ZERO:
+		return
+	if _nudge_tween != null and _nudge_tween.is_valid():
+		_nudge_tween.kill()
+	_nudge_tween = create_tween()
+	_nudge_tween.tween_property(self, "nudge_offset", vec, NUDGE_STEP_SECONDS) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_nudge_tween.tween_property(self, "nudge_offset", Vector2.ZERO, NUDGE_STEP_SECONDS) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+static func _nudge_vector(dir: String) -> Vector2:
+	match dir:
+		"up":
+			return Vector2(0.0, -NUDGE_PX)
+		"down":
+			return Vector2(0.0, NUDGE_PX)
+		"left":
+			return Vector2(-NUDGE_PX, 0.0)
+		"right":
+			return Vector2(NUDGE_PX, 0.0)
+	return Vector2.ZERO
+
+
+func set_highlight(on: bool) -> void:
+	highlight_giant = on
+	queue_redraw()
+
+
+## True while the fade or the nudge is still running.
+func is_animating() -> bool:
+	var fading: bool = _tween != null and _tween.is_valid() and _tween.is_running()
+	var nudging: bool = _nudge_tween != null and _nudge_tween.is_valid() and _nudge_tween.is_running()
+	return fading or nudging
 
 
 ## True when the pointer event belongs to a board swipe. The caller must then mark
@@ -119,6 +173,7 @@ func _sync_cells() -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(nudge_offset)
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.FRAME)
 	if state.is_empty():
 		return
@@ -153,6 +208,9 @@ func _draw_giant(font: Font, g: Dictionary) -> void:
 	for line: Dictionary in CellText.giant_lines(font, wild, int(g["power"]), rect.size.x, rect.size.y, text_scale):
 		_text(font, rect.position.x, rect.size.x, rect.position.y + float(line["top"]),
 			String(line["text"]), int(line["px"]), Palette.PAPER)
+	if highlight_giant and not wild:
+		# Sits just outside the 3 px giant border, so the two outlines never overlap.
+		_box(rect.grow(3.0), Color.TRANSPARENT, Palette.FOCUS, 3)
 
 
 func _box(rect: Rect2, color: Color, border: Color = Color.TRANSPARENT, width: int = 0) -> void:

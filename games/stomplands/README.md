@@ -16,7 +16,7 @@ $G --path games/stomplands                      # open the game
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot   # Godot 4.7.2
 $G --headless --path games/stomplands --editor --import --quit
-for t in test_rules test_progress test_settings test_scene test_glyphs test_cell_fit test_touch test_access test_safe_area test_sim test_greedy_sim; do
+for t in test_rules test_progress test_settings test_scene test_glyphs test_cell_fit test_touch test_access test_safe_area test_sim test_greedy_sim test_events test_hint test_records test_motion test_undo_stress test_wiring; do
   $G --headless --path games/stomplands --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
@@ -34,6 +34,12 @@ Each test prints `<Name>: N checks, M failures` and exits 0 or 1. `test_glyphs` 
 - `test_safe_area.gd`: safe-area insets.
 - `test_sim.gd`: 200 seeded random-policy games end in game over with valid states.
 - `test_greedy_sim.gd`: greedy and random policies over the same 200 seeds (measurement).
+- `test_events.gd`: moment-line events for every kind, ordering, purity, 20 seeded games.
+- `test_hint.gd`: Suggest is pure, deterministic and always picks a changing side over 200 positions; hint-following median score vs random (measurement).
+- `test_records.gd`: records validation, growth only, Undo never lowers, file round trip.
+- `test_motion.gd`: pulse and nudge end at rest, highlight toggle, Reduce motion starts no tweens.
+- `test_undo_stress.gd`: 1,000 move/undo cycles on 5 seeds unwind to the starting state.
+- `test_wiring.gd`: the real scene: blocked move note, hatch moment and Undo, Suggest leaves the game unchanged, records labels, 16 px floor.
 
 `test_sim.gd` (unseeded shuffle) last gave a median of 164.5 moves, with all 200 games hatching a Giant. `test_greedy_sim.gd` (seeded random policy) gave a random median of 162.5 and a greedy median of 197.0 moves; 3 of 200 greedy games reached the 2000-move cap. The greedy policy is a measurement, not a strategy guide.
 

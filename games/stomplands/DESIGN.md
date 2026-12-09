@@ -50,9 +50,34 @@ Every text pair is at least 4.5:1, checked in `tests/test_scene.gd`. The lowest 
 
 4 px gap between board cells. 16 px side gutters. 8 px between controls. Buttons and arrows are at least 52 px tall (minimum 48 px required). Cell corner radius 10 px; control corner radius 12 to 14 px.
 
+## Core loop
+
+```
+read the city -> swipe / arrow / key (or tap Suggest first)
+      -> slide + merge -> your Giant steps -> Wild Giants step -> spawn
+      -> moment line names what happened -> records update -> read the city
+blocked swipe -> gentle nudge + "Nothing can slide that way" (no turn used)
+```
+
 ## Motion
 
-Board fades in from 90 percent over 0.12 s after each changing move. Reduce motion turns this off and is stored in `user://stomplands_settings.json`. No timers, no looping animation.
+| Moment | Motion | Duration | Easing | Reduce motion |
+| --- | --- | --- | --- | --- |
+| Changing move | board fades in from 90% | 0.12 s | cubic ease-out | off |
+| Blocked move | board nudges 6 px toward the swipe and back (drawn offset, layout never moves) | 0.16 s | cubic out, then in-out | off; the text note still shows |
+| Hatch, won fight, power up | gold (FOCUS) 3 px outline around your Giant until the next move | static | none | unchanged (static) |
+
+Reduce motion is stored in `user://stomplands_settings.json`. No timers, no looping animation. Covered by `tests/test_motion.gd`.
+
+## Moment line, hint and records
+
+- **Moment line** (`scripts/events.gd`): one calm sentence under the status lines after a hatch, won fight, fallen Giant, Wild Giant arrival, power up, first Skyscraper or cleared Rubble. Empty on quiet moves, cleared by Undo and Restart.
+- **Suggest** (`scripts/hint.gd`): looks one move ahead with no spawn and no randomness, picks a side and says why ("Try Left: two Suburbs merge."), and focuses that arrow. Free, unlimited, never changes the game. Over 100 seeds, following it gives a median score of 1137 against 1017 for random play (`tests/test_hint.gd`); it is a nudge, not a solver.
+- **City records** (`scripts/records.gd`, own file `user://stomplands_records.json`, the v1 save is untouched): tallest building, Giants hatched, Wild Giants defeated, games finished. Shown on the game-over panel and under How to play. Records only grow; a first Downtown, Tower or Skyscraper adds "New record: first …" to the moment line. Known limit: undoing out of a finished game and finishing again counts a second finish.
+
+## Event list (E2)
+
+No analytics exist in the build; these are the in-game events a future, consented measurement would use, as produced by `Events.describe`: `hatch`, `fight_won`, `giant_fell`, `wild_arrived`, `power_up`, `first_skyscraper`, `rubble_cleared`, plus `move`, `blocked_move`, `undo`, `restart`, `suggest`, `game_over`.
 
 ## Sound and haptics
 
@@ -75,7 +100,8 @@ An original 1024 px icon drawn by `tools/make_icon.py`: a daylight city of five 
 
 ## Accessibility
 
-- Input: swipe (40 px minimum, dominant axis), four arrow buttons at 52 px, keyboard arrows and WASD.
+- Input: swipe (40 px minimum, dominant axis), four arrow buttons at 52 px, keyboard arrows and WASD. A blocked swipe gets a nudge and a text note, so it never feels missed.
+- Actions: Undo, Restart, Rules (spoken as "How to play") and Suggest in one row at 100% text, two columns at 125% and 150%.
 - Unlimited Undo; Restart asks for confirmation first.
 - How-to-play panel explains the rules in plain words.
 - Reduce-motion toggle.
