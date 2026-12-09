@@ -102,15 +102,19 @@ internal static class AlmanacSpokenTests
 
     private static void CheckJournalWiring()
     {
-        string dir = Directory.GetCurrentDirectory();
         string path = null;
-        while (dir != null)
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         {
-            string candidate = Path.Combine(dir, JournalPath);
-            if (File.Exists(candidate)) { path = candidate; break; }
-            dir = Directory.GetParent(dir)?.FullName;
+            string dir = Path.GetFullPath(start);
+            while (dir != null && path == null)
+            {
+                foreach (string candidate in new[] { Path.Combine(dir, JournalPath), Path.Combine(dir, "games", "evergrove", JournalPath) })
+                    if (path == null && File.Exists(candidate)) path = candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
+            if (path != null) break;
         }
-        Expect(path != null, "found EvergroveApp.Journal.cs walking up from the working directory");
+        Expect(path != null, "found EvergroveApp.Journal.cs from the working directory or the test binary");
         string source = File.ReadAllText(path);
         Expect(source.Contains("Almanac.Spoken("), "AlmanacPage source calls Almanac.Spoken(");
     }

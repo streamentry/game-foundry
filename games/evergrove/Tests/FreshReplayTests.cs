@@ -89,12 +89,16 @@ internal static class FreshReplayTests
 
     private static string FindHubSource()
     {
-        string dir = Directory.GetCurrentDirectory();
-        while (dir != null)
+        string relative = Path.Combine("Assets", "Scripts", "Unity", "EvergroveApp.Hub.cs");
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         {
-            string candidate = Path.Combine(dir, "Assets", "Scripts", "Unity", "EvergroveApp.Hub.cs");
-            if (File.Exists(candidate)) return candidate;
-            dir = Path.GetDirectoryName(dir);
+            string dir = Path.GetFullPath(start);
+            while (dir != null)
+            {
+                foreach (string candidate in new[] { Path.Combine(dir, relative), Path.Combine(dir, "games", "evergrove", relative) })
+                    if (File.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
         }
         return null;
     }
@@ -149,7 +153,7 @@ internal static class FreshReplayTests
 
         // Source check: the Hub wires the fresh seed and passes the replay flag through.
         string hub = FindHubSource();
-        Expect(hub != null, "EvergroveApp.Hub.cs found above the test directory");
+        Expect(hub != null, "EvergroveApp.Hub.cs found from the working directory or the test binary");
         if (hub != null)
         {
             string source = File.ReadAllText(hub);
