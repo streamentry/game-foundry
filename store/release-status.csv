@@ -82,9 +82,9 @@ Ledger: Math Crossword,Android,package com.streamentry.ledgermath,1.0.1,8,not cr
 Yatzy Veranda,iOS,Apple ID 6842456089,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Yatzy Veranda,iOS,Apple ID 6842456089,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Yatzy Veranda,Android,package com.streamentry.yatzyveranda,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
-Tangram Atelier,iOS,Apple ID 6842456618,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
-Tangram Atelier,iOS,Apple ID 6842456618,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
-Tangram Atelier,Android,package com.streamentry.tangramatelier,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
+Tangram Atelier,iOS,Apple ID 6842456618,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.1.0 update submitted,2026-12-09
+Tangram Atelier,iOS,Apple ID 6842456618,1.1.0,10,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Wait for Apple review (name Tangram Atelier: Brain Puzzle, 99 figures, 49 locales, new screenshots)",2026-12-09
+Tangram Atelier,Android,package com.streamentry.tangramatelier,1.1.0,10,not created,n/a,"Owner creates app (Play weekly limit, declarations); AAB 10 built and ready",2026-12-09
 Mancala Shore,iOS,Apple ID 6842456921,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Mancala Shore,iOS,Apple ID 6842456921,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Mancala Shore,Android,package com.streamentry.mancalashore,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
