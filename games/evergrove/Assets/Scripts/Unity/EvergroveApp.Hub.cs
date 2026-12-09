@@ -449,7 +449,7 @@ namespace Evergrove.UnityClient
                 NotePollinated(item, world.Fruit > fruitBeforeSolve); // I378, gated by the fruit this solve picked
                 SaveWorld(); PlayChime(); return earned; };
             OpenThingPuzzle(seed, tier, ThingPuzzle.ForStory(item, (VillageChoice)made[item]), ItemArt(item, made[item]),
-                thing.Name, reward, item, solved, ownBoard: true);
+                thing.Name, reward, item, solved, ownBoard: true, replay: replay);
         }
 
         // Replays per thing, on this device (I259): only what boards to deal next, never progress.
@@ -477,21 +477,29 @@ namespace Evergrove.UnityClient
                 MosseloraArt.Load(plant.Art), plant.Name, reward, k * 5 + kind,
                 () => { int fruitBeforeSolve = world.Fruit; int earned = world.SolveBought(k, day); if (replay) CountReplay(BoughtIndex + k);
                     NotePollinated(world.Choices.Length + world.PlantingCount + k, world.Fruit > fruitBeforeSolve); // I378
-                    SaveWorld(); PlayChime(); return earned; }, ownBoard: true);
+                    SaveWorld(); PlayChime(); return earned; }, ownBoard: true, replay: replay);
         }
 
         // Each thing holds one kind of puzzle (I243: ThingPuzzle).
         private void OpenThingPuzzle(int seed, int tier, PuzzleKind kind, Sprite art, string name, int reward,
-                                     int pictureStart, Func<int> solved, bool ownBoard = false)
+                                     int pictureStart, Func<int> solved, bool ownBoard = false, bool replay = false)
         {
             // Item 34: only your own things follow your chosen level; a relative's shared board, the well
             // and the weekly deeper board stay exactly as dealt.
             if (ownBoard)
             {
-                Func<int, int, Func<int>, Action> reopenAt = (s, t, sv) => () => OpenThingPuzzle(s, t, kind, art, name, reward, pictureStart, sv, ownBoard);
+                Func<int, int, Func<int>, Action> reopenAt = (s, t, sv) => () => OpenThingPuzzle(s, t, kind, art, name, reward, pictureStart, sv, ownBoard, replay);
                 // Own nonograms measure the chosen level on the garden's own bed (OwnGardenBoards.DealAt).
                 (seed, tier) = kind == PuzzleKind.Nonogram ? OwnNonogramDeal(seed, tier, solved, reopenAt)
                     : ChosenDeal(kind, seed, tier, solved, reopenAt);
+            }
+            // Vision 20261209-2031 idea 1: a replay of a water thing never deals the stream just played.
+            if (ownBoard && kind == PuzzleKind.Water && world != null)
+            {
+                string lastKey = "evergrove:last-water:" + world.Garden;
+                if (replay) seed = ReplayBoards.FreshWaterSeed(seed, tier, PlayerPrefs.GetString(lastKey, ""));
+                PlayerPrefs.SetString(lastKey, ReplayBoards.StreamKey(TreePuzzles.For(seed, tier)));
+                PlayerPrefs.Save();
             }
             moveNote = 0; // I305: each board starts its phrase from the top
             Action turned = () => { PlayMove(kind); Haptics.Placed(); };
