@@ -33,6 +33,21 @@ static func count_squares(mask: int) -> int:
 					total += 1
 	return total
 
+static func square_outlines(mask: int) -> Array:
+	var result: Array = []
+	for side in range(1, 4):
+		for y in range(4 - side):
+			for x in range(4 - side):
+				var outline := 0
+				for i in range(side):
+					outline |= 1 << (y * 3 + x + i)
+					outline |= 1 << ((y + side) * 3 + x + i)
+					outline |= 1 << (12 + (y + i) * 4 + x)
+					outline |= 1 << (12 + (y + i) * 4 + x + side)
+				if (mask & outline) == outline:
+					result.append(Rect2i(x, y, side, side))
+	return result
+
 static func move(mask: int, source: int, dest: int) -> int:
 	if mask < 0 or mask > FULL or source < 0 or source >= 24 or dest < 0 or dest >= 24:
 		return -1

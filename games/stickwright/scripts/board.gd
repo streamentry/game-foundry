@@ -11,6 +11,10 @@ var mask := 0
 var selected := -1
 var solved := false
 var buttons: Array[Button] = []
+var show_squares := false
+var revealed := 0
+var hint_dest := -1
+var tried_from: Array = []
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(350, 350)
@@ -48,7 +52,23 @@ func display(new_mask: int, source: int, finished: bool) -> void:
 		b.disabled = solved
 	queue_redraw()
 
+func set_squares(on: bool, total: int) -> void:
+	show_squares = on
+	revealed = total
+	queue_redraw()
+
+func reveal_to(n: float) -> void:
+	revealed = int(n)
+	queue_redraw()
+
 func _draw() -> void:
+	if show_squares:
+		var outlines: Array = Rules.square_outlines(mask)
+		for i in range(mini(revealed, outlines.size())):
+			var cell: Rect2i = outlines[i]
+			var side := cell.size.x
+			var rect := Rect2(OFFSET + cell.position.x * STEP, OFFSET + cell.position.y * STEP, side * STEP, side * STEP).grow(-(8 + side * 7))
+			draw_rect(rect, Color(INK, 0.55), false, 3.0)
 	for r in range(7):
 		for c in range(7):
 			var id := Rules.edge_at(r, c)
@@ -68,3 +88,18 @@ func _draw() -> void:
 	for r in range(0, 7, 2):
 		for c in range(0, 7, 2):
 			draw_circle(point(r,c), 4, INK)
+	# Overlays sit on empty edges only: a hint ring marks the destination, a cross marks a tried move.
+	for r in range(7):
+		for c in range(7):
+			var id := Rules.edge_at(r, c)
+			if id < 0 or (mask & (1 << id)) != 0:
+				continue
+			var mid := point(r, c)
+			if id == hint_dest:
+				draw_arc(mid, 20.0, 0.0, TAU, 48, INK, 3.0, true)
+				for i in range(12):
+					var start := i * TAU / 12.0
+					draw_arc(mid, 27.0, start, start + TAU / 24.0, 6, INK, 3.0, true)
+			if tried_from.has(id):
+				draw_line(mid + Vector2(-7, -7), mid + Vector2(7, 7), INK, 3.0, true)
+				draw_line(mid + Vector2(7, -7), mid + Vector2(-7, 7), INK, 3.0, true)
