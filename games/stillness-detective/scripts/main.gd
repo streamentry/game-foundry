@@ -12,6 +12,8 @@ const Palette = preload("res://scripts/palette.gd")
 const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 const RoomView = preload("res://scripts/room_view.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Feedback = preload("res://scripts/feedback.gd")
+const CaseFile = preload("res://scripts/case_file.gd")
 
 const MARGIN: int = 16
 const TOUCH_HEIGHT: float = 52.0
@@ -38,6 +40,7 @@ var scroll: ScrollContainer
 var room_page: VBoxContainer
 var cases_page: VBoxContainer
 var cases_list: VBoxContainer
+var cases_header: Label
 var body: BoxContainer
 var room: RoomView
 ## Safe-area frame that holds every page (tests inset it to mimic a notch).
@@ -61,8 +64,15 @@ var pace_button: Button
 var pace_label: Label
 var scale_button: Button
 var motion_button: Button
+var hc_button: Button
+var sound_button: Button
+var haptics_button: Button
 var how_panel: PanelContainer
 var how_dismiss: Button
+var case_file_panel: PanelContainer
+var case_file_title: Label
+var case_file_body: Label
+var backdrop: ColorRect
 
 
 func _ready() -> void:
@@ -93,7 +103,9 @@ func _process(delta: float) -> void:
 ## Scales every font and touch target. Called by the layout tests and by the menu.
 func apply_text_scale(scale_value: float) -> void:
 	text_scale = scale_value
-	theme = ThemeBuilder.build(scale_value)
+	theme = ThemeBuilder.build(scale_value, bool(data.get("high_contrast", false)))
+	if backdrop != null:
+		backdrop.color = Palette.colors(bool(data.get("high_contrast", false)))["paper"]
 	for button in find_children("*", "Button", true, false):
 		(button as Button).custom_minimum_size.y = TOUCH_HEIGHT * maxf(1.0, scale_value)
 	_relayout()
@@ -107,6 +119,7 @@ func capture_play_state() -> void:
 	spec = Library.get_case(Content.DEFAULT_CASE)
 	state = Rules.new_case(CAPTURE_SEED, "standard", Content.DEFAULT_CASE)
 	room.set_case(spec)
+	room.show_solved(false)
 	eyes_closed = false
 	var resting: Dictionary = {"touching": false, "focus": Content.SETTLE_ANCHOR, "eyes_closed": false}
 	for i in range(40):
@@ -116,7 +129,7 @@ func capture_play_state() -> void:
 
 func _build_ui() -> void:
 	theme = ThemeBuilder.build(1.0)
-	var backdrop := ColorRect.new()
+	backdrop = ColorRect.new()
 	backdrop.color = Palette.PAPER
 	_fill(backdrop)
 	add_child(backdrop)
@@ -173,6 +186,7 @@ func _build_ui() -> void:
 	add_child(scrim)
 	_build_menu(self)
 	_build_how_to(self)
+	_build_case_file(self)
 
 
 func _build_room_page(page: VBoxContainer) -> void:
@@ -248,6 +262,8 @@ func _build_cases_page(page: VBoxContainer) -> void:
 	cases_page.visible = false
 	cases_page.add_theme_constant_override("separation", 10)
 	page.add_child(cases_page)
+	cases_header = _label("", "HeaderLabel")
+	cases_page.add_child(cases_header)
 	cases_page.add_child(_label("Choose a case. A locked case opens when the one before it is solved.", "SmallLabel"))
 	var back := _button("Back to the room")
 	back.pressed.connect(_show_screen.bind("room"))
@@ -287,6 +303,15 @@ func _build_menu(parent: Control) -> void:
 	motion_button = _button("")
 	motion_button.pressed.connect(_on_motion_pressed)
 	box.add_child(motion_button)
+	hc_button = _button("")
+	hc_button.pressed.connect(_on_contrast_pressed)
+	box.add_child(hc_button)
+	sound_button = _button("")
+	sound_button.pressed.connect(_on_sound_pressed)
+	box.add_child(sound_button)
+	haptics_button = _button("")
+	haptics_button.pressed.connect(_on_haptics_pressed)
+	box.add_child(haptics_button)
 	var restart := _button("Restart this case")
 	restart.pressed.connect(_on_restart_pressed)
 	box.add_child(restart)
@@ -335,6 +360,40 @@ func _place_how_card() -> void:
 	how_panel.offset_right = width * 0.5
 	how_panel.offset_top = -height * 0.5
 	how_panel.offset_bottom = height * 0.5
+
+
+## The case file is a modal panel like the menu: the case title, then the
+## evidence and finding as plain text. Closing it returns to the case list.
+func _build_case_file(parent: Control) -> void:
+	case_file_panel = PanelContainer.new()
+	_inset(case_file_panel)
+	case_file_panel.visible = false
+	parent.add_child(case_file_panel)
+	var file_scroll := ScrollContainer.new()
+	file_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	case_file_panel.add_child(file_scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+	file_scroll.add_child(box)
+	case_file_title = _label("", "TitleLabel")
+	box.add_child(case_file_title)
+	case_file_body = _label("", "")
+	box.add_child(case_file_body)
+	var close := _button(Copy.CASE_FILE_CLOSE)
+	close.pressed.connect(_close_overlays)
+	box.add_child(close)
+
+
+func _open_case_file(case_id: String) -> void:
+	var file_spec: Dictionary = Library.get_case(case_id)
+	if file_spec.is_empty():
+		return
+	var title: String = String(file_spec["title"])
+	case_file_title.text = title
+	## The title is already the panel heading, so the body starts after it.
+	case_file_body.text = CaseFile.as_text(file_spec).substr(title.length()).strip_edges()
+	_open_overlay(case_file_panel)
 
 
 ## Menu overlays cover 90% of the screen in each direction, centred.
@@ -395,6 +454,7 @@ func _open_case(case_id: String) -> void:
 	data["current"] = id
 	state = Progress.restore_state(data, id)
 	room.set_case(spec)
+	room.show_solved(bool(state["solved"]))
 	eyes_closed = false
 	eyes_button.set_pressed_no_signal(false)
 	_feedback = ""
@@ -418,6 +478,7 @@ func _build_case_list() -> void:
 	for child in cases_list.get_children():
 		cases_list.remove_child(child)
 		child.free()
+	cases_header.text = Copy.CASES_CLOSED % [CaseFile.closed_count(data), Library.all().size()]
 	for case_data in Library.all():
 		var id: String = String(case_data["id"])
 		var entry: Dictionary = data["cases"][id]
@@ -435,6 +496,10 @@ func _build_case_list() -> void:
 		button.disabled = not unlocked
 		button.pressed.connect(_open_case.bind(id))
 		cases_list.add_child(button)
+		if unlocked and bool(entry["solved"]):
+			var file_button := _button(Copy.CASE_FILE_BUTTON)
+			file_button.pressed.connect(_open_case_file.bind(id))
+			cases_list.add_child(file_button)
 
 
 ## Moves the rules forward by dt seconds with the given input. Shows the stir
@@ -450,6 +515,7 @@ func _advance(dt: float, input: Dictionary) -> void:
 	if Rules.revealed_clues(state).size() != before:
 		_feedback = ""
 		_save()
+		_play_feedback("clue")
 	elif active != "" and peak >= STIR_PEAK and Rules.progress_ratio(state, active) == 0.0:
 		_feedback = Copy.STIRRED_TEXT
 	elif _feedback == Copy.STIRRED_TEXT and active != "":
@@ -468,6 +534,7 @@ func _refresh() -> void:
 	room.state = state
 	room.eyes_closed = eyes_closed
 	room.reduce_motion = bool(data["reduce_motion"])
+	room.high_contrast = bool(data.get("high_contrast", false))
 	room.accessibility_name = "%s. %d of %d clues found.%s" % [String(spec["title"]), found, total,
 		" Eyes closed." if eyes_closed else ""]
 	progress_bar.value = peak * 100.0
@@ -542,6 +609,9 @@ func _refresh_menu() -> void:
 	pace_label.text = _pace_text(gentle)
 	scale_button.text = "Text size: %d%%" % roundi(text_scale * 100.0)
 	motion_button.text = "Reduce motion: " + ("on" if bool(data["reduce_motion"]) else "off")
+	hc_button.text = "High contrast: " + ("on" if bool(data.get("high_contrast", false)) else "off")
+	sound_button.text = "Sound: " + ("on" if _sound_on() else "off")
+	haptics_button.text = "Vibration: " + ("on" if _haptics_on() else "off")
 
 
 func _pace_text(gentle: bool) -> String:
@@ -582,10 +652,37 @@ func _on_option_pressed(index: int) -> void:
 	elif bool(result["correct"]):
 		state = result["state"]
 		_feedback = Copy.CORRECT_TEXT
+		room.play_solve(bool(data["reduce_motion"]))
 		_unlock_next()
 		_save()
+		_play_feedback("solve")
 	else:
 		_feedback = Copy.WRONG_TEXT
+		_play_feedback("wrong")
+	_refresh()
+
+
+func _play_feedback(event: String) -> void:
+	Feedback.play(event, self, _sound_on(), _haptics_on())
+
+
+func _sound_on() -> bool:
+	return bool(data.get("sound", true))
+
+
+func _haptics_on() -> bool:
+	return bool(data.get("haptics", true))
+
+
+func _on_sound_pressed() -> void:
+	data["sound"] = not _sound_on()
+	_save()
+	_refresh()
+
+
+func _on_haptics_pressed() -> void:
+	data["haptics"] = not _haptics_on()
+	_save()
 	_refresh()
 
 
@@ -599,6 +696,7 @@ func _on_next_pressed() -> void:
 	var next: String = Library.next_id(String(spec["id"]))
 	if next != "" and (data["unlocked"] as Array).has(next):
 		_open_case(next)
+		_play_feedback("next")
 
 
 func _on_case_list_pressed() -> void:
@@ -610,6 +708,7 @@ func _on_restart_pressed() -> void:
 	_close_overlays()
 	var id: String = String(spec["id"])
 	state = Rules.new_case(randi_range(0, SEED_RANGE), String(data["pace"]), id)
+	room.show_solved(false)
 	_sync_options()
 	eyes_closed = false
 	eyes_button.set_pressed_no_signal(false)
@@ -645,6 +744,13 @@ func _on_motion_pressed() -> void:
 	_refresh()
 
 
+func _on_contrast_pressed() -> void:
+	data["high_contrast"] = not bool(data.get("high_contrast", false))
+	apply_text_scale(text_scale)
+	_save()
+	_refresh()
+
+
 func _on_how_to_pressed() -> void:
 	_open_overlay(how_panel)
 
@@ -672,12 +778,13 @@ func _close_overlays() -> void:
 	scrim.visible = false
 	menu_panel.visible = false
 	how_panel.visible = false
+	case_file_panel.visible = false
 	if not spec.is_empty():
 		_refresh()
 
 
 func _overlay_open() -> bool:
-	return menu_panel.visible or how_panel.visible
+	return menu_panel.visible or how_panel.visible or case_file_panel.visible
 
 
 func _label(text: String, variation: String) -> Label:

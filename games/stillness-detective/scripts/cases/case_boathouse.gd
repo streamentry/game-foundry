@@ -16,7 +16,9 @@ const LANTERN: Color = Color("#FFE2A0")
 const FLAME: Color = Color("#F2B873")
 const KNIFE: Color = Color("#9AA3A8")
 const OIL: Color = Color("#C9A95A")
-const MARK: Color = Color("#4F7A5A")
+## The oil-drop clue mark: a darker ochre so it reads at 3:1 or more on the wall.
+const OIL_MARK: Color = Color("#6E5418")
+const MARK: Color = Color("#3A6145")
 const ACCENT: Color = Color("#3D5A80")
 
 
@@ -76,7 +78,7 @@ func data() -> Dictionary:
 				"id": "empty_hook", "technique": "lean", "seconds": 3.5, "target": "rack", "after": "",
 				"title": "An empty hook with fresh oil", "cue": "Something is on the rack.",
 				"note": "A small knife is missing from the rack. Its hook has fresh oil on it, so the knife was used recently.",
-				"mark": [Shapes.disc(329.0, 174.0, 5.0, OIL)],
+				"mark": [Shapes.disc(329.0, 174.0, 5.0, OIL_MARK)],
 			},
 			{
 				"id": "clean_cut", "technique": "lean", "seconds": 4.5, "target": "cut", "after": "empty_hook",

@@ -8,6 +8,7 @@ const Rules = preload("res://scripts/case_rules.gd")
 const Library = preload("res://scripts/case_library.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Copy = preload("res://scripts/copy.gd")
+const Palette = preload("res://scripts/palette.gd")
 
 const MIN_TOUCH: float = 48.0
 const MIN_FONT: int = 22
@@ -72,10 +73,13 @@ func _run() -> void:
 	var app: Node = parts[1]
 	await _check_onboarding(app)
 	await _check_settings(app)
+	await _check_high_contrast(app)
+	await _check_sound_and_haptics(app)
 	await _check_touch(vp, app)
 	await _check_overlays_and_hints(app)
 	await _check_capture(app)
 	await _check_unlock_and_resume(vp, app)
+	await _check_case_file(app)
 	vp.queue_free()
 	await process_frame
 	await _check_safe_area_inset()
@@ -137,6 +141,39 @@ func _check_settings(app: Node) -> void:
 	for sample in trace:
 		with_motion_on = Rules.step(with_motion_on, 0.1, sample)["state"]
 	expect(with_motion_on == with_motion_off, "a seeded outcome is identical with reduce motion on and off")
+	await process_frame
+
+
+func _check_high_contrast(app: Node) -> void:
+	app.hc_button.pressed.emit()
+	expect(app.data["high_contrast"] == true, "pressing the high contrast button turns it on")
+	expect(app.backdrop.color == Palette.PAPER_HC, "high contrast changes the backdrop to the HC paper")
+	expect(app.room.high_contrast == true, "high contrast reaches the room")
+	expect(app.hc_button.text == "High contrast: on", "the high contrast label reads on")
+	expect(Progress.load_saved()["high_contrast"] == true, "high contrast is saved")
+	app.hc_button.pressed.emit()
+	expect(app.data["high_contrast"] == false, "pressing the high contrast button again turns it off")
+	expect(app.backdrop.color == Palette.PAPER, "turning high contrast off restores the paper")
+	expect(app.room.high_contrast == false, "turning high contrast off leaves the room")
+	expect(app.hc_button.text == "High contrast: off", "the high contrast label reads off")
+	await process_frame
+
+
+func _check_sound_and_haptics(app: Node) -> void:
+	expect(app.sound_button.custom_minimum_size.y >= MIN_TOUCH and app.sound_button.get_combined_minimum_size().y >= MIN_TOUCH,
+		"the Sound button is at least 48 px tall")
+	expect(app.haptics_button.custom_minimum_size.y >= MIN_TOUCH and app.haptics_button.get_combined_minimum_size().y >= MIN_TOUCH,
+		"the Vibration button is at least 48 px tall")
+	app.sound_button.pressed.emit()
+	expect(app.data["sound"] == false and app.sound_button.text == "Sound: off", "pressing Sound turns it off and relabels it")
+	expect(Progress.load_saved()["sound"] == false, "the Sound setting is saved")
+	app.sound_button.pressed.emit()
+	expect(app.data["sound"] == true and app.sound_button.text == "Sound: on", "pressing Sound again turns it on")
+	app.haptics_button.pressed.emit()
+	expect(app.data["haptics"] == false and app.haptics_button.text == "Vibration: off", "pressing Vibration turns it off and relabels it")
+	expect(Progress.load_saved()["haptics"] == false, "the Vibration setting is saved")
+	app.haptics_button.pressed.emit()
+	expect(app.data["haptics"] == true and app.haptics_button.text == "Vibration: on", "pressing Vibration again turns it on")
 	await process_frame
 
 
@@ -262,6 +299,38 @@ func _check_unlock_and_resume(vp: SubViewport, app: Node) -> void:
 	expect(Rules.revealed_clues(reopened.state) == ["floor_ring"], "a restarted app resumes with the clue kept")
 	expect(reopened.notebook_label.text.contains("Ring on the boards"), "the notebook still lists the resumed clue")
 	reopened.queue_free()
+	await process_frame
+
+
+## A solved case gets one case-file button in the list; the panel opens over the
+## list, shows the finding and closes back to the list with the header count.
+func _check_case_file(app: Node) -> void:
+	app._close_overlays()
+	for id in Library.ids():
+		app.data["cases"][id]["solved"] = false
+	app.data["cases"]["teahouse"]["solved"] = true
+	app._show_screen("cases")
+	expect(app.cases_header.text == "1 of 5 cases closed", "the case list header reads 1 of 5 cases closed")
+	var file_buttons: Array = []
+	for child in app.cases_list.get_children():
+		if (child as Button).text == Copy.CASE_FILE_BUTTON:
+			file_buttons.append(child)
+	expect(file_buttons.size() == 1, "a solved case adds exactly one case file button to the list")
+	(file_buttons[0] as Button).pressed.emit()
+	expect(app.case_file_panel.visible and app._overlay_open(), "the case file button opens the case file panel")
+	expect(app.case_file_body.text.contains("A blue thread was looped through the gap"),
+		"the case file shows the teahouse finding")
+	expect(app.screen == "cases", "the case file opens over the case list")
+	var close_button: Button = null
+	for child in app.case_file_panel.find_children("*", "Button", true, false):
+		if (child as Button).text == Copy.CASE_FILE_CLOSE:
+			close_button = child
+	expect(close_button != null, "the case file panel has a close button")
+	if close_button != null:
+		close_button.pressed.emit()
+	expect(not app.case_file_panel.visible and not app._overlay_open(), "the close button hides the case file")
+	expect(app.screen == "cases", "closing the case file leaves the case list showing")
+	app._show_screen("room")
 	await process_frame
 
 

@@ -17,7 +17,7 @@ const STEAM: Color = Color("#8A8294")
 const CUSHION: Color = Color("#4E5D7A")
 const BRASS: Color = Color("#B08D3E")
 const ACCENT: Color = Color("#3D5A80")
-const MARK: Color = Color("#4F7A5A")
+const MARK: Color = Color("#3A6145")
 
 
 func data() -> Dictionary:

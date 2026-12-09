@@ -15,7 +15,8 @@
       "purpose": "Stillness Detective is a hidden-clue investigation game; an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and the first room is ready. Touch and hold objects to examine them, use Close eyes to listen near one, and review clues in the notebook; when five clues are found, answer the case question to open the next room. Hold timing, text size and motion are in Settings. Progress is saved on the device only.",
       "material": "not applicable. All content, text and art are original to this app."
-    }
+    },
+    "release_notes": "A solved case now closes with a warm light and a CASE CLOSED stamp, and keeps a case file you can read again from the case list. New in the menu: High contrast, Sound and Vibration. Clue marks are darker so they are easier to see."
   },
   "google_play": {
     "title": "Stillness Detective",

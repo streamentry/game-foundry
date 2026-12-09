@@ -10,7 +10,8 @@ Five cases, each one quiet room with five clues to find and a three-option quest
 - **Close eyes** dims the room. Listen near the object you want to follow.
 - The **notebook** lists the clues you have found. The note shows the one you just found; Close note keeps it in the notebook.
 - When all five clues are in, answer the question. A wrong answer only says "Not quite".
-- **Menu**: case list, how to play again, Standard or Gentle, text size (100, 125, 150%), reduce motion, and restart this case.
+- **Menu**: case list, how to play again, Standard or Gentle, text size (100, 125, 150%), reduce motion, high contrast, sound, vibration, and restart this case.
+- Solved cases keep a **case file** in the case list: the evidence, the finding and the closing line.
 - Found clues and your settings are saved on the device, and survive a restart. Holds in progress do not.
 
 ## Settings
@@ -37,7 +38,7 @@ Each target's touch area is at least 48 px at the smallest room scale used in th
 ## Verify
 
 ```
-cd /Volumes/SANDISK-Data/mm-wt/stillness-detective/games/stillness-detective
+cd games/stillness-detective
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 timeout 180 $G --headless --path . --editor --import --quit
 for t in tests/test_*.gd; do timeout 400 $G --headless --path . --script res://$t; echo "exit $?"; done
@@ -47,7 +48,7 @@ timeout 400 $G --path . --windowed --resolution 200x200 --script res://tests/cap
 
 Tests: `test_rules` (teahouse rule traces), `test_cases` (every clue in every case: still input reveals, restless input never does, Gentle never later than Standard over eight traces; per-seed policy checks for grasping, fighting and dodging; question checks; ramp; hidden-rule wording; hints), `test_progress` (save round trip, corruption, wrong types, version 1 migration, unlocks, resume), `test_scene` (onboarding, settings, touch on the room, overlays, hints, capture, unlock and resume), `test_layout` and `test_fold` (10 viewports at 100% and 150% text), `test_contrast` (palette pairs at 4.5:1).
 
-Last run: all seven scripts exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines (1606 + 11 + 140 + 560 + 44 + 129 + 77 checks).
+Last run (2026-12-10): all twelve scripts exit 0 with no `SCRIPT ERROR`, `Parse Error` or `FAIL` lines (2,928 checks). Earlier run: all seven scripts exit 0 with no `SCRIPT ERROR`, `Parse Error` or `ERROR:` lines (1606 + 11 + 140 + 560 + 44 + 129 + 77 checks).
 
 ## Files
 
@@ -71,7 +72,5 @@ IBM Plex Serif by IBM Corp. (Copyright 2017 IBM Corp. with Reserved Font Name "P
 
 ## Not built yet
 
-- Sound and haptics (none in this prototype; the sound setting is not offered).
-- Solve feedback beyond text (no motion, sound or visual reward).
 - Analytics, daily play, monetisation, translations, store icon.
 - A breather case, more than five cases, and a generated level set.

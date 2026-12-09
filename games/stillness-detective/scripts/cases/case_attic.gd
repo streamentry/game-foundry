@@ -17,7 +17,7 @@ const ROPE: Color = Color("#8C7A5F")
 const CLOTH: Color = Color("#DCD2BF")
 const DUST: Color = Color("#C8B89A")
 const GLASS_DIM: Color = Color("#9FB1B5")
-const MARK: Color = Color("#4F7A5A")
+const MARK: Color = Color("#3A6145")
 const ACCENT: Color = Color("#3D5A80")
 
 
