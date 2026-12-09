@@ -10,6 +10,8 @@ var g: Control
 var roots: Dictionary = {}
 var chapter_list: VBoxContainer
 var chapter_buttons: Dictionary = {}
+var chapter_heads: Dictionary = {}
+var today_btn: Button
 var gallery_grid: GridContainer
 
 
@@ -123,8 +125,20 @@ func _fill_menu(body: VBoxContainer) -> void:
 	Look.dress_switch(rm, P.GOLD, P.INDIGO, P.CREAM)
 	rm.toggled.connect(g.set_reduced_motion)
 	body.add_child(rm)
+	var gl := CheckButton.new()
+	gl.text = "Guide lines"
+	gl.name = "GuideLinesToggle"
+	gl.button_pressed = g.guides_on
+	gl.add_theme_font_override("font", g.f_ui_bold)
+	gl.add_theme_font_size_override("font_size", 18)
+	gl.add_theme_color_override("font_color", P.CREAM)
+	gl.custom_minimum_size.y = 48
+	Look.dress_switch(gl, P.GOLD, P.INDIGO, P.CREAM)
+	gl.toggled.connect(g.set_guides)
+	body.add_child(gl)
 	Feedback.attach_toggles(body)
 	Look.label(body, P.HOW_TO, g.f_ui, 17, P.CREAM)
+	btn(body, "Today's study", g.goto_today, "primary")
 	btn(body, "Chapters", open_chapters)
 	btn(body, "Close", close, "dark")
 
@@ -140,11 +154,21 @@ func _fill_chapters(body: VBoxContainer) -> void:
 	chapter_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(chapter_list)
 	# Built once; opening the sheet only rewrites the labels, so no nodes are freed during play.
+	today_btn = btn(chapter_list, "Today's study", g.goto_today, "primary")
 	for ch in P.CHAPTERS:
-		Look.label(chapter_list, ch, g.f_display, 22, P.CREAM)
+		chapter_heads[ch] = Look.label(chapter_list, ch, g.f_display, 22, P.CREAM)
+		var holder: Container = chapter_list
+		if ch == "Studies":
+			Look.label(chapter_list, P.STUDIES_INTRO, g.f_ui, 16, P.HAZE)
+			var grid := GridContainer.new()
+			grid.columns = 3
+			grid.add_theme_constant_override("h_separation", 8)
+			grid.add_theme_constant_override("v_separation", 8)
+			chapter_list.add_child(grid)
+			holder = grid
 		for i in range(g.figures.size()):
 			if g.figures[i]["chapter"] == ch:
-				chapter_buttons[i] = btn(chapter_list, "", g.goto_figure.bind(i))
+				chapter_buttons[i] = btn(holder, "", g.goto_figure.bind(i))
 	btn(body, "Close", close, "dark")
 
 
@@ -152,8 +176,17 @@ func _render_chapters() -> void:
 	for i in range(g.figures.size()):
 		var fig: Dictionary = g.figures[i]
 		var b: Button = chapter_buttons[i]
-		var mark := "  ·  made" if g.figure_done(i) else ""
-		b.text = "%d. %s%s" % [i + 1, fig["name"], mark]
+		var done: bool = g.figure_done(i)
+		if fig["chapter"] == "Studies":
+			b.text = "%s%s" % [str(fig["name"]).trim_prefix("Study "), " · made" if done else ""]
+			b.accessibility_name = "%s%s" % [fig["name"], ", made" if done else ""]
+		else:
+			b.text = "%d. %s%s" % [i + 1, fig["name"], "  ·  made" if done else ""]
+	for ch in chapter_heads:
+		var n: Vector2i = g._chapter_counts(ch)
+		(chapter_heads[ch] as Label).text = "%s  %d/%d" % [ch, n.x, n.y]
+	var t: int = g.todays_study()
+	today_btn.text = "Today's study · No. %s" % str(g.figures[t]["name"]).trim_prefix("Study ")
 
 
 func _fill_gallery(body: VBoxContainer) -> void:
@@ -180,3 +213,11 @@ func _fill_gallery(body: VBoxContainer) -> void:
 		cell.add_child(t)
 		Look.label(cell, "%d %s" % [i + 1, fig["name"]], g.f_ui_bold, 16, P.CREAM)
 	btn(body, "Close", close, "dark")
+
+
+## QA and store captures: bring figure `i`'s thumbnail to the top of the gallery.
+func scroll_gallery_to(i: int) -> void:
+	if i < 0 or i >= gallery_grid.get_child_count():
+		return
+	var scroll := gallery_grid.get_parent() as ScrollContainer
+	scroll.scroll_vertical = int((gallery_grid.get_child(i) as Control).position.y)

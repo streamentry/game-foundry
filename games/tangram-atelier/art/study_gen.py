@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Generate the abstract "Studies" for Tangram Atelier (dev tool, not shipped).
+
+Each study is built by laying the seven pieces edge to edge on the quarter-cell lattice used by
+figure_tool.py, preferring placements that touch the shape along long edges so the silhouette stays
+compact. A study is kept only when its silhouette has no holes, is not too long and thin, and is not
+a duplicate (under rotation and mirroring) of another study. The output is a Python module of
+silhouettes that figures_src.py imports; figure_tool.py then solves and writes scripts/figures.gd.
+
+Usage: python3 art/study_gen.py <count> <out.py>    (deterministic: the seed is fixed)
+"""
+from __future__ import annotations
+
+import random
+import sys
+
+import figure_tool as ft
+
+SEED = 20261209
+KINDS = ["LT", "LT", "MT", "SQ", "PG", "ST", "ST"]
+# Quarter cells: 0 N, 1 E, 2 S, 3 W. Neighbours across an edge, inside the cell and across cells.
+INNER = {0: (1, 3), 1: (0, 2), 2: (1, 3), 3: (0, 2)}
+OUTER = {0: (0, -1, 2), 1: (1, 0, 3), 2: (0, 1, 0), 3: (-1, 0, 1)}
+
+
+def neighbours(c):
+    i, j, q = c
+    for r in INNER[q]:
+        yield (i, j, r)
+    dx, dy, r = OUTER[q]
+    yield (i + dx, j + dy, r)
+
+
+def contacts(shape, union):
+    return sum(1 for c in shape for n in neighbours(c) if n in union)
+
+
+def has_hole(union):
+    xs = [c[0] for c in union]
+    ys = [c[1] for c in union]
+    lo_x, hi_x, lo_y, hi_y = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
+    start = (lo_x, lo_y, 0)
+    seen = {start}
+    stack = [start]
+    while stack:
+        c = stack.pop()
+        for n in neighbours(c):
+            if n in seen or n in union:
+                continue
+            if not (lo_x <= n[0] <= hi_x and lo_y <= n[1] <= hi_y):
+                continue
+            seen.add(n)
+            stack.append(n)
+    empty = (hi_x - lo_x + 1) * (hi_y - lo_y + 1) * 4 - len(union)
+    return len(seen) != empty
+
+
+def canonical(union):
+    """Translation, rotation and mirror invariant key of a quarter-cell set."""
+    keys = []
+    pts = [(2 * i + {0: 1, 1: 2, 2: 1, 3: 0}[q], 2 * j + {0: 0, 1: 1, 2: 2, 3: 1}[q]) for i, j, q in union]
+    for mirror in (False, True):
+        for rot in range(4):
+            out = []
+            for x, y in pts:
+                if mirror:
+                    x = -x
+                for _ in range(rot):
+                    x, y = -y, x
+                out.append((x, y))
+            mx = min(p[0] for p in out)
+            my = min(p[1] for p in out)
+            # Keep parity so cell centres and edge midpoints never collide after shifting.
+            mx -= mx % 2
+            my -= my % 2
+            keys.append(tuple(sorted((x - mx, y - my) for x, y in out)))
+    return min(keys)
+
+
+def build(rng, frame):
+    order = KINDS[:2] + rng.sample(KINDS[2:], 5)
+    union = set()
+    placed = []
+    for n, kind in enumerate(order):
+        options = []
+        for norm, shape in ft.ORIENT[frame][kind]:
+            if n == 0:
+                options.append((0, norm, set(shape)))
+                continue
+            xs = [c[0] for c in union]
+            ys = [c[1] for c in union]
+            for dx in range(min(xs) - 3, max(xs) + 2):
+                for dy in range(min(ys) - 3, max(ys) + 2):
+                    moved = {(x + dx, y + dy, q) for (x, y, q) in shape}
+                    if moved & union:
+                        continue
+                    k = contacts(moved, union)
+                    if k < 2:
+                        continue
+                    options.append((k, [(x + dx, y + dy) for x, y in norm], moved))
+        if not options:
+            return None
+        options.sort(key=lambda o: -o[0])
+        best = options[0][0]
+        # Mostly compact, sometimes a looser limb: choose among the strongest contacts.
+        pool = [o for o in options if o[0] >= best - rng.choice((0, 1, 2, 4))]
+        _k, poly, moved = rng.choice(pool)
+        union |= moved
+        placed.append(poly)
+    return placed, union
+
+
+def acceptable(union):
+    xs = [c[0] for c in union]
+    ys = [c[1] for c in union]
+    w = max(xs) - min(xs) + 1
+    h = max(ys) - min(ys) + 1
+    return max(w, h) <= 2 * min(w, h) and not has_hole(union)
+
+
+def generate(count):
+    rng = random.Random(SEED)
+    seen = set()
+    for fig in ft.FIGURES:
+        if fig["chapter"] != "Studies" and not fig.get("turn"):
+            seen.add(canonical(ft.cells_of(fig["polys"])))
+    out = []
+    tries = 0
+    while len(out) < count and tries < 20000:
+        tries += 1
+        frame = "A" if rng.random() < 0.5 else "B"
+        got = build(rng, frame)
+        if got is None:
+            continue
+        polys, union = got
+        if not acceptable(union):
+            continue
+        key = canonical(union)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"frame": frame, "polys": polys})
+    return out
+
+
+def main(count, path):
+    studies = generate(count)
+    lines = ['"""Generated by art/study_gen.py; do not edit by hand."""', "", "STUDIES = ["]
+    for s in studies:
+        lines.append(f'    {{"frame": "{s["frame"]}", "polys": {s["polys"]!r}}},')
+    lines += ["]", ""]
+    open(path, "w").write("\n".join(lines))
+    print(f"wrote {len(studies)} studies -> {path}")
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

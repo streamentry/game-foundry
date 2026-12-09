@@ -20,6 +20,8 @@ var unit := 40.0
 var turn_offset := 0.0
 var ink := 0.0
 var locked := false
+## True once the figure is finished: the pieces rest and ignore touch.
+var frozen := false
 var is_selected := false
 var dragging := false
 var pressed := false
@@ -38,7 +40,7 @@ func show_piece(p: Dictionary, k: float, centre: Vector2, lock: bool) -> void:
 	placement = p
 	unit = k
 	locked = lock
-	mouse_filter = Control.MOUSE_FILTER_IGNORE if lock else Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	accessibility_name = Rules.describe(p)
 	_resize()
 	position = centre - size * 0.5
@@ -96,7 +98,7 @@ func _resize() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if locked:
+	if frozen:
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb := event as InputEventMouseButton
@@ -110,7 +112,7 @@ func _gui_input(event: InputEvent) -> void:
 				dragging = false
 				queue_redraw()
 				released.emit(index, position + size * 0.5)
-			else:
+			elif not locked:
 				tapped.emit(index)
 		accept_event()
 	elif event is InputEventMouseMotion and pressed:

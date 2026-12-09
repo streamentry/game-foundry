@@ -34,6 +34,7 @@ var fig_min := Vector2.ZERO
 var fig_span := Vector2.ONE
 var home: Array = []
 var hint_slot := -1
+var guides := true
 
 
 func _ready() -> void:
@@ -89,9 +90,10 @@ func from_fraction(at: Array) -> Vector2:
 
 
 ## Apply the state for the current figure. `pieces` is the saved array of seven piece entries.
-func refresh(pieces: Array, selected: int, hint: int, finished: bool, fade: bool) -> void:
+func refresh(pieces: Array, selected: int, hint: int, finished: bool, fade: bool, show_guides: bool = true) -> void:
 	last = {"pieces": pieces, "selected": selected, "finished": finished, "fade": fade and not reduced}
 	hint_slot = hint
+	guides = show_guides
 	_apply()
 
 
@@ -174,11 +176,18 @@ func _apply() -> void:
 			var sp: Dictionary = figure["pieces"][slot]
 			pv.show_piece(sp, unit, to_px(Vector2(float(sp["x"]), float(sp["y"]))), true)
 			pv.set_ink(1.0 if finished else 0.0, fade)
+		elif st.get("fit") is Array:
+			var f: Array = st["fit"]
+			pv.show_piece(_placed(i, st), unit, to_px(Vector2(float(f[0]), float(f[1]))), true)
+			pv.set_ink(1.0 if finished else 0.0, fade)
 		elif st["at"] is Array:
 			var at: Array = st["at"]
 			pv.show_piece(_placed(i, st), unit, from_fraction(at), false)
 		else:
 			pv.show_piece(_placed(i, st), tray_unit, home[i], false)
+		if slot < 0 and not st.get("fit") is Array:
+			pv.set_ink(0.0, false)
+		pv.frozen = finished
 		pv.is_selected = i == int(last["selected"])
 	queue_redraw()
 
@@ -200,22 +209,37 @@ func _draw() -> void:
 		return
 	draw_style_box(Look.box(P.CREAM, 22, Color(0, 0, 0, 0), 0, P.SHADOW, 12, Vector2(0.0, 5.0)),
 		Rect2(Vector2.ZERO, Vector2(card, card)))
+	# Classic: one solid ink silhouette. Guided: a pale card with every seam drawn.
 	for sp in figure["pieces"]:
 		var pts := _pts(sp)
-		draw_colored_polygon(pts, Color(P.NIGHT, 0.13))
-		var outline := pts.duplicate()
-		outline.append(pts[0])
-		draw_polyline(outline, Color(P.NIGHT, 0.5), 1.5, true)
+		if guides:
+			draw_colored_polygon(pts, Color(P.NIGHT, 0.13))
+			var outline := pts.duplicate()
+			outline.append(pts[0])
+			draw_polyline(outline, Color(P.NIGHT, 0.5), 1.5, true)
+		else:
+			draw_colored_polygon(_grown(pts, 0.6), P.SILHOUETTE)
 	if hint_slot >= 0 and hint_slot < figure["pieces"].size():
 		var hp := _pts(figure["pieces"][hint_slot])
 		for k in range(hp.size()):
-			draw_dashed_line(hp[k], hp[(k + 1) % hp.size()], P.GOLD_EDGE, 3.0, 8.0)
+			draw_dashed_line(hp[k], hp[(k + 1) % hp.size()], P.GOLD_EDGE if guides else P.GOLD, 3.0, 8.0)
+
+
+## Pushes each vertex out from the centroid by `px`, so neighbouring fills meet with no hairline seam.
+func _grown(pts: PackedVector2Array, px: float) -> PackedVector2Array:
+	var c := Vector2.ZERO
+	for p in pts:
+		c += p
+	c /= float(pts.size())
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p + (p - c).normalized() * px)
+	return out
 
 
 func _on_grab(i: int) -> void:
 	var pv: PieceView = views[i]
-	if int(last["pieces"][i]["slot"]) < 0:
-		pv.set_unit(unit)
+	pv.set_unit(unit)
 	pv.move_to_front()
 	piece_grabbed.emit(i)
 

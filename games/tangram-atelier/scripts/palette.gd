@@ -5,6 +5,8 @@ const INDIGO := Color("#23264A")
 const INDIGO_LIFT := Color("#3A3E6E")
 const CREAM := Color("#F3EEE2")
 const NIGHT := Color("#11132B")
+## Classic silhouette ink on the cream card (CREAM on it 11.9:1; finished pieces turn NIGHT).
+const SILHOUETTE := Color("#272B54")
 const HAZE := Color("#C8CBE6")
 const GOLD := Color("#E9B949")
 const GOLD_EDGE := Color("#7A5A16")
@@ -30,13 +32,16 @@ const TRAY_TOPLEFT := [
 	Vector2(0, 0), Vector2(4.3, 0), Vector2(8.6, 0),
 	Vector2(5.6, 2.8), Vector2(7.9, 2.8), Vector2(0, 2.8), Vector2(2.3, 2.8),
 ]
-const CHAPTERS := ["Shapes", "Things", "Creatures"]
-const FIGURE_COUNT := 36
+const CHAPTERS := ["Shapes", "Things", "Creatures", "Studies"]
+const FIGURE_COUNT := 99
 
 const COACH := [
 	"Drag a piece onto the shape.",
 	"Tap a piece to turn it.",
 	"When a piece fits, it settles in place.",
 ]
-const HOW_TO := "Seven pieces make each shape: two large triangles, a medium triangle, two small triangles, a square and a parallelogram. Drag a piece onto the cream card. Tap a piece to turn it by 45 degrees; the parallelogram also flips. A piece that fits settles into place with a soft click. Every piece has to be used, and no timer runs. Hint outlines one empty place and marks the figure as made with help."
+const NOTE_CLASSIC := "From here the lines are hidden, as in a classic tangram. Any arrangement that fills the shape counts."
+const NOTE_RETURNED := "The pieces you placed off the pattern went back to the tray. The outline shows one place to start."
+const STUDIES_INTRO := "Abstract silhouettes, one for every day. Today's study changes at midnight."
+const HOW_TO := "Seven pieces make each shape: two large triangles, a medium triangle, two small triangles, a square and a parallelogram. Drag a piece onto the shape. Tap a piece to turn it by 45 degrees; the parallelogram also flips. A piece settles with a soft click wherever it fits inside the shape, and any arrangement that fills the shape counts. Drag a placed piece to lift it off again. Every piece has to be used, and no timer runs. Hint outlines one empty place and marks the figure as made with help. Guide lines show where each piece goes, for a gentler game."
 
