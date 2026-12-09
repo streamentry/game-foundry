@@ -41,7 +41,9 @@ static func _load_font(path: String) -> Font:
 	return font
 
 
-static func build(scale: float) -> Theme:
+static func build(scale: float, high_contrast: bool = false) -> Theme:
+	var c: Dictionary = Palette.colors(high_contrast)
+	var border_width: int = 2 if high_contrast else RULE_WIDTH
 	var theme := Theme.new()
 	theme.default_font = body_font()
 	theme.default_font_size = roundi(BASE_BODY * scale)
@@ -55,62 +57,62 @@ static func build(scale: float) -> Theme:
 	theme.set_type_variation("SmallLabel", "Label")
 	theme.set_font_size("font_size", "SmallLabel", roundi(BASE_SMALL * scale))
 	theme.set_type_variation("HintLabel", "Label")
-	theme.set_color("font_color", "HintLabel", Palette.ACCENT)
+	theme.set_color("font_color", "HintLabel", c["accent"])
 
-	theme.set_color("font_color", "Label", Palette.INK)
-	theme.set_stylebox("panel", "PanelContainer", _card(Palette.PANEL))
+	theme.set_color("font_color", "Label", c["ink"])
+	theme.set_stylebox("panel", "PanelContainer", _card(c["panel"], c["ink"]))
 	theme.set_font("font", "Button", bold_font())
-	theme.set_stylebox("normal", "Button", _box(Palette.BUTTON, Palette.BORDER, RADIUS, 10))
-	theme.set_stylebox("hover", "Button", _box(Palette.BUTTON_HOVER, Palette.BORDER, RADIUS, 10))
-	theme.set_stylebox("pressed", "Button", _box(Palette.BUTTON_PRESSED, Palette.BORDER, RADIUS, 10))
-	theme.set_stylebox("disabled", "Button", _box(Palette.BUTTON_DISABLED, Palette.BORDER, RADIUS, 10))
-	theme.set_stylebox("focus", "Button", _outline())
-	theme.set_color("font_color", "Button", Palette.INK)
-	theme.set_color("font_hover_color", "Button", Palette.INK)
-	theme.set_color("font_pressed_color", "Button", Palette.INK)
-	theme.set_color("font_focus_color", "Button", Palette.INK)
-	theme.set_color("font_disabled_color", "Button", Palette.DISABLED_TEXT)
-	theme.set_stylebox("background", "ProgressBar", _box(Palette.TRACK, Palette.TRACK, RADIUS, 0))
-	theme.set_stylebox("fill", "ProgressBar", _box(Palette.ACCENT, Palette.ACCENT, RADIUS, 0))
+	theme.set_stylebox("normal", "Button", _box(c["button"], c["border"], RADIUS, 10, border_width))
+	theme.set_stylebox("hover", "Button", _box(c["button_hover"], c["border"], RADIUS, 10, border_width))
+	theme.set_stylebox("pressed", "Button", _box(c["button_pressed"], c["border"], RADIUS, 10, border_width))
+	theme.set_stylebox("disabled", "Button", _box(c["button_disabled"], c["border"], RADIUS, 10, border_width))
+	theme.set_stylebox("focus", "Button", _outline(c["accent"]))
+	theme.set_color("font_color", "Button", c["ink"])
+	theme.set_color("font_hover_color", "Button", c["ink"])
+	theme.set_color("font_pressed_color", "Button", c["ink"])
+	theme.set_color("font_focus_color", "Button", c["ink"])
+	theme.set_color("font_disabled_color", "Button", c["disabled_text"])
+	theme.set_stylebox("background", "ProgressBar", _box(c["track"], c["track"], RADIUS, 0))
+	theme.set_stylebox("fill", "ProgressBar", _box(c["accent"], c["accent"], RADIUS, 0))
 
-	theme.set_stylebox("scroll", "VScrollBar", _track())
-	theme.set_stylebox("grabber", "VScrollBar", _grab(Palette.GRABBER))
-	theme.set_stylebox("grabber_highlight", "VScrollBar", _grab(Palette.GRABBER))
-	theme.set_stylebox("grabber_pressed", "VScrollBar", _grab(Palette.INK))
+	theme.set_stylebox("scroll", "VScrollBar", _track(c["track"]))
+	theme.set_stylebox("grabber", "VScrollBar", _grab(c["grabber"]))
+	theme.set_stylebox("grabber_highlight", "VScrollBar", _grab(c["grabber"]))
+	theme.set_stylebox("grabber_pressed", "VScrollBar", _grab(c["ink"]))
 	return theme
 
 
-static func _box(fill: Color, border: Color, radius: int, pad: int) -> StyleBoxFlat:
+static func _box(fill: Color, border: Color, radius: int, pad: int, width: int = RULE_WIDTH) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = border
-	box.set_border_width_all(RULE_WIDTH)
+	box.set_border_width_all(width)
 	box.set_corner_radius_all(radius)
 	box.set_content_margin_all(pad)
 	return box
 
 
 ## File-card panel: ink rule on the sides and bottom, thicker top rule, no shadow.
-## StyleBoxFlat takes one border colour, so the top rule uses INK as well.
-static func _card(fill: Color) -> StyleBoxFlat:
-	var box := _box(fill, Palette.INK, RADIUS, 12)
+## StyleBoxFlat takes one border colour, so the top rule uses the ink colour as well.
+static func _card(fill: Color, ink: Color) -> StyleBoxFlat:
+	var box := _box(fill, ink, RADIUS, 12)
 	box.border_width_top = TOP_RULE_WIDTH
 	box.shadow_size = 0
 	return box
 
 
-static func _outline() -> StyleBoxFlat:
+static func _outline(accent: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.draw_center = false
-	box.border_color = Palette.ACCENT
+	box.border_color = accent
 	box.set_border_width_all(3)
 	box.set_corner_radius_all(RADIUS)
 	return box
 
 
-static func _track() -> StyleBoxFlat:
+static func _track(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.TRACK
+	box.bg_color = color
 	box.set_corner_radius_all(RADIUS)
 	box.content_margin_left = 3.0
 	box.content_margin_right = 3.0

@@ -33,7 +33,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H2 | SHIP | The goal is understood without reading a manual | 4 of 5 first-time testers can say what "solved" means after the first board. | Playtest (§18). | pending: needs adults 40+ (unguided five-minute script in docs/playtest.md) |
 | H3 | SHIP | A first win inside 2 minutes | Level 1 can be solved by a newcomer in under 2 minutes; it teaches one rule only. | Playtest timings; level 1 solver effort is the lowest in the game. | Pending: needs adults 40+ (rules trace solves case 1 in about 23 s of holds; newcomer time not measured) |
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Pass (designer note): case 2 adds a chained clue (bell pull after the wool); tester reaction pending |
-| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail: solving shows text only; no motion, sound or haptic yet |
+| H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Partial (2026-12-10): correct answer plays a lamplight reveal, CASE CLOSED stamp, solve sound and 60 ms vibration on the same frame (test_solve_reveal, test_feedback); 100 ms timing not measured on a device |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass: solving opens case 2 with a new room and one tap on Next case (test_scene) |
 | H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no analytics in this prototype (brief forbids analytics) |
 
@@ -44,7 +44,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | G1 | SHIP | One clear loop | Read board → decide → act → instant feedback → solve → next. Each step is visible on screen. | `DESIGN.md` loop diagram matches the build. | Pass: read room, hold, clue, notebook, question (DESIGN.md Structure and Clue techniques) |
 | G2 | SHIP | Rules are correct and complete | Pure, UI-free rules with tests; every reachable state is handled; no soft-lock. | `tests/test_rules.gd` passes headless. | Pass: pure rules with tests (tests/test_rules.gd 129 checks; tests/test_cases.gd); no soft-lock: every clue is reachable in order |
 | G3 | SHIP | Fair: solvable by reasoning | Logic puzzles have exactly one solution reachable without guessing; other puzzles are provably solvable. | Exhaustive solver per level (§4 L2). | Partial: exactly one correct option per case is tested; clues supporting each answer are author-reviewed only |
-| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Partial: wrong answer changes nothing and restart works (test_scene); no state-hash monkey test |
+| G4 | SHIP | Mistakes are cheap | Undo and restart are always available; no move is irreversible without warning. | Scene test: random move, undo, compare full state hash (1,000×). | Pass (rules level, 2026-12-10): test_monkey runs 1,000 seeded random actions per case and pace (touch, still, dim, close note, answer, pace switch), checks invariants, save round trips and determinism; wrong answer changes nothing; restart works (test_scene) |
 | G5 | SHIP | A valid answer is never marked wrong | Grader accepts every answer that satisfies the rules, not only the authored one. | Test that builds an alternative valid answer and expects acceptance. | Partial: the two other options are contradicted by clue text (author review); no automated proof |
 | G6 | HIT | Depth over time | New mechanics or twists keep arriving: introduce → test → combine (one new idea every 8–12 levels). | Level plan in `DESIGN.md`. | Pending: five cases are authored; no later mechanic planned in the build |
 | G7 | HIT | Session fits real life | A typical board takes 1–5 minutes; the game can be left and resumed mid-board without loss. | Playtest timings; kill-app test resumes exact state. | Partial: found clues and settings resume after restart (test_progress, test_scene); session length pending: needs adults 40+ |
@@ -81,20 +81,20 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | F1 | SHIP | Every tap answers | Visible response within 100 ms on every input (press state, scale pop or highlight). | Screen recording at 60 fps. | Pending: needs screen recording at 60 fps (focus dot and ring update on the next frame) |
 | F2 | SHIP | Animation never blocks input | Inputs during animations are queued or ignored, never lost or applied mid-resolution; nothing longer than about 0.3 s gates a move. | Scene test that taps during animation. | Pass: overlays pause the rules; no animation gates input |
 | F3 | SHIP | Reduce motion | A setting turns off shakes, bursts and large movement; the game stays fully playable. | Motion test with the setting on. | Pass: reduce motion stops the wave pulse and steam sway; rules identical on and off (test_scene) |
-| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | n/a: no tweens in this prototype |
-| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Fail: no proportional feedback tiers yet |
-| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | n/a: no tweens |
+| F4 | SHIP | Effects return to rest | Every tween ends at its exact rest value; no drift, no stuck scale. | `test_motion.gd`. | Pass (2026-12-10): the solve tween ends exactly at solve_t 1.0; reopen and restart snap to 1.0 or 0.0 (test_solve_reveal) |
+| F5 | HIT | Proportional juice | Small actions get small feedback; solving gets the biggest moment (motion + color + sound + haptic). Bright flashes stay at or below 3 per second (WCAG 2.3.1). | Feedback tier table in `DESIGN.md`. | Pass (design table, 2026-12-10): feedback tier table in DESIGN.md (clue chime and 18 ms; solve sound, 60 ms and reveal; quiet error and page); no flashes |
+| F6 | HIT | Easing everywhere | Movement uses ease-out or overshoot, never linear snaps. | Code review of tweens. | Pass (code review): the one tween uses cubic ease-out |
 
 ## 7. Art and visual identity
 
 | ID | Tier | Criterion | Pass when | Verify by | Status for Stillness Detective |
 |---|---|---|---|---|---|
 | A1 | SHIP | One coherent style | Palette, type and shapes come from the game's `DESIGN.md` tokens; no stray default colors or fonts. | Screenshot review against tokens. | Pass: one palette and one theme from scripts/palette.gd and scripts/theme_builder.gd; no default theme |
-| A2 | SHIP | Board reads at a glance | Cell states (empty, marked, filled, error, solved) are distinct by shape or symbol, not color alone. | Grayscale screenshot test. | Partial: each clue has its own mark shape and a text title; grayscale screenshot not run |
+| A2 | SHIP | Board reads at a glance | Cell states (empty, marked, filled, error, solved) are distinct by shape or symbol, not color alone. | Grayscale screenshot test. | Pass (2026-12-10): each case's five marks differ by shape signature with colour ignored, and every mark is at least 3:1 on its wall (test_marks; MARK darkened after the check found 1.3 to 2.9:1); grayscale screenshot not run |
 | A3 | SHIP | Original, rights-clear assets | Every asset is original or licensed, with a record. | Asset register. | Pass: every shape is original and drawn in code; the serif font is a system font with fallbacks, not bundled |
 | A4 | HIT | Distinctive, not template | Passes the anti-template check: hierarchy by scale, intentional spacing, depth or texture, a point of view; would look real in a store screenshot. | Design review with screenshots. | Pending: design review with screenshots |
 | A5 | HIT | Adult, not "senior" | Mature and calm; no infantilizing visuals or aging stereotypes (`AGENTS.md`). | Design review; tester comments. | pending: needs adults 40+ and design review |
-| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Fail: no visual reward on solve yet |
+| A6 | HIT | Visual reward | Solving reveals something worth seeing (a picture, a lit scene, a color bloom). | Screen recording. | Partial (2026-12-10): lamplight wash, clue threads and CASE CLOSED stamp; solved rooms keep it; player reaction pending |
 
 ## 8. UI, layout and readability
 
@@ -116,23 +116,23 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | X1 | SHIP | Never color-only | Every color cue also has a symbol, number, pattern or label. | Grayscale and color-blind simulation screenshots. | Pass: each clue has a shape, a title and a status line; progress is a ring plus percentage text |
 | X2 | SHIP | No fast gestures required | Every action works with a single tap; drag or swipe is optional. | Play-through using taps only. | Pass: every action is a tap or a press-and-hold; no drag is required |
 | X3 | SHIP | Screen reader labels | Interactive controls expose names (VoiceOver/TalkBack); board cells announce row, column and state. | Accessibility inspector pass. | Partial: every button has text and the room has a name with a clue count; VoiceOver and TalkBack not tested |
-| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Partial: text size 100, 125 and 150%, and reduce motion; high-contrast mode not built |
+| X4 | HIT | Adjustable presentation | Larger text option, high-contrast option (target 7:1), and reduce motion. Older players benefit most from personalization over one fixed design. | Settings test. | Pass (2026-12-10): text size 100/125/150%, reduce motion, and High contrast (every text pair at least 7:1, lowest 10.1:1; test_contrast, test_scene) |
 | X5 | HIT | Tested with 40+ players | Sessions with adults in the target age bands (40–49, 50–64, 65+) recorded per §18. | Playtest file. | pending: needs adults 40+ (40–49, 50–64, 65+) |
 
 ## 10. Audio and haptics
 
 | ID | Tier | Criterion | Pass when | Verify by | Status for Stillness Detective |
 |---|---|---|---|---|---|
-| S1 | SHIP | Silent by choice | Separate sound and haptics toggles; game is fully playable muted. | Settings test. | Pass: there is no sound; the game is fully playable silently |
-| S2 | HIT | Sound that rewards | Soft, original sounds for place, clear, error and solve; the solve sound is the most satisfying. No sound plays on launch without a tap. | Audio review. | n/a: no sound in this prototype |
-| S3 | HIT | Haptics | Light haptic on placement and a distinct one on solve (iOS/Android), toggleable. | Device test. | n/a: no haptics in this prototype |
+| S1 | SHIP | Silent by choice | Separate sound and haptics toggles; game is fully playable muted. | Settings test. | Pass (2026-12-10): separate Sound and Vibration switches, saved; fully playable muted (test_feedback, test_scene) |
+| S2 | HIT | Sound that rewards | Soft, original sounds for place, clear, error and solve; the solve sound is the most satisfying. No sound plays on launch without a tap. | Audio review. | Partial (2026-12-10): CC0 Kenney glass-family clips for clue, solve (loudest), error and page; nothing at launch; audio review on a device pending |
+| S3 | HIT | Haptics | Light haptic on placement and a distinct one on solve (iOS/Android), toggleable. | Device test. | Partial (2026-12-10): 18 ms on a clue, 60 ms on a solve, switchable; device test pending |
 
 ## 11. Progression and retention design
 
 | ID | Tier | Criterion | Pass when | Verify by | Status for Stillness Detective |
 |---|---|---|---|---|---|
 | P1 | SHIP | Progress is safe | Progress saves after every move; survives app kill, update and low storage; corrupted saves reset cleanly with a message. | Save tests incl. corrupted file. | Pass: saved after every found clue; corrupt or wrong-typed saves reset cleanly (test_progress 44 checks); app-kill test on device blocked: no physical device / iOS Simulator (Godot 4.7.2 simulator library is x86_64-only) |
-| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: case list shows solved, found-of-five and locked states |
+| P2 | HIT | Visible journey | The player sees how far they have come and what is next (map, chapter, collection). | Screenshot. | Pass: case list shows solved, found-of-five and locked states, a "N of 5 cases closed" header, and a case file for each solved case (test_scene, test_case_file) |
 | P3 | HIT | A reason to return tomorrow | A daily puzzle or daily set, with gentle streaks that forgive a missed day. | Feature test. | Fail: no daily set |
 | P4 | HIT | Milestones | Rewards at 10, 25, 50, 100 levels (new theme, picture, badge). | Level plan. | n/a: no milestones in this prototype |
 | P5 | SHIP | No dark patterns | No fake urgency, guilt messages, loot boxes, or punishing streak resets. | Copy and design review. | Pass: no streaks, urgency, purchases or loot |

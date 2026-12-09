@@ -18,7 +18,7 @@ const INK: Color = Color("#2B2A33")
 const BLANKET: Color = Color("#7D8FA8")
 const COAT: Color = Color("#4E5D7A")
 const SMOKE: Color = Color("#8A8294")
-const MARK: Color = Color("#4F7A5A")
+const MARK: Color = Color("#3A6145")
 const ACCENT: Color = Color("#3D5A80")
 
 

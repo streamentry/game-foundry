@@ -45,6 +45,8 @@ func _run() -> void:
 	_check_round_trip_and_resume()
 	_check_version_one_migration()
 	_check_unlocks()
+	_check_high_contrast()
+	_check_sound_and_haptics()
 	_cleanup()
 	await process_frame
 	print("Stillness Detective progress: %d checks, %d failures" % [checks, failures])
@@ -166,6 +168,43 @@ func _check_version_one_migration() -> void:
 
 	_write(Progress.LEGACY_PATH, "{broken")
 	expect(Progress.load_saved() == Progress.fresh(), "a corrupt version 1 file loads as fresh")
+	_cleanup()
+
+
+func _check_high_contrast() -> void:
+	expect(Progress.fresh()["high_contrast"] == false, "fresh data has high contrast off")
+	var doc: Dictionary = Progress.fresh()
+	doc["high_contrast"] = true
+	expect(Progress.save(doc), "a document with high contrast on saves")
+	expect(Progress.load_saved()["high_contrast"] == true, "a saved high contrast on round-trips")
+	doc["high_contrast"] = "yes"
+	expect(Progress.validated(doc)["high_contrast"] == false, "a non-bool high contrast falls back to off")
+	doc = Progress.fresh()
+	doc.erase("high_contrast")
+	expect(Progress.save(doc), "a save without the high contrast key saves")
+	expect(Progress.load_saved()["high_contrast"] == false, "a save without the key loads as off")
+	_cleanup()
+
+
+func _check_sound_and_haptics() -> void:
+	var fresh: Dictionary = Progress.fresh()
+	expect(fresh["sound"] == true and fresh["haptics"] == true, "fresh data has sound and vibration on")
+	var doc: Dictionary = Progress.fresh()
+	doc["sound"] = false
+	doc["haptics"] = false
+	expect(Progress.save(doc), "a document with sound and vibration off saves")
+	var reloaded: Dictionary = Progress.load_saved()
+	expect(reloaded["sound"] == false and reloaded["haptics"] == false, "sound and vibration off round-trip")
+	doc["sound"] = "no"
+	doc["haptics"] = 0
+	var cleaned: Dictionary = Progress.validated(doc)
+	expect(cleaned["sound"] == true and cleaned["haptics"] == true, "non-bool sound and vibration fall back to on")
+	doc = Progress.fresh()
+	doc.erase("sound")
+	doc.erase("haptics")
+	expect(Progress.save(doc), "a save without the sound and vibration keys saves")
+	reloaded = Progress.load_saved()
+	expect(reloaded["sound"] == true and reloaded["haptics"] == true, "a save without the keys loads as on")
 	_cleanup()
 
 

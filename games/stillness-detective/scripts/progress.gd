@@ -27,6 +27,9 @@ static func fresh() -> Dictionary:
 		"pace": "standard",
 		"text_scale": 1.0,
 		"reduce_motion": false,
+		"high_contrast": false,
+		"sound": true,
+		"haptics": true,
 		"seen_how_to": false,
 		"current": Content.DEFAULT_CASE,
 		"unlocked": [Content.DEFAULT_CASE],
@@ -48,6 +51,12 @@ static func validated(raw: Variant) -> Dictionary:
 		out["text_scale"] = float(data["text_scale"])
 	if typeof(data.get("reduce_motion")) == TYPE_BOOL:
 		out["reduce_motion"] = data["reduce_motion"]
+	if typeof(data.get("high_contrast")) == TYPE_BOOL:
+		out["high_contrast"] = data["high_contrast"]
+	if typeof(data.get("sound")) == TYPE_BOOL:
+		out["sound"] = data["sound"]
+	if typeof(data.get("haptics")) == TYPE_BOOL:
+		out["haptics"] = data["haptics"]
 	if typeof(data.get("seen_how_to")) == TYPE_BOOL:
 		out["seen_how_to"] = data["seen_how_to"]
 	var cases: Dictionary = out["cases"]

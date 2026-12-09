@@ -19,7 +19,7 @@ const KNIFE: Color = Color("#9AA3A8")
 const BRASS: Color = Color("#B08D3E")
 const LEDGER: Color = Color("#8A6A3E")
 const BOOK_RED: Color = Color("#7A3E3E")
-const MARK: Color = Color("#4F7A5A")
+const MARK: Color = Color("#3A6145")
 const ACCENT: Color = Color("#3D5A80")
 
 

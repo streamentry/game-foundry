@@ -134,6 +134,8 @@ THEME: dict[str, str] = {
     # five U.S. desk-screen titles (2026-12-03)
     "checkers-porch": "wood", "tangram-atelier": "wood", "mancala-shore": "water",
     "yatzy-veranda": "dice", "ledger-math": "studio",
+    # mindful-mechanics titles
+    "stillness-detective": "glass",
 }
 
 CREDITS = """Sounds in this folder are built by tools/store_catalog/sfx.py from Kenney's

@@ -7,13 +7,26 @@ extends Control
 const Palette = preload("res://scripts/palette.gd")
 const Content = preload("res://scripts/case_content.gd")
 const Rules = preload("res://scripts/case_rules.gd")
+const Copy = preload("res://scripts/copy.gd")
+const ThemeBuilder = preload("res://scripts/theme_builder.gd")
+
+const SOLVE_SECONDS: float = 1.2
+const STAMP_TEXT_SIZE: int = 30
+const STAMP_PAD: float = 10.0
+const STAMP_ANGLE_DEGREES: float = -6.0
+const STAMP_CENTRE: Vector2 = Vector2(191.0, 340.0)
 
 var state: Dictionary = {}
 var eyes_closed: bool = false
 var reduce_motion: bool = false
+## High contrast draws thicker progress rings in the deeper accent and a heavier touch focus ring.
+var high_contrast: bool = false
+## 0 = the solved look is not shown, 1 = fully shown. Animated once on a solve.
+var solve_t: float = 0.0
 var _spec: Dictionary = {}
 var _touching: bool = false
 var _focus: Vector2 = Content.SETTLE_ANCHOR
+var _solve_tween: Tween
 
 
 func _ready() -> void:
@@ -26,7 +39,42 @@ func set_case(spec: Dictionary) -> void:
 	_spec = spec
 	_touching = false
 	_focus = Content.SETTLE_ANCHOR
+	_kill_solve_tween()
+	solve_t = 0.0
 	queue_redraw()
+
+
+## Plays the solved look once after a correct answer. With instant (reduce
+## motion) it is shown at once. Nothing flashes: the look only fades in.
+func play_solve(instant: bool) -> void:
+	_kill_solve_tween()
+	if instant:
+		solve_t = 1.0
+		queue_redraw()
+		return
+	solve_t = 0.0
+	_solve_tween = create_tween()
+	_solve_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_solve_tween.tween_method(_set_solve_t, 0.0, 1.0, SOLVE_SECONDS)
+	_solve_tween.tween_callback(_set_solve_t.bind(1.0))
+
+
+## Shows or hides the solved look without animation, e.g. when a solved case opens.
+func show_solved(solved: bool) -> void:
+	_kill_solve_tween()
+	solve_t = 1.0 if solved else 0.0
+	queue_redraw()
+
+
+func _set_solve_t(value: float) -> void:
+	solve_t = value
+	queue_redraw()
+
+
+func _kill_solve_tween() -> void:
+	if _solve_tween != null and _solve_tween.is_valid():
+		_solve_tween.kill()
+	_solve_tween = null
 
 
 ## Called once per frame by the controller. The rules work out any movement
@@ -117,6 +165,7 @@ func _draw() -> void:
 	for shape in _spec["shapes"]:
 		_draw_shape(shape)
 	_draw_marks()
+	_draw_solved()
 	if eyes_closed:
 		draw_rect(Rect2(Vector2.ZERO, Content.ROOM_SIZE), Palette.NIGHT, true)
 		_draw_waves()
@@ -168,6 +217,52 @@ func _draw_marks() -> void:
 				_draw_shape(mark)
 
 
+## The solved look: a warm wash, one thread per found clue drawing in toward the
+## room centre (staggered by clue order), a dot at the centre and a stamp.
+func _draw_solved() -> void:
+	if solve_t <= 0.0:
+		return
+	var found: Array = Rules.revealed_clues(state)
+	draw_rect(Rect2(Vector2.ZERO, Content.ROOM_SIZE), Color(Palette.WAVE, 0.16 * solve_t), true)
+	var clues: Array = _spec["clues"]
+	for i in range(clues.size()):
+		var clue: Dictionary = clues[i]
+		if not found.has(String(clue["id"])):
+			continue
+		var anchor: Vector2 = Content.SETTLE_ANCHOR
+		var target: String = String(clue["target"])
+		if target != "":
+			anchor = _spec["targets"][target]["at"]
+		var reach: float = clampf(solve_t * 1.4 - 0.08 * float(i), 0.0, 1.0)
+		draw_line(anchor, anchor.lerp(Content.SETTLE_ANCHOR, reach), Palette.ACCENT, 2.0, true)
+	if solve_t >= 0.7:
+		draw_circle(Content.SETTLE_ANCHOR, 4.0, Palette.ACCENT)
+	if solve_t > 0.5:
+		_draw_stamp()
+	var s: float = _scale()
+	draw_set_transform(_offset(), 0.0, Vector2(s, s))
+
+
+## The CASE CLOSED stamp: a panel-coloured plate, an ink frame and bold text,
+## tilted and drawn in its own transform. Fades in and settles from 1.15x.
+func _draw_stamp() -> void:
+	var alpha: float = clampf((solve_t - 0.5) * 2.0, 0.0, 1.0)
+	var grow: float = lerpf(1.15, 1.0, alpha)
+	var s: float = _scale()
+	var room_xf := Transform2D(0.0, Vector2(s, s), 0.0, _offset())
+	var stamp_xf := Transform2D(deg_to_rad(STAMP_ANGLE_DEGREES), Vector2(grow, grow), 0.0, STAMP_CENTRE)
+	draw_set_transform_matrix(room_xf * stamp_xf)
+	var font: Font = ThemeBuilder.bold_font()
+	var text: String = Copy.CASE_CLOSED_STAMP
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_TEXT_SIZE)
+	var box: Vector2 = text_size + Vector2(2.0, 2.0) * STAMP_PAD
+	var plate := Rect2(-box * 0.5, box)
+	draw_rect(plate, Color(Palette.PANEL, alpha), true)
+	draw_rect(plate, Color(Palette.INK, alpha), false, 3.0)
+	var baseline := Vector2(plate.position.x + STAMP_PAD, plate.position.y + STAMP_PAD + font.get_ascent(STAMP_TEXT_SIZE))
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_TEXT_SIZE, Color(Palette.INK, alpha))
+
+
 ## Sound-wave rings around each dim target; they grow stronger as the focus
 ## nears the target, and only pulse when reduce motion is off.
 func _draw_waves() -> void:
@@ -200,12 +295,18 @@ func _draw_rings() -> void:
 			var zone: Dictionary = _spec["targets"][target]
 			centre = zone["at"]
 			radius = minf(34.0, float(zone["r"]) * 0.8)
-		draw_arc(centre, radius, -PI * 0.5, -PI * 0.5 + ratio * TAU, 48, Palette.ACCENT, 6.0, true)
+		var ring_color: Color = Palette.ACCENT_HC if high_contrast else Palette.ACCENT
+		var ring_width: float = 9.0 if high_contrast else 6.0
+		draw_arc(centre, radius, -PI * 0.5, -PI * 0.5 + ratio * TAU, 48, ring_color, ring_width, true)
 
 
 func _draw_focus() -> void:
 	if not _touching and not eyes_closed:
 		return
 	var color: Color = Palette.WAVE if eyes_closed else Palette.INK
-	draw_arc(_focus, 10.0, 0.0, TAU, 24, color, 2.0, true)
+	var width: float = 2.0
+	if high_contrast and not eyes_closed:
+		color = Palette.INK_HC
+		width = 3.0
+	draw_arc(_focus, 10.0, 0.0, TAU, 24, color, width, true)
 	draw_circle(_focus, 2.5, color)

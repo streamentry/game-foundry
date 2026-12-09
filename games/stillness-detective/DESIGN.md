@@ -27,7 +27,7 @@ Tokens are in `scripts/palette.gd`. One `Theme` is built from them in `scripts/t
 | `WALL` and `WALL_*` (per-room walls) | `#CBC5DA`, `#C9C3D6`, `#BDB6CC`, `#D3CCDD`, `#CCC4D8`, `#DAD4E4` | Lavender-grey room walls, one tint per case |
 | `BUTTON`, `_HOVER`, `_PRESSED`, `_DISABLED` | `#DCD6E6`, `#CFC7DD`, `#BDB3CF`, `#ECEAF2` | Pale lavender buttons; label contrast at least 4.5:1 in every state |
 | `BORDER` (button outline) | `#8D85A3` | Button outline, 1 px |
-| `MARK` | `#4F7A5A` | Found-clue shapes, always with a shape and a title |
+| `MARK` | `#3A6145` | Found-clue shapes, always with a shape and a title |
 | `WAVE` (amber clue colour) | `#F2B873` | Strong contrast on the night overlay |
 | `NIGHT` | `#0D0D12` at 94% | Dims the room while eyes are closed |
 
@@ -66,9 +66,28 @@ Hints: after about 60 s of touching in a case without a new clue, the room offer
 
 The how-to overlay describes controls only: touch and hold an object, Close eyes dims the room, the notebook lists clues, the menu holds the settings. `HIDDEN_RULE_WORDS` in `scripts/copy.gd` lists phrasings that would give the rule away; tests check the onboarding, the case intros and the progress cues against it.
 
+## Solve moment and feedback tiers
+
+A correct answer plays one calm reveal (`RoomView.play_solve`, 1.2 s, cubic ease-out, ends exactly at `solve_t = 1.0`): a warm amber wash, one fine indigo thread from each found clue toward the room centre (staggered by clue order), a centre dot, and a CASE CLOSED stamp (IBM Plex Serif Bold on a panel plate, 3 px ink frame, tilted -6°, settling from 1.15x). Nothing flashes. Reduce motion shows the final look at once. A solved room keeps the look when reopened; Restart clears it (`tests/test_solve_reveal.gd`).
+
+| Event | Sound (CC0 Kenney, glass family, `assets/sfx/`) | Vibration | Visual |
+| --- | --- | --- | --- |
+| Clue enters the notebook | `chime` | 18 ms | mark appears, note opens |
+| Correct answer (case closed) | `solve` (loudest) | 60 ms | lamplight reveal and stamp |
+| Wrong answer | `error` (soft) | none | "Not quite" text |
+| Next case | `page` (quietest) | none | new room |
+
+Sound and Vibration are separate menu switches, saved with the game. Nothing plays at launch. `scripts/feedback.gd`, `tests/test_feedback.gd`.
+
+## Case file
+
+Each solved case adds "Read the case file" under it in the case list: the five clues, numbered, each with its note, then the finding and the closing line (`scripts/case_file.gd`, pure; `tests/test_case_file.gd`). The case list header counts closed cases ("1 of 5 cases closed").
+
 ## Accessibility notes
 
 - No timers, fast reactions or required rapid gestures. Taps and moves cost progress by design; they are never the route to a clue.
+- High contrast (menu, off by default): white ground, near-black ink, deep indigo accent, 2 px button outlines, 9 px progress rings; every text pair at least 7:1 (`Palette.TEXT_PAIRS_HC`, lowest 10.1:1).
+- Clue marks are at least 3:1 on every room wall (`MARK` darkened to `#3A6145`, the boathouse oil mark to `#6E5418`) and differ by shape within each case (`tests/test_marks.gd`).
 - Text size 100%, 125% or 150%. Reduce motion removes the wave pulse and the steam sway; the rules are identical either way (tested).
 - Every control is text-labelled. The room is named and its name carries the count of clues found.
 - Layout scrolls vertically inside 16 px margins; a drag on the room never scrolls the page.
