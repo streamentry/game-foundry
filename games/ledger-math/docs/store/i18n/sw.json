@@ -1,10 +1,10 @@
 {
  "lang": "sw",
  "status": "machine translation — native review pending",
- "subtitle": "Sawazisha, bila matangazo",
- "keywords": "hesabu,mafumbo,namba,mantiki,neno tambuka,nje ya mtandao",
- "short_description": "Mafumbo tulivu ya hesabu, bila matangazo. Jaza namba hadi safu ziwe sawa.",
+ "subtitle": "Michezo ya namba tulivu",
+ "keywords": "kroswedi,hisabati,mafumbo,mantiki,milinganyo,hesabu za kichwani,fumbo la kila siku,nje ya mtandao",
+ "short_description": "Kroswedi tulivu ya hesabu bila matangazo. Jaza namba hadi safu zisawazike.",
  "description": "Ledger ni fumbo la hesabu kwa meza tulivu: ukurasa wa krimu wenye mistari, wino wa buluu iliyokolea na muhuri wa wino ukurasa ukisawazika.\n\nJaza mraba tupu kwa namba kutoka kwenye sinia ili kila safu mlalo na safu wima iwe sahihi kama ilivyochapishwa. Kuzidisha na kugawa hufanyika kabla ya kujumlisha na kutoa, kama kawaida.\n\n• Ukurasa wa leo: ukurasa mpya kila siku ya eneo lako. Huanza kwenye Gentle siku ya kwanza unapofungua mchezo, kisha huanza Standard\n• Kurasa za mazoezi: Gentle (namba ndogo, + na −), Standard (+, − na × hadi 50) na Tough (7 kwa 7, shughuli zote nne hadi 99)\n• Gusa mraba tupu, kisha namba kwenye sinia. Gusa namba iliyoandikwa ili kuiondoa\n• Ukaguzi unaonyesha kila safu mlalo iliyokamilika isiyosawazika. Ukurasa kamili hujikagua wenyewe\n• Kidokezo huandika namba moja sahihi kwa alama ya penseli. Ukurasa hurekodi kuwa msaada ulitumika\n• Tendua, na maendeleo huhifadhiwa kwa kila ukurasa\n• Kitabu cha leja kinahesabu kurasa zilizosawazika kwa kila ngazi\n• Maandishi makubwa, Utofautishaji wa juu, Punguza mwendo, na swichi za Sauti na Mtetemo\n\nBila matangazo, vipima muda, mfululizo wa siku au akaunti. Inacheza bila mtandao.\n\nMaandishi ya mchezo ni kwa Kiingereza.",
- "promotional_text": "Mafumbo tulivu ya hesabu, bila matangazo. Jaza namba kutoka kwenye sinia ili kila safu mlalo na safu wima ziwe sawa, kisha piga muhuri.",
- "release_notes": "Sasisho hili linaongeza maelezo ya duka kwa lugha nyingi zaidi. Mchezo wenyewe haujabadilika."
+ "promotional_text": "Mpya: namba zinaruka hadi ukurasani, kila safu iliyosawazika hulia noti ya juu, na ukurasa uliokamilika hukaguliwa kabla ya muhuri wa BALANCED.",
+ "release_notes": "Sasisho hili linafanya kila ukurasa uwe wa haraka zaidi kucheza na wa kufurahisha zaidi kukamilisha:\n• Baada ya kuandika namba, mraba tupu unaofuata kwenye safu mlalo hiyo huchaguliwa kwa ajili yako\n• Namba zinaruka kutoka sinia hadi ukurasani\n• Kila safu mlalo iliyosawazika hulia noti moja juu zaidi ya ile iliyotangulia\n• Ukurasa mzima hukaguliwa safu kwa safu kabla ya muhuri wa BALANCED\n• Jina jipya: Math Crossword Puzzle: Ledger\nKupunguza mwendo bado huzima mienendo.\nMaandishi ya mchezo ni kwa Kiingereza."
 }

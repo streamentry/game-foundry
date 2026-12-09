@@ -1,10 +1,10 @@
 {
  "lang": "sl",
  "status": "machine translation — native review pending",
- "subtitle": "Uravnoteži, brez oglasov",
- "keywords": "matematika,uganka,števila,logika,križanka,brez povezave,mirna",
- "short_description": "Mirna matematična križanka brez oglasov. Vpisuj števila, dokler se vse ujame.",
+ "subtitle": "Mirne številske igre",
+ "keywords": "matematika,križanka,uganka,računanje v glavi,aritmetika,enačbe,logika,dnevna,brez povezave",
+ "short_description": "Mirna matematična križanka brez oglasov, številske uganke za odrasle.",
  "description": "Ledger je matematična križanka za miren pisalni kot: kremasta črtasta stran, temnomodro črnilo in štampiljka s črnilom, ko se stran ujame.\n\nPrazna polja zapolni s števili iz pladnja tako, da vsaka vrstica in stolpec veljata, kot je natisnjeno. Množenje in deljenje sta pred seštevanjem in odštevanjem, kot ponavadi.\n\n• Današnja stran: ena nova stran vsak lokalni dan. Na dan, ko igro prvič odpreš, se začne pri Gentle, nato pri Standard\n• Vadbene strani: Gentle (majhna števila, + in −), Standard (+, − in × do 50) ter Tough (7 krat 7, vse štiri operacije do 99)\n• Tapni prazno polje in nato število s pladnja. Tapni zapisano število, da ga vzameš nazaj\n• Preverjanje označi vsako dokončano vrstico, ki se ne ujame. Celotna stran se preveri sama\n• Namig zapiše eno pravilno število s svinčnikovo kljukico. Stran beleži, da je bila uporabljena pomoč\n• Razveljavi in shranjen napredek za vsako stran\n• Knjiga računov šteje uravnotežene strani za vsako stopnjo\n• Večje besedilo, Visok kontrast, Zmanjšano gibanje in stikala za Zvok in Vibriranje\n\nBrez oglasov, časovnikov, nizov in računa. Igra se brez povezave.\n\nBesedilo v igri je v angleščini.",
- "promotional_text": "Mirna matematična križanka brez oglasov. Vpisuj števila iz pladnja, dokler se vsaka vrstica in stolpec ne ujameta, nato stran zaznamuj s štampiljko.",
- "release_notes": "Ta posodobitev dodaja opise v trgovini v več jezikih. Sama igra se ni spremenila."
+ "promotional_text": "Novo: števila priletijo na stran, vsaka ujeta vrstica zazveni višje, celotna stran pa se pred štampiljko BALANCED preveri vrstico za vrstico.",
+ "release_notes": "Ta posodobitev naredi vsako stran hitrejšo za igranje in prijetnejšo za dokončanje:\n• Ko vpišeš število, se za vas izbere naslednje prazno polje v isti vrstici\n• Števila priletijo iz pladnja na stran\n• Vsaka uravnotežena vrstica zazveni za eno noto višje kot prejšnja\n• Celotna stran se pred štampiljko BALANCED preveri vrstico za vrstico\n• Novo ime: Math Crossword Puzzle: Ledger\nZmanjšano gibanje še vedno izklopi gibanje.\nBesedilo igre je v angleščini."
 }

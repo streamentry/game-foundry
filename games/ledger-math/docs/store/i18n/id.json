@@ -1,10 +1,10 @@
 {
  "lang": "id",
  "status": "machine translation — native review pending",
- "subtitle": "Seimbangkan halaman",
- "keywords": "matematika,teka teki,angka,aritmetika,logika,offline,santai,persamaan,teka silang",
- "short_description": "Teka silang matematika yang santai. Isi angka agar setiap baris dan kolom pas.",
+ "subtitle": "Teka-teki angka tenang",
+ "keywords": "teka silang matematika,hitung di kepala,aritmetika,persamaan,logika,puzzle harian,offline",
+ "short_description": "Teka silang matematika yang santai. Isi angka agar baris dan kolom pas.",
  "description": "Ledger adalah teka silang matematika untuk meja yang tenang: halaman bergaris warna krem, tinta biru tua, dan stempel kantor dengan tinta ketika halaman seimbang.\n\nIsi kotak kosong dengan angka dari baki sehingga setiap baris dan kolom sesuai seperti yang tercetak. Perkalian dan pembagian dikerjakan lebih dulu sebelum penjumlahan dan pengurangan, seperti biasa.\n\n• Halaman hari ini: satu halaman baru setiap hari setempat. Dimulai di tingkat Gentle pada hari pertama Anda membuka gim, lalu di tingkat Standard\n• Halaman latihan di tingkat Gentle (angka kecil, + dan −), Standard (+, − dan × hingga 50), dan Tough (7 kali 7, empat operasi hingga 99)\n• Ketuk kotak kosong, lalu angka di baki. Ketuk angka yang sudah ditulis untuk mengambilnya kembali\n• Tanda centang menandai setiap baris yang sudah selesai tetapi tidak seimbang. Halaman penuh memeriksa dirinya sendiri\n• Petunjuk menulis satu angka yang benar dengan tanda pensil. Halaman mencatat bahwa Anda dibantu\n• Urungkan, dan kemajuan tersimpan untuk setiap halaman\n• Buku kas menghitung halaman yang seimbang untuk setiap tingkat\n• Teks lebih besar, Kontras tinggi, Kurangi gerakan, serta sakelar Suara dan Getaran\n\nTanpa iklan, pengatur waktu, rangkaian hari, atau akun. Dapat dimainkan secara luring.\n\nTeks gim ini dalam bahasa Inggris.",
- "promotional_text": "Teka silang matematika yang santai tanpa iklan. Letakkan angka dari baki agar setiap baris dan kolom seimbang, lalu cap halaman itu.",
- "release_notes": "Pembaruan ini menambahkan deskripsi toko dalam lebih banyak bahasa. Gim itu sendiri tidak berubah."
+ "promotional_text": "Baru: angka melayang ke halaman, baris yang seimbang berbunyi lebih tinggi, dan halaman penuh diperiksa baris demi baris sebelum stempel BALANCED.",
+ "release_notes": "Pembaruan ini membuat setiap halaman lebih cepat dimainkan dan lebih menyenangkan untuk diselesaikan:\n• Setelah Anda menulis angka, kotak kosong berikutnya di baris yang sama otomatis dipilih untuk Anda\n• Angka melayang dari baki ke halaman\n• Setiap baris yang seimbang berbunyi satu nada lebih tinggi dari sebelumnya\n• Halaman penuh diperiksa baris demi baris sebelum stempel BALANCED ditempelkan\n• Nama baru: Math Crossword Puzzle: Ledger\nKurangi gerakan tetap mematikan pergerakan.\nTeks gim ini dalam bahasa Inggris."
 }

@@ -1,10 +1,10 @@
 {
  "lang": "fr",
  "status": "machine translation — native review pending",
- "subtitle": "Équilibrez la page",
- "keywords": "maths,énigme,chiffres,calcul,logique,hors ligne,zen,équations,mots croisés",
- "short_description": "Mots croisés mathématiques et sereins. Placez les chiffres pour tout équilibrer.",
+ "subtitle": "Jeux de chiffres sereins",
+ "keywords": "mots croisés maths,casse-tête maths,calcul mental,équations,logique,défi quotidien,hors ligne",
+ "short_description": "Mots croisés mathématiques sans pub. Placez les chiffres jusqu'à l'équilibre.",
  "description": "Ledger est une grille de mots croisés mathématiques pour un bureau paisible : une page quadrillée crème, une encre bleu marine et un tampon de bureau à encre quand une page s'équilibre.\n\nRemplissez les cases vides avec les chiffres du plateau pour que chaque ligne et chaque colonne se vérifient comme imprimé. La multiplication et la division passent avant l'addition et la soustraction, comme d'habitude.\n\n• Page du jour : une nouvelle page chaque jour local. Elle commence au niveau Gentle le jour où vous ouvrez le jeu pour la première fois, puis passe à Standard\n• Pages d'entraînement en Gentle (petits nombres, + et −), Standard (+, − et × jusqu'à 50) et Tough (7 sur 7, les quatre opérations jusqu'à 99)\n• Touchez une case vide, puis un chiffre du plateau. Touchez un chiffre écrit pour le reprendre\n• La coche signale toute ligne terminée qui ne tombe pas juste. Une page complète se vérifie d'elle-même\n• L'indice écrit un chiffre correct avec une coche au crayon. La page note que vous avez été aidé\n• Annuler, et la progression est enregistrée pour chaque page\n• Le registre compte les pages équilibrées pour chaque niveau\n• Texte plus grand, Contraste élevé, Réduire les animations, et les interrupteurs Son et Vibration\n\nSans publicité, sans minuteur, sans séries et sans compte. Jouable hors ligne.\n\nLe texte du jeu est en anglais.",
- "promotional_text": "Mots croisés mathématiques sans publicité. Placez les chiffres du plateau pour que chaque ligne et colonne s'équilibrent, puis validez la page.",
- "release_notes": "Cette mise à jour ajoute des descriptions de boutique en plusieurs langues. Le jeu lui-même n'a pas changé."
+ "promotional_text": "Nouveau : les chiffres se posent sur la page, chaque ligne équilibrée sonne plus haut, et la page est vérifiée ligne par ligne avant le tampon BALANCED.",
+ "release_notes": "Cette mise à jour rend chaque page plus rapide à jouer et plus agréable à terminer :\n• Après avoir écrit un chiffre, la case vide suivante de la même ligne est sélectionnée pour vous\n• Les chiffres glissent du plateau vers la page\n• Chaque ligne équilibrée sonne une note plus haute que la précédente\n• Une page complète est vérifiée ligne par ligne avant le tampon BALANCED\n• Nouveau nom : Math Crossword Puzzle: Ledger\nRéduire les animations désactive toujours les mouvements.\nLe texte du jeu est en anglais."
 }

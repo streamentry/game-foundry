@@ -1,10 +1,10 @@
 {
  "lang": "hr",
  "status": "machine translation — native review pending",
- "subtitle": "Uravnotežite stranicu",
- "keywords": "matematika,zagonetka,brojevi,aritmetika,logika,izvanmrežno,opušteno,jednadžbe",
- "short_description": "Opuštena matematička križaljka. Upišite brojeve da se svi redci i stupci slože.",
+ "subtitle": "Opuštene brojčane igre",
+ "keywords": "matematička križaljka,računanje napamet,jednadžbe,logika,dnevna zagonetka,offline",
+ "short_description": "Mirna matematička križaljka bez oglasa. Složite brojeve da sve štima.",
  "description": "Ledger je matematička križaljka za miran stol: stranica s linijama krem boje, tamnoplava tinta i uredski pečat s tintom kad se stranica složi.\n\nIspunite prazna polja brojevima iz ladice tako da svaki redak i stupac vrijedi kako je otisnuto. Množenje i dijeljenje dolaze prije zbrajanja i oduzimanja, kao i obično.\n\n• Stranica za danas: nova stranica svakog lokalnog dana. Počinje na razini Gentle na dan kad prvi put otvorite igru, a poslije na razini Standard\n• Vježbe na razini Gentle (mali brojevi, + i −), Standard (+, − i × do 50) i Tough (7 puta 7, sve četiri računske radnje do 99)\n• Dodirnite prazno polje, zatim broj iz ladice. Dodirnite upisani broj da ga vratite\n• Kvačica označuje svaki dovršeni redak koji se ne slaže. Cijela stranica sama se provjerava\n• Savjet upisuje jedan točan broj olovkom. Stranica bilježi da ste dobili pomoć\n• Poništi, a napredak se sprema za svaku stranicu\n• Knjiga računa broji uravnotežene stranice za svaku razinu\n• Veći tekst, Visoki kontrast, Smanji pokrete i prekidači za zvuk i vibracije\n\nBez oglasa, mjerača vremena, nizova dana i računa. Igra se izvan mreže.\n\nTekst u igri je na engleskom jeziku.",
- "promotional_text": "Opuštena matematička križaljka bez oglasa. Stavite brojeve iz ladice tako da se svaki redak i stupac slože, i ovjerite stranicu.",
- "release_notes": "Ovo ažuriranje dodaje opise u trgovini na više jezika. Sama igra nije promijenjena."
+ "promotional_text": "Novo: brojevi lete na stranicu, svaki uravnoteženi redak svira višu notu, a cijela stranica provjerava se redak po redak prije pečata BALANCED.",
+ "release_notes": "Ovo ažuriranje čini svaku stranicu bržom za igranje i ugodnijom za dovršavanje:\n• Nakon što upišete broj, sljedeće prazno polje u istom retku automatski se odabire za vas\n• Brojevi lete s ladice na stranicu\n• Svaki uravnoteženi redak svira notu višu od prethodne\n• Cijela stranica provjerava se redak po redak prije pečata BALANCED\n• Novi naziv: Math Crossword Puzzle: Ledger\nSmanjivanje pokreta i dalje isključuje kretanje.\nTekst u igri je na engleskom jeziku."
 }

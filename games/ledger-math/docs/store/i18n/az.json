@@ -1,10 +1,10 @@
 {
  "lang": "az",
  "status": "machine translation — native review pending",
- "subtitle": "Səhifəni balanslaşdırın",
- "keywords": "riyaziyyat,tapmaca,ədədlər,hesab,məntiq,oflayn,sakit,tənlik,krossvord",
- "short_description": "Sakit riyazi krossvord. Hər sətir və sütun bərabər olsun deyə ədədləri doldurun.",
+ "subtitle": "Yetkinlər üçün ədəd oyunları",
+ "keywords": "riyaziyyat,krossvord,tapmaca,rəqəm,məntiq,tənlik,hesab,zehni,gündəlik,oflayn",
+ "short_description": "Sakit riyazi krossvord. Hər sətir və sütun balanslaşsın deyə ədəd yazın.",
  "description": "Ledger sakit masa üçün riyazi krossvorddur: krem rəngli xətli səhifə, tünd mavi mürəkkəb və səhifə balanslaşanda ofis mürəkkəbli möhür.\n\nBoş xanaları tepsidən ədədlərlə doldurun ki, hər sətir və sütun çap olunduğu kimi tutsun. Vurma və bölmə, adətən olduğu kimi, toplama və çıxmadan əvvəl gəlir.\n\n• Bu günün səhifəsi: hər yerli gün yeni səhifə. Oyunu ilk dəfə açdığınız gün Gentle-dən başlayır, sonra Standard-a keçir\n• Məşq səhifələri Gentle (kiçik ədədlər, + və −), Standard (+, − və × 50-yə qədər) və Tough (7 x 7, 99-a qədər dörd əməliyyat)\n• Boş xanaya, sonra tepsidəki ədədə toxunun. Yazılmış ədədə toxunaraq onu geri alın\n• Yoxlama işarəsi balanslaşmayan bitmiş hər xətti göstərir. Tam səhifə özünü yoxlayır\n• Məsləhət qələm işarəsi ilə bir düzgün ədəd yazır. Səhifə kömək aldığınızı qeyd edir\n• Geri al və hər səhifə üçün saxlanılan irəliləyiş\n• Mühasibat dəftəri hər səviyyə üçün balanslaşmış səhifələri sayır\n• Böyük mətn, Yüksək kontrast, Hərəkəti azalt və Səs və Titrəmə açarları\n\nReklam yoxdur, taymer yoxdur, ardıcıl gün sayğacı yoxdur, hesab yoxdur. Oflayn oynanılır.\n\nOyunun mətni ingilis dilindədir.",
- "promotional_text": "Reklamsız, sakit riyazi krossvord. Tepsidəki ədədləri elə doldurun ki, hər sətir və sütun balanslaşsın, sonra səhifəni möhürləyin.",
- "release_notes": "Bu yeniləmə mağaza təsvirlərini daha çox dildə əlavə edir. Oyunun özü dəyişməyib."
+ "promotional_text": "Reklamsız sakit riyazi krossvord. Tepsidəki ədədləri elə doldurun ki, hər sətir və sütun balanslaşsın, sonra səhifəni BALANCED möhürü ilə bağlayın.",
+ "release_notes": "Bu yeniləmə hər səhifəni oynamağı sürətli, tamamlamağı isə əyləncəli edir:\n• Ədədi yazdıqdan sonra eyni sətirdə növbəti boş xana sizin üçün seçilir\n• Ədədlər tepsidən səhifəyə doğru uçur\n• Hər tarazlaşmış sətir əvvəlkindən bir not yüksək səslənir\n• Tam səhifə BALANCED möhürü vurulmazdan əvvəl sətir-sətir yoxlanılır\n• Yeni ad: Math Crossword Puzzle: Ledger\nHərəkəti azalt seçimi hərəkəti yenə söndürür.\nOyunun mətni ingilis dilindədir."
 }
