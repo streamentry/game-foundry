@@ -50,6 +50,15 @@ The founder asked to turn the ten playtests (Daily Fill-In, Farkle Table, Daily 
 - **Localization:** English masters stay truthful to the build. Translations are machine drafts marked `native review pending` until a reviewer signs them off in `gates.json`. Word-puzzle content stays English, and the listing says so.
 - **Operating model:** Opus writes identity specs and briefs, reviews every capture and reruns every gate. Haiku agents implement from [the presentation brief](docs/briefs/evergreen-presentation-brief.md), at most five at once, one game directory each, with no git access.
 
+## Skills for game work: great or nothing
+
+**Required whenever you create, edit or upgrade a game.** Before designing or coding, pick and load the best-fitting skills from the [Game Foundry skill index](docs/skills/README.md) (art direction, game feel, UI/UX, audio, puzzle or card design, Godot specifics), and name them in the PR or run log.
+
+- The bar is **incredible, joyful, great, or nothing**. No compromise on any low-quality detail: a screen, word, sound, motion or edge case that is merely "fine" is a defect to fix or cut, never a reason to ship.
+- Prove quality with evidence, not taste claims: real captures reviewed one by one, the vendored contrast/text-size/safe-area/UI-sweep gates and headless tests green.
+- Skills supply craft; each game's `DESIGN.md` supplies identity. Third-party skills listed as references are read and adapted, not installed or executed without audit. Never use a skill to copy an existing game.
+- Quality polish is not demand evidence. Every audience, discovery, store, rights, privacy and authorization gate still applies.
+
 ## AI-agent era strategic thesis
 
 See [Game Foundry in the AI-agent era](docs/decisions/2026-11-29-ai-agent-era-game-foundry-thesis.md). Prefer experiences that people still want to perform themselves even if an AI agent could complete the task. Treat this as a hypothesis, not proof of demand: AI also makes competing games cheaper to produce. Before scaling, validate the distinctive feeling, audience fit, discoverability, voluntary return and sustainable economics. Preserve the existing audience, search-led selection, platform-policy and release gates; do not use this thesis to justify more interchangeable prototypes.
@@ -81,7 +90,8 @@ See [Game Foundry in the AI-agent era](docs/decisions/2026-11-29-ai-agent-era-ga
 3. `docs/architecture.md` governs project boundaries.
 4. `DESIGN.md` governs product quality, with per-game design specs overriding aesthetics only.
 5. Each game's `project.godot`, tests and README govern build/run commands.
-6. `docs/store-publishing-workflow.md` governs iOS and Android listing, localization, assets, binary upload, review and release settings.
+6. `docs/skills/README.md` lists the skills every game create/edit/upgrade task must load.
+7. `docs/store-publishing-workflow.md` governs iOS and Android listing, localization, assets, binary upload, review and release settings.
 
 ## First-principles operating discipline
 
