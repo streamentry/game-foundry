@@ -15,6 +15,10 @@ func _init() -> void:
 	test_validate_catches_bad_figures()
 	test_figures_catalogue()
 	test_figures_solvable_through_snap()
+	test_lattice_every_figure()
+	test_free_fit_rules()
+	test_alternate_solution_counts()
+	test_every_figure_through_fit()
 	print("checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -138,3 +142,77 @@ func test_figures_solvable_through_snap() -> void:
 				break
 			filled.append(idx)
 		expect(ok and filled.size() == 7, "%s fills all seven slots through snap" % f["id"])
+
+
+func test_lattice_every_figure() -> void:
+	for fig in Figures.all():
+		var lat := Rules.lattice(fig)
+		expect(float(lat["unit"]) >= 0.5, "%s has a coarse lattice (got %.3f)" % [fig["id"], float(lat["unit"])])
+
+
+func _square() -> Dictionary:
+	for fig in Figures.all():
+		if fig["id"] == "shapes-01":
+			return fig
+	return {}
+
+
+func test_free_fit_rules() -> void:
+	var fig := _square()
+	# A piece dropped outside the silhouette does not settle.
+	expect(Rules.fit_piece(fig, [], [], place("ST", 0, false, 9.0, 9.0)).is_empty(), "piece far outside does not fit")
+	# A piece slightly off its hidden place is pulled onto it.
+	var sp: Dictionary = fig["pieces"][0]
+	var near := place(sp["type"], sp["rot"], sp["flip"], float(sp["x"]) + 0.2, float(sp["y"]) - 0.15)
+	expect(Rules.fit_piece(fig, [], [], near).get("slot", -1) == 0, "near drop snaps to its slot")
+	# A piece may not overlap one already on the card.
+	var placed := [Rules.vertices(sp)]
+	var same := place(sp["type"], sp["rot"], sp["flip"], float(sp["x"]), float(sp["y"]))
+	var r := Rules.fit_piece(fig, placed, [0], same)
+	expect(r.is_empty() or not r.has("slot") or int(r["slot"]) != 0, "cannot stack on a placed piece")
+	if r.has("fit"):
+		var moved := place(sp["type"], sp["rot"], sp["flip"], r["fit"].x, r["fit"].y)
+		expect(not Rules.overlaps(Rules.vertices(moved), placed[0]), "free fit never overlaps")
+	# Convex overlap test: touching squares do not overlap, shifted ones do.
+	var a := Rules.vertices(place("SQ", 0, false, 1.0, 1.0))
+	expect(not Rules.overlaps(a, Rules.vertices(place("SQ", 0, false, 3.0, 1.0))), "touching diamonds do not overlap")
+	expect(Rules.overlaps(a, Rules.vertices(place("SQ", 0, false, 1.5, 1.0))), "shifted diamonds overlap")
+
+
+## The square turned a quarter turn is the same silhouette with every piece somewhere else:
+## a classic tangram accepts that arrangement too.
+func test_alternate_solution_counts() -> void:
+	var fig := _square()
+	var c := Vector2(2.0, 2.0)
+	var placed: Array = []
+	var filled: Array = []
+	var free_fits := 0
+	for sp in fig["pieces"]:
+		var d := Vector2(float(sp["x"]), float(sp["y"])) - c
+		var turned := place(sp["type"], (int(sp["rot"]) + 2) % 8, sp["flip"], c.x - d.y, c.y + d.x)
+		var r := Rules.fit_piece(fig, placed, filled, turned)
+		expect(not r.is_empty(), "turned %s fits" % sp["type"])
+		if r.has("slot"):
+			filled.append(int(r["slot"]))
+			placed.append(Rules.vertices(fig["pieces"][int(r["slot"])]))
+		elif r.has("fit"):
+			free_fits += 1
+			placed.append(Rules.vertices(place(sp["type"], turned["rot"], turned["flip"], r["fit"].x, r["fit"].y)))
+	expect(placed.size() == 7, "all seven turned pieces settle")
+	expect(free_fits > 0, "the turned square uses places outside the hidden arrangement")
+
+
+func test_every_figure_through_fit() -> void:
+	for fig in Figures.all():
+		var placed: Array = []
+		var filled: Array = []
+		var ok := true
+		for sp in fig["pieces"]:
+			var r := Rules.fit_piece(fig, placed, filled, place(sp["type"], sp["rot"], sp["flip"], float(sp["x"]) + 0.1, float(sp["y"]) + 0.1))
+			if not r.has("slot"):
+				ok = false
+				break
+			filled.append(int(r["slot"]))
+			placed.append(Rules.vertices(fig["pieces"][int(r["slot"])]))
+		expect(ok and filled.size() == 7, "%s completes through fit_piece" % fig["id"])
+		expect(Rules.hint_slot(fig, placed, filled, ["LT", "MT", "ST", "SQ", "PG"]) == -1, "%s: no hint once full" % fig["id"])

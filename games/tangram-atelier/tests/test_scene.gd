@@ -95,6 +95,65 @@ func run() -> void:
 	check(again.index == 13, "mid mode opens figure 14")
 	check(placed_count(again) == 4, "mid mode has four pieces snapped, got %d" % placed_count(again))
 
+	# Classic play: a non-guided figure, a free fit that is not the hidden slot, lift-off, hint and resume.
+	again.qa_reset(0)
+	var sq_i := -1
+	for i in range(again.figures.size()):
+		if again.figures[i]["id"] == "shapes-01":
+			sq_i = i
+	again.goto_figure(sq_i)
+	again.guides_on = false
+	again.index = sq_i
+	check(again.guides_shown() == (sq_i < again.GUIDED_FIGURES), "guide lines follow the setting after the first figures")
+	var sq: Dictionary = again.current_figure()
+	var c := Vector2(2.0, 2.0)
+	var free_seen := false
+	for k in range(7):
+		var sp2: Dictionary = sq["pieces"][k]
+		var tray_i: int = again._tray_index_for(str(sp2["type"]), again.entry()["pieces"])
+		var st: Dictionary = again.entry()["pieces"][tray_i]
+		st["rot"] = (int(sp2["rot"]) + 2) % 8
+		st["flip"] = bool(sp2["flip"])
+		var d := Vector2(float(sp2["x"]), float(sp2["y"])) - c
+		again.drop_piece(tray_i, again.board.to_px(Vector2(c.x - d.y, c.y + d.x)))
+		if again.entry()["pieces"][tray_i].get("fit") is Array:
+			free_seen = true
+	check(free_seen, "a turned arrangement uses free placements")
+	check(again.is_done(), "a different arrangement that fills the square finishes it")
+	again.persist()
+	again.queue_free()
+	await settle(2)
+	var third = load(MAIN).instantiate()
+	root.add_child(third)
+	await settle(4)
+	check(third.index == sq_i and third.is_done(), "free placements survive a save and resume")
+	third.reset_pieces()
+	check(not third.is_done(), "reset clears free placements")
+	# Lift-off: a placed piece dragged far away leaves the card and stays loose.
+	var sp3: Dictionary = third.current_figure()["pieces"][0]
+	var ti: int = third._tray_index_for(str(sp3["type"]), third.entry()["pieces"])
+	third.entry()["pieces"][ti]["rot"] = int(sp3["rot"])
+	third.entry()["pieces"][ti]["flip"] = bool(sp3["flip"])
+	check(third.drop_piece(ti, third.board.to_px(Vector2(float(sp3["x"]), float(sp3["y"])))), "piece settles")
+	third.drop_piece(ti, Vector2(5.0, third.board.extent.y - 5.0))
+	check(not third.is_placed(third.entry()["pieces"][ti]), "a placed piece can be lifted off again")
+	# Hint outlines a place and marks the figure as made with help.
+	third.show_hint()
+	check(third.hint_slot >= 0 and bool(third.entry()["help"]), "hint outlines a place and records help")
+	# Guide lines setting persists, and today's study is a study.
+	third.set_guides(true)
+	check(third.read_data().get("guides") == true, "guide lines setting is saved")
+	var t: int = third.todays_study()
+	check(third.figures[t]["chapter"] == "Studies", "today's study comes from the Studies chapter")
+	third.goto_today()
+	check(third.index == t, "Today's study opens it")
+	third.set_guides(false)
+	third.queue_free()
+	await settle(2)
+	again = load(MAIN).instantiate()
+	root.add_child(again)
+	await settle(4)
+
 	# Every other QA mode runs without error.
 	for mode in ["menu", "chapter", "gallery"]:
 		again.qa_mode(mode)

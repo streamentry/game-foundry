@@ -15,6 +15,11 @@ const SAVE := "user://playtest_v1.json"
 const COACH_DONE := 3
 ## Figure 14 (index 13) is the Sailboat, the figure DESIGN.md uses for the mid capture.
 const QA_MID_INDEX := 13
+## The first figures keep their guide lines so the controls can be learned on a visible pattern.
+const GUIDED_FIGURES := 2
+const STUDIES := "Studies"
+## Day zero for Today's study; the study changes at local midnight and repeats after the whole series.
+const DAY_ZERO := {"year": 2026, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0}
 
 var figures: Array = []
 var index := 0
@@ -23,6 +28,9 @@ var coach_step := 0
 var reduced_motion := false
 var selected := -1
 var hint_slot := -1
+var guides_on := false
+var classic_seen := false
+var note := ""
 var motion := Motion.new()
 
 var f_display: Font
@@ -79,6 +87,13 @@ func _load() -> void:
 	var cur: Variant = s.get("current")
 	if _is_int(cur) and int(cur) >= 0 and int(cur) < figures.size():
 		index = int(cur)
+	var cur_id: Variant = s.get("current_id")
+	if cur_id is String:
+		var at := _index_of(cur_id)
+		if at >= 0:
+			index = at
+	guides_on = s.get("guides", false) == true
+	classic_seen = s.get("classic_seen", false) == true
 	var coach: Variant = s.get("coach")
 	if _is_int(coach) and int(coach) >= 0 and int(coach) <= COACH_DONE:
 		coach_step = int(coach)
@@ -93,6 +108,13 @@ func _load() -> void:
 
 func _is_int(v: Variant) -> bool:
 	return (v is int or v is float) and v == floor(v)
+
+
+func _index_of(id: String) -> int:
+	for i in range(figures.size()):
+		if str(figures[i]["id"]) == id:
+			return i
+	return -1
 
 
 func _figure_by_id(id: String) -> Dictionary:
@@ -132,15 +154,52 @@ func _clean_entry(v: Variant, fig: Dictionary) -> Dictionary:
 			if used.has(int(slot)) or fig["pieces"][int(slot)]["type"] != P.TRAY[i]:
 				return {}
 			used[int(slot)] = true
-		pieces.append({"rot": int(rot), "flip": flip, "slot": int(slot), "at": clean_at})
+		var fit: Variant = p.get("fit")
+		var clean_fit: Variant = null
+		if fit is Array and fit.size() == 2 and (fit[0] is float or fit[0] is int) and (fit[1] is float or fit[1] is int):
+			if int(slot) >= 0 or not is_finite(float(fit[0])) or not is_finite(float(fit[1])):
+				return {}
+			clean_fit = [float(fit[0]), float(fit[1])]
+		elif fit != null:
+			return {}
+		pieces.append({"rot": int(rot), "flip": flip, "slot": int(slot), "at": clean_at, "fit": clean_fit})
+	if not _fits_hold(fig, pieces):
+		return {}
 	var help: Variant = v.get("help")
 	if not help is bool:
 		return {}
 	return {"pieces": pieces, "help": help}
 
 
+## Saved free placements must still sit inside the silhouette without overlapping anything.
+func _fits_hold(fig: Dictionary, pieces: Array) -> bool:
+	var polys: Array = []
+	for i in range(7):
+		var poly := _poly_of(fig, i, pieces[i])
+		if poly.is_empty():
+			continue
+		if pieces[i]["fit"] != null and not R.inside_silhouette(fig, poly):
+			return false
+		for other in polys:
+			if R.overlaps(poly, other):
+				return false
+		polys.append(poly)
+	return true
+
+
+## Polygon of piece `i` on the card, or empty when it is not placed.
+func _poly_of(fig: Dictionary, i: int, st: Dictionary) -> PackedVector2Array:
+	if int(st["slot"]) >= 0:
+		return R.vertices(fig["pieces"][int(st["slot"])])
+	if st.get("fit") is Array:
+		var f: Array = st["fit"]
+		return R.vertices({"type": P.TRAY[i], "rot": int(st["rot"]), "flip": bool(st["flip"]), "x": float(f[0]), "y": float(f[1])})
+	return PackedVector2Array()
+
+
 func persist() -> void:
-	save_data({"current": index, "coach": coach_step, "reduced_motion": reduced_motion, "progress": progress})
+	save_data({"current": index, "current_id": str(figures[index]["id"]), "coach": coach_step,
+		"reduced_motion": reduced_motion, "guides": guides_on, "classic_seen": classic_seen, "progress": progress})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -299,7 +358,7 @@ func current_figure() -> Dictionary:
 func _fresh_pieces() -> Array:
 	var out: Array = []
 	for i in range(7):
-		out.append({"rot": 0, "flip": false, "slot": -1, "at": null})
+		out.append({"rot": 0, "flip": false, "slot": -1, "at": null, "fit": null})
 	return out
 
 
@@ -316,10 +375,59 @@ func _entry_for(i: int) -> Dictionary:
 
 
 func figure_done(i: int) -> bool:
+	if not progress.has(str(figures[i]["id"])):
+		return false
 	for st in _entry_for(i)["pieces"]:
-		if int(st["slot"]) < 0:
+		if not is_placed(st):
 			return false
 	return true
+
+
+func is_placed(st: Dictionary) -> bool:
+	return int(st["slot"]) >= 0 or st.get("fit") is Array
+
+
+## Guide lines show the hidden arrangement: always on the first figures, elsewhere only by choice.
+func guides_shown() -> bool:
+	return guides_on or index < GUIDED_FIGURES
+
+
+func made_count() -> int:
+	var n := 0
+	for i in range(figures.size()):
+		if figure_done(i):
+			n += 1
+	return n
+
+
+func _chapter_counts(ch: String) -> Vector2i:
+	var made := 0
+	var total := 0
+	for i in range(figures.size()):
+		if figures[i]["chapter"] == ch:
+			total += 1
+			if figure_done(i):
+				made += 1
+	return Vector2i(made, total)
+
+
+## Index of today's study: one per local day, cycling through the Studies chapter.
+func todays_study() -> int:
+	var studies: Array = []
+	for i in range(figures.size()):
+		if figures[i]["chapter"] == STUDIES:
+			studies.append(i)
+	if studies.is_empty():
+		return index
+	var today := Time.get_date_dict_from_system()
+	var t0 := Time.get_unix_time_from_datetime_dict(DAY_ZERO)
+	var t1 := Time.get_unix_time_from_datetime_dict({"year": today["year"], "month": today["month"], "day": today["day"], "hour": 0, "minute": 0, "second": 0})
+	var day := int(floor(float(t1 - t0) / 86400.0))
+	return studies[posmod(day, studies.size())]
+
+
+func goto_today() -> void:
+	goto_figure(todays_study())
 
 
 func is_done() -> bool:
@@ -335,9 +443,27 @@ func _filled_except(skip: int) -> Array:
 	return out
 
 
+func _placed_polys(skip: int) -> Array:
+	var out: Array = []
+	var pieces: Array = entry()["pieces"]
+	for j in range(7):
+		if j == skip:
+			continue
+		var poly := _poly_of(current_figure(), j, pieces[j])
+		if not poly.is_empty():
+			out.append(poly)
+	return out
+
+
+func set_guides(on: bool) -> void:
+	guides_on = on
+	persist()
+	_refresh()
+
+
 func _tray_index_for(t: String, pieces: Array) -> int:
 	for i in range(7):
-		if P.TRAY[i] == t and int(pieces[i]["slot"]) < 0:
+		if P.TRAY[i] == t and not is_placed(pieces[i]):
 			return i
 	return -1
 
@@ -349,22 +475,31 @@ func set_reduced_motion(on: bool) -> void:
 	persist()
 
 
-## A piece was let go at `centre` (board pixels). Snap it into a matching slot, or leave it where it fell.
+## A piece was let go at `centre` (board pixels). It settles if it fits anywhere inside the silhouette
+## without covering another piece; otherwise it stays where it fell. Placed pieces can be lifted off again.
 func drop_piece(i: int, centre: Vector2) -> bool:
+	if is_done():
+		return false
 	var pieces: Array = entry()["pieces"]
 	var st: Dictionary = pieces[i]
-	if int(st["slot"]) >= 0 or is_done():
-		return false
-	var was_done := is_done()
+	st["slot"] = -1
+	st["fit"] = null
 	var u: Vector2 = board.to_units(centre)
 	var probe := {"type": P.TRAY[i], "rot": int(st["rot"]), "flip": bool(st["flip"]), "x": u.x, "y": u.y}
-	var slot := R.snap_slot(current_figure(), _filled_except(i), probe)
-	if slot >= 0:
-		st["slot"] = slot
+	var r := R.fit_piece(current_figure(), _placed_polys(i), _filled_except(i), probe)
+	var settled := not r.is_empty()
+	note = ""
+	if r.has("slot"):
+		st["slot"] = int(r["slot"])
+	elif r.has("fit"):
+		st["fit"] = [r["fit"].x, r["fit"].y]
+	if settled:
 		st["at"] = null
 		selected = -1
 		hint_slot = -1
 		coach_step = COACH_DONE
+		if not guides_shown():
+			classic_seen = true
 	else:
 		st["at"] = board.to_fraction(centre)
 		selected = i
@@ -374,25 +509,34 @@ func drop_piece(i: int, centre: Vector2) -> bool:
 	persist()
 	var finished := is_done()
 	_refresh(finished)
-	if slot >= 0:
+	if settled:
 		motion.pop(board.piece_view(i))
-	if finished and not was_done:
+		if not finished:
+			Feedback.play("place", self)
+	if finished:
 		_on_finished()
-	return slot >= 0
+	return settled
 
 
 func _on_finished() -> void:
 	Feedback.play("solve", self)
-	if not reduced_motion:
-		var centre := board.get_global_rect().get_center() - fx_layer.global_position
-		motion.celebrate(fx_layer, centre, P.WASHI)
+	if reduced_motion:
+		return
+	var centre := board.get_global_rect().get_center() - fx_layer.global_position
+	motion.celebrate(fx_layer, centre, P.WASHI)
+	motion.pulse(board, 0.025)
+	# A ripple through the seven pieces as the seams close: each settles in turn.
+	for k in range(7):
+		var t := create_tween()
+		t.tween_interval(0.05 * k)
+		t.tween_callback(motion.pop.bind(board.piece_view(k), 0.7))
 
 
 ## A tap turns a loose piece by 45 degrees and selects it.
 func tap_piece(i: int) -> void:
 	var pieces: Array = entry()["pieces"]
 	var st: Dictionary = pieces[i]
-	if int(st["slot"]) >= 0 or is_done():
+	if is_placed(st) or is_done():
 		return
 	st["rot"] = (int(st["rot"]) + 1) % 8
 	selected = i
@@ -420,7 +564,7 @@ func flip_selected() -> void:
 func _can_flip() -> bool:
 	if selected < 0 or selected > 6 or is_done():
 		return false
-	return P.TRAY[selected] == "PG" and int(entry()["pieces"][selected]["slot"]) < 0
+	return P.TRAY[selected] == "PG" and not is_placed(entry()["pieces"][selected])
 
 
 func reset_pieces() -> void:
@@ -429,37 +573,55 @@ func reset_pieces() -> void:
 	progress[str(current_figure()["id"])]["pieces"] = _fresh_pieces()
 	selected = -1
 	hint_slot = -1
+	note = ""
 	persist()
 	_refresh()
 
 
 func _untouched() -> bool:
 	for st in entry()["pieces"]:
-		if int(st["rot"]) != 0 or bool(st["flip"]) or int(st["slot"]) >= 0 or st["at"] != null:
+		if int(st["rot"]) != 0 or bool(st["flip"]) or is_placed(st) or st["at"] != null:
 			return false
 	return true
 
 
-## Outline one empty slot. Marks the figure as made with help; never fills a slot.
+## Outline one empty place of the hidden arrangement. Marks the figure as made with help; never fills it.
+## If the player's own arrangement has covered every such place, the pieces placed off the pattern
+## go back to the tray first, and the note says so.
 func show_hint() -> void:
 	if is_done():
 		return
 	entry()["help"] = true
-	hint_slot = -1
-	var filled := _filled_except(-1)
-	for k in range(current_figure()["pieces"].size()):
-		if not filled.has(k):
-			hint_slot = k
-			break
+	hint_slot = _find_hint()
+	if hint_slot < 0:
+		var moved := 0
+		for st in entry()["pieces"]:
+			if st.get("fit") is Array:
+				st["fit"] = null
+				st["at"] = null
+				moved += 1
+		hint_slot = _find_hint()
+		if moved > 0:
+			note = P.NOTE_RETURNED
 	Feedback.play("page", self)
 	persist()
 	_refresh()
+
+
+func _find_hint() -> int:
+	var open_types: Array = []
+	var pieces: Array = entry()["pieces"]
+	for j in range(7):
+		if not is_placed(pieces[j]):
+			open_types.append(P.TRAY[j])
+	return R.hint_slot(current_figure(), _placed_polys(-1), _filled_except(-1), open_types)
 
 
 func goto_figure(i: int) -> void:
 	index = clampi(i, 0, figures.size() - 1)
 	selected = -1
 	hint_slot = -1
+	note = ""
 	board.load_figure(current_figure())
 	board.reduced = reduced_motion
 	persist()
@@ -479,20 +641,45 @@ func _refresh(fade: bool = false) -> void:
 	var fig := current_figure()
 	var e := entry()
 	var done := is_done()
-	board.refresh(e["pieces"], selected, hint_slot, done, fade)
+	board.refresh(e["pieces"], selected, hint_slot, done, fade, guides_shown())
 	name_label.text = str(fig["name"])
 	caption_label.text = "%s · %d of %d" % [fig["chapter"], index + 1, figures.size()]
-	coach_card.visible = coach_step < COACH_DONE and not done
-	coach_label.text = P.COACH[mini(coach_step, P.COACH.size() - 1)]
+	if fig["chapter"] == STUDIES and index == todays_study():
+		caption_label.text += " · Today's study"
+	var coach_text := ""
+	if note != "":
+		coach_text = note
+	elif coach_step < COACH_DONE:
+		coach_text = P.COACH[mini(coach_step, P.COACH.size() - 1)]
+	elif not classic_seen and not guides_shown():
+		coach_text = P.NOTE_CLASSIC
+	coach_card.visible = coach_text != "" and not done
+	coach_label.text = coach_text
 	win_card.visible = done
-	win_title.text = "The %s is finished." % str(fig["name"]).to_lower()
-	win_sub.text = "Made with help." if bool(e["help"]) else "Made without help."
+	win_title.text = _finished_line(fig)
+	win_sub.text = _finished_detail(fig, bool(e["help"]))
 	flip_btn.visible = _can_flip()
 	hint_btn.disabled = done
 	reset_btn.disabled = _untouched()
 	prev_btn.disabled = index == 0
 	next_btn.disabled = index == figures.size() - 1
 	win_next_btn.disabled = index == figures.size() - 1
+
+
+func _finished_line(fig: Dictionary) -> String:
+	if fig["chapter"] == STUDIES:
+		return "%s is finished." % str(fig["name"])
+	return "The %s is finished." % str(fig["name"]).to_lower()
+
+
+func _finished_detail(fig: Dictionary, help: bool) -> String:
+	var lines: Array = ["Made with help." if help else "Made without help."]
+	var ch := _chapter_counts(str(fig["chapter"]))
+	if ch.x == ch.y:
+		lines.append("Every figure in %s is made." % str(fig["chapter"]))
+	else:
+		lines.append("%s: %d of %d made." % [fig["chapter"], ch.x, ch.y])
+	return "\n".join(lines)
 
 
 func _open_menu() -> void:
