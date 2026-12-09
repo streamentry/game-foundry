@@ -8,15 +8,19 @@ using Evergrove.Core;
 /// <summary>
 /// Vision run 20261206-0100, idea 4: the unfound slots of the memory shelf (your firsts) were drawn
 /// as a 0.16-alpha pencil literal over Paper, about 1.2:1, so the shelf looked empty to adults 40+.
-/// This pins the replacement: MosseloraTheme.PencilInk at UnfoundShelfAlpha over Paper, which keeps
-/// >= 3:1 (WCAG 1.4.11 non-text) under all four vision types and stays quieter than the solid token.
+/// This pins the replacement: the book's one "not yet" ink, UnfoundInk (MosseloraTheme.PencilInk at
+/// UnfoundAlpha over Paper), which keeps >= 3:1 (WCAG 1.4.11 non-text) under all four vision types and
+/// stays quieter than the solid token. Vision 20261209-2031 idea 4: the memory shelf, almanac, pairings
+/// and visitors all use UnfoundInk, so the old 0.16 and 0.18 literals must not return anywhere in the Journal.
 /// Colours are parsed from the Unity sources; kept slots are not covered here.
 /// </summary>
 internal static class ShelfSilhouetteTests
 {
     private const double Required = 3.0;
+    private const int MinUnfoundInkUses = 5;
     private const string MemoryShelfMethod = "private void MemoryShelfRow(";
-    private const string OldLiteral = "new Color(0.33f, 0.30f, 0.25f, 0.16f)";
+    private const string OldLiteral16 = "new Color(0.33f, 0.30f, 0.25f, 0.16f)";
+    private const string OldLiteral18 = "new Color(0.33f, 0.30f, 0.25f, 0.18f)";
     private static int assertions;
 
     private static void Expect(bool ok, string message)
@@ -39,14 +43,18 @@ internal static class ShelfSilhouetteTests
         string shelf = ExtractMethod(journalSource, MemoryShelfMethod);
         Expect(shelf.Length > 0, "MemoryShelfRow found in EvergroveApp.Journal.cs");
 
-        // The old 0.16 literal is gone from the shelf.
-        Expect(!shelf.Contains(OldLiteral), "MemoryShelfRow no longer uses the old 0.16-alpha literal");
+        // The old near-invisible literals are gone from the whole Journal, not just the shelf.
+        Expect(!journalSource.Contains(OldLiteral16), "Journal no longer uses the old 0.16-alpha literal");
+        Expect(!journalSource.Contains(OldLiteral18), "Journal no longer uses the old 0.18-alpha literal");
 
-        // The unfound colour is PencilInk with the named alpha constant, and the constant is 0 < a < 1.
-        Expect(Regex.IsMatch(shelf, @"new Color\(MosseloraTheme\.PencilInk\.r, MosseloraTheme\.PencilInk\.g, MosseloraTheme\.PencilInk\.b, UnfoundShelfAlpha\)"),
-            "unfound shelf colour is PencilInk rgb with UnfoundShelfAlpha");
-        double alpha = ParseAlphaConstant(journalSource, "UnfoundShelfAlpha");
-        Expect(alpha > 0 && alpha < 1, $"UnfoundShelfAlpha is between 0 and 1 (found {Fmt(alpha)})");
+        // The one unfound ink is a helper of PencilInk rgb with the named alpha constant, and the constant is 0 < a < 1.
+        Expect(Regex.IsMatch(journalSource, @"private static Color UnfoundInk => new Color\(MosseloraTheme\.PencilInk\.r, MosseloraTheme\.PencilInk\.g, MosseloraTheme\.PencilInk\.b, UnfoundAlpha\);"),
+            "UnfoundInk helper is PencilInk rgb with UnfoundAlpha");
+        Expect(Regex.IsMatch(shelf, @"\bUnfoundInk\b"), "MemoryShelfRow uses UnfoundInk");
+        int uses = Regex.Matches(journalSource, @"\bUnfoundInk\b").Count - 1; // minus the helper definition
+        Expect(uses >= MinUnfoundInkUses, $"UnfoundInk is used at least {MinUnfoundInkUses} times (found {uses})");
+        double alpha = ParseAlphaConstant(journalSource, "UnfoundAlpha");
+        Expect(alpha > 0 && alpha < 1, $"UnfoundAlpha is between 0 and 1 (found {Fmt(alpha)})");
 
         // Composite exactly as Unity alpha-blends it (sRGB, alpha over Paper), then vision-simulated.
         double[] composite = Composite(pencil, alpha, paper);

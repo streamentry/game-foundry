@@ -127,6 +127,26 @@ namespace Evergrove.Core
             return " You chose it in " + season.ToString().ToLowerInvariant() + ", after stream " + stream + ".";
         }
 
+        /// <summary>
+        /// Vision run 20261209-2031, idea 5: the text a screen reader speaks for one almanac cell.
+        /// A found item says its name, with the first letter upper-cased. An unfound item never
+        /// says its name (it is still a surprise): it says "Not found yet." followed by the hint
+        /// <paramref name="where"/> ("In the nursery now"), which ends with a full stop once. An
+        /// empty or missing hint leaves just "Not found yet.". Pure: no Unity types, no world state.
+        /// </summary>
+        public static string Spoken(GardenItem item, bool found, string where)
+        {
+            if (found)
+            {
+                string label = item == null || item.Name == null ? "" : item.Name;
+                if (label.Length == 0) return "";
+                return char.ToUpperInvariant(label[0]) + label.Substring(1);
+            }
+            if (string.IsNullOrWhiteSpace(where)) return "Not found yet.";
+            string hint = where.TrimEnd();
+            return "Not found yet. " + (hint.EndsWith(".", StringComparison.Ordinal) ? hint : hint + ".");
+        }
+
         public int Count { get { return found.Count; } }
 
         public int CountOf(VillageChoice family)

@@ -333,7 +333,7 @@ namespace Evergrove.UnityClient
                 var image = mark.AddComponent<Image>();
                 image.sprite = PairingMarks(pairing)[0];
                 image.preserveAspect = true;
-                image.color = world.HasPairing(pairing) ? Color.white : new Color(0.33f, 0.30f, 0.25f, 0.18f);
+                image.color = world.HasPairing(pairing) ? Color.white : UnfoundInk; // one ink, vision 20261209-2031 idea 4
                 image.raycastTarget = false;
             }
             Transform dots = CenteredRowIn(page, "Visitors at a glance");
@@ -345,7 +345,7 @@ namespace Evergrove.UnityClient
                 layout.preferredWidth = layout.minWidth = layout.preferredHeight = 14f;
                 var image = dot.AddComponent<Image>();
                 image.sprite = MosseloraArt.Rounded(7);
-                image.color = Logged(visitor) ? VisitorColour(visitor) : new Color(0.33f, 0.30f, 0.25f, 0.16f); // checklist 49: night creatures once seen
+                image.color = Logged(visitor) ? VisitorColour(visitor) : UnfoundInk; // checklist 49: night creatures once seen; one ink, vision 20261209-2031 idea 4
                 image.raycastTarget = false;
             }
         }
@@ -409,13 +409,15 @@ namespace Evergrove.UnityClient
                 {
                     GardenItem item = GardenCatalog.Get(family, i);
                     Sprite art = MosseloraArt.Load(item.Art);
-                    var slot = Node(item.Name, grid.transform);
+                    // Vision 20261209-2031 idea 5: the node name is what a screen reader says, so an
+                    // unfound thing's name stays a surprise for every player.
+                    var slot = Node(Almanac.Spoken(item, almanac.Has(item), null), grid.transform);
                     var image = slot.AddComponent<Image>();
                     image.sprite = art;
                     image.preserveAspect = true;
                     bool found = almanac.Has(item);
                     // Not yet made: a soft pencil silhouette of the same painting.
-                    image.color = found ? Color.white : new Color(0.33f, 0.30f, 0.25f, 0.16f);
+                    image.color = found ? Color.white : UnfoundInk; // one ink, vision 20261209-2031 idea 4
                     image.raycastTarget = true;
                     if (!found)
                     {
@@ -425,6 +427,7 @@ namespace Evergrove.UnityClient
                             world.NurseryStock(Nursery.Slot(sold)) == sold;
                         string where = now ? "In the nursery now" : sold >= 0 ? "Comes to the nursery in time"
                             : "In a garden yet to come";
+                        slot.name = Almanac.Spoken(item, false, where);
                         var hint = slot.AddComponent<Button>();
                         hint.transition = Selectable.Transition.None;
                         hint.onClick.AddListener(() => RuleToast.Show(slot.GetComponent<RectTransform>(),
@@ -492,7 +495,7 @@ namespace Evergrove.UnityClient
                     ? "build-00" : pairing == Pairing.FlowerBed ? "flower-12" : pairing == Pairing.Waterside ? "flower-08"
                     : pairing == Pairing.ShadySeat ? "build-03" : pairing == Pairing.Orchard ? "tree-05" : "tree-00");
                 markImage.preserveAspect = true;
-                markImage.color = found ? Color.white : new Color(0.33f, 0.30f, 0.25f, 0.18f);
+                markImage.color = found ? Color.white : UnfoundInk; // one ink, vision 20261209-2031 idea 4
                 markImage.raycastTarget = false;
                 Text words = Label(row, "Hint", Pairings.Hint(pairing) + (found ? " " + Pairings.Brings(pairing) : ""), 16, 0,
                     found ? Ink : MosseloraTheme.PencilInk, TextAnchor.MiddleLeft); // I401: once found, what it brings
@@ -523,7 +526,7 @@ namespace Evergrove.UnityClient
                 markLayout.preferredWidth = markLayout.minWidth = markLayout.preferredHeight = 36f;
                 var markImage = mark.AddComponent<Image>();
                 markImage.sprite = MosseloraArt.Rounded(12);
-                markImage.color = !come ? new Color(0.33f, 0.30f, 0.25f, 0.16f) : VisitorColour(visitor);
+                markImage.color = !come ? UnfoundInk : VisitorColour(visitor); // one ink, vision 20261209-2031 idea 4
                 markImage.raycastTarget = false;
                 string line = Visitors.Row(world, visitor, come); // vision 20261129-1601 idea 5: words, not only ink
                 Text why = Label(row, "Why", line, 16, 0, come ? Ink : MosseloraTheme.PencilInk,
@@ -532,10 +535,12 @@ namespace Evergrove.UnityClient
             }
         }
 
-        // Unfound shelf slots: PencilInk at 0.80 alpha over Paper (the page the shelf sits on, see
-        // EvergroveApp.Sheets.cs). 0.80 is the smallest 0.05 step with >= 3:1 under all four vision types
+        // The book's one "not yet" ink: PencilInk at 0.80 alpha over Paper (the page the shelf sits on, see
+        // EvergroveApp.Sheets.cs). Used by the memory shelf, almanac, pairings and visitors; one ink, vision
+        // 20261209-2031 idea 4. 0.80 is the smallest 0.05 step with >= 3:1 under all four vision types
         // (deuteranopia 3.22:1 is the tightest); 0.75 gave 2.95:1 under deuteranopia.
-        private const float UnfoundShelfAlpha = 0.80f;
+        private const float UnfoundAlpha = 0.80f;
+        private static Color UnfoundInk => new Color(MosseloraTheme.PencilInk.r, MosseloraTheme.PencilInk.g, MosseloraTheme.PencilInk.b, UnfoundAlpha);
 
         // I314: the memory shelf, your firsts, above the almanac's collections. Kept ones in
         // colour; the rest are pencil silhouettes, like unfound almanac items.
@@ -563,7 +568,7 @@ namespace Evergrove.UnityClient
                 image.preserveAspect = true;
                 bool icon = keepsake.Art.StartsWith("ui-");
                 image.color = keepsake.Kept ? (icon ? MosseloraTheme.ForestAction : Color.white)
-                    : new Color(MosseloraTheme.PencilInk.r, MosseloraTheme.PencilInk.g, MosseloraTheme.PencilInk.b, UnfoundShelfAlpha);
+                    : UnfoundInk; // one ink, vision 20261209-2031 idea 4
                 var tap = slot.AddComponent<Button>();
                 tap.transition = Selectable.Transition.None;
                 string said = MemoryShelf.Spoken(keepsake);

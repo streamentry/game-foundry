@@ -370,3 +370,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - The garden file is gated against holding seat, player, turn or child data (51 snapshot members checked, empty allowlist). Tests: `NoSeatDataTests`.
 - Unfound shelf slots are drawn in PencilInk at 0.80 alpha (>= 3.2:1 for every eye; was about 1.2:1). Tests: `ShelfSilhouetteTests`. **Look not seen on a screen**; may read heavy.
 - An unfound shelf slot says which first it is ("Not yet: your first letter.") in the toast, long-press and node name. Tests: `ShelfSpokenTests`. Screen reader: not run.
+
+## Vision run 20261209-2031 (outside the v1 checklist)
+
+- A replay of an own water thing never deals the solved stream dealt just before it (`ReplayBoards.FreshWaterSeed`, last stream kept per garden on this device). Before: 52 of 1,920 back-to-back everyday replays repeated a stream (only 20 distinct 3×3 streams exist), 20 and 16 of 2,160 at tiers 1 and 2; after: 0. First plays are unchanged. Tests: `FreshReplayTests`. Unity editor and device: not run.
+- **Finding, not fixed:** 13 kinds of per-garden memory live only in device `PlayerPrefs`, so a garden file restored elsewhere loses them (crowns and grown size, mossy stones, season tales, wish thank-yous and more). `DeviceMemoryTests` names each and fails on any new or vanished key. Moving them into the file needs a founder save-schema decision.
+- The cottage table says its count in words up to ninety-nine ("Twelve fruit in your basket", "One jar of jam in your pantry"), digits from 100. Tests: `TableWordsTests`, `SharedFoodTests`. No child has read it.
+- Every "not yet" mark in the book (almanac items, pairings, visitor dots and rows, memory shelf) uses one ink, `PencilInk` at 0.80 (≥ 3.22:1 for every eye; the almanac, pairings and visitors were about 1.2:1). Tests: `ShelfSilhouetteTests`. **Look not seen on a screen;** the almanac may read heavy.
+- An unfound almanac thing no longer tells a screen reader its hidden name: the cell says "Not found yet. In the nursery now." (`Almanac.Spoken`). Tests: `AlmanacSpokenTests`. Screen reader and device: not run.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace Evergrove.Core
 {
@@ -9,7 +10,7 @@ namespace Evergrove.Core
     /// <summary>
     /// One group of food on the cottage table. <see cref="Total"/> is the true count in the garden;
     /// <see cref="Shown"/> is how many objects are drawn (capped for display). <see cref="Words"/> always
-    /// states the true count, so the caption never undercounts.
+    /// states the true count, so the caption never undercounts: in words up to ninety-nine, then digits.
     /// </summary>
     public sealed class FamilyTableItem
     {
@@ -44,10 +45,40 @@ namespace Evergrove.Core
 
         private static FamilyTableItem Item(FamilyTableKind kind, int total, int cap)
         {
-            string words = kind == FamilyTableKind.Fruit
-                ? total + " fruit in your basket"
-                : total + (total == 1 ? " jar of jam in your pantry" : " jars of jam in your pantry");
-            return new FamilyTableItem { Kind = kind, Shown = Math.Min(total, cap), Total = total, Words = words };
+            return new FamilyTableItem { Kind = kind, Shown = Math.Min(total, cap), Total = total, Words = Words(kind, total) };
+        }
+
+        /// <summary>
+        /// The caption for a count: words up to ninety-nine ("Twelve fruit in your basket"), digits from 100 on
+        /// ("120 fruit in your basket"). The first letter is capitalised; "jar" is singular only for one.
+        /// </summary>
+        internal static string Words(FamilyTableKind kind, int total)
+        {
+            string count = total >= 100
+                ? total.ToString(CultureInfo.InvariantCulture)
+                : CountWords(total);
+            if (kind == FamilyTableKind.Fruit) return count + " fruit in your basket";
+            return count + (total == 1 ? " jar of jam in your pantry" : " jars of jam in your pantry");
+        }
+
+        private static readonly string[] OnesWords =
+        {
+            "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+            "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+        };
+
+        private static readonly string[] TensWords =
+        {
+            "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+        };
+
+        /// <summary>English words for 1 to 99, hyphenated tens ("twenty-one"), first letter capitalised.</summary>
+        private static string CountWords(int n)
+        {
+            string words = n < 20
+                ? OnesWords[n]
+                : n % 10 == 0 ? TensWords[n / 10] : TensWords[n / 10] + "-" + OnesWords[n % 10];
+            return char.ToUpperInvariant(words[0]) + words.Substring(1);
         }
     }
 }

@@ -56,10 +56,10 @@ internal static class SharedFoodTests
         Expect(items.Count == 2, "the table has a fruit group and a jam group: " + Describe(items));
         Expect(items[0].Kind == FamilyTableKind.Fruit && items[0].Total == 3 && items[0].Shown == 3,
             "3 fruit on the table");
-        Expect(items[0].Words == "3 fruit in your basket", "fruit caption: " + items[0].Words);
+        Expect(items[0].Words == "Three fruit in your basket", "fruit caption: " + items[0].Words);
         Expect(items[1].Kind == FamilyTableKind.Jam && items[1].Total == 2 && items[1].Shown == 2,
             "2 jars on the table");
-        Expect(items[1].Words == "2 jars of jam in your pantry", "jam caption: " + items[1].Words);
+        Expect(items[1].Words == "Two jars of jam in your pantry", "jam caption: " + items[1].Words);
         string described = Describe(items);
         Expect(!described.Contains("Anh"), "senders are not recorded per item, so no name appears");
 
@@ -86,11 +86,11 @@ internal static class SharedFoodTests
         IReadOnlyList<FamilyTableItem> big = FamilyTable.Items(WithFood(15, 10));
         Expect(big.Count == 2, "a large garden still has two groups");
         Expect(big[0].Shown == FamilyTable.MaxFruitShown && big[0].Total == 15, "fruit drawn up to 9 of 15");
-        Expect(big[0].Words == "15 fruit in your basket", "the caption states the true 15: " + big[0].Words);
+        Expect(big[0].Words == "Fifteen fruit in your basket", "the caption states the true 15: " + big[0].Words);
         Expect(big[1].Shown == FamilyTable.MaxJarsShown && big[1].Total == 10, "jars drawn up to 6 of 10");
-        Expect(big[1].Words == "10 jars of jam in your pantry", "the caption states the true 10: " + big[1].Words);
+        Expect(big[1].Words == "Ten jars of jam in your pantry", "the caption states the true 10: " + big[1].Words);
 
-        Expect(FamilyTable.Items(WithFood(1, 1))[1].Words == "1 jar of jam in your pantry", "one jar is singular");
+        Expect(FamilyTable.Items(WithFood(1, 1))[1].Words == "One jar of jam in your pantry", "one jar is singular");
         Expect(FamilyTable.Items(null).Count == 0, "no world, no table");
     }
 
