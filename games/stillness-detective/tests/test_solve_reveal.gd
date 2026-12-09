@@ -115,6 +115,8 @@ func _run() -> void:
 
 	vp.queue_free()
 	await process_frame
+	## Let the audio server drop the solve sound's playback before the test quits.
+	await create_timer(0.8).timeout
 	_cleanup()
 	print("Stillness Detective solve reveal: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

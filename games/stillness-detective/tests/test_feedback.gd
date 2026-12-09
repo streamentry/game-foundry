@@ -74,4 +74,11 @@ func _check_play() -> void:
 		if child is AudioStreamPlayer:
 			players += 1
 	expect(players == 1, "one AudioStreamPlayer serves every event")
+	## Stop playback and drop the stream so the audio server releases it before exit.
+	for child in host.get_children():
+		if child is AudioStreamPlayer:
+			(child as AudioStreamPlayer).stop()
+			(child as AudioStreamPlayer).stream = null
 	host.free()
+	## Let the audio server drop the finished playback before the test quits.
+	await create_timer(0.5).timeout
