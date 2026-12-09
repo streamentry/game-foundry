@@ -44,9 +44,11 @@ namespace Evergrove.Core
             if (world == null || world.Mode != PlayMode.Living) return null;
             string[] letters = world.Letters;
             if (unreadLetter && letters.Length > 0)
-                return new GardenNote { From = "Orin", Target = NoteTarget.Letterbox,
-                    Body = "There's a letter in your box from " + world.LetterFrom[letters.Length - 1] +
-                           ". It'll keep until you're ready." };
+            {
+                string sender = world.LetterFrom[letters.Length - 1];
+                return new GardenNote { From = LetterSpeaker(sender), Target = NoteTarget.Letterbox,
+                    Body = "There's a letter in your box from " + sender + ". It'll keep until you're ready." };
+            }
             int[] gifts = world.Gifts;
             if (gifts.Length > 0)
             {
@@ -55,6 +57,16 @@ namespace Evergrove.Core
                     Body = CuttingBody(Nursery.Item(kind).Name) };
             }
             return null;
+        }
+
+        /// <summary>
+        /// Vision run 20261210-0101, idea 3: a family letter signed with a neighbour's name keeps the family's voice:
+        /// the neighbour who announces it is never the name it is signed with.
+        /// </summary>
+        internal static string LetterSpeaker(string sender)
+        {
+            return sender != null && string.Equals(sender.Trim(), "Orin", StringComparison.OrdinalIgnoreCase)
+                ? "Mira" : "Orin";
         }
 
         /// <summary>

@@ -253,7 +253,7 @@ namespace Evergrove.UnityClient
                 Image letterImage = letterGlyph != null ? letterGlyph.GetComponent<Image>() : null;
                 if (letterImage != null) { letterImage.color = Color.white; letterImage.preserveAspect = true; }
                 // An unread letter shows its sealed envelope on the token (the menu button wears a dot).
-                if (PlayerPrefs.GetInt(LettersReadKey, 0) < world.Letters.Length)
+                if (UnreadLetterCount() > 0)
                     MosseloraArt.Ornament(letters.transform, "Unread letter", MosseloraArt.Load("letter-sealed"),
                         new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(30f, 24f), new Vector2(-2f, -2f));
                 tokens.Add(letters);

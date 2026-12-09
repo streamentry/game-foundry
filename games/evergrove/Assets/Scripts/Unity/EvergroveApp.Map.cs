@@ -378,6 +378,11 @@ namespace Evergrove.UnityClient
         // of their family (trees, builds, flowers), or by the cottage before that.
         // ---- I217: letters from family stay in your garden: a small letterbox on the
         // lane below the cottage. A tap reads them, newest first, one at a time.
+        // Before vision run 20261210-0101 the only read marker: a device-wide count. Read now only for a garden
+        // that has no mark yet (LetterMarks ignores it when it is larger than that garden's letters); never written.
         private const string LettersReadKey = "evergrove:letters-read";
+        // Vision run 20261210-0101, ideas 2 and 5: each garden remembers its read letters by a fingerprint
+        // of the newest ones seen, so a letter after the 20-letter cap, or in a second garden, is still new.
+        private string LettersMarkKey { get { return "evergrove:letters-mark:" + world.Garden; } }
     }
 }

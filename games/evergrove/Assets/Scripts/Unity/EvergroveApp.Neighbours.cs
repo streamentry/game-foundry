@@ -302,7 +302,7 @@ namespace Evergrove.UnityClient
             bool living = world != null && world.Mode == PlayMode.Living;
             return new CompanionContext(CompanionToday(), localNow: CompanionClock(), // CP42: facts read the date, the companion the clock
                 lastSeen: sinceSeen,
-                lettersRead: PlayerPrefs.GetInt(LettersReadKey, 0),
+                lettersRead: LettersReadCount(),
                 weather: TodayWeather(world),
                 lightOn: DayLightOn && living,
                 phase: CurrentPhase(),

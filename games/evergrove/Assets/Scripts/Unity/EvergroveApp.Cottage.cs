@@ -15,7 +15,19 @@ namespace Evergrove.UnityClient
 
         private int UnreadLetterCount()
         {
-            return Mathf.Max(0, world.Letters.Length - PlayerPrefs.GetInt(LettersReadKey, 0));
+            return LetterMarks.Unread(world.Letters, world.LetterFrom,
+                PlayerPrefs.GetString(LettersMarkKey, ""), PlayerPrefs.GetInt(LettersReadKey, 0));
+        }
+
+        private int LettersReadCount()
+        {
+            return LetterMarks.ReadCount(world.Letters, world.LetterFrom,
+                PlayerPrefs.GetString(LettersMarkKey, ""), PlayerPrefs.GetInt(LettersReadKey, 0));
+        }
+
+        private void MarkLettersRead()
+        {
+            PlayerPrefs.SetString(LettersMarkKey, LetterMarks.Mark(world.Letters, world.LetterFrom));
         }
 
         internal void OpenCottage()
