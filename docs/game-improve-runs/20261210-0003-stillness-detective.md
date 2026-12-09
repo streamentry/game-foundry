@@ -42,7 +42,10 @@ G4 Partial→Pass (rules level); F4 n/a→Pass; F5 Fail→Pass (design table); F
 
 ## Store
 
-Version bumped to 1.0.2 (build 9) with release notes. iOS 1.0.1 (build 8) is READY_FOR_SALE; Google Play has no app record yet (APP_NOT_CREATED). Release steps and their results are recorded in `store/release-status.csv` and the decision log after this PR merges.
+Version 1.0.2 (build 9) with release notes. After PR #353 merged (all checks green), signed IPA and AAB were rebuilt from main `805a4249` (Info.plist 1.0.2 / 9 checked).
+
+- **iOS:** uploaded (altool UPLOAD SUCCEEDED), version 1.0.2 opened with What's New, build 9 attached and **submitted: WAITING_FOR_REVIEW** (release AFTER_APPROVAL). 1.0.1 build 8 stays live. Not approved, not released.
+- **Android:** no Play app record (APP_NOT_CREATED). The built-in browser's Play Console session is signed out; signing in and the create-app declarations are the owner's, so the app was not created. AAB (1.0.2 / 9) is ready at `$STORE_OUT/stillness-detective/stillness-detective.aab`.
 
 ## Not verified
 
