@@ -732,6 +732,20 @@ func qa_mode(mode: String) -> void:
 			qa_reset(0)
 			goto_figure(0)
 			qa_play_moves(7)
+		"study":
+			qa_reset(0)
+			coach_step = COACH_DONE
+			classic_seen = true
+			goto_figure(_index_of("studies-07"))
+			qa_play_moves(3)
+		"swan":
+			qa_reset(0)
+			coach_step = COACH_DONE
+			goto_figure(_index_of("creatures-02"))
+			qa_play_moves(7)
+		"gallery_creatures":
+			sheets.open_gallery()
+			get_tree().create_timer(0.2).timeout.connect(sheets.scroll_gallery_to.bind(_index_of("creatures-01")))
 		"menu":
 			sheets.open_menu()
 		"chapter":

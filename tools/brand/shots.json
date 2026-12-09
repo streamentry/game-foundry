@@ -255,24 +255,28 @@
  ],
  "tangram-atelier": [
   [
-   "launch",
-   "Seven pieces, 36 figures"
+   "study",
+   "A real tangram: solid silhouettes"
   ],
   [
    "mid",
-   "Drag a piece. It settles when it fits."
+   "Any arrangement that fills it counts"
   ],
   [
-   "win",
-   "Made without help"
+   "swan",
+   "Seven pieces become one figure"
   ],
   [
-   "gallery",
-   "Shapes, Things and Creatures"
+   "gallery_creatures",
+   "99 figures, from cats to abstract studies"
+  ],
+  [
+   "chapter",
+   "A new study every day"
   ],
   [
    "menu",
-   "Larger text. High contrast. No ads."
+   "Guide lines when you want them. No ads."
   ]
  ],
  "mancala-shore": [

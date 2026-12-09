@@ -2,16 +2,16 @@
   "schema_version": 1,
   "game_slug": "tangram-atelier",
   "source_commit": "pending",
-  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior. Figure names are provisional until the owner reviews the gallery.",
+  "source_note": "Rewritten 2026-12-09 for 1.1.0 from the current build and docs/keywords/tangram.csv (Google Ads keyword-planner web-search export, location not stated; not App Store search volume).",
   "status": "draft — owner review pending",
   "source_locale": "en-US",
   "apple": {
-    "name": "Tangram Atelier",
-    "subtitle": "Seven pieces, calm figures",
-    "promotional_text": "Fit seven paper pieces into 36 quiet figures. No timer, no score, and a hint whenever you want one.",
-    "description": "Seven washi pieces, one quiet desk. Tangram Atelier gives you 36 figures in three chapters, Shapes, Things and Creatures, each made from the same seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.\n\n• Drag a piece onto the cream card. A piece that fits settles into place with a soft click; a piece that does not fit stays where you left it.\n• Tap a piece to turn it in 45-degree steps. The parallelogram also flips.\n• Hint outlines one empty place. It never fills a piece, and the figure is then marked as made with help.\n• Reset pieces returns every piece to the tray. Previous, Next and the chapter list move between figures.\n• Your place is saved on the device, so you can leave and come back to the same figure.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Figures are original arrangements, and the seven pieces are the same for every figure.",
-    "keywords": "tangram,puzzle,shapes,logic,offline,pieces,calm,figures,classic,quiet,brain",
-    "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
+    "name": "Tangram Atelier: Shape Puzzles",
+    "subtitle": "Classic Chinese 7-piece game",
+    "promotional_text": "New: solid classic silhouettes where any arrangement counts, 60 Studies, today's study, a swan, a goose and a Christmas tree. No timer, no ads.",
+    "description": "Tangram Atelier is the classic Chinese tangram, made calm and beautiful. Seven paper pieces, two large triangles, a medium triangle, two small triangles, a square and a parallelogram, make every figure: 99 silhouettes in four chapters, from easy shapes to animals and abstract studies.\n\n• A real tangram: after the first two figures each shape is a solid silhouette with no lines inside. Any arrangement that fills it counts, not only ours.\n• Drag a piece onto the shape and it settles with a soft click wherever it fits. Drag it again to lift it off.\n• Tap a piece to turn it in 45-degree steps; the parallelogram also flips.\n• Four chapters: Shapes, Things (a house, a sailboat, a teapot, a Christmas tree and more), Creatures (a cat, a fox, a whale, a swan, a goose and more) and 60 Studies.\n• Today's study: a different abstract figure every day, with no streak to keep.\n• Hint outlines one place and never fills it. Guide lines in the Menu show where every piece goes, for a gentler game.\n• Your progress is saved on the device. Larger text, High contrast, Reduce motion, Sound and Vibration are in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Every figure is an original arrangement.",
+    "keywords": "easy,math,animal,christmas,daily,brain,teaser,adult,logic,silhouette,geometry,offline,tan,gram",
+    "release_notes": "Classic silhouettes: after the first two figures the guide lines are hidden, and any arrangement that fills the shape counts. Drag a placed piece to lift it off again.\n63 new figures: 60 Studies, a Christmas tree, a swan and a goose.\nToday's study: a different figure every day.\nPrefer the gentler game? Turn on Guide lines in the Menu.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tangram-atelier/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "review_items": {
@@ -21,9 +21,9 @@
     }
   },
   "google_play": {
-    "title": "Tangram Atelier",
-    "short_description": "Fit seven paper pieces into 36 calm figures. No timer, no score, offline.",
-    "full_description": "Seven washi pieces, one quiet desk. Tangram Atelier gives you 36 figures in three chapters, Shapes, Things and Creatures, each made from the same seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.\n\n- Drag a piece onto the cream card. A piece that fits settles into place with a soft click; a piece that does not fit stays where you left it.\n- Tap a piece to turn it in 45-degree steps. The parallelogram also flips.\n- Hint outlines one empty place. It never fills a piece, and the figure is then marked as made with help.\n- Reset pieces returns every piece to the tray. Previous, Next and the chapter list move between figures.\n- Your place is saved on the device, so you can leave and come back to the same figure.\n- Larger text, High contrast, Reduce motion, and Sound and Vibration switches in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Figures are original arrangements, and the seven pieces are the same for every figure.",
+    "title": "Tangram Atelier: Shape Puzzles",
+    "short_description": "Classic Chinese tangram: 99 silhouettes, any solution counts. No timer, no ads.",
+    "full_description": "Tangram Atelier is the classic Chinese tangram, made calm and beautiful. Seven paper pieces, two large triangles, a medium triangle, two small triangles, a square and a parallelogram, make every figure: 99 silhouettes in four chapters, from easy shapes to animals and abstract studies.\n\n- A real tangram: after the first two figures each shape is a solid silhouette with no lines inside. Any arrangement that fills it counts, not only ours.\n- Drag a piece onto the shape and it settles with a soft click wherever it fits. Drag it again to lift it off.\n- Tap a piece to turn it in 45-degree steps; the parallelogram also flips.\n- Four chapters: Shapes, Things (a house, a sailboat, a teapot, a Christmas tree and more), Creatures (a cat, a fox, a whale, a swan, a goose and more) and 60 Studies.\n- Today's study: a different abstract figure every day, with no streak to keep.\n- Hint outlines one place and never fills it. Guide lines in the Menu show where every piece goes, for a gentler game.\n- Your progress is saved on the device. Larger text, High contrast, Reduce motion, Sound and Vibration are in the Menu.\n\nNo timer, no score, no ads, no purchases and no account. Plays offline. Every figure is an original arrangement.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tangram-atelier/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.tangramatelier",
     "package_id": "com.streamentry.tangramatelier",
-    "version_name": "1.0.2",
-    "version_code": 9,
+    "version_name": "1.1.0",
+    "version_code": 10,
     "price": "free (proposed; owner to confirm)",
     "territories": "all available (owner to confirm)",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -49,6 +49,6 @@
     "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
     "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; submitted 2026-12-04 with the founder's approval (WAITING_FOR_REVIEW, AFTER_APPROVAL). Play listings go up when the Play app is created."
   },
-  "keyword_status": "draft terms; no keyword-demand evidence",
+  "keyword_status": "2026-12-09: terms chosen from docs/keywords/tangram.csv (web search: tangram ~450K/mo; long tail easy, math, chinese, animals, christmas, for adults, 7, brain teaser). Not app-store search evidence.",
   "english_review": "not yet reviewed by the account owner"
 }

@@ -213,3 +213,11 @@ func _fill_gallery(body: VBoxContainer) -> void:
 		cell.add_child(t)
 		Look.label(cell, "%d %s" % [i + 1, fig["name"]], g.f_ui_bold, 16, P.CREAM)
 	btn(body, "Close", close, "dark")
+
+
+## QA and store captures: bring figure `i`'s thumbnail to the top of the gallery.
+func scroll_gallery_to(i: int) -> void:
+	if i < 0 or i >= gallery_grid.get_child_count():
+		return
+	var scroll := gallery_grid.get_parent() as ScrollContainer
+	scroll.scroll_vertical = int((gallery_grid.get_child(i) as Control).position.y)
