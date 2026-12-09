@@ -90,6 +90,10 @@ internal static class DeviceMemoryTests
             "last water stream dealt to a replay, so the same stream is not dealt twice (vision 20261209-2031 idea 1)",
             true,
             "a restored replay may deal the same water stream twice in a row"),
+        new Entry("evergrove:letters-mark:",
+            "fingerprint of the newest letters read in this garden (vision 20261210-0101 ideas 2 and 5)",
+            true,
+            "kept letters show as unread again until one is opened"),
     };
 
     private static readonly Regex KeyLiteral = new Regex("\"(evergrove:[a-z0-9\\-]+:?)\"");

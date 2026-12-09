@@ -378,3 +378,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - The cottage table says its count in words up to ninety-nine ("Twelve fruit in your basket", "One jar of jam in your pantry"), digits from 100. Tests: `TableWordsTests`, `SharedFoodTests`. No child has read it.
 - Every "not yet" mark in the book (almanac items, pairings, visitor dots and rows, memory shelf) uses one ink, `PencilInk` at 0.80 (≥ 3.22:1 for every eye; the almanac, pairings and visitors were about 1.2:1). Tests: `ShelfSilhouetteTests`. **Look not seen on a screen;** the almanac may read heavy.
 - An unfound almanac thing no longer tells a screen reader its hidden name: the cell says "Not found yet. In the nursery now." (`Almanac.Spoken`). Tests: `AlmanacSpokenTests`. Screen reader and device: not run.
+
+## Vision run 20261210-0101 (outside the v1 checklist)
+
+- **Bug fixed:** a new letter is always noticed. "Read" was one device-wide count compared with the kept letters (capped at 20), so after 20 read letters the 21st never got its dot, sealed envelope or garden note. Now a per-garden fingerprint of the newest letters read (`LetterMarks`). Tests: `LetterMarksTests`. Unity editor and device: not run.
+- **Bug fixed:** a second garden on the same device no longer inherits the first garden's read count (its first letters showed as already read). Same change, key `evergrove:letters-mark:<garden>`, listed in `DeviceMemoryTests`.
+- The garden note for a waiting letter is said by Mira when the letter is signed Orin; before, Orin announced his own festival and thank-you letters ("There's a letter in your box from Orin"). Tests: `LetterVoiceTests`.
+- Gate: every board (12 base, 33 variants) opens incomplete with work to do; the 4×4 boards open with under half their tiles carrying water. Finding recorded: 3×3 base boards open with 3–5 of 9 tiles already turned right. Tests: `OpeningWorkTests`. No board changed.
+- Gate: the hint ring and axle mark hold 3:1 on all six tile states for all four vision types (worst: hint ring on the focused hint tile, deuteranopia, 3.05:1, a thin margin). Tests: `MarkContrastTests`.

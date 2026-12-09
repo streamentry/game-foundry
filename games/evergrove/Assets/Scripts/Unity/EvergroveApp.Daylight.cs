@@ -67,7 +67,7 @@ namespace Evergrove.UnityClient
             if (noteCame != null && titleScreen != null) FollowNote(); // resumed onto home already built
         }
 
-        private bool UnreadLetters() { return PlayerPrefs.GetInt(LettersReadKey, 0) < world.Letters.Length; }
+        private bool UnreadLetters() { return UnreadLetterCount() > 0; }
 
         // I283: the note came while you were away; home shows what it pointed at, once.
         private GardenNote noteCame;
@@ -205,7 +205,7 @@ namespace Evergrove.UnityClient
 #endif
             if (world.Mode != PlayMode.Living || letterCard != null || familySheet != null || openCard != null) return;
             int asked = GardenNotes.Asked;
-            bool reason = asked == 0 ? (world.Choices.Length >= 3 || PlayerPrefs.GetInt(LettersReadKey, 0) > 0)
+            bool reason = asked == 0 ? (world.Choices.Length >= 3 || LettersReadCount() > 0)
                 : asked == 1 && world.PuzzlesSolved >= 10;
             if (!reason) return;
             notesAskedThisSession = true;

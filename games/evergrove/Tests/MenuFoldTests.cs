@@ -105,7 +105,7 @@ internal static class MenuFoldTests
     private static void UnreadLetterMarksTheMenuButton()
     {
         string letters = ReadEvergrove("Assets/Scripts/Unity/EvergroveApp.Letters.cs");
-        Expect(letters.Contains("if (PlayerPrefs.GetInt(LettersReadKey, 0) < letters.Length)") &&
+        Expect(letters.Contains("if (UnreadLetterCount() > 0)") &&
                letters.Contains("\"Has a new letter\""),
             "while any letter is unread, the menu button wears a dot");
         Expect(letters.Contains("new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(18f, 18f)"),

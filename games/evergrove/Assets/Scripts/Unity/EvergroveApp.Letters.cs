@@ -30,7 +30,7 @@ namespace Evergrove.UnityClient
                 if (gentleMotion) StartCoroutine(FlyInto(menu.GetComponent<RectTransform>(), "letter-sealed", new Vector2(64f, 50f)));
             }
             letterArrived = false;
-            if (PlayerPrefs.GetInt(LettersReadKey, 0) < letters.Length)
+            if (UnreadLetterCount() > 0)
             {
                 Image dot = MosseloraArt.Ornament(menu.transform, "Has a new letter", MosseloraArt.Rounded(9),
                     new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(18f, 18f), new Vector2(-3f, -3f));
@@ -66,8 +66,8 @@ namespace Evergrove.UnityClient
             fromNewest = Mathf.Clamp(fromNewest, 0, letters.Length - 1);
             int i = letters.Length - 1 - fromNewest;
             letterShown = fromNewest;
-            bool unread = PlayerPrefs.GetInt(LettersReadKey, 0) < letters.Length && fromNewest == 0;
-            PlayerPrefs.SetInt(LettersReadKey, letters.Length);
+            bool unread = UnreadLetterCount() > 0 && fromNewest == 0;
+            MarkLettersRead();
             PlayerPrefs.Save();
             RetireSheet(letterCard, "Letter", true);
             letterCard = Node("Reading a letter", titleScreen.transform);
