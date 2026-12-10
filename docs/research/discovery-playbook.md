@@ -2,6 +2,10 @@
 
 The research goal is **high, discoverable App Store search demand** for a differentiated game, rather than filling a quota of game releases.
 
+## Diversified long-tail operating standard
+
+Use [The Long Tail of Play](../decisions/2026-12-10-long-tail-discovery-strategy.md) for query allocation, web/AI discovery and the per-game evidence contract. Sample multiple distinct families, native-language queries and contexts; avoid overlapping primary intents in a storefront. Research evidence is not approval to create variants or to ship. 
+
 ## Important source limitation
 
 Apple Ads [Search Term Popularity Insights](https://developer.apple.com/documentation/apple-ads-platform-api/query-app-search-term-popularity-data) reports **relative scores and ranks** for popular terms. It does not provide absolute monthly searches or the complete long tail. Per the [official row documentation](https://developer.apple.com/documentation/apple-ads-platform-api/searchtermpopularityrow), results are limited to up to **500 search terms per country and genre combination**. Consequently, an absent term must be labeled **outside the observed coverage**, not 'zero searches'.

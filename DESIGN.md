@@ -15,6 +15,10 @@ Calm, precise, joyful games for a player solving a real puzzle—not a feed to m
 - **Physicality without clutter.** Short, meaningful transitions; avoid heavyweight GPU effects in grid/word games.
 - **Originality.** Distinctive mechanics, content, educational value, accessibility or interaction: visual styling alone is not a sufficient differentiator.
 
+### Search intent is a design input
+
+Per-game DESIGN.md must state intended player, primary query/market/language, search evidence status, differentiated job, and how the first playable minute delivers it. Trace readable/untimed/offline/privacy claims to actual interaction and tests; plan screenshot story and public rules/example from real gameplay. No extra mode, skin or bundle ID merely to capture a keyword. See [the discovery standard](docs/decisions/2026-12-10-long-tail-discovery-strategy.md).
+
 ### Shared tokens vs independent brands
 
 Reuse semantic tokens (surface, ink, accent, warning, spacing, corner radius, motion duration), interaction standards and QA tests. Each **game** must declare a unique art direction, logo, typography, icon treatment, emotional promise, puzzle language and signature interaction in its own `DESIGN.md`.

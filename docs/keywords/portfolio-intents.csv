@@ -1,0 +1,78 @@
+game_slug,family,seed_query,market,locale,evidence_status,research_queue
+acrostic-notes,word,acrostic puzzles,US,en-US,hypothesis,backlog
+akari-evening,logic,akari light up puzzle,US,en-US,hypothesis,backlog
+attention-span,experimental,,,,unassigned,separate-experiment
+battleship-harbor,logic,battleship solitaire puzzles,US,en-US,hypothesis,backlog
+box-forecast,experimental,,,,unassigned,separate-experiment
+bridge-isles,logic,hashi bridges puzzles,US,en-US,hypothesis,backlog
+cage-hearth,number,arithmetic cage puzzles,US,en-US,hypothesis,backlog
+checkers-porch,board,checkers against computer,US,en-US,hypothesis,backlog
+codeword-press,word,codeword crossword puzzles,US,en-US,hypothesis,backlog
+cribbage-table,card,cribbage against computer,US,en-US,hypothesis,backlog
+cutting-room,experimental,,,,unassigned,separate-experiment
+daily-fill-in,word,fill in crossword puzzles,US,en-US,hypothesis,existing-priority
+daily-logic-mystery,logic,logic grid mysteries,US,en-US,hypothesis,existing-priority
+difficult-guest,experimental,,,,unassigned,separate-experiment
+domino-quilt,board,domino tile puzzles,US,en-US,hypothesis,backlog
+dust-and-gold,experimental,,,,unassigned,separate-experiment
+empty-boat,experimental,,,,unassigned,separate-experiment
+evergrove,experimental,,,,unassigned,separate-experiment
+farkle-table,dice,farkle dice game,US,en-US,hypothesis,existing-priority
+futoshiki-terrace,number,futoshiki number puzzles,US,en-US,hypothesis,backlog
+gateless-gate,experimental,,,,unassigned,separate-experiment
+good-eye,visual,shape cutting puzzle,US,en-US,hypothesis,backlog
+hanafuda-garden,card,hanafuda koi koi,US,en-US,hypothesis,backlog
+heat-run,experimental,,,,unassigned,separate-experiment
+hidato-walk,number,hidato number puzzles,US,en-US,hypothesis,backlog
+hitori-grove,logic,hitori number puzzles,US,en-US,hypothesis,backlog
+kakuro-compass,number,kakuro puzzles offline,US,en-US,hypothesis,backlog
+karma-ripples,experimental,,,,unassigned,separate-experiment
+kropki-pairs,number,kropki puzzles,US,en-US,hypothesis,backlog
+kuromasu-windows,logic,kuromasu puzzles,US,en-US,hypothesis,backlog
+ledger-math,number,math crossword puzzles,US,en-US,hypothesis,backlog
+loop-lantern,logic,slitherlink puzzles,US,en-US,hypothesis,backlog
+made-by-hand,experimental,,,,unassigned,separate-experiment
+mancala-shore,board,mancala offline,US,en-US,hypothesis,backlog
+marble-fork,experimental,,,,unassigned,separate-experiment
+matchstick-post,spatial,matchstick puzzles,US,en-US,hypothesis,backlog
+monsoon-arcology,experimental,,,,unassigned,separate-experiment
+nonogram-canvas,logic,nonogram picture puzzles,US,en-US,hypothesis,backlog
+note-and-dissolve,experimental,,,,unassigned,separate-experiment
+number-pyramid,number,number pyramid puzzles,US,en-US,hypothesis,backlog
+numberlink-paths,logic,numberlink puzzles,US,en-US,hypothesis,backlog
+nurikabe-bay,logic,nurikabe puzzles,US,en-US,hypothesis,backlog
+odd-bloom,visual,spot the odd one out puzzles,US,en-US,hypothesis,backlog
+one-path,logic,one stroke path puzzles,US,en-US,hypothesis,backlog
+orbit-decay,experimental,,,,unassigned,separate-experiment
+phrasebridge,word,phrase puzzles,US,en-US,hypothesis,backlog
+phraseframe,word,phrase guessing puzzles,US,en-US,hypothesis,backlog
+pinochle-parlor,card,pinochle card game,US,en-US,hypothesis,backlog
+pipe-garden,spatial,pipe connecting puzzles,US,en-US,hypothesis,backlog
+pneuma,experimental,,,,unassigned,separate-experiment
+quiet-camp,logic,tents and trees puzzle,US,en-US,hypothesis,backlog
+quiet-shot,spatial,ricochet puzzle,US,en-US,hypothesis,backlog
+renzoku-meadow,number,renzoku puzzles,US,en-US,hypothesis,backlog
+right-of-way,experimental,,,,unassigned,separate-experiment
+ripple-rooms,number,ripple effect puzzles,US,en-US,hypothesis,backlog
+second-arrow,experimental,,,,unassigned,separate-experiment
+shikaku-garden,logic,shikaku rectangle puzzles,US,en-US,hypothesis,backlog
+skyline-steps,logic,skyscraper logic puzzles,US,en-US,hypothesis,backlog
+sliding-tiles,spatial,sliding tile puzzle,US,en-US,hypothesis,backlog
+slowstep,experimental,,,,unassigned,separate-experiment
+spark-and-ore,experimental,,,,unassigned,separate-experiment
+star-atlas,logic,star battle puzzles,US,en-US,hypothesis,backlog
+stickwright,experimental,,,,unassigned,separate-experiment
+stillness-detective,experimental,,,,unassigned,separate-experiment
+stomplands,experimental,,,,unassigned,separate-experiment
+takuzu-lab,number,takuzu binary puzzles,US,en-US,hypothesis,backlog
+tangram-atelier,spatial,tangram puzzles for adults,US,en-US,hypothesis,backlog
+thermometer-studio,logic,thermometer logic puzzles,US,en-US,hypothesis,backlog
+tile-relay,spatial,tile matching puzzles,US,en-US,hypothesis,backlog
+twin-frames,experimental,,,,unassigned,separate-experiment
+twin-target,experimental,,,,unassigned,separate-experiment
+unfollow,experimental,,,,unassigned,separate-experiment
+vowel-garden,word,missing vowel word puzzles,US,en-US,hypothesis,backlog
+word-ladder-lane,word,word ladder puzzles,US,en-US,hypothesis,backlog
+word-search-shores,word,word search without timer,US,en-US,hypothesis,backlog
+word-square-studio,word,word square puzzles,US,en-US,hypothesis,backlog
+yatzy-veranda,dice,yatzy dice game,US,en-US,hypothesis,backlog

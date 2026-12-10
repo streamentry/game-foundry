@@ -26,6 +26,10 @@ Hosted CI checks for prototype PRs #15–#19 passed on 2026-11-22; the status of
 
 Do not call a web artifact an iOS/Android build. Do not call a build upload, review approval, or configured release setting a published app. Record each store state separately.
 
+## Discovery gate (2026-12-10)
+
+For any new or materially upgraded candidate, read [the discovery strategy](decisions/2026-12-10-long-tail-discovery-strategy.md) and run `python3 tools/check_discovery.py --release <slug>`. Review the game's intent record, dated demand and competitor evidence, native review of selected locale metadata, actual screenshots and claim trace, public canonical support/product page and measurement plan. Use verified supported locale mappings; Apple keywords must fit **100 UTF-8 bytes** per the App Store Connect reference (also check live validation), not merely 100 characters. Store custom pages/listings may serve distinct search needs of one app; do not create duplicate bundle IDs. The gate supplements existing native/owner/policy checks and is not permission to publish. Record live indexing and acquisition only after deployment/observation.
+
 ## 1. Freeze one release candidate at a time
 
 For each game, record the source commit, game version, app name, intended regions, monetization, and release owner. Review the game's design and playtest evidence, deterministic rules, save/resume, first-session instructions, accessibility, rights, privacy and the direct competitor set. Test on representative physical iPhone and Android devices, including pause/resume, offline behavior, small screens and text scaling. Record any audience test with age bands and denominators; do not infer adult-45+ demand from general search volume.
@@ -41,7 +45,7 @@ Keep one versioned source per game beside its code: `games/<game-slug>/docs/stor
 - The actual offline, account, ads, purchases, analytics and data behavior of the submitted binary.
 - Versioned privacy-policy and support URLs that work in a public browser.
 
-Check the live platform limits before each submission. Current official limits include a 30-character app title, 30-character Apple subtitle and 100-character Apple keyword field; Google Play uses a 30-character title, 80-character short description and 4,000-character full description. Apple descriptions are limited to 4,000 characters.
+Check the live platform limits before each submission. Current official limits include a 30-character app title, 30-character Apple subtitle and 100-byte Apple keyword field (UTF-8; verify current console); Google Play uses a 30-character title, 80-character short description and 4,000-character full description. Apple descriptions are limited to 4,000 characters.
 
 ## 3. Localize the listing into the top-30 language queue
 

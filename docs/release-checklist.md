@@ -26,3 +26,10 @@
 - [ ] Non-branded keyword data and top competitors documented with source/date.
 - [ ] Different experience/promise is observable to a new player.
 - [ ] Stop/continue threshold and review date recorded.
+
+## Discovery (ASO / SEO / GEO)
+- [ ] `python3 tools/check_discovery.py --release <slug>` passes, with evidence manually checked, not merely present.
+- [ ] Primary exact intent per target platform/market/locale, dated demand and organic competitor gap; no portfolio cannibalization without decision.
+- [ ] Native-reviewed metadata and screenshots map to tested gameplay; keyword byte/character limits, truthful language support and no keyword stuffing.
+- [ ] Public canonical product/support page is useful, crawlable, mobile-readable, links to actual available stores, and answers natural player questions; sitemap, robots, hreflang where applicable, and visible facts match build.
+- [ ] No invented reviews, ratings, GEO citations, health promises or duplicate apps; measure actual channels and mature retention with predeclared gates.

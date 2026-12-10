@@ -10,6 +10,10 @@ The current first screen compares 30 U.S. and regional queries across adult-orie
 
 **Competitor catalogs:** [what nine evergreen publishers ship and where they overlap our games](competitors/README.md) (2026-12-01). Conceptis is the incumbent for most of our logic puzzles, including Kakuro.
 
+## Long-tail discovery update (2026-12-10)
+
+Follow [the long-tail strategy](../decisions/2026-12-10-long-tail-discovery-strategy.md) and [portfolio intent registry](../keywords/portfolio-intents.csv). Current core audience is 40+; historical 45+ evidence remains as originally labeled. Separate ASO, SEO and GEO signals by market/language/channel; never substitute web demand or AI mention counts for organic store demand. Track exact query, evidence method, coverage, date, competitor gap and feature proof in each game's discovery record. Existing historical research retains its original scope.
+
 ## Evidence labels (never conflate)
 
 1. **Observed listing:** a publicly accessible App Store product exists. Not evidence of demand, keyword ranking, profitability or market weakness.

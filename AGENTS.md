@@ -4,6 +4,17 @@
 
 Build **distinctive, accessible, mobile-first games for adults aged 40 and older** from **verified user-search demand and observed player needs**. The optimization target is validated long-term portfolio value, not game count or lines of code.
 
+## Long-tail distribution is part of game design (2026-12-10)
+
+Founder strategy: **evergreen, offline-first, accessible, local-first games for adults 40+, localized globally, excellent UX and minimal interruptions, diversified long-tail search demand.** Read [The Long Tail of Play](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) before choosing, building, upgrading, branding or publishing any game. Preserve existing approved experiments and store gates.
+
+- Start with a real player/search intent, not a mechanic alone. Register the project in [portfolio intents](docs/keywords/portfolio-intents.csv) and create `games/<slug>/docs/discovery.json` from [the template](docs/briefs/discovery-template.json). Research actual exact queries by storefront, language, channel and date; record unknowns honestly. Do not claim low competition without inspecting organic results.
+- Map intent to an implemented player-visible benefit in DESIGN.md, real first-session play, screenshots, listing and public landing page. One primary intent owner per platform/market/locale; use secondary keywords and genuinely different custom listings rather than duplicate games. Preserve names and bundle IDs of existing releases.
+- Treat ASO, SEO and GEO as distinct but reinforcing: accurate localized store metadata; useful crawlable web pages with stable URLs, canonicals, sitemap and actual language variants; clear, citable product facts and honest limitations for AI-mediated search. No keyword stuffing, doorway pages, invented demand/ratings, fake citations, unsupported health claims or AI-ranking guarantees.
+- Localize search research, listing and gameplay separately; require native review and real-language support before claiming a localized experience. Offline, no account, ad-free, untimed and accessibility claims require build evidence.
+- Run `python3 tools/check_discovery.py` in CI and `python3 tools/check_discovery.py --release <slug>` before a new/materially upgraded submission. Structural checks supplement, never waive, existing human, native build, player evidence, privacy and authorization gates. Existing prototypes may remain unvalidated; do not mass-submit them.
+- For the next seven-day cycle, research diversified families, shortlist 20, and test at most three distinct games; measure actual organic acquisition and retention. No paid campaigns without explicit approval. Prioritize real player feedback over additional scaffolding.
+
 ## Primary strategic case study: PlaySimple
 
 **PlaySimple is Game Foundry's most important business-model reference**, by founder direction (2026-12-01). Read [the PlaySimple case study](docs/research/playsimple-case-study.md) before portfolio, acquisition, monetization or shared-platform decisions. The goal is a profitable, transferable evergreen casual-games business, not an AI-powered factory measured by output volume.
