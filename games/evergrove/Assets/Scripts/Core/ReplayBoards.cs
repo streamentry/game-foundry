@@ -59,6 +59,39 @@ namespace Evergrove.Core
             return seed;
         }
 
+        /// <summary>Fewest tiles a water board may start with already misaligned (everyday work, vision run 20261211-0101).</summary>
+        public const int EverydayFloor = 3;
+
+        /// <summary>Tiles whose starting rotation differs from the solution, compared modulo the tile's orientations.</summary>
+        public static int Misaligned(Puzzle p)
+        {
+            if (p == null) return 0;
+            int misaligned = 0;
+            for (int i = 0; i < p.CellCount; i++)
+            {
+                int n = PipeRules.OrientationCount(p.Kinds[i]);
+                int diff = p.Initial[i] - p.Solution[i];
+                if (((diff % n) + n) % n != 0) misaligned++;
+            }
+            return misaligned;
+        }
+
+        /// <summary>
+        /// Vision run 20261211-0101, idea 1: own water things only. A seed that already passes is returned unchanged, so most first plays keep their board. TreePuzzles itself is unchanged, so a seed always deals the same board (a board sent to family stays the board).
+        /// </summary>
+        public static int DealWater(int seed, int tier, string lastStream, bool replay)
+        {
+            for (int k = 0; k <= 32; k++)
+            {
+                int candidate = unchecked(seed + k * StepPrime);
+                Puzzle b = TreePuzzles.For(candidate, tier);
+                if (Misaligned(b) < EverydayFloor) continue;
+                if (replay && !string.IsNullOrEmpty(lastStream) && StreamKey(b) == lastStream) continue;
+                return candidate;
+            }
+            return seed;
+        }
+
         /// <summary>
         /// I292 (idea 7, after shogi's promotion): crowned once a replay has been solved at
         /// the deepest tier. Replays done counts solved replays; the last was dealt at

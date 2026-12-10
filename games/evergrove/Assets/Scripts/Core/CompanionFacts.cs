@@ -230,7 +230,8 @@ namespace Evergrove.Core
                     "weather", context.Weather.ToString()));
             // CP50 (tour c11l): the rain-coming lines assume a dry day ("anything to dry outside, today's the
             // day"), so the news is only told when today isn't wet already.
-            if (context.Weather != Weather.Rainy && context.Weather != Weather.Snowy &&
+            // vision 20261211-0101 idea 2: no forecast for weather the garden won't show (the map draws none with the light off).
+            if (context.LightOn && context.Weather != Weather.Rainy && context.Weather != Weather.Snowy &&
                 RiverWeather.RainComing(context.Today, world.Garden, GardenSeason.For(world)))
                 facts.Add(Make(FactKind.RainComing, 1, "rain-coming:" + context.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
                     AmbientWeight, false, false, 10 * Step + 60, LegacyOffSlot, "1"));
@@ -254,9 +255,11 @@ namespace Evergrove.Core
             DateTime last = context.LastSeen.Value.Date;
             string weather = DayWeather.WhileAway(last, context.Today, GardenSeason.For(world), world.Garden, out int days);
             if (weather == null) return;
+            // vision 20261211-0101 idea 2: with the light off the map shows no weather, so none is named.
+            string weatherSaid = context.LightOn ? weather : "";
             // I420: after a long time away, reassurance first, never guilt.
             string welcome = Companion.WelcomeBack(days);
-            var slots = new List<string> { "weather", weather, "days", Num(days) };
+            var slots = new List<string> { "weather", weatherSaid, "days", Num(days) };
             if (welcome != null) { slots.Add("welcome"); slots.Add(welcome); }
             // v1 #90: after 90 days or more, a short letter about this garden replaces the weather report.
             string[] letter = Companion.AbsenceLetter(world, days);

@@ -134,6 +134,10 @@ namespace Evergrove.Core
         /// <summary>Mira's sentence for <see cref="WhileAway"/> (I359), unchanged.</summary>
         public static string SinceSentence(string weather, int days)
         {
+            // vision 20261211-0101 idea 2: no weather was shown (light off), so none is named.
+            if (string.IsNullOrEmpty(weather))
+                return days > 30 ? "A good while has passed. The garden looked after itself."
+                    : "Since you were last here, the garden looked after itself.";
             if (days > 30) return "A good while has passed, with all sorts of weather. The garden looked after itself.";
             return "Since you were last here: " + weather + ". The garden looked after itself.";
         }

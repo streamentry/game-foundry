@@ -497,7 +497,8 @@ namespace Evergrove.UnityClient
             if (ownBoard && kind == PuzzleKind.Water && world != null)
             {
                 string lastKey = "evergrove:last-water:" + world.Garden;
-                if (replay) seed = ReplayBoards.FreshWaterSeed(seed, tier, PlayerPrefs.GetString(lastKey, ""));
+                // Vision 20261211-0101 idea 1: and never opens one or two turns from done (DealWater keeps both rules).
+                seed = ReplayBoards.DealWater(seed, tier, PlayerPrefs.GetString(lastKey, ""), replay);
                 PlayerPrefs.SetString(lastKey, ReplayBoards.StreamKey(TreePuzzles.For(seed, tier)));
                 PlayerPrefs.Save();
             }

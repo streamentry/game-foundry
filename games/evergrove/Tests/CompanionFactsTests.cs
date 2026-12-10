@@ -264,7 +264,9 @@ internal static class CompanionFactsTests
         string sinceLine = null;
         if (c.LastSeen != null && world.Choices.Length > 0)
         {
-            sinceLine = DayWeather.SinceLastVisit(c.LastSeen.Value, c.Today, GardenSeason.For(world), world.Garden);
+            // vision 20261211-0101 idea 2: with the light off no weather is named.
+            string sinceWeather = DayWeather.WhileAway(c.LastSeen.Value.Date, c.Today, GardenSeason.For(world), world.Garden, out int sinceDays);
+            if (sinceWeather != null) sinceLine = DayWeather.SinceSentence(c.LightOn ? sinceWeather : "", sinceDays);
             string welcome = Companion.WelcomeBack((int)(c.Today - c.LastSeen.Value.Date).TotalDays);
             if (welcome != null) sinceLine = welcome + (string.IsNullOrEmpty(sinceLine) ? "" : " " + sinceLine);
         }
