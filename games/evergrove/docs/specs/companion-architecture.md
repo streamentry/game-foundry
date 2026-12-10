@@ -23,6 +23,8 @@ WorldModel + CompanionContext          (save, clock, weather, light, phase, frui
 
 `CompanionContext` carries what the save does not hold: the calendar date and clock, last visit, letters read on this device, weather and light, this visit's fruit and "together" puzzle, the map, and hour counts.
 
+**Weather follows what the garden shows (vision run 20261211-0101).** With the day light off (`LightOn` false, also every non-Living mode), the map draws no weather, so `CompanionFacts` adds no `RainComing` forecast, and the `WeatherWhileAway` fact keeps its days, welcome and long-absence letter but leaves `{weather}` empty. Every bank line for that kind uses `{weather}`, so the bank declines and the plain sentence speaks: "Since you were last here, the garden looked after itself." (over 30 days: "A good while has passed. The garden looked after itself."). With the light on nothing changed.
+
 **1b. Ranker (`Core/CompanionRanker.cs`).**
 
 - `Pick(facts, memory, speaker, day, garden, spokenThisVisit, canSay)` is the entry point for one neighbour. If this neighbour already said something this visit, only a *fresh* fact for them, or the same key still true, can follow. Otherwise it returns null: no second remark. If nothing has been said yet, it returns the speaker's entry in `Allot`.

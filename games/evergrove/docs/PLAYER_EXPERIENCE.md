@@ -117,6 +117,8 @@ The earlier still-only audit predates the current painted UI. Current source inc
 
 The preview itself must not grow the live garden or imply that a choice was saved. Selecting, comparing and closing should remain understandable with motion disabled. Verify both settings, OS accessibility interaction and physical-device behavior; no sensitivity testing with the 40+ audience is recorded.
 
+**Weather with motion off (vision run 20261211-0101).** The moving rain, gusts, heat shimmer and snowfall are drawn only with gentle motion on. With it off, a rainy, snowy or hot day gets a still, soft wash over the map instead (`WeatherLook.StillWash`, alpha 0.06–0.07, keeping Ink on Paper at 8.5:1 or better for every eye); fair and windy days get none. On every day the map also carries the weather (or a rainbow) as words for a screen reader, in a transparent node named "Weather words" (`WeatherLook.Spoken`). Neither has been seen on a screen or heard through VoiceOver/TalkBack.
+
 ## 7. Content QA and design acceptance
 
 A chapter is “done” only when the water rules are valid and unique, the difficulty is observed rather than guessed, the previous choice is clearly seen in the next puzzle, the world illustration and dialogue correspond to the same event history, all supported live UI languages fit, the save survives interruption and the player can stop without guilt.

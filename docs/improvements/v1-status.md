@@ -386,3 +386,11 @@ Quick PARTIAL fixes worth doing alongside: 82 (use the spec's 5 morning visits),
 - The garden note for a waiting letter is said by Mira when the letter is signed Orin; before, Orin announced his own festival and thank-you letters ("There's a letter in your box from Orin"). Tests: `LetterVoiceTests`.
 - Gate: every board (12 base, 33 variants) opens incomplete with work to do; the 4×4 boards open with under half their tiles carrying water. Finding recorded: 3×3 base boards open with 3–5 of 9 tiles already turned right. Tests: `OpeningWorkTests`. No board changed.
 - Gate: the hint ring and axle mark hold 3:1 on all six tile states for all four vision types (worst: hint ring on the focused hint tile, deuteranopia, 3.05:1, a thin margin). Tests: `MarkContrastTests`.
+
+## Vision run 20261211-0101 (outside the v1 checklist)
+
+- An own water thing's board always opens with at least three tiles to turn (`ReplayBoards.DealWater`); 26 of 4,000 everyday seeds opened one or two turns from done and now step to another board. Tests: `EverydayWorkTests`. Device: not run.
+- **Truth fixed:** with the day light off (no weather drawn), Orin no longer forecasts rain and Mira's while-away line names no weather ("Since you were last here, the garden looked after itself."). Tests: `WeatherShownTests`, `LineBankTests`.
+- Gate: the water and stream-path generators are pinned by digest, and a sent board round-trips to the same board, so a puzzle sent to family stays the puzzle they solved. Tests: `SentBoardStableTests`.
+- With gentle motion off, a rainy, snowy or hot day gets a still wash on the map (Ink on Paper ≥ 8.54:1 for every eye). Tests: `WeatherLookTests`. **Not seen on a screen.**
+- The day's weather (or a rainbow) is on the map as words for a screen reader ("Rain today."). Tests: `WeatherLookTests`. Screen reader: not run.
