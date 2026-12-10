@@ -40,3 +40,10 @@ Device runs, iOS simulator, VoiceOver/TalkBack, players aged 40+, store review: 
 ## Next suggested idea
 
 On the piece row, show the selected piece's name ("Parallelogram, turned 45°") as visible text so the state is readable without VoiceOver; and a gentle "figures made" count on the header caption.
+
+## Store result (after merge of #362, commit 9967d7d0)
+
+- Built from 9967d7d0 with `build_all.sh tangram-atelier`: signed AAB and IPA, both exports rc=0; IPA Info.plist reads 1.2.0 (11).
+- **iOS:** `upload_ios.sh` UPLOAD SUCCEEDED for build 11. Version 1.1.0 (10) is still WAITING_FOR_REVIEW, so per the runbook the pending review was not withdrawn and 1.2.0 was **not submitted**; build 11 is ready to attach and submit once 1.1.0 clears. Uploaded is not released.
+- **Android:** `play_publish.py --status completed --version-code 11 --release-name 1.2.0` committed AAB 11 to production (English release notes). It goes to Google review together with the first release; not approved or live yet.
+- Store screenshots were not regenerated; the listing still shows 1.1.0 captures from the real build.
