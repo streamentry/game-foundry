@@ -40,3 +40,9 @@ Device runs, iOS simulator, VoiceOver/TalkBack (the new spoken counter names are
 ## Next suggested idea
 
 Let the chapter strip's slots be tappable to revisit any solved board in the chapter (a light level select), and add an optional "mark empty" dot for cells the player has ruled out.
+
+## Store result (after merge of #365, commit 695d7783)
+
+- Built from 695d7783 with `build_all.sh thermometer-studio`: signed AAB and IPA, both exports rc=0; IPA Info.plist reads 1.1.0 (9).
+- **iOS:** `upload_ios.sh` UPLOAD SUCCEEDED for build 9. Live state (App Store Connect API, 2026-12-11): 1.0.0 (build 4) is still WAITING_FOR_REVIEW, so per the runbook the pending review was not withdrawn and 1.1.0 was **not submitted**. Uploaded is not released.
+- **Android:** live state APP_NOT_CREATED. In Play Console (signed in, no weekly-limit banner) the create-app form was filled (name Thermometer Studio, package com.streamentry.thermometerstudio). Selecting Game/Free and ticking the two declarations was refused by this session's permission check, so the app was **not created** and no AAB was uploaded. Owner step: finish the form and click Create, then `play_publish.py --status draft --version-code 9 --release-name 1.1.0 thermometer-studio` and the console declarations.

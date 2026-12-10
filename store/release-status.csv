@@ -61,8 +61,8 @@ Stomplands,iOS,Apple ID 6840933609,1.0.2,6,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wai
 Stomplands,Android,package com.streamentry.stomplands,1.0.2,6,production:completed (submitted for review),managed publishing off,Wait for Google review (1.0.1 build 5 live),2026-12-10
 Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-10 and not submitted; submit it as the next version after 1.0.0 is approved,2026-12-10
 Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.2,none,APP_NOT_CREATED,n/a,Owner ticks the two create-app declarations in Play Console; then upload the 1.0.2 (9) AAB,2026-12-10
-Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.1.0 (9) uploaded 2026-12-11; submit after 1.0.0 review clears,2026-12-11
+Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.1.0,none,APP_NOT_CREATED,n/a,Owner: tick the two create-app declarations in Play Console then run play_publish.py (AAB 9 built),2026-12-11
 Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
