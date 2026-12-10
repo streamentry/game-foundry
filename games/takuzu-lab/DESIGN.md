@@ -56,14 +56,12 @@ Default Godot UI font (no bundled font yet), regular weight.
 
 | Role | Size (px) | Weight | Notes |
 |---|---|---|---|
-| Eyebrow (`TAKUZU LAB`) | 13 | regular | `ink_on_bg`, uppercase |
+| Eyebrow (`TAKUZU LAB`) | 16 | regular | `ink_on_bg`, uppercase |
 | Title | 25 | regular | `ink_on_bg` |
-| Heading / puzzle line | 15 | regular | `ink` on `surface` |
-| Body (rules) | 14 | regular | `ink` on `surface` |
-| Caption (footer, helper) | 13 | regular | `ink_muted` |
-| Button label | 14 | regular | `ink` on `surface_alt` / `accent_ink` on `accent` |
-| Cell digit, 4×4 | 16 | regular | inside a 74 px cell's token |
-| Cell digit, 6×6 | 16 | regular | inside a 49 px cell's token (on-board text is 16 px or larger at both sizes) |
+| Heading / puzzle line, chapter line, badge line | 16 | regular | `ink` / `ink_muted` on `surface` |
+| Body (rules), status, footer | 16 | regular | 16 px is the floor (`tests/test_text_size.gd`) |
+| Button label | 16 | regular | `ink` on `surface_alt`; `accent_ink` on `accent` for the primary button |
+| Cell digit, 4×4 and 6×6 | 16 | regular | inside the token of a 74 px or 49 px cell |
 
 ## 4. Spacing & layout
 
@@ -85,6 +83,8 @@ Default Godot UI font (no bundled font yet), regular weight.
   - normal: `surface_alt`. hover: `#F3EEE3`. pressed: `#D5CBB8`. focus: 3 px `focus` ring. disabled: 40% opacity `ink`.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink_on_bg` text, in the actions area.
 - **Panels:** cream `surface` with 16 px radius and a 1 px `#D5CBB8` border plus `shadow_size` 6 px, `shadow_color` `#0F1A22` at 35%.
+- **Chapter pips** (`scripts/chapter_pips.gd`, journey only): one 12 px mark per board of the chapter, 22 px apart, in `ink` under the chapter line. Solved = filled disc, not solved = 2 px ring, board on screen = an extra outer ring; shape carries the state. Not a touch target; spoken as "Chapter progress: n of 10 boards solved."
+- **Journey button:** inside the journey it reads "Next level". From the daily board or free play it reads "Continue journey" and opens the first board not yet solved (`scripts/journey.gd`, read from the badges file; no new save file).
 - **Status banner:** text line under the board. Neutral: `ink_muted`. Solved: `success` with "Complete." Contradiction: `error` with "Contradiction."
 
 ## 6. States
@@ -92,9 +92,9 @@ Default Godot UI font (no bundled font yet), regular weight.
 - **Idle:** all editable tiles `surface`, no token.
 - **Selected (focused cell):** 3 px `ink` ring, tile unchanged.
 - **Related / peer highlight:** not used in this build (no peer highlight is shipped).
-- **Conflict:** the placed cell shakes; status text switches to `error` "Contradiction", naming the cause in words.
+- **Conflict:** the placed cell shakes. The status line names the first broken rule in words ("Contradiction: Row 2 has three 1s in a row.", "… has more than three 0s.", "… Row 1 and Row 4 are the same.") and the squares that break it carry a 3 px `error` ring on the tile (`scripts/conflicts.gd`; order: three in a row, balance, matching lines; rows before columns). A board that breaks no rule yet but can no longer be completed keeps the general sentence and has no ring.
 - **Completed group (row or column):** when the placed value fills its row or column, that line sweeps with a cream glow.
-- **Solved:** all tokens sweep, then a coral and cream burst from the board centre; status "Complete."
+- **Solved:** all tokens sweep, then a coral and cream burst from the board centre; status "Complete." In the journey, the chapter pips pop once, and Next level becomes the primary button (`accent` fill, `accent_ink` label) and takes focus.
 
 ## 7. Motion system
 
@@ -251,6 +251,7 @@ The checklist target (L7) is about 600 minutes. **The runway is over the target 
 ## Hints, daily board and badges
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `main.gd` `_hint()`): two presses on the same board. Press one names a mistake (the wrong token is shown; the board does not change), or the rule that forces the next square ("no three in a row", "already has two 0s"), or else the line with the fewest empty squares. Press two fills in one correct square through the normal move path, so Undo removes it. Hint is disabled on a solved board. Reveals are counted per board key: `level-N` for journey levels, `daily-YYYY-MM-DD` for the daily board (`Daily.level_key`), and size and seed for free play. The solve line reads "Solved with N hints."
+- **Named deductions** (`scripts/hints.gd`): every hint carries a `rule`. In order: `mistake`; `pattern` (no three in a row); `half` (a line already holds its share of one token); `line` ("Every way to finish Row 4 puts a 1 in this square": all legal finishes of the line agree); `twin` ("Row 2 may not match Row 5": a finished parallel line rules a finish out); `fewest` (fallback: points at the line with the fewest empty squares, and the reveal reads the answer). Measured by `tests/test_deduction_trace.gd` on 2026-12-10: named rules alone finish **113 of 120** boards; boards 38, 61, 71, 84, 96, 103 and 106 reach the fallback once each (steps: pattern 1364, half 747, twin 126, line 65, fewest 7). Those seven need a deduction across two lines that the hint does not name yet. The test guards 113 as a floor.
 - **Daily 4×4** (`scripts/daily.gd`, `main.gd` `_open_daily()`): one shared 4×4 board per local date, from `Factory.for_day(today, 4)`. The game keeps its existing daily mode and adds no second daily button. A solve calls `Daily.record_solve(day)`; the streak forgives one missed day. A label under the buttons shows `Daily.status_text(today)` and is refreshed on every change. Daily solves do not count toward badges. Known limit: the game keeps one saved board, so opening the daily board replaces a journey level in progress, and Next from the daily board opens level 1.
 - **Badges and next goal** (`scripts/milestones.gd`, `main.gd` `_record_completion()` and `_progress_line()`): each journey solve calls `Milestones.record(level number, Factory.COUNT)`; a new milestone line joins the solve message. A line under the level heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 120 boards (Every Board). Re-solving a board earns nothing new.
 

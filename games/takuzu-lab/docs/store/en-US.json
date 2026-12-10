@@ -11,7 +11,8 @@
     "description": "Play 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
     "keywords": "binary,binairo,logic,number puzzle,daily,grid",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/takuzu-lab/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "A broken rule now says what broke, for example \"Row 2 has three 1s in a row\", and rings the squares involved.\nHints name two more deductions: when every way to finish a line agrees on a square, and when a finished line rules a match out.\nContinue journey opens your first unsolved board, and Next level stands out after a solve.\nTen small marks show your progress through each chapter."
   },
   "google_play": {
     "title": "Takuzu Lab",

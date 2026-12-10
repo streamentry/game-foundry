@@ -92,3 +92,11 @@ Amber Dusk,Amber Dusk
 Night Slate,Night Slate
 Frost Window,Frost Window
 Quiet Dawn,Quiet Dawn
+Contradiction: %s has three %ds in a row. Undo or change a square.,Contradiction: %s has three %ds in a row. Undo or change a square.
+Contradiction: %s has more than %s %ds. Undo or change a square.,Contradiction: %s has more than %s %ds. Undo or change a square.
+Contradiction: %s and %s are the same. Undo or change a square.,Contradiction: %s and %s are the same. Undo or change a square.
+Every way to finish %s puts a %d in this square.,Every way to finish %s puts a %d in this square.
+"%s may not match %s, so this square must be %d.","%s may not match %s, so this square must be %d."
+Continue journey,Continue journey
+Opens board %d: the first one you have not solved yet.,Opens board %d: the first one you have not solved yet.
+Chapter progress: %d of %d boards solved.,Chapter progress: %d of %d boards solved.

@@ -107,6 +107,54 @@ func _run() -> void:
     expect(mistake["kind"] == "mistake" and mistake["cells"] == [off], "a wrong token is pointed out")
     expect(wrong == before_wrong, "pointing out a mistake changes nothing")
 
+    # Every hint names the rule that found it; a finished board names "none".
+    expect(str(mistake.get("rule", "")) == "mistake", "a mistake names its rule")
+    for index in range(Factory.COUNT):
+        var rule_level: Dictionary = Factory.make_level(index)
+        if rule_level.is_empty():
+            continue
+        var rule_hint: Dictionary = Hints.next_hint(rule_level["givens"], rule_level["solution"])
+        expect(typeof(rule_hint.get("rule")) == TYPE_STRING and not str(rule_hint["rule"]).is_empty(),
+            "level %d: the hint names its rule" % (index + 1))
+    var finished: Array = Factory.make_level(0)["solution"].duplicate(true)
+    expect(str(Hints.next_hint(finished, finished).get("rule", "")) == "none", "a finished board names rule none")
+
+    # Line rule: pattern and half find nothing, but row 3 has one legal finish that fixes column 1 to 1.
+    var line_board: Array = [
+        [-1, -1, -1, -1, 0, -1],
+        [0, 1, 0, 1, -1, -1],
+        [-1, 0, -1, -1, 1, 0],
+        [-1, -1, -1, -1, -1, -1],
+        [-1, -1, -1, -1, 0, 1],
+        [-1, -1, 1, 0, -1, -1],
+    ]
+    expect(Hints._pattern_step(line_board).is_empty() and Hints._half_step(line_board).is_empty(),
+        "line case: the pattern and half rules find nothing")
+    var line_hint: Dictionary = Hints._line_step(line_board)
+    expect(str(line_hint.get("rule", "")) == "line", "the line rule names itself")
+    expect(line_hint.get("cells") == [12] and int(line_hint.get("value", -1)) == 1,
+        "line rule: Row 3, column 1 is 1")
+    expect(str(line_hint.get("text", "")).length() > 0 and str(line_hint.get("reveal_text", "")).length() > 0,
+        "line rule has nudge and reveal text")
+
+    # Twin rule: Row 4 with columns 1 and 2 open can only finish as Row 1 unless it is 0 at column 1.
+    var twin_board: Array = [
+        [1, 0, 1, 0, 1, 0],
+        [-1, -1, -1, 1, 0, 1],
+        [-1, 1, 0, 1, -1, -1],
+        [-1, -1, 1, 0, 1, 0],
+        [-1, -1, -1, 0, -1, -1],
+        [-1, -1, -1, 1, 0, -1],
+    ]
+    expect(Hints._line_step(twin_board).is_empty(), "twin case: the line rule finds nothing")
+    var twin_hint: Dictionary = Hints._twin_step(twin_board)
+    expect(str(twin_hint.get("rule", "")) == "twin", "the twin rule names itself")
+    expect(twin_hint.get("cells") == [18] and int(twin_hint.get("value", -1)) == 0,
+        "twin rule: Row 4, column 1 is 0")
+    var twin_area: Array = twin_hint.get("area", [])
+    expect(twin_area.has(18) and twin_area.has(0) and twin_area.has(5),
+        "twin rule highlights Row 4 and the complete Row 1")
+
     # Scene: nudge, reveal, undo, solve note.
     var scene: Node = load("res://scenes/main.tscn").instantiate()
     root.add_child(scene)
