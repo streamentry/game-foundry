@@ -14,6 +14,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const ChapterStrip = preload("res://scripts/chapter_strip.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const CELL: float = 65.0
 const GAP: float = 4.0
@@ -35,10 +36,13 @@ var motion := Motion.new()
 var board: Control
 var tube_layer: Control
 var board_grid: GridContainer
+var stamp: PanelContainer
 var row_labels: Array = []
 var col_labels: Array = []
 var heading: Label
 var chapter_label: Label
+var chapter_strip: Control
+var solved_label: Label
 var badges_label: Label
 var feedback: Label
 var progress_label: Label
@@ -176,6 +180,10 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, Palette.HIGHLIGHT)
     column.add_child(chapter_label)
+    chapter_strip = ChapterStrip.new()
+    column.add_child(chapter_strip)
+    solved_label = _label("", 16, Palette.HIGHLIGHT)
+    column.add_child(solved_label)
     badges_label = _label("", 16)
     column.add_child(badges_label)
     var centered := CenterContainer.new()
@@ -194,6 +202,7 @@ func _build_ui() -> void:
     board_grid.add_theme_constant_override("v_separation", int(GAP))
     board.add_child(board_grid)
     board_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _build_stamp(side)
     var card := PanelContainer.new()
     var card_style := _box(Palette.SURFACE, 14)
     card_style.set_content_margin_all(14)
@@ -237,6 +246,33 @@ func _build_ui() -> void:
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("Each glass fills from its round bulb toward the tip. Counts show liquid placed out of the target for that row or column.", 16))
+
+## Rubber-stamp "BALANCED" shown on the board while the rack is solved. Added after
+## board_grid so it draws on top; taps pass through to the cells underneath.
+func _build_stamp(side: float) -> void:
+    stamp = PanelContainer.new()
+    stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Palette.SURFACE
+    style.border_color = Palette.SUCCESS
+    style.set_border_width_all(3)
+    style.set_corner_radius_all(8)
+    style.content_margin_left = 10.0
+    style.content_margin_right = 10.0
+    style.content_margin_top = 4.0
+    style.content_margin_bottom = 4.0
+    stamp.add_theme_stylebox_override("panel", style)
+    var word := _label("BALANCED", 22, Palette.SUCCESS, true)
+    word.autowrap_mode = TextServer.AUTOWRAP_OFF
+    word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    word.accessibility_name = tr("Balanced")
+    stamp.add_child(word)
+    board.add_child(stamp)
+    stamp.visible = false
+    stamp.reset_size()
+    stamp.rotation = deg_to_rad(-8.0)
+    stamp.pivot_offset = stamp.size / 2.0
+    stamp.position = Vector2((side - stamp.size.x) / 2.0, side * 0.72 - stamp.size.y / 2.0)
 
 func _count_cell() -> Label:
     var item := _label("", 16, Palette.TEXT_ON_BG, true)
@@ -328,6 +364,7 @@ func _set_entry(tube: int, value: int) -> void:
     if not was_solved and Rules.complete(level, state["entries"]):
         _on_solved()
         motion.sweep(tube_views, Palette.FOCUS)
+        motion.pulse(stamp, 0.14)
         motion.celebrate(self, board.get_global_rect().get_center(),
             [Palette.ACCENT, Palette.SUCCESS, Palette.SURFACE])
 
@@ -458,11 +495,27 @@ func _previous() -> void:
     motion.slide_swap(board, -1)
 
 ## Sets one counter label; returns true when it now matches its target.
-func _set_counter(item: Label, actual: int, target: int) -> bool:
+## Over target reads "4/3 +1", so too much liquid is stated in text, not colour.
+func _set_counter(item: Label, actual: int, target: int, line_name: String = "") -> bool:
     var ok: bool = actual == target
-    item.text = (tr("%d/%d OK") if ok else "%d/%d") % [actual, target]
+    item.text = counter_text(actual, target)
     item.add_theme_color_override("font_color", Palette.FOCUS if ok else Palette.TEXT_ON_BG)
+    if not line_name.is_empty():
+        var spoken: String = tr("%s: %d of %d") % [line_name, actual, target]
+        if actual > target:
+            spoken += ", " + (tr("%d too many") % (actual - target))
+        elif ok:
+            spoken += ", " + tr("matched")
+        item.accessibility_name = spoken
     return ok
+
+## Counter text: "2/3" below target, "3/3 OK" matched, "4/3 +1" over target.
+static func counter_text(actual: int, target: int) -> String:
+    if actual == target:
+        return TranslationServer.translate("%d/%d OK") % [actual, target]
+    if actual > target:
+        return "%d/%d +%d" % [actual, target, actual - target]
+    return "%d/%d" % [actual, target]
 
 func _refresh(animate: bool = true) -> void:
     if journey.is_empty():
@@ -470,10 +523,13 @@ func _refresh(animate: bool = true) -> void:
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
         chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
         chapter_label.visible = true
+        _refresh_chapter_strip()
     else:
         heading.text = tr("TODAY'S BOARD  •  %s") % str(level["name"])
         chapter_label.text = ""
         chapter_label.visible = false
+        chapter_strip.visible = false
+        solved_label.visible = false
     _refresh_milestones()
     var instant: bool = reduced_motion or not animate
     for i in range(tube_views.size()):
@@ -493,8 +549,10 @@ func _refresh(animate: bool = true) -> void:
     var matched_cols: int = 0
     var newly: Array = []
     for index in range(4):
-        var row_ok: bool = _set_counter(row_labels[index], int(actual["rows"][index]), int(level["rows"][index]))
-        var col_ok: bool = _set_counter(col_labels[index], int(actual["cols"][index]), int(level["cols"][index]))
+        var row_ok: bool = _set_counter(row_labels[index], int(actual["rows"][index]),
+            int(level["rows"][index]), tr("Row %d") % (index + 1))
+        var col_ok: bool = _set_counter(col_labels[index], int(actual["cols"][index]),
+            int(level["cols"][index]), tr("Column %d") % (index + 1))
         if row_ok:
             matched_rows += 1
             if not counter_ok[index]:
@@ -516,6 +574,7 @@ func _refresh(animate: bool = true) -> void:
         if not note.is_empty():
             message += " " + note
     feedback.text = message
+    stamp.visible = solved
     var color: Color = Palette.INK
     if solved:
         color = Palette.SUCCESS
@@ -525,6 +584,22 @@ func _refresh(animate: bool = true) -> void:
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     _update_daily_controls()
+
+## Ten miniature thermometers for the current chapter, plus "n of m solved" on the chapter line.
+func _refresh_chapter_strip() -> void:
+    var index: int = int(state["level"])
+    var unlocked: int = int(state["unlocked"])
+    var complete: bool = Rules.complete(level, state["entries"])
+    var slots: Array = ChapterStrip.solved_slots(index, unlocked, complete, Factory.COUNT)
+    var solved_count: int = ChapterStrip.summary(index, unlocked, complete, Factory.COUNT)
+    var chapter_start: int = (index / Chapters.SIZE) * Chapters.SIZE
+    var in_chapter: int = mini(Chapters.SIZE, Factory.COUNT - chapter_start)
+    solved_label.text = tr("%d of %d solved") % [solved_count, in_chapter]
+    solved_label.visible = true
+    chapter_strip.visible = true
+    chapter_strip.set_state(slots, index % Chapters.SIZE)
+    chapter_strip.accessibility_name = tr("%s: %d of %d boards solved") % [
+        Chapters.name_of(index + 1), solved_count, in_chapter]
 
 func _on_reduce_toggled(on: bool) -> void:
     reduced_motion = on

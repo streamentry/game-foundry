@@ -11,7 +11,8 @@
     "description": "Fill each of eight two-cell thermometers from its bulb toward its tip, never the other way round. The row and column totals show how many cells in each line are filled.\n\nTap a bulb to fill its first segment, or tap a tip to fill both. Tap the same spot again to empty the tube.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "keywords": "thermometers,tubes,fill,totals,rows,columns,logic,number,grid,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/thermometer-studio/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "A solved rack now gets a BALANCED stamp. A row or column with too much liquid says so on its total, for example 4/3 +1. Under the chapter name, ten small thermometers fill in as you solve that chapter's boards."
   },
   "google_play": {
     "title": "Thermometer Studio",
@@ -24,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.thermometerstudio",
     "package_id": "com.streamentry.thermometerstudio",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.1.0",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

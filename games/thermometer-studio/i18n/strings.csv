@@ -81,3 +81,12 @@ Lantern Hour,Lantern Hour
 Midnight Ledger,Midnight Ledger
 Frost Works,Frost Works
 Winter Studio,Winter Studio
+%d of %d solved,%d of %d solved
+%s: %d of %d boards solved,%s: %d of %d boards solved
+BALANCED,BALANCED
+Balanced,Balanced
+Row %d,Row %d
+Column %d,Column %d
+%s: %d of %d,%s: %d of %d
+%d too many,%d too many
+matched,matched
