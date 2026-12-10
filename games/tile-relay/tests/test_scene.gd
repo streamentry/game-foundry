@@ -1,7 +1,17 @@
 extends SceneTree
 func _initialize() -> void:
 	call_deferred("run")
+func save_path() -> String:
+	return ProjectSettings.globalize_path("user://tile_relay_v1.cfg")
+
+
+func clear_save() -> void:
+	if FileAccess.file_exists("user://tile_relay_v1.cfg"):
+		DirAccess.remove_absolute(save_path())
+
+
 func run() -> void:
+	clear_save()
 	var scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -34,5 +44,6 @@ func run() -> void:
 	if scene.grid.count(0) != 36:
 		quit(1)
 		return
+	clear_save()
 	print("PASS scene moves, undo, hint, modes, clear")
 	quit(0)
