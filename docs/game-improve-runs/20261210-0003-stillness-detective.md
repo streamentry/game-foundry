@@ -45,7 +45,7 @@ G4 Partial→Pass (rules level); F4 n/a→Pass; F5 Fail→Pass (design table); F
 Version 1.0.2 (build 9) with release notes. After PR #353 merged (all checks green), signed IPA and AAB were rebuilt from main `805a4249` (Info.plist 1.0.2 / 9 checked).
 
 - **iOS:** uploaded (altool UPLOAD SUCCEEDED), version 1.0.2 opened with What's New, build 9 attached and **submitted: WAITING_FOR_REVIEW** (release AFTER_APPROVAL). 1.0.1 build 8 stays live. Not approved, not released.
-- **Android:** no Play app record (APP_NOT_CREATED). The built-in browser's Play Console session is signed out; signing in and the create-app declarations are the owner's, so the app was not created. AAB (1.0.2 / 9) is ready at `$STORE_OUT/stillness-detective/stillness-detective.aab`.
+- **Android:** the owner signed in and the Play app was created on 2026-12-10 (app ID 4973407342372229776, package `com.streamentry.stillnessdetective`). Listing, 512 px icon, feature graphic and five real-build screenshots (1080x1920) were uploaded with AAB 1.0.2 / 9 via the API. Content declarations were filled in the console: privacy policy, no ads, no sign-in, 18+ audience, no advertising ID, not a government app, no financial or health features, no data collected, trader yes (ToS https://cjs.vn/terms/), content rating questionnaire all No (IARC: ESRB Everyone, PEGI 3), category Puzzle, 178 countries. The first production release was **sent for review** from Publishing overview (managed publishing off, so it publishes on approval). Not approved, not live.
 
 ## Not verified
 
