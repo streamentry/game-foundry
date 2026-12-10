@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/sitemap.xml

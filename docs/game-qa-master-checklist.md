@@ -174,6 +174,17 @@ Use the numbered-board checks for the Godot puzzle catalog. For another core loo
 | O5 | HIT | Preview video | 15–30 s video of real play, first 3 seconds show a solve. Test it: video does not always win. | Product Page Optimization test. |
 | O6 | HIT | Store creative earns installs | Compare one changed asset against the original in the same storefront and traffic mix. Declare metric, minimum useful lift and stopping rule first. | Store experiment export with exposure, conversions and uncertainty. Low traffic can leave the result inconclusive. |
 
+### 15a. Long-tail discovery contract (SHIP)
+
+| ID | Tier | Criterion | Pass when | Verify by |
+|---|---|---|---|---|
+| DISC1 | SHIP | Intent and evidence | Exact query, market, language, platform, dated measured demand and observed competitor gap recorded; distinct primary owner | Discovery manifest + portfolio registry |
+| DISC2 | SHIP | Truthful metadata | Selected locale metadata passes limits and native review; screenshot story and game behavior deliver the actual promise | Claim-to-build trace + device review |
+| DISC3 | SHIP | Web/GEO | Canonical public product/support page has useful rules, real facts and available links; mobile/indexability check; no doorway pages or fake schema | Public browser, crawl checks, sitemap and real language variants |
+| DISC4 | SHIP | Learning | D7/60-day thresholds, denominators, observation dates and source limitations predeclared | Discovery manifest; platform analytics after release |
+
+Run `python3 tools/check_discovery.py --release <slug>`; structural pass does not replace manual review. See [the discovery standard](decisions/2026-12-10-long-tail-discovery-strategy.md).
+
 ## 16. Store policy and compliance
 
 | ID | Tier | Criterion | Pass when | Verify by |

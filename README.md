@@ -1,5 +1,9 @@
 # Game Foundry
 
+## Strategy — The Long Tail of Play
+
+Game Foundry builds evergreen, offline-first, accessible games for adults 40+ with a diversified long-tail discovery strategy. Read the [SEO/GEO/ASO operating standard](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) and [portfolio intent registry](docs/keywords/portfolio-intents.csv). Search hypotheses are not verified demand. Each game must connect research, real gameplay, localized listing and truthful public web content; run `python3 tools/check_discovery.py` and the per-title `--release` gate before submission.
+
 ## Research playtest — Matchstick Post (2026-12-03)
 
 [Matchstick Post: Math Puzzle](games/matchstick-post/) is an arithmetic matchstick proof of play: move one stick and discover every distinct repair across 28 fixtures. [Evidence and stop gates](docs/research/matchstick-post-opportunity-2026-12-03.md). Compare with Stickwright within one ASO cluster; no verified demand, native usability or launch approval.

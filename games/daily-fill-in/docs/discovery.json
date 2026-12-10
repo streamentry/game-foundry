@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "game_slug": "daily-fill-in",
+  "stage": "draft",
+  "player_job": "Fill given words into a calm crossword.",
+  "distinctness": "",
+  "stop_test": "",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "fill in crossword puzzles",
+      "secondary_queries": [
+        "word fit puzzles",
+        "crossword without clues"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/daily-fill-in/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "",
+      "build_evidence": "",
+      "test_evidence": ""
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -52,7 +53,9 @@ def build(slug: str) -> str:
     gates = json.loads((store / "gates.json").read_text()) if (store / "gates.json").exists() else {}
     kit = (g / "scripts" / "kit").exists()
     rel = master.get("release_decisions", {})
+    discovery = subprocess.run([sys.executable, str(ROOT / 'tools/check_discovery.py'), '--release', slug], cwd=ROOT, capture_output=True, text=True, check=False)
     auto = [
+        (discovery.returncode == 0, 'SEO/GEO/ASO discovery contract (run tools/check_discovery.py --release ' + slug + '; manual evidence review still required)'),
         (bool(master), "English store master `docs/store/en-US.json`"),
         (len(translated) >= 60, f"Store translations: {len(translated)} languages (target ≥ 60 of {len(LOCALES)} mapped)"),
         ((g / "icon.png").exists() and 'config/icon="res://icon.png"' in proj, "App icon 1024 wired in project.godot"),
