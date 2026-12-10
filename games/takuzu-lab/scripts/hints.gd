@@ -14,17 +14,21 @@ static func next_hint(board: Array, solution: Array) -> Dictionary:
     for cell in range(n * n):
         var value: int = _at(board, cell)
         if value != EMPTY and value != _at(solution, cell):
-            return {"kind": "mistake", "cells": [cell], "area": [cell],
+            return {"kind": "mistake", "rule": "mistake", "cells": [cell], "area": [cell],
                 "text": _t("This token does not match the solution. Tap it to change it.")}
     var empty_total := 0
     for cell in range(n * n):
         if _at(board, cell) == EMPTY:
             empty_total += 1
     if empty_total == 0:
-        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
+        return {"kind": "none", "rule": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
     var step := _pattern_step(board)
     if step.is_empty():
         step = _half_step(board)
+    if step.is_empty():
+        step = _line_step(board)
+    if step.is_empty():
+        step = _twin_step(board)
     if step.is_empty():
         step = _fewest_step(board, solution)
     return step
@@ -54,7 +58,7 @@ static func _pattern_step(board: Array) -> Dictionary:
                 text = _t("%s has a %d on each side of this square, so it must be %d.") % [line["label"], digit, forced]
             else:
                 text = _t("%s has two %ds in a row next to this square, so it must be %d.") % [line["label"], digit, forced]
-            return {"kind": "reveal", "cells": [target], "value": forced, "area": area,
+            return {"kind": "reveal", "rule": "pattern", "cells": [target], "value": forced, "area": area,
                 "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
     return {}
 
@@ -105,8 +109,132 @@ static func _half_step(board: Array) -> Dictionary:
             text = _t("%s already has %s %ds, so its empty square is %d.") % [line["label"], _t(WORDS[half]), filled, forced]
         else:
             text = _t("%s already has %s %ds, so its empty squares are %ds.") % [line["label"], _t(WORDS[half]), filled, forced]
-        return {"kind": "reveal", "cells": [target], "value": forced, "area": cells,
+        return {"kind": "reveal", "rule": "half", "cells": [target], "value": forced, "area": cells,
             "text": text, "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
+    return {}
+
+
+## Every 0/1 completion of one line that agrees with its filled squares and is legal:
+## n/2 zeros, n/2 ones and no three equal in a row. Brute force, since n <= 6.
+@warning_ignore("integer_division")
+static func _completions(values: Array) -> Array:
+    var n: int = values.size()
+    var half: int = n / 2
+    var empties: Array = []
+    for k in range(n):
+        if int(values[k]) == EMPTY:
+            empties.append(k)
+    var out: Array = []
+    for mask in range(1 << empties.size()):
+        var filled: Array = values.duplicate()
+        for i in range(empties.size()):
+            filled[empties[i]] = (mask >> i) & 1
+        if _legal_line(filled, half):
+            out.append(filled)
+    return out
+
+
+static func _legal_line(line: Array, half: int) -> bool:
+    var zeros := 0
+    var ones := 0
+    for k in range(line.size()):
+        if int(line[k]) == 0:
+            zeros += 1
+        else:
+            ones += 1
+        if k >= 2 and int(line[k]) == int(line[k - 1]) and int(line[k]) == int(line[k - 2]):
+            return false
+    return zeros == half and ones == half
+
+
+static func _line_values(board: Array, cells: Array) -> Array:
+    var values: Array = []
+    for cell in cells:
+        values.append(_at(board, cell))
+    return values
+
+
+## First empty position whose value is the same in every completion, as {"pos", "value"}.
+static func _forced_square(values: Array, legal: Array) -> Dictionary:
+    if legal.is_empty():
+        return {}
+    for k in range(values.size()):
+        if int(values[k]) != EMPTY:
+            continue
+        var first: int = int(legal[0][k])
+        var constant := true
+        for completion in legal:
+            if int(completion[k]) != first:
+                constant = false
+                break
+        if constant:
+            return {"pos": k, "value": first}
+    return {}
+
+
+## A square that every legal finish of its row or column agrees on.
+static func _line_step(board: Array) -> Dictionary:
+    var n: int = board.size()
+    for line in _lines(n):
+        var cells: Array = line["cells"]
+        var values := _line_values(board, cells)
+        if not values.has(EMPTY):
+            continue
+        var forced := _forced_square(values, _completions(values))
+        if forced.is_empty():
+            continue
+        var target: int = cells[int(forced["pos"])]
+        var value: int = int(forced["value"])
+        return {"kind": "reveal", "rule": "line", "cells": [target], "value": value, "area": cells,
+            "text": _t("Every way to finish %s puts a %d in this square.") % [line["label"], value],
+            "reveal_text": _t("%s is %d.") % [_where(n, target), value]}
+    return {}
+
+
+## Like the line rule, but a finish that would copy an already complete parallel line
+## (a row for a row, a column for a column) is not allowed. Runs only when the line
+## rule finds nothing, so it reports squares forced by that copy rule alone.
+static func _twin_step(board: Array) -> Dictionary:
+    var n: int = board.size()
+    var all_lines: Array = _lines(n)
+    for index in range(all_lines.size()):
+        var line: Dictionary = all_lines[index]
+        var cells: Array = line["cells"]
+        var values := _line_values(board, cells)
+        if not values.has(EMPTY):
+            continue
+        var legal := _completions(values)
+        if not _forced_square(values, legal).is_empty():
+            continue
+        var group_start: int = 0 if index < n else n
+        var other: Dictionary = {}
+        var remaining: Array = legal
+        for other_index in range(group_start, group_start + n):
+            if other_index == index:
+                continue
+            var other_line: Dictionary = all_lines[other_index]
+            var other_values := _line_values(board, other_line["cells"])
+            if other_values.has(EMPTY):
+                continue
+            var kept: Array = []
+            for completion in remaining:
+                if completion != other_values:
+                    kept.append(completion)
+            if kept.size() < remaining.size() and other.is_empty():
+                other = other_line
+            remaining = kept
+        if other.is_empty() or remaining.is_empty():
+            continue
+        var forced := _forced_square(values, remaining)
+        if forced.is_empty():
+            continue
+        var target: int = cells[int(forced["pos"])]
+        var value: int = int(forced["value"])
+        var area: Array = cells.duplicate()
+        area.append_array(other["cells"])
+        return {"kind": "reveal", "rule": "twin", "cells": [target], "value": value, "area": area,
+            "text": _t("%s may not match %s, so this square must be %d.") % [line["label"], other["label"], value],
+            "reveal_text": _t("%s is %d.") % [_where(n, target), value]}
     return {}
 
 
@@ -130,7 +258,7 @@ static func _fewest_step(board: Array, solution: Array) -> Dictionary:
             target = cell
             break
     var forced: int = _at(solution, target)
-    return {"kind": "reveal", "cells": [target], "value": forced, "area": best_cells,
+    return {"kind": "reveal", "rule": "fewest", "cells": [target], "value": forced, "area": best_cells,
         "text": _t("%s has the fewest empty squares left (%d). Look there. Tap Hint again to see one of them.") % [best_label, best_open],
         "reveal_text": _t("%s is %d.") % [_where(n, target), forced]}
 

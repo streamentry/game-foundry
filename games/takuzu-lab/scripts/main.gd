@@ -6,6 +6,7 @@ extends Control
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const Rules = preload("res://scripts/binary_rules.gd")
+const Conflicts = preload("res://scripts/conflicts.gd")
 const Factory = preload("res://scripts/puzzle_factory.gd")
 const Store = preload("res://scripts/progress_store.gd")
 const Motion = preload("res://scripts/motion.gd")
@@ -15,6 +16,8 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const Journey = preload("res://scripts/journey.gd")
+const ChapterPips = preload("res://scripts/chapter_pips.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -60,6 +63,13 @@ var daily_label: Label
 var badge_label: Label
 ## Milestone line for the level just solved; shown in its solve message until the board changes.
 var last_milestone: String = ""
+## Flat indices of the squares in the broken rule named by the status line; empty when none.
+var conflict_cells: Array = []
+## True while the journey "Next level" button is styled as the primary action (after a journey solve).
+var next_is_primary: bool = false
+## Solved journey levels, read from the milestones file once at start and after each solve.
+var journey_solved: Array = []
+var chapter_pips: ChapterPips
 
 
 func _ready() -> void:
@@ -76,6 +86,7 @@ func _ready() -> void:
         day = restored["day"]
         puzzle = restored["puzzle"]
         board = restored["board"]
+    _reload_journey()
     _build_view()
     _refresh()
     if DailyBoard.was_open(Daily.today()):
@@ -134,10 +145,23 @@ func _open_level(level: int) -> void:
 
 
 func _step_level(delta: int) -> void:
-    var current: int = int(puzzle.get("level", 0)) if mode == "level" else 0
+    var in_level: bool = mode == "level"
+    var current: int = int(puzzle.get("level", 0)) if in_level else 0
     var target: int = clampi(current + delta, 1, Factory.COUNT)
+    if not in_level and delta > 0:
+        target = _journey_target()
     if target != current:
         _open_level(target)
+
+
+## The first journey board the player has not solved yet (1-based).
+func _journey_target() -> int:
+    return Journey.first_unsolved(journey_solved, Factory.COUNT)
+
+
+## Reads the solved journey levels once; _refresh() never touches the file.
+func _reload_journey() -> void:
+    journey_solved = Journey.solved_levels()
 
 
 func _open_practice(size: int) -> void:
@@ -217,6 +241,10 @@ func _build_view() -> void:
     panel_column.add_child(puzzle_label)
     chapter_label = _label("", 16, INK_MUTED)
     panel_column.add_child(chapter_label)
+    chapter_pips = ChapterPips.new()
+    chapter_pips.ink = INK
+    chapter_pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    panel_column.add_child(chapter_pips)
 
     badge_label = _label("", 16, INK_MUTED)
     panel_column.add_child(badge_label)
@@ -380,6 +408,10 @@ func _apply_move(r: int, c: int, value: int) -> void:
     elif Rules.is_solved(board):
         motion.sweep(cell_buttons)
         motion.celebrate(self, board_grid.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
+        if mode == "level":
+            motion.pop(chapter_pips)
+        if mode == "level" and int(puzzle["level"]) < Factory.COUNT:
+            level_next.grab_focus()
     else:
         _sweep_completed_lines(r, c)
     _save()
@@ -395,6 +427,7 @@ func _record_completion() -> void:
     elif mode == "level":
         var level_number: int = int(puzzle["level"])
         last_milestone = Milestones.record(str(level_number), Factory.COUNT)
+        _reload_journey()
         if Chapters.is_last_in_chapter(level_number, Factory.COUNT):
             var chapter_note: String = str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(level_number)
             last_milestone = (last_milestone + " " + chapter_note).strip_edges()
@@ -532,6 +565,8 @@ func localization_exempt() -> Array:
 
 func _refresh() -> void:
     var valid: bool = Rules.is_valid(board)
+    var conflict: Dictionary = Conflicts.find(board)
+    conflict_cells = conflict.get("cells", [])
     var size: int = puzzle["size"]
     var heading: String = tr("FREE PLAY")
     if mode == "daily":
@@ -541,9 +576,25 @@ func _refresh() -> void:
     puzzle_label.text = tr("%s • %d×%d • %d starting clues") % [heading, size, size, puzzle["given_count"]]
     chapter_label.visible = mode == "level"
     chapter_label.text = Chapters.line(int(puzzle["level"]), Factory.COUNT) if mode == "level" else ""
+    chapter_pips.visible = mode == "level"
+    if mode == "level":
+        var pips: Dictionary = ChapterPips.states_for(int(puzzle["level"]), journey_solved, Factory.COUNT, Chapters.SIZE)
+        var pip_states: Array = pips["states"]
+        chapter_pips.show_states(pip_states, int(pips["current"]))
+        chapter_pips.accessibility_name = tr("Chapter progress: %d of %d boards solved.") % [int(pips["solved_count"]), pip_states.size()]
     var level_number: int = int(puzzle.get("level", 0)) if mode == "level" else 0
     level_prev.disabled = level_number <= 1
     level_next.disabled = mode == "level" and level_number >= Factory.COUNT
+    var in_level: bool = mode == "level"
+    if in_level:
+        level_next.text = tr("Next level")
+        level_next.accessibility_name = tr("Next level")
+        level_next.accessibility_description = ""
+    else:
+        level_next.text = tr("Continue journey")
+        level_next.accessibility_name = tr("Continue journey")
+        level_next.accessibility_description = tr("Opens board %d: the first one you have not solved yet.") % _journey_target()
+    _style_next(in_level and Rules.is_solved(board) and level_number < Factory.COUNT)
     for r in range(size):
         for c in range(size):
             var cell: Button = _cell_at(r, c)
@@ -557,6 +608,8 @@ func _refresh() -> void:
                 r + 1, c + 1, tr("fixed clue") if given else tr("editable")
             ]
             _style_cell(cell, given)
+            if conflict_cells.has(r * size + c):
+                _mark_conflict(cell, given)
             _style_token(cell, board[r][c], given, size)
 
     hint_button.disabled = Rules.is_solved(board)
@@ -572,11 +625,32 @@ func _refresh() -> void:
         status_label.text = " ".join(parts)
         status_label.add_theme_color_override("font_color", SUCCESS)
     elif not valid or Factory.count_solutions(board, 1) == 0:
-        status_label.text = tr("Contradiction: this board cannot be completed. Undo or change a cell.")
+        if conflict.is_empty():
+            status_label.text = tr("Contradiction: this board cannot be completed. Undo or change a cell.")
+        else:
+            status_label.text = str(conflict["text"])
         status_label.add_theme_color_override("font_color", ERROR)
     else:
         status_label.text = tr("One move at a time. Every puzzle has exactly one solution.")
         status_label.add_theme_color_override("font_color", INK_MUTED)
+
+
+## Primary (accent) look for "Next level" after a journey solve; the secondary look otherwise, as _action() sets it.
+func _style_next(primary: bool) -> void:
+    next_is_primary = primary
+    var font_keys := ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]
+    if primary:
+        level_next.add_theme_stylebox_override("normal", _box(ACCENT, 12))
+        level_next.add_theme_stylebox_override("hover", _box(ACCENT.lightened(0.08), 12))
+        level_next.add_theme_stylebox_override("pressed", _box(ACCENT.darkened(0.08), 12))
+        for key in font_keys:
+            level_next.add_theme_color_override(key, ACCENT_INK)
+    else:
+        level_next.add_theme_stylebox_override("normal", _box(SURFACE_ALT, 12))
+        level_next.add_theme_stylebox_override("hover", _box(BUTTON_HOVER, 12))
+        level_next.add_theme_stylebox_override("pressed", _box(SURFACE_PRESSED, 12))
+        for key in font_keys:
+            level_next.add_theme_color_override(key, INK)
 
 
 ## Every cell always draws a visible tile (empty or filled); tokens sit on top of it.
@@ -597,6 +671,25 @@ func _style_cell(cell: Button, given: bool) -> void:
         cell.add_theme_stylebox_override("pressed", _tile(SURFACE_PRESSED))
         cell.add_theme_stylebox_override("disabled", _tile(SURFACE_ALT))
     cell.add_theme_stylebox_override("focus", _ring(INK, 9))
+
+
+## Same fill as _style_cell, with a 3 px ERROR ring on squares in the named conflict.
+func _mark_conflict(cell: Button, given: bool) -> void:
+    if given:
+        cell.add_theme_stylebox_override("normal", _conflict_tile(GIVEN_TILE))
+        cell.add_theme_stylebox_override("disabled", _conflict_tile(GIVEN_TILE))
+        return
+    cell.add_theme_stylebox_override("normal", _conflict_tile(SURFACE_ALT))
+    cell.add_theme_stylebox_override("hover", _conflict_tile(SURFACE_HOVER))
+    cell.add_theme_stylebox_override("pressed", _conflict_tile(SURFACE_PRESSED))
+    cell.add_theme_stylebox_override("disabled", _conflict_tile(SURFACE_ALT))
+
+
+func _conflict_tile(fill: Color) -> StyleBoxFlat:
+    var box := _tile(fill)
+    box.set_border_width_all(3)
+    box.border_color = ERROR
+    return box
 
 
 func _style_token(cell: Button, value: int, given: bool, size: int) -> void:
