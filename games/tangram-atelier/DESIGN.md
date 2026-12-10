@@ -47,6 +47,21 @@ Pieces: seven muted washi tones (e.g. persimmon, moss, teal, plum, ochre, slate,
 ## Motion language
 Drag: piece lifts with shadow; rotate: 45° turn tween (100 ms); snap: piece eases into place + `pop` + soft paper sound; illegal does not exist (no errors). **Signature moment** — when all seven settle, the internal seams fade out and the figure becomes one solid ink silhouette, then the figure's name is written beneath in Source Serif (`celebrate` + solve), summary card "Sailboat · made without help" with **Next figure** primary. Reduced motion: instant.
 
+## Events (sound, haptic, motion)
+| Player event | Sound (kit `Feedback`) | Motion | Reduce motion |
+|---|---|---|---|
+| Any key press | — | `motion.press` squish | none |
+| Tap a loose piece (turn 45° clockwise) | `tap` | 100 ms turn tween | instant |
+| **Turn back** (45° counter-clockwise, 1.2) | `tap` | mirrored turn tween | instant |
+| Flip the parallelogram | `tap` | — | — |
+| Piece settles in the shape | `place` | `motion.pop` on the piece | none |
+| Piece dropped where it does not fit | — | stays where dropped, selected | — |
+| Hint, first press: outline one empty place | `page` | dashed outline | same |
+| **Hint, second press: mark the piece that fits** (1.2) | `page` | dashed gold ring on that tray piece, note line | same |
+| Figure finished | `solve` | seams fade to ink, ripple pop through the seven, card pulse, confetti | instant ink, nothing else |
+
+Turn back and Flip sit in a piece row that appears only while a loose piece is selected (1.2). After a finish, **Next figure** on the summary card goes to the next figure not yet made, wrapping to the start; the plain Next and Previous keys still step one at a time (1.2). The chapter list shows each figure's silhouette, faint before it is made and solid ink after; the row text still says "made", so state is never colour-only (1.2).
+
 ## Accessibility
 Snap tolerance is generous (0.45 units) and no precision drag is ever required to *rotate* (tap). Pieces have names ("Large triangle, turned 90°"). No timer. Hint never solves the whole figure.
 

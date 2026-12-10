@@ -11,6 +11,7 @@ var roots: Dictionary = {}
 var chapter_list: VBoxContainer
 var chapter_buttons: Dictionary = {}
 var chapter_heads: Dictionary = {}
+var chapter_thumbs: Dictionary = {}
 var today_btn: Button
 var gallery_grid: GridContainer
 
@@ -18,6 +19,8 @@ var gallery_grid: GridContainer
 ## A silhouette preview of one figure: its pieces filled in ink on a cream card.
 class Thumb extends Control:
 	var fig: Dictionary = {}
+	## Inked once the figure is made; faint before. Whoever changes this calls queue_redraw().
+	var made := true
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), P.CREAM)
@@ -39,7 +42,7 @@ class Thumb extends Control:
 			var out := PackedVector2Array()
 			for v in pts:
 				out.append(v * k + off)
-			draw_colored_polygon(out, P.NIGHT)
+			draw_colored_polygon(out, P.NIGHT if made else Color(P.NIGHT, 0.3))
 
 
 func _init(main: Control) -> void:
@@ -169,7 +172,31 @@ func _fill_chapters(body: VBoxContainer) -> void:
 		for i in range(g.figures.size()):
 			if g.figures[i]["chapter"] == ch:
 				chapter_buttons[i] = btn(holder, "", g.goto_figure.bind(i))
+				if ch != "Studies":
+					_add_chapter_thumb(i, chapter_buttons[i])
 	btn(body, "Close", close, "dark")
+
+
+## A silhouette on the left of a chapter button. Text moves right of it, so nothing overlaps.
+func _add_chapter_thumb(i: int, b: Button) -> void:
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb: StyleBox = b.get_theme_stylebox(state)
+		if sb == null:
+			continue
+		var dup: StyleBox = sb.duplicate()
+		dup.content_margin_left = 60.0
+		b.add_theme_stylebox_override(state, dup)
+	var thumb := Thumb.new()
+	thumb.fig = g.figures[i]
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	thumb.offset_left = 8.0
+	thumb.offset_right = 48.0
+	thumb.offset_top = -20.0
+	thumb.offset_bottom = 20.0
+	b.add_child(thumb)
+	chapter_thumbs[i] = thumb
 
 
 func _render_chapters() -> void:
@@ -177,6 +204,10 @@ func _render_chapters() -> void:
 		var fig: Dictionary = g.figures[i]
 		var b: Button = chapter_buttons[i]
 		var done: bool = g.figure_done(i)
+		if chapter_thumbs.has(i):
+			var thumb: Thumb = chapter_thumbs[i]
+			thumb.made = done
+			thumb.queue_redraw()
 		if fig["chapter"] == "Studies":
 			b.text = "%s%s" % [str(fig["name"]).trim_prefix("Study "), " · made" if done else ""]
 			b.accessibility_name = "%s%s" % [fig["name"], ", made" if done else ""]

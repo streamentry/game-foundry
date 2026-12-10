@@ -28,6 +28,7 @@ var coach_step := 0
 var reduced_motion := false
 var selected := -1
 var hint_slot := -1
+var hint_piece := -1
 var guides_on := false
 var classic_seen := false
 var note := ""
@@ -52,6 +53,8 @@ var win_card: PanelContainer
 var win_title: Label
 var win_sub: Label
 var hint_btn: Button
+var piece_row: HBoxContainer
+var turn_back_btn: Button
 var flip_btn: Button
 var reset_btn: Button
 var prev_btn: Button
@@ -298,7 +301,7 @@ func _build_status() -> void:
 	win_card.add_child(box)
 	win_title = Look.label(box, "", f_serif, 24, P.NIGHT)
 	win_sub = Look.label(box, "", f_ui, 17, P.NIGHT)
-	win_next_btn = btn(box, "Next figure", next_figure, "primary")
+	win_next_btn = btn(box, "Next figure", next_unmade_figure, "primary")
 
 
 func _build_actions() -> void:
@@ -306,8 +309,12 @@ func _build_actions() -> void:
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
 	hint_btn = btn(row, "Hint", show_hint)
-	flip_btn = btn(row, "Flip", flip_selected, "primary")
 	reset_btn = btn(row, "Reset pieces", reset_pieces)
+	piece_row = HBoxContainer.new()
+	piece_row.add_theme_constant_override("separation", 8)
+	page.add_child(piece_row)
+	turn_back_btn = btn(piece_row, "Turn back", turn_back_selected)
+	flip_btn = btn(piece_row, "Flip", flip_selected, "primary")
 
 
 func _build_nav() -> void:
@@ -496,14 +503,14 @@ func drop_piece(i: int, centre: Vector2) -> bool:
 	if settled:
 		st["at"] = null
 		selected = -1
-		hint_slot = -1
+		_clear_hints()
 		coach_step = COACH_DONE
 		if not guides_shown():
 			classic_seen = true
 	else:
 		st["at"] = board.to_fraction(centre)
 		selected = i
-		hint_slot = -1
+		_clear_hints()
 		if coach_step == 0:
 			coach_step = 1
 	persist()
@@ -540,7 +547,7 @@ func tap_piece(i: int) -> void:
 		return
 	st["rot"] = (int(st["rot"]) + 1) % 8
 	selected = i
-	hint_slot = -1
+	_clear_hints()
 	if coach_step == 1:
 		coach_step = 2
 	Feedback.play("tap", self)
@@ -550,12 +557,33 @@ func tap_piece(i: int) -> void:
 		board.piece_view(i).turn_from(-PI / 4.0)
 
 
+## Turns the selected loose piece 45 degrees counter-clockwise, the reverse of a tap.
+func turn_back_selected() -> void:
+	if not _can_turn():
+		return
+	var i := selected
+	var st: Dictionary = entry()["pieces"][i]
+	st["rot"] = (int(st["rot"]) + 7) % 8
+	_clear_hints()
+	Feedback.play("tap", self)
+	persist()
+	_refresh()
+	if not reduced_motion:
+		board.piece_view(i).turn_from(PI / 4.0)
+
+
+func _can_turn() -> bool:
+	if selected < 0 or selected > 6 or is_done():
+		return false
+	return not is_placed(entry()["pieces"][selected])
+
+
 func flip_selected() -> void:
 	if not _can_flip():
 		return
 	var st: Dictionary = entry()["pieces"][selected]
 	st["flip"] = not bool(st["flip"])
-	hint_slot = -1
+	_clear_hints()
 	Feedback.play("tap", self)
 	persist()
 	_refresh()
@@ -572,7 +600,7 @@ func reset_pieces() -> void:
 		return
 	progress[str(current_figure()["id"])]["pieces"] = _fresh_pieces()
 	selected = -1
-	hint_slot = -1
+	_clear_hints()
 	note = ""
 	persist()
 	_refresh()
@@ -588,10 +616,29 @@ func _untouched() -> bool:
 ## Outline one empty place of the hidden arrangement. Marks the figure as made with help; never fills it.
 ## If the player's own arrangement has covered every such place, the pieces placed off the pattern
 ## go back to the tray first, and the note says so.
+## Clears both hint steps and the piece mark note, so no stale mark outlives the outline it pointed at.
+func _clear_hints() -> void:
+	hint_slot = -1
+	hint_piece = -1
+	if note == P.NOTE_HINT_PIECE:
+		note = ""
+
+
+## Pressing Hint while an outline shows marks the unplaced tray piece that fits it. Never moves or places a piece.
 func show_hint() -> void:
 	if is_done():
 		return
+	if hint_slot >= 0:
+		var pieces: Array = entry()["pieces"]
+		hint_piece = _tray_index_for(str(current_figure()["pieces"][hint_slot]["type"]), pieces)
+		if hint_piece >= 0:
+			note = P.NOTE_HINT_PIECE
+		Feedback.play("page", self)
+		persist()
+		_refresh()
+		return
 	entry()["help"] = true
+	hint_piece = -1
 	hint_slot = _find_hint()
 	if hint_slot < 0:
 		var moved := 0
@@ -620,7 +667,7 @@ func _find_hint() -> int:
 func goto_figure(i: int) -> void:
 	index = clampi(i, 0, figures.size() - 1)
 	selected = -1
-	hint_slot = -1
+	_clear_hints()
 	note = ""
 	board.load_figure(current_figure())
 	board.reduced = reduced_motion
@@ -633,6 +680,21 @@ func next_figure() -> void:
 	goto_figure(index + 1)
 
 
+## First figure after `from`, wrapping to the start, that is not made yet.
+## When every other figure is made, the next figure in order (clamped to the last).
+func next_unmade(from: int) -> int:
+	var n := figures.size()
+	for k in range(1, n):
+		var j := (from + k) % n
+		if not figure_done(j):
+			return j
+	return mini(from + 1, n - 1)
+
+
+func next_unmade_figure() -> void:
+	goto_figure(next_unmade(index))
+
+
 func prev_figure() -> void:
 	goto_figure(index - 1)
 
@@ -641,7 +703,7 @@ func _refresh(fade: bool = false) -> void:
 	var fig := current_figure()
 	var e := entry()
 	var done := is_done()
-	board.refresh(e["pieces"], selected, hint_slot, done, fade, guides_shown())
+	board.refresh(e["pieces"], selected, hint_slot, done, fade, guides_shown(), hint_piece)
 	name_label.text = str(fig["name"])
 	caption_label.text = "%s · %d of %d" % [fig["chapter"], index + 1, figures.size()]
 	if fig["chapter"] == STUDIES and index == todays_study():
@@ -658,12 +720,14 @@ func _refresh(fade: bool = false) -> void:
 	win_card.visible = done
 	win_title.text = _finished_line(fig)
 	win_sub.text = _finished_detail(fig, bool(e["help"]))
+	turn_back_btn.visible = _can_turn()
 	flip_btn.visible = _can_flip()
+	piece_row.visible = turn_back_btn.visible or flip_btn.visible
 	hint_btn.disabled = done
 	reset_btn.disabled = _untouched()
 	prev_btn.disabled = index == 0
 	next_btn.disabled = index == figures.size() - 1
-	win_next_btn.disabled = index == figures.size() - 1
+	win_next_btn.disabled = next_unmade(index) == index
 
 
 func _finished_line(fig: Dictionary) -> String:
@@ -696,7 +760,7 @@ func qa_reset(_seed_value: int) -> void:
 	index = 0
 	coach_step = 0
 	selected = -1
-	hint_slot = -1
+	_clear_hints()
 	board.load_figure(current_figure())
 
 
@@ -743,6 +807,20 @@ func qa_mode(mode: String) -> void:
 			coach_step = COACH_DONE
 			goto_figure(_index_of("creatures-02"))
 			qa_play_moves(7)
+		"hint":
+			qa_reset(0)
+			coach_step = COACH_DONE
+			classic_seen = true
+			goto_figure(QA_MID_INDEX)
+			qa_play_moves(3)
+			show_hint()
+			show_hint()
+		"turn":
+			qa_reset(0)
+			coach_step = COACH_DONE
+			classic_seen = true
+			goto_figure(QA_MID_INDEX)
+			tap_piece(6)
 		"gallery_creatures":
 			sheets.open_gallery()
 			get_tree().create_timer(0.2).timeout.connect(sheets.scroll_gallery_to.bind(_index_of("creatures-01")))

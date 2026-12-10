@@ -90,8 +90,8 @@ func from_fraction(at: Array) -> Vector2:
 
 
 ## Apply the state for the current figure. `pieces` is the saved array of seven piece entries.
-func refresh(pieces: Array, selected: int, hint: int, finished: bool, fade: bool, show_guides: bool = true) -> void:
-	last = {"pieces": pieces, "selected": selected, "finished": finished, "fade": fade and not reduced}
+func refresh(pieces: Array, selected: int, hint: int, finished: bool, fade: bool, show_guides: bool = true, hint_piece: int = -1) -> void:
+	last = {"pieces": pieces, "selected": selected, "finished": finished, "fade": fade and not reduced, "hint_piece": hint_piece}
 	hint_slot = hint
 	guides = show_guides
 	_apply()
@@ -189,6 +189,7 @@ func _apply() -> void:
 			pv.set_ink(0.0, false)
 		pv.frozen = finished
 		pv.is_selected = i == int(last["selected"])
+		pv.hinted = i == int(last.get("hint_piece", -1))
 	queue_redraw()
 
 
