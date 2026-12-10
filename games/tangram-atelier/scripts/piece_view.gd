@@ -23,6 +23,7 @@ var locked := false
 ## True once the figure is finished: the pieces rest and ignore touch.
 var frozen := false
 var is_selected := false
+var hinted := false
 var dragging := false
 var pressed := false
 var press_at := Vector2.ZERO
@@ -145,3 +146,10 @@ func _draw() -> void:
 	draw_polyline(outline, tone.darkened(0.3).lerp(P.NIGHT, ink), 1.5, true)
 	if is_selected:
 		draw_polyline(outline, P.GOLD, 3.0, true)
+	elif hinted:
+		# A dashed ring just outside each edge: the piece that fits the outlined place.
+		var ring := PackedVector2Array()
+		for p in pts:
+			ring.append(p + (p - c).normalized() * 4.0)
+		for k in range(ring.size()):
+			draw_dashed_line(ring[k], ring[(k + 1) % ring.size()], P.GOLD, 3.0, 6.0)
