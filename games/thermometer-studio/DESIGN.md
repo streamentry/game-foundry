@@ -91,8 +91,9 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 | Filled | Pink liquid rises to segment | Cell label "filled" |
 | Related / peer highlight | Not shipped | — |
 | Conflict | Tapped tube shakes; status shows "Too much liquid in row N" | Status card |
+| Over target | Counter reads current/target plus the excess, "4/3 +1"; colour unchanged | Counter text; spoken "Row 2: 4 of 3, 1 too many" |
 | Completed group | Matching counter becomes "3/3 OK" and glows once | Counter text |
-| Solved | Whole rack sweeps once, a short burst of pieces, status "All thermometers…" | Status card, heading |
+| Solved | Whole rack sweeps once, a short burst of pieces, status "All thermometers…", and a cream **BALANCED** stamp (22 px bold `success` on `surface`, 3 px `success` border, rotated −8°) sits on the lower board while the rack stays solved | Stamp text, status card, heading |
 
 ## 7. Motion system
 
@@ -108,6 +109,7 @@ Shared module timings (`scripts/motion.gd`, unchanged): press 90 ms, pop 180 ms,
 | Sweep | A row or column newly matches, or solved | 35 stagger, 260 | sine / back | scale and `self_modulate` on the group's counter |
 | Slide | Next / previous level | 280 | cubic, ease-out | board position and alpha |
 | Celebrate | Solved | ≤ 1100 | cubic, ease-out | 22 small soft pieces, freed afterwards |
+| Stamp | New solve | 280 (pulse) | sine | `offset_transform_scale` on the BALANCED stamp; the stamp itself is shown or hidden by state in `_refresh()`, so it is there with Reduce motion too |
 
 Game state always updates immediately; motion only follows. Input is never locked by an animation.
 
@@ -216,13 +218,15 @@ Eleven ideas arrive on boards 3 to 93, nine boards apart after the first, and th
 
 **Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99, with scores 328, 415, 481, 649, 799, 1000, 1501, 1528, 1897, 2041 and 3166. Each is below the mean of the four boards before it and below the board after it. Board 1 is among the three easiest (score 292, the easiest board in the list). Between breathers the scores rise: the schedule is built greedily from the pool, choosing the board whose score is nearest a rising target that uses only ideas already introduced. The generator writes the boards in that order with `--write`.
 
-**Names and chapters (L9).** 100 level names, all distinct, each two words (for example "Willow Flask", "Ember Bulb", "Brass Mark"). The names carry loose themes (metals, weather, river and garden words). `scripts/chapters.gd` groups the journey into ten chapters of ten boards, named for one studio day from "Morning Bench" to "Winter Studio"; the chapter line shows under the heading on journey boards, and the last board of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`.
+**Deduction trace (G3).** `scripts/deduce.gd` solves each board with bound propagation only: every thermometer keeps its possible fill levels, and a level is ruled out when no choice of the other thermometers on a row or column could still meet that line's total. No guessing or backtracking. `tests/test_deduction_trace.gd` checks that all 100 boards reach the stored answer this way and that no step ever rules out the answer, so every board can be finished by reasoning from the totals.
+
+**Names and chapters (L9).** 100 level names, all distinct, each two words (for example "Willow Flask", "Ember Bulb", "Brass Mark"). The names carry loose themes (metals, weather, river and garden words). `scripts/chapters.gd` groups the journey into ten chapters of ten boards, named for one studio day from "Morning Bench" to "Winter Studio"; the chapter line shows under the heading on journey boards, and the last board of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`. Under the chapter line a strip of ten small drawn thermometers (`scripts/chapter_strip.gd`, 28 px tall, not interactive) shows the chapter's boards: rose liquid for solved boards, empty glass for the rest, a gold frame on the current board. A line below reads "4 of 10 solved". Solved boards come from the unlock count (a board below `unlocked − 1` has been solved) plus the current board once complete. The strip and line are hidden on Today's board. Tests: `tests/test_chapter_strip.gd`.
 
 **Gaps to resolve, not changed in this pass:** no themed packs, and the idea list is limited to what the 4 × 4 two-cell rules allow (longer thermometers, other grid sizes and new entry values would need rule changes in `rules.gd` and `main.gd`, and are not in this round).
 
 ## Content runway
 
-Estimate, not measured: a first solve takes about 4 to 6 minutes, so the 100 boards hold about 400 to 600 minutes of new play (100 × 4 to 100 × 6 minutes). At the upper estimate, 100 × 6 = 600 minutes, the checklist target. The checklist target is 10 hours at 15 minutes a day, which is 600 minutes. **The game falls short:** it reaches roughly 40 to 60 percent of the target. Today's board does not add to this, because it draws from the same 60 boards (stride 37, so the daily cycle repeats every 60 days). A measured median solve time from playtests is needed before the runway is trusted.
+Estimate, not measured: a first solve takes about 4 to 6 minutes, so the 100 boards hold about 400 to 600 minutes of new play (100 × 4 to 100 × 6 minutes). At the upper estimate, 100 × 6 = 600 minutes, the checklist target. The checklist target is 10 hours at 15 minutes a day, which is 600 minutes. **The game may fall short:** it reaches roughly 67 to 100 percent of the target (400 to 600 of 600 minutes). Today's board does not add to this, because it draws from the same 100 boards (stride 37, so the daily cycle repeats every 100 days). A measured median solve time from playtests is needed before the runway is trusted.
 
 **Content pipeline (L8).** `python3 tools/levelgen/thermometer-studio.py --fresh SEED [--count N] [--out PATH]` makes N new boards (default 20) from another seed with the same pool builder and the same `verify()` uniqueness proof as the shipped boards. It rejects any board equal to a shipped board under the eight symmetries, uses only existing names, and writes nothing under `games/`; `--out` writes JSON only to the path given. The run with seed 7 prints `FRESH thermometer-studio seed=7 made=20 verified=20 shipped_duplicates=0 seconds=19`. Running without `--fresh` writes the same `level_factory.gd` as before.
 
@@ -232,7 +236,7 @@ Estimate, not measured: a first solve takes about 4 to 6 minutes, so the 100 boa
 
 **Today's board (P3).** The button "Today's board" plays `Daily.index_for(Daily.today(), 100)`. Entering it stores the journey level, its progress and the unlocked count in memory, then loads the daily board with blank entries. While it is on screen the saved file keeps the journey position, Previous and Next are off, and a daily move never changes unlocks. The button then reads "Back to my boards" and returns to the saved journey level and its progress. A daily solve calls `Daily.record_solve(today)` and the label under the button shows `Daily.status_text(today)`, for example "Today's board is solved." Today's board is saved on the device with its date (`scripts/daily_board.gd`, G7): its entries survive closing the app, and the app reopens it if it was open. Leaving it saves it as closed. A saved board from another date is ignored, and the journey save is never written from the daily copy. The solve itself is kept.
 
-**Badges and the visible journey (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 100)`. A newly reached badge (10, 25, 50, or every board) is appended to the solve message. A line under the heading shows `Milestones.badges_text(60)` and `Milestones.next_text(60)` joined by "  •  ", for example "9 more boards to the First Ten badge." A daily solve does not count toward badges.
+**Badges and the visible journey (P2, P4).** Each journey solve calls `Milestones.record(str(level_index), 100)`. A newly reached badge (10, 25, 50, or every board) is appended to the solve message. A line under the heading shows `Milestones.badges_text(100)` and `Milestones.next_text(100)` joined by "  •  ", for example "9 more boards to the First Ten badge." A daily solve does not count toward badges.
 
 ## Events
 
