@@ -80,8 +80,10 @@ func test_scene() -> void:
 	var scene = await spawn()
 	check(scene.caption.text.contains(Rules.board_name(0)), "caption shows board name")
 	check(scene.journey.text.contains("0 of 24 cleared"), "journey starts at zero")
-	var width: float = scene.journey.get_minimum_size().x
-	check(width <= 347.0, "marks line fits 375 px width minus margins (got %s)" % str(width))
+	var width: float = scene.strip.get_combined_minimum_size().x
+	check(width <= 347.0, "drawn strip fits 375 px width minus margins (got %s)" % str(width))
+	check(scene.strip.cleared.size() == 24 and not scene.strip.cleared.has(true), "strip has 24 open marks")
+	check(scene.strip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "strip ignores taps")
 	scene.open_board(10)
 	for i in range(5):
 		scene.completed["practice:%d" % i] = true
@@ -94,6 +96,7 @@ func test_scene() -> void:
 	check(scene.status.text.contains("Six boards cleared"), "milestone appended at six")
 	check(scene.status.text.begins_with("All clear."), "all-clear text stays first")
 	check(scene.journey.text.contains("6 of 24 cleared"), "journey shows six cleared")
+	check(scene.strip.cleared.count(true) == 6 and scene.strip.cleared[10], "strip fills six marks including board 11")
 	await discard(scene)
 	clear_save()
 

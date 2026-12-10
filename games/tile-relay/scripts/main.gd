@@ -2,6 +2,7 @@ extends Control
 
 const Rules = preload("res://scripts/rules.gd")
 const RouteTrace = preload("res://scripts/route_trace.gd")
+const JourneyStrip = preload("res://scripts/journey_strip.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const INK = Color("#19383E")
 const PAPER = Color("#E9F2EF")
@@ -21,6 +22,7 @@ var completed: Dictionary = {}
 var status: Label
 var caption: Label
 var journey: Label
+var strip
 var heading: Label
 var next_button: Button
 var mode_button: Button
@@ -93,6 +95,8 @@ func _ready() -> void:
 	body.add_child(heading)
 	caption = label("",18)
 	body.add_child(caption)
+	strip = JourneyStrip.new()
+	body.add_child(strip)
 	journey = label("",18)
 	journey.autowrap_mode = TextServer.AUTOWRAP_OFF
 	body.add_child(journey)
@@ -215,7 +219,11 @@ func refresh() -> void:
 	var left := "cleared" if count == 0 else ("1 pair left" if count == 1 else "%d pairs left" % count)
 	caption.text = "%s · Board %02d · %s · %s" % ["Daily" if daily else "Practice",index+1,Rules.board_name(index),left]
 	var cleared := Rules.cleared_count(completed,boards.size())
-	journey.text = Rules.cleared_marks(completed,boards.size())+"\n%d of %d cleared" % [cleared,boards.size()]
+	var marks: Array = []
+	for b in range(boards.size()):
+		marks.append(bool(completed.get("practice:%d" % b,false)))
+	strip.set_marks(marks)
+	journey.text = "%d of %d cleared" % [cleared,boards.size()]
 	journey.add_theme_font_size_override("font_size",20 if large else 18)
 	heading.add_theme_font_size_override("font_size",34 if large else 30)
 	status.add_theme_font_size_override("font_size",24 if large else 20)

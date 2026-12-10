@@ -17,7 +17,7 @@ Read the 4×4 board → tap a tile (brackets) → tap its match → if a clear r
 | Route (last move or hint) | `·` dot in each route cell plus a drawn line | peach line with ink edge |
 | Empty | blank, disabled | celadon-grey tint |
 | Board cleared | ALL CLEAR stamp, status "All clear." | ink on ivory |
-| Cleared boards strip | `●` cleared, `○` not yet, plus "N of 24 cleared" | ink |
+| Cleared boards strip | drawn filled disc for cleared, ring for not yet (`scripts/journey_strip.gd`), plus "N of 24 cleared" | ink |
 
 ## Motion (F1, F3, F4)
 | Event | Motion | Reduce motion on |
