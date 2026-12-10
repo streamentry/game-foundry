@@ -99,3 +99,5 @@ Spark & Ore,iOS,none,0.1.0,none,APP_NOT_CREATED,n/a,Owner: clear working title a
 Spark & Ore,Android,package com.streamentry.sparkandore,0.1.0,none,APP_NOT_CREATED,n/a,Owner: clear title; Play weekly new-app limit (~2026-12-09) and owner declarations,2026-12-07
 Stillness Detective,iOS,Apple ID 6842236316,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (1.0.1 build 8 stays live until then),2026-12-10
 Stillness Detective,Android,none,1.0.2,9,APP_NOT_CREATED,n/a,Owner signs in to Play Console and creates the app (weekly limit; owner ticks declarations); AAB built at $STORE_OUT/stillness-detective,2026-12-10
+Tangram Atelier,iOS,Apple ID 6842456618,1.2.0,11,UPLOADED (not submitted),AFTER_APPROVAL,"Build 11 from 9967d7d0 uploaded; submit as 1.2.0 after 1.1.0 (10) leaves WAITING_FOR_REVIEW",2026-12-10
+Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,in review (production completed),STANDARD,"AAB 11 from 9967d7d0 committed to production; supersedes 10 in review; wait for Google review",2026-12-10
