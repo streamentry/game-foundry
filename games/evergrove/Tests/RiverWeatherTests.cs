@@ -89,7 +89,8 @@ internal static class RiverWeatherTests
             for (int d = 0; d < dayCount; d++)
             {
                 DateTime today = start.AddDays(d);
-                IReadOnlyList<Fact> feed = CompanionFacts.For(world, new CompanionContext(today));
+                // vision 20261211-0101 idea 2: the forecast is only given with the light on (the map shows the weather).
+                IReadOnlyList<Fact> feed = CompanionFacts.For(world, new CompanionContext(today, lightOn: true));
                 Fact coming = Find(feed, FactKind.RainComing, 1);
                 bool rainTomorrow = RiverWeather.Tomorrow(today, garden, season) == Weather.Rainy;
                 Expect((coming != null) == rainTomorrow, "the fact appears only when rain is coming: " + today + " garden " + garden);

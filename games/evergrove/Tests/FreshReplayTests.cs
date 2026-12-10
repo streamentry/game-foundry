@@ -157,7 +157,7 @@ internal static class FreshReplayTests
         if (hub != null)
         {
             string source = File.ReadAllText(hub);
-            Expect(source.Contains("ReplayBoards.FreshWaterSeed("), "Hub calls ReplayBoards.FreshWaterSeed(");
+            Expect(source.Contains("ReplayBoards.DealWater("), "Hub calls ReplayBoards.DealWater( (keeps the fresh-stream rule, vision 20261211-0101)");
             Expect(source.Contains("replay: replay"), "Hub passes replay: replay");
         }
 

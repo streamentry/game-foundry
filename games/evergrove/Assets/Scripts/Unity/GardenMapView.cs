@@ -228,7 +228,7 @@ namespace Evergrove.UnityClient
                 fliesRect.offsetMin = fliesRect.offsetMax = Vector2.zero;
                 flies.AddComponent<FireflyDrift>().Moving = FirefliesMove;
             }
-            // I354–I356: the day's weather over the garden (motion only): rain, gusts or heat.
+            StillWeather(host.transform); // I354–I356 below: weather in motion; vision 20261211-0101 idea 4: a still wash when motion is off
             if (FirefliesMove && (WeatherNow == Weather.Rainy || WeatherNow == Weather.Windy || WeatherNow == Weather.Hot))
             {
                 var weather = new GameObject("Weather " + WeatherNow, typeof(RectTransform));
@@ -239,7 +239,7 @@ namespace Evergrove.UnityClient
                 weatherRect.offsetMin = weatherRect.offsetMax = Vector2.zero;
                 weather.AddComponent<WeatherLayer>().Kind = WeatherNow;
             }
-            // I364: a rainbow on the first fair day after rain, soft, over the top of the view.
+            SpeakWeather(host.transform); // vision 20261211-0101 idea 5: the weather in words. I364 below: a rainbow on the first fair day after rain
             if (RainbowNow)
             {
                 var bow = new GameObject("Rainbow", typeof(RectTransform), typeof(RectMask2D));

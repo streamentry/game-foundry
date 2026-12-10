@@ -99,6 +99,8 @@ stateDiagram-v2
 
 The `WorldModel` enters the next chapter only on successful confirmation. Both the **uncommitted preview and memory interlude are UI state**, not persisted `WorldSnapshot` states. Relaunching before confirmation restores the solved board without the pending selection. If the app is killed after confirmation and before Continue, saved progress persists but the memory moment is not guaranteed to reopen. Do not advertise crash-proof “exactly once story popup.”
 
+**Own water things (vision runs 20261209-2031 and 20261211-0101).** A water thing's board is dealt by `TreePuzzles.For(seed, tier)`, which never changes for a seed, so a board sent to family deals the same board on the relative's phone (pinned by `SentBoardStableTests`). For your own things only, `ReplayBoards.DealWater` steps the seed until the board opens with at least three tiles turned away (`EverydayFloor`) and, on a replay, a stream other than the one just played. 26 of 4,000 everyday seeds change; every other first play keeps its board. A relative's board, the well and the weekly board are dealt exactly as sent.
+
 ## 4. Cumulative, inspectable village consequences
 
 The authoritative source is **ordered choice history** (`int[] choices`). Counts derive from that history, not stored as mutable decorative counters. A `VillageScenePlan` reads the state and yields:

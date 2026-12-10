@@ -235,7 +235,16 @@ internal static class LineBankTests
                     if (!rules.Kinds.TryGetValue(fact.Kind.ToString(), out KindRule rule)) continue;
                     seen.Add(fact.Kind);
                     foreach (string slot in rule.Slots)
+                    {
+                        // Vision 20261211-0101 idea 2: with the light off no weather is named; the empty {weather}
+                        // makes every bank line unsayable, so the plain sentence (DayWeather.SinceSentence) speaks.
+                        if (!context.LightOn && fact.Kind == FactKind.WeatherWhileAway && slot == "weather")
+                        {
+                            Expect(fact.Slot(slot) == "", fact + " names no weather with the light off");
+                            continue;
+                        }
                         Expect(!string.IsNullOrEmpty(fact.Slot(slot)), fact + " fills {" + slot + "}");
+                    }
                 }
         foreach (string kind in rules.Kinds.Keys)
             Expect(seen.Contains((FactKind)Enum.Parse(typeof(FactKind), kind)), "a constructed save produces " + kind);
@@ -262,6 +271,20 @@ internal static class LineBankTests
                         continue;
                     }
                     string text = en.Speak(fact, speaker, world.Garden, context.DayNumber, CompanionMemory.Empty, out int variant);
+                    if (!context.LightOn && fact.Kind == FactKind.WeatherWhileAway)
+                    {
+                        // Vision 20261211-0101 idea 2: with the light off the bank declines (empty {weather}) and
+                        // today's plain sentence speaks, naming no weather.
+                        string plain = CompanionSpeech.Legacy(fact, speaker);
+                        Expect(text == null && plain != null && plain.Contains("looked after itself"), "light off, the plain sentence speaks: " + fact + ": " + plain);
+                        // The same visit with the light on names the weather, and the bank speaks it.
+                        var lit = new CompanionContext(context.Today, lastSeen: context.LastSeen, lightOn: true, map: context.Map);
+                        Fact litFact = CompanionFacts.For(world, lit).FirstOrDefault(f => f.Kind == FactKind.WeatherWhileAway);
+                        string litText = litFact == null ? null : en.Speak(litFact, speaker, world.Garden, lit.DayNumber, CompanionMemory.Empty, out int _);
+                        Expect(litText != null && !litText.Contains("{"), "light on, the bank speaks the weather: " + litText);
+                        if (litText != null) spoken.Add(fact.Kind);
+                        continue;
+                    }
                     // CP34: this brace check holds only because no slot value here contains a brace; a typed name
                     // is tidied of { } by CP33, and other values come from game data. A value with a brace would be
                     // filled correctly by LineBank.Fill yet flagged here, so keep brace-bearing values out of slots.

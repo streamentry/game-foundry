@@ -2124,6 +2124,10 @@ internal static class Program
             assertions += AlmanacSpokenTests.Run(); // vision 20261209-2031
             assertions += OpeningWorkTests.Run(); // vision 20261210-0101
             assertions += LetterMarksTests.Run(); // vision 20261210-0101
+            assertions += EverydayWorkTests.Run(); // vision 20261211-0101
+            assertions += WeatherShownTests.Run(); // vision 20261211-0101
+            assertions += SentBoardStableTests.Run(); // vision 20261211-0101
+            assertions += WeatherLookTests.Run(); // vision 20261211-0101
             assertions += LetterVoiceTests.Run(); // vision 20261210-0101
             assertions += MarkContrastTests.Run(); // vision 20261210-0101
             PlacementSaveTests();
