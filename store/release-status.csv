@@ -59,8 +59,8 @@ Star Atlas: Star Placement,iOS,Apple ID 6840301027,1.0.0,4,WAITING_FOR_REVIEW,AF
 Star Atlas: Star Placement,Android,package com.streamentry.staratlas,1.0.2,9,APP_NOT_CREATED,n/a,Create app in Play Console after weekly new-app limit (about 2026-12-09); owner ticks create declarations; AAB 1.0.2 (9) built,2026-12-07
 Stomplands,iOS,Apple ID 6840933609,1.0.2,6,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (1.0.1 build 5 live),2026-12-10
 Stomplands,Android,package com.streamentry.stomplands,1.0.2,6,production:completed (submitted for review),managed publishing off,Wait for Google review (1.0.1 build 5 live),2026-12-10
-Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-10 and not submitted; submit it as the next version after 1.0.0 is approved,2026-12-10
+Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.2,none,APP_NOT_CREATED,n/a,Owner ticks the two create-app declarations in Play Console; then upload the 1.0.2 (9) AAB,2026-12-10
 Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
