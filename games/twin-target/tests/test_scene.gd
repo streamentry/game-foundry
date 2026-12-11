@@ -3,6 +3,7 @@ const R = preload("res://rules.gd")
 func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://twin_target_v1.cfg"))
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -30,6 +31,9 @@ func run() -> void:
 			game.tap_card(m["j"])
 		if not game.solved or not game.completed.has(game.key(t)):
 			failures += 1
+	if not game.mode_label.text.ends_with("2 of 48 targets"):
+		print("FAIL: journey should count both live-solved targets, got ", game.mode_label.text)
+		failures += 1
 	game.toggle_size()
 	game.toggle_mode()
 	if not game.daily or game.values.size() != 4:

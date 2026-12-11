@@ -48,6 +48,38 @@ static func hands() -> Array:
 		return parsed["hands"]
 	return []
 
+static func hint_for(values: Array, goal: int, level: int) -> Dictionary:
+	if values.size() <= 1:
+		return {"kind": "none"}
+	var route := solve(values, goal)
+	if route.is_empty():
+		return {"kind": "none"}
+	var m: Dictionary = route[0]
+	var i := int(m["i"])
+	var j := int(m["j"])
+	var op := str(m["op"])
+	var a := int(values[i])
+	var b := int(values[j])
+	var result := combine(a, b, op)
+	if level <= 1:
+		return {"kind": "stone", "value": result}
+	return {"kind": "step", "i": i, "j": j, "op": op, "a": a, "b": b, "value": result}
+
+static func count_routes(values: Array, goal: int) -> int:
+	if values.size() == 1:
+		return 1 if int(values[0]) == goal else 0
+	var total := 0
+	for i in range(values.size()):
+		for j in range(values.size()):
+			if i == j:
+				continue
+			for op in OPS:
+				var next := after_move(values, i, j, op)
+				if next.is_empty():
+					continue
+				total += count_routes(next, goal)
+	return total
+
 static func daily_index(day: int, count: int) -> int:
 	return posmod(day, count) if count > 0 else -1
 
