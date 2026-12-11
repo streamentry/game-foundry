@@ -60,7 +60,7 @@ Star Atlas: Star Placement,Android,package com.streamentry.staratlas,1.0.2,9,APP
 Stomplands,iOS,Apple ID 6840933609,1.0.2,6,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (1.0.1 build 5 live),2026-12-10
 Stomplands,Android,package com.streamentry.stomplands,1.0.2,6,production:completed (submitted for review),managed publishing off,Wait for Google review (1.0.1 build 5 live),2026-12-10
 Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (10) uploaded 2026-12-11 and not submitted; submit it as the next version after 1.0.0 is approved (build 9 is superseded),2026-12-11
-Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.2,10,DRAFT,n/a,Owner completes the content rating questionnaire (IARC terms); then Send for review in Publishing overview,2026-12-11
+Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.2,10,IN_REVIEW,PUBLISH_ON_APPROVAL,Wait for Google review (first production release sent 2026-12-11),2026-12-11
 Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.1.0 (9) uploaded 2026-12-11; submit after 1.0.0 review clears,2026-12-11
 Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.1.0,9,DRAFT,n/a,Play app 4976410501258249336 created 2026-12-11; complete app-content declarations then send for review in Play Console,2026-12-11
 Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
