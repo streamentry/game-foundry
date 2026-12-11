@@ -92,7 +92,7 @@ Default Godot UI font (no bundled font yet), regular weight.
 - **Idle:** all editable tiles `surface`, no token.
 - **Selected (focused cell):** 3 px `ink` ring, tile unchanged.
 - **Related / peer highlight:** not used in this build (no peer highlight is shipped).
-- **Conflict:** the placed cell shakes. The status line names the first broken rule in words ("Contradiction: Row 2 has three 1s in a row.", "… has more than three 0s.", "… Row 1 and Row 4 are the same.") and the squares that break it carry a 3 px `error` ring on the tile (`scripts/conflicts.gd`; order: three in a row, balance, matching lines; rows before columns). A board that breaks no rule yet but can no longer be completed keeps the general sentence and has no ring.
+- **Conflict:** the placed cell shakes. The status line names the first broken rule in words ("Contradiction: Row 2 has three 1s in a row.", "… has more than three 0s.", "… Row 1 and Row 4 are the same.") and the squares that break it carry a 3 px `error` ring on the tile (`scripts/conflicts.gd`; order: three in a row, balance, matching lines; rows before columns). A board that breaks no rule yet but can no longer be completed keeps the general sentence and has no ring. On a ringed square the focus ring is drawn 3 px outside the tile, so focus never hides the conflict ring.
 - **Completed group (row or column):** when the placed value fills its row or column, that line sweeps with a cream glow.
 - **Solved:** all tokens sweep, then a coral and cream burst from the board centre; status "Complete." In the journey, the chapter pips pop once, and Next level becomes the primary button (`accent` fill, `accent_ink` label) and takes focus.
 

@@ -679,6 +679,10 @@ func _mark_conflict(cell: Button, given: bool) -> void:
         cell.add_theme_stylebox_override("normal", _conflict_tile(GIVEN_TILE))
         cell.add_theme_stylebox_override("disabled", _conflict_tile(GIVEN_TILE))
         return
+    # The focus ring moves outside the tile so it never covers the conflict ring.
+    var focus := _ring(INK, 12)
+    focus.set_expand_margin_all(3)
+    cell.add_theme_stylebox_override("focus", focus)
     cell.add_theme_stylebox_override("normal", _conflict_tile(SURFACE_ALT))
     cell.add_theme_stylebox_override("hover", _conflict_tile(SURFACE_HOVER))
     cell.add_theme_stylebox_override("pressed", _conflict_tile(SURFACE_PRESSED))
