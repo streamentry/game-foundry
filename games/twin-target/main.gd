@@ -1,6 +1,9 @@
 extends Control
 
 const Rules = preload("res://rules.gd")
+const Progress = preload("res://progress.gd")
+const SafeArea = preload("res://safe_area.gd")
+const TwinRings = preload("res://twin_rings.gd")
 const PAPER = Color("#f4f0e6")
 const INK = Color("#193b3e")
 const ACCENT = Color("#a64b26")
@@ -20,17 +23,22 @@ var selected: int = -1
 var operation: String = ""
 var solved: bool = false
 var large: bool = false
+var reduced_motion: bool = false
+var hint_level: int = 0
+var safe_margin: MarginContainer
 var status: Label
 var title: Label
 var mode_label: Label
 var goal_label: Label
 var expression_label: Label
 var cards: GridContainer
+var rings: Control
 var target_buttons: Array[Button] = []
 var operator_buttons: Array[Button] = []
 var card_buttons: Array[Button] = []
 var mode_button: Button
 var size_button: Button
+var motion_button: Button
 var undo_button: Button
 var reset_button: Button
 var hint_button: Button
@@ -75,6 +83,11 @@ func _ready() -> void:
 	for edge in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + edge, 18)
 	add_child(margin)
+	safe_margin = margin
+	SafeArea.apply(margin)
+	# Connect to a method on this scene (not a bound freed-able node) so Godot
+	# drops the connection automatically when the scene is freed.
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	margin.add_child(scroll)
@@ -87,6 +100,9 @@ func _ready() -> void:
 	body.add_child(title)
 	mode_label = label("", 18)
 	body.add_child(mode_label)
+	rings = TwinRings.new()
+	rings.reduced_motion = reduced_motion
+	body.add_child(rings)
 	var goals := HBoxContainer.new()
 	body.add_child(goals)
 	for i in range(2):
@@ -113,7 +129,7 @@ func _ready() -> void:
 	expression_label = label("", 18)
 	body.add_child(expression_label)
 	status = label("", 20)
-	status.custom_minimum_size.y = 50
+	status.custom_minimum_size.y = 72
 	body.add_child(status)
 	var tools := HBoxContainer.new()
 	body.add_child(tools)
@@ -131,18 +147,25 @@ func _ready() -> void:
 	modes.add_child(mode_button)
 	size_button = button("Larger text", toggle_size)
 	modes.add_child(size_button)
+	motion_button = button("", toggle_motion)
+	body.add_child(motion_button)
+	apply_motion()
 	share_button = button("Copy both challenges", share)
 	body.add_child(share_button)
 	body.add_child(label("Use all four cards once for each goal. Only positive whole-number steps. No clock.", 17))
 	if hands.is_empty():
 		status.text = "Content unavailable."
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for b in card_buttons + target_buttons + operator_buttons + [undo_button, reset_button, hint_button, next_button, mode_button, size_button, share_button]:
+		for b in card_buttons + target_buttons + operator_buttons + [undo_button, reset_button, hint_button, next_button, mode_button, size_button, motion_button, share_button]:
 			b.disabled = true
 		return
 	index = clampi(practice, 0, hands.size() - 1)
 	apply_size()
 	start_hand()
+
+func _on_viewport_resized() -> void:
+	if safe_margin != null:
+		SafeArea.apply(safe_margin)
 
 func key(t: int) -> String:
 	return ("d:%d:" % day if daily else "p:") + str(hands[index]["id"]) + ":" + str(t)
@@ -168,11 +191,18 @@ func reset_hand() -> void:
 	selected = -1
 	operation = ""
 	solved = false
+	hint_level = 0
 	status.text = "Tap a card, an operator, then another card."
 	refresh()
 
+func sync_rings(animate: bool) -> void:
+	rings.set_state(hands[index]["targets"], [completed.has(key(0)), completed.has(key(1))], target, animate)
+
+func apply_motion() -> void:
+	motion_button.text = "Reduce motion: On" if reduced_motion else "Reduce motion: Off"
+
 func refresh() -> void:
-	mode_label.text = ("Daily • day %d" % day) if daily else ("Practice • hand %d of %d" % [index + 1, hands.size()])
+	mode_label.text = ("Daily • day %d" % day) if daily else ("Practice • hand %d of %d • %s" % [index + 1, hands.size(), Progress.journey_text(completed, hands.size())])
 	mode_button.text = "Practice" if daily else "Daily"
 	next_button.text = "Back to practice" if daily else "Next hand"
 	for i in range(2):
@@ -192,7 +222,9 @@ func refresh() -> void:
 	expression_label.text = "   |   ".join(PackedStringArray(expressions))
 	undo_button.disabled = history.is_empty()
 	hint_button.disabled = solved
+	hint_button.text = "Show step" if hint_level == 1 else "Hint"
 	share_button.text = "Copy both challenges"
+	sync_rings(false)
 
 func tap_op(op: String) -> void:
 	if selected >= 0 and not solved:
@@ -224,12 +256,19 @@ func tap_card(i: int) -> void:
 		expressions = updated
 		selected = -1
 		operation = ""
+		hint_level = 0
 		status.text = "Keep combining."
 		if values.size() == 1:
 			if int(values[0]) == goal():
 				solved = true
+				var hands_before := Progress.complete_hands(completed)
 				completed[key(target)] = true
+				sync_rings(true)
 				status.text = "Both targets solved!" if completed.has(key(0)) and completed.has(key(1)) else "Target solved! Try the other goal."
+				if not daily:
+					var line := Progress.milestone_line(hands_before, Progress.complete_hands(completed))
+					if line != "":
+						status.text += "\n" + line
 				if not save_progress():
 					status.text += "\nProgress could not be saved."
 			else:
@@ -245,16 +284,25 @@ func undo() -> void:
 	selected = -1
 	operation = ""
 	solved = false
+	hint_level = 0
 	status.text = "One step back."
 	refresh()
 
 func hint() -> void:
-	var route := Rules.solve(values, goal())
-	if route.is_empty():
-		status.text = "No route from here. Undo or reset."
-	elif route.size() > 1:
-		var move: Dictionary = route[0]
-		status.text = "Try %d %s %d." % [int(values[move["i"]]), move["op"], int(values[move["j"]])]
+	if solved:
+		return
+	hint_level = mini(hint_level + 1, 2)
+	var h := Rules.hint_for(values, goal(), hint_level)
+	match str(h["kind"]):
+		"stone":
+			status.text = "A good first step makes %d." % int(h["value"])
+		"step":
+			selected = int(h["i"])
+			operation = str(h["op"])
+			status.text = "Try %d %s %d." % [int(h["a"]), operation, int(h["b"])]
+		_:
+			status.text = "No route from here. Undo or reset."
+	refresh()
 
 func next_hand() -> void:
 	if daily:
@@ -280,6 +328,12 @@ func toggle_size() -> void:
 	apply_size()
 	save_progress()
 
+func toggle_motion() -> void:
+	reduced_motion = not reduced_motion
+	rings.reduced_motion = reduced_motion
+	apply_motion()
+	save_progress()
+
 func apply_size() -> void:
 	title.add_theme_font_size_override("font_size", 34 if large else 30)
 	status.add_theme_font_size_override("font_size", 24 if large else 20)
@@ -297,6 +351,7 @@ func load_progress() -> void:
 		completed = saved
 	practice = maxi(0, int(cfg.get_value("state", "practice", 0)))
 	large = bool(cfg.get_value("state", "large", false))
+	reduced_motion = bool(cfg.get_value("state", "reduced_motion", false))
 
 func save_progress() -> bool:
 	var cfg := ConfigFile.new()
@@ -304,6 +359,7 @@ func save_progress() -> bool:
 	cfg.set_value("state", "completed", completed)
 	cfg.set_value("state", "practice", practice)
 	cfg.set_value("state", "large", large)
+	cfg.set_value("state", "reduced_motion", reduced_motion)
 	var tmp := SAVE + ".tmp"
 	if cfg.save(tmp) != OK:
 		return false

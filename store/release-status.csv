@@ -103,3 +103,5 @@ Tangram Atelier,iOS,Apple ID 6842456618,1.2.0,11,UPLOADED (not submitted),AFTER_
 Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,in review (production completed),STANDARD,"AAB 11 from 9967d7d0 committed to production; supersedes 10 in review; wait for Google review",2026-12-10
 Twin Frames,iOS,none,1.0.0,none,APP_NOT_CREATED,n/a,"Owner: clear working title and store intent (merge-grid variants ship at most 2-3; Stomplands, Orbit Decay and Monsoon Arcology already submitted) before creating the App Store record",2026-12-11
 Twin Frames,Android,package com.streamentry.twinframes,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title and store intent; Play weekly new-app limit and owner declarations,2026-12-11
+Twin Target,iOS,none,0.1.0,none,APP_NOT_CREATED,n/a,"Owner: research slice (decision record forbids store submission); clear title, reach 60 verified hands and pass the 12-person proof-of-play before creating the App Store record",2026-12-12
+Twin Target,Android,none,0.1.0,none,APP_NOT_CREATED,n/a,"Owner: same gates as iOS; no export preset or package ID yet; Play weekly new-app limit and owner declarations",2026-12-12
