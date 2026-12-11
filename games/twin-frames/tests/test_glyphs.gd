@@ -6,6 +6,7 @@ const Main = preload("res://scripts/main.gd")
 const Palette = preload("res://scripts/palette.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Records = preload("res://scripts/records.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -39,6 +40,13 @@ func _run() -> void:
             "How to play", "No moves left", "FRAME A", "FRAME B", "Start new game", "Cancel",
             "100%", "125%", "150%"]:
         _add("ui text", text)
+    for text in [Main.MSG_NO_SUGGESTION, Main.MSG_SUGGEST_AGAIN, Main.MSG_SUGGEST_HINT, Main.MSG_FIRST_EVER % "Eclipse",
+            Main.MSG_LIGHT_LOG, Main.LABEL_RULES, Main.LABEL_SUGGEST, Main.LABEL_SOUND, Main.LABEL_VIBRATION,
+            Main.SPOKEN_RULES, Main.SPOKEN_SUGGEST, Main.SOUND_HINT, Main.VIBRATION_HINT]:
+        _add("moment and light log text", text)
+    var light_sample: Dictionary = Records.note_state(Records.empty(), {"a": [1, 8], "b": [], "score": 0})
+    _add("light log summary", Records.summary_line(light_sample))
+    _add("light log counts", Records.counts_line(light_sample))
     _add("score template", Main.SCORE_TEMPLATE % [1234, 5678])
     _add("moves template", Main.MOVES_TEMPLATE % [12, 3])
     _add("game over template", Main.OVER_TEMPLATE % [42, 42])

@@ -5,13 +5,19 @@ extends VBoxContainer
 
 const Palette = preload("res://scripts/palette.gd")
 const Rules = preload("res://scripts/rules.gd")
+const Events = preload("res://scripts/events.gd")
 
 const CELL_SIZE: Vector2 = Vector2(88, 48)
 const CELL_FONT: int = 16
 const PULSE_SECONDS: float = 0.16
+const BLOOM_SCALE: float = 1.18
+const BLOOM_SECONDS: float = 0.28
+const BLOOM_GLOW_SECONDS: float = 0.4
+const BLOOM_TINT: Color = Color(1.35, 1.25, 1.0)
 const FRAME_NAMES: Array = ["A", "B"]
 
 var frame_cells: Array = [[], []]
+var frame_titles: Array = [null, null]
 var tap_callback: Callable
 
 
@@ -27,6 +33,9 @@ func build(on_tap: Callable) -> void:
 ## the cell (it stays in the spoken name) so every cell keeps its 88 px width.
 func render(state: Dictionary, matches: Array, names_shown: bool = true) -> void:
     for frame in range(2):
+        var heading: String = Events.frame_title(state, frame)
+        frame_titles[frame].text = heading
+        frame_titles[frame].accessibility_name = heading.capitalize()
         var values: Array = state["a"] if frame == 0 else state["b"]
         for cell in range(Rules.CELLS):
             var linked: bool = matches.has(cell)
@@ -59,6 +68,7 @@ func _frame_panel(frame: int) -> PanelContainer:
     title.add_theme_color_override("font_color", edge)
     title.accessibility_name = "Frame %s" % FRAME_NAMES[frame]
     column.add_child(title)
+    frame_titles[frame] = title
     var grid := GridContainer.new()
     grid.columns = Rules.SIZE
     grid.add_theme_constant_override("h_separation", 4)
@@ -111,6 +121,29 @@ func _apply_tile(button: Button, fill: Color, edge: Color, width: int, ink: Colo
 func _pulse(button: Button) -> void:
     button.pivot_offset = CELL_SIZE * 0.5
     button.scale = Vector2(0.9, 0.9)
+    _replace_tween(button, "pop", "scale", Vector2.ONE, PULSE_SECONDS, Tween.TRANS_BACK, Tween.EASE_OUT)
+
+
+## Expose feedback on the cell that climbed: a short pop from BLOOM_SCALE to rest
+## and a warm flash that fades back to white. Both end exactly at rest.
+func bloom(frame: int, cell: int) -> void:
+    var button: Button = frame_cells[frame][cell]
+    button.pivot_offset = CELL_SIZE * 0.5
+    button.scale = Vector2(BLOOM_SCALE, BLOOM_SCALE)
+    _replace_tween(button, "pop", "scale", Vector2.ONE, BLOOM_SECONDS, Tween.TRANS_BACK, Tween.EASE_OUT)
+    button.self_modulate = BLOOM_TINT
+    _replace_tween(button, "glow", "self_modulate", Color.WHITE, BLOOM_GLOW_SECONDS, Tween.TRANS_SINE, Tween.EASE_OUT)
+
+
+## One running tween per cell and key: a new one kills the old, so a pulse and a
+## bloom on the same cell never fight over the same property.
+func _replace_tween(button: Button, key: String, property: String, target: Variant,
+        seconds: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+    var meta_key: String = "tween_" + key
+    if button.has_meta(meta_key):
+        var old: Variant = button.get_meta(meta_key)
+        if old is Tween and (old as Tween).is_valid():
+            (old as Tween).kill()
     var tween := button.create_tween()
-    tween.tween_property(button, "scale", Vector2.ONE, PULSE_SECONDS) \
-        .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_property(button, property, target, seconds).set_trans(trans).set_ease(ease_type)
+    button.set_meta(meta_key, tween)
