@@ -7,6 +7,11 @@ const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Gesture = preload("res://scripts/gesture.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Hint = preload("res://scripts/hint.gd")
+const Events = preload("res://scripts/events.gd")
+const Records = preload("res://scripts/records.gd")
+const Feedback = preload("res://scripts/feedback.gd")
+const LightStrip = preload("res://scripts/light_strip.gd")
 
 const TITLE: String = "Twin Frames"
 const DIRECTION_KEYS: Dictionary = {
@@ -36,6 +41,19 @@ const MSG_NEW_GAME: String = "New game. Both frames are empty except for four st
 const MSG_UNDO: String = "Undid the last action. Undo is unlimited."
 const MSG_UNDO_EMPTY: String = "Nothing to undo yet."
 const MSG_OVER: String = "No move is left. Undo or start a new game."
+const MSG_NO_SUGGESTION: String = "No move is left."
+const MSG_SUGGEST_AGAIN: String = " Press Suggest again to play it."
+const MSG_SUGGEST_HINT: String = "First press names a move. Press again to play it."
+const MSG_FIRST_EVER: String = " First %s ever."
+const MSG_LIGHT_LOG: String = "Light log"
+const LABEL_RULES: String = "Rules"
+const LABEL_SUGGEST: String = "Suggest"
+const LABEL_SOUND: String = "Sound"
+const LABEL_VIBRATION: String = "Vibration"
+const SPOKEN_RULES: String = "How to play and settings"
+const SPOKEN_SUGGEST: String = "Suggest a move"
+const SOUND_HINT: String = "Plays soft sounds for slides, exposes and blocked moves."
+const VIBRATION_HINT: String = "Gives a light vibration for slides, exposes and blocked moves."
 const SCORE_TEMPLATE: String = "Score %d    Best %d"
 const MOVES_TEMPLATE: String = "Moves %d    Ready pairs %d"
 const OVER_TEMPLATE: String = "Score %d. Best %d."
@@ -55,6 +73,9 @@ var text_scale: float = 1.0
 var notice: String = MSG_START
 var persist: bool = true
 var autoplay_started: bool = false
+var pending_hint: Dictionary = {}
+var records: Dictionary = {}
+var records_seen_before: bool = false
 var board: TwinFramesBoard
 var arrow_grid: GridContainer
 var action_grid: GridContainer
@@ -62,10 +83,17 @@ var scroll: ScrollContainer
 var score_label: Label
 var status_label: Label
 var undo_button: Button
+var suggest_button: Button
 var help_layer: Control
 var over_layer: Control
 var over_score_label: Label
+var over_light_label: Label
 var reduce_check: CheckButton
+var sound_check: CheckButton
+var vibration_check: CheckButton
+var light_summary_label: Label
+var light_counts_label: Label
+var light_strip: LightStrip
 var confirm: ConfirmationDialog
 var text_size_buttons: Array = []
 var gesture_kind: int = GESTURE_NONE
@@ -80,6 +108,10 @@ func _ready() -> void:
     best = maxi(int(saved["best"]), int(state["score"]))
     reduce_motion = bool(saved["reduce_motion"])
     text_scale = float(saved["text_scale"])
+    var light_log: Dictionary = Records.load_records()
+    records_seen_before = int(light_log["games_finished"]) > 0 or int(light_log["top_tier"]) > 0
+    records = Records.note_state(light_log, state)
+    Feedback.load_settings()
     _build_ui()
     _apply_text_scale()
     _sync_text_size_buttons()
@@ -106,15 +138,17 @@ func _input(event: InputEvent) -> void:
 func move(direction: String) -> void:
     if _blocked():
         return
-    _commit(Rules.apply_move(state, direction), MSG_MOVED)
+    pending_hint = {}
+    _commit(Rules.apply_move(state, direction), MSG_MOVED, "move")
 
 
 ## Public entry for an expose tap on a cell index 0..15.
 func expose_cell(cell: int) -> void:
     if _blocked():
         return
+    pending_hint = {}
     if Rules.can_expose(state, cell):
-        _commit(Rules.expose(state, cell), MSG_EXPOSED)
+        _commit(Rules.expose(state, cell), MSG_EXPOSED, "expose")
     else:
         _say(MSG_NO_PAIR)
 
@@ -126,6 +160,7 @@ func qa_reset(seed_value: int) -> void:
     help_layer.visible = false
     confirm.hide()
     state = Rules.new_game(seed_value)
+    pending_hint = {}
     notice = MSG_START
     _refresh()
 
@@ -236,29 +271,80 @@ func _on_cell_tapped(_frame: int, cell: int) -> void:
     expose_cell(cell)
 
 
-func _commit(next_state: Dictionary, message: String) -> void:
+func _commit(next_state: Dictionary, message: String, action: String) -> void:
     if not bool(next_state["changed"]):
         _say(MSG_NO_MOVE)
         return
     var before: Dictionary = state
+    var best_before: int = best
     state = next_state
     best = maxi(best, int(state["score"]))
     _save()
+    var next_log: Dictionary = Records.note_state(records, state)
+    var tiers: Array = Records.newly_reached(records, next_log)
+    if bool(state["over"]):
+        next_log = Records.note_finished(next_log, state)
+    records = next_log
+    if persist and not Records.save_records(records):
+        push_warning(TITLE + " could not save the light log.")
+    var line: String = Events.describe(before, state, action, best_before)
+    if line == "":
+        line = message
+    if not tiers.is_empty() and records_seen_before and not line.begins_with("First"):
+        line += MSG_FIRST_EVER % Palette.TIER_NAMES[int(tiers.back())]
     _refresh()
     if not reduce_motion:
         board.pulse_new_tiles(before, state)
-    _say(message)
+        if action == "expose":
+            _bloom_exposed(before)
+    Feedback.play("chime" if action == "expose" else "place", self)
+    _say(line)
+
+
+## The cell that climbed gets its bloom on the frame whose tier went up.
+func _bloom_exposed(before: Dictionary) -> void:
+    var cell: int = Events.exposed_cell(before, state)
+    if cell < 0:
+        return
+    var frame: int = 0 if int(state["a"][cell]) > int(before["a"][cell]) else 1
+    board.bloom(frame, cell)
 
 
 func _on_undo_pressed() -> void:
     var before_size: int = (state["history"] as Array).size()
     state = Rules.undo(state)
+    pending_hint = {}
     if (state["history"] as Array).size() == before_size:
         _say(MSG_UNDO_EMPTY)
         return
     _save()
     _refresh()
+    Feedback.play("tap", self)
     _say(MSG_UNDO)
+
+
+## First press names a move; a second press with the same suggestion plays it.
+func _on_suggest_pressed() -> void:
+    if _blocked():
+        return
+    var suggestion: Dictionary = Hint.suggest(state)
+    if suggestion.is_empty():
+        pending_hint = {}
+        _say(MSG_NO_SUGGESTION)
+        return
+    if not pending_hint.is_empty() and pending_hint == suggestion:
+        pending_hint = {}
+        if String(suggestion["kind"]) == "expose":
+            expose_cell(int(suggestion["cell"]))
+        else:
+            move(String(suggestion["direction"]))
+        return
+    pending_hint = suggestion
+    if String(suggestion["kind"]) == "expose":
+        var cell_button: Button = board.frame_cells[0][int(suggestion["cell"])]
+        cell_button.grab_focus()
+    Feedback.play("tap", self)
+    _say(String(suggestion["text"]) + MSG_SUGGEST_AGAIN)
 
 
 func _on_restart_pressed() -> void:
@@ -267,14 +353,24 @@ func _on_restart_pressed() -> void:
 
 func _start_new_game() -> void:
     state = Rules.new_game(randi())
+    pending_hint = {}
     _save()
     _refresh()
+    Feedback.play("page", self)
     _say(MSG_NEW_GAME)
 
 
 func _on_reduce_toggled(on: bool) -> void:
     reduce_motion = on
     _save()
+
+
+func _on_sound_toggled(on: bool) -> void:
+    Feedback.set_sound(on)
+
+
+func _on_vibration_toggled(on: bool) -> void:
+    Feedback.set_haptics(on)
 
 
 func _set_text_scale(value: float) -> void:
@@ -297,6 +393,8 @@ func _blocked() -> bool:
 
 func _say(message: String) -> void:
     notice = message
+    if message == MSG_NO_MOVE or message == MSG_NO_PAIR:
+        Feedback.play("error", self)
     _refresh()
 
 
@@ -318,6 +416,12 @@ func _refresh() -> void:
     var over: bool = bool(state["over"])
     over_layer.visible = over
     over_score_label.text = OVER_TEMPLATE % [int(state["score"]), best]
+    var summary: String = Records.summary_line(records)
+    over_light_label.text = summary
+    light_summary_label.text = summary
+    light_counts_label.text = Records.counts_line(records)
+    light_strip.set_reached(records["reached"])
+    light_strip.accessibility_name = summary
     var hint: String = MSG_OVER if over else notice
     status_label.text = "%s\n%s" % [hint, MOVES_TEMPLATE % [int(state["moves"]), matches.size()]]
 
@@ -486,11 +590,14 @@ func _arrow_row() -> GridContainer:
 
 
 func _action_row() -> GridContainer:
-    action_grid = _button_grid(3)
+    action_grid = _button_grid(4)
     undo_button = _button("Undo", _on_undo_pressed, Palette.BUTTON, "Undo last move")
     action_grid.add_child(undo_button)
     action_grid.add_child(_button("Restart", _on_restart_pressed, Palette.BUTTON, "Restart game"))
-    action_grid.add_child(_button("How to play", _toggle_help, Palette.BUTTON, "How to play and settings"))
+    action_grid.add_child(_button(LABEL_RULES, _toggle_help, Palette.BUTTON, SPOKEN_RULES))
+    suggest_button = _button(LABEL_SUGGEST, _on_suggest_pressed, Palette.BUTTON, SPOKEN_SUGGEST)
+    suggest_button.accessibility_description = MSG_SUGGEST_HINT
+    action_grid.add_child(suggest_button)
     return action_grid
 
 
@@ -502,12 +609,12 @@ func _button_grid(columns: int) -> GridContainer:
     return grid
 
 
-## Three or four buttons per row at 100% and 125%; two per row at 150% so the
+## Four buttons per row at 100% and 125%; two per row at 150% so the
 ## larger labels still fit the 414 px canvas.
 func _apply_row_columns() -> void:
     var wide: bool = text_scale <= 1.25
     arrow_grid.columns = 4 if wide else 2
-    action_grid.columns = 3 if wide else 2
+    action_grid.columns = 4 if wide else 2
 
 
 func _build_help_layer() -> void:
@@ -532,7 +639,37 @@ func _build_help_layer() -> void:
     reduce_check.add_theme_color_override("font_focus_color", Palette.INK)
     reduce_check.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_check)
+    sound_check = _setting_check(LABEL_SOUND, "FeedbackSoundToggle", Feedback.sound_on, SOUND_HINT)
+    sound_check.toggled.connect(_on_sound_toggled)
+    column.add_child(sound_check)
+    vibration_check = _setting_check(LABEL_VIBRATION, "FeedbackVibrationToggle", Feedback.haptics_on, VIBRATION_HINT)
+    vibration_check.toggled.connect(_on_vibration_toggled)
+    column.add_child(vibration_check)
+    column.add_child(_label(MSG_LIGHT_LOG, 18, Palette.INK))
+    light_summary_label = _label("", 16, Palette.INK)
+    column.add_child(light_summary_label)
+    light_strip = LightStrip.new()
+    light_strip.name = "LightStrip"
+    column.add_child(light_strip)
+    light_counts_label = _label("", 16, Palette.INK)
+    column.add_child(light_counts_label)
     column.add_child(_button("Close", _toggle_help, Palette.BUTTON, "Close how to play"))
+
+
+## A switch styled like "Reduce motion": 48 px tall, same ink and type size.
+func _setting_check(title: String, node_name: String, on: bool, description: String) -> CheckButton:
+    var check := CheckButton.new()
+    check.name = node_name
+    check.text = title
+    check.accessibility_name = title
+    check.accessibility_description = description
+    check.custom_minimum_size = Vector2(0, 48)
+    check.set_meta("base_font", 17)
+    check.add_theme_font_size_override("font_size", _font(17))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+        check.add_theme_color_override(mode, Palette.INK)
+    check.set_pressed_no_signal(on)
+    return check
 
 
 func _text_size_block() -> VBoxContainer:
@@ -561,6 +698,8 @@ func _build_over_layer() -> void:
     column.add_child(_label("No moves left", 24, Palette.INK))
     over_score_label = _label("", 18, Palette.INK)
     column.add_child(over_score_label)
+    over_light_label = _label("", 16, Palette.INK)
+    column.add_child(over_light_label)
     column.add_child(_label(OVER_HELP, 16, Palette.INK))
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 8)

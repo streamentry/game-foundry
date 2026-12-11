@@ -101,3 +101,5 @@ Stillness Detective,iOS,Apple ID 6842236316,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APP
 Stillness Detective,Android,Play app 4973407342372229776,1.0.2,9,IN_REVIEW,managed publishing off (publishes on approval),Wait for Google review (first release; 178 countries),2026-12-10
 Tangram Atelier,iOS,Apple ID 6842456618,1.2.0,11,UPLOADED (not submitted),AFTER_APPROVAL,"Build 11 from 9967d7d0 uploaded; submit as 1.2.0 after 1.1.0 (10) leaves WAITING_FOR_REVIEW",2026-12-10
 Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,in review (production completed),STANDARD,"AAB 11 from 9967d7d0 committed to production; supersedes 10 in review; wait for Google review",2026-12-10
+Twin Frames,iOS,none,1.0.0,none,APP_NOT_CREATED,n/a,"Owner: clear working title and store intent (merge-grid variants ship at most 2-3; Stomplands, Orbit Decay and Monsoon Arcology already submitted) before creating the App Store record",2026-12-11
+Twin Frames,Android,package com.streamentry.twinframes,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title and store intent; Play weekly new-app limit and owner declarations,2026-12-11

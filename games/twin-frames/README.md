@@ -13,7 +13,7 @@ Controls: swipe on the frames (40 px minimum; a swipe that starts outside the fr
 ```bash
 G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot
 $G --headless --path games/twin-frames --editor --import --quit
-for t in test_rules test_progress test_scene test_safe_area test_glyphs test_touch test_access test_qa_hooks test_sim test_greedy_sim; do
+for t in test_rules test_progress test_scene test_safe_area test_glyphs test_touch test_access test_qa_hooks test_sim test_greedy_sim test_hint test_events test_records test_undo_stress test_wiring; do
   $G --headless --path games/twin-frames --script res://tests/$t.gd || echo "FAILED $t"
 done
 ```
@@ -32,6 +32,11 @@ What each file covers:
 | `test_qa_hooks.gd` | Autoplay is inert without `QA_AUTOPLAY`; `qa_reset` is deterministic and never writes the save; text scale floor and scaling |
 | `test_sim.gd` | 200 seeded games with a random expose-first policy; invariants on every step |
 | `test_greedy_sim.gd` | The same seeds under a one-ply optimistic greedy policy and the random policy |
+| `test_hint.gd` | Suggest: hand-built cases, purity, determinism, 200-seed suggestion policy (median 60 moves) |
+| `test_events.gd` | Moment line, frame titles and leader wording; calm, short copy over 50 seeded games |
+| `test_records.gd` | Light log validation, never lowers, counts a finished board once, atomic save |
+| `test_undo_stress.gd` | 1,000 seeded slides, exposes and undos; every undo restores the exact saved state |
+| `test_wiring.gd` | Scene: two-press Suggest, frame titles, moment line, Sound/Vibration switches, light strip, bloom ends at rest |
 
 Test output headers: `Rules`, `Progress`, `Scene`, `safe area`, `Glyphs`, `Touch`, `Access`, `QA hooks`, `Sim`, `GreedySim`. Each prints its check and failure counts and exits 1 on any failure.
 

@@ -79,7 +79,7 @@ WCAG ratios, computed from the hex values above.
 
 ## Spacing
 
-4 px grid where it matters, tuned to fit 375 x 812 and 414 x 896 at 100% text without scrolling (checked by `tools/qa_capture.gd`). Screen margins 16 px sides, 10 px top, 14 px bottom. Column gap 6 px; frame gap 6 px; grid gap 4 px; frame title gap 4 px; frame padding 2 px plus a 2 px border. Cell size 88 x 48 px (the 48 px minimum). Buttons are 48 px tall; button rows are grids: four arrows in one row and three action buttons in one row at 100% and 125%, two per row at 150%.
+4 px grid where it matters, tuned to fit 375 x 812 and 414 x 896 at 100% text without scrolling (checked by `tools/qa_capture.gd`). Screen margins 16 px sides, 10 px top, 14 px bottom. Column gap 6 px; frame gap 6 px; grid gap 4 px; frame title gap 4 px; frame padding 2 px plus a 2 px border. Cell size 88 x 48 px (the 48 px minimum). Buttons are 48 px tall; button rows are grids: four arrows in one row and four action buttons (Undo, Restart, Rules, Suggest) in one row at 100% and 125%, two per row at 150%. "Rules" keeps the spoken name "How to play and settings".
 
 ## Touch
 
@@ -99,11 +99,20 @@ Every character the game shows exists in Godot's built-in fallback font (checked
 
 ## Motion
 
-One motion only: a new or changed tile pops from 90% to 100% scale over 160 ms (back-out easing). Nothing else animates; the board snaps. Reduce motion turns the pop off. No motion depends on color.
+| Event | Motion | Duration and easing | Reduce motion |
+| --- | --- | --- | --- |
+| New or changed tile | scale 90% to 100% | 160 ms, back-out | off (snaps) |
+| Expose (the cell that climbed) | scale 118% to 100% plus a warm flash (self_modulate 1.35/1.25/1.0 to white) | 280 ms back-out; 400 ms sine-out | off (snaps) |
+
+Slides snap. A new tween on the same cell and property replaces the old one, and every tween ends exactly at scale 1 and white (`tests/test_wiring.gd`, `tests/test_access.gd`). No motion carries meaning on its own: the status line states every event.
 
 ## Sound and haptics
 
-None. The prototype is silent and sends no haptic feedback.
+Quiet "glass" set from Kenney's CC0 packs, built by `tools/store_catalog/sfx.py` (filtered to the mid range, credits in `assets/sfx/CREDITS.txt`). Played through the vendored `scripts/feedback.gd`: place on a changing slide, chime on an expose, page on a new game, tap on Undo and on the first Suggest press, and a gentle error on a blocked slide or a non-matching tap. Matching short haptics. Sound and Vibration switches sit under Reduce motion and are saved in `user://feedback.json`. Headless runs never play audio.
+
+## Event list (E2, proposed; nothing is sent anywhere)
+
+The game is offline and records no analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`.
 
 ## Puzzle feedback
 
@@ -111,7 +120,11 @@ None. The prototype is silent and sends no haptic feedback.
 - A tap on a non-matching square changes the status line to say so.
 - A swipe that moves nothing reports that in the status line and spawns nothing.
 - An expose shows the new tile and the status line message; the tile is named in the accessibility label.
-- Game over opens a card that states the score and offers Undo or a new game.
+- Game over opens a card that states the score and the light log, and offers Undo or a new game.
+- **Who is stronger:** each frame title shows its tier total, and the frame that would climb on the next expose says "stronger" (ties go to A). The rule that decides every expose is visible instead of mental arithmetic.
+- **Moment line:** after an action, the status line names what happened, in this order: first tier of this game ("First Halo this game."), new best score, a change of stronger frame, the expose itself, else the slide message (`scripts/events.gd`).
+- **Suggest:** the first press names one move and why ("Swipe Left: it lines up 1 pair.", or a row and column to tap) and changes nothing; a second press plays it through the normal path, so Undo and saving work. Free, unlimited, no penalty copy. The one-ply score (`scripts/hint.gd`) weighs points, open squares, ready pairs, the brightest tile and avoiding game over, and never sees the random spawn. Over the 200 seeds in `test_hint.gd` it reaches a median of 60 moves (random play: 29). The best tier is still Flare (3) at the median.
+- **Light log:** a lifetime record in its own file (`user://twin-frames_records.json`; the v1 game save is unchanged): tiers reached, drawn as eight squares (filled and numbered when reached, outlined when not), games finished and best score, under Rules and on the game-over card. "First Prism ever." is added the first time a tier is reached, only once a log exists. No streaks or dates.
 
 ## Icon brief
 
