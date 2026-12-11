@@ -129,10 +129,21 @@ func _check_scene() -> void:
     _expect(app.status_label.text.contains("Row 1"), "status line names Row 1")
     var ring: StyleBoxFlat = app.cell_buttons[0].get_theme_stylebox("normal") as StyleBoxFlat
     _expect(ring != null and ring.border_width_left == 3, "conflicting square draws a 3 px ring")
+    var free_col: int = -1
+    for c in range(4):
+        if app.puzzle["givens"][0][c] == -1 and app.conflict_cells.has(c):
+            free_col = c
+            break
+    if free_col != -1:
+        var focus_ring: StyleBoxFlat = app.cell_buttons[free_col].get_theme_stylebox("focus") as StyleBoxFlat
+        _expect(focus_ring != null and focus_ring.expand_margin_left == 3.0, "focus ring sits outside a conflicting square")
 
     app.board = app.puzzle["givens"].duplicate(true)
     app._refresh()
     _expect(app.conflict_cells.is_empty(), "restored board clears conflict cells")
+    if free_col != -1:
+        var calm_ring: StyleBoxFlat = app.cell_buttons[free_col].get_theme_stylebox("focus") as StyleBoxFlat
+        _expect(calm_ring != null and calm_ring.expand_margin_left == 0.0, "focus ring returns inside once the conflict clears")
     var plain: StyleBoxFlat = app.cell_buttons[0].get_theme_stylebox("normal") as StyleBoxFlat
     _expect(plain != null and plain.border_width_left == 1, "restored square returns to normal border")
 
