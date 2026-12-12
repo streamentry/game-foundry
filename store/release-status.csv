@@ -63,8 +63,8 @@ Takuzu Lab,iOS,Apple ID 6840301583,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0
 Takuzu Lab,Android,package com.streamentry.takuzulab,1.0.2,10,IN_REVIEW,PUBLISH_ON_APPROVAL,Wait for Google review (first production release sent 2026-12-11),2026-12-11
 Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.1.0 (9) uploaded 2026-12-11; submit after 1.0.0 review clears,2026-12-11
 Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.1.0,9,DRAFT,n/a,Play app 4976410501258249336 created 2026-12-11; complete app-content declarations then send for review in Play Console,2026-12-11
-Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
-Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
+Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-12; submit as next version after 1.0.0 approval,2026-12-12
+Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.2,9,DRAFT,n/a,"App created 2026-12-12 (4975200507975461144); owner: content rating (IARC terms), then Send for review",2026-12-12
 Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Word Ladder Lane,Android,package com.streamentry.wordladderlane,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
