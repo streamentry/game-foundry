@@ -299,5 +299,22 @@
   "text": {
    "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
+ },
+ "word-search-shores": {
+  "name": "Word Search Shores",
+  "tagline": "Three words on every shore",
+  "icon": "icon-v2.png",
+  "bg": "#17525F",
+  "bg2": "#0F3F4C",
+  "ink": "#FBF6EA",
+  "muted": "#B7DCE4",
+  "accent": "#F2C97D",
+  "display": {
+   "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
  }
 }

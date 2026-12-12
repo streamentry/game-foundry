@@ -1,8 +1,10 @@
 {
- "lang": "pl",
- "status": "machine translation — native review pending",
- "subtitle": "Znajdź ukryte słowa",
- "keywords": "wykreślanka,szukanie,litery,ukryte,słownictwo,pisownia,język,siatka,łamigłówka",
- "short_description": "Znajdź trzy słowa docelowe w siatce liter 6×6.",
- "description": "Te angielskie łamigłówki słowne ukrywają trzy słowa docelowe w siatce liter 6×6. Każde słowo biegnie po prostej linii, poziomo, pionowo lub po przekątnej, i pojawia się dokładnie raz.\n\nDotknij pierwszą i ostatnią literę słowa, w dowolnym kierunku. Znalezione słowa pozostają podświetlone.\n\n180 oryginalnych plansz; każda kolejna odblokowuje się po rozwiązaniu poprzedniej. Cofnij i Zacznij od nowa są zawsze dostępne, nie ma zegara, a Twój postęp zapisuje się na tym urządzeniu. Działa offline. Bez reklam, bez konta, bez zbierania danych."
+  "lang": "pl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Spokojne szukanie słów",
+  "keywords": "szukanie słów,ukryte słowa,wykreślanka,offline,bez reklam,codziennie,relaks,litery,angielski",
+  "short_description": "Znajdź trzy słowa w siatce 6×6 dużych liter. Bez zegara i reklam.",
+  "description": "Znajdź trzy słowa ukryte w siatce 6×6 dużych liter. Każde słowo biegnie po prostej linii: poziomo, pionowo lub po skosie, w obu kierunkach, i pojawia się dokładnie raz.\n\nDotknij pierwszej litery słowa, a potem ostatniej. Słowo zostaje zamknięte w piaskowożółtej wstędze i przekreślone na liście. Na pierwszej planszy krótki przewodnik pokazuje pierwszy ruch, wykonując go razem z tobą.\n\nUtknąłeś? Pierwsza podpowiedź wskazuje linię, na którą warto spojrzeć; kolejne naciśnięcie oznacza jedno słowo, a Cofnij je cofa. Przycisk \"?\" otwiera zasady, legendę każdego znaku na planszy i prosty opis \"Dlaczego?\" ostatniej podpowiedzi. Ukończona plansza dostaje pieczątkę \"Brzeg posprzątany\".\n\n180 oryginalnych plansz w nazwanych rozdziałach; każda odblokowuje następną po rozwiązaniu, a do tego jedna wspólna plansza każdego dnia. Pod planszą są przełączniki: większy tekst, wysoki kontrast, ograniczenie ruchu, dźwięk i wibracje.\n\nCofnij i Zacznij od nowa są zawsze dostępne, nie ma zegara, a postęp zapisuje się na tym urządzeniu. Gra działa offline. Bez reklam, konta i zbierania danych. Zagadki używają angielskich słów.",
+  "promotional_text": "Trzy słowa na każdym brzegu. 180 oryginalnych plansz z dużymi literami, plansza dnia i podpowiedzi, które najpierw wskazują. Bez zegara i reklam, działa offline.",
+  "release_notes": "Nowy przycisk \"?\" otwiera zasady, legendę każdego znaku na planszy i jasne wyjaśnienie ostatniej podpowiedzi. Ekran planszy jest spokojniejszy, z mniejszą liczbą słów wokół liter. Krótki przewodnik na pierwszej planszy pokazuje pierwszy ruch, a każda ukończona plansza dostaje pieczątkę \"Brzeg posprzątany\". Nowa ikona aplikacji."
 }

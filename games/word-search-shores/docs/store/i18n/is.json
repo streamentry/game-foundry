@@ -1,8 +1,10 @@
 {
- "lang": "is",
- "status": "machine translation — native review pending",
- "subtitle": "Finndu földu orðin",
- "keywords": "orðaleit,finna,stafir,falið,orðaforði,stafsetning,tungumál,rist,þraut",
- "short_description": "Finndu þrjú markorð í 6×6 stafaristi.",
- "description": "Þessar enskar orðaþrautir fela þrjú markorð í 6×6 stafaristi. Hvert orð liggur í beinni línu, lárétt, lóðrétt eða á ská, og kemur fyrir nákvæmlega einu sinni.\n\nBankaðu á fyrsta og síðasta staf orðs, í hvorri átt sem er. Fundin orð haldast auðkennd.\n\n180 upprunalegar þrautir; hver ný opnast þegar sú fyrri er leyst. Afturkalla og Byrja upp á nýtt eru alltaf til staðar, það er enginn tímamælir og framvinda þín vistast á þessu tæki. Virkar án nettengingar. Engar auglýsingar, enginn aðgangur, engin gagnasöfnun."
+  "lang": "is",
+  "status": "machine translation — native review pending",
+  "subtitle": "Róleg orðaleit, stórir stafir",
+  "keywords": "orðaleit,finna orð,falin orð,án nettengingar,engar auglýsingar,daglega,slakandi,stafir",
+  "short_description": "Finndu þrjú orð í 6×6 reit. Enginn tímamælir, engar auglýsingar.",
+  "description": "Finndu þrjú falin orð í 6×6 reit með stórum stöfum. Hvert orð liggur í beinni línu, lárétt, lóðrétt eða á ská, í hvora áttina sem er, og birtist nákvæmlega einu sinni.\n\nPikkaðu á fyrsta staf orðs og síðan þann síðasta. Orðið er innsiglað í sandgullna rönd og strikað yfir í listanum. Á fyrsta spjaldinu sýnir stutt leiðsögn fyrsta leikinn með því að gera hann með þér.\n\nFastur? Fyrsta vísbendingin bendir á línuna sem þú ættir að skoða; önnur ýting merkir eitt orð og Afturkalla tekur það til baka. Hnappurinn «?» opnar reglurnar, lykil að öllum merkjum á spjaldinu og einfalt «Af hverju?» fyrir síðustu vísbendingu. Lokið spjald fær stimpilinn «Strönd hreinsuð».\n\n180 upprunaleg spjöld í nefndum köflum; hvert opnar það næsta þegar það er leyst, auk eins sameiginlegs spjalds á hverjum degi. Stærri texti, mikil birtuskil, minni hreyfing og rofar fyrir hljóð og titring eru undir spjaldinu.\n\nAfturkalla og Byrja upp á nýtt eru alltaf til staðar, það er enginn tímamælir og framvinda vistast í þessu tæki. Spilast án nettengingar. Engar auglýsingar, enginn aðgangur, engin gagnasöfnun. Þrautirnar nota ensk orð.",
+  "promotional_text": "Þrjú orð á hverri strönd. 180 upprunaleg spjöld með stórum, skýrum stöfum, dagleg spjald og vísbendingar. Enginn tímamælir, engar auglýsingar, án nettengingar.",
+  "release_notes": "Nýr hnappur «?» opnar reglurnar, lykil að merkjum á spjaldinu og skýra útskýringu á síðustu vísbendingu. Spjaldskjárinn er rólegri, með færri orðum í kringum stafina. Stutt leiðsögn á fyrsta spjaldinu sýnir fyrsta leikinn og hvert lokið spjald fær stimpilinn «Strönd hreinsuð». Nýtt forritstákn."
 }

@@ -1,8 +1,10 @@
 {
- "lang": "et",
- "status": "machine translation — native review pending",
- "subtitle": "Leia peidetud sõnad",
- "keywords": "peidetud,tähed,sõnavara,õigekiri,keel,mõistatus,ruudustik",
- "short_description": "Leia 6×6 tähestikuruudustikust kolm sihtsõna.",
- "description": "Leia 6×6 tähestikuruudustikust peidetud kolm sihtsõna. Iga sõna kulgeb sirgjooneliselt horisontaalselt, vertikaalselt või diagonaalselt ja esineb täpselt üks kord.\n\nPuuduta sõna esimest ja viimast tähte, kumbas tahes suunas. Leitud sõnad jäävad esile tõstetuks.\n\n180 algupärast mängulauda, millest igaüks avab järgmise, kui see on lahendatud. Võta tagasi ja Alusta uuesti on alati saadaval, taimerit ei ole ning edenemine salvestub sellesse seadmesse. Mängib võrguühenduseta. Reklaame, kontot ega andmekogumist ei ole."
+  "lang": "et",
+  "status": "machine translation — native review pending",
+  "subtitle": "Rahulik sõnaotsing, suur kiri",
+  "keywords": "sõnaotsing,peida sõnad,peidetud sõnad,võrguühenduseta,ilma reklaamideta,igapäevane",
+  "short_description": "Leia kolm sõna 6×6 suurte tähtede ruudustikust. Ilma taimerita ja reklaamideta.",
+  "description": "Leia kolm sõna, mis on peidetud 6×6 suurte tähtede ruudustikku. Iga sõna kulgeb sirgjooneliselt, horisontaalselt, vertikaalselt või diagonaalselt, mõlemas suunas, ja esineb täpselt üks kord.\n\nPuuduta sõna esimest tähte ja seejärel viimast. Sõna kinnitatakse liivakullast ribaga ja nimekirjas tõmmatakse läbi. Esimesel laual näitab lühike juhend esimest käiku, tehes seda koos sinuga.\n\nKinni jäänud? Esimene vihje näitab joont, mida vaadata; teine vajutus märgistab ühe sõna ja Võta tagasi viib selle tagasi. Nupp «?» avab reeglid, võtme iga tähise kohta laual ja lihtsa «Miks?» viimase vihje kohta. Lõpetatud laud saab templi «Kallas puhastatud».\n\n180 originaallauda nimetatud peatükkides, igaüks avab järgmise, kui see on lahendatud, lisaks üks jagatud laud iga päev. Suurem tekst, kõrge kontrast, vähendatud liikumine ning heli- ja vibratsioonilülitid on laua all.\n\nVõta tagasi ja Alusta uuesti on alati saadaval, taimerit pole ning sinu edenemine salvestatakse sellesse seadmesse. Mängib võrguühenduseta. Ilma reklaamideta, konto ja andmete kogumiseta. Mõistatused kasutavad inglise keele sõnu.",
+  "promotional_text": "Kolm sõna igal kaldal. 180 originaalset lauda suurte tähtedega, igapäevane laud ja vihjed, mis näitavad enne kui ütlevad. Ilma taimerita ja reklaamideta.",
+  "release_notes": "Uus nupp «?» avab reeglid, võtme iga tähise kohta laual ja lihtsa selgituse sinu viimase vihje kohta. Lauaekraan on rahulikum, tähtede ümber on vähem sõnu. Esimesel laual näitab lühike juhend esimest käiku ja iga lõpetatud laud saab templi «Kallas puhastatud». Uus rakenduse ikoon."
 }

@@ -322,5 +322,27 @@
    "settings",
    "Larger text. No timer. No ads."
   ]
+ ],
+ "word-search-shores": [
+  [
+   "mid",
+   "Tap the first letter, then the last"
+  ],
+  [
+   "hint",
+   "Hints point before they tell"
+  ],
+  [
+   "help",
+   "Rules and a key, one tap away"
+  ],
+  [
+   "solved",
+   "Every shore ends in a sand seal"
+  ],
+  [
+   "daily",
+   "A fresh board every day"
+  ]
  ]
 }

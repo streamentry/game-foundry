@@ -1,8 +1,10 @@
 {
- "lang": "es-ES",
- "status": "machine translation — native review pending",
- "subtitle": "Encuentra las palabras ocultas",
- "keywords": "sopa de letras,buscar palabras,letras,ocultas,vocabulario,ortografía,idioma,cuadrícula,puzle",
- "short_description": "Encuentra tres palabras en inglés en una cuadrícula de letras de 6×6.",
- "description": "Encuentra tres palabras en inglés ocultas en una cuadrícula de letras de 6×6. Cada palabra va en línea recta, en horizontal, vertical o diagonal, y aparece exactamente una vez.\n\nToca la primera y la última letra de una palabra, en cualquier sentido. Las palabras encontradas quedan resaltadas.\n\n180 tableros originales, cada uno se desbloquea al resolver el anterior. Deshacer y Reiniciar siempre están disponibles, no hay temporizador y tu progreso se guarda en este dispositivo. Funciona sin conexión. Sin anuncios, sin cuenta, sin recopilación de datos."
+  "lang": "es-ES",
+  "status": "machine translation — native review pending",
+  "subtitle": "Sopa tranquila, letras grandes",
+  "keywords": "sopa de letras,buscar palabras,palabras ocultas,sin conexión,sin anuncios,diario,relajante,letras",
+  "short_description": "Encuentra tres palabras en una cuadrícula 6×6. Sin tiempo, sin anuncios.",
+  "description": "Encuentra tres palabras ocultas en una cuadrícula de 6×6 con letras grandes. Cada palabra va en línea recta, en horizontal, en vertical o en diagonal, en cualquier sentido, y aparece exactamente una vez.\n\nToca la primera letra de una palabra y luego la última. La palabra queda sellada en una banda dorada como la arena y tachada en la lista. En el primer tablero, una guía breve muestra el primer movimiento haciéndolo contigo.\n\n¿Atascado? La primera pista señala la línea en la que conviene buscar; una segunda pulsación marca una palabra, y Deshacer la quita. El botón «?» abre las reglas, una clave de cada marca del tablero y un «¿Por qué?» sencillo para tu última pista. Un tablero terminado se sella con «Orilla despejada».\n\n180 tableros originales en capítulos con nombre; cada uno desbloquea el siguiente al resolverlo, además de un tablero compartido cada día. Texto más grande, alto contraste, movimiento reducido, y los interruptores de sonido y vibración están debajo del tablero.\n\nDeshacer y Reiniciar están siempre disponibles, no hay temporizador y tu progreso se guarda en este dispositivo. Se juega sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos. Los puzles usan palabras en inglés.",
+  "promotional_text": "Tres palabras en cada orilla. 180 tableros originales de letras grandes, uno diario y pistas que orientan antes de explicar. Sin tiempo ni anuncios.",
+  "release_notes": "Un nuevo botón «?» abre las reglas, una clave de cada marca del tablero y una explicación sencilla de tu última pista. La pantalla del tablero es más tranquila, con menos palabras alrededor de las letras. Una guía breve en el primer tablero muestra el primer movimiento, y cada tablero terminado se sella con «Orilla despejada». Nuevo icono de la aplicación."
 }

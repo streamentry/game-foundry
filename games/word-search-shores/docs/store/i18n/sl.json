@@ -1,8 +1,10 @@
 {
- "lang": "sl",
- "status": "machine translation — native review pending",
- "subtitle": "Poišči skrite besede",
- "keywords": "skrite,besedišče,črkovanje,jezik,mreža,uganka,angleščina,črke",
- "short_description": "Poišči tri ciljne angleške besede v mreži 6×6 črk.",
- "description": "Poišči tri ciljne angleške besede, skrite v mreži 6×6 črk. Vsaka beseda poteka v ravni črti, vodoravno, navpično ali diagonalno, in se pojavi natanko enkrat.\n\nTapni prvo in zadnjo črko besede, v katerikoli smeri. Najdene besede ostanejo označene.\n\n180 izvirnih plošč, vsaka odklene naslednjo, ko jo rešiš. Razveljavi in Ponastavi sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Deluje brez povezave. Brez oglasov, brez računa in brez zbiranja podatkov."
+  "lang": "sl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Mirno iskanje besed",
+  "keywords": "iskanje besed,skrite besede,brez oglasov,brez povezave,dnevno,sproščujoče,črke,angleščina",
+  "short_description": "Poiščite tri besede v mreži 6×6 velikih črk. Brez časovnika in oglasov.",
+  "description": "Poiščite tri besede, skrite v mreži 6×6 velikih črk. Vsaka beseda poteka v ravni črti – vodoravno, navpično ali po diagonali – v katero koli smer in se pojavi natanko enkrat.\n\nDotaknite se prve črke besede, nato zadnje. Beseda je zaprta v peščeno zlat trak in v seznamu prečrtana. Na prvi plošči kratek vodnik prikaže prvo potezo tako, da jo naredi skupaj z vami.\n\nObtičali? Prvi namig pokaže vrstico, v katero naj pogledate; drugi pritisk označi eno besedo, Razveljavi pa jo vzame nazaj. Gumb \"?\" odpre pravila, ključ za vsako oznako na plošči in preprosto razlago \"Zakaj?\" za vaš zadnji namig. Dokončana plošča dobi žig \"Obala očiščena\".\n\n180 izvirnih plošč v poimenovanih poglavjih; vsaka odklene naslednjo, ko je rešena, poleg tega ena skupna plošča vsak dan. Pod ploščo so stikala za večje besedilo, visok kontrast, zmanjšano gibanje ter zvok in vibriranje.\n\nRazveljavi in Začni znova sta vedno na voljo, časovnika ni, napredek pa se shrani v tej napravi. Igra deluje brez povezave. Brez oglasov, računa in zbiranja podatkov. Uganke uporabljajo angleške besede.",
+  "promotional_text": "Tri besede na vsaki obali. 180 izvirnih plošč z velikimi črkami, dnevna plošča in namigi, ki najprej pokažejo. Brez časovnika in oglasov, deluje brez povezave.",
+  "release_notes": "Nov gumb \"?\" odpre pravila, ključ za vsako oznako na plošči in jasno razlago zadnjega namiga. Zaslon plošče je mirnejši, z manj besedami okoli črk. Kratek vodnik na prvi plošči prikaže prvo potezo, vsaka dokončana plošča pa dobi žig \"Obala očiščena\". Nova ikona aplikacije."
 }

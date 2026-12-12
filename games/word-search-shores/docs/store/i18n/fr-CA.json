@@ -1,8 +1,10 @@
 {
- "lang": "fr-CA",
- "status": "machine translation — native review pending",
- "subtitle": "Trouvez les mots cachés",
- "keywords": "mots mêlés,trouver des mots,lettres,caché,vocabulaire,orthographe,langue,grille,casse-tête",
- "short_description": "Trouvez trois mots cibles dans une grille de lettres de 6×6.",
- "description": "Trouvez trois mots cibles cachés dans une grille de lettres de 6×6. Chaque mot suit une ligne droite, à l'horizontale, à la verticale ou en diagonale, et n'apparaît qu'une seule fois. Ce sont des mots mêlés en anglais.\n\nTouchez la première et la dernière lettre d'un mot, dans un sens ou dans l'autre. Les mots trouvés restent en surbrillance.\n\n180 grilles originales, chacune se déverrouillant une fois la précédente résolue. Les boutons Annuler et Recommencer sont toujours accessibles, il n'y a aucun minuteur, et votre progression est enregistrée sur cet appareil. Fonctionne hors ligne. Sans publicité, sans compte, sans collecte de données."
+  "lang": "fr-CA",
+  "status": "machine translation — native review pending",
+  "subtitle": "Mots cachés, grosses lettres",
+  "keywords": "mots mêlés,mots cachés,trouver des mots,hors ligne,sans pub,quotidien,détente,lettres,anglais",
+  "short_description": "Trouvez trois mots dans une grille 6×6. Sans minuterie ni pub.",
+  "description": "Trouvez trois mots cachés dans une grille de 6×6 grosses lettres. Chaque mot suit une ligne droite — horizontale, verticale ou diagonale, dans un sens ou dans l'autre — et n'apparaît qu'une seule fois.\n\nTouchez la première lettre d'un mot, puis la dernière. Le mot est entouré d'une bande dorée sable et barré dans la liste. Sur la première grille, un court guide montre le premier coup en le jouant avec vous.\n\nBloqué? La première indication montre la ligne où chercher; un deuxième appui marque un mot, et Annuler le retire. Le bouton « ? » ouvre les règles, une légende de chaque marque sur la grille et un « Pourquoi? » simple pour votre dernière indication. Une grille terminée reçoit le tampon « Rivage nettoyé ».\n\n180 grilles originales regroupées en chapitres nommés; chacune débloque la suivante une fois résolue, plus une grille partagée chaque jour. Texte plus grand, contraste élevé, mouvement réduit; les commutateurs de son et de vibration sont sous la grille.\n\nAnnuler et Recommencer sont toujours disponibles, il n'y a pas de minuterie, et votre progression est enregistrée sur cet appareil. Fonctionne hors ligne. Sans publicité, sans compte et sans collecte de données. Les casse-têtes utilisent des mots anglais.",
+  "promotional_text": "Trois mots sur chaque rivage. 180 grilles originales aux grosses lettres, une grille quotidienne et des indices qui montrent avant de dire. Hors ligne, sans minuterie.",
+  "release_notes": "Un nouveau bouton « ? » ouvre les règles, une légende de chaque marque sur la grille et une explication simple de votre dernier indice. L'écran de jeu est plus calme, avec moins de mots autour des lettres. Un court guide sur la première grille montre le premier coup, et chaque grille terminée reçoit le tampon « Rivage nettoyé ». Nouvelle icône d'application."
 }

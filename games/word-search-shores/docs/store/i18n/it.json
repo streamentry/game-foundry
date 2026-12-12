@@ -1,8 +1,10 @@
 {
- "lang": "it",
- "status": "machine translation — native review pending",
- "subtitle": "Trova le parole nascoste",
- "keywords": "cerca parole,trovare parole,lettere,nascoste,vocabolario,ortografia,lingua,griglia,rompicapo",
- "short_description": "Trova tre parole obiettivo in una griglia di lettere 6×6.",
- "description": "Trova tre parole obiettivo nascoste in una griglia di lettere 6×6. Ogni parola corre in linea retta, in orizzontale, in verticale o in diagonale, e compare esattamente una volta. Sono rompicapi di parole inglesi.\n\nTocca la prima e l'ultima lettera di una parola, in entrambe le direzioni. Le parole trovate restano evidenziate.\n\n180 tavole originali, ciascuna si sblocca risolvendo la precedente. Annulla e Ricomincia sono sempre disponibili, non c'è alcun timer e i progressi vengono salvati su questo dispositivo. Funziona offline. Niente pubblicità, niente account, nessuna raccolta di dati."
+  "lang": "it",
+  "status": "machine translation — native review pending",
+  "subtitle": "Ricerca calma, lettere grandi",
+  "keywords": "cerca parole,parole nascoste,trova parole,offline,senza pubblicità,giornaliero,rilassante,lettere",
+  "short_description": "Tre parole in una griglia 6×6 di lettere grandi. Niente timer, niente ads.",
+  "description": "Trova tre parole nascoste in una griglia 6×6 di lettere grandi. Ogni parola segue una linea retta, orizzontale, verticale o diagonale, in entrambi i versi, e compare esattamente una volta.\n\nTocca la prima lettera di una parola, poi l'ultima. La parola viene sigillata con una fascia color sabbia dorata e barrata nell'elenco. Nella prima tabella, una breve guida mostra la prima mossa facendola insieme a te.\n\nSei bloccato? Il primo Suggerimento indica la linea da esaminare; un secondo tocco segna una parola, e Annulla la riporta indietro. Il pulsante «?» apre le regole, una legenda di ogni segno sulla tabella e un semplice «Perché?» per il tuo ultimo suggerimento. Una tabella completata riceve il timbro «Riva ripulita».\n\n180 tabelle originali in capitoli con nome, ognuna sblocca la successiva una volta risolta, più una tabella condivisa ogni giorno. Testo più grande, alto contrasto, movimento ridotto, e interruttori di suono e vibrazione sotto la tabella.\n\nAnnulla e Ricomincia sono sempre disponibili, non c'è timer e i tuoi progressi si salvano su questo dispositivo. Funziona offline. Senza pubblicità, senza account, senza raccolta di dati. I puzzle usano parole inglesi.",
+  "promotional_text": "Tre parole su ogni riva. 180 tabelle originali con lettere grandi, una tabella giornaliera e suggerimenti che indicano prima di spiegare. Niente timer, niente ads.",
+  "release_notes": "Un nuovo pulsante «?» apre le regole, una legenda di ogni segno sulla tabella e una spiegazione semplice del tuo ultimo suggerimento. La schermata della tabella è più calma, con meno parole intorno alle lettere. Una breve guida sulla prima tabella mostra la prima mossa, e ogni tabella completata riceve il timbro «Riva ripulita». Nuova icona dell'app."
 }
