@@ -12,6 +12,25 @@ static func room_map(level:Dictionary)->Array:
             out[int(cell)]=i
     return out
 
+## Letter rank per room id, by reading order of each room's first square (top-left
+## to bottom-right, row by row). The room met first is rank 0 (A), the next new room 1 (B).
+static func room_letter_ranks(level:Dictionary)->Array:
+    var firsts:Array=[]
+    for room in level["rooms"]:
+        var head:int=int(room.min())
+        firsts.append(head)
+    var order:Array=range(firsts.size())
+    order.sort_custom(func(a, b): return firsts[a] < firsts[b])
+    var out:Array=[]
+    out.resize(firsts.size())
+    for rank in range(order.size()):
+        out[int(order[rank])]=rank
+    return out
+
+## Room letter (A, B, ...) for a room id, in reading order. Used by the board, hints and labels.
+static func room_letter(level:Dictionary, room:int)->String:
+    return char(65 + int(room_letter_ranks(level)[room]))
+
 static func givens(level:Dictionary)->Dictionary:
     var out:Dictionary={}
     for pair in level["givens"]:
@@ -160,12 +179,15 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if int(v)==0:return false
     return _partial(level,entries)
 
+## Status for the status line. Only a solved board or a conflict has text; an ordinary
+## in-progress board shows nothing here, because the rule is already above the board and
+## the progress count is on its own line.
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):
-        return _t("Every room and ripple distance matches. Complete!")
+        return _t("Every room and ripple distance matches. Complete.")
     if not _partial(level,entries):
-        return _t("Duplicate room digit, or two equal ripples too close.")
-    return _t("Every room uses 1..its size. A repeated k needs k gaps.")
+        return _t("A room repeats a number, or two equal numbers are too close.")
+    return ""
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
 static func _t(text:String)->String:

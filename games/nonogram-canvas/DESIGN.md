@@ -43,13 +43,15 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | --- | --- | --- |
 | `bg` | `#F7F0E1` | Frame background (cream paper) |
 | `surface` | `#FFFBF2` | Unknown squares, raised panels |
-| `surface_alt` | `#EAE1CB` | Clue cells, secondary buttons |
+| `surface_alt` | `#EAE1CB` | Undo's tonal fill (the one tonal button, 1 px ink border) |
 | `ink` | `#27343D` | Body text, clue numbers, empty-square marks |
 | `ink_muted` | `#5B6670` | Eyebrow, captions, crossed-square mark |
-| `accent` | `#C4452F` | Filled squares, primary button |
+| `accent` | `#C4452F` | Filled squares, primary button (Next after a solve), kicker text |
 | `accent_hover` | `#B23E29` | Primary button hover |
 | `accent_pressed` | `#A83A27` | Primary button pressed |
 | `accent_ink` | `#FFFFFF` | Text and ■ glyph on accent |
+| `tray` | `#E6DCC6` | The board tray: a raised card with a soft shadow under the grid |
+| `ink_disabled` | `#7A848D` | Disabled quiet navigation text (3.36 : 1 on paper, dimmer than the enabled `ink_muted` link) |
 | `success` | `#2F6B5A` | Completed-status text and border (with the words "Picture revealed!") |
 | `error` | `#A32A2A` | Rejected-input text (with words); none fires in normal play |
 | `focus` | `#2B5F8C` | 3 px focus ring on every control and square |
@@ -60,11 +62,13 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 - `ink` on `surface`: 12.36:1; on `surface_alt`: 9.81:1 (both pass).
 - `accent_ink` on `accent`: 4.95:1; on `accent_hover`: 5.81:1; on `accent_pressed`: 6.36:1 (pass).
 - `error` on `surface`: 6.96:1; `success` on `surface`: 6.03:1 (pass).
-- `accent` on `surface`: 4.80:1 (pass, used for filled squares and text-less fills).
+- `accent` on `surface`: 4.80:1 (pass, used for filled squares, the primary button and kicker). Hint text is `ink`, never `accent` or `error`, so a hint never reads as a mistake.
+- `ink_disabled` on `paper`: 3.36:1 (pass the 3:1 rule for disabled navigation).
+- `surface` squares on `tray`: 1.32:1; the squares are told apart by their fills (filled, crossed and unknown differ in shape, not only tone).
 - `ink_muted` on `surface_alt`: 4.51:1 (pass, the lowest text pair).
 - `focus` on `surface`: 6.52:1; `border` on `surface`: 4.25:1 (non-text boundary, above 3:1).
 
-**State is never color-only.** Filled = accent fill + ■ glyph; crossed = × glyph on surface; unknown = · glyph; completed line = numbers plus words "n/10 clue lines match" (n/12 on 6×6); solved = "Picture revealed!" text in `success`. Focus is a ring, not a tint.
+**State is never color-only.** Filled = accent fill + ■ glyph; crossed = × glyph on surface; unknown = · glyph; completed line = numbers plus words "n of 10 clue lines match" (n of 12 on 6×6); solved = "Picture revealed!" text in `success`. Focus is a ring, not a tint.
 
 ## 3. Typography scale (px, default fallback face, regular weight)
 
@@ -74,10 +78,10 @@ A quiet picture-cross for competent adults: you deduce a small picture from its 
 | Title | 28 | regular | "Let the picture appear." |
 | Heading (puzzle name) | 16 | regular | `PUZZLE n OF 130 • name` |
 | Body / status | 15 | regular | instructions and status |
+| Cell glyph | 22 | regular | ■ × · on 55 px (5×5) or 48 px (6×6) squares |
 | Button label | 17 | regular | min height 54 |
 | Caption | 14 | regular | tap rule, footer |
 | Clue number | 16 | regular | fits three numbers in 48 px (6×6) and 55 px (5×5) |
-| Cell glyph | 22 | regular | ■ × · on 55 px (5×5) or 48 px (6×6) squares |
 
 Type is never below 16 px outside the clue numbers. Body text wraps; nothing is set in a fixed-height box.
 
@@ -92,13 +96,19 @@ Type is never below 16 px outside the clue numbers. Body text wraps; nothing is 
 
 ## 5. Components
 
-- **Board square:** 55 px (5×5) or 48 px (6×6), radius 12, `surface` fill, 1 px `border`. Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: `accent` fill, `accent_ink` ■. Crossed: `surface`, `ink_muted` ×.
-- **Clue cell:** `surface_alt`, radius 10, no pointer response (disabled), `ink` 15 px numbers.
-- **Primary button (Next, Copy challenge when primary):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring; disabled `surface_alt` with `ink_muted` label.
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, 1 px `border`, radius 12, shadow as above. Hover +6 % light; pressed −8 %; focus ring; disabled `bg` with `ink_muted` label and no shadow.
+- **Board tray:** the grid sits on a `tray` card, 10 px inside, radius 12, with a 6 px soft shadow (y 3, black at 14 %). It is the only raised surface on the board screen.
+- **Board square:** 55 px (5×5) or 48 px (6×6), radius 12, `surface` fill, no outline (the tray and the fills separate the squares). Normal → hover (fill +6 % light) → pressed (fill −8 %) → focus (3 px `focus` ring, inset) → disabled (not used for play squares). Filled: `accent` fill, `accent_ink` ■. Crossed: `surface`, `ink` ×.
+- **Clue number:** bold `ink` numbers on a `surface_alt` cell with a 1 px `ink` border, radius 10. No pointer response (disabled). A matched line's cell goes `paper` with a 3 px `success` edge on the board side; the row and column of the current square get a 2 px `focus` edge (section 6). 16 px, bold system sans (weight 700).
+- **Primary button (Next, only after a solve):** `accent` fill, `accent_ink` label, radius 12, raised: 3 px shadow at y 2, `rgba(0,0,0,0.14)`. Hover `accent_hover`; pressed `accent_pressed` with shadow 0; focus 3 px `focus` ring. Until the board is solved the board itself is the primary group and no control is filled.
+- **Tonal button (Undo, the one tonal control):** `surface_alt` fill, 1 px `ink` border, `ink` label, radius 12; hover `surface`; pressed `surface_alt` with a 2 px border; disabled keeps the tonal fill with a 1 px `border` edge and `ink_muted` label, so the shape reads on first view.
+- **Button order:** Undo, Hint, Restart. Restart is always last.
+- **Secondary (outline) buttons (Hint, Restart, Tap mode):** `bg` paper fill, 2 px `ink` border, `ink` label, radius 12, no shadow. Hover `surface`; pressed `surface_alt`; disabled 1 px `border` with `ink_disabled` label; focus ring. Hint is never filled.
+- **Quiet buttons (Previous, Next before a solve, Today's board, My pictures, Copy challenge):** no fill, no border, `ink_muted` label (5.2:1 on `bg`), 54 px min height; disabled = `ink_disabled` label, so it looks unavailable but stays at 3:1; focus ring.
 - **Reduce motion row:** `CheckButton`, 17 px `ink` label, 48 px min height, focus ring.
-- **Status banner:** the status label under the progress line. Text is `ink`; when all clue lines match it becomes `success` and says "Picture revealed!". Text always carries the meaning.
-- **Panels:** no card chrome in the game; the board sits directly on `bg`, raised only through its own 1 px border.
+- **Status line:** the one status line under the board, plain text (no card). A hint sentence is `ink`; `error` is for real mistakes only. Idle: "n of m clue lines match.  •  k of 25 squares marked." (the two counts). A hint or a solve replaces the counts with its message; when all clue lines match it becomes `success` and says "Picture revealed!". Text always carries the meaning.
+- **Help line:** "Tap a square: filled → crossed empty → unknown." in `ink_muted`, shown on the first journey board only; it is the only line under the status line.
+- **Meta lines:** the chapter line under the heading, on journey boards only ("Chapter 1 of 10 · Dawn Terrace"); the badge goal line under it, on both boards ("10 more boards to the First Ten badge.", or the badge goal alone on today's board).
+- **Panels:** no card chrome except the board tray (above) and the first-board coach card; everything else sits directly on `bg`.
 
 ## 6. States
 
@@ -156,44 +166,46 @@ Source: `scripts/level_data.gd`, 130 boards in play order, written by `python3 t
 
 **Pool and selection.** The generator checks about 146 candidate 5×5 pictures and 133 candidate 6×6 pictures (unique, line-solvable, distinct) and chooses 130 with a seeded search over plans (deterministic: the same command gives the same file). Board 1 is the easiest board that uses only the core idea.
 
-**Ideas.** An idea is what a board asks the player to handle. `scripts/level_plan.gd` `ideas_in()` derives the tags from each board's clues (and solution, for corner and hollow); `tools/levelgen/nonogram-canvas.py` `tags_of()` is the same rule set. Line logic is the core: `overlap` is board 1's only idea, and full lines and two-block lines are part of it, not separate ideas. The 13 ideas arrive at a fixed 9–10 board grid from board 10 to board 118:
+**Ideas.** An idea is what a board asks the player to handle. `scripts/level_plan.gd` `ideas_in()` derives the tags from each board's clues (and solution, for corner and hollow); `tools/levelgen/nonogram-canvas.py` `tags_of()` is the same rule set. Line logic is the core: `overlap` is board 1's only idea, and full lines and two-block lines are part of it, not separate ideas. The 13 ideas arrive at fixed boards: the first new idea is the gentlest one, a block of four or more squares (one clue number, the closest step from the core rule), on board 2; then the rest every 9–12 boards to board 118:
 
 | Board | Idea introduced | Meaning |
 | --- | --- | --- |
 | 1 | overlap | Flag — core line logic: a clue alone fixes some filled squares (full lines included) |
-| 10 | dense | Spade — 60 % or more filled |
-| 19 | long_block | Stairs — a block of four or more squares |
-| 28 | edge_filled | Saucepan — an end square fixed by a clue that is not a full line |
-| 37 | three_block | Cactus Small — a line with three blocks |
-| 46 | zero_line | Hat Small — an empty line (clue 0, shown as "0") |
-| 55 | sparse | Exclaim — 30 % or less filled |
-| 61 | size6 | Balloon Pair — first 6×6 board |
-| 73 | wide_block | Cloud Six — a block of five or more squares |
-| 85 | paired_blocks | Rose — a line with two blocks of two or more |
-| 97 | several_rounds | Fish — line logic needs three passes |
-| 109 | corner | Snowman — a corner square filled (6×6 only) |
-| 118 | hollow | Hot Cocoa — the centre squares empty |
+| 2 | long_block | Pear Five — a block of four or more squares |
+| 12 | dense | Round Tree — 60 % or more filled |
+| 22 | edge_filled | Trophy — an end square fixed by a clue that is not a full line |
+| 32 | three_block | Pot — a line with three blocks |
+| 42 | zero_line | Hat Small — an empty line (clue 0, shown as "0") |
+| 52 | sparse | Small Tree — 30 % or less filled |
+| 61 | size6 | Arrow Six — first 6×6 board |
+| 73 | wide_block | Kite — a block of five or more squares |
+| 85 | paired_blocks | Mouse Ear — a line with two blocks of two or more |
+| 97 | several_rounds | Bird Perched — line logic needs three passes |
+| 109 | corner | Pillar — a corner square filled (6×6 only) |
+| 118 | hollow | Envelope Six — the centre squares empty |
 
-Gaps between introductions: 9, 9, 9, 9, 9, 9, 6, 12, 12, 12, 12, 9 boards. Each introduced idea is used again on later boards (test, then combine). Boards between introductions use only ideas already seen.
+Gaps between introductions after board 1: 1 (to board 2), then 10, 10, 10, 10, 10, 9, 12, 12, 12, 12, 9 boards. Each introduced idea is used again on later boards (test, then combine). Boards between introductions use only ideas already seen. The empty-line idea stays at 42: at board 2 the pool of 5×5 pictures whose only ideas are line logic and an empty line is too small, so the generator searches for the next gentlest idea that the pool can carry. The generator's `check_plan` and `tests/test_level_plan.gd` both assert that the first new idea after board 1 is on board 2 or 3.
+
+**Ramp (L4).** No board is a spike: board i is a spike when its score is above max(1.25 × next, next + 1), next = the hardest of the five boards after it. `tests/test_breathers.gd` checks this and prints `ramp spikes=0 worst_ratio=1.019`.
 
 **Breathers.** Boards 9, 18, 27, …, 126 each score lower than the mean of the 4 boards before them in the same size band and lower than the board after. Score = size × 1000 + line rounds × 100 + clue runs + 20 × ideas (lower is easier). The per-idea term is new this round: without it, five boards with empty or long lines are easier than any line-logic-only board, so board 1 could not be among the three easiest.
 
 | Position | Score | Same-band prior-4 mean | Next board |
 | --- | --- | --- | --- |
-| 9 | 5130 | 5182 | 5250 |
-| 18 | 5154 | 5231 | 5170 |
-| 27 | 5150 | 5236 | 5254 |
-| 36 | 5150 | 5242 | 5172 |
-| 45 | 5152 | 5184 | 5174 |
-| 54 | 5169 | 5190 | 5186 |
-| 63 | 6194 | 6255 | 6275 |
-| 72 | 6192 | 6290 | 6273 |
-| 81 | 6194 | 6277 | 6292 |
-| 90 | 6216 | 6264 | 6277 |
-| 99 | 6216 | 6319 | 6310 |
-| 108 | 6152 | 6308 | 6214 |
-| 117 | 6192 | 6224 | 6379 |
-| 126 | 6192 | 6243 | 6200 |
+| 9 | 5130 | 5205 | 5232 |
+| 18 | 5154 | 5176 | 5232 |
+| 27 | 5150 | 5162 | 5254 |
+| 36 | 5150 | 5189 | 5192 |
+| 45 | 5152 | 5178 | 5190 |
+| 54 | 5169 | 5213 | 5198 |
+| 63 | 6152 | 6255 | 6272 |
+| 72 | 6192 | 6286 | 6292 |
+| 81 | 6194 | 6291 | 6292 |
+| 90 | 6216 | 6264 | 6294 |
+| 99 | 6216 | 6333 | 6310 |
+| 108 | 6194 | 6308 | 6218 |
+| 117 | 6192 | 6224 | 6341 |
+| 126 | 6192 | 6249 | 6260 |
 
 **Not done: 7×7.** `rules.gd` caps boards at 6×6 and the layout (`main.gd` `_cell_px`) gives 48 px squares. A 7×7 board needs 44 px squares, a narrower clue column and clue stacks of up to three numbers at 16 px, which is a layout change in the shared display code. Not attempted this round.
 
@@ -209,7 +221,7 @@ New boards: `python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count 20]
 ## Hints, daily board and badges
 
 - **Hint** (`scripts/hints.gd`, `scripts/hint_log.gd`). Two presses on the same board. The first press nudges: it names the row or column to look at and why, or points at a wrong mark, and nothing on the board changes. The second press, with the board unchanged, reveals one square through the normal undoable move. Hints are free and unlimited. Reveals are counted per board on this device and shown on the solve message ("Solved with 2 hints."). Every board is finished by line logic, so every reveal names a line and its clue.
-- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). Under Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
+- **Today's board** (`scripts/daily.gd`, `_daily_pressed()` in `scripts/main.gd`). In the quiet navigation row with Previous and Next. It plays `Daily.index_for(today, 130)` in a daily session. The journey level, unlocks and saved progress are never changed; Previous and Next are off during the visit. Today's marks are kept for that visit only and are not saved as journey progress. Hints use the key `Daily.level_key(today)`. A solve calls `Daily.record_solve`, which keeps a streak with one grace day, and refreshes the label ("Today's board is solved." plus the streak from two days). The label is 16 px. Daily solves do not count toward badges.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record(level number, 130)`; a new badge adds a line to the solve message. Badges at 10 ("First Ten"), 25 ("Quarter Hundred"), 50 ("Half Hundred") and 130 ("Every Board"). A badge line under the heading shows earned badges and the next goal, 16 px. Undo does not remove a solved board from the count.
 
 ## Events

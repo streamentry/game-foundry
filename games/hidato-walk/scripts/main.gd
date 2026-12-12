@@ -22,7 +22,18 @@ const INK_MUTED = Color("#5E4C7A")
 const ACCENT = Color("#4B1487")
 const ACCENT_INK = Color("#FFF8E1")
 const TRAIL = Color("#FECB38")
-const TRAIL_SOFT = Color("#FFEFB0")
+const BOARD = Color("#3E026D")
+const TILE = Color("#4B1487")
+const TILE_SELECTED = Color("#5C2AA3")
+const GIVEN = Color("#2B0A52")
+const NUMERAL = Color("#FDF9D9")
+const NUMERAL_MUTED = Color("#C9B8E6")
+const GAP = 3
+## Page margin on each side, board plate padding on each side, and the smallest square that
+## still meets the 44 px touch target. Squares shrink to fit narrow phones; wider screens keep them.
+const PAGE_MARGIN = 17
+const PLATE_PAD = 10
+const CELL_MIN = 44
 const SUCCESS = Color("#1E6B45")
 const ERROR = Color("#A3263A")
 const DISABLED_BG = Color("#E2DAEA")
@@ -61,11 +72,11 @@ var motion := Motion.new()
 var journey_state: Dictionary = {}
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
-var badge_label: Label
 var daily_button: Button
 var daily_label: Label
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     show_recovered = Progress.recovered_from_backup
     reduced_motion = _load_settings()
@@ -75,6 +86,7 @@ func _ready() -> void:
         Progress.set_level(state, link)
     _build_ui()
     _load_level()
+    get_viewport().size_changed.connect(_fit_board)
     # A player who closed the app while today's board was open comes back to it.
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -143,8 +155,9 @@ func _box(background: Color, border: Color, border_width: int, radius: int, shad
     return box
 
 func _style_button(item: Button, background: Color, foreground: Color, border_width: int = 1,
-        disabled_bg: Color = Color(0, 0, 0, 0), disabled_fg: Color = Color(0, 0, 0, 0)) -> void:
-    var border: Color = BORDER if border_width <= 1 else INK
+        disabled_bg: Color = Color(0, 0, 0, 0), disabled_fg: Color = Color(0, 0, 0, 0),
+        edge: Color = Color(0, 0, 0, 0)) -> void:
+    var border: Color = edge if edge.a > 0.0 else (BORDER if border_width <= 1 else INK)
     var off_bg: Color = disabled_bg if disabled_bg.a > 0.0 else background
     var off_fg: Color = disabled_fg if disabled_fg.a > 0.0 else foreground
     item.add_theme_stylebox_override("normal", _box(background, border, border_width, 12, 2))
@@ -158,29 +171,52 @@ func _style_button(item: Button, background: Color, foreground: Color, border_wi
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
     item.add_theme_color_override("font_color", foreground)
+    item.add_theme_color_override("font_hover_pressed_color", foreground)
     item.add_theme_color_override("font_hover_color", foreground)
     item.add_theme_color_override("font_pressed_color", foreground)
     item.add_theme_color_override("font_focus_color", foreground)
     item.add_theme_color_override("font_disabled_color", off_fg)
 
-func _button(text_value: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: the number pad is the one filled group (keys still to place); Undo is the
+## one tonal button; Erase, Hint and Restart are outlines of the same size; navigation is quiet text.
+const STYLE_PRIMARY := "primary"
+const STYLE_TONAL := "tonal"
+const STYLE_SECONDARY := "secondary"
+const STYLE_NAV := "nav"
+
+func _button(text_value: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var button := Button.new()
     button.text = text_value
     button.accessibility_name = tr(text_value)
     button.custom_minimum_size = Vector2(0, 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 17)
-    if primary:
+    if style == STYLE_PRIMARY:
         _style_button(button, ACCENT, ACCENT_INK, 1, DISABLED_BG, INK_MUTED)
+    elif style == STYLE_TONAL:
+        _style_button(button, SURFACE_ALT, INK, 2, DISABLED_BG, INK_MUTED, INK)
+    elif style == STYLE_NAV:
+        _style_button(button, Color(0, 0, 0, 0), INK_MUTED, 0, Color(0, 0, 0, 0), INK_MUTED)
     else:
-        _style_button(button, SURFACE_ALT, INK, 1, DISABLED_BG, INK_MUTED)
+        # Outline: the paper page shows through (a paper fill), 2 px ink border, ink label.
+        _style_button(button, PAPER, INK, 2, DISABLED_BG, INK_MUTED)
+    # A disabled key or action keeps its place as a quiet outline: no fill, so it reads as
+    # unavailable by weight. Navigation has no outline to lose, so it keeps its text style.
+    if style != STYLE_NAV:
+        _quiet_disabled(button)
     button.pressed.connect(callback)
     return button
 
-func _row() -> HBoxContainer:
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation", 8)
-    return row
+## Disabled look for keys and actions: transparent, 1 px muted-ink outline, muted-ink label.
+func _quiet_disabled(button: Button) -> void:
+    var quiet := _box(Color(0, 0, 0, 0), INK_MUTED, 1, 12, 0)
+    button.add_theme_stylebox_override("disabled", quiet)
+    button.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Utility buttons share one width so the four read as one row (four fit a 343 px column at 78 px).
+func _utility(item: Button) -> Button:
+    item.custom_minimum_size.x = 78.0
+    return item
 
 func _build_ui() -> void:
     var background := ColorRect.new()
@@ -189,6 +225,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -197,7 +234,7 @@ func _build_ui() -> void:
     var margin := MarginContainer.new()
     scroll.add_child(margin)
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    for token in [["margin_left", 17], ["margin_right", 17], ["margin_top", 21], ["margin_bottom", 22]]:
+    for token in [["margin_left", PAGE_MARGIN], ["margin_right", PAGE_MARGIN], ["margin_top", 21], ["margin_bottom", 22]]:
         margin.add_theme_constant_override(token[0], token[1])
     var column := VBoxContainer.new()
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -209,23 +246,30 @@ func _build_ui() -> void:
     column.add_child(intro)
     heading = _label("", 16)
     column.add_child(heading)
+    # One muted meta line: chapter, then the badge and next-goal text.
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16)
-    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
+    # The board is an object: a violet plate, with the tiles and trail stones on it.
+    var plate := PanelContainer.new()
+    plate.add_theme_stylebox_override("panel", _box(BOARD, BOARD, 0, 18, 4))
+    centered.add_child(plate)
+    var plate_pad := MarginContainer.new()
+    for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+        plate_pad.add_theme_constant_override(side, PLATE_PAD)
+    plate.add_child(plate_pad)
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 3)
-    grid.add_theme_constant_override("v_separation", 3)
-    centered.add_child(grid)
+    grid.add_theme_constant_override("h_separation", GAP)
+    grid.add_theme_constant_override("v_separation", GAP)
+    plate_pad.add_child(grid)
     trail_layer = Control.new()
     trail_layer.name = "TrailLayer"
     trail_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
     trail_layer.focus_mode = Control.FOCUS_NONE
     trail_layer.draw.connect(_draw_trail)
-    centered.add_child(trail_layer)
+    plate_pad.add_child(trail_layer)
     # Cells move when the grid lays out (new board, resize); redraw the stones then too.
     grid.sort_children.connect(trail_layer.queue_redraw)
     progress_label = _label("", 16)
@@ -234,29 +278,35 @@ func _build_ui() -> void:
     column.add_child(feedback)
     pad = GridContainer.new()
     pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    pad.add_theme_constant_override("h_separation", 7)
-    pad.add_theme_constant_override("v_separation", 7)
+    pad.add_theme_constant_override("h_separation", 5)
+    pad.add_theme_constant_override("v_separation", 5)
     column.add_child(pad)
-    var actions := _row()
-    undo_button = _button("Undo", _undo)
+    # One utility row under the pad, in order Undo, Erase, Hint, Restart (Restart always last).
+    # A flow row: at Larger text an item wraps instead of pushing the column off a 375 x 667 screen.
+    # Undo is the one tonal button; the others are outlines of the same size.
+    var actions := HFlowContainer.new()
+    actions.add_theme_constant_override("h_separation", 8)
+    actions.add_theme_constant_override("v_separation", 8)
+    undo_button = _utility(_button("Undo", _undo, STYLE_TONAL))
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    column.add_child(actions)
-    var hints := _row()
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_utility(_button("Erase", _enter.bind(0))))
+    hint_button = _utility(_button("Hint", _hint))
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
-    hints.add_child(hint_button)
-    column.add_child(hints)
-    var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    actions.add_child(hint_button)
+    actions.add_child(_utility(_button("Restart", _restart)))
+    column.add_child(actions)
+    # Navigation: one quiet text row (Previous, Next puzzle, Today's board), wrapping at Larger text.
+    var navigation := HFlowContainer.new()
+    navigation.add_theme_constant_override("h_separation", 8)
+    navigation.add_theme_constant_override("v_separation", 4)
+    column.add_child(navigation)
+    prev_button = _button("Previous", _previous, STYLE_NAV)
+    next_button = _button("Next puzzle", _next, STYLE_NAV)
+    daily_button = _button("Today's board", _toggle_daily, STYLE_NAV)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
-    column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    navigation.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
@@ -265,15 +315,43 @@ func _build_ui() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_focus_color", INK)
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button("Copy this challenge", _share, STYLE_NAV))
     footnote = _label("", 16)
     column.add_child(footnote)
+
+## Default square size: 4 and 5 columns use 71 px, 6 columns 60 px.
+func _default_cell_px(side: int) -> int:
+    return 71 if side <= 5 else 60
+
+## Square size for a board with `side` columns at the current viewport width. The default size is kept
+## wherever the plate fits the page; otherwise the squares shrink so the plate stays inside the margins,
+## never below CELL_MIN.
+func _cell_px(side: int) -> int:
+    var default_px: int = _default_cell_px(side)
+    var width: float = get_viewport().get_visible_rect().size.x if is_inside_tree() else 414.0
+    var column: float = width - 2.0 * PAGE_MARGIN - 2.0 * PLATE_PAD
+    var gaps: float = float(maxi(side - 1, 0) * GAP)
+    if float(side * default_px) + gaps <= column:
+        return default_px
+    var fit: int = int(floor((column - gaps) / float(side)))
+    return clampi(fit, CELL_MIN, default_px)
+
+## Re-applies square sizes after a viewport size change (rotation, split view).
+func _fit_board() -> void:
+    if grid == null or grid.columns <= 0:
+        return
+    cell_px = _cell_px(grid.columns)
+    for cell in cells:
+        (cell as Button).custom_minimum_size = Vector2(cell_px, cell_px)
+    trail_layer.custom_minimum_size = grid.get_combined_minimum_size()
+    trail_layer.queue_redraw()
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)
@@ -284,8 +362,19 @@ func _add_cell(index: int) -> void:
     var cell := Button.new()
     cell.custom_minimum_size = Vector2(cell_px, cell_px)
     cell.focus_mode = Control.FOCUS_ALL
-    cell.add_theme_font_size_override("font_size", 23)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
+    # The numeral is a child label, so it sits on top of the tile and its faint blank dots.
+    var numeral := Label.new()
+    numeral.name = "Numeral"
+    numeral.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    numeral.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    numeral.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    numeral.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    numeral.add_theme_font_size_override("font_size", 23)
+    numeral.add_theme_color_override("font_outline_color", BOARD)
+    numeral.add_theme_constant_override("outline_size", 4)
+    cell.add_child(numeral)
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -302,8 +391,7 @@ func _load_level() -> void:
     cells.clear()
     var side: int = Rules.side(level)
     var total: int = side * side
-    # 6x6 boards use smaller squares; every square stays at least 44 px.
-    cell_px = 71 if side <= 5 else 60
+    cell_px = _cell_px(side)
     grid.columns = side
     pad.columns = side
     for child in pad.get_children():
@@ -311,7 +399,9 @@ func _load_level() -> void:
         child.queue_free()
     pad_buttons.clear()
     for digit in range(1, total + 1):
-        var key: Button = _button(str(digit), _enter.bind(digit), true)
+        var key: Button = _button(str(digit), _enter.bind(digit), STYLE_PRIMARY)
+        # Compact keys: 44 px tall with 5 px gaps, so the pad and the utility row fit a 375 x 667 screen.
+        key.custom_minimum_size.y = 44
         pad.add_child(key)
         pad_buttons.append(key)
     intro.text = tr("Fill 1 through %d. Each neighboring pair of numbers must touch—including diagonally. Tap a cell, then a number.") % total
@@ -368,10 +458,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -430,9 +524,10 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    _refresh_badges()
     _refresh_daily()
     _refresh_chapter()
+    # The how-to footnote explains the rules once, on the first journey board only.
+    footnote.visible = not _in_daily() and int(state["level"]) == 0
     var solved: bool = Rules.complete(level, state["entries"])
     var side: int = Rules.side(level)
     var total: int = side * side
@@ -444,18 +539,27 @@ func _refresh() -> void:
         if digit > 0:
             filled += 1
         cell.disabled = fixed
-        var background: Color = SURFACE_ALT if fixed else (TRAIL_SOFT if solved else SURFACE)
-        var border_width: int = 2 if fixed else 1
-
+        # Givens: dark tile with a heavy cream frame. Selected: gold frame. Entered: plain tile.
+        var fill: Color = GIVEN if fixed else TILE
+        var frame: Color = NUMERAL if fixed else TILE
+        var frame_width: int = 3 if fixed else 0
         if id == selected:
-            background = TRAIL
-            border_width = 3
-        cell.text = str(digit) if digit > 0 else "·"
+            fill = TILE_SELECTED
+            frame = TRAIL
+            frame_width = 3
+        var numeral: Label = cell.get_node("Numeral")
+        numeral.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        numeral.add_theme_color_override("font_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
+        numeral.add_theme_color_override("font_focus_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
+        numeral.add_theme_color_override("font_hover_pressed_color", NUMERAL if digit > 0 else NUMERAL_MUTED)
         cell.accessibility_name = tr("Row %d, column %d, %s%s") % [
             int(id / side) + 1, id % side + 1,
             str(digit) if digit > 0 else tr("empty"),
             tr(", given") if fixed else ""]
-        _style_button(cell, background, INK, border_width)
+        _style_cell(cell, fill, frame, frame_width)
+    for cell in cells:
+        (cell as Button).queue_redraw()
     progress_label.text = tr("%d of %d squares filled") % [filled, total]
     var message: String = Rules.status(level, state["entries"])
     if solved and HintLog.used(_level_key()) > 0:
@@ -473,6 +577,8 @@ func _refresh() -> void:
     elif Rules.conflicting(level, state["entries"]):
         message_color = ERROR
     feedback.add_theme_color_override("font_color", message_color)
+    feedback.add_theme_color_override("font_focus_color", message_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
@@ -505,6 +611,37 @@ func pad_placed_count() -> int:
         if button.has_meta("placed") and bool(button.get_meta("placed")):
             count += 1
     return count
+
+## A tile: its own fill and frame, with no hover tint. Focus shows a gold ring.
+func _style_cell(cell: Button, fill: Color, frame: Color, frame_width: int) -> void:
+    var radius: int = 12
+    for item in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = fill.darkened(0.08) if item == "pressed" else fill
+        box.border_color = frame
+        box.set_border_width_all(frame_width)
+        box.set_corner_radius_all(radius)
+        cell.add_theme_stylebox_override(item, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color(0, 0, 0, 0)
+    focus.border_color = TRAIL
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(radius)
+    cell.add_theme_stylebox_override("focus", focus)
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(NUMERAL_MUTED.r, NUMERAL_MUTED.g, NUMERAL_MUTED.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step
 
 ## Draws a gold stone with an ink ring on the midpoint between each touching pair of numbers.
 func _draw_trail() -> void:
@@ -588,21 +725,16 @@ func _restore_daily() -> void:
     if int(saved["level"]) == int(state["level"]):
         state["entries"] = saved["entries"]
 
+## The meta line: the chapter (journey boards only), then badges earned and the next goal.
 func _refresh_chapter() -> void:
-    if _in_daily():
-        chapter_label.text = ""
-        chapter_label.visible = false
-    else:
-        chapter_label.text = Chapters.line(int(state["level"]) + 1, Factory.COUNT)
-        chapter_label.visible = true
-
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
-    var parts: PackedStringArray = []
+    var parts: Array[String] = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = true
 
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"

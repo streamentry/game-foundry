@@ -3,7 +3,7 @@
 ## Promise
 
 Hidato Walk gives adults 40+ a calm number-path puzzle: every step is checked against one
-visible rule, there is no timer, and a board ends with a clear "Complete!". Primary band to
+visible rule, there is no timer, and a board ends with a clear "Complete.". Primary band to
 test: 50–64, unverified.
 
 ## Core loop
@@ -21,7 +21,7 @@ ACT: tap an empty square, tap a number on the pad; Erase, Undo, Restart
 FEEDBACK: "x of y squares filled"; a clash names the pair ("5 and 6 must touch")
   |
   v
-SOLVE: the path lights 1 to N, "One continuous path ... Complete!", badge line updates
+SOLVE: the path lights 1 to N, "One continuous path ... Complete.", meta line updates
   |
   v
 NEXT: Next puzzle on the journey, or Today's board; back to READ
@@ -128,8 +128,8 @@ factory file as before, byte for byte.
   message. Badges come at 10 ("First Ten"), 25 ("Quarter Hundred") and 50 ("Half Hundred"),
   and "Every Board" at 130. The 100 badge ("Full Hundred") is also earned on the way, so a full
   run gives five badges.
-  A label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined
-  by "  •  ", refreshed on every solve and level change. Daily solves never count toward badges.
+  The meta line under the heading shows the chapter (journey boards only), then `Milestones.badges_text`
+  and `Milestones.next_text`, joined by "  •  ", refreshed on every solve and level change. Daily solves never count toward badges.
 
 ## Saving and coming back (G7, U6, P1)
 
@@ -159,40 +159,53 @@ without the sweep.
 
 ## 2. Colour tokens
 
-Palette sampled from the icon: deep violet background `#3E026D`, gold trail `#FECB38`,
-cream numerals `#FDF9D9`. The UI uses the same family, lightened for paper-like reading.
+The board is the icon: a deep violet plate `#3E026D` holds violet tiles, cream numerals
+`#FDF9D9` and a gold trail `#FECB38` that runs under the numerals, as on the icon. The page
+around the board stays cream paper, so the screen reads as a calm sheet with one object on it.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#FBF6E6` | Scene background (cream paper, from the numerals) |
-| `surface` | `#FFFDF6` | Editable cells, status panel |
-| `surface_alt` | `#E9DDF5` | Given/clue cells (lavender tint of the tile violet) |
-| `ink` | `#2B0A52` | Numbers, headings, body text (deep icon violet) |
+| `bg` | `#FBF6E6` | Scene background (cream paper) |
+| `surface` | `#FFFDF6` | Status panel |
+| `surface_alt` | `#E9DDF5` | Undo fill: the one tonal button in the utility row |
+| `board` | `#3E026D` | The board plate behind the tiles (icon violet) |
+| `tile` | `#4B1487` | Empty and entered tiles |
+| `tile_selected` | `#5C2AA3` | The selected tile fill |
+| `given` | `#2B0A52` | Given (clue) tile fill, with a cream frame |
+| `numeral` | `#FDF9D9` | Numerals on tiles (cream, from the icon) |
+| `numeral_muted` | `#C9B8E6` | The dot grid on an empty tile |
+| `ink` | `#2B0A52` | Headings, body text (deep icon violet) |
 | `ink_muted` | `#5E4C7A` | Captions, disabled labels |
-| `accent` | `#4B1487` | Primary buttons, eyebrow label, focus ring |
+| `accent` | `#4B1487` | The filled number pad keys, eyebrow label |
 | `accent_ink` | `#FFF8E1` | Text on accent |
-| `trail` | `#FECB38` | Selected cell fill and solve sweep (always with a 3 px ink border) |
-| `trail_soft` | `#FFEFB0` | Editable cells once the path is solved |
-| `success` | `#1E6B45` | "Complete!" status text |
+| `trail` | `#FECB38` | The gold trail, the selected tile's frame, the focus ring and the solve sweep |
+| `success` | `#1E6B45` | "Complete." status text |
 | `error` | `#A3263A` | Conflict status text |
-| `focus` | `#4B1487` | 3 px focus ring on every control |
-| `disabled_bg` | `#E2DAEA` | Disabled buttons (Next when locked, Undo with no history) |
+| `focus` | `#FECB38` | 3 px focus ring on a tile (gold, on the violet board) |
+| `disabled_bg` | `#E2DAEA` | Reserved: no visible control uses it since round 4. Disabled keys and actions are quiet outlines (`ink_muted` 1 px border, `ink_muted` label) |
 | `disabled_ink` | `#5E4C7A` | Disabled button text |
 | `border` | `#B9A8D0` | 1 px control borders |
 
 **Contrast (WCAG 2.x, computed):**
 
-- `ink` on `bg` 15.3:1; `ink` on `surface` 16.3:1; `ink` on `surface_alt` 12.7:1
+- `ink` on `bg` 15.3:1; `ink` on `surface` 16.3:1
+- `numeral` on `tile` 11.3:1; `numeral` on `board` 13.8:1; `numeral` on `given` 15.6:1
+- `numeral` on `tile_selected` 8.5:1; `numeral_muted` on `tile` 6.6:1
+- `trail` on `board` 9.6:1 (the trail is a shape cue too, not a text colour)
 - `accent_ink` on `accent` 11.3:1
-- `ink` on `trail` 9.3:1
 - `error` on `bg` 6.7:1; `error` on `surface` 7.1:1
 - `success` on `bg` 6.0:1
 - `disabled_ink` on `disabled_bg` 5.5:1
 - `ink_muted` on `bg` 7.0:1
 
-**Colour is never the only cue.** Selected = gold fill + 3 px ink border. Given = lavender
-fill + 2 px ink border + disabled (not tappable). Conflict = red text sentence naming the
-numbers. Solved = "Complete!" text, not just the colour change.
+The trail never crosses a numeral: stones sit on the shared edge or corner between two squares,
+not in the centre, and the numerals keep their 4 px `board`-coloured outline on top.
+
+**Colour is never the only cue.** Selected = 3 px gold frame on a lighter tile. Given = dark
+`given` tile with a 3 px cream frame, and not tappable. Entered = plain tile, no frame. Empty =
+tile with a faint dot grid. Conflict = red text sentence naming the numbers. Trail = a gold stone
+on the edge between two placed numbers one step apart, so a missing or wrong link shows as no stone.
+Solved = "Complete." text, not just the colour change.
 
 ## 3. Typography (px, system font)
 
@@ -203,8 +216,8 @@ numbers. Solved = "Complete!" text, not just the colour change.
 | Heading (puzzle name) | 16 | regular | "PUZZLE n OF 130 • name" |
 | Body / status | 16 | regular | instructions, progress, status |
 | Button label | 17 | regular | keypad, actions |
-| Cell digit | 23 | regular | number inside a 71 px square |
-| Caption / help | 16 | regular | footer rule note |
+| Cell digit | 23 | regular | numeral inside a 71 px tile, 4 px `board` outline (60 px tiles on 6 × 6) |
+| Caption / help | 16 | regular | footer rule note (the 16 px floor applies) |
 
 No bold face is shipped; hierarchy comes from scale and colour. Text reflows (autowrap) and the
 screen scrolls rather than shrinking type.
@@ -212,35 +225,48 @@ screen scrolls rather than shrinking type.
 ## 4. Spacing and layout
 
 - Base unit 4 px. Screen margins 17 px left/right, 21 px top, 22 px bottom.
-- Column separation 12 px; action row and keypad gaps 7–8 px; grid gutter 3 px.
-- Grid cells 71 × 71 px (4 × 4 board). Keypad buttons and action buttons are at least
-  54 px tall, and full width of their column. **Minimum touch target 48 px**, met everywhere.
+- Column separation 12 px; utility row gaps 8 px; keypad gaps 5 px; grid gutter 3 px.
+- Grid cells 71 × 71 px (4 × 4 board). Keypad keys are 44 px tall with 5 px gaps so the pad and the utility row fit a 375 × 667 screen without scrolling; utility buttons are 54 px tall, 78 px wide at least. **Touch targets:** keys 44 px (the A4 minimum), actions 54 px.
 - Layout tested at 414 × 896 (portrait). Vertical scroll is the overflow strategy; nothing
   overlaps or clips horizontally.
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill, 1 px `border`, radius 12. Hover lifts shadow
-  (2 → 3 px) and lightens fill 5 %. Pressed darkens 8 % and drops shadow. Focus = 3 px
-  `focus` ring, transparent fill. Empty shows a middle dot `·`.
-- **Given / clue cell:** `surface_alt` fill, 2 px `ink` border, radius 12, always disabled
-  (not tappable), same disabled look in all states.
-- **Keypad (1 to the board's last number, 16/25/36) buttons:** a number not yet on the board
-  uses the primary style (`accent` fill, `accent_ink` text). A number already on the board turns
-  into an outlined key (`surface` fill, 1 px `border`, `ink` text, 16.3:1) with the accessibility
-  description "Already on the board". Keys stay enabled, so a number can still be moved. Filled
-  versus outlined differs in fill and luminance, so it reads in greyscale (`test_pad_state.gd`).
+- **Board plate:** a `board` panel with radius 18, a 4 px shadow and 10 px inner padding around
+  the tile grid. The grid gutter is 3 px, so the trail stones sit in the gutter.
+- **Board tile (editable, empty or entered):** `tile` fill, radius 12, no frame. Pressed darkens
+  8 %. Focus = 3 px `focus` ring, transparent fill. Empty shows a faint drawn dot grid in
+  `numeral_muted` (no glyph); an entered number shows in `numeral`.
+- **Numeral:** a child label on each tile, so it draws above the tile's blank dots; 23 px,
+  `numeral`, 4 px `board` outline. Its accessibility name lives on the tile.
+- **Given / clue tile:** `given` fill, 3 px `numeral` frame, radius 12, always disabled (not
+  tappable), same look in all states.
+- **Selected tile:** `tile_selected` fill, 3 px `trail` frame.
+- **Keypad (1 to the board's last number, 16/25/36) buttons: the one filled group.** A number not
+  yet on the board uses the primary style (`accent` fill, `accent_ink` text, 44 px tall, 5 px gaps).
+  A number already on the board turns into an outlined key (`surface` fill, 1 px `border`, `ink`
+  text, 16.3:1) with the accessibility description "Already on the board". Keys stay enabled, so a
+  number can still be moved. Filled versus outlined differs in fill and luminance, so it reads in
+  greyscale (`test_pad_state.gd`).
 - **Trail stones:** between every two consecutive numbers that are each placed once and touch,
   a stone sits on their shared edge or corner: a 5 px `trail` dot inside a 7 px `ink` ring, drawn by
   an input-ignoring layer over the grid from the pure `Rules.links()`. A clashing or repeated
   number gets no stone. The stones are static (nothing to reduce) and sit in the 3 px gutter, clear
   of the digits (checked in a 414 × 896 capture of board 64). Tests: `test_trail_links.gd`.
-- **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill,
-  1 px `border`, `ink` text, radius 10.
-- **Primary navigation (Next puzzle):** primary style when available; `disabled_bg`/
-  `disabled_ink` when locked.
+- **Utility row, one row directly under the pad, in the order Undo, Erase, Hint, Restart** (Restart
+  always last). It is a flow row, so at Larger text an item wraps rather than pushing the column off
+  screen. Every item is 78 px wide at least and 54 px tall. Undo is the one tonal button (`surface_alt`
+  fill, 2 px `ink` border, `ink` text). Erase, Hint and Restart are outlines of the same size
+  (`paper` fill, 2 px `ink` border, `ink` text). Disabled: a quiet outline with `ink_muted` text and
+  no fill.
+- **Quiet navigation (Previous, Next puzzle, Today's board in one wrapping row):** no fill, no
+  border, `ink_muted` text (`ink` on hover, pressed and focus), at least 54 px tall. Disabled: text
+  only, `ink_muted` label (7.0:1 on `bg`), no fill. Copy challenge is a quiet text line of its own.
+- **Help line (first journey board only):** the footnote "A diagonal corner counts as touching.
+  Every number from 1 through N belongs exactly once. No timer or forced assistance." shows only on
+  the first journey board (state level 0, not Today's board), so later boards stay uncluttered.
 - **Button states:** normal, hover (fill +5 %, shadow +1), pressed (fill −8 %, no shadow),
-  focus (3 px `focus` ring), disabled (`disabled_bg`, `disabled_ink`, no shadow).
+  focus (3 px `focus` ring), disabled (quiet outline, `ink_muted` label, no fill, no shadow).
 - **Reduce-motion control:** `CheckButton` labelled "Reduce motion", 16 px, 48 px tall, below
   the navigation row.
 - **Panels / status banner:** the status line under the grid, 15 px. Text colour: `success`
@@ -250,14 +276,15 @@ screen scrolls rather than shrinking type.
 
 | State | Look | Non-colour cue |
 | --- | --- | --- |
-| Idle editable | `surface`, 1 px border | empty dot or number |
-| Selected | `trail` fill, 3 px ink border | border thickness |
+| Idle editable | `tile`, no frame | empty dot grid or number |
+| Selected | `tile_selected`, 3 px `trail` frame | frame |
+| Trail stone | a 5 px `trail` dot in a 7 px `ink` ring on the shared edge of two placed numbers one step apart | stone shape; no stone where the path does not yet touch |
 | Related / peer highlight | **not shipped**: the status sentence names the conflicting pair instead | text |
-| Conflict | status text in `error`; the entered cell shakes once | sentence naming the numbers |
+| Conflict | status text in `error`; the entered tile shakes once | sentence naming the numbers |
 | Linked pair | a trail stone on the shared edge or corner of n and n+1 | stone shape |
 | Completed group | not used. Completion is judged on the whole path | — |
-| Solved | non-given cells `trail_soft`, status "Complete!" in `success`; solve sweep plays once | text (the sentence "Complete!") |
-| Given | `surface_alt`, 2 px border, disabled | border + disabled |
+| Solved | status "Complete." in `success`; the trail is whole and the solve sweep plays once | text (the sentence "Complete.") |
+| Given | `given`, 3 px `numeral` frame, disabled | frame + disabled |
 
 ## 7. Motion system
 
@@ -281,8 +308,8 @@ reading order. This is the only place the path itself is animated.
 A visible "Reduce motion" toggle persists in `user://settings.json` as
 `{"reduced_motion": bool}` and sets `motion.reduced_motion` on load and on change.
 With it on, every motion call applies its final state synchronously: no press, pop, shake,
-intro, slide, sweep, or celebration pieces. Solved state stays visible through `trail_soft`
-and "Complete!" text. Nothing flashes at any setting.
+intro, slide, sweep, or celebration pieces. Solved state stays visible through the whole gold trail
+and "Complete." text. Nothing flashes at any setting.
 
 ## 9. Haptics, accessibility, icon and screenshots
 
@@ -294,7 +321,7 @@ and "Complete!" text. Nothing flashes at any setting.
 - **Icon:** keep the existing violet tile icon; this palette was matched to it, so no icon
   change is needed.
 - **Store screenshots:** launch board (intro settled), a selected cell with the keypad, a
-  conflict sentence, and the solved board with "Complete!".
+  conflict sentence, and the solved board with "Complete.".
 
 ## 10. QA checklist
 

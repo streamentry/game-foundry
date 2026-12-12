@@ -72,16 +72,16 @@ func _run() -> void:
     await _settle(4)
     var garden: int = int(scene.state["level"]) + 1
     expect(scene.chapter_label.visible, "chapter line is shown on a journey garden")
-    expect(scene.chapter_label.text == Chapters.line(garden, count),
+    expect(scene.chapter_label.text.begins_with(Chapters.line(garden, count)),
         "chapter label shows the journey chapter line: %s" % scene.chapter_label.text)
 
     scene.daily_button.pressed.emit()
     await _settle(2)
-    expect(not scene.chapter_label.visible or scene.chapter_label.text == "",
+    expect(not scene.chapter_label.text.contains("Chapter"),
         "chapter line is hidden while today's garden is open")
     scene.daily_button.pressed.emit()
     await _settle(2)
-    expect(scene.chapter_label.visible and scene.chapter_label.text == Chapters.line(garden, count),
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(Chapters.line(garden, count)),
         "chapter line returns with the journey")
 
     # Solving the tenth garden names the finished chapter in the solve message.

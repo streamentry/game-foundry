@@ -93,3 +93,9 @@ Tap a pen or a numbered endpoint.,Tap a pen or a numbered endpoint.
 Tap squares beside it to paint a path.,Tap squares beside it to paint a path.
 Join every pair and cover every square.,Join every pair and cover every square.
 Skip tips,Skip tips
+empty,empty
+its number,its number
+Solved.,Solved.
+"All %d pairs joined, every square covered.","All %d pairs joined, every square covered."
+A route branches or loops back into a matching number. Clear a square.,A route branches or loops back into a matching number. Clear a square.
+"Join each pair of matching numbers with one path that moves up, down, left or right. Cover every square. Paths never split, cross themselves or share a square.","Join each pair of matching numbers with one path that moves up, down, left or right. Cover every square. Paths never split, cross themselves or share a square."

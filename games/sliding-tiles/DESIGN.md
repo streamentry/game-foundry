@@ -16,9 +16,10 @@ Sampled from `icon.png`: walnut background `#3C2418` to `#784E36`, tray `#54361E
 | --- | --- | --- |
 | `bg` | `#3C2418` | Page background and the empty slot (a hole, darker than the tray) |
 | `surface` | `#54361E` | Board tray, status surfaces |
-| `surface_alt` | `#5C3A22` | Secondary buttons (Undo, Restart, Previous, Reduce motion row) |
+| `surface_alt` | `#5C3A22` | Pressed state of the outline buttons (Hint, Restart) |
+| `tonal` | `#6A4628` | Undo: the one soft-filled action below the board (ink text 6.82 : 1) |
 | `ink` | `#F6E7C8` | Headings, body text, labels on dark surfaces |
-| `ink_muted` | `#D9C3A0` | Captions and secondary explanation |
+| `ink_muted` | `#D9C3A0` | Captions, meta line, navigation text, secondary button outline |
 | `accent` | `#E0A458` | Primary button (Next), movable-tile outline, row sweep glow |
 | `accent_ink` | `#3C2418` | Text on `accent` |
 | `tile` | `#EACCA2` | Every numbered tile face |
@@ -70,11 +71,14 @@ Godot's default face, with the weights the engine gives it.
 - **Tile (movable):** `tile` face, 3 px `accent` outline, 12 px radius, 4 px shadow at offset (0, 2). Hover lightens by 6 %, pressed darkens by 8 % and drops the shadow to 1 px.
 - **Tile (not movable):** `tile` face, 1 px `edge` outline, same shadow. Disabled, so it cannot be tapped.
 - **Empty slot:** `bg` fill, no shadow, no outline, disabled.
-- **Primary button (Next):** `accent` fill, `accent_ink` text. Hover +6 %, pressed −8 % with 1 px shadow, focus 3 px `focus` ring, disabled falls back to the same fill with the disabled text colour.
-- **Secondary buttons (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text, 1 px `edge` outline, same hover and pressed rules.
+- **Primary button (Next, only once the board is solved):** `accent` fill, `accent_ink` text. Hover +6 %, pressed −8 % with 1 px shadow, focus 3 px `focus` ring, disabled falls back to the same fill with the disabled text colour. Before the solve Next is a navigation button.
+- **Undo (tonal):** `tonal` fill, a 1 px `ink_muted` edge, `ink` text, the same size as the others. It is the one soft-filled button under the board.
+- **Secondary buttons (Hint, Restart):** no fill at rest, a 2 px `ink_muted` outline, `ink` text, no shadow; hover `surface`, pressed `surface_alt`.
+- **Navigation (Previous, Next, Today's board):** a quiet text row, no fill or border, `ink_muted` text, 54 px tall. Copy challenge sits in a second quiet text row under it, never a bordered button.
+- **Layout order:** headline and rules once; one meta line (chapter on journey boards, then the badge goal, `ink_muted`); the board, which is the main action (no input pad, so no filled button before a solve); the move count; the tap rule ("Tap only a numbered tile beside the blank…") on every board; the action row (Undo tonal, Hint and Restart outlined); the navigation row; the quiet extras row (Copy challenge); today's status; Reduce motion.
 - **Reduce motion switch:** a `CheckButton` in a 48 px row, `ink` text, saved to `user://settings.json`.
 - **Panels:** the tray (`surface`) and the status text block with no border.
-- **Status banner:** the status line under the board. It holds text only; success and alert colours are reserved for the solved and conflict copy.
+- **Status banner:** the status line under the board. It holds text only; success and alert colours are reserved for the solved and conflict copy. When nothing is wrong and the puzzle is unsolved it is empty: the move count already says where the board stands.
 
 ## 6. States
 

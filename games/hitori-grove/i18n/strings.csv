@@ -41,7 +41,7 @@ Previous,Previous
 Next puzzle,Next puzzle
 Copy challenge,Copy challenge
 Reduce motion,Reduce motion
-"Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty.","Shade duplicates while protecting the connected white path. No countdown, ads, or score penalty."
+"No countdown, ads, or score penalty.","No countdown, ads, or score penalty."
 First press shows where to look. Press again to shade one square.,First press shows where to look. Press again to shade one square.
 ROUND %d OF %d   •   %s,ROUND %d OF %d   •   %s
 TODAY'S BOARD   •   %s,TODAY'S BOARD   •   %s
@@ -65,7 +65,6 @@ column %d,column %d
 Every white row and column is unique; the white area connects.,Every white row and column is unique; the white area connects.
 Two shaded squares share a side. Remove one.,Two shaded squares share a side. Remove one.
 The remaining white squares must stay connected.,The remaining white squares must stay connected.
-Shade duplicate numbers; keep white numbers unique and connected.,Shade duplicate numbers; keep white numbers unique and connected.
 Dawn Grove,Dawn Grove
 Morning Glade,Morning Glade
 Birch Hollow,Birch Hollow

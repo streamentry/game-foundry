@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Larger text and High contrast (QA checklist U4, U7, X4), shared by every game.
 ##
 ## Both are player settings saved in user://display.json and applied to the
@@ -42,11 +43,8 @@ static func load_settings() -> void:
 
 
 static func save_settings() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Display settings could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify({"large_text": large_text, "high_contrast": high_contrast}))
+	if not SafeFile.write_text(PATH, JSON.stringify({"large_text": large_text, "high_contrast": high_contrast})):
+		push_warning("Display settings could not be saved.")
 
 
 static func set_large_text(on: bool) -> void:

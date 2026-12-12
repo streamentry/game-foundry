@@ -33,6 +33,11 @@ const ACCENT_PRESSED:Color=Color("#D39B33")
 const ACCENT_INK:Color=Color("#2E1656")
 const SUCCESS:Color=Color("#A8E6B8")
 const FOCUS:Color=Color("#FFE08A")
+const WELL:Color=Color("#CDBFA0") # empty cell: cream, sunk into the board plate
+const WELL_SHADE:Color=Color("#5E4A2A") # top inner lip of a sunk well
+const ACTIVE:Color=Color("#FFE08A") # ring around the row being filled next
+const TEXT_DISABLED:Color=Color("#917EA2") # ink at 45 % over bg; disabled text and outline only
+const BOARD_PLATE:Color=Color("#2A1252") # the tray the wells are cut into
 # Most cards any level shows (4x4 with two decoys).
 const MAX_CARDS:int=6
 
@@ -51,12 +56,11 @@ var board_grid:GridContainer
 var tiles:Array=[]
 var tile_labels:Array=[]
 var choice_buttons:Array=[]
-var shown_words:VBoxContainer
 var choices:GridContainer
 var intro:Label
 var heading:Label
 var chapter_label:Label
-var badge_label:Label
+var help_label:Label
 var daily_button:Button
 var daily_label:Label
 var status_label:Label
@@ -67,20 +71,43 @@ var undo_button:Button
 var hint_button:Button
 var motion_toggle:CheckButton
 
-## 3x3 keeps 104 px tiles; 4x4 uses 84 px (4 * 84 + 3 * 10 = 366 px fits 374 px).
+## 3x3 keeps 104 px tiles; 4x4 uses 82 px (4 * 82 + 3 * 10 + 2 * 8 = 374 px, the content width at 414 px).
+## These are the ceilings; narrower phones shrink the tiles (see _tile_px).
 static func tile_px(size:int)->int:
-    return 104 if size<=3 else 84
+    return 104 if size<=3 else 82
 
 ## Letter size: 60 px on 3x3, 44 px on 4x4. Never below 16 px.
 static func tile_font(size:int)->int:
     return 60 if size<=3 else 44
 
+## Page margins (20 + 20), tray padding (8 + 8) and the gap between tiles (10).
+const PAGE_INSET:int=40
+const TRAY_INSET:int=16
+const TILE_GAP:int=10
+## Smallest tile that keeps a touch target at 44 px.
+const TILE_MIN:int=44
+## Square size of the board on the current size, set by _build_board.
+var board_size:int=0
+
+## Tile side for this viewport: fills the width left after margins, tray and gaps,
+## clamped between the touch floor and the ceiling (414 px phones are unchanged).
+func _tile_px(size:int)->int:
+    var width:float=get_viewport().get_visible_rect().size.x if is_inside_tree() else 414.0
+    var fit:int=int(floor((width-PAGE_INSET-TRAY_INSET-(size-1)*TILE_GAP)/float(size)))
+    return clampi(fit,TILE_MIN,tile_px(size))
+
+## Letter size scaled with the tile, never below the 16 px floor.
+func _tile_font(size:int,px:int)->int:
+    return maxi(16,int(round(float(tile_font(size))*px/float(tile_px(size)))))
+
 func _ready()->void:
+    motion.watch_buttons(self)
     motion.owner=self
     reduced_motion=_load_reduced_motion()
     motion.reduced_motion=reduced_motion
     state=Progress.load_saved()
     _build_ui()
+    get_viewport().size_changed.connect(_fit_board)
     _load_level(0)
     # A board left open on the last visit (G7) comes back as today's board.
     if DailyBoard.was_open(Daily.today()):
@@ -92,6 +119,8 @@ func _label(message:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _button_box(fill:Color,edge:Color)->StyleBoxFlat:
@@ -134,6 +163,50 @@ func _button(message:String,callback:Callable,primary:bool=false)->Button:
         item.pressed.connect(callback)
     return item
 
+## Undo: the one tonal action, a soft surface_alt fill with a 1 px ink edge and ink text.
+func _tonal(item:Button)->void:
+    item.add_theme_stylebox_override("normal",_tonal_box(SURFACE_ALT,INK))
+    item.add_theme_stylebox_override("hover",_tonal_box(Color("#5E36A0"),INK))
+    item.add_theme_stylebox_override("pressed",_tonal_box(SURFACE,INK))
+    item.add_theme_stylebox_override("disabled",_tonal_box(SURFACE,TEXT_DISABLED))
+    _set_ink(item,INK)
+
+func _tonal_box(fill:Color,edge:Color)->StyleBoxFlat:
+    var box:=StyleBoxFlat.new()
+    box.bg_color=fill
+    box.border_color=edge
+    box.set_border_width_all(1)
+    box.set_corner_radius_all(14)
+    return box
+
+## Secondary row (Hint, Restart): transparent, 2 px ink outline.
+func _outline(item:Button)->void:
+    for mode in ["normal","pressed"]:
+        item.add_theme_stylebox_override(mode,_ring_box(INK))
+    item.add_theme_stylebox_override("hover",_ring_box(ACCENT))
+    item.add_theme_stylebox_override("disabled",_ring_box(TEXT_DISABLED))
+    _set_ink(item,INK)
+
+## Text navigation (Previous, Next, Today's board, Copy challenge): no fill, no border.
+func _quiet(item:Button)->void:
+    for mode in ["normal","pressed","disabled","hover"]:
+        item.add_theme_stylebox_override(mode,StyleBoxEmpty.new())
+    _set_ink(item,INK)
+    item.add_theme_color_override("font_hover_color",ACCENT)
+
+func _set_ink(item:Button,ink:Color)->void:
+    for mode in ["font_color","font_pressed_color","font_focus_color"]:
+        item.add_theme_color_override(mode,ink)
+    item.add_theme_color_override("font_disabled_color",TEXT_DISABLED)
+
+func _ring_box(edge:Color)->StyleBoxFlat:
+    var box:=StyleBoxFlat.new()
+    box.bg_color=Color(0,0,0,0)
+    box.border_color=edge
+    box.set_border_width_all(2)
+    box.set_corner_radius_all(14)
+    return box
+
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",8)
@@ -146,6 +219,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -165,19 +239,25 @@ func _build_ui()->void:
     column.add_child(intro)
     heading=_label("",16)
     column.add_child(heading)
-    chapter_label=_label("",16,INK_MUTED)
+    chapter_label=_label("",16,INK_MUTED)   # one muted meta line: chapter and badge goal
     column.add_child(chapter_label)
-    badge_label=_label("",16,INK_MUTED)
-    column.add_child(badge_label)
     board_grid=GridContainer.new()
     board_grid.add_theme_constant_override("h_separation",10)
     board_grid.add_theme_constant_override("v_separation",10)
     var board_center:=CenterContainer.new()
     column.add_child(board_center)
-    board_center.add_child(board_grid)
-    shown_words=VBoxContainer.new()
-    shown_words.add_theme_constant_override("separation",6)
-    column.add_child(shown_words)
+    # The grid sits in a dark tray; the empty wells are cut into it.
+    var plate:=PanelContainer.new()
+    var tray:=StyleBoxFlat.new()
+    tray.bg_color=BOARD_PLATE
+    tray.set_corner_radius_all(20)
+    tray.shadow_size=8
+    tray.shadow_color=Color(0,0,0,0.35)
+    tray.shadow_offset=Vector2(0,4)
+    tray.set_content_margin_all(8)
+    plate.add_theme_stylebox_override("panel",tray)
+    board_center.add_child(plate)
+    plate.add_child(board_grid)
     guidance=_label("",16,INK_MUTED)
     column.add_child(guidance)
     choices=GridContainer.new()
@@ -192,24 +272,36 @@ func _build_ui()->void:
         choice_buttons.append(card)
     status_label=_label("",16)
     column.add_child(status_label)
-    column.add_child(_label("Tap word cards in row order. The rules compare rows and columns, not a hidden answer arrangement. A card that is not needed can stay unused.",16,INK_MUTED))
+    help_label=_label("Tap word cards in row order. Any square that reads the same across and down counts.",16,INK_MUTED)
+    column.add_child(help_label)
     var commands:=_row()
     undo_button=_button("Undo",_undo)
+    _tonal(undo_button)
     commands.add_child(undo_button)
-    commands.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
+    _outline(hint_button)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one row.")
     commands.add_child(hint_button)
+    var restart_button:=_button("Restart",_restart)
+    _outline(restart_button)
+    commands.add_child(restart_button)
     column.add_child(commands)
-    var nav:=_row()
+    # Wraps onto a second line instead of overflowing when the three labels grow (QA Z4).
+    var nav:=HFlowContainer.new()
+    nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    nav.add_theme_constant_override("h_separation",8)
+    nav.add_theme_constant_override("v_separation",8)
     prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    _quiet(prev_button)
+    next_button=_button("Next",_next)
+    _quiet(next_button)
+    daily_button=_button("Today's board",_toggle_daily)
+    _quiet(daily_button)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    nav.add_child(daily_button)
     column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
     motion_toggle=CheckButton.new()
@@ -218,9 +310,13 @@ func _build_ui()->void:
     motion_toggle.button_pressed=reduced_motion
     motion_toggle.add_theme_font_size_override("font_size",17)
     motion_toggle.add_theme_color_override("font_color",INK)
+    motion_toggle.add_theme_color_override("font_focus_color", INK)
+    motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(motion_toggle)
-    column.add_child(_button("Copy challenge",_share))
+    var share_button:=_button("Copy challenge",_share)
+    _quiet(share_button)
+    column.add_child(share_button)
 
 ## Rebuilds the tile grid for the square size of the current level.
 func _build_board(size:int)->void:
@@ -230,21 +326,36 @@ func _build_board(size:int)->void:
     tiles.clear()
     tile_labels.clear()
     board_grid.columns=size
+    board_size=size
+    var px:int=_tile_px(size)
     for _k in size*size:
         var tile:=Panel.new()
-        tile.custom_minimum_size=Vector2(tile_px(size),tile_px(size))
+        tile.custom_minimum_size=Vector2(px,px)
         tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
         var letter:=Label.new()
         letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         letter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
         letter.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-        letter.add_theme_font_size_override("font_size",tile_font(size))
+        letter.add_theme_font_size_override("font_size",_tile_font(size,px))
         letter.add_theme_color_override("font_color",TILE_INK)
+        letter.add_theme_color_override("font_focus_color", TILE_INK)
+        letter.add_theme_color_override("font_hover_pressed_color", TILE_INK)
         letter.mouse_filter=Control.MOUSE_FILTER_IGNORE
         tile.add_child(letter)
         board_grid.add_child(tile)
         tiles.append(tile)
         tile_labels.append(letter)
+
+## Re-fits the tiles and letters after the viewport changes size (rotation, split view).
+func _fit_board()->void:
+    if board_size==0:
+        return
+    var px:int=_tile_px(board_size)
+    var font:int=_tile_font(board_size,px)
+    for tile in tiles:
+        (tile as Control).custom_minimum_size=Vector2(px,px)
+    for letter in tile_labels:
+        (letter as Label).add_theme_font_size_override("font_size",font)
 
 func _load_level(direction:int=0)->void:
     level=Factory.make(int(state["level"]))
@@ -351,10 +462,14 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         if not undo_button.disabled:undo_button.grab_focus()
         return
     status_label.text=str(hint["text"])
     status_label.add_theme_color_override("font_color",ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(tiles[int(i)],0.08)
@@ -392,39 +507,28 @@ func _refresh()->void:
     intro.text=tr("Arrange %d different %d-letter words from top row to bottom. Every column, read downward, must spell the same word as its row.%s")%[size,size,extra]
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
-        chapter_label.visible=false
     else:
         heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
-        chapter_label.visible=true
+    help_label.visible=not _in_daily() and int(state["level"])==0
     _refresh_badges()
     _refresh_daily()
-    for child in shown_words.get_children():
-        shown_words.remove_child(child)
-        child.queue_free()
     var filled:int=0
     var next_row:int=state["entries"].find(0)
     for id in size:
-        var value:int=int(state["entries"][id])
-        if value>0:filled+=1
-        var word:String="___"
-        var cue:String=""
-        if value>0:
-            word=str(level["words"][value-1])
-            cue="  "+tr("(placed)")
-        elif id==next_row:
-            cue="  "+tr("(next)")
-        shown_words.add_child(_label(tr("Row %d    %s%s")%[id+1,word,cue],23))
-    guidance.text=tr("Rows = columns.  %d of %d rows placed.")%[filled,size]
+        if int(state["entries"][id])>0:filled+=1
+    guidance.text=tr("%d of %d rows placed.")%[filled,size]
     var solved:bool=Rules.complete(level,state["entries"])
     for r in size:
         var value:int=int(state["entries"][r])
         var word:String=""
         if value>0:word=str(level["words"][value-1])
+        var active:bool=not solved and r==next_row
         for c in size:
             var k:int=r*size+c
-            tile_labels[k].text=word.substr(c,1)
-            _set_tile(tiles[k],value>0,solved and r==c)
+            var letter:String=word.substr(c,1)
+            tile_labels[k].text=letter
+            tiles[k].accessibility_name=tr("Row %d, column %d: %s")%[r+1,c+1,letter if letter!="" else tr("empty")]
+            _set_tile(tiles[k],value>0,solved and r==c,active)
     var allowed:Array=Rules.options(level,state["entries"])
     for i in choice_buttons.size():
         var card:Button=choice_buttons[i]
@@ -446,11 +550,16 @@ func _refresh()->void:
     undo_button.disabled=history.is_empty()
 
 ## Badges earned and the next goal, joined on one line under the heading.
+## One muted meta line under the heading: the chapter (journey boards only), then the
+## badges earned and the next goal.
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=not parts.is_empty()
 
 func _refresh_daily()->void:
     var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")
@@ -458,21 +567,29 @@ func _refresh_daily()->void:
     daily_button.accessibility_name=caption
     daily_label.text=Daily.status_text(Daily.today())
 
-## Cream letter tile, empty outlined cell, or gold when on the solved diagonal.
-## The solved diagonal also has a thicker outline, so it is not told apart by colour alone.
-func _set_tile(tile:Control,filled:bool,gold:bool)->void:
+## Three cell states, each with a shape as well as a colour:
+## - filled: a raised cream tile with a shadow and its letter;
+## - empty: a cream well sunk into the tray (dark top lip, light bottom lip), no letter;
+## - the row to fill next: a thick gold ring around its wells;
+## - solved diagonal: gold fill with a thicker outline.
+func _set_tile(tile:Control,filled:bool,gold:bool,active:bool=false)->void:
     var box:=StyleBoxFlat.new()
     box.set_corner_radius_all(14)
-    box.set_border_width_all(4 if gold else 2)
-    if not filled:
-        box.bg_color=SURFACE_ALT
-        box.border_color=INK_MUTED
-    else:
+    if filled:
+        box.set_border_width_all(4 if gold else 2)
         box.bg_color=ACCENT if gold else TILE
         box.border_color=ACCENT_PRESSED if gold else TILE_EDGE
         box.shadow_size=6
         box.shadow_color=Color(0,0,0,0.3)
         box.shadow_offset=Vector2(0,3)
+    else:
+        box.bg_color=WELL
+        # A heavier top lip reads as sunk; the active row gets a thick gold ring instead.
+        box.set_border_width_all(2)
+        box.border_width_top=4
+        box.border_color=ACTIVE if active else WELL_SHADE
+        if active:
+            box.set_border_width_all(4)
     tile.add_theme_stylebox_override("panel",box)
 
 func _set_reduced_motion(on:bool)->void:

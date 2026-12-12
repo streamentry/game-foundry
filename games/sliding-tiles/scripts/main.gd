@@ -21,6 +21,7 @@ const BG:Color=Color("#3C2418")
 const SURFACE:Color=Color("#54361E")
 const SURFACE_ALT:Color=Color("#5C3A22")
 const INK:Color=Color("#F6E7C8")
+const INK_MUTED:Color=Color("#D9C3A0")
 const ACCENT:Color=Color("#E0A458")
 const DARK:Color=Color("#3C2418")
 const TILE:Color=Color("#EACCA2")
@@ -29,6 +30,8 @@ const EDGE:Color=Color("#7A5238")
 const FOCUS:Color=Color("#FFD27A")
 const SUCCESS:Color=Color("#B5D08A")
 const ALERT:Color=Color("#F2977F")
+# Tonal fill for Undo: the one soft-filled action, next to the outlined Hint and Restart.
+const TONAL:Color=Color("#6A4628")
 const PAPER:Color=BG
 
 var state:Dictionary={}
@@ -58,7 +61,6 @@ var started_fresh:bool=true
 var stamp:Label
 var stamp_row:CenterContainer
 var stamp_tween:Tween
-var badge_label:Label
 var chapter_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -68,6 +70,7 @@ var settings:Dictionary={}
 var motion:=Motion.new()
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     settings=_load_settings()
     motion.reduced_motion=bool(settings["reduced_motion"])
@@ -82,6 +85,8 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
@@ -110,7 +115,7 @@ func _style(item:Button,bg:Color,ink:Color,active:bool=false)->void:
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,ink)
 
 ## Shape cue for a tile in its home slot: a 4 px engraved underline on every state.
@@ -123,6 +128,48 @@ func _mark_home(item:Button)->void:
         marked.border_width_bottom=4
         if marked.border_width_top==1:marked.border_color=TILE_INK
         item.add_theme_stylebox_override(mode,marked)
+
+## Secondary action: no fill at rest, a 2 px ink-muted outline, ink text, no shadow.
+func _outline_button(title:String,cb:Callable)->Button:
+    var button:=_button(title,cb)
+    button.add_theme_stylebox_override("normal",_plain_box(Color.TRANSPARENT,INK_MUTED,2))
+    button.add_theme_stylebox_override("hover",_plain_box(SURFACE,INK_MUTED,2))
+    button.add_theme_stylebox_override("pressed",_plain_box(SURFACE_ALT,INK_MUTED,2))
+    button.add_theme_stylebox_override("disabled",_plain_box(Color.TRANSPARENT,INK_MUTED,1))
+    button.add_theme_stylebox_override("focus",_plain_box(Color.TRANSPARENT,FOCUS,3))
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        button.add_theme_color_override(mode,INK)
+    return button
+
+## Undo: the one tonal action (soft fill, ink text, the same 1 px ink-muted edge as the outlines).
+func _tonal_button(title:String,cb:Callable)->Button:
+    var button:=_button(title,cb)
+    button.add_theme_stylebox_override("normal",_plain_box(TONAL,INK_MUTED,1))
+    button.add_theme_stylebox_override("hover",_plain_box(TONAL.lightened(0.06),INK_MUTED,1))
+    button.add_theme_stylebox_override("pressed",_plain_box(TONAL.darkened(0.08),INK_MUTED,1))
+    button.add_theme_stylebox_override("disabled",_plain_box(TONAL,INK_MUTED,1))
+    button.add_theme_stylebox_override("focus",_plain_box(Color.TRANSPARENT,FOCUS,3))
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        button.add_theme_color_override(mode,INK)
+    return button
+
+## Navigation: text only, no fill or border, muted ink (the quiet row under the actions).
+func _nav_button(title:String,cb:Callable)->Button:
+    var button:=_button(title,cb)
+    for state_name in ["normal","hover","pressed","disabled"]:
+        button.add_theme_stylebox_override(state_name,_plain_box(Color.TRANSPARENT,Color.TRANSPARENT,0))
+    button.add_theme_stylebox_override("focus",_plain_box(Color.TRANSPARENT,FOCUS,3))
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        button.add_theme_color_override(mode,INK_MUTED)
+    return button
+
+func _plain_box(fill:Color,border:Color,width:int)->StyleBoxFlat:
+    var shape:=StyleBoxFlat.new()
+    shape.bg_color=fill
+    shape.border_color=border
+    shape.set_border_width_all(width)
+    shape.set_corner_radius_all(12)
+    return shape
 
 func _button(title:String,cb:Callable,primary:bool=false)->Button:
     var button:=Button.new()
@@ -188,6 +235,7 @@ func _build_ui()->void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -203,13 +251,12 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("SLIDING TILES / A SIMPLE JOURNEY",16,ACCENT))
     column.add_child(_label("Bring the numbers home.",28))
-    column.add_child(_label("Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed.",16))
+    column.add_child(_label("Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner.",16))
     heading=_label("",16)
     column.add_child(heading)
-    chapter_label=_label("",16,TILE)
+    # One muted meta line: the chapter (journey only) and the badge goal.
+    chapter_label=_label("",16,INK_MUTED)
     column.add_child(chapter_label)
-    badge_label=_label("",16)
-    column.add_child(badge_label)
     var center:=CenterContainer.new()
     column.add_child(center)
     grid=GridContainer.new()
@@ -235,24 +282,33 @@ func _build_ui()->void:
     column.add_child(status_label)
     column.add_child(_label("Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.",16))
     var actions:=_row()
-    undo_button=_button("Undo",_undo)
+    undo_button=_tonal_button("Undo",_undo)
     actions.add_child(undo_button)
-    hint_button=_button("Hint",_hint)
+    hint_button=_outline_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows which tile to slide next. Press again to make that slide.")
     actions.add_child(hint_button)
-    actions.add_child(_button("Restart",_restart))
+    actions.add_child(_outline_button("Restart",_restart))
     column.add_child(actions)
-    var nav:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    # Wraps onto a second line instead of widening the column when the text grows (QA Z4).
+    var nav:=HFlowContainer.new()
+    nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    nav.add_theme_constant_override("h_separation",8)
+    nav.add_theme_constant_override("v_separation",8)
+    prev_button=_nav_button("Previous",_previous)
+    next_button=_nav_button("Next",_next)
+    daily_button=_nav_button("Today's board",_toggle_daily)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    nav.add_child(daily_button)
     column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_label=_label("",16)
+    daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
+    # Extras sit in their own quiet text row, not as a bordered button.
+    var extras:=HFlowContainer.new()
+    extras.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    extras.add_child(_nav_button("Copy challenge",_share))
+    column.add_child(extras)
     reduce_motion=CheckButton.new()
     reduce_motion.text="Reduce motion"
     reduce_motion.accessibility_name=tr("Reduce motion")
@@ -263,7 +319,6 @@ func _build_ui()->void:
     reduce_motion.button_pressed=motion.reduced_motion
     reduce_motion.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce_motion)
-    column.add_child(_button("Copy challenge",_share))
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
 
 func _load_level()->void:
@@ -330,10 +385,14 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
             (cells[int(hint["to"])] as Button).grab_focus()
         return
     status_label.text=str(hint["text"])
     status_label.add_theme_color_override("font_color",ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)],0.08)
@@ -368,13 +427,9 @@ func _previous()->void:
 func _refresh()->void:
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
-        chapter_label.text=""
-        chapter_label.visible=false
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
-        chapter_label.visible=true
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
     for i in range(cells.size()):
         var item:Button=cells[i]
@@ -414,6 +469,14 @@ func _refresh()->void:
     hint_button.disabled=solved
     prev_button.disabled=_in_daily() or int(state["level"])==0
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    # Next stays quiet until the board is solved; then it is the one next action, so it takes the accent.
+    if solved and not next_button.disabled:
+        _style(next_button,ACCENT,DARK)
+    else:
+        for state_name in ["normal","hover","pressed","disabled"]:
+            next_button.add_theme_stylebox_override(state_name,_plain_box(Color.TRANSPARENT,Color.TRANSPARENT,0))
+        for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+            next_button.add_theme_color_override(mode,INK_MUTED)
 
 func _save()->void:
     var saved:Dictionary=journey_state if _in_daily() else state
@@ -492,12 +555,15 @@ func _leave_daily()->void:
     journey_state={}
     _load_level()
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges()->void:
+## One meta line under the heading: the chapter (journey only), then the badges and next goal.
+func _refresh_meta()->void:
     var parts:PackedStringArray=[]
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=not parts.is_empty()
 
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"

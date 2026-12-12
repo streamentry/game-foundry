@@ -84,7 +84,7 @@ func _run() -> void:
 	expect(Rules.complete(scene.level, scene.state["entries"]), "today's board is solved through the tap path")
 	expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
 	expect(scene.daily_label.text.begins_with("Today's board is solved."), "the label says Today's board is solved.")
-	expect(scene.status_label.text.begins_with("✓ All white squares lit"), "the normal solve message plays")
+	expect(scene.status_label.text.begins_with("✓ All open squares lit"), "the normal solve message plays")
 	expect(int(scene.state["unlocked"]) == unlocked_before, "solving today's board does not unlock journey boards")
 	expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
 	expect(int(Progress.load_saved()["unlocked"]) == unlocked_before, "the saved unlocked count is unchanged")

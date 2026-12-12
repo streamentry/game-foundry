@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Sound and haptic feedback for Control-based puzzle boards (Godot 4.7).
 ##
 ## One call per game event, made from motion.gd so every game is wired the same
@@ -34,6 +35,10 @@ static var _loaded := false
 static var _holder: Node = null
 static var _next_player := 0
 static var _last_ms := {}
+## Nothing plays until the player has touched the screen once (QA checklist S2: no sound on
+## launch without a tap), even when a saved board is reopened with its usual effects.
+## motion.gd arms it on every finger-down, press and board tap.
+static var _armed := false
 
 
 static func load_settings() -> void:
@@ -52,11 +57,8 @@ static func load_settings() -> void:
 
 
 static func save_settings() -> void:
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Feedback settings could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify({"sound": sound_on, "haptics": haptics_on}))
+	if not SafeFile.write_text(SETTINGS_PATH, JSON.stringify({"sound": sound_on, "haptics": haptics_on})):
+		push_warning("Feedback settings could not be saved.")
 
 
 static func set_sound(on: bool) -> void:
@@ -71,9 +73,14 @@ static func set_haptics(on: bool) -> void:
 	save_settings()
 
 
+## The player has touched the screen: feedback may play from now on.
+static func arm() -> void:
+	_armed = true
+
+
 ## Play the sound and haptic pattern for one event. `from` is any node in the scene.
 static func play(kind: String, from: Node) -> void:
-	if not KINDS.has(kind) or from == null or not from.is_inside_tree():
+	if not KINDS.has(kind) or from == null or not from.is_inside_tree() or not _armed:
 		return
 	load_settings()
 	var now := Time.get_ticks_msec()

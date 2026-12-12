@@ -13,6 +13,7 @@ const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const Coach = preload("res://scripts/coach.gd")
+const RoomWalls = preload("res://scripts/room_walls.gd")
 
 const TITLE: String = "Ripple Rooms"
 const SETTINGS_PATH: String = "user://settings.json"
@@ -27,7 +28,14 @@ const ERROR: Color = Color("#A4352F")
 const SUCCESS: Color = Color("#2E6B4F")
 const WHITE: Color = Color("#FFFFFF")
 const GLOW: Color = Color("#FFF3C4")
+const WALL_SOFT: Color = Color("#B9C6D3")
+## ink_muted: secondary captions, the progress count, helper and footnote lines.
+const MUTED: Color = Color("#3E5E7A")
 const CELL_SIDE: int = 76
+## The board card's ink frame is the outer wall of the board; its corner radius is the
+## card's outer radius, and the corner squares use the inner radius so they meet the frame.
+const BOARD_WALL: int = 5
+const BOARD_RADIUS: int = 12
 
 var motion := Motion.new()
 var reduced_motion: bool = false
@@ -39,6 +47,8 @@ var history: Array = []
 var selected: int = -1
 var cells: Array = []
 var grid: GridContainer
+var board_card: PanelContainer
+var serif: SystemFont
 var heading: Label
 var status_label: Label
 var progress_label: Label
@@ -47,11 +57,11 @@ var undo_button: Button
 var hint_button: Button
 var next_button: Button
 var prev_button: Button
-var journey_label: Label
 var chapter_label: Label
 var house_label: Label
 var daily_button: Button
 var daily_label: Label
+var help_label: Label
 ## Today's board session. While open, the journey (state["level"], state["entries"],
 ## state["unlocked"]) is untouched; the daily board keeps its own entries.
 var daily_session: bool = false
@@ -65,6 +75,7 @@ var solve_message: String = ""
 var coach_step: int = 3
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -97,24 +108,22 @@ func _label(value: String, px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
-func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, edges: Array = [], clash: bool = false) -> void:
+## corners: [top-left, top-right, bottom-right, bottom-left] radii for a board square.
+## A square has no border of its own: its walls (and any clash or selection frame) are drawn by
+## its RoomWalls overlay, so its box only fills and rounds the board's outer corners.
+## Other buttons keep the 1 px rule.
+func _style(item: Button, background: Color, foreground: Color, active: bool = false, raised: bool = false, given: bool = false, corners: Array = []) -> void:
+    var square: bool = corners.size() == 4
     var normal := StyleBoxFlat.new()
     normal.bg_color = background
-    normal.border_color = ACCENT if active else (INK if given else RULE)
-    normal.set_border_width_all(3 if active else (2 if given else 1))
-    # Room edges (ripple-rooms): [left, top, right, bottom] widths, thicker where the room ends.
-    if edges.size() == 4 and not active:
-        normal.border_width_left = maxi(int(edges[0]), 2 if given else 1)
-        normal.border_width_top = maxi(int(edges[1]), 2 if given else 1)
-        normal.border_width_right = maxi(int(edges[2]), 2 if given else 1)
-        normal.border_width_bottom = maxi(int(edges[3]), 2 if given else 1)
-    # Clash marks: a 3 px error border that does not depend on colour alone (the caption also gets "! ").
-    if clash and not active:
-        normal.border_color = ERROR
-        normal.set_border_width_all(3)
-    normal.set_corner_radius_all(12)
+    if not square:
+        normal.border_color = ACCENT if active else INK
+        normal.set_border_width_all(1)
+    _round(normal, corners, 12)
     if raised:
         normal.shadow_color = Color(INK, 0.22)
         normal.shadow_size = 4
@@ -136,10 +145,19 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = SECONDARY
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
+    _round(focus, corners, 12)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
+
+func _round(box: StyleBoxFlat, corners: Array, radius: int) -> void:
+    if corners.size() == 4:
+        box.corner_radius_top_left = int(corners[0])
+        box.corner_radius_top_right = int(corners[1])
+        box.corner_radius_bottom_right = int(corners[2])
+        box.corner_radius_bottom_left = int(corners[3])
+    else:
+        box.set_corner_radius_all(radius)
 
 func _button(value: String, callback: Callable, primary: bool = false) -> Button:
     var item := Button.new()
@@ -160,6 +178,44 @@ func _row() -> HFlowContainer:
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     return item
 
+## Quieter controls: Undo, Erase, Restart and Hint use an outline on the page colour; the
+## navigation row and Copy use text only (text_only). Still 48 px tall, with the same focus ring.
+func _quiet_button(value: String, callback: Callable, text_only: bool = false, foreground: Color = INK, tonal: bool = false) -> Button:
+    var item := Button.new()
+    item.text = value
+    item.accessibility_name = tr(value)
+    item.custom_minimum_size = Vector2(0, 48)
+    item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    item.add_theme_font_size_override("font_size", 16)
+    var normal := StyleBoxFlat.new()
+    normal.set_corner_radius_all(12)
+    if text_only:
+        normal.bg_color = Color(SOFT, 0.0)
+    else:
+        # Undo is the one tonal utility button (soft fill); the other utilities stay outlines.
+        normal.bg_color = SOFT if tonal else PAPER
+        normal.border_color = RULE
+        normal.set_border_width_all(1)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = SOFT.lightened(0.06) if tonal else Color(SOFT, 0.5)
+    var pressed: StyleBoxFlat = normal.duplicate()
+    pressed.bg_color = SOFT.darkened(0.08) if tonal else SOFT
+    item.add_theme_stylebox_override("normal", normal)
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", pressed)
+    item.add_theme_stylebox_override("disabled", normal)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = SECONDARY
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(12)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, foreground)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+    item.pressed.connect(callback)
+    return item
+
 func _build_ui() -> void:
     var background := ColorRect.new()
     background.color = PAPER
@@ -167,6 +223,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -182,25 +239,42 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
     column.add_child(_label("RIPPLE ROOMS / DISTANCE", 16, ACCENT))
-    column.add_child(_label("Every number leaves space.", 28))
-    column.add_child(_label("Each labeled room uses 1 through its number of squares once. Two equal k's in a row or column need at least k squares between them.", 16))
+    serif = SystemFont.new()
+    serif.font_names = PackedStringArray(["Georgia", "Noto Serif", "serif"]) # z4: not ui
+    var title := _label("Every number leaves space.", 28)
+    title.add_theme_font_override("font", serif)
+    column.add_child(title)
+    column.add_child(_label("Each room holds the numbers 1 up to its size. Two equal numbers in a row or column need at least as many squares between them as the number itself.", 16))
     heading = _label("", 16)
     column.add_child(heading)
-    chapter_label = _label("", 16, SECONDARY)
+    chapter_label = _label("", 16, MUTED)
     column.add_child(chapter_label)
+    # The house plan line (main): how many of the journey's boards are solved, under the chapter line.
     house_label = _label("", 16, SECONDARY)
     column.add_child(house_label)
-    journey_label = _label("", 16, INK)
-    column.add_child(journey_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
     board_holder = centered
+    # The board is a card: its ink frame is the board's outer wall, with depth from a shadow.
+    board_card = PanelContainer.new()
+    var card := StyleBoxFlat.new()
+    card.bg_color = CREAM
+    card.border_color = INK
+    card.set_border_width_all(BOARD_WALL)
+    card.set_corner_radius_all(BOARD_RADIUS)
+    card.set_content_margin_all(0)
+    card.shadow_color = Color(INK, 0.22)
+    card.shadow_size = 10
+    card.shadow_offset = Vector2(0, 5)
+    board_card.add_theme_stylebox_override("panel", card)
+    centered.add_child(board_card)
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 4)
-    grid.add_theme_constant_override("v_separation", 4)
-    centered.add_child(grid)
-    progress_label = _label("", 16)
+    # No gap between squares: rooms are separated by their walls (floor plan), not by space.
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
+    board_card.add_child(grid)
+    progress_label = _label("", 16, MUTED)
     column.add_child(progress_label)
     status_label = _label("", 16)
     column.add_child(status_label)
@@ -214,37 +288,43 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         keypad.add_child(_button(str(digit), _enter.bind(digit), true))
     column.add_child(keypad)
-    column.add_child(_label("Tap a square, then a number. The colored room letters remain visible; there is no timer.", 16))
+    # The how-to line is for board 1 only; later boards show just the board and its status.
+    help_label = _label(tr("Tap a square, then a number. Each room shows its letter in its top-left square; there is no timer."), 16, MUTED)
+    column.add_child(help_label)
+    # Secondary actions: one compact outline row, quieter than the keypad above it.
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _quiet_button("Undo", _undo, false, INK, true)
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    column.add_child(actions)
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_quiet_button("Erase", _enter.bind(0)))
+    hint_button = _quiet_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one number.")
-    column.add_child(hint_button)
+    actions.add_child(hint_button)
+    actions.add_child(_quiet_button("Restart", _restart))
+    column.add_child(actions)
+    # Navigation: text-only, so it reads as moving between boards, not as more entries.
     var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _quiet_button("Previous", _previous, true)
+    next_button = _quiet_button("Next puzzle", _next, true, ACCENT)
+    daily_button = _quiet_button("Today's board", _toggle_daily, true)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     nav.add_child(prev_button)
     nav.add_child(next_button)
+    nav.add_child(daily_button)
     column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_label = _label("", 16, INK)
+    daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_quiet_button("Copy this challenge", _share, true))
     reduce_check = CheckButton.new()
     reduce_check.text = "Reduce motion"
     reduce_check.custom_minimum_size = Vector2(0, 48)
     reduce_check.add_theme_font_size_override("font_size", 16)
     reduce_check.add_theme_color_override("font_color", INK)
+    reduce_check.add_theme_color_override("font_focus_color", INK)
+    reduce_check.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_check.button_pressed = reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
+    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16, MUTED))
 
 func _add_cell(index: int) -> void:
     var item := Button.new()
@@ -254,6 +334,22 @@ func _add_cell(index: int) -> void:
     item.add_theme_font_size_override("font_size", 17)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    # The room letter sits in the room's first square (reading order), top-left, and is shown only there.
+    var letter := Label.new()
+    letter.name = "RoomLetter"
+    letter.add_theme_font_size_override("font_size", 16)
+    letter.add_theme_color_override("font_color", INK)
+    letter.add_theme_color_override("font_focus_color", INK)
+    letter.add_theme_color_override("font_hover_pressed_color", INK)
+    letter.position = Vector2(10, 8)  # inside the 3 px wall and the 12 px corner, never on a border
+    letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    letter.visible = false
+    item.add_child(letter)
+    # The walls and the selection frame are drawn over the square (drawn after the letter).
+    var walls: Control = RoomWalls.new()
+    walls.name = "RoomWalls"
+    walls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    item.add_child(walls)
     grid.add_child(item)
     cells.append(item)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -351,6 +447,7 @@ func _coach(event: String) -> void:
     coach_step = Coach.advance(coach_step, event)
     if coach_step >= Coach.DONE:
         _save_settings()
+        help_label.visible = not daily_session and int(state["level"]) == 0
 
 ## True when this move completed a room that was not complete before.
 func _new_room_done(rooms_before: Array) -> bool:
@@ -393,7 +490,10 @@ func _hint() -> void:
 ## Hint text is ordinary ink, never the error colour.
 func _say(text: String) -> void:
     status_label.text = text
+    status_label.visible = text != ""
     status_label.add_theme_color_override("font_color", INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _undo() -> void:
     if history.is_empty():
@@ -483,7 +583,6 @@ func _on_solved() -> String:
         line = done if line == "" else line + " " + done
     return line
 
-## "Badges: ...  •  N more boards to the ... badge." for the level heading.
 ## Boards solved in the journey: each solve unlocks the next, so unlocked - 1, plus the final
 ## board when it is open and complete (it unlocks nothing).
 func _journey_solved() -> int:
@@ -492,8 +591,12 @@ func _journey_solved() -> int:
         solved += 1
     return solved
 
-func _journey_text() -> String:
+## One muted meta line under the heading: the chapter (journey boards only), then the badges
+## earned and the next goal, e.g. "Chapter 1 of 13 · Kindling Hour  •  10 more boards to the First Ten badge."
+func _meta_text() -> String:
     var parts: PackedStringArray = []
+    if not daily_session:
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
@@ -515,18 +618,36 @@ func _previous() -> void:
     _load_level()
     motion.slide_swap(board_holder, -1)
 
-## Ripple-rooms border widths [left, top, right, bottom]: 3 px where a room ends
-## (another room or the board edge), 1 px between squares of the same room.
+## Room edges per side [left, top, right, bottom] for the square's RoomWalls overlay:
+## 2 where the neighbour is another room (a 5 px wall), 1 where it is the same room
+## (a thin line), 0 on the board edge (the board card draws that wall).
 func _room_edges(index: int) -> Array:
     var map: Array = Rules.room_map(level)
     var room: int = int(map[index])
     var row: int = int(index / 4)
     var col: int = index % 4
-    var widths: Array = []
+    var sides: Array = []
     for other in [index - 1 if col > 0 else -1, index - 4 if row > 0 else -1,
             index + 1 if col < 3 else -1, index + 4 if row < 3 else -1]:
-        widths.append(1 if other >= 0 and int(map[int(other)]) == room else 3)
-    return widths
+        if other < 0:
+            sides.append(0)
+        elif int(map[int(other)]) == room:
+            sides.append(1)
+        else:
+            sides.append(2)
+    return sides
+
+## Only the board's four outer corners are rounded, at the card's inner radius.
+func _cell_corners(index: int) -> Array:
+    var n: int = int(level["size"])
+    var row: int = int(index / n)
+    var col: int = index % n
+    var inner: int = BOARD_RADIUS - BOARD_WALL
+    return [
+        inner if row == 0 and col == 0 else 0,
+        inner if row == 0 and col == n - 1 else 0,
+        inner if row == n - 1 and col == n - 1 else 0,
+        inner if row == n - 1 and col == 0 else 0]
 
 ## Board content on screen that is not UI text: the current board's name (QA Z4).
 func localization_exempt() -> Array:
@@ -536,25 +657,41 @@ func localization_exempt() -> Array:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
+## The cell shows only its digit (a dot when empty). Rooms are read from the walls.
 func _cell_caption(index: int, value: int) -> String:
-    var region: int = 0
-    var size: int = 0
+    return str(value) if value > 0 else ""
+
+## True for the first square (reading order) of its room: the square that carries the room letter.
+func _is_room_head(index: int) -> bool:
+    for room in level["rooms"]:
+        if (room as Array).has(index):
+            return int((room as Array).min()) == index
+    return false
+
+## Letter of the room that holds a square (A, B, ...), for screen readers and the inspector.
+func _room_letter(index: int) -> String:
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(index):
-            region = i
-            size = level["rooms"][i].size()
-            break
-    var digit: String = str(value) if value > 0 else "·"
-    if _lookup_fixed(index):
-        digit = str(value) + " " + tr("fixed")
-    return digit + "\n" + char(65 + region) + str(size)
+            return Rules.room_letter(level, i)
+    return "?"
+
+var _bold_font: FontVariation = null
+
+## Givens get a bold numeral: the default font, embolden only, no font file.
+func _given_font() -> FontVariation:
+    if _bold_font == null:
+        _bold_font = FontVariation.new()
+        _bold_font.base_font = get_theme_font(&"font")
+        _bold_font.variation_embolden = 0.6
+    return _bold_font
 
 func _cell_colors(index: int) -> Array:
     var palette: Array = [Color("#D3E8F7"), Color("#FBF4E3"),
         Color("#BFDDF2"), Color("#F4E4C1"), Color("#E0ECF6")]
+    var ranks: Array = Rules.room_letter_ranks(level)
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(index):
-            return [palette[i % palette.size()], INK]
+            return [palette[int(ranks[i]) % palette.size()], INK]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
 
 func _refresh() -> void:
@@ -564,11 +701,11 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    journey_label.text = _journey_text()
-    chapter_label.visible = not daily_session
-    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    chapter_label.text = _meta_text()
     house_label.visible = not daily_session
     house_label.text = "" if daily_session else Chapters.house_line(_journey_solved(), Factory.COUNT)
+    # The coach already teaches tapping; the help line waits until it is done.
+    help_label.visible = not daily_session and int(state["level"]) == 0 and not _coach_active()
     var filled: int = 0
     var clash_cells: Array = Rules.conflict_cells(level, _entries())
     var reach: Array = []
@@ -592,23 +729,34 @@ func _refresh() -> void:
         if in_reach:
             item.text += " ~"
         var colors: Array = _cell_colors(index)
-        var edges: Array = _room_edges(index)
-        _style(item, colors[0], colors[1], index == selected, false, fixed, edges, clashing)
+        _style(item, colors[0], colors[1], false, false, fixed, _cell_corners(index))
+        # The walls, the selection frame and the clash frame are drawn by the square's overlay.
+        var walls := item.get_node("RoomWalls") as Control
+        walls.call("show_walls", _room_edges(index), index == selected, INK, WALL_SOFT, ACCENT, clashing, ERROR)
+        var letter := item.get_node("RoomLetter") as Label
+        letter.visible = _is_room_head(index)
+        letter.text = _room_letter(index)
+        if fixed:
+            item.add_theme_font_override("font", _given_font())
+        else:
+            item.remove_theme_font_override("font")
+        # Accessible name keeps main's structure: position, given or editable, value, room, then clash and reach.
+        var value_text: String = str(value) if value > 0 else tr("empty")
         item.accessibility_name = tr("Row %d, column %d, %s %s") % [
             int(index / n) + 1, index % n + 1,
-            tr("fixed") if fixed else tr("editable"), item.text.replace("\n", " ")]
+            tr("fixed") if fixed else tr("editable"),
+            value_text + ", " + tr("room %s") % _room_letter(index)]
         if clashing:
             item.accessibility_name += ", " + tr("clash")
         if in_reach:
             item.accessibility_name += ", " + tr("in reach")
         item.accessibility_description = tr("Tap to select, then use keypad")
     progress_label.text = tr("%d of 16 cells decided") % filled
-    var room_name: String = ""
+    var room_text: String = ""
     for i in range(level["rooms"].size()):
         if level["rooms"][i].has(selected):
-            room_name = tr("%s, %d squares") % [char(65 + i), level["rooms"][i].size()]
-    info_label.text = tr("Selected r%dc%d: room %s. A repeated k needs k spaces in the same row or column.") % [
-        int(selected / 4) + 1, selected % 4 + 1, room_name]
+            room_text = tr("This square is in room %s, which has %d squares.") % [Rules.room_letter(level, i), level["rooms"][i].size()]
+    info_label.text = room_text
     if not reach.is_empty():
         info_label.text += " " + tr("A %d here keeps other %ds out of the squares marked ~.") % [selected_value, selected_value]
     if _coach_active():
@@ -622,7 +770,11 @@ func _refresh() -> void:
         if HintLog.used(_hint_key()) > 0:
             status_text += " " + HintLog.solved_note(_hint_key())
     status_label.text = status_text
+    # An ordinary board has no status text; hide the empty line so it takes no space.
+    status_label.visible = status_text != ""
     status_label.add_theme_color_override("font_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_focus_color", SUCCESS if solved else (ERROR if clash else INK))
+    status_label.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else (ERROR if clash else INK))
     daily_button.text = "Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name = daily_button.text
     daily_label.text = Daily.status_text(Daily.today())
@@ -678,3 +830,4 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     status_label.text = tr("Challenge text prepared. Clipboard access may vary.")
+    status_label.visible = true

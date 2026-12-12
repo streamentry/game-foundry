@@ -105,8 +105,8 @@ func _run() -> void:
     _solve_with_hints(scene)
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.ends_with("9 more boards to the First Ten badge."),
+        "the meta line shows the next goal (got \"%s\")" % scene.chapter_label.text)
 
     # Journey boards 2 to 10: the tenth distinct solve earns First Ten and says so.
     for board in range(1, 10):
@@ -115,8 +115,8 @@ func _run() -> void:
     expect(Milestones.solved_count() == 10, "ten journey boards count as ten (%d)" % Milestones.solved_count())
     expect(scene.status_label.text.contains("You earned the First Ten badge."),
         "the tenth solve message names the First Ten badge")
-    expect(scene.badge_label.text == "Badges: First Ten  •  15 more boards to the Quarter Hundred badge.",
-        "the badge line shows the badge and the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.ends_with("Badges: First Ten  •  15 more boards to the Quarter Hundred badge."),
+        "the meta line shows the badge and the next goal (got \"%s\")" % scene.chapter_label.text)
 
     scene.queue_free()
     await process_frame

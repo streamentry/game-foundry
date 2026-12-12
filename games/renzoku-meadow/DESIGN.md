@@ -16,37 +16,41 @@ line explains it by name (for example "Row 2 has two 3s.").
 
 ## 2. Colour tokens
 
-Derived from the icon: olive field, cream number tiles, gold bridges, dark charcoal digits.
+Taken from the icon: olive field, cream number tiles, gold bridges, dark charcoal digits. The screen is a
+meadow: a deep green ground, a darker bed under the board, cream tiles, and gold bars between them.
+Givens are a sage tile in a heavy dark frame with a bold serif numeral.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F6F1DE` | Frame background (cream paper) |
-| `surface` | `#FBF6E7` | Editable tiles, raised cards |
-| `surface_alt` | `#E6E9C9` | Given clues, secondary buttons |
-| `ink` | `#262C24` | Digits, rules, body text, focus ring |
-| `ink_muted` | `#4F5643` | Captions and secondary explanation |
-| `accent` | `#5C6B25` | Selected tile edge, primary button fill, eyebrow |
-| `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `success` | `#33601F` | Solved status text |
-| `error` | `#9A3324` | Conflict status text |
-| `focus` | `#262C24` | 3 px keyboard focus ring (plus 2 px `gold` halo) |
-| `gold` | `#F2CC45` | Completion sweep tint and focus halo only; never text |
+| `meadow` | `#3E5A2A` | Page background (meadow green) |
+| `bed` | `#2B4220` | Darker bed behind the board (16 px corners, 12 px inset) |
+| `paper` | `#F6F1DE` | Text on meadow: title, body, status (cream) |
+| `ink_muted` | `#D5DCC0` | Captions and secondary explanation on meadow |
+| `surface` | `#FBF6E7` | Editable tiles (cream) |
+| `given` | `#CBD6A8` | Given clue tiles: sage, 3 px `ink` frame, bold serif numeral |
+| `soft` | `#E6E9C9` | Secondary buttons |
+| `ink` | `#262C24` | Digits on tiles, button labels, selected-tile frame, bar centre dot |
+| `accent` | `#F2CC45` | Primary buttons (`ink` label), eyebrow and preview text on meadow |
+| `gold` | `#F2CC45` | Open edge bars (solid); completion sweep tint |
+| `success` | `#A8DC8A` | Solved status text and satisfied bars (light leaf green) |
+| `error` | `#F2A190` | Conflict status text and broken bars |
+| `edge` | `#BFC4A2` | 1 px tile edge |
+| `white` | `#FFFFFF` | Hover lift on cream tiles only |
 
 **WCAG contrast (computed):**
 
-- `ink` on `surface` 13.24:1, on `bg` 12.64:1, on `surface_alt` 11.49:1 (all ≥ 4.5:1).
-- `ink_muted` on `surface` 7.08:1, on `bg` 6.76:1, on `surface_alt` 6.14:1.
-- `accent_ink` on `accent` 5.86:1.
-- `accent` on `surface` 5.42:1 (eyebrow and preview text).
-- `success` on `surface` 6.86:1; `error` on `surface` 6.77:1.
-- `focus` (`ink`) on `accent` 2.44:1 only: the gold halo carries the non-text focus indicator on
-  primary buttons. Re-measure on device before claiming 3:1.
+- `paper` on `meadow` about 7.2:1; `ink_muted` on `meadow` about 5.5:1 (both ≥ 4.5:1).
+- `ink` on `surface` about 13.2:1; `ink` on `given` about 9.5:1; `ink` on `soft` about 11.5:1.
+- `ink` on `accent` about 9.2:1 (primary button label).
+- `accent` (gold) on `meadow` about 5.1:1 (eyebrow and preview text).
+- `success` on `meadow` about 5.3:1; `error` on `meadow` about 4.6:1.
+- Gold, leaf and rose bars against `bed` are non-text and clear 3:1 with their shapes.
 
-**State is never colour-only:** selection uses a 3 px `accent` border plus the neighbour sentence
-("Row …, column … Bar … No bar …"); conflict names the rule in words ("Row 2 has two 3s."); solved uses "Solved!"; a given clue shows the
-word "clue" on its tile, is disabled and is announced as "clue, locked"; a player's digit is plain
-digit text on a `surface` tile. Edge bars differ by shape as well as colour: open is one solid bar,
-satisfied is solid with a white centre dot, broken is split into two pieces (see § 5).
+**State is never colour-only:** selection uses a 5 px `ink` frame with a 4 px `gold` halo (givens: 3 px, no halo) plus the neighbour sentence
+("Row …, column … Bar … No bar …"); conflict names the rule in words ("Row 2 has two 3s."); solved uses "Solved!"; a given clue is a heavy frame with a
+bold numeral, is disabled and is announced as "clue, locked"; a player's digit is plain digit text
+on a cream tile. Edge bars differ by shape as well as colour: open is one solid bar, satisfied is solid
+with a dark centre dot (a flower once the board is solved, see § 6), broken is split into two pieces (see § 5).
 
 ## 3. Typography scale
 
@@ -54,13 +58,13 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
-| Eyebrow | 16 px | regular, `accent` | "RENZOKU / THE SPACES BETWEEN" |
-| Title | 27 px | bold (default) | Puzzle headline |
+| Eyebrow | 16 px | regular, `accent` | "RENZOKU MEADOW / THE SPACES BETWEEN" |
+| Title | 28 px | bold serif (`Georgia`, `Noto Serif`, `serif`) | Puzzle headline; `SystemFont`, no font file |
 | Heading | 16 px | regular | "PUZZLE n OF 120 • name" and preview |
 | Body / instruction | 16 px | regular, `ink` | Rules paragraph, status line |
 | Button label | 17 px | regular | Keypad, Undo, Erase, Restart, Next |
 | Toggle label | 16 px | regular | "Reduce motion" |
-| Cell digit | 21 px | regular | Board tiles (digit; a clue tile adds the word "clue" under it) |
+| Cell digit | 21 px | regular; bold serif for clues | Board tiles (a clue is the bold numeral in a heavy frame; no extra word) |
 | Hint | 16 px | regular, `ink_muted` | Edge-bar legend |
 
 ## 4. Spacing and layout
@@ -73,34 +77,39 @@ Godot fallback face throughout (no bundled font, so the scale is in px at 414 ×
 
 ## 5. Components
 
-- **Board cell:** `surface` fill, 1 px `EDGE` (`#BFC4A2`) border, 11 px corner radius, shadow
-  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `surface_alt` fill, disabled, and
-  its tile reads "N" over "clue". A player digit is the digit alone.
+- **Board bed:** `bed` panel, 16 px corners, 12 px inset, centred under the title block.
+- **Board cell:** `surface` fill, 1 px `edge` (`#BFC4A2`) border, 11 px corner radius, shadow
+  `size 3, offset (0, 2)` in ink at 18 % alpha. Given clue: `given` fill, disabled, 3 px `ink` frame,
+  bold serif numeral, no extra word. A player digit is the digit alone.
 - **Edge bars (overlay):** a 12 px gap separates tiles. Each dotted edge draws a rounded bar
   (7 px thick, 21 px long, 1 px darker outline) centred in its gap: a vertical bar between
   horizontal neighbours, a horizontal bar between vertical neighbours. Bar states, each with its
-  own shape: `gold` solid bar while either tile is empty (open); `success` solid bar with a 2 px
-  white centre dot when both are filled and consecutive (satisfied); `error` bar split into two
+  own shape: `gold` solid bar while either tile is empty (open); `success` solid bar with a 2.5 px
+  `ink` centre dot when both are filled and consecutive (satisfied); `error` bar split into two
   pieces with a 5 px gap when both are filled and inconsistent (broken). An undotted pair that is
   consecutive is drawn as a broken `error` bar.
-- **Keypad (digits 1–4):** primary style (`accent` fill, `accent_ink` text), 54 px high.
-- **Secondary buttons** (Undo, Erase, Restart, Previous, Copy challenge): `surface_alt` fill.
-- **Primary Next:** `accent` fill.
+- **Button weights.** The keypad is the one filled group; nothing else on the screen is filled with `accent`.
+  - **Keypad (digits 1–4), primary:** `accent` fill, `ink` text, 54 px high.
+  - **Tonal (Undo):** `soft` fill, 2 px `ink` edge, `ink` text: the one tonal tool, heavier than the outlines. Hover a lighter `soft`; pressed darker `soft` with a 3 px `accent` edge.
+  - **Outline (Erase, Hint, Restart):** `paper` fill, 2 px `ink` edge, `ink` text. Hover `soft`; pressed `soft` with a 3 px `accent` edge. Erase is disabled while no editable square is selected.
+  - **Quiet text (Previous, Next, Today's board, Copy challenge):** no fill and no frame on `meadow`, `ink_muted` text. Hover `bed` fill; pressed `bed` with a 2 px `accent` edge. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line ("Tap a square, then choose its digit.") shows on the first journey board only. The status line shows the plain rule sentence ("Bar: the two numbers differ by one. No bar: they never do.") while nothing needs reporting; the progress line ("n of 16 numbers entered") carries the count.
 - **Button states:**
   - normal: fill as above, 1 px edge, shadow;
   - hover: fill lerped 35 % toward white, 2 px `accent` edge;
   - pressed: fill darkened 8 %, 3 px `accent` edge, no shadow (reads as pressed-in);
   - focus: transparent fill, 3 px `ink` ring plus 2 px `gold` halo; focused text is always `ink`, because the halo fills the tile gold;
   - disabled: same fill, 1 px edge, no shadow, dimmed text colour.
-- **Reduce motion toggle:** `CheckButton`, 48 px high, labelled "Reduce motion", placed above
-  the action row.
-- **Status line:** body text; `success` when solved, `error` when the last move is
-  contradictory ("Check a row/column repeat …"), otherwise `ink`.
+- **Column order:** pad, tap help (first board only), utility row (Undo, Erase, Hint, Restart, always
+  present from the start of a board), navigation (Previous, Next), Today's board, Copy challenge, then
+  the settings switches (`CheckButton` "Reduce motion", 48 px high, with Sound and Vibration beside it).
+- **Status line:** body text in `paper`; `success` when solved, `error` when the last move is
+  contradictory (the named conflict, e.g. "Row 2 has two 3s."), otherwise `paper` with the plain rule sentence.
 
 ## 6. States
 
-- **Idle:** board tiles `surface`; empty tiles show `·`.
-- **Selected:** 3 px `accent` border; the preview line names the square's row and column, then in
+- **Idle:** board tiles `surface`; empty tiles show nothing.
+- **Selected:** 5 px `ink` border and a 4 px `gold` halo (heavier than a given's 3 px frame); the preview line names the square's row and column, then in
   words which neighbours have a bar (differ by one) and which have no bar (must not), e.g. "Row 2,
   column 3. Bar to the left and below: differ by one. No bar to the right or above: not by one."
 - **Related / peer highlight:** none. Edge marks already show the consecutive relation.
@@ -180,7 +189,7 @@ broken rule instead of punishing it. Audience: adults 40+; primary band to test:
 ```
  read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
  (dots, one      (tap a square;  (keypad 1-4,       (status line,   (row/column        (Next, or
-  clue per        read the        Erase, Undo,       bar shape:      sweep, "Solved!", Today's
+  clue per        read the        Erase, Undo,       bar shape:      sweep, "Solved.", Today's
   board)          preview line)   Hint twice)        open/ok/broken; badge line)       board)
                                                      shake, pop)
    ^                                                                              |

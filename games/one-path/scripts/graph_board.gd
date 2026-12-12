@@ -6,6 +6,7 @@ signal node_selected(index: int)
 
 const Rules = preload("res://scripts/trail_rules.gd")
 const StepLabels = preload("res://scripts/step_labels.gd")
+const Motion = preload("res://scripts/motion.gd")
 const PAPER = Color("#F1E9DE")
 const OUTLINE = Color("#B9B6AD")
 const INK = Color("#22393E")
@@ -151,6 +152,7 @@ func _gui_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
         if touch.pressed:
+            Motion.touch_ring(self, touch.position)
             _select_nearest(touch.position)
         else:
             _last_hover = -1
@@ -160,6 +162,7 @@ func _gui_input(event: InputEvent) -> void:
         accept_event()
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
         if event.pressed:
+            Motion.touch_ring(self, event.position)
             _select_nearest(event.position)
         else:
             _last_hover = -1

@@ -71,8 +71,8 @@ func _run() -> void:
     expect(daily_button.custom_minimum_size.y >= 44.0, "Today's board is at least 44 pt tall")
     expect(daily_button.accessibility_description == "Plays the same board as everyone today. Does not change your progress.",
         "Today's board has its accessibility description")
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.",
-        "the badge line starts with the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.contains("10 more boards to the First Ten badge."),
+        "the meta line starts with the next goal (got \"%s\")" % scene.chapter_label.text)
 
     var journey_level: int = int(scene.state["level"])
     var unlocked_before: int = int(scene.state["unlocked"])
@@ -93,7 +93,7 @@ func _run() -> void:
     expect(Rules.complete(scene.level, scene.state["entries"]), "Hint pressed twice per step solves today's board (%d presses)" % presses)
     expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
     expect(scene.daily_label.text.begins_with("Today's board is solved."), "the label says Today's board is solved.")
-    expect(scene.status_label.text.begins_with("All eight tiles are back in order. Solved!"), "the normal solve message plays")
+    expect(scene.status_label.text.begins_with("All eight tiles are back in order. The puzzle is complete."), "the normal solve message plays")
     expect(HintLog.used(Daily.level_key(Daily.today())) > 0, "daily hints are counted under the daily key")
     expect(int(scene.state["unlocked"]) == unlocked_before, "solving today's board does not unlock journey boards")
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
@@ -114,8 +114,8 @@ func _run() -> void:
     expect(Rules.complete(scene.level, scene.state["entries"]), "journey board 1 is solved through its moves")
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.contains("9 more boards to the First Ten badge."),
+        "the meta line shows the next goal (got \"%s\")" % scene.chapter_label.text)
 
     scene.queue_free()
     await process_frame

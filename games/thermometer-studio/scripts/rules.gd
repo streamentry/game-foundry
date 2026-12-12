@@ -92,7 +92,7 @@ static func status(level: Dictionary, entries: Array) -> String:
             return str(TranslationServer.translate("Too much liquid in row %d.")) % (i + 1)
         if int(amounts["cols"][i]) > int(level["cols"][i]):
             return str(TranslationServer.translate("Too much liquid in column %d.")) % (i + 1)
-    return str(TranslationServer.translate("Tap a bulb or tip. Liquid always fills from the bulb."))
+    return ""   # neutral: the progress line says what is left; the rule is stated once, under the headline
 
 static func count_solutions(level: Dictionary, limit: int = 2) -> int:
     if not valid_level(level):

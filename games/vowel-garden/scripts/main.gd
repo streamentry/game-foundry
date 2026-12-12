@@ -25,18 +25,26 @@ const ACCENT:Color=Color("#E9B449")
 const SUCCESS:Color=Color("#2F7A4E")
 const ERROR:Color=Color("#9B2F22")
 const FOCUS:Color=Color("#FFE08A")
+const TONAL:Color=Color("#D9EBD6")
 const GLOW:Color=Color(1.3,1.18,0.7)
 const COLUMN_W:int=382
+const PAGE_MARGIN:int=16
 const TILE_MAX:int=50
-const TILE_MIN:int=40
+const TILE_MIN:int=44
+const TILE_GAP:int=3
+## Only for a word that cannot fit one line at TILE_MIN: smaller tiles, tighter gaps, never wrapped.
+const TILE_MIN_TIGHT:int=41
+const TILE_GAP_TIGHT:int=1
 
 var state:Dictionary={}
 var level:Dictionary={}
 var history:Array=[]
 var selected:int=-1
 var cells:Array=[]
-var word_rows:Array=[]
 var word_marks:Array=[]
+var board_px:float=-1.0
+var scroll:ScrollContainer
+var tile_gap:int=TILE_GAP
 var cell_word_index:Array=[]
 var grid:HFlowContainer
 var tiles_by_char:Array=[]
@@ -61,11 +69,13 @@ var reduce_toggle:CheckButton
 var motion:=Motion.new()
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.owner=self
     motion.reduced_motion=_load_reduced_motion()
     _build_ui()
     _load_level()
+    get_viewport().size_changed.connect(_on_viewport_resized)
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
 
@@ -107,7 +117,7 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,edge:Col
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(11)
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
 
 func _button(value:String,action:Callable,primary:bool=false)->Button:
@@ -119,6 +129,33 @@ func _button(value:String,action:Callable,primary:bool=false)->Button:
     item.add_theme_font_size_override("font_size",18)
     _style(item,ACCENT if primary else SURFACE_ALT,INK if primary else SURFACE)
     item.pressed.connect(action)
+    return item
+
+## Undo: the one tonal utility. A soft light fill, ink text, a 1 px cream edge, no shadow.
+func _tonal(value:String,action:Callable)->Button:
+    var item:=_button(value,action)
+    _style(item,TONAL,INK,false,SURFACE,1)
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=item.get_theme_stylebox(mode).duplicate() as StyleBoxFlat
+        shape.shadow_size=0
+        shape.shadow_offset=Vector2.ZERO
+        item.add_theme_stylebox_override(mode,shape)
+    return item
+
+## Previous, Today's board, Copy challenge: quiet text buttons with no fill or edge,
+## so the gold Next and the keypad stay the clear actions.
+func _quiet(value:String,action:Callable)->Button:
+    var item:=_button(value,action)
+    item.custom_minimum_size=Vector2(0,48)
+    var fills:={"normal":Color(0,0,0,0),"hover":Color(SURFACE,0.12),"pressed":Color(SURFACE,0.22),"disabled":Color(0,0,0,0)}
+    for mode in fills:
+        var shape:=StyleBoxFlat.new()
+        shape.bg_color=fills[mode]
+        shape.set_corner_radius_all(11)
+        shape.content_margin_left=12
+        shape.content_margin_right=12
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
     return item
 
 func _row()->HBoxContainer:
@@ -139,7 +176,7 @@ func _build_ui()->void:
     bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var scroll:=ScrollContainer.new()
+    scroll=ScrollContainer.new()
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -148,7 +185,7 @@ func _build_ui()->void:
     var margin:=MarginContainer.new()
     scroll.add_child(margin)
     margin.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-    for kv in [["margin_left",16],["margin_right",16],["margin_top",22],["margin_bottom",24]]:
+    for kv in [["margin_left",PAGE_MARGIN],["margin_right",PAGE_MARGIN],["margin_top",22],["margin_bottom",24]]:
         margin.add_theme_constant_override(kv[0],kv[1])
     var column:=VBoxContainer.new()
     margin.add_child(column)
@@ -197,7 +234,7 @@ func _build_ui()->void:
     column.add_child(keypad)
     column.add_child(_label("Every completed word must be a common English word. Any fill that passes this check is accepted.",16,INK_MUTED))
     var actions:=_flow()
-    undo_button=_button("Undo",_undo)
+    undo_button=_tonal("Undo",_undo)
     actions.add_child(undo_button)
     actions.add_child(_button("Erase",_enter.bind(0)))
     actions.add_child(_button("Restart",_restart))
@@ -218,24 +255,25 @@ func _build_ui()->void:
     garden=GardenBed.new()
     column.add_child(garden)
     var navigation:=_row()
-    prev_button=_button("Previous",_previous)
+    prev_button=_quiet("Previous",_previous)
     next_button=_button("Next",_next,true)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
-    daily_button=_button("Today's board",_toggle_daily)
+    daily_button=_quiet("Today's board",_toggle_daily)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     column.add_child(daily_button)
     daily_label=_label("",16)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    column.add_child(_quiet("Copy challenge",_share))
 
 ## One word: its tile row, with a thin mark underneath that shows a dotted line when the word is not accepted.
+## A word is never split across lines.
 func _word_row()->HBoxContainer:
     var box:=VBoxContainer.new()
     box.add_theme_constant_override("separation",2)
     var row:=HBoxContainer.new()
-    row.add_theme_constant_override("separation",3)
+    row.add_theme_constant_override("separation",tile_gap)
     var mark:=Control.new()
     mark.custom_minimum_size=Vector2(0,6)
     mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -244,7 +282,6 @@ func _word_row()->HBoxContainer:
     mark.resized.connect(mark.queue_redraw)
     box.add_child(row)
     box.add_child(mark)
-    word_rows.append(row)
     word_marks.append(mark)
     return row
 
@@ -265,6 +302,14 @@ func _load_level()->void:
     level=Factory.make(int(state["level"]))
     history.clear()
     selected=-1
+    _build_board()
+    selected=0
+    _refresh()
+    motion.stagger_in(_all_tiles())
+
+## Rebuilds the tiles for the current level at the current width. Entries live in state, so the
+## player's vowels and selection survive a rebuild.
+func _build_board()->void:
     for child in holder.get_children():
         holder.remove_child(child)
         child.queue_free()
@@ -272,11 +317,12 @@ func _load_level()->void:
     holder.add_child(grid)
     cells.clear()
     tiles_by_char.clear()
-    word_rows.clear()
     word_marks.clear()
     cell_word_index.clear()
+    board_px=_column_px()
+    var fit:Vector2i=_fit_tiles()
+    var tile:=Vector2(fit.x,roundi(fit.x*1.2))
     var vowel_index:int=0
-    var tile:=_tile_size()
     var row:HBoxContainer=null
     for ch in str(level["pattern"]):
         if ch==" ":
@@ -291,7 +337,7 @@ func _load_level()->void:
         if ch=="_":
             item.pressed.connect(_select.bind(vowel_index))
             cells.append(item)
-            cell_word_index.append(word_rows.size()-1)
+            cell_word_index.append(word_marks.size()-1)
             vowel_index+=1
         else:
             item.disabled=true
@@ -299,9 +345,20 @@ func _load_level()->void:
             _style(item,SURFACE,INK)
         row.add_child(item)
         tiles_by_char.append(item)
-    selected=0
+
+## Re-fits the board when the window width changes (rotation, split view). Skips work when it is unchanged.
+func _on_viewport_resized()->void:
+    if level.is_empty() or is_equal_approx(_column_px(),board_px):return
+    var kept:int=selected
+    _build_board()
+    selected=kept
     _refresh()
-    motion.stagger_in(_all_tiles())
+
+## Usable board width: the screen less the page margins and the scrollbar's reserved width,
+## never wider than the 414 px layout. The scrollbar takes 8 px of the ScrollContainer's minimum width.
+func _column_px()->float:
+    var bar:float=scroll.get_v_scroll_bar().get_combined_minimum_size().x
+    return maxf(0.0,minf(float(COLUMN_W),get_viewport().get_visible_rect().size.x-2.0*PAGE_MARGIN-bar))
 
 func _select(index:int)->void:
     selected=index
@@ -527,14 +584,21 @@ func _new_grid()->HFlowContainer:
     flow.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     return flow
 
-## Largest tile that lets the longest word fit one row (never below TILE_MIN).
-func _tile_size()->Vector2:
+## Tile width and gap so the longest word fits one row: 44 to 50 px with a 3 px gap when that fits,
+## otherwise 41 px with a 1 px gap (the smallest that fits the 375 px board). Words never wrap.
+## Sets tile_gap and returns Vector2i(tile width, gap).
+func _fit_tiles()->Vector2i:
     var longest:int=1
-    for word in str(level["pattern"]).split(" "):
+    for word in str(level["pattern"]).split(" ",false):
         longest=maxi(longest,word.length())
-    var gaps:int=(longest-1)*3
-    var w:int=clampi(floori(float(COLUMN_W-gaps)/float(longest)),TILE_MIN,TILE_MAX)
-    return Vector2(w,roundi(w*1.2))
+    var avail:float=_column_px()
+    var roomy:int=floori((avail-(longest-1)*TILE_GAP)/float(longest))
+    if roomy>=TILE_MIN:
+        tile_gap=TILE_GAP
+        return Vector2i(mini(roomy,TILE_MAX),TILE_GAP)
+    tile_gap=TILE_GAP_TIGHT
+    var tight:int=floori((avail-(longest-1)*TILE_GAP_TIGHT)/float(longest))
+    return Vector2i(maxi(tight,TILE_MIN_TIGHT),TILE_GAP_TIGHT)
 
 func _on_reduce_toggled(on:bool)->void:
     motion.reduced_motion=on

@@ -26,11 +26,13 @@ Derived from the icon: forest green ground, cream letter tiles, warm gold vowel 
 | `accent_ink` | `#1A4329` | Letters on gold |
 | `success` | `#2F7A4E` | Completed banner text and rule |
 | `error` | `#9B2F22` | Error text on the cream banner (never on green) |
+| `tonal` | `#D9EBD6` | Undo's soft fill (the one tonal button), with `ink` text |
 | `focus` | `#FFE08A` | Keyboard focus ring on `bg` |
 
 **Contrast (WCAG 2.x):** `ink` on `surface` **10.1:1** · `accent_ink` on `accent` **5.9:1** ·
 `error` on `surface` **6.7:1** · `success` on `surface` **4.7:1** · `surface` on `bg` **6.3:1** ·
-`surface` on `surface_alt` **8.8:1** · `ink_muted` on `bg` **5.1:1** · `focus` on `bg` **5.4:1**.
+`surface` on `surface_alt` **8.8:1** · `ink_muted` on `bg` **5.1:1** · `focus` on `bg` **5.4:1** ·
+`ink` on `tonal` **8.9:1**.
 
 **State is never color-only.** A filled vowel changes letter and tile color together; an empty slot
 shows "_"; a selected slot has a 6 px ink border (against 3 px gold or 1 px edges) and "selected" in its
@@ -52,6 +54,10 @@ accessible name; a completed word is a banner line of text, not only a glow.
 
 ## 4. Spacing and layout
 
+- **Layout order (top to bottom):** eyebrow, title and instruction; the heading; the chapter line and the badge
+  line; the word board; the preview; the progress count and status banner; the A, E, I, O, U pad; the acceptance
+  rule; the action row (Undo tonal, Erase, Restart, Hint); Reduce motion; the garden bed; the navigation row
+  (Previous, Next); Today's board and its line; Copy challenge.
 - Base unit 4 px. Side margin 16 px; section gap 12 px; tile gutter 3 px horizontal, 4 px vertical.
 - Levels 1–120: 4–16 vowel slots; the longest word is 8 letters, which keeps every word on one row at the 40 px minimum tile.
 - Vowel grid: 7 columns, tiles 50×60 px (7 × 50 + 6 × 3 = 368 px, fits 414 px minus margins).
@@ -72,8 +78,13 @@ accessible name; a completed word is a banner line of text, not only a glow.
 - **Space:** no tile.
 - **Keypad (A E I O U):** primary buttons, gold `accent` fill, `accent_ink` 24 px letters, 16 px
   radius. Hover/pressed/focus/disabled as above.
-- **Primary button (Next):** gold fill. **Secondary buttons (Undo, Erase, Restart, Previous, Copy
-  challenge):** `surface_alt` fill with `surface` text, 12 px radius, 1 px `#4F8A66` border.
+- **Primary button (Next):** gold fill, always.
+- **Undo (the one tonal button):** `tonal` fill, `ink` text, 1 px `surface` edge, no shadow.
+- **Secondary buttons (Erase, Hint, Restart):** `surface_alt` fill with `surface` text, 12 px radius, 1 px `#4F8A66` border.
+- **Quiet buttons (Previous, Today's board, Copy challenge):** text only, no fill or edge, 48 px tall, `surface` text;
+  hover and pressed add a 12 % and 22 % `surface` wash; disabled text is `ink_muted` (5.1:1 on `bg`).
+- **Focus and pressed text:** every button keeps its label colour in the focus, hover-pressed and disabled states
+  (`font_focus_color`, `font_hover_pressed_color`), so keyboard focus never changes the text colour.
 - **Reduce motion toggle:** `CheckButton`, `surface` text, 48 px high row, in the controls area.
 - **Status banner:** `surface` panel, 12 px radius, `ink` text 16 px; a completed phrase switches the
   rule to `success`.
@@ -102,6 +113,7 @@ accessible name; a completed word is a banner line of text, not only a glow.
 | Slide | next / previous level | 280 | cubic, ease-out | position x ±48, alpha |
 | Celebrate | solved | ≤ 1100 (22 pieces) | cubic, ease-out | position, rotation, alpha |
 | Garden grow | a solve adds a flower to the chapter's bed | 450 | back, ease-out | drawn flower scale 0 → 1 (capped 1.1 overshoot, ends at exactly 1) |
+| Dip | finger lands on any button (silent, visual only) | 90 | back, ease-out | `offset_transform_scale` 0.95 → 1 |
 
 **Signature moment:** the bloom. The placed vowel pops to 1.3 strength and its gold tile briefly
 brightens, so a single letter reads as a sprout.
@@ -149,6 +161,8 @@ the banner text.
 | next / previous level | quiet slide | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
+- **First touch:** nothing plays at launch, even when a saved board reopens; feedback arms on the first finger-down (`Feedback.arm`, QA S2).
+- **Saves:** the journey, today's board, milestones, hint counts, display and feedback settings are written through `scripts/safe_file.gd`: a temporary file is read back and only then renamed over the old save, so a short write leaves the previous save in place.
 
 
 ## Promise

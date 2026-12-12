@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Small, privacy-preserving local save format. No account, network, or tracking.
 ## On load we regenerate the verified puzzle and reject malformed/tampered givens.
 
@@ -28,6 +29,8 @@ static func write(mode: String, day: String, puzzle: Dictionary, board: Array, p
     file.store_string(JSON.stringify(payload))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary_path, JSON.stringify(payload)):
+        return false
     var err: Error = DirAccess.rename_absolute(
         ProjectSettings.globalize_path(temporary_path),
         ProjectSettings.globalize_path(path)

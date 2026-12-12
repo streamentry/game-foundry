@@ -78,13 +78,13 @@ func _run() -> void:
 
     var label: Label = scene.chapter_label
     expect(label != null, "the chapter label exists")
-    expect(label.text == Chapters.line(1, Factory.COUNT), "the journey puzzle shows its chapter line (got %s)" % label.text)
+    expect(label.text.contains(Chapters.line(1, Factory.COUNT)), "the journey puzzle shows its chapter line (got %s)" % label.text)
     expect(label.get_theme_font_size("font_size") >= 16, "the chapter label is at least 16 px")
 
     scene.daily_button.pressed.emit()
-    expect(label.text == "", "the chapter label is empty while today's board is open")
+    expect(not label.text.contains(Chapters.line(1, Factory.COUNT)), "the chapter line is absent while today's board is open")
     scene.daily_button.pressed.emit()
-    expect(label.text == Chapters.line(1, Factory.COUNT), "the chapter line returns with the journey")
+    expect(label.text.contains(Chapters.line(1, Factory.COUNT)), "the chapter line returns with the journey")
 
     # Solving the last puzzle of chapter 1 (puzzle 10) adds the chapter-complete line.
     Progress.set_level(scene.state, 9)

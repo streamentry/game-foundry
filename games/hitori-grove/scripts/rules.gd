@@ -116,7 +116,8 @@ static func status(level: Dictionary, entries: Array) -> String:
         return str(TranslationServer.translate("Two shaded squares share a side. Remove one."))
     if not whites_connected(entries):
         return str(TranslationServer.translate("The remaining white squares must stay connected."))
-    return str(TranslationServer.translate("Shade duplicate numbers; keep white numbers unique and connected."))
+    # Neutral: nothing to report. The rules stay in the headline paragraph; the progress line counts shaded squares.
+    return ""
 
 # Exhaustive row-major search over shade sets (0 = white, 1 = shaded). A cell
 # is shaded only if its upper and left neighbours are unshaded; a white cell

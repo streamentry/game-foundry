@@ -12,17 +12,17 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const CellArt = preload("res://scripts/cell_art.gd")
 
 const TITLE: String = "Battleship Harbor"
 const SETTINGS_PATH: String = "user://settings.json"
-## Palette follows DESIGN.md tokens (sampled from the icon's navy chart, coral ships, mint).
+## Palette follows DESIGN.md tokens (sampled from the icon's navy chart, with mint).
 const PAPER: Color = Color("#EEF4F6")
 const INK: Color = Color("#0B2545")
 const INK_MUTED: Color = Color("#3D5A73")
 const CHART: Color = Color("#0B2545")
 const ACCENT: Color = Color("#1F5F8B")
 const SECONDARY: Color = Color("#F2C879")
-const SHIP: Color = Color("#F0786F")
 const SOFT: Color = Color("#DCE8ED")
 const WHITE: Color = Color("#FFFFFF")
 const SUCCESS: Color = Color("#2E6F5E")
@@ -31,11 +31,18 @@ const MINT: Color = Color("#6BBFBB")
 const BORDER: Color = Color("#6F8799")
 const SHADOW: Color = Color(0.04, 0.15, 0.27, 0.22)
 const CELL_SIDE: int = 53
+## Smallest cell that still keeps a touch target at or above 48 px (test_scene floor).
+const CELL_MIN: int = 48
+## Page margins (16 + 16) and the chart plate's content margin (10 + 10) around the grid.
+const PAGE_AND_PLATE_INSET: int = 52
+const CELL_GAP: int = 4
 
 var state: Dictionary = {}
 var level: Dictionary = {}
 var history: Array = []
 var cells: Array = []
+## One mark drawer per chart square (cell_art.gd), in the same order as cells.
+var marks: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var grid: GridContainer
@@ -47,7 +54,8 @@ var heading: Label
 var status_label: Label
 var progress_label: Label
 var harbors_label: Label
-var info_label: Label
+## The first-board tap help line (journey board 1 only).
+var help_label: Label
 var undo_button: Button
 var hint_button: Button
 var next_button: Button
@@ -66,6 +74,7 @@ var daily_label: Label
 var hint_index: int = -1
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -73,6 +82,7 @@ func _ready() -> void:
     reduced_motion = _load_reduced_motion()
     motion.reduced_motion = reduced_motion
     _build_ui()
+    get_viewport().size_changed.connect(_fit_board)
     _load_level()
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -119,6 +129,8 @@ func _label(value: String, px: int, color: Color = INK, center: bool = false) ->
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if center:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -147,19 +159,89 @@ func _style(item: Button, background: Color, foreground: Color, active: bool = f
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(radius)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Three button roles (DESIGN.md section 5): primary (the one filled action), outline (the
+## secondary row, the default) and quiet (text-only navigation). Callbacks and nodes never change.
+func _button(value: String, callback: Callable, primary: bool = false, quiet: bool = false) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = value
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    _style(item, ACCENT if primary else SOFT, WHITE if primary else INK, false, true)
+    if quiet:
+        _style_quiet(item)
+    elif primary:
+        _style(item, ACCENT, WHITE, false, true)
+    else:
+        _style_outline(item)
     item.pressed.connect(callback)
     return item
+
+## Outline: transparent fill, 2 px ink border, ink text. Focus keeps the 3 px ink ring.
+func _style_outline(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = Color(INK, 0.08) if mode == "hover" else (Color(INK, 0.16) if mode == "pressed" else Color(0, 0, 0, 0))
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(2)
+        box.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Tonal (Undo only, DESIGN.md section 5): soft fill (SOFT), 1 px ink border, ink label.
+func _style_tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = SOFT
+        if mode == "hover":
+            box.bg_color = SOFT.darkened(0.04)
+        elif mode == "pressed":
+            box.bg_color = SOFT.darkened(0.12)
+        elif mode == "disabled":
+            box.bg_color = Color(SOFT, 0.5)
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, box)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Quiet: no fill, no border, muted ink text; the hit area stays 54 px tall.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    item.add_theme_stylebox_override("normal", empty)
+    item.add_theme_stylebox_override("disabled", empty)
+    for mode in ["hover", "pressed"]:
+        var veil := StyleBoxFlat.new()
+        veil.bg_color = Color(INK, 0.08) if mode == "hover" else Color(INK, 0.16)
+        veil.set_corner_radius_all(10)
+        item.add_theme_stylebox_override(mode, veil)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = INK
+    focus.set_border_width_all(3)
+    focus.set_corner_radius_all(10)
+    item.add_theme_stylebox_override("focus", focus)
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK_MUTED)
 
 func _row() -> HBoxContainer:
     var item := HBoxContainer.new()
@@ -178,6 +260,7 @@ func _build_ui() -> void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(margin)
@@ -219,55 +302,113 @@ func _build_ui() -> void:
     column.add_child(harbors_label)
     status_label = _label("", 16)
     column.add_child(status_label)
-    info_label = _label("", 16, INK)
-    column.add_child(info_label)
-    column.add_child(_label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16))
+    help_label = _label("Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.", 16)
+    column.add_child(help_label)
     var actions := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     actions.add_child(undo_button)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = "First press shows where to look. Press again to fill in one ship square."
     actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var nav := HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation", 16)
+    nav.add_theme_constant_override("v_separation", 0)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next puzzle", _next, false, true)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
+    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
+    nav.add_child(prev_button)
+    nav.add_child(next_button)
+    nav.add_child(daily_button)
+    column.add_child(nav)
+    column.add_child(_button("Copy this challenge", _share, false, true))
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = "Reduce motion"
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.button_pressed = reduced_motion
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    var nav := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
-    column.add_child(daily_button)
-    daily_label = _label("", 16, INK_MUTED)
-    column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
     column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
 
+## Cell side in px, fitted to the viewport width: the grid has grid.columns columns (cells plus
+## the clue column) and must fit between the page margins and the chart plate's padding.
+func _cell_px() -> int:
+    if not is_inside_tree() or grid == null:
+        return CELL_SIDE
+    var width: float = get_viewport().get_visible_rect().size.x
+    var columns: int = maxi(grid.columns, 1)
+    var fit: int = int(floor((width - PAGE_AND_PLATE_INSET - CELL_GAP * (columns - 1)) / float(columns)))
+    return clampi(fit, CELL_MIN, CELL_SIDE)
+
+## Re-applies the fitted size to every cell and clue (on load, rotation and split view).
+func _fit_board() -> void:
+    if grid == null:
+        return
+    var cell: int = _cell_px()
+    for item in grid.get_children():
+        if item is Button or item is Label:
+            (item as Control).custom_minimum_size = Vector2(cell, cell)
+            if item is Label:
+                (item as Label).queue_redraw()
+
 func _clue() -> Label:
-    var item := _label("", 16, PAPER, true)
-    item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
+    var item := _label("", 20, PAPER, true)
+    var cell: int = _cell_px()
+    item.custom_minimum_size = Vector2(cell, cell)
+    item.draw.connect(_draw_clue.bind(item))
     return item
+
+## Draws a clue's progress with no slash: one pip per ship cell the line needs
+## (filled once placed, hollow while missing). A met line also gets a drawn check in its
+## corner, so met and unmet differ by shape in grayscale (QA A2).
+func _draw_clue(item: Label) -> void:
+    if not item.has_meta("target"):
+        return
+    var target: int = int(item.get_meta("target"))
+    var placed: int = int(item.get_meta("placed"))
+    var side: float = item.custom_minimum_size.x
+    var gap: float = 9.0
+    var x_start: float = side * 0.5 - float(maxi(target - 1, 0)) * gap * 0.5
+    var y: float = side - 11.0
+    for i in range(target):
+        var center: Vector2 = Vector2(x_start + float(i) * gap, y)
+        if i < placed:
+            item.draw_circle(center, 3.5, PAPER)
+        else:
+            item.draw_arc(center, 3.5, 0.0, TAU, 16, PAPER, 1.5)
+    if placed == target:
+        var corner: Vector2 = Vector2(side - 11.0, 11.0)
+        var check: PackedVector2Array = PackedVector2Array([
+            corner + Vector2(-5.0, 0.0), corner + Vector2(-1.5, 4.0), corner + Vector2(5.0, -4.0)])
+        item.draw_polyline(check, PAPER, 2.5, true)
 
 func _add_cell(index: int) -> void:
     var item := Button.new()
-    item.custom_minimum_size = Vector2(CELL_SIDE, CELL_SIDE)
+    var cell: int = _cell_px()
+    item.custom_minimum_size = Vector2(cell, cell)
     item.add_theme_font_size_override("font_size", 16)
     item.focus_mode = Control.FOCUS_ALL
     item.pressed.connect(_tap.bind(index))
+    var art := CellArt.new()
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    item.add_child(art)
     grid.add_child(item)
     cells.append(item)
+    marks.append(art)
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -279,6 +420,7 @@ func _load_level() -> void:
         grid.remove_child(old)
         old.queue_free()
     cells.clear()
+    marks.clear()
     top_counts.clear()
     right_counts.clear()
     var n: int = int(level["size"])
@@ -360,6 +502,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[cell_index].grab_focus()
         return
     hint_index = clue_cell if action == "nudge" else -1
@@ -372,6 +516,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
 
 ## Adds a Rules.hint deduction to a line hint. A water deduction is appended to the text
 ## only. A ship deduction also becomes the square the second press fills in.
@@ -523,17 +669,30 @@ func _refresh_daily() -> void:
 func _lookup_fixed(index: int) -> bool:
     return int(Rules.blank(level)[index]) != 0
 
+## The visible mark is drawn by cell_art.gd. This caption is the word a screen reader hears
+## for a square (see _refresh): "~" keeps the old 6-column text short; WATER and EMPTY are
+## spoken in full there.
 func _cell_caption(value: int) -> String:
-    # "~" keeps the 6-column board within the phone width at Larger text;
-    # the word WATER is still spoken (see _refresh).
     return (str(TranslationServer.translate("SHIP")) if value == 1 else ("~" if value == 2 else "·"))
 
+## Ship squares sit on the plain cell colour; the navy hull is drawn by cell_art.gd.
 func _cell_colors(index: int, value: int) -> Array:
-    if value == 1:
-        return [SHIP, INK]
     if value == 2:
         return [SOFT, INK]
     return [SOFT if _lookup_fixed(index) else WHITE, INK]
+
+## For each of left, right, up and down: is that neighbouring square a ship square?
+## Ships never touch, so a touching ship square belongs to the same ship.
+func _ship_links(index: int, n: int) -> Array:
+    var row: int = index / n
+    var col: int = index % n
+    var out: Array = []
+    for step in [[0, -1], [0, 1], [-1, 0], [1, 0]]:
+        var r: int = row + int(step[0])
+        var c: int = col + int(step[1])
+        var inside: bool = r >= 0 and r < n and c >= 0 and c < n
+        out.append(inside and int(state["entries"][r * n + c]) == 1)
+    return out
 
 func _refresh() -> void:
     var n: int = int(level["size"])
@@ -546,6 +705,7 @@ func _refresh() -> void:
     chapter_label.text = Chapters.line(int(state["level"]), Factory.COUNT) if not _in_daily() else ""
     _refresh_badges()
     _refresh_daily()
+    help_label.visible = not _in_daily() and int(state["level"]) == 0
     var ships: int = 0
     var current_rows: Array = [0,0,0,0,0]
     var current_cols: Array = [0,0,0,0,0]
@@ -558,7 +718,8 @@ func _refresh() -> void:
         var item: Button = cells[index]
         var fixed: bool = _lookup_fixed(index)
         item.disabled = fixed
-        item.text = _cell_caption(value)
+        item.text = ""
+        marks[index].show_mark(value, _ship_links(index, n), INK, INK_MUTED)
         var colors: Array = _cell_colors(index, value)
         _style(item, colors[0], colors[1], index == hint_index, false, SECONDARY)
         if fixed:
@@ -568,7 +729,8 @@ func _refresh() -> void:
             given_box.border_color = INK
             given_box.set_border_width_all(3)
             item.add_theme_stylebox_override("disabled", given_box)
-        var spoken: String = item.text.replace("\n", " ")
+        # The words live only in the accessibility name; the drawn marks show the state.
+        var spoken: String = _cell_caption(value).replace("\n", " ")
         if value == 2:
             spoken = TranslationServer.translate("WATER")
         if value == 0:
@@ -578,8 +740,12 @@ func _refresh() -> void:
             TranslationServer.translate("fixed" if fixed else "editable"), spoken]
         item.accessibility_description = TranslationServer.translate("Tap to cycle marks; fixed endpoints or numbered clues cannot change")
     for i in range(5):
-        top_counts[i].text = "%d/%d" % [int(current_cols[i]), int(level["cols"][i])]
-        right_counts[i].text = "%d/%d" % [int(current_rows[i]), int(level["rows"][i])]
+        _set_clue(top_counts[i], int(level["cols"][i]), int(current_cols[i]))
+        top_counts[i].accessibility_name = TranslationServer.translate("Column %d: %d of %d ship cells placed") % [
+            i + 1, int(current_cols[i]), int(level["cols"][i])]
+        _set_clue(right_counts[i], int(level["rows"][i]), int(current_rows[i]))
+        right_counts[i].accessibility_name = TranslationServer.translate("Row %d: %d of %d ship cells placed") % [
+            i + 1, int(current_rows[i]), int(level["rows"][i])]
     progress_label.text = TranslationServer.translate("%d of 6 ship squares marked") % ships
     harbors_label.text = TranslationServer.translate("Harbors found: %d of %d") % [Progress.solved_count(state), Factory.COUNT]
     var status_text: String = Rules.status(level, state["entries"])
@@ -595,10 +761,24 @@ func _refresh() -> void:
     elif _warned():
         status_color = ERROR
     status_label.add_theme_color_override("font_color", status_color)
+    status_label.add_theme_color_override("font_focus_color", status_color)
+    status_label.add_theme_color_override("font_hover_pressed_color", status_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        _style(next_button, ACCENT, WHITE, false, true)
+    else:
+        _style_quiet(next_button)
+
+## Shows the target alone; the placed count is drawn as pips, never as a fraction.
+func _set_clue(item: Label, target: int, placed: int) -> void:
+    item.text = str(target)
+    item.set_meta("target", target)
+    item.set_meta("placed", placed)
+    item.queue_redraw()
 
 func _save() -> void:
     if _in_daily() and not DailyBoard.save(Daily.today(), true, state):

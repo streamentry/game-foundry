@@ -19,6 +19,7 @@ const GardenThumb = preload("res://scripts/garden_thumb.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
 const OUTER_STROKE: int = 3
+const FRAME_STROKE: int = 4
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
 const MUTED = Color("#54665E")
@@ -32,6 +33,18 @@ const GRID_STROKE = Color("#BDCFC1")
 const SUCCESS = Color("#2D6A4F")
 const ERROR = Color("#9E3E40")
 const GLOW = Color("#FFF1B8")
+## Garden ground and hedges. Every finished rectangle is one merged hedge block with a
+## clipped-hedge outline; unclaimed squares are lawn.
+const HEDGE = Color("#2F5E45")
+const HEDGE_EDGE = Color("#1E3F2E")
+## Unclaimed lawn is darker than the page, with a faint mown-stripe texture (see _lawn_style()).
+const LAWN = Color("#C7D7B0")
+const LAWN_MOWN = Color("#D4E1C2")
+## Clue squares are raised stone tiles: a pale top with a darker bottom rim.
+const STONE = Color("#F4F1E6")
+const STONE_RIM = Color("#8F8A74")
+const BED_RADIUS: int = 14
+## Bed fills for the garden map thumbnails (solved tiles). The board itself uses HEDGE.
 const COLORS: Array = [
     Color("#D1E6CA"), Color("#F0D4AC"), Color("#D2E3ED"), Color("#ECD4D8"),
     Color("#DCCBEA"), Color("#F0E6B5"), Color("#C6E7DF"), Color("#E2DBCF")
@@ -52,7 +65,6 @@ var undo_button: Button
 var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
-var badge_label: Label
 var chapter_label: Label
 var daily_button: Button
 var daily_label: Label
@@ -65,6 +77,8 @@ var map_next_chapter: Button
 ## Chapter shown by the garden map. Browsing it never changes the saved journey.
 var map_chapter: int = 0
 var motion := Motion.new()
+## Mown-stripe texture for unclaimed lawn squares, built once from code (no image file).
+var _lawn_texture: Texture2D
 ## The saved journey while today's board is open (empty otherwise). The journey is never
 ## written while a daily board is open, so the daily board cannot move it.
 var journey_state: Dictionary = {}
@@ -75,6 +89,7 @@ var solve_note: String = ""
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var linked: int = _linked_level()
@@ -114,50 +129,83 @@ func _label(message: String, font_size: int, color: Color = INK, center: bool = 
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", font_size)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if center:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return item
 
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): nothing is filled while playing. Undo is the one
+## tonal tool, Hint and Restart are outline, and after a solve Next garden is the one filled
+## action. Previous, Next, Today and Copy are quiet text.
+const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+
+
+func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var button := Button.new()
     button.text = message
     button.accessibility_name = tr(message)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.custom_minimum_size = Vector2(0, 54)
     button.add_theme_font_size_override("font_size", 16)
-    var regular := StyleBoxFlat.new()
-    regular.bg_color = GREEN if primary else PALE
-    regular.set_corner_radius_all(12)
-    regular.content_margin_left = 7
-    regular.content_margin_right = 7
-    regular.shadow_size = 2
-    regular.shadow_color = Color(0, 0, 0, 0.12)
-    regular.shadow_offset = Vector2(0, 1)
-    button.add_theme_stylebox_override("normal", regular)
-    var hover: StyleBoxFlat = regular.duplicate()
-    hover.bg_color = ACCENT_HOVER if primary else SURFACE_ALT_HOVER
-    button.add_theme_stylebox_override("hover", hover)
-    var pressed: StyleBoxFlat = regular.duplicate()
-    pressed.bg_color = ACCENT_HOVER if primary else SURFACE_ALT_PRESSED
-    pressed.shadow_size = 0
-    button.add_theme_stylebox_override("pressed", pressed)
-    var disabled: StyleBoxFlat = regular.duplicate()
-    disabled.bg_color = Color(PALE.r, PALE.g, PALE.b, 0.55)
-    disabled.shadow_size = 0
-    button.add_theme_stylebox_override("disabled", disabled)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = GREEN
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     button.add_theme_stylebox_override("focus", focus)
-    button.add_theme_color_override("font_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_disabled_color", MUTED)
     button.pressed.connect(callback)
+    _restyle(button, kind)
     return button
+
+
+## Applies one button weight. Safe to call again, because the tools and Next change weight after a solve.
+func _restyle(button: Button, kind: String) -> void:
+    var text_color: Color = INK
+    if kind == KIND_PRIMARY:
+        text_color = WHITE
+        button.add_theme_stylebox_override("normal", _box(GREEN, GREEN, 0, 2))
+        button.add_theme_stylebox_override("hover", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 2))
+        button.add_theme_stylebox_override("pressed", _box(ACCENT_HOVER, ACCENT_HOVER, 0, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PALE.r, PALE.g, PALE.b, 0.55), PALE, 0, 0))
+    elif kind == KIND_TONAL:
+        # The one soft-filled tool; its 1 px ink edge keeps it readable in grayscale.
+        button.add_theme_stylebox_override("normal", _box(PALE, INK, 1, 0))
+        button.add_theme_stylebox_override("hover", _box(SURFACE_ALT_HOVER, INK, 1, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, INK, 1, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PALE.r, PALE.g, PALE.b, 0.55), MUTED, 1, 0))
+    elif kind == KIND_OUTLINE:
+        button.add_theme_stylebox_override("normal", _box(PAPER, INK, 2, 0))
+        button.add_theme_stylebox_override("hover", _box(PALE, INK, 2, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, INK, 2, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color(PAPER.r, PAPER.g, PAPER.b, 0.55), MUTED, 2, 0))
+    else:
+        text_color = MUTED
+        button.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("hover", _box(PALE, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("pressed", _box(SURFACE_ALT_PRESSED, Color.TRANSPARENT, 0, 0))
+        button.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0))
+    for color_name in ["font_color", "font_focus_color", "font_hover_pressed_color", "font_hover_color", "font_pressed_color"]:
+        button.add_theme_color_override(color_name, text_color)
+    button.add_theme_color_override("font_disabled_color", MUTED)
+
+
+func _box(bg: Color, border: Color, border_px: int, shadow: int) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = bg
+    box.border_color = border
+    box.set_border_width_all(border_px)
+    box.set_corner_radius_all(12)
+    box.content_margin_left = 7
+    box.content_margin_right = 7
+    box.shadow_size = shadow
+    box.shadow_color = Color(0, 0, 0, 0.12)
+    box.shadow_offset = Vector2(0, 1 if shadow > 0 else 0)
+    return box
 
 
 func _row() -> HBoxContainer:
@@ -174,6 +222,7 @@ func _build_view() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -198,19 +247,33 @@ func _build_view() -> void:
 
     heading = _label("", 16, INK)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label = _label("", 16, MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, MUTED)
-    column.add_child(badge_label)
 
     board_box = CenterContainer.new()
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_box)
 
+    # Garden border: a heavy hedge-dark frame around the whole board.
+    var frame := PanelContainer.new()
+    var frame_box := StyleBoxFlat.new()
+    frame_box.bg_color = HEDGE_EDGE
+    frame_box.border_color = HEDGE_EDGE
+    frame_box.set_border_width_all(FRAME_STROKE)
+    frame_box.set_corner_radius_all(BED_RADIUS)
+    frame.add_theme_stylebox_override("panel", frame_box)
+    frame.add_theme_constant_override("margin_left", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_right", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_top", FRAME_STROKE)
+    frame.add_theme_constant_override("margin_bottom", FRAME_STROKE)
+    board_box.add_child(frame)
+
     grid = GridContainer.new()
-    grid.add_theme_constant_override("h_separation", 4)
-    grid.add_theme_constant_override("v_separation", 4)
-    board_box.add_child(grid)
+    # No gap: a finished rectangle is drawn as one hedge block, so its squares touch.
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
+    frame.add_child(grid)
 
     progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
@@ -218,33 +281,33 @@ func _build_view() -> void:
     column.add_child(status)
 
     var actions := _row()
-    undo_button = _button("Undo", _undo)
-    hint_button = _button("Hint", _hint)
+    undo_button = _button("Undo", _undo, KIND_TONAL)
+    hint_button = _button("Hint", _hint, KIND_OUTLINE)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one rectangle.")
-    restart_button = _button("Restart", _restart)
+    restart_button = _button("Restart", _restart, KIND_OUTLINE)
     actions.add_child(undo_button)
     actions.add_child(hint_button)
     actions.add_child(restart_button)
     column.add_child(actions)
 
-    var navigate := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next garden", _next, true)
+    # Quiet text navigation: wraps onto a second line rather than squeezing the labels.
+    var navigate := HFlowContainer.new()
+    navigate.add_theme_constant_override("h_separation", 8)
+    navigate.add_theme_constant_override("v_separation", 4)
+    prev_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next garden", _next, KIND_QUIET)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    map_button = _button("Garden map", _open_map, KIND_QUIET)
+    map_button.accessibility_description = tr("Choose any unlocked garden in this chapter.")
     navigate.add_child(prev_button)
     navigate.add_child(next_button)
+    navigate.add_child(map_button)
+    navigate.add_child(daily_button)
     column.add_child(navigate)
-
-    map_button = _button("Garden map", _open_map)
-    map_button.accessibility_description = tr("Choose any unlocked garden in this chapter.")
-    column.add_child(map_button)
-
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
-
-    column.add_child(_button("Copy this challenge", _share))
 
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
@@ -252,11 +315,12 @@ func _build_view() -> void:
     reduce_toggle.custom_minimum_size = Vector2(0, 48)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
 
-    column.add_child(_label("No clock, no guessing: make rectangles that do not overlap. Undo is always available.", 16, MUTED))
 
     _build_map()
 
@@ -306,7 +370,7 @@ func _build_map() -> void:
     map_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(map_grid)
 
-    column.add_child(_button("Close", _close_map, true))
+    column.add_child(_button("Close", _close_map))
 
 
 func _open_map() -> void:
@@ -357,7 +421,7 @@ func _refresh_map() -> void:
         var index: int = int(tile["index"])
         var current: bool = tile["state"] == "current"
         var button := _button("%d\n%s" % [int(tile["number"]), str(tile["word"])],
-            _choose_garden.bind(index), current)
+            _choose_garden.bind(index), KIND_PRIMARY if current else KIND_OUTLINE)
         button.custom_minimum_size = GardenThumb.TILE_SIZE
         button.accessibility_name = tr("Garden %d, %s") % [int(tile["number"]), str(tile["word"])]
         button.disabled = not GardenMap.can_enter(index, unlocked)
@@ -393,7 +457,7 @@ func _load_puzzle() -> void:
     cell_buttons.clear()
     var n: int = puzzle["size"]
     grid.columns = n
-    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 50))
+    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 48))
     for r in range(n):
         for c in range(n):
             var cell := Button.new()
@@ -457,9 +521,21 @@ func _tap_cell(r: int, c: int) -> void:
     if outcome["ok"]:
         _show_placed(rect, str(outcome["message"]))
         return
-    _refresh(str(outcome["message"]))
-    status.add_theme_color_override("font_color", ERROR)
-    motion.shake(cell)
+    var message: String = str(outcome["message"])
+    # A candidate that covers no number yet is still being built: a neutral hint, no shake,
+    # and a sentence about this rectangle rather than the rule the header already states.
+    # Two numbers, a wrong area, an overlap or a misfit is a real break: error red.
+    var still_building: bool = message == tr("That rectangle has no number in it. Each one needs exactly one.") \
+        and Rules.clue_total(puzzle, rect) == 0
+    if still_building:
+        message = tr("That area has no number yet. Stretch it to cover one.")
+    _refresh(message)
+    var tone: Color = INK if still_building else ERROR
+    status.add_theme_color_override("font_color", tone)
+    status.add_theme_color_override("font_focus_color", tone)
+    status.add_theme_color_override("font_hover_pressed_color", tone)
+    if not still_building:
+        motion.shake(cell)
 
 
 ## The one placement path: a corner tap pair and a Hint reveal both go through here.
@@ -526,6 +602,8 @@ func _hint() -> void:
         (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
         return
     status.add_theme_color_override("font_color", INK)
+    status.add_theme_color_override("font_focus_color", INK)
+    status.add_theme_color_override("font_hover_pressed_color", INK)
     status.text = str(hint["text"])
     if action == "none":
         return
@@ -644,13 +722,17 @@ func _leave_daily() -> void:
     _load_puzzle()
 
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta() -> void:
     var parts: PackedStringArray = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = chapter_label.text != ""
 
 
 func _refresh_daily() -> void:
@@ -660,14 +742,57 @@ func _refresh_daily() -> void:
     daily_label.text = Daily.status_text(Daily.today())
 
 
-## Outer edges of a placed bed get a 3 px ink outline; inner edges stay open. The bed
-## reads as one shape even where two beds share a colour.
-func _outline_bed(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
-    style.border_color = INK
-    style.border_width_top = OUTER_STROKE if r == rect[0] else 0
-    style.border_width_bottom = OUTER_STROKE if r == rect[0] + rect[2] - 1 else 0
-    style.border_width_left = OUTER_STROKE if c == rect[1] else 0
-    style.border_width_right = OUTER_STROKE if c == rect[1] + rect[3] - 1 else 0
+## A placed rectangle is one hedge block: inner edges have no stroke, so the squares
+## merge; the outer edge is a thick hedge-dark outline, rounded only at the rectangle's
+## own corners. The whole shape reads as one clipped hedge.
+func _bed_style(style: StyleBoxFlat, rect: Array, r: int, c: int) -> void:
+    var top: bool = r == rect[0]
+    var bottom: bool = r == rect[0] + rect[2] - 1
+    var left: bool = c == rect[1]
+    var right: bool = c == rect[1] + rect[3] - 1
+    style.bg_color = HEDGE
+    style.border_color = HEDGE_EDGE
+    style.border_width_top = OUTER_STROKE if top else 0
+    style.border_width_bottom = OUTER_STROKE if bottom else 0
+    style.border_width_left = OUTER_STROKE if left else 0
+    style.border_width_right = OUTER_STROKE if right else 0
+    style.corner_radius_top_left = BED_RADIUS if top and left else 0
+    style.corner_radius_top_right = BED_RADIUS if top and right else 0
+    style.corner_radius_bottom_left = BED_RADIUS if bottom and left else 0
+    style.corner_radius_bottom_right = BED_RADIUS if bottom and right else 0
+
+
+## Unclaimed lawn: darker than the page, with vertical mown stripes. The 1 px grid stroke is part of
+## the texture, so the squares stay visible. The texture is built from code, not from an image file.
+func _lawn_style() -> StyleBoxTexture:
+    if _lawn_texture == null:
+        _lawn_texture = _make_lawn_texture()
+    var box := StyleBoxTexture.new()
+    box.texture = _lawn_texture
+    return box
+
+
+func _make_lawn_texture() -> ImageTexture:
+    var side: int = 32
+    var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+    for y in range(side):
+        for x in range(side):
+            var edge: bool = x == 0 or y == 0
+            var stripe: bool = int(x / 4) % 2 == 0
+            var colour: Color = GRID_STROKE if edge else (LAWN_MOWN if stripe else LAWN)
+            image.set_pixel(x, y, colour)
+    return ImageTexture.create_from_image(image)
+
+
+## A clue square as a raised stone tile: pale top, heavier dark bottom rim, rounded corners.
+func _stone_style() -> StyleBoxFlat:
+    var stone := StyleBoxFlat.new()
+    stone.bg_color = STONE
+    stone.border_color = STONE_RIM
+    stone.set_border_width_all(1)
+    stone.border_width_bottom = 4
+    stone.set_corner_radius_all(7)
+    return stone
 
 
 func _refresh(message: String = "") -> void:
@@ -677,10 +802,8 @@ func _refresh(message: String = "") -> void:
     else:
         heading.text = tr("GARDEN %d OF %d  •  %s  •  %d×%d") % [
             int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
-    chapter_label.visible = not _in_daily()
-    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var occupied: int = 0
     for rect in state["rectangles"]:
         occupied += rect[2] * rect[3]
@@ -702,30 +825,39 @@ func _refresh(message: String = "") -> void:
                 tr("clue %d") % clue if clue > 0 else tr("empty"),
                 cover]
             cell.accessibility_description = tr("Select this cell as a rectangle corner.")
-            var style := StyleBoxFlat.new()
-            style.set_corner_radius_all(7)
+            var style: StyleBox
+            var covered: bool = region >= 0 and not selected
             if selected:
-                style.bg_color = GREEN
-                style.border_color = GREEN
-                style.set_border_width_all(3)
-            elif region >= 0:
-                style.bg_color = COLORS[region % COLORS.size()]
-                _outline_bed(style, state["rectangles"][region], r, c)
+                var pending := StyleBoxFlat.new()
+                pending.set_corner_radius_all(7)
+                pending.bg_color = GREEN
+                pending.border_color = GREEN
+                pending.set_border_width_all(3)
+                style = pending
+            elif covered:
+                var bed := StyleBoxFlat.new()
+                bed.set_corner_radius_all(7)
+                _bed_style(bed, state["rectangles"][region], r, c)
+                style = bed
+            elif clue > 0:
+                style = _stone_style()
             else:
-                style.bg_color = WHITE
-                style.border_color = GRID_STROKE
-                style.set_border_width_all(1)
+                style = _lawn_style()
             for state_name in ["normal", "hover", "pressed"]:
                 cell.add_theme_stylebox_override(state_name, style)
             var focus := StyleBoxFlat.new()
             focus.bg_color = Color.TRANSPARENT
-            focus.border_color = INK
+            # The focus ring is gold on hedge (INK would vanish on it) and ink on lawn.
+            focus.border_color = GLOW if covered else INK
             focus.set_border_width_all(3)
             focus.set_corner_radius_all(7)
             cell.add_theme_stylebox_override("focus", focus)
-            cell.add_theme_color_override("font_color", WHITE if selected else INK)
-            cell.add_theme_color_override("font_hover_color", WHITE if selected else INK)
-            cell.add_theme_color_override("font_pressed_color", WHITE if selected else INK)
+            var text_color: Color = WHITE if (selected or covered) else INK
+            cell.add_theme_color_override("font_color", text_color)
+            cell.add_theme_color_override("font_focus_color", text_color)
+            cell.add_theme_color_override("font_hover_pressed_color", text_color)
+            cell.add_theme_color_override("font_hover_color", text_color)
+            cell.add_theme_color_override("font_pressed_color", text_color)
     undo_button.disabled = history.is_empty()
     restart_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
     var solved: bool = Rules.complete(puzzle, state["rectangles"])
@@ -733,17 +865,24 @@ func _refresh(message: String = "") -> void:
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     map_button.disabled = _in_daily()
+    # One filled action at most: Next garden, and only once solved.
+    _restyle(next_button, KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
     status.add_theme_color_override("font_color", MUTED)
+    status.add_theme_color_override("font_focus_color", MUTED)
+    status.add_theme_color_override("font_hover_pressed_color", MUTED)
     if solved:
         status.text = tr("Beautifully done. Every square is covered.")
         for line in [HintLog.solved_note(_level_key()), solve_note]:
             if not str(line).is_empty():
                 status.text += " " + str(line)
         status.add_theme_color_override("font_color", SUCCESS)
+        status.add_theme_color_override("font_focus_color", SUCCESS)
+        status.add_theme_color_override("font_hover_pressed_color", SUCCESS)
     elif not message.is_empty():
         status.text = message
     else:
-        status.text = tr("Choose the first corner of a rectangle.")
+        # Nothing to report: the progress count above is the only line.
+        status.text = ""
 
 
 func _save() -> void:
@@ -782,10 +921,10 @@ func _set_reduced_motion(on: bool) -> void:
 
 
 func _share() -> void:
-    var message: String = tr("Shikaku Garden: can you divide garden %d into numbered rectangles?") % (int(state["level"]) + 1)
+    var message: String = tr("Shikaku Garden: can you split garden %d into boxes that match their numbers?") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
-    status.text = tr("Challenge text prepared; clipboard access depends on browser permissions.")
+    status.text = tr("Challenge text is ready. Your phone may ask before it copies.")

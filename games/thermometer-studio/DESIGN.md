@@ -15,17 +15,19 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 | Token | Hex | Use |
 | --- | --- | --- |
 | `bg` | `#6B1D2B` | Screen background (deep red, the icon's field family) |
-| `surface` | `#FBF4E4` | Glass tube body, status card, secondary buttons (cream, icon thermometers) |
-| `surface_alt` | `#F2E3C8` | Empty tube interior, secondary-button pressed state |
+| `surface` | `#FBF4E4` | Glass tube body, status card, BALANCED stamp (cream, icon thermometers) |
+| `surface_alt` | `#F2E3C8` | Empty tube interior, Undo hover and pressed state |
+| `tonal` | `#CFA6AD` | Undo (tonal) fill: a muted rose between `bg` and `surface`, with `ink` text |
 | `ink` | `#3A0E18` | Text on cream and on pink; tube outline |
 | `ink_muted` | `#6B3F4A` | Secondary help text on cream only |
 | `accent` | `#F08CA0` | Mercury (liquid) fill, primary button (rose pink from the icon) |
 | `accent_ink` | `#3A0E18` | Text on primary button |
-| `success` | `#2E6B4F` | Solved heading on the cream status card |
+| `success` | `#2E6B4F` | Solved heading on the cream status card, BALANCED stamp text |
 | `error` | `#9B1C2C` | Conflict message on the cream status card |
 | `focus` | `#FFD27A` | Keyboard focus ring (gold, reads on both red and cream) |
 | `text_on_bg` | `#FBF4E4` | Headings and counters on the red field |
-| `highlight` | `#FFD6DE` | Bulb glint, and the chapter line on the burgundy background |
+| `highlight` | `#FFD6DE` | Bulb glint, the muted meta line (chapter and badge goal) on the burgundy background, and hovered text buttons |
+| `text_disabled` | `#AC7E7E` | Disabled text and outline on the red field (cream at 45 % over `bg`); inactive controls are exempt from contrast |
 
 **Contrast (WCAG 2.x, computed):**
 
@@ -37,7 +39,7 @@ The palette is taken from the icon: deep red field, cream glass, rose-pink liqui
 - `text_on_bg` on `bg`: **10.44:1** (pass)
 - `focus` on `bg`: **8.04:1** (non-text, passes 3:1)
 
-Mercury `accent` on cream `surface` is only 2.14:1, so the glass outline (`ink`, 2 px) carries the boundary and the fill height is the shape cue. Every state is also stated in text: "filled" or "empty" in the cell's accessibility label, "3/3 OK" on matched counters, and the status sentence. Color is never the only signal.
+Mercury `accent` on cream `surface` is only 2.14:1, so the glass outline (`ink`, 2 px) carries the boundary and the fill height is the shape cue. Every state is also stated in text: "filled" or "empty" in the cell's accessibility label, "3/3 OK" on matched counters, "4/3 +1" when over, and the status sentence. Color is never the only signal.
 
 ## 3. Typography scale
 
@@ -50,7 +52,7 @@ System font, two weights only (regular and bold where the platform offers them).
 | Heading (experiment line) | 16 | bold | "EXPERIMENT 1 OF 100 · Willow Flask" |
 | Body / rule text | 15 | regular | Intro sentence, status |
 | Button label | 16 | bold | Minimum 54 px tall |
-| Counter (row/col totals) | 14 | bold | Fits 65 × 65 cell, "3/3 OK" |
+| Counter (row/col totals) | 16 | regular | Fits 65 × 65 cell: "2/3", "3/3 OK", "4/3 +1" |
 | Caption / help | 13–14 | regular | Control hints, muted on cream |
 
 No text inside the tube shapes. The thermometer is drawn, not spelled.
@@ -66,19 +68,24 @@ No text inside the tube shapes. The thermometer is drawn, not spelled.
 
 ## 5. Components
 
+**Screen order (top to bottom).** Kicker, title, one rule sentence, the experiment heading ("EXPERIMENT 1 OF 100 · Willow Flask"), one muted meta line (chapter, badge goal), the board, the status card (progress count, then the error or solved sentence; the message line folds away when empty), a single short help line on board 1 only, the action row (Undo, Hint, Restart), one quiet navigation row (Previous, Next, Today's board), Today's board, Reduce motion with Sound and Vibration, and Copy this challenge. The fill rule is stated once, in the rule sentence under the title; the status line never restates it.
+
 **Board cell (hit area).** Transparent `Button`, 65 × 65 px. Normal, hover and pressed styles are all transparent so the drawn tube shows through. Focus: 3 px rounded `focus` ring, radius 10. Accessibility name: "Row, col, tube, bulb or tip, filled or empty".
 
 **Thermometer tube (drawn).** One `Control` per tube spanning its two cells. Drawn as a continuous shape: round bulb (radius 26 px) at the first cell's centre, glass body (half-width 14 px) running to the tip cell's far edge, `ink` outline 2 px, `surface` body in both empty and filled states. Filled liquid is a pink capsule from the bulb to the fill height, with a small highlight dot on the bulb, matching the icon.
 
-**Count label.** Cream text on `bg`, 65 × 65 px, centred. Matched totals read "3/3 OK" in `focus` gold; unmatched read "2/3".
+**Count label.** Cream text on `bg`, 65 × 65 px, centred. Unmatched totals read "2/3"; matched read "3/3 OK" in `focus` gold; over target reads "4/3 +1" in cream, so too much liquid is stated in text, not colour. Each counter has a spoken name, for example "Row 2: 4 of 3, 1 too many" (`scripts/main.gd` `_set_counter`).
 
-**Primary button ("Next studio").** Fill `accent`, text `accent_ink`, radius 12.
-- normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring · disabled fill `accent` at 40 % over `bg`, text `ink` at 60 %.
+**Primary button ("Next studio", only after a solve).** The one filled action: fill `accent`, text `accent_ink`, radius 12.
+- normal `#F08CA0` · hover `#F7A6B6` · pressed `#E07A90` · focus gold 3 px ring. It is filled only while the board is solved and Next is enabled; otherwise Next is quiet text.
 
-**Secondary button (Undo, Restart, Previous, Copy).** Fill `surface`, text `ink`, radius 12.
-- normal `#FBF4E4` · hover `#FFF9EE` · pressed `#F2E3C8` · focus gold 3 px ring · disabled `surface` at 45 %.
+**Tonal button (Undo).** The one tonal utility: `tonal` fill (`#CFA6AD`), 1 px `ink` border, `ink` text (7.73 : 1 on the tonal fill), radius 12. It is heavier than the cream outlines and lighter than the `accent` primary. Hover and pressed `surface_alt`; focus 3 px `ink` ring; disabled `surface_alt` fill with a 1 px `ink_muted` border and `ink_muted` text.
 
-**Panels.** One cream status card holds the feedback sentence and progress line (radius 14, shadow size 4 px, `ink` text). The rest of the screen is flat `bg`.
+**Outline button (Hint, Restart; order Undo, Hint, Restart).** Transparent fill, 2 px cream (`text_on_bg`) outline, cream text, radius 12, one compact row. Hover: `highlight` text and outline. Disabled: `text_disabled` outline and text. The cream outline is used instead of an `ink` outline because `ink` on the red field would be invisible.
+
+**Quiet navigation (Previous, Next, Today's board in one row; Copy this challenge below).** No fill, no border, cream text; hover `highlight`; disabled `text_disabled` (3.29 : 1 on `bg`, non-text 3:1 met), with no outline, so it reads as unavailable without near-invisibility. Every one is at least 54 px tall. The brief's muted `ink` text is not used here: on the red field `ink` would fail contrast, so the muted state is `text_disabled`.
+
+**Panels.** One cream status card holds the progress line and the feedback sentence (radius 14, shadow size 4 px, `ink` text); the feedback line folds away when empty. The rest of the screen is flat `bg`.
 
 **Status banner.** Cream card, 16 px text. Conflict messages begin "Too much liquid in…" in `error`; solved begins "All thermometers…" in `success`.
 
@@ -127,7 +134,7 @@ Reduced motion is a visible toggle, "Reduce motion", in the controls area, saved
 
 **Accessibility checklist**
 - [ ] Every cell has a label with row, column, tube, bulb or tip, and filled or empty.
-- [ ] No color-only state: each state has text or shape (fill height, "OK", status sentence).
+- [ ] No color-only state: each state has text or shape (fill height, "3/3 OK", status sentence).
 - [ ] Contrast ratios above are verified for every text pair in the table.
 - [ ] Targets ≥ 48 px; the board is reachable by keyboard and gamepad focus.
 - [ ] Reduce motion toggle is visible and persists.
@@ -178,7 +185,7 @@ read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next board
  bulbs,        fill next)    both; tap again      status line)    Next unlocks)
  tips)                       empties)
                  ^                                                  |
-                 |_________ Undo, Restart, Hint (nudge, then reveal) _|
+                 |_________ Undo, Hint, Restart (nudge, then reveal) _|
                  Today's board runs the same loop on the shared daily board.
 ```
 
@@ -210,13 +217,13 @@ Eleven ideas arrive on boards 3 to 93, nine boards apart after the first, and th
 
 | Boards | Mean total liquid | Mean zero-total lines | Mean full-total lines |
 | --- | --- | --- | --- |
-| 1–20 | 6.5 | 0.75 | 0.15 |
-| 21–40 | 7.0 | 0.6 | 0.15 |
-| 41–60 | 8.4 | 0.35 | 0.45 |
-| 61–80 | 9.2 | 0.3 | 0.75 |
-| 81–100 | 9.9 | 0.35 | 1.2 |
+| 1–20 | 6.55 | 0.75 | 0.15 |
+| 21–40 | 6.95 | 0.6 | 0.15 |
+| 41–60 | 8.6 | 0.3 | 0.6 |
+| 61–80 | 9.5 | 0.3 | 0.9 |
+| 81–100 | 10.05 | 0.35 | 1.2 |
 
-**Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99, with scores 328, 415, 481, 649, 799, 1000, 1501, 1528, 1897, 2041 and 3166. Each is below the mean of the four boards before it and below the board after it. Board 1 is among the three easiest (score 292, the easiest board in the list). Between breathers the scores rise: the schedule is built greedily from the pool, choosing the board whose score is nearest a rising target that uses only ideas already introduced. The generator writes the boards in that order with `--write`.
+**Breathers (L6).** Difficulty is solver effort: the number of nodes `solver_effort()` in `tools/levelgen/thermometer-studio.py` visits over the whole tube space, one node per recursive call, with no early stop (`difficulty()`). `tests/test_breathers.gd` counts the same nodes in GDScript. The breathers sit at boards 9, 18, 27, 36, 45, 54, 63, 72, 81, 90 and 99, with scores 328, 415, 481, 649, 805, 1000, 2170, 2092, 2200, 2041 and 3166. Each is below the mean of the four boards before it and below the board after it. Board 1 is among the three easiest (score 292, the easiest board in the list). Between breathers the scores rise: the schedule is built greedily from the pool, choosing the board whose score is nearest a target that uses only ideas already introduced. The target never falls between non-breather boards (it is at least the score of the last non-breather board), so no board is much harder than the five after it: `tests/test_breathers.gd` checks this ramp (no spike, worst ratio 1.01). Boards 57 to 83 therefore hold at 2,480 to 2,770 nodes. The generator writes the boards in that order with `--write`.
 
 **Deduction trace (G3).** `scripts/deduce.gd` solves each board with bound propagation only: every thermometer keeps its possible fill levels, and a level is ruled out when no choice of the other thermometers on a row or column could still meet that line's total. No guessing or backtracking. `tests/test_deduction_trace.gd` checks that all 100 boards reach the stored answer this way and that no step ever rules out the answer, so every board can be finished by reasoning from the totals.
 

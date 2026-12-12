@@ -49,8 +49,8 @@ static func tiles_home(entries:Array)->int:
     return home_slots(entries).size()
 
 static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return str(TranslationServer.translate("All eight tiles are back in order. Solved!"))
-    return str(TranslationServer.translate("Tap a numbered tile next to the empty space. No timer."))
+    if complete(level,entries):return str(TranslationServer.translate("All eight tiles are back in order. The puzzle is complete."))
+    return ""  # nothing to report: the progress count and the tile states already show the board
 
 static func _signature(entries:Array)->String:
     var result:String=""

@@ -14,6 +14,7 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const JourneyCell = preload("res://scripts/journey_cell.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 
 const PAPER = Color("#F8F6EF")
@@ -38,7 +39,7 @@ var _intro_controls: Array = []
 var round_label: Label
 var chapter_label: Label
 var journey_label: Label
-var journey_strip: HFlowContainer
+var journey_strip: HBoxContainer
 var daily_status_label: Label
 var result_label: Label
 var detail_label: Label
@@ -57,6 +58,7 @@ var turn_buttons: Array = []
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     _rng.randomize()
     var fallback: Dictionary = Model.fresh(_today_utc(), _random_seed())
     state = Save.read(fallback)
@@ -113,6 +115,8 @@ func localization_exempt() -> Array:
 func _set_status(text_value: String, is_error: bool = false) -> void:
     status_label.text = text_value
     status_label.add_theme_color_override("font_color", ERROR if is_error else MUTED)
+    status_label.add_theme_color_override("font_focus_color", ERROR if is_error else MUTED)
+    status_label.add_theme_color_override("font_hover_pressed_color", ERROR if is_error else MUTED)
 
 
 func _today_utc() -> String:
@@ -146,6 +150,8 @@ func _label(value: String, font_size: int, color: Color = INK, centered: bool = 
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return label
@@ -160,6 +166,8 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.focus_mode = Control.FOCUS_ALL
     item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_focus_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
@@ -204,6 +212,56 @@ func _style_button(item: Button, primary: bool) -> void:
     item.add_theme_stylebox_override("focus", focus)
 
 
+## Mode tab: quiet text with no fill. The active mode has a 2 px ink outline; the others have none.
+## The outline shows the active mode in grayscale too. Focus keeps the ring from _style_button.
+func _style_tab(item: Button, active: bool) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(14)
+    if active:
+        normal.set_border_width_all(2)
+        normal.border_color = INK
+    item.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = CREAM_HOVER
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", hover)
+    for item_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(item_name, INK)
+
+
+## Utility button: an outline of one size, 2 px ink border, transparent fill, ink text.
+## Disabled drops the outline and keeps the label in muted ink (contrast 5.6:1 on the paper).
+func _style_outline(item: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(14)
+    normal.set_border_width_all(2)
+    normal.border_color = INK
+    item.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = CREAM_HOVER
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", hover)
+    var disabled := StyleBoxFlat.new()
+    disabled.bg_color = Color.TRANSPARENT
+    disabled.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("disabled", disabled)
+
+
+## Navigation button: quiet text with no fill and no outline. Disabled keeps the muted label.
+func _style_quiet(item: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = CREAM_HOVER
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", hover)
+    item.add_theme_stylebox_override("disabled", normal.duplicate())
+
+
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 8)
@@ -230,7 +288,7 @@ func _build_view() -> void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -245,42 +303,30 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("GOOD EYE  /  A SMALL TEST OF JUDGMENT", 16, ACCENT))
+    column.add_child(_label("GOOD EYE  /  A MATTER OF HALVES", 16, ACCENT))
     column.add_child(_label("How close to half?", 30))
     column.add_child(_label("Tap the shape to set the cut. Use Move and Turn to fine-tune it.", 16, MUTED))
 
-    var modes := _wrap_row()
-    column.add_child(modes)
-    levels_button = _button("Levels", _switch_mode.bind("levels"))
-    practice_button = _button("Practice", _switch_mode.bind("practice"))
-    daily_button = _button("Daily five", _switch_mode.bind("daily"))
-    modes.add_child(levels_button)
-    modes.add_child(practice_button)
-    modes.add_child(daily_button)
-    daily_status_label = _label("", 16, MUTED)
-    column.add_child(daily_status_label)
-
+    # One meta line above the board: level, chapter and the next badge goal (see _refresh).
+    # chapter_label and journey_label keep their text for the checks, but are hidden: their
+    # content is merged into round_label.
     round_label = _label("", 16, MUTED)
     column.add_child(round_label)
     chapter_label = _label("", 16, MUTED)
+    chapter_label.visible = false
     column.add_child(chapter_label)
     journey_label = _label("", 16, MUTED)
+    journey_label.visible = false
     column.add_child(journey_label)
 
     # Journey strip: one numbered cell per level. Cells are created once; _refresh_journey() restyles them.
-    journey_strip = HFlowContainer.new()
+    journey_strip = HBoxContainer.new()
     journey_strip.add_theme_constant_override("h_separation", 4)
     journey_strip.add_theme_constant_override("v_separation", 4)
     journey_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(journey_strip)
     for i in range(Factory.COUNT):
-        var cell := Label.new()
-        cell.text = str(i + 1)
-        cell.add_theme_font_size_override("font_size", 16)
-        cell.autowrap_mode = TextServer.AUTOWRAP_OFF
-        cell.custom_minimum_size = Vector2(36, 28)
-        cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        journey_strip.add_child(cell)
+        journey_strip.add_child(JourneyCell.new())
 
     board = ShapeBoard.new()
     board.custom_minimum_size = Vector2(0, 320)
@@ -313,33 +359,50 @@ func _build_view() -> void:
     move_buttons = [move_back, move_forward]
     turn_buttons = [turn_back, turn_forward]
 
+    # The one filled control before a cut: Cut shape.
     var primary_actions := _row()
     column.add_child(primary_actions)
     cut_button = _button("Cut shape", _cut_shape, true)
     cut_button.custom_minimum_size.y = 60
-    next_button = _button("Next shape", _next_shape)
-    next_button.custom_minimum_size.y = 60
     primary_actions.add_child(cut_button)
-    primary_actions.add_child(next_button)
 
+    # Utility row: outline buttons of one size, Retry (the restart) always last.
     var secondary_actions := _wrap_row()
     column.add_child(secondary_actions)
-    previous_button = _button("Previous level", _previous_level)
-    retry_button = _button("Retry shape", _retry_shape)
-    share_button = _button("Share challenge", _share_challenge)
-    secondary_actions.add_child(previous_button)
-    secondary_actions.add_child(retry_button)
-    secondary_actions.add_child(share_button)
-
-    var hint_row := _row()
-    column.add_child(hint_row)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows which buttons to look at. Press again to make one Move or Turn for you. Hints are free and unlimited.")
-    hint_row.add_child(hint_button)
+    share_button = _button("Share challenge", _share_challenge)
+    retry_button = _button("Retry shape", _retry_shape)
+    for item in [hint_button, share_button, retry_button]:
+        _style_outline(item)
+        secondary_actions.add_child(item)
 
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
     board.aim_changed.connect(_update_aim_feedback)
+
+    # Navigation: quiet text only, one row. Previous level is shown in Levels only.
+    var nav_actions := _wrap_row()
+    column.add_child(nav_actions)
+    previous_button = _button("Previous level", _previous_level)
+    next_button = _button("Next shape", _next_shape)
+    for item in [previous_button, next_button]:
+        _style_quiet(item)
+        nav_actions.add_child(item)
+
+    # Navigation: the daily line and the mode switch, quiet text below the actions.
+    daily_status_label = _label("", 16, MUTED, true)
+    column.add_child(daily_status_label)
+    var modes := _wrap_row()
+    modes.add_theme_constant_override("h_separation", 4)
+    modes.add_theme_constant_override("v_separation", 4)
+    column.add_child(modes)
+    levels_button = _button("Levels", _switch_mode.bind("levels"))
+    practice_button = _button("Practice", _switch_mode.bind("practice"))
+    daily_button = _button("Daily five", _switch_mode.bind("daily"))
+    for item in [levels_button, practice_button, daily_button]:
+        item.custom_minimum_size.y = 48
+        modes.add_child(item)
 
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = "Reduce motion"
@@ -349,6 +412,8 @@ func _build_view() -> void:
     reduce_motion_toggle.focus_mode = Control.FOCUS_ALL
     reduce_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduce_motion_toggle.add_theme_color_override("font_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_motion_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_motion_toggle.toggled.connect(_on_reduce_motion_toggled)
@@ -384,14 +449,17 @@ func _refresh() -> void:
     var daily: bool = state["mode"] == "daily"
     var practice: bool = state["mode"] == "practice"
     var finished: bool = Model.revealed(state)
+    # Journey levels only: Practice and Daily Five have no chapter.
+    var meta_parts: Array[String] = []
     if levels:
-        round_label.text = tr("LEVEL %d OF %d  •  %d PASSED") % [
-            state["level_index"] + 1, Factory.COUNT, Model.passed_count(state)]
+        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
+        meta_parts.append(tr("LEVEL %d OF %d") % [state["level_index"] + 1, Factory.COUNT] + " · " + chapter_label.text)
     elif daily:
-        round_label.text = tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
-            state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]]
+        meta_parts.append(tr("DAILY  •  ROUND %d OF %d  •  UTC %s") % [
+            state["daily_index"] + 1, Model.DAILY_ROUNDS, state["daily_day"]])
     else:
-        round_label.text = "PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE"
+        meta_parts.append("PRACTICE  •  TRY AS MANY SHAPES AS YOU LIKE")
+    chapter_label.visible = false
 
     daily_status_label.text = Daily.status_text(state["daily_day"])
     var journey_parts: Array[String] = []
@@ -399,18 +467,15 @@ func _refresh() -> void:
         if not str(line).is_empty():
             journey_parts.append(str(line))
     journey_label.text = "  •  ".join(journey_parts)
-    # Journey levels only: Practice and Daily Five have no chapter.
-    chapter_label.visible = levels
-    if levels:
-        chapter_label.text = Chapters.line(state["level_index"] + 1, Factory.COUNT)
+    if not journey_parts.is_empty():
+        meta_parts.append(journey_label.text)
+    # One meta line: level, chapter and badge goal, merged into round_label.
+    round_label.text = "  •  ".join(meta_parts)
     _refresh_journey()
 
-    _style_button(levels_button, levels)
-    _style_button(practice_button, practice)
-    _style_button(daily_button, daily)
-    levels_button.add_theme_color_override("font_color", WHITE if levels else INK)
-    practice_button.add_theme_color_override("font_color", WHITE if practice else INK)
-    daily_button.add_theme_color_override("font_color", WHITE if daily else INK)
+    _style_tab(levels_button, levels)
+    _style_tab(practice_button, practice)
+    _style_tab(daily_button, daily)
 
     cut_button.disabled = finished
     hint_button.disabled = finished
@@ -431,7 +496,6 @@ func _refresh() -> void:
     next_button.accessibility_name = next_button.text
 
     if not finished:
-        result_label.text = "Your cut is ready"
         if levels:
             detail_label.text = tr("Target: within %.1f points of an even split. The exact split appears after the cut.") % Model.current_target(state)
         else:
@@ -442,15 +506,16 @@ func _refresh() -> void:
     var pct: float = Model.current_percent(state)
     var error: float = absf(50.0 - pct)
     result_label.text = tr("A  %.1f%%    /    B  %.1f%%") % [pct, 100.0 - pct]
-    detail_label.text = tr("%.1f points from perfect  •  Eye score %.1f / 100") % [error, 100.0 - 2.0 * error]
+    detail_label.text = tr("%.1f points off an even split") % error
     if levels:
         _refresh_level_result(error)
     elif daily and Model.daily_complete(state):
         var parts: Array = []
-        var scores: Array = Model.daily_scores(state)
-        for i in range(scores.size()):
-            parts.append(tr("Round %d: %d") % [i + 1, scores[i]])
-        _set_status(tr("Daily five complete. %s. Average score %.1f / 100. Come back tomorrow.") % [" · ".join(parts), Model.average_daily_score(state)])
+        var percents: Array = state["daily_percents"]
+        for i in range(percents.size()):
+            var part: float = float(percents[i])
+            parts.append(tr("Round %d: %.1f / %.1f") % [i + 1, part, 100.0 - part])
+        _set_status(tr("Daily five complete. %s. Come back tomorrow.") % " · ".join(parts))
     elif daily:
         _set_status("First attempt saved. Ready for the next shape?")
     else:
@@ -464,15 +529,17 @@ func _refresh_level_result(error: float) -> void:
     var index: int = state["level_index"]
     var target: float = Model.current_target(state)
     if error <= target:
+        detail_label.text = tr("Inside the target of %.1f points") % target
         if index < Factory.COUNT - 1:
-            _set_status(tr("Passed. Level %d, %s, is unlocked.") % [index + 2, Model.level_name(index + 1)])
+            _set_status(tr("Inside the target. Level %d, %s, is now open.") % [index + 2, Model.level_name(index + 1)])
         else:
-            _set_status(tr("Passed. That was the last level. All %d are open.") % Factory.COUNT)
-        detail_label.text += "  •  " + tr("Target %.1f: passed") % target
-    elif Model.level_passed(state, index):
-        _set_status("This try missed the target, but the level stays passed. Retry to practice.")
+            _set_status(tr("Inside the target. That was the last level. All %d are open.") % Factory.COUNT)
     else:
-        _set_status(tr("Not yet. The target is within %.1f points. Retry, then move on once you pass.") % target, true)
+        detail_label.text = tr("%.1f points outside the target of %.1f") % [error - target, target]
+        if Model.level_passed(state, index):
+            _set_status("This split is outside the target. The level stays open, so you can retry or move on.")
+        else:
+            _set_status(tr("Outside the target of %.1f points. Retry the shape to move on.") % target, true)
     var best: float = Model.level_best_error(state, index)
     if best >= 0.0:
         detail_label.text += "  •  " + tr("Best so far: %.1f points") % best
@@ -487,39 +554,41 @@ func _refresh_journey() -> void:
     journey_strip.visible = Model.is_levels(state)
     if not journey_strip.visible:
         return
-    # Runtime glyph check: "✓" (U+2713) and "▸" (U+25B8) are used only if the default font has them.
-    var passed_mark: String = "✓ " if ThemeDB.fallback_font.has_char(0x2713) else "*"
-    var current_mark: String = "▸ " if ThemeDB.fallback_font.has_char(0x25B8) else ">"
     var marks: Array = Model.journey_marks(state)
     var cells: Array = journey_strip.get_children()
+    # Only the current chapter's boards, so the strip stays one row and the board stays on the
+    # first screen (QA checklist H1: the first tap is a move on a real board).
+    var first: int = int(int(state["level_index"]) / Chapters.SIZE) * Chapters.SIZE
     for i in range(cells.size()):
-        var cell: Label = cells[i]
-        var number: String = str(i + 1)
-        match marks[i]:
+        var cell = cells[i]
+        cell.visible = i >= first and i < first + Chapters.SIZE
+        var number: int = i + 1
+        var mark: String = str(marks[i])
+        var spoken: String = ""
+        match mark:
             "passed":
-                cell.text = passed_mark + number
-                cell.add_theme_color_override("font_color", INK)
+                spoken = tr("Level %d, done") % number
             "current":
-                cell.text = current_mark + number
-                cell.add_theme_color_override("font_color", ACCENT)
+                spoken = tr("Level %d, current") % number
             "open":
-                cell.text = number
-                cell.add_theme_color_override("font_color", INK)
+                spoken = tr("Level %d, open") % number
             _:
-                cell.text = number
-                cell.add_theme_color_override("font_color", MUTED)
+                spoken = tr("Level %d, locked") % number
+        cell.set_level(number, mark, spoken)
 
 
 func _update_aim_feedback() -> void:
     if status_label == null or state.is_empty() or Model.revealed(state):
         return
-    if state["mode"] == "daily" or Model.is_levels(state):
-        _set_status("Adjust the line, then cut. Retry after the result to try again." if Model.is_levels(state)
-            else "Adjust the line before your first cut.")
-        return
-
+    # The headline claims a ready cut only when the line really crosses the shape (the game's own geometry).
     var calculation: Dictionary = board.measure()
-    if not calculation.get("valid", false):
+    var crossing: bool = bool(calculation.get("valid", false))
+    result_label.text = tr("Your cut is ready") if crossing else tr("Move the line across the shape.")
+    if state["mode"] == "daily" or Model.is_levels(state):
+        # Blind first cut: no rule restated under the board (the rule sits in the subtitle and Target line).
+        _set_status("")
+        return
+    if not crossing:
         _set_status("Keep the line crossing the shape.", true)
         return
 

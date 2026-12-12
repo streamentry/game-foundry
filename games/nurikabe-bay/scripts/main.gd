@@ -22,6 +22,7 @@ const INK = Color("#304543")
 const INK_MUTED = Color("#4D5F5D")
 const ACCENT = Color("#28617A")
 const SAND = Color("#F1DFB9")
+const TONAL = Color("#CFE0E8")
 const SEA = Color("#315D79")
 const SUCCESS = Color("#2E6B4E")
 const ERROR = Color("#9B2D2D")
@@ -31,7 +32,10 @@ const PENDING = Color("#FFFFFF")
 const WHITE = Color("#FFFFFF")
 ## Board width budget for a 414-px phone after 18-px side gutters. Tiles shrink
 ## with the board side (never below 44 px) and tile numbers stay at least 16 px.
+## On narrower screens (375 px) the budget shrinks to fit the page gutters and the tray padding.
 const BOARD_WIDTH_BUDGET: float = 360.0
+const PAGE_GUTTER: float = 18.0
+const TRAY_PADDING: float = 12.0
 const TILE_MAX: float = 76.0
 const TILE_MIN: float = 44.0
 
@@ -41,6 +45,7 @@ var side: int = 4
 var cells: Array = []
 var history: Array = []
 var board_grid: GridContainer
+var board_frame: PanelContainer
 var heading: Label
 var feedback: Label
 var progress_label: Label
@@ -52,6 +57,7 @@ var daily_button: Button
 var daily_label: Label
 var badge_label: Label
 var chapter_label: Label
+var help_label: Label
 var reduce_toggle: CheckButton
 var motion := Motion.new()
 ## Today's board runs on a copy of the journey save that is never written to disk.
@@ -64,6 +70,7 @@ var coach_panel: PanelContainer
 var coach_label: Label
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -76,6 +83,7 @@ func _ready() -> void:
     _build_ui()
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     _load_level()
+    get_viewport().size_changed.connect(_fit_board)
     # A player who closed the app mid-daily comes back to today's board (QA G7).
     if DailyBoard.was_open(Daily.today()):
         _toggle_daily()
@@ -124,6 +132,8 @@ func _label(value: String, size_px: int, color: Color = INK) -> Label:
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
@@ -135,30 +145,91 @@ func _raised(color: Color, shadow: int = 3) -> StyleBoxFlat:
     style.shadow_offset = Vector2(0, 2)
     return style
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Three roles (DESIGN.md section 5): primary (the one filled action), outline (secondary, the
+## default) and quiet (text-only navigation). Nodes and callbacks never change with the role.
+func _button(value: String, callback: Callable, primary: bool = false, quiet: bool = false) -> Button:
     var item := Button.new()
     item.text = value
     item.accessibility_name = tr(value)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    var base: Color = ACCENT if primary else SAND
-    item.add_theme_stylebox_override("normal", _raised(base))
-    item.add_theme_stylebox_override("hover", _raised(base.lightened(0.08)))
-    item.add_theme_stylebox_override("pressed", _raised(base.darkened(0.12), 1))
-    item.add_theme_stylebox_override("disabled", _raised(base.lerp(PAPER, 0.55), 0))
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = ACCENT
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
-    var text_color: Color = WHITE if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, text_color)
-    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+    if quiet:
+        _style_quiet(item)
+    elif primary:
+        _style_primary(item)
+    else:
+        _style_outline(item)
     item.pressed.connect(callback)
     return item
+
+func _style_primary(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _raised(ACCENT))
+    item.add_theme_stylebox_override("hover", _raised(ACCENT.lightened(0.08)))
+    item.add_theme_stylebox_override("pressed", _raised(ACCENT.darkened(0.12), 1))
+    item.add_theme_stylebox_override("disabled", _raised(ACCENT.lerp(PAPER, 0.55), 0))
+    _paint_text(item, WHITE)
+
+## Outline: transparent fill, 2 px ink border, ink text.
+func _style_outline(item: Button) -> void:
+    var edge := StyleBoxFlat.new()
+    edge.bg_color = Color(0, 0, 0, 0)
+    edge.border_color = INK
+    edge.set_border_width_all(2)
+    edge.set_corner_radius_all(12)
+    item.add_theme_stylebox_override("normal", edge)
+    item.add_theme_stylebox_override("hover", _veil(edge, 0.08))
+    item.add_theme_stylebox_override("pressed", _veil(edge, 0.16))
+    var off := edge.duplicate() as StyleBoxFlat
+    off.border_color = INK_MUTED
+    item.add_theme_stylebox_override("disabled", off)
+    _paint_text(item, INK)
+
+## Tonal (Undo only, DESIGN.md section 5): pale accent-blue fill, 1 px ink border, ink label.
+func _style_tonal(item: Button) -> void:
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = TONAL
+        if mode == "hover":
+            box.bg_color = TONAL.lightened(0.08)
+        elif mode == "pressed":
+            box.bg_color = TONAL.darkened(0.12)
+        elif mode == "disabled":
+            box.bg_color = Color(TONAL, 0.5)
+        box.border_color = INK_MUTED if mode == "disabled" else INK
+        box.set_border_width_all(1)
+        box.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode, box)
+    _paint_text(item, INK)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
+
+## Quiet: no fill, no border, muted text; the hit area stays 54 px tall.
+func _style_quiet(item: Button) -> void:
+    var empty := StyleBoxEmpty.new()
+    item.add_theme_stylebox_override("normal", empty)
+    item.add_theme_stylebox_override("disabled", empty)
+    var clear := StyleBoxFlat.new()
+    clear.bg_color = Color(0, 0, 0, 0)
+    item.add_theme_stylebox_override("hover", _veil(clear, 0.08))
+    item.add_theme_stylebox_override("pressed", _veil(clear, 0.16))
+    _paint_text(item, INK_MUTED)
+
+func _veil(base: StyleBoxFlat, alpha: float) -> StyleBoxFlat:
+    var veil := base.duplicate() as StyleBoxFlat
+    veil.bg_color = Color(INK, alpha)
+    veil.set_corner_radius_all(12)
+    return veil
+
+func _paint_text(item: Button, color: Color) -> void:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, color)
+    item.add_theme_color_override("font_disabled_color", INK_MUTED)
 
 func _row() -> HBoxContainer:
     var result := HBoxContainer.new()
@@ -199,6 +270,12 @@ func _update_coach() -> void:
         return
     coach_panel.visible = coach_step < Coach.DONE and not daily_active and int(state["level"]) == 0
     coach_label.text = Coach.text_for(coach_step)
+    if help_label != null:
+        help_label.visible = _help_visible()
+
+## The first-bay help line repeats the coach's first tip, so it waits until the coach is done.
+func _help_visible() -> bool:
+    return not daily_active and int(state["level"]) == 0 and coach_step >= Coach.DONE
 
 func _build_ui() -> void:
     var background := ColorRect.new()
@@ -207,6 +284,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -222,7 +300,7 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 13)
     column.add_child(_label("NURIKABE BAY / ISLANDS & SEA", 16, INK_MUTED))
     column.add_child(_label("Let every island find its shore.", 28))
-    column.add_child(_label("A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
+    column.add_child(_label("Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
@@ -232,24 +310,56 @@ func _build_ui() -> void:
     column.add_child(_build_coach_panel())
     var centered := CenterContainer.new()
     column.add_child(centered)
+    # The board is one tray with the cells set edge to edge, so sea reads as one body of water.
+    board_frame = PanelContainer.new()
+    var tray := StyleBoxFlat.new()
+    tray.bg_color = INK
+    tray.set_corner_radius_all(14)
+    tray.shadow_color = Color(0.08, 0.16, 0.2, 0.28)
+    tray.shadow_size = 8
+    tray.shadow_offset = Vector2(0, 4)
+    tray.content_margin_left = 6
+    tray.content_margin_top = 6
+    tray.content_margin_right = 6
+    tray.content_margin_bottom = 6
+    board_frame.add_theme_stylebox_override("panel", tray)
+    centered.add_child(board_frame)
     board_grid = GridContainer.new()
     board_grid.columns = 4
-    board_grid.add_theme_constant_override("h_separation", 4)
-    board_grid.add_theme_constant_override("v_separation", 4)
-    centered.add_child(board_grid)
+    board_grid.add_theme_constant_override("h_separation", 0)
+    board_grid.add_theme_constant_override("v_separation", 0)
+    board_frame.add_child(board_grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
     column.add_child(feedback)
-    column.add_child(_label("Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.", 16, INK_MUTED))
+    # Shown on journey bay 1 only (see _refresh).
+    help_label = _label("Tap each blank square: sea → island → blank.", 16, INK_MUTED)
+    column.add_child(help_label)
     var controls := _row()
     undo_button = _button("Undo", _undo)
+    _style_tonal(undo_button)
     controls.add_child(undo_button)
-    controls.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
     controls.add_child(hint_button)
+    controls.add_child(_button("Restart", _restart))
     column.add_child(controls)
+    # One quiet flow row: one line at normal text, wrapping (never clipping) at larger text.
+    var navigation := HFlowContainer.new()
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
+    prev_button = _button("Previous", _previous, false, true)
+    next_button = _button("Next bay", _next, false, true)
+    daily_button = _button("Today's board", _toggle_daily, false, true)
+    daily_button.accessibility_description = DAILY_HELP
+    navigation.add_child(prev_button)
+    navigation.add_child(next_button)
+    navigation.add_child(daily_button)
+    column.add_child(navigation)
+    daily_label = _label("", 16, INK_MUTED)
+    column.add_child(daily_label)
+    # Settings sit below the navigation row, never between the actions and the bay.
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -259,19 +369,8 @@ func _build_ui() -> void:
         reduce_toggle.add_theme_color_override(mode, INK)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next bay", _next, true)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = DAILY_HELP
-    column.add_child(daily_button)
-    daily_label = _label("", 16, INK_MUTED)
-    column.add_child(daily_label)
-    column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.", 16, INK_MUTED))
+    column.add_child(_button("Copy this challenge", _share, false, true))
+    column.add_child(_label(tr("No timer, no penalty."), 16, INK_MUTED))
 
 func _load_level() -> void:
     level = Factory.make(int(state["level"]))
@@ -282,18 +381,33 @@ func _load_level() -> void:
         child.queue_free()
     cells.clear()
     board_grid.columns = side
-    var tile: float = clampf(floorf((BOARD_WIDTH_BUDGET - 4.0 * (side - 1)) / side), TILE_MIN, TILE_MAX)
-    var number_size: int = clampi(int(tile * 0.36), 16, 27)
     for i in range(side * side):
         var item := Button.new()
-        item.custom_minimum_size = Vector2(tile, tile)
-        item.add_theme_font_size_override("font_size", number_size)
         item.focus_mode = Control.FOCUS_ALL
         item.pressed.connect(_tap.bind(i))
         board_grid.add_child(item)
         cells.append(item)
+    _fit_board()
     _refresh()
     motion.stagger_in(cells)
+
+## Tile edge in px: the board budget split across the columns, clamped to the touch floor
+## and the design maximum. 414 px and wider keep the original size; 375 px shrinks to fit.
+func _tile_px() -> float:
+    var viewport_w: float = get_viewport().get_visible_rect().size.x
+    var page_budget: float = viewport_w - 2.0 * PAGE_GUTTER - TRAY_PADDING
+    var budget: float = minf(BOARD_WIDTH_BUDGET, page_budget)
+    return clampf(floorf(budget / side), TILE_MIN, TILE_MAX)
+
+## Re-applies the tile size and number size to every cell (on load and on resize).
+func _fit_board() -> void:
+    if cells.is_empty() or side <= 0:
+        return
+    var tile: float = _tile_px()
+    var number_size: int = clampi(int(tile * 0.36), 16, 27)
+    for item in cells:
+        (item as Button).custom_minimum_size = Vector2(tile, tile)
+        (item as Button).add_theme_font_size_override("font_size", number_size)
 
 func _tile_style(item: Button, color: Color, foreground: Color, alert: bool = false) -> void:
     var surface := _raised(color, 2)
@@ -309,7 +423,7 @@ func _tile_style(item: Button, color: Color, foreground: Color, alert: bool = fa
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     item.add_theme_stylebox_override("focus", focus)
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
         item.add_theme_color_override(mode, foreground)
 
 func _tap(id: int) -> void:
@@ -413,10 +527,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -477,7 +595,7 @@ func _next() -> void:
     Progress.set_level(state, int(state["level"]) + 1)
     _save()
     _load_level()
-    motion.slide_swap(board_grid, 1)
+    motion.slide_swap(board_frame, 1)
 
 func _previous() -> void:
     if daily_active or int(state["level"]) <= 0:
@@ -485,7 +603,7 @@ func _previous() -> void:
     Progress.set_level(state, int(state["level"]) - 1)
     _save()
     _load_level()
-    motion.slide_swap(board_grid, -1)
+    motion.slide_swap(board_frame, -1)
 
 func _refresh() -> void:
     if daily_active:
@@ -495,6 +613,7 @@ func _refresh() -> void:
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
     chapter_label.visible = not daily_active
     chapter_label.text = "" if daily_active else Chapters.line(int(state["level"]), Factory.COUNT)
+    help_label.visible = _help_visible()
     var known: Dictionary = Rules.clues_by_cell(level)
     var bad: Array = Rules.conflict_cells(level, state["entries"])
     var finished: Dictionary = Rules.sized_islands(level, state["entries"])
@@ -503,13 +622,9 @@ func _refresh() -> void:
         var item: Button = cells[id]
         var fixed: bool = known.has(id)
         var v: int = int(state["entries"][id])
-        var fill: Color = PENDING
-        var ink: Color = INK
-        if v == 1:
-            fill = SEA
-            ink = WHITE
-        elif v == 2:
-            fill = SAND
+        var land: bool = fixed or v == 2
+        var fill: Color = SEA if v == 1 else (SAND if land else PENDING)
+        var ink: Color = WHITE if v == 1 else INK
         if v != 0:
             decided += 1
         var alert: bool = bad.has(id)
@@ -531,10 +646,17 @@ func _refresh() -> void:
     feedback.text = message
     var message_color: Color = SUCCESS if solved else (ERROR if _is_conflict(code) else INK)
     feedback.add_theme_color_override("font_color", message_color)
+    feedback.add_theme_color_override("font_focus_color", message_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", message_color)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved
     prev_button.disabled = daily_active or int(state["level"]) == 0
     next_button.disabled = daily_active or not Progress.can_advance(state)
+    # After a solve, Next is the one filled action; otherwise it reads as navigation.
+    if solved and not next_button.disabled:
+        _style_primary(next_button)
+    else:
+        _style_quiet(next_button)
     _refresh_daily_and_badges()
     _update_coach()
 
@@ -568,7 +690,7 @@ func localization_exempt() -> Array:
     return []
 
 func _share() -> void:
-    var message: String = tr("Nurikabe Bay: solve island puzzle %d!") % (int(state["level"]) + 1)
+    var message: String = tr("Nurikabe Bay: solve island puzzle %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

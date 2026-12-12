@@ -90,6 +90,7 @@ var reduce_toggle: CheckButton
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var linked: int = _linked_level()
     if linked >= 0:
@@ -184,6 +185,8 @@ func _label(value: String, size_px: int, color: Color = INK,
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", size_px)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if face_serif:
         label.add_theme_font_override("font", serif)
     if centered:
@@ -259,6 +262,7 @@ func _build_ui() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -380,7 +384,7 @@ func _build_ui() -> void:
     column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 16, INK_MUTED))
 
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Tap a light square. The Compass lists the digits that can still satisfy each crossing sum. A digit listed under Both sums passes both LOCAL constraints; it is not a revealed solution.", 16, INK_MUTED))
+    column.add_child(_label("Tap a light square. The Compass lists the digits that still fit each sum that crosses it. A digit under Both sums fits both of them, but it is not the answer given away.", 16, INK_MUTED))
 
 
 func _clue_description(index: int) -> Dictionary:
@@ -606,6 +610,8 @@ func _hint() -> void:
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -620,6 +626,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 
 func _undo() -> void:
@@ -652,6 +660,8 @@ func _restart() -> void:
     motion.stagger_in(cells)
     feedback.text = tr("Board cleared. Undo brings your digits back.")
     feedback.add_theme_color_override("font_color", INK_MUTED)
+    feedback.add_theme_color_override("font_focus_color", INK_MUTED)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
 
 
 func _has_digits() -> bool:
@@ -832,14 +842,18 @@ func _refresh() -> void:
     # A finished board has nothing left to inspect; the success line and Next take its place.
     inspector_card.visible = not solved
     if solved:
-        feedback.text = tr("All crossing sums agree. You solved this puzzle!")
+        feedback.text = tr("All crossing sums agree. The puzzle is solved.")
         feedback.text += " " + HintLog.solved_note(_level_key())
         if solve_note != "":
             feedback.text += " " + solve_note
         feedback.add_theme_color_override("font_color", SUCCESS)
+        feedback.add_theme_color_override("font_focus_color", SUCCESS)
+        feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS)
     else:
         feedback.text = Rules.status(level, state["entries"])
         feedback.add_theme_color_override("font_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
+        feedback.add_theme_color_override("font_focus_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
+        feedback.add_theme_color_override("font_hover_pressed_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.
@@ -868,7 +882,7 @@ func _save() -> void:
 
 
 func _share() -> void:
-    var message: String = tr("Kakuro Compass: solve crossing sums on board %d!") % (int(state["level"]) + 1)
+    var message: String = tr("Kakuro Compass: solve the crossing sums on board %d.") % (int(state["level"]) + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):

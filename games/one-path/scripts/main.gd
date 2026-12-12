@@ -28,7 +28,7 @@ const ACCENT = Color("#A25138")
 const ACCENT_HOVER = Color("#8A4330")
 const WHITE = Color("#FFFFFF")
 const PALE = Color("#F0DFD2")
-const HOVER = Color("#E1CEBF")
+const OUTLINE = Color("#B9B6AD")
 const DISABLED = Color("#EAE0D4")
 const SUCCESS = Color("#2A6F68")
 const ERROR = Color("#9B2C2C")
@@ -65,14 +65,23 @@ var solve_line: String = ""
 var coach_state: Dictionary = {}
 var coach_panel: PanelContainer
 var coach_label: Label
+var node_grid: GridContainer
+var dot_letters_toggle: Button
+var dot_letters_mark: DisclosureMark
+var node_instructions: Label
+## Whether the A-H letter chips are shown under the board (remembered in settings).
+var show_dot_letters: bool = false
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var share_level: int = _query_level()
     if share_level >= 0:
         Progress.set_level(state, share_level)
-    motion.reduced_motion = _load_settings()
+    var settings: Dictionary = _read_settings()
+    motion.reduced_motion = _setting_bool(settings, "reduced_motion")
+    show_dot_letters = _setting_bool(settings, "dot_letters")
     coach_state = Coach.load_state()
     _build_ui()
     if DailyBoard.was_open(Daily.today()):
@@ -102,42 +111,134 @@ func _label(value: String, size_px: int, color: Color, centered: bool = false) -
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.add_theme_font_size_override("font_size", size_px)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     return label
 
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): one primary action at most; Undo is the tonal
+## tool; Hint and Restart are outline; navigation is quiet text; dot letters are chips.
+const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+const KIND_DOT := "dot"
+
+
+## Drawn disclosure triangle: points right when closed, down when open. Drawn, not a glyph,
+## so it never shows as a missing-character box in the default font.
+class DisclosureMark extends Control:
+    var open: bool = false:
+        set(value):
+            open = value
+            queue_redraw()
+    var color: Color = Color.BLACK
+
+    func _init() -> void:
+        mouse_filter = Control.MOUSE_FILTER_IGNORE
+        custom_minimum_size = Vector2(14, 14)
+
+    func _draw() -> void:
+        var points := PackedVector2Array([Vector2(4, 3), Vector2(11, 7), Vector2(4, 11)])
+        if open:
+            points = PackedVector2Array([Vector2(3, 4), Vector2(11, 4), Vector2(7, 11)])
+        draw_colored_polygon(points, color)
+
+
+## The disclosure toggle: a quiet 1 px outline, a drawn chevron at the left and the label left-aligned.
+## Open shows the pale hover fill (the pressed look of a toggle), so the state is also a shape and fill cue.
+func _style_disclosure(button: Button) -> void:
+    button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color.TRANSPARENT
+    normal.set_corner_radius_all(12)
+    normal.set_border_width_all(1)
+    normal.border_color = OUTLINE
+    normal.content_margin_left = 44.0
+    button.add_theme_stylebox_override("normal", normal)
+    var hover: StyleBoxFlat = normal.duplicate()
+    hover.bg_color = PALE
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", hover)
+    dot_letters_mark = DisclosureMark.new()
+    dot_letters_mark.color = MUTED
+    dot_letters_mark.anchor_top = 0.5
+    dot_letters_mark.anchor_bottom = 0.5
+    dot_letters_mark.offset_left = 18
+    dot_letters_mark.offset_right = 32
+    dot_letters_mark.offset_top = -7
+    dot_letters_mark.offset_bottom = 7
+    dot_letters_mark.open = show_dot_letters
+    button.add_child(dot_letters_mark)
+
+
+func _button(value: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var button := Button.new()
     button.text = value
     button.accessibility_name = tr(value)
-    button.custom_minimum_size = Vector2(0, 54)
+    button.custom_minimum_size = Vector2(0, 48 if kind == KIND_DOT else 54)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.focus_mode = Control.FOCUS_ALL
     button.add_theme_font_size_override("font_size", 16)
-    button.add_theme_color_override("font_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_hover_color", WHITE if primary else INK)
-    button.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
+    button.pressed.connect(callback)
+    _style_button(button, kind)
+    return button
+
+
+## Applies one of the button weights. Safe to call again, so a button can change
+## weight (Next becomes the primary action once a board is solved).
+func _style_button(button: Button, kind: String) -> void:
+    var text_color: Color = WHITE if kind == KIND_PRIMARY else (MUTED if kind == KIND_QUIET else INK)
+    for name in ["font_color", "font_focus_color", "font_hover_pressed_color", "font_hover_color", "font_pressed_color"]:
+        button.add_theme_color_override(name, text_color)
     button.add_theme_color_override("font_disabled_color", MUTED)
     var style := StyleBoxFlat.new()
-    style.bg_color = ACCENT if primary else PALE
-    style.set_corner_radius_all(12)
+    # Dot letters are pills (half the 48 px height); every other button has 12 px corners.
+    var radius: int = 24 if kind == KIND_DOT else 12
+    style.set_corner_radius_all(radius)
     style.content_margin_left = 6
     style.content_margin_right = 6
-    style.shadow_color = Color(0.13, 0.22, 0.24, 0.18)
-    style.shadow_size = 4
-    style.shadow_offset = Vector2(0, 2)
-    button.add_theme_stylebox_override("normal", style)
     var hover: StyleBoxFlat = style.duplicate()
-    hover.bg_color = ACCENT_HOVER if primary else HOVER
+    var disabled: StyleBoxFlat = style.duplicate()
+    match kind:
+        KIND_PRIMARY:
+            style.bg_color = ACCENT
+            style.shadow_color = Color(0.13, 0.22, 0.24, 0.18)
+            style.shadow_size = 4
+            style.shadow_offset = Vector2(0, 2)
+            hover.bg_color = ACCENT_HOVER
+            disabled.bg_color = DISABLED
+        KIND_TONAL:
+            style.bg_color = SURFACE
+            style.set_border_width_all(1)
+            style.border_color = INK
+            hover.bg_color = PALE
+            hover.set_border_width_all(1)
+            hover.border_color = INK
+            disabled.bg_color = DISABLED
+            disabled.set_border_width_all(1)
+            disabled.border_color = OUTLINE
+        KIND_OUTLINE, KIND_DOT:
+            style.bg_color = PAPER
+            style.set_border_width_all(2)
+            style.border_color = INK
+            hover.bg_color = PALE
+            disabled.bg_color = PAPER
+            disabled.set_border_width_all(2)
+            disabled.border_color = OUTLINE
+        _:
+            style.bg_color = Color.TRANSPARENT
+            hover.bg_color = PALE
+            disabled.bg_color = Color.TRANSPARENT
+    button.add_theme_stylebox_override("normal", style)
     button.add_theme_stylebox_override("hover", hover)
     # Pressed sinks: smaller shadow, nudged down, so a tap reads as a physical press.
     var pressed: StyleBoxFlat = hover.duplicate()
     pressed.shadow_size = 1
     pressed.shadow_offset = Vector2(0, 1)
     button.add_theme_stylebox_override("pressed", pressed)
-    var disabled: StyleBoxFlat = style.duplicate()
-    disabled.bg_color = DISABLED
     disabled.shadow_size = 0
     disabled.shadow_offset = Vector2.ZERO
     button.add_theme_stylebox_override("disabled", disabled)
@@ -145,10 +246,8 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = FOCUS
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
+    focus.set_corner_radius_all(radius)
     button.add_theme_stylebox_override("focus", focus)
-    button.pressed.connect(callback)
-    return button
 
 
 func _row() -> HBoxContainer:
@@ -228,23 +327,33 @@ func _build_ui() -> void:
     status_label = _label("", 16, MUTED, true)
     column.add_child(status_label)
 
-    var node_instructions := _label("Choose a dot (A–H). The letter buttons also work without dragging.", 16, MUTED)
+    # The one board-1 help line: how to tap, and that a crossing is not a turn.
+    node_instructions = _label("Tap a dot, or choose dots by letter below. A crossing is never a turn unless there is a dot.", 16, MUTED)
     column.add_child(node_instructions)
-    var node_grid := GridContainer.new()
+    # The letter chips duplicate tapping the board, so they sit behind one quiet toggle.
+    # They stay in the focus order (keyboard and switch access) once shown.
+    dot_letters_toggle = _button("Choose dots by letter", _on_dot_letters_pressed, KIND_QUIET)
+    dot_letters_toggle.toggle_mode = true
+    dot_letters_toggle.button_pressed = show_dot_letters
+    dot_letters_toggle.accessibility_description = tr("Shows or hides the letter buttons for dots A to H.")
+    _style_disclosure(dot_letters_toggle)
+    column.add_child(dot_letters_toggle)
+    node_grid = GridContainer.new()
     node_grid.columns = 4
     node_grid.add_theme_constant_override("h_separation", 8)
     node_grid.add_theme_constant_override("v_separation", 8)
     node_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    node_grid.visible = show_dot_letters
     column.add_child(node_grid)
     for i in range(8):
         var label_name: String = char(65 + i)
-        var node_button := _button(tr("Dot %s") % label_name, _select_node.bind(i))
+        var node_button := _button(tr("Dot %s") % label_name, _select_node.bind(i), KIND_DOT)
         node_button.accessibility_name = tr("Select dot %s") % label_name
         node_grid.add_child(node_button)
         node_buttons.append(node_button)
 
     var controls := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _button("Undo", _undo, KIND_TONAL)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look next, or which line to check. Press again to draw one line.")
     restart_button = _button("Restart", _restart)
@@ -253,16 +362,23 @@ func _build_ui() -> void:
     controls.add_child(restart_button)
     column.add_child(controls)
 
-    var travel := _row()
-    back_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    # One quiet navigation row: Previous, Next puzzle and Today's board. A flow row, so
+    # at large text sizes an item wraps instead of pushing the whole column off screen.
+    var travel := HFlowContainer.new()
+    travel.alignment = FlowContainer.ALIGNMENT_CENTER
+    travel.add_theme_constant_override("h_separation", 16)
+    travel.add_theme_constant_override("v_separation", 0)
+    back_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next puzzle", _next, KIND_QUIET)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    back_button.size_flags_horizontal = Control.SIZE_FILL
+    next_button.size_flags_horizontal = Control.SIZE_FILL
+    daily_button.size_flags_horizontal = Control.SIZE_FILL
     travel.add_child(back_button)
     travel.add_child(next_button)
+    travel.add_child(daily_button)
     column.add_child(travel)
-
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
 
@@ -277,7 +393,7 @@ func _build_ui() -> void:
     reduce_motion_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_motion_toggle)
 
-    column.add_child(_button("Copy challenge", _share))
+    column.add_child(_button("Copy challenge", _share, KIND_QUIET))
     column.add_child(_label("Highlighted end dots show where an open trail can begin. A crossing is never a turn unless there is a dot.", 16, MUTED))
 
 
@@ -403,6 +519,8 @@ func _hint() -> void:
         _refresh(str(hint["reveal_text"]))
         if not Rules.complete(graph, state["path"]):
             status_label.add_theme_color_override("font_color", INK)
+            status_label.add_theme_color_override("font_focus_color", INK)
+            status_label.add_theme_color_override("font_hover_pressed_color", INK)
         return
     if action == "none":
         _refresh(str(hint["text"]))
@@ -416,6 +534,8 @@ func _hint() -> void:
     Feedback.play("tap", self)
     _refresh(str(hint["text"]))
     status_label.add_theme_color_override("font_color", INK)
+    status_label.add_theme_color_override("font_focus_color", INK)
+    status_label.add_theme_color_override("font_hover_pressed_color", INK)
 
 
 func _next() -> void:
@@ -506,27 +626,50 @@ func _celebrate() -> void:
     motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
 
 
-func _load_settings() -> bool:
+func _read_settings() -> Dictionary:
     if not FileAccess.file_exists(SETTINGS_PATH):
-        return false
+        return {}
     var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
     if file == null:
-        return false
+        return {}
     var parser := JSON.new()
     if parser.parse(file.get_as_text()) != OK or typeof(parser.data) != TYPE_DICTIONARY:
-        return false
-    var value: Variant = (parser.data as Dictionary).get("reduced_motion", false)
+        return {}
+    return parser.data
+
+
+func _load_settings() -> bool:
+    return _setting_bool(_read_settings(), "reduced_motion")
+
+
+func _setting_bool(settings: Dictionary, key: String) -> bool:
+    var value: Variant = settings.get(key, false)
     return typeof(value) == TYPE_BOOL and bool(value)
+
+
+## Writes every setting at once, so one switch never erases the other.
+func _save_settings() -> bool:
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+    if file == null:
+        return false
+    file.store_string(JSON.stringify({"reduced_motion": motion.reduced_motion, "dot_letters": show_dot_letters}))
+    file.close()
+    return true
 
 
 func _set_reduced_motion(on: bool) -> void:
     motion.reduced_motion = on
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-    if file == null:
+    if not _save_settings():
         push_warning("One Path reduce-motion setting could not be saved; it applies for this session.")
-        return
-    file.store_string(JSON.stringify({"reduced_motion": on}))
-    file.close()
+
+
+## The toggle's own state is the choice; its pressed signal carries no value.
+func _on_dot_letters_pressed() -> void:
+    show_dot_letters = dot_letters_toggle.button_pressed
+    dot_letters_mark.open = show_dot_letters
+    node_grid.visible = show_dot_letters
+    if not _save_settings():
+        push_warning("One Path letter-button choice could not be saved; it applies for this session.")
 
 
 func _refresh(message: String = "", is_error: bool = false) -> void:
@@ -544,6 +687,9 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         chapter_strip.accessibility_name = ChapterProgress.summary(level1, Factory.COUNT, chapter_solved)
     else:
         chapter_label.text = ""
+    # The first journey board is the only one that explains how to tap.
+    var first_board: bool = not _in_daily() and int(state["level"]) == 0
+    node_instructions.visible = first_board
     _refresh_badges()
     _refresh_daily()
     coach_panel.visible = _coach_shown()
@@ -559,6 +705,9 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
     hint_button.disabled = Rules.complete(graph, state["path"])
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     back_button.disabled = _in_daily() or state["level"] == 0
+    var solved: bool = Rules.complete(graph, state["path"])
+    # After a solve, Next is the one primary action; before it, the board is the action.
+    _style_button(next_button, KIND_PRIMARY if solved and not next_button.disabled else KIND_QUIET)
     var color: Color = MUTED
     if Rules.complete(graph, state["path"]):
         status_label.text = tr("Complete! Every line used exactly once.")
@@ -572,15 +721,20 @@ func _refresh(message: String = "", is_error: bool = false) -> void:
         status_label.text = message
         color = ERROR if is_error else MUTED
     elif state["path"].is_empty():
-        status_label.text = tr(str(graph["tip"]))
+        # A fresh board shows its own tip (later boards only): each one introduces what is new.
+        # Board 1 is covered by the help line above, so its tip stays hidden.
+        status_label.text = "" if first_board else tr(str(graph["tip"]))
     else:
         var options: Array = Rules.available(graph, state["path"])
         if options.is_empty():
             status_label.text = Rules.dead_end_text(graph, state["path"])
             color = ERROR
         else:
-            status_label.text = tr("Choose another connected dot.")
+            # Nothing to report: the progress count above says where the trail is.
+            status_label.text = ""
     status_label.add_theme_color_override("font_color", color)
+    status_label.add_theme_color_override("font_focus_color", color)
+    status_label.add_theme_color_override("font_hover_pressed_color", color)
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

@@ -59,7 +59,7 @@ static func _triple_in(lines: Array, n: int) -> Dictionary:
         for k in range(n - 2):
             var digit: int = values[k]
             if digit != -1 and digit == values[k + 1] and digit == values[k + 2]:
-                var text: String = _t("Contradiction: %s has three %ds in a row. Undo or change a square.") % [line["label"], digit]
+                var text: String = _t("Contradiction: %s has three %s in a row. Undo or change a square.") % [line["label"], _shape_plural(digit)]
                 return _result("triple", [cells[k], cells[k + 1], cells[k + 2]], text)
     return {}
 
@@ -77,7 +77,7 @@ static func _balance_in(lines: Array, n: int) -> Dictionary:
             for k in range(n):
                 if values[k] == digit:
                     held.append(cells[k])
-            var text: String = _t("Contradiction: %s has more than %s %ds. Undo or change a square.") % [line["label"], _half_word(half), digit]
+            var text: String = _t("Contradiction: %s has more than %s %s. Undo or change a square.") % [line["label"], _half_word(half), _shape_plural(digit)]
             return _result("balance", held, text)
     return {}
 
@@ -100,6 +100,11 @@ static func _twin_in(lines: Array) -> Dictionary:
             var text: String = _t("Contradiction: %s and %s are the same. Undo or change a square.") % [first["label"], second["label"]]
             return _result("twin", cells, text)
     return {}
+
+
+## Tokens are named by shape, as on the board: 0 is a ring, 1 is a disc.
+static func _shape_plural(value: int) -> String:
+    return _t("rings") if value == 0 else _t("discs")
 
 
 static func _half_word(half: int) -> String:

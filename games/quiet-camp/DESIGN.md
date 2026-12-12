@@ -18,7 +18,7 @@ light sweep, so the player sees progress without a number changing alone.
 | --- | --- | --- |
 | `bg` | `#F4F8EF` | Page paper behind everything |
 | `surface` | `#FDFBF3` | Blank playable grass cells, celebration tiles |
-| `surface_alt` | `#E1ECDE` | Secondary buttons (light moss) |
+| `surface_alt` | `#F4DCCB` | Secondary buttons (tent tile, terracotta family) |
 | `ink` | `#273F37` | Headings, body text, rule notes, cell outline on focus-free states |
 | `ink_muted` | `#52665D` | Supporting text, disabled labels |
 | `accent` | `#2E6955` | Eyebrow, matched counts, primary button, focus ring |
@@ -34,7 +34,7 @@ light sweep, so the player sees progress without a number changing alone.
 | `cell_ink` | `#334C43` | Outlines drawn inside camp cells |
 
 Hover/pressed tints are derived, not separate brand colors: primary hover `#245341`, primary
-pressed `#1C4236`; secondary hover `#CFDDCA`, pressed `#BFD2BC`; disabled fill `#DCE4D9`; cell
+pressed `#1C4236`; secondary hover `#EFCDB8`, pressed `#E9BFA5`; disabled fill `#EADFD2`; cell
 hover `#F7F4E6`, pressed `#EEEAD8`; tent hover `#EFCDB8`, pressed `#E9BFA5`.
 
 **Contrast (WCAG 2.x, computed):**
@@ -45,12 +45,13 @@ hover `#F7F4E6`, pressed `#EEEAD8`; tent hover `#EFCDB8`, pressed `#E9BFA5`.
 | accent_ink on accent `#FFFFFF` / `#2E6955` | 6.43 : 1 | AA |
 | error on surface `#9A5244` / `#FDFBF3` | 5.53 : 1 | AA |
 | ink_muted on bg `#52665D` / `#F4F8EF` | 5.71 : 1 | AA |
-| disabled text `#52665D` on `#DCE4D9` | 4.72 : 1 | AA |
+| disabled text `#52665D` on `#EADFD2` | 4.68 : 1 | AA |
+| ink on `surface_alt` `#273F37` / `#F4DCCB` | 8.61 : 1 | AAA |
 | focus ring accent on bg | 5.97 : 1 | AA (non-text 3:1) |
 
 State is never color-only: a tent is a drawn triangle, grass is a three-tuft mark, a fixed tree
-is a drawn pine with a trunk, and every line count is printed. Matched counts also change text
-color and gain the word "ok" (the font has no check glyph), and the status line says "Camp complete" or names the conflict in words.
+is a drawn pine with a trunk, and every line count is printed. A count shows the target
+number alone; a met count also gets a drawn check in its corner (`_draw_count_check`) and the accent colour, and the progress line reads "4 tents, 3 needed" in words. The status line says "Camp complete" or names the conflict in words.
 
 ## 3. Typography scale
 
@@ -68,6 +69,8 @@ System face (no bundled fonts).
 
 ## 4. Spacing & layout
 
+- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading and the chapter line; the board; the first-board coach line with its Skip button (only while the coach runs); the progress and status lines; the tap help line (first clearing, once the coach is finished or skipped); the action row (Undo tonal, Hint, Restart); Grass the finished lines; the navigation row (Previous, Next clearing, Today's board); Copy this challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer note. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them.
+
 - Base unit 4 px; vertical rhythm 11 px between blocks.
 - Outer side gutter 16 px; top 20 px; bottom 26 px. No horizontal scroll at 320 or 414 px.
 - Board cell gutter 3 px. 5 × 5 cells are 56 px; 6 × 6 cells are 49 px.
@@ -78,16 +81,18 @@ System face (no bundled fonts).
 
 - **Board cell** (`CampCell`, a `Button`): 10 px rounded rect, 1 px `#A7C0AB` border. Blank
   grass uses `surface`; tent uses `tent` tile; fixed tree uses the tree tile and is disabled.
-- **Count labels**: 19 px digits in a fixed square; accent when satisfied, ink otherwise.
-- **Primary button** ("Next clearing"): accent fill, white text, 12 px radius, 4 px soft shadow
-  that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`, disabled uses the flat
-  disabled fill.
-- **Secondary button** (Undo, Restart, Previous, Copy): `surface_alt` fill, ink text, same
-  radius and shadow. Hover `#CFDDCA`, pressed `#BFD2BC`.
-- **Reduce motion toggle** (`CheckButton`): 54 px tall, in the controls area under Undo and
-  Restart, ink text.
+- **Count labels**: the target as 19 px digits in a fixed square, no slash; accent plus a drawn check when satisfied, ink otherwise.
+- **Button weights.** One filled action at most; the board is the main action until a camp is solved.
+  - **Primary** ("Next clearing", only once the camp is solved): accent fill, white text, 12 px radius, 4 px soft shadow
+    that drops to 0 when pressed. Hover `#245341`, pressed `#1C4236`. Disabled falls back to the quiet style.
+  - **Tonal** (Undo, the one utility with a fill): `surface_alt` `#F4DCCB` fill, 1 px `ink` border, ink text (8.61:1). Hover `#EFCDB8`, pressed `#E9BFA5`; disabled `#EADFD2` fill with 1 px `ink_muted` border.
+  - **Outline** (Hint, Restart and Grass the finished lines; the action row order is Undo, Hint, Restart): `surface` fill, 2 px `ink` border, ink text, no shadow. Hover `surface_alt`, pressed `#E9BFA5`.
+  - **Quiet text** (Previous, Next before the solve and Today's board in one navigation row; Copy this challenge below it): no fill, no border, `ink_muted` text (5.71:1, disabled too). Hover `surface_alt`, pressed `#E9BFA5`. Still 54 px tall.
+- **Count checks:** a met column clue gets its check centred above its own number; a met row clue gets it in its top-right corner.
+- **Header:** kicker, title, rule paragraph, the clearing name and one muted meta line (chapter, badges and next goal joined with " • "). The tap help line shows on the first journey board only, and only once the coach is finished or skipped, because the coach's first tip says the same thing. The status line is empty while the board is neutral: the totals line above carries the tent count and the header carries the rule. Errors and the solve message appear in the status line in words.
+- **Reduce motion toggle** (`CheckButton`): 54 px tall, below the daily line, ink text.
 - **Focus** (all controls): 3 px accent ring drawn 3 px outside the control, no fill.
-- **Status banner**: one line under the totals; muted while open, accent with "Camp complete!"
+- **Status banner**: one line under the totals; empty while the board is neutral, muted for an error or a hint, accent with "Camp complete."
   when solved.
 
 ## 6. States
@@ -191,11 +196,11 @@ A calm Tents & Trees clearing where every pine gets its own tent and you can che
 ```
  read board  -->  decide  -->  act  -->  feedback  -->  solve  -->  next
  (trees,        (which        (tap: tent,   (tent pops; count    (all counts,     (Next
-  row and        square can    grass,        shows "ok"; line    no touching,     clearing
+  row and        square can    grass,        shows a check; line    no touching,     clearing
   column         hold a tent?) blank;        sweeps; conflict    pairing:         or
   counts)                      Undo,         shakes + text;      "Camp complete", Today's
-                               Restart,      Hint nudges,        burst, badge)    board)
-                               Hint)         then reveals)
+                               Hint,         Hint nudges,        burst, badge)    board)
+                               Restart)      then reveals)
 ```
 
 ## Level plan

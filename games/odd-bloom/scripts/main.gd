@@ -24,6 +24,9 @@ const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from games/odd-bloom/DESIGN.md section 2.
 const PAPER = Color("#FBF3E6")
 const SURFACE = Color("#FFFDF8")
+## Garden bed: the soft panel behind the flower grid.
+const BED = Color("#F3E7D4")
+const BED_PAD: int = 10
 const INK = Color("#3A1B2B")
 const MUTED = Color("#6A4D5C")
 const ACCENT = Color("#8A2F57")
@@ -72,6 +75,7 @@ var reduced_motion: bool = false
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     reduced_motion = _load_settings()
     motion.reduced_motion = reduced_motion
@@ -139,6 +143,8 @@ func _label(text_value: String, font_size: int, color: Color = INK, centered: bo
     label.text = text_value
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_focus_color", color)
+    label.add_theme_color_override("font_hover_pressed_color", color)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     if centered:
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,6 +159,8 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
     item.add_theme_color_override("font_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_focus_color", WHITE if primary else INK)
+    item.add_theme_color_override("font_hover_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_hover_color", WHITE if primary else INK)
     item.add_theme_color_override("font_pressed_color", WHITE if primary else INK)
     item.add_theme_color_override("font_disabled_color", MUTED)
@@ -192,6 +200,60 @@ func _row() -> HBoxContainer:
     return value
 
 
+## Secondary actions: paper fill, 2 px ink outline, ink text.
+func _outline(item: Button) -> void:
+    _set_look(item, SURFACE, PALE, PALE_HOVER, 1, INK, INK)
+    var disabled := StyleBoxFlat.new()
+    disabled.bg_color = PAPER
+    disabled.set_border_width_all(1)
+    disabled.border_color = MUTED
+    disabled.set_corner_radius_all(14)
+    item.add_theme_stylebox_override("disabled", disabled)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+## Navigation and copy: no fill, no border, muted ink text (6.8:1 on the paper colour); ink on hover and press.
+func _quiet(item: Button) -> void:
+    _set_look(item, Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, MUTED, INK)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+## A quiet link inside a centred link row: it shrinks to its label, with room to tap.
+func _quiet_link(item: Button) -> void:
+    _quiet(item)
+    item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box: StyleBoxFlat = item.get_theme_stylebox(mode)
+        box.content_margin_left = 12
+        box.content_margin_right = 12
+
+## The one filled action (Next blooms once the flower is found).
+func _primary(item: Button) -> void:
+    _set_look(item, ACCENT, ACCENT_HOVER, ACCENT_HOVER, 0, WHITE, WHITE)
+    var raised := StyleBoxFlat.new()
+    raised.bg_color = ACCENT
+    raised.set_corner_radius_all(14)
+    raised.content_margin_left = 7
+    raised.content_margin_right = 7
+    raised.shadow_color = Color(ACCENT, 0.2)
+    raised.shadow_size = 4
+    raised.shadow_offset = Vector2(0, 2)
+    item.add_theme_stylebox_override("normal", raised)
+
+## Shared writer for the three looks above: fill per state, border width and colour, font colours.
+func _set_look(item: Button, fill: Color, hover: Color, pressed: Color, border_width: int, ink: Color, hover_ink: Color) -> void:
+    var edge: Color = INK if border_width > 0 else Color(0, 0, 0, 0)
+    for mode in ["normal", "hover", "pressed", "disabled"]:
+        var box := StyleBoxFlat.new()
+        box.bg_color = {"normal": fill, "hover": hover, "pressed": pressed, "disabled": fill}[mode]
+        box.border_color = edge
+        box.set_border_width_all(border_width)
+        box.set_corner_radius_all(14)
+        box.content_margin_left = 7
+        box.content_margin_right = 7
+        item.add_theme_stylebox_override(mode, box)
+    for mode in ["font_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, ink)
+    item.add_theme_color_override("font_hover_color", hover_ink)
+
 func _build_view() -> void:
     var background := ColorRect.new()
     background.color = PAPER
@@ -200,6 +262,7 @@ func _build_view() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
@@ -218,7 +281,7 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("ODD BLOOM  /  A SIMPLE GAME OF NOTICING", 16, ACCENT))
+    column.add_child(_label("ODD BLOOM  /  A GAME OF NOTICING", 16, ACCENT))
     column.add_child(_label("One flower is different.", 29))
     column.add_child(_label("Look closely. Tap the flower that doesn't quite match the others. No timer.", 16, MUTED))
     heading = _label("", 16)
@@ -244,9 +307,18 @@ func _build_view() -> void:
     coach_row.visible = false
     column.add_child(coach_row)
 
+    # The flowers sit in a garden bed: one soft panel behind the grid.
+    var bed := PanelContainer.new()
+    var bed_box := StyleBoxFlat.new()
+    bed_box.bg_color = BED
+    bed_box.set_corner_radius_all(16)
+    for side in ["left", "right", "top", "bottom"]:
+        bed_box.set("content_margin_" + side, BED_PAD)
+    bed.add_theme_stylebox_override("panel", bed_box)
+    column.add_child(bed)
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    column.add_child(center)
+    bed.add_child(center)
 
     card_grid = GridContainer.new()
     card_grid.add_theme_constant_override("h_separation", 7)
@@ -262,48 +334,76 @@ func _build_view() -> void:
     status = _label("", 16, MUTED, true)
     column.add_child(status)
 
+    # This board's secondary actions: one outline row. The bloom grid is the primary group.
+    var play_row := HFlowContainer.new()   # wraps onto a second line at Larger text
+    play_row.add_theme_constant_override("h_separation", 9)
+    play_row.add_theme_constant_override("v_separation", 9)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look, or the wrong choice. Press again to choose the odd flower.")
-    column.add_child(hint_button)
+    _outline(hint_button)
+    play_row.add_child(hint_button)
+    retry_button = _button("Try this pattern again", _restart)
+    _outline(retry_button)
+    play_row.add_child(retry_button)
+    # Two equal halves of the content width (9 pt gap), so the pair reads as one row until Larger text wraps it.
+    var half: float = minf(floorf((get_viewport_rect().size.x - 36.0 - 9.0) / 2.0), 240.0)
+    for item in play_row.get_children():
+        item.size_flags_horizontal = Control.SIZE_FILL
+        item.custom_minimum_size = Vector2(half, 54)
+    column.add_child(play_row)
 
-    var navigation := _row()
+    # Two quiet link rows. Row one moves between boards: Previous, Next blooms, Today's board.
+    # Next is the primary action once the flower is found; until then it is a quiet text link.
+    var navigation := HFlowContainer.new()
+    navigation.alignment = FlowContainer.ALIGNMENT_CENTER
+    navigation.add_theme_constant_override("h_separation", 4)
+    navigation.add_theme_constant_override("v_separation", 4)
+    column.add_child(navigation)
     prev_button = _button("Previous", _previous)
-    next_button = _button("Next blooms", _next, true)
+    next_button = _button("Next blooms", _next)
+    _quiet_link(prev_button)
+    _quiet_link(next_button)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
-    column.add_child(navigation)
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_status = _label("", 16, MUTED)
-    column.add_child(daily_status)
+    _quiet_link(daily_button)
+    navigation.add_child(daily_button)
+    # Row two holds the side modes and the copy action.
+    var modes := HFlowContainer.new()
+    modes.alignment = FlowContainer.ALIGNMENT_CENTER
+    modes.add_theme_constant_override("h_separation", 4)
+    modes.add_theme_constant_override("v_separation", 4)
+    column.add_child(modes)
     practice_button = _button("Practice", _toggle_practice)
     practice_button.accessibility_description = tr("Endless rounds from the same rules. Does not change your progress.")
-    column.add_child(practice_button)
-
-    retry_button = _button("Try this pattern again", _restart)
-    column.add_child(retry_button)
-    column.add_child(_button("Copy this challenge", _share))
+    _quiet_link(practice_button)
+    modes.add_child(practice_button)
+    var share_button := _button("Copy this challenge", _share)
+    _quiet_link(share_button)
+    modes.add_child(share_button)
+    daily_status = _label("", 16, MUTED)
+    column.add_child(daily_status)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_focus_color", INK)
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Petal shapes, number of petals, leaves and center marks can differ. The right answer is never based on color alone.", 16, MUTED))
 
 
 func _card_style(button: Button) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = SURFACE
     normal.border_color = Color("#DDC8C6")
-    normal.set_border_width_all(2)
+    normal.set_border_width_all(1)
     normal.set_corner_radius_all(13)
     for state_name in ["normal", "hover", "pressed", "disabled"]:
         button.add_theme_stylebox_override(state_name, normal)
@@ -337,6 +437,12 @@ func _make_board() -> Dictionary:
     return Factory.make(int(_play()["round"]))
 
 
+## Card side for a board's column count: the grid fills the content width (the phone width less
+## the 18 pt margins) with 7 pt gaps, capped at 120 pt so a 3-column board stays a calm size.
+func _card_side(columns: int) -> int:
+    var width: float = minf(get_viewport_rect().size.x, 480.0) - 36.0 - 2.0 * float(BED_PAD)
+    return clampi(int((width - 7.0 * float(columns - 1)) / float(columns)), 60, 120)
+
 func _load_round(direction: int = 0) -> void:
     board = _make_board()
     HintLog.reset_pending()
@@ -346,7 +452,7 @@ func _load_round(direction: int = 0) -> void:
         child.queue_free()
     cards.clear()
     card_grid.columns = board["columns"]
-    var side: int = 103 if board["columns"] == 3 else (76 if board["columns"] == 4 else 60)
+    var side: int = _card_side(int(board["columns"]))
     for i in range(board["count"]):
         var tile = Card.new()
         tile.custom_minimum_size = Vector2(side, side)
@@ -541,6 +647,10 @@ func _refresh(message: String = "") -> void:
         next_button.disabled = not play["solved"]
     else:
         next_button.disabled = in_daily or not Progress.can_next(state)
+    if next_button.disabled:
+        _quiet(next_button)
+    else:
+        _primary(next_button)
     retry_button.disabled = play["tried"].is_empty()
     hint_button.disabled = play["solved"]
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
@@ -558,7 +668,7 @@ func _refresh(message: String = "") -> void:
     elif play["solved"]:
         status.text = tr("Found. Choose Next blooms, or replay this pattern.") + _solve_note() + _difference_note()
     else:
-        status.text = tr("Take your time. Look for one small difference.")
+        status.text = ""  # the progress line above carries the count; the rule is said once, above the board
     _update_coach()
     _refresh_herbarium()
 

@@ -19,15 +19,18 @@ const MODE:String="renzoku"
 const TITLE:String="Renzoku Meadow"
 const SETTINGS_PATH:String="user://settings.json"
 # Tokens (see DESIGN.md): paper/surface/soft from the icon's cream tiles and olive field.
+const MEADOW:Color=Color("#3E5A2A")
+const BED:Color=Color("#2B4220")
 const PAPER:Color=Color("#F6F1DE")
 const SURFACE:Color=Color("#FBF6E7")
+const GIVEN:Color=Color("#CBD6A8")
 const SOFT:Color=Color("#E6E9C9")
 const INK:Color=Color("#262C24")
-const INK_MUTED:Color=Color("#4F5643")
-const ACCENT:Color=Color("#5C6B25")
+const INK_MUTED:Color=Color("#D5DCC0")
+const ACCENT:Color=Color("#F2CC45")
 const WHITE:Color=Color("#FFFFFF")
-const SUCCESS:Color=Color("#33601F")
-const ERROR:Color=Color("#9A3324")
+const SUCCESS:Color=Color("#A8DC8A")
+const ERROR:Color=Color("#F2A190")
 const GOLD:Color=Color("#F2CC45")
 const EDGE:Color=Color("#BFC4A2")
 
@@ -43,6 +46,9 @@ var overlay:Control
 const BAR_LEN:float=21.0
 const BAR_THICK:float=7.0
 var holder:VBoxContainer
+var bed:PanelContainer
+var bold_face:SystemFont
+var title_face:SystemFont
 var heading:Label
 var feedback:Label
 var progress_label:Label
@@ -50,8 +56,9 @@ var preview:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
+var erase_button:Button
 var hint_button:Button
-var journey_label:Label
+var tap_help:Label
 var daily_button:Button
 var daily_label:Label
 var chapter_label:Label
@@ -66,10 +73,12 @@ var daily_entries_date:String=""
 var solve_message:String=""
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_read_reduced_motion()
     _build_ui()
     _load_level()
+    get_viewport().size_changed.connect(_fit_board)
     # A player who closed the app mid-daily comes back to today's board (G7).
     if DailyBoard.was_open(Daily.today()):
         _toggle_daily()
@@ -92,21 +101,31 @@ func _on_reduce_motion_toggled(on:bool)->void:
     file.store_string(JSON.stringify({"reduced_motion":on}))
     file.close()
 
-func _label(value:String,px:int,color:Color=INK)->Label:
+func _label(value:String,px:int,color:Color=PAPER)->Label:
     var item:=Label.new()
     item.text=value
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 ## `focused` here means the cell is the selected one (state, not keyboard focus).
 func _style(item:Button,background:Color,color:Color,focused:bool=false)->void:
     var raised:=not item.disabled
-    var normal:=_tile(background,ACCENT if focused else EDGE,3 if focused else 1,raised)
-    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,ACCENT,3 if focused else 2,raised)
-    var pressed:=_tile(background.darkened(0.08),ACCENT,3,false)
-    var disabled:=_tile(background,EDGE if not focused else ACCENT,1,false)
+    # The selected square has a 5 px frame and a gold halo, heavier than a given's 3 px
+    # frame, so selection and givens differ by weight in grayscale as well as by colour.
+    var normal:=_tile(background,INK if focused else EDGE,5 if focused else 1,raised)
+    var hover:=_tile(background.lerp(WHITE,0.35) if background!=SURFACE else WHITE,INK,5 if focused else 2,raised)
+    if focused:
+        for box in [normal,hover]:
+            box.shadow_color=GOLD
+            box.shadow_size=4
+            box.shadow_offset=Vector2.ZERO
+    var pressed:=_tile(background.darkened(0.08),INK,3,false)
+    # A given (disabled) tile has the heavy frame: its weight, not its tint alone, marks it.
+    var disabled:=_tile(background,INK,3,false)
     item.add_theme_stylebox_override("normal",normal)
     item.add_theme_stylebox_override("hover",hover)
     item.add_theme_stylebox_override("pressed",pressed)
@@ -136,16 +155,49 @@ func _tile(background:Color,border:Color,width:int,raised:bool)->StyleBoxFlat:
         shape.shadow_offset=Vector2(0,2)
     return shape
 
-func _button(value:String,action:Callable,primary:bool=false)->Button:
+## Button weights (DESIGN.md section 5): the keypad is the one filled group; outline for
+## the tools; quiet text for navigation and sharing.
+const KIND_PRIMARY:="primary"
+const KIND_OUTLINE:="outline"
+const KIND_QUIET:="quiet"
+const KIND_TONAL:="tonal"
+
+func _button(value:String,action:Callable,kind:String=KIND_OUTLINE)->Button:
     var item:=Button.new()
     item.text=value
     item.accessibility_name=tr(value)
     item.custom_minimum_size=Vector2(0,54)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",17)
-    _style(item,ACCENT if primary else SOFT,WHITE if primary else INK)
     item.pressed.connect(action)
+    _restyle(item,kind)
     return item
+
+func _restyle(item:Button,kind:String)->void:
+    if kind==KIND_PRIMARY:
+        _style(item,GOLD,INK)
+        return
+    if kind==KIND_TONAL:
+        # The one tonal tool (Undo): the outline weight plus a soft fill, so it reads heavier.
+        _style(item,SOFT,INK)
+        item.add_theme_stylebox_override("normal",_tile(SOFT,INK,2,true))
+        item.add_theme_stylebox_override("hover",_tile(SOFT.lerp(WHITE,0.5),INK,2,false))
+        item.add_theme_stylebox_override("pressed",_tile(SOFT.darkened(0.08),ACCENT,3,false))
+        item.add_theme_stylebox_override("disabled",_tile(SOFT,EDGE,2,false))
+        return
+    if kind==KIND_OUTLINE:
+        _style(item,PAPER,INK)
+        item.add_theme_stylebox_override("normal",_tile(PAPER,INK,2,true))
+        item.add_theme_stylebox_override("hover",_tile(SOFT,INK,2,false))
+        item.add_theme_stylebox_override("pressed",_tile(SOFT,ACCENT,3,false))
+        item.add_theme_stylebox_override("disabled",_tile(PAPER,EDGE,2,false))
+        return
+    # Quiet text on the meadow: no fill and no frame until hovered or pressed.
+    _style(item,MEADOW,INK_MUTED)
+    item.add_theme_stylebox_override("normal",_tile(MEADOW,MEADOW,0,false))
+    item.add_theme_stylebox_override("hover",_tile(BED,BED,0,false))
+    item.add_theme_stylebox_override("pressed",_tile(BED,ACCENT,2,false))
+    item.add_theme_stylebox_override("disabled",_tile(MEADOW,MEADOW,0,false))
 
 func _row()->HBoxContainer:
     var row:=HBoxContainer.new()
@@ -154,11 +206,12 @@ func _row()->HBoxContainer:
 
 func _build_ui()->void:
     var bg:=ColorRect.new()
-    bg.color=PAPER
+    bg.color=MEADOW
     bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -172,20 +225,35 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("RENZOKU / THE SPACES BETWEEN",16,ACCENT))
-    column.add_child(_label("Every neighbor tells a story.",27))
-    column.add_child(_label("Fill 1–4 in every row and column. A marked edge means the two numbers differ by exactly one. An unmarked edge means they do NOT differ by one.",16))
+    column.add_child(_label("RENZOKU MEADOW / THE SPACES BETWEEN",16,ACCENT))
+    title_face=SystemFont.new()
+    title_face.font_names=PackedStringArray(["Georgia","Noto Serif","serif"])  # z4: not ui
+    title_face.font_weight=700
+    bold_face=SystemFont.new()
+    bold_face.font_names=PackedStringArray(["Georgia","Noto Serif","serif"])  # z4: not ui
+    bold_face.font_weight=700
+    var title:=_label("Every neighbor tells a story.",28)
+    title.add_theme_font_override("font",title_face)
+    column.add_child(title)
+    column.add_child(_label("Fill 1 to 4 in every row and column. A gold bar between two squares means their numbers differ by exactly one. No bar means they must not.",16))
     heading=_label("",16)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label=_label("",16,INK_MUTED)
     column.add_child(chapter_label)
-    journey_label=_label("",16,INK_MUTED)
-    column.add_child(journey_label)
     var centered:=CenterContainer.new()
     column.add_child(centered)
     holder=VBoxContainer.new()
     holder.add_theme_constant_override("separation",7)
-    centered.add_child(holder)
+    bed=PanelContainer.new()
+    var bed_box:=StyleBoxFlat.new()
+    bed_box.bg_color=BED
+    bed_box.set_corner_radius_all(16)
+    bed_box.set_content_margin_all(12)
+    bed.add_theme_stylebox_override("panel",bed_box)
+    bed.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+    bed.add_child(holder)
+    centered.add_child(bed)
     grid=GridContainer.new()
     grid.columns=4
     grid.add_theme_constant_override("h_separation",3)
@@ -203,47 +271,78 @@ func _build_ui()->void:
     keypad.add_theme_constant_override("h_separation",7)
     keypad.add_theme_constant_override("v_separation",7)
     for digit in range(1,5):
-        keypad.add_child(_button(str(digit),_enter.bind(digit),true))
+        keypad.add_child(_button(str(digit),_enter.bind(digit),KIND_PRIMARY))
     column.add_child(keypad)
-    column.add_child(_label("A gold bar between two squares means their numbers differ by one. No bar means they must not. Tap a square, then choose its digit.",16))
+    tap_help=_label("Tap a square, then choose its digit.",16)
+    column.add_child(tap_help)
+    # Utility row, always present from the start of a board, directly under the pad.
+    # Button row wraps onto a second line when the text is too wide (QA Z4, Larger text).
+    var actions:=HFlowContainer.new()
+    actions.add_theme_constant_override("h_separation",8)
+    actions.add_theme_constant_override("v_separation",8)
+    undo_button=_button("Undo",_undo,KIND_TONAL)
+    actions.add_child(undo_button)
+    erase_button=_button("Erase",_enter.bind(0),KIND_OUTLINE)
+    actions.add_child(erase_button)
+    hint_button=_button("Hint",_hint,KIND_OUTLINE)
+    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one number.")
+    actions.add_child(hint_button)
+    actions.add_child(_button("Restart",_restart,KIND_OUTLINE))
+    column.add_child(actions)
+    var navigation:=_row()
+    prev_button=_button("Previous",_previous,KIND_QUIET)
+    next_button=_button("Next",_next,KIND_QUIET)
+    navigation.add_child(prev_button)
+    navigation.add_child(next_button)
+    column.add_child(navigation)
+    daily_button=_button("Today's board",_toggle_daily,KIND_QUIET)
+    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    column.add_child(daily_button)
+    daily_label=_label("",16,INK_MUTED)
+    column.add_child(daily_label)
+    column.add_child(_button("Copy challenge",_share,KIND_QUIET))
+    # Settings last: the switches sit at the foot of the column.
     var reduce:=CheckButton.new()
     reduce.text="Reduce motion"
     reduce.accessibility_name=tr("Reduce motion")
     reduce.custom_minimum_size=Vector2(0,48)
     reduce.add_theme_font_size_override("font_size",16)
-    reduce.add_theme_color_override("font_color",INK)
+    reduce.add_theme_color_override("font_color",PAPER)
+    reduce.add_theme_color_override("font_focus_color", PAPER)
+    reduce.add_theme_color_override("font_hover_pressed_color", PAPER)
     reduce.button_pressed=motion.reduced_motion
     reduce.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduce)
-    # Button row wraps onto a second line when the text is too wide (QA Z4, Larger text).
-    var actions:=HFlowContainer.new()
-    actions.add_theme_constant_override("h_separation",8)
-    actions.add_theme_constant_override("v_separation",8)
-    undo_button=_button("Undo",_undo)
-    actions.add_child(undo_button)
-    hint_button=_button("Hint",_hint)
-    hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one number.")
-    actions.add_child(hint_button)
-    actions.add_child(_button("Erase",_enter.bind(0)))
-    actions.add_child(_button("Restart",_restart))
-    column.add_child(actions)
-    var navigation:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
-    daily_button=_button("Today's board",_toggle_daily)
-    daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_label=_label("",16,INK_MUTED)
-    column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+
+## Board squares are 76 px where the screen allows. On a narrow phone (375 px) the
+## page margins (2 x 16) and the bed padding (2 x 12) leave less than 4 x 76 + 3 x 12,
+## so the squares shrink to fit instead of pushing the board past the screen edge.
+const CELL_MAX:=76
+const CELL_MIN:=60
+const CELL_GAP:=12
+const PAGE_AND_BED_INSET:=2*16+2*12
+
+func _cell_px()->int:
+    var width:float=get_viewport().get_visible_rect().size.x if is_inside_tree() else 414.0
+    var fit:int=int(floor((width-PAGE_AND_BED_INSET-3*CELL_GAP)/4.0))
+    return clampi(fit,CELL_MIN,CELL_MAX)
+
+func _board_px(cell:int)->float:
+    return float(4*cell+3*CELL_GAP)
+
+## Re-fits the board after a size change (rotation, split view).
+func _fit_board()->void:
+    if board==null:return
+    var cell:int=_cell_px()
+    for item in cells:
+        (item as Button).custom_minimum_size=Vector2(cell,cell)
+    board.custom_minimum_size=Vector2(_board_px(cell),_board_px(cell))
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
     var item:=Button.new()
     item.text=label
-    item.custom_minimum_size=Vector2(76,76)
+    var cell:int=_cell_px()
+    item.custom_minimum_size=Vector2(cell,cell)
     item.add_theme_font_size_override("font_size",size_px)
     item.accessibility_name=label
     if action.is_valid():item.pressed.connect(action)
@@ -320,6 +419,15 @@ func _journey_text()->String:
         if line!="":parts.append(line)
     return "  •  ".join(parts)
 
+## One muted meta line under the heading: the chapter (journey only), then the badges and next goal.
+func _refresh_meta()->void:
+    var parts:PackedStringArray=[]
+    if not daily_session:
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
+    if _journey_text()!="":parts.append(_journey_text())
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=chapter_label.text!=""
+
 func _load_level(direction:int=0)->void:
     level=Factory.make(_board_index())
     history.clear()
@@ -334,12 +442,12 @@ func _load_level(direction:int=0)->void:
     overlay=null
     # The board is a fixed square: the grid fills it and the marker overlay sits on top.
     board=Control.new()
-    board.custom_minimum_size=Vector2(4*76+3*12,4*76+3*12)
+    board.custom_minimum_size=Vector2(_board_px(_cell_px()),_board_px(_cell_px()))
     holder.add_child(board)
     grid=GridContainer.new()
     grid.columns=4
-    grid.add_theme_constant_override("h_separation",12)
-    grid.add_theme_constant_override("v_separation",12)
+    grid.add_theme_constant_override("h_separation",CELL_GAP)
+    grid.add_theme_constant_override("v_separation",CELL_GAP)
     board.add_child(grid)
     grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     overlay=Control.new()
@@ -356,7 +464,7 @@ func _load_level(direction:int=0)->void:
         cells.append(item)
         if selected<0 and not fixed.has(i):selected=i
     # Navigation slides the board in; first load and restart stagger the cells in reading order.
-    if direction!=0:motion.slide_swap(holder,direction)
+    if direction!=0:motion.slide_swap(bed,direction)
     else:motion.stagger_in(cells)
     _refresh()
 
@@ -421,6 +529,20 @@ static func _full(entries:Array,group:Array)->bool:
         if int(entries[index])==0:return false
     return true
 
+## Sides of square i that carry a gold bar (raw keys: right, left, below, above).
+func _bar_sides(i:int,dots:Dictionary)->PackedStringArray:
+    var out:PackedStringArray=[]
+    if i%4<3 and dots.has("%d-%d"%[i,i+1]):out.append("right")
+    if i%4>0 and dots.has("%d-%d"%[i-1,i]):out.append("left")
+    if i<12 and dots.has("%d-%d"%[i,i+4]):out.append("below")
+    if i>=4 and dots.has("%d-%d"%[i-4,i]):out.append("above")
+    return out
+
+func _side_words(sides:PackedStringArray)->PackedStringArray:
+    var out:PackedStringArray=[]
+    for side in sides:out.append(tr(side))
+    return out
+
 ## Hint: the first press points at a wrong digit or at the row and column to look at;
 ## the second press (same board) fills in one digit through _set_entry.
 func _hint()->void:
@@ -447,7 +569,9 @@ func _hint()->void:
 ## Status line for hint text: ink colour, never the error colour.
 func _say(text:String)->void:
     feedback.text=text
-    feedback.add_theme_color_override("font_color",INK)
+    feedback.add_theme_color_override("font_color",PAPER)
+    feedback.add_theme_color_override("font_focus_color", PAPER)
+    feedback.add_theme_color_override("font_hover_pressed_color", PAPER)
 
 func _undo()->void:
     if history.is_empty():return
@@ -481,7 +605,6 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    journey_label.text=_journey_text()
     var filled:int=0
     for value in _entries():
         if int(value)>0:filled+=1
@@ -491,19 +614,19 @@ func _refresh()->void:
         dots["%d-%d"%[int(pair[0]),int(pair[1])]]=true
     for i in range(16):
         var item:Button=cells[i]
-        var marks:PackedStringArray=[]
-        if i%4<3 and dots.has("%d-%d"%[i,i+1]):marks.append(tr("right"))
-        if i<12 and dots.has("%d-%d"%[i,i+4]):marks.append(tr("below"))
+        var marks:PackedStringArray=_bar_sides(i,dots)
         var val:int=int(_entries()[i])
         var clue:bool=clues.has(i)
         # Markers are drawn by the overlay in the gaps; the tile shows its digit.
-        # A clue also says "clue" on the tile, so it differs from a player digit by more than colour.
-        item.text=(str(val)+"\n"+tr("clue") if clue else str(val)) if val>0 else ""
+        # A clue is a heavy frame with a bold numeral (no word on the tile), so it differs from a player digit by shape.
+        item.text=str(val) if val>0 else ""
+        if clue:item.add_theme_font_override("font",bold_face)
+        else:item.remove_theme_font_override("font")
         item.accessibility_name=tr("Row %d column %d, %s%s%s")%[
-            int(i/4)+1,i%4+1,str(val) if val>0 else tr("empty"),tr(", clue, locked") if clue else "",tr(", difference-one bars to ")+(", ".join(marks) if not marks.is_empty() else tr("none"))]
+            int(i/4)+1,i%4+1,str(val) if val>0 else tr("empty"),tr(", clue, locked") if clue else "",tr(", gold bars to ")+(", ".join(_side_words(marks)) if not marks.is_empty() else tr("none"))]
         item.tooltip_text=item.accessibility_name
-        _style(item,SOFT if item.disabled else SURFACE,INK,i==selected)
-    progress_label.text=tr("%d/16 numbers entered")%filled
+        _style(item,GIVEN if item.disabled else SURFACE,INK,i==selected)
+    progress_label.text=tr("%d of %d numbers entered")%[filled,_entries().size()]
     preview.text=NeighboursText.sentence(level,selected) if selected>=0 else ""
     var solved:bool=Rules.complete(level,_entries())
     var status_text:String=Rules.status(level,_entries())
@@ -515,18 +638,23 @@ func _refresh()->void:
         if not conflict.is_empty():status_text=str(conflict["text"])
     feedback.text=status_text
     # Colour supports the text cue; the words alone already carry the meaning.
-    var tone:Color=INK
+    var tone:Color=PAPER
     if solved:tone=SUCCESS
     elif Rules.conflicting(level,_entries()):tone=ERROR
     feedback.add_theme_color_override("font_color",tone)
+    feedback.add_theme_color_override("font_focus_color", tone)
+    feedback.add_theme_color_override("font_hover_pressed_color", tone)
     if overlay!=null:
         overlay.queue_redraw()
         overlay.queue_redraw.call_deferred()
-    chapter_label.text="" if daily_session else Chapters.line(int(state["level"])+1,Factory.COUNT)
+    _refresh_meta()
+    # The tap help is for the first journey board only.
+    tap_help.visible=not daily_session and int(state["level"])==0
     daily_button.text="Back to my boards" if daily_session else "Today's board"
     daily_button.accessibility_name=tr(daily_button.text)
     daily_label.text=Daily.status_text(Daily.today())
     undo_button.disabled=history.is_empty()
+    erase_button.disabled=selected<0 or Rules.givens(level).has(selected)
     hint_button.disabled=solved
     next_button.disabled=daily_session or not Progress.can_advance(state)
     prev_button.disabled=daily_session or int(state["level"])==0
@@ -550,7 +678,7 @@ func _draw_markers()->void:
         elif status=="bad":fill=ERROR
         var rect:Rect2=_bar_rect(a,b,origin)
         # The shape carries the state as well as the colour: open = one solid bar, satisfied = solid
-        # with a white centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
+        # with a dark centre dot, broken = two pieces with a gap (see DESIGN.md, section 5).
         var pieces:Array=[rect]
         if status=="bad":pieces=_broken_pieces(rect,b==a+1)
         for piece in pieces:
@@ -561,9 +689,9 @@ func _draw_markers()->void:
             shape.set_border_width_all(1)
             overlay.draw_style_box(shape,piece)
         if status=="ok":
-            # A solved board blooms: the flower replaces the white centre dot (DESIGN.md section 6).
+            # A solved board blooms: the flower replaces the centre dot (DESIGN.md section 6).
             if solved:_draw_bloom(rect.get_center())
-            else:overlay.draw_circle(rect.get_center(),2.0,WHITE)
+            else:overlay.draw_circle(rect.get_center(),2.5,INK)
 
 ## Overlay-local bar rectangle for the edge between cells a and b (a < b).
 func _bar_rect(a:int,b:int,origin:Vector2)->Rect2:

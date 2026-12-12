@@ -62,14 +62,14 @@ func _check_scene() -> void:
         await process_frame
     var board: int = int(scene.state["level"]) + 1
     var line: String = Chapters.line(board, Factory.COUNT)
-    expect(scene.chapter_label.visible and scene.chapter_label.text == line,
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(line),
         "the journey board shows its chapter line (got \"%s\")" % scene.chapter_label.text)
 
     scene.daily_button.pressed.emit()
-    expect(not scene.chapter_label.visible or scene.chapter_label.text == "",
+    expect(not scene.chapter_label.text.contains("Chapter "),
         "the chapter line is hidden on today's board")
     scene.daily_button.pressed.emit()
-    expect(scene.chapter_label.visible and scene.chapter_label.text == line,
+    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(line),
         "the chapter line returns after Back to my boards")
 
     scene.queue_free()

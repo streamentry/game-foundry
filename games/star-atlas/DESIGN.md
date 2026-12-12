@@ -15,15 +15,17 @@ Star Atlas is a quiet night-sky chart. Each round is a small constellation to ma
 | `bg` | `#0E1638` | Sky base; background gradient runs `#1E2A5E` (top) to `#0A0F2C` (bottom) |
 | `surface` | `#1C2A5C` | Board cells (region tints vary slightly around this value) |
 | `surface_alt` | `#26366B` | Secondary buttons, cell hover |
+| `surface_hover` | `#30437F` | Hover fill of secondary buttons |
+| `tonal` | `#2E4280` | Undo: the one soft-filled action below the board (ink text on it 8.4 : 1) |
 | `ink` | `#F4F1E6` | Headline, body, status, labels (warm white, not pure white) |
-| `ink_muted` | `#B9C2E0` | Helper text, region letters, dots |
+| `ink_muted` | `#B9C2E0` | Helper text, meta line, navigation text, secondary outlines, dots |
 | `accent` | `#F5D27A` | Pale-gold stars, region outlines, primary button fill, kicker |
 | `accent_ink` | `#0A0F2C` | Text on gold buttons |
 | `success` | `#9FE3B5` | Solved status text (always with the word "stars") |
 | `error` | `#FF9B8A` | Conflict status text (always with the explanation) |
 | `focus` | `#9CC3FF` | Keyboard focus ring, 3 px |
 
-Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `#18244F`, `#26366B`, `#1F2D5E`.
+Region tints for cells (subtle, all close to `surface`), cycled by region letter, A first: `#1C2A5C`, `#213166`, `#18244F`, `#26366B`, `#1F2D5E`. Region letters follow reading order of each region's first square (the region met first, top-left to bottom-right, is A); the same letter is used on the board, in hint text and in accessibility names (`Rules.region_letter`).
 
 **Contrast (WCAG 2.x, computed):**
 - `ink` on `surface`: **12.1:1** (`ink` on `surface_alt` 10.2:1, on `bg` 15.6:1)
@@ -33,7 +35,7 @@ Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `
 - `ink_muted` on `surface`: **7.7:1**
 - `focus` on `surface`: **7.6:1**
 
-**State is never color-only.** A star is a drawn five-point shape; a dot is a drawn circle; a region is identified by its letter and by the thick outline; conflict and solved are stated in text; the focus ring is a border, not only a tint.
+**State is never color-only.** A star is a drawn five-point shape; a dot is a drawn circle; a region is identified by its thick gold outline (the letter names it once, in the region's first square); conflict and solved are stated in text; the focus ring is a border, not only a tint.
 
 ## 3. Typography scale
 
@@ -45,7 +47,7 @@ Region tints for cells (subtle, all close to `surface`): `#1C2A5C`, `#213166`, `
 | Heading (`ROUND n OF N`, N = board count) | system sans | 16 | semibold |
 | Status / progress | system sans | 15 | semibold |
 | Buttons | system sans | 16 | semibold |
-| Cell region letter | system sans | 16 | bold |
+| Cell region letter (one per region) | system sans | 18 | regular, `ink` (top-left of the region's first square) |
 | Helper / footer | system sans | 13 | regular |
 
 Scale is set with theme overrides on the existing nodes. Text reflows; it never clips at 414 px width.
@@ -59,11 +61,15 @@ Scale is set with theme overrides on the existing nodes. Text reflows; it never 
 
 ## 5. Components
 
-- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored), and the region letter (16 px, never smaller) in the bottom-right corner.
+- **Board cell (Button):** fill = region tint, 1 px `#2D3D7A` border, 10 px corner radius. Normal / hover (`surface_alt`) / pressed (`#16214A`) / focus (3 px `focus` border) / disabled-not-used. Children: a star or dot drawn by `StarMark` (mouse ignored). The region letter (18 px, never smaller) is printed once per region, inset about 6 px from the top-left corner of that region's first square in reading order, clear of the gold wall lines (`_region_letter` in `scripts/main.gd`); no other square carries a letter. Each cell's accessibility name still states its region letter.
 - **Star mark:** five-point polygon, outer radius 0.32 of the cell, inner radius 0.42 of outer, fill `accent`. Dot: circle radius 6 px in `ink_muted`.
-- **Region outlines:** one overlay drawn above the cells. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge.
-- **Primary button** ("Next puzzle"): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
-- **Secondary button** (Undo, Restart, Previous, Copy challenge): fill `surface_alt`, text `ink`; hover `#30437F`; pressed `#16214A`; focus ring; disabled = 40 % opacity.
+- **Region outlines:** one overlay drawn above the cells. Regions are told apart by these borders and by the subtle tint, so they stay distinct in grayscale. Thick 4 px `accent` lines on every boundary between cells of different regions, and on the outer board edge. Walls run through the gaps between cells and reach half a gap plus half the line width past each corner, so walls meet and close at every corner with no notch.
+- **Primary button** ("Next puzzle", only once the round is solved): fill `accent`, text `accent_ink`; hover lightens 6 %; pressed darkens 8 %; focus ring `focus`; disabled = 40 % opacity.
+- **Undo (tonal):** `tonal` fill with a 1 px `ink_muted` edge and `ink` text, the same size as the others; the one soft-filled button under the board, so it reads heavier than the outlines in grayscale. Hover lightens 6 %, pressed darkens 8 %.
+- **Secondary button** (Hint, Restart): no fill at rest, a 2 px `ink_muted` outline, text `ink`; hover fills `surface_alt`; pressed `#16214A`; focus ring; disabled = `ink_muted` outline at 50 % and text at 45 %.
+- **Navigation** (Previous, Next puzzle, Today's board): a quiet text row in a wrapping container, no fill or border, `ink_muted` text; disabled = `ink_muted` at 50 %, no fill. Next takes the primary style only after a solve. Atlas and Copy challenge sit in a second quiet text row under it, never bordered buttons.
+- **Layout order:** headline and rules once; the meta line; the first-board coach line (journey board 1 only); progress count ("N of M stars placed") and one status line that is empty while nothing is wrong; the board (the main action, so no filled button before a solve); the action row in this order (Undo tonal, Hint and Restart outlined, Restart last); the navigation row (Previous, Next puzzle, Today's board); today's status; the quiet extras row (Atlas, Copy challenge); Reduce motion; the Sound and Vibration switches; the footer ("No countdown, ads, or score penalty.").
+- **Meta line:** one muted line under the headline: "Chapter 1 of 10 · name  •  badge goal" (journey) or the badge goal alone (today's board). Badge and goal text are part of this one line.
 - **Toggle:** "Reduce motion" `CheckButton` in the controls area, 48 px tall, text `ink`.
 - **Panel / status banner:** status text line under the board; no filled box, so it does not compete with the sky.
 
@@ -228,7 +234,7 @@ The **Atlas** button (beside Copy challenge) opens a full-screen panel (`scripts
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`, `scripts/deduce.gd`): a two-press hint. The first press names the next step without changing the board: a wrong star or a dot on a solution square is pointed out first; otherwise, when the rules force a star from the player's correct stars and dots ("Row 4 has only one square left that can hold a star."), that reason is named and its row, column or region highlighted; otherwise the region with the fewest squares that can still hold its star is highlighted and named.
 - **Deduction trace (G3):** `scripts/deduce.gd` applies three sound rules (a row, column or region with one candidate left; a region confined to one row or column; a square that every remaining candidate of a unit touches). `tests/test_deduce.gd` checks every step on all 100 boards against the unique solution (no unsound step) and that these rules alone finish **28 of 100** boards (5×5 10, 6×6 10, 7×7 7, 8×8 1), asserted as a floor. The other 72 need deeper reasoning than these three rules; uniqueness is still checked by the exhaustive solver. The second press on the same board places that one star through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key; daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 100)`. Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open. **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text`, refreshed after each solve. A solve calls `Daily.record_solve`; the streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(board number, 100)`, and a new milestone line is added to the solve message. The meta line under the heading (section 5) shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 100 boards (Every Board). Daily solves do not count toward badges.
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most n−2 correct stars, so its 1,000 taps never complete a board and do not reach this case. Not changed here.
 
 ## Content pipeline (L8)

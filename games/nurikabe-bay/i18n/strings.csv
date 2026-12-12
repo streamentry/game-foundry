@@ -33,8 +33,8 @@ Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 NURIKABE BAY / ISLANDS & SEA,NURIKABE BAY / ISLANDS & SEA
 Let every island find its shore.,Let every island find its shore.
-A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,A numbered land island has exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
-Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.,Tap each blank square: SEA → LAND → EMPTY. Numbered squares are fixed islands. Undo and Restart are always available.
+Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.,Each number sits in its own island of exactly that many squares. Islands never touch along an edge. The sea stays connected without any 2×2 all-sea block.
+Tap each blank square: sea → island → blank.,Tap each blank square: sea → island → blank.
 Undo,Undo
 Restart,Restart
 Hint,Hint
@@ -43,26 +43,24 @@ Reduce motion,Reduce motion
 Previous,Previous
 Next bay,Next bay
 Copy this challenge,Copy this challenge
-Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.,Hint to remember: sea cells join orthogonally; separate island groups each need one number. No timer or penalty.
 Returns to your place in the bays. Your progress is unchanged.,Returns to your place in the bays. Your progress is unchanged.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 BAY %d OF %d  •  %s,BAY %d OF %d  •  %s
-%d of %d squares classified,%d of %d squares classified
+%d of %d squares decided,%d of %d squares decided
 "Row %d, column %d, %s","Row %d, column %d, %s"
 fixed island %d,fixed island %d
 sea,sea
 island,island
 empty,empty
-Nurikabe Bay: solve island puzzle %d!,Nurikabe Bay: solve island puzzle %d!
+Nurikabe Bay: solve island puzzle %d.,Nurikabe Bay: solve island puzzle %d.
 Challenge text prepared. Browser clipboard access may vary.,Challenge text prepared. Browser clipboard access may vary.
-"One connected sea, correctly sized islands. Solved!","One connected sea, correctly sized islands. Solved!"
+"One connected sea, correctly sized islands. The bay is complete.","One connected sea, correctly sized islands. The bay is complete."
 A 2×2 sea square is not allowed.,A 2×2 sea square is not allowed.
 Two numbered islands are touching. Keep them separate.,Two numbered islands are touching. Keep them separate.
 An island has more cells than its number.,An island has more cells than its number.
-Mark sea or island. Every island has one number; sea must connect.,Mark sea or island. Every island has one number; sea must connect.
 This sea square is part of an island. Tap it to change it.,This sea square is part of an island. Tap it to change it.
 This island square is sea. Tap it to change it.,This island square is sea. Tap it to change it.
-Every square is classified. This bay is solved.,Every square is classified. This bay is solved.
+Every square is decided. This bay is solved.,Every square is decided. This bay is solved.
 No hint is available here.,No hint is available here.
 "Row %d, column %d is %s.","Row %d, column %d is %s."
 "Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea.","Look at row %d, column %d: it touches two different numbered islands. Joining them would break the rule, so it is sea."
@@ -90,9 +88,11 @@ Squares cleared. Undo brings them back.,Squares cleared. Undo brings them back.
 ", breaks a rule",", breaks a rule"
 "Look at row %d, column %d: marking it island would cut the sea in two, so it is sea.","Look at row %d, column %d: marking it island would cut the sea in two, so it is sea."
 %d of %d islands finished,%d of %d islands finished
+%d of %d squares classified,%d of %d squares classified
 "fixed island %d, finished","fixed island %d, finished"
 Tip 1 of 3: Tap a blank square once. It turns to sea (≈).,Tip 1 of 3: Tap a blank square once. It turns to sea (≈).
 Tip 2 of 3: Tap a sea square again to make it land (◆). Each number grows an island that many squares big.,Tip 2 of 3: Tap a sea square again to make it land (◆). Each number grows an island that many squares big.
 Tip 3 of 3: Give every number its island and keep the sea joined up. Hint shows where to look.,Tip 3 of 3: Give every number its island and keep the sea joined up. Hint shows where to look.
 Got it,Got it
 Hides these tips for good.,Hides these tips for good.
+"No timer, no penalty.","No timer, no penalty."
