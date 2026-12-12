@@ -46,15 +46,24 @@ func _texts(node: Node, acc: PackedStringArray) -> void:
 ## Labels that already mention a win word before any move (help text such as "every completed
 ## word...") are the baseline; only a new one counts as the solved message.
 var baseline := {}
+var _progress := RegEx.create_from_string("\\b\\d+ of \\d+\\b")
 
 
 func _win_lines(app: Node) -> Array:
 	var acc: PackedStringArray = []
 	_texts(app, acc)
 	var hits: Array = []
-	for t in acc:
+	# A status line may join its parts with a bullet ("4 of 4 blanks filled  •  The phrase
+	# is complete."): judge each part on its own, so a count beside the message hides nothing.
+	var parts: PackedStringArray = []
+	for line in acc:
+		for part in line.split("•"):
+			parts.append(part.strip_edges())
+	for t in parts:
 		if t.begins_with("look at") or t.contains("hint again"):
 			continue  # a hint's own explanation ("its island is complete"), not the solved message
+		if _progress.search(t) != null:
+			continue  # a partial count ("1 of 3 targets cleared"), not the solved message
 		if t.contains("solved") or t.contains("complete") or t.contains("well done") \
 				or t.contains("cleared") or t.contains("found it") or t.begins_with("passed."):
 			hits.append(t)
@@ -99,10 +108,10 @@ func _run() -> void:
 		var hint := _find(app, ["hint"])
 		if hint == null:
 			break
-		hint.emit_signal("pressed")
+		await _act(hint)
 		presses += 1
-		for i in 3:
-			await process_frame
+		if _solved(app):
+			break
 		# Games where a second control commits the move. Quiet Shot fires after each hint;
 		# Good Eye cuts only once Hint stops changing anything (the line is at its best split).
 		var texts := PackedStringArray()
@@ -112,9 +121,7 @@ func _run() -> void:
 			commit = _find(app, ["cut"])
 		last_texts = texts
 		if commit:
-			commit.emit_signal("pressed")
-			for i in 3:
-				await process_frame
+			await _act(commit)
 		if _solved(app):
 			break
 	if not _solved(app):
@@ -122,6 +129,13 @@ func _run() -> void:
 		_wipe_saves()
 		quit(0)
 		return
+	# H5: the frame before the solving move, and 100 ms after it; the same pair for the
+	# move before (an ordinary move), so the solve response can be compared with it.
+	pairs[1][0].save_png(out.path_join("h5_solve_pre.png"))
+	pairs[1][1].save_png(out.path_join("h5_solve_100ms.png"))
+	if pairs[0].size() == 2:
+		pairs[0][0].save_png(out.path_join("h5_move_pre.png"))
+		pairs[0][1].save_png(out.path_join("h5_move_100ms.png"))
 	await _save("solve_0.0")
 	await create_timer(0.3).timeout
 	await _save("solve_0.3")
@@ -130,5 +144,36 @@ func _run() -> void:
 	await create_timer(0.8).timeout
 	await _save("solve_1.5")
 	print("SOLVE %d" % presses)
+	# H6: the next board is one tap away.
+	var next := _find(app, ["next"])
+	if next:
+		print("NEXT %s" % str(next.text))
+		next.emit_signal("pressed")
+		await create_timer(1.2).timeout
+		await _save("next_board")
+	else:
+		print("NONEXT")
 	_wipe_saves()
 	quit(0)
+
+
+## Presses a control as a player would and keeps the frame before it and the frame 100 ms
+## after it (pairs[1]); the previous move's pair moves to pairs[0].
+var pairs: Array = [[], []]
+
+
+func _grab() -> Image:
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	return img
+
+
+func _act(control: BaseButton) -> void:
+	var pre: Image = await _grab()
+	var t0 := Time.get_ticks_msec()
+	control.emit_signal("pressed")
+	while Time.get_ticks_msec() - t0 < 100:
+		await process_frame
+	var post: Image = await _grab()
+	pairs = [pairs[1], [pre, post]]
