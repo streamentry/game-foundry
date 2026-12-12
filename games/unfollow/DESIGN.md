@@ -8,6 +8,26 @@ Everyone wants to follow you. Your goal is to set them free. A nonviolent revers
 ## Rules
 Distracted NPCs pursue; sustained exposure to quiet radius converts them to followers. Followers expand radius but increase attention pressure. Release at any time: freed NPCs leave independently, pressure falls, radius shrinks. They cannot rejoin. A release is irreversible. Current slice uses local pursuit, a shared exposure threshold, pressure-based spawning and slowdown. Full pressure scatters temporary followers, with recovery; freed people remain free. Released NPCs choose one of four destinations. Session ends after 60 seconds; test 3–5 minutes only if justified. No death, combat or permanent loss. Compare manual release with alternative release rules before expanding.
 
+## Local playtest events
+Facilitator-only and opt-in: events are written only when a facilitator starts the build with `log=1`, stay on the device in `user://unfollow_events.jsonl`, are never sent anywhere, and are off in normal play.
+
+Every row carries `event`, `build`, `variant`, `age_band`, `session`, `seed`, `elapsed` and `unix_time`; the extra fields below are added to that row.
+
+| event | when it fires | extra fields |
+| --- | --- | --- |
+| `session_started` | the first input starts a walk | none |
+| `first_conversion` | the first person joins the following crowd in a walk | none |
+| `first_release` | the first release in a walk (a manual release, or a variant C drift-off) | `freed` |
+| `site_release` | a route release at a gathering place (variant D only) | `site`, `count`, `remaining`, `pressure` |
+| `run_ended` | the walk ends by time or by finishing | `freed`, `freed_at_end`, `releases`, `overloads`, `conversions`, `peels`, `ended_early`, `npcs`, `gentle`, `reduced_effects`, `delivered`, `sites_completed`, `peak_followers`, `hazard_seconds` |
+| `replay_requested` | a new run starts after a previous walk | `after_end` |
+
+## Settings, journey and feel (2026-12-12)
+- **Remembered choices:** pace, effects and sound are saved to `user://unfollow_local.cfg` (`local_store.gd`) when toggled and restored at launch. A missing or corrupt file falls back to defaults. Only a real game run writes; test scripts never touch the player's file.
+- **All-walks total:** the end card adds "Across all your walks: N", the running count of people let go, added once per finished walk. It never resets or decreases and is not a high score.
+- **Attention by shape:** a paper notch marks 72 % on the Attention bar (`Crowd.HIGH_PRESSURE`, the same threshold as the "Attention is high" prompt), and the fill past it is hatched, so the warning does not rely on colour. Static, so reduced effects changes nothing.
+- **Haptic:** one 25 ms vibration on a successful Let go, mobile only, skipped when effects are reduced. No vibration on conversion, overload or buttons. Android declares the VIBRATE permission.
+
 ## Builds (hypotheses, not implemented)
 Choose one tradeoff per milestone: no phone (no minimap / less noise), no money (no shops / less ad attraction), barefoot (terrain speed cost / stronger radius), no baggage (less capacity / speed), anonymity (less reach / slower viral pressure). Never claim these produce real-world spiritual benefits.
 Bosses: broadcaster creates moving attention zones; impostor splits followers; algorithm adapts routes. Ego is a design metaphor, not a diagnosis. Do not implement bosses before core loop passes.

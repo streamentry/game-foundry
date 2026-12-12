@@ -10,7 +10,7 @@ Open `project.godot` in the Foundry-pinned Godot 4.7.2 standard editor and press
 - A larger group expands the quiet field, but attention pressure makes movement slower. At full pressure the temporary crowd disperses and may later pursue again.
 - Tap **Let go** (Space) before overload. People move to independent destinations and the street becomes warmer. Released people never rejoin during that run. After release, a two-second recovery briefly contracts the circle; use that moment to move toward new people.
 - Each walk is 60 seconds, starting on first input. Pause (P/Escape) offers gentle pace, reduced effects and sound off. You can end the walk from Pause at any time. At the end choose Walk again, or leave. R restarts.
-- No network, account, ads, purchases, copied assets or personal data collection. Settings persist within the running app, not across launches.
+- No network, account, ads, purchases, copied assets or personal data collection. Pace, effects and sound choices and a running count of people let go are kept on the device (`user://unfollow_local.cfg`); nothing leaves it.
 
 The active renderer is now real 3D: a fixed orthographic Camera3D, modular Bangkok shophouses, tuk-tuks, market stalls, lanterns, community gathering places, a reactive wet-road shader, lighting, static shadows and instanced animated low-poly people. The original simulation and one-thumb controls are preserved via ray-to-ground mapping. Quiet fields and release waves are 3D ground-plane effects. The two-layer synthesized soundscape remains. The old street.gd is retained as historical 2D reference only; it is not the active renderer. Production visual review and mobile profiling are still required.
 

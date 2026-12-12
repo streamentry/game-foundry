@@ -123,9 +123,69 @@ func log_checks() -> void:
 	game.queue_free()
 	await process_frame
 
+func event_checks() -> void:
+	# E2: drive the real scene through variant D and prove every documented event fires.
+	var path := "user://test_events_e2.jsonl"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var game = (load("res://main.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_physics_process(false)
+	game.playtest.log_path = path
+	game.playtest.logging = true
+	game.playtest.variant = "D"
+	game.restart()
+	game.model.release_rule = Crowd.RULE_ROUTES
+	game.begin_walk()
+	# Stand on the first gathering place and let the crowd gather there.
+	game.model.player = Crowd.ROUTE_POINTS[0]
+	for i in Crowd.ROUTE_MIN[0] + 2:
+		game.model.add_npc(game.model.player)
+	var frames := 0
+	while game.model.followers < Crowd.ROUTE_MIN[0] and frames < 600:
+		game._physics_process(DT)
+		game.model.player = Crowd.ROUTE_POINTS[0]
+		frames += 1
+	check(game.model.followers >= Crowd.ROUTE_MIN[0], "E2: crowd reached the first site minimum (followers %d)" % game.model.followers)
+	game.release_group()
+	game.finish_walk()
+	game.restart()
+
+	var seen := {}
+	var missing_keys := []
+	for row in game.playtest.events:
+		seen[row.event] = true
+		for key in ["event", "build", "variant", "age_band", "session", "seed", "elapsed", "unix_time"]:
+			if not row.has(key):
+				missing_keys.append("%s.%s" % [row.get("event"), key])
+	var missing_events := []
+	for name in Playtest.EVENTS:
+		if not seen.has(name):
+			missing_events.append(name)
+	var extra_events := []
+	for name in seen.keys():
+		if not Playtest.EVENTS.has(name):
+			extra_events.append(name)
+	check(missing_events.is_empty() and extra_events.is_empty(), "E2: every documented event fires (missing %s, extra %s, fired %s)" % [missing_events, extra_events, seen.keys()])
+	check(missing_keys.is_empty(), "E2: every row has the common fields (missing %s)" % [missing_keys])
+	var lines := FileAccess.get_file_as_string(path).strip_edges().split("\n")
+	check(lines.size() == game.playtest.events.size(), "E2: file holds one line per event (%d lines, %d events)" % [lines.size(), game.playtest.events.size()])
+
+	var quiet := Playtest.new()
+	quiet.configure({})
+	quiet.record("session_started", 1, 0.0)
+	check(quiet.events.is_empty(), "E2: logging off records nothing")
+
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	game.queue_free()
+	await process_frame
+
 func run_checks() -> void:
 	variant_checks()
 	settings_checks()
 	await log_checks()
+	await event_checks()
 	print("UNFOLLOW playtest-kit failures: ", failures)
 	quit(1 if failures else 0)
