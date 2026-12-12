@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "game_slug": "mancala-shore",
+  "stage": "draft",
+  "player_job": "Play classic mancala (Kalah) offline, against a fair computer or face to face with another person on one phone, without ads or timers.",
+  "distinctness": "Our only sowing game; differs from Checkers Porch (capture board game) and Yatzy Veranda (dice). Original driftwood/sea-glass art and named neighbours; no competitor names, art or levels used.",
+  "stop_test": "If 28 days after the two-player update is live on iOS, App Store Search impressions for Mancala Shore stay under 100 (owner-read App Store Connect analytics; the API key cannot read analytics), stop investing in the 'mancala 2 player' intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "mancala 2 player",
+      "secondary_queries": [
+        "mancala",
+        "mancala offline",
+        "kalah",
+        "mancala free"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "Apple search hints https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=mancala (US storefront 143441); iTunes Search API https://itunes.apple.com/search?term=mancala%202%20player&entity=software&country=us",
+        "observed_on": "2026-12-12",
+        "metric": "autocomplete suggestion present; no volume figure available",
+        "value": null,
+        "coverage": "US App Store, English, iPhone; one observation",
+        "competitor_audit": "docs/research/aso-daily/20261212.md: top 10 for 'mancala 2 player' has #1 rated 2.62 with 243 ratings, last updated 2011 days ago; no top-10 title contains '2 player'; ads are the main complaint (74 mentions in 266 recent reviews).",
+        "gap": "Ad-free, offline pass-and-play on one phone plus a fair computer; competitors lead with online play and ads."
+      },
+      "metadata_file": "games/mancala-shore/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "mancala offline 2 player",
+      "secondary_queries": [
+        "mancala",
+        "mancala board game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "https://play.google.com/store/search?q=mancala&c=apps&hl=en_US&gl=US (read 2026-12-12: #1 shows 5M+ downloads, 48.8K reviews, contains ads; several titles say 'Offline' and '2 Player')",
+        "observed_on": "2026-12-12",
+        "metric": "no query-level demand figure",
+        "value": null,
+        "coverage": "US Google Play web search, one observation",
+        "competitor_audit": "",
+        "gap": "Play app not created yet (weekly new-app limit)."
+      },
+      "metadata_file": "games/mancala-shore/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Two players on one phone",
+      "build_evidence": "games/mancala-shore/scripts/main.gd two_players(); Menu button 'Two players · one phone' in scripts/sheets.gd",
+      "test_evidence": "games/mancala-shore/tests/test_two_players.gd"
+    },
+    {
+      "claim": "Plays offline. No ads, no account and no tracking.",
+      "build_evidence": "No network, ads or analytics code; Apple App Privacy: Data Not Collected (2026-12-03)",
+      "test_evidence": "not separately tested"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mancala-shore/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": "API key lacks Analytics/Sales roles; App Store Search impressions and installs must be read by the owner in App Store Connect. Branded vs non-branded search is not separable."
+  }
+}

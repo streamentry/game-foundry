@@ -6,6 +6,8 @@ extends RefCounted
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const P = preload("res://scripts/palette.gd")
+## Must match TWO in main.gd.
+const TWO := 3
 
 const COACH_DONE := 3
 
@@ -63,8 +65,30 @@ func mode(name: String) -> void:
 			reset(9)
 			play_moves(2)
 			g._open_menu(false)
+		"two":
+			_start_two(11)
+			_play_both(5)
+		"two_win":
+			_start_two(13)
+			_stage_finished(TWO, 21, 27)
 	g.force_fast = false
 	g.render()
+
+
+## A fresh two-players-on-one-phone game (main.gd TWO).
+func _start_two(seed_value: int) -> void:
+	reset(seed_value)
+	g.next_opponent = TWO
+	g._start_game()
+
+
+## n moves for whichever player is to move, each by the Tomas search, through the real commit.
+func _play_both(n: int) -> void:
+	for k in n:
+		if g.finished or g.busy:
+			break
+		var c: Dictionary = AI.choose(g.board, g.turn, 1, null, false)
+		g._commit(int(c["pit"]))
 
 
 ## A finished match against neighbour `opp`: `mine` and `theirs` stones in the stores.

@@ -71,3 +71,53 @@ static func hint_reason(b: Array, pit: int, opp_name: String) -> String:
 	if last >= 7:
 		return head + "its last stone lands on %s's side." % opp_name
 	return head + "it keeps your stones moving toward your store."
+
+
+## Two-player sentences. `mover` and `other` are the players' names ("Player 1",
+## "Player 2"); `side` is the mover's side, so pit numbers count from that player's row.
+static func pit_number(p: int, side: int) -> int:
+	return p + 1 if side == 0 else p - 6
+
+
+static func narrate_side(r: Dictionary, p: int, mover: String, other: String, side: int) -> String:
+	var parts := PackedStringArray()
+	var c := int(r["captured"])
+	if c > 0:
+		parts.append("%s captured %d." % [mover, c])
+		if c >= SWEEP_CAPTURE:
+			parts.append("The tide turns.")
+	else:
+		parts.append("%s sowed from pit %d." % [mover, pit_number(p, side)])
+	if bool(r["extra_turn"]):
+		parts.append("%s goes again." % mover)
+	else:
+		parts.append("%s's turn." % other)
+	return " ".join(parts)
+
+
+static func landing_text_side(r: Dictionary, side: int, mover: String, other: String) -> String:
+	var last := int(r["last"])
+	if bool(r["extra_turn"]):
+		return "Lands in %s's store. %s goes again. Tap again to sow." % [mover, mover]
+	if int(r["captured"]) > 0:
+		return "Lands in an empty pit and captures %d. Tap again to sow." % int(r["captured"])
+	if R.owns(1 - side, last):
+		return "Lands on %s's side. Tap again to sow." % other
+	return "Lands in pit %d. Tap again to sow." % pit_number(last, side)
+
+
+## Two-player hint sentence for `side`'s best pit, spoken to the player to move.
+## Pure: reads board, side and pit only.
+static func hint_reason_side(b: Array, pit: int, side: int, mover: String, other: String) -> String:
+	var r: Dictionary = R.sow(b, side, pit)
+	var head := "%s, try pit %d: " % [mover, pit_number(pit, side)]
+	var last := int(r["last"])
+	if last < 0:
+		return head.trim_suffix(": ") + "."
+	if bool(r["extra_turn"]):
+		return head + "the last stone reaches your store, so you go again."
+	if int(r["captured"]) > 0:
+		return head + "the last stone lands in an empty pit and captures %d." % int(r["captured"])
+	if R.owns(1 - side, last):
+		return head + "its last stone lands on %s's side." % other
+	return head + "it keeps your stones moving toward your store."
