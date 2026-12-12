@@ -92,6 +92,32 @@ func _run() -> void:
 	expect(Hints.next_hint(level0, entries0, paths0, real_start)["kind"] == "reveal",
 		"the first letter of a real word is not a mistake")
 
+	# Pure: "Why?" gives one plain sentence for each kind of hint.
+	expect(Hints.why(level0, entries0, paths0, mistake) == "That letter starts no word still to find on any straight line.",
+		"a stray first letter gets the plain mistake sentence")
+	for index in [0, 5, 179]:
+		var level_w := Factory.make(index)
+		var paths_w := Factory.reference_paths(index)
+		var entries_w := Rules.blank(level_w)
+		var reveal := Hints.next_hint(level_w, entries_w, paths_w)
+		var why_text := Hints.why(level_w, entries_w, paths_w, reveal)
+		var word := int(reveal["cells"][0])
+		var word_text := str(level_w["words"][word])
+		var first := int(paths_w[word][0])
+		var second := int(paths_w[word][1])
+		var dr := second / 6 - first / 6
+		var dc := second % 6 - first % 6
+		var way := "across" if dr == 0 else ("down" if dc == 0 else "on a slant")
+		expect(why_text == "%s is the shortest word left. It starts with %s at row %d, column %d and runs %s." % [
+			word_text, word_text.left(1), first / 6 + 1, first % 6 + 1, way],
+			"shore %d: the Why sentence names the shortest word, its start and its direction (%s)" % [index + 1, why_text])
+	var all_found := Rules.blank(level0)
+	for i in range(all_found.size()):
+		all_found[i] = 1
+	expect(Hints.next_hint(level0, all_found, paths0)["kind"] == "none", "a finished shore has no hint")
+	expect(Hints.why(level0, all_found, paths0, Hints.next_hint(level0, all_found, paths0)) == "Every word is found.",
+		"a finished shore gets the all-found sentence")
+
 	# Scene: nudge, reveal, undo, stray letter, solve note.
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.size = Vector2i(390, 844)

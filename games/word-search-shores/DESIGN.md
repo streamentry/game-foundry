@@ -48,8 +48,8 @@ Default Godot face (no extra font files). Weights are the engine default.
 
 | Role | Size px | Notes |
 | --- | --- | --- |
-| Title | 27 | "Three words, one little shore." |
-| Heading (shore line) | 16 | Shore number and name |
+| Title | 27 | The game name, "Word Search Shores", beside the "?" button |
+| Heading (board label) | 16 | "Shore 12 · Tide Pool"; "Today · name" on the daily board |
 | Body / instructions | 15 | Wraps at 386 px |
 | Word chips | 18 | Strike-through for found words |
 | Buttons | 17 | Minimum 54 px tall |
@@ -73,11 +73,14 @@ Default Godot face (no extra font files). Weights are the engine default.
 - **Undo (tonal):** the one soft-filled action: `tonal` fill, a 1 px `ink_muted` edge, `ink` text, the same size as the others. It sits right under the chips.
 - **Outline buttons (Hint, Restart):** transparent, 2 px `ink` outline, `ink` text, in the same compact row as Undo. Hover: `ink_muted` outline and text. Disabled: `text_disabled` outline and text. Focus: 3 px aqua outline.
 - **Quiet navigation (Previous, Next puzzle until solved, Today's board):** one quiet text row, no fill, no border, `ink` text. Hover: `accent` text. Disabled: `text_disabled`. At least 54 px tall. Copy challenge sits in its own quiet text row under it.
-- **Help line (board 1 only):** "Tap the first letter, then the last." It sits under the board. The rule sentence under the title says what the words are, not how to tap.
-- **Header:** heading ("SHORE n OF N • name") then one muted meta line: chapter, badges and next goal, joined with "•".
+- **"?" help button and sheet:** a round 48 px outline button (accessible name "Help") at the right of the header row. It opens a calm sheet (`scripts/help_sheet.gd`) over a dimmed backdrop: three drawn steps (a ring on a first letter, a ring on the last, a sand capsule), a key for every mark on the board (open ring chip, check and strike-through chip, aqua first-letter ring, sand capsule), "Why?" for the last hint (`Hints.why()`, one plain sentence, or "No hint used on this board yet.") and the promise line ("Every word has one place on the board. No timer, no account."). Close or a tap on the backdrop closes it and returns focus to the control that had it. 180 ms fade; instant with Reduce motion.
+- **First-board coach (board 1 only, once):** `scripts/coach.gd`. The status line reads "Tap a word's first letter." and the first letter of the shortest word pulses; after a first-letter tap, "Now tap its last letter."; after the first found word, "Found! Keep going.", cleared by the next action. `coach_done` is saved in `user://settings.json` beside `reduced_motion` (older files without the key still load). Never on the daily board or later boards.
+- **"Shore cleared" stamp:** `scripts/shore_stamp.gd`, a sand-gold ring seal with a drawn aqua wave and "SHORE / CLEARED" (16 px), in the board's lower-right corner at 0.36 of the board side, on an opaque `surface` disc. It shows on any solved board, hides on Undo, Restart and a board change, and lets taps through. Accessible name "Shore cleared".
+- **Header:** one row with the game name and the "?" button; then the board label ("Shore n · name") and one muted meta line: chapter, badges and next goal, joined with "•".
+- **Text budget (founder play-first rule, 2026-12-13):** no rule paragraph, kicker, tagline or footer on the play screen. Instruction text with the help sheet closed is at most 16 words (`tests/test_text_budget.gd`; board 1 = 5 words with the coach line, board 5 = 0). The chapter/badge meta line identifies the board and is counted separately (14 words). Before this change board 1 carried 49 instruction words.
 - **Board panel:** `surface`, 18 px corner radius, 10 px soft shadow (30% black, 5 px down).
 - **Reduce-motion toggle:** a CheckButton labelled "Reduce motion", 48 px tall, saved to `user://settings.json`.
-- **Layout order:** headline and rules once; the board (the main action, no filled button before a solve); the help line (board 1 only); the status line (hidden while it has no text, so no gap is left); the progress count; the word chips; the action row in this order (Undo tonal, Hint and Restart outlined, Restart last); the navigation row; today's status; the quiet Copy challenge row; the settings switches (Reduce motion, Sound, Vibration) last.
+- **Layout order:** the header row (name and "?"); the board label and meta line; the board (the main action, no filled button before a solve); the status line (hidden while it has no text, so no gap is left); the progress count; the word chips; the action row in this order (Undo tonal, Hint and Restart outlined, Restart last); the navigation row; today's status; the quiet Copy challenge row; the settings switches (Larger text, High contrast, Reduce motion, Sound, Vibration) last.
 - **Progress count:** "N of 3 words found." in `ink` 16 px, directly above the word chips. **Status banner:** the result line under the help line, empty until the puzzle is solved, then "All three original words discovered. Well done."
 
 ## 6. States
@@ -87,7 +90,7 @@ Default Godot face (no extra font files). Weights are the engine default.
 - **Related / peer highlight:** none. Only the selected cell is marked, to keep the board calm.
 - **Conflict:** the endpoints do not identify an unfound word. The cell shakes and the note line explains why.
 - **Completed group:** a found word becomes a sand capsule, and its chip becomes a filled tonal pill with a check mark and a strike-through. The group sweeps in accent colour.
-- **Solved:** all three words are found. The result line reads "All three original words discovered. Well done." and the board celebrates.
+- **Solved:** all three words are found. The note line clears, the result line reads "All three original words discovered. Well done.", the "Shore cleared" stamp sits on the board and the board celebrates.
 
 ## 7. Motion system
 
@@ -103,20 +106,22 @@ Shared timings come from `scripts/motion.gd`, copied unchanged from the store te
 | slide | next or previous puzzle | 280 | cubic, ease-out | position and `modulate:a` on the board |
 | celebrate | solved | ≤ 1100 | cubic, ease-out | pieces of `#F2C97D`, `#A7E8C4`, `#0F3F4C` (≤ 22 pieces) |
 | capsule grow | a word is found | 260 | cubic, ease-out | capsule tip position |
+| stamp | the board is solved | 320 | back, ease-out | rotation -14° → -6°, scale 1.25 → 1, `modulate:a` 0 → 1 |
+| help sheet | "?" opens the sheet | 180 | linear | `modulate:a` |
 
 **Signature moment:** the capsule grows from the first letter to the last, then the word's cells sweep in sand. Solve adds a short burst of tiles from the board centre.
 
 ## 8. Reduced motion
 
-Every motion becomes instant: cells rest at once, the capsule appears complete, and no shake, slide, sweep or celebration runs. The celebration is omitted entirely. Nothing flashes. The setting is read on launch from `user://settings.json` and saved when toggled.
+Every motion becomes instant: cells rest at once, the capsule appears complete, the stamp sits at rest, the help sheet appears at once, and no shake, slide, sweep or celebration runs. The celebration is omitted entirely. Nothing flashes. The setting is read on launch from `user://settings.json` and saved when toggled.
 
 ## 9. Haptics, accessibility and icon
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none.
 - **Accessibility checklist:** every cell has an accessible name with row, column, letter and found state; targets are at least 48 px; text is at least 16 px; contrast ratios are listed above; state uses text and shape as well as colour; reduce motion is a visible toggle; no timers.
-- **Icon:** the existing icon already matches this system (teal ground, sand capsule, cream letters, aqua wave). The in-game palette was chosen to match it.
-- **Screenshots:** 01 shows the initial board. 02 shows a selected cell. A found-word capture is still to be taken on a real phone.
+- **Icon:** v2 (2026-12-13), sea-smoothed blank tiles on a teal shore with a sand-gold capsule along the diagonal and an aqua tide line, generated with Codex image_gen and applied by `tools/brand/brand_kit.py` (log: `store/assets/word-search-shores/concepts/LOG.md`). It replaces v1, whose capsule spelled "SEAW".
+- **Screenshots:** five store captures from the real build (`qa_mode`: mid, hint, help, solved, daily) in `store/assets/word-search-shores/v1/screenshots/`, framed by `tools/brand/store_shots.py`. Real-phone captures are still to be taken.
 
 ## 10. QA checklist
 
@@ -218,7 +223,7 @@ The checklist target (L7) is about 600 minutes (10 hours) for a player who plays
 
 ## Hints, daily board and badges
 
-- **Hint:** two presses on the same board (`scripts/hints.gd`, `scripts/hint_log.gd`). The first press shows where to look: the straight line through the shortest word still to find, or a pointer at a first letter that starts no remaining word. The second press, with the board unchanged, marks that one word found through the normal undoable move. Hints are unlimited and not scored. Reveals are counted per board on the device and shown in the solve message ("Solved with N hints."). Known gap: Undo after the completing move leaves the next board unlocked.
+- **Hint:** two presses on the same board (`scripts/hints.gd`, `scripts/hint_log.gd`). The first press shows where to look: the straight line through the shortest word still to find, or a pointer at a first letter that starts no remaining word. The second press, with the board unchanged, marks that one word found through the normal undoable move. The help sheet's "Why?" explains the last hint in one sentence (`Hints.why()`). Hints are unlimited and not scored. Reveals are counted per board on the device and shown in the solve message ("Solved with N hints."). Known gap: Undo after the completing move leaves the next board unlocked.
 - **Today's board:** `Daily.index_for(Daily.today(), 180)` picks one of the 180 boards for the local date (`scripts/daily.gd`). Pressing the button copies the journey state, plays the daily board in that copy, and saves only the journey. The button then reads "Back to my boards". A daily solve calls `Daily.record_solve`, which counts a streak that forgives one missed day; `Daily.status_text` shows the solved state and any streak of two or more days. A daily board never unlocks journey boards, and its hints use the key `Daily.level_key(today)`.
 - **Badges:** a journey solve calls `Milestones.record(level index, 180)` (`scripts/milestones.gd`). Badges are First Ten (10 boards), Quarter Hundred (25), Half Hundred (50) and Every Board (all 180). A daily solve is never counted toward badges. The badge line and next-goal line sit under the shore heading (for example "9 more boards to the First Ten badge.").
 

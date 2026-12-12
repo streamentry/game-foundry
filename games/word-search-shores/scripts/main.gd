@@ -13,6 +13,9 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const HelpSheet=preload("res://scripts/help_sheet.gd")
+const Coach=preload("res://scripts/coach.gd")
+const ShoreStamp=preload("res://scripts/shore_stamp.gd")
 const SETTINGS_PATH:String="user://settings.json"
 ## Palette drawn from the icon: sea teal ground, sand-gold highlight, cream letters.
 const BG=Color("#17525F")
@@ -32,6 +35,7 @@ const CELL_MAX:=58.0      # largest square letter cell, in points
 const MARGIN_X:=28.0      # 14 pt side margin on each side of the column
 const BOARD_PAD:=18.0     # 9 pt padding on each side of the board panel
 const GAP:=4
+const STAMP_INSET:=8.0    # gap between the "Shore cleared" seal and the board's lower-right corner
 
 var state:Dictionary={}
 var level:Dictionary={}
@@ -64,17 +68,24 @@ var prev_button:Button
 var undo_button:Button
 var daily_button:Button
 var daily_label:Label
-var help_label:Label
+var coach_step:int=Coach.OFF      # the first-board coach's step (coach.gd)
+var coach_done:bool=false         # saved in settings: the coach has taught its first word
+var stamp                         # the "Shore cleared" seal (shore_stamp.gd; untyped like help_panel)
 var journey_state:Dictionary={}   # the saved journey while today's board is open (empty otherwise)
 var daily_index:int=-1
 var solve_note:String=""          # badge line for the latest journey solve
+var last_why:String=""            # the last hint's sentence, shown under "Why?" on the help sheet
+var help_button:Button
+var help_panel    # the HelpSheet control (untyped: it has its own open() and reduced_motion)
 
 func _ready()->void:
     motion.watch_buttons(self)
     state=Progress.load_saved()
     motion.reduced_motion=_load_reduced_motion()
+    coach_done=_load_coach_done()
     _build_ui()
     capsules.reduced_motion=motion.reduced_motion
+    stamp.reduced_motion=motion.reduced_motion
     _fit_board()
     get_viewport().size_changed.connect(_fit_board)
     _load_level()
@@ -176,9 +187,15 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("WORD SEARCH SHORES / FIND WHAT IS HIDDEN",16,ACCENT))
-    column.add_child(_label("Three words, one little shore.",27))
-    column.add_child(_label("Find each word in the list. Words run across, down or on a slant, either way round.",16,INK_MUTED))
+    var header:=HBoxContainer.new()
+    header.add_theme_constant_override("separation",12)
+    var title:=_label("Word Search Shores",27)
+    title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    title.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    header.add_child(title)
+    help_button=_help_button()
+    header.add_child(help_button)
+    column.add_child(header)
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)   # one muted meta line: chapter and badge goal
@@ -200,8 +217,10 @@ func _build_ui()->void:
     grid.add_theme_constant_override("v_separation",GAP)
     board_area.add_child(grid)
     grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    help_label=_label("Tap the first letter, then the last.",16,INK_MUTED)
-    column.add_child(help_label)
+    # Added after the grid so the seal draws above the letters; it ignores taps.
+    stamp=ShoreStamp.new()
+    stamp.visible=false
+    board_area.add_child(stamp)
     note=_label("",16,INK_MUTED)
     note.visible=false  # empty until a tap or hint has something to say; no gap on load
     column.add_child(note)
@@ -249,7 +268,39 @@ func _build_ui()->void:
     reduce_check.button_pressed=motion.reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("Every target has one intended straight-line location. No timers, hidden penalties or account.",16,INK_MUTED))
+    # Added last so it sits above the scroll; hidden until the "?" button opens it.
+    help_panel=HelpSheet.new()
+    add_child(help_panel)
+    help_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(help_panel)
+
+## The "?" button in the header: a round outline icon button that opens the help sheet.
+func _help_button()->Button:
+    var item:=Button.new()
+    item.text="?"
+    item.accessibility_name=tr("Help")
+    item.custom_minimum_size=Vector2(48,48)
+    item.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    item.add_theme_font_size_override("font_size",22)
+    item.add_theme_stylebox_override("normal",_box(CLEAR,INK,2,24))
+    item.add_theme_stylebox_override("hover",_box(CLEAR,INK_MUTED,2,24))
+    item.add_theme_stylebox_override("pressed",_box(CLEAR,INK,2,24))
+    item.add_theme_stylebox_override("focus",_box(CLEAR,FOCUS,3,24))
+    _set_ink(item,INK)
+    item.add_theme_color_override("font_hover_color",INK_MUTED)
+    item.pressed.connect(open_help)
+    return item
+
+## Opens the help sheet with the last hint's sentence. Focus returns to the control
+## that had it (or to the "?" button when nothing had focus).
+func open_help()->void:
+    if help_panel.visible:return
+    var focus:Control=get_viewport().gui_get_focus_owner()
+    help_panel.reduced_motion=motion.reduced_motion
+    help_panel.open(last_why,focus if focus!=null else help_button)
+
+func help_sheet():
+    return help_panel
 
 ## Sizes the letter cells so the 6x6 board fits the visible width (safe area
 ## included), up to CELL_MAX. Re-run whenever the viewport changes size.
@@ -263,6 +314,9 @@ func _fit_board()->void:
     cell_side=clampf(floorf((column-BOARD_PAD-5*GAP)/6.0),1.0,CELL_MAX)
     var span:=6*cell_side+5*GAP
     board_area.custom_minimum_size=Vector2(span,span)
+    var seal:=0.36*span
+    stamp.size=Vector2(seal,seal)
+    stamp.position=Vector2(span-seal-STAMP_INSET,span-seal-STAMP_INSET)
     for cell in cells:
         (cell as Button).custom_minimum_size=Vector2(cell_side,cell_side)
 
@@ -328,6 +382,7 @@ func _load_level()->void:
     selected=-1
     history.clear()
     solve_note=""
+    last_why=""
     HintLog.reset_pending()
     word_ends.clear()
     word_cells.clear()
@@ -351,27 +406,55 @@ func _load_level()->void:
     capsules.cells=cells
     capsules.clear()
     shown.clear()
+    # The coach's line belongs to the board it was shown on: clear it when the board changes.
+    if coach_step!=Coach.OFF:_set_line(note,"")
+    coach_step=Coach.start(int(state["level"]),_in_daily(),coach_done)
+    stamp.hide_stamp()
     _build_chips()
     motion.stagger_in(cells)
     _refresh()
+    if coach_step==Coach.FIRST and not word_ends.is_empty():
+        _set_line(note,Coach.text(Coach.FIRST))
+        motion.pulse(cells[Coach.pulse_cell(level["words"],word_ends)],0.08)
 
 func _tap(index:int)->void:
     motion.press(cells[index])
+    _set_coach(Coach.after_next_action(coach_step),false)
     if selected<0:
         selected=index
         _set_line(note,tr("First letter at row %d, column %d. Tap its last letter.")%[int(index/6)+1,index%6+1])
+        _set_coach(Coach.after_tap(coach_step,true,false),true)
         _refresh()
         return
     var word_index:int=Rules.matched_word(level,selected,index)
     var found_now:int=-1
+    var mistake:bool=false
     if word_index>=0 and int(state["entries"][word_index])==0:
         if _mark_found(word_index,selected,index):
             found_now=word_index
     else:
         _set_line(note,tr("No new word runs between those letters. Try another start."))
         motion.shake(cells[index])
+        mistake=true
     selected=-1
+    var found:bool=found_now>=0
+    var nxt:int=Coach.after_tap(coach_step,false,found)
+    if found:
+        nxt=Coach.after_found(nxt)
+    # A mistake message keeps the status line: the coach's text waits for the next step.
+    _set_coach(nxt,not mistake)
     _refresh(found_now)
+
+## Moves the first-board coach to `step`. Its text shows only when the step changes and
+## `announce` is true. Reaching FOUND saves coach_done beside reduced motion, once.
+func _set_coach(step:int,announce:bool)->void:
+    if step==coach_step:return
+    coach_step=step
+    if step==Coach.OFF:return
+    if announce:_set_line(note,Coach.text(step))
+    if step==Coach.FOUND and not coach_done:
+        coach_done=true
+        _save_settings(motion.reduced_motion)
 
 ## The one way a word becomes found, from a tap pair or from a hint reveal.
 ## Records undo history, saves, and plays the found effects. Returns false if
@@ -388,7 +471,8 @@ func _mark_found(word_index:int,first:int,last:int)->bool:
     if not was_solved and Rules.complete(level,state["entries"]):
         _on_solved()
     _save()
-    _set_line(note,tr("Found %s. Choose another word.")%str(level["words"][word_index]))
+    # Once the board is solved the result line says so; the note would only repeat "choose another".
+    _set_line(note,"" if Rules.complete(level,state["entries"]) else tr("Found %s. Choose another word.")%str(level["words"][word_index]))
     motion.pop(cells[first])
     motion.pop(cells[last])
     var line:Array=[]
@@ -462,8 +546,11 @@ func _leave_daily()->void:
 ## board: it points at a stray first letter, or at the line where the next word
 ## starts. The second reveals one word through _mark_found, so Undo still works.
 func _hint()->void:
+    _set_coach(Coach.after_next_action(coach_step),false)
     var index:int=int(state["level"])
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_paths(index),selected)
+    # Worked out before a reveal changes the entries, for the help sheet's "Why?".
+    last_why=Hints.why(level,state["entries"],Factory.reference_paths(index),hint)
     var action:String=HintLog.step(_level_key(),str(state["entries"]),hint)
     if action=="reveal":
         var word:int=int(hint["cells"][0])
@@ -489,6 +576,7 @@ func _undo()->void:
     state["entries"]=history.pop_back()
     selected=-1
     HintLog.reset_pending()
+    _set_coach(Coach.after_next_action(coach_step),false)
     _save()
     _refresh()
 
@@ -496,6 +584,7 @@ func _restart()->void:
     history.clear()
     selected=-1
     state["entries"]=Rules.blank(level)
+    _set_coach(Coach.after_next_action(coach_step),false)
     _save()
     motion.stagger_in(cells)
     _refresh()
@@ -521,10 +610,9 @@ func _set_line(item:Label,value:String)->void:
 
 func _refresh(animate_word:int=-1)->void:
     if _in_daily():
-        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
+        heading.text=tr("Today · %s")%str(level["name"])
     else:
-        heading.text=tr("SHORE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    help_label.visible=not _in_daily() and int(state["level"])==0
+        heading.text=tr("Shore %d · %s")%[int(state["level"])+1,str(level["name"])]
     _refresh_badges()
     _refresh_daily()
     var solved_cells:Dictionary={}
@@ -560,6 +648,12 @@ func _refresh(animate_word:int=-1)->void:
     else:
         _style(next_button,"quiet")
     prev_button.disabled=_in_daily() or int(state["level"])==0
+    # The seal shows on every solved board: it turns in only on the solve itself.
+    if is_solved:
+        if not stamp.visible:
+            stamp.show_stamp(animate_word>=0)
+    else:
+        stamp.hide_stamp()
 
 ## One muted meta line under the heading: the chapter (journey boards only), then the
 ## badges earned and the next goal.
@@ -624,24 +718,35 @@ func _sync_capsules(animate_word:int=-1)->void:
 func _set_reduced_motion(on:bool)->void:
     motion.reduced_motion=on
     capsules.reduced_motion=on
+    stamp.reduced_motion=on
     reduce_check.set_pressed_no_signal(on)
     _save_settings(on)
 
-func _load_reduced_motion()->bool:
-    if not FileAccess.file_exists(SETTINGS_PATH):return false
+## The settings file as a dictionary; empty when it is missing or unreadable (old saves load).
+func _read_settings()->Dictionary:
+    if not FileAccess.file_exists(SETTINGS_PATH):return {}
     var file:=FileAccess.open(SETTINGS_PATH,FileAccess.READ)
-    if file==null:return false
+    if file==null:return {}
     var parser:=JSON.new()
-    if parser.parse(file.get_as_text())!=OK:return false
+    if parser.parse(file.get_as_text())!=OK:return {}
     var data:Dictionary=parser.data if typeof(parser.data)==TYPE_DICTIONARY else {}
+    return data
+
+func _load_reduced_motion()->bool:
+    var data:Dictionary=_read_settings()
     return typeof(data.get("reduced_motion",null))==TYPE_BOOL and bool(data["reduced_motion"])
 
+func _load_coach_done()->bool:
+    var data:Dictionary=_read_settings()
+    return typeof(data.get("coach_done",null))==TYPE_BOOL and bool(data["coach_done"])
+
+## Writes both settings keys. `on` is the reduced-motion choice; coach_done is kept as it is.
 func _save_settings(on:bool)->void:
     var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
     if file==null:
         push_warning("Word Search Shores could not save settings.")
         return
-    file.store_string(JSON.stringify({"reduced_motion":on}))
+    file.store_string(JSON.stringify({"reduced_motion":on,"coach_done":coach_done}))
     file.close()
 
 ## Board content on screen that is not UI text: the board name and its target words.
@@ -667,3 +772,41 @@ func _share()->void:
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
     _set_line(result,"Challenge text prepared where clipboard access allows.")
+
+## QA/store capture only (tools/qa_shot.gd); never called during play. Shows resting
+## states with motion reduced. Saves written here live under the capture's temporary HOME.
+func qa_mode(mode:String)->void:
+    _set_reduced_motion(true)
+    if mode=="mid":
+        _qa_find(0)
+        _tap(int(word_ends[1][0]))
+    elif mode=="hint" or mode=="help":
+        _qa_board(7)
+        _qa_find(0)
+        _hint()
+        if mode=="help":
+            open_help()
+            return
+    elif mode=="solved":
+        for i in range(word_ends.size()):
+            _qa_find(i)
+    elif mode=="daily":
+        _enter_daily()
+        _qa_find(0)
+    else:
+        return
+    await _qa_scroll_to_board()
+
+func _qa_board(index:int)->void:
+    state["unlocked"]=maxi(int(state["unlocked"]),index+1)
+    Progress.set_level(state,index)
+    _load_level()
+
+func _qa_find(word:int)->void:
+    _tap(int(word_ends[word][0]))
+    _tap(int(word_ends[word][1]))
+
+func _qa_scroll_to_board()->void:
+    await get_tree().process_frame
+    await get_tree().process_frame
+    scroll.scroll_vertical=0   # the header, board, chips and actions all fit above the fold

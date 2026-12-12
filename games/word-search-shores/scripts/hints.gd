@@ -72,6 +72,27 @@ static func _line_phrase(first: int, dr: int, dc: int) -> String:
 	return _t("the diagonal through row %d, column %d") % [first / SIZE + 1, first % SIZE + 1]
 
 
+## One plain sentence explaining the hint just given, for the help sheet's "Why?".
+## `_entries` is unused: the sentence depends only on the hint and the level's paths.
+@warning_ignore("integer_division")
+static func why(level: Dictionary, _entries: Array, paths: Array, hint: Dictionary) -> String:
+	match str(hint.get("kind", "")):
+		"mistake":
+			return _t("That letter starts no word still to find on any straight line.")
+		"reveal":
+			var words: Array = level["words"]
+			var word := int(hint["cells"][0])
+			var path: Array = paths[word]
+			var first := int(path[0])
+			var dr := int(path[1]) / SIZE - first / SIZE
+			var dc := int(path[1]) % SIZE - first % SIZE
+			var way := _t("across") if dr == 0 else (_t("down") if dc == 0 else _t("on a slant"))
+			return _t("%s is the shortest word left. It starts with %s at row %d, column %d and runs %s.") % [
+				str(words[word]), str(words[word]).left(1), first / SIZE + 1, first % SIZE + 1, way]
+		_:
+			return _t("Every word is found.")
+
+
 ## Translated hint sentence (the table holds the English keys).
 static func _t(text: String) -> String:
 	return str(TranslationServer.translate(text))
