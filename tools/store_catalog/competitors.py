@@ -74,11 +74,24 @@ def search(term: str, own_names: set[str]) -> list[dict]:
     return picked[:5]
 
 
-def reviews(track_id: int) -> list[dict]:
-    try:
-        feed = fetch(f"https://itunes.apple.com/us/rss/customerreviews/id={track_id}/sortBy=mostRecent/json")
-    except Exception:  # noqa: BLE001 - a missing feed is recorded as "no reviews"
-        return []
+def reviews(track_id: int, attempts: int = 4) -> list[dict] | None:
+    """The app's most recent U.S. reviews, or None when the feed could not be read.
+
+    The feed fails intermittently under bursts of requests (on 2026-12-01 it returned nothing for
+    20 of 33 terms, including apps with thousands of ratings). A failure is retried with backoff
+    and, if it persists, reported as None so callers write "unknown" instead of "0 reviews".
+    """
+    url = f"https://itunes.apple.com/us/rss/customerreviews/page=1/id={track_id}/sortby=mostrecent/json"
+    feed = None
+    for attempt in range(attempts):
+        try:
+            feed = fetch(url)
+            break
+        except Exception as exc:  # noqa: BLE001 - network/HTTP/JSON errors are all retried
+            print(f"review feed {track_id} attempt {attempt + 1}: {exc}", file=sys.stderr)
+            time.sleep(2 ** attempt)
+    if feed is None:
+        return None
     entries = feed.get("feed", {}).get("entry", [])
     if isinstance(entries, dict):
         entries = [entries]
@@ -108,7 +121,8 @@ def main() -> int:
     for g in games:
         term = TERMS[g.slug]
         for rank, app in enumerate(search(term, own), 1):
-            revs = reviews(int(app["trackId"]))
+            fetched = reviews(int(app["trackId"]))
+            revs = fetched or []
             counts = {k: sum(1 for r in revs if rx.search(r["title"] + " " + r["text"])) for k, rx in COMPLAINTS.items()}
             critical = [r for r in revs if r["rating"] <= 3 and len(r["text"]) > 20]
             quote = critical[0] if critical else None
@@ -120,7 +134,7 @@ def main() -> int:
                 "price": app.get("formattedPrice", ""),
                 "store_url": app.get("trackViewUrl", "").split("?")[0],
                 "screenshot": (app.get("screenshotUrls") or [""])[0],
-                "reviews_read": len(revs),
+                "reviews_read": len(revs) if fetched is not None else "unknown",
                 **{f"mentions_{k.replace(' ', '_')}": v for k, v in counts.items()},
                 "critical_quote": short(quote["text"]) if quote else "",
                 "quote_rating": quote["rating"] if quote else "",
@@ -163,7 +177,8 @@ def write_md(rows: list[dict], games) -> None:
         timer = sum(r["mentions_timer"] for r in sub)
         small = sum(r["mentions_small_text"] for r in sub)
         pay = sum(r["mentions_paywall"] for r in sub)
-        read = sum(r["reviews_read"] for r in sub)
+        read = sum(r["reviews_read"] for r in sub if r["reviews_read"] != "unknown")
+        failed = sum(1 for r in sub if r["reviews_read"] == "unknown")
         lines += [f"## {g.slug} · “{sub[0]['term']}”", "",
                   "| # | Competitor | Developer | Rating | Ratings | Price | Critical review (date, stars) |",
                   "|---|---|---|---|---|---|---|"]
@@ -171,7 +186,8 @@ def write_md(rows: list[dict], games) -> None:
             q = f"“{r['critical_quote']}” ({r['quote_date']}, {r['quote_rating']}★)" if r["critical_quote"] else "none in recent reviews"
             lines.append(f"| {r['rank']} | [{r['competitor']}]({r['store_url']}) · [shot]({r['screenshot']}) | "
                          f"{r['developer']} | {r['rating']} | {r['ratings']} | {r['price']} | {q} |")
-        lines += ["", f"Across {read} recent reviews of these five: ads mentioned {ads}×, timers {timer}×, "
+        note = f" Review feed unreadable for {failed} of {len(sub)} apps (unknown, not zero)." if failed else ""
+        lines += ["", f"Across {read} recent reviews of these five:{note} ads mentioned {ads}×, timers {timer}×, "
                   f"small or hard-to-read text {small}×, paywalls or subscriptions {pay}×. "
                   f"Ours: no ads, no timer, no paywall, 16 px+ text with Larger text and High contrast switches.", ""]
     (OUT / "competitors-2026-12-01.md").write_text("\n".join(lines) + "\n")

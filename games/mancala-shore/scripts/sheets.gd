@@ -101,10 +101,11 @@ func open_menu(animate: bool = true) -> void:
 	_switch(inner, "Reduce motion", g.motion.reduced_motion, g.set_reduced_motion, "ReduceMotionToggle")
 	_switch(inner, "Show where the last stone lands", g.landing_preview_on(), g.set_landing_preview, "LandingPreviewToggle")
 	Feedback.attach_toggles(g)
-	_caps(inner, "Next game: neighbour")
+	_caps(inner, "Next game: opponent")
 	var opp := _row(inner)
 	for i in 3:
 		g.btn(opp, AI.NAMES[i], g.choose_opponent.bind(i), "plain", g.next_opponent == i, 18)
+	g.btn(inner, "Two players · one phone", g.choose_opponent.bind(3), "plain", g.next_opponent == 3, 18)
 	_caps(inner, "Next game: stones per pit")
 	var pits := _row(inner)
 	g.btn(pits, "Classic · 4", g.choose_stones.bind(4), "plain", g.next_stones == 4, 18)

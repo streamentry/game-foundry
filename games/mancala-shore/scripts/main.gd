@@ -30,6 +30,8 @@ const MAX_HISTORY := 40
 const HINT_LEVEL := 2
 const COACH_DONE := 3
 const TEMPERAMENT := ["Gentle", "Steady", "Sharp"]
+## Opponent index for Two players on one phone: no computer, two people share the board.
+const TWO := 3
 
 # ── state (persisted unless noted) ──────────────────────────────────────────
 var board: Array = []
@@ -59,6 +61,7 @@ var hint_pit := -1
 var hint_path: Array = []
 var _hint_board: Array = []
 var _hint_pit := -1
+var _hint_side := -1
 var preview_pit := -1
 var preview_path: Array = []
 var hold_cpu := false
@@ -105,7 +108,7 @@ func _ready() -> void:
 	_build()
 	Display.watch(self)
 	render()
-	if not finished and turn == 1:
+	if not finished and turn == 1 and not two_players():
 		_schedule_cpu()
 	else:
 		busy = false
@@ -127,8 +130,8 @@ func _load() -> void:
 		return
 	stones = _pick(s.get("stones"), [3, 4], 4)
 	next_stones = _pick(s.get("next_stones"), [3, 4], 4)
-	opponent = _pick(s.get("opponent"), [0, 1, 2], 0)
-	next_opponent = _pick(s.get("next_opponent"), [0, 1, 2], 0)
+	opponent = _pick(s.get("opponent"), [0, 1, 2, TWO], 0)
+	next_opponent = _pick(s.get("next_opponent"), [0, 1, 2, TWO], 0)
 	preview_pref = _pick(s.get("preview"), [-1, 0, 1], -1)
 	coach_step = _pick(s.get("coach"), [0, 1, 2, 3], 0)
 	reduced_motion = s.get("reduced_motion", false) == true
@@ -295,6 +298,9 @@ func _build_you() -> void:
 func _update_caption() -> void:
 	if board_view == null or you_caption == null:
 		return
+	if two_players():
+		you_caption.text = "Game over" if finished else "Player %d's turn" % (turn + 1)
+		return
 	you_caption.text = "Your pits are on the right" if board_view.vertical else "Your pits are on the bottom"
 
 
@@ -361,12 +367,11 @@ func render() -> void:
 	var open := _open()
 	board_view.set_preview(preview_pit, preview_path)
 	board_view.set_hint(hint_pit, hint_path)
-	board_view.set_state(shown, 0, open, AI.NAMES[opponent])
+	board_view.set_state(shown, _mover_side(), open, _them_name(), _you_name())
 	board_view.set_last_move(last_cpu_from, last_cpu_to)
 	board_view.set_capture(capture_pits)
 	_update_caption()
-	opp_title.text = AI.NAMES[opponent]
-	opp_sub.text = "%s · You %d–%d · %d draws" % [TEMPERAMENT[opponent], int(wins[opponent]), int(losses[opponent]), int(draws[opponent])]
+	_update_header()
 	narration_label.text = narration
 	undo_btn.disabled = not (open and not history.is_empty())
 	hint_btn.disabled = not open
@@ -375,13 +380,47 @@ func render() -> void:
 	coach_label.text = P.COACH[coach_step] if coach_step < COACH_DONE else ""
 
 
+## Two players share the phone: no computer, and whoever is to move may play.
+func two_players() -> bool:
+	return opponent == TWO
+
+
+## "Player 1" or "Player 2" in two-player mode; otherwise "You" or the neighbour's name.
+func side_name(side: int) -> String:
+	if two_players():
+		return "Player %d" % (side + 1)
+	return "You" if side == 0 else AI.NAMES[opponent]
+
+
+## The side whose pits the board lets you press: the side to move in two-player mode.
+func _mover_side() -> int:
+	return turn if two_players() else 0
+
+
+func _you_name() -> String:
+	return "Player 1's" if two_players() else "Your"
+
+
+func _them_name() -> String:
+	return "Player 2" if two_players() else AI.NAMES[opponent]
+
+
+func _update_header() -> void:
+	if two_players():
+		opp_title.text = "Two players"
+		opp_sub.text = "Player 1: right column · Player 2: left column" if board_view.vertical else "Player 1: bottom row · Player 2: top row"
+		return
+	opp_title.text = AI.NAMES[opponent]
+	opp_sub.text = "%s · You %d–%d · %d draws" % [TEMPERAMENT[opponent], int(wins[opponent]), int(losses[opponent]), int(draws[opponent])]
+
+
 func _open() -> bool:
-	return not busy and not finished and turn == 0
+	return not busy and not finished and (turn == 0 or two_players())
 
 
 # ── input ───────────────────────────────────────────────────────────────────
 func _on_pit(p: int) -> void:
-	if not _open() or not R.legal(board, 0).has(p):
+	if not _open() or not R.legal(board, turn).has(p):
 		return
 	motion.press(board_view.pit_button(p))
 	Feedback.play("tap", self)
@@ -394,7 +433,7 @@ func _on_pit(p: int) -> void:
 			_commit(p)
 			return
 		preview_pit = p
-		var r: Dictionary = R.sow(board, 0, p)
+		var r: Dictionary = R.sow(board, turn, p)
 		preview_path = r["path"]
 		narration = _landing_text(r)
 		render()
@@ -418,29 +457,35 @@ func _capture_pits_of(r: Dictionary) -> Array:
 
 
 func _landing_text(r: Dictionary) -> String:
+	if two_players():
+		return Narration.landing_text_side(r, turn, side_name(turn), side_name(1 - turn))
 	return Narration.landing_text(r, AI.NAMES[opponent])
 
 
 func _commit(p: int) -> void:
+	var side := turn
 	preview_pit = -1
 	preview_path = []
 	hint_pit = -1
 	hint_path = []
-	history.append({"board": board.duplicate(), "moves": moves, "best_capture": best_capture, "extra_turns": extra_turns})
+	history.append({"board": board.duplicate(), "moves": moves, "best_capture": best_capture, "extra_turns": extra_turns, "turn": side})
 	if history.size() > MAX_HISTORY:
 		history.pop_front()
 	var before: Array = board.duplicate()
-	var r: Dictionary = R.sow(board, 0, p)
+	var r: Dictionary = R.sow(board, side, p)
 	board = r["board"]
 	capture_pits = _capture_pits_of(r)
 	moves += 1
 	best_capture = maxi(best_capture, int(r["captured"]))
 	extra_turns += 1 if bool(r["extra_turn"]) else 0
-	turn = 0 if bool(r["extra_turn"]) else 1
+	turn = side if bool(r["extra_turn"]) else 1 - side
+	if two_players():
+		last_cpu_from = p
+		last_cpu_to = int(r["last"])
 	_teach(r)
-	narration = _narrate_you(r, p)
+	narration = _narrate_move(r, p, side)
 	Feedback.play("chime" if int(r["captured"]) > 0 else "place", self)
-	_play(r, before, 0, p)
+	_play(r, before, side, p)
 
 
 func _got_it() -> void:
@@ -457,7 +502,7 @@ func _undo() -> void:
 	moves = int(h["moves"])
 	best_capture = int(h.get("best_capture", best_capture))
 	extra_turns = int(h.get("extra_turns", extra_turns))
-	turn = 0
+	turn = int(h.get("turn", 0)) if two_players() else 0
 	shown = board.duplicate()
 	_clear_marks()
 	preview_pit = -1
@@ -465,7 +510,10 @@ func _undo() -> void:
 	hint_pit = -1
 	hint_path = []
 	confirm_new = false
-	narration = "Took back your move and %s's reply." % AI.NAMES[opponent]
+	if two_players():
+		narration = "Took back %s's move." % side_name(turn)
+	else:
+		narration = "Took back your move and %s's reply." % AI.NAMES[opponent]
 	persist()
 	render()
 
@@ -474,20 +522,24 @@ func _hint() -> void:
 	if not _open():
 		return
 	confirm_new = false
+	var side := turn
 	# Hint does not change the board, so repeat presses on one position reuse the search.
-	if board != _hint_board:
+	if board != _hint_board or side != _hint_side:
 		_hint_board = board.duplicate()
-		_hint_pit = int(AI.choose(board, 0, HINT_LEVEL, null, not _fast())["pit"])
+		_hint_side = side
+		_hint_pit = int(AI.choose(board, side, HINT_LEVEL, null, not _fast())["pit"])
 	hint_pit = _hint_pit
-	hint_path = R.sow(board, 0, hint_pit)["path"]
+	hint_path = R.sow(board, side, hint_pit)["path"]
 	preview_pit = -1
 	preview_path = []
-	narration = hint_reason(board, hint_pit)
+	narration = hint_reason(board, hint_pit, side)
 	render()
 
 
 ## One calm sentence on why the hinted pit is good. Pure: reads board and pit only.
-func hint_reason(b: Array, pit: int) -> String:
+func hint_reason(b: Array, pit: int, side: int = 0) -> String:
+	if two_players():
+		return Narration.hint_reason_side(b, pit, side, side_name(side), side_name(1 - side))
 	return Narration.hint_reason(b, pit, AI.NAMES[opponent])
 
 
@@ -537,7 +589,7 @@ func _start_game() -> void:
 	preview_path = []
 	hint_pit = -1
 	hint_path = []
-	narration = "Your turn. Tap one of your pits."
+	narration = _opening_text()
 	persist()
 	render()
 
@@ -554,6 +606,13 @@ func _teach(r: Dictionary) -> void:
 
 func _narrate_you(r: Dictionary, p: int) -> String:
 	return Narration.narrate_you(r, p, AI.NAMES[opponent])
+
+
+## The line for a move by `side`: the mover's name in two-player mode, else the neighbour wording.
+func _narrate_move(r: Dictionary, p: int, side: int) -> String:
+	if two_players():
+		return Narration.narrate_side(r, p, side_name(side), side_name(1 - side), side)
+	return _narrate_you(r, p)
 
 
 func _narrate_them(r: Dictionary, p: int) -> String:
@@ -623,8 +682,15 @@ func _advance() -> void:
 		return
 	persist()
 	render()
-	if turn == 1:
+	if turn == 1 and not two_players():
 		_schedule_cpu()
+
+
+func _opening_text() -> String:
+	if not two_players():
+		return "Your turn. Tap one of your pits."
+	var where := "right-hand" if board_view != null and board_view.vertical else "bottom"
+	return "Player 1 starts. Tap one of the %s pits." % where
 
 
 func _schedule_cpu() -> void:
@@ -672,29 +738,46 @@ func _finish_game() -> void:
 	hint_path = []
 	history.clear()
 	var w := R.winner(board)
-	_record(w)
 	var mine := R.score_of(board, 0)
 	var theirs := R.score_of(board, 1)
-	var name: String = AI.NAMES[opponent]
-	var title := ""
-	var body := ""
-	if w == 0:
-		title = "You won"
-		body = "%d to %d against %s." % [mine, theirs, name]
-		narration = "The board is clear. You won %d to %d." % [mine, theirs]
+	# Two-player games do not touch the neighbour records.
+	if not two_players():
+		_record(w)
+	var card := _result_card(w, mine, theirs)
+	if w == 0 or (w == 1 and two_players()):
 		Feedback.play("solve", self)
 		_celebrate()
-	elif w == 1:
-		title = "%s took the shore" % name
-		body = "%s won %d to %d. Play again for a rematch." % [name, theirs, mine]
-		narration = "The board is clear. %s won %d to %d." % [name, theirs, mine]
-	else:
-		title = "A draw"
-		body = "%d each against %s." % [mine, name]
-		narration = "The board is clear. A draw, %d each." % mine
 	persist()
 	render()
-	sheets.open_result(title, body, Recap.recap_line(best_capture, extra_turns), Recap.next_neighbour(opponent, w))
+	if two_players():
+		sheets.open_result(card[0], card[1])
+	else:
+		sheets.open_result(card[0], card[1], Recap.recap_line(best_capture, extra_turns), Recap.next_neighbour(opponent, w))
+
+
+## Title and body for the result card, and the closing narration line.
+func _result_card(w: int, mine: int, theirs: int) -> Array:
+	if two_players():
+		return _two_result(w, mine, theirs)
+	var name: String = AI.NAMES[opponent]
+	if w == 0:
+		narration = "The board is clear. You won %d to %d." % [mine, theirs]
+		return ["You won", "%d to %d against %s." % [mine, theirs, name]]
+	if w == 1:
+		narration = "The board is clear. %s won %d to %d." % [name, theirs, mine]
+		return ["%s took the shore" % name, "%s won %d to %d. Play again for a rematch." % [name, theirs, mine]]
+	narration = "The board is clear. A draw, %d each." % mine
+	return ["A draw", "%d each against %s." % [mine, name]]
+
+
+func _two_result(w: int, mine: int, theirs: int) -> Array:
+	if w < 0:
+		narration = "The board is clear. A draw, %d each." % mine
+		return ["A draw", "%d each." % mine]
+	var won := mine if w == 0 else theirs
+	var lost := theirs if w == 0 else mine
+	narration = "The board is clear. %s won %d to %d." % [side_name(w), won, lost]
+	return ["%s wins" % side_name(w), "%d to %d." % [won, lost]]
 
 
 func _record(w: int) -> void:

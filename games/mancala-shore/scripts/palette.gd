@@ -25,7 +25,7 @@ const COACH := [
 	"Stones drop one by one to the right. Land in your store to go again.",
 	"Land in an empty pit on your side to capture the stones across.",
 ]
-const HOW_TO := "Each side has six pits and a store. Tap one of your pits to lift its stones, then they drop one by one to the right, into your store and onward across the shore, skipping your opponent's store. Land your last stone in your store to go again. Land it alone in an empty pit on your side and the stones opposite are yours too. When one side's pits are empty, the other side's remaining stones go to its owner. Most stones in the store wins. With the landing preview on, the first tap shows where the last stone lands and the second tap sows."
+const HOW_TO := "Each side has six pits and a store. Tap one of your pits to lift its stones, then they drop one by one to the right, into your store and onward across the shore, skipping your opponent's store. Land your last stone in your store to go again. Land it alone in an empty pit on your side and the stones opposite are yours too. When one side's pits are empty, the other side's remaining stones go to its owner. Most stones in the store wins. With the landing preview on, the first tap shows where the last stone lands and the second tap sows. Two players can share one phone: choose Two players in the Menu; Player 1 sows from the bottom row and Player 2 from the top."
 const PRIVACY := "No ads, no account, no tracking. Plays offline."
 
 
