@@ -40,7 +40,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
     var value := int(solution[best])
     return {"kind": "reveal", "cells": [best], "value": value, "area": area,
         "text": "%s %s" % [_reason(level, entries, best, best_options), _t("Tap Hint again to see it.")],
-        "reveal_text": _t("Row %d, column %d is %d.") % [best / SIZE + 1, best % SIZE + 1, value]}
+        "reveal_text": _t("That square is %d.") % value}
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
@@ -99,7 +99,7 @@ static func _blocked(entries: Array, index: int, v: int) -> bool:
 static func _reason(level: Dictionary, entries: Array, index: int, options: Array) -> String:
     var r: int = _room_of(level, index)
     var room: Array = level["rooms"][r]
-    var letter := char(65 + r)
+    var letter := Rules.room_letter(level, r)
     var used: Array = []
     for p in room:
         if int(entries[int(p)]) != 0:

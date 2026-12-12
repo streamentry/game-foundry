@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Hint bookkeeping shared by every game (QA checklist G8).
 ##
 ## A hint is two presses on the same board:
@@ -37,11 +38,8 @@ static func _load() -> void:
 
 
 static func _save() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Hint count could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify(_counts))
+	if not SafeFile.write_text(PATH, JSON.stringify(_counts)):
+		push_warning("Hint count could not be saved.")
 
 
 ## Reveals used on this level.

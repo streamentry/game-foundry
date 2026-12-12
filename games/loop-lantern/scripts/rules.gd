@@ -168,7 +168,8 @@ static func status(level: Dictionary, entries: Array) -> String:
         return _t("A square has more sides than its clue allows.")
     if code == "branches":
         return _t("The line branches. A loop cannot branch.")
-    return _t("Select a square, then tap a side to draw or erase it.")
+    # Nothing wrong: the rules are on screen and the count is on the progress line.
+    return ""
 
 static func _t(text: String) -> String:
     return str(TranslationServer.translate(text))

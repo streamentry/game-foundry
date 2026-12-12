@@ -10,7 +10,7 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_USER=puzzle-upload
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$(security find-generic-password -a game-foundry -s game-foundry-puzzle-upload-keystore -w)
 slugs=("$@")
 if (( ${#slugs} == 0 )); then
-  slugs=(${(f)"$(cd $ROOT/games && ls -d */ | tr -d / | grep -v '^evergrove$')"})
+  slugs=(${(f)"$(cd $ROOT/tools/store_catalog && python3 -c "from catalog import select; print(chr(10).join(g.slug for g in select([])))")"})
 fi
 for s in $slugs; do
   G=$ROOT/games/$s; O=$STORE_OUT/$s; mkdir -p $O/ios

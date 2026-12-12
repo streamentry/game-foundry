@@ -19,12 +19,12 @@ Palette taken from the icon: deep teal ground and an orange route, on paper.
 | --- | --- | --- |
 | `bg` | `#FAF8F0` | Screen background (paper) |
 | `surface` | `#FFFFFF` | Empty cells, high-contrast text on accent |
-| `surface_alt` | `#DFEDEA` | Secondary buttons, Undo/Restart/Previous |
+| `surface_alt` | `#DFEDEA` | The board plate (the gaps between squares), Undo's tonal fill |
 | `ink` | `#1D3F46` | Headings, body text, clue captions |
 | `ink_muted` | `#4D6670` | Secondary captions (AA on bg and surface_alt) |
-| `accent` | `#1E5F68` | Pen 1 (route 1), primary button, eyebrow label |
+| `accent` | `#1E5F68` | Pen 1 (route 1), eyebrow label, endpoint-pick status line |
 | `accent_ink` | `#FFFFFF` | Text on accent and on route B |
-| `success` | `#2D6A4F` | Solved celebration sparks (text reads "Solved!") |
+| `success` | `#2D6A4F` | Solved celebration sparks (text reads "Solved.") |
 | `error` | `#A23B2C` | Conflict outline and conflict warning text |
 | `focus` | `#A6520E` | Keyboard focus ring (3 px, route B tone) |
 | `route_b` | `#A6520E` | Pen 2 (route 2) fill (same as focus) |
@@ -40,9 +40,10 @@ Contrast (WCAG 2.x, computed):
 - error on surface **6.57:1**
 - focus on bg **5.15:1**
 
-State is never colour-only: every pen chip is labelled "Pen N", every painted square shows its
-number, endpoints carry a "●" marker, conflicts carry a "!" after the number plus a warning
-sentence (and "branch conflict" in the accessibility name), and the solved state carries "Solved!".
+State is never colour-only: every pen chip is labelled "Pen N", a chip whose pair is joined reads
+"Pen N ✓", every painted square shows its number, endpoints carry a "●" marker, conflicts carry a "!" after
+the number plus a warning sentence (and "branch conflict" in the accessibility name), and the solved state
+carries "Solved." (or "Solved with N hints.").
 
 ## 3. Typography scale (px, system font, regular weight)
 
@@ -63,8 +64,10 @@ sentence (and "branch conflict" in the accessibility name), and the solved state
 - Base unit 4 px. Screen gutter 16 px left and right; column rhythm 12 px.
 - Grid gap 4 px between cells. Cell side 76 px (4×4), 73 (5×5), 60 (6×6), 51 px (7×7); never below 44 px.
 - Pen palette: one row of chips above the board, expanding to the screen width, 54 px tall.
-- Buttons 54 px tall minimum (above the 48 px target floor). Two-column action rows, 8 px gap.
-- Scrolls vertically on short screens; no horizontal scroll. Checked at 414×896.
+- Board: a `surface_alt` plate (radius 12, 8 px padding) around the grid, 4 px gap between squares.
+- Buttons 54 px tall minimum (above the 48 px target floor). The action row is three equal-width buttons, 8 px gap;
+  the quiet flow row below it wraps with 16 px gaps at larger text.
+- Scrolls vertically on short screens (no visible scroll bar, scrolls by touch); no horizontal scroll. Checked at 414×896.
 
 ## 5. Components
 
@@ -87,19 +90,28 @@ sentence (and "branch conflict" in the accessibility name), and the solved state
 - **Board cell (painted):** the fill of its pen with a white number; endpoints add a `●` line.
 - **Conflict cell:** the same fill, 3 px `error` outline, and a `!` after the number.
 - **Focus:** 3 px `focus` outline on any control, radius 12.
-- **Primary button (Next puzzle):** `accent` fill, white label. States: normal, hover (5 % darker),
-  pressed (12 % darker, flush), focus (3 px `focus` ring), disabled (surface_alt, muted label).
-- **Secondary button (Undo, Restart, Previous, Copy):** `surface_alt` fill, `ink` label, same states.
+- **Primary group:** the pen chips are the one filled group above the board. No button is filled `accent`.
+- **Utility row, in this order: Undo, Hint, Restart.** Undo is the one tonal button: `surface_alt` fill,
+  1 px `ink` outline, `ink` label; hover and pressed darken the fill slightly; disabled keeps the fill with a
+  1 px `border` outline and `ink_muted` label. Hint and Restart are outlines of the same size: paper fill,
+  2 px `ink` outline, `ink` label; hover `surface`, pressed `surface_alt`, disabled 1 px `border` outline; focus ring.
+- **Quiet buttons (Previous, Next puzzle, Today's board, Copy this challenge):** no fill, no border,
+  `ink_muted` label (4.5:1 or better on paper), 54 px tall, focus ring.
 - **Reduce-motion switch:** a `CheckButton` labelled "Reduce motion", 54 px tall, in the controls.
-- **Panels:** no card panels; text sits on paper. **Status banner:** the status line, 16 px.
-  Neutral `ink` normally; `error` while a route branches.
+- **Panels:** no card panels; text sits on paper. **Status line:** `error` and the branch message while a route
+  branches; the solved message when every pair is joined; silent otherwise.
+- **Under the board, in order:** the progress line ("n of m cells decided  •  n of m pairs joined"), the status
+  line, the info line ("Pen N selected. Changes are reversible."), then the static line "Choose a pen, then tap
+  squares to paint them. Tap a square painted with the same pen to clear it. Numbered endpoints are fixed."
+- **Header:** the eyebrow, the title and one rules paragraph; then the heading and one muted meta line
+  (chapter and badge goal on a journey board, badge goal alone on today's board).
 
 ## 6. States
 
 - **Idle:** empty cell, `border` outline.
 - **Selected:** the chosen pen is ringed; the tapped square presses in before it is painted.
 - **Related / peer highlight:** none; the two routes are distinguished by letters and colour.
-- **Conflict:** the square whose route degree exceeds its allowance gets the `error` outline, a `!` after its
+- **Conflict:** the square whose route degree exceeds its allowance gets the 3 px `error` outline, a `!` after its
   number, and the status line turns `error`. Pure rule check (`Rules.branches_at`), no input is blocked.
 - **Completed group (a route closed):** the route's cells sweep in path order.
 - **Solved:** every cell sweeps, then a celebration of 22 soft pieces from the board centre.

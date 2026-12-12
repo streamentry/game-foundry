@@ -55,7 +55,6 @@ var solve_note: String = ""
 var board
 var heading: Label
 var chapter_label: Label
-var badge_label: Label
 var feedback: Label
 var progress_label: Label
 var journey_label: Label
@@ -81,6 +80,7 @@ func _ready() -> void:
     if linked >= 0:
         Progress.set_level(state, linked)
     motion.owner = self
+    motion.watch_buttons(self)
     motion.reduced_motion = _load_reduced_motion()
     _build_ui()
     _set_rules_open(Progress.solved_count(state) == 0)
@@ -112,30 +112,85 @@ func _label(message: String, px: int, color: Color = INK) -> Label:
     item.add_theme_color_override("font_color", color)
     return item
 
-func _box(color: Color, shadow: bool = false) -> StyleBoxFlat:
+func _box(color: Color, shadow: bool = false, border: Color = Color.TRANSPARENT, border_width: int = 0) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = color
     box.set_corner_radius_all(12)
+    if border_width > 0:
+        box.border_color = border
+        box.set_border_width_all(border_width)
     if shadow:
         box.shadow_color = Color(0.0, 0.0, 0.0, 0.15)
         box.shadow_size = 3
         box.shadow_offset = Vector2(0, 2)
     return box
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Control hierarchy: the board is the primary input and nothing below it is heavy.
+## Next harbor is the one primary (filled) action; Undo is the one tonal button; Previous,
+## Hint and Restart are outlines; island letters are outline chips; disclosure, Today's board
+## and Copy are quiet text links.
+const STYLE_PRIMARY := "primary"
+const STYLE_TONAL := "tonal"
+const STYLE_SECONDARY := "secondary"
+const STYLE_CHIP := "chip"
+const STYLE_NAV := "nav"
+
+func _button(message: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = message
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _box(ACCENT if primary else SURFACE_ALT, primary))
-    item.add_theme_stylebox_override("hover", _box(ACCENT_HOVER if primary else PALE_HOVER))
-    item.add_theme_stylebox_override("pressed", _box(ACCENT_PRESSED if primary else PALE_PRESSED))
-    item.add_theme_stylebox_override("disabled", _box(DISABLED_BG))
-    var text_color: Color = WHITE if primary else INK
-    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        item.add_theme_color_override(mode, text_color)
+    var normal := _box(Color.TRANSPARENT)
+    var hover := _box(PALE_HOVER)
+    var pressed := _box(PALE_PRESSED)
+    var disabled := _box(Color.TRANSPARENT)
+    var text_color: Color = INK
+    var active_text: Color = INK
+    if style == STYLE_PRIMARY:
+        normal = _box(ACCENT, true)
+        hover = _box(ACCENT_HOVER, true)
+        pressed = _box(ACCENT_PRESSED, true)
+        disabled = _box(DISABLED_BG)
+        text_color = WHITE
+        active_text = WHITE
+    elif style == STYLE_TONAL:
+        normal = _box(SURFACE_ALT, false, INK, 1)
+        hover = _box(PALE_HOVER, false, INK, 1)
+        pressed = _box(PALE_PRESSED, false, INK, 1)
+        disabled = _box(SURFACE_ALT, false, DISABLED_INK, 1)
+    elif style == STYLE_SECONDARY:
+        normal = _box(Color.TRANSPARENT, false, INK, 2)
+        hover = _box(PALE_HOVER, false, INK, 2)
+        pressed = _box(PALE_PRESSED, false, INK, 2)
+        disabled = _box(Color.TRANSPARENT, false, DISABLED_INK, 1)
+    elif style == STYLE_CHIP:
+        # Outline pill: one row of equal letter chips that pick an island.
+        item.custom_minimum_size = Vector2(54, 54)
+        item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        normal = _box(Color.TRANSPARENT, false, INK, 1)
+        hover = _box(PALE_HOVER, false, INK, 1)
+        pressed = _box(PALE_PRESSED, false, INK, 1)
+        disabled = _box(Color.TRANSPARENT, false, DISABLED_INK, 1)
+        for box in [normal, hover, pressed, disabled]:
+            box.set_corner_radius_all(27)
+    elif style == STYLE_NAV:
+        text_color = INK_MUTED
+        # Shrink to the label so quiet links sit evenly in a row.
+        item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        for box in [normal, hover, pressed, disabled]:
+            box.content_margin_left = 12
+            box.content_margin_right = 12
+    item.add_theme_stylebox_override("normal", normal)
+    item.add_theme_stylebox_override("hover", hover)
+    item.add_theme_stylebox_override("pressed", pressed)
+    item.add_theme_stylebox_override("disabled", disabled)
+    # Muted text moves to full ink on hover, pressed and focus (muted fails 4.5:1 on the pale fills).
+    item.add_theme_color_override("font_color", text_color)
+    item.add_theme_color_override("font_hover_color", active_text)
+    item.add_theme_color_override("font_pressed_color", active_text)
+    item.add_theme_color_override("font_focus_color", active_text)
     item.add_theme_color_override("font_disabled_color", DISABLED_INK)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
@@ -187,16 +242,16 @@ func _build_ui() -> void:
     column.add_child(board)
     # Play controls sit directly under the board so they stay above the fold.
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _button("Undo", _undo, STYLE_TONAL)
     actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = "First press shows where to look. Press again to add one bridge."
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next harbor", _next, true)
+    prev_button = _button("Previous", _previous, STYLE_SECONDARY)
+    next_button = _button("Next harbor", _next, STYLE_PRIMARY)
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
     column.add_child(navigation)
@@ -213,16 +268,14 @@ func _build_ui() -> void:
     island_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(island_grid)
     for i in range(8):
-        var item := _button(TranslationServer.translate("Island %s") % char(65 + i), _select_island.bind(i))
+        var item := _button(char(65 + i), _select_island.bind(i), STYLE_CHIP)
         item.accessibility_name = TranslationServer.translate("Choose island %s") % char(65 + i)
         island_buttons.append(item)
         island_grid.add_child(item)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     column.add_child(_rules_section())
-    daily_button = _button("Today's board", _toggle_daily)
+    daily_button = _button("Today's board", _toggle_daily, STYLE_NAV)
     daily_button.accessibility_description = "Plays the same board as everyone today. Does not change your progress."
     column.add_child(daily_button)
     daily_label = _label("", 16)
@@ -236,7 +289,7 @@ func _build_ui() -> void:
     reduced_check.add_theme_color_override("font_hover_color", INK)
     reduced_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduced_check)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_button("Copy this challenge", _share, STYLE_NAV))
     column.add_child(_label("The map displays real bridge lines. A single line counts as one; paired lines count as two. No timer.", 16, INK_MUTED))
 
 
@@ -298,7 +351,7 @@ func _hairline() -> Control:
 func _rules_section() -> Control:
     var section := VBoxContainer.new()
     section.add_theme_constant_override("separation", 6)
-    rules_button = _button("How to play", _toggle_rules)
+    rules_button = _button("How to play", _toggle_rules, STYLE_NAV)
     section.add_child(rules_button)
     rules_box = VBoxContainer.new()
     rules_box.add_theme_constant_override("separation", 6)
@@ -579,9 +632,12 @@ func _refresh() -> void:
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             goals.append(line)
-    badge_label.text = "  •  ".join(goals)
     var in_daily: bool = _in_daily()
-    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    var meta: Array[String] = []
+    if not in_daily:
+        meta.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
+    meta.append_array(goals)
+    chapter_label.text = "  •  ".join(meta)
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = daily_button.text
     daily_label.text = Daily.status_text(Daily.today())

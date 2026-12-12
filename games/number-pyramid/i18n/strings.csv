@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 Number Pyramid,Number Pyramid
 NUMBER PYRAMID / STONES OF SUM,NUMBER PYRAMID / STONES OF SUM
 Build from the foundation.,Build from the foundation.
-Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).,Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).
+Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.,Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.
 Undo,Undo
 Hint,Hint
 Erase,Erase
@@ -48,13 +48,10 @@ There is no timer or penalty.,There is no timer or penalty.
 Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.,Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.
 TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
-%d/4 bottom stones filled,%d/4 bottom stones filled
-Selected: bottom stone %d. Tap a number to fill it in.,Selected: bottom stone %d. Tap a number to fill it in.
-The pyramid uses adjacent sums; numbers above update as you build.,The pyramid uses adjacent sums; numbers above update as you build.
+%d of 4 bottom stones filled,%d of 4 bottom stones filled
+"Tap a bottom stone, then a number.","Tap a bottom stone, then a number."
 "Stone %d, %s","Stone %d, %s"
 "Stone %d, %s clue","Stone %d, %s clue"
-All ten sums match every printed clue!,All ten sums match every printed clue!
-Bottom %d/4. Every higher number is the sum of two below.,Bottom %d/4. Every higher number is the sum of two below.
 Challenge text prepared (clipboard permission may vary).,Challenge text prepared (clipboard permission may vary).
 %s: try puzzle %d,%s: try puzzle %d
 This bottom number does not belong here. Tap it to choose another.,This bottom number does not belong here. Tap it to choose another.
@@ -100,3 +97,6 @@ Step %d of 3: %s,Step %d of 3: %s
 SET IN STONE  •  Board %d  •  %s,SET IN STONE  •  Board %d  •  %s
 SET IN STONE  •  Today's board,SET IN STONE  •  Today's board
 Next: %s,Next: %s
+Tap a number to fill in the selected bottom stone.,Tap a number to fill in the selected bottom stone.
+All ten sums match every printed clue.,All ten sums match every printed clue.
+Bottom %d/4. Every higher number is the sum of two below.,Bottom %d/4. Every higher number is the sum of two below.

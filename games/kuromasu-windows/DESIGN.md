@@ -21,9 +21,11 @@ Palette taken from `icon.png` (deep plum ground, rose lit cells, dark shaded cel
 | `surface` | `#3B1442` | Unknown cells, panels, secondary controls |
 | `surface_alt` | `#4F1E57` | Hover and pressed fills for unknown cells and secondary buttons |
 | `shade` | `#12030F` | Black (shaded) cell fill |
+| `tonal` | `#E8A9CB` | Undo, the one tonal button: accent tint (deeper than the clue pink), `accent_ink` label |
 | `ink` | `#FFF4F8` | Body text, clue captions, black-cell label |
 | `ink_muted` | `#E3B9D2` | Eyebrow and secondary captions |
-| `accent` | `#F58DB9` | White (lit) cell fill, primary button fill |
+| `accent` | `#F58DB9` | Primary button fill |
+| `pane` | `#FFF1DC` | White (lit) cell: a window pane, cream |
 | `accent_ink` | `#2A0A31` | Text on `accent` and on clue cells |
 | `clue` | `#FFD3E6` | Fixed numbered clue fill (lighter than `accent`) |
 | `success` | `#9BE7C4` | Solved status and completed-board accent |
@@ -38,8 +40,10 @@ Contrast ratios (WCAG 2.x, computed):
 - Supporting: `ink` on `bg` 16.5 : 1; `ink` on `shade` 18.7 : 1; `ink_muted` on `bg` 10.2 : 1;
   `focus` on `bg` 14.1 : 1; `accent` on `surface` 6.9 : 1 (non-text, passes 3 : 1).
 
-State is never color-only: black shows the word **BLACK**, white shows **WHITE**, unknown shows
-a dot, clues show their number, and violations show a sentence in the status line.
+State is never color-only. A black cell is a solid block, a white cell is a lit pane with a
+window frame and mullions (drawn, `scripts/main.gd` `_paint_cell`), an unknown cell shows a faint drawn dot grid (no glyph),
+clues show their number, and violations show a sentence in the status line. The words BLACK and
+WHITE are not drawn; they are in each cell's accessibility name, with "unmarked" for an unknown cell.
 
 ## 3. Typography scale (px, system sans, weight 600 for numerals and buttons)
 
@@ -50,7 +54,7 @@ a dot, clues show their number, and violations show a sentence in the status lin
 | Body and rules | 15 | 400 |
 | Status line | 15 | 600 |
 | Button label | 16 | 600 |
-| Cell caption (BLACK / WHITE / clue) | 21 | 600 |
+| Cell caption (clue number; unknown cells have none) | 21 | 600 |
 | Eyebrow and footnote | 12–14 | 500 |
 
 ## 4. Spacing and layout
@@ -66,16 +70,23 @@ a dot, clues show their number, and violations show a sentence in the status lin
 
 - **Board cell (editable):** `surface` fill, 12 px radius, 1 px `ink_muted` at 30 % border.
   Normal: as listed. Hover: `surface_alt`. Pressed: `surface_alt` with 1 px darker border.
+  Black and white cells keep their own fill in every pointer state, so all shaded squares look the same.
   Focus: 3 px `focus` ring, no fill change. Disabled (clue): see 6.
 - **Clue cell (fixed):** `clue` fill, `accent_ink` text, 12 px radius, no pointer response.
-- **Black cell:** `shade` fill, `ink` text "BLACK", 12 px radius, 1 px `accent` border.
-- **White cell:** `accent` fill, `accent_ink` text "WHITE", 12 px radius.
+- **Black cell:** `shade` solid block, no text, 12 px radius, 1 px `accent` border.
+- **White cell:** `pane` fill with a 2 px `accent_ink` window frame and a cross mullion, inset by about 11% of the cell side, no text, 12 px radius.
 - **Primary button (Next puzzle, Copy):** `accent` fill with `accent_ink` label; hover lifts
   the fill 6 % lighter; pressed darkens 8 %; focus 3 px `focus` ring; disabled uses `surface`
   fill with `ink_muted` label at 60 % opacity. Shadow: `shadow_size` 4, `shadow_color` black 35 %.
-- **Secondary button (Undo, Restart, Previous):** `surface` fill, `ink` label, 1 px `ink_muted`
-  border; hover `surface_alt`; pressed `surface_alt` with `shade` border; focus gold ring;
-  disabled 50 % opacity. Radius 12 px.
+- **Tonal button (Undo, the one tonal action in the row):** `tonal` fill, 1 px `ink` border,
+  `accent_ink` label, 54 px tall; hover lightens and pressed darkens the fill slightly; disabled:
+  `surface_alt` fill with `ink_muted` label; focus gold ring. Radius 12 px.
+- **Secondary button (Hint, Restart):** one compact outline row beside Undo, in the order Undo, Hint, Restart: transparent fill,
+  2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border
+  and label `ink_muted`; focus gold ring. Radius 12 px.
+- **Navigation (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping
+  rather than clipping at +30 % text; Copy on its own):** quiet text style, no fill or border,
+  `ink_muted` label, 54 px hit area, 8 % and 16 % `ink` veil on hover and press, gold focus ring.
 - **Panels / status banner:** `surface` fill, 14 px radius, shadow 6 px at 30 %. The status
   line is inside a panel; success text uses `success`, violation text uses `error`.
 - **Reduce-motion toggle:** `CheckButton` with `ink` text, 48 px tall, in the controls area.
@@ -84,11 +95,11 @@ a dot, clues show their number, and violations show a sentence in the status lin
 
 | State | Visual |
 | --- | --- |
-| Idle unknown | `surface`, dot "·" |
+| Idle unknown | `surface`, faint dot grid |
 | Selected / focused | gold `focus` ring 3 px |
 | Related / peer highlight | not used (no peer highlight in this puzzle) |
-| Black | `shade`, "BLACK" |
-| White | `accent`, "WHITE" |
+| Black | `shade` solid block |
+| White | `pane` cream, drawn window frame and mullions |
 | Conflict | `status` text in `error` with the rule sentence; the offending cell shakes once |
 | Clue (fixed) | `clue`, number |
 | Completed group | a numbered square whose four sight lines are closed (each ends at a black square or the edge, no blank on the way) and whose count is right gets a 3 px `accent_ink` inner ring and ", done" in its spoken name; it pulses once and plays the soft place cue when it first closes (`Rules.clue_done`) |
@@ -179,7 +190,7 @@ decide: shade or keep white? black squares may not touch, white must connect,
         and each number counts the white squares it can see, including itself
         |
         v
-act: tap a blank square (black -> white -> unknown), or Hint, Undo, Restart
+act: tap a blank square (black -> white -> unknown), or Undo, Hint, Restart
         |
         v
 feedback: the tapped square flicks; a black next to black shakes and the status

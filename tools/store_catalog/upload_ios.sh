@@ -5,7 +5,7 @@
 set -u
 ROOT=${0:A:h:h:h}
 slugs=("$@")
-(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/games && ls -d */ | tr -d / | grep -v '^evergrove$')"})
+(( ${#slugs} )) || slugs=(${(f)"$(cd $ROOT/tools/store_catalog && python3 -c "from catalog import select; print(chr(10).join(g.slug for g in select([])))")"})
 for s in $slugs; do
   IPA=$STORE_OUT/$s/ios/$s.ipa
   [[ -f $IPA ]] || { print "$s no-ipa"; continue }

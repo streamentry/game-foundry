@@ -3,7 +3,7 @@
 ## 1. Positioning, promise, signature
 
 - **Positioning:** A quiet arithmetic puzzle for adults who like a clean numbers-and-rules
-  problem: fill 1–4 once per row and column so every colored cage meets its clue. Nothing is
+  problem: fill 1–4 once per row and column so every outlined cage meets its clue. Nothing is
   timed, nothing is scored against a reference answer, and no health or cognition claim is made.
 - **Emotional promise:** "The numbers settle into place." Each correct cage should feel like a
   small warm seal on a hearth-side mosaic, earned by the player's own reasoning.
@@ -29,16 +29,27 @@ paper and moves the accent and ink toward those icon hues.
 | `success` | `#2E6B45` | Completed-cage and solved status text, with a sentence |
 | `error` | `#A31F1F` | Conflict status text, with a sentence |
 | `focus` | `#4A1E14` | 3 px focus ring on every control (high contrast on all surfaces) |
-| `selected` | `#C4E3DD` | Selected empty cell background (also carries a 3 px ink outline) |
-| cage tints | `#EEDCD3` `#F5E9D2` `#E0E8D7` `#E3E4EE` `#F1DFE7` `#E6E2D9` | Cage group backgrounds, cycled by cage serial |
-| `fixed` | `#E8D2BE` | Given (fixed) cell background |
+| `selected` | `#FFF6DC` | Selected cell background (also carries a 3 px ink inner frame) |
+| `cage_ember` | `#F3CDB0` | Cage background, cycled by cage serial (ember) |
+| `cage_terracotta` | `#E6A886` | Cage background, cycled by cage serial (terracotta) |
+| `cage_sandstone` | `#C0956A` | Cage background, cycled by cage serial (sandstone, the deepest of the three) |
+| `cage_line` | `#4A1E14` | Cage outline, 4 px, drawn on the cage's edge only (same as `ink`) |
+| `fixed` | `#E8D2BE` | Given (fixed) cell background; also the Undo fill |
+| `hearth_tile_1` | `#EEDCD3` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 1 of 6) |
+| `hearth_tile_2` | `#F5E9D2` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 2 of 6) |
+| `hearth_tile_3` | `#E0E8D7` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 3 of 6) |
+| `hearth_tile_4` | `#E3E4EE` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 4 of 6) |
+| `hearth_tile_5` | `#F1DFE7` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 5 of 6) |
+| `hearth_tile_6` | `#E6E2D9` | Solved-board tile on the hearth wall, cycled by chapter (tile tint 6 of 6) |
 
 **WCAG 2.2 contrast ratios (computed):**
 - `ink` on `surface` 14.12:1; `ink` on `bg` 13.03:1; `ink` on `surface_alt` 11.35:1 (all ≥ 4.5:1)
 - `accent_ink` on `accent` 6.15:1 (≥ 4.5:1)
 - `error` on `surface` 7.57:1; `success` on `surface` 6.35:1; `ink_muted` on `surface` 6.72:1
-- `ink` on every cage tint 10.9–11.8:1; `ink` on `selected` 10.34:1; `ink` on fixed clue 9.68:1
+- `ink` on `cage_ember` 9.5:1; `ink` on `cage_terracotta` 6.9:1; `ink` on `cage_sandstone` 5.2:1; `ink` on `selected` 10.34:1; `ink` on fixed clue 9.68:1
 - `accent` on `bg` 5.67:1 (kicker text, ≥ 4.5:1)
+
+**Cage tint ramp (grayscale check):** relative luminance ember 0.66, terracotta 0.47, sandstone 0.34. The three tints step down in lightness, so neighbouring cages stay distinct in grayscale; the cage outline separates them as well.
 
 **State is never color-only:** a selected cell has a 3 px ink outline plus a text caption; a
 conflict shows its sentence in the status line; a completed cage shows the seal sweep and its
@@ -49,7 +60,7 @@ status line; fixed clues are disabled and drawn in a warm tint.
 | Role | Size | Weight |
 | --- | --- | --- |
 | Kicker (`CAGE HEARTH / QUIET ARITHMETIC`) | 12 | bold, letter-spaced caps |
-| Title (headline) | 27 | bold |
+| Title (headline) | 27 | semibold serif: Georgia, Noto Serif, serif (`SystemFont`, no font file) |
 | Heading (puzzle name line) | 16 | semibold |
 | Body and rule text | 15 | regular |
 | Buttons (keypad, actions) | 17 (keypad digits 24) | semibold |
@@ -63,17 +74,27 @@ Text scales with the system setting; do not shrink critical type to fit.
 
 - **Base unit:** 4 px. Vertical rhythm 12 px between blocks.
 - **Safe margins:** 17 px left and right, 21 px top, 22 px bottom; respect device safe areas.
-- **Grid gaps:** 3 px between puzzle cells; 7 px between keypad keys; 8 px between action buttons.
-- **Minimum touch target:** 48 px (all buttons 54 px tall; puzzle cells 75 px).
+- **Grid gaps:** 0 px between puzzle cells (the cage outline, 4 px, marks every cage edge; the
+  squares of one cage run together as one tinted shape); 7 px between keypad keys; 8 px between action buttons.
+- **Minimum touch target:** 48 px (keypad and primary buttons 54 px tall; quiet buttons 48 px; puzzle cells 75 px).
 - **Scroll:** the whole column scrolls vertically; nothing is clipped at 414 × 896.
 
 ## 5. Components
 
-- **Board cell:** 75 × 75 button. Empty: `surface`. Fixed clue: `surface_alt`, disabled.
-  Cage tint behind the cell; cage target caption in the top-left cell of each cage.
-- **Controls / keypad:** digits 1–4 in a 4-column grid, primary style; Undo, Erase, Restart
-  in a row; Previous and Next puzzle in a row; "Copy this challenge"; a `CheckButton` labelled
-  "Reduce motion" below them.
+- **Board cell:** 75 × 75 button with no borders. Cage tint fill; the cage outline and the
+  target caption (top-left square of each cage) are drawn by `scripts/cage_art.gd`.
+- **Controls / keypad:** digits 1–4 in a 4-column grid, the only primary style on screen.
+  Directly below, one row of four buttons in this order: Undo, Erase, Hint, Restart (Restart
+  always last). Undo is the one tonal button (see Quiet button); Erase, Hint and Restart are
+  outlines of the same size. Then a quiet
+  text-only navigation row: Previous, Next puzzle, Today's board. Then "Copy this challenge"
+  (secondary) and a `CheckButton` labelled "Reduce motion".
+- **Quiet button:** no fill at rest, 1 px `ink` outline in the action row (none in the
+  navigation row), `ink` text.
+- **Undo (tonal):** `fixed` fill (`#E8D2BE`), 1 px `ink` outline, `ink` text, the same size as
+  the other action buttons. Hover darkens the fill 5%, pressed 10%. It is the heavier of the
+  four in grayscale; it is never faint when enabled. Hover adds a 6% `ink` wash, pressed 12%. Focus: 3 px `focus` ring.
+  Disabled: `ink_muted` text. Quiet buttons never compete with the keypad.
 - **Primary button:** `accent` fill, `accent_ink` text, 12 px corners, 1 px `accent` border.
   Hover: `accent` lightened 6%. Pressed: `accent` darkened 8%, 0 px shadow. Focus: 3 px `focus`
   ring. Disabled: `surface_alt` fill, `ink_muted` text.
@@ -86,24 +107,28 @@ Text scales with the system setting; do not shrink critical type to fit.
 
 ## 6. States
 
-- **Idle:** empty cell `surface`; tinted cage background shows membership.
-- **Cage edge:** a square whose neighbour is in another cage, or that sits on the board edge,
-  has a 3 px border; squares inside one cage have 1 px. Cell borders use `ink_muted`, so cage
-  groups read by shape as well as by tint and by the target label on the first square.
-  Selected squares take a 3 px `ink` outline on all four sides.
-- **Selected:** `selected` fill, 3 px `ink` outline, keypad enabled.
-- **Related / peer highlight:** the other squares of the selected square's cage draw their
-  borders in full `ink` instead of `ink_muted` (edge widths and fill unchanged, so cage tint and
-  cage shape still read). Spoken descriptions add ", in the selected cage" and, when the cage
-  clue is satisfied, ", met".
+- **Idle:** empty cell on its cage tint, with a faint drawn dot grid (`ink` at 30 %, no glyph); the tint shows membership.
+- **Cage outline:** one 4 px outline runs around each cage on the sides that border another cage
+  or the board edge, drawn in `ink_muted`. Squares inside a cage have no borders between them,
+  so the outline reads as one continuous shape. Cage groups are therefore distinguishable in
+  grayscale by outline alone, and the target (for example `6×`) sits in the top-left square.
+- **Selected:** `selected` fill with a 3 px inner `ink` frame inset in the square. The frame is a
+  different shape from a cage outline, so selection never reads as a cage edge.
+- **Related / peer highlight:** the selected square's cage draws its outline in full `ink`
+  instead of `ink_muted` (fill and outline shape unchanged). Spoken descriptions add ", in the
+  selected cage" and, when the cage clue is satisfied, ", met".
+- **Fixed clue:** keeps its cage tint and outline, disabled; a selected fixed clue uses `fixed`.
 - **Clash:** a square holding a number that repeats in its row or column, or sits in a cage that
-  cannot meet its clue, gets a 3 px `error` border on all sides and ", clashes" in its spoken
-  name; the status line names the first problem (for example "Two 3s in row 2.").
+  cannot meet its clue, gets a 3 px `error` frame on all sides of the square (a shape the cage
+  outline never makes) and ", clashes" in its spoken name; the status line names the first
+  problem (for example "Two 3s in row 2.").
 - **Conflict:** the new entry that creates a clash shows the `error` status line; the entered
   cell shakes once (only when the conflict is new).
 - **Completed cage:** the cage seal sweep (see §7); the status line names it.
 - **Solved:** the status line reads "A complete little mosaic!"; all cells sweep and a restrained
   ember tile burst plays from the board center.
+- **Idle status:** the status line is empty while nothing needs reporting; the rules are stated once, in the intro.
+- **Hint text:** a hint sentence is `ink`, never `error` or `accent`; `error` is for real clashes only.
 
 ## 7. Motion system
 
@@ -179,7 +204,7 @@ Cage Hearth gives adults who like a quiet arithmetic puzzle 130 fair 4×4 boards
 ## Core loop
 
 ```
-read the board: a 4×4 grid of coloured cages, each with a clue such as 6× or 2÷
+read the board: a 4×4 grid of outlined cages, each with a clue such as 6× or 2÷
         |
         v
 decide: which number fits this square, given its row, its column and its cage?
@@ -208,19 +233,19 @@ next: Next puzzle (journey), or Today's board (the shared board for the date)
 | Board | Idea | Meaning |
 | --- | --- | --- |
 | 1 | `add` | a two-square + cage (any sum) |
-| 12 | `eq` | a single square with a fixed digit (=) |
-| 23 | `mul` | a two-square × cage |
-| 34 | `sub` | a two-square − cage |
-| 45 | `div` | a two-square ÷ cage |
-| 56 | `tri_add` | a three-square + cage |
-| 67 | `tri_mul` | a three-square × cage |
-| 78 | `bigprod` | a × clue of 12 or more |
-| 89 | `big_diff` | a − clue of 2 or more |
-| 100 | `bigquot` | a ÷ clue of 3 or more |
-| 111 | `sparse` | six or fewer cages (bigger groups) |
+| 2 | `eq` | a single square with a fixed digit (=) |
+| 14 | `mul` | a two-square × cage |
+| 26 | `sub` | a two-square − cage |
+| 38 | `div` | a two-square ÷ cage |
+| 50 | `tri_add` | a three-square + cage |
+| 62 | `tri_mul` | a three-square × cage |
+| 74 | `bigprod` | a × clue of 12 or more |
+| 86 | `big_diff` | a − clue of 2 or more |
+| 98 | `bigquot` | a ÷ clue of 3 or more |
+| 110 | `sparse` | six or fewer cages (bigger groups) |
 | 122 | `crowded` | eleven or more cages (smaller groups) |
 
-Board 1 has one tag (`add`) and is the easiest board by score. Each later board adds at most one tag not seen earlier (checked by `tests/test_level_plan.gd`). The gap between introductions is 11 boards, and the last idea arrives at board 122, which is at or after 130 − 12 = 118.
+Board 1 has one tag (`add`) and is the easiest board by score. Each later board adds at most one tag not seen earlier (checked by `tests/test_level_plan.gd`). The first new idea (`eq`) arrives on board 2, the gentlest step from the core rule: a single fixed digit is the closest clue to the sum cage. The gap between introductions is 12 boards, and the last idea arrives at board 122, which is at or after 130 − 12 = 118.
 
 - **Introduce → test → combine:** each new idea appears on its introduction board and on each of the next three boards, except `crowded` (122): no board after it is crowded, so its test stage is missing. Combining with earlier ideas is not measured by the test.
 - **Ideas not used:** a separate "cage with a unique combination" idea. Almost every two-square + (except sum 5), × , − and ÷ clue fixes its digits, and no sum-only board with all sums 6 or less is unique, so a unique-clue cage cannot be taught apart from the clue types above. Cages of four squares and 5×5 boards are not supported by `rules.gd`.
@@ -234,22 +259,22 @@ Board 1 has one tag (`add`) and is the easiest board by score. Each later board 
 
 | Breather | Score | Mean of previous four | Next board |
 | --- | --- | --- | --- |
-| 9 | 52 | 55.8 | 59 |
-| 18 | 65 | 71.0 | 75 |
-| 27 | 77 | 84.0 | 87 |
-| 36 | 88 | 95.0 | 107 |
-| 45 | 108 | 117.0 | 111 |
-| 54 | 105 | 127.8 | 135 |
-| 63 | 126 | 136.5 | 142 |
-| 72 | 139 | 151.0 | 155 |
-| 81 | 150 | 163.5 | 169 |
+| 9 | 51 | 55.5 | 61 |
+| 18 | 64 | 69.8 | 75 |
+| 27 | 77 | 83.5 | 88 |
+| 36 | 90 | 98.8 | 113 |
+| 45 | 97 | 112.5 | 117 |
+| 54 | 113 | 123.2 | 128 |
+| 63 | 124 | 135.5 | 144 |
+| 72 | 137 | 149.8 | 155 |
+| 81 | 151 | 163.8 | 169 |
 | 90 | 163 | 176.8 | 182 |
-| 99 | 175 | 190.0 | 195 |
+| 99 | 175 | 189.8 | 195 |
 | 108 | 187 | 203.5 | 209 |
 | 117 | 200 | 217.0 | 222 |
 | 126 | 209 | 227.5 | 236 |
 
-Board 1 (Kindling Row) scores 47, the lowest of the 130; the sum-only boards cannot score lower in this pool. Boards 2–11 are sum-only too, so the first breather (9) is set just under their mean. The target for a breather is 0.92 times the mean of the four boards before it, and the ramp for other boards runs from 48 to 240 across the 130 boards.
+Board 1 (Kindling Row) scores 47, the lowest of the 130; the sum-only boards cannot score lower in this pool. The first breather (9) is set just under the mean of boards 5–8. The target for a breather is 0.92 times the mean of the four boards before it, and the ramp for other boards runs from 48 to 240 across the 130 boards.
 
 **Names.** 130 names, all distinct (checked by the generator). Six authored boards (First Ember, Warm Numbers, The Little Fire, Evening Cages, Brick Mosaic, Hearthlight) are in the candidate pool. Only Evening Cages (board 123) was chosen; the rest did not fit the idea schedule and are not in the game file.
 
@@ -274,9 +299,9 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): a two-press hint on the same board. The first press changes nothing: a wrong number is pointed out first; otherwise the empty square with the fewest numbers still allowed by its row, column and cage is chosen, and its cage is named ("Look at the cage marked 6× in the top row…"). The second press fills that one square through `_set_entry`, so Undo removes it. Hint is disabled once the board is solved. Reveals are counted per board on this device and shown as "Solved with N hints." Journey hints use the board number as their key (`_level_key()`); daily hints use `Daily.level_key(today)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily`): one board per local date, `Daily.index_for(today, 130)`. `_enter_daily` copies the journey state and plays the daily board in that copy. Previous and Next are disabled while it is open, `_save` writes only the journey copy, and **Back to my boards** (`_leave_daily`) restores the journey board with its unlocked boards unchanged. The label under the button shows `Daily.status_text`, refreshed on every move. A solve calls `Daily.record_solve`; `_set_entry` resets `unlocked` to the journey value, so a daily board never unlocks journey boards. The streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 130)` once per journey board, and a new milestone line is added to the solve message. The line under the heading (`badge_label`) shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 130 boards (Every Board). Daily solves do not count toward badges.
+- **Badges and next goal** (`scripts/milestones.gd`): `_on_solved` calls `Milestones.record(board number, 130)` once per journey board, and a new milestone line is added to the solve message. The meta line under the heading (`chapter_label`, one muted line) shows the chapter on a journey board, then the badges earned and the next goal, joined by "  •  "; on Today's board only the badge part shows. Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred), 100 (Full Hundred) and at all 130 boards (Every Board). Daily solves do not count toward badges.
 - **Undo and Restart (G4):** each undo step stores the squares and the selected square, so Undo brings both back. Restart is one undoable step (a board that is already empty adds no step); changing board or opening Today's board starts a fresh history. Undo does not restore the unlocked count, the streak or a badge: undoing the move that solves a board leaves the next board unlocked, and a badge or streak day already earned stays earned (badges are never lost by design). `tests/test_undo_fuzz.gd` runs 1,000 seeded moves with Restart mixed in (about 1 in 15) and compares state, undo depth and selection after every undo; it starts each board with at most 14 correct squares, so no move completes a board.
-- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
+- **Hearth wall** (`scripts/hearth_wall.gd`, P2 / A6): under Today's board, a mosaic of 130 tiles, twenty per row (two chapters per row), drawn statically (no tweens). A solved journey board is a tile in one of the six cage tints with a small `ink` square in its centre; an unsolved board is an empty slot with a 1 px `#C9B3A4` outline; the current board has a 2 px `accent` ring (none while Today's board is open). Solved boards come from the milestone record, read without changing the shared helper. The line above it reads "Hearth wall: N of 130 tiles laid." and never mentions missing tiles. Until one tile is laid the grid is hidden and only that line shows. Tiles are 10–22 px; at a 356 px column (390 pt phone) that computes to 14 px tiles and a wall about 116 px tall (not measured on a device).
 
 ## Events
 

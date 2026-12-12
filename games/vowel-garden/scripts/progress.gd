@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Local offline-only, versioned and content-validated state.
 const Factory=preload("res://scripts/level_factory.gd")
 const Rules=preload("res://scripts/rules.gd")
@@ -44,6 +45,8 @@ static func save(state:Dictionary)->bool:
     file.store_string(JSON.stringify(state))
     file.flush()
     file.close()
+    if not SafeFile.verified(temp, JSON.stringify(state)):
+        return false
     return DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),
         ProjectSettings.globalize_path(FILE_PATH))==OK
 

@@ -90,7 +90,9 @@ func _draw() -> void:
     _draw_waves(rect)
     for id in range(level["edges"].size()):
         var pair: Array = level["edges"][id]
-        draw_line(_point(int(pair[0])), _point(int(pair[1])), GUIDE, 3.0, true)
+        # A possible bridge is a dashed guide, so it never reads as a built bridge (shape, not only lightness).
+        if int(bridges[id]) == 0:
+            draw_dashed_line(_point(int(pair[0])), _point(int(pair[1])), GUIDE, 3.0, 8.0)
     for id in range(level["edges"].size()):
         var pair: Array = level["edges"][id]
         var a: Vector2 = _point(int(pair[0]))

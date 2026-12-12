@@ -178,11 +178,12 @@ static func verdict(level:Dictionary,entries:Array)->String:
 static func status(level:Dictionary,entries:Array)->String:
     var code: String = verdict(level,entries)
     if code == "solved":
-        return str(TranslationServer.translate("All numbered sight lines agree. The white area connects!"))
+        return str(TranslationServer.translate("All numbered sight lines agree. The white area connects."))
     if code == "touching":
         return str(TranslationServer.translate("Two black squares touch along an edge."))
     if code == "disconnected":
         return str(TranslationServer.translate("All white squares must remain connected."))
     if code == "wrong_window":
         return str(TranslationServer.translate("One numbered window sees the wrong white-square total."))
-    return str(TranslationServer.translate("Count white squares horizontally + vertically, including the clue."))
+    # Neutral: nothing to report. The rules stay in the headline paragraph; the progress line counts decided cells.
+    return ""

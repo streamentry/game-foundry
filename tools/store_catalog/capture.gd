@@ -1,10 +1,18 @@
 # Store screenshot capture: renders the real main scene offscreen at a store
 # size and saves PNGs. Run from the game directory:
 #   Godot --path games/<slug> --script <abs>/capture.gd -- <out_dir> <w> <h> <logical_w> <logical_h>
-# Shots: 01 launch, 02 after real taps on the board area (or 12 real moves via
-# qa_play_moves for swipe games), 03 a help/rules
-# panel when the game has one. Progress saved by the taps is removed after.
+# Shots: 01 board 1 two hint steps in (real play: each step is the game's own
+# Hint pressed twice, which fills one move), 02 after real taps on the board
+# area (or 12 real moves via qa_play_moves for swipe games), 03 a help/rules
+# panel when the game has one. The settings switches (Reduce motion, Sound, ...)
+# are left out of store shots. Progress saved by the taps is removed after.
 extends SceneTree
+
+## Hint steps before shot 01. Single-decision games (one cut, one shot, one find)
+## would be solved by a hint, so they show the untouched board; picture games take
+## more steps so the picture starts to show.
+const HINT_STEPS := {"good-eye": 0, "odd-bloom": 0, "quiet-shot": 0,
+	"nonogram-canvas": 6, "loop-lantern": 5}
 
 var vp: SubViewport
 var out := ""
@@ -17,6 +25,9 @@ func _snap(name: String) -> void:
 		await process_frame
 	# Let intro/feedback motion (≤1.1 s) settle so shots show the resting state.
 	await create_timer(1.4).timeout
+	# A store shot shows the resting screen: no keyboard focus ring left on a button.
+	vp.gui_release_focus()
+	await process_frame
 	await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
@@ -44,6 +55,22 @@ func _find_button(node: Node, words: Array) -> BaseButton:
 			return hit
 	return null
 
+func _hide_switches(node: Node) -> void:
+	if node is CheckButton:
+		node.visible = false
+	for child in node.get_children():
+		_hide_switches(child)
+
+func _hint_steps(app: Node, steps: int) -> void:
+	for i in steps:
+		var hint := _find_button(app, ["hint"])
+		if hint == null or hint.disabled:
+			return
+		for press in 2:
+			hint.emit_signal("pressed")
+			for f in 4:
+				await process_frame
+
 func _wipe_saves() -> void:
 	var dir := DirAccess.open("user://")
 	if dir == null:
@@ -67,6 +94,9 @@ func _run() -> void:
 	root.add_child(vp)
 	var app: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	vp.add_child(app)
+	_hide_switches(app)
+	var slug := ProjectSettings.globalize_path("res://").trim_suffix("/").get_file()
+	await _hint_steps(app, int(HINT_STEPS.get(slug, 2)))
 	await _snap("01")
 	var w := float(logical.x)
 	var h := float(logical.y)

@@ -240,9 +240,9 @@ Copy this block into the release issue. Use the [publishing workflow](store-publ
 
 A historical catalog audit on 2026-11-29 reported headless coverage and 60 boards per Godot title. It recorded gaps in physical-device, screen-reader and audience testing. Recheck the actual candidate before using any historical result.
 
-Latest catalog re-score (2026-11-30, r2):
+Latest catalog re-score (2026-12-01, round 3; measured on the store-catalog branch builds before they were merged):
 
-- **Re-scored 2026-11-30 (r2, after the level round, QA pass 2, localization, screen review and monkey test):** 58 of 98 checks pass in all 33 Godot games, 4 more pass in code pending a phone or players (S2 sound, S3 haptics, P1 low storage, G7 board times), 1 is partly met (L7 runway, needs measured solve times), 2 fail (R2 Apple recording, Z3 native translation review) and 32 need people, devices or the account owner. 728/728 test files pass; 30-minute monkey test 33/33 clean.
+- **Re-scored 2026-12-01 (round 3):** 72 of 99 checks pass in all 33 Godot games, 4 more pass in code or repo pending a phone, players or the next store version (S2 sound, S3 haptics, G7 board times, O4 keyword subtitles), 1 is partly met (L7 runway, needs measured solve times), 2 fail (R2 Apple recording, Z3 native translation review) and 19 need people, devices, the account owner or (X3) a Godot version with a mobile screen-reader bridge. Round 3 moved F1, F6, U8, P1, L4, H4, H1, H5, H6, O2, A4, A5 and C4 to pass (`docs/qa/qa-round-3-2026-11-30.md`). 802/802 test files pass. (The 2026-11-30 line said "58 of 98"; the checklist has 99 checks and that pass list held 59.)
 - **Partly met:** L7 runway — 25 journeys reach about 10 hours at unmeasured per-board estimates; Hitori Grove, Sliding Tiles, Numberlink Paths, Vowel Garden, Word Search Shores and Word Ladder Lane fall 0.1–1.7 h short, and Good Eye (6.7 h) and Odd Bloom (3.3 h) rely on an endless Practice mode.
 - **Still failing:** the Apple review recording (R2) and native review of the 76 store translations (Z3); not done: playtests with adults 40+, VoiceOver/TalkBack, device timings, store experiments, Apple 4.3 review, owner declarations.
 

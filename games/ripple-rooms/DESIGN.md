@@ -22,18 +22,19 @@ Derived from the icon: navy-to-blue gradient, cream tiles and light-blue rings.
 | --- | --- | --- |
 | `bg` | `#F3F7FB` | Screen background (pale water) |
 | `surface` | `#FBF4E3` | Cream tile; room tint 2; celebration piece |
-| `surface_alt` | `#D3E8F7` | Secondary buttons; room tint 1 |
+| `surface_alt` | `#D3E8F7` | Pressed quiet buttons; room tint 1; hover tint of text-style buttons at 50 % |
 | `ink` | `#15355A` | Headings, numerals, body text, cell captions |
-| `ink_muted` | `#3E5E7A` | Reserved for secondary captions (not yet applied; helper copy uses `ink`) |
-| `accent` | `#2F6DA3` | Primary keypad and Next buttons; selected-cell border; kicker |
+| `ink_muted` | `#3E5E7A` | Secondary text: progress count, board 1 how-to line, Today's board note, footnote, disabled controls (6.3:1 on `bg`) |
+| `accent` | `#2F6DA3` | Primary keypad; Next puzzle text when it is available; selected-square inner frame; kicker |
 | `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `success` | `#2E6B4F` | Status line when solved (text says "Complete!") |
+| `success` | `#2E6B4F` | Status line when solved (text says "Complete.") |
 | `error` | `#A4352F` | Status line on a conflict (text says "Duplicate ... too close") |
 | `focus` | `#8A5A00` | 3 px focus ring on every focusable control |
-| `rule` | `#6F8CA6` | 1 px cell and button borders (non-text contrast) |
+| `rule` | `#6F8CA6` | 1 px button borders (non-text contrast); board squares have no border of their own |
+| `wall_soft` | `#B9C6D3` | Thin 1 px line between squares of one room (about 30 % ink over white) |
 | `glow` | `#FFF3C4` | Warm tint used by the completion sweep (state tint only) |
 
-Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFDDF2`, `#F4E4C1`, `#E0ECF6`.
+Room tints (cell backgrounds, cycled by room letter, A first): `#D3E8F7`, `#FBF4E3`, `#BFDDF2`, `#F4E4C1`, `#E0ECF6`.
 
 **WCAG contrast (computed):**
 - ink on surface 11.34:1; ink on bg 11.55:1; ink on surface_alt 9.86:1; ink on the room tints 8.79 to 10.36:1
@@ -43,7 +44,7 @@ Room tints (cell backgrounds, cycled by room index): `#D3E8F7`, `#FBF4E3`, `#BFD
 - accent on surface 4.99:1 (kicker text)
 - focus on bg 5.51:1; rule on surface 3.20:1 (non-text border, meets 3:1)
 
-**State is never color-only:** a given is a 2 px ink border, a locked control and the word "fixed" in its caption (`2 fixed`); the selected cell gets a 3 px accent border; room edges are 3 px where a room ends and 1 px between squares of the same room, so room shapes read without colour; room tints are also named by the letter in each caption; conflict and solved are carried by status text ("Duplicate room digit...", "Complete!"), not only by the status color.
+**State is never color-only:** rooms are drawn as a floor plan. The board is one card with a 5 px ink frame (its outer wall, 12 px outer corners, a soft shadow). Between two rooms each square draws a 5 px ink wall centred on the shared edge; between squares of one room, a 1 px `wall_soft` line; no gap between squares. Room shape reads in grayscale from the walls alone. A given has a bold numeral and no frame, so it reads without a word. The selected square gets a 3 px `accent` inner frame inset 6 px from its edges, which is a different shape from a wall. Each room's letter is drawn in its first square, inset 10 px from the left and 8 px from the top (inside the 5 px wall, never on a border), 16 px, `ink` on the room tint (8.8 to 10.4 : 1). Letters follow reading order: the room whose first square comes first (top-left, row by row) is A, the next new room B, and so on. The same letter appears in the hint text, the inspector line and the accessibility names (`Rules.room_letter`). The letter is also in the cell's accessibility name and the inspector line. The pale room tints are not the signal: the 5 px walls carry the room shape, so the rooms stay distinct in grayscale. Conflict and solved are carried by status text ("A room repeats a number, or two equal numbers are too close.", "Complete."), not only by the status color.
 
 ## 3. Typography scale
 
@@ -51,44 +52,48 @@ The default theme font is used with no custom font files (regular weight).
 
 | Role | Size px |
 | --- | --- |
-| Kicker (`RIPPLE ROOMS / DISTANCE`) | 12 |
-| Title ("Every number leaves space.") | 28 |
+| Kicker (`RIPPLE ROOMS / DISTANCE`) | 16 |
+| Title ("Every number leaves space.", display serif: Georgia, Noto Serif, serif via SystemFont) | 28 |
 | Heading (`PUZZLE n OF 100 • name`) | 16 |
-| Body and rule copy | 15 |
-| Info line (selected room) | 14 |
-| Helper and footnote | 13 to 14 |
+| Body and rule copy | 16 |
+| Info line (selected room) | 16 |
+| Helper and footnote | 16 (colour `ink_muted`) |
 | Button label | 16 |
-| Cell caption (value, then room letter and size) | 17 |
+
+The floor is 16 px for every text control (`tests/test_text_size.gd`); hierarchy comes from colour, position and button style, not from smaller type.
+| Cell caption (digit, or nothing when empty; givens bold) | 17 |
 
 ## 4. Spacing and layout
 
 - Base unit 4 px. Screen gutters 16 px left and right; top 20 px; bottom 24 px.
-- Column separation 12 px; keypad gap 7 px; action row gap 8 px; cell gap 4 px.
-- Cells 76 × 76 px (4 × 4 board). Buttons at least 54 px high (above the 48 px minimum).
+- Column separation 12 px; keypad gap 7 px; action row gap 8 px; no gap between cells (rooms are divided by walls).
+- Cells 76 × 76 px (4 × 4 board). Keypad buttons at least 54 px high; quiet buttons (outline row, navigation row) 48 px high. Both are above the 44 pt minimum.
 - Layout is a vertical scroll on short screens; nothing is shrunk to fit.
 - Verified at 414 × 896 logical px (portrait, with 1242 × 2688 store-scale capture).
 
 ## 5. Components
 
-- **Board cell:** room-tint background, 12 px corner, `rule` border with room edges: 3 px on each side where the room ends (another room or the board edge), 1 px between squares of the same room. Given: `ink` border at least 2 px, disabled, keeps tint, caption says "fixed". Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` border on all sides. Focus: 3 px `focus` ring.
+- **Board card:** `surface` fill under a 5 px `ink` frame, 12 px outer corners, 10 px `ink` 22 % shadow. The frame is the board's outer wall.
+- **Board square:** room-tint fill with no border of its own; only the board's four outer corners are rounded (7 px, the card's inner radius). Its `RoomWalls` overlay draws a 5 px `ink` wall where it meets another room and a 1 px `wall_soft` line between squares of one room; the board edge is the card's frame. The room's first square (reading order) carries the room letter, inset 10 × 8 px. Given: bold numeral, disabled, keeps tint, no frame, no word. Editable: hover lightens 6 %, pressed darkens 8 %. Selected: 3 px `accent` inner frame inset 6 px. Focus: 3 px `focus` ring.
 - **Keypad digits 1 to 4 (primary):** `accent` fill, `accent_ink` label, 12 px corners, raised 4 px shadow (ink at 22 %). Hover +6 % lightness; pressed −8 % lightness with the shadow removed; focus ring; disabled blends 45 % toward `bg`.
-- **Secondary buttons (Undo, Erase, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` label, 1 px `rule` border, no shadow. Same hover, pressed, focus and disabled rules.
-- **Next puzzle (primary):** as keypad primary; disabled until the current board is solved.
+- **Next puzzle:** text-only navigation (see Quiet buttons); disabled until the current board is solved, then `accent` text.
+- **Quiet buttons:** Undo, Erase, Hint and Restart sit in one compact utility row, in this order (Restart last). Undo is the one tonal button: `surface_alt` fill, 1 px `rule` border, `ink` label. Erase, Hint and Restart are outlines: `bg` fill, 1 px `rule` border, `ink` label. All are 12 px corners, 48 px tall, no shadow. Previous, Next puzzle, Today's board and Copy this challenge are text-only (no fill or border, 48 px tall); hover tints `surface_alt` at 50 %, pressed uses `surface_alt`. Next puzzle is `accent` text when available; disabled text is `ink_muted`. Focus is the same 3 px `focus` ring everywhere.
+- **Control hierarchy (A4):** below the board the order is progress count (`ink_muted`), status line (only when there is something to say), room line, the 1 to 4 keypad (the one filled row), the how-to line (board 1 only), the utility row, the navigation row, the Today's board note, Copy, Reduce motion and sound toggles, then the footnote (`ink_muted`). No control row looks like another.
 - **Panels:** no card chrome; sections are separated by 12 px rhythm on the `bg`.
-- **Status banner:** 16 px line under the progress count. `ink` by default, `error` on a conflict, `success` when solved. Always carries text.
+- **Status banner:** 16 px line under the progress count. Shown only for a conflict (`error`), a solved board (`success`, "Complete.") or a hint (`ink`); an ordinary board hides the line, because the rule is already above the board and the progress count sits just above it. Whenever it is shown it carries text.
 - **Reduce motion toggle:** a `CheckButton` labelled "Reduce motion", stored in `user://settings.json` as `{"reduced_motion": bool}`.
 
 ## 6. States
 
 | State | Shown by |
 | --- | --- |
-| Idle | Room tint, rule border |
-| Selected | 3 px accent border, info line names room and size |
-| Related / peer | Same room letter in the caption; no extra highlight (kept minimal) |
-| Conflict | `error` status text; the entered square shakes once; every square in the clash (`Rules.conflict_cells`) shows `! ` before its digit and a 3 px `error` border until fixed, and its spoken name ends in "clash" |
-| Ripple reach | When the selected square holds k, every other square in its row and column within k steps (`Rules.reach_cells`) shows ` ~` after its room label and is spoken as "in reach"; the info line adds "A k here keeps other ks out of the squares marked ~." |
+| Idle | Room tint and the room's walls |
+| Selected | 3 px accent inner frame drawn by the square's `RoomWalls` overlay, inset so it never reads as a room wall; info line names room and size |
+| Related / peer | The room's walls show its shape; the room letter sits in its first square only; no extra highlight (kept minimal) |
+| Conflict | `error` status text; the entered square shakes once (not persistent); every square in the clash (`Rules.conflict_cells`) shows `! ` before its digit, a 3 px `error` inner frame from its `RoomWalls` overlay until fixed, and its spoken name ends in "clash" |
+| Ripple reach | When the selected square holds k, every other square in its row and column within k steps (`Rules.reach_cells`) shows ` ~` after its digit and is spoken as "in reach"; the info line adds "A k here keeps other ks out of the squares marked ~." |
 | Completed room | Sweep of that room's squares with `glow` |
-| Solved | Status "Complete!" in `success`, sweep of all squares, celebration burst, Next unlocked |
+| Solved | Status "Complete." in `success`, sweep of all squares, celebration burst, Next unlocked |
 
 ## 7. Motion system
 
@@ -115,9 +120,9 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 ## 9. Haptics, accessibility and icon guidance
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
-- **Accessibility checklist:** touch targets at least 54 px; each cell has a row, column, fixed-or-editable and value accessibility name; focus rings on all controls; status conveyed by text as well as color; motion toggle present; no timer; no color-only state. Still to verify on device: VoiceOver and TalkBack reading order, 200% text scale, safe areas.
+- **Accessibility checklist:** touch targets at least 54 px for the keypad and 48 px for quiet controls; each cell has a row, column, fixed-or-editable and value accessibility name; focus rings on all controls; status conveyed by text as well as color; motion toggle present; no timer; no color-only state. Still to verify on device: VoiceOver and TalkBack reading order, 200% text scale, safe areas.
 - **Icon:** keep the navy-to-blue field, cream tiles and light-blue rings from `icon.png`. Any screenshot should use the same palette.
-- **Screenshots:** 01 (puzzle start with room letters and sizes), 02 (after taps, a room selected), then a completed room and the solved screen once a board is solved on a real device.
+- **Screenshots:** 01 (puzzle start with room walls and bold givens), 02 (after taps, a room selected), then a completed room and the solved screen once a board is solved on a real device.
 
 ## 10. QA checklist
 
@@ -125,7 +130,7 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 2. Every room tint and text pair meets the contrast ratios in section 2.
 3. Tap a square: it dips (press) and is selected; placing a value pops it.
 4. An entry that breaks a rule shakes once and the status line turns `error` with text.
-5. Completing a room sweeps only its squares; solving sweeps the whole board and shows "Complete!" in `success`.
+5. Completing a room sweeps only its squares; solving sweeps the whole board and shows "Complete." in `success`.
 6. "Reduce motion" on: no tween runs on placement, restart or level change; relaunch keeps the setting.
 7. At 414 × 896 nothing overlaps or clips; the lower buttons are reachable by scrolling.
 8. Real-device check (VoiceOver, TalkBack, 200% text) recorded before any store submission.
@@ -150,11 +155,12 @@ When "Reduce motion" is on, every motion call becomes instant: cells rest at sca
 
 ```
  read board  ->  decide  ->  act  ->  feedback  ->  solve  ->  next
- (room letters   (tap a       (keypad 1-4,       (status line,   (Complete!,      (Next puzzle,
-  and sizes,      square;      Erase, Undo,       room sweep,     badge line,      or Today's
-  thick room      inspector    Restart, Hint      shake on a      sweep of all     board)
-  edges, givens   names the    twice)             conflict)       squares)
-  marked fixed)   room)
+ (room walls,    (tap a       (keypad 1-4,       (status line,   (Complete.,      (Next puzzle,
+  bold givens,    square;      Undo, Erase,       room sweep,     badge line,      or Today's
+  a letter per    inspector    Hint, Restart      shake on a      sweep of all     board)
+  room)           names the    twice)             conflict)       squares)
+                 names the    twice)             conflict)       squares)
+                 room)
    ^                                                                                  |
    '----------------------------------------------------------------------------------'
 ```
@@ -165,20 +171,23 @@ All 100 boards are 4×4 with irregular rooms of 2 to 4 squares. Every board has 
 solution under the full rules (exhaustive count in `tools/levelgen/ripple-rooms.py`; `test_levels.gd`
 re-checks the structure and the reference answer). The generator is the source of truth:
 `python3 tools/levelgen/ripple-rooms.py --write` rebuilds `scripts/level_data.gd` deterministically
-(seed 20261129) and runs the plan, breather, uniqueness and symmetry checks before writing.
+(seed 20261202) and runs the plan, breather, uniqueness and symmetry checks before writing.
 
 | Boards | Givens per board | Rooms per board | Solver score |
 | --- | --- | --- | --- |
-| 1–10 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 19–34 |
-| 11–20 | 6–8 (avg 7.0) | 6–6 (avg 6.0) | 20–61 |
-| 21–30 | 6–8 (avg 7.1) | 6–6 (avg 6.0) | 21–52 |
-| 31–40 | 4–8 (avg 5.9) | 6–6 (avg 6.0) | 21–45 |
-| 41–50 | 4–5 (avg 4.7) | 5–6 (avg 5.5) | 24–65 |
-| 51–60 | 2–5 (avg 3.5) | 5–6 (avg 5.3) | 32–129 |
-| 61–70 | 3–4 (avg 3.5) | 4–6 (avg 5.1) | 20–260 |
-| 71–80 | 0–4 (avg 2.5) | 5–5 (avg 5.0) | 33–638 |
-| 81–90 | 0–4 (avg 2.9) | 5–6 (avg 5.2) | 29–226 |
-| 91–100 | 3–4 (avg 3.3) | 4–6 (avg 5.1) | 34–406 |
+| 1–10 | 6–8 (avg 7.0) | 6–6 (avg 6.0) | 20–50 |
+| 11–20 | 6–8 (avg 7.5) | 6–6 (avg 6.0) | 20–45 |
+| 21–30 | 6–8 (avg 7.3) | 6–6 (avg 6.0) | 24–56 |
+| 31–40 | 4–8 (avg 5.3) | 6–6 (avg 6.0) | 22–66 |
+| 41–50 | 4–5 (avg 4.8) | 5–6 (avg 5.4) | 25–147 |
+| 51–60 | 2–5 (avg 3.8) | 5–6 (avg 5.1) | 31–195 |
+| 61–70 | 2–5 (avg 3.1) | 5–6 (avg 5.3) | 20–247 |
+| 71–80 | 0–5 (avg 2.7) | 5–6 (avg 5.2) | 31–309 |
+| 81–90 | 0–4 (avg 2.6) | 4–6 (avg 5.0) | 29–256 |
+| 91–100 | 2–5 (avg 3.1) | 4–6 (avg 5.0) | 73–369 |
+
+Boards are placed inside this plan by the generator's ordering step (`ramp_reorder`), so the decade
+ranges above describe the shipped order, not the build order.
 
 **Core (board 1).** The room rule (1 through the room size, once each) and the distance rule (two
 equal numbers in one row or column need more than k squares between them), on rooms of 2 and 3
@@ -189,16 +198,17 @@ are taught together as one idea.
 its rooms and givens. Each idea arrives on the board right after a breather, is required on that
 board and the next two (test), and is then mixed with earlier ideas. `tests/test_level_plan.gd`
 checks that board 1 has the fewest tags, each board adds at most one new tag, gaps between new ideas
-are at most 12 boards, the last idea lands at board 88 or later, and every tag has a name.
+are at most 12 boards, the last idea lands at board 88 or later, the first new idea is on board 2
+or 3 (H4: the first "aha" comes at once), and every tag has a name.
 
 | Board | Idea | Meaning |
 | --- | --- | --- |
-| 10 | `room4` | a room of four squares |
-| 19 | `clue4` | a given digit 4 |
-| 28 | `double4` | two or more rooms of four squares |
-| 37 | `sparse` | five or fewer given digits |
-| 46 | `few_rooms` | five or fewer rooms |
-| 55 | `very_sparse` | three or fewer given digits |
+| 2 | `room4` | a room of four squares |
+| 12 | `clue4` | a given digit 4 |
+| 23 | `double4` | two or more rooms of four squares |
+| 34 | `sparse` | five or fewer given digits |
+| 45 | `few_rooms` | five or fewer rooms |
+| 56 | `very_sparse` | three or fewer given digits |
 | 67 | `triple4` | three or more rooms of four squares |
 | 79 | `no_givens` | no given digits: the board starts empty |
 | 91 | `corner` | a given digit in a corner square |
@@ -210,7 +220,7 @@ layout has a unique ripple solution. A straight four-square room was dropped for
 placements of a row-major backtracking search (capped at 5,000), and `tests/test_breathers.gd`
 recomputes it. Boards 9, 18, …, 99 take the easiest board of their pool; each scores below the
 mean of the four boards before it and below the board after it (the generator keeps the board
-after a breather harder). Breathers (board: nodes): 9 (20), 18 (20), 27 (21), 36 (21), 45 (24), 54 (32), 63 (20), 72 (33), 81 (29), 90 (46), 99 (34). Board 1 scores 19. Between
+after a breather harder). Breathers (board: nodes): 9 (20), 18 (26), 27 (30), 36 (22), 45 (25), 54 (35), 63 (48), 72 (77), 81 (29), 90 (71), 99 (83). Board 1 scores 20. Between
 breathers the pick rises from the 20th to the 80th percentile of a 12-board pool.
 
 **Names.** 100 names, all distinct (asserted by the generator and `test_levels.gd`).
@@ -251,8 +261,9 @@ breathers the pick rises from the 20th to the 80th percentile of a 12-board pool
   streak are saved in `user://daily.json`.
 - **Badges** (`scripts/milestones.gd`). Each journey solve calls `Milestones.record` with the
   board's index. Badges: First Ten (10), Quarter Hundred (25), Half Hundred (50), Full Hundred
-  (100) and Every Board (all 100). The line under the heading shows earned badges and the next goal, joined by
-  "  •  ". A badge is never removed, even if a solve is undone.
+  (100) and Every Board (all 100). The muted meta line under the heading (`chapter_label`) shows the chapter on a
+  journey board, then earned badges and the next goal, joined by "  •  "; on Today's board only the
+  badge part shows. A badge is never removed, even if a solve is undone.
 
 ## Events
 

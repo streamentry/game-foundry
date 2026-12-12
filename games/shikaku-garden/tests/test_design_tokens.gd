@@ -137,7 +137,7 @@ func _run() -> void:
     # (a) colour tokens
     var named := _main_named_colors(main_src)
     var palette := _main_palette(main_src)
-    expect(named.size() == 13, "main.gd declares 13 named colours (%d)" % named.size())
+    expect(named.size() == 19, "main.gd declares 19 named colours (%d)" % named.size())
     expect(palette.size() == 8, "COLORS holds 8 bed fills (%d)" % palette.size())
     var rows := _design_rows(design)
     expect(rows.size() >= NAMED_ROWS + 2, "DESIGN.md colour table has its token rows (%d)" % rows.size())

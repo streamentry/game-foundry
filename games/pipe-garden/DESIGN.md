@@ -39,7 +39,7 @@ Contrast (WCAG 2.x, computed):
 - `focus` on `bg` 10.67:1
 
 State is never color-only. Route completion is stated in words ("All N pipes form one
-connected route. Flow complete!"), each tile shows its shape name (END, LINE, BEND) and its
+connected route. Flow complete."), each tile shows its shape name (END, LINE, BEND) and its
 orientation glyph, and the active tile has a 3 px border as well as a tint.
 
 ## 2. Typography scale (Godot default face, px)
@@ -60,6 +60,8 @@ for this research build, not a brand face.
 
 ## 3. Spacing and layout
 
+- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading and the chapter line; the board; the progress line (route size and, once recorded, your best turns on that board); the status line; the help line on board 1 only; the action row (Undo tonal, Hint, Restart); the navigation row (Previous, Next, Today's board); Copy challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer line. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
+
 - Base unit 4 px. Screen gutter 16 px left and right, 20 px top, 24 px bottom.
 - Column separation 12 px; button row separation 8 px; grid gap 4 px.
 - Board tile 96 px on the 3×3 grid, 76 px on 4×4 and 64 px on 5×5 (min touch target 48 px; every size exceeds it).
@@ -71,10 +73,13 @@ for this research build, not a brand face.
 - **Board cell (pipe tile):** `surface` fill, 1 px `#C9BE9F` border, 12 px corner radius, soft
   2–3 px shadow. END cells use `surface_alt`. Hover lightens the fill by 4 %; pressed darkens it
   by 6 % and draws the 3 px `accent` border; focus draws the 3 px `focus` ring.
-- **Primary button (Next):** `accent` fill, `accent_ink` text. Normal, hover (+4 % light), pressed
-  (−6 % dark), focus (3 px ring), disabled (text `ink_muted`, fill `surface_alt`, no shadow).
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** `surface_alt` fill, `ink` text,
-  same state set.
+- **Button weights.** One filled action at most; the board is the main action until a route is solved.
+  - **Primary (Next, only once the route is solved):** `accent` fill, `accent_ink` text. Normal, hover (+4 % light), pressed
+    (−6 % dark), focus (3 px ring), disabled falls back to the quiet style.
+  - **Tonal (Undo, the one tool with a fill):** `surface_alt` fill, 1 px `ink` border, `ink` text. Hover `#C9BE9F` fill; pressed the same fill with a 3 px `accent` border; disabled `surface` fill with a 1 px `#C9BE9F` border.
+  - **Outline (Hint, Restart):** `surface` fill, 2 px `ink` border, `ink` text. Hover `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Hint is never filled.
+  - **Quiet text (Previous, Next before the solve, Today's board in one row; Copy challenge below it):** no fill, no border, `ink_muted` text (5.95:1 on `bg`). Hover fill `surface_alt`; pressed `surface_alt` with a 3 px `accent` border. Still 54 px tall.
+- **Header:** kicker, title, rule paragraph, then the puzzle name and one muted meta line (chapter, badges and next goal joined with " • "). The one help line under the board ("Straight tiles have two orientations; corners and ends have four.") shows on the first journey board only. The progress line under the board states the route size ("Orient all N tiles into one route.") and the best turns recorded on that board; the status line gives the match count and any solve message, without repeating the rule or the tap instruction.
 - **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, in the controls
   area below the Undo/Restart row. Its state is saved in `user://settings.json`.
 - **Panel / status banner:** status text is plain body text in `ink`; success state adds the

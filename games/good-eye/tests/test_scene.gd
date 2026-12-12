@@ -68,7 +68,7 @@ func _run() -> void:
     app._switch_mode("daily")
     expect(app.state["mode"] == "daily", "daily tab switches")
     expect(app.retry_button.disabled, "daily retry disabled")
-    expect(app.status_label.text == "Adjust the line before your first cut.", "daily remains a blind first cut")
+    expect(app.status_label.text == "", "daily remains a blind first cut with no rule under the board")
     app._cut_shape()
     expect(app.state["daily_percents"].size() == 1, "daily result stored")
     app._next_shape()
@@ -79,11 +79,18 @@ func _run() -> void:
     expect(app.board.shape.size() == Factory.make_level(0).size(), "level one loads its outline")
     expect(app.previous_button.visible and app.previous_button.disabled, "first level has no previous")
     expect(app.next_button.disabled and app.retry_button.disabled, "next and retry stay locked before a cut")
-    expect(app.status_label.text == "Adjust the line, then cut. Retry after the result to try again.",
-        "levels keep the first cut blind")
+    expect(app.status_label.text == "", "levels keep the first cut blind with no rule under the board")
+    # The headline claims a ready cut only when the line crosses the shape (the game's own geometry).
+    app.board.offset = 5.0
+    app._update_aim_feedback()
+    expect(not app.board.measure().get("valid", false) and app.result_label.text == "Move the line across the shape.",
+        "a line that misses the shape is not reported as ready")
     var reference: Dictionary = Factory.reference_solution(0)
     app.board.angle_degrees = reference["angle"]
     app.board.offset = reference["offset"]
+    app._update_aim_feedback()
+    expect(app.board.measure().get("valid", false) and app.result_label.text == "Your cut is ready",
+        "a line that crosses the shape is reported as ready")
     app._cut_shape()
     expect(Model.level_passed(app.state, 0), "reachable reference cut passes level one")
     expect(not app.next_button.disabled and app.next_button.text == "Next: " + Model.level_name(1), "next unlocks after a pass")

@@ -70,12 +70,19 @@ System sans fallback, no custom font files (keeps the APK small).
 
 - **Board dot (graph node):** 20 px radius outline `ink`, fill `dot_fill`; current dot fill `current`, radius 22 px, white letter. Open-trail start: 24 px ring in `success`.
 - **Given/clue cell:** not applicable — One Path has no givens; every dot is equivalent.
-- **Dot letter buttons (A–H):** 54 px, 4 per row, `surface_alt` fill, 12 px radius, `ink` label. Hover `#E1CEBF`; pressed same as hover with 1 px sink shadow; focus 3 px `focus` outline; disabled fill `surface_alt` with `ink_muted` text, no shadow.
-- **Primary button (Next puzzle):** fill `accent`, label `accent_ink`, shadow 4 px / 18 % black, offset y 2. Hover/pressed `accent_hover`, shadow 1 px. Focus 3 px outline `focus`. Disabled: `surface_alt` fill, `ink_muted` text, no shadow.
-- **Secondary button (Undo, Restart, Previous, Copy challenge):** fill `surface_alt`, label `ink`, same shadow scheme as above with a lighter 3 px shadow.
-- **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 16 px `ink`, in the control stack beneath Next/Previous.
+- **Button weights (one filled action at most):** the board is the main action until a board is solved.
+  - **Dot letter chips (A–H):** hidden by default. A disclosure toggle, "Choose dots by letter" (quiet 1 px `outline` border, 54 px tall, label left-aligned after a drawn chevron: ▸ when closed, ▾ when open; the open state shows the `surface_alt` fill), sits above them and shows or hides the row (choice saved in `user://settings.json` as `dot_letters`). When shown, a 48 px tall pill, `paper` fill, 2 px `ink` border, `ink` label, 4 per grid row (a four-dot board is one row). Hover fill `surface_alt`; focus 3 px `focus` outline.
+  - **Tonal (Undo, the one tool with a fill):** `surface` fill, 1 px `ink` border, `ink` label (10.13:1), 54 px. Hover fill `surface_alt`; disabled `disabled` fill with 1 px `outline` border and `ink_muted` text.
+  - **Outline (Hint, Restart):** `paper` fill, 2 px `ink` border, `ink` label, no shadow. Hover fill `surface_alt`; disabled 2 px `outline` border with `ink_muted` text. Hint is never filled.
+  - **Quiet text (Previous, Next puzzle and Today's board in one row; Copy challenge below it):** no fill, no border, `ink_muted` label (6.5:1 on `bg`), hover fill `surface_alt`. Still 54 px tall.
+  - **Primary (Next puzzle, only once the board is solved):** fill `accent`, label `accent_ink`, shadow 4 px / 18 % black, offset y 2. Hover/pressed `accent_hover`, shadow 1 px. Disabled falls back to the quiet style.
+  - All buttons: focus 3 px outline `focus`; pressed sinks with a 1 px shadow.
+- **Reduce motion toggle:** `CheckButton` labelled "Reduce motion", 16 px `ink`, in the control stack beneath Today's board.
+- **Header:** heading "ONE PATH / A QUIET LOGIC CHALLENGE", title, rule paragraph, then the puzzle name ("PUZZLE n OF 190 • name"), the chapter line with its trail strip under it (section 9), and one muted badges line (badges and next goal joined with " • "). The one static help line ("Tap a dot, or choose dots by letter below. A crossing is never a turn unless there is a dot.") shows on the first journey board only.
 - **Panel:** `surface` board with 2 px `trail`-free `ink` outline at 30 % alpha, 12 px corners.
 - **Status banner:** `ink_muted` line below the progress count; errors (dead end) switch to `error` text with the same sentence, so meaning is in the words.
+- **Status line under the board:** the progress count, then the status line. The status line is empty unless there is something to report. On a fresh journey board after the first, the board's own tip (`graph_factory.gd`) shows while the trail is empty; board 1 shows none, because the help line covers it; errors (dead end, clash) switch to `error` text, and the solve sentence shows in `success`. Meaning is in the words.
+
 
 ## 6. States
 

@@ -25,8 +25,10 @@ const INK_MUTED:Color=Color("#6E4A2E")
 const ACCENT:Color=Color("#EDB94F")
 const ACCENT_INK:Color=Color("#2E1A0B")
 const SUCCESS:Color=Color("#2F6B2A")
-const SECONDARY:Color=Color("#84592F")
+const TEXT_DISABLED:Color=Color("#A99177")
+const TONAL:Color=Color("#E8D2A0") # Undo's soft accent tint
 const TILE_SIZE:Vector2=Vector2(64,68)
+const CAPTION_WIDTH:float=100.0 # room for "STEP 10" at Larger text
 
 var state:Dictionary={}
 ## The saved journey while today's board is open (empty otherwise). The journey is
@@ -42,22 +44,23 @@ var board_box:PanelContainer
 var shown_words:VBoxContainer
 var goal_tiles:Array=[]
 var ladder_rows:Array=[]
-var choices:GridContainer
+var choices:HFlowContainer
 var choice_buttons:Dictionary={}
 var reduce_toggle:CheckButton
 var heading:Label
 var chapter_label:Label
-var badge_label:Label
 var daily_button:Button
 var daily_label:Label
 var status_label:Label
 var guidance:Label
+var help_label:Label
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
 var hint_button:Button
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     bold=FontVariation.new()
     bold.base_font=ThemeDB.fallback_font
@@ -74,39 +77,75 @@ func _label(message:String,px:int,color:Color=SURFACE,weight_bold:bool=false)->L
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if weight_bold:item.add_theme_font_override("font",bold)
     return item
 
 func _style(item:Button,variant:String)->void:
-    var fills:Dictionary={
-        "primary":[ACCENT,Color("#F6C864"),Color("#D9A23E"),Color("#CDB98F")],
-        "tile":[SURFACE,SURFACE_ALT,Color("#E8D5AE"),Color("#D8CBB0")],
-        "secondary":[SECONDARY,Color("#9A6C3C"),Color("#6E4A24"),Color("#6F5A44")],
-    }
-    var palette:Array=fills[variant]
-    var text_color:Color=ACCENT_INK if variant=="primary" else (INK if variant=="tile" else SURFACE)
-    var edge:Color=Color("#C9B28A") if variant=="tile" else Color(0,0,0,0)
     var states:Array=["normal","hover","pressed","disabled"]
-    for i in range(states.size()):
-        var shape:=StyleBoxFlat.new()
-        shape.bg_color=palette[i]
-        shape.set_corner_radius_all(14)
-        shape.set_border_width_all(2 if variant=="tile" else 0)
-        shape.border_color=edge
-        shape.shadow_size=3 if i==0 else 0
-        shape.shadow_color=Color(0,0,0,0.28)
-        shape.shadow_offset=Vector2(0,2)
-        item.add_theme_stylebox_override(states[i],shape)
     var focus:=StyleBoxFlat.new()
     focus.bg_color=Color(0,0,0,0)
-    focus.border_color=INK if variant=="tile" else SURFACE
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(14)
+    var colors:Dictionary={}
+    if variant=="tile":
+        var fills:Array=[SURFACE,SURFACE_ALT,Color("#E8D5AE"),Color("#D8CBB0")]
+        for i in range(states.size()):
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=fills[i]
+            shape.set_corner_radius_all(14)
+            shape.set_border_width_all(2)
+            shape.border_color=Color("#C9B28A")
+            shape.shadow_size=3 if i==0 else 0
+            shape.shadow_color=Color(0,0,0,0.28)
+            shape.shadow_offset=Vector2(0,2)
+            item.add_theme_stylebox_override(states[i],shape)
+        focus.border_color=INK
+        colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
+    elif variant=="tonal":
+        # Undo: the one tonal utility. A soft accent-tint fill, ink label, 1 px cream edge.
+        for mode in states:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=TONAL.darkened(0.08) if mode=="pressed" else TONAL
+            shape.set_corner_radius_all(14)
+            shape.set_border_width_all(1)
+            shape.border_color=SURFACE
+            item.add_theme_stylebox_override(mode,shape)
+        focus.border_color=INK
+        colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
+    elif variant=="primary":
+        # Next after a solve: the one gold fill, ink label.
+        for mode in states:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=ACCENT.darkened(0.08) if mode=="pressed" else ACCENT
+            shape.set_corner_radius_all(14)
+            item.add_theme_stylebox_override(mode,shape)
+        focus.border_color=SURFACE
+        colors={"font_color":ACCENT_INK,"font_hover_color":ACCENT_INK,"font_pressed_color":ACCENT_INK,"font_disabled_color":ACCENT_INK,"font_focus_color":ACCENT_INK}
+    elif variant=="outline":
+        # Secondary: transparent, 2 px cream outline, cream text on the brown ground.
+        for mode in states:
+            var shape:=StyleBoxFlat.new()
+            shape.bg_color=Color(0,0,0,0)
+            shape.set_corner_radius_all(14)
+            shape.set_border_width_all(2)
+            shape.border_color=TEXT_DISABLED if mode=="disabled" else SURFACE
+            item.add_theme_stylebox_override(mode,shape)
+        focus.border_color=SURFACE
+        colors={"font_color":SURFACE,"font_hover_color":SURFACE_ALT,"font_pressed_color":SURFACE,"font_disabled_color":TEXT_DISABLED,"font_focus_color":SURFACE}
+    else:
+        # Quiet navigation: no fill, no border, cream text; disabled reads clearly off.
+        var empty:=StyleBoxEmpty.new()
+        for mode in states:
+            item.add_theme_stylebox_override(mode,empty)
+        focus.border_color=SURFACE
+        colors={"font_color":SURFACE,"font_hover_color":SURFACE_ALT,"font_pressed_color":SURFACE,"font_disabled_color":TEXT_DISABLED,"font_focus_color":SURFACE}
     item.add_theme_stylebox_override("focus",focus)
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color","font_focus_color"]:
-        item.add_theme_color_override(mode,text_color)
+    for mode in colors:
+        item.add_theme_color_override(mode,colors[mode])
 
-func _button(message:String,callback:Callable,variant:String="secondary")->Button:
+func _button(message:String,callback:Callable,variant:String="outline")->Button:
     var item:=Button.new()
     item.text=message
     item.custom_minimum_size=Vector2(0,58)
@@ -119,7 +158,8 @@ func _button(message:String,callback:Callable,variant:String="secondary")->Butto
 
 func _choice_button(word:String,index:int)->Button:
     var item:=_button(word,_choose.bind(index),"tile")
-    item.custom_minimum_size=Vector2(0,64)
+    item.custom_minimum_size=Vector2(96,64)   # equal cards in the wrapping row
+    item.size_flags_horizontal=Control.SIZE_FILL
     item.add_theme_font_size_override("font_size",26)
     item.add_theme_font_override("font",bold)
     return item
@@ -139,15 +179,18 @@ func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     shape.set_corner_radius_all(12)
     shape.set_border_width_all(2 if (changed or empty) else 0)
     shape.border_color=ACCENT_INK if changed else INK_MUTED
-    shape.shadow_size=3
-    shape.shadow_color=Color(0,0,0,0.25)
-    shape.shadow_offset=Vector2(0,2)
+    # An empty step is an inset slot: no lift, no letter, only the frame.
+    if not empty:
+        shape.shadow_size=3
+        shape.shadow_color=Color(0,0,0,0.25)
+        shape.shadow_offset=Vector2(0,2)
     tile.add_theme_stylebox_override("panel",shape)
-    var glyph:=_label(letter if not empty else "_",34,ACCENT_INK if changed else (INK_MUTED if empty else INK),true)
-    glyph.autowrap_mode=TextServer.AUTOWRAP_OFF
-    glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    tile.add_child(glyph)
+    if not empty:
+        var glyph:=_label(letter,34,ACCENT_INK if changed else INK,true)
+        glyph.autowrap_mode=TextServer.AUTOWRAP_OFF
+        glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+        tile.add_child(glyph)
     return tile
 
 ## Adds one captioned word row to the ladder and returns its four tiles.
@@ -156,12 +199,14 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
     var tag:=_label(caption,16,SURFACE_ALT,true)
-    tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    # Fixed caption column: GOAL, START and "STEP 10" never wrap or sit under the tiles.
+    tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+    tag.custom_minimum_size=Vector2(CAPTION_WIDTH,0)
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     row.add_child(tag)
     var tiles:Array=[]
     for i in range(4):
-        var letter:String=word.substr(i,1) if not empty else "_"
+        var letter:String=word.substr(i,1) if not empty else ""
         var changed:bool=not empty and not previous.is_empty() and previous[i]!=word[i]
         var tile:=_tile(letter,changed,empty)
         row.add_child(tile)
@@ -177,6 +222,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -195,10 +241,8 @@ func _build_ui()->void:
     column.add_child(_label("Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.",16))
     heading=_label("",16,SURFACE,true)
     column.add_child(heading)
-    chapter_label=_label("",16,SURFACE_ALT)
+    chapter_label=_label("",16,SURFACE_ALT)   # one muted meta line: chapter and badge goal
     column.add_child(chapter_label)
-    badge_label=_label("",16,SURFACE)
-    column.add_child(badge_label)
     board_box=PanelContainer.new()
     var frame:=StyleBoxFlat.new()
     frame.bg_color=FRAME
@@ -220,34 +264,40 @@ func _build_ui()->void:
     board_box.add_child(shown_words)
     guidance=_label("",16)
     column.add_child(guidance)
-    choices=GridContainer.new()
-    choices.columns=2
+    # Every word card of the level, in one wrapping row; only a legal card makes a move.
+    choices=HFlowContainer.new()
     choices.add_theme_constant_override("h_separation",10)
     choices.add_theme_constant_override("v_separation",10)
+    choices.alignment=FlowContainer.ALIGNMENT_CENTER
     column.add_child(choices)
     status_label=_label("",16,SURFACE,true)
     column.add_child(status_label)
-    column.add_child(_label("Choose only from the displayed word cards. Different valid words may lead to dead ends; Undo is always available.",16,SURFACE_ALT))
+    help_label=_label("Tap a word card to take the next step.",16,SURFACE_ALT)
+    column.add_child(help_label)
     var commands:=_row()
-    undo_button=_button("Undo",_undo)
+    undo_button=_button("Undo",_undo,"tonal")
     commands.add_child(undo_button)
-    commands.add_child(_button("Restart",_restart))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one step.")
     commands.add_child(hint_button)
+    commands.add_child(_button("Restart",_restart))
     column.add_child(commands)
-    var nav:=_row()
-    prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,"primary")
-    nav.add_child(prev_button)
-    nav.add_child(next_button)
-    column.add_child(nav)
-    daily_button=_button("Today's board",_toggle_daily)
+    # One quiet text row: Previous, Next, Today's board. It wraps at Larger text or long translations.
+    var nav:=HFlowContainer.new()
+    nav.add_theme_constant_override("h_separation",16)
+    nav.add_theme_constant_override("v_separation",8)
+    nav.alignment=FlowContainer.ALIGNMENT_CENTER
+    prev_button=_button("Previous",_previous,"quiet")
+    next_button=_button("Next",_next,"quiet")
+    daily_button=_button("Today's board",_toggle_daily,"quiet")
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    for item in [prev_button,next_button,daily_button]:
+        item.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+        nav.add_child(item)
+    column.add_child(nav)
     daily_label=_label("",16,SURFACE_ALT)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    column.add_child(_button("Copy challenge",_share,"quiet"))
     reduce_toggle=CheckButton.new()
     reduce_toggle.text="Reduce motion"
     reduce_toggle.custom_minimum_size=Vector2(0,48)
@@ -302,7 +352,7 @@ func _choose(index:int)->void:
     var position:int=state["entries"].find(0)
     if position<0:return
     if not Rules.options(level,state["entries"]).has(index):
-        motion.shake(board_box)
+        _decline(index)
         return
     if choice_buttons.has(index):motion.press(choice_buttons[index])
     var was_solved:bool=Rules.complete(level,state["entries"])
@@ -318,6 +368,28 @@ func _choose(index:int)->void:
     _refresh()
     _pop_row(position)
     if Rules.complete(level,state["entries"]):_celebrate()
+
+## A card that cannot follow the current word: no move, a calm note, and the board shakes.
+func _decline(index:int)->void:
+    motion.shake(board_box)
+    var word:String=str(level["words"][index-1])
+    if _used(index):
+        status_label.text=tr("%s is already on the ladder.")%word
+    else:
+        status_label.text=tr("%s is not one letter from %s.")%[word,_current_word()]
+
+func _used(index:int)->bool:
+    for v in state["entries"]:
+        if int(v)==index:return true
+    return false
+
+## The word the ladder has reached: the last filled step, or START.
+func _current_word()->String:
+    var word:String=str(level["start"])
+    for v in state["entries"]:
+        if int(v)==0:break
+        word=str(level["words"][int(v)-1])
+    return word
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
@@ -439,19 +511,15 @@ func _clear(node:Node)->void:
 func _refresh()->void:
     if _in_daily():
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
-        chapter_label.text=""
-        chapter_label.visible=false
     else:
         heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-        chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
-        chapter_label.visible=true
+    help_label.visible=not _in_daily() and int(state["level"])==0
     _refresh_badges()
     _refresh_daily()
     _clear(shown_words)
     _clear(choices)
     choice_buttons.clear()
     ladder_rows.clear()
-    goal_tiles=_word_row("GOAL",str(level["goal"]),"",false)
     var start:String=str(level["start"])
     ladder_rows.append(_word_row("START",start,"",false))
     var filled:int=0
@@ -465,33 +533,42 @@ func _refresh()->void:
             previous=word
         else:
             ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
-    guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
+    # Reading order: START, the steps, then GOAL as the last row.
+    goal_tiles=_word_row("GOAL",str(level["goal"]),"",false)
+    guidance.text=tr("%d of %d moves used. The gold letter is the one that changed.")%[filled,int(level["moves"])]
     var allowed:Array=Rules.options(level,state["entries"])
-    for id in allowed:
-        var label:String=str(level["words"][int(id)-1])
-        var button:Button=_choice_button(label,int(id))
+    var moves_left:bool=state["entries"].has(0)
+    for i in range(level["words"].size()):
+        var id:int=i+1
+        var button:Button=_choice_button(str(level["words"][i]),id)
+        button.disabled=not moves_left or _used(id)
         choices.add_child(button)
-        choice_buttons[int(id)]=button
+        choice_buttons[id]=button
     if allowed.is_empty() and not Rules.complete(level,state["entries"]):
         guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
     var key:=_level_key()
     var solved:bool=Rules.complete(level,state["entries"])
     if solved:
-        status_label.text=tr("Solved! %s")%status_label.text
+        status_label.text=tr("Solved. %s")%status_label.text
         if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
+    _style(next_button,"primary" if solved and not next_button.disabled else "quiet")
     prev_button.disabled=_in_daily() or int(state["level"])==0
     undo_button.disabled=history.is_empty()
 
-## Badges earned and the next goal, joined on one line under the heading.
+## One muted meta line under the heading: the chapter (journey boards only), then the
+## badges earned and the next goal.
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"])+1,Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    chapter_label.text="  •  ".join(parts)
+    chapter_label.visible=not parts.is_empty()
 
 func _refresh_daily()->void:
     var caption:=tr("Back to my boards") if _in_daily() else tr("Today's board")

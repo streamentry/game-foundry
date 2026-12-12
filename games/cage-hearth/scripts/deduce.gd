@@ -165,6 +165,6 @@ static func _next_placement(grid: Array, cands: Array) -> Dictionary:
                     if grid[cell] == 0 and cands[cell].has(d):
                         spots.append(cell)
                 if spots.size() == 1:
-                    var rule: String = "hidden column" if is_column else "hidden row"
+                    var rule: String = "hidden column" if is_column else "hidden row"  # z4: not ui (internal rule id)
                     return {"cell": int(spots[0]), "value": d, "rule": rule}
     return {}

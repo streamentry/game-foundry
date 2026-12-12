@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Versioned local-only save. No identity, tracking, or network calls.
 
 const Model = preload("res://scripts/game_state.gd")
@@ -25,6 +26,8 @@ static func write(state: Dictionary) -> bool:
     file.store_string(JSON.stringify(state))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary, JSON.stringify(state)):
+        return false
     var source: String = ProjectSettings.globalize_path(temporary)
     var target: String = ProjectSettings.globalize_path(SAVE_PATH)
     if DirAccess.rename_absolute(source, target) != OK:

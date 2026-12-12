@@ -24,10 +24,12 @@ const INK = Color("#273F37")
 const MUTED = Color("#52665D")
 const ACCENT = Color("#2E6955")
 const WHITE = Color("#FFFFFF")
-const PALE = Color("#E1ECDE")
 const GROUND = Color("#FDFBF3")
 const FOREST_BG = Color("#CCE0D1")
 const TENT_BG = Color("#F4DCCB")
+const TENT_HOVER = Color("#EFCDB8")
+const TENT_PRESSED = Color("#E9BFA5")
+const DISABLED = Color("#EADFD2")
 const WARNING = Color("#9A5244")
 const FOREST_PALE = Color("#78A489")
 const SHADOW = Color(0.153, 0.247, 0.216, 0.22)
@@ -41,7 +43,7 @@ var cells: Array = []
 var top_counts: Array = []
 var right_counts: Array = []
 var heading: Label
-var badge_label: Label
+var tap_help: Label
 var daily_button: Button
 var daily_label: Label
 var chapter_label: Label
@@ -66,6 +68,7 @@ var motion := Motion.new()
 
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = Settings.load_reduced_motion()
     var linked: int = _linked_level()
@@ -73,6 +76,7 @@ func _ready() -> void:
         Progress.change_level(state, linked)
     _build_ui()
     _load_level()
+    get_viewport().size_changed.connect(_fit_board)
     if Coach.should_show(Coach.load_done(), state, in_daily):
         coach_step = 0
     _refresh_coach()
@@ -102,6 +106,8 @@ func _text(message: String, size_px: int, color: Color = INK, centered: bool = f
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size", size_px)
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -139,23 +145,66 @@ func _focus_ring(radius: int) -> StyleBoxFlat:
     return ring
 
 
-func _button(message: String, callback: Callable, primary: bool = false) -> Button:
+## Button weights (DESIGN.md section 5): one filled primary action at most; outline for
+## the tools; quiet text for navigation and sharing.
+const KIND_PRIMARY := "primary"
+const KIND_TONAL := "tonal"
+const KIND_OUTLINE := "outline"
+const KIND_QUIET := "quiet"
+
+
+func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var item := Button.new()
     item.text = message
     item.accessibility_name = tr(message)
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size", 16)
-    item.add_theme_stylebox_override("normal", _raised(ACCENT if primary else PALE))
-    item.add_theme_stylebox_override("hover", _raised(Color("#245341") if primary else Color("#CFDDCA")))
-    item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236") if primary else Color("#BFD2BC")))
-    item.add_theme_stylebox_override("disabled", _flat(Color("#DCE4D9")))
     item.add_theme_stylebox_override("focus", _focus_ring(12))
-    for mode in ["font_color", "font_hover_color", "font_pressed_color"]:
-        item.add_theme_color_override(mode, WHITE if primary else INK)
-    item.add_theme_color_override("font_disabled_color", MUTED)
     item.pressed.connect(callback)
+    _restyle(item, kind)
     return item
+
+
+## Applies a button weight. Safe to call again: Next becomes the primary action once solved.
+func _restyle(item: Button, kind: String) -> void:
+    var text_color: Color = WHITE if kind == KIND_PRIMARY else (MUTED if kind == KIND_QUIET else INK)
+    if kind == KIND_PRIMARY:
+        item.add_theme_stylebox_override("normal", _raised(ACCENT))
+        item.add_theme_stylebox_override("hover", _raised(Color("#245341")))
+        item.add_theme_stylebox_override("pressed", _flat(Color("#1C4236")))
+        item.add_theme_stylebox_override("disabled", _flat(Color("#EADFD2")))
+    elif kind == KIND_TONAL:
+        # Undo: the one tonal utility, heavier than its outline neighbours in grayscale too.
+        item.add_theme_stylebox_override("normal", _box(TENT_BG, INK, 1))
+        item.add_theme_stylebox_override("hover", _box(TENT_HOVER, INK, 1))
+        item.add_theme_stylebox_override("pressed", _box(TENT_PRESSED, INK, 1))
+        item.add_theme_stylebox_override("disabled", _box(DISABLED, MUTED, 1))
+    elif kind == KIND_OUTLINE:
+        item.add_theme_stylebox_override("normal", _box(GROUND, INK, 2))
+        item.add_theme_stylebox_override("hover", _box(TENT_BG, INK, 2))
+        item.add_theme_stylebox_override("pressed", _box(Color("#E9BFA5"), INK, 2))
+        item.add_theme_stylebox_override("disabled", _box(Color("#EADFD2"), MUTED, 2))
+    else:
+        item.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("hover", _box(TENT_BG, Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("pressed", _box(Color("#E9BFA5"), Color.TRANSPARENT, 0))
+        item.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, Color.TRANSPARENT, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+        item.add_theme_color_override(mode, text_color)
+    item.add_theme_color_override("font_disabled_color", MUTED)
+
+
+## Flat rounded box with an optional border; used by the outline and quiet weights.
+func _box(bg: Color, border: Color, border_px: int) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = bg
+    style.set_corner_radius_all(12)
+    style.content_margin_left = 7
+    style.content_margin_right = 7
+    style.set_border_width_all(border_px)
+    style.border_color = border
+    return style
 
 
 func _row() -> HBoxContainer:
@@ -172,6 +221,7 @@ func _build_ui() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -196,10 +246,9 @@ func _build_ui() -> void:
 
     heading = _text("", 16, INK)
     column.add_child(heading)
+    # One muted meta line: the chapter, then the badges and the next goal.
     chapter_label = _text("", 16, MUTED)
     column.add_child(chapter_label)
-    badge_label = _text("", 16, MUTED)
-    column.add_child(badge_label)
 
     var center := CenterContainer.new()
     center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -217,47 +266,54 @@ func _build_ui() -> void:
     column.add_child(progress_label)
     status_label = _text("", 16, MUTED, true)
     column.add_child(status_label)
-    column.add_child(_text("Tap a blank square to cycle: tent → grass → blank. Trees are fixed. No timer.", 16, MUTED))
+    tap_help = _text("Tap a blank square to change it: tent → grass → blank. Trees stay put. No timer.", 16, MUTED)
+    column.add_child(tap_help)
 
     var actions := _row()
-    undo_button = _button("Undo", _undo)
-    actions.add_child(undo_button)
-    actions.add_child(_button("Restart", _restart))
+    undo_button = _button("Undo", _undo, KIND_TONAL)
     hint_button = _button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one tent.")
+    actions.add_child(undo_button)
     actions.add_child(hint_button)
+    actions.add_child(_button("Restart", _restart))
     column.add_child(actions)
     grass_button = _button("Grass the finished lines", _grass_lines)
     grass_button.accessibility_description = tr("Marks grass on every empty square in rows and columns that already have all their tents. Undo removes it.")
     column.add_child(grass_button)
 
+
+    # One quiet navigation row: Previous, Next clearing and Today's board. A flow row, so
+    # at large text sizes an item wraps instead of pushing the column off screen.
+    var navigation := HFlowContainer.new()
+    navigation.alignment = FlowContainer.ALIGNMENT_CENTER
+    navigation.add_theme_constant_override("h_separation", 16)
+    navigation.add_theme_constant_override("v_separation", 0)
+    prev_button = _button("Previous", _previous, KIND_QUIET)
+    next_button = _button("Next clearing", _next, KIND_QUIET)
+    daily_button = _button("Today's board", _toggle_daily, KIND_QUIET)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
+    for item in [prev_button, next_button, daily_button]:
+        item.size_flags_horizontal = Control.SIZE_FILL
+        navigation.add_child(item)
+    column.add_child(navigation)
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
+
+    daily_label = _text("", 16, MUTED)
+    column.add_child(daily_label)
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
     reduce_toggle.custom_minimum_size = Vector2(0, 54)
     reduce_toggle.add_theme_font_size_override("font_size", 16)
     reduce_toggle.add_theme_color_override("font_color", INK)
+    reduce_toggle.add_theme_color_override("font_focus_color", INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color", INK)
     reduce_toggle.add_theme_color_override("font_pressed_color", INK)
     reduce_toggle.add_theme_stylebox_override("focus", _focus_ring(12))
     reduce_toggle.button_pressed = motion.reduced_motion
     reduce_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduce_toggle)
-
-    var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next clearing", _next, true)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
-
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
-    daily_label = _text("", 16, MUTED)
-    column.add_child(daily_label)
-
-    column.add_child(_button("Copy this challenge", _share))
     column.add_child(_text("Top numbers count tents in each column; right numbers count tents in each row. A tree may be next to more than one tent, but every tree must be paired with its own distinct tent.", 16, MUTED))
 
 
@@ -268,6 +324,7 @@ func localization_exempt() -> Array:
 
 func _count_cell(value: String, side: int, narrow: bool = false) -> Label:
     var item := _text(value, 19, INK, true)
+    item.draw.connect(_draw_count_check.bind(item))
     # Count labels are not tap targets, so on 7×7 the right-hand column is
     # narrower and the squares keep the full 44 pt (QA U3).
     item.custom_minimum_size = Vector2(28 if narrow else side, side)
@@ -289,11 +346,14 @@ func _load_level() -> void:
     var n: int = int(level["size"])
     var side: int = 56 if n == 5 else (49 if n == 6 else 44)
     grid.columns = n + 1
-    grid.add_child(_count_cell("", side, n >= 7))
+    # Column counts first, then the empty corner: row counts sit at the right end of each
+    # row, so the corner belongs at the right end of the header row too.
     for c in range(n):
         var header: Label = _count_cell("", side)
+        header.set_meta("column", true)
         grid.add_child(header)
         top_counts.append(header)
+    grid.add_child(_count_cell("", side, n >= 7))
     for r in range(n):
         for c in range(n):
             var index: int = r * n + c
@@ -306,12 +366,58 @@ func _load_level() -> void:
         var count_label: Label = _count_cell("", side, n >= 7)
         grid.add_child(count_label)
         right_counts.append(count_label)
+    _fit_board()
     _refresh()
     # A journey board saved as solved (for example before badges existed) still counts once.
     if not in_daily and Rules.complete(level, state["marks"]):
         Milestones.record(str(int(state["level"])), Factory.COUNT)
-        _refresh_badges()
+        _refresh_meta()
     motion.stagger_in(cells)
+
+
+const BOARD_MIN_CELL := 44
+const BOARD_PAGE_MARGIN := 32.0  # 16 px each side, matching the page MarginContainer
+
+
+## Picks the square size and gutters for an n x n board. Squares keep the 44 px touch
+## floor; on 7 x 7 the count column and gutters tighten first so a 375 px phone fits.
+func _board_layout(n: int) -> Dictionary:
+    var preferred: int = 56 if n == 5 else (49 if n == 6 else 44)
+    var avail: float = get_viewport().get_visible_rect().size.x - BOARD_PAGE_MARGIN
+    var gap: int = 3
+    var count_w: int = 28
+    var side: int = 0
+    if n >= 7:
+        side = floori((avail - count_w - n * gap) / float(n))
+        if side < BOARD_MIN_CELL:
+            gap = 2
+            count_w = 20
+            side = floori((avail - count_w - n * gap) / float(n))
+    else:
+        # The count column is as wide as a square here, so n + 1 squares share the width.
+        side = floori((avail - n * gap) / float(n + 1))
+        count_w = side
+    side = clampi(side, BOARD_MIN_CELL, preferred)
+    if n < 7:
+        count_w = side
+    return {"side": side, "count_w": count_w, "gap": gap}
+
+
+## Re-applies board square and gutter sizes for the current viewport. Runs after a board
+## is built and whenever the viewport changes size (rotation, split view).
+func _fit_board() -> void:
+    if grid == null or level.is_empty():
+        return
+    var layout: Dictionary = _board_layout(int(level["size"]))
+    var side: int = layout["side"]
+    var count_w: int = layout["count_w"]
+    grid.add_theme_constant_override("h_separation", int(layout["gap"]))
+    for child in grid.get_children():
+        if child is CampCell:
+            child.custom_minimum_size = Vector2(side, side)
+        elif child is Label:
+            var is_column: bool = child.has_meta("column")
+            child.custom_minimum_size = Vector2(side if is_column else count_w, side)
 
 
 func _cell_box(bg: Color) -> StyleBoxFlat:
@@ -321,6 +427,22 @@ func _cell_box(bg: Color) -> StyleBoxFlat:
     style.set_border_width_all(1)
     style.set_corner_radius_all(10)
     return style
+
+
+## Draws a check for a met count, so met and unmet differ by shape in grayscale (QA A2).
+## A column clue gets its check centred above its own number; a row clue gets it in its
+## top-right corner. The number itself is the target and nothing else.
+func _draw_count_check(item: Label) -> void:
+    if not item.has_meta("met") or not bool(item.get_meta("met")):
+        return
+    var x: float = item.size.x - 5.0
+    var y: float = 8.0
+    if item.has_meta("column"):
+        x = item.size.x * 0.5 + 0.5
+        y = 9.0
+    var check: PackedVector2Array = PackedVector2Array([
+        Vector2(x - 5.0, y), Vector2(x - 1.5, y + 3.5), Vector2(x + 4.0, y - 4.0)])
+    item.draw_polyline(check, ACCENT, 2.2, true)
 
 
 ## Fixed trees keep one look in every state; tents and blanks get distinct hover and pressed tints.
@@ -383,10 +505,21 @@ func _advance_coach(prev_marks: Array) -> void:
 
 
 func _refresh_coach() -> void:
-    var shown: bool = coach_step < 3 and not in_daily
+    var shown: bool = _coach_shown()
     coach_label.visible = shown
     coach_skip.visible = shown
     coach_label.text = tr(Coach.text_for(coach_step))
+    _refresh_tap_help()
+
+
+func _coach_shown() -> bool:
+    return coach_step < 3 and not in_daily
+
+
+## The tap help is for the first journey board only, and it repeats the coach's first tip,
+## so it shows only once the coach is finished or skipped.
+func _refresh_tap_help() -> void:
+    tap_help.visible = not in_daily and int(state["level"]) == 0 and not _coach_shown()
 
 
 func _skip_coach() -> void:
@@ -403,7 +536,7 @@ func _on_solved() -> void:
         daily_label.text = Daily.status_text(daily_date)
         return
     var line: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
-    _refresh_badges()
+    _refresh_meta()
     if line != "":
         status_label.text += " " + line
     var board_number: int = int(state["level"]) + 1
@@ -411,13 +544,17 @@ func _on_solved() -> void:
         status_label.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(board_number)
 
 
-## Badges earned and the next goal, joined on one line under the level heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey only), then the badges
+## earned and the next goal.
+func _refresh_meta() -> void:
     var parts: Array[String] = []
+    if not in_daily:
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for part in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if part != "":
             parts.append(part)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
+    chapter_label.visible = chapter_label.text != ""
 
 
 ## Key for hint and reveal counts: today's board has its own key, each journey board its index.
@@ -476,10 +613,14 @@ func _hint() -> void:
         if not Rules.complete(level, state["marks"]):
             status_label.text = str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color", ACCENT)
+            status_label.add_theme_color_override("font_focus_color", ACCENT)
+            status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
         (cells[cell_index] as Button).grab_focus()
         return
     status_label.text = str(hint["text"])
     status_label.add_theme_color_override("font_color", ACCENT)
+    status_label.add_theme_color_override("font_focus_color", ACCENT)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap", self)
     for i in hint["area"]:
         motion.pulse(cells[int(i)], 0.08)
@@ -615,10 +756,10 @@ func _refresh() -> void:
     else:
         heading.text = tr("CLEARING %d OF %d  •  %s  •  %d × %d") % [
             int(state["level"]) + 1, Factory.COUNT, level["name"], n, n]
-    _refresh_badges()
+    _refresh_meta()
+    _refresh_tap_help()
     daily_button.text = "Back to my boards" if in_daily else "Today's board"
     daily_button.accessibility_name = tr(daily_button.text)
-    chapter_label.text = "" if in_daily else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     daily_label.text = Daily.status_text(Daily.today())
     var bad: Array = Rules.conflict_cells(level, state["marks"])
     var solved_now: bool = Rules.complete(level, state["marks"])
@@ -640,39 +781,40 @@ func _refresh() -> void:
 
     var tents: Array = Rules.tents_from_marks(state["marks"])
     var counts: Dictionary = Rules.line_counts(level, tents)
-    var matched_rows: int = 0
-    var matched_cols: int = 0
     for r in range(n):
         var right: Label = right_counts[r]
         var row_match: bool = counts["rows"][r] == level["rows"][r]
-        if row_match:
-            matched_rows += 1
-        right.text = _count_text(int(level["rows"][r]), row_match)
+        _set_count(right, int(level["rows"][r]), row_match)
         right.accessibility_name = tr("Row %d: %s, %s") % [
             r + 1, _tents(int(level["rows"][r])), tr("target met") if row_match else tr("not met yet")]
         right.add_theme_color_override("font_color", ACCENT if row_match else INK)
+        right.add_theme_color_override("font_focus_color", ACCENT if row_match else INK)
+        right.add_theme_color_override("font_hover_pressed_color", ACCENT if row_match else INK)
     for c in range(n):
         var top: Label = top_counts[c]
         var col_match: bool = counts["cols"][c] == level["cols"][c]
-        if col_match:
-            matched_cols += 1
-        top.text = _count_text(int(level["cols"][c]), col_match)
+        _set_count(top, int(level["cols"][c]), col_match)
         top.accessibility_name = tr("Column %d: %s, %s") % [
             c + 1, _tents(int(level["cols"][c])), tr("target met") if col_match else tr("not met yet")]
         top.add_theme_color_override("font_color", ACCENT if col_match else INK)
+        top.add_theme_color_override("font_focus_color", ACCENT if col_match else INK)
+        top.add_theme_color_override("font_hover_pressed_color", ACCENT if col_match else INK)
 
-    progress_label.text = tr("Tents %d / %d  •  rows %d/%d  •  columns %d/%d") % [
-        tents.size(), level["trees"].size(), matched_rows, n, matched_cols, n]
+    progress_label.text = tr("%s, %d needed") % [_tents(tents.size()), level["trees"].size()]
     var completed: bool = Rules.complete(level, state["marks"])
     status_label.text = Rules.status(level, state["marks"])
     if completed and HintLog.used(_level_key()) > 0:
         status_label.text += " " + HintLog.solved_note(_level_key())
     status_label.add_theme_color_override("font_color", ACCENT if completed else MUTED)
+    status_label.add_theme_color_override("font_focus_color", ACCENT if completed else MUTED)
+    status_label.add_theme_color_override("font_hover_pressed_color", ACCENT if completed else MUTED)
     undo_button.disabled = history.is_empty()
     hint_button.disabled = completed
     grass_button.disabled = completed or Rules.grass_for_met_lines(level, state["marks"]) == state["marks"]
     next_button.disabled = in_daily or not Progress.can_advance(state)
     prev_button.disabled = in_daily or int(state["level"]) == 0
+    # After a solve, Next is the one primary action; before it, the board is the action.
+    _restyle(next_button, KIND_PRIMARY if completed and not next_button.disabled else KIND_QUIET)
 
 
 ## "1 tent" or "N tents" for the count labels that screen readers announce.
@@ -680,9 +822,11 @@ func _tents(count: int) -> String:
     return tr("1 tent") if count == 1 else tr("%d tents") % count
 
 
-## A count shows "ok" once met, so the state is not carried by colour alone.
-func _count_text(value: int, met: bool) -> String:
-    return tr("%d ok") % value if met else "%d" % value
+## The count is the target alone; a met count gets a drawn check (see _draw_count_check).
+func _set_count(item: Label, value: int, met: bool) -> void:
+    item.text = str(value)
+    item.set_meta("met", met)
+    item.queue_redraw()
 
 
 ## Always the journey copy while today's board is open, so the journey is never overwritten.

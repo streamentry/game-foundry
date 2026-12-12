@@ -98,8 +98,8 @@ func _run() -> void:
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
     expect(int(Progress.load_saved()["unlocked"]) == unlocked_before, "the saved unlocked count is unchanged")
     expect(Milestones.solved_count() == 0, "a daily solve does not count toward badges")
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.",
-        "the badge line does not change on a daily solve (got \"%s\")" % scene.badge_label.text)
+    expect(scene.meta_label.text.contains("10 more boards to the First Ten badge."),
+        "the badge line does not change on a daily solve (got \"%s\")" % scene.meta_label.text)
 
     # Return to the journey.
     daily_button.pressed.emit()
@@ -116,8 +116,8 @@ func _run() -> void:
     scene._fire()
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.meta_label.text.contains("9 more boards to the First Ten badge."),
+        "the badge line shows the next goal (got \"%s\")" % scene.meta_label.text)
 
     scene.queue_free()
     await process_frame

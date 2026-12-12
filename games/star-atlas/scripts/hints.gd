@@ -4,6 +4,7 @@ extends RefCounted
 ## region with the fewest squares that can still hold its star, then its star.
 
 const Deduce = preload("res://scripts/deduce.gd")
+const Rules = preload("res://scripts/rules.gd")
 
 const STAR := 1
 const DOT := 2
@@ -54,7 +55,7 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
 			best_open = open
 			best_region = region
 			best_star = star
-	var letter := char(65 + best_region)
+	var letter := Rules.region_letter(level, best_region)
 	var area: Array = []
 	for i in range(regions.size()):
 		if int(regions[i]) == best_region:

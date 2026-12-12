@@ -23,6 +23,14 @@ const SURFACE = Color("#FFFDF7")
 const SURFACE_ALT = Color("#EFE5CF")
 const PEER = Color("#F5EDDB")
 const SELECTED = Color("#FBD6A0")
+## Height tints, light to dark: a height reads by fill as well as by its digit (grayscale too).
+const HEIGHT_1 = Color("#FFF6E2")
+const HEIGHT_2 = Color("#F6D9A8")
+const HEIGHT_3 = Color("#EE8E45")
+const HEIGHT_4 = Color("#1E2847")
+## The dusk frame around the board: clue numbers sit on it, and a skyline band tops it.
+const DUSK = Color("#2B3560")
+const DUSK_FAR = Color("#3A4670")
 const INK = Color("#1E2847")
 const INK_MUTED = Color("#555C73")
 const ACCENT = Color("#EE8E45")
@@ -39,10 +47,12 @@ var cells: Array = []
 ## Edge clue labels keyed "top0".."right3" (see ClueMarks).
 var clue_labels: Dictionary = {}
 var grid: GridContainer
+var frame: PanelContainer
+var skyline_band: Control
 var board_box: Control
 var heading: Label
 var chapter_label: Label
-var journey_label: Label
+var help_label: Label
 var daily_button: Button
 var daily_label: Label
 var city_button: Button
@@ -72,6 +82,7 @@ var reduced_motion_toggle: CheckButton
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     var link: int = _linked_level()
     if link >= 0:
@@ -134,6 +145,8 @@ func _label(value: String, size_px: int, color: Color = INK, centered: bool = fa
     item.text = value
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     item.add_theme_font_size_override("font_size", size_px)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -176,6 +189,52 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     button.pressed.connect(callback)
     return button
 
+## Secondary action: no fill at rest, a 2 px ink-muted outline, ink text, no shadow.
+func _outline_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_outline(button)
+    return button
+
+## Undo is the one tonal utility button: a soft surface_alt fill with a 1 px ink border.
+func _tonal_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_tonal(button)
+    return button
+
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(SURFACE_ALT, BORDER, 1, 0))
+    item.add_theme_stylebox_override("hover", _box(SURFACE_ALT.lightened(0.06), BORDER, 1, 0))
+    item.add_theme_stylebox_override("pressed", _box(SURFACE_ALT.darkened(0.08), BORDER, 2, 0))
+    item.add_theme_stylebox_override("disabled", _box(SURFACE_ALT.lerp(PAPER, 0.45), BORDER, 1, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK)
+
+func _style_outline(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(Color.TRANSPARENT, BORDER, 2, 0))
+    item.add_theme_stylebox_override("hover", _box(SURFACE, BORDER, 2, 0))
+    item.add_theme_stylebox_override("pressed", _box(SURFACE_ALT, BORDER, 2, 0))
+    item.add_theme_stylebox_override("disabled", _box(Color.TRANSPARENT, BORDER, 1, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK)
+
+## Navigation: text only, no fill or border, ink-muted text (the quiet row under the actions).
+func _nav_button(text_value: String, callback: Callable) -> Button:
+    var button := _button(text_value, callback)
+    _style_nav(button)
+    return button
+
+func _style_nav(item: Button) -> void:
+    var clear := Color.TRANSPARENT
+    item.add_theme_stylebox_override("normal", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("hover", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("pressed", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("disabled", _box(clear, clear, 0, 0))
+    item.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, FOCUS, 3, 0))
+    for mode in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        item.add_theme_color_override(mode, INK_MUTED)
+
 ## Buttons wrap onto a second line instead of overflowing when text grows (QA Z4).
 func _row() -> HFlowContainer:
     var row := HFlowContainer.new()
@@ -191,6 +250,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -212,8 +272,6 @@ func _build_ui() -> void:
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    journey_label = _label("", 16, INK_MUTED)
-    column.add_child(journey_label)
     board_box = CenterContainer.new()
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_box)
@@ -221,10 +279,30 @@ func _build_ui() -> void:
     grid.columns = 6
     grid.add_theme_constant_override("h_separation", 3)
     grid.add_theme_constant_override("v_separation", 3)
-    board_box.add_child(grid)
+    # The board sits in a dusk frame: a skyline band on top, the clue numbers around the grid.
+    frame = PanelContainer.new()
+    var frame_style := StyleBoxFlat.new()
+    frame_style.bg_color = DUSK
+    frame_style.set_corner_radius_all(12)
+    frame_style.content_margin_left = 8.0
+    frame_style.content_margin_right = 8.0
+    frame_style.content_margin_top = 8.0
+    frame_style.content_margin_bottom = 8.0
+    frame.add_theme_stylebox_override("panel", frame_style)
+    board_box.add_child(frame)
+    var frame_column := VBoxContainer.new()
+    frame_column.add_theme_constant_override("separation", 6)
+    frame.add_child(frame_column)
+    skyline_band = Control.new()
+    skyline_band.custom_minimum_size = Vector2(0, 28)
+    skyline_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    skyline_band.draw.connect(_draw_skyline)
+    frame_column.add_child(skyline_band)
+    frame_column.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
     feedback = _label("", 16)
+    feedback.custom_minimum_size = Vector2(0, 24)  # keeps the layout still when the line is empty
     column.add_child(feedback)
     var pad := GridContainer.new()
     pad.columns = 4
@@ -235,39 +313,42 @@ func _build_ui() -> void:
     for digit in range(1, 5):
         pad.add_child(_button(str(digit), _enter.bind(digit), true))
     var actions := _row()
-    undo_button = _button("Undo", _undo)
+    undo_button = _tonal_button("Undo", _undo)
     actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    hint_button = _button("Hint", _hint)
+    actions.add_child(_outline_button("Erase", _enter.bind(0)))
+    hint_button = _outline_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one height.")
     actions.add_child(hint_button)
+    actions.add_child(_outline_button("Restart", _restart))
     column.add_child(actions)
     var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
+    prev_button = _nav_button("Previous", _previous)
+    next_button = _nav_button("Next puzzle", _next)
+    daily_button = _nav_button("Today's board", _toggle_daily)
+    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    navigation.add_child(daily_button)
     column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
-    daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    city_button = _button("City map", _open_city_map)
+    city_button = _nav_button("City map", _open_city_map)
     city_button.accessibility_description = tr("Choose any unlocked board in this chapter.")
     column.add_child(city_button)
-    column.add_child(_button("Copy this challenge", _share))
+    column.add_child(_nav_button("Copy this challenge", _share))
     reduced_motion_toggle = CheckButton.new()
     reduced_motion_toggle.text = "Reduce motion"
     reduced_motion_toggle.accessibility_name = tr("Reduce motion")
     reduced_motion_toggle.custom_minimum_size = Vector2(0, 48)
     reduced_motion_toggle.add_theme_font_size_override("font_size", 16)
     reduced_motion_toggle.add_theme_color_override("font_color", INK)
+    reduced_motion_toggle.add_theme_color_override("font_focus_color", INK)
+    reduced_motion_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduced_motion_toggle.button_pressed = motion.reduced_motion
     reduced_motion_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduced_motion_toggle)
-    column.add_child(_label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED))
+    help_label = _label("Top/bottom and left/right numbers are visibility counts. A dash means the clue is omitted. No timer or forced assistance.", 16, INK_MUTED)
+    column.add_child(help_label)
     _build_city_map()
 
 ## The city map sits above the board, so its own controls get the taps while it is open.
@@ -409,8 +490,36 @@ func _choose_city_board(index: int) -> void:
         motion.slide_swap(board_box, 1 if index > old else -1)
     _close_city_map(cells[0])
 
+
+## The skyline band: dusk sky, a row of building silhouettes in ink, and lit windows in amber.
+## Drawn only (no text), so it adds no copy and no colour-only meaning.
+func _draw_skyline() -> void:
+    var band := skyline_band
+    var w: float = band.size.x
+    var h: float = band.size.y
+    band.draw_rect(Rect2(Vector2.ZERO, band.size), DUSK_FAR, true)
+    var towers: Array = [0.45, 0.80, 0.60, 1.00, 0.70, 0.90, 0.50, 0.75, 0.95, 0.65, 0.85, 0.55]
+    var slot: float = w / float(towers.size())
+    for i in range(towers.size()):
+        var top: float = h * (1.0 - float(towers[i]))
+        var x: float = i * slot
+        band.draw_rect(Rect2(x, top, slot - 2.0, h - top), INK, true)
+        if i % 2 == 0 and h - top > 10.0:
+            band.draw_rect(Rect2(x + slot * 0.3, top + 6.0, 4.0, 4.0), HEIGHT_2, true)
+
+func _height_tint(height: int) -> Color:
+    match height:
+        1:
+            return HEIGHT_1
+        2:
+            return HEIGHT_2
+        3:
+            return HEIGHT_3
+        _:
+            return HEIGHT_4
+
 func _clue(label: String) -> Label:
-    var item := _label(label, 18, INK, true)
+    var item := _label(label, 18, PAPER, true)
     item.custom_minimum_size = Vector2(50, 50)
     return item
 
@@ -433,7 +542,7 @@ func _refresh_clues(entries: Array) -> void:
             var is_matched: bool = bool(marks[key])
             item.text = ClueMarks.clue_text(clue, is_matched)
             item.accessibility_name = ClueMarks.clue_name(edge, index, clue, is_matched)
-            item.add_theme_color_override("font_color", SUCCESS if is_matched else INK)
+            item.add_theme_color_override("font_color", HEIGHT_2 if is_matched else PAPER)
 
 func _add_cell(index: int) -> void:
     var cell := Button.new()
@@ -441,6 +550,7 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 23)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -616,6 +726,8 @@ func _hint() -> void:
         if not Rules.complete(level, _entries()):
             feedback.text = str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -630,6 +742,8 @@ func _hint() -> void:
         Feedback.play("tap", self)
     feedback.text = str(hint["text"])
     feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _undo() -> void:
     if history.is_empty():
@@ -713,9 +827,17 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    journey_label.text = _journey_text()
-    chapter_label.visible = not daily_session
-    chapter_label.text = "" if daily_session else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
+    # One muted meta line: chapter (journey only) and the badge goal, joined by a bullet.
+    var meta: Array[String] = []
+    if not daily_session:
+        meta.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
+    var journey: String = _journey_text()
+    if journey != "":
+        meta.append(journey)
+    chapter_label.text = "  •  ".join(meta)
+    chapter_label.visible = not meta.is_empty()
+    # The "how to read the clues" footnote is for the first journey board only.
+    help_label.visible = not daily_session and int(state["level"]) == 0
     var entries: Array = _entries()
     var filled: int = 0
     var blanks: Array = Rules.blank(level)
@@ -726,15 +848,24 @@ func _refresh() -> void:
         if digit > 0:
             filled += 1
         var peer: bool = selected >= 0 and (int(id / 4) == int(selected / 4) or id % 4 == selected % 4)
+        # A filled cell takes its height's tint (light to dark, the digit's ink flips on the darkest).
         var background: Color = SURFACE
-        if fixed:
+        var digit_ink: Color = INK
+        if digit > 0:
+            background = _height_tint(digit)
+            digit_ink = PAPER if digit == 4 else INK
+        elif fixed:
             background = SURFACE_ALT
-        elif id == selected:
-            background = SELECTED
         elif peer:
             background = PEER
         cell.disabled = fixed
-        cell.text = str(digit) if digit > 0 else "·"
+        cell.add_theme_color_override("font_color", digit_ink)
+        cell.add_theme_color_override("font_focus_color", digit_ink)
+        cell.add_theme_color_override("font_hover_pressed_color", digit_ink)
+        cell.add_theme_color_override("font_disabled_color", digit_ink)
+        cell.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        cell.queue_redraw()
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
             str(digit) if digit > 0 else tr("empty"),
@@ -743,9 +874,10 @@ func _refresh() -> void:
             tr(", same row or column as selected") if peer and id != selected else ""]
         # Shape as well as colour: a given square has a heavier ink outline,
         # the selected square a thicker one, so no state rests on fill alone.
+        # The row and column of the selected square get a 2 px outline; the square itself 3 px.
         var outline: Color = INK if (id == selected or fixed) else BORDER
-        var outline_width: int = 3 if id == selected else (2 if fixed else 1)
-        _style_button(cell, background, INK, false, outline, outline_width)
+        var outline_width: int = 3 if id == selected else (2 if (fixed or peer) else 1)
+        _style_button(cell, background, digit_ink, false, outline, outline_width)
     _refresh_clues(entries)
     progress_label.text = tr("%d of 16 squares filled") % filled
     var message: String = Rules.status(level, entries)
@@ -763,6 +895,8 @@ func _refresh() -> void:
     elif _is_conflict():
         color = ERROR
     feedback.add_theme_color_override("font_color", color)
+    feedback.add_theme_color_override("font_focus_color", color)
+    feedback.add_theme_color_override("font_hover_pressed_color", color)
     hint_button.disabled = solved
     undo_button.disabled = history.is_empty()
     daily_button.text = "Back to my boards" if daily_session else "Today's board"
@@ -771,6 +905,11 @@ func _refresh() -> void:
     daily_label.text = Daily.status_text(Daily.today())
     prev_button.disabled = daily_session or int(state["level"]) == 0
     next_button.disabled = daily_session or not Progress.can_advance(state)
+    # Next stays quiet until the board is solved; then it is the one next action, so it takes the accent.
+    if solved and not next_button.disabled:
+        _style_button(next_button, ACCENT, INK)
+    else:
+        _style_nav(next_button)
 
 ## "Badges: ...  •  N more boards to the ... badge." for the level heading, or "".
 func _journey_text() -> String:
@@ -794,3 +933,17 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

@@ -108,13 +108,25 @@ static func complete(level: Dictionary, entries: Array) -> bool:
 
 static func status(level: Dictionary, entries: Array) -> String:
     if complete(level, entries):
-        return _t("Every height and visible skyline matches. Complete!")
+        return _t("Every height and visible skyline matches. Complete.")
     var detail: Dictionary = conflict_detail(level, entries)
     if detail.get("kind", "") == "duplicate":
         return _duplicate_sentence(entries, detail)
     if detail.get("kind", "") == "clue":
         return _clue_sentence(detail)
-    return _t("Taller towers hide shorter ones. Blank edge clues are unused.")
+    # Nothing to report: the rule is already on screen, so say only what is true of this board.
+    if has_blank_clue(level):
+        return _t("Blank edge clues are unused.")
+    return ""
+
+
+## True when at least one edge clue is blank (0), so it is not used by any rule.
+static func has_blank_clue(level: Dictionary) -> bool:
+    for side in level["side"]:
+        for clue in side:
+            if int(clue) == 0:
+                return true
+    return false
 
 
 static func _duplicate_sentence(entries: Array, detail: Dictionary) -> String:

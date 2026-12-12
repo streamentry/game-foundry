@@ -69,7 +69,7 @@ func _run() -> void:
     expect(daily_button.accessibility_description == "Plays the same board as everyone today. Does not change your progress.",
         "Today's board has its accessibility description")
     expect(scene.daily_label.get_theme_font_size("font_size") >= 16, "the daily status label is at least 16 px")
-    expect(scene.badge_label.get_theme_font_size("font_size") >= 16, "the badge label is at least 16 px")
+    expect(scene.chapter_label.get_theme_font_size("font_size") >= 16, "the badge label is at least 16 px")
 
     var journey_level: int = int(scene.state["level"])
     var unlocked_before: int = int(scene.state["unlocked"])
@@ -97,8 +97,8 @@ func _run() -> void:
     expect(int(Progress.load_saved()["level"]) == journey_level, "the saved file still points at the journey")
     expect(int(Progress.load_saved()["unlocked"]) == unlocked_before, "the saved unlocked count is unchanged")
     expect(Milestones.solved_count() == 0, "a daily solve does not count toward badges")
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.",
-        "a daily solve leaves the badge line on the journey goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.contains("10 more boards to the First Ten badge."),
+        "a daily solve leaves the badge line on the journey goal (got \"%s\")" % scene.chapter_label.text)
 
     # Return to the journey.
     daily_button.pressed.emit()
@@ -113,8 +113,8 @@ func _run() -> void:
     _solve_through_taps(scene, journey_level)
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.contains("9 more boards to the First Ten badge."),
+        "the badge line shows the next goal (got \"%s\")" % scene.chapter_label.text)
 
     scene.queue_free()
     await process_frame

@@ -8,7 +8,7 @@ extends RefCounted
 const Factory = preload("res://scripts/pattern_factory.gd")
 const FEATURE_WORDS := {
     "petals": "petal count",
-    "rings": "rings in the center",
+    "rings": "number of rings",
     "leaves": "number of leaves",
     "style": "petal shape",
     "mark": "center mark",

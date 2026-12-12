@@ -34,7 +34,7 @@ Chapter complete: %s.,Chapter complete: %s.
 Sliding Tiles,Sliding Tiles
 SLIDING TILES / A SIMPLE JOURNEY,SLIDING TILES / A SIMPLE JOURNEY
 Bring the numbers home.,Bring the numbers home.
-"Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed.","Slide a tile into the empty space until the board reads 1 through 8, with the empty space at bottom right. Only orthogonal moves are allowed."
+"Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner.","Slide a tile into the empty space until the board reads 1 to 8, with the empty space at bottom right. Tiles move up, down, left or right, never corner to corner."
 Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.,Tap only a numbered tile beside the blank. Every starting arrangement is reachable and has a verified shortest solution.
 Undo,Undo
 Hint,Hint
@@ -59,8 +59,7 @@ Every tile is already in order.,Every tile is already in order.
 This arrangement has no route home.,This arrangement has no route home.
 Slide the %d next. It is the first move on the shortest way home. Tap Hint again to see it.,Slide the %d next. It is the first move on the shortest way home. Tap Hint again to see it.
 The %d slid into the empty space. Undo takes it back.,The %d slid into the empty space. Undo takes it back.
-All eight tiles are back in order. Solved!,All eight tiles are back in order. Solved!
-Tap a numbered tile next to the empty space. No timer.,Tap a numbered tile next to the empty space. No timer.
+All eight tiles are back in order. The puzzle is complete.,All eight tiles are back in order. The puzzle is complete.
 Pine Shavings,Pine Shavings
 Oak Bench,Oak Bench
 Sanded Edges,Sanded Edges

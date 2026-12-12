@@ -65,6 +65,7 @@ var journey_state:Dictionary={}
 var solve_note:String=""
 
 func _ready()->void:
+    motion.watch_buttons(self)
     state=Progress.load_saved()
     _load_settings()
     # Players updating from a version without the coach already know the board.
@@ -112,6 +113,8 @@ func _label(value:String,px:int,color:Color=INK)->Label:
     item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_font_size_override("font_size",px)
     item.add_theme_color_override("font_color",color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     return item
 
 func _tint(background:Color,mode:String)->Color:
@@ -143,8 +146,44 @@ func _style(item:Button,background:Color,color:Color,focused:bool=false,outlined
             shape.shadow_offset=Vector2.ZERO
         item.add_theme_stylebox_override(mode,shape)
     item.add_theme_stylebox_override("focus",_focus_ring())
-    for mode in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+    for mode in ["font_color","font_hover_color","font_pressed_color", "font_focus_color", "font_hover_pressed_color","font_disabled_color"]:
         item.add_theme_color_override(mode,color)
+
+## Secondary actions: paper fill, 2 px ink outline, ink text.
+func _outline(item:Button)->void:
+    _style(item,SURFACE,INK,false,true)
+
+## Utility buttons share one width so the four read as one row (four fit a 343 px column at 78 px).
+func _utility(item:Button)->Button:
+    item.custom_minimum_size.x=78.0
+    return item
+
+## Undo only: the one tonal button. The outline weight (2 px ink edge) plus a soft surface fill,
+## so it reads heavier than the outlines beside it; ink text.
+func _tonal(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=StyleBoxFlat.new()
+        shape.bg_color=_tint(SURFACE_ALT,mode)
+        shape.border_color=INK
+        shape.set_border_width_all(2)
+        shape.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",_focus_ring())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+        item.add_theme_color_override(mode,INK)
+    item.add_theme_color_override("font_disabled_color",INK_MUTED)
+
+## Navigation and copy: no fill, no border, muted ink text (6.8:1 on the paper colour), 54 px tall.
+func _quiet(item:Button)->void:
+    for mode in ["normal","hover","pressed","disabled"]:
+        var shape:=StyleBoxFlat.new()
+        shape.bg_color=Color(0,0,0,0)
+        shape.set_border_width_all(0)
+        shape.set_corner_radius_all(12)
+        item.add_theme_stylebox_override(mode,shape)
+    item.add_theme_stylebox_override("focus",_focus_ring())
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+        item.add_theme_color_override(mode,INK_MUTED)
 
 func _focus_ring()->StyleBoxFlat:
     var ring:=StyleBoxFlat.new()
@@ -177,6 +216,7 @@ func _build_ui()->void:
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll:=ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -192,7 +232,7 @@ func _build_ui()->void:
     column.add_theme_constant_override("separation",12)
     column.add_child(_label("NUMBER PYRAMID / STONES OF SUM",16,INK_MUTED))
     column.add_child(_label("Build from the foundation.",27))
-    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers (1–9).",16))
+    column.add_child(_label("Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.",16))
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -261,39 +301,50 @@ func _build_ui()->void:
     reduce_toggle.custom_minimum_size=Vector2(0,48)
     reduce_toggle.add_theme_font_size_override("font_size",16)
     reduce_toggle.add_theme_color_override("font_color",INK)
+    reduce_toggle.add_theme_color_override("font_hover_pressed_color", INK)
     reduce_toggle.add_theme_color_override("font_hover_color",INK)
     reduce_toggle.add_theme_color_override("font_pressed_color",INK)
     reduce_toggle.add_theme_color_override("font_focus_color",INK)
     reduce_toggle.add_theme_stylebox_override("focus",_focus_ring())
     reduce_toggle.set_pressed_no_signal(motion.reduced_motion)
     reduce_toggle.toggled.connect(_on_reduce_toggled)
-    column.add_child(reduce_toggle)
-    var actions:=HFlowContainer.new()   # wraps onto a second line at Larger text (QA Z4)
+    # One utility row right under the keypad, above the fold: Undo (tonal), Erase, Hint, Restart last.
+    # It is always present; Undo and Hint disable when there is nothing to undo or hint.
+    var actions:=HFlowContainer.new()   # one row at normal text; wraps onto a second line at Larger text (QA Z4)
     actions.add_theme_constant_override("h_separation",8)
     actions.add_theme_constant_override("v_separation",8)
     undo_button=_button("Undo",_undo)
-    actions.add_child(undo_button)
+    actions.add_child(_utility(undo_button))
+    actions.add_child(_utility(_button("Erase",_enter.bind(0))))
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one bottom stone.")
-    actions.add_child(hint_button)
-    actions.add_child(_button("Erase",_enter.bind(0)))
-    actions.add_child(_button("Restart",_restart))
+    actions.add_child(_utility(hint_button))
+    actions.add_child(_utility(_button("Restart",_restart)))
+    for item in actions.get_children():
+        _outline(item)
+    _tonal(undo_button)
     column.add_child(actions)
+    column.add_child(reduce_toggle)
     var navigation:=_row()
     prev_button=_button("Previous",_previous)
-    next_button=_button("Next",_next,true)
+    next_button=_button("Next",_next)
     # A long board name is trimmed on screen; accessibility_name carries the full text.
     next_button.clip_text=true
     next_button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
     navigation.add_child(prev_button)
     navigation.add_child(next_button)
+    for item in navigation.get_children():
+        _quiet(item)
     column.add_child(navigation)
     daily_button=_button("Today's board",_toggle_daily)
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
+    _quiet(daily_button)
     column.add_child(daily_button)
     daily_label=_label("",16,INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button("Copy challenge",_share))
+    var share_button:=_button("Copy challenge",_share)
+    _quiet(share_button)
+    column.add_child(share_button)
 
 func _cell(label:String,size_px:int,action:Callable)->Button:
     var item:=Button.new()
@@ -389,10 +440,14 @@ func _hint()->void:
         if not Rules.complete(level,state["entries"]):
             feedback.text=str(hint["reveal_text"])
             feedback.add_theme_color_override("font_color",ACCENT)
+            feedback.add_theme_color_override("font_focus_color", ACCENT)
+            feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
         cells[stone].grab_focus()
         return
     feedback.text=str(hint["text"])
     feedback.add_theme_color_override("font_color",ACCENT)
+    feedback.add_theme_color_override("font_focus_color", ACCENT)
+    feedback.add_theme_color_override("font_hover_pressed_color", ACCENT)
     Feedback.play("tap",self)
     for i in hint["area"]:
         motion.pulse(upper_cells[int(i)],0.08)
@@ -445,8 +500,6 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    chapter_label.visible=not _in_daily()
-    chapter_label.text="" if _in_daily() else Chapters.line(int(state["level"]),Factory.COUNT)
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
@@ -491,12 +544,14 @@ func _refresh()->void:
         var fill:Color=SURFACE_ALT if kind=="clue" else (PAPER if kind=="sum" else SURFACE)
         var ink:Color=INK_MUTED if kind=="sum" else INK
         _style(item,fill,ink,i==selected,known.has(i),verdict=="mismatch",kind)
-    progress_label.text=tr("%d/4 bottom stones filled")%filled
+    progress_label.text=tr("%d of 4 bottom stones filled")%filled
     _refresh_coach()
     if selected>=0 and selected<4:
-        preview.text=tr("Selected: bottom stone %d. Tap a number to fill it in.")%(selected+1)
+        preview.text=tr("Tap a number to fill in the selected bottom stone.")
+    elif int(state["level"])==0 and not _in_daily():
+        preview.text=tr("Tap a bottom stone, then a number.")
     else:
-        preview.text=tr("The pyramid uses adjacent sums; numbers above update as you build.")
+        preview.text=""
     var solved:bool=Rules.complete(level,state["entries"])
     feedback.text=Rules.status(level,state["entries"])
     if not solved:
@@ -507,6 +562,8 @@ func _refresh()->void:
     if solved and solve_note!="":
         feedback.text+=" "+solve_note
     feedback.add_theme_color_override("font_color",SUCCESS if solved else INK)
+    feedback.add_theme_color_override("font_focus_color", SUCCESS if solved else INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS if solved else INK)
     hint_button.disabled=solved
     undo_button.disabled=history.is_empty()
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
@@ -613,12 +670,25 @@ func _refresh_coach()->void:
     coach_box.visible=not coach.done and not _in_daily()
     coach_label.text=coach.text()
 
-## Badges earned and the next goal, joined on one line under the heading.
+## Badges earned and the next goal. On a journey board they join the chapter line above the board;
+## on today's board the badge goal is the one meta line under the heading.
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
     for line in [Milestones.badges_text(Factory.COUNT),Milestones.next_text(Factory.COUNT)]:
         if line!="":parts.append(line)
-    badge_label.text="  •  ".join(parts)
+    var badges:String="  •  ".join(parts)
+    var journey:bool=not _in_daily()
+    chapter_label.visible=journey
+    chapter_label.text=_join_meta([Chapters.line(int(state["level"]),Factory.COUNT),badges]) if journey else ""
+    badge_label.visible=not journey
+    badge_label.text=badges
+
+## Joins the non-empty meta pieces (chapter, badges) with the header separator.
+func _join_meta(parts:Array)->String:
+    var kept:PackedStringArray=[]
+    for part in parts:
+        if str(part)!="":kept.append(str(part))
+    return "  •  ".join(kept)
 
 func _refresh_daily()->void:
     var caption:String="Back to my boards" if _in_daily() else "Today's board"

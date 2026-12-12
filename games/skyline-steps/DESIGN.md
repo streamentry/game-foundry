@@ -25,7 +25,13 @@ family and mood carry across icon, board and buttons.
 | `surface` | `#FFFDF7` | Editable squares, secondary buttons |
 | `surface_alt` | `#EFE5CF` | Given (fixed) squares |
 | `peer` | `#F5EDDB` | Row and column of the selected square |
-| `selected` | `#FBD6A0` | Selected square fill (plus 3 px ink border) |
+| `selected` | `#FBD6A0` | Open (next) board tile on the city map |
+| `height_1` | `#FFF6E2` | Filled square, height 1 (lightest tint) |
+| `height_2` | `#F6D9A8` | Filled square, height 2 (icon amber) |
+| `height_3` | `#EE8E45` | Filled square, height 3 (icon orange) |
+| `height_4` | `#1E2847` | Filled square, height 4 (night navy; digit in `bg`) |
+| `dusk` | `#2B3560` | Frame behind the board: clue numbers sit on it |
+| `dusk_far` | `#3A4670` | Sky of the skyline band above the board |
 | `ink` | `#1E2847` | Numbers, clues, headings (icon night navy) |
 | `ink_muted` | `#555C73` | Eyebrow, help text, control outlines |
 | `accent` | `#EE8E45` | Primary buttons (icon tower orange) |
@@ -36,8 +42,10 @@ family and mood carry across icon, board and buttons.
 
 Contrast (WCAG 2.2, computed):
 
-- `ink` on `bg` 13.22:1; `ink` on `surface` 14.24:1; `ink` on `surface_alt` 11.57:1;
-  `ink` on `peer` 12.43:1; `ink` on `selected` 10.50:1
+- `height_2` on `dusk` 8.65:1; `ink` on `selected` 10.50:1; `ink` on `bg` 13.22:1; `ink` on `surface` 14.24:1; `ink` on `surface_alt` 11.57:1;
+  `ink` on `peer` 12.43:1; `ink` on `height_1` 13.47:1; `ink` on `height_2` 10.63:1; `ink` on `height_3` 5.93:1;
+  `bg` on `height_4` 13.22:1; `bg` (clue numbers) on `dusk` 10.76:1; `bg` on `dusk_far` 8.37:1.
+- Height is also a shape cue by lightness: the four tints run light to dark, so grayscale keeps the order.
 - `accent_ink` on `accent` 5.93:1
 - `error` on `surface` 6.54:1; `success` on `surface` 5.90:1
 - `ink_muted` on `bg` 6.06:1
@@ -46,7 +54,7 @@ Contrast (WCAG 2.2, computed):
 
 **State is never colour-only.** Selected = fill + thick border + accessibility label
 "selected"; given = fill + "given" label + disabled; conflict = red text that begins with the
-rule sentence; solved = green text with the word "Complete!".
+rule sentence; solved = green text with the word "Complete.".
 
 ## 3. Typography (px, system font)
 
@@ -58,7 +66,7 @@ rule sentence; solved = green text with the word "Complete!".
 | Body / status | 15 | regular | rules text, feedback, progress |
 | Button | 17 | regular | digits and actions |
 | Clue | 18 | regular | edge counts |
-| Cell digit | 23 | regular | entries; "·" for empty |
+| Cell digit | 23 | regular | entries; empty cells have no glyph |
 | Help | 13 | regular | footnote, `ink_muted` |
 | Reduce-motion toggle | 16 | regular | |
 
@@ -74,30 +82,40 @@ Text grows with the layout (autowrap); the screen scrolls vertically rather than
 
 ## 5. Components
 
-- **Board cell (editable):** `surface` fill, 1 px `ink_muted` border, no shadow, 0-radius
-  12 px radius, no shadow, so the board reads as one flat sheet. States below.
+- **Board cell (editable):** `surface` fill when empty, with a faint drawn dot grid (`ink` at 30 %), 1 px `ink_muted` border, 12 px radius, no shadow. A filled cell takes its height tint (`height_1` to `height_4`). States below.
 - **Given cell:** `surface_alt`, disabled (cannot be tapped), ink digit.
-- **Clue cell:** no fill, `ink` 18 px number or dash.
+- **Clue cell:** no fill of its own; it sits on the `dusk` frame with a `bg` 18 px number or dash.
+- **Skyline band:** a 28 px strip above the grid, `dusk_far` sky with ink building silhouettes and a few `height_2` lit windows. It is drawn only and carries no text.
 - **Digit pad / primary button:** `accent` fill, `accent_ink` text, 12 px radius, 3 px shadow
   at 18% ink. Hover +5% lightness; pressed −8% lightness, no shadow, 2 px border; focus 3 px
   `ink` ring; disabled = flat fill, no shadow.
-- **Secondary button (Undo, Erase, Restart, Previous, Copy):** `surface` fill, `ink` text,
-  same radii and shadow rules as primary.
+- **Undo (tonal):** the one tonal utility button: `surface_alt` fill, 1 px `ink_muted` border, `ink` text, no shadow; hover lightens the fill, pressed darkens it.
+- **Secondary button (Erase, Hint, Restart):** no fill at rest, a 2 px
+  `ink_muted` outline, `ink` text, no shadow; hover `surface`, pressed `surface_alt`. The utility row reads Undo, Erase, Hint, Restart (Restart last).
+- **Navigation (Previous, Next puzzle, Today's board) and Copy this challenge:** a quiet text row, no fill or border,
+  `ink_muted` text, 54 px tall. Next takes the primary style only once the board is solved.
+- **Layout order (one screen, one primary group):** headline and rules once; a meta line
+  ("Chapter 1 of 10 · First Light  •  9 more boards to the First Ten badge.", muted); the board;
+  progress count and one status line; the digit pad (the only filled group before a solve);
+  the outline action row; the quiet navigation row; today's status; the City map button (journey only)
+  and Copy, both in the same quiet style; Reduce motion, Sound, Vibration. The footnote on how to read clues shows on the first journey board only.
 - **Panel:** the screen itself is the only panel; no nested cards.
 - **Status banner:** the feedback line under the board, 16 px; colour changes with the message
-  (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning.
+  (`ink` idle, `error` for a conflict, `success` for solved), text always carries the meaning. Idle
+  shows nothing, or "Blank edge clues are unused." only when a blank clue exists (the rule is
+  already on screen, so it is not repeated).
 
 ## 6. States
 
 | State | Visual | Text / label |
 | --- | --- | --- |
-| Idle | `surface` | "·" |
-| Selected | `selected` fill, 3 px `ink` border | label ends ", selected" |
-| Peer | `peer` fill (same row or column as selected) | label ends ", same row or column as selected" |
+| Idle | `surface` | faint drawn dot grid, no text |
+| Selected | the height tint (or `peer` if empty), 3 px `ink` border | label ends ", selected" |
+| Peer | empty cells use `peer`; filled cells keep their height tint; 2 px `ink_muted` outline on the row and column | label ends ", same row or column as selected" |
 | Given | `surface_alt`, disabled, 2 px ink outline | label ends ", given" |
 | Conflict | error text; selected square shakes once when a conflict first appears | rule sentence |
 | Completed line | transient glow wave on that line only (no persistent mark) | none |
-| Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete!" |
+| Solved | green text, celebration burst (≤ 22 pieces, ≤ 1.1 s) | "Complete." |
 
 ## 7. Motion system
 
@@ -138,7 +156,7 @@ Game state never waits on motion: the entry is applied before any tween starts.
 - **Icon:** keep the existing icon (navy night, four amber and orange towers, cream sign with
   the number 4). Do not change it; the palette above is drawn from it.
 - **Screenshot brief:** top/side clues with three squares entered; a conflict explained in
-  red text; a completed row glowing; the solved state with "Complete!". Capture at 414 × 896.
+  red text; a completed row glowing; the solved state with "Complete.". Capture at 414 × 896.
 
 ## 10. QA checklist
 
@@ -157,7 +175,7 @@ Game state never waits on motion: the entry is applied before any tween starts.
 
 - **City map.** The "City map" button (journey only; disabled in today's board) opens a full-screen overlay with one chapter of ten boards (5 columns, tiles 64 x 96 px, text 16 px). Each tile says its state in words: "Solved", "Open" or "Locked". Locked tiles are disabled. Tapping an unlocked tile jumps the journey to that board; Close and browsing chapters never change the saved place. State comes from the save's `unlocked` count plus the milestones solved set (`scripts/city_map.gd`).
 - **Skyline thumbnails.** A solved tile shows a 4 x 4 bar picture of its finished board (`scripts/skyline_thumb.gd`; bars `ink`, height-4 towers `accent`, on `surface_alt`). Open and locked tiles show none, so nothing is spoiled. No motion.
-- **Matched clue marks.** When a full, repeat-free row or column satisfies a clue, the clue number is wrapped in brackets, for example `[3]`, and tinted `success`. The bracket is the cue, colour is secondary. A full line that is wrong gets no mark. Every clue has a spoken name ("Clue: 3 buildings visible from the top of column 2, matched").
+- **Matched clue marks.** When a full, repeat-free row or column satisfies a clue, the clue number is wrapped in brackets, for example `[3]`, and tinted `height_2` amber (8.65:1 on `dusk`; `success` would be 1.97:1 there). The bracket is the cue, colour is secondary. A full line that is wrong gets no mark. Every clue has a spoken name ("Clue: 3 buildings visible from the top of column 2, matched").
 - **Specific messages.** The conflict text names the line and the reason: "Row 2 has two 3s. Each height appears once in a row." or "Row 2 shows 2 buildings from the left, but its clue says 3." (`Rules.conflict_detail`).
 - **Evidence.** `tests/test_hint_trace.gd` replays hints over all 100 boards and prints the forced/narrowed trace; `tests/test_design_tokens.gd` keeps the colour table in this file equal to the code and checks the contrast pairs.
 - **Unverified:** the map and marks have not been seen on a device or at Larger text; tile text may be tight below 375 px wide.
@@ -201,7 +219,7 @@ feedback: status line, pop/shake on a conflict,       |
      sweep when a row or column settles               |
         |                                             |
         v                                             |
-solve: every height and clue matches -> "Complete!"   |
+solve: every height and clue matches -> "Complete."   |
         |                                             |
         v                                             |
 next: Next puzzle (_next), or Today's board  <--------+

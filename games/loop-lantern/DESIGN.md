@@ -1,4 +1,4 @@
-# Loop Lantern — visual and motion system (v0.2)
+# Loop Lantern — visual and motion system (v0.3)
 
 ## 1. Positioning, promise, signature
 
@@ -8,7 +8,7 @@
 
 **Three adjectives:** lantern-lit · geometric · gentle.
 
-**Signature interaction:** tap a square, and the square lights up gold and gives a small press; tap a side and the edge draws in gold with a squash-and-settle, like a wick catching. When the loop closes, gold, mint and cream sparks rise once from the board centre and fade.
+**Signature interaction:** tap a square, and the square lights up gold and gives a small press; tap a side and the edge draws in lantern orange with a squash-and-settle, like a wick catching. When the loop closes, gold, mint and cream sparks rise once from the board centre and fade.
 
 ## 2. Color tokens
 
@@ -18,17 +18,20 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | --- | --- | --- |
 | `bg` | `#2A0039` | Screen ground (matches icon background) |
 | `surface` | `#3B1450` | Board fill, toggle row, pressed secondary |
-| `surface_alt` | `#4D2366` | Secondary buttons (Undo, Restart, Previous, Copy) |
+| `surface_alt` | `#4D2366` | Undo's tonal fill (the one tonal button, 1 px ink edge); pressed secondary fills |
+| `tonal_hover` | `#5C2F7A` | Undo hover (ink text 8.3 : 1) |
 | `ink` | `#F7EFDC` | Headline, body, clue digits, labels |
-| `ink_muted` | `#C9B3DE` | Helper text, disabled labels, board dots |
-| `accent` | `#FDD241` | Primary buttons (Top/Right/Bottom/Left, Next), drawn loop, selection edge, focus ring |
-| `accent_hover` | `#FFE68A` | Primary hover |
-| `accent_pressed` | `#E0B530` | Primary pressed |
-| `accent_ink` | `#2A0039` | Text on gold |
+| `ink_muted` | `#C9B3DE` | Helper text, quiet navigation text, board dots |
+| `ink_disabled` | `#9A84B0` | Disabled quiet navigation text (5.44 : 1 on bg, dimmer than the enabled link, still legible) |
+| `accent` | `#FDD241` | Selection edge (the gold ring), focus ring (no button is filled with it) |
+| `loop` | `#FF8F3F` | Drawn loop only: a 6 px lantern-flame bar with round caps. Its own token and weight, so it never reads as the gold selection |
+| `accent_hover` | `#FFE68A` | Reduce-motion toggle text on hover (no control is filled with gold any more) |
+| `accent_pressed` | `#E0B530` | Reserved; no control on the current screen uses it |
+| `accent_ink` | `#2A0039` | Reserved; text on gold, no gold-filled control on the current screen |
 | `success` | `#9BE7B5` | Solved celebration accent (never the only cue; the status text says "One closed loop") |
 | `error` | `#FF9A8A` | Rule-conflict cue colour (always with the text message) |
 | `focus` | `#FDD241` | 3 px focus ring on every control |
-| `guide` | `#8A6FA3` | Unused edges on the board (non-text, shown with thin weight) |
+| `guide` | `#8A6FA3` | Unused sides on the board: a faint dotted wick (non-text) |
 
 **WCAG contrast (computed):**
 
@@ -38,11 +41,16 @@ Icon-harmonised: the icon is a gold line with lavender dots on a deep plum groun
 | ink on surface | 13.08 : 1 | ≥ 4.5 pass |
 | ink on surface_alt | 10.49 : 1 | ≥ 4.5 pass |
 | ink_muted on surface | 7.84 : 1 | ≥ 4.5 pass |
+| ink_disabled on bg | 5.44 : 1 | ≥ 3 : 1 pass (disabled navigation) |
 | accent_ink on accent | 12.50 : 1 | ≥ 4.5 pass |
 | error on surface | 7.31 : 1 | ≥ 4.5 pass |
 | success on surface | 10.34 : 1 | ≥ 4.5 pass |
 | focus (accent) on bg | 12.50 : 1 | ≥ 3 : 1 non-text pass |
 | guide on surface | 3.48 : 1 | ≥ 3 : 1 non-text pass (decorative; the drawn loop is the state) |
+| ink_muted outline on bg (side buttons) | 9.49 : 1 | ≥ 3 : 1 non-text pass |
+| ink 3 px outline on bg (drawn side) | 15.84 : 1 | ≥ 3 : 1 non-text pass |
+| ink clue digit on the selected square `#62427A` | 7.11 : 1 | ≥ 4.5 pass |
+| loop on surface (drawn edge) | 6.60 : 1 | ≥ 3 : 1 non-text pass |
 
 **State is never colour-only.** A drawn edge is a thick gold line *and* counted in the status line; a conflict is a red-tinted message *and* a shake; a solve is a line of text *and* the sparks.
 
@@ -70,13 +78,17 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 ## 5. Components
 
-- **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 22 % gold fill and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
+- **Board cell (3 × 3):** no border on empty cells; the selected cell gets a 50 % `guide` lilac fill (`#62427A`) and a 3 px gold edge (cursor child). Clue cells show cream digits; blank cells show nothing.
+- **Selected square:** the `guide` token at 50 % alpha (`#62427A` over the surface), with the 3 px gold ring as its edge. The gold tint it replaces read as muddy brown on the plum board.
 - **Clue marks:** a clue with exactly its count of drawn sides drops to `ink_muted` and gets a 2 px `ink_muted` ring (radius 0.36 of the square); a clue with too many sides keeps `ink` and gets a 3 px `error` bar under the digit. Open, finished and over-full clues therefore differ by shape, not colour only (`scripts/clue_marks.gd`).
 - **Lantern glow:** when the loop is complete, the squares inside it (ray parity, `scripts/lantern_fill.gd`) get a `#FDD241` wash at 16 % alpha under the digits.
 - **First-loop coach:** on journey board 1 of a fresh install, a gold kicker ("FIRST LOOP · n OF 3") and a cream line sit above the board. Steps advance on real actions: select a square, draw a side, close the loop. Finishing saves `user://coach.json` and the coach never returns. Players who already unlocked board 2 never see it. It is hidden on today's board.
-- **Drawn edge:** unused = 2 px `guide`; used = 7 px `accent` with round caps. Vertices are 3.5 px `dots` (`#C9B3DE`).
-- **Primary buttons (Top, Right, Bottom, Left, Next loop):** normal = gold with plum text; hover = `#FFE68A`; pressed = `#E0B530`; focus = 3 px gold ring with 14 px corners; disabled = surface with muted text.
-- **Secondary buttons (Undo, Restart, Previous, Copy):** normal = `surface_alt`; hover = `#5C3078`; pressed = `surface`; focus and disabled as primary.
+- **Drawn edge:** used = 6 px `loop` (lantern flame) with round caps, heavier than the 3 px gold selection ring. Unused = a dotted wick: 1.6 px `guide` dots every 9 px along the side, so the board reads as a plain grid until a side is drawn. Vertices are 3.5 px `dots` (`#C9B3DE`).
+- **Tonal button (Undo, the one tonal control):** normal = `surface_alt` fill with a 1 px `ink` edge and ink text; hover = `tonal_hover`; pressed = `surface_alt`; focus = 3 px gold ring; disabled = the same tonal fill with a 1 px `ink_muted` edge and muted text (the tonal shape stays visible on first view). Nothing on the board screen is filled with gold.
+- **Side segments (Top, Right, Bottom, Left): one outline segmented control, not filled.** Each segment: transparent fill at rest, 1 px `ink_muted` edge; the four share one outline and only the outer corners round (14 px). The state is the side of the selected square: a side that is drawn shows a 3 px `ink` edge and bold text (weight and shape, so it reads in grayscale); an undrawn side keeps the thin edge. Hover = `surface`; pressed = `surface_alt`; focus = 3 px gold ring; text ink. Screen readers say "Drawn on this square" or "Not drawn on this square". The segments stay the quiet control, so Undo remains the only tonal fill.
+- **Button order:** Undo, Hint, Restart. Restart is always last.
+- **Secondary buttons (Hint, Restart):** outline; transparent fill, 2 px `ink` border, ink text, 14 px corners; hover = `surface` fill; pressed = `surface_alt`; disabled = 2 px `ink_muted` border with muted text. Hint is never filled: a help button must not look like the main action.
+- **Quiet navigation (Previous, Next loop, Today's board):** one centred text row, no fill, no border, `ink_muted` text (`ink` on hover, pressed and focus), 54 px tall. Disabled = `ink_disabled` text, so it looks unavailable without becoming unreadable. Copy this challenge stays a text-style line of its own.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px tall, cream text.
 - **Status banner:** the status line under the board. Neutral text by default; conflict text is `error` plus the sentence; solved text is the sentence "One closed loop, every visible clue satisfied."
 
@@ -84,12 +96,12 @@ System font (no bundled font). Sizes in px at the 414 × 896 base.
 
 | State | Board | Text cue |
 | --- | --- | --- |
-| Idle | Gold cursor on the last selected square | "Select a square, then tap a side…" |
-| Selected | Cursor on cell; press dip on tap | Heading shows `selected square r·c` |
+| Idle | Gold cursor on the last selected square | the progress count line ("N line segments"); no status sentence |
+| Selected | Cursor on cell; press dip on tap | Progress line gives the segment count only; the row and column are in the board's screen-reader description |
 | Related / peer | None (no peer highlighting in this game) | — |
 | Conflict | Board shakes once; edge stays as drawn | "A square has more sides than its clue allows." / "The line branches…" |
 | Completed group | Finished clue: muted digit with a ring; over-full clue: error bar under the digit | Status line names the conflict |
-| Solved | Sparks from centre, loop stays gold, squares inside the loop glow | "One closed loop, every visible clue satisfied." |
+| Solved | Sparks from centre, loop stays lit, squares inside the loop glow | "One closed loop, every visible clue satisfied." |
 
 ## 7. Motion system
 
@@ -117,7 +129,7 @@ Signature moment: the solve sparks, which are the only large motion in the game.
 ## 9. Haptics, accessibility, icon and screenshots
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
-- **Sound:** none shipped.
+- **Sound:** a CC0 glass set ships with the game; see § Sound and haptics.
 - **Accessibility checklist:** every button has an `accessibility_name`; the board has one; state is text plus colour; 48 px minimum targets; reduce-motion toggle; scroll on short screens. Not yet verified: VoiceOver/TalkBack, 200 % system text, device contrast under real displays.
 - **Icon:** the existing `icon.png` (gold line on plum with lavender dots) is the reference; do not reintroduce the terracotta palette from v0.1.
 - **Screenshots:** untouched clue board (launch), one edge drawn (after taps), the status message after a conflict, and the solved state with sparks settling. Capture only in-engine scenes.
@@ -170,7 +182,7 @@ feedback: the status line names a conflict (board shakes) or,
           when complete, "One closed loop" with the solve sparks
         |
         v
-solve: badge or streak line updates under the heading
+solve: the meta line under the heading updates with the next badge goal
         |
         v
 Next loop (journey)  or  Back to my boards (today's board)
@@ -180,7 +192,7 @@ Next loop (journey)  or  Back to my boards (today's board)
 
 ## Level plan
 
-Read from `scripts/level_factory.gd` (100 boards; square grids 3 × 3 to 7 × 7; clues 0 to 3; the `4` clue is never used). Generated and checked by `tools/levelgen/loop-lantern.py` (`--write` writes boards in planned order; there is no reorder step, because breathers are built in).
+Read from `scripts/level_factory.gd` (100 boards; square grids 3 × 3 to 7 × 7; clues 0 to 3; the `4` clue is never used). Generated and checked by `tools/levelgen/loop-lantern.py` (`--write` writes boards in planned order). After building, a seeded reorder step moves boards within their size band so no board is a ramp spike (more than 1.25 times the largest of the five boards after it, and more than that plus one); a board that cannot be placed is regenerated at its slot with the same size and ideas. Breathers stay where the window rule needs them.
 
 | Boards | Grid | Count | Notes |
 | --- | --- | --- | --- |
@@ -241,6 +253,8 @@ New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [-
 - **Undo and Restart (G4):** Restart puts the cleared drawing on the undo history, so Undo brings it back. Restart on a blank board adds no step. Undoing back to a solved drawing does not record a second solve.
 - **Hints (G8):** the Hint button works in two presses on the same board. The first press points at a drawn side the loop does not use, or at the clue with the fewest open sides left to decide, and changes nothing on the board. The second press, on an unchanged board, draws one side through the normal move path, so Undo reverses it. Hints are free and unlimited. `HintLog` counts reveals per key and the solve line says "Solved with N hints." Journey key: the board number. Daily key: `Daily.level_key(Daily.today())`.
 - **Today's board (P3):** the "Today's board" button loads `Daily.index_for(Daily.today(), 100)` in a copy of the state. The journey is saved in `journey_state` and is not written while the daily board is open, so the daily board cannot unlock or move journey boards. Previous and Next are disabled there. The same button reads "Back to my boards" and returns to the journey board. A daily solve calls `Daily.record_solve`, and the line under the button shows `Daily.status_text`, for example "Today's board is solved." The streak forgives one missed day.
+- **Meta line:** one muted line under the heading: the chapter (journey boards only), then the badges and next goal.
+- **Help line:** "A 0 means no sides..." shows on the first journey board only.
 - **Badges (P2, P4):** a journey solve calls `Milestones.record(str(level), 100)`; a new badge adds one line to the solve message. A daily solve does not count toward badges. The line under the heading joins `Milestones.badges_text(100)` and `Milestones.next_text(100)` with "  •  ".
 
 ## Events

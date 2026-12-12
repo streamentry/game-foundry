@@ -57,16 +57,16 @@ func _run() -> void:
 
     var today: String = Daily.today()
     var daily_button: Button = scene.daily_button
-    expect(daily_button != null, "the Daily 4×4 button exists")
+    expect(daily_button != null, "the Today button exists")
     expect(daily_button.custom_minimum_size.y >= 44.0, "the daily button is at least 44 pt tall")
-    expect(daily_button.accessibility_name == "Daily 4×4", "the daily button has a screen-reader name")
+    expect(daily_button.accessibility_name == "Today", "the daily button has a screen-reader name")
 
     # First launch opens today's shared board, with the status line before any solve.
     expect(scene.mode == "daily" and scene.day == today, "first launch opens today's daily board")
     expect(int(scene.puzzle["seed"]) == int(Factory.for_day(today, 4)["seed"]), "the daily board is Factory.for_day(today, 4)")
     expect(scene.daily_label.text == Daily.status_text(today), "the daily label shows Daily.status_text")
     expect(scene.daily_label.text == "A new board is ready today.", "status before the daily solve (got \"%s\")" % scene.daily_label.text)
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.", "badge line shows the first goal before any solve (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text == "10 more boards to the First Ten badge.", "badge line shows the first goal before any solve (got \"%s\")" % scene.chapter_label.text)
 
     # Solve today's board through the game's move function.
     _solve_board(scene)
@@ -76,18 +76,18 @@ func _run() -> void:
     expect(scene.daily_label.text == "Today's board is solved.", "the label says Today's board is solved. (got \"%s\")" % scene.daily_label.text)
     expect(scene.status_label.text.begins_with("Complete."), "the normal solve message plays")
     expect(Milestones.solved_count() == 0, "a daily solve does not count toward badges")
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.", "a daily solve leaves the badge line unchanged")
+    expect(scene.chapter_label.text == "10 more boards to the First Ten badge.", "a daily solve leaves the badge line unchanged")
 
     # Journey level 1: the badge and next-goal line update on the solve.
     scene._open_level(1)
     await process_frame
     expect(scene.mode == "level" and int(scene.puzzle["level"]) == 1, "journey level 1 opens")
-    expect(scene.badge_label.text == "10 more boards to the First Ten badge.", "journey level 1 starts with the first goal")
+    expect(scene.chapter_label.text.contains("10 more boards to the First Ten badge."), "journey level 1 starts with the first goal")
     _solve_board(scene)
     expect(Rules.is_solved(scene.board), "journey level 1 is solved")
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
-        "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
+    expect(scene.chapter_label.text.contains("9 more boards to the First Ten badge."),
+        "the badge line shows the next goal (got \"%s\")" % scene.chapter_label.text)
     expect(scene.daily_label.text == "Today's board is solved.", "the daily label keeps today's solve")
 
     # Undo and re-solve the same journey board: it must not count twice.
@@ -103,7 +103,7 @@ func _run() -> void:
     scene._apply_move(row, column, int(scene.puzzle["solution"][row][column]))
     expect(Rules.is_solved(scene.board), "re-solving restores the solved board")
     expect(Milestones.solved_count() == 1, "re-solving a journey board does not count again")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.", "badge line still shows the next goal after a re-solve")
+    expect(scene.chapter_label.text.contains("9 more boards to the First Ten badge."), "badge line still shows the next goal after a re-solve")
 
     scene.queue_free()
     await process_frame

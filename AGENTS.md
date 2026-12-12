@@ -70,6 +70,24 @@ The founder asked to turn the ten playtests (Daily Fill-In, Farkle Table, Daily 
 - Skills supply craft; each game's `DESIGN.md` supplies identity. Third-party skills listed as references are read and adapted, not installed or executed without audit. Never use a skill to copy an existing game.
 - Quality polish is not demand evidence. Every audience, discovery, store, rights, privacy and authorization gate still applies.
 
+## Play-first screens: icons, little text, help behind "?" (founder, 2026-12-13)
+
+**Required for every new game and every game upgrade.** The player should be able to play without reading. The goal is a play screen and game feel that are best in the world for adults 40+: clearer, calmer and more satisfying than the best competitor in the category. Prove it with the evidence below; never claim it.
+
+- **Show, don't tell.** Communicate rules, state and progress with drawn, original icons, shapes and motion (a lit lamp, a check on a finished row, a filled pip strip), not sentences. Every icon carries an accessibility name, and no state is shown by color alone: pair color with a shape, mark or icon.
+- **Text budget on the play screen.** Visible text is the game's name or a short title, one board label (for example "Puzzle 12 · Lamp Lane"), one progress or status line that changes with play, and button labels. Rule paragraphs, symbol legends, ramp notes and "tap X then Y" instructions do not sit on the play screen. Explain a move only in the moment it happens: one short status line, cleared when it no longer applies. Count words before and after an upgrade and report the counts.
+- **A "?" button on every play screen.** It is a round icon button at least 44 px, in the same place in the header of every game, with the accessibility name "Help". It opens a calm sheet with:
+  1. the rules in two or three short, illustrated steps;
+  2. a key that explains every icon and mark on the board;
+  3. "Why?" for the last hint: the deduction in one plain sentence, pointing at the squares it uses.
+
+  The sheet closes with one tap and puts focus back where it was. The first-board coach still teaches by doing; "?" is the way back to the rules at any time, never a wall of text before play.
+- **Hints teach.** A hint shows the next move on the board first; its explanation is one tap away (the "?" sheet's "Why?"), never forced as text.
+- **Gameplay comes first.** Each game must have a satisfying core action (crisp touch response under 100 ms, a sound and haptic you can switch off, a clear finished state), a fair difficulty ramp checked by its level tests, undo everywhere, and no dead ends. Remove anything that slows the first move.
+- **Fit every screen.** Boards and rows size to the screen. No visible control may pass the screen edge on the first or the last (largest) journey board at 375×667 and 414×896, with touch targets of at least 44 px. Measure it in code (a headless check of each visible Control's rect against the viewport) and look at captures of both boards.
+- **Benchmark against the best.** For each upgrade, compare the first 30 seconds with the strongest competitor in the category (taps to the first real move, words on screen, readability at arm's length, how a mistake is shown), record it in the run log, and match or beat it on each point. If we lose on a point, fix it or say so.
+- **Gates.** Add a `test_help_sheet` (the "?" button exists, opens, explains every board icon, and closes back to play) and a text-budget check (the play screen's visible instruction text stays within budget with the help sheet closed) to each game you upgrade. Do not weaken them to pass.
+
 ## AI-agent era strategic thesis
 
 See [Game Foundry in the AI-agent era](docs/decisions/2026-11-29-ai-agent-era-game-foundry-thesis.md). Prefer experiences that people still want to perform themselves even if an AI agent could complete the task. Treat this as a hypothesis, not proof of demand: AI also makes competing games cheaper to produce. Before scaling, validate the distinctive feeling, audience fit, discoverability, voluntary return and sustainable economics. Preserve the existing audience, search-led selection, platform-policy and release gates; do not use this thesis to justify more interchangeable prototypes.

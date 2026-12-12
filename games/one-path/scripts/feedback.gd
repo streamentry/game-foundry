@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Sound and haptic feedback for Control-based puzzle boards (Godot 4.7).
 ##
 ## One call per game event, made from motion.gd so every game is wired the same
@@ -52,11 +53,8 @@ static func load_settings() -> void:
 
 
 static func save_settings() -> void:
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Feedback settings could not be saved: %s" % FileAccess.get_open_error())
-		return
-	file.store_string(JSON.stringify({"sound": sound_on, "haptics": haptics_on}))
+	if not SafeFile.write_text(SETTINGS_PATH, JSON.stringify({"sound": sound_on, "haptics": haptics_on})):
+		push_warning("Feedback settings could not be saved.")
 
 
 static func set_sound(on: bool) -> void:

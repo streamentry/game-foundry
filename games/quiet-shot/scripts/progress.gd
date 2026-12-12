@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Minimal persisted progression; unlike source playtest data this contains no PII.
 
 const VERSION: int = 1
@@ -62,6 +63,8 @@ static func save(state: Dictionary) -> bool:
     file.store_string(JSON.stringify(state))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary, JSON.stringify(state)):
+        return false
     return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
         ProjectSettings.globalize_path(FILE_PATH)) == OK
 

@@ -26,9 +26,9 @@ Board tokens live in `scripts/harbor_board.gd`, screen tokens in `scripts/main.g
 | --- | --- | --- |
 | `bg` | `#F3EFE2` | Screen background (warm paper with a 4 % ink grain) |
 | `surface` | `#FFFCF3` | Raised panels |
-| `surface_alt` | `#DCEBE8` | Secondary button fill, progress chip |
+| `surface_alt` | `#DCEBE8` | Undo (tonal) fill, progress chip |
 | `ink` | `#173B42` | All text, title, hairline-adjacent heading |
-| `ink_muted` | `#4D6A6E` | Matched count, chapter and badge lines, helper text |
+| `ink_muted` | `#4D6A6E` | Matched count, the one meta line (chapter and badge goals), quiet links, helper text |
 | `accent` | `#1E6E76` | Primary button (Next harbor), masthead hairline |
 | `accent_hover` / `accent_pressed` | `#17606A` / `#114B53` | Primary hover / pressed |
 | `pale_hover` / `pale_pressed` | `#CFE4E0` / `#C5DFDD` | Secondary hover / pressed |
@@ -82,7 +82,7 @@ renders below 16 px (`test_text_size`). Larger text scales every size by 1.25.
 ## 4. Spacing and layout
 
 - **Base unit:** 4 px. Side margin **17 px**, top 14, bottom 24; 10 px between column items.
-- **Order (top to bottom):** masthead (title + chip) · accent hairline · harbor heading · board (min 352 px) · **Undo · Restart · Hint** · **Previous · Next harbor** · caption (matched count + status sentence, 2 px apart) · Island A–E letter buttons · chapter line · badge line · How to play (rules, plus the letter-button explanation) · Today's board · settings · Copy this challenge · footer note.
+- **Order (top to bottom):** masthead (title + chip) · accent hairline · harbor heading · board (min 352 px) · **Undo · Hint · Restart** · **Previous · Next harbor** · caption (matched count + status sentence, 2 px apart) · island letter chips (one row) · one meta line (chapter, then badges and next goal) · How to play (rules, plus the letter-chip explanation) · Today's board · settings · Copy this challenge · footer note.
 - The board and every play control fit above the fold at 414×896 and at 375×667.
 - **Touch target:** minimum **48 px** (buttons and island letter buttons 54 px; board hit radius 33 px).
 - **Safe areas:** content is inset by `SafeArea`; the paper background stays full-bleed.
@@ -90,10 +90,12 @@ renders below 16 px (`test_text_size`). Larger text scales every size by 1.25.
 ## 5. Components
 
 - **Board island:** drop shadow, `sand_rim` disc (r 23) with a `sand` fill and highlight, 2.5 px `ink_edge` outline, Literata numeral. Finished: `done_rim` disc, `done_fill` centre, white numeral, cream check badge at the upper right. Selected: `ink_edge` 6 px ring with a `brass_light` 3 px ring at r 29 and an outer `brass_light` ring at r 35; the accessibility description ends ", selected".
-- **Bridge:** a 3 px `guide` line marks each legal pair. One bridge = one wooden plank (10 px core, 2 px dark edge, light grain line, 3 px drop shadow); two bridges = two 6 px planks offset 8 px.
-- **Island letter buttons (nonprecision alternative):** 54 px tall, `surface_alt`, ink text, after the caption.
+- **Bridge:** a dashed 3 px `guide` line (8 px dashes) marks each legal pair that has no bridge yet, so a possible bridge never reads as built; built planks cover the guide. One bridge = one wooden plank (10 px core, 2 px dark edge, light grain line, 3 px drop shadow); two bridges = two 6 px planks offset 8 px.
+- **Island letter chips (nonprecision alternative):** the letter only, in a 54 px circle-pill outline (1 px `ink` border, ink text, pale hover and pressed fills), accessible name "Choose island A", one row after the caption, shown for the board's islands only.
 - **Primary button (Next harbor):** `accent` with hover/pressed tokens, 3 px `focus` border, radius 12, subtle shadow.
-- **Secondary buttons (Undo, Restart, Hint, Previous, How to play, Today's board, Copy):** `surface_alt` with pale hover/pressed, 3 px `focus` border.
+- **Tonal button (Undo):** `surface_alt` fill with a 1 px `ink` border, the one tonal control.
+- **Outline buttons (Hint, Restart, Previous):** transparent fill, 2 px `ink` border, pale hover and pressed fills, 3 px `focus` border. Hint is never filled: a help button must not look like the main action.
+- **Quiet links (How to play, Today's board, Copy this challenge):** no fill or border; `ink_muted` text that turns full `ink` on hover, pressed and focus.
 - **Caption:** matched count in `ink_muted`, then the status sentence in `ink` (`success` when solved, `error` for an invalid move), set 2 px apart under the controls.
 
 ## 6. States
@@ -188,7 +190,7 @@ read the map: islands with their numbers; only straight, nearest neighbours can 
 decide: which pair must take a bridge, and which pair would cross or overfill an island?
         |
         v
-act: tap two islands (or the letter buttons) to cycle 0 -> 1 -> 2 bridges; Hint, Undo, Restart
+act: tap two islands (or the letter chips) to cycle 0 -> 1 -> 2 bridges; Undo, Hint, Restart
         |
         v
 feedback: a matched island gets a check mark and a gold sweep; a bad pair shakes and the
@@ -275,7 +277,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 - **Hints** (`scripts/hints.gd`, `scripts/hint_log.gd`): `_hint()` in `scripts/main.gd` calls `Hints.next_hint()` on the board's answer. A wrong pair (too many bridges) is named on the first press and not changed. The named pair is drawn as a dotted line. Otherwise the first press on an unchanged board names the island that still needs bridges and its forced pair, and pulses it; the second press on the same board adds one bridge to that pair through `_set_bridge()`, so Undo removes it. Hints are free and unlimited, and Hint is disabled once the board is solved. Reveals are counted per board key on this device and shown as "Solved with N hints." Journey boards use their index as the key; today's board uses `Daily.level_key(date)`.
 - **Today's board** (`scripts/daily.gd`, `scripts/main.gd` `_toggle_daily()`): one board per local date, `Daily.index_for(today, Factory.COUNT)` (180). Pressing it copies the journey state, plays the daily board in that copy, and disables Previous and Next. The saved journey, its position and its unlocked boards are never written while the daily board is open (`_save()` writes the copy). **Back to my boards** returns to the journey board. The label under the button shows `Daily.status_text(today)`, refreshed on every move. A solve calls `Daily.record_solve`, does not unlock boards and does not count toward badges. The streak forgives one missed day.
-- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(str(index), Factory.COUNT)` from `_on_solved()`; a new milestone line is appended to the solve message. A line under the heading shows the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board).
+- **Badges and next goal** (`scripts/milestones.gd`): each journey solve calls `Milestones.record(str(index), Factory.COUNT)` from `_on_solved()`; a new milestone line is appended to the solve message. The one meta line under the island chips shows the chapter, the badges earned and the next goal, joined by "  •  ". Badges come at 10 (First Ten), 25 (Quarter Hundred), 50 (Half Hundred) and at all 180 boards (Every Board).
 - **Known gap (G4):** Undo after the move that solves a journey board restores the board, but not the unlocked count, so the next board stays unlocked. Undo restores the board in every other case. `tests/test_undo_fuzz.gd` starts each random board with at most E − 2 correct bridges, so its 1,000 moves never complete a board and do not reach this case. Not changed here.
 
 ## Events

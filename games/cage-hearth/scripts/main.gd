@@ -12,9 +12,13 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const CageArt = preload("res://scripts/cage_art.gd")
 const HearthWall = preload("res://scripts/hearth_wall.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const PAPER = Color("#FBF5EC")
+const CAGE_EMBER = Color("#F3CDB0")
+const CAGE_TERRACOTTA = Color("#E6A886")
+const CAGE_SANDSTONE = Color("#C0956A")
 const INK = Color("#4A1E14")
 const INK_MUTED = Color("#7A5246")
 const ACCENT = Color("#A8401E")
@@ -25,7 +29,7 @@ const SUCCESS = Color("#2E6B45")
 const ERROR = Color("#A31F1F")
 const FOCUS = Color("#4A1E14")
 const BORDER = Color("#C9B3A4")
-const SELECTED = Color("#C4E3DD")
+const SELECTED = Color("#FFF6DC")
 const SEAL_GLOW = Color("#FFEBB0")
 
 var state: Dictionary = {}
@@ -34,6 +38,7 @@ var selected: int = -1
 ## Undo steps, newest last: each is {"entries": squares, "selected": square index}.
 var history: Array = []
 var cells: Array = []
+var arts: Array = []
 ## The saved journey while today's board is open (empty otherwise). The journey is
 ## never written while a daily board is open, so the daily board cannot move it.
 var journey_state: Dictionary = {}
@@ -42,7 +47,6 @@ var solve_note: String = ""
 var grid: GridContainer
 var heading: Label
 var chapter_label: Label
-var badge_label: Label
 var progress_label: Label
 var feedback: Label
 var undo_button: Button
@@ -57,6 +61,7 @@ var hint_button: Button
 var motion := Motion.new()
 
 func _ready() -> void:
+    motion.watch_buttons(self)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var link: int = _linked_level()
@@ -109,6 +114,8 @@ func _label(value: String, size_px: int, color: Color = INK, centered: bool = fa
     item.text = value
     item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.add_theme_color_override("font_color", color)
+    item.add_theme_color_override("font_focus_color", color)
+    item.add_theme_color_override("font_hover_pressed_color", color)
     item.add_theme_font_size_override("font_size", size_px)
     if centered:
         item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,33 +160,63 @@ func _style_button(item: Button, background: Color, foreground: Color, primary: 
     item.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(item, foreground, INK_MUTED)
 
-## Per-side borders: cage edges (a neighbour in another cage, or the board edge) are
-## thick, so cage groups read by shape as well as by tint and by the target label.
-func _edge_box(fill: Color, border: Color, widths: Array) -> StyleBoxFlat:
-    var box := _box(fill, border, 1, false)
-    box.border_width_top = int(widths[0])
-    box.border_width_right = int(widths[1])
-    box.border_width_bottom = int(widths[2])
-    box.border_width_left = int(widths[3])
+## Quiet controls: no fill at rest, so the keypad stays the only primary action. The
+## action row keeps a thin outline so each control still reads as a button; the
+## navigation row is text only.
+func _style_quiet(item: Button, bordered: bool) -> void:
+    var edge: Color = INK if bordered else Color(0, 0, 0, 0)
+    var width: int = 1 if bordered else 0
+    item.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0), edge, width, false))
+    item.add_theme_stylebox_override("hover", _box(Color(INK, 0.06), edge, width, false))
+    item.add_theme_stylebox_override("pressed", _box(Color(INK, 0.12), edge, width, false))
+    item.add_theme_stylebox_override("disabled", _box(Color(0, 0, 0, 0), edge, width, false))
+    item.add_theme_stylebox_override("focus", _focus_box())
+    _set_font_colors(item, INK, INK_MUTED)
+
+## Undo is the one tonal utility button: a soft fill, the same 1 px ink edge as the
+## outlines, so it reads as the heavier of the four in grayscale too.
+func _style_tonal(item: Button) -> void:
+    item.add_theme_stylebox_override("normal", _box(FIXED, INK, 1, false))
+    item.add_theme_stylebox_override("hover", _box(FIXED.darkened(0.05), INK, 1, false))
+    item.add_theme_stylebox_override("pressed", _box(FIXED.darkened(0.10), INK, 1, false))
+    item.add_theme_stylebox_override("disabled", _box(Color(0, 0, 0, 0), INK, 1, false))
+    item.add_theme_stylebox_override("focus", _focus_box())
+    _set_font_colors(item, INK, INK_MUTED)
+
+## Headline face: a serif with character, falling back to the system serif.
+func _make_headline_face() -> SystemFont:
+    var face := SystemFont.new()
+    face.font_names = PackedStringArray(["Georgia", "Noto Serif", "serif"]) # z4: not ui
+    face.font_weight = 600
+    return face
+
+func _flat_box(fill: Color) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.set_corner_radius_all(0)
     return box
 
-func _style_cell(cell: Button, background: Color, selected_cell: bool, edges: Array,
-        clashing: bool = false, cage_mate: bool = false) -> void:
-    var border: Color = INK if selected_cell else INK_MUTED
-    var sides: Array = [3, 3, 3, 3] if selected_cell else edges
-    if cage_mate:
-        border = INK
-    if clashing:
-        border = ERROR
-        sides = [3, 3, 3, 3]
-    cell.add_theme_stylebox_override("normal", _edge_box(background, border, sides))
-    cell.add_theme_stylebox_override("hover", _edge_box(background.darkened(0.05), border, sides))
-    cell.add_theme_stylebox_override("pressed", _edge_box(background.darkened(0.10), border, sides))
-    cell.add_theme_stylebox_override("disabled", _edge_box(background, border, sides))
+func _cell_box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
+    var box := _flat_box(fill)
+    box.border_color = border
+    box.set_border_width_all(width)
+    return box
+
+## The cage outline is drawn by cage_art.gd on the cage's edge only. The cell's own box
+## records its state in its border colour: full ink for the selected square and its cage
+## mates, muted ink otherwise. A clashing square gets a 3 px error frame, a shape the
+## cage outline never makes, and is announced as clashing.
+func _style_cell(cell: Button, background: Color, border: Color, clashing: bool) -> void:
+    var width: int = 3 if clashing else 0
+    var color: Color = ERROR if clashing else border
+    cell.add_theme_stylebox_override("normal", _cell_box(background, color, width))
+    cell.add_theme_stylebox_override("hover", _cell_box(background.darkened(0.05), color, width))
+    cell.add_theme_stylebox_override("pressed", _cell_box(background.darkened(0.10), color, width))
+    cell.add_theme_stylebox_override("disabled", _cell_box(background, color, width))
     cell.add_theme_stylebox_override("focus", _focus_box())
     _set_font_colors(cell, INK, INK)
 
-## Top, right, bottom, left: 3 px where the neighbour is another cage or off the board.
+## Top, right, bottom, left: true where the neighbour is another cage or off the board.
 func _cage_edges(id: int, owners: Array) -> Array:
     var row: int = int(id / 4)
     var col: int = id % 4
@@ -188,7 +225,7 @@ func _cage_edges(id: int, owners: Array) -> Array:
         var r: int = int(near[0])
         var c: int = int(near[1])
         var same: bool = r >= 0 and r < 4 and c >= 0 and c < 4 and owners[r * 4 + c] == owners[id]
-        sides.append(1 if same else 3)
+        sides.append(not same)
     return sides
 
 func _cage_owners() -> Array:
@@ -208,10 +245,27 @@ func _button(text_value: String, callback: Callable, primary: bool = false) -> B
     button.pressed.connect(callback)
     return button
 
+func _quiet_button(text_value: String, callback: Callable, bordered: bool) -> Button:
+    var button := Button.new()
+    button.text = text_value
+    button.accessibility_name = tr(text_value)
+    button.custom_minimum_size = Vector2(56, 48)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 17)
+    _style_quiet(button, bordered)
+    button.pressed.connect(callback)
+    return button
+
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 8)
     return row
+
+func _flow() -> HFlowContainer:
+    var flow := HFlowContainer.new()
+    flow.add_theme_constant_override("h_separation", 18)
+    flow.add_theme_constant_override("v_separation", 4)
+    return flow
 
 func _build_ui() -> void:
     var background := ColorRect.new()
@@ -220,6 +274,7 @@ func _build_ui() -> void:
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var scroll := ScrollContainer.new()
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
@@ -235,21 +290,21 @@ func _build_ui() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
     column.add_child(_label("CAGE HEARTH / QUIET ARITHMETIC", 16, ACCENT))
-    column.add_child(_label("Numbers that belong together.", 27))
-    column.add_child(_label("Fill 1–4 once per row/column. Each colored cage must meet its addition, multiplication, subtraction or division clue.", 16))
+    var headline := _label("Numbers that belong together.", 27)
+    headline.add_theme_font_override("font", _make_headline_face())
+    column.add_child(headline)
+    column.add_child(_label("Fill 1–4 once per row and column. Each outlined cage must meet its addition, multiplication, subtraction or division clue.", 16))
     heading = _label("", 16)
     column.add_child(heading)
     chapter_label = _label("", 16, INK_MUTED)
     column.add_child(chapter_label)
-    badge_label = _label("", 16, INK_MUTED)
-    column.add_child(badge_label)
     var centered := CenterContainer.new()
     centered.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(centered)
     grid = GridContainer.new()
     grid.columns = 4
-    grid.add_theme_constant_override("h_separation", 3)
-    grid.add_theme_constant_override("v_separation", 3)
+    grid.add_theme_constant_override("h_separation", 0)
+    grid.add_theme_constant_override("v_separation", 0)
     centered.add_child(grid)
     progress_label = _label("", 16)
     column.add_child(progress_label)
@@ -263,26 +318,31 @@ func _build_ui() -> void:
     column.add_child(pad)
     for digit in range(1, 5):
         pad.add_child(_button(str(digit), _enter.bind(digit), true))
-    var actions := _row()
-    undo_button = _button("Undo", _undo)
-    actions.add_child(undo_button)
-    actions.add_child(_button("Erase", _enter.bind(0)))
-    actions.add_child(_button("Restart", _restart))
-    column.add_child(actions)
-    var hint_row := _row()
-    hint_button = _button("Hint", _hint)
+    # Four equal outlined buttons across the width, under the keypad's four columns.
+    var actions := GridContainer.new()
+    actions.columns = 4
+    actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    actions.add_theme_constant_override("h_separation", 7)
+    actions.add_theme_constant_override("v_separation", 7)
+    undo_button = _quiet_button("Undo", _undo, true)
+    _style_tonal(undo_button)
+    var erase_button := _quiet_button("Erase", _enter.bind(0), true)
+    hint_button = _quiet_button("Hint", _hint, true)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to fill in one square.")
-    hint_row.add_child(hint_button)
-    column.add_child(hint_row)
-    var navigation := _row()
-    prev_button = _button("Previous", _previous)
-    next_button = _button("Next puzzle", _next, true)
-    navigation.add_child(prev_button)
-    navigation.add_child(next_button)
-    column.add_child(navigation)
-    daily_button = _button("Today's board", _toggle_daily)
+    var restart_button := _quiet_button("Restart", _restart, true)
+    for item in [undo_button, erase_button, hint_button, restart_button]:
+        item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        actions.add_child(item)
+    column.add_child(actions)
+    var navigation := _flow()
+    prev_button = _quiet_button("Previous", _previous, false)
+    next_button = _quiet_button("Next puzzle", _next, false)
+    daily_button = _quiet_button("Today's board", _toggle_daily, false)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
-    column.add_child(daily_button)
+    for item in [prev_button, next_button, daily_button]:
+        item.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+        navigation.add_child(item)
+    column.add_child(navigation)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     wall_label = _label("", 16, INK_MUTED)
@@ -300,7 +360,7 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Colored cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.", 16, INK_MUTED))
+    column.add_child(_label("Outlined cages are groups. A target such as 6× means multiply the values; 2÷ means divide the larger by the smaller. No timer or forced assistance.", 16, INK_MUTED))
 
 func _clue(label: String) -> Label:
     var item := _label(label, 18, INK, true)
@@ -313,6 +373,11 @@ func _add_cell(index: int) -> void:
     cell.focus_mode = Control.FOCUS_ALL
     cell.add_theme_font_size_override("font_size", 22)
     cell.pressed.connect(_select.bind(index))
+    cell.draw.connect(_draw_blank.bind(cell))
+    var art := CageArt.new()
+    art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    cell.add_child(art)
+    arts.append(art)
     grid.add_child(cell)
     cells.append(cell)
     if selected < 0 and int(Rules.blank(level)[index]) == 0:
@@ -328,6 +393,7 @@ func _load_level() -> void:
         grid.remove_child(child)
         child.queue_free()
     cells.clear()
+    arts.clear()
     for index in range(16):
         _add_cell(index)
 
@@ -419,7 +485,9 @@ func _hint() -> void:
         _set_entry(cell_index, int(hint["value"]))
         if not Rules.complete(level, state["entries"]):
             feedback.text = str(hint["reveal_text"])
-            feedback.add_theme_color_override("font_color", ACCENT)
+            feedback.add_theme_color_override("font_color", INK)
+            feedback.add_theme_color_override("font_focus_color", INK)
+            feedback.add_theme_color_override("font_hover_pressed_color", INK)
         cells[cell_index].grab_focus()
         return
     if action == "mistake":
@@ -432,7 +500,9 @@ func _hint() -> void:
             motion.pulse(cells[int(i)], 0.08)
     Feedback.play("tap", self)
     feedback.text = str(hint["text"])
-    feedback.add_theme_color_override("font_color", ACCENT)
+    feedback.add_theme_color_override("font_color", INK)
+    feedback.add_theme_color_override("font_focus_color", INK)
+    feedback.add_theme_color_override("font_hover_pressed_color", INK)
 
 ## One undo step: the squares and the selected square before the change.
 func _push_history() -> void:
@@ -501,7 +571,6 @@ func _refresh() -> void:
     else:
         heading.text = tr("PUZZLE %d OF %d  •  %s") % [
             int(state["level"]) + 1, Factory.COUNT, str(level["name"])]
-    chapter_label.text = "" if _in_daily() else Chapters.line(int(state["level"]) + 1, Factory.COUNT)
     var owners: Array = _cage_owners()
     var clash: Dictionary = {}
     for found in Rules.problems(level, state["entries"]):
@@ -525,16 +594,17 @@ func _refresh() -> void:
         var anchor: int = 16
         for member in cage["cells"]:
             anchor = mini(anchor, int(member))
-        var palette: Array = [Color("#EEDCD3"), Color("#F5E9D2"), Color("#E0E8D7"),
-            Color("#E3E4EE"), Color("#F1DFE7"), Color("#E6E2D9")]
+        var palette: Array = [CAGE_EMBER, CAGE_TERRACOTTA, CAGE_SANDSTONE]
         var serial: int = level["cages"].find(cage)
         background = palette[serial % palette.size()]
         if id == anchor:
-            caption = "%d%s\n" % [int(cage["target"]), str(cage["op"])]
+            caption = "%d%s" % [int(cage["target"]), str(cage["op"])]
 
         if id == selected:
             background = SELECTED if not fixed else FIXED
-        cell.text = caption + (str(digit) if digit > 0 else "·")
+        cell.text = str(digit) if digit > 0 else ""
+        cell.set_meta(&"blank", digit == 0)
+        cell.queue_redraw()
         var clashing: bool = clash.has(id)
         cell.accessibility_name = tr("Row %d, column %d, %s%s%s") % [
             int(id / 4) + 1, id % 4 + 1,
@@ -549,7 +619,10 @@ func _refresh() -> void:
         if cage_mate:
             description += tr(", in the selected cage")
         cell.accessibility_description = description
-        _style_cell(cell, background, id == selected, _cage_edges(id, owners), clashing, cage_mate)
+        var in_focus: bool = id == selected or cage_mate
+        var line: Color = INK if in_focus else INK_MUTED
+        _style_cell(cell, background, line, clashing)
+        arts[id].show_cell(_cage_edges(id, owners), id == selected, caption, line, INK)
     progress_label.text = tr("%d of 16 squares filled") % filled
     feedback.text = Rules.status(level, state["entries"])
     var solved: bool = Rules.complete(level, state["entries"])
@@ -564,10 +637,12 @@ func _refresh() -> void:
     elif Rules.has_conflict(level, state["entries"]):
         status_color = ERROR
     feedback.add_theme_color_override("font_color", status_color)
+    feedback.add_theme_color_override("font_focus_color", status_color)
+    feedback.add_theme_color_override("font_hover_pressed_color", status_color)
     undo_button.disabled = history.is_empty()
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
-    _refresh_badges()
+    _refresh_meta()
     _refresh_daily()
     _refresh_wall()
 
@@ -579,14 +654,19 @@ func _refresh_wall() -> void:
     wall.set_tiles(HearthWall.tiles(keys, current, count))
     wall_label.text = tr("Hearth wall: %d of %d tiles laid") % [mini(keys.size(), count), count]
     wall.accessibility_name = wall_label.text
+    # The grid appears with the first laid tile; until then the count line alone is shown.
+    wall.visible = not keys.is_empty()
 
-## Badges earned and the next goal, joined on one line under the heading.
-func _refresh_badges() -> void:
+## One muted meta line under the heading: the chapter (journey boards only), then the badges
+## earned and the next goal, joined by "  •  ".
+func _refresh_meta() -> void:
     var parts: Array[String] = []
+    if not _in_daily():
+        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    badge_label.text = "  •  ".join(parts)
+    chapter_label.text = "  •  ".join(parts)
 
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
@@ -652,3 +732,17 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     feedback.text = tr("Challenge text prepared where browser clipboard access is allowed.")
+
+## An empty square shows a faint dot grid: blank paper, not unrendered text.
+func _draw_blank(cell: Button) -> void:
+    if not bool(cell.get_meta(&"blank", false)):
+        return
+    var tone := Color(INK.r, INK.g, INK.b, 0.3)
+    var step: float = 9.0
+    var y: float = step * 0.5
+    while y < cell.size.y:
+        var x: float = step * 0.5
+        while x < cell.size.x:
+            cell.draw_circle(Vector2(x, y), 1.0, tone)
+            x += step
+        y += step

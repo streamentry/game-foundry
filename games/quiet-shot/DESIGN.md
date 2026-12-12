@@ -23,7 +23,8 @@ single dark object on the screen.
 | --- | --- | --- |
 | `bg` | `#F7F2E8` | Page background (cream paper) |
 | `surface` | `#FFFDF8` | Raised panels, status surface |
-| `surface_alt` | `#E9DFC8` | Secondary button fill |
+| `surface_alt` | `#E9DFC8` | Secondary button fill, aim track |
+| `surface_alt_hover` | `#D8CBAE` | Hover and pressed fill for secondary buttons |
 | `ink` | `#1C2A47` | Headings, body text, focus ring (navy) |
 | `ink_muted` | `#4F5878` | Supporting copy, captions |
 | `accent` | `#F2B45B` | Primary button fill, celebration tile, trail |
@@ -38,6 +39,9 @@ single dark object on the screen.
 | `coral` | `#E8674F` | Launch ball |
 | `mint` | `#8FD9B6` | Cleared-target fill |
 | `accent_text` | `#8A5A14` | Amber text on paper (5.3:1) |
+| `playfield_edge` | `#4A5E8C` | Decorative light band on the top and left inner edges of the playfield (not text) |
+| `playfield_shade` | `#22335A` | Decorative shade band on the bottom and right inner edges (not text) |
+| `playfield_felt` | `#33497A` | Faint dot texture across the playfield (not text) |
 
 **Contrast (WCAG 2.x, computed):**
 
@@ -63,7 +67,8 @@ System typeface (no bundled font). Sizes in logical px.
 | Title | 29 | bold | "One shot. Clear them all." |
 | Outcome / heading | 18 | bold | "3 of 4 targets cleared" |
 | Board label | 16 | semibold | "BOARD 2 OF 200 • Clear sky" |
-| Body and buttons | 16 | regular / semibold | "Fire once", "Turn −5°" |
+| Meta line | 16 | regular, muted | "Chapter 1 of 20 · Dawn Ridge • 10 more boards to the First Ten badge." (one line, may wrap) |
+| Body and buttons | 16 | regular / semibold | "Fire once", "Rotate left" |
 | Lede and guidance | 15 | regular | Instruction paragraph |
 | Caption | 13 | regular | Keyboard hint |
 | Target numeral (none shipped) | 16 | bold | Reserved; targets are drawn, not labelled |
@@ -72,22 +77,27 @@ System typeface (no bundled font). Sizes in logical px.
 
 - **Base unit:** 6 px. Standard gaps are 12 px (column) and 9 px (button rows).
 - **Safe margins:** 18 px left and right, 22 px top, 24 px bottom.
-- **Min touch target:** 48 px; in practice buttons are 54 px tall and "Fire once" is 60 px.
+- **Min touch target:** 48 px; in practice buttons are 54 px tall, "Fire once" is 60 px and Hint is 48 px.
+- **Header order:** eyebrow, headline, lede (the mirror sentence only on boards with a mirror), then the board heading and one muted meta line (chapter, badges, next goal), then the board, the aim readout, "Fire once", the aim groups, Hint, status, detail, the shot notebook line, "Adjust & retry", travel and settings.
 - **Board:** at least 352 px tall, full content width, square playfield inside with 12 px inset.
 - **Layout check:** 414 × 896 (portrait). Column scrolls vertically; no horizontal scroll.
 
 ## 5. Components
 
 - **Board (playfield):** square drawn field with no rounded corners (matches the icon's
-  framed look); 2 px `playfield_grid` border. Mirror bars 9 px solid `cream`. Launch point is
+  framed look); 2 px `playfield_grid` border, with a faint felt dot texture and a light and
+  shade band on the inner edges for depth (decorative only). Mirror bars 9 px solid `cream`. Launch point is
   a `coral` ball with an `ink` outline and a small cream highlight.
 - **Targets:** `ink` ring 3 px around a `cream` disc (unhit, with an `ink` centre arc) or a
   `mint` disc (cleared, with an `ink` check mark).
-- **Aim buttons (4):** `surface_alt` fill, 12 px corner radius, `ink` text, 54 px tall.
-  - normal `surface_alt` · hover and pressed `#D8CBAE` · focus 3 px `focus` outline · disabled
-    text `ink_muted`.
+- **Aim groups (2 segmented controls):** a small `ink_muted` caption ("Rotate" for 5°, "Nudge" for 1°)
+  above a `surface_alt` track with 12 px corners and 3 px inset, holding two 54 px segments labelled
+  "Left" and "Right" and split by a 1 px divider (`ink_muted` at 35% alpha). Each segment carries a
+  drawn arc (Rotate) or chevron (Nudge) in `ink` on its left. Screen readers hear "Rotate left" and so on.
+  Segment hover and pressed fill `surface`; focus 3 px `focus` outline.
+- **Hint:** a text-style button, transparent at rest, 48 px tall, `ink` text; hover fill `surface_alt`.
 - **Primary button ("Fire once", "Next board" when enabled):** `accent` fill, 12 px corner,
-  `accent_ink` text.
+  `accent_ink` text. "Fire once" sits directly under the aim readout, above the aim groups.
   - normal `accent` · hover and pressed `accent_pressed` · focus 3 px `focus` outline ·
     disabled: `surface_alt` fill with `ink_muted` text.
 - **Secondary buttons (Adjust & retry, Previous, Copy challenge):** same as the aim buttons.
@@ -95,18 +105,20 @@ System typeface (no bundled font). Sizes in logical px.
   `ink` text, below "Copy challenge".
 - **Panels:** `surface` fill, 14 px corners, shadow `ink` at 10% alpha, `shadow_size` 6 px,
   offset y 2 px.
-- **Status banner:** `surface` panel above the buttons; text "All N targets cleared!" in
-  `success` when won, `ink` otherwise.
+- **Status banner:** `surface` panel above the buttons; text "The target is cleared." (one target) or
+  "All N targets cleared." (more) in `success` when won, `ink` otherwise.
 
 ## 6. States
 
 - **Idle:** the guide line from the launch point in `accent`, with a dot at its tip.
-- **Selected direction:** the guide rotates with the chosen angle; the readout "Direction: N°"
-  updates immediately.
+- **Selected direction:** the guide rotates with the chosen angle; the readout "Aim: N° up and to
+  the right" updates immediately (up or down and left or right come from the angle, never a sign).
 - **Related or peer highlight:** not used (one board, no peers).
 - **Conflict:** not used. The rules define no invalid move; a miss is a result, not an error.
 - **Completed target:** `mint` fill with a navy check mark and the count text updated.
-- **Solved (lit board):** every target cleared, status "All N targets cleared!", celebration burst.
+- **Solved (lit board):** every target cleared, status "The target is cleared." for one target or
+  "All N targets cleared.", celebration burst. The detail line says "The ball passed through every
+  target." with no bounce, or "The ball bounced off N mirror(s) and passed through every target.".
   The board itself stays lit until the player moves on, with no motion, so Reduce motion players
   see it too: a 3 px `accent` ring 8 px outside each cleared target, an `accent` underlay (85%,
   15 px) beneath every mirror the winning shot touched, and the trail drawn at 6 px. Check marks
@@ -204,7 +216,7 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
  read board (targets, mirrors, launch dot)
       |
       v
- decide: drag/tap the board, or use Turn −5° / +5° / Fine −1° / +1°, or Hint
+ decide: drag/tap the board, or use Rotate left / right (5°) or Nudge left / right (1°), or Hint
       |
       v
  act: Fire once (one shot; the board settles once)
@@ -216,7 +228,7 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
  adjust: Adjust & retry, then decide again (Hint can move the aim one step)
       |
       v
- solve: "All M targets cleared!", the celebration burst, the badge line
+ solve: "All M targets cleared.", the celebration burst, the badge line
       |
       v
  next: Next board, or Today's board for the shared daily board

@@ -1,4 +1,5 @@
 extends RefCounted
+const SafeFile = preload("res://scripts/safe_file.gd")
 ## Local persistence and exact single-answer scoring. No tracking, no timer.
 
 const Factory = preload("res://scripts/pattern_factory.gd")
@@ -73,6 +74,8 @@ static func save(state: Dictionary) -> bool:
     file.store_string(JSON.stringify(state))
     file.flush()
     file.close()
+    if not SafeFile.verified(temporary, JSON.stringify(state)):
+        return false
     return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
         ProjectSettings.globalize_path(FILE_PATH)) == OK
 
