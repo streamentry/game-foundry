@@ -60,6 +60,17 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if not _accept.has(word):return false
     return true
 
+## Reading-order indices of filled words that are not on the accept list.
+## Judged only when every slot holds a vowel; a part-filled phrase returns an empty array.
+static func unaccepted_words(level:Dictionary,entries:Array)->Array:
+    if not valid_entries(level,entries) or entries.has(0):return []
+    _load()
+    var out:Array=[]
+    var words:Array=reveal(level,entries).split(" ",false)
+    for k in range(words.size()):
+        if not _accept.has(words[k]):out.append(k)
+    return out
+
 static func status(level:Dictionary,entries:Array)->String:
     if complete(level,entries):return str(TranslationServer.translate(STATUS_DONE))
     if not valid_entries(level,entries):return str(TranslationServer.translate("Use only A E I O U at the missing positions."))

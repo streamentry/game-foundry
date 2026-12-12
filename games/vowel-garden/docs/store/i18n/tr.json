@@ -2,7 +2,8 @@
  "lang": "tr",
  "status": "machine translation — native review pending",
  "subtitle": "Eksik sesli harfleri geri koy",
- "keywords": "eksik harfler,cümleler,kelimeler,anagram,dil,yazım",
+ "keywords": "eksik harfler,cümleler,kelimeler,kelime bulmacası,dil,yazım",
  "short_description": "İngilizce kısa cümlelerdeki eksik sesli harfleri tamamla.",
- "description": "Her İngilizce cümle, sesli harfleri çıkarılmış ve yalnızca ünsüzleri kalmış halde görünür. Konu ipucunu kullanarak her boşluğa A, E, I, O veya U harfini yerleştir ve cümleyi geri getir.\n\nBir boşluğa dokun, sonra büyük A, E, I, O, U tuş takımından bir harf seç. Sil, bir boşluğu temizler.\n\nHer biri bitirildiğinde bir sonrakini açan 120 özgün tahta. Geri Al ve Yeniden Başlat her zaman kullanılabilir, zamanlayıcı yoktur ve ilerlemeniz bu cihazda kaydedilir. Çevrimdışı oynanır. Reklam yok, hesap yok, veri toplama yok."
+ "description": "Her İngilizce cümle, sesli harfleri çıkarılmış ve yalnızca ünsüzleri kalmış halde görünür. Konu ipucunu kullanarak her boşluğa A, E, I, O veya U harfini yerleştir ve cümleyi geri getir.\n\nBir boşluğa dokun, sonra büyük A, E, I, O, U tuş takımından bir harf seç. Sil, bir boşluğu temizler.\n\nÇözdükçe her bölümün çiçek bahçesi çiçeklerle dolar. Tüm sesli harfler yerine oturduğunda ama bir kelime kelime listesinde yoksa oyun o kelimeyi adlandırır, böylece nerede aramanız gerektiğini bilirsiniz. Donanım klavyesi de çalışır: sesli harfi yazın, bir sonraki boş yer sizin için seçilir.\n\nHer biri bitirildiğinde bir sonrakini açan 120 özgün tahta. Geri Al ve Yeniden Başlat her zaman kullanılabilir, zamanlayıcı yoktur ve ilerlemeniz bu cihazda kaydedilir. Çevrimdışı oynanır. Reklam yok, hesap yok, veri toplama yok.",
+ "release_notes": "Her sesli harften sonra bir sonraki boş yer sizin için seçilir ve donanım klavyesi artık çalışır (sesli harf tuşları, Backspace, oklar, Ctrl/Cmd+Z). Tüm sesli harfler yerine oturduğunda ama bir kelime kelime listesinde yoksa oyun onu adlandırır ve kesik çizgiyle işaretler. Her bölümde artık çözdükçe açan bir çiçek bahçesi var ve başka bir kabul edilen okumayla çözülen cümle bahçenin kendi cümlesini de gösterir."
 }

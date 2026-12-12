@@ -2,7 +2,8 @@
  "lang": "vi",
  "status": "machine translation — native review pending",
  "subtitle": "Điền nguyên âm còn thiếu",
- "keywords": "nguyên âm,chữ cái,cụm từ,đảo chữ,tiếng Anh,chính tả,câu đố",
+ "keywords": "nguyên âm,chữ cái,cụm từ,câu đố chữ,tiếng Anh,chính tả,trò chơi chữ",
  "short_description": "Điền nguyên âm còn thiếu để khôi phục các cụm từ tiếng Anh ngắn.",
- "description": "Mỗi cụm từ tiếng Anh xuất hiện với các nguyên âm đã bị xóa, chỉ còn lại phụ âm. Dựa vào gợi ý chủ đề, hãy chèn A, E, I, O hoặc U vào mỗi chỗ trống để khôi phục cụm từ.\n\nChạm vào một chỗ trống, rồi chọn một chữ cái trên bàn phím lớn A, E, I, O, U. Nút Xóa sẽ xóa một chỗ trống.\n\n120 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản, không thu thập dữ liệu."
+ "description": "Mỗi cụm từ tiếng Anh xuất hiện với các nguyên âm đã bị xóa, chỉ còn lại phụ âm. Dựa vào gợi ý chủ đề, hãy chèn A, E, I, O hoặc U vào mỗi chỗ trống để khôi phục cụm từ.\n\nChạm vào một chỗ trống, rồi chọn một chữ cái trên bàn phím lớn A, E, I, O, U. Nút Xóa sẽ xóa một chỗ trống.\n\nKhi giải đố, luống hoa của mỗi chương sẽ được điểm thêm hoa. Khi đã điền đủ nguyên âm nhưng một từ không có trong danh sách từ, trò chơi sẽ nêu tên từ đó để bạn biết nên tìm ở đâu. Bàn phím thật cũng hoạt động: gõ nguyên âm, và ô trống tiếp theo sẽ được chọn cho bạn.\n\n120 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản, không thu thập dữ liệu.",
+ "release_notes": "Sau mỗi nguyên âm, ô trống tiếp theo sẽ được chọn cho bạn, và bàn phím thật giờ đã hoạt động (các phím nguyên âm, Backspace, phím mũi tên, Ctrl/Cmd+Z). Khi đã điền đủ nguyên âm nhưng một từ không có trong danh sách từ, trò chơi sẽ nêu tên từ đó và đánh dấu bằng đường gạch ngang. Mỗi chương giờ có một luống hoa nở dần khi bạn giải, và câu được giải theo một cách đọc được chấp nhận khác cũng hiển thị câu riêng của khu vườn."
 }

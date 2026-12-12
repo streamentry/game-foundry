@@ -40,12 +40,12 @@ accessible name; a completed word is a banner line of text, not only a glow.
 
 | Role | Size px | Weight | Note |
 | --- | --- | --- | --- |
-| Eyebrow | 12 | regular, caps | `ink_muted` |
+| Eyebrow | 16 | regular, caps | `ink_muted` |
 | Title | 27 | bold | `surface` |
 | Heading (puzzle name) | 16 | bold | `surface` |
-| Body / instructions | 15 | regular | `surface` |
+| Body / instructions | 16 | regular | `surface` |
 | Status and preview | 16 | regular | banner text is `ink` |
-| Caption (disclaimers) | 13 | regular | `ink_muted` |
+| Caption (disclaimers) | 16 | regular | `ink_muted` |
 | **Tile letter (vowel and consonant)** | **30** | bold | min tile 50×60 |
 | Keypad letter | 24 | bold | min height 56 |
 | Button label | 18 | bold | |
@@ -101,6 +101,7 @@ accessible name; a completed word is a banner line of text, not only a glow.
 | Sweep | word completes; all tiles when solved | 35 ms stagger, 260 | sine / back | scale 1.08, `self_modulate` |
 | Slide | next / previous level | 280 | cubic, ease-out | position x ±48, alpha |
 | Celebrate | solved | ≤ 1100 (22 pieces) | cubic, ease-out | position, rotation, alpha |
+| Garden grow | a solve adds a flower to the chapter's bed | 450 | back, ease-out | drawn flower scale 0 → 1 (capped 1.1 overshoot, ends at exactly 1) |
 
 **Signature moment:** the bloom. The placed vowel pops to 1.3 strength and its gold tile briefly
 brightens, so a single letter reads as a sprout.
@@ -206,7 +207,7 @@ The gaps between introductions are 2, 2, 10, 10, 10, 10, 10, 10, 10, 10, 11 and 
 - **Names:** 120 names, all distinct (checked by `tests/test_level_symmetry.gd`).
 - **Word reuse (L10):** no content word appears on more than 3 boards. Function words (THE, BY, AND, OF, A, IN, ON, AT, TO, WITH, FOR) are exempt. `tests/test_level_symmetry.gd` fails on a content word over the cap, and the generator checks the same rule.
 - **Duplicates (L3):** none. All 120 phrases and all 120 consonant skeletons with their accepted fills are distinct.
-- **Fills:** 80 new phrases have one accepted fill and 34 have two (the cap is two). The first board with a word that has two accepted fills is board 15 (Market Pears), which is where the ambiguous idea is introduced.
+- **Fills:** most phrases have one or two accepted fills (the design cap is two). Two boards exceed it: board 16 (0-based 15) accepts 4 fills and board 33 (0-based 32) accepts 6. `tests/test_rules.gd` counted with a cap of 2 and never saw this; the independent oracle in `tests/test_grader.gd` (added 2026-12-12) found it and now pins exactly these two exceptions, so any new one fails. Extra fills only make a board more forgiving; trimming them is a content change for a later run. The first board with a word that has two accepted fills is board 15 (Market Pears), which is where the ambiguous idea is introduced.
 
 ## Content runway
 
@@ -226,6 +227,14 @@ The checklist target (L7) is about 600 minutes (10 hours) for a player who plays
 **Chapters (L9).** `scripts/chapters.gd` groups the 120 puzzles into 12 chapters of ten, named for a walk through a garden from "Seed Row" to "Winter Bed". The chapter line shows under the heading on journey puzzles only; the last puzzle of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`.
 
 **Content pipeline (L8).** `python3 tools/levelgen/vowel-garden.py --fresh SEED [--count N] [--out PATH]` makes N new puzzles (default 20). Its source is `RESERVE_PHRASES`, a hand-written list of 45 authored phrases with 2-word Title Case names, each 3 to 7 words of calm, everyday adult English (home, garden, kitchen, seasons, friends, small trips, hobbies). Every word is on the accept list, and no phrase repeats a shipped phrase, pattern or name. `--fresh` shuffles the list with the seed and takes the first N phrases that pass the same `check_level()` rules as shipped phrases, keeping each content word on at most three boards across shipped plus fresh; a rejected phrase is printed with its reason. Each board uses the reserve phrase's own name. Phrase text is never recombined from shipped phrases. Because every reserve phrase passes together, any seed can draw up to 45 boards. Reserve phrases are checked by the generator, not for sense, so a human reads each batch before it ships. The run with seed 7 and `--count 24` prints `FRESH vowel-garden seed=7 made=24 verified=24 shipped_duplicates=0`. Running without `--fresh` writes the same `level_factory.gd` as before.
+
+## Entry, word check and the garden bed (added 2026-12-12)
+
+- **Flowing entry** (`scripts/entry.gd`): after a vowel is placed from the keypad or keyboard, the selection moves to the next empty underscore in reading order, wrapping to the start; Erase, a hint reveal and a rejected entry do not move it. A hardware keyboard types A/E/I/O/U, Backspace or Delete erases, Left and Right move the selection, Ctrl/Cmd+Z undoes. Tests: `tests/test_entry.gd`.
+- **Not a word yet** (`Rules.unaccepted_words`): judged only when every underscore holds a vowel. The banner names the first word not on the word list ("Every vowel is in, but BANCH is not on the word list. Change one of its vowels."), each such word gets a dashed `focus`-gold line under its tiles (shape, not colour only) and its vowel tiles add "not a word yet" to their accessible names. Nothing is marked while blanks remain. Tests: `tests/test_rules.gd`, `tests/test_word_check.gd`.
+- **Another accepted phrase:** when a solve uses a fill other than the authored one, the solve message adds "You found another accepted phrase. The garden's own reads: …". The player's fill stays correct.
+- **Garden bed** (`scripts/garden_bed.gd`): under the chapter line on journey boards (hidden on Today's board), ten drawn plots for the current chapter. Solved boards (every board below `unlocked - 1`, plus the open board once solved) are gold flowers with five petal shapes chosen by board number and a small per-plot lean; the open board is a sprout; later boards are seed rings. Leaves and rings use `ink_muted` (5.1:1 on `bg`), petals `accent` with `ink` outlines. A new solve grows its flower (motion table); Reduce motion draws it at once; first build and chapter changes never animate. Accessible name: "Seed Row: 3 of 10 in bloom." Undoing a solve keeps the flower, like badges. Tests: `tests/test_garden_bed.gd`, `tests/test_garden_scene.gd`.
+- **Grader evidence (G5):** `tests/test_grader.gd` re-implements the word check from the raw list and agrees with `Rules` on every authored answer, every alternative fill, all 3,344 single-vowel changes and every part-filled state.
 
 ## Hints, daily board and badges
 

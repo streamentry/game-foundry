@@ -12,6 +12,8 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const Entry=preload("res://scripts/entry.gd")
+const GardenBed=preload("res://scripts/garden_bed.gd")
 const TITLE:String="Vowel Garden"
 const SETTINGS_PATH:String="user://settings.json"
 const BG:Color=Color("#2A6446")
@@ -33,11 +35,15 @@ var level:Dictionary={}
 var history:Array=[]
 var selected:int=-1
 var cells:Array=[]
+var word_rows:Array=[]
+var word_marks:Array=[]
+var cell_word_index:Array=[]
 var grid:HFlowContainer
 var tiles_by_char:Array=[]
 var holder:VBoxContainer
 var heading:Label
 var chapter_label:Label
+var garden:Control
 var milestone_label:Label
 var daily_button:Button
 var daily_label:Label
@@ -154,6 +160,8 @@ func _build_ui()->void:
     column.add_child(heading)
     chapter_label=_label("",16,Color("#FFE08A"))
     column.add_child(chapter_label)
+    garden=GardenBed.new()
+    column.add_child(garden)
     milestone_label=_label("",16)
     column.add_child(milestone_label)
     holder=VBoxContainer.new()
@@ -222,6 +230,29 @@ func _build_ui()->void:
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge",_share))
 
+## One word: its tile row, with a thin mark underneath that shows a dotted line when the word is not accepted.
+func _word_row()->HBoxContainer:
+    var box:=VBoxContainer.new()
+    box.add_theme_constant_override("separation",2)
+    var row:=HBoxContainer.new()
+    row.add_theme_constant_override("separation",3)
+    var mark:=Control.new()
+    mark.custom_minimum_size=Vector2(0,6)
+    mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    mark.set_meta("_unaccepted",false)
+    mark.draw.connect(_draw_row_mark.bind(mark))
+    mark.resized.connect(mark.queue_redraw)
+    box.add_child(row)
+    box.add_child(mark)
+    word_rows.append(row)
+    word_marks.append(mark)
+    return row
+
+## Dotted FOCUS line under a filled word that is not on the word list (shape, not colour alone).
+func _draw_row_mark(mark:Control)->void:
+    if not bool(mark.get_meta("_unaccepted",false)):return
+    mark.draw_dashed_line(Vector2(0.0,3.0),Vector2(mark.size.x,3.0),FOCUS,3.0,8.0)
+
 func _cell(label:String,size_px:int)->Button:
     var item:=Button.new()
     item.text=label
@@ -241,6 +272,9 @@ func _load_level()->void:
     holder.add_child(grid)
     cells.clear()
     tiles_by_char.clear()
+    word_rows.clear()
+    word_marks.clear()
+    cell_word_index.clear()
     var vowel_index:int=0
     var tile:=_tile_size()
     var row:HBoxContainer=null
@@ -250,14 +284,14 @@ func _load_level()->void:
             tiles_by_char.append(null)
             continue
         if row==null:
-            row=HBoxContainer.new()
-            row.add_theme_constant_override("separation",3)
-            grid.add_child(row)
+            row=_word_row()
+            grid.add_child(row.get_parent())
         var item:Button=_cell("",30)
         item.custom_minimum_size=tile
         if ch=="_":
             item.pressed.connect(_select.bind(vowel_index))
             cells.append(item)
+            cell_word_index.append(word_rows.size()-1)
             vowel_index+=1
         else:
             item.disabled=true
@@ -275,10 +309,32 @@ func _select(index:int)->void:
     _refresh()
 
 func _enter(value:int)->void:
-    _set_entry(selected,value)
+    _set_entry(selected,value,value>0)
 
-## The one move path for taps and hints, so Undo and saving cover both.
-func _set_entry(index:int,value:int)->void:
+## Keyboard input: vowels fill the selected slot, Backspace or Delete erases, Left and Right
+## move the selection, and Ctrl+Z or Cmd+Z undoes. Taps and buttons keep their own paths.
+func _unhandled_key_input(event:InputEvent)->void:
+    var key:=event as InputEventKey
+    if key==null or not key.pressed or key.echo or cells.is_empty():return
+    var consumed:bool=true
+    match key.keycode:
+        KEY_A:_enter(1)
+        KEY_E:_enter(2)
+        KEY_I:_enter(3)
+        KEY_O:_enter(4)
+        KEY_U:_enter(5)
+        KEY_BACKSPACE,KEY_DELETE:_enter(0)
+        KEY_LEFT:_select(Entry.step(cells.size(),selected,-1))
+        KEY_RIGHT:_select(Entry.step(cells.size(),selected,1))
+        KEY_Z:
+            if key.ctrl_pressed or key.meta_pressed:_undo()
+            else:consumed=false
+        _:consumed=false
+    if consumed:get_viewport().set_input_as_handled()
+
+## The one move path for taps, hints and keys, so Undo and saving cover all of them.
+## `advance` moves the selection to the next empty slot after a successful player entry.
+func _set_entry(index:int,value:int,advance:bool=false)->void:
     if index<0 or index>=state["entries"].size():return
     if int(state["entries"][index])==value:return
     var before:Array=state["entries"].duplicate()
@@ -290,10 +346,31 @@ func _set_entry(index:int,value:int)->void:
         return
     _save()
     var note:String=""
-    if Rules.complete(level,state["entries"]):note=_record_solve()
+    var solved:bool=Rules.complete(level,state["entries"])
+    if solved:
+        note=_record_solve()
+        var other:String=_other_phrase_note()
+        if other!="":note=(note+" " if note!="" else "")+other
+    elif advance and value>0:_advance_from(index)
     _refresh()
     if note!="":feedback.text+=" "+note
     _play_entry(index,before,value)
+
+## Moves the selection to the next empty slot and keeps keyboard focus on it when focus was in the grid.
+func _advance_from(index:int)->void:
+    var next:int=Entry.next_empty(state["entries"],index)
+    if next==selected:return
+    selected=next
+    if next<cells.size():
+        motion.press(cells[next])
+        var focused:=get_viewport().gui_get_focus_owner()
+        if focused!=null and cells.has(focused):cells[next].grab_focus()
+
+## Names the garden's own phrase when a solved board used a different accepted fill.
+func _other_phrase_note()->String:
+    var authored:Array=Factory.reference_solution(int(state["level"]))
+    if state["entries"]==authored:return ""
+    return tr("You found another accepted phrase. The garden's own reads: %s.")%Rules.reveal(level,authored)
 
 ## Records a solve for the open session. A journey solve may return a badge line.
 func _record_solve()->String:
@@ -518,15 +595,18 @@ func _refresh()->void:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
         chapter_label.text=Chapters.line(int(state["level"])+1,Factory.COUNT)
         chapter_label.visible=true
+    _refresh_garden()
     _refresh_daily_controls()
     var filled:int=0
     for value in state["entries"]:
         if int(value)>0:filled+=1
+    var unaccepted:Array=Rules.unaccepted_words(level,state["entries"])
     for i in range(cells.size()):
         var item:Button=cells[i]
         var id:int=int(state["entries"][i])
         item.text=Rules.VOWELS[id-1] if id>0 else "_"
         item.accessibility_name=(tr("Missing vowel %d, %s, selected") if i==selected else tr("Missing vowel %d, %s"))%[i+1,item.text]
+        if unaccepted.has(cell_word_index[i]):item.accessibility_name+=tr(", not a word yet")
         item.add_theme_font_size_override("font_size",30 if id>0 else 24)
         if id>0:_style(item,ACCENT,INK,i==selected)
         else:_style(item,SURFACE,INK,i==selected,ACCENT,3)
@@ -537,11 +617,26 @@ func _refresh()->void:
     var key:String=_hint_key()
     if solved and HintLog.used(key)>0:
         feedback.text+=" "+HintLog.solved_note(key)
+    if not solved and not unaccepted.is_empty():
+        var word:String=Rules.reveal(level,state["entries"]).split(" ",false)[int(unaccepted[0])]
+        feedback.text=tr("Every vowel is in, but %s is not on the word list. Change one of its vowels.")%word
+    for i in range(word_marks.size()):
+        word_marks[i].set_meta("_unaccepted",unaccepted.has(i))
+        word_marks[i].queue_redraw()
     feedback.add_theme_color_override("font_color",INK)
     undo_button.disabled=history.is_empty()
     hint_button.disabled=solved
     next_button.disabled=daily_mode or not Progress.can_advance(state)
     prev_button.disabled=daily_mode or int(state["level"])==0
+
+## The chapter's garden bed (QA A6, P2): solved boards bloom; a new solve grows its flower.
+## It grows only on a change within the same chapter, never on first build.
+func _refresh_garden()->void:
+    garden.visible=not daily_mode
+    if daily_mode:return
+    garden.reduced_motion=motion.reduced_motion
+    garden.set_board(int(state["level"]),int(state["unlocked"]),Rules.complete(level,state["entries"]),
+        Factory.COUNT,not garden.states.is_empty())
 
 ## Today's board button, its status line and the badge line (QA checklist P2, P3, P4).
 func _refresh_daily_controls()->void:
