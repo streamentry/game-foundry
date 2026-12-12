@@ -4,9 +4,11 @@ const StreetView = preload("res://render/street_view.gd")
 const INK := Color("#18272e")
 const Soundscape = preload("res://soundscape.gd")
 const Playtest = preload("res://playtest.gd")
+const LocalStore = preload("res://local_store.gd")
 const PAPER := Color("#f4e8d0")
 const SAGE := Color("#b9d8aa")
 const CORAL := Color("#ff7b91")
+const RELEASE_HAPTIC_MS := 25
 var model := Crowd.new()
 var audio := Soundscape.new()
 var started := false
@@ -46,12 +48,26 @@ var run_seed := 42
 var logged_conversion := false
 var logged_release := false
 var logged_end := false
+var store := LocalStore.new()
+# Only a real game run saves to the player's file; test scripts never do.
+var persist := false
+var counted_walk := false
+# Hatch lines drawn by the last overlay pass (read by tests).
+var hatch_count := 0
+# Durations of vibrations requested this session (read by tests).
+var haptic_requests: Array[int] = []
 
 func _ready() -> void:
 	apply_script_fonts()
 	playtest.configure(Playtest.read_settings())
 	model.release_rule = playtest.release_rule()
 	add_child(audio)
+	persist = get_tree().current_scene == self
+	if persist:
+		store.load_from_disk()
+		model.gentle = store.gentle
+		reduced_motion = store.reduced_motion
+		audio.set_enabled(store.sound)
 	street = StreetView.new()
 	add_child(street)
 	overlay = Control.new()
@@ -70,7 +86,7 @@ func _ready() -> void:
 	release_button = make_button(Vector2(24, 1160), Vector2(672, 90), "Let go", release_group)
 	modal_title = make_label(Vector2(52, 408), Vector2(616, 76), 42, "")
 	modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_body = make_label(Vector2(70, 490), Vector2(580, 116), 28, "")
+	modal_body = make_label(Vector2(70, 490), Vector2(580, 170), 28, "")
 	modal_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pace_button = make_button(Vector2(74, 620), Vector2(572, 86), "Pace: normal", toggle_pace)
@@ -233,6 +249,7 @@ func restart() -> void:
 	logged_conversion = false
 	logged_release = false
 	logged_end = false
+	counted_walk = false
 	wave_time = 0.0
 	conversion_flash = 0.0
 	notice_time = 0.0
@@ -247,6 +264,7 @@ func finish_walk() -> void:
 		return
 	model.finish_walk()
 	log_progress()
+	count_walk()
 	paused = false
 	cancel_input()
 	audio.suspend()
@@ -270,19 +288,38 @@ func toggle_pause() -> void:
 
 func toggle_pace() -> void:
 	model.gentle = not model.gentle
+	save_settings()
 	update_ui()
 
 func toggle_motion() -> void:
 	reduced_motion = not reduced_motion
 	wave_time = 0.0
 	conversion_flash = 0.0
+	save_settings()
 	update_ui()
 
 func toggle_sound() -> void:
 	audio.set_enabled(not audio.enabled)
 	if paused:
 		audio.suspend()
+	save_settings()
 	update_ui()
+
+func save_settings() -> void:
+	store.gentle = model.gentle
+	store.reduced_motion = reduced_motion
+	store.sound = audio.enabled
+	if persist:
+		store.save_to_disk()
+
+## Adds this walk's freed people to the all-walks total, once per walk.
+func count_walk() -> void:
+	if counted_walk or not model.finished():
+		return
+	counted_walk = true
+	store.add_freed(model.freed)
+	if persist:
+		store.save_to_disk()
 
 func begin_walk() -> void:
 	if not started:
@@ -320,11 +357,20 @@ func release_group() -> void:
 	wave_extent = old_radius + minf(185.0, float(count) * 4.0)
 	wave_time = 0.85
 	audio.release_sound()
+	haptic(RELEASE_HAPTIC_MS)
 	notice = "The street opens up."
 	if model.release_rule == Crowd.RULE_ROUTES:
 		playtest.record("site_release", run_seed, model.elapsed, {"site": model.last_site, "count": count, "remaining": model.followers, "pressure": model.pressure})
 	notice_time = 2.4
 	update_ui()
+
+## Short vibration on mobile. Off when effects are reduced.
+func haptic(ms: int) -> void:
+	if reduced_motion:
+		return
+	haptic_requests.append(ms)
+	if OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
@@ -395,6 +441,7 @@ func _physics_process(delta: float) -> void:
 			audio.update_pressure(model.pressure, minf(1.0, float(model.freed) / 70.0))
 			log_progress()
 			if model.finished():
+				count_walk()
 				cancel_input()
 				audio.suspend()
 				audio.started = false
@@ -434,7 +481,7 @@ func update_ui() -> void:
 		prompt.text = "Walk to a glowing gathering place"
 	elif model.release_rule == Crowd.RULE_AUTO and model.followers > 0:
 		prompt.text = "People drift off as attention builds"
-	elif model.pressure >= 72.0:
+	elif Crowd.attention_tier(model.pressure) >= 2:
 		prompt.text = "Attention is high · Let go"
 	elif model.followers > 0:
 		prompt.text = "Grow the circle, or let go"
@@ -451,7 +498,7 @@ func update_ui() -> void:
 	restart_button.text = "Walk again" if ended else "Start over"
 	if ended:
 		modal_title.text = "The street goes on."
-		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed
+		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed + "\n" + tr("Across all your walks: %d") % store.total_freed
 	elif paused:
 		modal_title.text = "A moment of your own"
 		modal_body.text = "Resume or end your walk.\nYour time is yours."
@@ -490,7 +537,7 @@ func widest_line(font: Font, text: String, font_size: int) -> float:
 
 func update_route_ui(ended: bool) -> void:
 	if ended:
-		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed + "\n%d / 4  ◆  %d" % [model.sites_completed(), model.delivered]
+		modal_body.text = tr("%d people went their own way.\nNothing to collect. Nothing to lose.") % model.freed + "\n%d / 4  ◆  %d" % [model.sites_completed(), model.delivered] + "\n" + tr("Across all your walks: %d") % store.total_freed
 		return
 	if paused:
 		return
@@ -517,9 +564,15 @@ func update_route_ui(ended: bool) -> void:
 
 func draw_overlay() -> void:
 	# UI drawn after the dedicated 3D viewport and before interactive Controls.
+	hatch_count = 0
 	overlay.draw_rect(Rect2(0, 0, 720, 168), INK)
 	overlay.draw_rect(Rect2(24, 145, 672, 10), Color("#415052"))
+	var fill_end := 24.0 + 672.0 * model.pressure / 100.0
 	overlay.draw_rect(Rect2(24, 145, 672.0 * model.pressure / 100.0, 10), SAGE.lerp(CORAL, model.pressure / 100.0))
+	# Shape cue for the high tier, so the warning never relies on colour alone.
+	if Crowd.attention_tier(model.pressure) >= 2:
+		draw_attention_hatch(attention_notch_x(), fill_end)
+	overlay.draw_rect(Rect2(attention_notch_x() - 1.5, 140, 3, 19), PAPER)
 	var font := overlay.get_theme_font("font", "Label")  # project system font: covers every script
 	overlay.draw_string(font, Vector2(26, 138), tr("Attention"), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, PAPER)
 	if model.release_rule == Crowd.RULE_ROUTES and not paused and not model.finished():
@@ -528,6 +581,19 @@ func draw_overlay() -> void:
 	if paused or model.finished():
 		overlay.draw_rect(Rect2(0, 168, 720, 938), Color(0.05, 0.09, 0.1, 0.85))
 		overlay.draw_rect(Rect2(42, 386, 636, 716), Color("#293e40"))
+
+## Centre x of the notch that marks where the high attention tier begins.
+func attention_notch_x() -> float:
+	return 24.0 + 672.0 * Crowd.HIGH_PRESSURE / 100.0
+
+## 45-degree hatch lines inside the bar from `from_x` to `to_x`, y 145..155.
+func draw_attention_hatch(from_x: float, to_x: float) -> void:
+	var x := from_x
+	while x < to_x:
+		var run := minf(10.0, to_x - x)
+		overlay.draw_line(Vector2(x, 155.0), Vector2(x + run, 155.0 - run), INK, 2.0)
+		hatch_count += 1
+		x += 12.0
 
 func draw_route_overlay(font: Font) -> void:
 	for i in Crowd.ROUTE_POINTS.size():

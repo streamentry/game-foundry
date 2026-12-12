@@ -10,6 +10,9 @@ const MAX_POS := Vector2(600, 1090)
 const RUN_SECONDS := 60.0
 const CONVERSION_SECONDS := 0.6
 const RELEASE_RECOVERY := 2.0
+# Attention tiers shown by shape as well as colour (never colour-only).
+const ELEVATED_PRESSURE := 40.0
+const HIGH_PRESSURE := 72.0
 # Release rules compared in the M1 playtest (MECHANICS.md variants A/B/C).
 # A is the default; B and C are facilitator-only and never shown in player UI.
 const RULE_MANUAL := 0
@@ -67,6 +70,13 @@ var delivered := 0
 var last_site := -1
 var peak_followers := 0
 var hazard_seconds := 0.0
+
+static func attention_tier(value: float) -> int:
+	if value >= HIGH_PRESSURE:
+		return 2
+	if value >= ELEVATED_PRESSURE:
+		return 1
+	return 0
 
 func reset(seed_value: int = 42) -> void:
 	positions.clear()

@@ -10,6 +10,8 @@ const BUILD := "unfollow-route-playtest-2"
 const LOG_PATH := "user://unfollow_events.jsonl"
 const VARIANTS := {"A": 0, "B": 1, "C": 2, "D": 3}
 const AGE_BANDS: Array[String] = ["40-49", "50-64", "65+"]
+# Every event main.gd records. DESIGN.md "Local playtest events" documents them and tests/test_playtest.gd proves each one fires.
+const EVENTS: Array[String] = ["session_started", "first_conversion", "first_release", "site_release", "run_ended", "replay_requested"]
 
 var variant := "A"
 var age_band := "unrecorded"
