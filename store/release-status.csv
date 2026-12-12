@@ -71,8 +71,8 @@ Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPR
 Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Word Square Studio,iOS,Apple ID 6840301933,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Word Square Studio,Android,package com.streamentry.wordsquarestudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-UNFOLLOW: Let Them Go,iOS,Apple ID 6840959152,1.0.1,7,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (49 locales; bundled Chinese fonts),2026-11-30
-UNFOLLOW,Android,package com.streamentry.unfollow,1.0.1,7,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-02
+UNFOLLOW: Let Them Go,iOS,Apple ID 6840959152,1.0.2,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review of 1.0.2; 1.0.1 (7) stays live,2026-12-12
+UNFOLLOW,Android,package com.streamentry.unfollow,1.0.2,8,production:completed,n/a,Wait for Google review of 1.0.2 (check Publishing overview); 1.0.1 (7) live,2026-12-12
 Checkers Porch,iOS,Apple ID 6842455421,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Checkers Porch,iOS,Apple ID 6842455421,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Checkers Porch,Android,package com.streamentry.checkersporch,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
