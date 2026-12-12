@@ -39,7 +39,7 @@ One Path: Graph Puzzles,iOS,Apple ID 6840300553,1.0.0,4,WAITING_FOR_REVIEW,AFTER
 One Path: Graph Puzzles,Android,package com.streamentry.onepath,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit; owner ticks declarations); AAB 1.0.2 (9) built,2026-12-05
 Orbit Decay: Merge Lab,iOS,Apple ID 6840933243,1.0.2,6,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-05
 Orbit Decay: Merge Lab,Android,package com.streamentry.orbitdecay,1.0.2,6,production:completed,n/a,1.0.2 (6) committed to production; wait for Google review,2026-12-05
-Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.0 is approved",2026-12-05
+Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.0 is approved,2026-12-05
 Pipe Garden: Flow Tiles,Android,package com.streamentry.pipegarden,1.0.2,9,APP_NOT_CREATED,n/a,"Create app in Play Console after weekly limit resets (~2026-12-09; owner ticks declarations), then upload AAB 9",2026-12-05
 Quiet Camp,iOS,Apple ID 6840300702,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 1.0.2 (9) uploaded not submitted; submit 1.0.2 after 1.0.0 approval,2026-12-05
 Quiet Camp,Android,package com.streamentry.quietcamp,1.0.2,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit; API 404 on 2026-12-05); AAB 1.0.2 (9) ready,2026-12-05
@@ -71,8 +71,8 @@ Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPR
 Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 Word Square Studio,iOS,Apple ID 6840301933,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Word Square Studio,Android,package com.streamentry.wordsquarestudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
-UNFOLLOW: Let Them Go,iOS,Apple ID 6840959152,1.0.1,7,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (49 locales; bundled Chinese fonts),2026-11-30
-UNFOLLOW,Android,package com.streamentry.unfollow,1.0.1,7,production:completed,n/a,Wait for Google review (check Publishing overview),2026-12-02
+UNFOLLOW: Let Them Go,iOS,Apple ID 6840959152,1.0.2,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review of 1.0.2; 1.0.1 (7) stays live,2026-12-12
+UNFOLLOW,Android,package com.streamentry.unfollow,1.0.2,8,production:completed,n/a,Wait for Google review of 1.0.2 (check Publishing overview); 1.0.1 (7) live,2026-12-12
 Checkers Porch,iOS,Apple ID 6842455421,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Checkers Porch,iOS,Apple ID 6842455421,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Checkers Porch,Android,package com.streamentry.checkersporch,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
@@ -87,7 +87,7 @@ Tangram Atelier,Android,package com.streamentry.tangramatelier,1.1.0,10,in revie
 Mancala Shore,iOS,Apple ID 6842456921,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Mancala Shore,iOS,Apple ID 6842456921,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Mancala Shore,Android,package com.streamentry.mancalashore,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
-Pinochle Parlor: Card Game,iOS,see apple_apps.json,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.1 is approved",2026-12-05
+Pinochle Parlor: Card Game,iOS,see apple_apps.json,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.1 is approved,2026-12-05
 Pinochle Parlor: Card Game,Android,com.streamentry.pinochleparlor,1.0.2,9,production:completed,completed,Wait for Google review,2026-12-05
 Pneuma: Paper Kite,iOS,Apple ID 6842235142,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-05
 Pneuma: Paper Kite,Android,package com.streamentry.pneuma,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-12-05
@@ -99,9 +99,9 @@ Spark & Ore,iOS,none,0.1.0,none,APP_NOT_CREATED,n/a,Owner: clear working title a
 Spark & Ore,Android,package com.streamentry.sparkandore,0.1.0,none,APP_NOT_CREATED,n/a,Owner: clear title; Play weekly new-app limit (~2026-12-09) and owner declarations,2026-12-07
 Stillness Detective,iOS,Apple ID 6842236316,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (1.0.1 build 8 stays live until then),2026-12-10
 Stillness Detective,Android,Play app 4973407342372229776,1.0.2,9,IN_REVIEW,managed publishing off (publishes on approval),Wait for Google review (first release; 178 countries),2026-12-10
-Tangram Atelier,iOS,Apple ID 6842456618,1.2.0,11,UPLOADED (not submitted),AFTER_APPROVAL,"Build 11 from 9967d7d0 uploaded; submit as 1.2.0 after 1.1.0 (10) leaves WAITING_FOR_REVIEW",2026-12-10
-Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,in review (production completed),STANDARD,"AAB 11 from 9967d7d0 committed to production; supersedes 10 in review; wait for Google review",2026-12-10
+Tangram Atelier,iOS,Apple ID 6842456618,1.2.0,11,UPLOADED (not submitted),AFTER_APPROVAL,Build 11 from 9967d7d0 uploaded; submit as 1.2.0 after 1.1.0 (10) leaves WAITING_FOR_REVIEW,2026-12-10
+Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,in review (production completed),STANDARD,AAB 11 from 9967d7d0 committed to production; supersedes 10 in review; wait for Google review,2026-12-10
 Twin Frames,iOS,none,1.0.0,none,APP_NOT_CREATED,n/a,"Owner: clear working title and store intent (merge-grid variants ship at most 2-3; Stomplands, Orbit Decay and Monsoon Arcology already submitted) before creating the App Store record",2026-12-11
 Twin Frames,Android,package com.streamentry.twinframes,1.0.0,none,APP_NOT_CREATED,n/a,Owner: clear title and store intent; Play weekly new-app limit and owner declarations,2026-12-11
 Twin Target,iOS,none,0.1.0,none,APP_NOT_CREATED,n/a,"Owner: research slice (decision record forbids store submission); clear title, reach 60 verified hands and pass the 12-person proof-of-play before creating the App Store record",2026-12-12
-Twin Target,Android,none,0.1.0,none,APP_NOT_CREATED,n/a,"Owner: same gates as iOS; no export preset or package ID yet; Play weekly new-app limit and owner declarations",2026-12-12
+Twin Target,Android,none,0.1.0,none,APP_NOT_CREATED,n/a,Owner: same gates as iOS; no export preset or package ID yet; Play weekly new-app limit and owner declarations,2026-12-12
