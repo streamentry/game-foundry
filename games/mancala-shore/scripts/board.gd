@@ -188,10 +188,10 @@ func set_shown(values: Array) -> void:
 
 
 ## Which side's pits may be pressed, and whether input is open at all.
-func set_state(counts: Array, side: int, open: bool, them: String) -> void:
+func set_state(counts: Array, side: int, open: bool, them: String, you: String = "Your") -> void:
 	shown = counts.duplicate()
 	playable_side = side
-	names = {"you": "Your", "them": them}
+	names = {"you": you, "them": them}
 	for p in pits:
 		var btn := pits[p] as Button
 		var mine := _is_side_pit(p, side)
@@ -236,11 +236,12 @@ func _is_side_pit(p: int, side: int) -> bool:
 
 
 ## "Your pit 3, 5 stones" for the bottom row; "Ines's pit 3, 5 stones" for the top.
+## Two-player mode names the bottom row "Player 1's pit 3" through names["you"].
 func _pit_name(p: int) -> String:
 	var n := _count_of(p)
 	var word := "stone" if n == 1 else "stones"
 	if p <= 5:
-		return "Your pit %d, %d %s" % [p + 1, n, word]
+		return "%s pit %d, %d %s" % [names["you"], p + 1, n, word]
 	var text := "%s pit %d, %d %s" % [_their(), p - 6, n, word]
 	if p == last_from:
 		text += ", last lifted by %s" % names["them"]
@@ -251,7 +252,7 @@ func _store_name(s: int) -> String:
 	var n := _count_of(s)
 	var word := "stone" if n == 1 else "stones"
 	if s == 6:
-		return "Your store, %d %s" % [n, word]
+		return "%s store, %d %s" % [names["you"], n, word]
 	return "%s store, %d %s" % [_their(), n, word]
 
 
@@ -346,11 +347,17 @@ func _draw_store(store: Control, s: int) -> void:
 	var drawn := mini(n, MAX_STONES_DRAWN)
 	if vertical:
 		# Count at the left, stones in a row to its right.
-		var who := "Your" if s == 6 else _their()
-		store.draw_string(f_store, Vector2(12, sz.y * 0.5 + px * 0.35), "%s store %d" % [who, n], HORIZONTAL_ALIGNMENT_LEFT, -1, px, P.BARK)
-		var spacing := minf(10.0, sz.x * 0.28 / float(maxi(drawn, 1)))
+		var who: String = names["you"] if s == 6 else _their()
+		var label := "%s store %d" % [who, n]
+		store.draw_string(f_store, Vector2(12, sz.y * 0.5 + px * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, P.BARK)
+		# Stones start after the label so a long name ("Player 1's store") never sits under glass.
+		var x0 := maxf(sz.x * 0.7, 12.0 + f_store.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 10.0)
+		var room := sz.x - 8.0 - x0
+		if room < 8.0:
+			return
+		var spacing := minf(10.0, room / float(maxi(drawn, 1)))
 		for k in range(drawn):
-			var pos := Vector2(sz.x * 0.7 + (float(k) + 0.5) * spacing, sz.y * 0.5)
+			var pos := Vector2(x0 + (float(k) + 0.5) * spacing, sz.y * 0.5)
 			_draw_glass(store, pos, 3.6, _tint_of(s, k))
 		return
 	store.draw_string(f_store, Vector2(0, px + 6), str(n), HORIZONTAL_ALIGNMENT_CENTER, sz.x, px, P.BARK)
