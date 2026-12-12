@@ -8,15 +8,17 @@
   "apple": {
     "name": "Word Ladder Lane",
     "subtitle": "Change one letter at a time",
-    "description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
-    "keywords": "doublets,letters,words,vocabulary,spelling,language,steps,puzzle",
+    "description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\nStuck? The first Hint points to the rung to look at; a second press fills in one step, and Undo takes it back. Reaching the goal marks the board and shows the route you climbed. A shared board waits each day, and 20 named chapters mark the way. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "keywords": "doublets,letters,vocabulary,spelling,daily,offline,brain teaser,logic,steps,puzzle,english",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-ladder-lane/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "promotional_text": "Climb from word to word, one letter at a time. 200 original boards, a daily board and hints that point before they tell. No timer, no ads, plays offline.",
+    "release_notes": "Letters now sit in straight columns on every rung, so each change is easy to compare. Reaching the goal marks the board: the rails turn gold and the route you climbed is shown, with the dead-end cards you stepped past. A short guide on the first board shows how to start."
   },
   "google_play": {
     "title": "Word Ladder Lane",
     "short_description": "Climb from one word to another, one letter per step.",
-    "full_description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\nStuck? The first Hint points to the rung to look at; a second press fills in one step, and Undo takes it back. Reaching the goal marks the board and shows the route you climbed. A shared board waits each day, and 20 named chapters mark the way. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-ladder-lane/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"

@@ -12,6 +12,10 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const Recap=preload("res://scripts/recap.gd")
+const Display=preload("res://scripts/display.gd")
+const CAPTION_W:float=78.0
+const CAPTION_PX:int=16
 const SETTINGS_PATH:String="user://settings.json"
 const TITLE:String="Word Ladder Lane" # z4: not ui
 # Palette matched to icon.png: warm brown ground, wooden rails, cream tiles, gold change.
@@ -39,6 +43,8 @@ var history:Array=[]
 var motion:=Motion.new()
 var bold:FontVariation
 var board_box:PanelContainer
+var frame_style:StyleBoxFlat
+var goal_caption:Label
 var shown_words:VBoxContainer
 var goal_tiles:Array=[]
 var ladder_rows:Array=[]
@@ -56,6 +62,9 @@ var next_button:Button
 var prev_button:Button
 var undo_button:Button
 var hint_button:Button
+## First-board coach: 0 = no card placed, 1 = one card placed, 2 = stuck or further along.
+var coach_step:int=0
+var coach_done:bool=false
 
 func _ready()->void:
     state=Progress.load_saved()
@@ -64,6 +73,8 @@ func _ready()->void:
     bold.variation_embolden=0.8
     _build_ui()
     _load_settings()
+    if int(state["unlocked"])>1 or int(state["level"])>0:coach_done=true   # progressed players never see the coach
+    coach_step=mini(_placed_count(),2)
     _load_level()
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
@@ -150,13 +161,34 @@ func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     tile.add_child(glyph)
     return tile
 
+## Width every caption column shares, so tiles line up in true columns on every
+## rung. It is measured at the Larger text size too, because rows are not rebuilt
+## when that setting changes; the widest caption must never clip.
+func _caption_width()->float:
+    var px:int=int(round(CAPTION_PX*Display.LARGE_SCALE))
+    var widest:float=CAPTION_W
+    for caption in [tr("START"),tr("GOAL"),tr("REACHED"),tr("STEP %d")%6]:
+        widest=maxf(widest,bold.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)
+    return ceilf(widest)
+
+## Copy of a tile's panel style with the SUCCESS border that marks the solved rung.
+## The copy is private to this tile, so rebuilt rows never share the change.
+func _solved_tile_style(tile:PanelContainer)->StyleBoxFlat:
+    var shape:=tile.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+    shape.set_border_width_all(3)
+    shape.border_color=SUCCESS
+    return shape
+
 ## Adds one captioned word row to the ladder and returns its four tiles.
 ## The letter that differs from `previous` is drawn gold; empty rows show blanks.
 func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",6)
-    var tag:=_label(caption,16,SURFACE_ALT,true)
-    tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    var tag:=_label(caption,CAPTION_PX,SURFACE_ALT,true)
+    tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+    tag.clip_text=false
+    tag.custom_minimum_size.x=_caption_width()
+    tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     row.add_child(tag)
     var tiles:Array=[]
@@ -213,6 +245,7 @@ func _build_ui()->void:
     frame.shadow_size=6
     frame.shadow_color=Color(0,0,0,0.3)
     frame.shadow_offset=Vector2(0,4)
+    frame_style=frame
     board_box.add_theme_stylebox_override("panel",frame)
     column.add_child(board_box)
     shown_words=VBoxContainer.new()
@@ -266,13 +299,14 @@ func _load_settings()->void:
     if parser.parse(file.get_as_text())!=OK:return
     if typeof(parser.data)!=TYPE_DICTIONARY:return
     _set_reduced_motion(bool(parser.data.get("reduced_motion",false)),false)
+    coach_done=bool(parser.data.get("coach_done",false))
 
 func _save_settings()->void:
     var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
     if file==null:
         push_warning(TITLE+" could not save display settings.")
         return
-    file.store_string(JSON.stringify({"reduced_motion":motion.reduced_motion}))
+    file.store_string(JSON.stringify({"reduced_motion":motion.reduced_motion,"coach_done":coach_done}))
     file.close()
 
 func _set_reduced_motion(on:bool,remember:bool=true)->void:
@@ -313,6 +347,9 @@ func _choose(index:int)->void:
         motion.shake(board_box)
         return
     if _in_daily():state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
+    if _coach_on():
+        if Rules.complete(level,state["entries"]):_finish_coach()
+        else:coach_step=mini(coach_step+1,2)
     if not was_solved and Rules.complete(level,state["entries"]):_on_solved()
     _save()
     _refresh()
@@ -336,6 +373,28 @@ func _on_solved()->void:
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
+
+## The coach only runs on journey board 1 until it is finished.
+func _coach_on()->bool:
+    return not coach_done and not _in_daily() and int(state["level"])==0
+
+func _placed_count()->int:
+    var count:int=0
+    for value in state["entries"]:
+        if int(value)>0:count+=1
+    return count
+
+## Board 1 is solved: the coach never shows again, and the choice is saved.
+func _finish_coach()->void:
+    coach_done=true
+    _save_settings()
+
+## The coach line for the current step, or "" when the coach is not showing.
+func _coach_line()->String:
+    if not _coach_on():return ""
+    if coach_step==0:return tr("First step: tap a word card. It changes one letter of START.")
+    if coach_step==1:return tr("Good. Keep climbing, one letter per step, until you reach GOAL.")
+    return tr("Stuck? Undo steps back one rung, and Hint shows where to look.")
 
 ## Key for hint bookkeeping: the journey board number, or today's daily key.
 func _level_key()->String:
@@ -408,6 +467,7 @@ func _hint()->void:
 func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
+    if _coach_on() and coach_step==1:coach_step=2
     _save()
     _refresh()
 
@@ -451,7 +511,10 @@ func _refresh()->void:
     _clear(choices)
     choice_buttons.clear()
     ladder_rows.clear()
-    goal_tiles=_word_row("GOAL",str(level["goal"]),"",false)
+    var solved:bool=Rules.complete(level,state["entries"])
+    goal_tiles=_word_row(tr("REACHED") if solved else "GOAL",str(level["goal"]),"",false)
+    goal_caption=goal_tiles[0].get_parent().get_child(0) as Label   # the row's caption label
+    frame_style.border_color=ACCENT if solved else RAIL
     var start:String=str(level["start"])
     ladder_rows.append(_word_row("START",start,"",false))
     var filled:int=0
@@ -465,7 +528,11 @@ func _refresh()->void:
             previous=word
         else:
             ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
+    if solved:
+        for tile in ladder_rows[-1]:tile.add_theme_stylebox_override("panel",_solved_tile_style(tile))
     guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
+    var coach:String=_coach_line()
+    if coach!="":guidance.text+="\n"+coach
     var allowed:Array=Rules.options(level,state["entries"])
     for id in allowed:
         var label:String=str(level["words"][int(id)-1])
@@ -476,9 +543,8 @@ func _refresh()->void:
         guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
     var key:=_level_key()
-    var solved:bool=Rules.complete(level,state["entries"])
     if solved:
-        status_label.text=tr("Solved! %s")%status_label.text
+        status_label.text=tr("Solved! %s")%Recap.summary(level,state["entries"])
         if HintLog.used(key)>0:status_label.text+=" "+HintLog.solved_note(key)
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved
@@ -521,3 +587,48 @@ func _share()->void:
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
     status_label.text=tr("Challenge text prepared where clipboard access allows.")
+
+## QA/store capture only (tools/qa_shot.gd); never called during play. Shows resting
+## states with motion reduced. Saves written here live under the capture's temporary HOME.
+func qa_mode(mode:String)->void:
+    _set_reduced_motion(true,false)
+    if mode=="mid":
+        _choose(int(Factory.reference_solution(0)[0]))
+    elif mode=="hint":
+        state["unlocked"]=maxi(int(state["unlocked"]),8)
+        Progress.set_level(state,7)
+        _load_level()
+        _choose(int(Factory.reference_solution(7)[0]))
+        _hint()
+    elif mode=="solved":
+        for step in Factory.reference_solution(0):
+            _choose(int(step))
+    elif mode=="daily":
+        _enter_daily()
+        var index:int=Daily.index_for(Daily.today(),Factory.COUNT)
+        _choose(int(Factory.reference_solution(index)[0]))
+    elif mode=="settings":
+        await _settle()
+        var page:=_board_scroll()
+        if page!=null:page.scroll_vertical=1000000000
+        return
+    else:
+        return
+    await _scroll_to_board()
+
+func _settle()->void:
+    await get_tree().process_frame
+    await get_tree().process_frame
+
+## The page ScrollContainer that holds the board frame.
+func _board_scroll()->ScrollContainer:
+    var node:Node=board_box.get_parent()
+    while node!=null and not (node is ScrollContainer):node=node.get_parent()
+    return node as ScrollContainer
+
+func _scroll_to_board()->void:
+    await _settle()
+    var scroll:=_board_scroll()
+    if scroll==null:return
+    scroll.scroll_vertical=int(board_box.get_global_rect().position.y-scroll.get_global_rect().position.y+scroll.scroll_vertical-8)
+
