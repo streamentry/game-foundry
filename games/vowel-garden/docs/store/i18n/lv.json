@@ -2,7 +2,8 @@
  "lang": "lv",
  "status": "machine translation — native review pending",
  "subtitle": "Atjauno trūkstošos patskaņus",
- "keywords": "trūkstoši burti,frāzes,vārdi,anagramma,valoda,pareizrakstība",
+ "keywords": "trūkstoši burti,frāzes,vārdi,vārdu mīkla,valoda,pareizrakstība",
  "short_description": "Ieraksti trūkstošos patskaņus īsās angļu valodas frāzēs.",
- "description": "Katra angļu valodas frāze tiek parādīta bez saviem patskaņiem, atstājot tikai līdzskaņus. Izmantojot tēmas mājienu, ieraksti A, E, I, O vai U katrā tukšajā vietā, lai atjaunotu frāzi.\n\nPieskaries tukšajai vietai un tad izvēlies burtu lielajā A, E, I, O, U tastatūrā. Dzēst notīra tukšo vietu.\n\n120 oriģinālas tāfeles; katra atver nākamo, kad ir atrisināta. Atsaukt un Sākt no jauna vienmēr ir pieejami, taimera nav, un progress tiek saglabāts šajā ierīcē. Darbojas bezsaistē. Bez reklāmām, bez konta, bez datu vākšanas."
+ "description": "Katra angļu valodas frāze tiek parādīta bez saviem patskaņiem, atstājot tikai līdzskaņus. Izmantojot tēmas mājienu, ieraksti A, E, I, O vai U katrā tukšajā vietā, lai atjaunotu frāzi.\n\nPieskaries tukšajai vietai un tad izvēlies burtu lielajā A, E, I, O, U tastatūrā. Dzēst notīra tukšo vietu.\n\nRisinot katrā nodaļā dārza dobe piepildās ar ziediem. Kad visi patskaņi ir ievietoti, bet vārds nav vārdu sarakstā, spēle nosauc šo vārdu, lai jūs zinātu, kur meklēt. Darbojas arī fiziska tastatūra: ierakstiet patskani, un nākamais tukšais lauks tiks izvēlēts jums.\n\n120 oriģinālas tāfeles; katra atver nākamo, kad ir atrisināta. Atsaukt un Sākt no jauna vienmēr ir pieejami, taimera nav, un progress tiek saglabāts šajā ierīcē. Darbojas bezsaistē. Bez reklāmām, bez konta, bez datu vākšanas.",
+ "release_notes": "Pēc katra patskaņa nākamais tukšais lauks tiek izvēlēts jums, un fiziskā tastatūra tagad darbojas (patskaņu taustiņi, Backspace, bultiņas, Ctrl/Cmd+Z). Kad visi patskaņi ir ievietoti, bet vārds nav vārdu sarakstā, spēle to nosauc un atzīmē ar svītrotu līniju. Katrai nodaļai tagad ir dārza dobe, kas zied, kamēr risināt, un frāze, kas atrisināta ar citu pieņemamu lasījumu, parāda arī paša dārza frāzi."
 }

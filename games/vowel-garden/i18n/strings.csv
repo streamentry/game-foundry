@@ -88,3 +88,6 @@ Autumn Gate,Autumn Gate
 Fallen Leaves,Fallen Leaves
 First Frost,First Frost
 Winter Bed,Winter Bed
+"Every vowel is in, but %s is not on the word list. Change one of its vowels.","Every vowel is in, but %s is not on the word list. Change one of its vowels."
+", not a word yet",", not a word yet"
+"You found another accepted phrase. The garden's own reads: %s.","You found another accepted phrase. The garden's own reads: %s."

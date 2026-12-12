@@ -264,5 +264,23 @@
   "text": {
    "path": "games/mancala-shore/fonts/Manrope-Variable.ttf"
   }
+ },
+ "vowel-garden": {
+  "name": "Vowel Garden",
+  "tagline": "Bring the vowels back",
+  "icon": "icon-v1.png",
+  "bg": "#2A6446",
+  "bg2": "#1E4D35",
+  "ink": "#FBF3DF",
+  "muted": "#CBE2CC",
+  "accent": "#E9B449",
+  "display": {
+   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/checkers-porch/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
  }
 }
