@@ -282,5 +282,22 @@
    "path": "games/checkers-porch/fonts/Nunito-Variable.ttf",
    "weight": 500
   }
+ },
+ "word-ladder-lane": {
+  "name": "Word Ladder Lane",
+  "tagline": "One letter at a time",
+  "icon": "",
+  "bg": "#66401F",
+  "bg2": "#4E2E15",
+  "ink": "#FBF3E0",
+  "muted": "#F1E3C4",
+  "accent": "#EDB94F",
+  "display": {
+   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
  }
 }

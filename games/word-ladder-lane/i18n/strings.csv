@@ -89,4 +89,12 @@ STEP %d is %s.,STEP %d is %s.
 No shown word keeps this ladder on course. Undo to find a route.,No shown word keeps this ladder on course. Undo to find a route.
 A complete word ladder. Every move changes one letter.,A complete word ladder. Every move changes one letter.
 "Use unique words, with one letter changed per move.","Use unique words, with one letter changed per move."
+%d/%d moves. Reach %s using only shown words.,%d/%d moves. Reach %s using only shown words.
+REACHED,REACHED
+Your route: %s.,Your route: %s.
+You stepped past 1 dead-end card.,You stepped past 1 dead-end card.
+You stepped past %d dead-end cards.,You stepped past %d dead-end cards.
+First step: tap a word card. It changes one letter of START.,First step: tap a word card. It changes one letter of START.
+"Good. Keep climbing, one letter per step, until you reach GOAL.","Good. Keep climbing, one letter per step, until you reach GOAL."
+"Stuck? Undo steps back one rung, and Hint shows where to look.","Stuck? Undo steps back one rung, and Hint shows where to look."
 Tap a word card to take the next step.,Tap a word card to take the next step.

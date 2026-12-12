@@ -300,5 +300,27 @@
    "menu",
    "Larger text. High contrast. No ads."
   ]
+ ],
+ "word-ladder-lane": [
+  [
+   "mid",
+   "Change one letter at a time"
+  ],
+  [
+   "hint",
+   "Hints point before they tell"
+  ],
+  [
+   "solved",
+   "Climb from SORE to ROBE"
+  ],
+  [
+   "daily",
+   "A fresh board every day"
+  ],
+  [
+   "settings",
+   "Larger text. No timer. No ads."
+  ]
  ]
 }

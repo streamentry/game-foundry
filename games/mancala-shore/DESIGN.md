@@ -19,6 +19,9 @@ A driftwood board on a sea wall at golden hour; sea-glass stones; tide sounds ke
 ## Opponents (`ai.gd`)
 Alpha-beta minimax where an extra turn keeps the same side to move; evaluation = store difference (+ small term for stones on own side). Three neighbours: **Ines** (gentle: depth 1, then random among moves within 1 stone of the best, seeded), **Tomas** (steady: depth 5), **Odile** (sharp: depth 9). Budget: stop deepening at 40,000 nodes or 250 ms; return the last completed depth's best move.
 
+## Two players on one phone
+Menu → Next game: opponent → **Two players · one phone** (opponent index 3, `main.gd` `TWO`). No computer moves: Player 1 owns the bottom row (pits 0–5, store 6) and Player 2 the top row (pits 7–12, store 13), and whoever is to move taps. Captions, narration and the undo line name "Player 1" or "Player 2"; the header reads "Two players". Results do not touch the neighbour records; the result card offers Play again only. Undo takes back one move and gives the turn back to the side that made it.
+
 ## First 30 seconds
 Opens on the board vs Ines, your move. Coach: (1) "Tap one of your pits along the bottom." (2) "Stones drop one by one to the right. Land in your store to go again." (3) "Land in an empty pit on your side to capture the stones across." "Show where the last stone lands" is on by default for the first game: first tap previews (landing pit ringed, path dotted), second tap sows; a setting turns this into one-tap sowing.
 

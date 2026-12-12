@@ -45,17 +45,17 @@ State is never colour-only. The changed letter is gold **and** carries a dark 2 
 
 ## 3. Typography scale
 
-Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
+Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles. No text is smaller than 16 px (`tests/test_text_size.gd`, checklist U2); Larger text scales every size by 1.25.
 
 | Role | Size px | Weight |
 | --- | --- | --- |
-| Eyebrow | 14 | bold |
+| Eyebrow | 16 | bold |
 | Title | 28 | bold |
 | Heading (challenge line) | 16 | bold |
-| Body / guidance | 15 | regular |
-| Caption (`GOAL`, `START`, `STEP n`) | 13 | bold |
+| Body / guidance | 16 | regular |
+| Caption (`GOAL`, `START`, `STEP n`) | 16 | bold, right-aligned in a fixed column |
 | Status line | 16 | bold |
-| Secondary explanation | 14 | regular |
+| Secondary explanation | 16 | regular |
 | Tile letter (ladder) | 34 | bold |
 | Choice card word | 26 | bold |
 | Button label | 19 | regular |
@@ -73,14 +73,14 @@ Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
 ## 5. Components
 
 - **Ladder tile:** cream `surface`, 12 px radius, 3 px shadow at 25 % black, bold letter 34 px in `ink`. Changed: `accent` fill, `accent_ink` 2 px outline and letter. Empty: `surface_alt`, 2 px `ink_muted` outline, `_` glyph.
-- **Ladder row:** caption (100 px wide column, 16 px bold, never wraps) then four tiles, so START, STEP n and GOAL never sit under the tiles. Reading order: START, STEP 1…n, then GOAL as the last row.
+- **Ladder row:** caption (16 px bold, right-aligned in one fixed-width column measured at the Larger text size, at least 78 px) then four tiles. Every row shares the caption width, so each letter sits in a true column under the rung above (`tests/test_column_align.gd`). Rows: GOAL (REACHED once solved), START, STEP 1…n.
 - **Ladder frame:** `frame` fill, 16 px radius, `rail` 10 px left and right edges, 6 px shadow.
 - **Word card (tile variant):** `surface` fill, 2 px `#C9B28A` edge, 64 px tall, 26 px bold word. Every word card of the level is shown, in one wrapping row, decoys included. States: normal `surface`, hover `#FBF3E0`→`surface_alt`, pressed `#E8D5AE`, used (already on the ladder) and disabled `#D8CBB0`, focus 3 px `ink` ring.
 - **The one filled group is the word cards** (the input pad). Next is the only other fill, and only after a solve.
 - **Tonal (Undo):** the one tonal button. `tonal` fill, `ink` label, 1 px `surface` edge, 58 px tall, 14 px radius; focus 3 px `ink` ring. One compact row, in this order: Undo, Hint, Restart.
 - **Outline buttons (Hint, Restart):** transparent, 2 px `surface` outline, `surface` label, 14 px radius; hover `surface_alt` label; disabled `text_disabled` outline and label; focus 3 px `surface` ring.
 - **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `surface` label on the ground; hover `surface_alt`; disabled `text_disabled` (3.0:1 on `bg`, the least that reads as unavailable); focus 3 px `surface` ring; at least 58 px tall. Next becomes the gold primary (`accent` fill, `accent_ink` label) only after a solve, when a next board exists.
-- **Help line (board 1 only):** "Tap a word card to take the next step." The rule sentence is said once, under the heading; the choices use no separate rule line.
+- **Help line (board 1 only, after the coach finishes):** "Tap a word card to take the next step." The rule sentence is said once, under the heading; the choices use no separate rule line.
 - **Header:** heading "CHALLENGE n OF N • name" then one muted meta line: chapter, badges and next goal, joined with "•".
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px min height, `surface` text.
 - **Status line:** plain text under the choices (16 px bold), with no card. It shows a message only when there is one: a solve, a hint, or a card that cannot follow the word ("LOBE is not one letter from SORE." or "LOBE is already on the ladder.").
@@ -93,7 +93,7 @@ Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles.
 - **Conflict / invalid:** a card that is not one letter from the current word shakes the ladder frame, shows the status message above, and leaves the state unchanged. A used card is disabled.
 - **Dead end:** "No legal continuation. Undo your last choice." in guidance text.
 - **Completed group:** each accepted rung is a completed group. It pops into place on acceptance.
-- **Solved:** every tile sweeps bottom to top in gold; the status line reads "Solved!"; celebration pieces burst once from the ladder centre.
+- **Solved:** every tile sweeps bottom to top in gold; celebration pieces burst once from the ladder centre. The board keeps the solved state without motion: the GOAL caption reads **REACHED**, the frame rails turn from `rail` to `accent` gold, and the final rung's tiles gain a 3 px `success` outline (text + colour + outline, never colour alone; `tests/test_solved_state.gd`). The status line reads "Solved! Your route: SORE → LORE → LOBE → ROBE. You stepped past 2 dead-end cards." (`scripts/recap.gd`, `tests/test_recap.gd`). Undo or Restart returns the board to GOAL and the wooden rails.
 
 ## 7. Motion system
 
@@ -118,7 +118,7 @@ A visible "Reduce motion" toggle sits at the bottom of the screen and persists i
 ## 9. Haptics, accessibility, icon and screenshots
 
 - **Haptics and sound:** both ship, each with its own switch; see § Sound and haptics.
-- **Accessibility checklist:** tiles and buttons have accessible names (`accessibility_name`); rows read as "STEP n WORD"; focus rings on every control; 48 px minimum targets; no timers; changed letter identified by colour plus outline plus caption; text at 13 px or larger.
+- **Accessibility checklist:** tiles and buttons have accessible names (`accessibility_name`); rows read as "STEP n WORD"; focus rings on every control; 48 px minimum targets; no timers; changed letter identified by colour plus outline plus caption; text at 16 px or larger.
 - **Icon:** unchanged (`icon.png`, `icon_bg.png`, `icon_fg.png` are not edited here). The in-game palette is taken from it: brown ground, rails, cream tiles, gold change.
 - **Screenshots (to capture on real devices):** start board with GOAL row; a legal intermediate rung showing the gold letter; the dead-end message; the solved sweep; the reduce-motion toggle on.
 
@@ -168,7 +168,7 @@ read board (GOAL, START, shown word cards)
 
 ## Level plan
 
-Source: `scripts/level_factory.gd`, 200 boards, generated by `tools/levelgen/word-ladder-lane.py` (`--write` is the source of truth). Every board has exactly one shortest ladder: the generator's breadth-first search and its count of `moves`-step routes both give one. A "trap" is a shown card one letter from START that is not on the ladder; a "goal trap" is one letter from GOAL; a "decoy" is a shown card one letter from a middle rung. "Spare" cards are shown cards beyond the moves needed.
+Source: `scripts/level_factory.gd`, 200 boards, generated by `tools/levelgen/word-ladder-lane.py` (`--write` is the source of truth). Every board has exactly one shortest ladder: the generator's breadth-first search and its count of `moves`-step routes both give one, and `tests/test_route_oracle.gd` re-proves it on the shipped runtime data with an independent depth-first oracle (route count 1, equal to the reference, `Rules.count_solutions` 1; 4–35 states per board). A "trap" is a shown card one letter from START that is not on the ladder; a "goal trap" is one letter from GOAL; a "decoy" is a shown card one letter from a middle rung. "Spare" cards are shown cards beyond the moves needed.
 
 **Difficulty score:** `moves × 10 + shown cards + dead-end cards`, where a dead-end card is a shown card not on the shortest route. Every ladder card is on the route, so dead-end cards = shown cards − moves and the score is `9 × moves + 2 × cards`. `score()` in the generator uses this formula.
 
@@ -220,6 +220,8 @@ Source: `scripts/level_factory.gd`, 200 boards, generated by `tools/levelgen/wor
 **Content pipeline (L8).** `python3 tools/levelgen/word-ladder-lane.py --fresh SEED [--count N] [--out PATH]` makes N new ladders (default 20) with the same pool, builder and `check_level()` rules as the shipped boards. Each new board takes a random board number so its move and card counts follow the schedule. The reuse cap of 3 is counted over shipped plus fresh boards, and shipped start/goal pairs, card sets and names are never repeated. No new words are written. The run with seed 7 prints `FRESH word-ladder-lane seed=7 made=20 verified=20 shipped_duplicates=0`. Running without `--fresh` writes the same `level_factory.gd` as before.
 
 ## Hints, daily board and badges
+
+- **First-board coach (H1–H3):** on a first launch, journey board 1 adds one coach line under the move count. It advances on the real action it teaches: "First step: tap a word card. It changes one letter of START." → after the first card, "Good. Keep climbing, one letter per step, until you reach GOAL." → after a second card or an Undo, "Stuck? Undo steps back one rung, and Hint shows where to look." Solving board 1 ends it for good (`coach_done` in `user://settings.json`; older settings files without the key load as not done; players who already passed board 1 never see it). No popup, no timer, nothing blocks a tap (`tests/test_coach.gd`).
 
 - **Hints:** one Hint button, two presses on the same unchanged board. The first press uses `Hints.next_hint()`: either a mistake (a rung that can no longer reach GOAL in the moves left; the text names STEP n and how many Undo moves) or a nudge that names the letter slot to change and pulses that row. Nothing changes. The second press on the same board fills in one step through the normal card tap, so Undo takes it back. Reveals are counted per board in `HintLog` (key is the board number, or `daily-YYYY-MM-DD` on today's board), and the solve line reads "Solved with N hints." Hints are free, unlimited and never scored. Hint is disabled once the board is solved.
 - **Today's board:** the button sits under Previous and Next. It plays `Daily.index_for(Daily.today(), 200)`. Entering it copies the journey state into `journey_state`, which is the only thing written to the journey file while the daily board is open, and Previous and Next are disabled. Solving calls `Daily.record_solve`; the solve does not unlock journey boards or count toward badges. `Daily.status_text` sits under the button and shows a streak from 2 days, forgiving one missed day. "Back to my boards" restores the journey copy and returns to the same board. Today's board is also saved on the device with its date (`scripts/daily_board.gd`, G7): its moves survive closing the app, the app reopens it if it was open, and a board saved on another date is ignored.
