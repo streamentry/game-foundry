@@ -29,3 +29,15 @@ Physical iOS/Android devices, simulator, landscape, VoiceOver/TalkBack, players 
 ## Next suggested idea
 
 The word cards sit below the fold at launch on a 414×896 phone (header copy plus five ladder rows). Compact the header once the coach is done (hide the rule paragraph, keep it under a "How to play" line) so cards are visible without scrolling; measure with a capture at 375×667.
+
+## Store (2026-12-13)
+
+- **iOS:** the live state before this run was 1.0.0 (build 4) `WAITING_FOR_REVIEW`. Build **1.0.2 (9)**, built from f587b4a2 (CI green), was **uploaded** with altool (`UPLOAD SUCCEEDED`). Following the runbook, it was **not submitted** while the earlier version waits for review. Next step: open 1.0.2 after 1.0.0 is approved, push localized listings (`i18n_store.py apple`) and submit.
+- **Android:** the app was **created** in Play Console (app ID 4974646527650211861; Game, Free; both create-app declarations ticked under the 2026-12-10 owner authorization).
+  - Build 9 is a **draft** production release (`committed versionCodes=[9] track=[('draft', ['9'])]`).
+  - Listing assets: the en-US listing, a 512 px icon, the feature graphic and five 1080×1920 framed screenshots from the real build.
+  - **86 localized listings** pushed (`i18n_store.py play`: failed=0).
+  - Saved in the console: privacy policy; no ads; no sign-in; no advertising ID (the AAB requests only `VIBRATE`); target age 18 and over; no data collected or shared; not a government app; no financial or health features; trader yes (ToS https://cjs.vn/terms/, the owner's recorded answer); category Word; 178 countries. Setup shows 11 of 12 complete.
+  - **Open (owner):** the content rating questionnaire, which requires agreeing to IARC's terms; then Send for review. Play may also require a closed test with 12 testers for 14 days on this Personal account.
+  - Not sent for review, not approved, not live.
+- **Screenshots:** five per store, framed with captions, from `tools/brand/store_shots.py` (`store/assets/word-ladder-lane/v1/screenshots/`). The earlier `capture_all.sh` shots were clipped by the desktop safe area, so they were moved aside and not uploaded.
