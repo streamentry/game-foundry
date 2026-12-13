@@ -443,7 +443,23 @@ def chess_puzzles_table(L: Logo) -> None:
     L.tile((476, 392, 548, 418), fill=ink, radius=6, shadow=False, highlight=False)
 
 
+def killer_sudoku_table(L: Logo) -> None:
+    """A paper grid with a dashed violet cage and a sum."""
+    paper, ink, violet, cell = hexc("#F1EEE5"), hexc("#1D2327"), hexc("#4A3FA6"), hexc("#FBF9F2")
+    cells = grid_boxes(3, 3, 212, 212, 200, 0)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=cell, radius=0, shadow=False, highlight=False)
+    for i in range(4):
+        v = 212 + i * 200
+        L.tile((v - 3, 212, v + 3, 812), fill=ink, radius=0, shadow=False, highlight=False)
+        L.tile((212, v - 3, 812, v + 3), fill=ink, radius=0, shadow=False, highlight=False)
+    L.tile((232, 232, 596, 396), fill=None, radius=14, shadow=False, highlight=False, outline=violet, width=10)
+    L.text(292, 290, "17", 84, fill=violet)
+    L.text(512, 512, "9", 170, fill=ink)
+
+
 DESIGNS = {
+    "killer-sudoku-table": ("#F1EEE5", "#E2DECF", killer_sudoku_table),
     "chess-puzzles-table": ("#27323D", "#18212A", chess_puzzles_table),
     "canasta-table": ("#0F4630", "#09301F", canasta_table),
     "backgammon-table": ("#4A2E1F", "#2B1A11", backgammon_table),
