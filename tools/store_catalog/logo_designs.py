@@ -275,7 +275,20 @@ def hearts_table(L: Logo) -> None:
     _heart(L, 600, 560, 160, rose)
 
 
+def freecell_table(L: Logo) -> None:
+    """Four free cells across the top, one card parked: the ace of hearts leading the stack."""
+    slot, ivory, rose, ink, coral = hexc("#7FB3BC"), hexc("#FBF7EE"), hexc("#B3263F"), hexc("#1C2230"), hexc("#F08A5D")
+    for k in range(4):
+        L.tile((150 + k * 190, 170, 300 + k * 190, 400), fill=hexc("#14505F"), radius=28, outline=slot, width=6, shadow=False, highlight=False)
+    L.tile((150, 170, 300, 400), fill=ivory, radius=28, highlight=False)
+    L.text(190, 215, "A", 60, fill=rose)
+    L.tile((300, 470, 740, 900), fill=ivory, radius=46, outline=coral, width=12, highlight=False)
+    L.text(360, 540, "K", 110, fill=ink)
+    _heart(L, 560, 720, 130, rose)
+
+
 DESIGNS = {
+    "freecell-table": ("#0E3D4A", "#082A33", freecell_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),

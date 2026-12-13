@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "game_slug": "euchre-table",
+  "stage": "draft",
+  "player_job": "Play partnership Euchre against the computer, offline and without ads, with trump calling, going alone and every hand's score made plain.",
+  "distinctness": "Euchre is a 24-card partnership trump game with bowers, a two-round trump call and going alone, unlike Spades' bidding and Hearts' avoid-the-hearts play: its own rules engine, AI, calling UI, navy-and-amber palette and Literata + Nunito type pairing.",
+  "stop_test": "If the app is not in the US App Store top 10 for 'euchre offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing in Euchre.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "euchre offline",
+      "secondary_queries": [
+        "euchre",
+        "euchre no ads",
+        "euchre vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+        "observed_on": "2026-12-13",
+        "metric": "top-10 rating counts for 'euchre offline'",
+        "value": "#1 'Euchre - Card Game Offline' 18,081 ratings; #2 'Euchre Offline' 1; 'Euchre Card Club: Offline' 0; 'Just Euchre' 1",
+        "coverage": "US App Store only; no popularity score, install or MAU data for this query",
+        "competitor_audit": "several top-10 apps titled 'offline' have 0-1 ratings; one has 18K",
+        "gap": "Low-rating apps titled 'offline' rank high; whether a new app can is the thing being tested"
+      },
+      "metadata_file": "games/euchre-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "euchre offline",
+      "secondary_queries": [
+        "euchre",
+        "euchre no ads",
+        "euchre vs computer"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "not yet read",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": "unknown"
+      },
+      "metadata_file": "games/euchre-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account, no data collection",
+      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/euchre-table/project.godot, export_presets.cfg)",
+      "test_evidence": "tools/run_game_tests.sh games/euchre-table"
+    },
+    {
+      "claim": "Play with a computer partner against two computer opponents, with trump calling in two rounds and going alone",
+      "build_evidence": "games/euchre-table/scripts/ai.gd",
+      "test_evidence": "games/euchre-table/tests/test_ai.gd"
+    },
+    {
+      "claim": "Undo, hints and a scoring sheet after every hand",
+      "build_evidence": "games/euchre-table/scripts/main.gd, sheets.gd",
+      "test_evidence": "games/euchre-table/tests/test_scene.gd, test_help_sheet.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": 300,
+    "review_date": "2027-02-28",
+    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  }
+}

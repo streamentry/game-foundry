@@ -352,5 +352,23 @@
    "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
    "weight": 500
   }
+ },
+ "freecell-table": {
+  "name": "FreeCell Table",
+  "tagline": "Clear every column, undo anything",
+  "icon": "icon-v1.png",
+  "bg": "#0E3D4A",
+  "bg2": "#082A33",
+  "ink": "#EAF5F5",
+  "muted": "#A9C7CC",
+  "accent": "#F08A5D",
+  "display": {
+   "path": "games/freecell-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
  }
 }
