@@ -59,6 +59,7 @@ static func next_hint(level: Dictionary, entries: Array, reference: Array) -> Di
     var word_here := str(level["words"][chosen - 1])
     return {"kind": "reveal", "cells": [row], "value": chosen, "area": _row_tiles(row, size),
         "text": _t("%s Tap Hint again to see the word.") % lead,
+        "why": lead,
         "reveal_text": _t("Row %d is %s.") % [row + 1, word_here]}
 
 

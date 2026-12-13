@@ -125,9 +125,27 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
   First Ten (10), Quarter Hundred (25), Half Hundred (50), and Every Board (all 190). The badge line
   and the next-goal line sit under the heading, for example "9 more boards to the First Ten
   badge." Milestones are kept on this device only.
-- **Known gap (G4).** A move that completes a board unlocks the next board, and Undo does not
-  re-lock it or remove the solve from the badge count. `tests/test_undo_fuzz.gd` therefore uses
-  only moves that cannot finish a board; the completing case is not covered by Undo.
+- **Unlocks are permanent (decided 2026-12-14; closes known gap G4).** A move that completes a
+  board unlocks the next board. Undo of that move keeps the next board open and keeps the solve in
+  the badge count: a player is never locked out or penalised for undoing. `tests/test_unlock_permanence.gd`
+  pins this, and `tests/test_undo_fuzz.gd` still covers the other moves.
+
+## Help sheet, Why? and the play-screen text budget (2026-12-14)
+
+- **"?" on every play screen.** A 58 px button in the header, named "Help", opens the sheet. Close
+  (or Escape) hides it and returns focus to "?". Source: `scripts/help_sheet.gd` (built once by
+  `main.gd`); tests: `tests/test_help_sheet.gd`.
+- **The sheet holds the rules.** This board's rule line, three numbered steps (tap a card; each
+  column must read as its row; a square that reads the same across and down counts; Undo steps back),
+  a key with one drawn mark per board state (filled row, gold diagonal, gold ring for the next
+  row, "!" chip for a card that does not fit), and one line about Hint.
+- **Why? explains the last hint.** It shows the hint's reason sentence (the row, its required
+  letters and how many words fit) and pulses that row. It is valid only while the board is the one
+  that hint was given for; after any move it says "Press Hint for a new explanation.", and before any
+  hint it says "Press Hint first." Source: `hints.gd` returns a `why` field for reveals.
+- **Text budget on the play screen.** The rules paragraph left the play screen. Board 1 shows one
+  moment line, "Tap a card to fill the next row." (8 words at most); later boards show no instruction
+  line. `tests/test_text_budget.gd` checks both. Status, progress and the board label stay as before.
 
 ## Events
 
@@ -336,6 +354,10 @@ The setting is read on launch and written when toggled.
 6. Every control keeps a 58 px target and a visible focus ring with keyboard navigation.
 7. The palette matches the icon in the store listing and on the launcher.
 8. Rules, levels, solutions and save semantics are unchanged (test_rules, test_progress pass).
+9. "?" is at least 44 px, named "Help", opens the sheet, explains every board mark, and Close or Escape returns focus to "?" (`test_help_sheet`).
+10. Why? explains the last hint for the same board and asks for a new hint after a move (`test_help_sheet`).
+11. With the sheet closed, the rules paragraph is off the play screen and board 1's line is at most 8 words (`test_text_budget`).
+12. A solved square is not colour-only: diagonal tiles have a 4 px border and a gold fill, others 2 px, and the status says "Square complete." (`test_solve_cue`).
 
 ## Sound and haptics
 
